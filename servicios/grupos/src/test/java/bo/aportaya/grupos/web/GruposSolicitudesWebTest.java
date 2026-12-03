@@ -39,7 +39,6 @@ import org.springframework.test.web.servlet.MockMvc;
             "aportaya.grupos.admision.humana-obligatoria=false",
         })
 @MockitoBean(types = bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo.class)
-@MockitoBean(types = bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class)
 class GruposSolicitudesWebTest {
 
     private static final UUID GRUPO = UUID.fromString("c4000000-0000-4000-8000-000000000001");
@@ -50,8 +49,7 @@ class GruposSolicitudesWebTest {
             """
             {"nombre":"Pasanaku del barrio","montoAporte":{"monto":"500.00","moneda":"BOB"},
              "periodicidad":"MENSUAL","cupos":10,"diaCobro":5,
-             "modalidadTurnos":"SORTEO_ALEATORIO","fechaDeInicio":"2026-05-01",
-             "permitePermutaDeTurnos":true}
+             "fechaDeInicio":"2026-05-01"}
             """;
 
     @Autowired
@@ -95,9 +93,6 @@ class GruposSolicitudesWebTest {
 
     @MockitoBean
     private RespuestasAOtrosServicios respuestas;
-
-    @MockitoBean
-    private SorteoDelGrupo sorteo;
 
     @MockitoBean
     private IntegrantesDelGrupo integrantesDelGrupo;

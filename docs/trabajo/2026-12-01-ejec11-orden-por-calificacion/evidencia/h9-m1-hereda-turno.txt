@@ -1,0 +1,13 @@
+# H9.S1.M1 — P-17.2 el entrante hereda el turno y se republica (sesion de nube relevo b, 2026-12-02)
+
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew --no-daemon -q :servicios:grupos:integrationTest --tests '*CU64HeredaElTurno*' --tests '*TurnosAsignadosRepositorioTest*' --tests '*CU64Test*' --tests '*CU64TitularYAcuerdo*'
+rc=0
+testsuite name="bo.aportaya.grupos.CU64HeredaElTurnoTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU64Test" tests="12" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU64TitularYAcuerdoTest" tests="10" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.TurnosAsignadosRepositorioTest" tests="3" skipped="0" failures="0" errors="0"
+testcase name="Correcto · el entrante hereda el turno del cupo (mismo número y periodo) y se republica con su usuario, versión 2"
+testcase name="Inválido · un traspaso rechazado (saliente en mora) no mueve el cupo ni publica nada"
+testcase name="Límite · dos traspasos del mismo cupo: versiones 2 y 3, la última con el segundo entrante"
+testcase name="Límite · traspaso antes del inicio: el cupo no tiene turno y no se publica nada"
+testcase name="Inválido · el reintento con el mismo acuerdo devuelve el traspaso original y no republica otra vez"

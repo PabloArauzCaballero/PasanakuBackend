@@ -1,0 +1,20 @@
+Integración 24 @ d3c4f0e1d · gate de código (forma CIERRE-T1; cobertura en la regresión por servicio). Base pasanaku re-aplicada con sql/ del árbol integrado.
+=== ./gradlew spotlessCheck
+> Task :servicios:tarifas:spotlessJavaCheck FAILED
+* What went wrong:
+BUILD FAILED in 15s
+exit=1
+=== ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport
+* What went wrong:
+* What went wrong:
+* What went wrong:
+* What went wrong:
+BUILD FAILED in 3m 24s
+exit=1
+=== ./gradlew testBarrido
+* What went wrong:
+* What went wrong:
+* What went wrong:
+* What went wrong:
+BUILD FAILED in 33s
+exit=1

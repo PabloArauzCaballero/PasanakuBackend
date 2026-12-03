@@ -1,0 +1,10 @@
+$ python3 -I scripts/catalogo_de_datos.py --escribir
+414 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+rc=0
+$ python3 scripts/generar_postman.py
+AVISO · operaciones sin @Permiso hallado en el codigo:
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+rc=0
+$ python3 scripts/generar_catalogo_operaciones.py
+rc=0

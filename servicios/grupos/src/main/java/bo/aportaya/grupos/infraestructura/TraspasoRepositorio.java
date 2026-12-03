@@ -79,13 +79,20 @@ public class TraspasoRepositorio {
      *
      * <p>La posicion en el calendario es del cupo, no de la persona: si se moviera,
      * traspasar seria una forma de adelantar el propio turno.
+     *
+     * <p>Precondicion en la escritura (regla 96.3.2, R11H9-02): el cupo cambia de manos solo si sigue siendo del
+     * saliente. Devuelve {@code false} sin tocar nada mas si no lo es.
      */
-    public void traspasar(
+    public boolean traspasar(
             DSLContext dsl, UUID cupoId, UUID entrante, UUID saliente, String motivo, OffsetDateTime ahora) {
-        dsl.update(CUPO)
+        int movidos = dsl.update(CUPO)
                 .set(CUPO.PARTICIPANTE_ID, entrante)
                 .where(CUPO.ID.eq(cupoId))
+                .and(CUPO.PARTICIPANTE_ID.eq(saliente))
                 .execute();
+        if (movidos == 0) {
+            return false;
+        }
 
         dsl.update(PARTICIPANTE)
                 .set(PARTICIPANTE.ESTADO, "RETIRADO")
@@ -98,6 +105,7 @@ public class TraspasoRepositorio {
                 .set(PARTICIPANTE.ESTADO, "ACTIVO")
                 .where(PARTICIPANTE.ID.eq(entrante))
                 .execute();
+        return true;
     }
 
     /**

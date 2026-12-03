@@ -61,7 +61,7 @@ public class ConsultarDetalleDelGrupo {
             Record sorteo = dsl.fetchOne(
                     """
                     SELECT id, estado FROM grupos.sorteo_turnos
-                     WHERE grupo_id = ? AND anulado_en IS NULL AND estado IN ('COMPROMETIDO', 'REVELADO')
+                     WHERE grupo_id = ? AND anulado_en IS NULL AND estado = 'REVELADO'
                      ORDER BY fecha_compromiso DESC LIMIT 1
                     """,
                     grupoId);
@@ -69,15 +69,6 @@ public class ConsultarDetalleDelGrupo {
             boolean soyOrganizador = Boolean.TRUE.equals(yo.get("es_organizador", Boolean.class));
             String estado = g.get("estado", String.class);
             UUID vigente = reglamento == null ? null : reglamento.get("id", UUID.class);
-            // Reglamento al achicar (2026-10-30): iniciar publica una version nueva y nadie la tiene aceptada al nacer.
-            // El sorteo espera a que la acepten todos los que ocupan un cupo del ciclo.
-            boolean todosAceptaron =
-                    vigente == null || LecturasDelDetalle.sinAceptarLaVigente(dsl, grupoId, vigente) == 0;
-            boolean puedeSortear = soyOrganizador
-                    && "CONFORMADO".equals(estado)
-                    && "SORTEO_ALEATORIO".equals(g.get("modalidad_turnos", String.class))
-                    && sorteo == null
-                    && todosAceptaron;
             // Tambien firma quien quedo ACTIVO sin cupo mientras el grupo recibe integrantes: firmar le da uno.
             boolean sinCupo = !LecturasDelDetalle.tieneCupo(dsl, yo.get("id", UUID.class));
             boolean debeFirmar = "ACEPTADO_PENDIENTE_FIRMA".equals(yo.get("estado", String.class))
@@ -103,7 +94,6 @@ public class ConsultarDetalleDelGrupo {
                     g.get("cupos_ocupados", Integer.class),
                     soyOrganizador,
                     debeFirmar,
-                    puedeSortear,
                     reglamento == null ? null : reglamento.get("contenido", String.class),
                     reglamento == null ? null : reglamento.get("hash_contenido", String.class),
                     sorteo == null ? null : sorteo.get("id", UUID.class),
@@ -116,7 +106,10 @@ public class ConsultarDetalleDelGrupo {
                     reglamento == null
                             ? null
                             : reglamento.get("version", Short.class).intValue(),
-                    pendienteDeAceptar);
+                    pendienteDeAceptar,
+                    // La foto se lee con el contexto de la SESION, no del proceso: la politica de fila de
+                    // calificacion_turno (R-GRP-21) solo deja ver la del titular. Es lo ultimo que se lee.
+                    datos.conContexto(ctx, sesion -> OrdenDeCobro.de(sesion, grupoId, yo.get("id", UUID.class))));
         });
     }
 
@@ -185,7 +178,6 @@ public class ConsultarDetalleDelGrupo {
             int cuposOcupados,
             boolean soyOrganizador,
             boolean debeFirmar,
-            boolean puedeSortear,
             String reglamentoTexto,
             String reglamentoHash,
             UUID sorteoId,
@@ -193,7 +185,8 @@ public class ConsultarDetalleDelGrupo {
             List<Integrante> integrantes,
             Inicio inicio,
             Integer reglamentoVersion,
-            boolean reglamentoPendienteDeAceptar) {
+            boolean reglamentoPendienteDeAceptar,
+            OrdenDeCobro ordenDeCobro) {
 
         /** Sin la version del reglamento ni su aceptacion pendiente: la forma de la ronda 1 del 2026-10-30. */
         @SuppressWarnings("checkstyle:ParameterNumber")
@@ -208,7 +201,6 @@ public class ConsultarDetalleDelGrupo {
                 int cuposOcupados,
                 boolean soyOrganizador,
                 boolean debeFirmar,
-                boolean puedeSortear,
                 String reglamentoTexto,
                 String reglamentoHash,
                 UUID sorteoId,
@@ -226,7 +218,6 @@ public class ConsultarDetalleDelGrupo {
                     cuposOcupados,
                     soyOrganizador,
                     debeFirmar,
-                    puedeSortear,
                     reglamentoTexto,
                     reglamentoHash,
                     sorteoId,
@@ -234,7 +225,8 @@ public class ConsultarDetalleDelGrupo {
                     integrantes,
                     inicio,
                     null,
-                    false);
+                    false,
+                    null);
         }
 
         /** Sin los datos del inicio: la forma de antes del 2026-10-30. */
@@ -250,7 +242,6 @@ public class ConsultarDetalleDelGrupo {
                 int cuposOcupados,
                 boolean soyOrganizador,
                 boolean debeFirmar,
-                boolean puedeSortear,
                 String reglamentoTexto,
                 String reglamentoHash,
                 UUID sorteoId,
@@ -267,7 +258,6 @@ public class ConsultarDetalleDelGrupo {
                     cuposOcupados,
                     soyOrganizador,
                     debeFirmar,
-                    puedeSortear,
                     reglamentoTexto,
                     reglamentoHash,
                     sorteoId,

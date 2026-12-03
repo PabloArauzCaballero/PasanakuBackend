@@ -7,10 +7,11 @@ import { Campo } from '@aportaya/ui/campo/campo'
 import { GrupoRadio, type OpcionDeRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
-import type { ErrorTraducido } from '../../../nucleo/errores'
 import { senalDeRed } from '../../../nucleo/senal-de-red'
 import { Sesion } from '../../../nucleo/sesion'
-import { crearAprobarRetiro, mensajeDeRechazoDeRetiro, MOTIVO_MAXIMO_RETIRO, type DesenlaceDeRetiro, type EntradaAprobacionRetiro, type SalidaAprobacionRetiro } from './dominio/cu11-aprobacion-de-retiro'
+import { FirmaAtada } from '../../sistemas/dominio/firma-atada'
+import { CampoDeFirma } from '../../sistemas/compartido/campo-de-firma'
+import { ataduraDeRetiro, crearAprobarRetiro, MOTIVO_MAXIMO_RETIRO, rechazoDeRetiro, type DesenlaceDeRetiro, type EntradaAprobacionRetiro, type SalidaAprobacionRetiro } from './dominio/cu11-aprobacion-de-retiro'
 import { BusquedaDeRetiro } from './dominio/cu11-retiros-en-revision'
 import { montoComoSeVe } from '../comun/como-se-ve'
 import { ResumenDeRetiro } from './resumen-de-retiro'
@@ -20,13 +21,11 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazado'
 
-/**
- * CU-11 · la segunda firma de un retiro (`aprobarRetiro`, permiso `RETIRO_APROBAR`).
- */
+/** CU-11 · la segunda firma de un retiro (`RETIRO_APROBAR`), con step-up v2 atado al desenlace, la orden y lo solicitado (B-59). */
 @Component({
   selector: 'ap-pantalla-de-aprobacion-de-retiro',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, Campo, DialogoDeConfirmacion, GrupoRadio, ResumenDeRetiro],
+  imports: [Alerta, Boton, CabeceraDePagina, Campo, CampoDeFirma, DialogoDeConfirmacion, GrupoRadio, ResumenDeRetiro],
   template: `
     <section class="pantalla" aria-labelledby="titulo-retiro">
       <ap-cabecera-de-pagina id="titulo-retiro" eyebrow="Operación" [titulo]="t.titulo" [descripcion]="t.proposito">
@@ -64,8 +63,8 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
         }
 
         <form (submit)="$event.preventDefault(); revisar()" novalidate>
-          <ap-campo [etiqueta]="t.ordenEtiqueta" [ayuda]="t.ordenAyuda" [error]="errorOrden()" [deshabilitado]="bloqueado() || !!ordenId()" [(valor)]="ordenEscrita" />
-          <fieldset class="bloque" [disabled]="bloqueado()">
+          <ap-campo [etiqueta]="t.ordenEtiqueta" [ayuda]="t.ordenAyuda" [error]="errorOrden()" [deshabilitado]="bloqueado() || !!ordenId() || firma.conEvidencia()" [(valor)]="ordenEscrita" />
+          <fieldset class="bloque" [disabled]="bloqueado() || firma.conEvidencia()">
             <ap-grupo-radio [etiqueta]="t.desenlaceEtiqueta" [opciones]="opciones" [(elegido)]="desenlace" />
           </fieldset>
           @if (errorDesenlace()) {
@@ -76,7 +75,8 @@ type Envio = 'inactivo' | 'enviando' | 'confirmado' | 'sinConfirmar' | 'rechazad
           } @else if (desenlace() === 'RECHAZADA') {
             <p class="advertencia">{{ t.advertenciaRechazar }}</p>
           }
-          <ap-campo [etiqueta]="t.motivoEtiqueta" [ayuda]="t.motivoAyuda" [error]="errorMotivo()" [deshabilitado]="bloqueado()" [(valor)]="motivo" />
+          <ap-campo [etiqueta]="t.motivoEtiqueta" [ayuda]="t.motivoAyuda" [error]="errorMotivo()" [deshabilitado]="bloqueado() || firma.conEvidencia()" [(valor)]="motivo" />
+          <ap-campo-de-firma [firma]="firma" [etiqueta]="t.stepUp.etiqueta" [ayuda]="t.stepUp.ayuda" [deshabilitado]="bloqueado()" />
           <div class="acciones">
             @if (propia()) { <p class="advertencia" role="status">{{ t.bandeja.propia }}</p> }
             <ap-boton variante="primario" tipo="submit" icono="enviar" [cargando]="envio() === 'enviando'" [deshabilitado]="bloqueado() || propia()">
@@ -121,6 +121,7 @@ export class PantallaDeAprobacionDeRetiro {
   protected readonly errorOrden = signal('')
   protected readonly errorDesenlace = signal('')
   protected readonly errorMotivo = signal('')
+  protected readonly firma = new FirmaAtada()
   protected readonly envio = signal<Envio>('inactivo')
   protected readonly avisoDelServidor = signal('')
   protected readonly resultado = signal<SalidaAprobacionRetiro | null>(null)
@@ -153,21 +154,22 @@ export class PantallaDeAprobacionDeRetiro {
   }
 
   protected enviar(): void {
-    if (this.bloqueado() || !this.validar()) return
+    const retiro = this.resumen()
+    if (this.bloqueado() || !this.validar() || !retiro) return
     const orden = this.ordenEscrita().trim().toLowerCase()
     const desenlace = this.desenlace() as DesenlaceDeRetiro
     const motivo = this.motivo().trim()
-    // Sin `motivo` vacío: el contrato lo admite ausente y el servidor rechaza campos que no declara.
-    const entrada: EntradaAprobacionRetiro = motivo ? { desenlace, motivo } : { desenlace }
     this.envio.set('enviando')
     this.avisoDelServidor.set('')
-    this.aprobar(orden, entrada).subscribe({
+    const entrada = (evidenciaMfa: string): EntradaAprobacionRetiro => (motivo ? { desenlace, motivo, evidenciaMfa } : { desenlace, evidenciaMfa }) // sin `motivo` vacío: el servidor rechaza campos que no declara
+    this.firma.firmar(ataduraDeRetiro(retiro, desenlace), (evidencia) => this.aprobar(orden, entrada(evidencia))).subscribe({
       next: (r) => {
+        this.firma.confirmada()
         this.resultado.set(r)
         this.envio.set('confirmado')
         this.confirmando.set(false)
       },
-      error: (e: ErrorTraducido) => this.alFallar(e),
+      error: (e: unknown) => this.alFallar(e),
     })
   }
 
@@ -175,19 +177,16 @@ export class PantallaDeAprobacionDeRetiro {
     this.errorOrden.set(UUID.test(this.ordenEscrita().trim()) ? '' : this.t.ordenError)
     this.errorDesenlace.set(this.desenlace() ? '' : this.t.desenlaceRequerido)
     this.errorMotivo.set(this.motivo().trim().length > MOTIVO_MAXIMO_RETIRO ? this.t.motivoLargo : '')
-    return !this.errorOrden() && !this.errorDesenlace() && !this.errorMotivo()
+    const codigoOk = this.firma.validar(this.t.stepUp.requerido)
+    return !this.errorOrden() && !this.errorDesenlace() && !this.errorMotivo() && codigoOk
   }
 
-  /** Sin respuesta NO es «no pasó»: pudo registrarse. Todo lo escrito se conserva. */
-  private alFallar(e: ErrorTraducido): void {
+  /** Sin respuesta NO es «no pasó»: pudo registrarse. Todo lo escrito se conserva (`FirmaAtada.fallo`). */
+  private alFallar(e: unknown): void {
     this.confirmando.set(false)
-    const estado = e.estado ?? 0
-    if (e.sinConexion || e.tiempoAgotado || estado === 0 || estado >= 500) {
-      this.envio.set('sinConfirmar')
-      return
-    }
-    this.envio.set('rechazado')
-    this.avisoDelServidor.set(mensajeDeRechazoDeRetiro(e))
+    const d = this.firma.fallo(e, rechazoDeRetiro, this.t.stepUp.ataduraLocal)
+    this.envio.set(d.tipo)
+    if (d.aviso) this.avisoDelServidor.set(d.aviso)
   }
 
   protected otra(): void {
@@ -196,5 +195,6 @@ export class PantallaDeAprobacionDeRetiro {
     this.ordenEscrita.set('')
     this.desenlace.set(null)
     this.motivo.set('')
+    this.firma.limpiar()
   }
 }

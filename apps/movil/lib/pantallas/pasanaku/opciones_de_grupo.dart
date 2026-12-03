@@ -8,18 +8,3 @@ const periodicidades = {
   'MENSUAL': (nombre: 'Mensual', alAno: '12 al año'),
   'BIMENSUAL': (nombre: 'Bimensual', alAno: '6 al año'),
 };
-
-const modalidades = {
-  'SORTEO_ALEATORIO': (
-    nombre: 'Sorteo al azar',
-    detalle: 'El orden sale de un sorteo que el grupo puede comprobar',
-  ),
-  'ORDEN_DE_INGRESO': (
-    nombre: 'Orden de ingreso',
-    detalle: 'Cobra primero quien entró primero',
-  ),
-  'ACUERDO_MANUAL': (
-    nombre: 'Lo acuerda el grupo',
-    detalle: 'Ustedes fijan el orden entre todos',
-  ),
-};

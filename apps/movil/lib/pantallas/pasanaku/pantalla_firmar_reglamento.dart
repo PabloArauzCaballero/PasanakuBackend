@@ -47,10 +47,7 @@ class _PantallaFirmarReglamentoState
       _error = null;
     });
     try {
-      final completo = await ref.read(firmarReglamentoProvider)(
-        widget.grupoId,
-        hash,
-      );
+      await ref.read(firmarReglamentoProvider)(widget.grupoId, hash);
       ref.invalidate(detalleDelGrupoProvider(widget.grupoId));
       // «Tus pasanakus» y «Mis grupos» muestran «Falta firmar»: también cambian.
       ref.invalidate(misGruposProvider);
@@ -59,8 +56,6 @@ class _PantallaFirmarReglamentoState
         context,
         versionNueva
             ? TextosDeRefirmaYEtapa.firmadaNueva
-            : completo
-            ? TextosDetalleDelGrupo.firmadoYCompleto
             : TextosDetalleDelGrupo.firmado,
       );
       if (context.canPop()) context.pop();
