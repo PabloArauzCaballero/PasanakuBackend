@@ -182,6 +182,8 @@ jobs:
           for config in kong.yml kong.test.yml kong.desplegado.yml; do
             docker run --rm -v "$PWD/despliegue/kong:/k:ro" -e KONG_DATABASE=off kong:3.9.1 kong config parse "/k/$config"
           done
+          # H3.S2.M6: la imagen de produccion se construye con su artefacto y se verifica por dentro (falla cerrado).
+          despliegue/kong/construir_produccion.sh ci
 
       # `verificar_pruebas_web.py` lee los contratos con PyYAML, que el runner no trae:
       # el paso moria con ModuleNotFoundError antes de verificar nada. El workflow de la
