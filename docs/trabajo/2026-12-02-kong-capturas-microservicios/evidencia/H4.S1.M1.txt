@@ -1,4 +1,5 @@
-# H4.S1.M1 — evidencia (lote C). Generado 2026-12-03T02:05:12Z sobre 57363e0fa (rama claude/kong-c-inventario)
+# H4.S1.M1 — evidencia (lote C). Generado 2026-12-03T04:40:03Z sobre 7f88d14eb (rama claude/kong-c-inventario)
+# Clon superficial: true (la historia empieza en 2026-07-20; no es el primer commit del repo)
 $ python3 -I docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S1.M1-recolector.py
 == 1. CONTEO DE TABLAS: modelo (+infra inyectada) vs sql/ ==
 esquema              modelo infra esperado   sql
@@ -11,7 +12,7 @@ entregas                 16     4       20    20
 erp                      18     3       21    21
 garantia                 39     4       43    43
 grupos                   26     3       29    29
-identidad                36     3       39    40
+identidad                36     4       40    40
 inversiones              14     3       17    17
 notificaciones           16     3       19    19
 nucleo_financiero        31     3       34    34
@@ -19,11 +20,12 @@ organizador              13     3       16    16
 publicidad               14     3       17    17
 tarifas                  28     4       32    32
 transparencia            18     3       21    21
-TOTAL                   363    49      412   413
-diferencias:
-  SOLO EN SQL    identidad.borrador_onboarding  (sql/15_infra/borradores.sql:5)
+TOTAL                   363    50      413   413
+diferencias: ninguna
+
 tablas de dominio en los .puml: 363 (15 modulos)
 particiones excluidas del conteo (4): comun.bitacora_evento_desborde (sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql:34); comun.bitacora_evento_ (sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql:42); comun.registro_acceso_datos_desborde (sql/10_tablas/09_auditoria_reportes/registro_acceso_datos.sql:23); comun.registro_acceso_datos_ (sql/10_tablas/09_auditoria_reportes/registro_acceso_datos.sql:31)
+infra emitida por el generador fuera de modelo.INFRA_* (1): identidad.borrador_onboarding (scripts/generar_ddl.py:1295 escribir_infra_borradores)
 
 == 2. POR SERVICIO ==
 
@@ -897,52 +899,52 @@ consumidos sin productor encontrado: ['aportes.periodo_recaudado', 'entregas.der
 == 2b. USO DE TABLAS EN CODIGO main (name("esquema", "tabla") de jOOQ y SQL literal) ==
 aportes: tablas de dominio 20 · usadas en main 12 · sin uso 8
   sin uso: ['comprobante_manual', 'constancia_pago', 'enlace_pago_rapido', 'extracto_bancario', 'intento_pago', 'orden_cobro', 'plan_regularizacion', 'qr_cobro']
-  REFERENCIA A OTRO ESQUEMA catalogo.dia_no_habil: ['servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/FeriadosRepositorio.java:29', 'servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/FeriadosRepositorio.java:44']
-  REFERENCIA A OTRO ESQUEMA comun.bitacora_evento: ['servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/AuditoriaRepositorio.java:44']
+  [aportes] REFERENCIA A OTRO ESQUEMA catalogo.dia_no_habil: ['servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/FeriadosRepositorio.java:29', 'servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/FeriadosRepositorio.java:44']
+  [aportes] REFERENCIA A OTRO ESQUEMA comun.bitacora_evento: ['servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/AuditoriaRepositorio.java:44']
 auditoria: tablas de dominio 19 · usadas en main 12 · sin uso 7
   sin uso: ['alerta_cumplimiento', 'coincidencia_lista', 'lista_restrictiva_externa', 'programacion_reporte', 'regla_cumplimiento', 'reporte_operacion_sospechosa', 'ticket_soporte']
-  REFERENCIA A OTRO ESQUEMA comun.bitacora_evento: ['servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/BitacoraRepositorio.java:110', 'servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/BitacoraRepositorio.java:141', 'servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/BitacoraRepositorio.java:175'] ...
-  REFERENCIA A OTRO ESQUEMA comun.registro_acceso_datos: ['servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/ReporteRepositorio.java:28']
+  [auditoria] REFERENCIA A OTRO ESQUEMA comun.bitacora_evento: ['servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/BitacoraRepositorio.java:110', 'servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/BitacoraRepositorio.java:141', 'servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/BitacoraRepositorio.java:175'] ...
+  [auditoria] REFERENCIA A OTRO ESQUEMA comun.registro_acceso_datos: ['servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/ReporteRepositorio.java:28']
 cumplimiento: tablas de dominio 45 · usadas en main 35 · sin uso 10
   sin uso: ['contrato_tercero', 'control_interno', 'documento_publicado', 'evaluacion_tercero', 'expediente_cliente', 'factor_riesgo_evaluado', 'matriz_riesgo_lft', 'observacion_regulatoria', 'politica_interna', 'prueba_control']
-  REFERENCIA A OTRO ESQUEMA catalogo.licencia_regulatoria: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LicenciaRepositorio.java:37']
-  REFERENCIA A OTRO ESQUEMA catalogo.limite_operativo_billetera: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:30', 'servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:82']
-  REFERENCIA A OTRO ESQUEMA catalogo.tarifario: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/ContratoRepositorio.java:115']
-  REFERENCIA A OTRO ESQUEMA catalogo.umbral_reporte_uif: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/OperacionRelevanteRepositorio.java:36']
-  REFERENCIA A OTRO ESQUEMA nucleo_financiero.consumo_limite: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:84']
-  REFERENCIA A OTRO ESQUEMA nucleo_financiero.cuenta_billetera: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:116']
+  [cumplimiento] REFERENCIA A OTRO ESQUEMA catalogo.licencia_regulatoria: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LicenciaRepositorio.java:37']
+  [cumplimiento] REFERENCIA A OTRO ESQUEMA catalogo.limite_operativo_billetera: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:30', 'servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:82']
+  [cumplimiento] REFERENCIA A OTRO ESQUEMA catalogo.tarifario: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/ContratoRepositorio.java:115']
+  [cumplimiento] REFERENCIA A OTRO ESQUEMA catalogo.umbral_reporte_uif: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/OperacionRelevanteRepositorio.java:36']
+  [cumplimiento] REFERENCIA A OTRO ESQUEMA nucleo_financiero.consumo_limite: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:84']
+  [cumplimiento] REFERENCIA A OTRO ESQUEMA nucleo_financiero.cuenta_billetera: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:116']
 entregas: tablas de dominio 16 · usadas en main 10 · sin uso 6
   sin uso: ['confirmacion_recepcion', 'deduccion_entrega', 'oferta_turno', 'puja_subasta', 'regla_entrega', 'subasta_cupo']
 erp: tablas de dominio 18 · usadas en main 17 · sin uso 1
   sin uso: ['asiento_plantilla']
-  REFERENCIA A OTRO ESQUEMA nucleo_financiero.asiento_contable: ['servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PeriodoRepositorio.java:162', 'servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:134']
-  REFERENCIA A OTRO ESQUEMA nucleo_financiero.cuenta_contable: ['servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:136', 'servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:193']
-  REFERENCIA A OTRO ESQUEMA nucleo_financiero.movimiento_contable: ['servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PeriodoRepositorio.java:163', 'servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:135']
+  [erp] REFERENCIA A OTRO ESQUEMA nucleo_financiero.asiento_contable: ['servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PeriodoRepositorio.java:162', 'servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:134']
+  [erp] REFERENCIA A OTRO ESQUEMA nucleo_financiero.cuenta_contable: ['servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:136', 'servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:193']
+  [erp] REFERENCIA A OTRO ESQUEMA nucleo_financiero.movimiento_contable: ['servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PeriodoRepositorio.java:163', 'servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:135']
 garantia: tablas de dominio 39 · usadas en main 13 · sin uso 26
   sin uso: ['accion_cobranza', 'acuerdo_quita', 'alerta_temprana', 'apelacion_sancion', 'aval_participante', 'candidato_reemplazo', 'capacidad_respaldo', 'castigo_deuda', 'cobertura_respaldo', 'cobertura_respaldo_linea', 'ejecucion_aval', 'estrategia_cobranza', 'gestion_cobranza', 'historial_incumplimiento_usuario', 'liquidacion_participante', 'matriz_sancion', 'movimiento_reserva', 'plan_contingencia', 'politica_cobertura', 'politica_sancion', 'promesa_pago', 'recuperacion_respaldo', 'reserva_respaldo', 'sancion', 'score_riesgo_incumplimiento', 'subrogacion']
 grupos: tablas de dominio 26 · usadas en main 19 · sin uso 7
   sin uso: ['criterio_emparejamiento', 'postulacion_emparejamiento', 'propuesta_grupo', 'propuesta_postulacion', 'solicitud_permuta', 'solicitud_retiro', 'voto_participante']
-  REFERENCIA A OTRO ESQUEMA catalogo.dia_no_habil: ['servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioRepositorio.java:27', 'servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioRepositorio.java:56']
+  [grupos] REFERENCIA A OTRO ESQUEMA catalogo.dia_no_habil: ['servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioRepositorio.java:27', 'servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioRepositorio.java:56']
 identidad: tablas de dominio 36 · usadas en main 16 · sin uso 20
   sin uso: ['apelacion_medida_cuenta', 'bloqueo_cuenta', 'consentimiento', 'credencial_acceso', 'direccion_usuario', 'dispositivo', 'evidencia_medida_cuenta', 'expediente_medida_cuenta', 'historial_credencial', 'historial_estado_medida_cuenta', 'intento_autenticacion', 'perfil_financiero', 'permiso', 'politica_medida_cuenta', 'preferencia_notificacion', 'referencia_personal', 'reputacion_usuario', 'restriccion_usuario', 'rol_permiso', 'solicitud_baja']
-  REFERENCIA A OTRO ESQUEMA catalogo.dia_no_habil: ['servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/LecturasDeMedidasRepositorio.java:218']
-  REFERENCIA A OTRO ESQUEMA comun.registro_acceso_datos: ['servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ParticipantesRepositorio.java:91']
+  [identidad] REFERENCIA A OTRO ESQUEMA catalogo.dia_no_habil: ['servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/LecturasDeMedidasRepositorio.java:218']
+  [identidad] REFERENCIA A OTRO ESQUEMA comun.registro_acceso_datos: ['servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ParticipantesRepositorio.java:91']
 inversiones: tablas de dominio 14 · usadas en main 3 · sin uso 11
   sin uso: ['comision_exito', 'comprobante_inversion', 'conciliacion_interes', 'consentimiento_inversion', 'corrida_trabajo', 'devengo_dpf', 'distribucion_interes', 'instruccion_libro', 'orden_inversion', 'rescate_inversion', 'valor_cuota']
 notificaciones: tablas de dominio 16 · usadas en main 14 · sin uso 2
   sin uso: ['aviso_interno', 'enlace_pago_notificado']
 nucleo-financiero: tablas de dominio 31 · usadas en main 27 · sin uso 4
   sin uso: ['estado_cuenta_billetera', 'evaluacion_antifraude', 'movimiento_custodia', 'regla_antifraude']
-  REFERENCIA A OTRO ESQUEMA catalogo.limite_operativo_billetera: ['servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/LimiteRepositorio.java:35']
+  [nucleo-financiero] REFERENCIA A OTRO ESQUEMA catalogo.limite_operativo_billetera: ['servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/LimiteRepositorio.java:35']
 organizador: tablas de dominio 13 · usadas en main 13 · sin uso 0
   sin uso: []
 publicidad: tablas de dominio 14 · usadas en main 8 · sin uso 6
   sin uso: ['conversion_anuncio', 'espacio_publicitario', 'factura_publicidad', 'revision_creativa', 'segmento_audiencia', 'socio_comercial']
-  REFERENCIA A OTRO ESQUEMA organizador.organizador: ['servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU110AltaDeAnunciante.java:177', 'servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/CreativaRepositorio.java:94']
+  [publicidad] REFERENCIA A OTRO ESQUEMA organizador.organizador: ['servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU110AltaDeAnunciante.java:177', 'servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/CreativaRepositorio.java:94']
 tarifas: tablas de dominio 28 · usadas en main 20 · sin uso 8
   sin uso: ['aplicacion_promocion', 'asignacion_tarifario', 'campana_promocional', 'exencion_comision', 'lote_envio_sin', 'parametro_congelado_grupo', 'parametro_financiero', 'version_parametro']
-  REFERENCIA A OTRO ESQUEMA catalogo.impuesto: ['servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/TarifarioRepositorio.java:139']
-  REFERENCIA A OTRO ESQUEMA catalogo.tarifario: ['servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU34PublicarTarifario.java:177', 'servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/CambioTarifarioRepositorio.java:31', 'servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/CambioTarifarioRepositorio.java:46'] ...
+  [tarifas] REFERENCIA A OTRO ESQUEMA catalogo.impuesto: ['servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/TarifarioRepositorio.java:139']
+  [tarifas] REFERENCIA A OTRO ESQUEMA catalogo.tarifario: ['servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU34PublicarTarifario.java:177', 'servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/CambioTarifarioRepositorio.java:31', 'servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/CambioTarifarioRepositorio.java:46'] ...
 transparencia: tablas de dominio 18 · usadas en main 18 · sin uso 0
   sin uso: []
 
@@ -950,131 +952,67 @@ transparencia: tablas de dominio 18 · usadas en main 18 · sin uso 0
 catalogo ['dia_no_habil', 'impuesto', 'licencia_regulatoria', 'limite_operativo_billetera', 'tarifario', 'tipo_cambio', 'umbral_operativo', 'umbral_reporte_uif']
 comun ['bitacora_evento', 'registro_acceso_datos']
 escritor de catalogo (scripts/modelo.py CATALOGO_ESCRITOR): {'umbral_reporte_uif': 'cumplimiento', 'umbral_operativo': 'cumplimiento', 'limite_operativo_billetera': 'cumplimiento', 'licencia_regulatoria': 'cumplimiento', 'tarifario': 'tarifas', 'impuesto': 'tarifas'}
-exit=1  (1 = hay diferencia modelo vs sql/: identidad.borrador_onboarding, listada arriba)
+exit=0  (0 = modelo + infraestructura == sql/, sin diferencias)
 
-# Mismo recolector sobre origin/claude/nice-mayer-29szbv (0709782d3) — solo el diff de identidades (sin ruta:línea)
-> aportes |  GET    /aportes/obligaciones/{obligacionId}  [consultarMiObligacion]
-> aportes |  GET    /aportes/participantes/{participanteId}/obligaciones-abiertas  [listarMisObligacionesAbiertas]
-> aportes |  GET    /aportes/periodos/{periodoId}/cuotas  [consultarCuotasDelPeriodo]
-> aportes |  ['grupos.periodo_abierto']
-> aportes |  ['nucleo_financiero.transaccion_reversada']
-> aportes |  aportaya.aportes.aporte_revertido
-> aportes |  aportaya.aportes.reversas
-> grupos |  CuotasDelPeriodoPorHttp.java -> ['aportes'] rutas ['/aportes/periodos/', '/cuotas']
-> grupos |  aportaya.grupos.periodo_abierto
-> identidad |  aportaya.identidad.usuario_interno_step_up_emitido
-> notificaciones |  []
-> notificaciones |  aportaya.notificaciones.aviso_de_acceso
-< transparencia |  REFERENCIA A OTRO ESQUEMA catalogo.dia_no_habil: ['servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/FeriadosRepositorio.java:29', 'servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/FeriadosRepositorio.java:44']
-< transparencia |  REFERENCIA A OTRO ESQUEMA catalogo.dia_no_habil: ['servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioRepositorio.java:27', 'servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioRepositorio.java:56']
-< transparencia |  REFERENCIA A OTRO ESQUEMA catalogo.dia_no_habil: ['servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/LecturasDeMedidasRepositorio.java:218']
-< transparencia |  REFERENCIA A OTRO ESQUEMA catalogo.impuesto: ['servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/TarifarioRepositorio.java:139']
-< transparencia |  REFERENCIA A OTRO ESQUEMA catalogo.licencia_regulatoria: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LicenciaRepositorio.java:37']
-< transparencia |  REFERENCIA A OTRO ESQUEMA catalogo.limite_operativo_billetera: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:30', 'servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:82']
-< transparencia |  REFERENCIA A OTRO ESQUEMA catalogo.limite_operativo_billetera: ['servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/LimiteRepositorio.java:35']
-< transparencia |  REFERENCIA A OTRO ESQUEMA catalogo.tarifario: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/ContratoRepositorio.java:115']
-< transparencia |  REFERENCIA A OTRO ESQUEMA catalogo.tarifario: ['servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU34PublicarTarifario.java:177', 'servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/CambioTarifarioRepositorio.java:31', 'servicios/tarifas/src/main/java/bo/aportaya/tarifas/infraestructura/CambioTarifarioRepositorio.java:46'] ...
-< transparencia |  REFERENCIA A OTRO ESQUEMA catalogo.umbral_reporte_uif: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/OperacionRelevanteRepositorio.java:36']
-< transparencia |  REFERENCIA A OTRO ESQUEMA comun.bitacora_evento: ['servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/AuditoriaRepositorio.java:44']
-< transparencia |  REFERENCIA A OTRO ESQUEMA comun.bitacora_evento: ['servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/BitacoraRepositorio.java:110', 'servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/BitacoraRepositorio.java:141', 'servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/BitacoraRepositorio.java:175'] ...
-< transparencia |  REFERENCIA A OTRO ESQUEMA comun.registro_acceso_datos: ['servicios/auditoria/src/main/java/bo/aportaya/auditoria/infraestructura/ReporteRepositorio.java:28']
-< transparencia |  REFERENCIA A OTRO ESQUEMA comun.registro_acceso_datos: ['servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/ParticipantesRepositorio.java:91']
-< transparencia |  REFERENCIA A OTRO ESQUEMA nucleo_financiero.asiento_contable: ['servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PeriodoRepositorio.java:162', 'servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:134']
-< transparencia |  REFERENCIA A OTRO ESQUEMA nucleo_financiero.consumo_limite: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:84']
-< transparencia |  REFERENCIA A OTRO ESQUEMA nucleo_financiero.cuenta_billetera: ['servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:116']
-< transparencia |  REFERENCIA A OTRO ESQUEMA nucleo_financiero.cuenta_contable: ['servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:136', 'servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:193']
-< transparencia |  REFERENCIA A OTRO ESQUEMA nucleo_financiero.movimiento_contable: ['servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PeriodoRepositorio.java:163', 'servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:135']
-< transparencia |  REFERENCIA A OTRO ESQUEMA organizador.organizador: ['servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU110AltaDeAnunciante.java:177', 'servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/CreativaRepositorio.java:94']
-< transparencia |  sin uso: ['accion_cobranza', 'acuerdo_quita', 'alerta_temprana', 'apelacion_sancion', 'aval_participante', 'candidato_reemplazo', 'capacidad_respaldo', 'castigo_deuda', 'cobertura_respaldo', 'cobertura_respaldo_linea', 'ejecucion_aval', 'estrategia_cobranza', 'gestion_cobranza', 'historial_incumplimiento_usuario', 'liquidacion_participante', 'matriz_sancion', 'movimiento_reserva', 'plan_contingencia', 'politica_cobertura', 'politica_sancion', 'promesa_pago', 'recuperacion_respaldo', 'reserva_respaldo', 'sancion', 'score_riesgo_incumplimiento', 'subrogacion']
-< transparencia |  sin uso: ['alerta_cumplimiento', 'coincidencia_lista', 'lista_restrictiva_externa', 'programacion_reporte', 'regla_cumplimiento', 'reporte_operacion_sospechosa', 'ticket_soporte']
-< transparencia |  sin uso: ['apelacion_medida_cuenta', 'bloqueo_cuenta', 'consentimiento', 'credencial_acceso', 'direccion_usuario', 'dispositivo', 'evidencia_medida_cuenta', 'expediente_medida_cuenta', 'historial_credencial', 'historial_estado_medida_cuenta', 'intento_autenticacion', 'perfil_financiero', 'permiso', 'politica_medida_cuenta', 'preferencia_notificacion', 'referencia_personal', 'reputacion_usuario', 'restriccion_usuario', 'rol_permiso', 'solicitud_baja']
-< transparencia |  sin uso: ['aplicacion_promocion', 'asignacion_tarifario', 'campana_promocional', 'exencion_comision', 'lote_envio_sin', 'parametro_congelado_grupo', 'parametro_financiero', 'version_parametro']
-< transparencia |  sin uso: ['asiento_plantilla']
-< transparencia |  sin uso: ['aviso_interno', 'enlace_pago_notificado']
-< transparencia |  sin uso: ['comision_exito', 'comprobante_inversion', 'conciliacion_interes', 'consentimiento_inversion', 'corrida_trabajo', 'devengo_dpf', 'distribucion_interes', 'instruccion_libro', 'orden_inversion', 'rescate_inversion', 'valor_cuota']
-< transparencia |  sin uso: ['comprobante_manual', 'constancia_pago', 'enlace_pago_rapido', 'extracto_bancario', 'intento_pago', 'orden_cobro', 'plan_regularizacion', 'qr_cobro']
-< transparencia |  sin uso: ['confirmacion_recepcion', 'deduccion_entrega', 'oferta_turno', 'puja_subasta', 'regla_entrega', 'subasta_cupo']
-< transparencia |  sin uso: ['contrato_tercero', 'control_interno', 'documento_publicado', 'evaluacion_tercero', 'expediente_cliente', 'factor_riesgo_evaluado', 'matriz_riesgo_lft', 'observacion_regulatoria', 'politica_interna', 'prueba_control']
-< transparencia |  sin uso: ['conversion_anuncio', 'espacio_publicitario', 'factura_publicidad', 'revision_creativa', 'segmento_audiencia', 'socio_comercial']
-< transparencia |  sin uso: ['criterio_emparejamiento', 'postulacion_emparejamiento', 'propuesta_grupo', 'propuesta_postulacion', 'solicitud_permuta', 'solicitud_retiro', 'voto_participante']
-< transparencia |  sin uso: ['estado_cuenta_billetera', 'evaluacion_antifraude', 'movimiento_custodia', 'regla_antifraude']
-< transparencia |  sin uso: []
-MVP openapi: servicios/aportes/src/main/resources/openapi/aportes.yaml version 1.2.0 · operaciones: 20
-MVP openapi: servicios/auditoria/src/main/resources/openapi/auditoria.yaml version 1.0.0 · operaciones: 22
-MVP openapi: servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml version 1.0.0 · operaciones: 29
-MVP openapi: servicios/entregas/src/main/resources/openapi/entregas.yaml version 2.2.0 · operaciones: 21
-MVP openapi: servicios/erp/src/main/resources/openapi/erp.yaml version 1.0.0 · operaciones: 24
-MVP openapi: servicios/garantia/src/main/resources/openapi/garantia.yaml version 1.3.1 · operaciones: 20
-MVP openapi: servicios/grupos/src/main/resources/openapi/grupos.yaml version 1.1.0 · operaciones: 44
-MVP openapi: servicios/identidad/src/main/resources/openapi/identidad.yaml version 1.2.0 · operaciones: 75
-MVP openapi: servicios/inversiones/src/main/resources/openapi/inversiones.yaml version 1.0.0 · operaciones: 20
-MVP openapi: servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml version 1.0.0 · operaciones: 11
-MVP openapi: servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml version 1.6.0 · operaciones: 32
-MVP openapi: servicios/organizador/src/main/resources/openapi/organizador.yaml version 1.0.0 · operaciones: 25
-MVP openapi: servicios/publicidad/src/main/resources/openapi/publicidad.yaml version 1.0.0 · operaciones: 17
-MVP openapi: servicios/tarifas/src/main/resources/openapi/tarifas.yaml version 1.0.0 · operaciones: 18
-MVP openapi: servicios/transparencia/src/main/resources/openapi/transparencia.yaml version 1.0.0 · operaciones: 21
+# Mismo recolector sobre origin/claude/nice-mayer-29szbv (85c3d8e1f) — solo el diff, rotulado por el servicio de la seccion (sin ruta:linea)
+< (resumen) | infra emitida por el generador fuera de modelo.INFRA_* (1): identidad.borrador_onboarding (scripts/generar_ddl.py:1295 escribir_infra_borradores)
+> (resumen) | infra emitida por el generador fuera de modelo.INFRA_* (1): identidad.borrador_onboarding (scripts/generar_ddl.py:1368 escribir_infra_borradores)
+< aportes | openapi: servicios/aportes/src/main/resources/openapi/aportes.yaml version 1.1.0 · operaciones: 17
+> aportes | openapi: servicios/aportes/src/main/resources/openapi/aportes.yaml version 1.2.0 · operaciones: 20
+> aportes |   GET    /aportes/obligaciones/{obligacionId}  [consultarMiObligacion]
+> aportes |   GET    /aportes/participantes/{participanteId}/obligaciones-abiertas  [listarMisObligacionesAbiertas]
+> aportes |   GET    /aportes/periodos/{periodoId}/cuotas  [consultarCuotasDelPeriodo]
+< aportes | eventos producidos (10):
+> aportes | eventos producidos (12):
+> aportes |   aportaya.aportes.aporte_revertido
+< aportes | consumidores (2):
+> aportes |   aportaya.aportes.reversas
+> aportes | consumidores (4):
+> aportes |   ['grupos.periodo_abierto']
+> aportes |   ['nucleo_financiero.transaccion_reversada']
+< garantia | openapi: servicios/garantia/src/main/resources/openapi/garantia.yaml version 1.3.0 · operaciones: 20
+> garantia | openapi: servicios/garantia/src/main/resources/openapi/garantia.yaml version 1.3.1 · operaciones: 20
+< grupos | openapi: servicios/grupos/src/main/resources/openapi/grupos.yaml version 1.0.0 · operaciones: 44
+> grupos | openapi: servicios/grupos/src/main/resources/openapi/grupos.yaml version 1.1.0 · operaciones: 44
+< grupos | eventos producidos (24):
+> grupos | eventos producidos (25):
+> grupos |   aportaya.grupos.periodo_abierto
+< grupos | clientes http salientes (5):
+> grupos | clientes http salientes (6):
+> grupos |   CuotasDelPeriodoPorHttp.java -> ['aportes'] rutas ['/aportes/periodos/', '/cuotas']
+< identidad | openapi: servicios/identidad/src/main/resources/openapi/identidad.yaml version 1.0.0 · operaciones: 75
+> identidad | openapi: servicios/identidad/src/main/resources/openapi/identidad.yaml version 1.2.0 · operaciones: 75
+< identidad | eventos producidos (43):
+> identidad | eventos producidos (44):
+> identidad |   aportaya.identidad.usuario_interno_step_up_emitido
+< notificaciones | eventos producidos (9):
+> notificaciones | eventos producidos (10):
+> notificaciones |   aportaya.notificaciones.aviso_de_acceso
+< notificaciones | consumidores (0):
+> notificaciones | consumidores (1):
+> notificaciones |   []
+< nucleo-financiero | openapi: servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml version 1.5.0 · operaciones: 32
+> nucleo-financiero | openapi: servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml version 1.6.0 · operaciones: 32
+< (resumen) | operaciones OpenAPI en total: 396
+> (resumen) | operaciones OpenAPI en total: 399
+< (resumen) | tipos de evento producidos: 276 · con al menos un consumidor en servicios/: 46
+> (resumen) | tipos de evento producidos: 281 · con al menos un consumidor en servicios/: 48
+exit MVP=0
 
 # Productores buscados para los consumidores huérfanos
-$ grep -rn 'periodo_recaudado\|derecho_cedido' servicios/aportes/src/main servicios/entregas/src/main
+$ grep -rn 'periodo_recaudado\|derecho_cedido' servicios/*/src/main
 servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/ConsumidorDePeriodoRecaudadoKafka.java:15: * El borde con Kafka de {@link EntregaAutomatica}: escucha {@code aportes.periodo_recaudado}
 servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/ConsumidorDePeriodoRecaudadoKafka.java:40:            topics = "aportaya.aportes.periodo_recaudado",
 servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/EntregaAutomatica.java:19: * ({@code aportes.periodo_recaudado}). Nadie tiene que pedir la entrega a mano.
 servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/EntregaAutomatica.java:57:    /** Lo que trae {@code aportes.periodo_recaudado}: identificadores y motivo, sin importes. */
 servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/PasosDeEntregaAutomatica.java:25:    /** Quien consume {@code aportes.periodo_recaudado}, para la marca de eventos ya procesados. */
 servicios/entregas/src/main/resources/application.yml:57:  # F3.L2.M01: entrega automatica al cobrarse el turno (consumidores de aportes.periodo_recaudado y
-(solo aparecen el consumidor y comentarios de entregas: ningun productor)
+servicios/grupos/src/main/java/bo/aportaya/grupos/consumo/ConsumidorDeCesionesKafka.java:19: * El borde con Kafka de {@link AplicarCesionDeDerecho}: escucha {@code entregas.derecho_cedido}.
+servicios/grupos/src/main/java/bo/aportaya/grupos/consumo/ConsumidorDeCesionesKafka.java:46:    @KafkaListener(topics = "aportaya.entregas.derecho_cedido", groupId = "${spring.application.name}-cesiones")
+servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/AplicarCesionDeDerecho.java:21: * Carril I · el cupo cambia de titular cuando se vende un turno ({@code entregas.derecho_cedido}).
+servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/AplicarCesionDeDerecho.java:63:    /** Lo que {@code entregas.derecho_cedido} trae: solo identificadores. */
+servicios/grupos/src/main/resources/application.yml:115:      # entregas.derecho_cedido: al venderse un turno el cupo cambia de titular. ENCENDIDO por omision: la venta ya movio
 
 # Permisos de base de los roles que leen esquemas ajenos
-$ grep -nE 'svc_(erp|publicidad|cumplimiento)\b' sql/00_base/03_permisos.sql
-17:GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA cumplimiento TO svc_cumplimiento;
-18:GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_cumplimiento;
-19:GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_cumplimiento;
-20:GRANT USAGE ON ALL SEQUENCES IN SCHEMA cumplimiento TO svc_cumplimiento;
-21:GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_cumplimiento;
-27:GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA erp TO svc_erp;
-28:GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_erp;
-29:GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_erp;
-30:GRANT USAGE ON ALL SEQUENCES IN SCHEMA erp TO svc_erp;
-31:GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_erp;
-67:GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA publicidad TO svc_publicidad;
-68:GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_publicidad;
-69:GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_publicidad;
-70:GRANT USAGE ON ALL SEQUENCES IN SCHEMA publicidad TO svc_publicidad;
-71:GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_publicidad;
-108:REVOKE UPDATE, DELETE ON cumplimiento.acta_comite FROM svc_cumplimiento;
-113:REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_cumplimiento;
-115:REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_erp;
-123:REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_publicidad;
-126:REVOKE UPDATE, DELETE ON erp.cierre_periodo_contable FROM svc_erp;
-127:REVOKE UPDATE, DELETE ON publicidad.clic_anuncio FROM svc_publicidad;
-128:REVOKE UPDATE, DELETE ON erp.cobro_cuenta_por_cobrar FROM svc_erp;
-133:REVOKE UPDATE, DELETE ON publicidad.conversion_anuncio FROM svc_publicidad;
-134:REVOKE UPDATE, DELETE ON erp.cuenta_por_cobrar FROM svc_erp;
-137:REVOKE UPDATE, DELETE ON erp.depreciacion_activo FROM svc_erp;
-142:REVOKE UPDATE, DELETE ON erp.estado_financiero_generado FROM svc_erp;
-144:REVOKE UPDATE, DELETE ON cumplimiento.evento_riesgo_operativo FROM svc_cumplimiento;
-148:REVOKE UPDATE, DELETE ON erp.factura_proveedor FROM svc_erp;
-149:REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
-154:REVOKE UPDATE, DELETE ON publicidad.impresion_anuncio FROM svc_publicidad;
-162:REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
-168:REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_cumplimiento;
-170:REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_erp;
-178:REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_publicidad;
-182:REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cumplimiento;
-195:GRANT INSERT, UPDATE ON catalogo.licencia_regulatoria TO svc_cumplimiento;
-196:GRANT INSERT, UPDATE ON catalogo.limite_operativo_billetera TO svc_cumplimiento;
-198:GRANT INSERT, UPDATE ON catalogo.umbral_operativo TO svc_cumplimiento;
-199:GRANT INSERT, UPDATE ON catalogo.umbral_reporte_uif TO svc_cumplimiento;
-210:REVOKE UPDATE ON cumplimiento.evento_dominio FROM svc_cumplimiento;
-211:GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON cumplimiento.evento_dominio TO svc_cumplimiento;
-212:REVOKE UPDATE ON cumplimiento.evento_consumido FROM svc_cumplimiento;
-216:REVOKE UPDATE ON erp.evento_dominio FROM svc_erp;
-217:GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON erp.evento_dominio TO svc_erp;
-218:REVOKE UPDATE ON erp.evento_consumido FROM svc_erp;
-240:REVOKE UPDATE ON publicidad.evento_dominio FROM svc_publicidad;
-241:GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON publicidad.evento_dominio TO svc_publicidad;
-242:REVOKE UPDATE ON publicidad.evento_consumido FROM svc_publicidad;
-
-$ grep -nE 'ON (ALL TABLES IN SCHEMA )?(nucleo_financiero|organizador)\b.*TO svc_(erp|publicidad|cumplimiento)' sql/00_base/03_permisos.sql ; echo exit=$?
-exit=1 (1 = ningun GRANT: esos roles no tienen SELECT sobre nucleo_financiero ni organizador)
+$ grep -nE 'ON (ALL TABLES IN SCHEMA )?(nucleo_financiero|organizador).*TO svc_(erp|publicidad|cumplimiento)' sql/00_base/*.sql ; echo exit=$?
+exit=1 (1 = ningun GRANT)
