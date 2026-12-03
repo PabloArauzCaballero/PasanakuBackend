@@ -1,17 +1,19 @@
 #!/usr/bin/env bash
 # GUARD: el repo no versiona capturas ni videos de evidencia (trabajo 2026-12-02-kong-capturas-microservicios, H1.S1.M4).
 #
-#   bash scripts/ci/sin_capturas.sh [<base>] [<head>]
+#   bash scripts/ci/sin_capturas.sh [<ref-base>]
 #
-# Falla si el cambio AGREGA (respecto de <base>) una imagen o un video fuera de la allowlist. Las capturas
-# preexistentes no lo hacen fallar (acuerdo con la sesión del MVP): solo cuenta `git diff --diff-filter=A`.
+# Falla si el cambio AGREGA una imagen o un video fuera de la allowlist. Las capturas preexistentes no lo
+# hacen fallar (acuerdo con la sesión del MVP): solo cuenta `git diff --diff-filter=A`.
 # Las capturas van como artifact de CI o adjunto del PR, y el REPORTE.md las enlaza (regla 40).
 #
-# <base>: argumento, o $BASE_SHA, o origin/dev. <head>: argumento, o $HEAD_SHA, o HEAD.
-# Se compara contra el merge-base (<base>...<head>). En un pull_request, CI hace checkout del merge
-# commit con la punta ACTUAL de la base, y pull_request.base.sha puede ser más viejo: comparar contra ese
-# HEAD le atribuiría al PR las capturas que la base sumó después. Por eso CI pasa la punta del PR como <head>.
-# --no-renames: un archivo movido cuenta como agregado (determinista con miles de borrados).
+# BASE = git merge-base HEAD <ref-base>, calculado EN LA CORRIDA (decisión del orquestador tras REV-A2).
+#   <ref-base>: argumento; si no, origin/$BASE_REF (pull_request: github.base_ref); si no, $BEFORE_SHA
+#   (push: github.event.before, salvo ceros); si no, origin/dev.
+# No se usa pull_request.base.sha: queda congelado al abrir/actualizar el PR, mientras actions/checkout evalúa el
+# merge commit contra la punta ACTUAL de la base; comparar contra ese sha le atribuía al PR las capturas que la base
+# sumó después (run 47023527011: 252 de dev). El merge-base de HEAD con la base del momento no tiene ese desfase.
+# --no-renames: un archivo movido cuenta como agregado (salida determinista; no depende de diff.renameLimit).
 # Allowlist POR PATRÓN, no por archivo: goldens de test, íconos y assets de las apps.
 # Salida: 0 = sin capturas nuevas · 1 = hay capturas nuevas (las lista) · 2 = no se pudo resolver la base.
 set -euo pipefail
@@ -19,30 +21,36 @@ set -euo pipefail
 EXTENSIONES='\.(png|jpe?g|webp|gif|webm|mp4)$'
 ALLOWLIST='(^|/)goldens/|AppIcon[^/]*\.appiconset/|(^|/)mipmap-[^/]+/|LaunchImage[^/]*\.imageset/|(^|/)web/icons/|(^|/)web/favicon[^/]*$|^landing/assets/'
 
-BASE="${1:-${BASE_SHA:-}}"
-CABEZA="${2:-${HEAD_SHA:-HEAD}}"
-if [ -z "$BASE" ] || [ -z "${BASE//0/}" ]; then
-  BASE="origin/dev"
+REF="${1:-}"
+if [ -z "$REF" ] && [ -n "${BASE_REF:-}" ]; then
+  REF="origin/${BASE_REF}"
 fi
-for REF in "$BASE" "$CABEZA"; do
-  if ! git rev-parse --verify --quiet "${REF}^{commit}" >/dev/null; then
-    echo "sin_capturas: no existe '${REF}' en este clon (¿checkout con fetch-depth: 0?)." >&2
-    exit 2
-  fi
-done
+if [ -z "$REF" ] && [ -n "${BEFORE_SHA:-}" ] && [ -n "${BEFORE_SHA//0/}" ]; then
+  REF="$BEFORE_SHA"
+fi
+REF="${REF:-origin/dev}"
 
-NUEVAS="$(git diff --no-renames --name-only --diff-filter=A -z "${BASE}...${CABEZA}" \
+if ! git rev-parse --verify --quiet "${REF}^{commit}" >/dev/null; then
+  echo "sin_capturas: no existe '${REF}' en este clon (¿checkout con fetch-depth: 0?)." >&2
+  exit 2
+fi
+if ! BASE="$(git merge-base HEAD "$REF")"; then
+  echo "sin_capturas: HEAD y '${REF}' no tienen ancestro común." >&2
+  exit 2
+fi
+
+NUEVAS="$(git diff --no-renames --name-only --diff-filter=A -z "$BASE" HEAD \
   | tr '\0' '\n' \
   | grep -iE "$EXTENSIONES" \
   | grep -vE "$ALLOWLIST" || true)"
 
 if [ -n "$NUEVAS" ]; then
   CANTIDAD="$(printf '%s\n' "$NUEVAS" | wc -l | tr -d ' ')"
-  echo "sin_capturas: el cambio agrega ${CANTIDAD} captura(s) o video(s) respecto de ${BASE}:" >&2
+  echo "sin_capturas: el cambio agrega ${CANTIDAD} captura(s) o video(s) respecto de merge-base(HEAD, ${REF}) = ${BASE}:" >&2
   printf '%s\n' "$NUEVAS" | sed 's/^/  /' >&2
   echo "Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR," >&2
   echo "y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/." >&2
   exit 1
 fi
 
-echo "sin_capturas: OK — ninguna captura nueva respecto de ${BASE}."
+echo "sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, ${REF}) = ${BASE}."

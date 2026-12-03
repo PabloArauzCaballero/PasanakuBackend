@@ -79,10 +79,11 @@ jobs:
       # H1.S1.M4 (trabajo 2026-12-02-kong-capturas-microservicios): el repo no versiona capturas.
       # Falla solo si el cambio AGREGA una imagen/video fuera de goldens e íconos; las preexistentes no.
       - name: Sin capturas nuevas en el repo
+        # Base = git merge-base HEAD origin/<base_ref> calculado en la corrida (no pull_request.base.sha,
+        # que queda desfasado cuando la base avanza): ver el encabezado del script.
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
-          # La punta del PR, no el merge commit: ver el encabezado del script.
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: bash scripts/ci/sin_capturas.sh
 
   # ------------------------------------------------------------------ codigo --
