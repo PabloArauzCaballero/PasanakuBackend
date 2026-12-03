@@ -1,0 +1,27 @@
+# Kafka real: docker apache/kafka:3.8.1 (mirror.gcr.io) en 127.0.0.1:9092; PostgreSQL real (Testcontainers postgres:16)
+$ ./gradlew :servicios:aportes:e2eTest --tests "*CU21Rev20KafkaE2ETest*" --rerun-tasks
+BUILD SUCCESSFUL in 31s
+<testsuite name="bo.aportaya.aportes.CU21Rev20KafkaE2ETest" tests="1" skipped="0" failures="0" errors="0"
+--- registro leido de Kafka real (ids sinteticos):
+{
+  "topic" : "aportaya.aportes.periodo_recaudado",
+  "key" : "25c61f5b-ba7d-4a1c-b573-3a547a948d2c",
+  "headers" : {
+    "occurred_at" : "2026-12-03T05:04:11.440185Z",
+    "trace_id" : "99437e5b-828f-4f0c-9ea6-3a56d5d7a0ba",
+    "event_id" : "551c6d4f-c86a-440c-9e34-7e6524a7f76c",
+    "producer" : "aportes",
+    "correlation_id" : "99437e5b-828f-4f0c-9ea6-3a56d5d7a0ba",
+    "type" : "aportes.periodo_recaudado",
+    "version" : "1",
+    "spring_json_header_types" : "{\"occurred_at\":\"java.lang.String\",\"trace_id\":\"java.lang.String\",\"event_id\":\"java.lang.String\",\"producer\":\"java.lang.String\",\"correlation_id\":\"java.lang.String\",\"type\":\"java.lang.String\",\"version\":\"java.lang.String\"}"
+  },
+  "value" : "{\"motivo\": \"COMPLETO\", \"grupoId\": \"4bf909ef-becf-4534-a962-a5d9ab1b4eaf\", \"periodoId\": \"25c61f5b-ba7d-4a1c-b573-3a547a948d2c\", \"ocurridoEn\": \"2026-12-03T05:04:11.43921Z\"}",
+  "esperado" : {
+    "grupoId" : "4bf909ef-becf-4534-a962-a5d9ab1b4eaf",
+    "periodoId" : "25c61f5b-ba7d-4a1c-b573-3a547a948d2c"
+  }
+}
+$ REV20_REGISTRO=.../rev20-registro.json ./gradlew :servicios:entregas:test --tests "*Rev20RegistroRealDeKafkaTest*" --rerun-tasks
+BUILD SUCCESSFUL in 16s
+<testsuite name="bo.aportaya.entregas.consumo.Rev20RegistroRealDeKafkaTest" tests="1" skipped="0" failures="0" errors="0"
