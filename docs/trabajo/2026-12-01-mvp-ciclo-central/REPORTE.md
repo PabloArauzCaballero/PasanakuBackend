@@ -1,6 +1,8 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 22 / 36 — 61,1 %.** Reanudado el 2026-12-02 (oleadas de nube); integraciones 13 (EJEC-13), 14 (EJEC-16), 15 (EJEC-17, gates de garantía), 16 (EJEC-14, P-12 descargo por CUMPLIMIENTO), 18 (EJEC-13 H7, acto VERIFICAR_CUENTA_DESTINO sin monto, OpenAPI identidad 1.2.0) y **20 (EJEC-8, apertura de periodos 2..N)** en verde en `claude/nice-mayer-29szbv`; el rojo de base de `testBarrido` de núcleo quedó corregido (`3d79c636c`, mismos 528 tests de integración); **integración 17 (EJEC-12) FAIL: conflicto en 6 archivos de código de notificaciones, no integrada**; **integración 21 (EJEC-11) no intentada: el relevo f sigue en WIP y el merge contra nice-mayer `f88bb1c58` da 3 conflictos (los trae EJEC-8) → tanda 2**; nada fusionado a `dev` ni `test`.
+> **AVANCE: 29 / 46 — 63,0 %.** (`plan_status.py`). **INTEG-T2b (2026-12-03): tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Integraciones 22 (EJEC-11) y 23 (EJEC-15) VERDES y empujadas; **24 (EJEC-7) EN ROJO, no integrada** (no compila núcleo tras el merge + 10 archivos ≥300 líneas; R7-31 sí cerrado); **25 (EJEC-10) EN ROJO, no integrada** (simulado: uuid inválido por bug de `uuidDe`; todo lo demás verde). SHA final nice-mayer: ver commit de cierre INTEG-T2b, ver sección INTEG-T2b. Nada fusionado a `dev` ni `test`.
+
+CIERRE-T1: VERDE @d467b12a5
 
 - Fecha: 2026-12-01 → 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Inventario: [INVENTARIO.md](./INVENTARIO.md) · Preguntas: [preguntas.html](./preguntas.html)
 - Rama de integración: `claude/nice-mayer-29szbv` (PR en borrador a `dev`). Ramas pendientes de integrar: ver «A medias».
@@ -42,7 +44,55 @@ Integración 20 (INTEG-7, 2026-12-03) — **PASS, empujada.** Paso previo `3d79c
 Integración 21 (INTEG-7, 2026-12-03 00:36Z) — **NO integrada, pasa a la tanda 2.** REV-11 PASS (cumple), pero el relevo f de EJEC-11 (`62227bccd`) sigue en WIP («AVANCE 4/10 … CI local y front EN CURSO») y `git merge-tree` de EJEC-11 sobre nice-mayer `f88bb1c58` da **3 conflictos**: `scripts/metadata_enriquecida.json`, `servicios/auditoria/.../catalogo-datos.json` y `servicios/grupos/.../openapi/grupos.yaml`. Contra `3d79c636c` (antes de EJEC-8) da 0: los introduce la integración 20, no el relevo f, así que esperar a que termine no alcanza. **Destraba:** relevo g de EJEC-11 (mezclar nice-mayer `f88bb1c58`; 2 de los 3 archivos son generados y se regeneran), cerrar ci_pasos 15/15, regresión de grupos y transparencia y `yarn test:front`, y reintentar. Evidencia: `evidencia/integracion-21-merge-conflictos.txt`.
 2026-12-03T00:18Z: integración 19 (EJEC-8) no empujada por rojo de BASE en testBarrido de núcleo (CU14ReversarTransaccion 313 y CU14ContraAsientoTest 595 líneas). REV-11 PASS (R7-31 cerrado del lado consumidor). REV-10 8.ª FAIL por R10-37 Media (orden RETENIDA que el proveedor confirma pagada no se acredita). INTEG-7 (partir los 2 archivos de núcleo, integrar EJEC-8 y EJEC-11) trig_019xiBmTkhrLSnBWtnf7N7Py · REV-3 vuelta 3 trig_015thmtPg16EqnX5u2t7a6XY · EJEC-10g R10-37 trig_015BWnkaK2wmSmqRXvjvXLFm. Entregas pasa a la tanda 2.
 2026-12-03T00:33Z: INTEG-7 partió los 2 archivos de núcleo (3d79c636c) y sigue con EJEC-8 y EJEC-11. EJEC-7d cerró 33/33 (garantia.yaml 1.5.1, contrato productor R7-31) → REV-7 trig_01DAqXKWSDiyRBSMBBLJD4bK. EJEC-15 14/15 (P-12 marcado DECISION_REQUIRED) → REV-15 trig_01HFkaxWvfqvQ1ZmFAZTNGT1.
+2026-12-03T02:45Z: **TANDA 1 MERGEADA A DEV**: PR #562 (CI de GitHub 13 pass, 0 fail) → merge `d301ac748`; promoción #561 dev→test con CI en curso. Tanda 2 en la nube: EJEC-3x/3y (app), EJEC-10h + REV-10 10.ª, EJEC-12g (avisos), EJEC-15 (REV-15 PASS), EJEC-11 (REV-11 PASS), EJEC-18 (pasarela simulada). Vigía de ramas WIP >25 min activo.
 Quedan para después de esta tanda: revisiones REV-*, integración en `claude/nice-mayer-29szbv`, EJEC-3 (rebase del móvil) y B-59 (el portal migra a step-up v2).
+
+## CIERRE-T1 — CI completa para tanda 1 (2026-12-03, sesión de nube)
+
+- Código verificado: `d467b12a5` (los commits posteriores en la rama solo agregan `docs/trabajo/`). Peldaño: `TESTED` (todos los gates reproducibles en Linux en verde contra esta base; no es `REGRESSION_VERIFIED` por lo de «No cubierto» abajo).
+- Commits: `a56851459` merge de `claude/mvp-pre-pr` · `c01c7fa61` fallo 1 · `bb848b5ee` fallo 2 · `d467b12a5` fallo 3.
+
+| Paso | Qué | Resultado | Evidencia |
+|---|---|---|---|
+| 1 | Merge `origin/claude/mvp-pre-pr` | Conflicto solo en la partición de CU14 (ya partida en `3d79c636c`): se conservó la de nice-mayer y se descartaron `CU14ContraAsientoCasosTest`/`CU14ContraAsientoDuplicadosTest`. `@Test` en `CU14ContraAsiento*Test`: 11 = 11 del original; en la corrida 4+3+4, 0 fallos | `evidencia/cierre-t1-gradle-pruebas.txt` |
+| 2 | Fallo 1 (TEST_BUG) CU71 | `contextoDe(titular)` de `BaseDeTransparencia`; ninguna aserción tocada. CU71SnapshotTitularRolRealTest 4/4 | ídem |
+| 3 | Fallo 2 (autorización) | El control YA está en el código: `ConsultarObligacionesDelParticipante.abiertas` → `participanteEsDemostradamenteDelUsuario` (falla cerrado, 404 para lo ajeno o inexistente), con negativos en `CU21ObligacionesAbiertasDelParticipanteTest` (6/6). Se declaró `Ambito.control` en `PoliticaDeAcceso.AMBITO`; `elControlDeAmbitoExiste` verifica el patrón en el archivo. Matriz 8/8 | ídem |
+| 4 | Fallo 3 humo | Sellos intencionales: `componente_score` R9-08 (`9a9075748`) y `snapshot_reputacion` R9-04 (`7d240746e`), ambos en `APPEND_ONLY` de `scripts/modelo.py`. Aserción 55 → 57 con las dos tablas en el historial | `cierre-t1-base.txt`, `cierre-t1-esquema.txt` |
+| 5 | Merge `origin/claude/mvp-ejec3-movil-ciclo` | **NO integrada**: `git merge-tree` da conflicto en `servicios/grupos/src/main/resources/openapi/grupos.yaml` (`version: 1.1.0` en nice-mayer vs `2.0.0` incompatible ADR-059 en la rama, que además retira 6 operaciones con 410). Es contrato/código → tanda 2 | este reporte |
+| 6 | CI completa | ver abajo | `cierre-t1-*.txt` |
+
+Corrida de CI (serie, en este contenedor, HEAD `d467b12a5`):
+```text
+job base (ci.yml 7-11): aplicar.sql ×2 exit 0 · verificaciones exit 0 · humo «OK · R-AUD-01 las 57 tablas append-only están selladas», sin FALLA · semillas ×2 exit 0 · dev ×2 exit 0 · rechazo en producción OK · permisos exit 0
+job esquema (boveda-y-esquema.yml, base limpia): aplicar exit 0 · sembrar ×2 exit 0 · guarda dev rechaza · «prueba de humo: 166 OK, 0 FALLA» · cuentas dev ok · canales ok
+ci_pasos.sh (boveda + contratos + inventario/limites): 15/15 exit 0 · «FALLOS: ninguno»
+job codigo: spotlessCheck · check -x test… · testBarrido · compileJava · erroresCatalogo → 5/5 exit 0
+job pruebas: test 1064/0 · webTest 1305/0 · integrationTest 2961/0 · contractTest 72/0 · sagaTest 8/0 · jacocoTestCoverageVerification exit 0
+contratos + frontend + app-goldens (Flutter 3.44.8): generateOpenApiClients · verificar_maqueta · f0d builds · yarn lint · yarn typecheck · yarn test:front (backoffice 1459 tests, movil 964) · test:a11y · dart format · movil typecheck/test:front/test:a11y · f4 builds + noindex · f5 web e2e 36 passed · f6 backoffice e2e 398 passed · goldens diseño 20, movil 274 → 16/16 exit 0 · «FALLOS: ninguno»
+```
+
+No cubierto (CIERRE-T1):
+- `webTest` corrió dentro de `check` del job `codigo` (mismo HEAD); la invocación separada del job `pruebas` quedó UP-TO-DATE (5 s). Los 1305 resultados son de esa corrida, sin fallos.
+- Jobs que este contenedor no puede correr: `app-integracion` y `release-ios` (macOS), `imagenes` (docker build + Trivy), `dependencias` (OSV), gitleaks/Trivy de `seguridad`, `e2e` (solo en main), `e2e-financiero`, f7 humo Postman (la CI lo saltea sin backend vivo).
+- Testcontainers con Ryuk deshabilitado e imágenes desde `mirror.gcr.io` retaggeadas a su nombre de Docker Hub (mismo contenido).
+- La corrida regenera capturas PNG y cabeceras `clientes/dart/*` (deriva ya registrada en el reporte pre-PR, la CI no la compara): se restauraron, no se commitearon.
+
+## INTEG-T2b — integración de tanda 2 en nice-mayer (2026-12-03, sesión de nube)
+
+Relevo de INTEG-T2a (cortada sin push). Base `85c3d8e1f`. Worktree aparte (`gradlew.bat` del checkout con CRLF, intacto).
+Entorno: Postgres 16 local en 5433, dockerd 29.9.3, TESTCONTAINERS_RYUK_DISABLED=true, Flutter 3.44.8, yarn 4.18.0.
+
+| n | Rama | Resultado | Evidencia |
+|---|---|---|---|
+| 22 | `origin/claude/mvp-ejec11-orden-por-calificacion` @ e3449afbf | VERDE — merge sin conflictos; ci_pasos 15/15; esquema ×2 (463 tablas) + semillas ×2 (2.ª: 0 INSERT) + humo 166 OK / 0 FALLA; spotlessCheck/check/testBarrido exit 0; regresión grupos+transparencia+auditoria `--rerun-tasks` con cobertura 1184 tests / 0 fallos; front (generateOpenApiClients → f0d → lint → typecheck → test:front) exit 0 | `evidencia/integracion-22-*.txt` |
+| 23 | `origin/claude/mvp-ejec15-portal-stepup-v2` @ 02a607498 | VERDE — merge sin conflictos (solo `apps/backoffice` y docs); ci_pasos 15/15; esquema ×2 + semillas ×2 + humo 0 FALLA; spotlessCheck/check/testBarrido exit 0; front 8/8 exit 0. Regresión Gradle por servicio: N/A (no toca servicios) | `evidencia/integracion-23-*.txt` |
+| 24 | `origin/claude/mvp-ejec7-importe-con-moneda` @ 2ee5ba7ff | **ROJO — NO integrada** (merge local descartado, nada empujado). 3 conflictos resueltos (CU14 → partición `CU14ContraAsientoAdopcionTest`; metadata regenerada; plan maestro) + cifras 204 restricciones; ci_pasos 15/15 y esquema verdes; falla `nucleo-financiero:compileJava` (`Map` sin import, perdido en el merge), testBarrido 300 líneas en 10 archivos de EJEC-7 (cumplimiento, garantía, organizador, inversiones, tarifas) y spotless de tarifas. R7-31: productor garantía 6/6 y consumidor grupos 7/7 sobre el mismo pacto (sha256 idéntico), con y sin `montoQueLaLevanta` | `evidencia/integracion-24-NO-integrada.txt` |
+| 25 | `origin/claude/mvp-ejec10-entregas-stepup` @ 087dc9588 | **ROJO — NO integrada** (merge local descartado, nada empujado). 6 conflictos resueltos (humo 62 selladas; metadata regenerada; cifras 205 restricciones/366 tablas); ci_pasos 15/15, esquema ×2 + humo, gate de código, regresión entregas+nucleo+auditoria 1409/0, lint, typecheck: verdes. Falla `yarn test:front` simulado 1/433: `entregas/consultarEntrega` `fondeadaPor` no es uuid — causa raíz `uuidDe` (`hex(h1 ^ h2)` con signo) en `packages/simulado/src/muestra.ts` | `evidencia/integracion-25-NO-integrada.txt` |
+
+Hallazgos de entorno (no producto), registrados en la evidencia de la 22:
+- `./gradlew check` suelto falla `jacocoTestCoverageVerification` en **todos** los módulos (incluidos no tocados) porque la cobertura suma corredores que `check` no ejecuta; se verifica cobertura en la regresión por servicio (verde).
+- `yarn test:front`/`typecheck` exigen antes `generateOpenApiClients` y los `build` de f0d, como en ci.yml.
+- Deriva previa (no gateada por CI) en `clientes/dart/*` e `identidad/asignarRolesUsuarioInterno.json` tras regenerar: no se commitea.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -106,6 +156,7 @@ Todas las ramas quedaron empujadas sin force; cada una tiene su REPORTE.md/INFOR
 ### EJEC-3 — app móvil (H2.S1.M1, M3, M5–M7, M9, M11, M13, M16, M20) · `claude/mvp-ejec3-movil-ciclo`
 - Qué anda: ciclo central en Flutter web; revisión REV-3 con 11 ítems UX abiertos.
 - Qué falta: rebase sobre la integración tras EJEC-10/11; REV-3; Android SDK no disponible en la nube (F-02).
+- CIERRE-T1 (2026-12-03): REV-3 vuelta 3 PASS, pero el merge contra nice-mayer `d467b12a5` da conflicto en `servicios/grupos/src/main/resources/openapi/grupos.yaml` (versión 1.1.0 vs 2.0.0, ADR-059): no integrada, pasa a tanda 2. Para destrabarla, quien es dueño de grupos tiene que reconciliar el contrato 2.0.0 con lo que trajo 1.1.0.
 
 ### H2.S1.M17 — revisión UX del portal
 - Ver PLAN.md: hallazgos de REV-UX-2 parcialmente aplicados por EJEC-4.
@@ -197,6 +248,11 @@ exit=1 solo por simulado (carrera de turbo: ^build reescribe generado/ mientras 
 - **Cierre pedido por Pablo (2026-12-02):** al terminar, PR fusionado a `dev` **y a `test`** (sin diferencias entre ambas), y después **build a TestFlight** desde `origin/test` con la API de TEST. La compilación y subida de iOS se hace en la Mac (Xcode, `flutter build ipa` + `xcodebuild -exportArchive` destino upload, como en `docs/trabajo/2026-09-28-testflight-ios/`): es el único paso que no puede correr en la nube Linux.
 - **P-25b (Pablo, 2026-12-02, R10-27):** una cuenta destino RECHAZADA puede pedir revisión; la decide un SEGUNDO operador, distinto del que rechazó y con step-up v2. Append-only: la decisión anterior queda.
 - **Cierre en dos tandas** (Pablo, 2026-12-02 19:55 La Paz): ~21:00 La Paz se fusiona a `dev` y `test` todo lo que ya pasó revisión e integración (regresión completa + `yarn lint`), y se sube un TestFlight desde `origin/test`; lo que siga en revisión entra en una 2.ª tanda con otro TestFlight.
+- **D-15 (Pablo, 2026-12-03):** todo aviso deja fila en la bandeja de la app, salga por correo, push o ambos (la bandeja es el historial completo). Se implementa en EJEC-12 (tanda 2).
+- **P-16 (Pablo, 2026-12-03):** se puede abrir el periodo N con cuotas del N-1 impagas; la impaga pasa a EN_MORA y sigue el debido proceso. Se implementa en aportes (tanda 2).
+- **P-18 / P-28 (Pablo, 2026-12-03):** corte del step-up viejo de operadores 2026-12-15T00:00:00Z. Cargadas en Coolify TEST (app 13) `IDENTIDAD_STEP_UP_V1_HASTA`, `ENTREGAS_STEP_UP_EXIGIDO_DESDE` y `NUCLEO_STEP_UP_EXIGIDO_DESDE` con ese valor (antes no existían).
+- **Destinatarios de avisos (Pablo, 2026-12-03):** notificaciones consulta por API al servicio dueño (grupos, aportes, entregas); no se cambian eventos ajenos (EJEC-12g).
+- **Pasarela simulada con botón (Pablo, 2026-12-03):** mientras no haya pasarela real (P-04), botón «Simular pago recibido» en la app y «Cargar pagos simulados» en el backoffice, solo fuera de producción, por el camino CU-100 → webhook firmado → acreditación (EJEC-18).
 - Siguen abiertas: las demás P-xx de Pablo listadas en INVENTARIO.md.
 - Pablo pidió que todo el trabajo restante corra en **sesiones de nube en paralelo** y que cada sesión **suba su avance en todo momento** (commit + push sin forzar tras cada microtarea, `WIP:` si está a medias).
 

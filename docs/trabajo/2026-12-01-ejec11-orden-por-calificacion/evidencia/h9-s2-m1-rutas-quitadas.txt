@@ -1,0 +1,13 @@
+# H9.S2.M1 — seis rutas del modelo de sorteo quitadas del contrato y del servicio
+
+Contrato grupos.yaml: paths quitados /grupos/{grupoId}/sorteo, /grupos/{grupoId}/sorteo/revelacion, /turnos/permutas,
+/grupos/{grupoId}/cupos/{cupoId}/subastabilidad, /grupos/{grupoId}/elegibilidad-para-subasta, /grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta;
+componentes huerfanos quitados: CompromisoDeSorteo, ElegibilidadParaSubasta, EntradaCompromiso, EntradaPermuta, EntradaRevelacion, EntradaTraspasoPorSubasta, Retirada (response), RevelacionDeSorteo, SalidaPermuta, SalidaTraspasoPorSubasta, SubastabilidadDelCupo
+Codigo quitado: web/TurnosController.java, web/RutasDeSubastaDelCupo.java, web/OperacionesRetiradas.java, GruposController.comprometerSorteo/revelarSorteo
+Tests quitados (probaban la convivencia 410): web/TurnosControllerWebTest (1), web/GruposSubastaWebTest (5), GruposOrdenDeCobroWebTest.sorteoRetirado (1)
+Test nuevo: web/OperacionesDelSorteoQuitadasWebTest (3: 404 en las seis rutas, sin consultar nada)
+
+$ ./gradlew --no-daemon -q :servicios:grupos:webTest
+rc=0
+webTest tests=176 skipped=0 failures=0 errors=0
+OperacionesDelSorteoQuitadasWebTest tests=3 skipped=0 failures=0 errors=0

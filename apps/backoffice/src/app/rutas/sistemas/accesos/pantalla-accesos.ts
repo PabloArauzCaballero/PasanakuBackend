@@ -58,7 +58,7 @@ type FilaVisible = FilaDeAcceso & { accion?: undefined }
       </ap-estado-de-pantalla>
 
       @if (paraRevocar(); as fila) {
-        <ap-dialogo-de-acto titulo="Revocar asignación" textoDeConfirmar="Revocar acceso" [destructivo]="true" [maximoDeMotivo]="120" efecto="La persona pierde este acceso. Para devolverlo, hay que otorgar otra asignación." [accion]="revocar" [abierto]="true" (abiertoChange)="!$event && paraRevocar.set(null)" (completado)="alRevocar($event)">
+        <ap-dialogo-de-acto [atadura]="{ acto: 'REVOCAR_ASIGNACION', recurso: fila.asignacionId }" titulo="Revocar asignación" textoDeConfirmar="Revocar acceso" [destructivo]="true" [maximoDeMotivo]="120" efecto="La persona pierde este acceso. Para devolverlo, hay que otorgar otra asignación." [accion]="revocar" [abierto]="true" (abiertoChange)="!$event && paraRevocar.set(null)" (completado)="alRevocar($event)">
           <p>{{ fila.nombre }} · {{ fila.rolCodigo }}</p>
           <ap-casilla [(marcada)]="cerrarSesiones">Cerrar también sus sesiones activas</ap-casilla>
         </ap-dialogo-de-acto>

@@ -26,9 +26,7 @@ abstract class PantallaCrearGrupoControles {
   TextEditingController get nombre;
   abstract String? monto;
   abstract String periodicidad;
-  abstract String modalidad;
   abstract DateTime? fechaDeInicio;
-  abstract bool permitePermutas;
   bool get completo;
 }
 
@@ -55,14 +53,10 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
   String? monto;
   @override
   String periodicidad = 'MENSUAL';
-  @override
-  String modalidad = 'SORTEO_ALEATORIO';
   final int _cupos = cuposPorDefecto;
   final int _diaCobro = 5;
   @override
   DateTime? fechaDeInicio;
-  @override
-  bool permitePermutas = false;
 
   @override
   void dispose() {
@@ -156,12 +150,8 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
           ),
           cupos: _cupos,
           diaCobro: _diaCobro,
-          modalidadTurnos: EntradaGrupoModalidadTurnosEnum.values.byName(
-            modalidad,
-          ),
           fechaDeInicio: fechaDeInicio!,
           organizadorId: widget.organizadorId ?? _organizadorPropio,
-          permitePermutaDeTurnos: permitePermutas,
         );
     // El grupo nuevo aparece en «Grupos» sin tener que recargar a mano.
     final creado = ref.read(crearGrupoProvider);

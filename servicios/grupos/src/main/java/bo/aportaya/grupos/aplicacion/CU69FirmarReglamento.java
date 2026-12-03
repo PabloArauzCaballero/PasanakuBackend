@@ -1,6 +1,5 @@
 package bo.aportaya.grupos.aplicacion;
 
-import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -21,8 +20,13 @@ import org.springframework.transaction.annotation.Transactional;
  * habia como salir de ahi, y sin firmas ningun grupo llegaba al sorteo (CU-60 exige todas, AP-CU60-05).
  *
  * <p>Se firma el texto EXACTO: el hash que manda la app tiene que ser el del reglamento vigente. Firmar deja al
- * participante ACTIVO y su cupo OCUPADO. La ultima firma, con todos los cupos ocupados, conforma el grupo y arma
- * su calendario. La fila del grupo se toma primero: dos firmas simultaneas no pueden creerse las dos ultimas.
+ * participante ACTIVO y su cupo OCUPADO. La fila del grupo se toma primero: dos firmas simultaneas no se pisan.
+ *
+ * <p>ADR-059 (2026-12-02): la ultima firma ya NO conforma el grupo. Con todos los cupos ocupados el grupo queda
+ * ABIERTO_A_INSCRIPCION y listo para iniciar ({@code puedoIniciar}); lo inicia quien organiza con
+ * {@link CU69IniciarGrupo}, que es el unico paso a CONFORMADO: ahi se arma el calendario, nace la cuota 1 y se fija el
+ * orden de cobro por la calificacion (CU-137). Conformar aca dejaba al grupo sin orden (el sorteo se retiro) y sin
+ * cuota 1 (el evento {@code grupos.grupo_iniciado} solo lo emite el inicio).
  *
  * <p>Version nueva (2026-10-30): al iniciar, el grupo publica otra version del reglamento ({@link CU69IniciarGrupo}).
  * Quien ya es ACTIVO la acepta por esta misma operacion con el hash de la vigente: queda su aceptacion para esa version
@@ -31,15 +35,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU69FirmarReglamento {
 
-    private static final String MOTIVO_CONFORMADO = "Todos los cupos ocupados y con el reglamento firmado.";
-
     private final Datos datos;
-    private final CalendarioDelGrupoRepositorio calendario;
     private final Reloj reloj;
 
-    public CU69FirmarReglamento(Datos datos, CalendarioDelGrupoRepositorio calendario, Reloj reloj) {
+    public CU69FirmarReglamento(Datos datos, Reloj reloj) {
         this.datos = datos;
-        this.calendario = calendario;
         this.reloj = reloj;
     }
 
@@ -76,16 +76,15 @@ public class CU69FirmarReglamento {
                         && !acepto(dsl, reglamento.get("id", UUID.class), participante)) {
                     exigirElVigente(reglamento, hashReglamento);
                     aceptar(dsl, reglamento.get("id", UUID.class), participante, ahora, hashReglamento, ip);
-                    return new Firmado(participante, estadoDelGrupo, false);
+                    return new Firmado(participante, estadoDelGrupo);
                 }
                 // Firmar dos veces es un reintento: no se repite la firma ni la aceptacion. Solo se completa lo que
                 // falte: quien firmo y quedo sin cupo (el organizador de un grupo creado antes de que se le reservara
                 // el
                 // cupo 1) lo toma.
-                if (tieneCupo(dsl, participante)) return new Firmado(participante, estadoDelGrupo, false);
+                if (tieneCupo(dsl, participante)) return new Firmado(participante, estadoDelGrupo);
                 tomarCupoLibre(dsl, grupoId, participante, estadoDelGrupo);
-                boolean conformado = conformarSiCorresponde(dsl, grupoId, estadoDelGrupo, ctx, ahora);
-                return new Firmado(participante, conformado ? "CONFORMADO" : estadoDelGrupo, conformado);
+                return new Firmado(participante, estadoDelGrupo);
             }
             exigirElVigente(reglamento, hashReglamento);
             aceptar(dsl, reglamento.get("id", UUID.class), participante, ahora, hashReglamento, ip);
@@ -98,8 +97,7 @@ public class CU69FirmarReglamento {
             if (reservado == 0 && !tieneCupo(dsl, participante)) {
                 tomarCupoLibre(dsl, grupoId, participante, estadoDelGrupo);
             }
-            boolean conformado = conformarSiCorresponde(dsl, grupoId, estadoDelGrupo, ctx, ahora);
-            return new Firmado(participante, conformado ? "CONFORMADO" : estadoDelGrupo, conformado);
+            return new Firmado(participante, estadoDelGrupo);
         });
     }
 
@@ -190,34 +188,10 @@ public class CU69FirmarReglamento {
                 grupoId);
     }
 
-    /** Con todos los cupos ocupados (y por lo tanto firmados) el grupo deja de recibir y se arma su calendario. */
-    private boolean conformarSiCorresponde(
-            DSLContext dsl, UUID grupoId, String estado, ContextoSesion ctx, OffsetDateTime ahora) {
-        int sinOcupar = dsl.fetchOne(
-                        "SELECT count(*)::int FROM grupos.cupo WHERE grupo_id = ? AND estado <> 'OCUPADO'", grupoId)
-                .get(0, Integer.class);
-        if (sinOcupar > 0 || !"ABIERTO_A_INSCRIPCION".equals(estado)) return false;
-        int cambio = dsl.execute(
-                "UPDATE grupos.grupo SET estado = 'CONFORMADO' WHERE id = ? AND estado = 'ABIERTO_A_INSCRIPCION'",
-                grupoId);
-        if (cambio == 0) return false;
-        dsl.execute(
-                """
-                INSERT INTO grupos.historial_estado_grupo
-                  (grupo_id, estado_anterior, estado_nuevo, motivo, ejecutado_por, fecha_hora)
-                VALUES (?, 'ABIERTO_A_INSCRIPCION', 'CONFORMADO', ?, ?, CAST(? AS timestamptz))
-                """,
-                grupoId,
-                MOTIVO_CONFORMADO,
-                ctx.usuarioId(),
-                ahora);
-        calendario.generar(dsl, grupoId, ahora.toLocalDate());
-        return true;
-    }
-
     private static ErrorDeNegocio sinFirmaPendiente() {
         return new ErrorDeNegocio(CodigoError.de(69, 13), "No tenes una firma pendiente en este grupo.");
     }
 
-    public record Firmado(UUID participanteId, String estadoDelGrupo, boolean grupoConformado) {}
+    /** Firmar no conforma el grupo (P-17.3): solo {@code /inicio} fija el orden y arranca. */
+    public record Firmado(UUID participanteId, String estadoDelGrupo) {}
 }

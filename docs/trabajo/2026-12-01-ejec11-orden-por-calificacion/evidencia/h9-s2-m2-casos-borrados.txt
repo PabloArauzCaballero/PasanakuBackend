@@ -1,0 +1,27 @@
+# H9.S2.M2 — casos de uso del modelo de sorteo borrados (y lo que quedo muerto por eso)
+
+Codigo de produccion borrado: aplicacion/CU60Sortear, aplicacion/RequisitosDelSorteo, aplicacion/CU62Permutar, infraestructura/PermutaRepositorio,
+dominio/PermutaPosible, aplicacion/CU64TraspasoPorSubasta, infraestructura/SubastaDeCupoRepositorio; muerto tras eso: dominio/puertos/PrimerAporteDelCupo,
+infraestructura/clientes/PrimerAportePorHttp (solo lo usaba CU-60: GET /aportes/grupos/{id}/primera-cuota queda SIN consumidor en grupos),
+infraestructura/AceptacionVigenteRepositorio; SorteoRepositorio sin cuposPorNumero, todosAceptaronElReglamento, yaHuboSorteo, compromisoDe, crearTurnos,
+turnosDe, snapshotDe, anular, bloquear, ver y los records Sorteo/Congelado/Compromiso (queda lo que usa CU-137: comprometer, guardarSnapshot, revelar, plantel, calendario, reglas, estaConformado).
+
+Pruebas borradas (probaban SOLO la compatibilidad eliminada), una por una (metodo @Test en 9a937ee4f):
+- CU60SnapshotTest (10): congelaAlComprometer, snapshotInmutable, plantelCambiadoNoSeSortea, calendarioCambiadoNoSeSortea, sinReroll, paqueteReconstruible, entropiasAjenasNoRevelan, sinCalendario, revelacionesSimultaneas, compromisosSimultaneos
+- CU60Test (12): criterio1, criterio2, criterio3, criterio4, rechazaRAUD01, rechazaRAUD04, rechazaRGRP05, rechazaRGRP06, reintento, concurrencia, cuadre, eventoDuplicado
+- CU60RequisitosTest (4): rechazaSinPrimeraCuota, rechazaSinRespuestaDeAportes, aceptaFirmaDeLaVersionVigente, rechazaFirmaDeVersionAnterior
+- CU62Test (11): criterio1, criterio2, criterio3, rechazaRGRP06, rechazaRGRP07, rechazaRAUD04, reintento, concurrencia, soloElTitularPideLaPermuta, eventoDuplicado, cuadre
+- CU64SubastaTest (9): elTitularPuedeSubastar, otroNoPuedeSubastarloAjeno, conDeudaOConTurnoCobradoNoSeSubasta, elGanadorDeAfueraEntraConElCupo, repetirNoTraspasaDosVeces, siElCupoYaNoEsDelSalienteSeRechaza, dosCierresALaVezUnSoloGanador, elegibilidadEnElOrdenDeLaPostulacion, maximoDeGrupos
+- infraestructura/clientes/PrimerAportePorHttpTest (8 casos del cliente de la cuota 1 que consultaba CU-60)
+- CU137FallosYPrivacidadTest.sorteadoAntesConservaSuOrden (grupo sorteado antes de la regla conserva su orden)
+- CU69AceptacionDelReglamentoTest.elServidorExigeLaVersionVigenteParaSortear (CU-60 exige la version vigente / AP-CU60-02)
+- BaseDeCU62 (armado), helper BaseDeReglamentoAlIniciar.comprometerConElRolDelServicio, doble AportesDoble de BaseDeCU60
+
+Portado (la invariante sigue protegiendo el sorteo de desempate de P-19): CU60SnapshotTest.snapshotInmutable -> CU137DesempateSorteadoTest.snapshotInmutable
+Reescrito: TurnosAsignadosRepositorioTest (antes publicaba al revelar CU-60; ahora prueba el repositorio: correcto/limite/invalido)
+
+$ ./gradlew --no-daemon -q :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest --tests '*CU137*' --tests '*CU69*' --tests '*CU64*' --tests '*TurnosAsignados*' --continue   (1.a corrida)
+BUILD FAILED · test 133/133 · webTest 176/176 · integrationTest 146, failures=1: CU137DesempateSorteadoTest.snapshotInmutable NPE en BaseDeCU137.usuarioDelCupo
+Causa (TEST_BUG del test portado): listoParaIniciar asume 4 cupos y el test creaba 3. Fix: grupo de 4, como el resto de la clase.
+$ ./gradlew --no-daemon -q :servicios:grupos:integrationTest --tests '*CU137DesempateSorteado*'   (2.a)
+rc=0 · CU137DesempateSorteadoTest tests=7 skipped=0 failures=0 errors=0
