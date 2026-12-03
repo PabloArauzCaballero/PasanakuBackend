@@ -1,4 +1,5 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_pasos.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
@@ -87,90 +88,94 @@ class _PantallaTraspasoState extends ConsumerState<PantallaTraspaso>
           top: false,
           bottom: false,
           // Cada paso (y el comprobante) arranca arriba, no donde quedó el anterior.
-          child: SingleChildScrollView(
+          // UX-M-14: con texto > 1,3× la acción entra al desplazamiento. El pie
+          // (`BarraDeAccion`) respeta el área segura de abajo por su cuenta.
+          child: CuerpoConPie(
             key: ValueKey(listo ? 'comprobante' : 'paso-$_paso'),
-            padding: const EdgeInsets.all(Espacio.s4),
-            child: EstadoDePantalla<DetalleDelGrupo>(
-              valor: detalle,
-              mensajeVacio: '',
-              reintentar: () =>
-                  ref.invalidate(detalleDelGrupoProvider(widget.grupoId)),
-              exito: (d) {
-                if (mio == null) {
-                  return const EstadoVacio(
-                    titulo: TextosDelTraspaso.sinCupoTitulo,
-                    mensaje: TextosDelTraspaso.sinCupoDetalle,
-                    icono: IconosDeMarca.grupos,
+            relleno: const EdgeInsets.all(Espacio.s4),
+            cuerpo: [
+              EstadoDePantalla<DetalleDelGrupo>(
+                valor: detalle,
+                mensajeVacio: '',
+                reintentar: () =>
+                    ref.invalidate(detalleDelGrupoProvider(widget.grupoId)),
+                exito: (d) {
+                  if (mio == null) {
+                    return const EstadoVacio(
+                      titulo: TextosDelTraspaso.sinCupoTitulo,
+                      mensaje: TextosDelTraspaso.sinCupoDetalle,
+                      icono: IconosDeMarca.grupos,
+                    );
+                  }
+                  final resumen = entrante == null
+                      ? null
+                      : ResumenDelTraspaso(
+                          mio: mio,
+                          entrante: entrante,
+                          motivo: _motivo.text.trim(),
+                        );
+                  if (listo) {
+                    return ComprobanteDelTraspaso(
+                      salida: salida,
+                      resumen: resumen!,
+                      nombreEntrante:
+                          entrante.nombre ?? TextosDelTraspaso.sinNombre,
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      BarraDePasos(
+                        total: TextosDelTraspaso.pasos.length,
+                        actual: _paso + 1,
+                        nombre: TextosDelTraspaso.pasos[_paso],
+                      ),
+                      const SizedBox(height: Espacio.s5),
+                      switch (_paso) {
+                        0 => PasoElegir(
+                          candidatos: candidatos,
+                          elegido: _elegido,
+                          alElegir: (id) => setState(() => _elegido = id),
+                        ),
+                        1 => PasoMotivo(
+                          controlador: _motivo,
+                          alCambiar: (_) => setState(() {}),
+                        ),
+                        _ => PasoRevisar(
+                          mio: mio,
+                          entrante: entrante!,
+                          nombreDelGrupo: d.nombre,
+                          hayAcuerdo: votacion is VotacionAprobada,
+                          detalleAcuerdo: _detalleDe(votacion),
+                          rechazo: envio.hasError
+                              ? rechazoDelTraspaso(envio.error!)
+                              : null,
+                        ),
+                      },
+                    ],
                   );
-                }
-                final resumen = entrante == null
-                    ? null
-                    : ResumenDelTraspaso(
-                        mio: mio,
-                        entrante: entrante,
-                        motivo: _motivo.text.trim(),
-                      );
-                if (listo) {
-                  return ComprobanteDelTraspaso(
-                    salida: salida,
-                    resumen: resumen!,
-                    nombreEntrante:
-                        entrante.nombre ?? TextosDelTraspaso.sinNombre,
-                  );
-                }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    BarraDePasos(
-                      total: TextosDelTraspaso.pasos.length,
-                      actual: _paso + 1,
-                      nombre: TextosDelTraspaso.pasos[_paso],
-                    ),
-                    const SizedBox(height: Espacio.s5),
-                    switch (_paso) {
-                      0 => PasoElegir(
-                        candidatos: candidatos,
-                        elegido: _elegido,
-                        alElegir: (id) => setState(() => _elegido = id),
-                      ),
-                      1 => PasoMotivo(
-                        controlador: _motivo,
-                        alCambiar: (_) => setState(() {}),
-                      ),
-                      _ => PasoRevisar(
-                        mio: mio,
-                        entrante: entrante!,
-                        nombreDelGrupo: d.nombre,
-                        hayAcuerdo: votacion is VotacionAprobada,
-                        detalleAcuerdo: _detalleDe(votacion),
-                        rechazo: envio.hasError
-                            ? rechazoDelTraspaso(envio.error!)
-                            : null,
-                      ),
-                    },
-                  ],
-                );
-              },
-            ),
+                },
+              ),
+            ],
+            pie: d == null || mio == null
+                ? const SizedBox.shrink()
+                : AccionDelTraspaso(
+                    paso: _paso,
+                    hayElegido: entrante != null,
+                    largoDelMotivo: _motivo.text.trim().length,
+                    enviando: envio.isLoading,
+                    confirmando: _confirmando,
+                    listo: listo,
+                    alContinuar: () => setState(() => _paso++),
+                    alTraspasar: () => _confirmarYEnviar(mio, entrante!),
+                    alTerminar: () => context.go(_misGrupos),
+                    votacion: votacion,
+                    pidiendo: pidiendo,
+                    alPedirVotacion: () => _pedirVotacion(mio, entrante),
+                  ),
           ),
         ),
       ),
-      bottomNavigationBar: d == null || mio == null
-          ? null
-          : AccionDelTraspaso(
-              paso: _paso,
-              hayElegido: entrante != null,
-              largoDelMotivo: _motivo.text.trim().length,
-              enviando: envio.isLoading,
-              confirmando: _confirmando,
-              listo: listo,
-              alContinuar: () => setState(() => _paso++),
-              alTraspasar: () => _confirmarYEnviar(mio, entrante!),
-              alTerminar: () => context.go(_misGrupos),
-              votacion: votacion,
-              pidiendo: pidiendo,
-              alPedirVotacion: () => _pedirVotacion(mio, entrante),
-            ),
     );
   }
 }

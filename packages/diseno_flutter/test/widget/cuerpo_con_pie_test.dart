@@ -63,4 +63,42 @@ void main() {
     expect(find.byKey(_pie).hitTestable(), findsOneWidget);
     expect(t.takeException(), isNull);
   });
+
+  for (final escala in [1.0, 2.0]) {
+    testWidgets('al ${(escala * 100).round()} % lo escrito arriba sigue al '
+        'volver de bajar hasta el pie (95.3.3)', (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(360, 800);
+      addTearDown(t.view.reset);
+      await t.pumpWidget(
+        conTema(
+          Scaffold(
+            body: CuerpoConPie(
+              cuerpo: [
+                const TextField(key: Key('campo')),
+                for (var i = 0; i < 40; i++) Text('Renglón $i'),
+              ],
+              pie: const SizedBox(
+                key: _pie,
+                height: 120,
+                child: Text('Acción'),
+              ),
+            ),
+          ),
+          escala: escala,
+          pantallaEntera: true,
+        ),
+      );
+      await t.enterText(find.byKey(const Key('campo')), 'Bs 150');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await t.pump();
+      final lista = find.byType(Scrollable).first;
+      await t.drag(lista, const Offset(0, -20000));
+      await t.pumpAndSettle();
+      expect(find.byKey(_pie).hitTestable(), findsOneWidget);
+      await t.drag(lista, const Offset(0, 20000));
+      await t.pumpAndSettle();
+      expect(find.text('Bs 150'), findsOneWidget);
+    });
+  }
 }

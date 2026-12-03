@@ -33,21 +33,29 @@ class CuerpoConPie extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Sin lista perezosa: con el pie al final, bajar hasta él desmontaría los campos
+    // de arriba y se perdería lo escrito (regla 95.3.3). Son formularios, no listas
+    // largas.
+    final contenido = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: cuerpo,
+    );
     if (pieDesplazable(context)) {
-      return CustomScrollView(
-        slivers: [
-          SliverPadding(
-            padding: relleno,
-            sliver: SliverList.list(children: cuerpo),
-          ),
-          SliverToBoxAdapter(child: pie),
-        ],
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(padding: relleno, child: contenido),
+            pie,
+          ],
+        ),
       );
     }
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: ListView(padding: relleno, children: cuerpo),
+          child: SingleChildScrollView(padding: relleno, child: contenido),
         ),
         pie,
       ],
