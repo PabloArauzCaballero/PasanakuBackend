@@ -1,0 +1,8 @@
+H12.S3.M3 · ColaMuertaSinAutoCreateKafkaTest ×5 --rerun-tasks — relevo g, 2026-12-03, HEAD 9a26e7028
+$ for i in 1..5: ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks
+corrida 1 exit=0 25s tests=1 failures=0 errors=0
+corrida 2 exit=0 25s tests=1 failures=0 errors=0
+corrida 3 exit=0 25s tests=1 failures=0 errors=0
+corrida 4 exit=0 24s tests=1 failures=0 errors=0
+corrida 5 exit=0 25s tests=1 failures=0 errors=0
+(Un primer intento con el corredor integrationTest fallo 5/5 por 'No tests found for given includes': comando equivocado, la prueba vive en el corredor test. No es fallo del producto.)
