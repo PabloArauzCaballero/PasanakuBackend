@@ -54,7 +54,6 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 @MockitoBean(
         types = {
             bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo.class,
-            bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class,
             bo.aportaya.grupos.aplicacion.CanjearInvitacion.class,
             CU20CrearGrupo.class,
             CU59CalcularPlazo.class,
@@ -65,7 +64,6 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
             AdmisionDelGrupo.class,
             CU69Invitar.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             IntegrantesDelGrupo.class,
             GruposDeBackoffice.class,
         })
