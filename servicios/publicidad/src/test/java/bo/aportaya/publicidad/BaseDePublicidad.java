@@ -64,7 +64,8 @@ abstract class BaseDePublicidad {
         var facturacion = new FacturacionRepositorio();
 
         // H4.S5.M3: el estado del organizador lo da `organizador` por contrato. Aca, un DOBLE declarado
-        // (OrganizadoresDeEnsayo) que responde lo que la base de PRUEBA tiene, para que CU110/CU112 afirmen lo mismo que
+        // (OrganizadoresDeEnsayo) que responde lo que la base de PRUEBA tiene, para que CU110/CU112 afirmen lo mismo
+        // que
         // antes. El adaptador real: OrganizadoresPorHttpTest; el productor: EstadoDeOrganizadorRepositorioTest.
         organizadores = new OrganizadoresDeEnsayo(dslFixtura);
         anuncianteCU = new CU110AltaDeAnunciante(

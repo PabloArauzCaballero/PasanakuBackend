@@ -82,9 +82,8 @@ public class LimiteRepositorio {
         List<TopeConConsumo> resultado = new ArrayList<>();
         for (var t : topes) {
             UUID limiteId = t.get("id", UUID.class);
-            var propios = consumos.stream()
-                    .filter(c -> c.limiteId().equals(limiteId))
-                    .toList();
+            var propios =
+                    consumos.stream().filter(c -> c.limiteId().equals(limiteId)).toList();
             if (propios.isEmpty()) {
                 resultado.add(fila(t, BigDecimal.ZERO, 0, null));
             }
@@ -95,8 +94,7 @@ public class LimiteRepositorio {
         return resultado;
     }
 
-    private static TopeConConsumo fila(
-            org.jooq.Record t, BigDecimal consumido, int cantidad, String monedaDelConsumo) {
+    private static TopeConConsumo fila(org.jooq.Record t, BigDecimal consumido, int cantidad, String monedaDelConsumo) {
         return new TopeConConsumo(
                 t.get("concepto", String.class),
                 t.get("ventana", String.class),

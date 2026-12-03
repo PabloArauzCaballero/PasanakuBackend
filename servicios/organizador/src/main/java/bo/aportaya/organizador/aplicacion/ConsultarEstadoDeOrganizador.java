@@ -37,12 +37,18 @@ public class ConsultarEstadoDeOrganizador {
             throw new ErrorDeNegocio(
                     CodigoError.de(90, 20), "Esta lectura solo la hace el servicio " + SERVICIO_PUBLICIDAD + ".");
         }
-        return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> dsl.select(
-                        DSL.field("id", UUID.class), DSL.field("usuario_id", UUID.class), DSL.field("estado", String.class))
-                .from(DSL.table(DSL.name("organizador", "organizador")))
-                .where(DSL.field("id", UUID.class).eq(organizadorId))
-                .fetchOptional(f -> new Estado(
-                        f.get("id", UUID.class), f.get("usuario_id", UUID.class), f.get("estado", String.class)))));
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> dsl.select(
+                                DSL.field("id", UUID.class),
+                                DSL.field("usuario_id", UUID.class),
+                                DSL.field("estado", String.class))
+                        .from(DSL.table(DSL.name("organizador", "organizador")))
+                        .where(DSL.field("id", UUID.class).eq(organizadorId))
+                        .fetchOptional(f -> new Estado(
+                                f.get("id", UUID.class),
+                                f.get("usuario_id", UUID.class),
+                                f.get("estado", String.class)))));
     }
 
     public record Estado(UUID organizadorId, UUID usuarioId, String estado) {}

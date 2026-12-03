@@ -69,15 +69,16 @@ public class LibroContableController implements LibroContableApi {
     public ResponseEntity<CuentasContables> consultarCuentasContables(List<UUID> ids) {
         Traza.marcarCasoDeUso("CU-106", "cuentas-de-plantilla");
         var respuesta = new CuentasContables();
-        respuesta.setCuentas(libro.cuentas(new LinkedHashSet<>(ids), IdentidadDeServicio.como(sesion, SERVICIO)).stream()
-                .map(c -> {
-                    var cuenta = new CuentaContableResumida();
-                    cuenta.setId(c.id());
-                    cuenta.setCodigo(c.codigo());
-                    cuenta.setEsCuentaDeMovimiento(c.esCuentaDeMovimiento());
-                    return cuenta;
-                })
-                .toList());
+        respuesta.setCuentas(
+                libro.cuentas(new LinkedHashSet<>(ids), IdentidadDeServicio.como(sesion, SERVICIO)).stream()
+                        .map(c -> {
+                            var cuenta = new CuentaContableResumida();
+                            cuenta.setId(c.id());
+                            cuenta.setCodigo(c.codigo());
+                            cuenta.setEsCuentaDeMovimiento(c.esCuentaDeMovimiento());
+                            return cuenta;
+                        })
+                        .toList());
         return ResponseEntity.ok(respuesta);
     }
 

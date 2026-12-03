@@ -55,7 +55,8 @@ class LibroDelPeriodoRepositorioTest extends BaseDeBilletera {
     }
 
     private static ContextoSesion erp() {
-        return ContextoSesion.de(UUID.randomUUID(), "SERVICIO_ERP", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                UUID.randomUUID(), "SERVICIO_ERP", new Traza(UUID.randomUUID().toString()));
     }
 
     private void asiento(UUID debe, UUID haber, String monto, String moneda) {
@@ -109,7 +110,8 @@ class LibroDelPeriodoRepositorioTest extends BaseDeBilletera {
             assertThat(t.haber()).isEqualByComparingTo("1750.50");
         });
         assertThat(salida.saldos())
-                .extracting(LibroDelPeriodoRepositorio.Saldo::codigo, s -> s.saldo().toPlainString())
+                .extracting(
+                        LibroDelPeriodoRepositorio.Saldo::codigo, s -> s.saldo().toPlainString())
                 .containsExactlyInAnyOrder(
                         org.assertj.core.groups.Tuple.tuple(caja, "1750.50"),
                         org.assertj.core.groups.Tuple.tuple(aportes, "1750.50"));
@@ -131,14 +133,16 @@ class LibroDelPeriodoRepositorioTest extends BaseDeBilletera {
 
         var dos = transaccion.execute(t -> consulta.saldos(periodo, erp()));
         assertThat(dos.totales())
-                .extracting(LibroDelPeriodoRepositorio.Total::moneda, t -> t.debe().toPlainString())
+                .extracting(
+                        LibroDelPeriodoRepositorio.Total::moneda, t -> t.debe().toPlainString())
                 .containsExactly(
                         org.assertj.core.groups.Tuple.tuple("BOB", "700.00"),
                         org.assertj.core.groups.Tuple.tuple("USD", "100.00"));
     }
 
     @Test
-    @DisplayName("invalido: sin identidad SERVICIO_ERP no se lee; una cuenta inexistente no aparece; la sumarizadora se marca")
+    @DisplayName(
+            "invalido: sin identidad SERVICIO_ERP no se lee; una cuenta inexistente no aparece; la sumarizadora se marca")
     void invalidos() {
         assertThatThrownBy(() -> transaccion.execute(t -> consulta.saldos(periodo, contextoDe(UUID.randomUUID()))))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -146,15 +150,18 @@ class LibroDelPeriodoRepositorioTest extends BaseDeBilletera {
         assertThatThrownBy(() -> transaccion.execute(t -> consulta.saldos(
                         periodo,
                         ContextoSesion.de(
-                                UUID.randomUUID(), "SERVICIO_CUMPLIMIENTO", new Traza(UUID.randomUUID().toString())))))
+                                UUID.randomUUID(),
+                                "SERVICIO_CUMPLIMIENTO",
+                                new Traza(UUID.randomUUID().toString())))))
                 .isInstanceOf(ErrorDeNegocio.class);
 
         UUID movimiento = contable.cuentaDeMovimiento(codigo(), "ACTIVO", "DEUDORA");
         UUID sumarizadora = contable.cuentaSumarizadora(codigo());
-        var cuentas = transaccion.execute(
-                t -> consulta.cuentas(List.of(movimiento, sumarizadora, UUID.randomUUID()), erp()));
+        var cuentas =
+                transaccion.execute(t -> consulta.cuentas(List.of(movimiento, sumarizadora, UUID.randomUUID()), erp()));
         assertThat(cuentas)
-                .extracting(LibroDelPeriodoRepositorio.Cuenta::id, LibroDelPeriodoRepositorio.Cuenta::esCuentaDeMovimiento)
+                .extracting(
+                        LibroDelPeriodoRepositorio.Cuenta::id, LibroDelPeriodoRepositorio.Cuenta::esCuentaDeMovimiento)
                 .containsExactlyInAnyOrder(
                         org.assertj.core.groups.Tuple.tuple(movimiento, true),
                         org.assertj.core.groups.Tuple.tuple(sumarizadora, false));

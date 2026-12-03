@@ -169,7 +169,5 @@ public class PresupuestoRepositorio {
 
     public record LineaDePlantilla(int orden, UUID cuentaId, String tipoMovimiento) {}
 
-
     public record Partida(UUID id, UUID cuentaId, UUID periodoId, BigDecimal presupuestado, BigDecimal ejecutado) {}
-
 }

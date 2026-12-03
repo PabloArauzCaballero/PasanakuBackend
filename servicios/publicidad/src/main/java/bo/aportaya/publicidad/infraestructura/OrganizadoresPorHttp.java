@@ -85,7 +85,9 @@ public class OrganizadoresPorHttp implements Organizadores {
         }
         try {
             return Respuesta.leido(new Organizador(
-                    organizadorId, UUID.fromString(cuerpo.path("usuarioId").asText()), cuerpo.path("estado").asText()));
+                    organizadorId,
+                    UUID.fromString(cuerpo.path("usuarioId").asText()),
+                    cuerpo.path("estado").asText()));
         } catch (IllegalArgumentException noEsUuid) {
             return Respuesta.noDisponible();
         }

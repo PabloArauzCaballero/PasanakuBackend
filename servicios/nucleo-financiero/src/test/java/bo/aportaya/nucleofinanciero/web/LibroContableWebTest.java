@@ -65,7 +65,9 @@ class LibroContableWebTest {
         when(libro.cuentas(any(), any()))
                 .thenReturn(List.of(new LibroDelPeriodoRepositorio.Cuenta(CUENTA, "1.1.01", false)));
 
-        mvc.perform(get("/libro-contable/cuentas").param("ids", CUENTA.toString()).with(Sesiones.como("SERVICIO_ERP")))
+        mvc.perform(get("/libro-contable/cuentas")
+                        .param("ids", CUENTA.toString())
+                        .with(Sesiones.como("SERVICIO_ERP")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.cuentas[0].id").value(CUENTA.toString()))
                 .andExpect(jsonPath("$.cuentas[0].esCuentaDeMovimiento").value(false));
@@ -81,7 +83,9 @@ class LibroContableWebTest {
                 Sesiones.sinPermisos())) {
             mvc.perform(get("/libro-contable/periodos/{id}/saldos", PERIODO).with(sesion))
                     .andExpect(status().isForbidden());
-            mvc.perform(get("/libro-contable/cuentas").param("ids", CUENTA.toString()).with(sesion))
+            mvc.perform(get("/libro-contable/cuentas")
+                            .param("ids", CUENTA.toString())
+                            .with(sesion))
                     .andExpect(status().isForbidden());
         }
         verifyNoInteractions(libro);

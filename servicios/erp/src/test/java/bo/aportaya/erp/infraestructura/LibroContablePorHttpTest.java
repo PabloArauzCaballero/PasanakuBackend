@@ -107,50 +107,66 @@ class LibroContablePorHttpTest {
         assertThat(saldos.monedas()).isEqualTo(1);
         assertThat(autorizacion.get()).isEqualTo("Bearer token-de-servicio-erp");
 
-        var cuentas = contra(200, CUENTAS, 0, SERVICIO).cuentasDeMovimiento(List.of(CUENTA)).orElseThrow();
+        var cuentas = contra(200, CUENTAS, 0, SERVICIO)
+                .cuentasDeMovimiento(List.of(CUENTA))
+                .orElseThrow();
         assertThat(cuentas).containsEntry(CUENTA, false);
         assertThat(consulta.get()).isEqualTo("ids=" + CUENTA);
     }
 
     @Test
-    @DisplayName("LIMITE · periodo sin asientos: listas vacias; dos monedas se informan como dos, nunca sumadas; sin cuentas no se llama")
+    @DisplayName(
+            "LIMITE · periodo sin asientos: listas vacias; dos monedas se informan como dos, nunca sumadas; sin cuentas no se llama")
     void limites() throws Exception {
         String vacio = "{\"periodoId\":\"" + PERIODO + "\",\"totales\":[],\"saldos\":[]}";
-        var sinAsientos = contra(200, vacio, 0, SERVICIO).saldosDelPeriodo(PERIODO).orElseThrow();
+        var sinAsientos =
+                contra(200, vacio, 0, SERVICIO).saldosDelPeriodo(PERIODO).orElseThrow();
         assertThat(sinAsientos.totales()).isEmpty();
         assertThat(sinAsientos.saldos()).isEmpty();
 
         String dos = SALDOS.replace(
                 "\"totales\":[",
                 "\"totales\":[{\"debe\":{\"monto\":\"1.00\",\"moneda\":\"USD\"},\"haber\":{\"monto\":\"1.00\",\"moneda\":\"USD\"}},");
-        assertThat(contra(200, dos, 0, SERVICIO).saldosDelPeriodo(PERIODO).orElseThrow().monedas())
+        assertThat(contra(200, dos, 0, SERVICIO)
+                        .saldosDelPeriodo(PERIODO)
+                        .orElseThrow()
+                        .monedas())
                 .isEqualTo(2);
 
         peticiones.set(0);
-        assertThat(contra(200, CUENTAS, 0, SERVICIO).cuentasDeMovimiento(List.of())).contains(java.util.Map.of());
+        assertThat(contra(200, CUENTAS, 0, SERVICIO).cuentasDeMovimiento(List.of()))
+                .contains(java.util.Map.of());
         assertThat(peticiones.get()).isZero();
     }
 
     @Test
-    @DisplayName("INVALIDO · 404, 403, 500, JSON roto, otro periodo, importe mal formado, debe y haber en monedas distintas → vacio")
+    @DisplayName(
+            "INVALIDO · 404, 403, 500, JSON roto, otro periodo, importe mal formado, debe y haber en monedas distintas → vacio")
     void invalidos() throws Exception {
         assertThat(contra(404, "{}", 0, SERVICIO).saldosDelPeriodo(PERIODO)).isEmpty();
         assertThat(contra(403, "{}", 0, SERVICIO).saldosDelPeriodo(PERIODO)).isEmpty();
         assertThat(contra(500, "{}", 0, SERVICIO).saldosDelPeriodo(PERIODO)).isEmpty();
-        assertThat(contra(200, "no es json", 0, SERVICIO).saldosDelPeriodo(PERIODO)).isEmpty();
+        assertThat(contra(200, "no es json", 0, SERVICIO).saldosDelPeriodo(PERIODO))
+                .isEmpty();
         for (String malo : List.of(
                 SALDOS.replace("eeeeeeee-0000-4000-8000-000000000051", "eeeeeeee-0000-4000-8000-0000000000ff"),
                 SALDOS.replace("\"1750.50\",\"moneda\":\"BOB\"},\"haber\"", "\"1750.5\",\"moneda\":\"BOB\"},\"haber\""),
-                SALDOS.replace("\"haber\":{\"monto\":\"1750.50\",\"moneda\":\"BOB\"}", "\"haber\":{\"monto\":\"1750.50\",\"moneda\":\"USD\"}"),
+                SALDOS.replace(
+                        "\"haber\":{\"monto\":\"1750.50\",\"moneda\":\"BOB\"}",
+                        "\"haber\":{\"monto\":\"1750.50\",\"moneda\":\"USD\"}"),
                 SALDOS.replace("\"moneda\":\"BOB\"}}]}", "\"moneda\":\"EUR\"}}]}"))) {
-            assertThat(contra(200, malo, 0, SERVICIO).saldosDelPeriodo(PERIODO)).as(malo).isEmpty();
+            assertThat(contra(200, malo, 0, SERVICIO).saldosDelPeriodo(PERIODO))
+                    .as(malo)
+                    .isEmpty();
         }
         assertThat(contra(200, "{\"cuentas\":[{\"id\":\"x\",\"esCuentaDeMovimiento\":true}]}", 0, SERVICIO)
                         .cuentasDeMovimiento(List.of(CUENTA)))
                 .isEmpty();
-        assertThat(contra(200, SALDOS, 1500, SERVICIO).saldosDelPeriodo(PERIODO)).isEmpty();
+        assertThat(contra(200, SALDOS, 1500, SERVICIO).saldosDelPeriodo(PERIODO))
+                .isEmpty();
         peticiones.set(0);
-        assertThat(contra(200, SALDOS, 0, CredencialDeServicio.ninguna()).saldosDelPeriodo(PERIODO)).isEmpty();
+        assertThat(contra(200, SALDOS, 0, CredencialDeServicio.ninguna()).saldosDelPeriodo(PERIODO))
+                .isEmpty();
         assertThat(peticiones.get()).isZero();
     }
 
@@ -164,7 +180,9 @@ class LibroContablePorHttpTest {
         servidor = null;
 
         for (int i = 0; i < 4; i++) {
-            assertThat(adaptador.saldosDelPeriodo(PERIODO)).as("llamada %s con el libro apagado", i).isEmpty();
+            assertThat(adaptador.saldosDelPeriodo(PERIODO))
+                    .as("llamada %s con el libro apagado", i)
+                    .isEmpty();
         }
         assertThat(adaptador.estadoDelCircuito()).isEqualTo(OPEN);
     }

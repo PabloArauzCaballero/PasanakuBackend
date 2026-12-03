@@ -31,8 +31,8 @@ class OrganizadoresPorHttpTest {
     private static final UUID ORGANIZADOR = UUID.fromString("b8000000-0000-4000-8000-0000000000a1");
     private static final UUID USUARIO = UUID.fromString("b8000000-0000-4000-8000-0000000000a2");
     private static final CredencialDeServicio SERVICIO = CredencialDeServicio.fija("token-de-servicio-publicidad");
-    private static final String VALIDO = "{\"organizadorId\":\"" + ORGANIZADOR + "\",\"usuarioId\":\"" + USUARIO
-            + "\",\"estado\":\"HABILITADO\"}";
+    private static final String VALIDO =
+            "{\"organizadorId\":\"" + ORGANIZADOR + "\",\"usuarioId\":\"" + USUARIO + "\",\"estado\":\"HABILITADO\"}";
 
     private HttpServer servidor;
     private final AtomicReference<String> autorizacion = new AtomicReference<>();
@@ -46,8 +46,9 @@ class OrganizadoresPorHttpTest {
         }
     }
 
-    private OrganizadoresPorHttp contra(int estado, String cuerpo, long demoraMs, CredencialDeServicio credencial,
-            ConfiguracionDeCircuito circuito) throws IOException {
+    private OrganizadoresPorHttp contra(
+            int estado, String cuerpo, long demoraMs, CredencialDeServicio credencial, ConfiguracionDeCircuito circuito)
+            throws IOException {
         apagar();
         servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
         servidor.createContext("/estado-de-organizadores/", intercambio -> {
@@ -103,10 +104,12 @@ class OrganizadoresPorHttpTest {
     }
 
     @Test
-    @DisplayName("INVALIDO · 401, 403, 500, JSON roto, estado desconocido, otro organizador, usuario no UUID, timeout, sin credencial → NO_DISPONIBLE")
+    @DisplayName(
+            "INVALIDO · 401, 403, 500, JSON roto, estado desconocido, otro organizador, usuario no UUID, timeout, sin credencial → NO_DISPONIBLE")
     void invalidos() throws Exception {
         for (int codigo : List.of(401, 403, 500, 503)) {
-            assertThat(contra(codigo, "{}").consultar(ORGANIZADOR).estado()).as("HTTP %s", codigo)
+            assertThat(contra(codigo, "{}").consultar(ORGANIZADOR).estado())
+                    .as("HTTP %s", codigo)
                     .isEqualTo(Estado.NO_DISPONIBLE);
         }
         for (String malo : List.of(
@@ -114,7 +117,9 @@ class OrganizadoresPorHttpTest {
                 VALIDO.replace("HABILITADO", "CASI_HABILITADO"),
                 VALIDO.replace(ORGANIZADOR.toString(), "b8000000-0000-4000-8000-0000000000ff"),
                 VALIDO.replace(USUARIO.toString(), "x"))) {
-            assertThat(contra(200, malo).consultar(ORGANIZADOR).estado()).as(malo).isEqualTo(Estado.NO_DISPONIBLE);
+            assertThat(contra(200, malo).consultar(ORGANIZADOR).estado())
+                    .as(malo)
+                    .isEqualTo(Estado.NO_DISPONIBLE);
         }
         assertThat(contra(200, VALIDO, 1500, SERVICIO, ConfiguracionDeCircuito.porOmision())
                         .consultar(ORGANIZADOR)

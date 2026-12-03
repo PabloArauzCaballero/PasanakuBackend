@@ -31,7 +31,8 @@ import org.springframework.web.client.RestClient;
  */
 class CU100CaidaDelLibroTest extends BaseDeErp {
 
-    // Rango propio: los ejercicios viven en el mismo contenedor que el resto de las pruebas de erp (2100-3000 ocupados).
+    // Rango propio: los ejercicios viven en el mismo contenedor que el resto de las pruebas de erp (2100-3000
+    // ocupados).
     private static final AtomicInteger ANIO = new AtomicInteger(3300);
 
     private CU100AbrirCerrarPeriodo contra(DependidoDeEnsayo libro) {
@@ -52,9 +53,9 @@ class CU100CaidaDelLibroTest extends BaseDeErp {
     }
 
     private UUID enero(ContextoSesion ctx, int anio) {
-        UUID ejercicio = transaccion.execute(t -> periodoCU.abrirEjercicio(anio, ctx)).ejercicioId();
-        return dsl.fetchOne(
-                        "SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1", ejercicio)
+        UUID ejercicio =
+                transaccion.execute(t -> periodoCU.abrirEjercicio(anio, ctx)).ejercicioId();
+        return dsl.fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1", ejercicio)
                 .get(0, UUID.class);
     }
 
@@ -68,7 +69,8 @@ class CU100CaidaDelLibroTest extends BaseDeErp {
     }
 
     @Test
-    @DisplayName("Dado el libro apagado · Cuando Contabilidad cierra enero · Entonces AP-CU100-06, sin constancia y el periodo sigue ABIERTO; vivo, cierra")
+    @DisplayName(
+            "Dado el libro apagado · Cuando Contabilidad cierra enero · Entonces AP-CU100-06, sin constancia y el periodo sigue ABIERTO; vivo, cierra")
     void caidaDelLibro() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
         UUID enero = enero(ctx, ANIO.incrementAndGet());
@@ -79,22 +81,30 @@ class CU100CaidaDelLibroTest extends BaseDeErp {
 
             assertThatThrownBy(() -> cu100.cerrarPeriodo(new EntradaCierre(enero, "Cierre"), ctx))
                     .isInstanceOf(ErrorDeNegocio.class)
-                    .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU100-06"));
-            assertThat(contar("SELECT count(*)::int FROM erp.cierre_periodo_contable WHERE periodo_contable_id = ?", enero))
+                    .satisfies(e ->
+                            assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU100-06"));
+            assertThat(contar(
+                            "SELECT count(*)::int FROM erp.cierre_periodo_contable WHERE periodo_contable_id = ?",
+                            enero))
                     .isZero();
-            assertThat(contar("SELECT count(*)::int FROM erp.periodo_contable WHERE id = ? AND estado = 'ABIERTO'", enero))
+            assertThat(contar(
+                            "SELECT count(*)::int FROM erp.periodo_contable WHERE id = ? AND estado = 'ABIERTO'",
+                            enero))
                     .isEqualTo(1);
 
             libro.levantar();
             var salida = cu100.cerrarPeriodo(new EntradaCierre(enero, "Cierre"), ctx);
             assertThat(salida.totalDebe()).isEqualByComparingTo("1500.00");
-            assertThat(contar("SELECT count(*)::int FROM erp.cierre_periodo_contable WHERE periodo_contable_id = ?", enero))
+            assertThat(contar(
+                            "SELECT count(*)::int FROM erp.cierre_periodo_contable WHERE periodo_contable_id = ?",
+                            enero))
                     .isEqualTo(1);
         }
     }
 
     @Test
-    @DisplayName("Dado un periodo con asientos en BOB y en USD · Cuando se cierra · Entonces AP-CU100-07: no se sella una suma de monedas")
+    @DisplayName(
+            "Dado un periodo con asientos en BOB y en USD · Cuando se cierra · Entonces AP-CU100-07: no se sella una suma de monedas")
     void monedasMezcladas() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
         UUID enero = enero(ctx, ANIO.incrementAndGet());
@@ -103,8 +113,11 @@ class CU100CaidaDelLibroTest extends BaseDeErp {
                 .responder(200, respuesta(enero, total("700.00", "BOB") + "," + total("100.00", "USD")))) {
             assertThatThrownBy(() -> contra(libro).cerrarPeriodo(new EntradaCierre(enero, "Cierre"), ctx))
                     .isInstanceOf(ErrorDeNegocio.class)
-                    .satisfies(e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU100-07"));
-            assertThat(contar("SELECT count(*)::int FROM erp.cierre_periodo_contable WHERE periodo_contable_id = ?", enero))
+                    .satisfies(e ->
+                            assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU100-07"));
+            assertThat(contar(
+                            "SELECT count(*)::int FROM erp.cierre_periodo_contable WHERE periodo_contable_id = ?",
+                            enero))
                     .isZero();
         }
     }

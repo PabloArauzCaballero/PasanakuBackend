@@ -68,8 +68,8 @@ class ConsumoDeLimitesWebTest {
     @DisplayName("200 con lista vacia: una cuenta que no consumio nada en sus ventanas vigentes")
     void sinConsumo() throws Exception {
         when(consumos.ejecutar(eq(CUENTA), any()))
-                .thenReturn(Optional.of(
-                        new ConsultarConsumoDeLimites.Salida(CUENTA, "SIMPLIFICADA", INICIO, List.of())));
+                .thenReturn(
+                        Optional.of(new ConsultarConsumoDeLimites.Salida(CUENTA, "SIMPLIFICADA", INICIO, List.of())));
 
         mvc.perform(get("/consumos-de-limite/cuentas/{id}", CUENTA).with(Sesiones.como("SERVICIO_CUMPLIMIENTO")))
                 .andExpect(status().isOk())
@@ -86,7 +86,8 @@ class ConsumoDeLimitesWebTest {
     }
 
     @Test
-    @DisplayName("403: el titular con BILLETERA_VER, otro servicio y una sesion sin permisos no leen; el caso de uso no corre")
+    @DisplayName(
+            "403: el titular con BILLETERA_VER, otro servicio y una sesion sin permisos no leen; el caso de uso no corre")
     void otrosNoLeen() throws Exception {
         for (var sesion : List.of(
                 Sesiones.como("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR"),
