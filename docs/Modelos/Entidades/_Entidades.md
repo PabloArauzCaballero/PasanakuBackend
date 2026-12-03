@@ -257,11 +257,6 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[programacion_reporte]] | 10 | 1 | 0 | — |
 | [[definicion_indicador]] | 11 | 0 | 1 | — |
 | [[indicador_kpi]] | 14 | 1 | 0 | — |
-| [[regla_cumplimiento]] | 10 | 0 | 1 | — |
-| [[alerta_cumplimiento]] | 15 | 5 | 0 | — |
-| [[reporte_operacion_sospechosa]] | 10 | 2 | 2 | — |
-| [[lista_restrictiva_externa]] | 5 | 0 | 1 | — |
-| [[coincidencia_lista]] | 8 | 3 | 0 | — |
 | [[umbral_operativo]] | 6 | 0 | 0 | — |
 | [[solicitud_datos_personales]] | 10 | 2 | 1 | — |
 | [[proceso_anonimizacion]] | 8 | 2 | 0 | — |
@@ -389,6 +384,11 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[prueba_continuidad]] | 11 | 3 | 0 | — |
 | [[contrato_tercero]] | 18 | 1 | 2 | — |
 | [[evaluacion_tercero]] | 9 | 2 | 0 | — |
+| [[regla_cumplimiento]] | 10 | 0 | 1 | — |
+| [[alerta_cumplimiento]] | 15 | 5 | 0 | — |
+| [[reporte_operacion_sospechosa]] | 10 | 2 | 2 | — |
+| [[lista_restrictiva_externa]] | 5 | 0 | 1 | — |
+| [[coincidencia_lista]] | 8 | 3 | 0 | — |
 
 ## 13 — Contabilidad Financiera y ERP
 

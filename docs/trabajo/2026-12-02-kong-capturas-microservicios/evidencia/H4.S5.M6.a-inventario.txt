@@ -1,0 +1,114 @@
+# H4.S5.M6.a — inventario (rama claude/kong-i6-aml-cumplimiento, base origin/dev fc627d869)
+
+$ grep -n "^package\|^entity" docs/entidades/09_auditoria_reportes.puml   (paquete AML)
+package "Cumplimiento y Prevencion (AML)" {
+815:entity "regla_cumplimiento" as reglacump {
+829:entity "alerta_cumplimiento" as alertcump {
+848:entity "reporte_operacion_sospechosa" as ros {
+862:entity "lista_restrictiva_externa" as listaext {
+871:entity "coincidencia_lista" as coinc {
+883:entity "umbral_operativo" as umbral {
+
+$ esquema DDL generado hoy (head -5 de cada CREATE TABLE)
+CREATE TABLE IF NOT EXISTS auditoria.regla_cumplimiento (
+CREATE TABLE IF NOT EXISTS auditoria.alerta_cumplimiento (
+CREATE TABLE IF NOT EXISTS auditoria.reporte_operacion_sospechosa (
+CREATE TABLE IF NOT EXISTS auditoria.lista_restrictiva_externa (
+CREATE TABLE IF NOT EXISTS auditoria.coincidencia_lista (
+CREATE TABLE IF NOT EXISTS catalogo.umbral_operativo (
+
+$ python3 -c "import sys; sys.path.insert(0,\"scripts\"); import modelo; print(sorted(modelo.CATALOGO))"
+['dia_no_habil', 'impuesto', 'licencia_regulatoria', 'limite_operativo_billetera', 'tarifario', 'tipo_cambio', 'umbral_operativo', 'umbral_reporte_uif']
+CATALOGO_ESCRITOR[umbral_operativo] = cumplimiento
+
+$ grep -rnE "\b(regla_cumplimiento|alerta_cumplimiento|reporte_operacion_sospechosa|lista_restrictiva_externa|coincidencia_lista)\b" servicios/*/src/main
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5569:   "tabla": "alerta_cumplimiento",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5598:     "referencia": "regla_cumplimiento",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5599:     "negocio": "Referencia por clave foránea a la entidad regla_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5601:     "sistema": "UUID, obligatoria, referencia a regla_cumplimiento, índice b-tree.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5646:     "referencia": "reporte_operacion_sospechosa",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5647:     "negocio": "Referencia por clave foránea a la entidad reporte_operacion_sospechosa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5649:     "sistema": "UUID, opcional, referencia a reporte_operacion_sospechosa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5658:     "negocio": "Atributo que representa operacion tipo en el modelo de alerta_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5668:     "negocio": "Identificador de referencia para el concepto de operacion en alerta_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5678:     "negocio": "Importe monetario correspondiente a involucrado en alerta_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5688:     "negocio": "Atributo que representa detalle deteccion en el modelo de alerta_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5718:     "negocio": "Atributo que representa conclusion en el modelo de alerta_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5728:     "negocio": "Marca temporal o fecha de detectada en alerta_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5738:     "negocio": "Marca temporal o fecha de resuelta en alerta_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5748:      "tabla": "regla_cumplimiento",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5788:      "tabla": "reporte_operacion_sospechosa",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5799:   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o po
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5815:   "tabla": "coincidencia_lista",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5844:     "referencia": "lista_restrictiva_externa",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5845:     "negocio": "Referencia por clave foránea a la entidad lista_restrictiva_externa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5847:     "sistema": "UUID, obligatoria, referencia a lista_restrictiva_externa, índice b-tree.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5880:     "negocio": "Atributo que representa nombre coincidente en el modelo de coincidencia_lista.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5890:     "negocio": "Atributo que representa puntaje similitud en el modelo de coincidencia_lista.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5910:     "negocio": "Marca temporal o fecha de revisada en coincidencia_lista.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5920:      "tabla": "lista_restrictiva_externa",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:5951:   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o po
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:7819:   "tabla": "lista_restrictiva_externa",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:7848:     "negocio": "Atributo que representa nombre lista en el modelo de lista_restrictiva_externa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:7868:     "negocio": "Marca temporal o fecha de actualizacion en lista_restrictiva_externa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:7878:     "negocio": "Atributo que representa registros en el modelo de lista_restrictiva_externa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:7889:      "tabla": "coincidencia_lista",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:7899:   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o po
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8456:   "tabla": "regla_cumplimiento",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8506:     "negocio": "Atributo que representa categoria en el modelo de regla_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8516:     "negocio": "Atributo que representa expresion en el modelo de regla_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8526:     "negocio": "Atributo que representa umbral en el modelo de regla_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8536:     "negocio": "Atributo que representa ventana horas en el modelo de regla_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8556:     "negocio": "Atributo que representa accion automatica en el modelo de regla_cumplimiento.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8577:      "tabla": "alerta_cumplimiento",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8587:   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o po
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8608:   "tabla": "reporte_operacion_sospechosa",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8661:     "negocio": "Atributo que representa tipologia en el modelo de reporte_operacion_sospechosa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8671:     "negocio": "Importe monetario correspondiente a total en reporte_operacion_sospechosa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8681:     "negocio": "Atributo que representa periodo analizado en el modelo de reporte_operacion_sospechosa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8691:     "negocio": "Atributo que representa narrativa en el modelo de reporte_operacion_sospechosa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8722:     "negocio": "Marca temporal o fecha de enviado en reporte_operacion_sospechosa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8754:      "tabla": "alerta_cumplimiento",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:8774:   "sistema": "Vive en el esquema auditoria; la escribe y la lee solo el servicio auditoria (regla 98.1.1): otro servicio la conoce por su API o po
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:11876:   "notaDeSistema": "Consultas masivas por un mismo consultor disparan alerta_cumplimiento de categoría RED_SOSPECHOSA.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:12960:   "notaDeSistema": "El caso se enlaza con [[reporte_operacion_sospechosa]] (M9), que ya existía: este módulo no duplica el reporte, le construy
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:13876:   "notaDeSistema": "El caso se enlaza con [[reporte_operacion_sospechosa]] (M9), que ya existía: este módulo no duplica el reporte, le construy
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:13946:     "referencia": "reporte_operacion_sospechosa",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:13947:     "negocio": "Referencia por clave foránea a la entidad reporte_operacion_sospechosa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:13949:     "sistema": "UUID, opcional, referencia a reporte_operacion_sospechosa.",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:14078:      "tabla": "reporte_operacion_sospechosa",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:14100:   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su A
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:44213:      "tabla": "alerta_cumplimiento",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:44293:   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:57343:      "tabla": "alerta_cumplimiento",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:57353:      "tabla": "alerta_cumplimiento",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:57363:      "tabla": "reporte_operacion_sospechosa",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:57373:      "tabla": "reporte_operacion_sospechosa",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:57383:      "tabla": "coincidencia_lista",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:57393:      "tabla": "coincidencia_lista",
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json:58513:   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o p
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU03DeclararPep.java:246:     * <p>Llega por evento y no por consulta: {@code coincidencia_lista} vive en el
+
+$ grep -rnE "... " servicios/*/src/test   (pruebas que nombran las tablas)
+servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU130Test.java
+servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU03Test.java
+servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/FixturaDeGobierno.java
+servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/CU44Test.java
+servicios/identidad/src/test/java/bo/aportaya/identidad/DoblesDeLaCoreografia.java
+servicios/identidad/src/test/java/bo/aportaya/identidad/CU01Test.java
+
+$ grep -rlE "..." seeders sql/60_semillas sql/61_dev
+seeders/minimos/10-roles-y-permisos.json
+seeders/minimos/19-reportes-y-retencion.json
+seeders/dev/13-cumplimiento-uif.json
+sql/60_semillas/19-reportes-y-retencion.sql
+sql/60_semillas/24-metadata-comentarios.sql
+sql/60_semillas/10-roles-y-permisos.sql
+sql/61_dev/13-cumplimiento-uif.sql
+
+$ referencias en el DDL generado fuera de 09
+sql/20_claves/12_cumplimiento_asfi.sql:120:  FOREIGN KEY (reporte_operacion_sospechosa_id) REFERENCES auditoria.reporte_operacion_sospechosa (id) ON DELETE SET NULL ON UPDATE CASCADE;
+1986:      'regla_monitoreo_lft','matriz_riesgo_lft','lista_restrictiva_externa',
+
+$ grep -nE "APPEND_ONLY" para estas tablas en scripts/
+(ninguna es append-only en el generador: 0 coincidencias en sql/35_append_only/append_only.sql)

@@ -1,10 +1,10 @@
 ---
 tags:
   - entidad
-  - modulo/09-auditoria-reportes-y-cumplimiento
+  - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
 tabla: lista_restrictiva_externa
 clase: ListaRestrictivaExterna
-modulo: "09 — Auditoría, Reportes y Cumplimiento"
+modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 clave_primaria: [id]
 columnas: 5
 fk_salientes: 0
@@ -14,7 +14,7 @@ append_only: false
 
 # `lista_restrictiva_externa`
 
-> Módulo [[09_auditoria_reportes|09 — Auditoría, Reportes y Cumplimiento]] · clase `ListaRestrictivaExterna`
+> Módulo [[12_cumplimiento_asfi|12 — Cumplimiento Regulatorio y Consumidor Financiero]] · clase `ListaRestrictivaExterna`
 
 ## Columnas
 
@@ -30,7 +30,7 @@ append_only: false
 
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
-| [[coincidencia_lista]] | `lista_id` | 09 | [[coincidencia_lista.lista_id → lista_restrictiva_externa]] |
+| [[coincidencia_lista]] | `lista_id` | 12 | [[coincidencia_lista.lista_id → lista_restrictiva_externa]] |
 
 ## Entidades vecinas
 
@@ -38,6 +38,6 @@ append_only: false
 
 ## Ver también
 
-- Justificación de negocio: [[09_auditoria_reportes]]
-- Diagramas: `docs/entidades/09_auditoria_reportes.puml`
+- Justificación de negocio: [[12_cumplimiento_asfi]]
+- Diagramas: `docs/entidades/12_cumplimiento_asfi.puml`
 - Índice: [[_Entidades]] · [[Index]]
