@@ -1,0 +1,20 @@
+# Pruebas propias de REV-11 sobre 6284dff4f (TEMPORALES, no se commitean en EJEC-11; fuentes en h10-CU999RevisionR11H10Test.java.txt y h10-CU999RevisionR7m31Test.java.txt)
+$ R11_CAPTURA=/tmp/.../captura.txt ./gradlew --no-daemon :servicios:grupos:integrationTest --tests "*CU999Revision*" -i
+R11H10|concurrente|vuelta=1 x=AP-CU64-06 y=TRASPASADO traspasos=1 titularFinal=Y estadoX=INVITADO estadoY=ACTIVO estadoSaliente=RETIRADO acuerdoX=APROBADO acuerdoY=EJECUTADO publicados=[1:SALIENTE, 2:Y]
+R11H10|concurrente|vuelta=2 x=AP-CU64-06 y=TRASPASADO traspasos=1 titularFinal=Y estadoX=INVITADO estadoY=ACTIVO estadoSaliente=RETIRADO acuerdoX=APROBADO acuerdoY=EJECUTADO publicados=[1:SALIENTE, 2:Y]
+R11H10|concurrente|vuelta=3 x=AP-CU64-06 y=TRASPASADO traspasos=1 titularFinal=Y estadoX=INVITADO estadoY=ACTIVO estadoSaliente=RETIRADO acuerdoX=APROBADO acuerdoY=EJECUTADO publicados=[1:SALIENTE, 2:Y]
+R11H10|concurrente|vuelta=4 x=AP-CU64-06 y=TRASPASADO traspasos=1 titularFinal=Y estadoX=INVITADO estadoY=ACTIVO estadoSaliente=RETIRADO acuerdoX=APROBADO acuerdoY=EJECUTADO publicados=[1:SALIENTE, 2:Y]
+R11H10|concurrente|vuelta=5 x=AP-CU64-06 y=TRASPASADO traspasos=1 titularFinal=Y estadoX=INVITADO estadoY=ACTIVO estadoSaliente=RETIRADO acuerdoX=APROBADO acuerdoY=EJECUTADO publicados=[1:SALIENTE, 2:Y]
+R11H10|concurrente|vuelta=6 x=TRASPASADO y=AP-CU64-06 traspasos=1 titularFinal=X estadoX=ACTIVO estadoY=INVITADO estadoSaliente=RETIRADO acuerdoX=EJECUTADO acuerdoY=APROBADO publicados=[1:SALIENTE, 2:X]
+R11H10|concurrente|vuelta=7 x=AP-CU64-06 y=TRASPASADO traspasos=1 titularFinal=Y estadoX=INVITADO estadoY=ACTIVO estadoSaliente=RETIRADO acuerdoX=APROBADO acuerdoY=EJECUTADO publicados=[1:SALIENTE, 2:Y]
+R11H10|concurrente|vuelta=8 x=TRASPASADO y=AP-CU64-06 traspasos=1 titularFinal=X estadoX=ACTIVO estadoY=INVITADO estadoSaliente=RETIRADO acuerdoX=EJECUTADO acuerdoY=APROBADO publicados=[1:SALIENTE, 2:X]
+R11H10|concurrente|vuelta=9 x=AP-CU64-06 y=TRASPASADO traspasos=1 titularFinal=Y estadoX=INVITADO estadoY=ACTIVO estadoSaliente=RETIRADO acuerdoX=APROBADO acuerdoY=EJECUTADO publicados=[1:SALIENTE, 2:Y]
+R11H10|concurrente|vuelta=10 x=AP-CU64-06 y=TRASPASADO traspasos=1 titularFinal=Y estadoX=INVITADO estadoY=ACTIVO estadoSaliente=RETIRADO acuerdoX=APROBADO acuerdoY=EJECUTADO publicados=[1:SALIENTE, 2:Y]
+R11H10|cruzado|traspaso=esperando-al-inicio -> TRASPASADO titularFinal=X publicados=[1:SALIENTE, 2:X] foto=SALIENTE
+R11H10|cesion|resultado=APLICADA filasTraspaso=1 titularFinal=X publicados=[1:SALIENTE, 2:X]
+R11H10|cesion-luego-traspaso|traspaso=TRASPASADO publicados=[1:SALIENTE, 2:X, 3:Z]
+R11H10|cesion-vs-traspaso|traspaso=AP-CU64-06 cesion=CESION:APLICADA traspasos=1 titularFinal=Y publicados=[1:SALIENTE, 2:Y]
+R7-31|dosMonedas|vigente=true monto=null -> AP-CU68-01 detalle={} msg=Tenes una restriccion vigente con deudas en mas de una moneda. Revisalas en tu estado de cuenta para levantarla.
+R7-31|sinRestriccion|vigente=false monto=0.00 -> POSTULADO SalidaPostulacion
+R7-31|unaMoneda|vigente=true monto=700.00 -> AP-CU68-01 detalle={montoQueLaLevanta=700.00} msg=Tenes una restriccion vigente.
+BUILD SUCCESSFUL in 35s

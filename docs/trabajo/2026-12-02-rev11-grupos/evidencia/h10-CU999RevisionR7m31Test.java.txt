@@ -1,0 +1,77 @@
+package bo.aportaya.grupos;
+
+import bo.aportaya.grupos.aplicacion.CU68Postular.EntradaPostulacion;
+import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import com.sun.net.httpserver.HttpServer;
+import java.math.BigDecimal;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
+
+/**
+ * REV-11 TEMPORAL (no se commitea). R7-31 de punta a punta en grupos: el cuerpo LITERAL que serializa el controlador
+ * real de garantia 1.5.0 (capturado en la rama ejec7 @ 581ca50ba) -> HechosPorHttp real -> CU-68 postular real contra
+ * Postgres. Datos sinteticos.
+ */
+class CU999RevisionR7m31Test extends BaseDeCU68 {
+
+    @Test
+    void payloadRealDeGarantia150() throws Exception {
+        var cuerpo = new AtomicReference<String>("{}");
+        HttpServer servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        servidor.createContext("/cobranza/restricciones/vigentes/", ex -> {
+            byte[] b = cuerpo.get().getBytes(StandardCharsets.UTF_8);
+            ex.getResponseHeaders().add("Content-Type", "application/json");
+            ex.sendResponseHeaders(200, b.length);
+            try (var s = ex.getResponseBody()) { s.write(b); }
+        });
+        servidor.start();
+        try {
+            var fabrica = new SimpleClientHttpRequestFactory();
+            fabrica.setConnectTimeout(Duration.ofMillis(300));
+            fabrica.setReadTimeout(Duration.ofMillis(800));
+            String url = "http://127.0.0.1:" + servidor.getAddress().getPort();
+            Class<?> clase = Class.forName("bo.aportaya.grupos.infraestructura.clientes.HechosPorHttp");
+            var ctor = clase.getDeclaredConstructor(RestClient.Builder.class, String.class, String.class, String.class,
+                    String.class, String.class, String.class, String.class, String.class);
+            ctor.setAccessible(true);
+            var hechos = (HechosDeOtrosServicios) ctor.newInstance(
+                    RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url, url);
+            for (String linea : Files.readAllLines(Path.of(System.getenv("R11_CAPTURA")))) {
+                if (!linea.contains("R11CAPTURA|")) continue;
+                String[] p = linea.substring(linea.indexOf("R11CAPTURA|")).split("\\|", 3);
+                cuerpo.set(p[2]);
+                String r;
+                try {
+                    var restr = hechos.restriccion(UUID.randomUUID());
+                    UUID grupo = grupoConCupoLibre();
+                    criterioVigente();
+                    String post;
+                    try {
+                        var s = transaccion.execute(e -> postularCU.postular(new EntradaPostulacion(grupo, (short) 1,
+                                "quiero entrar", restr.vigente(), restr.montoQueLaLevanta(), true, 100, 0,
+                                new BigDecimal("0.80"), new BigDecimal("0.90"), new BigDecimal("0.70"),
+                                new BigDecimal("0.10"), false), contexto()));
+                        post = "POSTULADO " + s.getClass().getSimpleName();
+                    } catch (ErrorDeNegocio e) {
+                        post = e.codigo() + " detalle=" + e.detalle() + " msg=" + e.getMessage();
+                    }
+                    r = "vigente=" + restr.vigente() + " monto=" + restr.montoQueLaLevanta() + " -> " + post;
+                } catch (Throwable t) {
+                    r = "EXCEPCION " + t;
+                }
+                System.out.println("R7-31|" + p[1] + "|" + r);
+            }
+        } finally {
+            servidor.stop(0);
+        }
+    }
+}

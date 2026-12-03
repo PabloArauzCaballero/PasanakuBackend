@@ -1,0 +1,31 @@
+# apps/movil con Flutter 3.44.8 (git clone https://github.com/flutter/flutter.git -b 3.44.8 --depth 1 $HOME/flutter) · Dart 3.12.2
+$ flutter analyze
+No issues found! (ran in 22.6s)
+rc=0
+$ dart analyze --fatal-infos   (el typecheck de @aportaya/movil)
+No issues found!
+rc=0
+$ flutter test <afectados> --timeout 60s   (tests que importan los archivos de lib tocados por EJEC-11 + los 5 tests que tocó)
+test/capturas/rediseno/inventario_test.dart
+test/navegacion/exige_identidad_test.dart
+test/pasanaku/acceso_al_traspaso_test.dart
+test/pasanaku/detalle_del_grupo_test.dart
+test/pasanaku/pantalla_crear_grupo_test.dart
+test/unidad/abridor_de_avisos_test.dart
+test/unidad/acceso_a_rutas_test.dart
+test/widget/crear_grupo_etapa_test.dart
+test/widget/etapa_y_refirma_del_grupo_test.dart
+test/widget/iniciar_grupo_test.dart
+test/widget/pantallas_de_h_tema_y_desborde_test.dart
+00:15 +83 -1: Some tests failed.
+72:00:00 +0 -1: /home/user/ejec11/apps/movil/test/capturas/rediseno/inventario_test.dart: el inventario de capturas cubre todas las rutas registradas [E]
+73-  Expected: empty
+74-    Actual: Set:[
+75-              '/pasanaku/grupos/:grupoId/reglamento',
+76-              '/pasanaku/grupos/:grupoId',
+77-              '/pasanaku/grupos/:grupoId/integrante/:cupoId',
+78-              '/pasanaku/unirse-a-un-grupo'
+79-            ]
+80-  
+81-  package:matcher                                     expect
+Clasificación: no atribuible a EJEC-11 (DEDUCIDO, no lo corrí sobre la base: la base no compila la app, R11H9-01). Las 4 rutas no cubiertas existen desde 2026-10-20/21 (e99570d22, 6ffcca302, 1f5945a81) y EJEC-11 solo quitó la línea de 'permuta' del inventario; test/capturas no está en test:front de CI. Los otros 83 pasan.

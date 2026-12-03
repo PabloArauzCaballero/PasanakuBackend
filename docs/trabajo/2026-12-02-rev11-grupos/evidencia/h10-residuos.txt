@@ -1,0 +1,46 @@
+# Restos del modelo de sorteo y rutas — 6284dff4f
+$ grep -n "^  /" servicios/*/src/main/resources/openapi/*.yaml | grep -i "sorte\|permut\|subast"
+servicios/entregas/src/main/resources/openapi/entregas.yaml:544:  /entregas/subastas:
+servicios/entregas/src/main/resources/openapi/entregas.yaml:611:  /entregas/subastas/{subastaId}:
+servicios/entregas/src/main/resources/openapi/entregas.yaml:633:  /entregas/subastas/{subastaId}/pujas:
+servicios/entregas/src/main/resources/openapi/entregas.yaml:675:  /entregas/subastas/{subastaId}/cancelacion:
+servicios/grupos/src/main/resources/openapi/grupos.yaml:1111:  /grupos/sorteos/{sorteoId}/paquete:
+servicios/transparencia/src/main/resources/openapi/transparencia.yaml:90:  /publico/sorteos/{sorteoId}/verificacion:
+(entregas /entregas/subastas*: «RETIRADA, responde 410»; grupos/transparencia: solo lectura/verificación del sorteo de desempate P-19)
+$ grep -rn "Mapping(.*(sorteo|permuta|subasta)" servicios/*/src/main/java  -> (vacío)
+$ ck_acuerdo_tipo:
+23:  CONSTRAINT ck_acuerdo_tipo CHECK (tipo IN ('ADMISION_REEMPLAZO', 'CAMBIO_FECHA_COBRO', 'CAMBIO_MONTO', 'CAMBIO_REGLAMENTO', 'CONDONACION_MORA', 'DISOLUCION_ANTICIPADA', 'EXPULSION_PARTICIPANTE')),
+$ grupos.yaml:1260
+        tipo:                 { type: string, description: Tipo del contrato (TRASPASO_CUPO, PERMUTA, ...) }
+
+## Textos visibles que siguen describiendo el orden por sorteo (apps/movil, en uso)
+13:    'CONFORMADO' => 'Completo, listo para el sorteo',
+14-    'EN_CURSO' || 'ACTIVO' => 'En curso',
+--
+34:  static const queEs =
+35-      'Cada cupo aporta en cada periodo y cobra una vez, en el turno que salga en el sorteo.';
+--
+39:  static const debesFirmarDetalle =
+40-      'Leelo y firmalo para ocupar tu cupo. El sorteo se hace cuando todos firmaron.';
+--
+48:  static const esperandoFirmas =
+49-      'Cuando todos los cupos estén ocupados y firmados vas a poder iniciar el sorteo.';
+36:  static const tour3Titulo = 'El turno se sortea';
+37:  static const tour3Destacado = 'a la vista de todos';
+38:  static const tour3Texto =
+39-      'El orden no lo decide nadie. Sale de una semilla pública que se toma después '
+40-      'de cerrar la lista, y cualquiera puede repetir el sorteo y llegar al mismo '
+41-      'resultado.';
+12:      'reales. Tu lugar sigue siendo el mismo; el sorteo se hace cuando todos '
+46:      ? 'El turno que salga en el sorteo es del cupo, no de la persona.'
+usos: queEs/debesFirmarDetalle/esperandoFirmas/estado -> seccion_del_grupo.dart; avisoDetalle -> aviso_de_refirma.dart, pantalla_firmar_reglamento.dart, continuar_alta.dart; tour3* -> laminas_del_tour.dart; turnoQuedaDetalle -> condiciones_del_traspaso.dart
+
+## Portal web (fuera del lote de EJEC-11, inventariado en su REPORTE solo por rutas)
+apps/web/src/generado/contenido.json:27:      "descripcion": "Cómo funciona el pasanaku digital de AportaYa: grupos, aportes, turnos por sorteo verificable y entrega del
+apps/web/src/generado/contenido.json:30:      "markdown": "## El pasanaku, en cinco pasos\n\n1. **Te unís a un grupo.** Cada grupo tiene un cupo fijo de participantes y 
+apps/web/src/generado/contenido.json:31:      "html": "<h2>El pasanaku, en cinco pasos</h2>\n<ol>\n<li><strong>Te unís a un grupo.</strong> Cada grupo tiene un cupo fijo
+apps/web/src/app/app.routes.ts:41:  descripcion: 'Cómo funciona el pasanaku digital de AportaYa: grupos, aportes, turnos por sorteo verificable y entrega del fondo.',
+apps/web/src/app/paginas/inicio/secciones/transparencia.ts:58:    { titulo: 'El sorteo no se puede arreglar.', texto: 'El orden de los turnos queda fijado antes de conoce
+apps/web/src/app/paginas/inicio/secciones/producto.ts:66:    { icono: 'dado', titulo: 'Se sortea el orden', texto: 'Publicamos el hash de la semilla antes del sorteo y la
+apps/web/src/app/tutoriales/catalogo/primeros-pasos.ts:52:  descripcion: 'Grupos, aportes, turnos por sorteo y entrega del fondo, en orden.',
+apps/web/src/app/tutoriales/catalogo/primeros-pasos.ts:72:      descripcion: 'Los turnos salen de un sorteo que después cualquiera puede repetir y comprobar. Eso se mira

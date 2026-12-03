@@ -1,0 +1,18 @@
+$ bash ci_pasos.sh .   (mismo script de la pasada anterior: ci_pasos.sh.txt; sigue sin estar versionado en EJEC-11)
+5 · generar_ddl.py deja diff vacio exit=0
+6 · verificar_boveda.py exit=0
+6b · verificar_seguridad.py exit=0
+6c · verificar_carriles.py exit=0
+6g · verificar_maqueta.py exit=0
+6d · verificar_criterios.py exit=0
+6i · narrativas + catalogo de datos exit=0
+6f · verificar_pruebas_web.py exit=0
+6j · validar_flujos.py exit=0
+6e · generar_k8s.py exit=0
+6h · limites Compose exit=0
+contratos · Postman exit=0
+contratos · Catalogo de operaciones exit=0
+inventario_endpoints --check exit=0
+verificar_contratos_limites exit=0
+PASOS 15 · FALLOS: ninguno
+$ git status --short | wc -l  -> 0
