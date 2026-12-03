@@ -180,7 +180,8 @@ class CU71Test extends BaseDeTransparencia {
                         "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
                         c.usuario()))
                 .isEqualTo(1);
-        assertThat(contar("SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", c.usuario()))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", c.usuario()))
                 .isEqualTo(2);
     }
 
