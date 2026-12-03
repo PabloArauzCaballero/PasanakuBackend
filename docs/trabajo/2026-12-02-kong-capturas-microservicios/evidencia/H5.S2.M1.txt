@@ -72,3 +72,24 @@ $ docker logs aportaya-otel-collector 2>&1 | grep -ciE "error|fail"
 ## Veredicto: PASS
 - Qué demuestra: Tempo (healthy, /ready 200), Loki (/ready 200; sin healthcheck propio porque la imagen no trae shell ni -health, lo cubre el healthcheck de Grafana), Grafana (healthy, /api/health 200) arriba con datasources Tempo/Loki/Prometheus OK; el Collector exporta trazas a Tempo y logs (json-file de Docker) a Loki, con 0 líneas de error en su log.
 - No cubierto: trazas de servicios reales y span de Kong (H5.S2.M2); PII sobre logs reales (H5.S2.M3); arranque en el VPS TEST (no hay acceso desde esta sesión); el enlace traza→logs en Grafana necesita que el log lleve el trace id de OTel (hoy lleva el trazaId/X-Request-Id): pedido en sesiones/pedidos/D.md.
+
+## Re-verificación tras cambiar otel-collector.yml en H5.S2.M3 (regla 30.4) — 2026-12-03T02:21:33Z
+$ docker run --rm -v .../otel-collector.yml:/c.yml:ro otel/opentelemetry-collector-contrib:0.115.1 validate --config=/c.yml
+exit=0
+$ docker compose ... --profile observabilidad ps
+NAME                      IMAGE                                          STATUS
+aportaya-grafana          grafana/grafana:13.3.1                         Up 16 minutes (healthy)
+aportaya-loki             grafana/loki:3.7.10                            Up 16 minutes
+aportaya-otel-collector   otel/opentelemetry-collector-contrib:0.115.1   Up About a minute
+aportaya-prometheus       prom/prometheus:v3.1.0                         Up 16 minutes (healthy)
+aportaya-tempo            grafana/tempo:3.1.1                            Up 16 minutes (healthy)
+$ curl http://tempo:3200/ready → 200
+$ curl http://loki:3100/ready → 200
+$ docker logs aportaya-otel-collector 2>&1 | grep -ciE "error|fail"
+3
+$ docker logs aportaya-otel-collector 2>&1 | grep -iE "error|fail" | cut -c1-200   (las 3 líneas son UN evento con su stack)
+2026-12-03T02:20:33.241Z  error  helper/transformer.go:100  Failed to process entry {"name": "filelog/contenedores", "operator_id": "container", "error": "expected { character for map value", "action": "send"}
+2026-12-03T02:20:33.241Z  error  reader/reader.go:214  failed to process token {... "path": "/var/lib/docker/containers/45462ec3.../45462ec3...-json.log" ...}
+  → 45462ec3… es el propio aportaya-otel-collector: al reiniciar con start_at=end leyó media línea de SU json-file. Un
+    evento por reinicio, action=send (no se pierde nada más). Riesgo declarado en entregas/D.md.
+Veredicto re-verificación: PASS (con el evento de reinicio explicado)

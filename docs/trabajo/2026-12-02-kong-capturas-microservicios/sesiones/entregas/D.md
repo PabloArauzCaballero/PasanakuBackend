@@ -1,6 +1,6 @@
 # Entregas — Lote D (observabilidad y decisiones registradas)
 
-> **AVANCE: 1 / 6 — 16,7 %.**
+> **AVANCE: 2 / 6 — 33,3 %.**
 
 - Rama: `claude/kong-d-observabilidad` (desde `origin/pablo/plataforma/kong-capturas-microservicios`)
 - Sesión: ejecutor de nube, 2026-12-03
@@ -9,8 +9,8 @@
 |---|---|---|---|---|---|
 | H5.S2.M1 | Tempo + Loki + Grafana y exporters del Collector | HECHO | `docker compose ... ps` + `curl` de los ready | `evidencia/H5.S2.M1.txt` | VERIFIED (local) |
 | H5.S2.M2 | Traza de punta a punta con span de Kong | A MEDIAS | `curl tempo/api/traces/<id>` | `evidencia/H5.S2.M2.txt` | VERIFIED sin Kong (gateway → identidad) |
-| H5.S2.M3 | Logs sin PII en Loki | EN CURSO | consulta Loki por `correlationId` + grep PII = 0 | `evidencia/H5.S2.M3.txt` | UNKNOWN |
-| H5.S3.M1 | ADR Debezium descartado | TODO | archivo | `evidencia/H5.S3.M1.txt` | UNKNOWN |
+| H5.S2.M3 | Logs sin PII en Loki | HECHO (contra doble del formato de log, regla 65) | consulta Loki por `correlationId` + grep PII = 0 | `evidencia/H5.S2.M3.txt` | VERIFIED contra doble |
+| H5.S3.M1 | ADR Debezium descartado | EN CURSO | archivo | `evidencia/H5.S3.M1.txt` | UNKNOWN |
 | H5.S3.M2 | ADR Vault descartado por ahora | TODO | archivo | `evidencia/H5.S3.M2.txt` | UNKNOWN |
 | H5.S3.M3 | Autenticación entre servicios + ADR mTLS/mesh | TODO | llamada sin credencial → 401 | `evidencia/H5.S3.M3.txt` | UNKNOWN |
 
