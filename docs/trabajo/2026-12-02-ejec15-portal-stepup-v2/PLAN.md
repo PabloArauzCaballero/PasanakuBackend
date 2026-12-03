@@ -35,7 +35,7 @@
 **CA:** Dado un acto de dinero con su atadura, cuando la operadora confirma con su código, entonces el desafío lleva
 `proposito=ADMIN` + los cinco campos tal cual y la evidencia devuelta es la que viaja en la operación.
 **DoD:** `yarn workspace @aportaya/backoffice test:front` con el spec del step-up v2 en verde (tres niveles).
-**Estado:** HECHO contra doble (falta integración real con EJEC-13)
+**Estado:** HECHO; desde el relevo e tipado con el cliente REAL de identidad 1.1.0 (H6.S1.M1); el servicio corriendo no se ejercitó
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
