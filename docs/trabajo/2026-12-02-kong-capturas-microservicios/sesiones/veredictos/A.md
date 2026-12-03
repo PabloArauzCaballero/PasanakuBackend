@@ -83,3 +83,4 @@
 - Tests Flutter (goldens) no re-corridos en esta ronda; `App — goldens (Linux)` sigue skipped en CI (mobile=false).
 - Contenido del artifact no descargado (solo listado).
 - H1.S1.M7 y H1.S3 fuera de esta revisión.
+- Run 47046680901 (head `eb999f7a6`) terminó `cancelled` porque el push de este veredicto lo reemplazó en el grupo de concurrencia. Antes de eso, el guard, la compilación, los contratos, la base efímera, las dependencias y bootJar ya estaban en success, y el artifact `backoffice-capturas-834a8ab4…` (40351921 B) se había subido. El run 47049431220 (head `a71efa99e`, este veredicto) tiene el paso del guard en success; no esperé el resto del run. El último run CI **completo** en success es 47042278268 (head `46eaf5515`). Entre ese head y el actual solo cambian `.md` y `.txt`.
