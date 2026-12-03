@@ -14,3 +14,11 @@ REV19c CONC venc->parcial | pago=EN_MORA pagado=200.00 pagos=1 estado=EN_MORA av
 REV19c CONC parcial->venc | estado=EN_MORA avisos=1 marcas=1 rastros=1
 REV19c BASE | funciones con EN_MORA=[] | triggers en obligacion_aporte=[] | escrituras de svc_aportes fuera de aportes/comun=[]
 REV19c ROLLBACK compensacion | tras fallo: PAGADO/ACREDITADO, 0 marcas, 0 avisos | reintento: EN_MORA avisos=1
+
+--- caracterizacion de la 2.a pasada (afirmaba el defecto R19-07), re-ejecutada sobre 14573ba61: ahora FALLA, como debe
+<testsuite name="bo.aportaya.aportes.CU21R19SegundaPasadaOtrosCaminosTest" tests="3" skipped="0" failures="2" errors="0" timestamp="2026-12-03T06:25:41.556Z" hostname="vm" time="12.576">
+<failure message="org.opentest4j.AssertionFailedError: &#10;expected: 0&#10; b
+<failure message="org.opentest4j.AssertionFailedError: &#10;expected: 0&#10; b
+CU21R19SegundaPasadaOtrosCaminosTest.java:42
+CU21R19SegundaPasadaOtrosCaminosTest.java:58
+   :42 y :58 son assertThat(eventos("aportes.cuota_en_mora", ...)).isZero() en reversa y en pago parcial (vencerHoy()==0 en :41/:57 si pasa) => cada camino ya emite 1 aviso

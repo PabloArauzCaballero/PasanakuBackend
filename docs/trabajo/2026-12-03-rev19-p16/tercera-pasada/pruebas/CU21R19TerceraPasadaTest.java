@@ -37,9 +37,11 @@ class CU21R19TerceraPasadaTest extends BaseDeReversaDeAporte {
     private int vencerHoy() {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_aportes");
-            var ctx = ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+            var ctx = ContextoSesion.deSistema(
+                    UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
             return new Datos(dsl)
-                    .conContexto(ctx, d -> BaseDeCalendario.mora(Reloj.delSistema()).alVencer(d, UUID.randomUUID()))
+                    .conContexto(
+                            ctx, d -> BaseDeCalendario.mora(Reloj.delSistema()).alVencer(d, UUID.randomUUID()))
                     .size();
         });
     }
@@ -104,8 +106,8 @@ class CU21R19TerceraPasadaTest extends BaseDeReversaDeAporte {
         assertThat(eventos(AVISO, o.id())).isEqualTo(1);
         assertThat(marcas(o.id())).isEqualTo(1);
         assertThat(rastros(o.id())).isEqualTo(1);
-        System.out.println("REV19c CONC parcial->venc | estado=" + estadoDe(o.id()) + " avisos=" + eventos(AVISO, o.id())
-                + " marcas=" + marcas(o.id()) + " rastros=" + rastros(o.id()));
+        System.out.println("REV19c CONC parcial->venc | estado=" + estadoDe(o.id()) + " avisos="
+                + eventos(AVISO, o.id()) + " marcas=" + marcas(o.id()) + " rastros=" + rastros(o.id()));
     }
 
     @Test
@@ -194,8 +196,9 @@ class CU21R19TerceraPasadaTest extends BaseDeReversaDeAporte {
         assertThat(estadoDe(c.obligacion())).isEqualTo("EN_MORA");
         assertThat(eventos(AVISO, c.obligacion())).isEqualTo(1);
         assertThat(marcas(c.obligacion())).isEqualTo(1);
-        System.out.println("REV19c ROLLBACK compensacion | tras fallo: PAGADO/ACREDITADO, 0 marcas, 0 avisos | reintento: "
-                + estadoDe(c.obligacion()) + " avisos=" + eventos(AVISO, c.obligacion()));
+        System.out.println(
+                "REV19c ROLLBACK compensacion | tras fallo: PAGADO/ACREDITADO, 0 marcas, 0 avisos | reintento: "
+                        + estadoDe(c.obligacion()) + " avisos=" + eventos(AVISO, c.obligacion()));
     }
 
     @Test
@@ -227,12 +230,11 @@ class CU21R19TerceraPasadaTest extends BaseDeReversaDeAporte {
         // Los tipos de evento que salieron de esa transaccion para esa cuota: el cobro y el aviso; nada de garantia.
         var tipos = dsl.fetch(
                         "SELECT DISTINCT tipo FROM aportes.evento_dominio WHERE agregado_id = ? OR payload::text LIKE '%' || ? || '%' ORDER BY 1",
-                        o.id(),
-                        o.id().toString())
+                        o.id(), o.id().toString())
                 .map(r -> r.get(0, String.class));
         assertThat(tipos).containsExactlyInAnyOrder("aportes.aporte_cobrado", AVISO);
-        System.out.println("REV19c IMPORTES | " + f.intoList() + " | aviso montoPendiente=" + pendiente + " | eventos="
-                + tipos);
+        System.out.println(
+                "REV19c IMPORTES | " + f.intoList() + " | aviso montoPendiente=" + pendiente + " | eventos=" + tipos);
     }
 
     @Test
