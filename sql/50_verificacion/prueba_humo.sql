@@ -164,13 +164,13 @@ $q$);
 -- evidencia_step_up_consumida, el jti del step-up de gobierno de accesos, GU-11;
 -- 55 → 57 al sellar transparencia.componente_score, R9-08 (9a9075748), y
 -- transparencia.snapshot_reputacion, R9-04 (7d240746e): la historia del puntaje
--- y la foto que respalda un certificado no se reescriben); 57 → 58 al sellar
--- calificacion_turno, la foto de la calificación que fija el orden de cobro al
--- iniciar el grupo, R-GRP-21, ADR-059;
--- 58 → 60 al sellar historial_estado_entrega y evidencia_step_up_entrega, EJEC10 B-12/B-20;
--- 60 → 61 al sellar pedido_refondeo, la clave de idempotencia del refondeo, EJEC10 R10-05;
--- 61 → 62 al sellar verificacion_cuenta_destino, la decision del operador sobre una cuenta destino, EJEC10 P-25
--- (EJEC-20b: union de nice-mayer con EJEC10, como la registro la integracion 25).
+-- y la foto que respalda un certificado no se reescriben);
+-- 57 → 59 al sellar historial_estado_entrega y evidencia_step_up_entrega, EJEC10 B-12/B-20;
+-- 59 → 60 al sellar pedido_refondeo, la clave de idempotencia del refondeo, EJEC10 R10-05;
+-- 60 → 61 al sellar verificacion_cuenta_destino, la decision del operador sobre una cuenta destino, EJEC10 P-25
+-- (EJEC10 H19, R10-41: nice-mayer corrigio a 57 sin las cuatro de entregas; unidas, 61);
+-- 61 → 62 al sellar calificacion_turno, la foto de la calificación que fija el orden de cobro al
+-- iniciar el grupo, R-GRP-21, ADR-059 (EJEC10 integración 25: nice-mayer 58 + las cuatro de entregas).
 SELECT CASE WHEN count(*) = 62
             THEN 'OK    · R-AUD-01 las 62 tablas append-only están selladas'
             ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 62 tablas selladas' END
