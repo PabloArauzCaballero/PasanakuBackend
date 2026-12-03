@@ -91,6 +91,7 @@ ninguna
 - Las pruebas preexistentes del retiro se adaptaron al requisito nuevo (B-59: sin código no hay firma): cada envío pasa por el desafío atado con aserción exacta del cuerpo; las aserciones de cuerpo se volvieron más estrictas (`toEqual` con `evidenciaMfa`).
 
 ## Riesgos residuales
+- Relevo f · candado `blocker_gate` (regla 65): al cerrar marca 6 microtareas `EN CURSO` (H3.S1.M1–M6) de `docs/trabajo/2026-12-01-mvp-ciclo-central/PLAN.md`. Ese plan es de CIERRE-T1 (otra sesión) y llega por el merge de nice-mayer; la orden del relevo es que en ese directorio **gana nice-mayer**, así que no se edita desde esta rama. Las microtareas de este trabajo (EJEC-15) no tienen hallazgos del candado. Lo corrige la sesión dueña de ese plan → coordinadora.
 - **Relevo e · orden de despliegue:** los actos de gobierno ya van con step-up v2 contra identidad 1.1.0 integrada (OK con
   nice-mayer). P-25 necesita EJEC-10 (operación) **y** EJEC-13 (acto en el enum) antes de servir en un entorno real: hasta
   entonces la pantalla `/cumplimiento/cuentas-destino` responde con el error traducido de identidad (no rompe nada más).
