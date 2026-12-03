@@ -59,10 +59,9 @@ class CU21P16PeriodoConImpagasTest extends BaseDeMoraAlAbrir {
         assertThat(avisosDeMoraDelGrupo(g.p().grupoId())).isEqualTo(1);
 
         var aviso = dsl.fetchOne(
-                "SELECT payload->>'participanteId', payload->>'periodoId', payload->>'periodoAbiertoId',"
-                        + " payload->>'montoPendiente', payload->>'moneda', (payload->>'diasMora')::int,"
-                        + " payload->>'origenDeteccion' FROM aportes.evento_dominio"
-                        + " WHERE tipo = 'aportes.cuota_en_mora' AND agregado_id = ?",
+                """
+                SELECT payload->>'participanteId', payload->>'periodoId', payload->>'periodoAbiertoId', payload->>'montoPendiente', payload->>'moneda', (payload->>'diasMora')::int, payload->>'origenDeteccion' FROM aportes.evento_dominio WHERE tipo = 'aportes.cuota_en_mora' AND agregado_id = ?
+                """,
                 impaga);
         LocalDate finDeGracia = dsl.fetchOne(
                         "SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", impaga)
@@ -114,16 +113,18 @@ class CU21P16PeriodoConImpagasTest extends BaseDeMoraAlAbrir {
 
         assertThat(estado(cuota)).isEqualTo("EN_MORA");
         var importes = dsl.fetchOne(
-                "SELECT monto_esperado::text, monto_pagado::text, monto_recargo::text, saldo_pendiente::text"
-                        + " FROM aportes.obligacion_aporte WHERE id = ?",
+                """
+                SELECT monto_esperado::text, monto_pagado::text, monto_recargo::text, saldo_pendiente::text FROM aportes.obligacion_aporte WHERE id = ?
+                """,
                 cuota);
         assertThat(importes.get(0, String.class)).isEqualTo("500.00");
         assertThat(importes.get(1, String.class)).isEqualTo("200.00");
         assertThat(importes.get(2, String.class)).isEqualTo("0.00");
         assertThat(importes.get(3, String.class)).isEqualTo("300.00");
         assertThat(dsl.fetchOne(
-                                "SELECT payload->>'montoPendiente' FROM aportes.evento_dominio"
-                                        + " WHERE tipo = 'aportes.cuota_en_mora' AND agregado_id = ?",
+                                """
+                SELECT payload->>'montoPendiente' FROM aportes.evento_dominio WHERE tipo = 'aportes.cuota_en_mora' AND agregado_id = ?
+                """,
                                 cuota)
                         .get(0, String.class))
                 .isEqualTo("300.00");
