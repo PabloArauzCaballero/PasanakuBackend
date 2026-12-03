@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "identidad.sesion_iniciada",
+  "description": "Carga de aportaya.identidad.sesion_iniciada. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU04Autenticar.java",
+  "type": "object",
+  "properties": {
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}
