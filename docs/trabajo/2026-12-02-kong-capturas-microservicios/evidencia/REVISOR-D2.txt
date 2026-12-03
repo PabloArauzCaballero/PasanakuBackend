@@ -107,3 +107,110 @@ uid/prometheus: {"details":{"application":"Prometheus","features":{"rulerApiEnab
 $ ./gradlew --no-daemon -q :plataforma:comun-mensajeria:e2eTest --tests 'bo.aportaya.plataforma.mensajeria.OutboxE2ETest'
 exit=0
 <testsuite name="bo.aportaya.plataforma.mensajeria.OutboxE2ETest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:03:48.668Z" time="18.982">
+
+## (1) H5.S2.M2 — Kong REAL del lote B (origin/claude/kong-b-gateway @ e9eba890f; su despliegue/ es idéntico a 50279262d)
+# Montaje: worktree desechable de B + despliegue/observabilidad/ de D encima (estado post-merge). Kong = imagen del Dockerfile de B
+#   (docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.yml -t aportaya/kong:local despliegue/kong) con el servicio
+#   gateway de SU base.yml. identidad = bootJar del árbol de B (./gradlew :servicios:identidad:bootJar -x test → exit=0, tras
+#   psql -f sql/aplicar.sql → psql_exit=0 y generateJooq), env de servicios.yml generado por scripts/generar_compose.py, en
+#   eclipse-temurin:21-jre con alias de red 'identidad'. DESVÍO declarado: sin --read-only/tmpfs (la tmpfs noexec impide a JNA
+#   cargar Argon2: UnsatisfiedLinkError 'failed to map segment'); no toca la traza. MinIO no levantado (quay.io bloqueado).
+# Sonda propia del revisor (no la del ejecutor): POST /api/v1/sesiones por Kong 127.0.0.1:80 con cuerpo sintético; Tempo por
+#   /api/search (TraceQL) y /api/v2/traces/<id>; espera por condición (tope 60 s). identidad responde 400 a la entrada sintética.
+$ docker exec aportaya-gateway kong version
+3.9.1
+$ docker exec aportaya-gateway sh -c "sed -n 1550,1560p /opt/aportaya/kong.yml"
+- name: opentelemetry
+  config:
+    traces_endpoint: http://otel-collector:4318/v1/traces
+    resource_attributes:
+      service.name: kong
+    propagation:
+      extract:
+      - w3c
+      inject:
+      - preserve
+      default_format: w3c
+$ diff <(docker exec aportaya-gateway cat /opt/aportaya/kong.yml) <(git show origin/claude/kong-b-gateway:despliegue/kong/kong.yml) | wc -l
+0
+$ docker exec aportaya-gateway env | grep TRACING
+KONG_TRACING_INSTRUMENTATIONS=request
+KONG_TRACING_SAMPLING_RATE=1.0
+### niveles correcto, límite (sampled=01 / 00) e inválido 1 (traceparent basura)
+[correcto] POST /api/v1/sesiones traceparent=None -> HTTP 400 t=0.081s
+   TraceQL kong&&identidad con inicio >= pedido -> trazas: 1
+   traza 650aa3a19708e00355831ecdfc3fc233
+   servicios: {'identidad': 5, 'kong': 1}
+   identidad  span=8945fea390fbd0b6 padre=4331fd3c8f6cb437 SPAN_KIND_SERVER 'http post /sesiones'
+   kong       span=4331fd3c8f6cb437 padre=- SPAN_KIND_SERVER 'kong'  [raiz]
+   => kong es raiz y padre del SERVER de identidad: True
+exit=0
+[s01] POST traceparent=00-6e8daf9a3678402f9ef001add664e54c-5b890f0900ad45e1-01 -> HTTP 400 t=0.014s
+   servicios: {'kong': 1}
+   kong       span=acc3202062e202bd padre=5b890f0900ad45e1 SPAN_KIND_SERVER 'kong'  [padre fuera de la traza]
+   => mismo trace id del cliente; padre del span de kong = span del cliente (5b890f0900ad45e1); identidad cuelga de kong: False
+exit=1
+[s00] POST traceparent=00-c8521763f0514638a22ee366154e2a87-0b000f87121349cf-00 -> HTTP 400 t=0.013s
+   Tempo /api/v2/traces/c8521763f0514638a22ee366154e2a87 -> sin spans tras la espera (traza NO registrada)
+exit=0
+[basura] POST /api/v1/sesiones traceparent=basura-no-w3c -> HTTP 400 t=0.012s
+   TraceQL kong&&identidad con inicio >= pedido -> trazas: 1
+   traza 7582bfa32659491baad3a857f72e5c54
+   servicios: {'kong': 1, 'identidad': 5}
+   kong       span=7e849288538594a2 padre=- SPAN_KIND_SERVER 'kong'  [raiz]
+   identidad  span=95ee1876ef37d87e padre=7e849288538594a2 SPAN_KIND_SERVER 'http post /sesiones'
+   => kong es raiz y padre del SERVER de identidad: True
+exit=0
+2026/12/03 06:13:15 [warn] 1418#0: *7650 [kong] w3c.lua:28 [opentelemetry] invalid W3C traceparent header; ignoring., client: 172.18.0.1, server: kong, request: "POST /api/v1/sesiones HTTP/1.1", host:
+# s01 re-corrida con la espera corregida (la sonda cortaba al ver el primer lote de spans)
+[s01] POST traceparent=00-4752dc833b7a4fe488a89133b40c6729-74e7ed18820d4fc4-01 -> HTTP 400 t=0.020s
+   servicios: {'identidad': 5, 'kong': 1}
+   identidad  span=1a1a06c8436b9e96 padre=88d5c61aff696a1a SPAN_KIND_SERVER 'http post /sesiones'
+   kong       span=88d5c61aff696a1a padre=74e7ed18820d4fc4 SPAN_KIND_SERVER 'kong'  [padre fuera de la traza]
+   => mismo trace id del cliente; padre del span de kong = span del cliente (74e7ed18820d4fc4); identidad cuelga de kong: True
+exit=0
+[s01] POST traceparent=00-992852361a2e40b7afbe9c2cba72b33e-e39ffec08a954a2b-01 -> HTTP 400 t=0.011s
+   servicios: {'kong': 1, 'identidad': 5}
+   kong       span=e5c709a7d4d07c8c padre=e39ffec08a954a2b SPAN_KIND_SERVER 'kong'  [padre fuera de la traza]
+   identidad  span=411fce5ddc9f4a2e padre=e5c709a7d4d07c8c SPAN_KIND_SERVER 'http post /sesiones'
+   => mismo trace id del cliente; padre del span de kong = span del cliente (e39ffec08a954a2b); identidad cuelga de kong: True
+exit=0
+# s00 segunda corrida
+[s00] POST traceparent=00-f1970c1577d2441285c4144f2d6e07ab-dd0abfd330e44dd9-00 -> HTTP 400 t=0.013s
+   Tempo /api/v2/traces/f1970c1577d2441285c4144f2d6e07ab -> sin spans tras la espera (traza NO registrada)
+exit=0
+### inválido 2 — Collector apagado de verdad y recuperación
+$ docker stop aportaya-otel-collector
+aportaya-otel-collector
+estado: Exited (0) Less than a second ago
+[caido] POST (Collector apagado) -> HTTP 400 t=0.012s
+[caido] POST (Collector apagado) -> HTTP 400 t=0.006s
+[caido] POST (Collector apagado) -> HTTP 400 t=0.005s
+2026/12/03 06:14:55 [error] 1418#0: *1232 [lua] traces.lua:139: [otel] failed to send request: timeout, context: ngx.timer
+2026/12/03 06:14:55 [warn] 1418#0: *1232 [kong] queue.lua:279 [opentelemetry plugin 9a289925-c208-5c43-bbb1-0a4a5d3af666] queue 9a289925-c208-5c43-bbb1-0a4a5d3af666:traces: handler could not process entries: failed to se
+2026/12/03 06:14:55 [error] 1418#0: *1232 [lua] traces.lua:139: [otel] failed to send request: [cosocket] DNS resolution failed: dns server error: 3 name error. Tried: ["(short)otel-collector:(na) - cache-hit/stale","ote
+$ docker start aportaya-otel-collector
+aportaya-otel-collector
+2026-12-03T06:14:55.855Z	info	service@v0.115.0/service.go:261	Everything is ready. Begin running and processing data.
+[recuperacion] POST /api/v1/sesiones traceparent=None -> HTTP 400 t=0.009s
+exit=1
+[recuperacion] POST /api/v1/sesiones traceparent=None -> HTTP 400 t=0.014s
+   TraceQL kong&&identidad con inicio >= pedido -> trazas: 1
+   traza ec6cc9b280d940f78666de07cf4ca035
+   servicios: {'kong': 1, 'identidad': 5}
+   kong       span=1521c76d351c5ade padre=- SPAN_KIND_SERVER 'kong'  [raiz]
+   identidad  span=b25f8366909470fb padre=1521c76d351c5ade SPAN_KIND_SERVER 'http post /sesiones'
+   => kong es raiz y padre del SERVER de identidad: True
+exit=0
+# (la primera corrida de 'recuperacion' cayó por un HTTP 400 transitorio de la búsqueda de Tempo; la sonda se ajustó para
+#  reintentar la consulta y la segunda corrida es la pegada con exit=0. La traza del primer intento sí llegó: raíz kong.)
+
+## Regresión ronda 1 — H5.S2.M3: grep de PII sobre todo Loki de esta sesión (1 h; incluye logs reales de identidad y Kong)
+# config del Collector sin cambios desde 6c1c2737: git diff --stat 6c1c2737 HEAD -- despliegue/ → solo el comentario de datasources.yml
+lineas en Loki (1 h): 7494 por servicio: {'identidad': 4, 'unknown_service': 7484, 'prueba-h5s2m1': 6}
+  email                        0
+  telefono_bo                  0
+  cuenta_bancaria              0
+  documento_ci                 0
+  payload_qr_emvco             0
+  valores_sinteticos_revisor   0
