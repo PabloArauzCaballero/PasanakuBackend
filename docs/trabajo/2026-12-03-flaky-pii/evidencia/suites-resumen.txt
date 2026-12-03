@@ -2,3 +2,5 @@ aportes:test: tests=97 failures=0 errors=0 skipped=0
 aportes:integrationTest: tests=272 failures=0 errors=0 skipped=0
 grupos:test: tests=141 failures=0 errors=0 skipped=0
 grupos:integrationTest: tests=367 failures=0 errors=0 skipped=0
+grupos:test (tras mover helper a IdsAleatorios): tests=145 failures=0 errors=0 skipped=0
+grupos:integrationTest (tras mover helper a IdsAleatorios): tests=366 failures=0 errors=0 skipped=0
