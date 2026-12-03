@@ -1,0 +1,64 @@
+# H1.S2.M5a — entorno recreado (EJEC-3x2, 2026-12-03, contenedor NUEVO; rama claude/mvp-ejec3x-recorrido @ 1947002d5)
+Motivo: la sesión EJEC-3x se cortó; el contenedor anterior (base, MinIO, app web) no existe. Se repite la receta de H1.S2.M1.
+
+## MinIO: código oficial vía proxy.golang.org (mismas versiones que H1.S2.M1)
+go install github.com/minio/minio@v0.0.0-20260212201848-7aac2a2c5b7c -> rc=0
+go install github.com/minio/mc@v0.0.0-20251106162529-77f82e18b540 -> rc=0
+minio version DEVELOPMENT.GOGET (commit-id=DEVELOPMENT.GOGET)
+
+## Stack: worktree descartable /home/user/recorrido (HEAD + entregas.yaml/grupos.yaml de e41918a62^, desvío ya declarado en H1.S2.M1)
+$ bash despliegue/ensayos/ciclo_central_stack.sh   (con build)
+[ciclo 04:29:59] infra: postgres pgbouncer redis kafka
+[ciclo 04:30:19] kafka: faltan 276 topicos
+[ciclo 04:33:04] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 04:33:06] sql vuelta 1: aplicar.sql rc=0
+[ciclo 04:33:07] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 04:33:07] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 04:33:09] sql vuelta 2: aplicar.sql rc=0
+[ciclo 04:33:09] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 04:33:09] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 04:33:10] semillas: filas antes de la vuelta 2 = 1849 · despues = 1849
+[ciclo 04:33:10] tablas: 463
+[ciclo 04:33:10] gradle bootJar (15 servicios + gateway)
+[ciclo 04:36:35] imagenes: 17
+[cuentas] creadas: 4 · completadas: 0
+[ciclo 04:36:57] arrancando 15 servicios + gateway + nginx
+[ciclo 04:37:58] servicios healthy: 16/16
+[ciclo 04:37:58] nginx /nginx-vivo -> 200
+
+## s3mock reemplazado por MinIO real (alias de red 'minio', credenciales del compose local)
+[2026-12-03 04:38:15 UTC]     0B aportaya-archivos/
+aportaya/aportaya-archivos versioning is enabled
+Access permission for `aportaya/aportaya-archivos` is `private`
+
+## docker ps
+aportaya-aportes	aportaya/aportes:local	Up About a minute (healthy)
+aportaya-auditoria	aportaya/auditoria:local	Up About a minute (healthy)
+aportaya-cumplimiento	aportaya/cumplimiento:local	Up About a minute (healthy)
+aportaya-entregas	aportaya/entregas:local	Up About a minute (healthy)
+aportaya-erp	aportaya/erp:local	Up About a minute (healthy)
+aportaya-garantia	aportaya/garantia:local	Up About a minute (healthy)
+aportaya-gateway	aportaya/gateway:local	Up About a minute (healthy)
+aportaya-grupos	aportaya/grupos:local	Up About a minute (healthy)
+aportaya-identidad	aportaya/identidad:local	Up 2 minutes (healthy)
+aportaya-inversiones	aportaya/inversiones:local	Up About a minute (healthy)
+aportaya-kafka	confluentinc/cp-kafka:7.7.1	Up 8 minutes (healthy)
+aportaya-minio	aportaya/minio-desde-fuente:local	Up 32 seconds
+aportaya-nginx	nginx:1.27-alpine	Up About a minute (healthy)
+aportaya-notificaciones	aportaya/notificaciones:local	Up About a minute (healthy)
+aportaya-nucleo-financiero	aportaya/nucleo-financiero:local	Up About a minute (healthy)
+aportaya-organizador	aportaya/organizador:local	Up About a minute (healthy)
+aportaya-pgbouncer	edoburu/pgbouncer:latest	Up 8 minutes (healthy)
+aportaya-postgres	postgres:16	Up 8 minutes (healthy)
+aportaya-publicidad	aportaya/publicidad:local	Up About a minute (healthy)
+aportaya-redis	redis:7.4.2-alpine	Up 8 minutes (healthy)
+aportaya-tarifas	aportaya/tarifas:local	Up About a minute (healthy)
+aportaya-transparencia	aportaya/transparencia:local	Up About a minute (healthy)
+
+## App web (worktree de la rama, Flutter 3.44.8)
+tokens: node packages/tokens/scripts/a-dart.mjs + copia a packages/diseno_flutter/lib/tokens/ (generado, no se commitea)
+./gradlew generateOpenApiClients -> rc=0 · apps/movil/scripts/generar-clientes.sh -> rc=0
+$ flutter build web --profile --no-web-resources-cdn --dart-define=API=http://localhost:4200/api/v1
+✓ Built build/web
+rc=0
+Proxy de mismo origen: evidencia/stack/arnes/proxy.js (127.0.0.1:4200 -> build/web y /api -> NGINX:80), desvío ya declarado en H0.S1.M7
