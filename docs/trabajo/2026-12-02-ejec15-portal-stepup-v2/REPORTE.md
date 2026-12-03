@@ -1,9 +1,9 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 14 / 15 — 93,3 %.** Relevo e: merge `--no-ff` de nice-mayer (`393c64bc7`, trae EJEC-13 identidad 1.1.0 y EJEC-14); el plan creció de 11 a 15 microtareas (H6 cliente real, gobierno partido en dominio+diálogo, P-25 partido en dominio+pantalla+visual). Gates finales en curso. P-12 sigue `DECISION_REQUIRED`.
+> **AVANCE: 14 / 15 — 93,3 %.** Falta solo H5.S1.M2 (P-12), `DECISION_REQUIRED`: el contrato de garantía no publica cómo leer el descargo. Actos de gobierno (18 con pantalla) en step-up v2 contra el contrato REAL de identidad 1.1.0; P-25, retiro y mesa **contra dobles** de EJEC-10 (y el acto de P-25 que falta en identidad). Gates: test:front 1545/1545, a11y 105/105, E2E 12/12, ci_pasos 15/15.
 
-- Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
-- Peldaño de evidencia alcanzado: `VERIFIED` **contra doble** en la UI (E2E con navegador real, red y consola vigiladas, capturas 3 viewports × 2 temas inspeccionadas) para retiro y mesa de entrega; **sin** integración con los servicios reales (regla 65: el doble sustituye la espera, no la verificación final). No es `REGRESSION_VERIFIED`: falta la corrida contra los servicios integrados. Sin prueba visual: `VERIFIED_FUNCTIONAL_ONLY` no alcanzado (ver No cubierto)
+- Fecha: 2026-12-02 (relevo e: 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
+- Peldaño de evidencia alcanzado (relevo e): actos de gobierno `TESTED` contra el contrato real de identidad 1.1.0 (sin servicio corriendo, sin E2E: el diálogo no cambia de forma); P-25, retiro y mesa `VERIFIED` **contra doble** (E2E con navegador, red y consola vigiladas, capturas 3 anchos × 2 temas inspeccionadas) sin integración real con EJEC-10. No es `REGRESSION_VERIFIED`: falta la corrida contra los servicios integrados.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -29,11 +29,16 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H5.S1.M1 | TODO | P-25: falta el contrato (acto `VERIFICAR_CUENTA_DESTINO` en identidad y cuerpo de `POST /cuentas-bancarias/{cuentaId}/verificacion-operador`). Lo destraba EJEC-10 (entregas 2.8.0) + EJEC-13 |
-| H5.S1.M2 | TODO · `DECISION_REQUIRED` | P-12: el contrato de EJEC-14 no exige step-up; decidir (coordinadora/Pablo) si la resolución de descargos lo exige y si la pantalla entra en otra tanda |
-| H5.S1.M3 | TODO | Los 19 actos de gobierno de identidad al v2: próxima sesión del portal (base lista en `firma-atada.ts`; falta la atadura sin monto con `aportaya-identidad`) |
+| H5.S1.M2 | TODO · `DECISION_REQUIRED` | P-12: EJEC-14 ya está integrado (garantia 1.3.1, `POST /incumplimientos/{id}/descargo/resolucion`), pero el contrato **no publica ninguna lectura** del expediente ni del descargo: una pantalla que resuelve sin poder leer el argumento y la evidencia decide a ciegas (debido proceso, regla 91.4), e inventar el GET viola 00.1.3. Tampoco exige step-up. Lo destraba: coordinadora/Pablo/EJEC-14 deciden (a) publicar `GET` del expediente con su descargo y (b) si la resolución exige step-up v2 (hoy no hay acto en `identidad.yaml`). Con eso, la pantalla reusa `ap-dialogo-de-acto` o `FirmaAtada` |
 
 ## Evidencia
+- **Relevo e (2026-12-03):** `evidencia/h6-cliente-real-identidad.txt`, `h5-m3-gobierno-dominio.txt`, `h5-m4-gobierno-dialogo.txt`,
+  `h5-m1-p25-dominio.txt`, `h5-m5-p25-pantalla.txt`, `h5-m6-p25-e2e-visual.txt`, `capturas-b59-cuenta-destino/` (42) y
+  `relevo-e-gates.txt`: `test:front` 1545/1545, `test:a11y` 105/105, E2E retiro+mesa+P-25 12/12, `ci_pasos.sh` 15/15 «FALLOS: ninguno».
+- Entorno del relevo e: `repo.yarnpkg.com` bloqueado por el proxy (403); yarn 4.18.0 se tomó del registro npm
+  (`npm pack @yarnpkg/cli-dist@4.18.0`) en el scratchpad. Se trabajó en un worktree (`/home/user/ej15`) porque el checkout
+  original tenía `gradlew.bat` marcado como modificado por fin de línea. `generateOpenApiClients` y `simulado build` volvieron
+  a tocar clientes Dart y ejemplos versionados: **no** se commitearon (fuera de alcance).
 - `evidencia/h1-paso-de-seguridad-v2.txt` — salida verbose del spec del step-up v2.
 - `evidencia/h2-dominio-retiro.txt` — salida verbose del dominio CU-11.
 - `evidencia/h2-pantalla-retiro.txt` — los 6 specs de retiros (45 pruebas).
@@ -56,19 +61,30 @@ ninguna
   resuelve `repo.yarnpkg.com` desde la nube: `getaddrinfo ENOTFOUND repo.yarnpkg.com`).
 
 ## No cubierto
-- **Integración real** con identidad (EJEC-13), núcleo y entregas (EJEC-10): todo corre contra dobles (`page.route`, `HttpTestingController`).
-  Pendiente: repetir `retiro-aprobacion.e2e.ts` y `mesa-de-entrega.e2e.ts` contra los servicios cuando se integren.
-- La suite `e2e-real/` y el resto de los E2E del backoffice no se corrieron (solo los dos dirigidos).
-- Smoke cross-browser: no corrido (solo chromium).
-- Lector de pantalla: no probado (sí axe y el campo con etiqueta accesible + error vinculado por `aria-describedby`).
-- P-25, P-12 y los 19 actos de gobierno: sin empezar (ver Pendiente).
-- `ANULAR_DESEMBOLSO` (anulación de orden, R10-18/B6 de EJEC-10): el portal no tiene pantalla de anulación en esta rama; no se migró.
+- **Integración real** con núcleo y entregas (EJEC-10 sin integrar): retiro, mesa y P-25 corren contra dobles (`page.route`,
+  `HttpTestingController`). Pendiente: repetir `retiro-aprobacion.e2e.ts`, `mesa-de-entrega.e2e.ts` y
+  `verificacion-cuenta-destino.e2e.ts` contra los servicios cuando EJEC-10 se integre.
+- **P-25 contra identidad real:** el acto `VERIFICAR_CUENTA_DESTINO` no está en el enum de `identidad.yaml` 1.1.0 integrado:
+  hoy identidad real lo rechazaría (422 AP-CU04-12 / 400). Falta que EJEC-13 lo agregue; entonces se mueve de
+  `ACTOS_PENDIENTES_DE_IDENTIDAD` a `AUDIENCIA_SIN_MONTO` en `paso-de-seguridad-v2.ts`.
+- **Actos de gobierno (H5.S1.M3/M4):** contrato REAL de identidad 1.1.0, pero probados con `HttpTestingController`, no con
+  identidad corriendo; los E2E de sistemas/cumplimiento no se corrieron. `APROBAR_RECUPERACION` no tiene pantalla en el portal.
+- La suite `e2e-real/` y el resto de los E2E del backoffice no se corrieron (solo los tres dirigidos).
+- Smoke cross-browser: no corrido (solo chromium). Lector de pantalla: no probado (sí axe, teclado por Escape en el diálogo).
+- `ANULAR_DESEMBOLSO`: el portal no tiene pantalla de anulación en esta rama; no se migró.
+- El step-up v1 (`paso-de-seguridad.ts`, `obtenerEvidenciaDeStepUp`/`pasoDeSeguridad`) quedó sin usos de producción; no se
+  borró (fuera de alcance; anotar para limpieza).
 
 ## Desvíos del plan
 - H2.S1.M2: se extrajeron `firma-atada.ts` y `campo-de-firma.ts` (tope de 200 líneas del verificador; segundo uso real en H3) y el spec del retiro se partió en `.step-up.spec.ts` (se movió la prueba «respuesta perdida», no se borró ni se debilitó).
 - Las pruebas preexistentes del retiro se adaptaron al requisito nuevo (B-59: sin código no hay firma): cada envío pasa por el desafío atado con aserción exacta del cuerpo; las aserciones de cuerpo se volvieron más estrictas (`toEqual` con `evidenciaMfa`).
 
 ## Riesgos residuales
+- **Relevo e · orden de despliegue:** los actos de gobierno ya van con step-up v2 contra identidad 1.1.0 integrada (OK con
+  nice-mayer). P-25 necesita EJEC-10 (operación) **y** EJEC-13 (acto en el enum) antes de servir en un entorno real: hasta
+  entonces la pantalla `/cumplimiento/cuentas-destino` responde con el error traducido de identidad (no rompe nada más).
+- Los fixtures de 4 specs pasaron a uuid: si otra rama agrega specs con ids no-uuid sobre `ap-dialogo-de-acto`, fallarán
+  (correctamente: el contrato declara `format: uuid`).
 - **Orden de despliegue (A3):** este portal manda `evidenciaMfa` y el desafío v2; contra el núcleo/entregas/identidad de
   nice-mayer (sin EJEC-10/13) la aprobación de retiros falla con 400 (campo no declarado) y `GET /entregas/{id}` no existe.
   Desplegar primero EJEC-13 + EJEC-10, después este portal.
@@ -80,6 +96,12 @@ ninguna
   archivos): deuda fuera de alcance, no tocada.
 
 ## Decisiones y ambigüedades
+- Relevo e: `ap-dialogo-de-acto` exige `atadura` (input requerido): un uso nuevo no compila sin decir qué firma. Recurso por
+  acto según `ActoDeGobierno.java` y el id de la ruta de cada operación (p. ej. `ASIGNAR_ROL` firma sobre el usuario, no el rol).
+- Relevo e: suspender/reactivar un usuario interno firma `ACTUALIZAR_USUARIO_INTERNO` (es un `PATCH` del usuario en el servidor).
+- Relevo e: P-25 en Cumplimiento (no Operación) porque `VERIFICACION_RESOLVER` abre esa sección; en el menú se agrupó bajo
+  «Verificaciones» (tope de 8 pestañas). Confirmar con Pablo la ubicación → coordinadora.
+- Relevo e: P-25 trabaja con el identificador escrito: entregas 2.9.1 no publica un listado de cuentas por verificar. → EJEC-10.
 - A1–A5 del PLAN (supuestos tomados y a quién confirmarlos).
 - Monto de la atadura: retiro = **solicitado** (nucleo 1.7.0); autorizar/emitir = **neto** de la entrega (entregas 2.5.0, R10-03).
 - Sin respuesta del servidor la evidencia se reusa (no se abre otro desafío) para que el reintento sea idéntico y la clave de
