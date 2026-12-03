@@ -85,8 +85,7 @@ class CalificacionesParaOrdenRepositorioTest extends BaseDeEtapas {
                         .map(ConsultarCalificacionesParaOrden.Factor::contribucion)
                         .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add))
                 .isEqualByComparingTo("640.00");
-        assertThat(dsl.fetchOne(
-                                "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", ana)
+        assertThat(dsl.fetchOne("SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", ana)
                         .get(0, Integer.class))
                 .isEqualTo(2);
     }

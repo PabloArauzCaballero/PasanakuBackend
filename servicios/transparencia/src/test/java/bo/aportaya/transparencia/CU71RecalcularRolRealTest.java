@@ -31,7 +31,8 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
 
     /** Quien recalcula en produccion: un operador con permiso SOPORTE, en sesion de backoffice. */
     private ContextoSesion operador() {
-        return ContextoSesion.de(fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private UUID usuarioConHistorial() {
@@ -68,8 +69,8 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
     private UUID recalcularComoServicio(UUID usuario, String puntualidad, ContextoSesion ctx) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_transparencia");
-            return puntajeCU.recalcular(
-                    new EntradaPuntaje(usuario, mediciones(puntualidad), List.of(), INDICADORES), ctx)
+            return puntajeCU
+                    .recalcular(new EntradaPuntaje(usuario, mediciones(puntualidad), List.of(), INDICADORES), ctx)
                     .puntajeId();
         });
     }
@@ -79,10 +80,9 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName(
-            "rls: Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio ·"
-                    + " Entonces queda un solo puntaje vigente, y el anterior se conserva con su vigencia cerrada,"
-                    + " su modelo y sus componentes, sin borrar nada")
+    @DisplayName("rls: Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio ·"
+            + " Entonces queda un solo puntaje vigente, y el anterior se conserva con su vigencia cerrada,"
+            + " su modelo y sus componentes, sin borrar nada")
     void recalcularHistorizaElPuntajeConElRolReal() {
         UUID usuario = usuarioConHistorial();
 
@@ -211,28 +211,32 @@ class CU71RecalcularRolRealTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName(
-            "rls: R9-08 · Dado un puntaje recalculado · Cuando el sistema o soporte intentan reescribir el puntaje"
-                    + " cerrado, el vigente o el valor crudo de un componente con el rol real · Entonces la base lo"
-                    + " rechaza y la historia queda como se calculó")
+    @DisplayName("rls: R9-08 · Dado un puntaje recalculado · Cuando el sistema o soporte intentan reescribir el puntaje"
+            + " cerrado, el vigente o el valor crudo de un componente con el rol real · Entonces la base lo"
+            + " rechaza y la historia queda como se calculó")
     void laHistoriaDelPuntajeNoSeReescribe() {
         UUID usuario = usuarioConHistorial();
         UUID cerrado = recalcularComoServicio(usuario, "18", operador());
         UUID vigente = recalcularComoServicio(usuario, "12", operador());
 
         for (String rol : new String[] {"sistema", "BACKOFFICE"}) {
-            assertThat(comoServicioCon(rol,
+            assertThat(comoServicioCon(
+                            rol,
                             "UPDATE transparencia.puntaje_reputacion SET nivel_confianza = 'EN_OBSERVACION', modelo_version = 'v9' WHERE id = ?",
                             cerrado))
                     .as(rol + " · puntaje cerrado")
                     .contains("R-REP-02")
                     .contains("ya cerró su vigencia");
-            assertThat(comoServicioCon(rol,
-                            "UPDATE transparencia.puntaje_reputacion SET modelo_version = 'v9' WHERE id = ?", vigente))
+            assertThat(comoServicioCon(
+                            rol,
+                            "UPDATE transparencia.puntaje_reputacion SET modelo_version = 'v9' WHERE id = ?",
+                            vigente))
                     .as(rol + " · puntaje vigente")
                     .contains("solo se puede cerrar la vigencia");
-            assertThat(comoServicioCon(rol,
-                            "UPDATE transparencia.componente_score SET valor_crudo = 99 WHERE puntaje_id = ?", cerrado))
+            assertThat(comoServicioCon(
+                            rol,
+                            "UPDATE transparencia.componente_score SET valor_crudo = 99 WHERE puntaje_id = ?",
+                            cerrado))
                     .as(rol + " · componente")
                     .contains("permission denied for table componente_score");
         }
