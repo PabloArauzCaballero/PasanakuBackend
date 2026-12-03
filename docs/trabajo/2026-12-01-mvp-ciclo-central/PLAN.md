@@ -66,21 +66,21 @@
 | H2.S1.M20 | 4 Orden por calificación | Móvil | R-02 retirar sorteo de la app y mostrar el criterio del orden | sin «sorteo» en la app | revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | HECHO |
 ## H3 — Tanda 1 lista para PR a dev y test
-**CA:** igual que H3.S1. **DoD:** igual que H3.S1. **Estado:** EN CURSO
+**CA:** igual que H3.S1. **DoD:** igual que H3.S1. **Estado:** HECHO (gates reproducibles en Linux; ver «No cubierto» del REPORTE)
 
 ### H3.S1 — CIERRE-T1: CI completa en verde en nice-mayer para los PR de tanda 1 (2026-12-03)
 **CA:** Dado `claude/nice-mayer-29szbv`, cuando corren todos los pasos de `ci.yml` y `boveda-y-esquema.yml` reproducibles en Linux, entonces ninguno falla y la rama queda lista para los PR a `dev` y `test`.
 **DoD:** salidas en `evidencia/cierre-t1-*.txt`, exit 0 en cada paso; push sin force.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Merge `origin/claude/mvp-pre-pr` (spotless + partición) | una sola partición de CU14, mismos @Test | `grep -c @Test CU14ContraAsiento*Test.java` = 11 = original; `spotlessCheck testBarrido` exit 0 | EN CURSO |
-| H3.S1.M2 | Fallo 1: CU71SnapshotTitularRolRealTest compila con `ContextoSesion` | sin aserciones cambiadas | `:servicios:transparencia:integrationTest` verde | EN CURSO |
-| H3.S1.M3 | Fallo 2: ámbito de `listarMisObligacionesAbiertas` declarado (control ya en código) | `MatrizDeAutorizacionContratoTest` verde | `./gradlew contractTest` exit 0 | EN CURSO |
-| H3.S1.M4 | Fallo 3: humo espera 57 selladas (R9-08 + R9-04 intencionales) | humo sin FALLA | `psql -f prueba_humo.sql` → «las 57 … selladas» | EN CURSO |
-| H3.S1.M5 | Integrar `origin/claude/mvp-ejec3-movil-ciclo` si no hay conflicto de código | merge limpio o tanda 2 | `git merge-tree --write-tree` | EN CURSO |
-| H3.S1.M6 | Regresión CI completa | todos exit 0 | `evidencia/cierre-t1-*.txt` | EN CURSO |
+| H3.S1.M1 | Merge `origin/claude/mvp-pre-pr` (spotless + partición) | una sola partición de CU14, mismos @Test | `grep -c @Test CU14ContraAsiento*Test.java` = 11 = original; `spotlessCheck testBarrido` exit 0 | HECHO (`evidencia/cierre-t1-gradle-codigo.txt`) |
+| H3.S1.M2 | Fallo 1: CU71SnapshotTitularRolRealTest compila con `ContextoSesion` | sin aserciones cambiadas | `:servicios:transparencia:integrationTest` verde | HECHO (CU71 4/4, `cierre-t1-gradle-pruebas.txt`) |
+| H3.S1.M3 | Fallo 2: ámbito de `listarMisObligacionesAbiertas` declarado (control ya en código) | `MatrizDeAutorizacionContratoTest` verde | `./gradlew contractTest` exit 0 | HECHO (Matriz 8/8, contractTest 72/0) |
+| H3.S1.M4 | Fallo 3: humo espera 57 selladas (R9-08 + R9-04 intencionales) | humo sin FALLA | `psql -f prueba_humo.sql` → «las 57 … selladas» | HECHO (`cierre-t1-base.txt`, `cierre-t1-esquema.txt`) |
+| H3.S1.M5 | Integrar `origin/claude/mvp-ejec3-movil-ciclo` si no hay conflicto de código | merge limpio o tanda 2 | `git merge-tree --write-tree` | DESCARTADO en tanda 1: conflicto de contrato en `servicios/grupos/.../grupos.yaml` (version 1.1.0 vs 2.0.0 ADR-059); por mandato CIERRE-T1 pasa a tanda 2 |
+| H3.S1.M6 | Regresión CI completa | todos exit 0 | `evidencia/cierre-t1-*.txt` | HECHO (base, esquema, ci_pasos 15/15, codigo 5/5, pruebas 6/6, frontend 16/16) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
