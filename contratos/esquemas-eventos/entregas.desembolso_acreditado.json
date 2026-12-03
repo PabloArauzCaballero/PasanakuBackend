@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "entregas.desembolso_acreditado",
+  "description": "Carga de aportaya.entregas.desembolso_acreditado. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/AcreditacionDePago.java",
+  "type": "object",
+  "properties": {
+    "asiento": {},
+    "entregaId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    },
+    "referenciaProveedor": {}
+  },
+  "required": [
+    "asiento",
+    "entregaId",
+    "moneda",
+    "monto",
+    "referenciaProveedor"
+  ],
+  "additionalProperties": false
+}
