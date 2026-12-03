@@ -23,7 +23,6 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la or
       c['valores']['proveedorId'].set(U(20))
       c['valores']['cuentaDestinoId'].set(U(21))
       c['glosa'].set('Entrega turno 3')
-      c['retenido'].set(true)
       c['firma'].codigo.set(CODIGO)
     }
     /** La entrega ya traída del servidor (doble de `consultarEntrega`). */
@@ -45,7 +44,7 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la or
     c['emitir']()
     firmarEntrega(http, 'EMITIR_DESEMBOLSO')
     const r = http.expectOne(`${GW}/desembolsos`)
-    expect(r.request.body).toEqual({ entregaId: ENTREGA, proveedorId: U(20), cuentaDestinoId: U(21), glosa: 'Entrega turno 3', saldoRetenido: true, evidenciaMfa: EVIDENCIA })
+    expect(r.request.body).toEqual({ entregaId: ENTREGA, proveedorId: U(20), cuentaDestinoId: U(21), glosa: 'Entrega turno 3', evidenciaMfa: EVIDENCIA })
     expect(r.request.headers.get('Idempotency-Key')).toBeTruthy()
     r.flush({ ordenId: U(30), estado: 'CREADA', claveIdempotencia: 'k', intentos: 0, esNueva: true }, { status: 201, statusText: 'Created' })
     f.detectChanges()
@@ -81,18 +80,19 @@ describe('Mesa de entrega · [UI contra HTTP simulado] · paso 3 · emitir la or
     http.expectNone(`${GW}/desembolsos`)
   })
 
-  it('inválido: sin saldo retenido no se pide; 422 AP-CU28-02 va al campo de la cuenta, traducido', async () => {
+  it('B4 de REV-15: no hay casilla de saldo retenido (ignorado desde 2.3.0) ni se manda; 422 AP-CU28-02 va al campo de la cuenta', async () => {
     const { f, c, llenar, conEntrega } = montar()
     llenar()
     conEntrega()
-    c['retenido'].set(false)
+    expect((f.nativeElement as HTMLElement).querySelector('ap-casilla')).toBeNull()
+    expect(texto(f)).not.toContain('retenido')
     await c['revisar']()
-    expect(c['errorDe']('saldoRetenido')).toContain('retenido')
-    http.expectNone(`${GW}/desembolsos`)
-    c['retenido'].set(true)
+    expect(c['envio'].estado()).toBe('confirmando')
     c['emitir']()
     firmarEntrega(http, 'EMITIR_DESEMBOLSO')
-    rechazo(http.expectOne(`${GW}/desembolsos`), 422, 'AP-CU28-02')
+    const r = http.expectOne(`${GW}/desembolsos`)
+    expect(Object.hasOwn(r.request.body, 'saldoRetenido')).toBe(false)
+    rechazo(r, 422, 'AP-CU28-02')
     f.detectChanges()
     expect(c['errorDe']('cuentaDestinoId')).toContain('ventana de enfriamiento')
     expect(texto(f)).not.toContain('CRUDO-DEL-SERVIDOR')

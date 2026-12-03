@@ -1,6 +1,6 @@
 # Reporte — EJEC-15 · portal backoffice al step-up v2 (B-59)
 
-> **AVANCE: 19 / 25 — 76,0 %.** Relevo f en curso: A1 (lint), M1 (relectura tras rechazo) y B2/B3 corregidos; quedan B1, B4, B5, B6 y gates. P-12 sigue abierto por falta de contrato de lectura del expediente en garantía (+R14-03).
+> **AVANCE: 20 / 25 — 80,0 %.** Relevo f en curso: A1 (lint), M1 (relectura tras rechazo), B2, B3 y B4 corregidos; quedan B1, B5, B6 y gates. P-12 sigue abierto por falta de contrato de lectura del expediente en garantía (+R14-03).
 
 - Fecha: 2026-12-02 (relevo e: 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec15-portal-stepup-v2`
 - Peldaño de evidencia alcanzado (relevo e): actos de gobierno `TESTED` contra el contrato real de identidad 1.1.0 (sin servicio corriendo, sin E2E: el diálogo no cambia de forma); P-25, retiro y mesa `VERIFIED` **contra doble** (E2E con navegador, red y consola vigiladas, capturas 3 anchos × 2 temas inspeccionadas) sin integración real con EJEC-10. No es `REGRESSION_VERIFIED`: falta la corrida contra los servicios integrados.
@@ -26,6 +26,7 @@
 | H7.S1.M3 | A1 de REV-15: `nucleo/menu.ts` 207 → 171 líneas extrayendo la entrada Cumplimiento a `menu-cumplimiento.ts` (44); el menú es byte a byte el mismo (lateral fijo, todas con ícono, sin «Inicio») | spec temporal que vuelca `MENU` antes/después + `cmp` · `yarn ng test` menú/matriz/layout · `yarn lint` | MENU_IDENTICO · 205/205 · TODO OK · `evidencia/h7-m3-menu-lint.txt` |
 | H7.S1.M4 | M1 de REV-15: tras un rechazo firmado de autorizar o emitir (no tras «sin respuesta», que reusa la evidencia), la mesa vuelve a leer la entrega (`ConsultaDeEntrega.releer`), muestra el neto vigente y, si cambió, un aviso con el neto anterior; la próxima confirmación y firma van sobre el neto nuevo. Spec de regresión reproduce el bucle (rojo antes del fix) | `yarn ng test --include=…/entregas/**/*.spec.ts` · typecheck · lint | ROJO antes → 40/40 · EXIT=0 · TODO OK · `evidencia/h7-m4-mesa-relee.txt` |
 | H7.S1.M6 | B3 de REV-15: en la mesa, AP-CU04-12 (atadura distinta) ya no va al campo del código: es un aviso que dice que los datos pudieron cambiar, y dispara la relectura de M1 | `yarn ng test --include=…/entregas/**/*.spec.ts` | 41/41 · `evidencia/h7-m6-b3.txt` |
+| H7.S1.M7 | B4 de REV-15: la orden de desembolso ya no exige ni manda `saldoRetenido` (deprecated e ignorado desde entregas 2.3.0; lo decide el servidor desde el fondeo). Tipo `Omit<EntradaOrdenDesembolso generada, saldoRetenido>` | `yarn typecheck` · `yarn ng test --include=…/entregas/**/*.spec.ts` | EXIT=0 · 41/41 · `evidencia/h7-m7-b4.txt` |
 
 ## A medias
 ninguna

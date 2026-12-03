@@ -25,7 +25,8 @@ export type VistaDeEntregaParaFirmar = {
   puedoAutorizar: boolean
   puedoEmitir: boolean
 }
-export type EntradaOrdenDesembolso = EntradaOrdenDesembolsoGenerada & { evidenciaMfa?: string }
+/** B4 de REV-15: `saldoRetenido` es `deprecated` e IGNORADO desde entregas 2.3.0 (lo decide el servidor desde el fondeo): no se pide ni se manda. */
+export type EntradaOrdenDesembolso = Omit<EntradaOrdenDesembolsoGenerada, 'saldoRetenido'> & { evidenciaMfa?: string }
 
 /** La firma de la mesa (step-up v2): recurso = la entrega, monto = su neto (`entregas.yaml` 2.5.0, R10-03). */
 export function ataduraDeEntrega(vista: VistaDeEntregaParaFirmar, acto: 'AUTORIZAR_ENTREGA' | 'EMITIR_DESEMBOLSO'): AtaduraDeDinero {

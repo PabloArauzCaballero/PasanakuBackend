@@ -109,7 +109,7 @@ test('correcto · fondear → autorizar → emitir, con confirmación, clave de 
   await page.getByLabel('Proveedor de pagos').fill(U(20))
   await page.getByLabel('Cuenta de destino verificada').fill(U(21))
   await page.getByLabel('Glosa').fill('Entrega del turno')
-  await page.getByRole('checkbox', { name: /saldo de esta entrega está retenido/ }).check()
+  await expect(page.getByRole('checkbox', { name: /retenido/ })).toHaveCount(0) // B4 de REV-15: ignorado desde 2.3.0
   await escribirCodigo(page)
   await capturar(page, 'd3-orden-formulario')
   await page.getByRole('button', { name: 'Revisar y emitir' }).click()
@@ -119,7 +119,7 @@ test('correcto · fondear → autorizar → emitir, con confirmación, clave de 
   await capturar(page, 'd4-orden-emitida')
   const atadura = { proposito: 'ADMIN', audiencia: 'aportaya-entregas', recurso: ENTREGA, monto: '2950.00', moneda: 'BOB' }
   expect(desafios).toEqual([{ ...atadura, acto: 'AUTORIZAR_ENTREGA' }, { ...atadura, acto: 'EMITIR_DESEMBOLSO' }])
-  expect(cuerpos).toEqual([{ evidenciaMfa: EVIDENCIA }, { entregaId: ENTREGA, proveedorId: U(20), cuentaDestinoId: U(21), glosa: 'Entrega del turno', saldoRetenido: true, evidenciaMfa: EVIDENCIA }])
+  expect(cuerpos).toEqual([{ evidenciaMfa: EVIDENCIA }, { entregaId: ENTREGA, proveedorId: U(20), cuentaDestinoId: U(21), glosa: 'Entrega del turno', evidenciaMfa: EVIDENCIA }])
   await afirmarRed(red, [])
 })
 
