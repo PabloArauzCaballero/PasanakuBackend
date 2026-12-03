@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:grupos:integrationTest --tests CU69CicloRolRealTest --tests CU68CicloRolRealTest
+BUILD SUCCESSFUL in 16s
+name="bo.aportaya.grupos.CU68CicloRolRealTest" tests="2" failures="0" errors="0" 
+  PASS "EJEC-6 · con svc_grupos, la persona postula y el organizador del grupo la admite"
+  PASS "EJEC-6 · con svc_grupos, la misma persona no puede postular dos veces al mismo grupo (lee su solicitud)"
+name="bo.aportaya.grupos.CU69CicloRolRealTest" tests="3" failures="0" errors="0" 
+  PASS "EJEC-6 · con svc_grupos, las tres firmas conforman el grupo y arman un periodo por cupo"
+  PASS "EJEC-6 · con svc_grupos, el organizador compromete y revela el sorteo y cada integrante ve su turno"
+  PASS "EJEC-6 · control: con svc_grupos y SIN contexto de sesion, la politica de fila oculta los participantes"

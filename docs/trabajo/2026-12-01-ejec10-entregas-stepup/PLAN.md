@@ -496,3 +496,29 @@ R10-34 (espejo `apps/backoffice`, fuera del lote, ya registrado en H15.S4.M2).
 | H16.S2.M1 | R-DES-07 en la base: no RECHAZADA con intento PENDIENTE/TIMEOUT (fuente `docs/Restricciones.md`) | `generar_ddl` ×2 idéntico, aplicar rc=0, prueba de base verde | `python3 scripts/generar_ddl.py` ×2 + test | HECHO (`evidencia/h16-r33-esquema.txt`: ×2 idéntico, aplicar ×2 rc=0 sobre base existente, humo 165 OK, verificar_boveda en verde; `evidencia/h16-r33-verde.txt`: `*CU28*` 79/79) |
 | H16.S2.M2 | OpenAPI 2.9.1: changelog (13) R10-33 (sin cambio de forma; RETENIDA ya existe desde 2.6.0) | lint/contrato y `ci_pasos` sin divergencia nueva | `bash .../evidencia/ci_pasos.sh` | HECHO (`evidencia/h16-ci-pasos.txt`: 14/15; el único rojo es el espejo `apps/backoffice` = R10-34, diff idéntico al parche de H15; `verificar_criterios` en verde con 4 escenarios nuevos de CU-28) |
 | H16.S3.M1 | Regresión entregas `--rerun-tasks` + núcleo + `ci_pasos.sh` + reporte + push | 0 fallas | `./gradlew :servicios:entregas:check webTest integrationTest contractTest testBarrido --rerun-tasks` | HECHO (`evidencia/h16-regresion.txt`: entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas, 0 omitidas; 1.ª corrida roja por el barrido de 300 líneas, corregida con reflow de comentarios) |
+
+## H17 — Merge de `origin/claude/nice-mayer-29szbv` dentro de la rama (10 conflictos de SYNC) · 2026-12-03 (NUBE, EJEC-10 relevo f)
+
+Resultado observable: `git merge origin/claude/mvp-ejec10-entregas-stepup` dentro de `nice-mayer` queda LIMPIO (0 conflictos),
+con fuentes unidas, generados regenerados con el generador oficial (nunca a mano), y la lógica de entregas sin cambios.
+Kill-test: `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` informa conflictos → no está hecho.
+Alcance IN: los 10 archivos en conflicto, el renumerado de la colisión de IDs (abajo), los generados que dependan de ellos.
+OUT: lógica de entregas (en revisión por REV-10), `dev`/`test`/`main`/`nice-mayer`, PR.
+Hallazgo (bloqueante del merge «limpio» semántico): **colisión de ID `R-DES-07`** — en esta rama R-DES-07 = «orden en vuelo
+con cuenta degradada queda RETENIDA» (código, OpenAPI, catálogos, tests, mensajes `RAISE`); en `nice-mayer` R-DES-07 =
+«una deducción por entrega y clave» (EJEC1). Decisión: el de `nice-mayer` pasa a **R-DES-09** (menos referencias vivas: fila,
+comentario SQL, CU-22, comentario de `generar_ddl.py`, `@DisplayName` de `CU22PozoYMercadoRechazosTest`; la evidencia
+histórica de EJEC1 no se reescribe). No cambia ningún predicado ni índice. Ambigüedad registrada: confirmar con la orquestadora/EJEC1.
+Hallazgo 2: **colisión de versión OpenAPI de núcleo** — ambos lados publican un `1.6.0` distinto (EJEC-7 moneda; EJEC10 B-20)
+y esta rama además `1.7.0`. Decisión: se conservan las tres entradas tal cual y se agrega `1.8.0` (integración) que lo declara.
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H17.S1.M1 | Docs/planes: unir ambos lados (filas R-DES-07/08 de la rama + R-DES-09 deducción; conteos recalculados) | sin marcadores; conteos = los que exige el verificador | `python3 scripts/verificar_boveda.py` rc=0 | TODO |
+| H17.S1.M2 | `generar_ddl.py`: unir las dos listas de columnas agregadas | sin marcadores, `py_compile` ok | `python3 scripts/generar_ddl.py` ×2 idéntico | TODO |
+| H17.S1.M3 | OpenAPI núcleo: ambas entradas + 1.8.0 | sin marcadores, pruebas de contrato verdes | `./gradlew :servicios:nucleo-financiero:contractTest` | TODO |
+| H17.S1.M4 | Renumerar deducción R-DES-07→R-DES-09 (fuentes vivas + DisplayName) | `git grep` sin R-DES-07 de deducción fuera de evidencia histórica | `git grep -n "R-DES-07"` revisado | TODO |
+| H17.S2.M1 | Regenerar: `generar_ddl.py` (sql/), `inyectar_metadata.py` (metadata_enriquecida.json), `catalogo_de_datos.py --escribir`, postman/catálogo de operaciones | generados = salida del generador | `ci_pasos.sh` pasos 5, 6i, contratos sin diff | TODO |
+| H17.S3.M1 | Commit del merge + `ci_pasos.sh` 15/15 | FALLOS: ninguno | `bash .../evidencia/ci_pasos.sh` | TODO |
+| H17.S3.M2 | Regresión entregas + núcleo; esquema ×2 sin deriva | 0 fallas | gradle `check integrationTest contractTest ...` | TODO |
+| H17.S3.M3 | Merge de prueba en nice-mayer limpio + REPORTE + push sin force | 0 conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | TODO |

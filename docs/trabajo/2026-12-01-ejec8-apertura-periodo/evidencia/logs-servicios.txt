@@ -1,0 +1,14 @@
+### Logs tras la segunda corrida: lineas ERROR/WARN por servicio (grupos recreado antes de la corrida 2)
+== grupos: ERROR=2 WARN=2
+      1  WARN  o.j.i.D.logVersionSupport [app=grupos traza=sin-traza cu= usr=] - Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.joo
+      1  WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-cesiones-1, groupId=grupos-cesiones] The metadata response from the cluster reported a recoverable is
+== aportes: ERROR=73 WARN=44
+     42  WARN  i.m.registry.otlp.OtlpMeterRegistry [app=aportes traza=sin-traza cu= usr=] - Failed to publish metrics to OTLP receiver (context: url=http://otel-collector:4318/v1/metrics, resource-attributes={service.name=aporte
+     28  ERROR i.o.e.otlp.internal.HttpExporter [app=aportes traza=sin-traza cu= usr=] - Failed to export 1 spans. The request could not be executed.%njava.net.UnknownHostException: otel-collector
+     12  ERROR i.o.e.otlp.internal.HttpExporter [app=aportes traza=sin-traza cu= usr=] - Failed to export 2 spans. The request could not be executed.%njava.net.UnknownHostException: otel-collector
+      9  ERROR i.o.e.otlp.internal.HttpExporter [app=aportes traza=sin-traza cu= usr=] - Failed to export 3 spans. The request could not be executed.%njava.net.UnknownHostException: otel-collector
+      9  ERROR i.o.e.otlp.internal.HttpExporter [app=aportes traza=sin-traza cu= usr=] - Failed to export 1 spans. The request could not be executed.%njava.net.UnknownHostException: otel-collector: Name or service not known
+      3  ERROR i.o.e.otlp.internal.HttpExporter [app=aportes traza=sin-traza cu= usr=] - Failed to export 7 spans. The request could not be executed.%njava.net.UnknownHostException: otel-collector
+      2  ERROR i.o.e.otlp.internal.HttpExporter [app=aportes traza=sin-traza cu= usr=] - Failed to export 6 spans. The request could not be executed.%njava.net.UnknownHostException: otel-collector: Name or service not known
+      2  ERROR i.o.e.otlp.internal.HttpExporter [app=aportes traza=sin-traza cu= usr=] - Failed to export 5 spans. The request could not be executed.%njava.net.UnknownHostException: otel-collector: Name or service not known
+Clasificacion: todos los ERROR son del exportador OTLP (otel-collector no existe en el stack local) -> ENVIRONMENT preexistente, ya registrado por EJEC5. Ninguno de AperturaDePeriodos, CU69IniciarGrupo ni del consumidor grupo_iniciado.

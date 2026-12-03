@@ -449,6 +449,7 @@ entity "deduccion_entrega" as deduc {
   es_obligatoria : BOOLEAN
   aplicada_en : TIMESTAMPTZ
   revertida_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "regla_entrega" as regla {

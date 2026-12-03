@@ -1,5 +1,7 @@
 package bo.aportaya.nucleofinanciero.web;
 
+import static org.hamcrest.Matchers.hasKey;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -183,7 +185,8 @@ class CustodiaControllerWebTest {
     }
 
     @Test
-    @DisplayName("200: los cierres van con importes como cadena SIN moneda (A-7) y sin cursor en la ultima pagina")
+    @DisplayName(
+            "200: los cierres van con importes como cadena y su moneda al lado (EJEC-7), sin cursor en la ultima pagina")
     void listaCierres() throws Exception {
         var cierre = new ConsultarTesoreria.Cierre(
                 CONCILIACION,
@@ -191,6 +194,7 @@ class CustodiaControllerWebTest {
                 new BigDecimal("1000.00"),
                 new BigDecimal("1000.00"),
                 BigDecimal.ZERO,
+                Optional.of(Moneda.USD),
                 4,
                 true,
                 OPERADOR,
@@ -203,9 +207,37 @@ class CustodiaControllerWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].totalRecaudado").value("1000.00"))
                 .andExpect(jsonPath("$.items[0].totalExcepciones").value("0.00"))
+                .andExpect(jsonPath("$.items[0].moneda").value("USD"))
                 .andExpect(jsonPath("$.items[0].cuadrado").value(true))
                 .andExpect(jsonPath("$.proximoAntesDeId").doesNotExist());
         verify(tesoreria).cierres(eq(Optional.empty()), eq(Optional.empty()), eq(25), any());
+    }
+
+    @Test
+    @DisplayName(
+            "200: un cierre sin moneda registrada (anterior a 1.6.0 o sin recaudo) la publica como null explicito, no como BOB")
+    void cierreSinMonedaRegistrada() throws Exception {
+        var cierre = new ConsultarTesoreria.Cierre(
+                CONCILIACION,
+                FECHA,
+                new BigDecimal("4.44"),
+                new BigDecimal("4.44"),
+                BigDecimal.ZERO,
+                Optional.empty(),
+                1,
+                true,
+                OPERADOR,
+                EN,
+                Optional.empty());
+        when(tesoreria.cierres(any(), any(), eq(25), any()))
+                .thenReturn(new ConsultarTesoreria.Pagina<>(List.of(cierre), Optional.empty(), Optional.empty()));
+
+        mvc.perform(get("/contabilidad/cierres-diarios").with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].totalRecaudado").value("4.44"))
+                // La clave esta (requerida por el contrato) y vale null: la UI dice «moneda no registrada».
+                .andExpect(jsonPath("$.items[0]", hasKey("moneda")))
+                .andExpect(jsonPath("$.items[0].moneda").value(nullValue()));
     }
 
     @Test
@@ -219,6 +251,7 @@ class CustodiaControllerWebTest {
                 "ANULACION",
                 "Cobro duplicado por un reintento del proveedor",
                 new BigDecimal("40.00"),
+                Moneda.BOB,
                 "SOLICITADO",
                 EN,
                 Optional.empty());
@@ -230,6 +263,7 @@ class CustodiaControllerWebTest {
                         .with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].montoReversado").value("40.00"))
+                .andExpect(jsonPath("$.items[0].moneda").value("BOB"))
                 .andExpect(jsonPath("$.items[0].estado").value("SOLICITADO"))
                 .andExpect(jsonPath("$.items[0].transaccionReversoId").doesNotExist());
     }

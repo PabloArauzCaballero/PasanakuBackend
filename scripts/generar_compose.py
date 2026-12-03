@@ -58,6 +58,9 @@ DE_DESARROLLO = {
     # desarrollo a la vista a proposito; en el desplegado lo pone el almacen de secretos.
     "MFA_LLAVES": "1:llave-local-mfa-no-es-la-de-produccion-0001",
     "MFA_LLAVE_VIGENTE": "1",
+    # Fin de la convivencia de la evidencia step-up v1 en los actos de gobierno de identidad (R10-15, REV-13 B7).
+    # Valor de desarrollo; en el desplegado la decide Pablo (P-18) y sin ella identidad no arranca.
+    "IDENTIDAD_STEP_UP_V1_HASTA": "2026-12-15T00:00:00Z",
     # Llave del cifrado del numero de cuenta de entregas (F1.L2.M07), distinta de la pimienta. Valor de
     # desarrollo a la vista a proposito; en el desplegado lo pone el almacen de secretos.
     "ENTREGAS_LLAVE_CIFRADO_CUENTAS": "llave-local-cuentas-no-es-la-de-produccion",
@@ -225,6 +228,9 @@ DE_ENTORNO = {
     # secretos; sin ellas identidad NO arranca (regla 90.3.4). Nunca un valor en el repositorio.
     "MFA_LLAVES": "${MFA_LLAVES}",
     "MFA_LLAVE_VIGENTE": "${MFA_LLAVE_VIGENTE}",
+    # Fin de la convivencia step-up v1 de identidad (REV-13 B7). La fecha la decide Pablo (P-18) y se carga en
+    # Coolify; sin ella identidad NO arranca (regla 90.3.4). Runbook docs/operacion/step-up-gobierno-identidad.md.
+    "IDENTIDAD_STEP_UP_V1_HASTA": "${IDENTIDAD_STEP_UP_V1_HASTA}",
     # Llave del cifrado del numero de cuenta de entregas (F1.L2.M07). Sin valor por defecto: sin ella, o igual a
     # la pimienta, entregas NO arranca (regla 90.3.4). Se carga en Coolify antes de promover.
     "ENTREGAS_LLAVE_CIFRADO_CUENTAS": "${ENTREGAS_LLAVE_CIFRADO_CUENTAS}",
@@ -695,7 +701,8 @@ def variables_de(servicio):
     texto = "\n".join(a.read_text(encoding="utf-8") for a in archivos)
     # Una linea comentada no declara variables.
     texto = "\n".join(linea.split("#", 1)[0] for linea in texto.splitlines())
-    return sorted(set(re.findall(r"\$\{([A-Z_]+)[:}]", texto)))
+    # Con digitos: `IDENTIDAD_STEP_UP_V1_HASTA` (REV-13 B7) no calzaba con [A-Z_]+ y el compose nunca la declaraba.
+    return sorted(set(re.findall(r"\$\{([A-Z][A-Z0-9_]*)[:}]", texto)))
 
 
 def _sin_vacios_fijos():

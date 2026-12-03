@@ -153,7 +153,7 @@ export const ErroresCU25 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-CON-01`
+`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-CON-01`
 
 ## Evidencia que deja
 

@@ -1,0 +1,39 @@
+# H8.S2 · artefactos regenerados desde el contrato y gates
+$ ./gradlew :servicios:aportes:generarClientes --rerun --no-parallel --no-build-cache
+232:BUILD SUCCESSFUL in 1s
+$ grep las operaciones nuevas en los clientes generados (gitignored; se versiona solo el indice Dart)
+clientes/angular/aportes/api/default.service.ts:10
+clientes/dart/aportes/lib/src/api/default_api.dart:2
++export 'package:aportaya_cliente_aportes/src/model/entrada_aviso_simulado.dart';
++export 'package:aportaya_cliente_aportes/src/model/importe.dart';
++export 'package:aportaya_cliente_aportes/src/model/obligacion_del_participante.dart';
++export 'package:aportaya_cliente_aportes/src/model/pagina_de_obligaciones.dart';
++export 'package:aportaya_cliente_aportes/src/model/primera_cuota.dart';
++export 'package:aportaya_cliente_aportes/src/model/proveedor_de_pago_resumen.dart';
++export 'package:aportaya_cliente_aportes/src/model/salida_aviso_simulado.dart';
++export 'package:aportaya_cliente_aportes/src/model/webhook_recibido.dart';
+$ python3 scripts/generar_postman.py && python3 scripts/generar_catalogo_operaciones.py && python3 scripts/generar_gateway.py
+exit=0 / exit=0 / exit=0
+ .../sistemas/operaciones/dominio/operaciones.json  | 257 +++++++++++-
+ .../dart/aportes/lib/aportaya_cliente_aportes.dart |   8 +
+ postman/coleccion/aportes.postman_collection.json  | 177 +++++++-
+ postman/coleccion/tarifas.postman_collection.json  |   2 +-
+ postman/humo/aportes.humo.postman_collection.json  | 467 ++++++++++++++++++++-
+ .../resources/catalogo/catalogo-operaciones.json   | 257 +++++++++++-
+ 6 files changed, 1161 insertions(+), 7 deletions(-)
+(tarifas.postman: solo la descripcion de devolverComision de la ronda 1, que no se habia regenerado)
+$ python3 -I scripts/verificar_pruebas_web.py
+exit=0
+$ python3 -I scripts/inventario_endpoints.py --check
+exit=0
+$ python3 -I scripts/verificar_contratos_limites.py
+exit=0
+$ python3 -I scripts/verificar_criterios.py
+exit=0
+$ python3 -I scripts/verificar_boveda.py
+exit=0
+$ python3 -I scripts/validar_flujos.py
+exit=0
+$ python3 -I scripts/verificar_narrativas.py
+exit=0
+hallazgos de verificar_contratos_limites en aportes: 0

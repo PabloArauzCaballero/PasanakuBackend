@@ -16,7 +16,7 @@
           "apellidos": "Suárez Heredia",
           "telefono_e164": "+59179050001",
           "correo": "aceballos.v05950@volumen.pasanaku.test",
-          "fecha_nacimiento": "1994-06-11",
+          "fecha_nacimiento": "1994-07-28",
           "estado": "ACTIVO",
           "nivel_kyc": "COMPLETO",
           "idioma": "es-BO",
@@ -31,7 +31,7 @@
           "apellidos": "Altamirano Ontiveros",
           "telefono_e164": "+59179050002",
           "correo": "isabel.v05983@volumen.pasanaku.test",
-          "fecha_nacimiento": "1992-01-17",
+          "fecha_nacimiento": "1992-03-04",
           "estado": "ACTIVO",
           "nivel_kyc": "INTERMEDIO",
           "idioma": "es-BO",
@@ -46,7 +46,7 @@
           "apellidos": "Santillán Saldivar",
           "telefono_e164": "+59179050003",
           "correo": "lcasanova.v05391@volumen.pasanaku.test",
-          "fecha_nacimiento": "1988-05-23",
+          "fecha_nacimiento": "1988-07-09",
           "estado": "ACTIVO",
           "nivel_kyc": "INTERMEDIO",
           "idioma": "es-BO",
@@ -61,7 +61,7 @@
           "apellidos": "Calderón Archuleta",
           "telefono_e164": "+59179050004",
           "correo": "catalinacard.v05341@volumen.pasanaku.test",
-          "fecha_nacimiento": "2002-08-29",
+          "fecha_nacimiento": "2002-10-15",
           "estado": "ACTIVO",
           "nivel_kyc": "BASICO",
           "idioma": "es-BO",
@@ -76,7 +76,7 @@
           "apellidos": "Aranda Benavides",
           "telefono_e164": "+59179050005",
           "correo": "delgadosalva.v05181@volumen.pasanaku.test",
-          "fecha_nacimiento": "1976-11-18",
+          "fecha_nacimiento": "1977-01-04",
           "estado": "ACTIVO",
           "nivel_kyc": "COMPLETO",
           "idioma": "es-BO",
@@ -91,7 +91,7 @@
           "apellidos": "Sepúlveda Robles",
           "telefono_e164": "+59179050006",
           "correo": "godoyfelipe.v05313@volumen.pasanaku.test",
-          "fecha_nacimiento": "1993-06-30",
+          "fecha_nacimiento": "1993-08-16",
           "estado": "ACTIVO",
           "nivel_kyc": "INTERMEDIO",
           "idioma": "es-BO",
@@ -3310,6 +3310,29 @@
       ]
     },
     {
+      "tabla": "politica_cobertura",
+      "solo_si_vacia": true,
+      "conflicto": "ninguno",
+      "filas": [
+        {
+          "porcentaje_constitucion": 5.0,
+          "dias_mora_para_activar": 5,
+          "porcentaje_maximo_cobertura_por_aporte": 100.0,
+          "tope_cobertura_por_participante": 3000.0,
+          "tope_cobertura_por_periodo": 10000.0,
+          "max_coberturas_por_participante": 3,
+          "requiere_aprobacion_manual_desde": 2000.0,
+          "plazo_recuperacion_dias": 90,
+          "tasa_recargo_recuperacion": 1.5,
+          "vigente_desde": {
+            "$sql": "(now() - interval '125 days')"
+          },
+          "exige_aval_previo": false
+        }
+      ],
+      "comentario": "SINTETICO y SOLO DEV: valores sin procedencia que antes sembraba minimos/02 (regla 97.4.1, F3.L2.M14). Existe solo porque fondo_garantia.politica_cobertura_id es NOT NULL; se va con la contraccion de politica_cobertura (DECISION_REQUIRED de Pablo). Ningun codigo lee sus umbrales: la cobertura manual se retiro (F1.L2.M02)."
+    },
+    {
       "tabla": "fondo_garantia",
       "conflicto": [],
       "filas": [
@@ -4830,7 +4853,8 @@
           "fecha": {
             "$sql": "(now() - interval '125 days') - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-1-V05"
         },
         {
           "fondo_id": {
@@ -4848,7 +4872,8 @@
           "fecha": {
             "$sql": "(now() - interval '125 days') - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-2-V05"
         },
         {
           "fondo_id": {
@@ -4866,7 +4891,8 @@
           "fecha": {
             "$sql": "(now() - interval '125 days') - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-3-V05"
         },
         {
           "fondo_id": {
@@ -4884,7 +4910,8 @@
           "fecha": {
             "$sql": "(now() - interval '125 days') - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-4-V05"
         },
         {
           "fondo_id": {
@@ -4902,7 +4929,8 @@
           "fecha": {
             "$sql": "(now() - interval '125 days') - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-5-V05"
         },
         {
           "fondo_id": {
@@ -4920,7 +4948,8 @@
           "fecha": {
             "$sql": "(now() - interval '125 days') - interval '43 days'"
           },
-          "registrado_por": null
+          "registrado_por": null,
+          "clave_idempotencia": "semilla-dev-07-movimiento_fondo-6-V05"
         }
       ]
     },
@@ -5858,7 +5887,8 @@
           "aplicada_en": {
             "$sql": "(now() - interval '125 days') - interval '30 days'"
           },
-          "revertida_en": null
+          "revertida_en": null,
+          "clave_idempotencia": "semilla-dev-07-deduccion_entrega-1-V05"
         }
       ]
     },
@@ -7736,7 +7766,8 @@
           "registrado_por": {
             "$ref": "usuario",
             "codigo_publico": "USR000007"
-          }
+          },
+          "clave_idempotencia": "semilla-dev-09-movimiento_fondo-1-V05"
         }
       ]
     },

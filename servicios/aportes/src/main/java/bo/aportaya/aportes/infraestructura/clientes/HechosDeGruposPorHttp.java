@@ -35,14 +35,32 @@ public class HechosDeGruposPorHttp implements HechosDeGrupos {
         return grupos.estado();
     }
 
+    /**
+     * REV1-R3-05 · todo lo que no sea un 200 legible y completo es vacio, y quien pregunta responde AP-CU21-07: un 5xx
+     * o un cuerpo ilegible NO salen como AP-DOM-01 ni como 500 (ni con el nombre del dependido en el mensaje). El
+     * circuito igual los cuenta como fallo: {@link ClienteConCircuito} los registra antes de que se traduzcan aca.
+     */
     @Override
     public Optional<Admisibilidad> admisibilidad(UUID participanteId, UUID periodoId) {
-        return grupos.consultar(
-                        "/grupos/obligaciones/admisibilidad?participanteId=" + participanteId + "&periodoId="
-                                + periodoId,
-                        Respuesta.class)
-                .map(r -> new Admisibilidad(r.esDelUsuario(), r.periodoAbierto()));
+        try {
+            return grupos.consultar(
+                            "/grupos/obligaciones/admisibilidad?participanteId=" + participanteId + "&periodoId="
+                                    + periodoId,
+                            Respuesta.class)
+                    .flatMap(Respuesta::aAdmisibilidad);
+        } catch (RuntimeException noSePudo) {
+            // 5xx o cuerpo ilegible: no se sabe, y quien pregunta rechaza (denegar por omision).
+            return Optional.empty();
+        }
     }
 
-    private record Respuesta(boolean esDelUsuario, boolean periodoAbierto) {}
+    /** Sin alguno de los dos hechos no hay respuesta: no se completa con {@code false} lo que grupos no dijo. */
+    private record Respuesta(Boolean esDelUsuario, Boolean periodoAbierto) {
+        Optional<Admisibilidad> aAdmisibilidad() {
+            if (esDelUsuario == null || periodoAbierto == null) {
+                return Optional.empty();
+            }
+            return Optional.of(new Admisibilidad(esDelUsuario, periodoAbierto));
+        }
+    }
 }

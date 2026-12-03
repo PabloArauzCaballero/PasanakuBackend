@@ -1,6 +1,6 @@
 # Reporte — Lote F · roles editables (GU-16) y cuentas de servicio (GU-18)
 
-> **AVANCE: 11 / 13 — 84,6 %.** (CI verde en `1aa88c913`; faltan capturas de la UI y el cierre del PR. Ver «Actualización 3».)
+> **AVANCE: 12 / 13 — 92,3 % (1 DESCARTADO).**
 
 - Fecha: 2026-11-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/gu-f-roles-servicio` (sin PR todavía)
 - Rama/PR: `claude/gu-f-roles-servicio` · PR #520 (borrador) · último commit f9e5c579
@@ -73,3 +73,13 @@ A1–A4 en el PLAN (cuatro ojos para todo riesgo ALTO/CRÍTICO del catálogo; vi
 
 ## ACTUALIZACIÓN 4 (2026-11-26, decisiones de Pablo)
 A1, A2 y A4 quedaron **resueltas** como estaban implementadas; A3 y A5 **no están decididas**: se mantiene el supuesto más seguro (step-up y TOTP exigidos; solo se registran cuentas aprovisionadas) y quedan registradas como supuesto. Detalle en el PLAN. El vencimiento de la cuenta de servicio ya se aplica en el login (PR #533). Pendiente para cerrar H3: ejercitar las dos pantallas contra el backend real y recapturar (no hecho en esta entrega).
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+El PLAN.md estaba entero en TODO y este reporte decía 11/13. Estado real reconstruido con evidencia:
+- H1.S1.M1, H1.S1.M2, H1.S2.M3, H2.S1.M1, H4.S1.M1–M3 → HECHO: #520 mergeado 2026-11-25 con CI de `5dc407fa6` ([run 45721310719](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45721310719)) «Los cinco corredores», formato, contratos y frontend success.
+- H1.S2.M1 (crear/editar/retirar) → HECHO: `2026-11-30-gu-f4` H3.M5 (alta con step-up real) y `2026-12-01-gu-f5` H3.M8.1 (editar y retirar), contra identidad y Postgres reales.
+- H1.S2.M2 (cuatro ojos) → HECHO: `2026-12-01-gu-f5` H3.M8.2 (A no aprueba 422, B aprueba con su TOTP).
+- H2.S1.M2 (alta/rotación/revocación) → HECHO: gu-f4 H3.M6 + gu-f5 H3.M8.3.
+- H3.S1.M1/M2 (pantallas) → HECHO: capturas miradas de gu-f4 H3.M7 y gu-f5 H3.M8.4.
+- H2.S1.M3 → DESCARTADO (decidió la orquestadora): los dobles solo hacían falta «mientras #516 no esté en dev»; #516 entró el 2026-11-25 00:21, antes que #520.

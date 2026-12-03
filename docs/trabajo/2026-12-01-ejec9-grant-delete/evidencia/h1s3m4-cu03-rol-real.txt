@@ -1,0 +1,28 @@
+## ANTES — sql/00_base/03_permisos.sql de dev (da44e755), sin GRANT DELETE
+$ ./gradlew :servicios:cumplimiento:integrationTest --rerun --tests '*CU03BeneficiarioFinalRolRealTest'   -> EXIT=0
+BUILD SUCCESSFUL in 22s
+suite bo.aportaya.cumplimiento.CU03BeneficiarioFinalRolRealTest: tests=2 skipped=0 failures=0 errors=0
+  PASSED  El rol real del servicio no tiene DELETE sobre beneficiario_final (R-AUD-08)
+  PASSED  Dado un beneficiario final declarado · Cuando el rol real del servicio intenta borrarlo · Entonces la base lo rechaza y la fila sigue
+
+## DESPUÉS — sql/ de esta rama (4 GRANT DELETE en 03_permisos.sql)
+$ ./gradlew :servicios:cumplimiento:integrationTest --rerun --tests '*CU03BeneficiarioFinalRolRealTest'   -> EXIT=0
+BUILD SUCCESSFUL in 22s
+suite bo.aportaya.cumplimiento.CU03BeneficiarioFinalRolRealTest: tests=2 skipped=0 failures=0 errors=0
+  PASSED  El rol real del servicio no tiene DELETE sobre beneficiario_final (R-AUD-08)
+  PASSED  Dado un beneficiario final declarado · Cuando el rol real del servicio intenta borrarlo · Entonces la base lo rechaza y la fila sigue
+
+## Caracterización TEMPORAL del caso de uso completo con el rol real (no versionada como test; fuente: h1s3m4-CU03CaracterizacionTest.java.txt)
+$ ./gradlew :servicios:cumplimiento:integrationTest --rerun --tests '*CU03CaracterizacionTest'
+### sesión PARTICIPANTE (como CU03Test) — antes y después igual:
+CARACTERIZACION primera declaracion (no PEP, sin beneficiarios): se deshizo -> ERROR: new row violates row-level security policy for table "declaracion_pep"
+   => otro bloqueo, AJENO a B-08: la política de fila de declaracion_pep rechaza el INSERT de la propia declaración con sesión PARTICIPANTE. Registrado, no tocado.
+### contexto de sistema — ANTES (dev):
+CARACTERIZACION filas de beneficiario_final del segundo titular despues: Previa
+CARACTERIZACION sistema · primera declaracion sin beneficiarios: se deshizo -> ERROR: permission denied for table beneficiario_final
+CARACTERIZACION sistema · re-declarar con un beneficiario previo: se deshizo -> ERROR: permission denied for table beneficiario_final
+### contexto de sistema — DESPUÉS (esta rama):
+CARACTERIZACION filas de beneficiario_final del segundo titular despues: Previa
+CARACTERIZACION sistema · primera declaracion sin beneficiarios: se deshizo -> ERROR: permission denied for table beneficiario_final
+CARACTERIZACION sistema · re-declarar con un beneficiario previo: se deshizo -> ERROR: permission denied for table beneficiario_final
+   => CU03DeclararPep.java:113 llama SIEMPRE a DeclaracionPepRepositorio.reemplazarBeneficiarios (DELETE en :47), así que con el rol real falla TODA declaración, también la primera sin beneficiarios. Esta rama NO concede ese DELETE (R-AUD-08): CU-03 sigue roto con el rol real hasta el rediseño. DECISION_REQUIRED (Pablo / oficial de cumplimiento).
