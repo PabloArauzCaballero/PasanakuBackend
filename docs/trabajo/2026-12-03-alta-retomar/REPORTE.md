@@ -1,6 +1,7 @@
+> **AVANCE: 13 / 13 — 100 %.**
+
 # Reporte — Retomar el alta con solo el correo, y que no se trabe al volver de segundo plano
 
-> **AVANCE: 13 / 13 — 100 %.**
 
 - Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-alta-retomar` (desde `origin/dev` `38bede60d`) · PR: #586 → `dev` (sin mergear; lo revisa y mergea la orquestadora)
 - Peldaño de evidencia alcanzado: **`TESTED`** para `apps/movil` (tests dirigidos y regresión del módulo en verde, prueba visual de las pantallas nuevas en 3 tamaños × 2 temas, mirada). **No** es `VERIFIED`: el servidor se simuló con el adaptador de Dio (doble declarado, regla 65) y no hubo teléfono; falta que Pablo lo pruebe en TestFlight contra TEST.
