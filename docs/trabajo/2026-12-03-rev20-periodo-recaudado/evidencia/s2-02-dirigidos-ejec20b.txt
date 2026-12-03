@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests *CU28RecaudoVigenteTest* --tests *CU28Rev20ReversaTrasFondeoTest* --rerun-tasks  @5bcc340d2
+exit=0
+CU28RecaudoVigenteTest tests=7 failures=0 errors=0 skipped=0
+CU28Rev20ReversaTrasFondeoTest tests=1 failures=0 errors=0 skipped=0 (invertido: AP-CU28-23, 0 ordenes)
+
+$ ./gradlew :servicios:aportes:integrationTest --tests *CU19RecaudoTrasReembolsoTest* --tests *CU21RecaudoTrasCompensacionTest* --tests *CU21PeriodoRecaudadoTest* :servicios:aportes:contractTest --rerun-tasks
+exit=0
+CU19RecaudoTrasReembolsoTest 1/1 · CU21RecaudoTrasCompensacionTest 1/1 · CU21PeriodoRecaudadoTest 6/6 · PeriodoRecaudadoPactoContratoTest (contractTest) 3/3 — 0 fallas

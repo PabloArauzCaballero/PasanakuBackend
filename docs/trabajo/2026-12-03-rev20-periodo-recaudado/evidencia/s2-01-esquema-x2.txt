@@ -1,0 +1,8 @@
+Segunda pasada · esquema x2 sobre base vacia (postgres:16 via mirror.gcr.io, 00-arranque.sql), arbol revisado @5bcc340d2
+$ psql -q -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (x2)
+corrida 1: exit=0 errores=0
+corrida 2: exit=0 errores=0
+$ psql -f sql/50_verificacion/prueba_humo.sql
+exit=0 OK=165 FALLA=0
+OK    · R-AUD-01 las 62 tablas append-only están selladas
+tablas: 466
