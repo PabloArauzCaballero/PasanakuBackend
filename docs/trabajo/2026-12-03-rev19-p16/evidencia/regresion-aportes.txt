@@ -1,0 +1,3 @@
+$ ./gradlew --continue --rerun-tasks :servicios:aportes:{test,integrationTest,webTest,testBarrido,check}   (HEAD de rev19 = edc9cc92e + CU21R19RevisionP16Test)
+BUILD SUCCESSFUL in 2m 1s
+test: tests=95 failures=0 errors=0 · integrationTest: tests=243 (240 de EJEC-19 + 3 de REV-19) failures=0 errors=0 · webTest: tests=121 failures=0 · testBarrido: tests=4 failures=0

@@ -1,0 +1,20 @@
+$ git diff --stat origin/claude/nice-mayer-29szbv...origin/claude/mvp-ejec19-p16-periodo-con-impagas -- sql/ servicios/nucleo-financiero servicios/garantia servicios/grupos contratos/
+(vacio = sin cambios)
+$ grep -n "SET " servicios/aportes/.../MoraAlAbrirRepositorio.java
+46:                           SET estado = 'EN_MORA', version = o.version + 1
+$ python3 -I scripts/listar_topicos.py | grep cuota_en_mora
+aportaya.aportes.cuota_en_mora
+$ grep -n "DIAS_GRACIA" servicios/grupos/.../CreacionRepositorio.java
+119:                .set(GRUPO.DIAS_GRACIA, (short) 3)
+$ sed -n 40,45p servicios/grupos/.../CalendarioDelGrupoRepositorio.java
+        int creados = 0;
+        for (int n = 1; n <= periodos; n++) {
+            LocalDate desde = sumar(inicio, periodicidad, n - 1);
+            LocalDate limite = sumar(inicio, periodicidad, n).minusDays(1);
+            LocalDate finGracia = limite.plusDays(gracia);
+            creados += dsl.execute(
+$ python3 scripts/verificar_criterios.py  (rama rev19: las 3 pruebas de la revisora no tienen criterio en la boveda; es rama de revision, no se integra)
+3 FALLAS:
+  - CU-21 · aportes: prueba sin criterio en la boveda — «R19-01 · Dado el calendario real de grupos (gracia 3 dias)
+  - CU-21 · aportes: prueba sin criterio en la boveda — «Dada una cuota del periodo 1 vencida e impaga · Cuando la 
+  - CU-21 · aportes: prueba sin criterio en la boveda — «Dada una cuota vencida que se esta pagando (fila tomada por
