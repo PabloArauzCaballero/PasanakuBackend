@@ -16,6 +16,16 @@
 #   AP-CU18-04  VERIFICACION_FALLIDA  · la cuenta no existe
 #   AP-CU18-05  MONEDA_INCOMPATIBLE   · reservado
 #   AP-CU18-06  LIMITE_DE_CUENTAS     · tope de cuentas por usuario
+#   AP-CU18-07  METODO_NO_DEFINIDO    · el metodo de verificacion no es uno de los tres de CU-18 (R10-02)
+#   AP-CU18-08  STEP_UP_REQUERIDO     · el operador verifica sin evidenciaMfa (P-25, 2.8.0)
+#   AP-CU18-09  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, ya usada, de otro acto u otra cuenta, o con monto (P-25, 2.8.0)
+#   AP-CU18-10  TITULAR_NO_DECIDE     · el titular no decide la verificacion de su propia cuenta (P-25, R-DES-08, 2.8.0)
+#   AP-CU18-11  SOLO_OPERADOR         · la sesion no es de operador: 403 antes de tocar la base (P-25, 2.8.0)
+#   AP-CU18-12  CUENTA_YA_DECIDIDA    · la cuenta ya fue verificada o rechazada: 409 (P-25, 2.8.0)
+#   AP-CU18-13  DECISION_INVALIDA     · decision, motivo o Idempotency-Key fuera del contrato (P-25, 2.8.0)
+#   AP-CU18-14  CLAVE_DE_OTRA_CUENTA  · la Idempotency-Key ya se uso para decidir otra cuenta: 409 (P-25, 2.8.0)
+#   AP-CU18-15  MISMO_OPERADOR_REVISA · quien tomo la decision revisada no la revisa: 403 (P-25b, R10-27, 2.9.0)
+#   AP-CU18-16  CLAVE_DE_OTRO_PEDIDO  · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)
 #
 # CU-22 · Liquidar y entregar el fondo
 #   AP-CU22-01  BOLSA_INCOMPLETA      · se recaudo menos de lo prometido
@@ -23,6 +33,16 @@
 #   AP-CU22-03  ENTREGA_DUPLICADA     · la entrega no existe o ya no admite el cambio
 #   AP-CU22-04  SEGREGACION_INCUMPLIDA · quien ejecuta autorizo (R-SEG-04)
 #   AP-CU22-05  NETO_NEGATIVO         · las deducciones superan la bolsa
+#   AP-CU22-13  STEP_UP_REQUERIDO     · autorizar sin evidenciaMfa (obligatoria desde el fin de la convivencia, 2.3.0)
+#   AP-CU22-14  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, ya usada, o de otro acto, entrega o monto (2.3.0; atada en 2.5.0, R10-03)
+#   AP-CU22-15  FILTRO_DE_LISTADO_INVALIDO · bandeja y estados juntos, estado desconocido o cursor a medias (2.3.0)
+#   AP-CU22-16  ENTREGA_NO_ENCONTRADA · la entrega no existe (404, 2.3.0)
+#   AP-CU22-17  FONDEO_CERRADO        · refondeo de una entrega ya autorizada o mas alla: el monto firmado no cambia (2.4.0)
+#   AP-CU22-18  PERTENENCIA_NO_CONFIRMADA · grupos no confirmo la participacion de quien consulta su cobro (503, 2.4.0)
+#   AP-CU22-19  NO_ES_INTEGRANTE      · quien consulta su cobro no integra ese grupo (403, 2.4.0)
+#   AP-CU22-20  TITULAR_NO_CONFIRMADO · la lectura del operador no puede registrar a quien afecta (R10-06): no se muestra
+#   AP-CU22-22  SOLO_OPERADOR         · autorizar desde una sesion que no es de operador (403, H9 / REV-13)
+#   AP-CU22-21  CLAVE_DE_OTRO_REFONDEO · la Idempotency-Key ya se uso para refondear otra entrega (R10-05)
 #
 # CU-28 · Emitir la orden de desembolso y ejecutar el intento
 #   AP-CU28-01  ENTREGA_NO_AUTORIZADA · la entrega no esta autorizada
@@ -34,9 +54,23 @@
 #   AP-CU28-08  ENTREGA_RETENIDA_POR_MEDIDA · el beneficiario tiene una medida vigente sobre su cuenta (CU-134, D-11)
 #   AP-CU28-07  FILTRO_DE_LISTADO_INVALIDO · estado desconocido o cursor a medias (backoffice carril A · H8)
 #   AP-CU28-08  RESPUESTA_MANUAL_RETIRADA · 410: la respuesta del proveedor ya no la anota una persona (F1.L2.M05)
+#               (AP-CU28-08 esta repetido desde antes de 2.3.0: ENTREGA_RETENIDA_POR_MEDIDA es 422 y la respuesta
+#               manual retirada es 410; el estado HTTP los distingue. Anotado, no se renumera: romperia clientes.)
+#   AP-CU28-09  ORDEN_VIVA_EXISTENTE  · 409: la entrega ya tiene una orden viva y el pedido trae OTRA clave
+#               (R-DES-01; antes salia 409 «R-DES-01», fuera del contrato) (2.3.0)
+#   AP-CU28-22  PAGO_SIN_CONCILIAR    · 409: una orden anterior de la entrega (CANCELADA o RECHAZADA) tiene un pago
+#               informado por el proveedor con su incidencia abierta: no se emite otra hasta conciliarlo (R10-43, 2.11.0)
+#   AP-CU28-10  STEP_UP_REQUERIDO     · emitir sin evidenciaMfa (obligatoria desde el fin de la convivencia, 2.3.0)
+#   AP-CU28-11  STEP_UP_INVALIDO      · evidenciaMfa ajena, vencida, de otro proposito ya usada, o de otro acto, entrega o monto (2.3.0; atada en 2.5.0, R10-03)
+#   AP-CU28-12  CUENTA_NO_ES_DEL_BENEFICIARIO · la cuenta destino no es del beneficiario de la entrega (R10-01, 2.5.0)
+#   AP-CU28-14  SOLO_OPERADOR         · emitir desde una sesion que no es de operador (403, H9 / REV-13)
+#   AP-CU28-13  TITULAR_NO_CONFIRMADO · no se puede confirmar el usuario del titular del cobro: no se paga (R10-01, 2.5.0)
+#   AP-CU22-04  SEGREGACION_INCUMPLIDA · tambien en CU-28 desde 2.3.0: quien autorizo la entrega no emite su orden
 #
 # CU-22 (pozo completo) · Fondear el pozo con la caja confirmada (el respaldo empresarial se retiro, F2.L2.M01)
-#   AP-CU22-06  RECAUDO_NO_DISPONIBLE  · aportes no responde: no se fondea nada
+#   AP-CU22-06  RECAUDO_NO_DISPONIBLE  · aportes no responde: no se fondea nada (reintentar sirve)
+#   AP-CU22-12  PERIODO_SIN_OBLIGACIONES · aportes informa que el periodo no tiene obligaciones (AP-CU21-05):
+#               no hay pozo que fondear y reintentar NO sirve (2.3.0; antes salia como AP-CU22-06)
 #   AP-CU22-07  PEDIDO_NO_COINCIDE     · el periodo no es del grupo
 #   AP-CU22-08  RESPALDO_NO_DISPONIBLE · RETIRADO (F2.L2.M01): el fondeo ya no le pregunta a garantia
 #   AP-CU22-09  FONDEO_EN_CONFLICTO    · otro pedido movio el fondeo, o el turno ya se liquido por el camino anterior
@@ -61,7 +95,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 2.2.0
+  version: 2.11.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -94,6 +128,112 @@ info:
     quedan `deprecated` y responden 410 (AP-CU22-10, AP-CU22-11). `EFECTIVO_ORGANIZADOR` sale del enum de
     `EntradaLiquidacion`: el organizador no es caja (RN-18).
 
+
+    2.3.0 (2026-12-02) · EJEC10, cambio COMPATIBLE (solo se agrega, nada se quita ni cambia de tipo; regla 96.4.1).
+    (1) Step-up en el servidor (B-20): `autorizarEntrega` acepta un cuerpo opcional `{evidenciaMfa}` y
+    `EntradaOrdenDesembolso` un campo opcional `evidenciaMfa`: el JWT de step-up que emite identidad
+    (`POST /sesiones/desafios` con proposito `ADMIN`), de quien firma, de un solo uso. CONVIVENCIA DECLARADA: hasta
+    `aportaya.step-up.operadores.exigido-desde` (sin valor por omision: la fija el entorno, hoy 2026-12-15T00:00:00Z; R10-20) un pedido sin evidencia se acepta
+    con aviso en la bitacora; una evidencia presente se valida siempre (AP-CU22-14 / AP-CU28-11). Desde esa fecha es
+    obligatoria (AP-CU22-13 / AP-CU28-10). (2) Separacion de funciones en el servidor (R1): quien autorizo la entrega
+    no emite su orden (AP-CU22-04, 422). (3) `saldoRetenido` deja de ser obligatorio y deja de decidir (R2): lo
+    calcula el servidor desde el fondeo del pozo de la entrega; se acepta y se IGNORA hasta la contraccion, que se
+    fija al retirarlo de los clientes. (4) La segunda orden viva responde 409 AP-CU28-09 con el esquema `Error` (B2).
+    (5) Un periodo sin obligaciones responde AP-CU22-12 y no AP-CU22-06 (B1). (6) Lecturas nuevas: `GET /entregas`
+    (bandeja paginada) y `GET /entregas/{entregaId}`.
+
+
+    2.4.0 (2026-12-02) · EJEC10 segundo lote, cambio COMPATIBLE (solo se agrega). (1) B-34: `consultarMiCobro`
+    (`GET /entregas/mi-cobro?grupoId=`), la lectura del BENEFICIARIO, tomada de la propuesta de EJEC-3
+    (`claude/mvp-ejec3-movil-ciclo`, `evidencia/contrato-propuesto-mi-cobro.yaml`). Diferencias con la propuesta:
+    `turnoNumero` sale siempre nulo y se agrega `turnoId`, porque la copia de turnos de entregas no guarda el numero
+    (lo publica grupos); `cuentaDestino.estado` agrega el valor que la base ya tiene; un 503 AP-CU22-18 cuando grupos
+    no confirma la pertenencia (falla cerrado) y el 403 lleva el esquema `Error` con AP-CU22-19. (2) R4-17:
+    `refondearPozo` (`POST /entregas/{entregaId}/refondeo`) y `fondearPozo` deja de reescribir un fondeo existente.
+    (3) B-33: ningun dato de la persona ni importe en el MDC ni en la bitacora (sin efecto en el contrato).
+
+
+    2.5.0 (2026-12-02) · EJEC10 correcciones de REV-10. CAMBIOS DE SEMANTICA DECLARADOS COMO INCOMPATIBLES (regla
+    98.1.3), en convivencia con fecha de corte y aviso a los consumidores (portal web, backoffice, app): la forma de los
+    mensajes no cambia, pero el mismo pedido puede dar otro resultado. (1) Desde 2.3.0 `saldoRetenido` se IGNORA: la
+    retencion la decide el servidor desde el fondeo; un consumidor que mandaba `saldoRetenido:false` para frenar una
+    orden ahora la ve salir si el pozo esta fondeado (para frenarla: no emitirla). (2) `evidenciaMfa` deja de ser
+    opcional en la fecha de corte `aportaya.step-up.operadores.exigido-desde` (hoy 2026-12-15T00:00:00Z;
+    configuracion SIN omision, validada al arrancar que decide Pablo, P-18, R10-16; runbook docs/operacion/step-up-corte.md) y desde
+    2.5.0 tiene que ser la evidencia v2: `aud=aportaya-entregas` y los claims `acto`, `recurso` (la entrega) y
+    `monto`/`moneda` (su neto) (R10-03); una evidencia v1 se rechaza con AP-CU22-14/AP-CU28-11. identidad todavia
+    emite v1: hasta que emita v2 no hay firma posible con evidencia (falla cerrado). (3) `emitirOrdenDesembolso`
+    solo acepta una cuenta DEL BENEFICIARIO de la entrega (AP-CU28-12) y rechaza si su titular no esta confirmado
+    (AP-CU28-13, R10-01). (4) `verificarCuentaDestino` ya no verifica: registra el pedido y la cuenta queda PENDIENTE
+    (R10-02); `metodo` cerrado a MICRODEPOSITO | CONSULTA_PROVEEDOR | COMPROBANTE (un valor distinto es 400).
+    (5) `consultarEntrega` responde 503 AP-CU22-20 y `listarEntregas` omite (y cuenta en `omitidasSinTitular`) las
+    entregas cuya lectura no se puede registrar con su afectado (R10-06). (6) `refondearPozo` respeta su
+    `Idempotency-Key`: el reintento devuelve el fondeo sin volver a medir; la misma clave en otra entrega es
+    AP-CU22-21 (R10-05). (7) REV-10 2.ª pasada: una cuenta solo queda VERIFICADA con la referencia del verificador
+    (`verificacion_ref`, R10-14); las autodeclaradas de antes volvieron a PENDIENTE (correccion generada, con rastro en
+    la bitacora). Nueva lectura `consultarEstadoDeLasFirmas` (`GET /desembolsos/estado-de-las-firmas`, R10-16) para
+    que el portal muestre por que hoy no se puede autorizar o emitir.
+    (8) REV-13 (M1): autorizar y emitir exigen una sesion de OPERADOR (rol BACKOFFICE) y lo comprueban antes de la
+    base: una sesion de participante, aunque traiga el permiso o una evidencia ADMIN valida, recibe 403 AP-CU22-22 /
+    AP-CU28-14 (antes, un 500 de la politica de fila).
+    (9) 2.6.0 · REV-10 3.ª pasada (R10-18): una orden en vuelo cuya cuenta destino dejo de estar apta ya no se
+    acredita ni se reintenta: queda en el estado NUEVO `RETENIDA` (los enumerados de estado de orden lo suman: un
+    consumidor con enumerado cerrado tiene que regenerar su cliente) con una incidencia del sistema. Operacion nueva
+    `anularOrdenDesembolso` (`POST /desembolsos/{ordenId}/anulacion`): un operador distinto de quien emitio, con
+    segundo factor (acto `ANULAR_DESEMBOLSO`), anula una RETENIDA sin pago informado; la orden pasa a `CANCELADA` y la
+    entrega vuelve a admitir una orden. Una CANCELADA deja de contar como orden viva.
+    (10) 2.7.0 · REV-10 4.ª pasada (R10-23): una RETENIDA que llego al proveedor (intento PENDIENTE o TIMEOUT) ya no se
+    anula de nuestro lado solamente: se le pide la cancelacion al proveedor. Confirma → CANCELADA (200); no contesta o
+    no se sabe → estado NUEVO `ANULACION_PENDIENTE` (202; sigue viva, la entrega NO admite otra orden; repetir la
+    anulacion vuelve a preguntar); rechaza → sigue RETENIDA (409 AP-CU28-21). Nunca dos pagos. R10-21: el acto
+    `ANULAR_DESEMBOLSO` consume su evidencia (antes, 500).
+    (11) 2.8.0 · CAMBIO DE SEMANTICA DECLARADO COMO INCOMPATIBLE (REV-13 B6): en la evidencia `ANULAR_DESEMBOLSO`
+    el claim `recurso` es ahora el id de la ORDEN que se anula (antes, el de la entrega); una evidencia atada a la
+    entrega se rechaza con AP-CU28-20. Quien pide la evidencia (portal de backoffice) tiene que mandar el `ordenId`
+    como recurso; identidad la firma tal cual (`docs/auditoria-produccion/contratos/step-up-jwt.md`). REV-10 5.ª
+    pasada: un `TIMEOUT`/`GATEWAY_TIMEOUT` del proveedor se graba `TIMEOUT` (desenlace desconocido: la anulacion
+    pasa por ANULACION_PENDIENTE, R10-23) y otro operador que no emitio la orden puede retomar una
+    ANULACION_PENDIENTE con su propia evidencia (R10-25). Operacion NUEVA (compatible) `verificarCuentaPorOperador`
+    (`POST /cuentas-bancarias/{cuentaId}/verificacion-operador`, P-25): un operador de backoffice con
+    VERIFICACION_RESOLVER, que no es el titular, decide VERIFICADA o RECHAZADA con segundo factor (acto
+    `VERIFICAR_CUENTA_DESTINO`, recurso = la cuenta, SIN monto) e `Idempotency-Key`; VERIFICADA no cobra hasta que
+    pase el enfriamiento.
+    (12) 2.9.0 · REV-10 6.ª pasada. COMPATIBLE para quien lee el estado como texto; quien lo valide contra el enum
+    tiene que agregar el valor nuevo. P-25b (decision de Pablo del 2026-12-02, R10-27): `estado` de una cuenta destino
+    suma `EN_REVISION` (SalidaRegistroCuenta, MiCobroCuentaDestino): el titular que vuelve a registrar la MISMA cuenta
+    RECHAZADA pide su revision (200, misma cuentaId, esNueva=false), y la decide un SEGUNDO operador por la misma
+    operacion `verificarCuentaPorOperador` con el MISMO acto step-up `VERIFICAR_CUENTA_DESTINO` (no hay acto nuevo); la
+    decision anterior queda (append-only). Quien rechazo no revisa: 403 AP-CU18-15. R10-29: el reintento concurrente
+    con la misma Idempotency-Key recibe la decision (antes, 409). R10-30: la misma clave con otro operador u otra
+    decision es 409 AP-CU18-16 (antes, 200 con la decision ajena). R10-28: un fallo del proveedor que no es de «no
+    ejecutada» se graba como desenlace desconocido (`TIMEOUT`), sin cambio de forma en el contrato.
+    (13) 2.9.1 · REV-10 7.ª pasada (R10-33). COMPATIBLE, sin cambio de forma: una orden que se queda sin siguiente
+    intento (tope o error definitivo) con ALGUN intento de desenlace desconocido (PENDIENTE o TIMEOUT) ya no pasa a
+    RECHAZADA ni emite `entregas.desembolso_rechazado` (que liberaba la entrega para una segunda orden): queda
+    `RETENIDA` (estado ya existente desde 2.6.0, sigue viva) con una incidencia `DESEMBOLSO_RECHAZADO` del sistema, y
+    se libera solo por `anularOrdenDesembolso`, que al haber llegado al proveedor exige su cancelacion confirmada
+    (R10-23). RECHAZADA solo si todos los intentos son de «no ejecutada». Tambien en la base (R-DES-07).
+    (14) 2.10.0 · REV-10 8.ª pasada (R10-37). COMPATIBLE (solo se agrega): `EntradaRespuestaDesembolso` suma
+    `montoAcreditado` opcional (lo que el proveedor dice haber pagado). Semantica de la respuesta del proveedor: una
+    orden `RETENIDA` por desenlace desconocido (2.9.1) cuyo pago confirma el proveedor sobre una cuenta que sigue apta
+    pasa a `ACREDITADA` por la misma transicion que una orden en vuelo (entrega `ENTREGADA`, un solo
+    `entregas.desembolso_acreditado` con su asiento; repetir la confirmacion no hace nada) y su incidencia queda
+    RESUELTA. Si la cuenta dejo de estar apta, o la orden se retuvo por la cuenta (R10-18), sigue `RETENIDA`. Un
+    `montoAcreditado` distinto del de la orden no acredita: `RETENIDA` + incidencia `MONTO_NO_COINCIDE` CRITICA. Otra
+    referencia sobre una orden ya `ACREDITADA` no mueve nada: incidencia `ENTREGA_DUPLICADA` CRITICA. La operacion
+    HTTP sigue retirada (410); lo usa el aviso firmado del proveedor cuando exista (P-14).
+    (15) 2.11.0 · REV-10 9.ª pasada (R10-40, R10-42, R10-43 y barrido de estados). COMPATIBLE (solo se agrega un codigo
+    de 409 a `emitirOrdenDesembolso`; ningun campo cambia). Respuesta del proveedor: el pago confirmado sobre una orden
+    `ANULACION_PENDIENTE` (retenida por desenlace, cuenta apta) se acredita por la misma transicion que R10-37 (un solo
+    `entregas.desembolso_acreditado`, entrega `ENTREGADA`) y la anulacion pedida queda sin efecto; si no se puede
+    conciliar (cuenta no apta o monto distinto) vuelve a `RETENIDA` en el mismo paso, con el pago anotado. Un pago
+    informado sobre una orden `RECHAZADA` ya no se ignora: queda anotado con incidencia `ENTREGA_DUPLICADA` CRITICA (una
+    por referencia). `anularOrdenDesembolso`: si el pago se confirmo mientras se pedia la cancelacion responde 409
+    AP-CU28-16 y, si ademas el proveedor confirma la cancelacion, abre una incidencia `BENEFICIARIO_NO_RECIBIO`
+    CRITICA (se contradice); nada se mueve. `emitirOrdenDesembolso`: 409 AP-CU28-22 mientras una orden anterior
+    CANCELADA o RECHAZADA de la entrega tenga un pago informado con su incidencia abierta (R10-43). Al acreditar, la
+    incidencia de cuenta («recupero») de esa orden queda RESUELTA (R10-42).
+
 servers:
   - url: /api/v1
 
@@ -118,16 +258,29 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRegistroCuenta' }
+        '200':
+          description: >-
+            La misma cuenta ya estaba registrada (AP-CU18-02): se devuelve la que tiene (esNueva=false). Si estaba
+            RECHAZADA, volver a registrarla es pedir su revision (P-25b, 2.9.0): queda EN_REVISION y la decide otro
+            operador.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRegistroCuenta' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /cuentas-bancarias/{cuentaId}/verificacion:
     post:
       operationId: verificarCuentaDestino       # CU-18
-      summary: Verificar la titularidad de la cuenta
+      summary: Pedir la verificacion de la titularidad de la cuenta
       description: >-
-        Verificada no es utilizable: empieza la ventana de enfriamiento y su fin se
-        GUARDA. Si alguien toma una cuenta ajena, lo primero que hace es cambiar el
-        destino y retirar; la ventana le da al titular real el tiempo de enterarse.
+        CAMBIO DE SEMANTICA (2.5.0, R10-02 de REV-10): el titular PIDE la verificacion por uno de
+        los metodos de CU-18 y la cuenta SIGUE `PENDIENTE`. Una autodeclaracion nunca verifica
+        (regla 91.3.3): `VERIFICADA` la deja solo el verificador de titularidad (proveedor,
+        micro-deposito informado o comprobante revisado por soporte), que todavia no existe
+        (F3.L2.M03, DECISION_REQUIRED). Hasta entonces la cuenta no recibe desembolsos. Antes de
+        2.5.0 esta operacion dejaba la cuenta VERIFICADA con cualquier texto: era el habilitante
+        del desvio de R10-01. Verificada no es utilizable de inmediato: empieza la ventana de
+        enfriamiento y su fin se GUARDA.
       parameters:
         - name: cuentaId
           in: path
@@ -142,14 +295,82 @@ paths:
               additionalProperties: false
               required: [metodo]
               properties:
-                metodo: { type: string, maxLength: 20 }
+                metodo: { type: string, enum: [MICRODEPOSITO, CONSULTA_PROVEEDOR, COMPROBANTE] }
       responses:
         '200':
-          description: Cuenta verificada, con su fecha de disponibilidad
+          description: >-
+            Pedido registrado; `estado` es el de la cuenta (PENDIENTE mientras no la verifique el
+            verificador) y `esNueva` dice si el pedido es nuevo
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaVerificacionCuenta' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /cuentas-bancarias/{cuentaId}/verificacion-operador:
+    post:
+      operationId: verificarCuentaPorOperador   # CU-18 (2.8.0, P-25)
+      summary: Un operador de backoffice decide la titularidad de una cuenta destino
+      description: >-
+        Decision de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un OPERADOR de backoffice
+        (sesion BACKOFFICE, permiso VERIFICACION_RESOLVER) que NO es su titular (R-DES-08, tambien en la base), con
+        segundo factor (`evidenciaMfa`: JWT step-up v2, acto VERIFICAR_CUENTA_DESTINO, `recurso` = la cuenta, SIN
+        monto ni moneda; obligatorio, sin convivencia) y `Idempotency-Key`. Solo se decide una cuenta PENDIENTE, una
+        sola vez: VERIFICADA (con `verificacion_ref` = la decision y el fin del enfriamiento guardado: no recibe un
+        desembolso hasta `disponibleDesde`, regla 91.3.3) o RECHAZADA. P-25b (2.9.0): una RECHAZADA cuyo titular pidio
+        revision (EN_REVISION) la decide de nuevo un SEGUNDO operador, distinto del que rechazo (403 AP-CU18-15) y del
+        titular, con el mismo acto step-up; la decision nueva es otra fila con la anterior intacta, y dos revisiones a
+        la vez dejan una sola (409 AP-CU18-12 al otro). Deja una fila append-only de la decision, una en la bitacora y
+        el evento `entregas.cuenta_destino_verificada|rechazada` (solo identificadores). El reintento del MISMO
+        operador con la misma clave y la misma decision devuelve la decision guardada (200, esNueva=false) sin pedir
+        otra evidencia, tambien si llega mientras el primero se procesa (R10-29); con otro operador u otra decision,
+        409 AP-CU18-16 (R10-30).
+      parameters:
+        - name: cuentaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaVerificacionOperador' }
+      responses:
+        '201':
+          description: Decision tomada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaVerificacionOperador' }
+        '200':
+          description: Reintento con la misma Idempotency-Key; la decision guardada (esNueva=false)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaVerificacionOperador' }
+        '404':
+          description: AP-CU18-04 la cuenta no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: >-
+            AP-CU18-12 la cuenta ya fue decidida (o no tiene revision pedida) · AP-CU18-14 la Idempotency-Key ya se uso
+            en otra cuenta · AP-CU18-16 la Idempotency-Key ya se uso con otro operador u otra decision
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU18-08 sin evidenciaMfa · AP-CU18-09 evidenciaMfa invalida o ya usada · AP-CU18-10 el titular no decide
+          # AP-CU18-13 decision, motivo o clave fuera del contrato
+        '403':
+          description: >-
+            Sin VERIFICACION_RESOLVER, AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador) o AP-CU18-15 (quien rechazo
+            no revisa su propia decision)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
 
   /cuentas-bancarias/{cuentaId}/disponibilidad:
     get:
@@ -197,6 +418,51 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /entregas:
+    get:
+      operationId: listarEntregas               # CU-22 (lectura, 2.3.0)
+      summary: Bandeja de entregas del backoffice, por vencer primero
+      description: >-
+        `bandeja=POR_AUTORIZAR` son las PROGRAMADA y LISTA_PARA_ENTREGA; `bandeja=POR_EMITIR` las
+        AUTORIZADA sin orden viva. Sin `bandeja`, `estados` filtra por estado (lista blanca); sin
+        ninguno, todas. `bandeja` y `estados` no van juntos. Orden determinista
+        (fechaProgramada, entregaId) ascendente; cursor `despuesDeFecha` + `despuesDeId` (juntos
+        o ninguno). Respuesta minima: identificadores e importes, sin cuenta ni datos personales.
+        Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER.
+      parameters:
+        - name: bandeja
+          in: query
+          required: false
+          schema: { type: string, enum: [POR_AUTORIZAR, POR_EMITIR] }
+        - name: estados
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items: { type: string }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEntregas' }
+        '422':
+          # AP-CU22-15
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR ni AUDITORIA_LEER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
     post:
       operationId: liquidarEntrega              # CU-22
       deprecated: true
@@ -225,13 +491,53 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
-  /entregas/{entregaId}/autorizacion:
-    post:
-      operationId: autorizarEntrega             # CU-22
-      summary: Autorizar la entrega
+  /entregas/mi-cobro:
+    get:
+      operationId: consultarMiCobro             # CU-22 + CU-18, vista del beneficiario (2.4.0, B-34)
+      summary: Mi turno, mi cuenta destino y mi entrega en un grupo
       description: >-
-        Una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la
-        entrega» es como se entrega mal.
+        Solo lo de QUIEN CONSULTA: el beneficiario sale del token, nunca de un parametro; la
+        participacion en el grupo la confirma `grupos` (`GET /grupos/participaciones`, con el token
+        de quien consulta). Sin datos de otros integrantes. Respuesta minima (90.1.8): la cuenta
+        solo enmascarada, sin titular ni documento. Importes como cadena decimal con su moneda.
+        «No tengo entrega todavia» es 200 con `entrega` nula, no 404. La lectura queda en
+        `comun.registro_acceso_datos` (90.2.7). Exige BILLETERA_OPERAR.
+      parameters:
+        - { name: grupoId, in: query, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El cobro (puede no tener cuenta ni entrega todavia)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiCobro' }
+        '403':
+          description: AP-CU22-19 NO_ES_INTEGRANTE (o sin BILLETERA_OPERAR)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU22-18 PERTENENCIA_NO_CONFIRMADA · grupos no respondio; no se muestra nada (falla cerrado)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /entregas/{entregaId}:
+    get:
+      operationId: consultarEntrega             # CU-22 / CU-28 (lectura, 2.3.0)
+      summary: Una entrega, con lo necesario para autorizarla o emitir su orden
+      description: >-
+        Beneficiario, grupo, turno, bolsa bruta, deducciones linea por linea, neto, moneda, el
+        fondeo del pozo (quien y cuando), quien autorizo y la orden viva. `puedoAutorizar` y
+        `puedoEmitir` son una ayuda para no ofrecer un boton muerto: el servidor vuelve a decidir
+        al autorizar o emitir. Sin cuenta destino ni datos personales (respuesta minima).
+        Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER. 2.5.0 (R10-06): cada lectura queda
+        en `comun.registro_acceso_datos` con quien lee y a quien pertenece el cobro; si eso no se sabe
+        todavia, 503 AP-CU22-20 y no se muestra.
       parameters:
         - name: entregaId
           in: path
@@ -239,11 +545,69 @@ paths:
           schema: { type: string, format: uuid }
       responses:
         '200':
+          description: La entrega
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VistaDeEntrega' }
+        '503':
+          description: AP-CU22-20 TITULAR_NO_CONFIRMADO (no se puede registrar a quien afecta la lectura)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: AP-CU22-16 ENTREGA_NO_ENCONTRADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR ni AUDITORIA_LEER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /entregas/{entregaId}/autorizacion:
+    post:
+      operationId: autorizarEntrega             # CU-22
+      summary: Autorizar la entrega
+      description: >-
+        Una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la
+        entrega» es como se entrega mal. Exige ENTREGA_AUTORIZAR y, desde 2.3.0, la evidencia
+        step-up de quien autoriza (`evidenciaMfa`, ver la convivencia en la descripcion del contrato).
+      parameters:
+        - name: entregaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAutorizacionEntrega' }
+      responses:
+        '200':
           description: Entrega autorizada
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaAutorizacion' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU22-02 validacion bloqueante · AP-CU22-03 no existe o ya no admite autorizacion
+          # AP-CU22-13 sin evidenciaMfa (fin de la convivencia) · AP-CU22-14 evidenciaMfa invalida o ya usada
+        '403':
+          description: Sin ENTREGA_AUTORIZAR, o AP-CU22-22 SOLO_OPERADOR (la sesion no es de operador, H9)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /entregas/{entregaId}/ejecucion:
     post:
@@ -326,7 +690,10 @@ paths:
       description: >-
         Una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar
         (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se
-        descubre hasta que alguien concilia el extracto.
+        descubre hasta que alguien concilia el extracto. Quien autorizo la entrega no
+        emite su orden (R-SEG-04, AP-CU22-04). El saldo retenido lo decide el servidor
+        desde el fondeo del pozo (2.3.0). Exige ENTREGA_EJECUTAR y, desde 2.3.0, la
+        evidencia step-up de quien emite (`evidenciaMfa`).
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -336,11 +703,137 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaOrdenDesembolso' }
       responses:
         '201':
-          description: Orden emitida, o la que ya existia
+          description: Orden emitida
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaOrdenDesembolso' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '200':
+          description: "Reintento con la MISMA clave: la orden que ya existia (esNueva=false)"
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaOrdenDesembolso' }
+        '409':
+          description: >-
+            AP-CU28-09 ORDEN_VIVA_EXISTENTE: la entrega ya tiene una orden viva y este pedido trae
+            otra clave. `detalle.ordenId` es la orden viva cuando se conoce. Reintentar con la clave
+            original devuelve esa orden. AP-CU28-22 PAGO_SIN_CONCILIAR (2.11.0, R10-43): una orden
+            anterior de la entrega, CANCELADA o RECHAZADA, tiene un pago informado por el proveedor
+            sin conciliar; no se emite otra hasta resolver esa incidencia.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU28-01 no autorizada · AP-CU28-02 cuenta sin verificar o en enfriamiento · AP-CU28-04 saldo no retenido
+          # AP-CU28-08 retenida por medida · AP-CU22-04 quien autorizo no emite
+          # AP-CU28-10 sin evidenciaMfa (fin de la convivencia) · AP-CU28-11 evidenciaMfa invalida o ya usada
+        '403':
+          description: Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR (la sesion no es de operador, H9)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /desembolsos/estado-de-las-firmas:
+    get:
+      operationId: consultarEstadoDeLasFirmas   # CU-22 / CU-28 (lectura, 2.5.0, R10-16)
+      summary: Si hoy se puede autorizar y emitir, y por que no
+      description: >-
+        Para que el portal muestre un estado honesto en vez de una caida sin aviso (R10-16): desde cuando el
+        segundo factor es obligatorio (`aportaya.step-up.operadores.exigido-desde`, configuracion que decide
+        Pablo, P-18), si la convivencia sigue, que evidencia se exige (la v2, atada al acto, la entrega y el
+        neto), cuantas entregas vivas no se pueden pagar ni mostrar porque grupos todavia no confirmo a su
+        titular, y si existe el verificador de titularidad de cuentas (hoy no: P-25). Solo cifras y fechas, sin
+        datos de personas. Exige ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR o AUDITORIA_LEER.
+      responses:
+        '200':
+          description: El estado de las firmas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeLasFirmas' }
+        '403':
+          description: Sin ENTREGA_AUTORIZAR, ENTREGA_EJECUTAR ni AUDITORIA_LEER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /desembolsos/{ordenId}/anulacion:
+    post:
+      operationId: anularOrdenDesembolso        # CU-28 (2.6.0, R10-18)
+      summary: Anular una orden RETENIDA para que la entrega admita otra
+      description: >-
+        Una orden queda RETENIDA cuando su cuenta destino dejo de estar apta (no verificada, sin referencia del
+        verificador, en enfriamiento o de otro titular) con la orden en vuelo: no se acredita ni se reintenta, y
+        traba la entrega (una orden viva por entrega, R-DES-01). Anularla la pasa a CANCELADA y libera la entrega.
+        Acto de OPERADOR con ENTREGA_EJECUTAR, segundo factor (`evidenciaMfa`, acto ANULAR_DESEMBOLSO, atado a la
+        ORDEN —2.8.0, REV-13 B6: `recurso` = `ordenId`; antes, la entrega— y al monto de la orden; opcional durante la convivencia de
+        `aportaya.step-up.operadores.exigido-desde`) y cuatro ojos: no la anula quien la emitio (R-SEG-04, tambien
+        en la base). No se anula una RETENIDA con pago informado por el proveedor: la plata salio y anularla
+        habilitaria un segundo pago; se resuelve por la incidencia. 2.7.0 (R10-23): si la orden LLEGO al proveedor
+        (intento PENDIENTE o TIMEOUT) se le pide la cancelacion; sin su confirmacion la orden queda
+        ANULACION_PENDIENTE (202) y la entrega no admite otra orden, y si la rechaza sigue RETENIDA (409
+        AP-CU28-21). Idempotente: repetir la anulacion de la misma persona devuelve la orden anulada (200,
+        esNueva=false) o vuelve a preguntarle al proveedor si sigue pendiente. No genera asiento: el de un
+        desembolso solo viaja al acreditarse.
+      parameters:
+        - name: ordenId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAnulacionDesembolso' }
+      responses:
+        '200':
+          description: La orden quedo CANCELADA (o ya lo estaba por la misma persona, esNueva=false)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAnulacionDesembolso' }
+        '202':
+          description: >-
+            ANULACION_PENDIENTE: la orden llego al proveedor y todavia no confirmo la cancelacion. Sigue viva (la
+            entrega no admite otra orden); repetir el pedido vuelve a preguntar.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAnulacionDesembolso' }
+        '404':
+          description: AP-CU28-05 la orden no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: >-
+            AP-CU28-15 la orden no esta RETENIDA (o la anulo otra persona) · AP-CU28-16 el proveedor informo que la
+            pago: no se anula · AP-CU28-21 el proveedor no cancelo la orden (puede haberla pagado): sigue RETENIDA con
+            una incidencia CRITICA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU28-17 quien emitio no anula · AP-CU28-18 motivo vacio o fuera de largo
+          # AP-CU28-19 sin evidenciaMfa (fin de la convivencia) · AP-CU28-20 evidenciaMfa invalida o ya usada
+        '403':
+          description: Sin ENTREGA_EJECUTAR, o AP-CU28-14 SOLO_OPERADOR (la sesion no es de operador)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /desembolsos/{ordenId}/respuesta:
     post:
@@ -386,8 +879,9 @@ paths:
         el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda
         BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente,
         y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La
-        empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Reintentar con
-        la misma clave completa el mismo fondeo; nunca crea otra entrega.
+        empresa no cubre nada (F2.L2.M01): `cubiertoEmpresa` responde siempre cero. Desde 2.4.0
+        (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200,
+        esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -407,6 +901,50 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaFondeoDelPozo' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /entregas/{entregaId}/refondeo:
+    post:
+      operationId: refondearPozo                # CU-22 pozo completo (2.4.0, R4-17)
+      summary: Volver a medir el pozo de una entrega con faltante
+      description: >-
+        Escritura EXPLICITA, separada de la lectura (`consultarEntrega` lee el fondeo sin efectos).
+        Vuelve a preguntarle a `aportes` y, si el fondeo tenia faltante, lo completa (la entrega se
+        destraba con su fila de historial) o actualiza las cifras si sigue faltando. Sobre un fondeo
+        ya completo devuelve el guardado sin cambiarlo. Sobre una entrega AUTORIZADA o mas alla
+        responde AP-CU22-17: el monto ya firmado no se rehace. Deja el evento `entregas.pozo_refondeado`
+        con las cifras de antes y despues y quien lo pidio. Idempotente por estado: repetirlo con
+        o sin la misma clave no escribe dos veces. Exige ENTREGA_EJECUTAR.
+      parameters:
+        - name: entregaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: El fondeo despues del refondeo (FONDEADO o CON_PENDIENTE)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaFondeoDelPozo' }
+        '404':
+          description: AP-CU22-16 ENTREGA_NO_ENCONTRADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU22-17 FONDEO_CERRADO · AP-CU22-06 aportes no responde · AP-CU22-12 periodo sin obligaciones
+          # AP-CU22-09 otro pedido movio el fondeo primero
+        '403':
+          description: Sin ENTREGA_EJECUTAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /entregas/mercado/ofertas:
     post:
@@ -915,7 +1453,7 @@ components:
         numeroEnmascarado:
           type: string
           description: lo unico que se muestra — los ultimos cuatro digitos
-        estado:  { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA] }
+        estado:  { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION] }
         esNueva: { type: boolean }
     SalidaVerificacionCuenta:
       type: object
@@ -928,6 +1466,37 @@ components:
           type: [string, 'null']
           format: date-time
           description: el fin de la ventana de enfriamiento; se GUARDA, no se recalcula
+        esNueva: { type: boolean }
+    EntradaVerificacionOperador:
+      type: object
+      additionalProperties: false
+      required: [decision, motivo]
+      properties:
+        decision: { type: string, enum: [VERIFICADA, RECHAZADA] }
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 300
+          description: Que se reviso para decidir. Sin el numero de la cuenta ni datos del titular.
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: JWT step-up v2 del operador (acto VERIFICAR_CUENTA_DESTINO, recurso = cuentaId, sin monto)
+    SalidaVerificacionOperador:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, verificacionId, estado, esNueva]
+      properties:
+        cuentaId: { type: string, format: uuid }
+        verificacionId:
+          type: string
+          format: uuid
+          description: la decision guardada; es la verificacion_ref de la cuenta
+        estado: { type: string, enum: [VERIFICADA, RECHAZADA] }
+        disponibleDesde:
+          type: [string, 'null']
+          format: date-time
+          description: fin del enfriamiento (solo VERIFICADA); antes no recibe un desembolso
         esNueva: { type: boolean }
     Disponibilidad:
       type: object
@@ -1006,7 +1575,7 @@ components:
     EntradaOrdenDesembolso:
       type: object
       additionalProperties: false
-      required: [entregaId, proveedorId, cuentaDestinoId, glosa, saldoRetenido]
+      required: [entregaId, proveedorId, cuentaDestinoId, glosa]
       properties:
         entregaId:       { type: string, format: uuid }
         proveedorId:     { type: string, format: uuid }
@@ -1014,9 +1583,183 @@ components:
         glosa:           { type: string, maxLength: 140 }
         saldoRetenido:
           type: boolean
+          deprecated: true
           description: >-
-            sin el saldo retenido, desembolsar seria pagar con plata que todavia puede
-            gastarse en otra cosa
+            IGNORADO desde 2.3.0 (R2): el servidor decide si el saldo esta retenido desde el
+            fondeo del pozo de la entrega; afirmarlo desde el cliente no cambia nada. Se acepta
+            hasta la contraccion para no romper clientes que todavia lo mandan.
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            JWT de step-up de quien emite (identidad, proposito ADMIN), de un solo uso. Opcional
+            durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde`.
+    EntradaAutorizacionEntrega:
+      type: object
+      additionalProperties: false
+      properties:
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: >-
+            JWT de step-up de quien autoriza (identidad, proposito ADMIN), de un solo uso. Opcional
+            durante la convivencia; obligatorio desde `aportaya.step-up.operadores.exigido-desde`.
+    EstadoDeLasFirmas:
+      type: object
+      additionalProperties: false
+      required: [stepUpExigidoDesde, convivenciaVigente, evidenciaExigida, entregasSinTitularConfirmado, verificadorDeCuentas]
+      properties:
+        stepUpExigidoDesde: { type: string, format: date-time, description: Desde cuando el segundo factor es obligatorio }
+        convivenciaVigente: { type: boolean, description: Si todavia se acepta firmar sin evidencia }
+        evidenciaExigida:
+          type: string
+          enum: [STEP_UP_V2]
+          description: La evidencia que se valida (aud aportaya-entregas, acto, recurso y monto); identidad todavia emite v1
+        entregasSinTitularConfirmado:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Entregas vivas que no se pagan ni se muestran hasta que grupos publique el usuario del titular
+        verificadorDeCuentas:
+          type: boolean
+          description: Si existe un verificador de titularidad; sin el ninguna cuenta queda VERIFICADA (P-25)
+    PaginaDeEntregas:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EntregaEnLista' }
+        proximoFecha: { type: string, format: date }
+        proximoId: { type: string, format: uuid }
+        omitidasSinTitular:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: >-
+            2.5.0 (R10-06): del mismo filtro, cuantas entregas NO se muestran porque todavia no se sabe a quien
+            pertenece su cobro y la lectura no se podria registrar (regla 90.2.7). Se dice cuantas, no cuales.
+    EntregaEnLista:
+      type: object
+      additionalProperties: false
+      required: [entregaId, estado, grupoId, periodoId, turnoId, beneficiarioId, bruto, neto, fechaProgramada]
+      properties:
+        entregaId:      { type: string, format: uuid }
+        estado:         { $ref: '#/components/schemas/EstadoDeEntrega' }
+        grupoId:        { type: string, format: uuid }
+        periodoId:      { type: string, format: uuid }
+        turnoId:        { type: string, format: uuid }
+        beneficiarioId: { type: string, format: uuid, description: participante beneficiario (grupos) }
+        bruto:          { $ref: '#/components/schemas/Dinero' }
+        neto:           { $ref: '#/components/schemas/Dinero' }
+        fechaProgramada: { type: string, format: date }
+        autorizadaPor:  { type: string, format: uuid }
+        tieneOrdenViva: { type: boolean }
+    EstadoDeEntrega:
+      type: string
+      enum: [ANULADA, AUTORIZADA, BLOQUEADA_POR_FONDO_INCOMPLETO, BLOQUEADA_POR_VALIDACION, CONFIRMADA,
+             ENTREGADA, EN_PROCESO_DESEMBOLSO, LISTA_PARA_ENTREGA, PROGRAMADA, RECHAZADA_POR_BENEFICIARIO,
+             REVERSADA]
+    VistaDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [entregaId, estado, grupoId, periodoId, turnoId, cupoId, beneficiarioId, fechaProgramada,
+                 metodoDesembolso, bruto, deducciones, totalDeducciones, neto, moneda, puedoAutorizar, puedoEmitir]
+      properties:
+        entregaId:      { type: string, format: uuid }
+        estado:         { $ref: '#/components/schemas/EstadoDeEntrega' }
+        grupoId:        { type: string, format: uuid }
+        periodoId:      { type: string, format: uuid }
+        turnoId:        { type: string, format: uuid }
+        cupoId:         { type: string, format: uuid }
+        beneficiarioId: { type: string, format: uuid, description: participante beneficiario (grupos) }
+        fechaProgramada: { type: string, format: date }
+        metodoDesembolso: { type: string }
+        bruto:          { $ref: '#/components/schemas/Dinero' }
+        deducciones:
+          type: array
+          description: linea por linea; vacia cuando no hay deducciones (el neto es el pozo)
+          items: { $ref: '#/components/schemas/LineaDeDeduccion' }
+        totalDeducciones: { $ref: '#/components/schemas/Dinero' }
+        neto:           { $ref: '#/components/schemas/Dinero' }
+        moneda:         { type: string, enum: [BOB, USD] }
+        fondeo:         { $ref: '#/components/schemas/FondeoDeLaEntrega' }
+        autorizadaPor:  { type: string, format: uuid }
+        autorizadaEn:   { type: string, format: date-time }
+        ejecutadaPor:   { type: string, format: uuid, description: quien emitio la orden de desembolso }
+        ordenViva:      { $ref: '#/components/schemas/OrdenVivaDeEntrega' }
+        puedoAutorizar: { type: boolean }
+        puedoEmitir:    { type: boolean }
+    LineaDeDeduccion:
+      type: object
+      additionalProperties: false
+      required: [tipo, descripcion, monto, esObligatoria]
+      properties:
+        tipo:        { type: string }
+        descripcion: { type: string }
+        monto:       { $ref: '#/components/schemas/Dinero' }
+        esObligatoria: { type: boolean }
+        referenciaOrigenId: { type: string, format: uuid }
+    FondeoDeLaEntrega:
+      type: object
+      additionalProperties: false
+      required: [estado, pozo, confirmado, cubiertoMutual, cubiertoEmpresa, pendiente]
+      properties:
+        estado:          { type: string, enum: [FONDEADO, CON_PENDIENTE] }
+        pozo:            { $ref: '#/components/schemas/Dinero' }
+        confirmado:      { $ref: '#/components/schemas/Dinero' }
+        cubiertoMutual:  { $ref: '#/components/schemas/Dinero' }
+        cubiertoEmpresa: { $ref: '#/components/schemas/Dinero' }
+        pendiente:       { $ref: '#/components/schemas/Dinero' }
+        fondeadaPor:     { type: string, format: uuid, description: ausente si lo fondeo el sistema }
+        fondeadaEn:      { type: string, format: date-time }
+    MiCobro:
+      type: object
+      additionalProperties: false
+      required: [grupoId]
+      properties:
+        grupoId:     { type: string, format: uuid }
+        turnoId:     { type: [string, 'null'], format: uuid }
+        turnoNumero:
+          type: [integer, 'null']
+          minimum: 1
+          description: siempre nulo en 2.4.0 (la copia de turnos de entregas no guarda el numero; lo publica grupos)
+        cuentaDestino:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [cuentaId, numeroEnmascarado, estado]
+          properties:
+            cuentaId:          { type: string, format: uuid }
+            numeroEnmascarado: { type: string, maxLength: 30 }
+            entidadFinanciera: { type: [string, 'null'], maxLength: 60 }
+            estado:            { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION] }
+            disponibleDesde:   { type: [string, 'null'], format: date-time }
+        entrega:
+          type: [object, 'null']
+          additionalProperties: false
+          required: [entregaId, estado, bruto, deducciones, totalDeducciones, neto, moneda]
+          properties:
+            entregaId:        { type: string, format: uuid }
+            estado:           { $ref: '#/components/schemas/EstadoDeEntrega' }
+            fechaProgramada:  { type: [string, 'null'], format: date }
+            fechaEntrega:     { type: [string, 'null'], format: date-time }
+            bruto:            { $ref: '#/components/schemas/Dinero' }
+            totalDeducciones: { $ref: '#/components/schemas/Dinero' }
+            neto:             { $ref: '#/components/schemas/Dinero' }
+            moneda:           { type: string, enum: [BOB, USD] }
+            deducciones:
+              type: array
+              items: { $ref: '#/components/schemas/LineaDeDeduccion' }
+    OrdenVivaDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [ordenId, estado, monto, creadaEn]
+      properties:
+        ordenId:  { type: string, format: uuid }
+        estado:   { type: string }
+        monto:    { $ref: '#/components/schemas/Dinero' }
+        creadaEn: { type: string, format: date-time }
     SalidaOrdenDesembolso:
       type: object
       additionalProperties: false
@@ -1026,7 +1769,7 @@ components:
         estado:
           type: string
           enum: [CREADA, ENVIADA_A_PROVEEDOR, EN_PROCESO, ACREDITADA, RECHAZADA,
-                 DEVUELTA_POR_BANCO, CANCELADA]
+                 DEVUELTA_POR_BANCO, CANCELADA, RETENIDA, ANULACION_PENDIENTE]
         claveIdempotencia: { type: string }
         intentos:          { type: integer, minimum: 0 }
         esNueva:           { type: boolean }
@@ -1046,6 +1789,36 @@ components:
             CUENTA_INEXISTENTE, CUENTA_CERRADA, TITULAR_NO_COINCIDE y
             MONEDA_INCOMPATIBLE son definitivos: no se reintentan
         mensajeProveedor: { type: [string, 'null'], maxLength: 255 }
+        montoAcreditado:
+          description: >-
+            lo que el proveedor dice haber pagado (2.10.0, R10-37). Si viene y no es el monto de la orden, no se
+            acredita: la orden queda RETENIDA con incidencia MONTO_NO_COINCIDE
+          oneOf:
+            - { $ref: '#/components/schemas/Dinero' }
+            - { type: 'null' }
+    EntradaAnulacionDesembolso:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 300
+          description: Por que se anula (queda en la orden y resuelve la incidencia). Sin datos de la cuenta.
+        evidenciaMfa:
+          type: string
+          maxLength: 4096
+          description: JWT step-up v2 de quien anula (acto ANULAR_DESEMBOLSO, recurso = el ordenId desde 2.8.0)
+    SalidaAnulacionDesembolso:
+      type: object
+      additionalProperties: false
+      required: [ordenId, entregaId, estado, esNueva]
+      properties:
+        ordenId: { type: string, format: uuid }
+        entregaId: { type: string, format: uuid }
+        estado: { type: string, enum: [CANCELADA, ANULACION_PENDIENTE] }
+        esNueva: { type: boolean }
     SalidaIntentoDesembolso:
       type: object
       additionalProperties: false
@@ -1080,7 +1853,8 @@ components:
         monto: { $ref: '#/components/schemas/Dinero' }
         estado:
           type: string
-          enum: [CREADA, ENVIADA_A_PROVEEDOR, EN_PROCESO, ACREDITADA, RECHAZADA, DEVUELTA_POR_BANCO, CANCELADA]
+          enum: [CREADA, ENVIADA_A_PROVEEDOR, EN_PROCESO, ACREDITADA, RECHAZADA, DEVUELTA_POR_BANCO, CANCELADA,
+                 RETENIDA, ANULACION_PENDIENTE]
         intentos: { type: integer }
         ultimoResultado: { type: string, enum: [EXITOSO, FALLIDO, PENDIENTE, TIMEOUT] }
         ultimoCodigoError: { type: string }

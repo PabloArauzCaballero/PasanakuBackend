@@ -1,0 +1,17 @@
+# H12 · R10-20 — sin valor por omision del corte del step-up
+ROJO (application.yml con ${VAR:2026-12-15T00:00:00Z}):
+  entregas TopeDeConvivenciaTest.sinVariableNoHayCortePorOmision: Expecting code to raise a throwable.
+  nucleo   TopeDeConvivenciaTest.sinVariableNoHayCortePorOmision: Expecting code to raise a throwable.
+VERDE (${VAR} a secas):
+TopeDeConvivenciaTest tests 3 fail 0 err 0
+TopeDeConvivenciaTest tests 3 fail 0 err 0
+Arranques reales (SpringBootTest) con la variable declarada:
+ArranqueTest tests 1 fail 0 err 0
+ArranqueRecargaQrTest$EnProduccionPorOmision tests 1 fail 0 err 0
+ArranqueRecargaQrTest$EnTest tests 1 fail 0 err 0
+ArranqueRecargaQrTest tests 1 fail 0 err 0
+Compose desplegado:
+-      ENTREGAS_STEP_UP_EXIGIDO_DESDE: ${ENTREGAS_STEP_UP_EXIGIDO_DESDE:-2026-12-15T00:00:00Z}
++      ENTREGAS_STEP_UP_EXIGIDO_DESDE: ${ENTREGAS_STEP_UP_EXIGIDO_DESDE}
+-      NUCLEO_STEP_UP_EXIGIDO_DESDE: ${NUCLEO_STEP_UP_EXIGIDO_DESDE:-2026-12-15T00:00:00Z}
++      NUCLEO_STEP_UP_EXIGIDO_DESDE: ${NUCLEO_STEP_UP_EXIGIDO_DESDE}

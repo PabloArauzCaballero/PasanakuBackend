@@ -34,6 +34,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
+    // EJEC10: la lectura de un retiro por id tiene su propia prueba (RetiroPorIdWebTest).
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
+
     @MockitoBean
     private CU10RecargarSaldo cu10RecargarSaldo;
 
