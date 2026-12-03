@@ -369,6 +369,29 @@ mismo aviso no agrega otra.
 | H13.S2.M2 | `ci_pasos.sh` sobre el árbol commiteado | 15/15 «FALLOS: ninguno» | script | HECHO (`evidencia/H13-S2-M2-ci-pasos.txt`: 15/15 «FALLOS: ninguno» sobre ab6a4f40f) |
 | H13.S2.M3 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | HECHO (`evidencia/H13-S2-M3-merge-tree.txt`: exit 0; nice-mayer 85c3d8e1f es ancestro) |
 
+## H14 — REV-12 final (`origin/claude/mvp-rev12-final` @ e0e946d0f, FAIL 0 A · 1 M · 3 B): R12-22 y Bajas (relevo i, nube 2026-12-03)
+
+**R12-22 (Media):** `AvisosConsultados` y `RecordatoriosDeAportes` despachan con `cu80.despacharEn` CADA canal encendido
+y permitido ⇒ con PUSH y CORREO viables, el mismo hecho sale por los dos, ignorando `cadena_respaldo` (`PUSH>CORREO`,
+`sql/60_semillas/15-eventos-y-plantillas.sql:54`). Corrección: el mismo camino que `AvisosDelCiclo` (`prepararEn` por
+canal + `confirmarEn` del hecho, en la MISMA transacción): IN_APP primero (cierra **R12-23**), luego el primer externo
+de la cadena; los demás quedan en `CREADA` como respaldo que CU-83 (`RespaldoDeCanales`) suprime o confirma. La bandeja
+(D-15) sigue siempre. Lote: `servicios/notificaciones` (sin cambio de contrato ni de esquema).
+**CA:** Dado un destinatario con PUSH y CORREO verificados y proveedores activos, cuando llega `GRUPO_COMPLETO` (o un
+recordatorio de aporte), entonces sale **un** envío externo (PUSH, primero de la cadena) + IN_APP, la fila de bandeja es
+la del IN_APP, y la entrega doble o la re-publicación no agregan envíos ni filas.
+**DoD:** prueba dirigida roja antes / verde después (PostgreSQL real, rol `svc_notificaciones`) + regresión notificaciones
+`--rerun-tasks` 0 fallos + `testBarrido` + `ci_pasos.sh` 15/15 + `git merge-tree` exit 0. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H14.S1.M1 | Prueba `CU80CadenaDeRespaldoD16Test` (de la prueba temporal de la revisora, m4): GRUPO_COMPLETO y recordatorio con PUSH+CORREO viables ⇒ 1 externo, bandeja = IN_APP; entrega doble/re-publicación no duplican; límite: sin PUSH verificado ⇒ sale CORREO; inválido: sin externos ⇒ solo IN_APP | roja con el código actual (externos=2) | `./gradlew :servicios:notificaciones:integrationTest --tests '*CU80CadenaDeRespaldoD16Test*' --rerun-tasks` | HECHO (`evidencia/H14-S1-M1-rojo-r1222.txt`: 3 rojas de 5 con el código previo — externos `[CORREO, PUSH]`, bandeja en CORREO) |
+| H14.S1.M2 | `AvisosConsultados.avisar` y `RecordatoriosDeAportes.avisar` usan `prepararEn` + `confirmarEn` por hecho | H14.S1.M1 verde sin tocar la prueba | mismo comando | HECHO (`evidencia/H14-S1-M1-rojo-r1222.txt`: 3 rojas de 5 con el código previo — externos `[CORREO, PUSH]`, bandeja en CORREO) |
+| H14.S2.M1 | R12-24 (frase del PLAN H13.S1.M1 «candado de transacción por hecho») y R12-25 (comentario vencido en `application.yml:43`) | texto corregido | `grep` | TODO |
+| H14.S3.M1 | Regresión notificaciones (test, webTest, integrationTest, contractTest, sagaTest, testBarrido) `--rerun-tasks` | 0 fallos | gradle | TODO |
+| H14.S3.M2 | `ci_pasos.sh` sobre el árbol commiteado | 15/15 | script | TODO |
+| H14.S3.M3 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
