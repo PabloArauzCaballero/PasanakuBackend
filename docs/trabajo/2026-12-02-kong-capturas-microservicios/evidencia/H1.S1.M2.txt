@@ -1,0 +1,29 @@
+# H1.S1.M2 — git rm de las capturas de evidencia
+# Fecha: 2026-12-03T02:06:27Z · Base: b385a03fc
+# Lista: filas 'captura' de inventario/binarios.tsv (5921), separadas por NUL.
+# Excluye goldens, assets y las 284 'golden-en-evidencia' (referencias de matchesGoldenFile en tests de CI).
+
+$ git --literal-pathspecs rm -q --pathspec-from-file=capturas.nul --pathspec-file-nul
+$ git diff --cached --shortstat
+ 5921 files changed, 0 insertions(+), 0 deletions(-)
+$ git diff --cached --name-status | cut -f1 | sort | uniq -c
+   5921 D
+$ git diff --cached --name-only -z | tr "\0" "\n" | grep -cE "/goldens/|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|favicon"   # nada protegido borrado
+0
+$ git diff --cached --name-only -z | tr "\0" "\n" | grep -cFxf golden_ev.txt                                   # ninguna golden-en-evidencia borrada
+0
+
+# Kill-test literal del PLAN (sobre el índice), resumido por directorio:
+$ git ls-files | grep -iE '\.(png|jpe?g|webp|gif|webm|mp4)$' | grep -vE 'goldens|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|web/favicon' | sed -E 's#/[^/]+$##' | sort | uniq -c
+     59 docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia
+      7 docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-texto-200
+    211 docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual
+      7 docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-break-ui
+
+# Variante -z (incluye rutas no ASCII), restando las golden-en-evidencia:
+$ git ls-files -z | tr '\0' '\n' | grep -iE '\.(png|...)$' | grep -vE '<allowlist>' | grep -vFxf golden_ev.txt | wc -l
+0
+
+# Resultado: el kill-test literal NO da vacío: devuelve las 284 golden-en-evidencia, que el lote A no puede
+# tocar (goldens). Sacarlas exige mover las referencias de matchesGoldenFile a */test/goldens/ en los tests
+# de apps/movil (archivos fuera del lote A): pedido en sesiones/pedidos/A.md. Hasta entonces M2 = A MEDIAS.
