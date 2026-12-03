@@ -286,12 +286,14 @@ merge inverso (esta rama sobre nice-mayer) no tiene conflictos y la regresión q
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H10.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv`; resolver cada archivo en conflicto conservando ambos lados; `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer | 0 marcadores de conflicto; compila | `git diff --check` + `./gradlew :servicios:notificaciones:compileJava :servicios:notificaciones:compileTestJava :servicios:notificaciones:compileIntegrationTestJava` exit 0 | HECHO (`evidencia/H10-S1-M1-merge-y-compilacion.txt`: 0 marcadores, BUILD SUCCESSFUL) |
-| H10.S1.M2 | Merge inverso simulado: esta rama sobre nice-mayer | 0 conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` exit 0 | TODO |
+| H10.S1.M2 | Merge inverso simulado: esta rama sobre nice-mayer | 0 conflictos | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` exit 0 | HECHO (`evidencia/H10-S1-M2-merge-inverso.txt`: merge-tree exit 0; nice-mayer es ancestro) |
+| H10.S1.M3 | (agregada al correr la regresión) `BarridoTest` tamaño: `CU83DespacharLote` (335 en nice-mayer → 372) y `CU83VenenoRolRealTest` (381 → 392) superan 300 líneas. Extraer sin cambiar comportamiento: `marcar`/`aColaMuerta` a `ResultadoDelEnvio`, la llamada con tiempo máximo a `LlamadaAlProveedor`; la prueba partida en dos clases sin quitar casos | ambos < 300; mismas pruebas | `./gradlew :servicios:notificaciones:testBarrido --rerun-tasks` verde + regresión H10.S2.M1 | HECHO (`evidencia/H10-S1-M3-barrido.txt`: 280/191/134/106 líneas, testBarrido BUILD SUCCESSFUL, 6/6 pruebas) |
+| H10.S1.M4 | (agregada) Choque de comportamiento B-06 × B-42 en CU-80: la prueba de B-06 espera fila de bandeja para un aviso SOLO por CORREO; `CU80PuertasTest` (B-42) exige que un aviso solo PUSH NO deje bandeja (skill `notificaciones-consentimiento`: bandeja = IN_APP). Mismo caso, aserciones opuestas: no se resuelve por fusión sin debilitar una | registrado con dueño | `grep -n D-15 REPORTE.md` | BLOQUEADO (DECISION_REQUIRED, D-15) |
 
 ### H10.S2 — Verificación
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H10.S2.M1 | Regresión `notificaciones` + `comun-mensajeria` | 0 fallos | `./gradlew :plataforma:comun-mensajeria:test :servicios:notificaciones:test :servicios:notificaciones:integrationTest --rerun-tasks` | TODO |
+| H10.S2.M1 | Regresión `notificaciones` + `comun-mensajeria` | 0 fallos | `./gradlew :plataforma:comun-mensajeria:test :servicios:notificaciones:test :servicios:notificaciones:integrationTest --rerun-tasks` | A MEDIAS (`evidencia/H10-S2-M1-regresion.txt`: 283 pruebas, 1 roja = D-15 DECISION_REQUIRED; el resto verde) |
 | H10.S2.M2 | `ColaMuertaSinAutoCreateKafkaTest` cinco veces | 5/5 verdes | bucle de 5 × `--rerun-tasks` | TODO |
 | H10.S2.M3 | Réplica de CI | «FALLOS: ninguno» | `scripts/ci_pasos.sh` | TODO |
 | H10.S2.M4 | Esquema ×2 sin deriva | 2.ª corrida sin cambios, deriva 0 | `psql -f sql/aplicar.sql` dos veces | HECHO (`evidencia/H10-S2-M4-esquema-x2.txt`: exit 0 ×2, 463 tablas) |
