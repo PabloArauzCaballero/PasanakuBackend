@@ -73,12 +73,11 @@ class CalificacionesParaOrdenRepositorioTest extends BaseDeEtapas {
         UUID ana = fixtura.usuario();
         UUID modelo = fixtura.modeloVigente();
         puntaje(ana, "300.00", modelo, "v1");
-        // El cierre con el reloj de la base, como CU-71: posterior al vigente_desde del puntaje y anterior al siguiente.
+        // El cierre con el reloj de la base, como CU-71: posterior al vigente_desde del puntaje y anterior al
+        // siguiente.
         int cerrados = transaccion.execute(s -> new ReputacionRepositorio()
                 .cerrarVigencia(
-                        dsl,
-                        ana,
-                        dsl.fetchOne("SELECT clock_timestamp()").get(0, java.time.OffsetDateTime.class)));
+                        dsl, ana, dsl.fetchOne("SELECT clock_timestamp()").get(0, java.time.OffsetDateTime.class)));
         puntaje(ana, "640.00", modelo, "v1");
 
         var r = comoServicio(List.of(ana)).get(0);
