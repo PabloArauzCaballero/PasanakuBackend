@@ -157,6 +157,7 @@ export const ErroresCU21 = {
 | `aporte.confirmado` | Reputación, tablero del grupo y cancelación de recordatorios | `BILLETERA_OPERAR` |
 | `aporte.vencido` | Recargo y, superado el umbral, incumplimiento | — |
 | `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo | — (consume `nucleo_financiero.aporte_no_aplicado`) |
+| `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): cada cuota impaga pasa a `EN_MORA` (una vez) el día siguiente al fin de su gracia (trabajo diario, `disparador = VENCIMIENTO_DE_GRACIA`, R19-01) o al abrir un periodo posterior si ya estaba vencida (`APERTURA_DE_PERIODO`). Si un movimiento de saldo deja impaga una cuota con la gracia vencida (pago parcial `COBRO_PARCIAL`, reversa CU-14 `REVERSA_DE_APORTE`, reembolso CU-19 `REEMBOLSO`, compensación `COMPENSACION`), pasa a `EN_MORA` por el mismo punto (R19-07). Un solo aviso por cuota en toda su vida, aunque salga de la mora y vuelva a entrar. Este hecho abre el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] en `garantia` (origen `AUTOMATICO_VENCIMIENTO`, con su plazo de descargo; R19-02). Pacto: `contratos/pactos/aportes-garantia-cuota-en-mora.json`. No sanciona ni toca importes | — (trabajo diario y `grupos.periodo_abierto`) |
 
 > **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
 > `aportes.aporte_cobrado` (`pagoId`, `obligacionId`, `grupoId`, `participanteId`, `usuarioId`, `monto`, `moneda`, `canal`, `tipo` y, desde B-58, `grupoNombre` y `periodoNumero` cuando grupos los informa en la admisibilidad) por outbox y
@@ -309,6 +310,110 @@ Entonces el aviso trae el nombre del grupo y el número del período, además de
 Dado el pago de una cuota cuyo nombre de grupo y número de período grupos no informó
 Cuando aportes avisa que el aporte se cobró
 Entonces el aviso sale como antes, sin nombre de grupo ni número de período supuestos
+
+Dado un grupo con todas las cuotas del periodo 1 pagadas
+Cuando se abre el periodo 2
+Entonces se generan sus cuotas y ninguna pasa a mora ni se avisa mora
+
+Dado un grupo con una cuota del periodo 1 vencida e impaga
+Cuando se abre el periodo 2
+Entonces la apertura procede, esa cuota pasa a EN_MORA con su rastro y un aviso cuota_en_mora para el expediente, y las pagadas no cambian
+
+Dado un grupo con todas las cuotas del periodo 1 vencidas e impagas
+Cuando se abre el periodo 2
+Entonces la apertura procede y las tres pasan a EN_MORA, cada una con un rastro y un aviso
+
+Dado una cuota del periodo 1 pagada en parte y vencida
+Cuando se abre el periodo 2
+Entonces pasa a EN_MORA sin tocar ningun importe y el aviso lleva lo que falta
+
+Dado un grupo CONFORMADO (sin turnos sorteados) cuyo periodo 2 llega abierto
+Cuando aportes lo procesa
+Entonces genera las cuotas y pasa a mora igual: aportes no ve el estado del grupo; frenarlo es de grupos (anotado en el REPORTE)
+
+Dado una cuota del periodo 1 impaga cuya gracia vence HOY
+Cuando se abre el periodo 2
+Entonces sigue PENDIENTE: todavia no esta vencida
+
+Dado una apertura ya procesada
+Cuando el mismo aviso llega otra vez (reintento)
+Entonces no cambia nada: ni otra cuota, ni otro rastro, ni otro aviso de mora
+
+Dado una apertura ya procesada
+Cuando el mismo periodo llega reabierto con otro id de evento
+Entonces se procesa sin crear cuotas ni volver a pasar a mora ni avisar de nuevo
+
+Dado dos aperturas del mismo periodo procesadas a la vez con distinto id
+Cuando terminan
+Entonces cada cuota impaga paso a mora UNA vez, con un rastro y un aviso, y el periodo 2 tiene una cuota por cupo
+
+Dado otro grupo con una cuota vencida e impaga
+Cuando se abre el periodo 2 de este grupo
+Entonces la cuota del otro grupo no se toca
+
+Dado una apertura del periodo 2 que llega sin cupos
+Cuando se procesa
+Entonces se rechaza entera: la cuota impaga del periodo 1 sigue PENDIENTE y no queda aviso de mora
+
+Dado el calendario real de grupos (gracia 3 dias) y la cuota del periodo 1 impaga
+Cuando se abre el periodo 2 el dia en que empieza y despues vence la gracia del 1
+Entonces la apertura todavia no la toca y el vencimiento diario del dia siguiente a la gracia la pasa a EN_MORA una sola vez
+
+Dado el ultimo periodo de un grupo con una cuota impaga y otra pagada
+Cuando vence su gracia y no se abre ningun periodo mas
+Entonces el vencimiento diario pasa la impaga a EN_MORA y la pagada no cambia
+
+Dado dos corridas del vencimiento diario a la vez (dos replicas)
+Cuando las dos ven la misma cuota vencida
+Entonces pasa a EN_MORA una sola vez, con un rastro y un aviso
+
+Dada una cuota del periodo 1 vencida e impaga
+Cuando la mora falla DESPUES de su UPDATE dentro de la apertura del periodo 2
+Entonces no queda ni la marca del evento, ni las cuotas del 2, ni la mora, ni el aviso
+
+Dada una cuota vencida que se esta pagando (fila tomada por el pago)
+Cuando la apertura del periodo 2 llega a la vez
+Entonces espera, ve la cuota PAGADO y no la pasa a mora ni avisa
+
+Dada una cuota vencida y PAGADA
+Cuando la reversa CU-14 le quita el pago
+Entonces queda EN_MORA con UN aviso cuota_en_mora y su rastro, y el vencimiento diario no emite otro
+
+Dada una cuota vencida que el trabajo diario todavia no paso
+Cuando entra un pago PARCIAL (CU-21)
+Entonces queda EN_MORA con UN aviso y el vencimiento diario no emite otro
+
+Dada una cuota vencida y PAGADA
+Cuando se aprueba el reembolso CU-19 de ese pago
+Entonces queda EN_MORA con UN aviso
+
+Dada una cuota vencida y PAGADA
+Cuando nucleo avisa que el aporte no se aplico (compensacion CU-21)
+Entonces queda EN_MORA con UN aviso
+
+Dada una cuota que el vencimiento diario ya paso a EN_MORA y aviso
+Cuando se paga entera y despues se revierte el pago
+Entonces vuelve a EN_MORA y sigue habiendo UN solo aviso
+
+Dada una cuota vencida
+Cuando entran dos pagos PARCIALES seguidos y despues corre el vencimiento
+Entonces queda EN_MORA con UN solo aviso
+
+Dada una cuota NO vencida
+Cuando entra un pago parcial
+Entonces queda PAGADO_PARCIAL y sin aviso (la gracia no termino)
+
+Dada una cuota vencida
+Cuando se paga entera
+Entonces queda PAGADO y sin aviso
+
+Dada una cuota vencida y PAGADA
+Cuando la reversa CU-14 la deja impaga y el aviso no se puede publicar
+Entonces se revierte todo (pago ACREDITADO, cuota PAGADO, sin marca, sin rastro, sin aviso) y el reintento sano deja EN_MORA con UN aviso
+
+Dada una cuota vencida
+Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
+Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
 
 ```
 

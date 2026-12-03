@@ -1,0 +1,4 @@
+$ ./gradlew --rerun-tasks :servicios:aportes:integrationTest --tests '*CU21R19MoraPorOtrosCaminos*' :servicios:aportes:testBarrido   (tras pasar el SQL de las pruebas a bloques de texto)
+BUILD SUCCESSFUL in 33s
+aportes integrationTest tests=10 fallos=0
+aportes testBarrido tests=4 fallos=0

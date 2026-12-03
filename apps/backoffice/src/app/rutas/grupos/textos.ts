@@ -36,6 +36,7 @@ export const textosGrupos = {
 
   detalleProposito: 'Los datos del grupo y quién ocupa cada cupo. Solo lectura.',
   volver: 'Volver a los grupos',
+  cargarPagosSimulados: 'Cargar pagos simulados (solo entorno de prueba)',
   cargandoDetalle: 'Cargando el grupo',
   datos: 'Datos del grupo',
   codigo: 'Código',
