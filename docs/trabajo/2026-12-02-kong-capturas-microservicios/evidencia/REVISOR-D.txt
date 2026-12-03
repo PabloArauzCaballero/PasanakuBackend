@@ -101,3 +101,14 @@ Números de ADR: origin/dev máx ADR-058 · lote B ADR-059 · lote D ADR-061..06
 $ python3 scripts/verificar_boveda.py → "TODO OK" (exit 0)
 Binarios de captura agregados: 0 · diff de tests (*Test*/*test*) en el lote: 0 líneas · secretos: solo ${GRAFANA_ADMIN_PASSWORD:?...} (obligatorio, sin valor)
 PII en la evidencia del lote: solo +591 70000001 y persona.sintetica@ejemplo.invalid, declarados sintéticos.
+
+## H5.S3.M3 — tests de 401/403 de las rutas internas (DoD «salida del test»; necesita la base viva para jOOQ: postgres:16 efímero en 127.0.0.1:5433 + sql/aplicar.sql → psql_exit=0)
+$ ./gradlew --no-daemon -q :servicios:aportes:webTest --tests '*AportesConsultasWebTest' :servicios:cumplimiento:webTest --tests '*ReclamosControllerWebTest' --tests '*AutorizacionNegativaWebTest' :servicios:identidad:webTest --tests '*UsuariosInvitacionesKycWebTest' --tests '*UsuariosAutorizacionNegativaWebTest' :servicios:aportes:integrationTest --tests '*AutorizacionNegativaTest'
+exit=0
+<testsuite name="bo.aportaya.aportes.AutorizacionNegativaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T04:54:27.647Z"
+<testsuite name="GET — lo que este servicio le contesta a los otros" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T04:54:11.614Z"   (AportesConsultasWebTest)
+<testsuite name="bo.aportaya.cumplimiento.web.AutorizacionNegativaWebTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T04:54:10.243Z"
+<testsuite name="bo.aportaya.cumplimiento.web.ReclamosControllerWebTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-03T04:54:23.437Z"
+<testsuite name="bo.aportaya.identidad.web.UsuariosAutorizacionNegativaWebTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T04:54:11.380Z"
+<testsuite name="bo.aportaya.identidad.web.UsuariosInvitacionesKycWebTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T04:54:24.811Z"
+(primer intento con la tarea `test`: los *WebTest están excluidos de `test` y corren en `webTest` — aportaya.base.gradle.kts:134 y :280)
