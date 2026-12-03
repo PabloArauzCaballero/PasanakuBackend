@@ -14,3 +14,4 @@ AVISO 2026-12-03 09:40Z (orquestadora): el relevo INTEG-T2d arrancó DOS VECES p
 cuyos scripts de gates viven en /home/user/integ-scripts/. Si los tuyos están en /tmp/claude-0/g/, sos el
 duplicado: no empujes nada a nice-mayer, cerrá tu turno diciendo «duplicado, me retiro» y terminá.
 LISTA claude/mvp-ejec3y-cierre a62b8de24
+FIN
