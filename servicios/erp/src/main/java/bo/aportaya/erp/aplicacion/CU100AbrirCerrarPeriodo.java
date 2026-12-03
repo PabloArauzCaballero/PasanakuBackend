@@ -98,7 +98,7 @@ public class CU100AbrirCerrarPeriodo {
      */
     public SalidaCierre cerrarPeriodo(EntradaCierre entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        var totales = totalesDelLibro(entrada.periodoId());
+        var totales = TotalesDelLibro.de(libro, entrada.periodoId());
 
         return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
             var periodo = periodos.periodoPorId(dsl, entrada.periodoId())
@@ -155,24 +155,6 @@ public class CU100AbrirCerrarPeriodo {
             return new SalidaCierre(
                     cierreId, entrada.periodoId(), cuadre.totalDebe(), cuadre.totalHaber(), true, ahora);
         }));
-    }
-
-    /** Los totales del periodo segun su dueno, o el rechazo que corresponde. Red: fuera de toda transaccion. */
-    private PeriodoRepositorio.Totales totalesDelLibro(UUID periodoId) {
-        var saldos = libro.saldosDelPeriodo(periodoId)
-                .orElseThrow(() -> new ErrorDeNegocio(
-                        CodigoError.de(100, 6),
-                        "No se pudo leer el libro del periodo en el nucleo financiero: el periodo no se cierra hasta"
-                                + " poder verificar el cuadre."));
-        if (saldos.totales().size() > 1) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(100, 7),
-                    "El periodo tiene asientos en mas de una moneda: el cierre no suma monedas distintas.");
-        }
-        return saldos.totales().stream()
-                .findFirst()
-                .map(t -> new PeriodoRepositorio.Totales(t.debe(), t.haber()))
-                .orElseGet(() -> new PeriodoRepositorio.Totales(java.math.BigDecimal.ZERO, java.math.BigDecimal.ZERO));
     }
 
     /**
