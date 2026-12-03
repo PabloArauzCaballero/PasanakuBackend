@@ -7,3 +7,9 @@ A6 · [AP-CU28-09, NUEVA, AP-CU28-09, AP-CU28-09, AP-CU28-09, AP-CU28-09, AP-CU2
 
 Primera corrida (antes de quitar una asercion por marca de tiempo, invalida: la foto del SELECT precede a su retorno):
   A2 ronda 14: leido=6000 (invariante OK) pero revertidoEn<leidoEn -> se quito esa asercion, el invariante es el VALOR leido
+$ ./gradlew -q :servicios:entregas:integrationTest --tests *CU28Rev20bAtaquesTest* :servicios:entregas:testBarrido --rerun-tasks -i   (archivo ajustado a 295 lineas)
+exit=0 · CU28Rev20bAtaquesTest tests=6 failures=0 errors=0 skipped=0 · testBarrido tests=2 failures=0
+A2 · rondas=16 nacidas=1 rechazadas=15 nacidas_con_reversa_confirmada_antes_del_fin_de_la_escritura=1
+A5 · orden por 6000.00 con aportes confirmando 5500.00 de un pozo de 5500.00
+A1 · orden nacida=de5e0887-7af8-41c4-b517-3debb38981c3 con aportes informando ahora faltante=500.00
+A6 · [NUEVA, AP-CU28-09, AP-CU28-09, AP-CU28-09, AP-CU28-09, AP-CU28-09, AP-CU28-09, AP-CU28-09]

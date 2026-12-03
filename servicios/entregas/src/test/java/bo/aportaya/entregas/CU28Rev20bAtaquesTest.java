@@ -28,7 +28,6 @@ import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
@@ -138,14 +137,12 @@ class CU28Rev20bAtaquesTest extends EscenarioDeDesembolso {
                         "INSERT INTO public.rev20b_recaudo VALUES (?, 6000.00) ON CONFLICT (periodo) DO UPDATE SET confirmado = 6000.00",
                         base.periodoId());
                 AtomicReference<BigDecimal> leido = new AtomicReference<>();
-                AtomicLong leidoEn = new AtomicLong();
                 // El doble lee la fila REAL, en su propia conexion y fuera de la transaccion de CU-28.
                 RecaudoDelPozo aportes = periodo -> {
                     BigDecimal conf = dslFixtura
                             .fetchOne("SELECT confirmado FROM public.rev20b_recaudo WHERE periodo = ?", periodo)
                             .get(0, BigDecimal.class);
                     leido.set(conf);
-                    leidoEn.set(System.nanoTime());
                     return Optional.of(con(base, "6000.00", conf.toPlainString()));
                 };
                 var cu = cu28Con(aportes);
@@ -269,7 +266,6 @@ class CU28Rev20bAtaquesTest extends EscenarioDeDesembolso {
         var pool = Executors.newFixedThreadPool(n);
         var largada = new CountDownLatch(1);
         List<java.util.concurrent.Future<Object>> futuros = new ArrayList<>();
-        AtomicInteger i = new AtomicInteger();
         Function<Integer, Object> emitir = k -> {
             try {
                 return transaccion.execute(t -> desembolsoCU.emitir(orden(c, "a6-" + k), operador));
@@ -289,7 +285,6 @@ class CU28Rev20bAtaquesTest extends EscenarioDeDesembolso {
         for (var f : futuros) {
             Object r = f.get(60, TimeUnit.SECONDS);
             resultados.add(r instanceof SalidaOrden s ? "NUEVA" : codigo((Throwable) r));
-            i.incrementAndGet();
         }
         pool.shutdownNow();
         System.out.println("A6 · " + resultados);

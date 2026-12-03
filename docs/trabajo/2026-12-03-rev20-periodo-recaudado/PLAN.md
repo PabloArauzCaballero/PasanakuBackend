@@ -29,14 +29,14 @@
 
 **CA:** Dado el fix de R20-01/R20-06, cuando se ejecutan ataques propios contra PostgreSQL real, entonces cada afirmación del INFORME tiene salida literal.
 **DoD:** salidas en `evidencia/s2-*`, INFORME.md con la segunda pasada arriba y primera línea de veredicto.
-**Estado:** EN CURSO
+**Estado:** HECHO (revisión); veredicto PASS
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| R2.M1 | Esquema ×2 + humo sobre base vacía | exit 0 ×2, humo 0 FALLA | `psql -f sql/aplicar.sql` ×2 | TODO |
-| R2.M2 | Dirigidos de EJEC-20b (CU28RecaudoVigente, CU28Rev20 invertido, CU19/CU21 recaudo) | verdes | `integrationTest --tests …` | TODO |
-| R2.M3 | Ataques propios: carrera reversa↔desembolso real, reversa entre lectura y escritura, idempotencia, aportes caído/excepción, asientos | cada ataque con resultado | `integrationTest --tests '*Rev20b*'` | TODO |
-| R2.M4 | Contrato: productor (aportes contractTest) y consumidor (entregas adaptador/contrato), openapi aditivo | verdes + diff aditivo | gradle + diff | TODO |
-| R2.M5 | Regresión aportes+entregas+núcleo `--rerun-tasks` + testBarrido | 0 fallos | gradle | TODO |
-| R2.M6 | `ci_pasos.sh` 15/15 sobre la rama revisada | 15/15 | bash | TODO |
-| R2.M7 | INFORME.md segunda pasada | escrito | archivo | TODO |
+| R2.M1 | Esquema ×2 + humo sobre base vacía | exit 0 ×2, humo 0 FALLA | `psql -f sql/aplicar.sql` ×2 | HECHO (evidencia/s2-01) |
+| R2.M2 | Dirigidos de EJEC-20b (CU28RecaudoVigente, CU28Rev20 invertido, CU19/CU21 recaudo) | verdes | `integrationTest --tests …` | HECHO (evidencia/s2-02) |
+| R2.M3 | Ataques propios: carrera reversa↔desembolso real, reversa entre lectura y escritura, idempotencia, aportes caído/excepción, asientos | cada ataque con resultado | `integrationTest --tests '*Rev20b*'` | HECHO (evidencia/s2-03) |
+| R2.M4 | Contrato: productor (aportes contractTest) y consumidor (entregas adaptador/contrato), openapi aditivo | verdes + diff aditivo | gradle + diff | HECHO (evidencia/s2-06) |
+| R2.M5 | Regresión aportes+entregas+núcleo `--rerun-tasks` + testBarrido | 0 fallos | gradle | HECHO (evidencia/s2-04; 2 rojos propios de REV-20 explicados) |
+| R2.M6 | `ci_pasos.sh` 15/15 sobre la rama revisada | 15/15 | bash | HECHO (evidencia/s2-05) |
+| R2.M7 | INFORME.md segunda pasada | escrito | archivo | HECHO (INFORME.md) |

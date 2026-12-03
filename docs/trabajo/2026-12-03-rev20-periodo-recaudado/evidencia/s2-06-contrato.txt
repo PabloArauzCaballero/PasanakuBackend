@@ -1,0 +1,7 @@
+Contrato de EJEC-20b (diff entregas.yaml y pacto):
+- entregas.yaml 2.11.0 -> 2.12.0: solo agrega AP-CU28-23/24 (422) a emitirOrdenDesembolso; ningun campo cambia (diff leido).
+- pacto aportes-entregas-periodo-recaudado.json: solo estado/descripcion (payload sin cambio).
+- Productor: :servicios:aportes:contractTest PeriodoRecaudadoPactoContratoTest 3/3 (s2-02, s2-04).
+- Consumidor: entregas contractTest 4/4 e integrationTest (PactosDeLaEntregaAutomaticaTest, AdaptadoresDelPozoTest = contrato real del adaptador RecaudoPorHttp) en s2-04, 0 fallas.
+- Consumidor UI (backoffice): AP-CU28-23/24 NO estan en textos.ts ni en nucleo/errores.ts -> textoDeRechazo cae a mensajeDe(422) = 'Algo salio mal de nuestro lado. Proba de nuevo en un momento.' (R20b-03).
+$ grep -rn "AP-CU28-2[34]" apps/backoffice/src  -> sin resultados
