@@ -6,7 +6,7 @@ tags:
   - kafka
   - contratos
 titulo: "ADR-064 — Registro de esquemas de los eventos: Confluent Schema Registry 7.7.1, JSON Schema, BACKWARD por subject"
-estado: propuesta
+estado: aceptada
 fecha: 2026-12-03
 ---
 
@@ -19,7 +19,7 @@ fecha: 2026-12-03
 
 > **Constancia (veraz).** Redactado por el ejecutor del lote G (H5.S1 del trabajo
 > [`2026-12-02-kong-capturas-microservicios`](../trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/G.md)).
-> **Pendiente de la confirmación de Pablo** en el PR `[kong-G]`: la elección de registro tiene una ambigüedad de
+> Rige como la decisión tomada en el lote; **pendiente de la confirmación de Pablo** en el PR `[kong-G]` (#577): la elección de registro tiene una ambigüedad de
 > licencia registrada abajo. Número 064 para no chocar con 060 (reservado por el lote B) ni 061–063 (lote D).
 
 ## Contexto
@@ -50,6 +50,16 @@ fecha: 2026-12-03
 6. **Fuera del registro**: `aportaya.identidad.revocacion` (no pasa por el outbox, GU-15) y las `.DLT` (copian el
    mensaje original con cabeceras de error).
 
+## Motivo
+
+- **Misma línea de plataforma que el broker** (7.7.1): compatibilidad de versión sin matriz que mantener, misma
+  imagen base y mismo mecanismo de configuración (`SCHEMA_REGISTRY_*`).
+- **La API que el plan pide** (`GET :8081/subjects`, `PUT /config/<subject>`, 409 ante un esquema incompatible) es la
+  nativa de este registro; las alternativas open source la emulan.
+- **JSON Schema** porque el cuerpo ya es JSON y no hay clases de payload: el contrato real vive en los `Map.of`.
+- **Extraído y no escrito a mano**: un esquema escrito a mano diverge del código el día que alguien agrega un campo;
+  `extraer --verificar` convierte esa divergencia en una salida distinta de cero.
+
 ### Qué significa BACKWARD con modelo cerrado (verificado contra el registro real)
 
 | Cambio | Resultado | Evidencia |
@@ -62,7 +72,7 @@ fecha: 2026-12-03
 Consecuencia operativa: quitar un campo de un evento exige primero dejar de leerlo en los consumidores y luego un
 subject nuevo o un cambio de compatibilidad registrado (expandir → migrar → contraer, regla 97.3.5).
 
-## Alternativas consideradas
+## Alternativas descartadas
 
 | Opción | Licencia | Por qué no (por ahora) |
 |---|---|---|
@@ -79,7 +89,32 @@ SaaS que compita con Confluent («Excluded Purpose», §1). **No es una licencia
 la vez nombraba esta opción: se registra como ambigüedad para **Pablo**. Supuesto tomado: el uso interno de AportaYa
 no cae en el «Excluded Purpose». Si no se acepta, se cambia a Karapace (fila de arriba).
 
-## Fuentes (versión fijada)
+## Consecuencias
+
+- Agregar un campo **opcional** a un evento es libre; quitar un campo o cambiar su tipo exige el camino expandir →
+  migrar → contraer, con subject o compatibilidad nuevos registrados en un ADR.
+- Afinar un campo sin tipo (`{}`) a un tipo concreto sobre un subject ya registrado **también** es incompatible (el
+  registro lo rechazó con 409 en la evidencia): conviene que los emisores pasen a `Map.of` con tipos explícitos antes
+  del primer registro en un entorno compartido.
+- Los productores **no** validan contra el registro al publicar: la protección existe solo si `extraer --verificar`
+  y `registrar` corren en la CI (pedido PG-3 del lote G).
+- 48 tipos sin payload estable, 2 tópicos consumidos sin productor, `aportaya.identidad.revocacion` y las `.DLT`
+  quedan fuera del registro hasta que su emisión se vuelva literal.
+- Un registro caído no afecta el camino de usuario: ningún servicio lo consulta para publicar ni consumir.
+
+## Cómo se verifica
+
+```
+docker compose -f despliegue/compose/base.yml --profile base --profile esquemas up -d --wait kafka schema-registry
+python3 scripts/registrar_esquemas.py extraer --verificar      # 0 con deriva
+python3 scripts/registrar_esquemas.py registrar --registry http://schema-registry:8081   # desde la red interna
+curl -s http://schema-registry:8081/subjects                    # 180 subjects
+curl -s http://schema-registry:8081/config/<subject>            # {"compatibilityLevel":"BACKWARD"}
+```
+
+Evidencia literal, con los tres niveles del contrato: `docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M2.txt`.
+
+## Referencias
 
 - Fuente: https://github.com/confluentinc/schema-registry/tree/v7.7.1 (commit `5aa20fa51e27`, 2024-09-06):
   `core/src/main/java/io/confluent/kafka/schemaregistry/rest/SchemaRegistryConfig.java` (`host.name`,
