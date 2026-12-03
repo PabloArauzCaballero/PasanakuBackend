@@ -296,8 +296,19 @@ Ambigüedades registradas:
 |---|---|---|---|---|
 | H14.S1.M1 | Merge `--no-ff` de nice-mayer con los 16 conflictos resueltos por el criterio del encargo | 0 marcadores; ningún test borrado | `git merge --no-ff` + `grep -rn '^<<<<<<<'` | HECHO — 16 resueltos; 0 marcadores (evidencia/r11/marcadores.txt). `grupos.yaml` = nice-mayer. App: se conservan ruta y acceso a «Cobrar mi turno» (R3-17), orden de cobro y mi calificación, crear grupo de EJEC-3; se recuperan de nice-mayer la verificación pública CU-61 (`pantalla_verificar_sorteo`, `cu61_verificar_sorteo`, su test) y `pantalla_turno` (P-19 desempate, `consultarPaqueteDelSorteo`/`verificarSorteo` siguen en los contratos) con sus textos; `puedeSortear` (quitado de `DetalleDelGrupo`) sale de los fixtures tipados. Tests: ninguno borrado; `detalle_del_grupo_test` conserva el de EJEC-3 y suma los dos de nice-mayer; `exige_identidad_test` suma el caso `/turnos/permutas` |
 | H14.S1.M2 | `flutter analyze` tras el merge | `No issues found!` | `flutter analyze` | HECHO — `No issues found!` rc=0; `dart format` 0 changed (evidencia/r11/flutter-analyze.txt) |
-| H14.S1.M3 | `flutter test` completo tras el merge | All tests passed | `flutter test` | TODO |
+| H14.S1.M3 | `flutter test` completo tras el merge | All tests passed | `flutter test` | HECHO — vuelta 12: `+3137 ~1: All tests passed!` rc=0, 0 «Some tests failed»; el único skip es el preexistente «requiere backend identidad local y JWT sintético vencido» (evidencia/r12/flutter-test-completo.txt). Antes: `flutter analyze` `No issues found!` rc=0 tras regenerar tokens y clientes (evidencia/r12/flutter-analyze.txt) |
 | H14.S1.M4 | Goldens Linux 3.44.8 | todos verdes | `yarn turbo run test:goldens --concurrency=1 --continue` | TODO |
 | H14.S1.M5 | `yarn lint` + `yarn typecheck` | rc=0 | `yarn turbo run lint typecheck --concurrency=1 --continue` | TODO |
 | H14.S1.M6 | `yarn test:front` completo | rc=0 | `yarn turbo run test:front --concurrency=1 --continue` | TODO |
 | H14.S1.M7 | `ci_pasos.sh` | 15/15 | `bash evidencia/r8/ci_pasos.sh` | TODO |
+
+### H14.S2 — Vuelta 12 (EJEC-3u, relevo de 3v, nube, 2026-12-03): re-merge de nice-mayer, gates con EJEC-10 y cierre
+**CA:** Dado nice-mayer en su último commit (y EJEC-10 adentro, o en su defecto un merge LOCAL de prueba con `origin/claude/mvp-ejec10-entregas-stepup` no empujado), cuando se corren los gates completos, entonces todos dan rc=0 y `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` no muestra CONFLICT.
+**DoD:** salidas literales en `evidencia/r12/`. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H14.S2.M1 | Re-merge `--no-ff` de nice-mayer | «Already up to date» o merge sin marcadores | `git merge --no-ff origin/claude/nice-mayer-29szbv` | HECHO — `Already up to date.` (nice-mayer sigue en 66e4043a3, integración 26). EJEC-10: `git merge-base --is-ancestor origin/claude/mvp-ejec10-entregas-stepup origin/claude/nice-mayer-29szbv` → NO_INTEG; stepup en 41b38f551 «LISTO-INTEG: EJEC10 H20 integración 25 destrabada» |
+| H14.S2.M2 | Merge LOCAL de prueba con stepup (no empujado) si EJEC-10 no entra en 90 min | merge sin conflictos en un worktree descartable | `git worktree add` + `git merge --no-ff` | TODO |
+| H14.S2.M3 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | sin CONFLICT | `git merge-tree --write-tree …` | TODO |
+| H14.S2.M4 | Commit final `LISTO-INTEG:` | push sin force aceptado | `git push -u origin claude/mvp-ejec3y-cierre` | TODO |
