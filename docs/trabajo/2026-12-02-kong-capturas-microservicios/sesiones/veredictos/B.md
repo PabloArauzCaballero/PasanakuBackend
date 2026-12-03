@@ -305,3 +305,32 @@ aportes e identidad **reales** detrás de Kong (los dos fueron dobles). Por eso 
 2. Además, como red barata: que el inventario recorra todo `git ls-files` y no solo 5 fuentes, y que un `--build-arg` dentro de una cadena o de una lista, o un `-f -`, cuente como `SIN-CLASIFICAR`. Esto solo no alcanza: siempre va a quedar otra sintaxis.
 
 ### CI del head
+El run 47180165302 de `2884d4c83` quedó **cancelled** por el push de este veredicto (`b27a6fc09`, que solo toca docs). Para ese momento los jobs terminados estaban en success. El código de `b27a6fc09` es el mismo de `a2990dcce`: run 47185746291 «CI» y 47185745094 «Bóveda, esquema, semillas y despliegue».
+
+| Job (run 47185746291 / 47185745094) | Resultado |
+|---|---|
+| Detectar impacto · Formato, reglas propias y compilación · Contratos · Bóveda y esquema · Base efímera · Dependencias, secretos e imagen · OSV-Scanner · bootJar y docker build | success |
+| **Frontend — Flutter y Angular** · **Los cinco corredores** (terminó a las 20:04:40Z) | **success**, al primer intento: no apareció el flaky conocido |
+| Bóveda, esquema, semillas y despliegue (con el paso 6k: test, `--verificar`, parse ×3 y `construir_produccion.sh ci`) | success |
+| Punta a punta financiero · iOS · goldens · release | skipped (por la regla de la CI) |
+
+### Observaciones (no bloquean)
+1. `inyectar.lua:38` toma `local` cuando falta `APORTAYA_ENTORNO`. Una config de producción sin esa variable se valida como local (CORS). Está ligado al punto 1 de «Qué destraba».
+2. `compara.py` (banco-r6) marca «NO OK» las operaciones de `grupos` cuando el que responde es el servicio real y no el eco. Es una limitación del banco, no del lote.
+3. Las observaciones 1 a 3 de REV-B6 siguen igual (registradas como riesgo residual en la entrega).
+
+### Chequeos de rechazo automático (ronda 7, `6ca2f11ac..2884d4c83`)
+Sin binarios agregados. Ningún test borrado, en skip ni con una aserción debilitada (24 → 24, 0 líneas `self.assert` quitadas). Ningún archivo fuera del lote: B9 tocó solo lo declarado, y el resto viene del merge de dev. Lockfiles iguales a dev. Sin PII ni secretos.
+
+### Estado de las 25 microtareas del lote (según el revisor)
+| Microtarea | Estado |
+|---|---|
+| H3.S1.M1 · H3.S2.M1–M5 · H3.S3.M1–M4 · H3.S4.M1–M3 · H3.S4.M5 (14) | HECHO |
+| P-B8.M1–M9 (9) | HECHO (el D3 completo sigue BLOCKED por ENVIRONMENT, ya registrado) |
+| **H3.S2.M6** | **A MEDIAS**. **Qué anda**: el bloqueo del borde de producción (113 variantes, 0 llegadas, 0 × 5xx), el cierre en falla por default, el control del artefacto del 6k (rojo con el default mutado) y los 12 mutantes de REV-B6 y B9 (mueren). **Qué no anda**: 6 formas reales de construir producción con la pasarela simulada pasan todos los controles, y la imagen resultante la reenvía en `produccion`. **Qué falta**: «Qué destraba» (ronda 8) 1 y 2 |
+| H3.S4.M4 | A MEDIAS / BLOCKED (acceso al VPS) |
+
+**Conteo: 23/25 — 92,0 %.**
+
+### No cubierto en la ronda 7
+aportes e identidad **reales** detrás de Kong (los dos fueron dobles). Los mutantes de workflow (R6-3b, R7-6, R7-8) se construyeron con los mismos parámetros por `buildx`, porque Actions no corre en la sesión. No empujé a GitHub una rama mutante para ver el job rojo: corrí el cuerpo literal del 6k. Tampoco se cubrieron podman/buildah/nerdctl, el D3 con 15 servicios, el VPS de TEST ni la publicación de la imagen.
