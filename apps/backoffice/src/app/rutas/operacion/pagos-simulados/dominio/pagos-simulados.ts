@@ -1,6 +1,6 @@
 import { HttpClient, httpResource } from '@angular/common/http'
 import { inject, Signal } from '@angular/core'
-import type { Observable } from 'rxjs'
+import { catchError, map, of, type Observable } from 'rxjs'
 import type { EntradaAvisosSimuladosDelGrupo } from 'clientes/angular/aportes/model/entradaAvisosSimuladosDelGrupo'
 import type { PagoSimulado } from 'clientes/angular/aportes/model/pagoSimulado'
 import type { PagosSimuladosDelGrupo } from 'clientes/angular/aportes/model/pagosSimuladosDelGrupo'
@@ -20,8 +20,29 @@ export type { PagoSimulado, ResultadoDeAvisoSimulado, SalidaAvisosSimuladosDelGr
  */
 export function pagosSimuladosDelGrupo(grupoId: Signal<string>) {
   const gateway = inject(GATEWAY)
-  return httpResource<PagosSimuladosDelGrupo>(() => (grupoId() ? `${gateway}/qr/simulador/grupos/${grupoId()}/pagos` : undefined))
+  return httpResource<PagosSimuladosDelGrupo>(() => (grupoId() ? urlDeLaSonda(gateway, grupoId()) : undefined))
 }
+
+const urlDeLaSonda = (gateway: string, grupoId: string) => `${gateway}/qr/simulador/grupos/${grupoId}/pagos`
+
+/**
+ * EJEC-18c · R18-01 · ¿este entorno tiene el simulador? Lo decide el SERVIDOR, no una bandera del front: la fuente de
+ * verdad es el perfil Spring `local`/`test` de aportes, el único donde `listarPagosSimuladosDelGrupo` existe (en otro
+ * perfil la ruta no se mapea: 404). La sonda es esa consulta existente; solo un 200 dice «sí». 404, 5xx o sin red ⇒
+ * «no» (fail-closed): en producción el backoffice no ofrece nada de prueba. El 404 del servidor sigue siendo la barrera.
+ * Sin grupo se sondea con el UUID nulo: en TEST responde 200 con la lista vacía; en producción, 404 igual.
+ */
+export function crearSondaDelSimulador(): (grupoId?: string) => Observable<boolean> {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return (grupoId) =>
+    http.get(urlDeLaSonda(gateway, grupoId || UUID_NULO)).pipe(
+      map(() => true),
+      catchError(() => of(false)),
+    )
+}
+
+const UUID_NULO = '00000000-0000-0000-0000-000000000000'
 
 /** El cliente generado tipa `pagoIds` como `Set`, que `JSON.stringify` vuelve `{}`: viaja como arreglo. */
 export type PedidoDeAvisos = Omit<EntradaAvisosSimuladosDelGrupo, 'pagoIds'> & { pagoIds?: string[] }
