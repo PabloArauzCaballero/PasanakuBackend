@@ -10,8 +10,8 @@ from pathlib import Path
 
 LOTES = {
     "O": ("Orquestador", "Sesión local: plan, tablero, lanzamiento e integración"),
-    "A": ("A · Capturas fuera del árbol", "Corre ya"),
-    "B": ("B · Kong + balanceo", "Corre ya"),
+    "A": ("A · Capturas fuera del árbol", "Corre ya; mergea después de la tanda 2 del MVP"),
+    "B": ("B · Kong + balanceo", "Corre ya; mergea después de #562 y la tanda 2 del MVP"),
     "C": ("C · Inventario de microservicios", "Corre ya; termina en tu aprobación"),
     "D": ("D · Observabilidad + ADRs", "Corre ya"),
     "E": ("E · Orden de carpetas", "Espera el merge de #562 y de los lotes A, B y D"),

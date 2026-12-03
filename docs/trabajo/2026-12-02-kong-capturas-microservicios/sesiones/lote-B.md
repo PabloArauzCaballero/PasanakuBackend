@@ -32,3 +32,6 @@ algoritmo declarado y justificado.
 H3.S1.M1 → H3.S4.M4 del `PLAN.md`. H3.S3.M3 (failover) **exige `docker stop` real** de una réplica: no se mockea.
 H3.S4.M3 (retirar `plataforma/gateway`) solo después de que M1 y M2 estén en `HECHO`. H3.S4.M4 (VPS TEST) solo si
 tenés acceso; si no, queda `A MEDIAS` con el comando exacto para el orquestador.
+
+## Acuerdo con el MVP (posterior al lanzamiento)
+`despliegue/nginx/aportaya.conf`, `scripts/modelo.py` y `docker-compose.coolify.yml` también los cambian todas las ramas del MVP: esperá conflictos. El PR no mergea hasta #562 y la tanda 2; después va H3.S4.M5 (rebase + regenerar rutas con los endpoints nuevos).
