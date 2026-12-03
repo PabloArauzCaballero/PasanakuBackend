@@ -36,3 +36,17 @@ npx newman@6.2.1 run postman/kong/humo-kong.postman_collection.json \
 #    (o con Postman CLI: postman collection run postman/kong/humo-kong.postman_collection.json --env-var ...)
 
 # 4. Rollback: volver a la imagen aportaya/gateway:test (sigue construible mientras H3.S4.M3 no se ejecute) y redeploy.
+
+## Actualización 2026-12-03T04:56:05Z (EJEC-B2, alcance ampliado)
+$ bash -c "echo > /dev/tcp/161.97.85.216/22"; ls ~/.ssh   → sin cambios: sin credencial (no hay ~/.ssh)
+$ curl -s -m 15 -o /dev/null -w '%{http_code}' https://api.aportaya.161.97.85.216.sslip.io/api/v1/version
+000   (el proxy de la sesión no deja salir al host de TEST)
+→ sigue BLOCKED por acceso. Cambios a los comandos de arriba:
+# 0. YA HECHO en la rama: P-B1 aplicado y docker-compose.coolify.yml regenerado (commit 8e1b9d95). Solo falta mergear/desplegar la rama.
+# 1. Ya no hace falta a mano: despliegue/host/reconstruir-si-cambio.sh construye aportaya/kong:test cuando cambia despliegue/kong/
+#    o cuando la imagen falta en el host (H3.S4.M3). A mano sigue siendo:
+#    docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong
+# 4. Rollback CAMBIA: con H3.S4.M3 ejecutado, plataforma/gateway ya no existe en esta rama. Volver = redeploy del
+#    docker-compose.coolify.yml de origin/dev (gateway = aportaya/gateway:test). Esa imagen sigue en el host mientras
+#    nadie la borre; si falta: git worktree add /tmp/dev origin/dev && cd /tmp/dev && /opt/aportaya/bin/construir.sh gateway plataforma.
+#    ANTES de desplegar, verificar que esté: docker image inspect aportaya/gateway:test >/dev/null && echo rollback-disponible

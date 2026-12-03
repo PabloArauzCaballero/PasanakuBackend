@@ -99,3 +99,11 @@ estado=restarting reinicios=7
 $ (restaurado) PERFIL_SPRING=test APORTAYA_CORS_ORIGENES=https://backoffice.ejemplo.test up -d --no-deps gateway
  Container aportaya-gateway-1 Started 
 aportaya-gateway-1 aportaya/kong:test Up 8 seconds (healthy)
+## Re-verificación tras PED-D3 (kong.desplegado.yml regenerado, imagen sha256:74d5ac0a…) — 2026-12-03T04:55:50Z
+/api/v1/version sin token: 200
+/api/v1/permisos token válido: 200
+/api/v1/permisos sin token: 401
+/api/v1/permisos token vencido: 401
+/api/v1/permisos firma alterada: 401
+preflight CORS origen permitido (ACAO): Access-Control-Allow-Origin: https://backoffice.ejemplo.test
+preflight CORS origen ajeno (ACAO): 0
