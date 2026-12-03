@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:aportes:spotlessCheck :servicios:aportes:test --tests "*ConsumidorDeTransaccionesReversadas*" :servicios:aportes:integrationTest --tests "*CU14ReversaDeAporte*"
+BUILD SUCCESSFUL in 23s
+exit=0
+testsuite name="bo.aportaya.aportes.CU14ReversaDeAporteRechazosTest" tests="8" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU14ReversaDeAporteTest" tests="8" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.consumo.ConsumidorDeTransaccionesReversadasKafkaTest" tests="3" skipped="0" failures="0" errors="0"
+P-22 REVERSA | pago=e132796d-4e95-484e-abfb-562df73aa4d6 ACREDITADO -> REVERSADO | cuota PAGADO -> PENDIENTE | monto_pagado 500.00 -> 0.00
+P-22 IDEMPOTENCIA | mismo evento x2 -> REVERTIDO, DUPLICADO | monto_pagado=0.00 | filas REVERSADO del pago=1
