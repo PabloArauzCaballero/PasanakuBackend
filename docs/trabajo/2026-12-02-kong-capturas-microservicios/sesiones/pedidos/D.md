@@ -30,3 +30,17 @@
   traceparent sale `sampled=0` y los servicios (parent-based) tampoco exportan esa traza: el 90 % de los pedidos que
   entran por el borde quedan sin traza. Medido en `evidencia/H5.S2.M2.txt`. Si Kong reemplaza al gateway, alcanza con
   que Kong muestree y propague; si el gateway se queda, necesita las mismas propiedades.
+
+## PED-D5 — garantia → cumplimiento con cuenta de servicio (dueño: servicios/garantia; decisión de seguridad)
+- Hecho: `EfectoDeReclamosPorHttp.java` llama a `cumplimiento` (`/reclamos/usuarios/{id}/efecto`) con el token de la
+  persona; su javadoc lo declara «decisión abierta de seguridad». Sin `RECLAMO_VER`, cumplimiento responde 403 y
+  garantia frena (falla cerrado). Medido en `evidencia/H5.S3.M3.txt`: un token de PARTICIPANTE recibe 403 AP-SEG-01.
+- No es un fallo del CA de H5.S3.M3 (sin credencial → 401 en todos los endpoints probados), pero la regla 98.6.3 pide
+  «token de servicio con alcance acotado» para llamadas que no actúan en nombre de una persona.
+- Microtarea propuesta (DECISION_REQUIRED: Pablo / seguridad): `garantia usa su cuenta de servicio para consultar el
+  efecto de reclamos` · CA: dado un participante sin RECLAMO_VER, cuando garantia evalúa una cobertura, entonces
+  cumplimiento responde con el permiso de SERVICIO_GARANTIA y no con el de la persona · DoD: test de adaptador +
+  matriz de autorización negativa.
+
+## Reserva de números de ADR
+- El lote D usó ADR-061, ADR-062 y ADR-063 (ADR-059 ya existe en otra rama; ADR-060 queda libre para el ADR de Kong del lote B).

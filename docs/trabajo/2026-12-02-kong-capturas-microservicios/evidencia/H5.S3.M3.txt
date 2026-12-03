@@ -1,0 +1,58 @@
+# H5.S3.M3 — Autenticación de las llamadas entre servicios
+# Fecha: 2026-12-03T02:31:11Z · rama claude/kong-d-observabilidad
+# Servicios REALES (jars de este commit) en la red aportaya-interna: identidad, cumplimiento, garantia, aportes (+ gateway).
+# Las llamadas se hacen DESDE la red interna (contenedor de Grafana), igual que un servicio vecino: sin pasar por el borde.
+
+## Cómo se autentican hoy (descubrimiento, con ruta)
+- Todo servicio valida JWT RS256 contra el JWKS de identidad (JWKS_URI=http://identidad:8080/.well-known/jwks.json en servicios.yml) y la lista de revocaciones (comun-web/seguridad/ValidadorDeRevocacion.java).
+- Dos modos de llamada saliente:
+  a) token del usuario propagado: garantia/infraestructura/EfectoDeReclamosPorHttp.java (→ cumplimiento; su javadoc: 'hoy no hay un token de servicio con alcance acotado (decision abierta de seguridad)'), ClienteDeServicio::propagarElToken.
+  b) cuenta de servicio con rol SERVICIO_*: garantia/infraestructura/RecaudoPorHttp.java + ConfiguracionDeCredencialDeServicio.java (GARANTIA_SERVICIO_CLAVE/TOTP), grupos/infraestructura/clientes/ClienteConCircuito.java:85 consultarComoServicio; @Permiso("SERVICIO_GRUPOS") en aportes/web/AportesController.java.
+- No hay mTLS: la red aportaya-interna es HTTP plano (despliegue/compose/base.yml, servicios.yml).
+
+## Matriz: endpoints internos × credencial (código HTTP)
+- sin_cred: sin Authorization · basura: 'Bearer basura' · forjado: JWT RS256 bien formado, con el kid REAL de identidad y roles SERVICIO_GARANTIA/ADMIN, firmado con una clave RSA ajena (openssl genrsa) · X-User-Id: identidad por cabecera sin firmar (98.6.2)
+servicio      ruta                                                                 sin_cred basura   forjado  X-User-Id
+cumplimiento  /reclamos/usuarios/00000000-0000-0000-0000-0000000000aa/efecto       401      401      401      401      
+aportes       /aportes/periodos/00000000-0000-0000-0000-0000000000bb/recaudo       401      401      401      401      
+aportes       /aportes/grupos/00000000-0000-0000-0000-0000000000bb/primera-cuota   401      401      401      401      
+aportes       /aportes/grupos/00000000-0000-0000-0000-0000000000bb/morosos         401      401      401      401      
+aportes       /aportes/recaudo-diario?fecha=2026-12-02                             401      401      401      401      
+aportes       /aportes/participantes/00000000-0000-0000-0000-0000000000bb/estado   401      401      401      401      
+identidad     /usuarios/00000000-0000-0000-0000-0000000000aa/kyc                   401      401      401      401      
+(quién llama a cada ruta:)
+    cumplimiento /reclamos/usuarios/00000000-0000-0000-0000-0000000000aa/efecto ← garantia -> cumplimiento (token del usuario propagado)
+    aportes /aportes/periodos/00000000-0000-0000-0000-0000000000bb/recaudo ← garantia -> aportes (cuenta de servicio SERVICIO_GARANTIA)
+    aportes /aportes/grupos/00000000-0000-0000-0000-0000000000bb/primera-cuota ← grupos -> aportes (cuenta de servicio)
+    aportes /aportes/grupos/00000000-0000-0000-0000-0000000000bb/morosos ← grupos -> aportes (cuenta de servicio)
+    aportes /aportes/recaudo-diario?fecha=2026-12-02 ← nucleo-financiero -> aportes
+    aportes /aportes/participantes/00000000-0000-0000-0000-0000000000bb/estado ← grupos/nucleo-financiero -> aportes
+    identidad /usuarios/00000000-0000-0000-0000-0000000000aa/kyc ← transparencia -> identidad
+
+## Contrato del 401 (sin cuerpo, sin datos)
+$ curl -s -i http://aportes:8080/aportes/recaudo-diario?fecha=2026-12-02 | grep -E "^HTTP|WWW-Auth"
+HTTP/1.1 401 
+WWW-Authenticate: Bearer
+
+## Nivel límite: token VÁLIDO de una persona (PARTICIPANTE sintético sembrado como en despliegue/ensayos/arranque/sembrar_usuarios.sh; credencial y token fuera del repo, no se pegan)
+Antes hubo que crear los temas de Kafka (despliegue/host/crear-topicos.sh → 'rc=0, topicos aportaya.* existentes: 275 de 275'):
+sin el tema compactado aportaya.identidad.revocacion todo token válido daba 401 'La lista de sesiones cerradas todavia no esta disponible' (falla del lado seguro, ADR-030 §3).
+$ curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer <token participante>" http://identidad:8080/usuarios/yo/perfil
+200
+servicio      ruta                                                                 token de participante (sin rol de servicio)
+cumplimiento  /reclamos/usuarios/00000000-0000-0000-0000-0000000000aa/efecto       403 AP-SEG-01
+aportes       /aportes/periodos/00000000-0000-0000-0000-0000000000bb/recaudo       403 AP-SEG-01
+aportes       /aportes/grupos/00000000-0000-0000-0000-0000000000bb/primera-cuota   403 AP-SEG-01
+aportes       /aportes/grupos/00000000-0000-0000-0000-0000000000bb/morosos         403 AP-SEG-01
+aportes       /aportes/recaudo-diario?fecha=2026-12-02                             403 AP-SEG-01
+aportes       /aportes/participantes/00000000-0000-0000-0000-0000000000bb/estado   200 
+identidad     /usuarios/00000000-0000-0000-0000-0000000000aa/kyc                   403 AP-SEG-01
+  → /aportes/participantes/{id}/estado responde 200 con ceros para un id sin obligaciones: comportamiento DOCUMENTADO
+    (aportes/aplicacion/PertenenciaDelParticipante.java:52 'se responde true y el estado sale en cero, igual para cualquiera'); no revela datos.
+
+## Veredicto: PASS — toda llamada entre servicios SIN credencial (y con basura, firma ajena o cabecera sin firmar) → 401.
+- Por eso NO se pide la microtarea de token de servicio por este CA. Sí queda registrado (ADR-063): garantia → cumplimiento viaja
+  con el token del usuario y no con una cuenta de servicio; es una decisión abierta de seguridad ya declarada en el código.
+- No cubierto: el camino feliz con cuenta de servicio (GARANTIA_SERVICIO_* se lanzó con valores sintéticos que identidad no conoce);
+  servicios no levantados (grupos, entregas, nucleo-financiero, transparencia, organizador, inversiones, notificaciones, tarifas,
+  erp, publicidad, auditoria); tokens vencidos o revocados; confidencialidad en tránsito (no hay TLS en la red interna).
