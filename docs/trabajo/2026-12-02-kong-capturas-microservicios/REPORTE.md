@@ -84,6 +84,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - **11:50 UTC:** el MVP estima el merge de la tanda 2 a dev entre las 15:00 y las 15:30 UTC (integración en nice-mayer hacia las 14:00). Pasó la lista de rutas nuevas, bajas y de pasarela simulada (en `sesiones/lote-B.md`), y confirmó que no toca `despliegue/`. Orden de merge acordado: A, D, B, I.
 - **12:15 UTC — decisión de Pablo («lo más recomendado»):** para adelantar ~2–3 h, (1) se mergea `claude/nice-mayer-29szbv` en las ramas de A, B, D e I (merge, no rebase: rebase exigiría force-push), y (2) el lote G arranca ya desde `nice-mayer`, que trae EJEC-12. E sigue esperando: mueve carpetas que tocan todos. El merge a dev sigue siendo después de la tanda 2, en el orden A, D, B, I.
 - **12:25 UTC:** lanzados INTEG-K (`trig_01HRL8v1qtZwjoHCUPKRCFcE`, merge de nice-mayer 4ffb760c4 en A, D, I y B) y EJEC-G (`trig_016epQPB7vcUopov9An3KNEz`). El MVP confirmó que `nice-mayer` no se reescribe y que le faltan las integraciones 32 (EJEC-7), 33 (EJEC-20) y 34 (EJEC-3): después de la 34 hace falta un segundo merge, más chico, y la regeneración final de Kong (H3.S4.M5); la de ahora es provisional.
+- **13:07 UTC:** la tanda 2 quedó completa en `nice-mayer` (integración 34, 9845599c6), pero todavía no está en dev. INTEG-K integró `cdf551fbb` en A, D e I sin conflictos; en B abortó por 3 conflictos (ADR-059 duplicado, `X-Request-Id` validado en el nginx que B retira, índice de ADR). Se lanzó EJEC-B6 (`trig_01B6rYfuR87SFgU8FF2A6ZaT`, 13:12) con las decisiones registradas abajo. EJEC-G va por el ADR-064.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
@@ -107,6 +108,10 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - Las sesiones de nube recibieron los conectores Claude_Docs y Claude_Code_Remote sin pedirlos (el servidor los adjunta por defecto).
 
 ## Decisiones y ambigüedades
+
+- **ADR de Kong renumerado a ADR-060** (13:07 UTC, orquestador): la tanda 2 trae su propio ADR-059 (orden de cobro), que entra antes a dev. 060 es el único número libre en todas las ramas (D usa 061–063 y G usa 064).
+- **Validación de `X-Request-Id` se mantiene en Kong** (13:07 UTC, orquestador): la tanda 2 la agregó en `nginx/aportaya.conf` (solo UUID o 32 hex; si no, se genera). B retira nginx, así que el control se reimplementa en Kong antes de borrarlo; perderlo no es aceptable (regla 90).
+- **H3.S2.M6 con artefactos separados por perfil**: el `kong` de producción no puede contener `/qr/simulador/**`; un test lo hace fallar si aparece.
 
 - **2026-12-03 05:15 UTC, orquestador (a confirmar por Pablo):** P-A1 se resolvió como excepción registrada en el kill-test: las 284 PNG de `2026-10-11-alta-atlas-sesion-premium/evidencia/` que usa `matchesGoldenFile` quedan en el árbol. Moverlas toca tests Dart de la app que el MVP está cambiando, así que queda como deuda DT-A1 para después de la tanda 2. El lote D se amplió con `_Arquitectura.md` y `Plan maestro` (gate de la bóveda).
 
