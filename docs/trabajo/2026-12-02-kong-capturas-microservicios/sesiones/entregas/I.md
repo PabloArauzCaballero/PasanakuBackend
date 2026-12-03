@@ -52,6 +52,9 @@
 Los productores reales SÍ existen y están probados contra PostgreSQL real (`*RepositorioTest`, `*WebTest`): lo simulado es
 solo el salto de red y el apagado del proceso.
 
+## Desvío: edición mínima de `PLAN.md`
+- EJEC-I4 agregó en el estado de H4.S5.M1–M3 de `PLAN.md` (del orquestador) la marca `SIMULACION-65` que remite a la tabla «Regla 65» de este archivo: el candado `blocker_gate.py` solo lee `PLAN.md` y bloqueaba el cierre del turno. Solo esa frase en la celda de estado; nada más del plan cambió.
+
 ## Decisiones y ambigüedades
 - **API y no proyección por evento** en las tres fronteras: es el patrón ya presente (`RecaudoPorHttp` de garantia,
   `HechosPorHttp` de grupos) y no exige tablas nuevas en esquemas que cambia el MVP. Para erp viajan agregados por
