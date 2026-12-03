@@ -1,6 +1,6 @@
 # Reporte — EJEC-18 · Botones de pasarela simulada (recibir y cargar pagos) solo en TEST/dev
 
-> **AVANCE: 13 / 14 — 92,9 %.** Falta H3.S1.M3 (capturas del backoffice).
+> **AVANCE: 14 / 15 — 93,3 %.** Falta H3.S1.M3 (capturas del backoffice).
 
 - Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec18-pasarela-simulada` (desde `origin/claude/nice-mayer-29szbv` `0709782d3`)
 - Relevo: EJEC-18 (cortada por límite de uso) → EJEC-18b retomó desde `a408133f5`; el código venía commiteado como WIP y el PLAN/REPORTE no se habían actualizado: EJEC-18b los puso al día contra la evidencia en disco y corrió los gates de cierre.
@@ -14,6 +14,7 @@
 | H1.S1.M3 | Rutas HTTP en `PasarelaSimuladaController`: 200 dueño, 404 ajeno sin cuerpo, 401, 403 por rol, 400 cuerpo, 422 `AP-CU100-13` | `./gradlew :servicios:aportes:webTest --tests '*PagosSimuladosWebTest*' --tests '*AvisoSimuladoWebTest*'` | PASS 13/13 (`evidencia/H1-S1-M3-webTest.txt`) |
 | H1.S1.M4 | En production/staging/sin perfil/modo real no existe ni el controlador ni el caso de uso nuevo | `./gradlew :servicios:aportes:test --tests '*PasarelaSimuladaPerfil*' --tests '*ArquitecturaTest*'` | PASS 5/5 + 8/8 (`evidencia/H1-S1-M4-perfil.txt`) |
 | H1.S1.M5 | Derivados regenerados por generador (postman, catálogo de operaciones, ejemplos) sin divergencia | `bash evidencia/ci_pasos.sh` | PASS (`evidencia/H4-S1-M2-ci-pasos.txt`) |
+| H1.S1.M6 | (EJEC-18b) 404 observado por HTTP: con perfil `production` las 5 rutas `/qr/simulador/**` dan 404 aun con todos los permisos; el mismo test con perfil `test` falla (no es vacuo) | `./gradlew :servicios:aportes:webTest --tests '*PasarelaSimuladaEnProduccionWebTest*' --tests '*PagosSimuladosWebTest*' --tests '*AvisoSimuladoWebTest*'` | PASS 14/14 (`evidencia/H1-S1-M6-webTest-produccion.txt`); kill-test ROJO (`H1-S1-M6-killtest-perfil-test.txt`) |
 | H2.S1.M1 | Caso de uso Dart: 404 → oculto, 200 → datos, aviso → relectura (probado vía widget, D4) | `flutter test test/widget/panel_de_pago_simulado_test.dart test/widget/pantalla_aportar_test.dart` | PASS 9/9 (`evidencia/H2-S1-M2-widget.txt`) |
 | H2.S1.M2 | `PanelDePagoSimulado` + enganche en `pantalla_aportar.dart`; `flutter analyze` limpio; verificador de frontend OK | ídem + `flutter analyze` | PASS (`H2-S1-M2-widget.txt`, `H2-analyze.txt`, `H2-verificar-frontend.txt`) |
 | H2.S1.M3 | 18 capturas (esperando/confirmado/error × 360/768/1280 × claro/oscuro) | `flutter test test/capturas/pago_simulado_capturas_test.dart` | PASS; inspeccionadas por EJEC-18b (`evidencia/movil/`) |
@@ -32,7 +33,7 @@ ninguna
 | H3.S1.M3 | TODO | capturas 360/768/1280 claro/oscuro de `/operacion/pagos-simulados` (EJEC-18b en curso) |
 
 ## Rutas EXACTAS nuevas (para la sesión de Kong)
-Todas en el servicio **aportes**, prefijo de servidor `/api/v1` (`servers: - url: /api/v1` en `aportes.yaml`). Existen SOLO con perfil `local`/`test` y `aportaya.pasarela.modo=simulada`; en cualquier otro entorno el controlador no se registra y responden **404** (probado en `PasarelaSimuladaPerfilTest`).
+Todas en el servicio **aportes**, prefijo de servidor `/api/v1` (`servers: - url: /api/v1` en `aportes.yaml`). Existen SOLO con perfil `local`/`test` y `aportaya.pasarela.modo=simulada`; en cualquier otro entorno el controlador no se registra y responden **404** (probado por bean en `PasarelaSimuladaPerfilTest` y por HTTP en `PasarelaSimuladaEnProduccionWebTest`).
 
 | Método | Ruta | operationId | Permiso | Cliente |
 |---|---|---|---|---|
