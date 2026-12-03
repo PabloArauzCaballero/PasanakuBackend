@@ -26,12 +26,11 @@
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | Seeder dev/19 + manifiesto + SQL generado | UPDATE solo sobre QR_INTEROP inactivo | generador sin diff posterior | HECHO |
-| H1.M2 | Segunda corrida idempotente (minimos ×2 → inactivo; dev ×2 → activo; produccion lo rechaza) | `UPDATE 1` luego `UPDATE 0` | salida pegada en `evidencia/` | HECHO |
-| H1.M3 | Guion `proveedor_qr_test.sh` (guardas de perfil y entorno, `--estado`, `--retirar`) | sintaxis valida, mismo SQL que el seeder | `bash -n`; ejecucion real BLOQUEADA (sin Docker) | A MEDIAS |
-| H1.M4 | REPORTE del trabajo anterior a 7/7 con CI de `b9e4b424` | reporte honesto | lectura | HECHO |
-| H1.M5 | spotless/verificaciones, un push, PR contra `dev`, CI verde, aviso a `@parent` | PR verde fuera de borrador | checks del PR | A MEDIAS |
-
+| H1.S1.M1 | Seeder dev/19 + manifiesto + SQL generado | UPDATE solo sobre QR_INTEROP inactivo | generador sin diff posterior | HECHO |
+| H1.S1.M2 | Segunda corrida idempotente (minimos ×2 → inactivo; dev ×2 → activo; produccion lo rechaza) | `UPDATE 1` luego `UPDATE 0` | salida pegada en `evidencia/` | HECHO |
+| H1.S1.M3 | Guion `proveedor_qr_test.sh` (guardas de perfil y entorno, `--estado`, `--retirar`) | sintaxis valida, mismo SQL que el seeder | `bash -n`; ejecucion real BLOQUEADA (sin Docker) | A MEDIAS |
+| H1.S1.M4 | REPORTE del trabajo anterior a 7/7 con CI de `b9e4b424` | reporte honesto | lectura | HECHO |
+| H1.S1.M5 | spotless/verificaciones, un push, PR contra `dev`, CI verde, aviso a `@parent` | PR verde fuera de borrador | checks del PR | HECHO |
 ## Riesgos
 | Riesgo | Impacto | Mitigacion |
 |---|---|---|

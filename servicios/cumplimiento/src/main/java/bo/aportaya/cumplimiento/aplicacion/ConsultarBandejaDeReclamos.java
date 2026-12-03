@@ -82,6 +82,7 @@ public class ConsultarBandejaDeReclamos {
                 f.canalIngreso(),
                 Optional.ofNullable(f.montoReclamado())
                         .map(m -> m.setScale(2, RoundingMode.UNNECESSARY).toPlainString()),
+                Optional.ofNullable(f.moneda()),
                 f.estado(),
                 f.fechaIngreso(),
                 f.plazoRespuesta(),
@@ -92,7 +93,10 @@ public class ConsultarBandejaDeReclamos {
                 Optional.ofNullable(f.responsableId()));
     }
 
-    /** Una fila de la bandeja. El monto va como cadena decimal: la moneda no esta modelada (A-7). */
+    /**
+     * Una fila de la bandeja. El monto va como cadena decimal con su moneda (EJEC-7b, B-10): vacia en los reclamos de
+     * antes y en un monto declarado sin moneda (A-7); no se supone BOB.
+     */
     public record Fila(
             UUID reclamoId,
             String codigo,
@@ -100,6 +104,7 @@ public class ConsultarBandejaDeReclamos {
             String producto,
             String canalIngreso,
             Optional<String> montoReclamado,
+            Optional<String> moneda,
             String estado,
             OffsetDateTime fechaIngreso,
             OffsetDateTime plazoRespuesta,

@@ -1,0 +1,8 @@
+H12.S3.M5 · merge inverso simulado sobre la punta de nice-mayer — relevo g, 2026-12-03
+nice-mayer: 85c3d8e1f docs(trabajo): tanda 1 mergeada a dev; decisiones D-15, P-16, P-18/P-28, destinatarios y pasarela simulada
+HEAD: 562a41fb7 WIP: EJEC-12 H12.S3.M4: criterios D-16 en la boveda (CU-80/CU-81), compose regenerado con el generador oficial, credencial de servicio sin variables en el yml, constante de prueba sin patron de secreto
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD
+c3119bbc2ce4dc49f0ad01ae5c986236eeaad661
+exit=0 (arbol limpio, sin conflictos)
+$ git merge-base --is-ancestor origin/claude/nice-mayer-29szbv HEAD
+exit=0 (nice-mayer es ancestro: el merge entraria como fast-forward de nice-mayer hacia esta rama)

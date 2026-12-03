@@ -1,0 +1,63 @@
+Integración 30 · regresión de los proyectos tocados @ 1dcb1cca3 · PostgreSQL 16 127.0.0.1:5433 (base pasanaku), dockerd, TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:entregas:check :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:contractTest :servicios:entregas:sagaTest :servicios:entregas:jacocoTestCoverageVerification :servicios:entregas:spotlessCheck :servicios:entregas:testBarrido :servicios:nucleo-financiero:check :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :servicios:nucleo-financiero:sagaTest :servicios:nucleo-financiero:jacocoTestCoverageVerification :servicios:nucleo-financiero:spotlessCheck :servicios:nucleo-financiero:testBarrido :servicios:auditoria:check :servicios:auditoria:test :servicios:auditoria:webTest :servicios:auditoria:integrationTest :servicios:auditoria:contractTest :servicios:auditoria:sagaTest :servicios:auditoria:jacocoTestCoverageVerification :servicios:auditoria:spotlessCheck :servicios:auditoria:testBarrido :servicios:grupos:check :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest :servicios:grupos:contractTest :servicios:grupos:sagaTest :servicios:grupos:jacocoTestCoverageVerification :servicios:grupos:spotlessCheck :servicios:grupos:testBarrido :servicios:identidad:check :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest :servicios:identidad:contractTest :servicios:identidad:sagaTest :servicios:identidad:jacocoTestCoverageVerification :servicios:identidad:spotlessCheck :servicios:identidad:testBarrido
+CU64TitularYAcuerdoTest > concurrencia: dos pedidos simultaneos con el MISMO acuerdo traspasan UNA vez FAILED
+366 tests completed, 1 failed
+> Task :servicios:grupos:integrationTest FAILED
+BUILD FAILED in 7m 26s
+114 actionable tasks: 114 executed
+rc=1
+Resultados JUnit (build/test-results):
+entregas contractTest: clases=1 tests=4 skipped=0 failures=0 errors=0
+entregas integrationTest: clases=42 tests=212 skipped=0 failures=0 errors=0
+entregas test: clases=14 tests=62 skipped=0 failures=0 errors=0
+entregas testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+entregas webTest: clases=16 tests=102 skipped=0 failures=0 errors=0
+nucleo-financiero contractTest: clases=2 tests=12 skipped=0 failures=0 errors=0
+nucleo-financiero integrationTest: clases=100 tests=544 skipped=0 failures=0 errors=0
+nucleo-financiero test: clases=25 tests=112 skipped=0 failures=0 errors=0
+nucleo-financiero testBarrido: clases=2 tests=4 skipped=0 failures=0 errors=0
+nucleo-financiero webTest: clases=20 tests=120 skipped=0 failures=0 errors=0
+auditoria integrationTest: clases=17 tests=81 skipped=0 failures=0 errors=0
+auditoria test: clases=14 tests=66 skipped=0 failures=0 errors=0
+auditoria testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+auditoria webTest: clases=15 tests=82 skipped=0 failures=0 errors=0
+grupos contractTest: clases=2 tests=10 skipped=0 failures=0 errors=0
+grupos integrationTest: clases=60 tests=366 skipped=0 failures=1 errors=0
+  FALLA: bo.aportaya.grupos.CU64TitularYAcuerdoTest.concurrencia: dos pedidos simultaneos con el MISMO acuerdo traspasan UNA vez
+grupos test: clases=24 tests=141 skipped=0 failures=0 errors=0
+grupos testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+grupos webTest: clases=31 tests=180 skipped=0 failures=0 errors=0
+identidad contractTest: clases=1 tests=4 skipped=0 failures=0 errors=0
+identidad integrationTest: clases=68 tests=329 skipped=0 failures=0 errors=0
+identidad test: clases=27 tests=195 skipped=0 failures=0 errors=0
+identidad testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
+identidad webTest: clases=36 tests=237 skipped=0 failures=0 errors=0
+
+=== Clasificación del único rojo (grupos, proyecto agregado por los pactos grupos/identidad→entregas; EJEC-10 NO toca servicios/grupos: git diff --stat HEAD^1 HEAD -- servicios/grupos vacío)
+Fallo en la corrida de arriba:
+CU64TitularYAcuerdoTest > concurrencia: dos pedidos simultaneos con el MISMO acuerdo traspasan UNA vez FAILED
+    java.lang.AssertionError: 
+    Expecting all elements of:
+      ["AP-CU64-06", "TRASPASADO"]
+    to match given predicate but this element did not:
+      "AP-CU64-06"
+        at bo.aportaya.grupos.CU64TitularYAcuerdoTest.mismoAcuerdoEnParalelo(CU64TitularYAcuerdoTest.java:170)
+Reproducción (mismo árbol 1dcb1cca3):
+$ for i in 1..8: ./gradlew :servicios:grupos:integrationTest --rerun-tasks --tests bo.aportaya.grupos.CU64TitularYAcuerdoTest
+corrida 1 rc=0
+corrida 2 rc=0
+corrida 3 rc=0
+corrida 4 rc=0
+corrida 5 rc=0
+corrida 6 rc=0
+corrida 7 rc=0
+corrida 8 rc=0
+grupos integrationTest completo corrida 1 rc=0 tests 366 fallos 0
+grupos integrationTest completo corrida 2 rc=0 tests 366 fallos 0
+$ ./gradlew --continue --rerun-tasks :servicios:grupos:{check,test,webTest,integrationTest,contractTest,sagaTest,jacocoTestCoverageVerification,spotlessCheck,testBarrido}
+BUILD SUCCESSFUL in 2m 33s
+44 actionable tasks: 44 executed
+grupos tras re-correr: contractTest 10/0 · integrationTest 366/0 · test 141/0 · testBarrido 2/0 · webTest 180/0 (cobertura y check incluidos, exit 0)
+Veredicto: intermitente PREEXISTENTE, no reproducible (0/8 aislado, 0/3 en la suite de grupos completa). Clase: PRODUCT_BUG probable de concurrencia en grupos (no de la rama) hasta que se demuestre lo contrario.
+Hipótesis de causa: en CU64TraspasarCupo, cuando el 2.º pedido con el MISMO acuerdo llega justo después del commit del 1.º, la verificación de titular (AP-CU64-06, 'quien llama no tiene el cupo') se evalúa antes que la respuesta idempotente al reintento, y devuelve 06 en lugar del mismo traspaso o AP-CU64-05. Nunca hubo doble traspaso (la aserción que falló es la del código de respuesta, línea 170).
+Dueño: grupos (CU-64). Registrado como microtarea en el PLAN. No se agregan reintentos ni se suben timeouts.

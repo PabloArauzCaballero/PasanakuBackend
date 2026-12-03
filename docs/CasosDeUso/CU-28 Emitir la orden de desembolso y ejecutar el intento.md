@@ -79,6 +79,17 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
 | — | Desembolso a cuenta en otra moneda | Se aplica el [[tipo_cambio]] del día, se guarda cuál se usó, y la diferencia de cambio va a su propia cuenta contable |
 | — | El beneficiario tiene una medida vigente sobre su cuenta (CU-134, D-11) | No se emite la orden (`ENTREGA_RETENIDA_POR_MEDIDA`); la entrega sigue AUTORIZADA y su saldo retenido. La consulta a identidad se hace fuera de la transacción y, si no responde, se retiene |
 
+- **Cuenta destino que deja de estar apta con la orden en vuelo (R10-18, `R-DES-07`).** Antes de acreditar o de
+  reintentar se vuelve a mirar la cuenta: si ya no está apta, la orden queda `RETENIDA` (no se acredita ni se
+  reintenta; incidencia del sistema). Un operador distinto de quien la emitió, con su segundo factor, la anula
+  (`POST /desembolsos/{ordenId}/anulacion` → `CANCELADA`) y la entrega admite otra orden. No se anula una `RETENIDA`
+  con pago informado (AP-CU28-16): se resuelve por la incidencia.
+- **Anular una orden que llegó al proveedor (R10-23, nunca dos pagos).** Si la `RETENIDA` tiene un intento abierto
+  (PENDIENTE o TIMEOUT), se le pide la cancelación al proveedor fuera de la transacción: confirma → `CANCELADA` con su
+  referencia; no contesta o no se sabe → `ANULACION_PENDIENTE` (sigue viva: la entrega no admite otra orden); rechaza →
+  vuelve a `RETENIDA` con incidencia CRITICA (AP-CU28-21). La base no deja pasar a `CANCELADA` una orden con intento
+  abierto sin esa referencia.
+
 ## Postcondiciones
 
 - Por cada entrega autorizada existe exactamente una orden, con su historia de
@@ -165,7 +176,7 @@ proveedor. Pagina por `(creadaEn, id)` de la más reciente a la más antigua.
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-09` · `R-BIL-12` · `R-AUD-01` ·
-`R-AUD-05` · `R-DES-01` · `R-DES-02`
+`R-AUD-05` · `R-DES-01` · `R-DES-02` · `R-DES-07`
 
 ## Evidencia que deja
 
@@ -212,6 +223,150 @@ Dada una entrega retenida por una medida de CU-134
 Cuando la emisión se reintenta con la misma clave y luego la medida se libera
 Entonces mientras está retenida no hay orden ni evento de desembolso
 Y liberada la misma clave emite una sola orden por el neto de la entrega
+
+# Segundo factor de Tesorería y bitácora sin datos de la persona (EJEC10)
+Dada una entrega autorizada
+Cuando Tesorería emite la orden con su segundo factor
+Entonces nace la orden y ese segundo factor queda usado
+
+Dada una entrega autorizada y vencida la convivencia del segundo factor
+Cuando Tesorería emite la orden sin segundo factor o con el de otra persona
+Entonces se rechaza con AP-CU28-10 o AP-CU28-11 y no nace ninguna orden
+
+Dada una entrega autorizada por una persona
+Cuando esa misma persona intenta emitir la orden con su segundo factor
+Entonces se rechaza con AP-CU22-04 y su segundo factor no se gasta
+
+Dado un beneficiario que registra su cuenta y cobra su entrega
+Cuando se fondea, se autoriza y se emite la orden
+Entonces la bitácora del sistema no guarda importes ni datos de la persona
+
+# Orden en vuelo hacia una cuenta que dejó de estar apta (EJEC10, R10-18)
+Dada una orden en vuelo cuya cuenta destino dejó de estar verificada
+Cuando el proveedor informa que pagó
+Entonces la orden queda RETENIDA, no se acredita y la entrega no se da por entregada
+Y se abre una incidencia CRITICA del sistema
+
+Dada una orden RETENIDA sin pago informado
+Cuando otro operador, distinto de quien la emitió, la anula con su segundo factor
+Entonces la orden queda CANCELADA y su incidencia resuelta
+Y la entrega vuelve a admitir una orden hacia una cuenta apta
+
+Dada una orden enviada al proveedor
+Cuando el proveedor contesta TIMEOUT
+Entonces el intento queda TIMEOUT y no FALLIDO, porque no se sabe si pagó
+
+Dada una orden enviada al proveedor
+Cuando el proveedor contesta un error que no deja dudas
+Entonces el intento queda FALLIDO
+
+Dada una orden RETENIDA cuyo proveedor contestó un fallo sin código
+Cuando se anula sin que el proveedor sepa si pagó
+Entonces el intento queda TIMEOUT y la orden ANULACION_PENDIENTE, nunca CANCELADA
+
+Dada una orden RETENIDA cuyo proveedor contestó un código que no es de no ejecutada
+Cuando se anula sin que el proveedor sepa si pagó
+Entonces el intento queda TIMEOUT y la orden ANULACION_PENDIENTE
+
+Dada una orden enviada al proveedor
+Cuando el proveedor contesta CUENTA_CERRADA
+Entonces el intento queda FALLIDO y la orden RECHAZADA
+
+Dada una orden RETENIDA cuyo proveedor contestó CUENTA_INACTIVA
+Cuando se anula
+Entonces el intento queda FALLIDO y la orden CANCELADA sin preguntarle al proveedor
+
+# Sin intentos con desenlace desconocido (EJEC10, R10-33): no se libera sin conciliar
+Dada una orden emitida
+Cuando el proveedor contesta cuatro veces sin saber si pagó
+Entonces la orden queda RETENIDA, no sale desembolso_rechazado, hay incidencia y la entrega no admite otra orden
+
+Dada una orden cuyo proveedor contestó sin saber si pagó
+Cuando después contesta CUENTA_CERRADA
+Entonces la orden queda RETENIDA y no se anuncia el rechazo, porque el primer intento pudo pagarse
+
+Dada una orden emitida
+Cuando el proveedor declara no ejecutado cada intento hasta agotarlos
+Entonces la orden queda RECHAZADA con su evento y la entrega admite otra orden
+
+Dada una orden emitida
+Cuando el proveedor contesta CUENTA_CERRADA en su único intento
+Entonces la orden queda RECHAZADA con su evento
+
+# El desenlace desconocido que se resuelve como pagado (EJEC10, R10-37)
+Dada una orden RETENIDA por desenlace desconocido
+Cuando el proveedor confirma el pago sobre una cuenta apta
+Entonces la orden queda ACREDITADA, la entrega ENTREGADA, sale un desembolso_acreditado cuyo asiento cuadra y la incidencia de desenlace queda resuelta, sin incidencia de recupero
+
+Dada una orden RETENIDA acreditada por el pago tardío
+Cuando el proveedor repite la misma confirmación
+Entonces no se acredita dos veces ni sale un segundo evento
+
+Dada una orden RETENIDA por desenlace cuya cuenta destino dejó de estar apta
+Cuando el proveedor confirma el pago
+Entonces sigue RETENIDA, sin acreditar, con incidencia CRITICA
+
+Dada una orden RETENIDA porque su cuenta dejó de estar apta (R10-18, no por desenlace)
+Cuando la cuenta vuelve a estar apta y el proveedor informa un pago
+Entonces sigue RETENIDA: la decide una persona
+
+Dada una orden RETENIDA por desenlace
+Cuando el proveedor confirma el pago con el monto exacto de la orden
+Entonces se acredita una vez
+
+
+# El pago confirmado durante la anulación pendiente, y el barrido de estados (EJEC10, R10-40, R10-42, R10-43)
+Dada una orden en ANULACION_PENDIENTE
+Cuando el proveedor confirma el pago sobre una cuenta apta
+Entonces queda ACREDITADA una vez, la entrega ENTREGADA, el asiento cuadra y la anulacion queda sin efecto
+
+Dada la orden acreditada durante la anulacion
+Cuando el proveedor repite la confirmacion (con y sin monto)
+Entonces no se acredita otra vez
+
+Dada una anulacion en curso
+Cuando el pago se confirma mientras se le pide la cancelacion al proveedor y este despues CONFIRMA la cancelacion
+Entonces la orden sigue ACREDITADA, 409 AP-CU28-16 y una incidencia CRITICA por la contradiccion
+
+Dada la orden acreditada durante la anulacion
+Cuando el operador vuelve a anular con la cancelacion confirmada
+Entonces 409 AP-CU28-15 y nada se mueve
+
+Dada una orden en ANULACION_PENDIENTE
+Cuando llegan cuatro confirmaciones a la vez (dos referencias)
+Entonces se acredita una sola vez y la otra referencia abre ENTREGA_DUPLICADA
+
+Dada la orden acreditada durante la anulacion
+Cuando el proveedor informa OTRA referencia (con monto distinto)
+Entonces nada se mueve y se abre ENTREGA_DUPLICADA una vez
+
+Dada una orden en ANULACION_PENDIENTE
+Cuando el proveedor informa un monto distinto
+Entonces vuelve a RETENIDA con MONTO_NO_COINCIDE, sin acreditar ni datos de anulacion colgados
+
+Dada una orden en ANULACION_PENDIENTE
+Cuando el pago llega sobre una cuenta que dejo de estar apta
+Entonces vuelve a RETENIDA con el pago anotado e incidencia CRITICA, sin acreditar
+
+Dada una orden RECHAZADA (fallo definitivo)
+Cuando el proveedor informa despues que pago
+Entonces queda anotado con una incidencia CRITICA de posible doble pago (una sola), sin acreditar
+
+Dada una orden CANCELADA con la cancelacion confirmada
+Cuando el proveedor informa despues un pago
+Entonces la orden siguiente se frena con 409 AP-CU28-22
+
+Dada una orden CANCELADA sin pago informado
+Cuando se emite otra
+Entonces se emite (control R10-23)
+
+Dada una RETENIDA por desenlace con un pago retenido por cuenta no apta
+Cuando la cuenta vuelve a estar apta y el proveedor reenvia el pago
+Entonces se acredita y la incidencia de recupero se resuelve
+
+Dada una RETENIDA con monto en discusion sobre cuenta apta
+Cuando llega otra referencia
+Entonces la incidencia no manda «gestionar el recupero»
 ```
 
 ## Ver también

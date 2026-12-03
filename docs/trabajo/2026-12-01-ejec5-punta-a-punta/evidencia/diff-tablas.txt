@@ -1,0 +1,12 @@
+$ norm() { sed -n "/## tabla/,/^evidencia/p" "$1" | grep "^|" | sed -E "s/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/<id>/g; s/[0-9a-f]{8}…/<id>…/g"; }
+$ diff <(norm recorrido-20261202-021112.txt) <(norm recorrido-20261202-021246.txt); echo rc=$?
+rc=0
+$ diff <(grep '    firma:' recorrido-20261202-021112.txt) <(grep '    firma:' recorrido-20261202-021246.txt); echo rc=$?
+rc=0
+# codigo de salida (normal x2 y --mutar transparencia):
+corrida 1 RC=0
+corrida 2 RC=0
+mutacion RC=1
+# desvio de la mutacion:
+DESVIO: P4b·verificacion publica dio FAIL pero con OTRA firma: «GET /publico/sorteos/{id}/verificacion 500 verifica=None metodo=None ordenCoincide=None; GET /grupos/sorteos/{id}/paquete 422 AP-DOM-01» (esperada «GET /publico/sorteos/{id}/verificacion 200 verifica=False metodo=NO_DISPONIBLE ordenCoincide=False; GET /grupos/sorteos/{id}/paquete 422 AP-DOM-01»)
+RESULTADO: DISTINTO de lo esperado

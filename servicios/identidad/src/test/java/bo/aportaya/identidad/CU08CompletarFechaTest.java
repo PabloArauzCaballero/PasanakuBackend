@@ -15,7 +15,7 @@ class CU08CompletarFechaTest extends BaseDeGobiernoCU08 {
 
     private static UUID operadorSinDato() {
         UUID operador = operador();
-        dsl.execute("UPDATE identidad.usuario SET fecha_nacimiento = NULL WHERE id = ?", operador);
+        semilla.execute("UPDATE identidad.usuario SET fecha_nacimiento = NULL WHERE id = ?", operador);
         return operador;
     }
 

@@ -1,0 +1,46 @@
+H10.S2.M1 · regresión --rerun-tasks de comun-mensajeria + notificaciones tras el merge de nice-mayer — nube 2026-12-02/03
+Entorno: dockerd local; postgres:16 desde mirror.gcr.io; base de jOOQ 127.0.0.1:5433 con sql/aplicar.sql.
+
+$ ./gradlew {:plataforma:comun-mensajeria,:servicios:notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue
+
+1.ª corrida (árbol del merge f6ab71e5d) — ROJA: spotlessJavaCheck (orden de imports de CU83DespacharLote de nice-mayer) + contexto de Spring no arranca en webTest/integrationTest:
+        found duplicate key notificaciones
+         in 'reader', line 72, column 3:
+              notificaciones:
+              ^
+            at app//org.yaml.snakeyaml.constructor.SafeConstructor.processDuplicateKeys(SafeConstructor.java:119)
+116 tests completed, 6 failed
+47 tests completed, 47 failed
+2 tests completed, 1 failed
+  Clase: PRODUCT_BUG del merge. B-06 agregó aportaya.notificaciones.aviso-de-acceso arriba (auto-fusionado) y B-58 aportaya.notificaciones.avisos-del-ciclo abajo: dos claves 'notificaciones'. Corrección: un solo bloque con las dos. spotlessApply (solo formato).
+
+2.ª corrida — ROJA (3):
+CU80AvisoDeAccesoTest > Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado · Cuando notificaciones lo consume · Entonces el destinatario tiene en su bandeja una notificación ACCESO_DE_OPERADOR_CAMBIADO con la acción legible FAILED
+CU80AvisoDeAccesoTest > Dado el mismo aviso de acceso entregado dos veces · Cuando notificaciones lo consume otra vez · Entonces no se crea una segunda notificación FAILED
+116 tests completed, 2 failed
+> Task :servicios:notificaciones:integrationTest FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+2 tests completed, 1 failed
+> Task :servicios:notificaciones:testBarrido FAILED
+BUILD FAILED in 1m 36s
+  (a) CU80AvisoDeAccesoTest ×2: CU-80 devolvía SUPRIMIDA «No hay proveedor activo para el canal CORREO.» (salida de CU-80 observada con un println temporal, ya revertido). Con B-42 CU-80 pregunta la ruta ANTES de escribir; la semilla real deja CORREO_SMTP inactivo. Clase: TEST_BUG de precondición tras la fusión → la prueba declara un proveedor de correo activo en su transacción que se deshace (aserciones intactas). Queda 1 roja: ver D-15.
+  (b) BarridoTest tamaño: CU83DespacharLote 372 y CU83VenenoRolRealTest 392 (> 300; en nice-mayer ya 335 y 381). → H10.S1.M3: extracción sin cambio de comportamiento.
+
+3.ª corrida (con H10.S1.M3 y la precondición del proveedor):
+CU80AvisoDeAccesoTest > Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado · Cuando notificaciones lo consume · Entonces el destinatario tiene en su bandeja una notificación ACCESO_DE_OPERADOR_CAMBIADO con la acción legible FAILED
+116 tests completed, 1 failed
+> Task :servicios:notificaciones:integrationTest FAILED
+BUILD FAILED in 1m 42s
+  comun-mensajeria   e2eTest          clases=  1 pruebas=   1 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   integrationTest  clases=  5 pruebas=  19 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   test             clases= 10 pruebas=  32 fallos=0 errores=0 omitidas=0
+  comun-mensajeria   testBarrido      clases=  1 pruebas=   2 fallos=0 errores=0 omitidas=0
+  notificaciones     integrationTest  clases= 24 pruebas= 116 fallos=1 errores=0 omitidas=0
+  notificaciones     test             clases=  6 pruebas=  64 fallos=0 errores=0 omitidas=0
+  notificaciones     testBarrido      clases=  1 pruebas=   2 fallos=0 errores=0 omitidas=0
+  notificaciones     webTest          clases=  9 pruebas=  47 fallos=0 errores=0 omitidas=0
+  TOTAL pruebas=283 fallos=1 errores=0 omitidas=0
+
+La única roja (D-15, DECISION_REQUIRED): CU80AvisoDeAccesoTest#avisoConCorreoVerificado, línea 68 — espera fila de bandeja para un aviso SOLO por CORREO.
+Contradice CU80PuertasTest#pushVerificadoConProveedor (B-42): «La bandeja es solo del canal IN_APP: un PUSH no deja fila de bandeja» (= skill notificaciones-consentimiento).
+Se probó la regla «despacho directo de un solo canal deja bandeja siempre»: pone verde a B-06 y rojo a CU80PuertasTest (expected 0 but was 1) → revertida. Ninguna aserción se debilitó.

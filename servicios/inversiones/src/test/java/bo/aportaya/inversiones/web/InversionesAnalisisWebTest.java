@@ -7,13 +7,14 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.inversiones.aplicacion.CU127ComisionPorResultado;
 import bo.aportaya.inversiones.aplicacion.CU129SimularCaja;
 import bo.aportaya.inversiones.aplicacion.VistaCorrida;
 import bo.aportaya.inversiones.aplicacion.VistaDistribucion;
+import bo.aportaya.inversiones.dominio.OrigenDatos;
 import bo.aportaya.inversiones.dominio.SimulacionDeCaja;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -29,13 +30,16 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 
 /**
  * El contrato HTTP de lo que {@code /inversiones} ofrece para entender y operar una inversion sin
  * moverla: devengo, reintento de instrucciones, corridas, un producto, los intereses repartidos,
- * la comision estimada, el reporte de comprobantes y la simulacion de caja.
+ * la comision estimada y la simulacion de caja. El reporte de comprobantes esta en
+ * {@link InversionesReporteFiscalWebTest}.
  */
 @PruebaWeb(InversionesController.class)
 @Import({OperacionesDeLaInversion.class, AnalisisDeLaInversion.class})
@@ -200,6 +204,36 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
                 .andExpect(jsonPath("$.distribuciones[0].interesNeto.monto").value("87.00"));
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"BOB", "USD"})
+    @DisplayName("CU-127 · los precios por cuota de la comision estimada viajan con la moneda de la posicion")
+    void comisionConMoneda(String moneda) throws Exception {
+        when(cu127.estimar(eq(POSICION), any()))
+                .thenReturn(new CU127ComisionPorResultado.VistaComision(
+                        POSICION,
+                        new BigDecimal("100.000000"),
+                        new BigDecimal("112.000000"),
+                        LocalDate.of(2026, 10, 12),
+                        new BigDecimal("110.000000"),
+                        new BigDecimal("0.100000"),
+                        new BigDecimal("200.00"),
+                        new BigDecimal("20.00"),
+                        new BigDecimal("111.800000"),
+                        new BigDecimal("111.800000"),
+                        new BigDecimal("0.00"),
+                        moneda,
+                        OrigenDatos.SINTETICO,
+                        "El rendimiento no esta garantizado."));
+
+        mvc.perform(get("/inversiones/posiciones/{id}/comision", POSICION)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.valorCuota").value("112.000000"))
+                .andExpect(jsonPath("$.cuotaNetaEstimada").value("111.800000"))
+                .andExpect(jsonPath("$.moneda").value(moneda))
+                .andExpect(jsonPath("$.comisionEstimada.moneda").value(moneda));
+    }
+
     @Test
     @DisplayName("CU-127 · un producto sin comision configurada sale como 422 AP-CU127-01")
     void comisionNoConfigurada() throws Exception {
@@ -211,37 +245,6 @@ class InversionesAnalisisWebTest extends BaseWebInversiones {
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU127-01"));
-    }
-
-    @Test
-    @DisplayName("CU-128 · el reporte exige las dos fechas, rechaza un periodo invalido y el CSV sale como text/csv")
-    void reporteFiscal() throws Exception {
-        mvc.perform(get("/inversiones/reportes/fiscal")
-                        .param("desde", "2026-01-01")
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
-                .andExpect(status().isBadRequest());
-        when(cu128.reporte(eq(LocalDate.of(2026, 12, 31)), eq(LocalDate.of(2026, 1, 1)), any()))
-                .thenThrow(new ErrorDeNegocio(CodigoError.de(128, 1), "El periodo es invalido."));
-        mvc.perform(get("/inversiones/reportes/fiscal")
-                        .param("desde", "2026-12-31")
-                        .param("hasta", "2026-01-01")
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU128-01"));
-
-        when(cu128.exportarCsv(any(), any(), any())).thenReturn("fecha,comprobante\n");
-        mvc.perform(get("/inversiones/reportes/fiscal/exportacion")
-                        .param("desde", "2026-01-01")
-                        .param("hasta", "2026-12-31")
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
-                .andExpect(status().isOk())
-                .andExpect(content().contentTypeCompatibleWith("text/csv"))
-                .andExpect(content().string("fecha,comprobante\n"));
-        mvc.perform(get("/inversiones/reportes/fiscal")
-                        .param("desde", "2026-01-01")
-                        .param("hasta", "2026-12-31")
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
-                .andExpect(status().isForbidden());
     }
 
     @Test

@@ -4,6 +4,7 @@ import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.SalidaCobro;
 import bo.aportaya.aportes.aplicacion.CU21CompensarAporte;
 import bo.aportaya.aportes.aplicacion.CU21CompensarAporte.AporteNoAplicado;
+import bo.aportaya.aportes.aplicacion.DevolucionDeUnPago;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
@@ -45,6 +46,7 @@ abstract class BaseDeCompensacion extends BaseDeAportes {
                 consumidos,
                 new Outbox("aportes"),
                 auditoria,
+                new DevolucionDeUnPago(new ObligacionRepositorio(), BaseDeCalendario.mora(Reloj.delSistema())),
                 Reloj.delSistema());
     }
 

@@ -1,0 +1,14 @@
+ANTES (archivo original, tras spotlessApply):
+9
+21
+DESPUES:
+CU25RolRealTest @Test=3 assert=7 lineas=203
+CU25DescargoRolRealTest @Test=6 assert=15 lineas=244
+Bloque movido: lineas 205-414 de HEAD (CU25RolRealTest) vs CU25DescargoRolRealTest desde la linea 35 hasta antes del '}' final:
+IDENTICO
+Bloque que queda: lineas 23-203 de HEAD vs 22-202 del archivo actual (solo se quita el import no usado assertThatThrownBy, por spotless):
+IDENTICO
+Lineas de cuerpo con assert (sin imports): antes=19 despues=19
+  203 servicios/garantia/src/test/java/bo/aportaya/garantia/CU25RolRealTest.java
+  245 servicios/garantia/src/test/java/bo/aportaya/garantia/CU25DescargoRolRealTest.java
+  448 total

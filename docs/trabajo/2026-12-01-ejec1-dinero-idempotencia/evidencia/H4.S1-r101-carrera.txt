@@ -1,0 +1,71 @@
+## R1-01 · corrida ROJA con el codigo de la rama ANTES del arreglo (bf9f5616 + test nuevo)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:tarifas:integrationTest --tests "*CU33TopeConcurrenteTest*"
+80:BUILD FAILED in 15s
+82:exit=1
+FAIL  CU33TopeConcurrenteTest :: concurrencia: ocho devoluciones de Bs 18 con claves distintas sobre un cobro de Bs 18 devuelven Bs 18 una sola vez (R-TAR-11, por el caso de uso)  (1.547s)
+FAIL  CU33TopeConcurrenteTest :: concurrencia: ocho INSERT directos de Bs 18 sobre un cobro de Bs 18, salteando la aplicacion: la base sola sostiene el tope (R-TAR-11)  (0.371s)
+TOTAL: 2 · PASS 0 · FAIL 2 · SKIP 0
+R1-01 caso de uso: exitos=8 filas=8 devuelto=144.00 cobrado=18.00
+R1-01 base sola: exitos=4 filas=4 devuelto=72.00 cobrado=18.00
+57:    expected: 18.00
+58:     but was: 144.00
+63:    expected: 18.00
+64:     but was: 72.00
+
+## R1-01 · corrida VERDE con el arreglo (candado consultivo por devengo en fn_tar_validar_devolucion y en CU-33)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:tarifas:integrationTest --tests "*CU33*"
+60:BUILD SUCCESSFUL in 22s
+63:exit=0
+PASS  CU33IdempotenciaTest :: reintento: la misma clave sobre OTRO devengo no es un reintento, es otra devolucion (R-TAR-18)  (1.634s)
+PASS  CU33IdempotenciaTest :: rechaza la misma clave con otro monto o con otra persona (AP-CU33-01): no es un reintento y no crea nada  (0.362s)
+PASS  CU33IdempotenciaTest :: reintento: la devolucion TOTAL reintentada sigue siendo total y no choca con el tope de lo cobrado  (0.348s)
+PASS  CU33IdempotenciaTest :: concurrencia: ocho envios simultaneos con la misma clave dejan una sola devolucion y un solo id  (0.457s)
+PASS  CU33IdempotenciaTest :: reintento en serie: la misma clave dos veces devuelve el mismo devolucionId, una fila, una nota y un evento  (0.379s)
+PASS  CU33RechazosTest :: rechaza por R-AUD-01  (0.363s)
+PASS  CU33RechazosTest :: rechaza por R-AUD-06  (0.321s)
+PASS  CU33RechazosTest :: rechaza por R-CON-04  (0.336s)
+PASS  CU33RechazosTest :: rechaza por R-SEG-04  (0.304s)
+PASS  CU33RechazosTest :: rechaza por R-TAR-10  (0.271s)
+PASS  CU33RechazosTest :: rechaza por R-TAR-11  (0.285s)
+PASS  CU33Test :: concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto  (0.295s)
+PASS  CU33Test :: cuadre: la suma de debitos iguala la de creditos, al centavo  (0.311s)
+PASS  CU33Test :: compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado  (0.287s)
+PASS  CU33Test :: Dado un devengo cobrado por Bs 18 · Cuando se devuelven Bs 18 por reclamo procedente · Entonces el devengo queda DEVUELTO · Y existe una nota de crédito con cuf único enlazada a la devolución  (0.296s)
+PASS  CU33Test :: Dado un intento de devolver Bs 25 sobre un cobro de Bs 18 · Cuando se ejecuta · Entonces la operación se rechaza  (0.285s)
+PASS  CU33Test :: Dado un reclamo con resultado FAVORABLE y monto reclamado · Cuando se intenta cerrarlo sin devolución asociada · Entonces el cierre se rechaza (R-CON-04)  (0.298s)
+PASS  CU33Test :: evento duplicado y fuera de orden: un solo efecto  (0.147s)
+PASS  CU33Test :: reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto  (0.317s)
+PASS  CU33TopeConcurrenteTest :: concurrencia: ocho devoluciones de Bs 18 con claves distintas sobre un cobro de Bs 18 devuelven Bs 18 una sola vez (R-TAR-11, por el caso de uso)  (0.343s)
+PASS  CU33TopeConcurrenteTest :: concurrencia: ocho INSERT directos de Bs 18 sobre un cobro de Bs 18, salteando la aplicacion: la base sola sostiene el tope (R-TAR-11)  (0.309s)
+TOTAL: 21 · PASS 21 · FAIL 0 · SKIP 0
+R1-01 caso de uso: exitos=1 filas=1 devuelto=18.00 cobrado=18.00
+R1-01 base sola: exitos=1 filas=1 devuelto=18.00 cobrado=18.00
+
+## R1-01 · con el ROL REAL svc_tarifas (base 5433 con sql/aplicar.sql de la rama, re-aplicado tras el arreglo)
+$ psql -f rol.sql
+\set VERBOSITY verbose
+BEGIN; SET LOCAL ROLE svc_tarifas;
+SELECT id FROM tarifas.devengo_comision LIMIT 1 FOR UPDATE;
+ROLLBACK;
+BEGIN; SET LOCAL ROLE svc_tarifas;
+SELECT pg_advisory_xact_lock(hashtextextended('tarifas.devolucion_comision|devengo|00000000-0000-4000-8000-0000000000d1', 0::bigint)) AS candado_app;
+INSERT INTO tarifas.devolucion_comision (devengo_id, autorizada_por, motivo, detalle, monto_devuelto, forma, estado, clave_idempotencia)
+VALUES ('00000000-0000-4000-8000-0000000000d1', gen_random_uuid(), 'RECLAMO_PROCEDENTE', 'x', 1.00, 'ABONO_BILLETERA', 'EJECUTADA', 'rol-1');
+ROLLBACK;
+--- salida ---
+BEGIN
+SET
+psql:/tmp/claude-0/rol.sql:4: ERROR:  42501: permission denied for table devengo_comision
+LOCATION:  aclcheck_error, aclchk.c:2812
+ROLLBACK
+BEGIN
+SET
+ candado_app 
+-------------
+ 
+(1 row)
+
+psql:/tmp/claude-0/rol.sql:12: ERROR:  P0001: R-TAR-11: devolución (1.00) excede lo cobrado (0.00)
+CONTEXT:  PL/pgSQL function fn_tar_validar_devolucion() line 11 at RAISE
+LOCATION:  exec_stmt_raise, pl_exec.c:3913
+ROLLBACK

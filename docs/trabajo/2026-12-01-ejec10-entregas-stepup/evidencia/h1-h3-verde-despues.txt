@@ -1,0 +1,68 @@
+$ ./gradlew :servicios:entregas:check :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:nucleo-financiero:check :servicios:nucleo-financiero:integrationTest   # corrida FINAL, tras el ultimo cambio de codigo
+test: tests=54 failures+errors=0
+webTest: tests=78 failures+errors=0
+integrationTest: tests=100 failures+errors=0
+testBarrido: tests=2 failures+errors=0
+jacocoTestCoverageVerification: OK · spotlessCheck: OK
+
+CU22LecturaDeEntregasTest > rls · INVALIDO · bandeja y estados juntos, estado desconocido, bandeja desconocida o cursor a medias: AP-CU22-15 PASSED
+CU22LecturaDeEntregasTest > rls · INVALIDO · una entrega que no existe: AP-CU22-16 PASSED
+CU22LecturaDeEntregasTest > rls · LIMITE · bandejas POR_AUTORIZAR y POR_EMITIR, cursor de a 2 sin solapes y orden determinista PASSED
+CU22LecturaDeEntregasTest > rls · CORRECTO · la entrega por id trae bolsa, neto, moneda, fondeo con quien fondeo, autorizacion y orden viva PASSED
+CU22StepUpTest > rls · LIMITE · la misma evidencia en una segunda entrega: AP-CU22-14 (un solo uso) PASSED
+CU22StepUpTest > rls · LIMITE · vencida hace un segundo: AP-CU22-14 (la evidencia no tiene el margen del token de acceso) PASSED
+CU22StepUpTest > rls · LIMITE · en convivencia, sin evidencia pasa; una evidencia presente e invalida se rechaza igual PASSED
+CU22StepUpTest > rls · INVALIDO · sin evidencia, pasada la convivencia: AP-CU22-13 y la entrega sigue PROGRAMADA PASSED
+CU22StepUpTest > rls · CORRECTO · autorizar con evidencia valida propia: AUTORIZADA y el jti consumido una vez PASSED
+CU22StepUpTest > rls · INVALIDO · firma ajena, de otro, de RETIRO, otra audiencia o sin MFA: AP-CU22-14 y nada cambia PASSED
+CU22StepUpTest > rls · LIMITE · si el acto revierte (validacion bloqueante), la evidencia NO se gasto y sirve despues PASSED
+CU28SeparacionYRetencionTest > rls · R2 · INVALIDO · entrega sin pozo fondeado: aunque el cliente diga saldoRetenido=true, AP-CU28-04 PASSED
+CU28SeparacionYRetencionTest > rls · R1 · LIMITE · la base respalda la regla: ejecutada_por = autorizada_por viola ck_entrega_segregacion PASSED
+CU28SeparacionYRetencionTest > rls · R2 · CORRECTO · pozo fondeado: la orden sale aunque el cliente mande saldoRetenido=false PASSED
+CU28SeparacionYRetencionTest > rls · B3 · INVALIDO · el historial es append-only para svc_entregas: UPDATE y DELETE rechazados PASSED
+CU28SeparacionYRetencionTest > rls · R1 · INVALIDO · quien autorizo la entrega no emite su orden: AP-CU22-04 y ninguna orden PASSED
+CU28SeparacionYRetencionTest > rls · B2 · LIMITE · reintento con la MISMA clave: misma orden, esNueva=false, una sola fila PASSED
+CU28SeparacionYRetencionTest > rls · B2/B4 · INVALIDO · segunda orden viva con otra clave: AP-CU28-09, mensaje legible, una sola orden PASSED
+CU28SeparacionYRetencionTest > rls · B3 · CORRECTO · fondear con faltante, completar y autorizar deja tres filas de historial con su autor PASSED
+CU28SeparacionYRetencionTest > rls · R1 · CORRECTO · otra persona emite la orden y queda como quien la ejecuto PASSED
+CU28StepUpTest > rls · LIMITE · reintento con la MISMA clave sin evidencia nueva: devuelve la orden, no pide otra firma PASSED
+CU28StepUpTest > rls · INVALIDO · quien autorizo no emite aunque traiga evidencia valida: AP-CU22-04 y la evidencia no se gasta PASSED
+CU28StepUpTest > rls · CORRECTO · emitir con evidencia de Tesoreria: orden y jti consumido como EMITIR_DESEMBOLSO PASSED
+CU28StepUpTest > rls · INVALIDO · emitir sin evidencia: AP-CU28-10 y ninguna orden; con una de otro: AP-CU28-11 PASSED
+FondeoSinObligacionesTest > LIMITE · el mensaje de AP-CU22-12 no invita a reintentar: dice que primero van las obligaciones PASSED
+FondeoSinObligacionesTest > INVALIDO · aportes caido sigue siendo AP-CU22-06 (reintentable) PASSED
+FondeoSinObligacionesTest > INVALIDO · periodo sin obligaciones: AP-CU22-12, no el «aportes no respondio» de AP-CU22-06 PASSED
+AdaptadoresDelPozoTest > RECAUDO · B1 · 422 AP-CU21-05 es una RESPUESTA («sin obligaciones»), no una caida: no es vacio PASSED
+AdaptadoresDelPozoTest > RECAUDO · B1 · LIMITE · otro 422 de aportes (AP-CU21-04) o un 422 ilegible siguen siendo vacio PASSED
+DesembolsosControllerWebTest$Emitir > CU-28 · B-20: la evidenciaMfa viaja entera al caso de uso, que la valida y la consume PASSED
+DesembolsosControllerWebTest$Emitir > CU-28 · 400: un identificador de entrega que no es un identificador PASSED
+DesembolsosControllerWebTest$Emitir > CU-28 · B2/B4: la segunda orden viva es 409 AP-CU28-09 con el esquema Error, en UTF-8 legible PASSED
+DesembolsosControllerWebTest$Emitir > CU-28 · R2: saldoRetenido=false del cliente no frena nada: el caso de uso ni lo recibe PASSED
+DesembolsosControllerWebTest$Emitir > CU-28 · la clave de la CABECERA es la que llega a la orden PASSED
+DesembolsosControllerWebTest$Emitir > CU-28 · R1: quien autorizo y quiere emitir recibe 422 AP-CU22-04 PASSED
+DesembolsosControllerWebTest$Emitir > CU-28 · 201 la primera vez, con la clave y el número de intentos PASSED
+DesembolsosControllerWebTest$Emitir > CU-28 · 400: una glosa más larga que el máximo del contrato PASSED
+DesembolsosControllerWebTest$Emitir > CU-28 · R2: sin saldoRetenido el pedido llega igual (2.3.0): ya no lo decide el cliente PASSED
+DesembolsosControllerWebTest$Emitir > CU-28 · 200 cuando el reintento devuelve la orden que ya existía PASSED
+DesembolsosControllerWebTest$Respuesta > F1.L2.M05 · un éxito anotado por una persona responde 410 y no acredita ni publica nada PASSED
+DesembolsosControllerWebTest$Respuesta > CU-28 · 400: una marca de tiempo que no es una marca de tiempo PASSED
+DesembolsosControllerWebTest$Respuesta > F1.L2.M05 · tampoco se anota un fallo a mano: la respuesta solo la trae el webhook firmado PASSED
+DesembolsosControllerWebTest$Respuesta > CU-28 · 400: sin `iniciado`, que el contrato exige PASSED
+EntregasControllerWebTest$Liquidar > F1.L2.M09 · 410 AP-CU22-10: la liquidacion con importes del pedido ya no existe y no llama al caso de uso PASSED
+EntregasControllerWebTest$Liquidar > F1.L2.M09 · 400: EFECTIVO_ORGANIZADOR ya no es un metodo del contrato (el organizador no es caja) PASSED
+EntregasControllerWebTest$Liquidar > 400: una fecha que no es una fecha PASSED
+EntregasControllerWebTest$Liquidar > 400: un metodo de desembolso que el contrato no enumera PASSED
+EntregasControllerWebTest$SegregacionDeFunciones > B-20 · un campo no declarado en el cuerpo de autorizar es 400 (lista blanca, regla 96.2.2) PASSED
+EntregasControllerWebTest$SegregacionDeFunciones > autorizar exige ENTREGA_AUTORIZAR, y ENTREGA_EJECUTAR no alcanza PASSED
+EntregasControllerWebTest$SegregacionDeFunciones > B-20 · con cuerpo {evidenciaMfa}, la evidencia viaja entera al caso de uso PASSED
+EntregasControllerWebTest$SegregacionDeFunciones > ejecutar exige ENTREGA_EJECUTAR, y ENTREGA_AUTORIZAR no alcanza PASSED
+EntregasControllerWebTest$SegregacionDeFunciones > F1.L2.M08 · con el permiso, ejecutar responde 410 AP-CU22-11: la entrega no se cierra con un monto libre PASSED
+EntregasControllerWebTest$SegregacionDeFunciones > B-20 · sin token, autorizar es 401 y no llega al caso de uso PASSED
+EntregasControllerWebTest$SegregacionDeFunciones > con el permiso correcto, autorizar responde 200 y dice quien autorizo PASSED
+LecturaDeEntregasWebTest > la bandeja pasa bandeja, cursor y limite; un filtro invalido es 422 AP-CU22-15; limite 0 es 400 PASSED
+LecturaDeEntregasWebTest > participante o permiso de otro modulo (BILLETERA_OPERAR): 403 PASSED
+LecturaDeEntregasWebTest > una entrega que no existe: 404 AP-CU22-16 con el esquema Error PASSED
+LecturaDeEntregasWebTest > sin token: 401 y no llega al caso de uso PASSED
+LecturaDeEntregasWebTest > ENTREGA_EJECUTAR lee: 200 con deducciones linea por linea, neto, moneda y quien fondeo; sin cuenta PASSED
+LecturaDeEntregasWebTest > ENTREGA_AUTORIZAR y AUDITORIA_LEER tambien leen; el permiso viaja al calculo de puedoAutorizar/Emitir PASSED
+BUILD SUCCESSFUL · EXIT 0

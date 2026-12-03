@@ -1,0 +1,50 @@
+# H8.S3 · regresion de los 5 servicios, EN SERIE, con --rerun
+$ for s in aportes tarifas garantia nucleo-financiero entregas; do TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:$s:test --rerun :servicios:$s:webTest --rerun :servicios:$s:integrationTest --rerun --continue; done
+=== aportes 01:38:34
+aportes exit=0 01:39:56
+=== tarifas 01:39:56
+tarifas exit=0 01:40:55
+=== garantia 01:40:55
+garantia exit=0 01:41:58
+=== nucleo-financiero 01:41:58
+nucleo-financiero exit=0 01:45:10
+=== entregas 01:45:11
+entregas exit=0 01:46:14
+FIN
+FROM-CACHE en los logs: 0
+
+## aportes
+66:BUILD SUCCESSFUL in 1m 21s
+TOTAL: 378 · PASS 378 · FAIL 0 · SKIP 0
+
+## tarifas
+66:BUILD SUCCESSFUL in 59s
+TOTAL: 206 · PASS 206 · FAIL 0 · SKIP 0
+
+## garantia
+66:BUILD SUCCESSFUL in 1m 2s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+
+## nucleo-financiero
+127:BUILD SUCCESSFUL in 3m 12s
+TOTAL: 733 · PASS 733 · FAIL 0 · SKIP 0
+
+## entregas
+66:BUILD SUCCESSFUL in 1m 3s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+
+## pruebas de B-39 dentro de la regresion
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza afirmar la pertenencia si grupos no contesta (AP-CU21-07): falla cerrado, no muestra nada (B-39)  (0.168s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza una obligacion que no existe con la misma respuesta que una ajena: vacio (B-39)  (0.153s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: las abiertas de la participacion propia, la que vence primero adelante, sin las pagadas ni las anuladas (B-39)  (0.226s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: con svc_aportes la persona ve SU obligacion con el saldo pendiente exacto (esperado + recargo - pagado), su moneda, vencimiento, estado y periodo (B-39)  (0.165s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza mostrar la obligacion de otra persona: vacio, la web contesta 404 sin confirmar que existe (B-39)  (0.168s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: el rol de las conexiones de esta prueba es svc_aportes, no el dueno de la base (B-39)  (0.076s)
+PASS  CU21ObligacionesDelParticipanteTest :: rls: paginacion por cursor (vencimiento, id): dos paginas de 2 y 1 sin repetir ni saltear (B-39)  (0.243s)
+PASS  CU21ObligacionesDelParticipanteTest :: rechaza listar las obligaciones de la participacion de otra persona: vacio, la web contesta 404 (B-39)  (0.198s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 404 sin cuerpo: la obligacion de otro usuario (u otro grupo) o una inexistente  (0.023s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 200: la pagina de abiertas con su cursor; el limite y el cursor llegan al caso de uso  (0.024s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 200: la obligacion propia con el saldo pendiente exacto, su moneda, vencimiento, estado y periodo; sin participanteId en la respuesta  (0.009s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 400: limite fuera de 1..60, o cursor incompleto, sin llegar al caso de uso  (0.029s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 404 sin cuerpo: la participacion de otro usuario  (0.006s)
+PASS  ObligacionesDelParticipanteWebTest :: B-39 · 401 sin token y 403 sin BILLETERA_VER, sin llegar al caso de uso  (0.01s)

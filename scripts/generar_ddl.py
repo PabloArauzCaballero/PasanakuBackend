@@ -78,6 +78,29 @@ COLUMNAS_AGREGADAS = {
     ("conciliacion", "moneda"),
     ("excepcion_conciliacion", "moneda"),
     ("extracto_bancario", "moneda"),
+    # 2026-12-01 · EJEC-7 (UX-P-02, cierra A-7 para cierres): la moneda del recaudo del dia
+    # (regla 91.1.2). NULL en los cierres de antes y en un dia sin recaudo; CU-51 la copia
+    # del recaudo que informa aportes en todo cierre nuevo. No se supone BOB.
+    ("cierre_diario", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10): la moneda del mes liquidado (regla 91.1.2). NULL en las
+    # liquidaciones de antes y en un mes sin movimientos; CU-35 guarda la UNICA moneda del
+    # consolidado y rechaza el mes que trae mas de una (AP-CU35-06). No se supone BOB.
+    ("liquidacion_ingresos", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10, cumplimiento): el limite de monto del sandbox regulado
+    # (regla 91.1.2). NULL hasta que cumplimiento la cargue con procedencia: es dato del
+    # catalogo regulatorio (regla 97.5.4, DECISION_REQUIRED); no se siembra ni se supone BOB.
+    ("entorno_prueba_regulado", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10, A-7): la moneda del monto reclamado. CU-52 la guarda si llega
+    # con el monto; NULL en los reclamos de antes y en un monto declarado sin moneda.
+    ("reclamo_cliente", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10): la moneda de monto_total. CU-43 la escribe con la de lo que
+    # suma (registro_operacion_relevante.monto_equivalente_usd: USD); NULL en los de antes.
+    ("reporte_regulatorio", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10, organizador): la moneda de limite_monto_administrado.
+    # NULL hasta que una evaluacion (CU-92) la declare junto al limite del
+    # nivel: el limite inicial de CU-90 es un parametro sin moneda con procedencia (regla 97.5.4,
+    # DECISION_REQUIRED); no se siembra ni se supone BOB.
+    ("organizador", "moneda"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),
@@ -87,6 +110,42 @@ COLUMNAS_AGREGADAS = {
     # 2026-11-21 · F3.L2.M01: quien abrio la incidencia, PERSONA o SISTEMA. NULL solo en las
     # filas de antes (todas de persona); R-DES-06 exige autor salvo que la abra el sistema.
     ("incidencia_entrega", "origen"),
+    # 2026-12-02 · EJEC10 (B-20): quien fondeo el pozo de la entrega. NULL en las filas de antes y cuando
+    # fondea el sistema (entrega automatica); la lectura de la entrega lo muestra como «quien fondeo».
+    ("fondeo_entrega", "fondeada_por"),
+    # 2026-12-02 · EJEC10 (R10-01): el usuario del titular del turno segun grupos (pacto turnos-asignados v2).
+    # NULL mientras grupos no lo publique: sin el, la orden de desembolso se rechaza (R-DES-02, falla cerrado).
+    ("turno_del_grupo", "titular_usuario_id"),
+    # 2026-12-02 · EJEC10 (R10-14): la referencia del resultado del verificador de titularidad. NULL en las filas de
+    # antes: toda VERIFICADA sin ella era autodeclarada y la correccion R10-14 la devuelve a PENDIENTE.
+    ("cuenta_bancaria_beneficiario", "verificacion_ref"),
+    # 2026-12-02 · EJEC10 (R10-18): quien anulo una orden RETENIDA, cuando y por que (cuatro ojos: no quien la
+    # emitio). NULL en todas las filas de antes: ninguna orden se anulaba.
+    ("orden_desembolso", "anulada_por"),
+    ("orden_desembolso", "anulada_en"),
+    ("orden_desembolso", "motivo_anulacion"),
+    # 2026-12-02 · EJEC10 (R10-23): la referencia con que el proveedor CONFIRMO la cancelacion de una orden que le habia
+    # llegado. Sin ella la base no deja pasar a CANCELADA una orden con intento abierto (nunca dos pagos).
+    ("orden_desembolso", "cancelacion_proveedor_ref"),
+    # 2026-12-02 · EJEC10 (R10-27, P-25b): la decision RECHAZADA que una revision vuelve a decidir. NULL en todas las filas
+    # de antes (decisiones de primera mano) y en toda decision de primera mano.
+    ("verificacion_cuenta_destino", "revisa_a_id"),
+    # 2026-12-02 · B-27 (EJEC-6): la estructura de control declarada no se borra (R-AUD-08, Ley 393, 10 anios):
+    # re-declarar marca las filas anteriores como sustituidas. NULL = vigente; las filas de antes nacen vigentes.
+    ("beneficiario_final", "sustituido_en"),
+    # 2026-12-01 · B-02 (EJEC1): la clave de idempotencia de las tablas de dinero que no la tenian
+    # (regla 91.1.4). NULL solo en las filas de antes y en las semillas de dev/volumen; los escritores
+    # actuales la escriben (CU-33, IngresoAlFondo, CU-29) y R-TAR-18, R-GAR-14/15 y R-DES-09 la hacen unica
+    # (era R-DES-07 en EJEC1; renumerado al integrar con EJEC10, que ya usaba R-DES-07 para otra regla).
+    ("devolucion_comision", "clave_idempotencia"),
+    ("movimiento_fondo", "clave_idempotencia"),
+    ("abono_recuperacion", "clave_idempotencia"),
+    ("deduccion_entrega", "clave_idempotencia"),
+    # 2026-12-02 · R8-21 (EJEC8): la marca de la reconciliacion de cuotas de grupos. Cuantos cupos ocupados tenian
+    # su cuota en aportes la ultima vez que se confirmo, y cuando. NULL = sin confirmar (toda fila de antes): la
+    # reconciliacion solo pregunta por esos o por los que cambiaron de cupos, no por todo ABIERTO cada hora.
+    ("periodo", "cuotas_confirmadas"),
+    ("periodo", "cuotas_confirmadas_en"),
 }
 COMENTARIO_AGREGADA = {}
 
@@ -720,6 +779,7 @@ def generar():
     escribir_columnas_agregadas(agregadas)
     escribir_convergencia(opcionales)
     escribir_correccion_gu17()
+    escribir_correccion_r1014()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -906,6 +966,59 @@ BEGIN
 END $desarrollo$;
 """
 
+# B-08 · DELETE por tabla, con dueño y motivo. Por defecto un svc_* NO borra (SELECT/INSERT/UPDATE de
+# arriba): el DELETE se da tabla por tabla y solo cuando la fila no es un registro que haya que conservar.
+#   - cola técnica o tabla de enlace sin datos propios -> entra acá;
+#   - append-only, auditoría (regla 91.1.3), documento con plazo de conservación (R-AUD-08) o historia que explica
+#     una decisión (puntaje) -> NUNCA: se rediseña con vigencia o contra-asiento. El generador aborta si una tabla
+#     de acá está en APPEND_ONLY o en NO_BORRABLES.
+# identidad.borrador_onboarding ya recibe su DELETE junto a su DDL (escribir_infra_borradores).
+#
+# NO_BORRABLES: lo que NUNCA entra en BORRABLES aunque no sea append-only, porque hay que conservarlo o porque su
+# borrado destruye una explicación (R9-03). El guardia lo verifica junto con APPEND_ONLY. Cada una con su motivo
+# (docs/trabajo/2026-12-01-ejec9-grant-delete/REPORTE.md).
+NO_BORRABLES = {
+    "beneficiario_final": "declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); se rediseña con vigencia",
+    "declaracion_pep": "declaración de debida diligencia: R-AUD-08",
+    "factor_mfa": "factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)",
+    "puntaje_reputacion": "R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro",
+}
+BORRABLES = {
+    # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
+    "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
+                   "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
+    "rol_permiso": ("identidad", "RolesPersonalizadosRepositorio.quitarPermisos (CU-135)",
+                    "tabla de enlace sin datos propios: los permisos quitados quedan en el evento de bitácora de "
+                    "CU-135 (EventosDeRoles.detalleDeEdicion, por outbox) y, con cuatro ojos, en la solicitud"),
+}
+
+
+def _grants_de_borrado():
+    """GRANT DELETE de BORRABLES. Aborta si una tabla es append-only o no está en el modelo."""
+    L = ["-- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:",
+         "--   el generador lo verifica. RLS sigue mandando donde la tabla la tiene."]
+    for tabla in sorted(NO_BORRABLES):
+        if tabla not in TABLA_ESQUEMA:
+            raise SystemExit(f"NO_BORRABLES: {tabla} no existe en el modelo")
+    # Explícito y no solo «por omisión»: una base que alguna vez recibió el DELETE lo pierde al reaplicar.
+    L.append("-- NO_BORRABLES: el DELETE se revoca de forma explícita (converge una base que lo tuvo).")
+    for tabla, motivo in sorted(NO_BORRABLES.items()):
+        e = TABLA_ESQUEMA[tabla]
+        L.append(f"REVOKE DELETE ON {e}.{tabla} FROM {rol_de(e)};  -- {motivo}")
+    for tabla, (esquema, quien, motivo) in sorted(BORRABLES.items()):
+        if tabla in APPEND_ONLY:
+            raise SystemExit(f"BORRABLES: {tabla} es append-only (regla 91.1.3): no se le da DELETE")
+        if tabla in NO_BORRABLES:
+            raise SystemExit(f"BORRABLES: {tabla} no se borra nunca ({NO_BORRABLES[tabla]})")
+        if TABLA_ESQUEMA.get(tabla) != esquema:
+            raise SystemExit(f"BORRABLES: {esquema}.{tabla} no existe en el modelo "
+                             f"(esquema real: {TABLA_ESQUEMA.get(tabla)})")
+        L.append(f"-- {quien}: {motivo}.")
+        L.append(f"GRANT DELETE ON {esquema}.{tabla} TO {rol_de(esquema)};")
+    L.append("")
+    return L
+
+
 def escribir_permisos_finales():
     """GRANT sobre las tablas YA creadas.
 
@@ -949,6 +1062,7 @@ def escribir_permisos_finales():
         else:
             L.append(f"REVOKE UPDATE, DELETE ON {e}.{tabla} FROM {rol_de(e)};")
     L.append("")
+    L += _grants_de_borrado()
     L.append("-- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero")
     L.append("--   la escritura en caliente la tiene solo el servicio dueño del ciclo")
     L.append("--   administrativo. El resto de svc_* no puede cambiar un parametro.")
@@ -1213,6 +1327,97 @@ def escribir_correccion_gu17():
     (d / "correccion_gu17_fecha_ficticia.sql").write_text("\n".join(L), encoding="utf-8")
 
 
+def escribir_correccion_r1014():
+    """R10-14 (REV-10, EJEC10): las cuentas destino VERIFICADA sin referencia de verificador vuelven a PENDIENTE, y
+    (R10-18) las ordenes de desembolso en vuelo hacia una cuenta que ya no esta apta quedan RETENIDA.
+
+    Hasta el arreglo de R10-02, CU-18 dejaba que el PROPIO titular marcara su cuenta VERIFICADA con cualquier texto, y
+    nunca existio un verificador: toda VERIFICADA sin `verificacion_ref` es autodeclarada. Idempotente sin corte: una
+    vez corrida no queda ninguna (el CHECK ck_cuenta_benef_verificada_ref impide que aparezcan nuevas), asi que la
+    segunda corrida toca 0 filas. Cada fila corregida deja su rastro en comun.bitacora_evento (motivo y fecha).
+    """
+    L = ["-- R10-14 · cuentas destino autodeclaradas (VERIFICADA sin referencia de verificador) vuelven a PENDIENTE.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "--",
+         "-- No hay migraciones versionadas (docs/operacion/schema-changes.md): correccion con nombre explicito e",
+         "-- idempotente. Nunca existio un verificador de titularidad, asi que TODA cuenta VERIFICADA sin",
+         "-- verificacion_ref la marco su propio titular (CU-18 antes de R10-02). Segunda corrida: 0 filas.",
+         "-- Rastro: una fila por cuenta en comun.bitacora_evento (CAMBIO_ESTADO, origen MIGRACION, motivo, fecha).",
+         "--",
+         "-- REVERSA: no se restituye VERIFICADA a mano. La cuenta vuelve a VERIFICADA solo con el resultado del",
+         "-- verificador (P-25); los valores anteriores quedan en bitacora_evento.valor_anterior.",
+         "",
+         "SET CONSTRAINTS ALL IMMEDIATE;",
+         "WITH corregidas AS (",
+         "  UPDATE entregas.cuenta_bancaria_beneficiario c",
+         "     SET estado_verificacion = 'PENDIENTE', verificada_en = NULL",
+         "   WHERE c.estado_verificacion = 'VERIFICADA' AND c.verificacion_ref IS NULL",
+         "  RETURNING c.id, c.metodo_verificacion",
+         ")",
+         "INSERT INTO comun.bitacora_evento",
+         "    (entidad, entidad_id, accion, origen, correlation_id, valor_anterior, valor_nuevo, campos_modificados,",
+         "     motivo, fecha_hora)",
+         "SELECT 'cuenta_bancaria_beneficiario', k.id, 'CAMBIO_ESTADO', 'MIGRACION', gen_random_uuid(),",
+         "       jsonb_build_object('estado_verificacion', 'VERIFICADA', 'metodo_verificacion', k.metodo_verificacion),",
+         "       jsonb_build_object('estado_verificacion', 'PENDIENTE'),",
+         "       'estado_verificacion,verificada_en',",
+         "       'R10-14: verificacion autodeclarada por el titular, sin resultado de verificador; vuelve a PENDIENTE',",
+         "       now()",
+         "  FROM corregidas k;",
+         "",
+         "-- R10-18 · las ordenes de desembolso VIVAS (CREADA, ENVIADA_A_PROVEEDOR, EN_PROCESO) hacia una cuenta que ya",
+         "-- no esta VERIFICADA con referencia del verificador quedan RETENIDA: ni se acreditan ni se reintentan (el",
+         "-- trigger de R-DES-02 tambien lo impide). Por orden: una fila de rastro en comun.bitacora_evento y una",
+         "-- incidencia del sistema para que una persona la resuelva (anulacion con cuatro ojos o recupero). El conteo",
+         "-- sale por NOTICE. Segunda corrida: 0 (ya no quedan vivas hacia esas cuentas).",
+         "-- REVERSA: no se reactiva a mano; se anula (POST /desembolsos/{ordenId}/anulacion) y se emite otra orden",
+         "-- hacia una cuenta apta.",
+         "DO $r1018$",
+         "DECLARE v_retenidas INT;",
+         "BEGIN",
+         "  WITH afectadas AS (",
+         "    SELECT o.id, o.entrega_id, o.estado AS anterior",
+         "      FROM entregas.orden_desembolso o",
+         "      JOIN entregas.cuenta_bancaria_beneficiario c ON c.id = o.cuenta_destino_id",
+         "     WHERE o.estado IN ('CREADA', 'ENVIADA_A_PROVEEDOR', 'EN_PROCESO')",
+         "       AND (c.estado_verificacion IS DISTINCT FROM 'VERIFICADA' OR c.verificacion_ref IS NULL)",
+         "       FOR UPDATE OF o",
+         "  ), retenidas AS (",
+         "    UPDATE entregas.orden_desembolso o SET estado = 'RETENIDA'",
+         "      FROM afectadas a WHERE o.id = a.id",
+         "    RETURNING o.id",
+         "  ), rastro AS (",
+         "    INSERT INTO comun.bitacora_evento",
+         "        (entidad, entidad_id, accion, origen, correlation_id, valor_anterior, valor_nuevo, campos_modificados,",
+         "         motivo, fecha_hora)",
+         "    SELECT 'orden_desembolso', a.id, 'CAMBIO_ESTADO', 'MIGRACION', gen_random_uuid(),",
+         "           jsonb_build_object('estado', a.anterior), jsonb_build_object('estado', 'RETENIDA'), 'estado',",
+         "           'R10-18: orden en vuelo hacia una cuenta destino que ya no esta verificada; queda RETENIDA', now()",
+         "      FROM afectadas a JOIN retenidas r ON r.id = a.id",
+         "    RETURNING 1",
+         "  ), incidencias AS (",
+         "    -- SLA SINTETICO (24 h): el mismo valor que aportaya.incidencia-cuenta-destino.sla; lo fija operaciones.",
+         "    INSERT INTO entregas.incidencia_entrega",
+         "        (entrega_id, tipo, severidad, descripcion, reportada_por, origen, estado, sla_horas, fecha_limite_sla,",
+         "         evidencias, abierta_en)",
+         "    SELECT a.entrega_id, 'CUENTA_DESTINO_NO_VERIFICADA', 'ALTA',",
+         "           'R10-18: la orden de desembolso ' || a.id || ' quedo RETENIDA porque su cuenta destino ya no esta'",
+         "           || ' verificada. Anularla (cuatro ojos) y emitir otra hacia una cuenta apta.',",
+         "           NULL, 'SISTEMA', 'ABIERTA', 24, now() + interval '24 hours',",
+         "           jsonb_build_array(jsonb_build_object('ordenId', a.id)), now()",
+         "      FROM afectadas a JOIN retenidas r ON r.id = a.id",
+         "    RETURNING 1",
+         "  )",
+         "  SELECT count(*) INTO v_retenidas FROM retenidas;",
+         "  RAISE NOTICE 'R10-18: ordenes de desembolso en vuelo retenidas: %', v_retenidas;",
+         "END $r1018$;",
+         "SET CONSTRAINTS ALL DEFERRED;",
+         ""]
+    d = OUT / "15_infra"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "correccion_r1014_cuentas_autodeclaradas.sql").write_text("\n".join(L), encoding="utf-8")
+
+
 def escribir_convergencia(opcionales):
     """Pone al dia la nulabilidad de una base que YA existe.
 
@@ -1361,6 +1566,8 @@ def escribir_orquestador(mods):
           "\\ir 15_infra/nulabilidad.sql"]
     L += ["", "-- 2c') GU-17: operadores con la fecha ficticia pasan a «sin dato» (una sola vez, acotado por corte).",
           "\\ir 15_infra/correccion_gu17_fecha_ficticia.sql"]
+    L += ["", "-- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).",
+          "\\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql"]
     L += ["", "-- 2d) Borradores de onboarding incompleto.",
           "\\ir 15_infra/borradores.sql"]
     L += ["", "-- 3) Claves foráneas (después de todas las tablas)"]

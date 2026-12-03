@@ -24,6 +24,7 @@
         "valoracion": {
           "cuotas": "4.444444",
           "valorCuota": "4.444444",
+          "moneda": "BOB",
           "fechaValor": "2026-01-15",
           "antiguedadDias": 1,
           "desactualizado": true,
@@ -92,6 +93,7 @@
         "valoracion": {
           "cuotas": "0.000000",
           "valorCuota": "0.000000",
+          "moneda": "BOB",
           "fechaValor": "2026-01-15",
           "antiguedadDias": 0,
           "desactualizado": false,
@@ -160,6 +162,7 @@
         "valoracion": {
           "cuotas": "4.444444",
           "valorCuota": "4.444444",
+          "moneda": "BOB",
           "fechaValor": "2026-01-15",
           "antiguedadDias": 1,
           "desactualizado": true,

@@ -1,0 +1,5 @@
+# HEAD aa28ff21b
+$ python3 scripts/generar_postman.py && git diff --exit-code -- postman/
+exit=0
+$ python3 scripts/generar_catalogo_operaciones.py > /dev/null && git diff --exit-code --stat -- <3 catalogos>
+exit=0

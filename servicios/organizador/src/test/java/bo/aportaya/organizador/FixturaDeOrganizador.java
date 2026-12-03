@@ -127,6 +127,11 @@ class FixturaDeOrganizador {
                 "UPDATE organizador.organizador SET grupos_activos = ? WHERE id = ?", (short) cuantos, organizadorId);
     }
 
+    /** Con la moneda del limite ya declarada por una evaluacion anterior (CU-92, contrato 1.1.0). */
+    void conMoneda(UUID organizadorId, String moneda) {
+        dsl.execute("UPDATE organizador.organizador SET moneda = ? WHERE id = ?", moneda, organizadorId);
+    }
+
     /** Una capacitacion aprobada y vigente: sin ella no se habilita. */
     UUID capacitacion(UUID organizadorId, boolean aprobada, boolean vigente) {
         UUID id = UUID.randomUUID();

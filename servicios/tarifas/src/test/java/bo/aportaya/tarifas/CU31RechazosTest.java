@@ -219,6 +219,25 @@ class CU31RechazosTest extends BaseDeTarifas {
     }
 
     @Test
+    @DisplayName("rechaza por R-TAR-19: un segundo cargo COBRADO del mismo devengo, aunque se saltee el caso de uso")
+    void rechazaRTAR19() {
+        // EJ1-N1: CU-31 serializa los cobros con un candado de la aplicacion; la base tiene que sostener la invariante
+        // sola (regla 91.2). Un FALLIDO mas no molesta: solo se prohibe el segundo cobro.
+        Caso c = caso();
+        UUID devengoId = devengar(c, "cot-r19-" + UUID.randomUUID(), "dev-r19-" + UUID.randomUUID());
+        String insertar =
+                """
+                INSERT INTO tarifas.cargo_comision
+                    (id, devengo_id, forma_cobro, monto_cobrado, moneda, estado, intentos, cobrado_en)
+                VALUES (gen_random_uuid(), '%s', 'DEBITO_DE_BILLETERA', 18.00, 'BOB', '%s', 1, now())
+                """;
+        dsl.execute(insertar.formatted(devengoId, "COBRADO"));
+        dsl.execute(insertar.formatted(devengoId, "FALLIDO"));
+
+        assertThat(rechazaLaBase(insertar.formatted(devengoId, "COBRADO"))).contains("uq_cargo_comision_cobrado");
+    }
+
+    @Test
     @DisplayName("rechaza por R-TAR-11")
     void rechazaRTAR11() {
         // No se devuelve mas de lo cobrado, y lo impide la BASE
@@ -232,9 +251,9 @@ class CU31RechazosTest extends BaseDeTarifas {
                         """
                         INSERT INTO tarifas.devolucion_comision
                             (id, devengo_id, autorizada_por, motivo, detalle, monto_devuelto, forma,
-                             estado, solicitada_en, ejecutada_en)
+                             estado, solicitada_en, ejecutada_en, clave_idempotencia)
                         VALUES (gen_random_uuid(), '%s', '%s', 'ERROR_DE_TARIFA', 'de mas', 25.00,
-                                'ABONO_BILLETERA', 'EJECUTADA', now(), now())
+                                'ABONO_BILLETERA', 'EJECUTADA', now(), now(), 'rechazo-' || gen_random_uuid())
                         """
                                 .formatted(devengoId, c.usuario())))
                 .contains("R-TAR-11");

@@ -1,0 +1,29 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU51*" --tests "*CU14ReversosTest"   (Testcontainers postgres:16)
+BUILD SUCCESSFUL in 25s
+CU14ReversosTest: tests=4 failures=0 errors=0 skipped=0
+   PASS · Dados reversos en estado SOLICITADO y EJECUTADO · Cuando Auditoría lista los reversos filtrando por EJECUTADO · Entonces solo recibe los ejecutados, con el monto y quien lo autorizó
+   PASS · rechaza un estado que el contrato no conoce con AP-CU14-04 en vez de devolver una lista vacia
+   PASS · Dado un reverso de una transaccion en USD · Cuando Auditoría lista los reversos · Entonces el monto viaja con moneda USD, la de la transacción original del mayor
+   PASS · rechaza un cursor a medias en el listado de reversos con AP-CU14-04
+CU51CierreDesdeContabilidadTest: tests=9 failures=0 errors=0 skipped=0
+   PASS · Dado un día sin conciliación de custodia · Cuando Contabilidad lo cierra · Entonces el cierre queda NO cuadrado: lo que no se verificó no cuadra
+   PASS · cuadre: con excepciones abiertas segun aportes el dia cierra NO cuadrado aunque la custodia cuadre
+   PASS · cuadre: un dia sin pagos cierra con totales en cero y sin suponer moneda
+   PASS · rechaza con AP-CU51-07 un dia con recaudo en dos monedas: el cierre no las suma
+   PASS · rechaza cerrar el dia de hoy con AP-CU51-06 sin preguntarle nada a aportes
+   PASS · Dado un día terminado con la custodia cuadrada y aportes que informa Bs 1.000 recaudados sin excepciones · Cuando Contabilidad lo cierra desde el backoffice · Entonces el cierre queda cuadrado con los totales de aportes, no con cifras del cliente
+   PASS · rechaza con AP-CU51-08 cuando aportes no informa el recaudo, y no escribe ningun cierre
+   PASS · Dado un día cuyo recaudo informado por aportes es en USD · Cuando Contabilidad lo cierra · Entonces el cierre guarda USD, la moneda del dueño del dato, no un BOB supuesto
+   PASS · reintento: cerrar dos veces el mismo dia devuelve el mismo cierre y escribe una sola fila
+CU51CierresTest: tests=3 failures=0 errors=0 skipped=0
+   PASS · Dados dos días cerrados · Cuando Contabilidad lista los cierres diarios · Entonces los recibe del más reciente al más antiguo con sus totales
+   PASS · rechaza un cursor a medias en el listado de cierres con AP-CU51-05
+   PASS · Dado un día cerrado con recaudo en USD y otro sin recaudo · Cuando Contabilidad lista los cierres · Entonces el primero trae moneda USD y el segundo moneda vacía, nunca BOB supuesto
+CU51RechazosTest: tests=4 failures=0 errors=0 skipped=0
+   PASS · invalido EJEC-7: un cierre con importes y sin moneda no se puede ni construir (regla 91.1.2)
+   PASS · rechaza por R-AUD-05
+   PASS · rechaza por R-AUD-07
+   PASS · rechaza por R-BIL-12
+CU51SelloEncadenadoTest: tests=2 failures=0 errors=0 skipped=0
+CU51Test: tests=9 failures=0 errors=0 skipped=0
+TOTAL tests=31 fallidos=0

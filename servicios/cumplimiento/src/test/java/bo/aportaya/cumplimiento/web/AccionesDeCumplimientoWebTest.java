@@ -1,9 +1,11 @@
 package bo.aportaya.cumplimiento.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -20,6 +22,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes;
 import bo.aportaya.cumplimiento.aplicacion.CU43RemitirReportes.SalidaReporte;
 import bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
+import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.EntradaPrueba;
 import bo.aportaya.cumplimiento.aplicacion.CU56EjecutarPruebaDeContinuidad.SalidaPrueba;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejasLft;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -29,6 +32,7 @@ import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -189,6 +193,47 @@ class AccionesDeCumplimientoWebTest {
                         "RESPONSABLE_RIESGOS")
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.resultado").value("PARCIAL"));
+    }
+
+    @Test
+    @DisplayName("201: la moneda opcional de la perdida llega al caso de uso; sin ella llega null (contrato 1.1.0)")
+    void laMonedaDeLaPerdidaLlega() throws Exception {
+        when(acciones.registrarPrueba(any(), any()))
+                .thenReturn(new Resultado<>(new SalidaPrueba(ID, 45, 10, "EXITOSA", null), true));
+        String cuerpo =
+                """
+                {"planContinuidadId":"%s","tipo":"CONMUTACION_REAL","fecha":"2026-07-01","ejecutadaPor":"%s",
+                 "rtoObtenido":45,"rpoObtenido":10,"impactoEnClientes":true,"perdidaCuantificada":"1250.00"%s}""";
+
+        pedir(
+                        "/cumplimiento/continuidad/pruebas",
+                        cuerpo.formatted(ID, ID, ",\"moneda\":\"USD\""),
+                        "RESPONSABLE_RIESGOS")
+                .andExpect(status().isCreated());
+        pedir("/cumplimiento/continuidad/pruebas", cuerpo.formatted(ID, ID, ""), "RESPONSABLE_RIESGOS")
+                .andExpect(status().isCreated());
+
+        var capturada = ArgumentCaptor.forClass(EntradaPrueba.class);
+        verify(acciones, times(2)).registrarPrueba(capturada.capture(), any());
+        assertThat(capturada.getAllValues()).extracting(EntradaPrueba::moneda).containsExactly("USD", null);
+        assertThat(capturada.getAllValues())
+                .extracting(EntradaPrueba::perdidaCuantificada)
+                .containsOnly("1250.00");
+    }
+
+    @Test
+    @DisplayName("400: una moneda fuera de BOB/USD la corta el contrato antes del caso de uso")
+    void monedaFueraDelContrato() throws Exception {
+        pedir(
+                        "/cumplimiento/continuidad/pruebas",
+                        """
+                        {"planContinuidadId":"%s","tipo":"PARCIAL","fecha":"2026-07-01","ejecutadaPor":"%s",
+                         "rtoObtenido":95,"rpoObtenido":10,"impactoEnClientes":true,"perdidaCuantificada":"1.00",
+                         "moneda":"EUR"}"""
+                                .formatted(ID, ID),
+                        "RESPONSABLE_RIESGOS")
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(acciones);
     }
 
     @Test

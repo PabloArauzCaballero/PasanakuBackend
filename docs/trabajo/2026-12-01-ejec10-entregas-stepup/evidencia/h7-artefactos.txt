@@ -1,0 +1,12 @@
+$ ./gradlew generarClienteAngular/Dart (entregas, nucleo-financiero)
+Successfully generated code to /home/user/PasanakuBackend/clientes/angular/nucleo-financiero
+Successfully generated code to /home/user/PasanakuBackend/clientes/angular/entregas
+Successfully generated code to /home/user/PasanakuBackend/clientes/dart/nucleo-financiero
+Successfully generated code to /home/user/PasanakuBackend/clientes/dart/entregas
+EXIT 0
+postman+catalogo corrida1 EXIT 0
+segunda corrida: SEGUNDA CORRIDA IDENTICA
+Generado: /home/user/PasanakuBackend/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+@aportaya/simulado:build: ejemplos: 1 creados · 0 reescritos por retiro (410) · 400 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+ Tasks:    4 successful, 4 total
+backoffice typecheck EXIT 0

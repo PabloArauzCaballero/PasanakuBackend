@@ -110,7 +110,8 @@ public class CreacionRepositorio {
                 .set(GRUPO.FECHA_FIN_ESTIMADA, datos.fechaDeInicio().plusMonths(datos.cupos()))
                 .set(GRUPO.ESTADO, "BORRADOR")
                 .set(GRUPO.TIPO_CONFORMACION, "MANUAL_POR_INVITACION")
-                .set(GRUPO.MODALIDAD_TURNOS, "SORTEO_ALEATORIO")
+                // ADR-059: el orden de cobro sale de la calificacion al iniciar (CU-137); el sorteo se retiro.
+                .set(GRUPO.MODALIDAD_TURNOS, "POR_REPUTACION")
                 .set(GRUPO.VISIBILIDAD, "PRIVADO")
                 .set(GRUPO.ORGANIZADOR_ID, organizador.orElse(null))
                 .set(GRUPO.ES_AUTOGESTIONADO, organizador.isEmpty())
@@ -125,12 +126,11 @@ public class CreacionRepositorio {
                 .fetchOne(GRUPO.ID);
     }
 
-    public void configurar(DSLContext dsl, UUID grupoId, boolean permitePermuta) {
+    public void configurar(DSLContext dsl, UUID grupoId) {
         dsl.insertInto(CONFIGURACION_GRUPO)
                 .set(CONFIGURACION_GRUPO.GRUPO_ID, grupoId)
                 .set(CONFIGURACION_GRUPO.PERMITE_CUPOS_MULTIPLES, false)
                 .set(CONFIGURACION_GRUPO.MAX_CUPOS_POR_PERSONA, (short) 1)
-                .set(CONFIGURACION_GRUPO.PERMITE_PERMUTA_TURNOS, permitePermuta)
                 .set(CONFIGURACION_GRUPO.REQUIERE_AVALISTA, false)
                 .set(CONFIGURACION_GRUPO.PERMITE_INGRESO_TARDIO, false)
                 .set(CONFIGURACION_GRUPO.HORA_LIMITE_PAGO, java.time.LocalTime.of(23, 59))

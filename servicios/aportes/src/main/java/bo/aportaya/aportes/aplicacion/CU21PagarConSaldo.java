@@ -57,6 +57,18 @@ public class CU21PagarConSaldo {
             Optional<Dinero> montoDeclarado,
             boolean periodoAbierto,
             ContextoSesion ctx) {
+        return pagarConSaldo(claveIdempotencia, obligacionId, montoDeclarado, periodoAbierto, Optional.empty(), ctx);
+    }
+
+    /** Con el rotulo del periodo que dijo grupos (B-58): viaja tal cual al aviso del cobro. */
+    @Transactional
+    public CU21CobrarAporte.SalidaCobro pagarConSaldo(
+            String claveIdempotencia,
+            UUID obligacionId,
+            Optional<Dinero> montoDeclarado,
+            boolean periodoAbierto,
+            Optional<HechosDeGrupos.Rotulo> rotulo,
+            ContextoSesion ctx) {
         Lectura lectura = datos.conContexto(ctx, dsl -> {
             var pendienteLeido = obligaciones
                     .ver(dsl, obligacionId)
@@ -84,7 +96,8 @@ public class CU21PagarConSaldo {
                         referenciaDelCobro(lectura, claveIdempotencia, obligacionId),
                         Optional.empty(),
                         false,
-                        periodoAbierto),
+                        periodoAbierto,
+                        rotulo),
                 ctx);
     }
 

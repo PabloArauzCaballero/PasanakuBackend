@@ -132,7 +132,8 @@ abstract class BaseDeBilletera {
                 Reloj.delSistema(),
                 puente,
                 proveedorDeRetiro,
-                metricas);
+                metricas,
+                new StepUpYaConfirmado());
         reconciliacionCU =
                 new bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros(proveedorDeRetiro, retiroCU);
         transferenciaCU = new CU12TransferirSaldo(
@@ -152,7 +153,15 @@ abstract class BaseDeBilletera {
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
                 new bo.aportaya.nucleofinanciero.aplicacion.CargoDelReverso(
-                        new ReversoRepositorio(), new Outbox("nucleo_financiero")));
+                        new ReversoRepositorio(), new Outbox("nucleo_financiero")),
+                // B-47: el contra-asiento del reverso lo escribe CU-24 en la misma transaccion.
+                new bo.aportaya.nucleofinanciero.aplicacion.ContraAsientoDelReverso(
+                        new ReversoRepositorio(),
+                        new bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento(
+                                new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio(),
+                                new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio(),
+                                new Outbox("nucleo_financiero"),
+                                Reloj.delSistema())));
         conciliaciones = new ConciliacionRepositorio();
         extractoCU = new CU15EmitirExtracto(
                 new Datos(dsl),
@@ -200,6 +209,12 @@ abstract class BaseDeBilletera {
         }
         var contenedor = BaseDePrueba.contenedor();
         return new DriverManagerDataSource(contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+    }
+
+    /** Una sesion de OPERADOR (rol BACKOFFICE): la unica que aprueba o rechaza un retiro (H10). */
+    protected ContextoSesion operadorDe(UUID usuarioId) {
+        return ContextoSesion.de(
+                usuarioId, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     protected ContextoSesion contextoDe(UUID usuarioId) {

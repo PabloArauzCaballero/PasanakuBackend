@@ -1,0 +1,7 @@
+## H10 ROJO (fb433aa1: nucleo sin chequeo del actor en el servicio)
+tests="9" skipped="0" failures="1" errors="0"
+  FAIL org.opentest4j.AssertionFailedError:  expected: "AP-CU11-17"  but was: "AP-CU11-01" | rls · INVALIDO · H10: un PARTICIPANTE con evidencia ADMIN v2 valida no aprueba ni rechaza: AP-CU11-17
+## H10 VERDE · suites de nucleo (test 111 · webTest · integrationTest 528) BUILD SUCCESSFUL; dirigidas:
+name="POST /billetera/retiros/{ordenId}/aprobacion" tests="8" skipped="0" failures="0" errors="0"
+name="bo.aportaya.nucleofinanciero.CU11AprobacionStepUpTest" tests="9" skipped="0" failures="0" errors="0"
+## Pruebas heredadas corregidas (TEST_BUG): CU11AprobacionTest y CU11AprobacionConcurrenciaTest aprobaban con sesiones PARTICIPANTE; ahora operadores (BaseDeBilletera.operadorDe). La autoaprobacion se prueba con el solicitante como operador (AP-CU11-10 sigue).

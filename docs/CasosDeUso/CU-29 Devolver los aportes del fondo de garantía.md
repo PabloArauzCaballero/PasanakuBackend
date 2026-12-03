@@ -139,7 +139,7 @@ export const ErroresCU29 = {
 ## Restricciones aplicables
 
 `R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-AUD-01` · `R-AUD-05` · `R-GAR-06` ·
-`R-GRP-13`
+`R-GRP-13` · `R-GAR-14` · `R-GAR-15`
 
 ## Evidencia que deja
 
