@@ -188,6 +188,7 @@ exit=1 solo por simulado (carrera de turbo: ^build reescribe generado/ mientras 
 - **P-27:** las tarifas de un mes con dos monedas se liquidan **por separado, una liquidación por moneda** (sin tipo de cambio).
 - **Cierre pedido por Pablo (2026-12-02):** al terminar, PR fusionado a `dev` **y a `test`** (sin diferencias entre ambas), y después **build a TestFlight** desde `origin/test` con la API de TEST. La compilación y subida de iOS se hace en la Mac (Xcode, `flutter build ipa` + `xcodebuild -exportArchive` destino upload, como en `docs/trabajo/2026-09-28-testflight-ios/`): es el único paso que no puede correr en la nube Linux.
 - **P-25b (Pablo, 2026-12-02, R10-27):** una cuenta destino RECHAZADA puede pedir revisión; la decide un SEGUNDO operador, distinto del que rechazó y con step-up v2. Append-only: la decisión anterior queda.
+- **Cierre en dos tandas** (Pablo, 2026-12-02 19:55 La Paz): ~21:00 La Paz se fusiona a `dev` y `test` todo lo que ya pasó revisión e integración (regresión completa + `yarn lint`), y se sube un TestFlight desde `origin/test`; lo que siga en revisión entra en una 2.ª tanda con otro TestFlight.
 - Siguen abiertas: las demás P-xx de Pablo listadas en INVENTARIO.md.
 - Pablo pidió que todo el trabajo restante corra en **sesiones de nube en paralelo** y que cada sesión **suba su avance en todo momento** (commit + push sin forzar tras cada microtarea, `WIP:` si está a medias).
 
