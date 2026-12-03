@@ -157,6 +157,7 @@ export const ErroresCU21 = {
 | `aporte.confirmado` | Reputación, tablero del grupo y cancelación de recordatorios | `BILLETERA_OPERAR` |
 | `aporte.vencido` | Recargo y, superado el umbral, incumplimiento | — |
 | `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo | — (consume `nucleo_financiero.aporte_no_aplicado`) |
+| `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): al abrir el periodo N, cada cuota anterior del grupo vencida e impaga pasa a `EN_MORA` (una vez) y este hecho alimenta el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] (origen `AUTOMATICO_VENCIMIENTO`); quién lo abre es DECISION_REQUIRED. No sanciona ni toca importes | — (consume `grupos.periodo_abierto`) |
 
 > **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
 > `aportes.aporte_cobrado` (`pagoId`, `obligacionId`, `grupoId`, `participanteId`, `usuarioId`, `monto`, `moneda`, `canal`, `tipo` y, desde B-58, `grupoNombre` y `periodoNumero` cuando grupos los informa en la admisibilidad) por outbox y
@@ -309,6 +310,50 @@ Entonces el aviso trae el nombre del grupo y el número del período, además de
 Dado el pago de una cuota cuyo nombre de grupo y número de período grupos no informó
 Cuando aportes avisa que el aporte se cobró
 Entonces el aviso sale como antes, sin nombre de grupo ni número de período supuestos
+
+Dado un grupo con todas las cuotas del periodo 1 pagadas
+Cuando se abre el periodo 2
+Entonces se generan sus cuotas y ninguna pasa a mora ni se avisa mora
+
+Dado un grupo con una cuota del periodo 1 vencida e impaga
+Cuando se abre el periodo 2
+Entonces la apertura procede, esa cuota pasa a EN_MORA con su rastro y un aviso cuota_en_mora para el expediente, y las pagadas no cambian
+
+Dado un grupo con todas las cuotas del periodo 1 vencidas e impagas
+Cuando se abre el periodo 2
+Entonces la apertura procede y las tres pasan a EN_MORA, cada una con un rastro y un aviso
+
+Dado una cuota del periodo 1 pagada en parte y vencida
+Cuando se abre el periodo 2
+Entonces pasa a EN_MORA sin tocar ningun importe y el aviso lleva lo que falta
+
+Dado un grupo CONFORMADO (sin turnos sorteados) cuyo periodo 2 llega abierto
+Cuando aportes lo procesa
+Entonces genera las cuotas y pasa a mora igual: aportes no ve el estado del grupo; frenarlo es de grupos (anotado en el REPORTE)
+
+Dado una cuota del periodo 1 impaga cuya gracia vence HOY
+Cuando se abre el periodo 2
+Entonces sigue PENDIENTE: todavia no esta vencida
+
+Dado una apertura ya procesada
+Cuando el mismo aviso llega otra vez (reintento)
+Entonces no cambia nada: ni otra cuota, ni otro rastro, ni otro aviso de mora
+
+Dado una apertura ya procesada
+Cuando el mismo periodo llega reabierto con otro id de evento
+Entonces se procesa sin crear cuotas ni volver a pasar a mora ni avisar de nuevo
+
+Dado dos aperturas del mismo periodo procesadas a la vez con distinto id
+Cuando terminan
+Entonces cada cuota impaga paso a mora UNA vez, con un rastro y un aviso, y el periodo 2 tiene una cuota por cupo
+
+Dado otro grupo con una cuota vencida e impaga
+Cuando se abre el periodo 2 de este grupo
+Entonces la cuota del otro grupo no se toca
+
+Dado una apertura del periodo 2 que llega sin cupos
+Cuando se procesa
+Entonces se rechaza entera: la cuota impaga del periodo 1 sigue PENDIENTE y no queda aviso de mora
 
 ```
 

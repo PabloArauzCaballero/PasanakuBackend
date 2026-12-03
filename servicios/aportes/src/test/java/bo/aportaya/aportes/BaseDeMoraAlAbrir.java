@@ -65,9 +65,9 @@ abstract class BaseDeMoraAlAbrir extends BaseDeCalendario {
         procesar(evento(periodo(p, p.periodoId(), 1, LIMITE_1, GRACIA_1)), el(LIMITE_1.minusDays(20)));
         UUID periodo2 = UUID.randomUUID();
         dsl.execute(
-                "INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,"
-                        + " fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)"
-                        + " VALUES (?, ?, 2, ?, ?, ?, ?, 'ABIERTO', ?, 0, 0)",
+                """
+                INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos) VALUES (?, ?, 2, ?, ?, ?, ?, 'ABIERTO', ?, 0, 0)
+                """,
                 periodo2,
                 p.grupoId(),
                 LIMITE_2.minusDays(20),
@@ -111,15 +111,17 @@ abstract class BaseDeMoraAlAbrir extends BaseDeCalendario {
 
     int avisosDeMoraDelGrupo(UUID grupoId) {
         return contar(
-                "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.cuota_en_mora'"
-                        + " AND payload->>'grupoId' = ?",
+                """
+                SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.cuota_en_mora' AND payload->>'grupoId' = ?
+                """,
                 grupoId.toString());
     }
 
     int rastros(UUID obligacionId) {
         return contar(
-                "SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'obligacion_aporte' AND entidad_id = ?"
-                        + " AND accion = 'CAMBIO_ESTADO' AND valor_nuevo->>'estado' = 'EN_MORA'",
+                """
+                SELECT count(*)::int FROM comun.bitacora_evento WHERE entidad = 'obligacion_aporte' AND entidad_id = ? AND accion = 'CAMBIO_ESTADO' AND valor_nuevo->>'estado' = 'EN_MORA'
+                """,
                 obligacionId);
     }
 
