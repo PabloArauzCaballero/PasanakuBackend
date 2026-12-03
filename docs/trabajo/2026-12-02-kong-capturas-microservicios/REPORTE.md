@@ -71,6 +71,8 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 
 ## Riesgos residuales
 
+- **DT-A1:** 284 PNG de evidencia siguen versionadas porque son goldens de tests Dart. Hasta moverlas a `*/goldens/`, el kill-test las excluye por ruta.
+
 - **Elevar la debida diligencia no cambia los topes de la billetera** (hallazgo del revisor del lote C, F2): `nucleo_financiero.cuenta_billetera.nivel_debida_diligencia` se escribe fijo en `SIMPLIFICADA` al abrir la cuenta y ningún consumidor escucha `diligencia_elevada`. Afecta a `kyc` (H4.S3); decisión de Pablo.
 
 - **La entrega automática nunca se dispara**: `aportes` no publica `periodo_recaudado` (confirmado por el MVP en `origin/dev`), así que hoy la entrega sale por la mesa del operador. Además, una reversa no retracta ese evento. Es del MVP; acá queda como riesgo hasta que lo cierren.
@@ -81,6 +83,8 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - Las sesiones de nube recibieron los conectores Claude_Docs y Claude_Code_Remote sin pedirlos (el servidor los adjunta por defecto).
 
 ## Decisiones y ambigüedades
+
+- **2026-12-03 05:15 UTC, orquestador (a confirmar por Pablo):** P-A1 se resolvió como excepción registrada en el kill-test: las 284 PNG de `2026-10-11-alta-atlas-sesion-premium/evidencia/` que usa `matchesGoldenFile` quedan en el árbol. Moverlas toca tests Dart de la app que el MVP está cambiando, así que queda como deuda DT-A1 para después de la tanda 2. El lote D se amplió con `_Arquitectura.md` y `Plan maestro` (gate de la bóveda).
 
 - **2026-12-03, Pablo, tras el inventario:** `pagos` DESCARTADO (el inventario y la verificación propia mostraron que obligación y pago van en una sola transacción y que la pasarela solo la usa `aportes`; el orquestador había afirmado sin verificar que también la usaban recargas y desembolsos). Se suman las correcciones de frontera 1 (lecturas de base ajena), 3 (eventos huérfanos) y 4 (tablas AML); la 2 (niveles ADR-037) y la 5 (mercado de turnos) quedan como hallazgo sin ejecutar.
 

@@ -4,7 +4,7 @@
 - Rama: `pablo/plataforma/kong-capturas-microservicios` (desde `origin/dev`) + una rama por lote de nube
 - Predecesor: ninguno. **Trabajo concurrente vivo**: MVP ciclo central, PR #562 (integración `claude/nice-mayer-29szbv`) y PRs #563, #565, #566, #568 y #569 (EJEC-3/7b/10/11/12)
 - Resultado observable: (1) el repo no versiona capturas y pesa menos; (2) la raíz queda ordenada; (3) todo el tráfico entra por **Kong**, que balancea entre réplicas y saca de rotación la que cae; (4) Pablo tiene un inventario de microservicios con propuesta justificada y la ejecuta después de aprobarla; (5) las trazas se ven de punta a punta en Grafana.
-- Kill-test: `git ls-files | grep -iE '\.(png|jpe?g|webp|gif|webm|mp4)$' | grep -vE 'goldens|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|web/favicon'` devuelve algo; **o** `curl -i <kong>/api/v1/...` con una réplica de `aportes` apagada da 5xx después del healthcheck.
+- Kill-test: `git ls-files | grep -iE '\.(png|jpe?g|webp|gif|webm|mp4)$' | grep -vE 'goldens|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|web/favicon|2026-10-11-alta-atlas-sesion-premium/evidencia'` devuelve algo (la última exclusión es la excepción P-A1: 284 PNG usadas como golden por tests Dart; deuda DT-A1, mover tras la tanda 2); **o** `curl -i <kong>/api/v1/...` con una réplica de `aportes` apagada da 5xx después del healthcheck.
 
 ## Decisiones de Pablo (2026-12-02, AskUserQuestion)
 
