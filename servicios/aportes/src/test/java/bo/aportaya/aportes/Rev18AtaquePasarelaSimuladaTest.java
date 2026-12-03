@@ -5,8 +5,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import bo.aportaya.aportes.aplicacion.CU100EmitirAvisoDePagoSimulado;
 import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela.Resultado;
 import bo.aportaya.aportes.aplicacion.CU100SimularPagosDePasarela;
-import bo.aportaya.aportes.aplicacion.CU100SimularPagosDePasarela.EstadoAviso;
-import bo.aportaya.aportes.aplicacion.CU100SimularPagosDePasarela.EstadoDelLote;
 import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.aplicacion.PertenenciaDelParticipante;
@@ -17,20 +15,17 @@ import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagosSimuladosRepositorio;
 import bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimulada;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import java.util.ArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -179,7 +174,11 @@ class Rev18AtaquePasarelaSimuladaTest extends BaseDeAportes {
                 futuros.add(hilos.submit(() -> {
                     largada.await();
                     try {
-                        return simulacion.avisarMio(p.pagoId(), contextoDe(p.usuario())).orElseThrow().estado().name();
+                        return simulacion
+                                .avisarMio(p.pagoId(), contextoDe(p.usuario()))
+                                .orElseThrow()
+                                .estado()
+                                .name();
                     } catch (RuntimeException e) {
                         return "EXCEPCION:" + e.getClass().getSimpleName();
                     }
@@ -212,7 +211,9 @@ class Rev18AtaquePasarelaSimuladaTest extends BaseDeAportes {
             futuros.add(hilos.submit(() -> {
                 largada.await();
                 try {
-                    return simulacion.avisarLote(a.grupoId(), a.periodoId(), Optional.empty(), admin).toString();
+                    return simulacion
+                            .avisarLote(a.grupoId(), a.periodoId(), Optional.empty(), admin)
+                            .toString();
                 } catch (RuntimeException e) {
                     return "EXCEPCION:" + e.getClass().getSimpleName();
                 }
