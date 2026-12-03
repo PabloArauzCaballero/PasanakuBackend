@@ -284,3 +284,23 @@ Las 44 de docs/auditoria-* son AUDITORÍAS FECHADAS (registro de evidencia, no n
 reescribir un registro de auditoría lo falsearía.
 → P-B8.M9: PASS del DoD «vacío o solo texto histórico marcado», con la salvedad declarada de que las auditorías son
   históricas por fecha y naturaleza, sin una marca explícita en cada línea.
+
+## §11 — D3 completo (EJEC-B5, 2026-12-03 10:03 UTC): BLOCKED (ENVIRONMENT, reproducido por 3.ª vez)
+$ D3_DIR=<scratch> D3_EVIDENCIA=<scratch> bash despliegue/ensayos/arranque/construir_imagenes.sh identidad
+[d3 10:03:39] FALLA construyendo identidad (rc=1, 20s)
+#23 0.445 Attempt 1/1 failed. Reason: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find valid certification path to requested 
+#23 0.446 Exception in thread "main" javax.net.ssl.SSLHandshakeException: (certificate_unknown) PKIX path building failed: sun.security.provider.certpath.SunCertPathBuilderException: unable to find va
+$ curl -s -o /dev/null -w '%{http_code}' https://repo1.maven.org/maven2/            → 200 (desde el host, por el proxy de la sesión)
+$ curl -s -o /dev/null -w '%{http_code}' https://services.gradle.org/distributions/ → 200
+Clasificación (regla 80.4): ENVIRONMENT. Maven Central SÍ responde desde el host, pero el wrapper de Gradle que corre
+DENTRO de la etapa `construccion` (eclipse-temurin@sha256:92a2a4d7…) no confía en la CA del proxy TLS de la sesión de nube
+→ PKIX. Destrabarlo acá exigiría meter la CA del proxy en el Dockerfile (fuera de alcance y distinto del build de TEST): no se hace.
+Lo que sí corre en la nube (ya verificado): `construir_imagenes.sh kong` y `esquema`, y `arranque_completo.sh` hasta el
+chequeo de la primera imagen de servicio (exit 11).
+
+### Comando exacto para la Mac de Pablo (desde la raíz del repo, rama claude/kong-b-gateway, Docker Desktop arriba)
+  git fetch origin && git checkout claude/kong-b-gateway && git pull --ff-only
+  bash despliegue/ensayos/arranque/construir_imagenes.sh          # sin args: esquema, kong y los 15 servicios, de a uno
+  bash despliegue/ensayos/arranque_completo.sh                    # levanta, espera readiness, humo, baja
+Criterio: construir_imagenes.sh termina con "OK" por cada imagen y exit 0; arranque_completo.sh exit 0 con el humo en verde.
+(En Windows/la máquina con el guardián de RAM: anteponer `bash C:/Users/Usuario/.claude/ram-guard/heavy.sh` a cada comando.)
