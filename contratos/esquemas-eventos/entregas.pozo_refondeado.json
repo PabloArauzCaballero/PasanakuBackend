@@ -1,0 +1,35 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "entregas.pozo_refondeado",
+  "description": "Carga de aportaya.entregas.pozo_refondeado. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/PedidoDeRefondeo.java",
+  "type": "object",
+  "properties": {
+    "confirmadoAntes": {
+      "type": "string"
+    },
+    "confirmadoDespues": {
+      "type": "string"
+    },
+    "fondeoId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "pedidoPor": {
+      "type": "string"
+    },
+    "pendienteDespues": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "confirmadoAntes",
+    "confirmadoDespues",
+    "fondeoId",
+    "moneda",
+    "pedidoPor",
+    "pendienteDespues"
+  ],
+  "additionalProperties": false
+}

@@ -193,6 +193,37 @@ services:
       retries: 20
       start_period: 30s
 
+  # Registro de esquemas de los eventos (H5.S1, ADR-060). Misma version de plataforma que el broker (7.7.1). Perfil
+  # propio: ningun servicio lo consulta para publicar ni consumir; lo usan `scripts/registrar_esquemas.py` y la CI de
+  # contratos. Sin puerto publicado (ADR-025): se consulta por la red interna en http://schema-registry:8081.
+  # Claves verificadas en la fuente del tag v7.7.1 (SchemaRegistryConfig.java) y en /etc/confluent/docker/configure
+  # de la imagen: SCHEMA_REGISTRY_<clave con _ por .>. Licencia: Confluent Community License 1.0 (ver ADR-060).
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.7.1
+    container_name: aportaya-schema-registry
+    profiles: [esquemas, todo]
+    networks: [interna]
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka:9092
+      SCHEMA_REGISTRY_KAFKASTORE_TOPIC: _schemas
+      # Un broker en compose: el default (3) no se puede cumplir. En qa/prod sale de infra.yml (mensajeria.kafka).
+      SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: "1"
+      # BACKWARD es tambien el default de la 7.7.1; se declara para que no dependa de el. Cada subject lo fija igual.
+      SCHEMA_REGISTRY_SCHEMA_COMPATIBILITY_LEVEL: backward
+      SCHEMA_REGISTRY_HEAP_OPTS: "-Xms128m -Xmx256m"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8081/subjects >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
   # Tableros (D4) · OpenTelemetry: los servicios EMPUJAN trazas y metricas por OTLP al Collector; Prometheus lee del
   # Collector. Perfil propio (y en `todo`): una maquina de carril no los necesita para trabajar. Sin puertos publicados:
   # el tablero de sistemas consulta Prometheus por la red interna. Configuracion validada con `otelcol-contrib validate`

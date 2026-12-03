@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "notificaciones.recordatorio_debido",
+  "description": "Carga de aportaya.notificaciones.recordatorio_debido. Extraido de: servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CU81ProgramarRecordatorios.java",
+  "type": "object",
+  "properties": {
+    "escalon": {
+      "type": "string"
+    },
+    "periodoId": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "escalon",
+    "periodoId",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

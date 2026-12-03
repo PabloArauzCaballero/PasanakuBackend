@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.reporte_generado",
+  "description": "Carga de aportaya.cumplimiento.reporte_generado. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU43RemitirReportes.java",
+  "type": "object",
+  "properties": {
+    "cantidadRegistros": {},
+    "catalogoCodigo": {},
+    "fechaLimite": {
+      "type": "string"
+    },
+    "periodo": {},
+    "reporteEnCero": {}
+  },
+  "required": [
+    "cantidadRegistros",
+    "catalogoCodigo",
+    "fechaLimite",
+    "periodo",
+    "reporteEnCero"
+  ],
+  "additionalProperties": false
+}

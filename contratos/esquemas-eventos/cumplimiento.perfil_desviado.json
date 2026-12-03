@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.perfil_desviado",
+  "description": "Carga de aportaya.cumplimiento.perfil_desviado. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU06RevisarConocimiento.java",
+  "type": "object",
+  "properties": {
+    "desvioPorcentual": {},
+    "severidad": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "desvioPorcentual",
+    "severidad",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

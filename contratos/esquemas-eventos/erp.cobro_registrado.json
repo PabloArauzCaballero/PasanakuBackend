@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "erp.cobro_registrado",
+  "description": "Carga de aportaya.erp.cobro_registrado. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU104CobrarCuenta.java",
+  "type": "object",
+  "properties": {
+    "cuentaPorCobrarId": {
+      "type": "string"
+    },
+    "monto": {},
+    "saldoPendiente": {}
+  },
+  "required": [
+    "cuentaPorCobrarId",
+    "monto",
+    "saldoPendiente"
+  ],
+  "additionalProperties": false
+}

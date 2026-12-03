@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "publicidad.campana_aprobada",
+  "description": "Carga de aportaya.publicidad.campana_aprobada. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU111CrearCampana.java",
+  "type": "object",
+  "properties": {
+    "aprobadaPor": {
+      "type": "string"
+    },
+    "presupuestoTotal": {}
+  },
+  "required": [
+    "aprobadaPor",
+    "presupuestoTotal"
+  ],
+  "additionalProperties": false
+}
