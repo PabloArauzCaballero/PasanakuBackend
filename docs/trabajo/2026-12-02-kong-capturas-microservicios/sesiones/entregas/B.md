@@ -1,6 +1,6 @@
 # Entregas — Lote B (Kong OSS DB-less con balanceo, H3)
 
-> **AVANCE: 1 / 14 — 7,1 %.**
+> **AVANCE: 2 / 14 — 14,3 %.**
 
 - Rama: `claude/kong-b-gateway` desde `origin/pablo/plataforma/kong-capturas-microservicios`
 - Ejecutor: sesión de nube (rol `sesiones/EJECUTOR.md`). Fecha: 2026-12-03
@@ -10,7 +10,7 @@
 | ID | Microtarea | Estado | Comando del DoD | Evidencia | Peldaño |
 |---|---|---|---|---|---|
 | H3.S1.M1 | ADR-059 Kong reemplaza a SCG + AMB-3 (NGINX se retira) | HECHO | `grep -c` filas R/A/J/N vs fuentes (20/22/7/17) | `evidencia/H3.S1.M1.txt` | WRITTEN (documento; sin superficie de runtime) |
-| H3.S2.M1 | Generador → `despliegue/kong/kong.yml` | TODO | `kong config parse` + test | | |
+| H3.S2.M1 | Generador → `despliegue/kong/kong.yml` (+ `kong.desplegado.yml`) | HECHO | `kong config parse` exit 0 (las dos) + `python3 -I scripts/test_generar_gateway.py` 13/13 | `evidencia/H3.S2.M1.txt` | TESTED |
 | H3.S2.M2 | `rate-limiting` redis en sensibles | TODO | curl en bucle | | |
 | H3.S2.M3 | Plugin `jwt` RS256 | TODO | 3 curl | | |
 | H3.S2.M4 | `correlation-id` + `opentelemetry` | TODO | grep del id | | |

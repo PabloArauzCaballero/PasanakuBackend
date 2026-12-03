@@ -242,6 +242,15 @@ RUTAS_SENSIBLES = {
     "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias"],
 }
 
+# H3.S3 (ADR-059): cuantas replicas de cada servicio ve Kong como `targets` de su
+# `upstream` en la maquina de desarrollo. El que no esta, tiene una. La replica 1 es el
+# contenedor del servicio (`aportes:8080`); la N es `aportes-N:8080`, que declara
+# despliegue/kong/replicas.yml. En el stack desplegado cada servicio tiene una sola
+# replica hasta que generar_compose.py declare mas (pedido en sesiones/pedidos/B.md).
+REPLICAS_GATEWAY = {
+    "aportes": 2,
+}
+
 
 def escenarios_gherkin(texto_cu):
     """Escenarios del bloque gherkin de un caso de uso.
