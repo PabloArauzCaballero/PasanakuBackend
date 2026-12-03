@@ -16,9 +16,9 @@ abstract final class TextosContinuarAlta {
   static const enlace = 'Continuar mi registro';
   static const avisoTitulo = 'Seguís donde lo dejaste';
   static const avisoDetalle =
-      'Escribí el correo con el que empezaste. Te mandamos un código y, al '
-      'confirmarlo, volvés al paso donde quedaste con lo que ya habías cargado. '
-      'La contraseña la elegís al final: por seguridad no la guardamos.';
+      'Escribí el correo con el que empezaste: te mandamos un código y, al '
+      'confirmarlo, seguís donde quedaste con lo que ya cargaste. La '
+      'contraseña la elegís al final.';
   static const enviarCodigo = 'Enviarme el código';
   static const cuentaExistenteTitulo = 'Ese correo ya tiene una cuenta';
   static const cuentaExistenteDetalle =
