@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
@@ -106,7 +106,9 @@ export class PantallaDePagosSimulados {
   protected readonly COLUMNAS = COLUMNAS
   protected readonly identidad = (r: PagoSimulado) => r.pagoId
   protected readonly puede = computed(() => this.sesion.puede('ADMIN_PLATAFORMA'))
-  protected readonly grupoId = signal('')
+  /** `?grupo=` desde el detalle del grupo: llega preelegido. */
+  readonly grupo = input<string>()
+  protected readonly grupoId = linkedSignal(() => this.grupo() ?? '')
   private readonly grupos = gruposDeBackoffice(signal(''))
   protected readonly pagos = pagosSimuladosDelGrupo(this.grupoId)
   protected readonly opcionesDeGrupo = computed(() => (this.grupos.hasValue() ? this.grupos.value() : []).map((g) => ({ valor: g.grupoId, texto: `${g.nombre} · ${g.codigo}` })))
