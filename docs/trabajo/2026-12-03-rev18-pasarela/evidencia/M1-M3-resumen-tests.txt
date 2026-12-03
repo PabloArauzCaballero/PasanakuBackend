@@ -1,0 +1,19 @@
+<testsuite name="bo.aportaya.aportes.Rev18ArranqueProduccionTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.aportes.web.AvisoSimuladoWebTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.aportes.web.PagosSimuladosWebTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.aportes.web.PasarelaSimuladaEnProduccionWebTest" tests="1" skipped="0" failures="0" errors="0"
+
+REV18 production/defecto:
+BeanCreationException: Error creating bean with name 'guardiaDePasarelaSimulada' defined in file [/home/user/rev18/servicios/aportes/build/classes/java/main/bo/aportaya/aportes/infraestructura/pasarela/simulada/GuardiaDePasarelaSimulada.class]: Failed to insta
+BeanInstantiationException: Failed to instantiate [bo.aportaya.aportes.infraestructura.pasarela.simulada.GuardiaDePasarelaSimulada]: Constructor threw exception
+IllegalStateException: aportaya.aportes.pasarela.modo=simulada fuera de los perfiles local/test: la pasarela simulada no cobra dinero real. Use aportaya.aportes.pasarela.modo=real (adaptador en infraestructura/pasarela/real) o ejecute con el perfil local/test.
+--
+REV18 production/real:
+UnsatisfiedDependencyException: Error creating bean with name 'CU100RecibirWebhookPasarela' defined in file [/home/user/rev18/servicios/aportes/build/classes/java/main/bo/aportaya/aportes/aplicacion/CU100RecibirWebhookPasarela.class]: Unsatisfied dependency ex
+NoSuchBeanDefinitionException: No qualifying bean of type 'bo.aportaya.aportes.dominio.InterpreteDeWebhook' available: expected at least 1 bean which qualifies as autowire candidate. Dependency annotations: {}
+
+--
+REV18 staging/simulada:
+BeanCreationException: Error creating bean with name 'guardiaDePasarelaSimulada' defined in file [/home/user/rev18/servicios/aportes/build/classes/java/main/bo/aportaya/aportes/infraestructura/pasarela/simulada/GuardiaDePasarelaSimulada.class]: Failed to insta
+BeanInstantiationException: Failed to instantiate [bo.aportaya.aportes.infraestructura.pasarela.simulada.GuardiaDePasarelaSimulada]: Constructor threw exception
+IllegalStateException: aportaya.aportes.pasarela.modo=simulada fuera de los perfiles local/test: la pasarela simulada no cobra dinero real. Use aportaya.aportes.pasarela.modo=real (adaptador en infraestructura/pasarela/real) o ejecute con el perfil local/test.
