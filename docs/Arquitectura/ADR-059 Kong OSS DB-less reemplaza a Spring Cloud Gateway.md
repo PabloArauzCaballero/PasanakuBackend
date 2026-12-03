@@ -86,10 +86,20 @@ trabajo `2026-12-02-kong-capturas-microservicios`, tabla «Decisiones de Pablo»
    generador), métodos `GET,POST,PUT,PATCH,DELETE` (+`OPTIONS`), cabeceras
    `Authorization, Content-Type, X-Request-Id`, `credentials: false`. El generador **rechaza** `*`
    o lista vacía fuera de `local`/`test` (la misma guarda que `ConfiguracionCors`).
-9. **Balanceo**: un `upstream` por servicio, algoritmo **`least-connections`**: los servicios son
-   JVM con latencias desparejas (un caso de uso con dinero tarda órdenes de magnitud más que una
-   lectura); `round-robin` le sigue mandando a la réplica atascada, y `consistent-hashing` no
-   aplica porque los servicios no tienen afinidad de sesión (JWT stateless). `targets` = una por
+9. **Balanceo**: un `upstream` por servicio, algoritmo **`round-robin`**. La primera versión de
+   este ADR eligió `least-connections` (los servicios son JVM con latencias desparejas), pero el
+   revisor del lote B lo hizo fallar en runtime: con carga concurrente y `docker stop`/`kill` real
+   de una réplica, el balanceador `least-connections` de Kong 3.9.1 revienta en la fase balancer
+   (`binaryheap.lua:119: attempt to compare nil with number`) y el cliente recibe **500** (5 de 8
+   corridas; `evidencia/REV-B2-revisor.txt` §6.3). Con `round-robin`, la misma prueba dio 0 × 5xx
+   (§6.4) y se re-verificó con la configuración versionada (`evidencia/H3.S3.M3.txt`, ronda 3).
+   No se encontró un issue ni una entrada de CHANGELOG de Kong que describa el defecto (búsqueda
+   del 2026-12-03 en los issues y PRs de github.com/Kong/kong y en el `CHANGELOG.md` de master,
+   secciones 3.9.2 a 3.9.5; docs.konghq.com no resuelve desde la sesión de nube): el respaldo es
+   la reproducción propia. Costo aceptado: `round-robin` le sigue mandando a una réplica lenta
+   pero sana; los healthchecks la sacan solo si falla. Volver a `least-connections` exige repetir
+   la prueba de failover con la versión de Kong nueva. `consistent-hashing` no aplica (JWT
+   stateless, sin afinidad de sesión). `targets` = una por
    réplica (`<svc>:8080`, `<svc>-2:8080`…; réplicas declaradas en `modelo.py → REPLICAS_GATEWAY`).
    `healthchecks.active` `GET /actuator/health/readiness` (healthy cada 5 s / 2 éxitos;
    unhealthy cada 2 s / 2 fallos http, 2 tcp, 2 timeouts) y `healthchecks.passive`
