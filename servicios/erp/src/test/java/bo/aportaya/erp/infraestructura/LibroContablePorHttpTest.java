@@ -65,7 +65,7 @@ class LibroContablePorHttpTest {
             throws IOException {
         apagar();
         servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-        servidor.createContext("/libro-contable/", intercambio -> {
+        servidor.createContext("/contabilidad/", intercambio -> {
             peticiones.incrementAndGet();
             autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
             consulta.set(intercambio.getRequestURI().getRawQuery());

@@ -1050,7 +1050,7 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
 
-  /consumos-de-limite/cuentas/{cuentaId}:
+  /billetera/{cuentaId}/consumo-de-limites:
     get:
       operationId: consultarConsumoDeLimites   # CU-40 · lectura de servicio (H4.S5.M2, lote I)
       summary: Nivel de diligencia y consumo vigente de los limites de una billetera
@@ -1062,7 +1062,7 @@ paths:
         fila vigente NO aparece: para quien evalua, su consumo es cero. Los topes NO viajan: viven
         en `catalogo.limite_operativo_billetera`, que el consumidor ya lee. Exige la identidad de
         servicio SERVICIO_CUMPLIMIENTO (ADR-024); un usuario final recibe 403. Aditiva: ningun
-        consumidor existente cambia. Prefijo propio y fuera de la ruta publica del gateway (98.6.4).
+        consumidor existente cambia.
       parameters:
         - name: cuentaId
           in: path
@@ -1085,7 +1085,7 @@ paths:
           $ref: '#/components/responses/NoAutenticado'
 
 
-  /libro-contable/periodos/{periodoId}/saldos:
+  /contabilidad/periodos/{periodoId}/saldos-del-libro:
     get:
       operationId: consultarSaldosDelPeriodo   # CU-100 / CU-106 de erp · lectura de servicio (H4.S5.M1, lote I)
       summary: Totales por moneda y saldo por cuenta del libro de un periodo contable
@@ -1114,7 +1114,7 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
-  /libro-contable/cuentas:
+  /contabilidad/cuentas-contables:
     get:
       operationId: consultarCuentasContables   # CU-106 de erp · lectura de servicio (H4.S5.M1, lote I)
       summary: Si cada cuenta contable pedida es de movimiento o sumarizadora

@@ -31,7 +31,7 @@ import org.springframework.web.bind.annotation.RestController;
  * la modelan (ambiguedad A-7 del carril). No se supone BOB.
  */
 @RestController
-public class ContabilidadController implements ContabilidadApi {
+public class ContabilidadController extends RutasDelLibroParaErp implements ContabilidadApi {
 
     private final ConsultarTesoreria tesoreria;
     private final CierreDiarioDesdeContabilidad cierres;
