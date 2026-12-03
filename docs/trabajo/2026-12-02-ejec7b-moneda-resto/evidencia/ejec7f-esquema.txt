@@ -1,0 +1,5 @@
+Postgres 16 local (puerto 5433), base nueva, HEAD 428ece346
+$ psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql (1.ª) exit=0 ERROR:0
+$ psql -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql (2.ª) exit=0 ERROR:0
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql (1.ª) exit=0 sentencias INSERT con n>0: 126
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql (2.ª) exit=0 sentencias INSERT con n>0: 0
