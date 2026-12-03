@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "entregas.entrega_autorizada",
+  "description": "Carga de aportaya.entregas.entrega_autorizada. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU22LiquidarEntrega.java",
+  "type": "object",
+  "properties": {
+    "autorizadaPor": {
+      "type": "string"
+    },
+    "neto": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "autorizadaPor",
+    "neto"
+  ],
+  "additionalProperties": false
+}

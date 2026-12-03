@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.extracto_descuadrado",
+  "description": "Carga de aportaya.nucleo_financiero.extracto_descuadrado. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU15EmitirExtracto.java",
+  "type": "object",
+  "properties": {
+    "fecha": {
+      "type": "string"
+    },
+    "segunElCierre": {
+      "type": "string"
+    },
+    "segunElLibro": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "fecha",
+    "segunElCierre",
+    "segunElLibro"
+  ],
+  "additionalProperties": false
+}

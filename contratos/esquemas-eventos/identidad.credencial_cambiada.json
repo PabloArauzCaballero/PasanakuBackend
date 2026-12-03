@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "identidad.credencial_cambiada",
+  "description": "Carga de aportaya.identidad.credencial_cambiada. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU09CambiarCredencial.java",
+  "type": "object",
+  "properties": {
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}
