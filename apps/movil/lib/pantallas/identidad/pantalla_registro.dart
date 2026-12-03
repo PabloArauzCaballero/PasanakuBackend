@@ -14,6 +14,7 @@ import 'dominio/comportamiento_de_pantalla_del_alta.dart';
 import 'dominio/seguimiento_del_alta.dart';
 import 'paso_contrato_de_alta.dart';
 import 'pasos_alta/cabecera_de_fase.dart';
+import 'pasos_alta/paso_clave_al_final.dart';
 import 'pasos_alta/paso_cuenta.dart';
 import 'pasos_alta/paso_correo.dart';
 import 'pasos_alta/paso_documento.dart';
@@ -78,6 +79,11 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
       PasoAlta.documento => const PasoDocumento(),
       PasoAlta.datos => const PasoDatos(),
       PasoAlta.actividad => const PasoActividad(),
+      // Quien retomó no tiene clave (no se guarda en el borrador): la elige acá.
+      PasoAlta.contrato
+          when estado.contrasena.isEmpty &&
+              estado.modo != ModoDelAlta.soloVerificacion =>
+        const PasoClaveAlFinal(),
       PasoAlta.contrato => PasoContratoDeAlta(
         enviando: estado.enviando,
         onIrAlContrato: _irAlContratoYCrearLaCuenta,

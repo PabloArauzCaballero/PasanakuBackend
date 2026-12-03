@@ -25,6 +25,10 @@ abstract final class TextosContinuarAlta {
       'Tu registro con ese correo ya está terminado. Entrá con tu correo y tu '
       'contraseña.';
   static const iniciarSesion = 'Iniciar sesión';
+  static const claveAlFinalTitulo = 'Antes del contrato, tu contraseña';
+  static const claveAlFinalDetalle =
+      'Mientras el registro estaba a medias no guardamos tu contraseña. Elegí '
+      'ahora la que vas a usar para entrar.';
   static const sinBorradorTitulo = 'No encontramos un registro a medias';
   static const sinBorradorDetalle =
       'Tu correo ya quedó confirmado. Completá tu celular y elegí una contraseña '
