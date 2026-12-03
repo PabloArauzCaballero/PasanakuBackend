@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 72 / 80 — 90,0 %.** (relevo h, nube 2026-12-03: D-15 «siempre en bandeja» implementada — `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` en VERDE sin tocar la prueba; `CU80PuertasTest` ajustada al requisito decidido; `CU80BandejaSiempreTest` 5/5 con control rojo. Faltan la regresión completa, `ci_pasos.sh` y `merge-tree`.)
+> **AVANCE: 77 / 80 — 96,2 %.** **QA en VERDE: la única roja (`CU80AvisoDeAccesoTest#avisoConCorreoVerificado`, D-15) quedó verde sin tocar la prueba.** (relevo h, nube 2026-12-03: D-15 «siempre en bandeja» implementada; regresión notificaciones 273/0 + comun-mensajeria 54/0 con cobertura y check; H10/H11/H12 cerrados. Faltan `ci_pasos.sh` y `merge-tree`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -43,6 +43,15 @@ su fila en la bandeja de la app (historial completo).
   tras cola muerta ⇒ sigue 1; reintento ⇒ sigue 1; clave con `_` ⇒ prefijo literal). Control rojo: con el código anterior
   caen 5 pruebas (incluida la roja original); los mutantes «LIKE en vez de startsWith» y «sin dedupe por hecho» mueren
   (`evidencia/H13-S1-M2-pruebas-d15.txt`).
+- H13.S2.M1 **HECHO**: regresión notificaciones **273 pruebas, 0 fallos** (test 89, webTest 47, integrationTest 135,
+  testBarrido 2; `contractTest` y `sagaTest` NO-SOURCE en este servicio: no hay nada que correr) + comun-mensajeria 54/0
+  (test 32, integrationTest 19, e2eTest 1, testBarrido 2) con `check` y cobertura de los dos módulos en verde
+  (`evidencia/H13-S2-M1-regresion.txt`). Dos tropiezos propios, registrados: (1) dos gradle se pisaron por un `--stop`
+  y un relanzamiento míos → fallos «ApplicationContext failure threshold» en webTest (ENVIRONMENT, causado por mí; se
+  mataron todos los procesos y se corrió UNA vez); (2) cobertura de comun-mensajeria 0,58 < 0,64 en un primer intento
+  parcial: faltaban los `.exec` de integrationTest/e2eTest; con el DoD completo pasa.
+- Cierre de las heredadas: **H10.S1.M4** (D-15) HECHO; **H10.S2.M1, H11.S3.M1, H12.S3.M2** HECHO (su única roja era
+  D-15; re-corridas en H13 sobre el árbol actual). H10, H11 y H12 pasan a HECHO.
 
 ## H12 — Avisos con destinatario consultado al servicio dueño (relevo g, nube 2026-12-03) — A MEDIAS 7/8 (la regresión arrastra D-15)
 

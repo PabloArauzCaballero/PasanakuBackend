@@ -122,7 +122,7 @@ class CU80BandejaSiempreTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "limite · Dado un hecho cuyo IN_APP no tiene plantilla aprobada · Cuando sale solo por CORREO · Entonces el correo igual deja su fila en la bandeja, con el texto aprobado")
+            "Dado un hecho cuyo IN_APP no tiene plantilla aprobada · Cuando sale solo por CORREO · Entonces el correo igual deja su fila en la bandeja, con el texto aprobado")
     void unHechoQueSaleSoloPorCorreoDejaFila() {
         UUID usuario = fixtura.usuario();
         UUID evento = evento("CORREO");
@@ -139,7 +139,7 @@ class CU80BandejaSiempreTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "limite · Dado un hecho SIN IN_APP cuyo PUSH va a la cola muerta · Cuando sale el CORREO de respaldo · Entonces sigue habiendo UNA fila en la bandeja (la del PUSH)")
+            "Dado un hecho SIN IN_APP cuyo PUSH va a la cola muerta · Cuando sale el CORREO de respaldo · Entonces sigue habiendo UNA fila en la bandeja (la del PUSH)")
     void elRespaldoNoDuplicaLaFila() {
         UUID usuario = fixtura.usuario();
         UUID evento = evento("PUSH>CORREO");
@@ -180,7 +180,7 @@ class CU80BandejaSiempreTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "invalido · Dado un hecho cuya clave lleva comodines de LIKE ('_') y otro hecho que los «cumpliria» · Cuando sale el segundo · Entonces cada hecho tiene su fila: el prefijo se compara literal")
+            "rechaza leer el prefijo como patron: Dado un hecho cuya clave lleva comodines de LIKE ('_') y otro hecho que los «cumpliria» · Cuando sale el segundo · Entonces cada hecho tiene su fila")
     void elPrefijoNoEsUnPatron() {
         UUID usuario = fixtura.usuario();
         UUID evento = evento("PUSH");
