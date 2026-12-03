@@ -4034,7 +4034,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"iniciado\": \"{{momento_ahora}}\",\n  \"exitoso\": true,\n  \"referenciaProveedor\": \"referenciaProveedor-de-prueba\",\n  \"codigoError\": \"codigoError-de-prueba\",\n  \"mensajeProveedor\": \"mensajeProveedor-de-prueba\"\n}",
+              "raw": "{\n  \"iniciado\": \"{{momento_ahora}}\",\n  \"exitoso\": true,\n  \"referenciaProveedor\": \"referenciaProveedor-de-prueba\",\n  \"codigoError\": \"codigoError-de-prueba\",\n  \"mensajeProveedor\": \"mensajeProveedor-de-prueba\",\n  \"montoAcreditado\": \"montoAcreditado-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4133,7 +4133,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"iniciado\": \"{{momento_ahora}}\",\n  \"exitoso\": false,\n  \"referenciaProveedor\": \"x\",\n  \"codigoError\": \"x\",\n  \"mensajeProveedor\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+              "raw": "{\n  \"iniciado\": \"{{momento_ahora}}\",\n  \"exitoso\": false,\n  \"referenciaProveedor\": \"x\",\n  \"codigoError\": \"x\",\n  \"mensajeProveedor\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"montoAcreditado\": \"x\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4198,7 +4198,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"iniciado\": \"{{momento_ahora}}\",\n  \"exitoso\": true,\n  \"referenciaProveedor\": \"referenciaProveedor-de-prueba\",\n  \"codigoError\": \"codigoError-de-prueba\",\n  \"mensajeProveedor\": \"mensajeProveedor-de-prueba\"\n}",
+              "raw": "{\n  \"iniciado\": \"{{momento_ahora}}\",\n  \"exitoso\": true,\n  \"referenciaProveedor\": \"referenciaProveedor-de-prueba\",\n  \"codigoError\": \"codigoError-de-prueba\",\n  \"mensajeProveedor\": \"mensajeProveedor-de-prueba\",\n  \"montoAcreditado\": \"montoAcreditado-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4267,7 +4267,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"exitoso\": true,\n  \"referenciaProveedor\": \"referenciaProveedor-de-prueba\",\n  \"codigoError\": \"codigoError-de-prueba\",\n  \"mensajeProveedor\": \"mensajeProveedor-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"exitoso\": true,\n  \"referenciaProveedor\": \"referenciaProveedor-de-prueba\",\n  \"codigoError\": \"codigoError-de-prueba\",\n  \"mensajeProveedor\": \"mensajeProveedor-de-prueba\",\n  \"montoAcreditado\": \"montoAcreditado-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

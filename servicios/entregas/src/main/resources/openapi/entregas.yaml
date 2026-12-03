@@ -93,7 +93,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 2.9.1
+  version: 2.10.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -211,6 +211,15 @@ info:
     `RETENIDA` (estado ya existente desde 2.6.0, sigue viva) con una incidencia `DESEMBOLSO_RECHAZADO` del sistema, y
     se libera solo por `anularOrdenDesembolso`, que al haber llegado al proveedor exige su cancelacion confirmada
     (R10-23). RECHAZADA solo si todos los intentos son de «no ejecutada». Tambien en la base (R-DES-07).
+    (14) 2.10.0 · REV-10 8.ª pasada (R10-37). COMPATIBLE (solo se agrega): `EntradaRespuestaDesembolso` suma
+    `montoAcreditado` opcional (lo que el proveedor dice haber pagado). Semantica de la respuesta del proveedor: una
+    orden `RETENIDA` por desenlace desconocido (2.9.1) cuyo pago confirma el proveedor sobre una cuenta que sigue apta
+    pasa a `ACREDITADA` por la misma transicion que una orden en vuelo (entrega `ENTREGADA`, un solo
+    `entregas.desembolso_acreditado` con su asiento; repetir la confirmacion no hace nada) y su incidencia queda
+    RESUELTA. Si la cuenta dejo de estar apta, o la orden se retuvo por la cuenta (R10-18), sigue `RETENIDA`. Un
+    `montoAcreditado` distinto del de la orden no acredita: `RETENIDA` + incidencia `MONTO_NO_COINCIDE` CRITICA. Otra
+    referencia sobre una orden ya `ACREDITADA` no mueve nada: incidencia `ENTREGA_DUPLICADA` CRITICA. La operacion
+    HTTP sigue retirada (410); lo usa el aviso firmado del proveedor cuando exista (P-14).
 
 servers:
   - url: /api/v1
@@ -1765,6 +1774,13 @@ components:
             CUENTA_INEXISTENTE, CUENTA_CERRADA, TITULAR_NO_COINCIDE y
             MONEDA_INCOMPATIBLE son definitivos: no se reintentan
         mensajeProveedor: { type: [string, 'null'], maxLength: 255 }
+        montoAcreditado:
+          description: >-
+            lo que el proveedor dice haber pagado (2.10.0, R10-37). Si viene y no es el monto de la orden, no se
+            acredita: la orden queda RETENIDA con incidencia MONTO_NO_COINCIDE
+          oneOf:
+            - { $ref: '#/components/schemas/Dinero' }
+            - { type: 'null' }
     EntradaAnulacionDesembolso:
       type: object
       additionalProperties: false

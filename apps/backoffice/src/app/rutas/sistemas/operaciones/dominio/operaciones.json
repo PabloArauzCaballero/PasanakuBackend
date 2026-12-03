@@ -11544,6 +11544,13 @@
           "requerido": false,
           "validacion": "Máx: 255",
           "descripcion": "Campo mensajeProveedor de la operación"
+        },
+        {
+          "nombre": "montoAcreditado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "lo que el proveedor dice haber pagado (2.10.0, R10-37). Si viene y no es el monto de la orden, no se acredita: la orden queda RETENIDA con incidencia MONTO_NO_COINCIDE"
         }
       ]
     },
@@ -11592,7 +11599,8 @@
       "exitoso": true,
       "referenciaProveedor": "valor",
       "codigoError": "valor",
-      "mensajeProveedor": "valor"
+      "mensajeProveedor": "valor",
+      "montoAcreditado": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "ordenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
