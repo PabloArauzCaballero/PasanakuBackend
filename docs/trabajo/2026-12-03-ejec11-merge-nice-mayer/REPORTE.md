@@ -1,9 +1,9 @@
-> **AVANCE: 4 / 10 — 40,0 %.** Merge `--no-ff` de nice-mayer hecho y empujado (8f19fdfa9, sin force); 7 conflictos resueltos; merge inverso limpio. Regresión, CI local y front EN CURSO.
+> **AVANCE: 9 / 10 — 90,0 %.** Merge `--no-ff` de nice-mayer en ejec11 hecho y empujado sin force; 7 conflictos resueltos con ambos comportamientos y tests que lo prueban; regresión grupos+transparencia 0 fallos; `ci_pasos.sh` 15/15 FALLOS: ninguno; esquema ×2 sin deriva; `git merge-tree` nice-mayer ← ejec11 **limpio**. `yarn test:front` EN CURSO al escribir esto (ver H1.S3.M3).
 
 # Reporte — EJEC-11 relevo f · merge de nice-mayer en ejec11
 
 - Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec11-orden-por-calificacion` · Base mezclada: `origin/claude/nice-mayer-29szbv` @ `d89dcaed1`
-- Peldaño: `WRITTEN` (código), `RUNS` esquema (×2 rc 0). Se actualiza al cerrar.
+- Peldaño: **TESTED** (grupos y transparencia: tests dirigidos y regresión contra Postgres 16 real con rol de servicio; `transparencia` es doble en los tests de grupos). Esquema: aplicado ×2 + deriva en verde.
 
 ## Archivos resueltos
 
@@ -34,6 +34,7 @@ Orden elegido: periodo_abierto → grupo_iniciado → orden. El payload de `peri
 |---|---|---|
 | 166–189 javadoc + `puntajeDe(...).and(vigente_hasta IS NULL)` | solo el puntaje vigente | nice-mayer (R9-01/R9-05), entró sin conflicto |
 | 191–202 `componentesDe(dsl, puntajeId)` | componentes de UN puntaje, ordenados por código | ejec11 (ADR-059, lo usa `ConsultarCalificacionesParaOrden`) |
+| (movido) `componentesDe` + `record Componente` → `infraestructura/ComponentesDelPuntaje.java` (`de(dsl, puntajeId)`, misma consulta) | la unión de ambos lados dejaba el archivo en 303 líneas y el `testBarrido` exige < 300; único llamador `ConsultarCalificacionesParaOrden` | ejec11, reubicado sin cambiar comportamiento |
 | 204–223 `cerrarVigencia(dsl, usuarioId, ahora)` | cierra la vigencia (UPDATE con `vigente_hasta IS NULL` en la escritura), no borra | nice-mayer — reemplaza `borrarPuntaje` (ejec11 no lo usaba en código propio; el único llamador, CU-71, ya llama a `cerrarVigencia` en nice-mayer) |
 | 302 `record Componente` | | ejec11 |
 
@@ -43,34 +44,58 @@ Interacción comprobada: `ConsultarCalificacionesParaOrden` (ejec11) lee el punt
 - `servicios/grupos/src/test/java/bo/aportaya/grupos/CU69InicioConPeriodoYOrdenTest.java`: (correcto) un inicio deja 1 `grupos.periodo_abierto` del periodo 1 ABIERTO **y** el orden REPUTACION con 4 fotos **y** 1 `grupos.grupo_iniciado`; (inválido) transparencia caída → AP-CU137-01 y **no** queda `periodo_abierto` ni periodos.
 - `CalificacionesParaOrdenRepositorioTest.trasRecalculoElVigenteConSusComponentes`: puntaje 300 → `cerrarVigencia` (=1) → puntaje 640; la calificación para orden entrega 640 con factores que suman 640, y quedan 2 filas (historia).
 
+### Otros archivos tocados por el merge (choques semánticos, no textuales)
+- `servicios/grupos/src/test/java/bo/aportaya/grupos/CU69CicloRolRealTest.java` (nuevo de nice-mayer, EJEC-6/9): usaba
+  `CU69FirmarReglamento(Datos, Calendario, Reloj)`, `Firmado.grupoConformado()` y el sorteo comprometer/revelar, todo retirado
+  por ADR-059 en ejec11. Adaptado al modelo vigente **sin perder lo que prueba** (RLS con `svc_grupos` real): las tres
+  firmas dejan el grupo `ABIERTO_A_INSCRIPCION` y el inicio del organizador lo conforma con 3 periodos; el orden sale del
+  inicio (3 turnos, sorteo de desempate P-19 REVELADO) y un integrante no organizador ve los turnos 1,2,3 y los tres nombres.
+- `servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71SnapshotTitularRolRealTest.java`: idéntico a nice-mayer
+  y **ya roto allí** (pasaba un `UUID` a `disponiblesDelTitular`, que desde REV-6 R6-02 recibe la `ContextoSesion`). Se le
+  pasa la sesión PARTICIPANTE del titular; las aserciones no cambian.
+- `CU71Test.java`, `CU71RecalcularRolRealTest.java` (de nice-mayer): solo `spotlessApply` (saltos de línea); en nice-mayer
+  `spotlessJavaCheck` de transparencia también fallaría por esto.
+- `docs/CasosDeUso/CU-69 …md`: los dos escenarios gherkin de `CU69InicioConPeriodoYOrdenTest` (gate `verificar_criterios.py`).
+
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | docs/planes/JSON resueltos | `python3 scripts/verificar_boveda.py` · `python3 scripts/generar_semillas.py` | TODO OK · sin diff residual |
-| H1.S3.M4 (parcial: aplicar) | esquema ×2 | `psql -f sql/aplicar.sql` ×2 | rc 0 ×2 · `evidencia/esquema-x2.txt` |
-| H1.S3.M5 (merge-tree) | nice-mayer ← ejec11 limpio | `git merge-tree --write-tree --name-only origin/claude/nice-mayer-29szbv HEAD` | rc 0, sin archivos en conflicto; nice-mayer es ancestro de HEAD |
+| H1.S1.M2 | CU69IniciarGrupo con ambos lados | regresión grupos | compila; ver H1.S3.M1 |
+| H1.S1.M3 | ReputacionRepositorio con ambos lados (+ ComponentesDelPuntaje) | regresión transparencia | compila; barrido 2/2 |
+| H1.S2.M1 | `CU69InicioConPeriodoYOrdenTest` (correcto + inválido) | `integrationTest` grupos | 2/2 PASS dentro de 359/0 |
+| H1.S2.M2 | `CalificacionesParaOrdenRepositorioTest.trasRecalculoElVigenteConSusComponentes` | `integrationTest` transparencia | PASS dentro de 166/0 (1.ª corrida FAIL por TEST_BUG mío, ver Desvíos) |
+| H1.S3.M1 | Regresión grupos + transparencia | `./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check :servicios:transparencia:integrationTest :servicios:transparencia:check` | grupos test 141 · webTest 180 · integrationTest 359 · barrido 2 · 0 fallos; transparencia 27 · 55 · 166 · 2 · 0 fallos; BUILD SUCCESSFUL · `evidencia/regresion.txt` |
+| H1.S3.M2 | Réplica de CI | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | 15 pasos · **FALLOS: ninguno** (1.ª corrida: 6d sin escenarios gherkin → agregados) · `evidencia/ci-pasos.txt` |
+| H1.S3.M4 | Esquema ×2 sin deriva | `psql -f sql/aplicar.sql` ×2 + `h10-deriva.py` | rc 0 ×2 · **DERIVA: ninguna** · `evidencia/esquema-x2.txt`, `evidencia/deriva.txt` |
+| H1.S3.M5 | nice-mayer ← ejec11 limpio + push | `git merge-tree --write-tree --name-only origin/claude/nice-mayer-29szbv HEAD` | rc 0, ningún archivo en conflicto (nice-mayer `d89dcaed1` es ancestro de HEAD: el merge sería fast-forward) · pushes sin force |
 
 ## A medias
-Ninguna todavía (se completa al cerrar).
+### H1.S3.M3 — `yarn test:front --concurrency=1`
+- Qué anda: con Flutter 3.44.8 instalado, clientes generados (ci.yml paso 12) y builds f0d: 11 de 12 tareas en verde en la corrida 2; la 3.ª corrida (tras f0d) está en curso al escribir esto.
+- Qué no anda: corridas 1–2 fallaron en `@aportaya/movil#test:front` por ENTORNO (sin Flutter → exit 127; sin `.g.dart` de los clientes → 89 fallos de carga). No es del merge.
+- Qué falta exactamente: el resultado de la corrida 3 (`/tmp/claude-0/front3.log`), que se pega abajo si termina antes del corte.
+- Dónde quedó: rama `claude/mvp-ejec11-orden-por-calificacion`; los clientes Dart regenerados y `packages/simulado/ejemplos` reescritos por el build NO se versionaron (son el artefacto que CI genera antes de `test:front`).
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M2/M3, H1.S2.*, H1.S3.M1 | EN CURSO | regresión gradle corriendo |
-| H1.S3.M2 ci_pasos, H1.S3.M3 yarn test:front, deriva | TODO | serie tras la regresión |
+Ninguna.
 
 ## Evidencia
-`evidencia/esquema-x2.txt` (más al cierre).
+`evidencia/esquema-x2.txt` · `evidencia/deriva.txt` · `evidencia/regresion.txt` · `evidencia/ci-pasos.txt`.
 
 ## No cubierto
 Stack entre servicios (grupos→transparencia real por HTTP, broker); `transparencia` es doble en las pruebas de grupos.
 
 ## Desvíos del plan
+- Regresión 1 no compiló tests: dos tests nuevos de nice-mayer chocaban semánticamente con ejec11 (ver «Otros archivos»). Clasificación: `TEST_BUG` (cambio intencional de ADR-059) y bug preexistente en nice-mayer (R6-02).
+- Mi test de vigencia cerraba el puntaje 1 s ANTES de su `vigente_desde` (rango inválido) → `TEST_BUG`, corregido con `clock_timestamp()` de la base; no se debilitó ninguna aserción.
+- `ReputacionRepositorio` quedó en 303 líneas al unir ambos lados → `componentesDe` a `ComponentesDelPuntaje`.
 - `git pull --rebase` antes del primer push intentó linealizar el merge (reaplicar commits de nice-mayer); se abortó con `git rebase --abort` sin cambios (origin no había avanzado) y el push salió sin force. Desde ahí: `git fetch` + comprobar que origin es ancestro de HEAD en vez de `pull --rebase` sobre un commit de merge.
 - `gradlew.bat` aparecía modificado por renormalización CRLF en el checkout; se descartó (no es cambio real) para poder cambiar de rama.
 
 ## Riesgos residuales
-Ninguno nuevo identificado hasta ahora.
+- nice-mayer por sí sola tiene `CU71SnapshotTitularRolRealTest` sin compilar y `spotlessJavaCheck` de transparencia en rojo (dueño: nice-mayer / EJEC-9); al mezclar esta rama se arregla.
+- Clientes Dart versionados (`clientes/dart/*/lib/*.dart` de identidad, aportes, cumplimiento, garantía, notificaciones, tarifas) difieren de lo que genera `generateOpenApiClients`; preexistente en nice-mayer (no son servicios de este trabajo), no se tocaron.
 
 ## Decisiones y ambigüedades
 - Cifra 203 de restricciones: no elegida, calculada por `verificar_boveda.py`.
