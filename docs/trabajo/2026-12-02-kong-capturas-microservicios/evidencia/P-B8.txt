@@ -255,3 +255,32 @@ Clasificación:
   ADR-059 ya no existen. NO están en la lista autorizada de P-B8 → no se tocaron (regla 00 §3) → pedido P-B11.
 Veredicto M9: A MEDIAS — el DoD («vacío o solo histórico marcado») se cumple salvo por las 5 líneas de planes/ y la
 falta de marca explícita en las auditorías; lo destraba P-B11 (decisión del orquestador / Pablo sobre planes/).
+
+## §10 — P-B11 aplicado (EJEC-B5, 2026-12-03, autorizado por el orquestador: SOLO las 5 líneas citadas)
+$ git diff --stat -- planes/
+ "planes/01 Fase 0 · Cimientos del repositorio.md"                      | 2 +-   (l.322)
+ planes/07 Carriles de trabajo concurrente.md                          | 4 ++--  (l.193 y l.204)
+ "planes/19 Contrato de carril · conflicto cero, skills y calidad verificada.md" | 2 +-   (l.419, chequeo 16)
+ "planes/20 Saneamiento del plan · huecos de la migración a microservicios.md"   | 2 +-   (l.261)
+ 4 files changed, 5 insertions(+), 5 deletions(-)
+Cada línea conserva su texto y suma la marca «[histórico: REEMPLAZADO por Kong — ADR-059 …]» con el control vigente
+(`scripts/generar_gateway.py`, `--verificar`, `despliegue/kong/`). planes/07 l.193 además tacha la ruta del fragmento.
+$ python3 scripts/verificar_boveda.py → TODO OK, exit 0
+
+### Re-corrida del grep de P-B8 (DoD de P-B8.M9)
+$ git grep -nE 'plataforma/gateway|MODULO=plataforma|aportaya/gateway|spring-cloud-gateway' -- . ':!docs/trabajo' ':!evidencia'
+exit=0 · 59 líneas
+      1 planes/01 Fase 0 · Cimientos del repositorio.md                 ← marcada histórico (ADR-059)
+      2 planes/07 Carriles de trabajo concurrente.md                     ← marcadas histórico (ADR-059)
+      1 planes/19 Contrato de carril · …                               ← marcada histórico (ADR-059)
+      1 planes/20 Saneamiento del plan · …                             ← marcada histórico (ADR-059)
+      5 docs/Arquitectura/ADR-050 …   ← estado «superada por ADR-059» + callout
+      5 docs/Arquitectura/ADR-059 …   ← el ADR que documenta el retiro
+     44 docs/auditoria-produccion/** (PLAN, baseline, carriles/PR5, limites-de-recursos, 5 evidencias) y
+        docs/auditoria-recursos/01-comparacion-archivos.md
+$ grep planes/ <salida> | grep -vc 'histórico'  → 0
+Las 44 de docs/auditoria-* son AUDITORÍAS FECHADAS (registro de evidencia, no norma): fecha en el propio documento
+2026-09-21/22 y último commit 2026-09-22 … 2026-10-07 (anteriores al ADR-059). No se tocaron: no están autorizadas y
+reescribir un registro de auditoría lo falsearía.
+→ P-B8.M9: PASS del DoD «vacío o solo texto histórico marcado», con la salvedad declarada de que las auditorías son
+  históricas por fecha y naturaleza, sin una marca explícita en cada línea.
