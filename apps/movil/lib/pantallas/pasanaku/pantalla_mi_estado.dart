@@ -62,14 +62,22 @@ class PantallaMiEstado extends ConsumerWidget {
             : nombre,
         cuerpo: SafeArea(
           top: false,
-          // Deslizar hacia abajo vuelve a pedir el estado del aporte y la restricción.
+          // Deslizar hacia abajo vuelve a pedir el estado del aporte, la restricción y la
+          // cuota (R3-27: sin la cuota, «Pagar mi cuota» seguía apagado tras recargar).
           child: RefreshIndicator(
             onRefresh: () async {
               ref.invalidate(estadoDelParticipanteProvider(participanteId));
               ref.invalidate(restriccionVigenteProvider(usuarioId));
-              await ref
-                  .read(estadoDelParticipanteProvider(participanteId).future)
-                  .then((_) {}, onError: (Object _) {});
+              _volverAPedirLaCuota(ref);
+              await Future.wait<void>([
+                ref
+                    .read(estadoDelParticipanteProvider(participanteId).future)
+                    .then((_) {}, onError: (Object _) {}),
+                if (participanteId.isNotEmpty)
+                  ref
+                      .read(obligacionesAbiertasProvider(participanteId).future)
+                      .then((_) {}, onError: (Object _) {}),
+              ]);
             },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
@@ -83,9 +91,14 @@ class PantallaMiEstado extends ConsumerWidget {
                       valor: estado,
                       etiquetaDeCarga: TextosPasanaku.cargando,
                       mensajeVacio: TextosPasanaku.alDia,
-                      reintentar: () => ref.invalidate(
-                        estadoDelParticipanteProvider(participanteId),
-                      ),
+                      // R3-27: el estado y la cuota caen juntos cuando cae `aportes`;
+                      // reintentar uno solo dejaba «Pagar mi cuota» apagado.
+                      reintentar: () {
+                        ref.invalidate(
+                          estadoDelParticipanteProvider(participanteId),
+                        );
+                        _volverAPedirLaCuota(ref);
+                      },
                       exito: (e) => TarjetaDeAporte(e: e),
                     ),
                   ),
@@ -118,6 +131,11 @@ class PantallaMiEstado extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  void _volverAPedirLaCuota(WidgetRef ref) {
+    if (participanteId.isEmpty) return;
+    ref.invalidate(obligacionesAbiertasProvider(participanteId));
   }
 }
 

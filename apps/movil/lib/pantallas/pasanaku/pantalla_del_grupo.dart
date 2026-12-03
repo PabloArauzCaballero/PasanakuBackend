@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
 import 'dominio/detalle_del_grupo.dart';
 import 'aporte/acceso_al_aporte.dart';
+import 'aporte/dominio/proveedores_de_obligaciones.dart';
 import 'seccion_del_grupo.dart';
 import 'textos_detalle_del_grupo.dart';
 
@@ -42,8 +43,14 @@ class PantallaDelGrupo extends ConsumerWidget {
         cuerpo: SafeArea(
           top: false,
           child: RefreshIndicator(
-            onRefresh: () =>
-                ref.refresh(detalleDelGrupoProvider(grupoId).future),
+            // R3-27: recargar también vuelve a pedir la cuota del acceso al aporte.
+            onRefresh: () {
+              final p = participanteId;
+              if (p != null && p.isNotEmpty) {
+                ref.invalidate(obligacionesAbiertasProvider(p));
+              }
+              return ref.refresh(detalleDelGrupoProvider(grupoId).future);
+            },
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(Espacio.s4),

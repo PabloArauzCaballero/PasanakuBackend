@@ -114,7 +114,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(l.estado, 2);
-      expect(l.cuotas, 2, reason: 'el reintento tiene que volver a pedir la cuota');
+      expect(
+        l.cuotas,
+        2,
+        reason: 'el reintento tiene que volver a pedir la cuota',
+      );
       expect(_avisoNoSeLeyo, findsNothing);
       expect(_aportar, findsOneWidget);
     });
@@ -160,70 +164,75 @@ void main() {
         await tester.tap(reintentar);
         await tester.pumpAndSettle();
 
-        expect(l.estado, 1, reason: 'reintentar la cuota no vuelve a pedir el estado');
+        expect(
+          l.estado,
+          1,
+          reason: 'reintentar la cuota no vuelve a pedir el estado',
+        );
         expect(l.cuotas, 2);
         expect(_aportar, findsOneWidget);
         expect(reintentar, findsNothing);
       },
     );
 
-    testWidgets('mientras se vuelve a pedir, el botón se ve buscando la cuota', (
-      tester,
-    ) async {
-      final pendiente = Completer<List<ObligacionAbierta>>();
-      final l = await _montar(
-        tester,
-        estadoFallaPrimero: false,
-        cuotas: (n) => n == 1
-            ? cuotasDeGolden(CuotasDeGolden.error)
-            : pendiente.future,
-      );
-      await tester.tap(find.byKey(const ValueKey('reintentar-cuota')));
-      await tester.pump();
+    testWidgets(
+      'mientras se vuelve a pedir, el botón se ve buscando la cuota',
+      (tester) async {
+        final pendiente = Completer<List<ObligacionAbierta>>();
+        final l = await _montar(
+          tester,
+          estadoFallaPrimero: false,
+          cuotas: (n) =>
+              n == 1 ? cuotasDeGolden(CuotasDeGolden.error) : pendiente.future,
+        );
+        await tester.tap(find.byKey(const ValueKey('reintentar-cuota')));
+        await tester.pump();
 
-      expect(l.cuotas, 2);
-      expect(find.textContaining(TextosDelAporte.buscando), findsOneWidget);
-      expect(_avisoNoSeLeyo, findsNothing);
-      expect(find.byKey(const ValueKey('reintentar-cuota')), findsNothing);
+        expect(l.cuotas, 2);
+        expect(find.textContaining(TextosDelAporte.buscando), findsOneWidget);
+        expect(_avisoNoSeLeyo, findsNothing);
+        expect(find.byKey(const ValueKey('reintentar-cuota')), findsNothing);
 
-      pendiente.complete(await cuotasDeGolden(CuotasDeGolden.enMora));
-      await tester.pumpAndSettle();
-      expect(_aportar, findsOneWidget);
-    });
+        pendiente.complete(await cuotasDeGolden(CuotasDeGolden.enMora));
+        await tester.pumpAndSettle();
+        expect(_aportar, findsOneWidget);
+      },
+    );
 
-    testWidgets('al abrir, mientras se lee la cuota, el botón se ve buscándola', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          retry: (retryCount, error) => null,
-          overrides: [
-            estadoDelParticipanteProvider(
-              _p,
-            ).overrideWith((ref) => Future.value(_estadoEnMora())),
-            obligacionesAbiertasProvider(
-              _p,
-            ).overrideWith((ref) => cuotasDeGolden(CuotasDeGolden.cargando)),
-            restriccionVigenteProvider(_u).overrideWith(
-              (ref) => Future.value(
-                garantia.RestriccionVigente(
-                  vigente: false,
-                  montoQueLaLevanta: '0.00',
+    testWidgets(
+      'al abrir, mientras se lee la cuota, el botón se ve buscándola',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (retryCount, error) => null,
+            overrides: [
+              estadoDelParticipanteProvider(
+                _p,
+              ).overrideWith((ref) => Future.value(_estadoEnMora())),
+              obligacionesAbiertasProvider(
+                _p,
+              ).overrideWith((ref) => cuotasDeGolden(CuotasDeGolden.cargando)),
+              restriccionVigenteProvider(_u).overrideWith(
+                (ref) => Future.value(
+                  garantia.RestriccionVigente(
+                    vigente: false,
+                    montoQueLaLevanta: '0.00',
+                  ),
                 ),
               ),
+            ],
+            child: MaterialApp(
+              theme: temaDesde(Tokens.claro, Brightness.light),
+              home: const PantallaMiEstado(participanteId: _p, usuarioId: _u),
             ),
-          ],
-          child: MaterialApp(
-            theme: temaDesde(Tokens.claro, Brightness.light),
-            home: const PantallaMiEstado(participanteId: _p, usuarioId: _u),
           ),
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-      expect(find.textContaining(TextosDelAporte.buscando), findsOneWidget);
-      expect(_aportar, findsNothing);
-    });
+        );
+        await tester.pump();
+        await tester.pump();
+        expect(find.textContaining(TextosDelAporte.buscando), findsOneWidget);
+        expect(_aportar, findsNothing);
+      },
+    );
   });
 
   group('R3-27 · inválido', () {
@@ -235,28 +244,32 @@ void main() {
           estadoFallaPrimero: false,
           cuotas: (n) => Future.error(const CuotaNoEncontrada()),
         );
-        expect(find.textContaining(TextosDelAporte.noEncontrada), findsOneWidget);
+        expect(
+          find.textContaining(TextosDelAporte.noEncontrada),
+          findsOneWidget,
+        );
         expect(find.byKey(const ValueKey('reintentar-cuota')), findsNothing);
         expect(_aportar, findsNothing);
         expect(l.cuotas, 1);
       },
     );
 
-    testWidgets('si al reintentar aportes sigue caído, el error vuelve con su reintento', (
-      tester,
-    ) async {
-      final l = await _montar(
-        tester,
-        estadoFallaPrimero: false,
-        cuotas: (n) => cuotasDeGolden(CuotasDeGolden.error),
-      );
-      await tester.tap(find.byKey(const ValueKey('reintentar-cuota')));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'si al reintentar aportes sigue caído, el error vuelve con su reintento',
+      (tester) async {
+        final l = await _montar(
+          tester,
+          estadoFallaPrimero: false,
+          cuotas: (n) => cuotasDeGolden(CuotasDeGolden.error),
+        );
+        await tester.tap(find.byKey(const ValueKey('reintentar-cuota')));
+        await tester.pumpAndSettle();
 
-      expect(l.cuotas, 2);
-      expect(_avisoNoSeLeyo, findsOneWidget);
-      expect(find.byKey(const ValueKey('reintentar-cuota')), findsOneWidget);
-      expect(_aportar, findsNothing);
-    });
+        expect(l.cuotas, 2);
+        expect(_avisoNoSeLeyo, findsOneWidget);
+        expect(find.byKey(const ValueKey('reintentar-cuota')), findsOneWidget);
+        expect(_aportar, findsNothing);
+      },
+    );
   });
 }

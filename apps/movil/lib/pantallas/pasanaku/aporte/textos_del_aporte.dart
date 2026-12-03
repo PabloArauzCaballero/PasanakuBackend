@@ -14,6 +14,9 @@ abstract final class TextosDelAporte {
   static const sinLectura = 'Todavía no podemos leer tu cuota';
   static const noSeLeyo = 'No pudimos leer tu cuota';
   static const noEncontrada = 'No encontramos esa cuota';
+
+  /// R3-27: vuelve a pedir la cuota cuando la lectura cayó.
+  static const reintentar = 'Volver a intentar';
   static const aportarCuota = 'Pagar mi cuota';
   static String aportarProxima(String importe, String? fecha) =>
       fecha == null ? 'Aportar $importe' : 'Aportar $importe · vence el $fecha';
