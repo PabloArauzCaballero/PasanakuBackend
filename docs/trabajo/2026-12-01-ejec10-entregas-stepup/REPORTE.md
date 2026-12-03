@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
+> **AVANCE: 109 / 115 — 94,8 %.** (EJEC-10 relevo f, NUBE, 2026-12-03, **H17 = merge de `nice-mayer` DENTRO de la rama, EN CURSO**: 10 conflictos resueltos, generados regenerados con su generador, `git merge-tree` de la rama sobre nice-mayer **limpio** (rc=0); `ci_pasos.sh` **15/15**; esquema ×2 sin deriva y humo 165/0 (corregida la cifra R-AUD-01 que nice-mayer dejaba en «57 de 55»). Colisiones de identidad resueltas y registradas: `R-DES-07` de deducción → `R-DES-09` (A21) y doble `1.6.0` de OpenAPI núcleo → `1.8.0` (A22). Falta: regresión Gradle entregas + núcleo y contrato de núcleo.) — anterior: **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -25,6 +25,34 @@
   - Esquema: **TESTED** — `generar_ddl.py` ×2 idéntico, `aplicar.sql` sobre base existente y nueva, semillas ×2, humo 166/0.
   - **No** `VERIFIED`: no se levantó el stack con gateway ni el backoffice; la evidencia step-up la firma un **doble
     declarado** de `identidad` (JWKS real por HTTP, regla 65), no `identidad` real.
+
+## H17 — 2026-12-03 (NUBE, EJEC-10 relevo f): merge de `origin/claude/nice-mayer-29szbv` DENTRO de la rama
+
+- Merge `--no-ff` en `b9548c46` (padres `fcdf80a8` y nice-mayer `d89dcaed`). Los 10 conflictos informados por SYNC se
+  reprodujeron exactos. **Lógica de entregas: sin cambios** (el único archivo de entregas tocado a mano es el
+  `@DisplayName`/nombre de método de `CU22PozoYMercadoRechazosTest.rechazaRDES09`, por el renumerado de abajo).
+- **Prueba de que el merge inverso queda limpio:** `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` → rc=0.
+- Archivo por archivo:
+
+| Archivo | Conflicto | Resolución |
+|---|---|---|
+| `docs/Restricciones.md` | Las dos ramas definían **`R-DES-07`** con reglas distintas (aquí: orden en vuelo RETENIDA, citada por código, `RAISE`, OpenAPI, catálogos y tests; en nice-mayer: «una deducción por entrega y clave», EJEC1) | Ambas filas. La de EJEC1 pasa a **R-DES-09** (fila + comentario del bloque SQL). Sin cambio de predicado ni de índice (`uq_deduccion_entrega_clave`, `ck_deduccion_entrega_clave` intactos). Se eligió renumerar la de nice-mayer por tener menos referencias vivas. |
+| `docs/CasosDeUso/CU-22 …` (sin conflicto textual, colisión semántica) | citaba `R-DES-07` = deducción | `R-DES-09` |
+| `docs/Seguridad.md`, `planes/00`, `planes/05`, `planes/06` | cifras 196 vs 202 restricciones, 366 vs 363 tablas | **204** restricciones (194 base + 2 EJEC10 + 8 nice-mayer) y **366** tablas; confirmadas por `verificar_boveda.py` («204 restricciones · 366 tablas», TODO OK) |
+| `scripts/generar_ddl.py` | dos listas de columnas agregadas | unión de ambas (EJEC10: fondeada_por, titular_usuario_id, verificacion_ref, anulada_*, cancelacion_proveedor_ref, revisa_a_id; nice-mayer: sustituido_en y 4 `clave_idempotencia`); comentario R-DES-07→R-DES-09 |
+| `scripts/metadata_enriquecida.json` | `columnas_explicadas` 3989 vs 3966 | **regenerado** (lo escribe `inyectar_metadata.py`, que corre `generar_ddl.py`): 3995 = 3960 base + 29 + 6 |
+| `servicios/auditoria/.../catalogo-datos.json` | generado | **regenerado** con `python3 -I scripts/catalogo_de_datos.py --escribir` |
+| `sql/15_infra/columnas_agregadas.sql` | generado | **regenerado** con `generar_ddl.py`; contiene todas las líneas de ambos padres (0 faltantes de cada uno) |
+| `servicios/nucleo-financiero/.../nucleo-financiero.yaml` | `version` 1.7.0 vs 1.6.0 y changelog: **las dos ramas publicaron un 1.6.0 distinto** (EJEC-7 moneda; EJEC10 B-20) | Se conservan las tres entradas tal como se publicaron (código y `application.yml` las citan por número) y se agrega **1.8.0** (integración, sin cambio de forma ni semántica) por encima de ambas |
+| `sql/40_reglas/restricciones.sql`, `apps/backoffice/.../operaciones.json` (generados, sin conflicto) | — | regenerados por `generar_ddl.py` y `generar_catalogo_operaciones.py`; el espejo de backoffice queda al día (eso cierra el rojo R10-34 de `ci_pasos`) |
+| `sql/50_verificacion/prueba_humo.sql` (escrito a mano, sin conflicto) | en nice-mayer sola la prueba ya daba **«FALLA · R-AUD-01 57 de 55»**: R9-01/R9-08 sellaron `snapshot_reputacion` y `componente_score` sin subir la cifra; en el merge daba «61 de 59» | cifra 59→**61** con su traza en el comentario (no debilita: la cuenta exacta sigue siendo la aserción) |
+
+- **Verificación:** `ci_pasos.sh` **15/15, «FALLOS: ninguno»** (`evidencia/h17-ci-pasos.txt`). Esquema
+  (`evidencia/h17-esquema.txt`): `aplicar.sql` de `fcdf80a8` sobre base → merge ×2 sobre esa base rc=0/rc=0; base nueva ×2
+  rc=0/rc=0; `pg_dump --schema-only` base actualizada vs nueva: única diferencia, la **posición** de
+  `cierre_diario.moneda` (ALTER sobre base existente vs CREATE en base nueva; mismo tipo, nulabilidad y comentario);
+  humo en base nueva **OK=165 FALLA=0**. Regresión Gradle: ver H17.S3.M2.
+- `git pull --rebase` del pedido: se usó `git pull --ff-only` (rebasar un commit de merge lo aplanaría, y el rebase está prohibido).
 
 ## H16 — 2026-12-02 (NUBE, EJEC-10 relevo e): REV-10 7.ª pasada (FAIL @d555a895) — R10-33
 
@@ -501,6 +529,8 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
   datos»: no expone nada, pero alguien podría inflar su propio rastro. Lectura del registro sigue reservada.
 
 ## Decisiones y ambigüedades (a confirmar)
+- A21 · H17: colisión de ID `R-DES-07` entre EJEC10 y EJEC1 → la regla de deducción de EJEC1 pasa a `R-DES-09` (la evidencia histórica de EJEC1 conserva el número viejo) · orquestadora / EJEC1 / Pablo.
+- A22 · H17: colisión de versión OpenAPI núcleo (dos `1.6.0`) → se agrega `1.8.0` de integración sin renumerar las entradas publicadas · orquestadora / Pablo.
 - A19 · R10-33: «rechazo definitivo documentado» = intento `FALLIDO` (lista `NO_EJECUTADA`, que incluye `CUENTA_INACTIVA` reintentable); si todos los intentos son FALLIDO la orden queda RECHAZADA aunque alguno fuera reintentable · Pablo / Tesorería al documentar los códigos del proveedor (P-14).
 - A20 · R10-33: la incidencia usa el tipo existente `DESEMBOLSO_RECHAZADO` (severidad ALTA) en vez de crear un tipo «desenlace desconocido» en el catálogo · Pablo.
 - A17 · P-25b (decisión de Pablo 2026-12-02, recibida en el pedido de la orquestadora): «pedir revisión» = re-registrar la misma cuenta RECHAZADA; revisión por el MISMO endpoint y el MISMO acto `VERIFICAR_CUENTA_DESTINO` · Pablo.
