@@ -100,6 +100,11 @@ recuperados del comentario + 32 de tipo calculado = 224). En un registro compart
   tabla, y el `diff` de filas de las rondas previas no lo podía ver. Se repuso esa única línea (es la que imprime el
   generador); no se regeneró nada más. `--verificar` contra el inventario anterior: `0 filas`, exit 1.
 - **Ronda 5, `.gitleaksignore`**: fuera de la lista literal del lote; lo autorizó el orquestador (punto 5).
+- **Ronda 5, merge de `origin/dev` @ `9f1a128e3` (lote D)**: tras el push, el PR quedó `mergeable_state: dirty` y la CI
+  del `pull_request` no arrancaba (0 check-runs en 12 min). Conflicto en `_Arquitectura.md` (filas 061–063 de D + 064
+  de G, se conservan las cuatro) y `planes/00 Plan maestro.md` (cifra → «61 ADR», la que da `verificar_boveda.py`:
+  `TODO OK`). `git merge`, sin rebase. dev no trajo cambios en `servicios/` ni `plataforma/`: después del merge
+  `--verificar` → `fallos=0` y `extraer --verificar` → `224/224, 0 con deriva`, exit 0.
 - **Ronda 5, entorno**: el clon principal tenía `gradlew.bat` marcado modificado sin cambio de contenido (CRLF vs
   `.gitattributes`) y bloqueaba el checkout; se trabajó en un `git worktree` aparte, sin descartar nada.
 
