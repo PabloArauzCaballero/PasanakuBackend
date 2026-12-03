@@ -12,6 +12,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * P-22 · el escenario de las pruebas de la reversa CU-14 de un aporte: el pago se cobra de verdad con
@@ -20,6 +21,24 @@ import java.util.UUID;
  * se ejercita aca.
  */
 abstract class BaseDeReversaDeAporte extends BaseDeCompensacion {
+
+    /**
+     * Un UUID canonico o un digest hexadecimal (32 o mas): identificadores aleatorios que no transportan importes ni
+     * datos de persona, pero cuyos digitos pueden coincidir con un importe corto ("437") y volver flaky un
+     * {@code doesNotContain}.
+     */
+    private static final Pattern ID_ALEATORIO = Pattern.compile(
+            "\\b(?:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9a-fA-F]{32,})\\b");
+
+    /**
+     * El texto con cada identificador aleatorio reemplazado por {@code <id>}: lo que queda es todo lo que podria
+     * traer un importe. La ausencia del importe se afirma sobre esto, con los mismos digitos de siempre, asi que la
+     * prueba sigue fallando si el importe aparece (como "437", "437.00", 437 o 43700) en cualquier campo que no sea un
+     * id. Un id de persona se busca aparte, sobre el texto crudo.
+     */
+    static String sinIdsAleatorios(String texto) {
+        return ID_ALEATORIO.matcher(texto).replaceAll("<id>");
+    }
 
     protected CU14RevertirAporte revertirCU(Reloj reloj) {
         return revertirCU(reloj, new AuditoriaRepositorio());
