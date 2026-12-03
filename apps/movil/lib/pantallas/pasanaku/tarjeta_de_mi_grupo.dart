@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'abrir_mi_grupo.dart';
 import 'dominio/mis_grupos.dart';
 import 'textos.dart';
+import 'textos_detalle_del_grupo.dart';
 
 /// Un grupo como tarjeta de billetera (ADR-053): arriba quién es y cómo está, abajo la plata
 /// que pide por período como cifra protagonista. Antes era una fila con una «G», el nombre y
@@ -117,10 +118,19 @@ class TarjetaDeMiGrupo extends ConsumerWidget {
   }
 }
 
+/// El estado de MI participación en el grupo (`Participacion.estado`, catálogo
+/// `ck_participante_estado`). UX-M-20: cada código tiene su texto; uno que no está en el
+/// catálogo NO se pinta crudo ni se disfraza de «En proceso»: se dice que no está
+/// disponible.
 (String, Tono) estadoDeGrupo(String estado) => switch (estado) {
   'ACTIVO' => ('Activo', Tono.ok),
   'ACEPTADO_PENDIENTE_FIRMA' => ('Falta firmar', Tono.aviso),
   'EN_MORA' => ('Con deuda', Tono.aviso),
   'SUSPENDIDO' => ('Suspendido', Tono.aviso),
-  _ => ('En proceso', Tono.info),
+  'INVITADO' => ('Invitación sin responder', Tono.info),
+  'POSTULANTE' => ('Pediste entrar', Tono.info),
+  'RETIRADO' => ('Te retiraste', Tono.info),
+  'EXPULSADO' => ('Ya no participás', Tono.aviso),
+  'REEMPLAZADO' => ('Tu cupo pasó a otra persona', Tono.info),
+  _ => (TextosDetalleDelGrupo.estadoNoDisponible, Tono.info),
 };

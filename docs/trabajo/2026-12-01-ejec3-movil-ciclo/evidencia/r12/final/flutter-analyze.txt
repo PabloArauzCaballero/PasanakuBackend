@@ -1,0 +1,4 @@
+# rama claude/mvp-ejec3y-cierre @ 12bd683b1 (nice-mayer 4ffb760c4 adentro, con EJEC-10 integración 30) · Flutter 3.44.8 Linux · generados regenerados y NO commiteados
+$ cd apps/movil && flutter analyze
+No issues found! (ran in 3.1s)
+rc=0

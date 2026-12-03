@@ -1,4 +1,6 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligaciones_simuladas.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_aportar.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/textos_de_pago_simulado.dart';
 import 'package:flutter/material.dart';
@@ -45,14 +47,18 @@ void main() {
           adaptador.onGet(ruta, (s) => s.reply(200, pago('SIN_AVISO')));
           await montarParaCaptura(
             t,
-            const PantallaAportar(
-              obligacionId: _obligacion,
-              montoDelPeriodo: '250.00',
-            ),
+            const PantallaAportar(obligacionId: _obligacion),
             dio,
             brillo,
             tam,
             escalaDeTexto: 1.0,
+            // UX-M-02 (EJEC-3): el monto sale de la cuota leída del servidor, no de un
+            // parámetro; doble declarado de la lectura (regla 65).
+            extra: [
+              puertoDeObligacionesProvider.overrideWithValue(
+                ObligacionesSimuladas(EscenarioDeObligaciones.correcto),
+              ),
+            ],
           );
           await asentar(t);
           await t.tap(find.byType(Boton).last);

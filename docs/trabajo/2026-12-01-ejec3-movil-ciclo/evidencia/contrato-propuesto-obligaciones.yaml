@@ -1,0 +1,52 @@
+# CONTRATO DE CONSUMIDOR PROPUESTO por EJEC-3 (UX-M-01/M-02) para `servicios/aportes`.
+# NO EXISTE en aportes.yaml: `EstadoDelParticipante` no trae obligacionId, monto pendiente ni
+# vencimiento, y `recaudo`/`primera-cuota` son de operador o de servicio. La app ya lo consume
+# detrás de `PuertoDeObligaciones` (apps/movil/lib/pantallas/pasanaku/aporte/); mientras no
+# exista, el gateway responde 404 AP-VAL-05 y la app NO deja pagar («no te dejamos pagar a
+# ciegas»), en vez de mostrar un monto de la URL.
+# Forma tomada de `aportes.obligacion_aporte` (saldo_pendiente, moneda, estado, fecha_vencimiento).
+openapi: 3.1.0
+info: { title: aportes (propuesta EJEC-3), version: x.y-propuesta }
+paths:
+  /aportes/obligaciones/{obligacionId}:
+    get:
+      operationId: consultarMiObligacion        # CU-21, vista de quien paga
+      description: >-
+        Solo si la obligación es de quien consulta (el participante sale del token); si no,
+        403. Respuesta mínima: sin datos de otros integrantes.
+      parameters:
+        - { name: obligacionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { content: { application/json: { schema: { $ref: '#/components/schemas/ObligacionDelParticipante' } } } }
+        '403': { description: La obligación no es de quien consulta }
+  /aportes/participantes/{participanteId}/obligaciones-abiertas:
+    get:
+      operationId: listarMisObligacionesAbiertas
+      description: Las obligaciones no pagadas de esa participación de QUIEN CONSULTA, la que vence primero adelante.
+      parameters:
+        - { name: participanteId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema: { type: array, maxItems: 60, items: { $ref: '#/components/schemas/ObligacionDelParticipante' } }
+        '403': { description: La participación no es de quien consulta }
+components:
+  schemas:
+    Dinero:
+      type: object
+      required: [monto, moneda]
+      properties:
+        monto: { type: string, pattern: '^\d+\.\d{2}$' }
+        moneda: { type: string, minLength: 3, maxLength: 3 }
+    ObligacionDelParticipante:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, grupoId, pendiente, estado]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        nombreDelGrupo: { type: [string, 'null'], maxLength: 120 }
+        pendiente: { $ref: '#/components/schemas/Dinero' }
+        estado: { type: string, enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EN_VERIFICACION, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPORTADO_POR_USUARIO, REPROGRAMADO, VENCIDO], description: los del CHECK obligacion_aporte_estado }
+        vence: { type: [string, 'null'], format: date }
