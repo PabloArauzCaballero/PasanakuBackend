@@ -50,7 +50,11 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
         assertThat(campo(r.transaccionOriginalId(), "obligacionId"))
                 .isEqualTo(c.obligacion().toString());
         assertThat(campo(r.transaccionOriginalId(), "requiereRevision")).isEqualTo("true");
-        assertThat(valorNuevo(r.transaccionOriginalId())).doesNotContain("400").doesNotContain("monto");
+        // Los ids del valor son UUID aleatorios: el importe se busca fuera de ellos (un UUID con "400" la tumbaba al
+        // azar).
+        assertThat(sinIdsAleatorios(valorNuevo(r.transaccionOriginalId())))
+                .doesNotContain("400")
+                .doesNotContain("monto");
         assertThat(marcasDeLaOriginal(r.transaccionOriginalId())).isZero();
         assertThat(estadoDe(c.obligacion())).isEqualTo("PAGADO");
         assertThat(pagadoDe(c.obligacion())).isEqualByComparingTo("500.00");

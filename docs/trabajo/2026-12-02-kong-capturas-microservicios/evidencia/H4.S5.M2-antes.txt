@@ -1,0 +1,26 @@
+# H4.S5.M2 — línea base ANTES del cambio (I.M2.1)
+# commit base: 055ab0b6f · 2026-12-03 · PostgreSQL 16 real (compose base, sql/aplicar.sql aplicado) + Testcontainers
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests '*CU40*' --console=plain
+> Task :servicios:cumplimiento:integrationTest
+BUILD SUCCESSFUL in 38s
+exit=0
+ name="bo.aportaya.cumplimiento.CU40RechazosTest"  tests="4"  skipped="0"  failures="0"  errors="0" 
+  PASS "rechaza por R-BIL-02"
+  PASS "rechaza por R-LIM-01"
+  PASS "rechaza por R-LIM-02"
+  PASS "rechaza por R-LIM-03"
+ name="bo.aportaya.cumplimiento.CU40Test"  tests="8"  skipped="0"  failures="0"  errors="0" 
+  PASS "concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto"
+  PASS "cuadre: la suma de debitos iguala la de creditos, al centavo"
+  PASS "evento duplicado y fuera de orden: un solo efecto"
+  PASS "compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado"
+  PASS "Dado un límite mensual de retiro y un consumo acumulado cercano al tope · Cuando el usuario intenta retirar un monto que lo supera · Entonces la operación se rechaza indicando el disponible restante"
+  PASS "Dado un concepto sin límite configurado para el nivel del usuario · Cuando se evalúa una operación · Entonces se rechaza por ausencia de límite (denegar por omisión)"
+  PASS "Dada una operación aplicada y luego reversada · Cuando se consulta el consumo de la ventana · Entonces el importe reversado no cuenta contra el límite"
+  PASS "reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto"
+
+$ grep -rn 'nucleo_financiero\.\|DSL.name("nucleo_financiero"' servicios/cumplimiento/src/main
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:14: * <p>Solo lectura. El consumo acumulado —{@code nucleo_financiero.consumo_limite}—
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:84:                .leftJoin(DSL.table(DSL.name("nucleo_financiero", "consumo_limite"))
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:116:                .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU06RevisarConocimiento.java:180:     * <p>El estado LIMITADA vive en {@code nucleo_financiero.cuenta_billetera}:

@@ -8,13 +8,17 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.dominio.DecisionDeModeracion;
+import bo.aportaya.publicidad.dominio.Organizadores;
 import bo.aportaya.publicidad.infraestructura.CreativaRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-112 · Moderar una pieza creativa.
@@ -34,14 +38,24 @@ public class CU112ModerarPieza {
 
     private final Datos datos;
     private final CreativaRepositorio creativas;
+    private final Organizadores organizadores;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final TransactionTemplate transaccion;
 
-    public CU112ModerarPieza(Datos datos, CreativaRepositorio creativas, Outbox outbox, Reloj reloj) {
+    public CU112ModerarPieza(
+            Datos datos,
+            CreativaRepositorio creativas,
+            Organizadores organizadores,
+            Outbox outbox,
+            Reloj reloj,
+            PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.creativas = creativas;
+        this.organizadores = organizadores;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.transaccion = new TransactionTemplate(transacciones);
     }
 
     @Transactional
@@ -68,7 +82,11 @@ public class CU112ModerarPieza {
         });
     }
 
-    @Transactional
+    /**
+     * <p>R-PUB-05 para una pieza de un organizador: quien es el usuario de ese organizador lo dice {@code organizador}
+     * por contrato, preguntado ANTES y FUERA de la transaccion (H4.S5.M3, regla 98.1.1, invariante 6). Si no responde,
+     * NO se modera (AP-CU112-05): sin saber quien es el dueno, no se puede asegurar que no se autoaprueba.
+     */
     public Salida moderar(EntradaRevision entrada, ContextoSesion ctx) {
         var decision = new DecisionDeModeracion(entrada.decision(), entrada.motivo());
         if (!decision.esConocida()) {
@@ -81,7 +99,8 @@ public class CU112ModerarPieza {
         }
 
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> {
+        Optional<UUID> dueno = duenoDeLaPieza(entrada.piezaCreativaId(), ctx);
+        return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
             var pieza = creativas
                     .bloqueada(dsl, entrada.piezaCreativaId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(112, 1), "Esa pieza creativa no existe."));
@@ -96,8 +115,8 @@ public class CU112ModerarPieza {
             // AP-CU112-03 · R-PUB-05: quien sube no se autoaprueba. El trigger
             // fn_pub_moderador_distinto lo sostiene cuando el anunciante es un
             // organizador; para un socio comercial no puede, y queda declarado.
-            creativas.usuarioDelAnunciante(dsl, pieza.anuncianteId()).ifPresent(dueno -> {
-                if (dueno.equals(ctx.usuarioId())) {
+            dueno.ifPresent(usuario -> {
+                if (usuario.equals(ctx.usuarioId())) {
                     throw new ErrorDeNegocio(CodigoError.de(112, 3), "Quien subio la pieza no la modera (R-PUB-05).");
                 }
             });
@@ -120,7 +139,31 @@ public class CU112ModerarPieza {
                             UUID.fromString(ctx.traza().id())));
 
             return new Salida(revisionId, decision.estadoResultante());
-        });
+        }));
+    }
+
+    /**
+     * El usuario titular del organizador anunciante de la pieza, o vacio si el anunciante es un socio comercial (o la
+     * pieza no existe: lo rechaza la transaccion con su codigo). El {@code organizador_id} de un anunciante no cambia,
+     * asi que leerlo antes de bloquear la pieza no abre una carrera.
+     */
+    private Optional<UUID> duenoDeLaPieza(UUID piezaId, ContextoSesion ctx) {
+        Optional<UUID> organizadorId = transaccion.execute(
+                estado -> datos.conContexto(ctx, dsl -> creativas.organizadorDeLaPieza(dsl, piezaId)));
+        if (organizadorId.isEmpty()) {
+            return Optional.empty();
+        }
+        var respuesta = organizadores.consultar(organizadorId.get());
+        return switch (respuesta.estado()) {
+            case LEIDO -> Optional.of(respuesta.organizador().usuarioId());
+            // Un organizador que ya no existe no tiene usuario que pueda autoaprobarse.
+            case INEXISTENTE -> Optional.empty();
+            case NO_DISPONIBLE ->
+                throw new ErrorDeNegocio(
+                        CodigoError.de(112, 5),
+                        "No se pudo confirmar con organizador quien es el dueno de la pieza: no se modera hasta poder"
+                                + " asegurar que no se autoaprueba (R-PUB-05).");
+        };
     }
 
     public record EntradaPieza(UUID anuncianteId, String titulo, String texto, String urlRecurso, String tipoRecurso) {}

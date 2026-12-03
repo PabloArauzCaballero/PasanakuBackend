@@ -1,0 +1,375 @@
+# Plan — Capturas fuera del repo, raíz ordenada, Kong con balanceo, inventario de microservicios y stack
+
+- Fecha: 2026-12-02 · Repos afectados: monorepo Pasanaku (remotos `origin` = PasanakuBackend y `frontend-mirror` = PasanakuFrontend)
+- Rama: `pablo/plataforma/kong-capturas-microservicios` (desde `origin/dev`) + una rama por lote de nube
+- Predecesor: ninguno. **Trabajo concurrente vivo**: MVP ciclo central, PR #562 (integración `claude/nice-mayer-29szbv`) y PRs #563, #565, #566, #568 y #569 (EJEC-3/7b/10/11/12)
+- Resultado observable: (1) el repo no versiona capturas y pesa menos; (2) la raíz queda ordenada; (3) todo el tráfico entra por **Kong**, que balancea entre réplicas y saca de rotación la que cae; (4) Pablo tiene un inventario de microservicios con propuesta justificada y la ejecuta después de aprobarla; (5) las trazas se ven de punta a punta en Grafana.
+- Kill-test: `git ls-files | grep -iE '\.(png|jpe?g|webp|gif|webm|mp4)$' | grep -vE 'goldens|AppIcon|mipmap|LaunchImage|web/icons|landing/assets|web/favicon'` devuelve algo; **o** `curl -i <kong>/api/v1/...` con una réplica de `aportes` apagada da 5xx después del healthcheck.
+
+## Decisiones de Pablo (2026-12-02, AskUserQuestion)
+
+| Tema | Decisión |
+|---|---|
+| Capturas | Sacarlas del árbol **y** reescribir el historial (filter-repo + force-push a los dos remotos + re-clonado de las 5 máquinas) |
+| Evidencia futura | Las capturas van como **artifact de CI / adjunto del PR**; el REPORTE enlaza. El repo no lleva binarios de evidencia |
+| Kong | **Kong Gateway OSS, DB-less**, config declarativa generada por `scripts/generar_gateway.py` (validada con decK/`kong config parse`) |
+| Balanceo | Usar **upstreams/targets de Kong** con healthchecks activos y pasivos (mensaje de Pablo) |
+| Identidad | **Se mantiene `servicios/identidad`** como emisor. Kong valida el JWT y cada servicio lo vuelve a validar (98.6.1) |
+| Inventario | El orquestador **propone** con justificación 98.7 y Pablo **aprueba** antes de crear un servicio |
+| Kafka | Se mantiene como bus de eventos (mensaje de Pablo) |
+| Stack | "Solo lo que realmente valga la pena": ver la tabla de decisiones técnicas abajo |
+| Carpetas | Raíz limpia, código quieto: `apps/`, `servicios/`, `plataforma/` y `packages/` no se mueven |
+| Ejecución | Ejecutores y revisores en **sesiones de nube** (RemoteTrigger). Esta sesión local orquesta |
+
+## Decisiones técnicas tomadas (para que Pablo las confirme)
+
+| Tecnología | Decisión | Evidencia |
+|---|---|---|
+| Grafana + Tempo + Loki | **SÍ** | El OTel Collector existe (`otel/opentelemetry-collector-contrib:0.115.1`) pero no hay backend para ver trazas ni logs (98.5.3) |
+| Schema Registry | **SÍ** | Kafka `cp-kafka:7.7.1` sin registro de esquemas; contratos de evento sin versionar (98.1.3-4). Se espera a EJEC-12 para no chocar en `comun-mensajeria` |
+| Debezium | **NO** (ADR) | Outbox existente con test E2E: `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Outbox.java`, `OutboxE2ETest.java` |
+| Vault/OpenBao | **NO por ahora** (ADR) | Un solo VPS con secretos en Coolify; el unseal es operación nueva sin dueño. Se revisa al pasar a producción |
+| mTLS / service mesh | **NO por ahora** (ADR) | 98.6.3 admite un token de servicio con alcance acotado; hay clientes HTTP entre servicios (`garantia/.../EfectoDeReclamosPorHttp.java`). H5.S3.M3 verifica si autentican y, si falta, se implementa el token de servicio |
+| Framework de los servicios nuevos | **Spring Boot 21 + `plataforma/comun-*`** por defecto | Patrón presente (`id("aportaya.servicio")`). Otro framework se justifica con ADR por servicio en la propuesta (00.1.4) |
+| Kong OIDC | **No disponible en OSS** (es plugin Enterprise): se usa el plugin `jwt` con la clave pública de `identidad` embebida al generar | El ejecutor de H3 lo verifica contra la documentación de la versión fijada antes de escribirlo (00.1.3) |
+
+## Alcance
+- IN: capturas versionadas (árbol, .gitignore, guard de CI, artifact de CI, reglas/skills que mandan capturas al repo); reescritura del historial (gated); reorganización de la raíz; Kong (rutas, rate limit, JWT, correlación, CORS, OTel, upstreams + healthchecks + balanceo) reemplazando a `plataforma/gateway` y al nginx de borde si su única función es proxy; inventario y propuesta de microservicios; ejecución de los servicios aprobados; Schema Registry; Grafana/Tempo/Loki; ADRs de lo descartado; tablero HTML del avance.
+- OUT: goldens de test (`apps/movil/test/**/goldens`, `packages/diseno_flutter/test/goldens`), íconos y assets de las apps; código de los carriles EJEC del MVP; `plataforma/comun-mensajeria` hasta que mergee EJEC-12; Keycloak; Vault; Debezium; service mesh; migrar a Kubernetes.
+- Ambigüedades registradas:
+  - **AMB-1** "Pocos microservicios": **resuelta por Pablo el 2026-12-02** («solo lo justificado»): se separan `pagos` y `kyc`; nada se crea por cantidad (98.7).
+  - **AMB-2** "Frameworks recomendados": se toma como Spring Boot por defecto, con excepción por ADR. Confirmar con Pablo en la propuesta.
+  - **AMB-3** nginx de borde: si solo hace proxy al gateway, Kong lo reemplaza; si termina TLS o sirve estáticos, se queda delante. Lo decide H3.S1.M1 con evidencia.
+  - **AMB-4** Reescritura del historial: GitHub guarda los objetos referenciados por PRs (`refs/pull/*`); el tamaño del repo en GitHub puede no bajar sin un pedido a GitHub Support. Se declara, no se promete.
+
+## Topología de sesiones
+
+- **Orquestador** = esta sesión local (Mac). Asigna lotes disjuntos en archivos, lanza las sesiones de nube por `RemoteTrigger`, integra los resultados, actualiza este PLAN y el tablero.
+- **Ejecutores** (nube, una rama `claude/kong-<lote>` cada uno, push tras cada microtarea) y **revisores ultra estrictos** (nube, sesión distinta de la del ejecutor, solo lectura + correr el DoD). El revisor **rechaza** si: falta salida literal del DoD; un test se debilitó, se salteó o se borró; hay un literal donde va un token; aparece PII en logs o evidencia; un archivo está fuera del lote; o se afirma un peldaño sin su evidencia. Un rechazo devuelve la microtarea a `A MEDIAS`.
+- Concurrencia: como máximo 4 sesiones a la vez (CLAUDE.md). Un build de Gradle y uno de Flutter por sesión.
+- Prompts: `sesiones/ORQUESTADOR.md`, `sesiones/EJECUTOR.md`, `sesiones/REVISOR.md`, `sesiones/lote-*.md`.
+
+| Lote | Hitos | Archivos (dueño exclusivo) | Cuándo |
+|---|---|---|---|
+| A — capturas | H1.S1, H1.S2 | binarios de evidencia, `.gitignore`, `.github/workflows/*` (solo el paso de artifact y el guard), `.claude/rules/40*`, `.claude/rules/95*`, skill `visual-proof` | corre ya; **merge recién después de la tanda 2 del MVP** (H1.S1.M7) |
+| B — Kong | H3 | `scripts/generar_gateway.py`, `despliegue/kong/**`, `despliegue/compose/base.yml`, `docker-compose.coolify.yml`, `despliegue/nginx/**`, `plataforma/gateway/**`, `settings.gradle.kts`, `postman/**` | corre ya; **merge recién después de #562 y la tanda 2 del MVP** (H3.S4.M5) |
+| C — inventario | H4.S1 | `docs/trabajo/2026-12-02-kong-capturas-microservicios/inventario/**` (solo lectura del resto) | ya |
+| D — observabilidad | H5.S2, H5.S3 | `despliegue/observabilidad/**` (nuevo), config del OTel Collector, `docs/Arquitectura/adr/*` nuevos | ya |
+| E — carpetas | H2 | movimientos de la raíz + referencias | **después** de mergear #562 y los lotes A, B y D |
+| F — kyc | H4.S3 (`kyc`; `pagos` descartado) | `servicios/kyc/**`, las clases que salen de `identidad`, ruta y upstream de Kong | después de la tanda 2 del MVP, el lote B y el lote I (M1–M3, M6) |
+| I — fronteras | H4.S5 | `servicios/erp`, `cumplimiento/.../LimiteRepositorio`, `publicidad/...` (M1–M3); `aportes`/`entregas` (M4–M5); modelo 09→12 (M6) | M1–M3 cuando haya un cupo de sesión libre (no chocan con el MVP, verificado con el diff); M4–M5 tras la tanda 2; M6 tras EJEC-7 |
+| G — Schema Registry | H5.S1 | `despliegue/infra.yml` (kafka), registro de esquemas | después de mergear EJEC-12 (#565) |
+| H — historial | H1.S3 | reescritura del historial | **al final**, sin PRs vivos y con OK explícito de Pablo en el momento |
+
+---
+
+## H0 — Orquestación y tablero
+**CA:** Dado este trabajo, cuando Pablo abre el tablero, entonces ve en una página el avance `HECHO/total`, cada lote con su estado, y qué espera su decisión.
+**DoD:** PLAN en disco; tablero publicado con URL; sesiones lanzadas y listadas por `RemoteTrigger list`.
+**Estado:** HECHO
+
+### H0.S1 — Arranque
+**CA:** Plan, prompts y tablero existen y los lotes A–D corren en la nube.
+**DoD:** los comandos de cada microtarea.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H0.S1.M1 | Escribir este PLAN.md | Existe con las tres capas | `python .claude/hooks/plan_status.py` lista este plan | HECHO |
+| H0.S1.M2 | Publicar el tablero HTML de avance | URL de claude.ai accesible | `db_write` → versión 1 en https://claude.ai/artifact/Tb11gyzgdte1SDipcnQZEn (evidencia/H0.S1.M2.txt) | HECHO |
+| H0.S1.M3 | Escribir los prompts de orquestador, ejecutor, revisor y lotes A–D | Tres archivos de rol y cuatro de lote | `ls sesiones/` → ORQUESTADOR, EJECUTOR, REVISOR, lote-A..D (evidencia/H0.S1.M3.txt) | HECHO |
+| H0.S1.M4 | Pushear la rama a los dos remotos | La rama existe en ambos | `git ls-remote origin <rama>` y `git ls-remote frontend-mirror <rama>` → mismo sha (evidencia/H0.S1.M4.txt: 98f5dc7b91 en ambos) | HECHO |
+| H0.S1.M5 | Lanzar ejecutores A–D en la nube | 4 triggers creados | `RemoteTrigger create` → 4 × HTTP 200 (evidencia/H0.S1.M5.txt) | HECHO |
+
+## H1 — Capturas fuera del repo
+**CA:** Dado un clon nuevo del repo, cuando se listan los binarios versionados, entonces no hay ninguna captura de evidencia; los goldens y los íconos siguen; y un PR que intenta agregar una captura falla en CI.
+**DoD:** kill-test en 0; goldens sin diff; guard rojo con una captura de prueba y verde sin ella; un run de CI con artifact de capturas.
+**Estado:** TODO
+
+### H1.S1 — Árbol limpio y guard
+**CA:** Las capturas no están en el árbol y no pueden volver a entrar.
+**DoD:** kill-test = 0 y guard probado en rojo y en verde.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Inventariar los binarios versionados clasificados (captura / golden / asset) | Cada binario cae en una clase | `inventario/binarios.tsv` con conteos por clase; total = `git ls-files` de binarios (6024 al 2026-12-02) | TODO |
+| H1.S1.M2 | `git rm` de las capturas de evidencia | Ninguna captura en el árbol | kill-test → vacío | TODO |
+| H1.S1.M3 | Patrones en `.gitignore` para la evidencia binaria | Una captura nueva en `docs/trabajo/x/evidencia/` aparece como ignorada | `git check-ignore -v docs/trabajo/x/evidencia/a.png` → regla | TODO |
+| H1.S1.M4 | Guard de CI que falla si el PR **agrega** una captura respecto de su base (las existentes no lo hacen fallar; acordado con la sesión del MVP) | El job falla con una captura nueva y pasa con capturas preexistentes | script del guard: exit 1 con fixture y exit 0 sin ella (pegar ambas salidas) | TODO |
+| H1.S1.M5 | Goldens y assets intactos | Sin diff en goldens e íconos | `git diff --stat origin/dev -- '*goldens*' '*AppIcon*' '*mipmap*'` → vacío | TODO |
+| H1.S1.M6 | Reglas 40 y 95.7 y la skill `visual-proof` dicen "artifact de CI", no "evidencia/ en el repo" | No queda ninguna instrucción de versionar capturas | `grep -rn 'png' .claude/rules/40* .claude/rules/95* .claude/skills/visual-proof` sin la instrucción vieja | TODO |
+| H1.S1.M7 | Tras el merge de la tanda 2 del MVP: rebase de `claude/kong-a-capturas` sobre `dev` y repetir el `git rm` sobre las capturas que el MVP agregó (264 a 478 por rama, según su orquestadora) | Kill-test en 0 sobre el `dev` rebasado | kill-test sobre la rama rebasada → vacío | TODO |
+
+### H1.S2 — Capturas como artifact de CI
+**CA:** Un run que produce capturas las publica como artifact descargable y el REPORTE puede enlazarlo.
+**DoD:** `gh run view <id> --json artifacts` lista el artifact.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Paso `actions/upload-artifact` (versión verificada contra la doc) en los workflows que generan capturas | El artifact existe tras el run | `gh run view <id> --json artifacts` → nombre del artifact | TODO |
+| H1.S2.M2 | La plantilla del REPORTE enlaza el artifact | La sección Evidencia tiene un campo de enlace | `grep -n artifact .claude/rules/40-reporte-obligatorio.md` | TODO |
+
+### H1.S3 — Reescritura del historial (acción destructiva sobre algo compartido: requiere el OK de Pablo en el momento)
+**CA:** Dado un clon nuevo después de la reescritura, cuando se cuenta el pack, entonces el historial no contiene las capturas y todas las ramas vivas conservan su contenido de código.
+**DoD:** backup restaurado y verificado; `git count-objects -vH` antes y después; `git log --all -- '<ruta de captura>'` vacío; las 5 máquinas re-clonadas.
+**Estado:** TODO — precondición: 0 PRs con ramas de trabajo vivas (hoy hay 6 del MVP) + lotes A–G mergeados.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | Backup `git clone --mirror` de los dos remotos y prueba de restauración | El mirror restaurado pasa `fsck` | `git fsck --full` exit 0 sobre el restaurado | TODO |
+| H1.S3.M2 | Confirmar la precondición y pedir el OK de Pablo | `gh pr list` sin ramas de trabajo + OK escrito | salida de `gh pr list` + mensaje de Pablo | TODO |
+| H1.S3.M3 | `git filter-repo` con la lista de rutas de H1.S1.M1 | El historial no contiene las capturas | `git log --all --oneline -- <muestra>` vacío; `count-objects` antes/después | TODO |
+| H1.S3.M4 | Force-push de todas las ramas y tags a los dos remotos | Los remotos coinciden con el local reescrito | `git ls-remote` de ambos = refs locales | TODO |
+| H1.S3.M5 | Guía de re-clonado para las 5 máquinas y pedido a GitHub Support por `refs/pull` (AMB-4) | Guía escrita y ticket abierto | archivo de guía + número de ticket | TODO |
+
+## H2 — Raíz ordenada, código quieto (lote E, después de #562 y de los lotes A, B y D)
+**CA:** Dado un clon, cuando se lista la raíz, entonces solo quedan entradas de código, configuración de build y un `docs/` y un `infra/` agrupadores; todo comando de CI, Gradle y Coolify sigue funcionando.
+**DoD:** `ls` de la raíz contra el mapa; `./gradlew projects` exit 0; `docker compose ... config -q` exit 0 en cada compose; CI verde en el PR; grep de rutas viejas = 0.
+**Estado:** TODO
+
+### H2.S1 — Mapa
+**CA:** Cada carpeta de la raíz tiene su destino y la lista de referencias que la nombran.
+**DoD:** `inventario/carpetas.md` con origen → destino y la cuenta de referencias por ruta.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Mapa origen→destino (propuesta: `planes/`, `entregables/`, `evidencia/`, `PROGRESO.md` y `PENDIENTES.md` → `docs/`; `despliegue/`, `bd/`, `sql/`, `seeders/` y `carga/` → `infra/`; `tools/` + `herramientas/` → `herramientas/`) | Todas las entradas de la raíz tienen destino o "se queda" | `inventario/carpetas.md` | TODO |
+| H2.S1.M2 | Referencias por ruta en CI, Gradle, Coolify, scripts y docs | Lista completa | `grep -rn` por cada ruta → conteo en el mapa | TODO |
+
+### H2.S2 — Movimientos
+**CA:** Los movimientos preservan el historial (`git mv`) y no queda ninguna referencia vieja.
+**DoD:** grep de rutas viejas = 0.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S2.M1 | Mover el grupo docs | Las rutas nuevas existen | `git log --follow` de un archivo movido muestra su historia | TODO |
+| H2.S2.M2 | Mover el grupo infra y actualizar `include(":bd")` | Gradle resuelve el proyecto de base | `./gradlew projects` exit 0 | TODO |
+| H2.S2.M3 | Unificar `tools/` y `herramientas/` | Una sola carpeta | `ls herramientas` | TODO |
+| H2.S2.M4 | Reescribir las referencias | Ninguna ruta vieja | `grep -rnE '(^|[^/])(despliegue|seeders|planes|entregables)/' --exclude-dir=node_modules` → 0 fuera de docs históricos | TODO |
+
+### H2.S3 — Verificación
+**CA:** CI, Gradle y Coolify funcionan con la estructura nueva.
+**DoD:** los tres comandos en verde.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S3.M1 | Gradle | Configura sin error | `./gradlew projects` exit 0 | TODO |
+| H2.S3.M2 | Compose | Todos validan | `docker compose -f <cada uno> config -q` exit 0 | TODO |
+| H2.S3.M3 | CI | PR verde | `gh pr checks <n>` todo pass | TODO |
+
+## H3 — Kong como gateway, con balanceo (lote B)
+**CA:** Dado el stack levantado, cuando un cliente llama a `/api/v1/...`, entonces Kong enruta al servicio correcto, aplica el rate limit en las rutas sensibles, rechaza sin JWT válido, propaga `correlationId`, reparte entre réplicas, y al caer una réplica deja de mandarle tráfico sin que el cliente vea 5xx después del healthcheck.
+**DoD:** `kong config parse` / `deck file validate` exit 0; matriz 401/429/200 pegada; distribución de 20 requests entre 2 réplicas; failover y recuperación ejercitados apagando un contenedor (98.8.4); traza con span de Kong; smoke en TEST.
+**Estado:** TODO
+
+### H3.S1 — Diseño
+**CA:** Cada función del gateway actual tiene su equivalente en Kong OSS o una decisión registrada.
+**DoD:** ADR con la tabla filtro → plugin sin huecos y la versión de Kong fijada.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | ADR "Kong OSS DB-less reemplaza a Spring Cloud Gateway" con la tabla de equivalencias y la resolución de AMB-3 (nginx) | Ninguna función queda sin equivalente o sin decisión | archivo ADR + `grep -c` de filas = filtros/rutas de `rutas.yml` y de `application.yml` | TODO |
+
+### H3.S2 — Configuración generada
+**CA:** `kong.yml` sale del generador y cubre rutas, plugins y upstreams.
+**DoD:** validación de la config + matriz de pruebas.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | `generar_gateway.py` emite `despliegue/kong/kong.yml` (services, routes, upstreams, targets) desde `scripts/modelo.py` | Una ruta por prefijo real y nada más | `kong config parse kong.yml` exit 0 + test del generador | TODO |
+| H3.S2.M2 | `rate-limiting` (policy redis) en `RUTAS_SENSIBLES` | El request 11 de `/api/v1/sesiones` en 1 s → 429 | salida de curl en bucle | TODO |
+| H3.S2.M3 | Plugin `jwt` con la clave pública de `identidad` | Sin token → 401, vencido → 401, válido → 200 | salida de los tres curl (token enmascarado) | TODO |
+| H3.S2.M4 | `correlation-id` + `opentelemetry` | El mismo id aparece en el log de Kong y en el del servicio | grep del id en ambos logs | TODO |
+| H3.S2.M5 | `cors` con los orígenes actuales | Preflight del backoffice → 200 con los headers; un origen ajeno no recibe `Access-Control-Allow-Origin` | curl -X OPTIONS de los dos casos | TODO |
+| H3.S2.M6 | Las rutas de la pasarela SIMULADA (`PasarelaSimuladaController`, y la que sume EJEC-18) solo se generan en `kong.yml` de entornos no productivos; en producción no existen | El generador con perfil prod no emite la ruta; con perfil test sí | test del generador por perfil + `grep` sobre los dos `kong.yml` | TODO |
+
+### H3.S3 — Balanceo de carga
+**CA:** Kong reparte entre réplicas y saca de rotación la que cae.
+**DoD:** distribución + failover + recuperación pegados.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S3.M1 | Upstream por servicio con algoritmo declarado y healthchecks activos (`/actuator/health/readiness`) y pasivos | La config los contiene y Kong los reporta | `curl :8001/upstreams/<u>/health` (admin, local) → targets HEALTHY | TODO |
+| H3.S3.M2 | 2 réplicas de `aportes` en compose como targets | 20 requests se reparten entre las dos | conteo por host en los logs | TODO |
+| H3.S3.M3 | Failover: `docker stop` de una réplica | Tras el healthcheck, 0 respuestas 5xx en 50 requests | salida del bucle + `/health` → UNHEALTHY | TODO |
+| H3.S3.M4 | Recuperación: `docker start` | La réplica vuelve a recibir tráfico | `/health` → HEALTHY + conteo | TODO |
+
+### H3.S4 — Despliegue y retiro del gateway viejo
+**CA:** Kong corre en local y en TEST; `plataforma/gateway` deja de existir sin romper nada.
+**DoD:** compose valida; smoke Postman contra Kong; `./gradlew projects` sin gateway; smoke en el VPS.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S4.M1 | Kong en `compose/base.yml` y `docker-compose.coolify.yml` | Compose válido y Kong arriba | `docker compose config -q` exit 0 + `curl :8000` → respuesta de Kong | TODO |
+| H3.S4.M2 | Colección Postman de smoke contra Kong | Todos los requests pasan | salida de `postman collection run` | TODO |
+| H3.S4.M3 | Quitar `plataforma/gateway` de `settings.gradle.kts` y del repo | Gradle configura sin el módulo | `./gradlew projects` exit 0 | TODO |
+| H3.S4.M4 | Despliegue en TEST (VPS) | Smoke en verde en el VPS | curl al dominio de TEST con las salidas | TODO |
+| H3.S4.M5 | Tras el merge de #562 y la tanda 2 del MVP: rebase de `claude/kong-b-gateway` sobre `dev`, resolver `despliegue/nginx/aportaya.conf`, `scripts/modelo.py` y `docker-compose.coolify.yml`, y regenerar `kong.yml` con los endpoints nuevos del MVP (entregas 2.10.0, step-up v2 de identidad 1.2.0, aportes, garantía) | Toda ruta de `modelo.py` del `dev` nuevo existe en Kong | test del generador + `kong config parse` + smoke Postman sobre la rama rebasada | TODO |
+
+## H4 — Inventario y división de microservicios (solo lo justificado)
+**CA:** Dado el sistema, cuando se separa `kyc` (de `identidad`) y se corrigen las fronteras que violan 98.1.1 y los contratos de eventos, entonces cada servicio es dueño de sus datos, corre detrás de Kong y cumple 98.8; el alta CU-01 y el cobro de aportes siguen funcionando de punta a punta; y nada más se separa ni se fusiona sin aprobación de Pablo.
+**DoD:** inventario en disco; decisión de Pablo citada; H4.S2 y H4.S3 con su evidencia 98.8 y 91.6; descartes registrados.
+**Estado:** EN CURSO
+
+> **Decisión de Pablo (2026-12-02; ajustada el 2026-12-03 tras el inventario: `pagos` DESCARTADO, solo `kyc`; se suman las correcciones de frontera 1, 3 y 4):** «hagamos solo lo que esta justificado asi que ajustemos el plan porfavor para que lo realmente vale la pena».
+> Se toma como aprobación de la propuesta preliminar del orquestador: separar **`pagos`** y **`kyc`**, descartar por ahora `reclamos` y `emparejamiento`, no separar contabilidad ni sorteo, y no fusionar nada sin otra aprobación. Condición: si la matriz del lote C contradice con datos alguna de las dos separaciones, se vuelve a Pablo antes de ejecutar (H4.S1.M4).
+
+### H4.S1 — Inventario (lote C, solo lectura) y decisión
+**CA:** Inventario completo, decisión registrada y contrastada con los datos.
+**DoD:** archivos + decisión citada + contraste.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Matriz contextos × servicios: tablas, endpoints, eventos Kafka y dependencias sincrónicas por servicio, contrastados contra `docs/CasosDeUso`, `docs/Modelos` y `docs/entidades` | Cada tabla y cada endpoint tiene un dueño | `inventario/matriz.md` + conteo de tablas = conteo de tablas del modelo | TODO |
+| H4.S1.M2 | Propuesta (justificación 98.7) incluida la evaluación de fusiones (`organizador`+`grupos`, `publicidad`, `erp`, `notificaciones`, `garantia`), **solo como evaluación** | Cada propuesta y cada fusión con veredicto y evidencia | `inventario/propuesta.md` | TODO |
+| H4.S1.M3 | Decisión de Pablo registrada | Decisión citada en el plan | cita textual arriba (2026-12-02) | HECHO |
+| H4.S1.M4 | Contrastar la decisión con la matriz del lote C: confirma o contradice `pagos` y `kyc` | Veredicto por servicio; si contradice, consulta a Pablo antes de H4.S2/H4.S3 | `inventario/contraste-decision.md`: `kyc` confirmado; `pagos` **contradicho** (misma transacción, `CU21CobrarAporte` `@Transactional`) → consulta a Pablo 2026-12-03 | HECHO |
+
+### H4.S2 — Servicio `pagos` (sale de `aportes`) — lote F
+**Por qué (98.7, perfil de riesgo):** integración con un tercero externo, firma de webhook y conciliación con el proveedor. Hoy vive en `aportes` (`PasarelaDePagos`, `VerificadorDeFirmaWebhook`, `InterpreteDeWebhook`, `ConciliacionTripartita`, `CU100RecibirWebhookPasarela`, `CU99EnrutarProveedor`) y la necesitan también las recargas de billetera y los desembolsos.
+**CA:** Dado un pago confirmado por el proveedor, cuando llega el webhook a `pagos`, entonces se valida la firma, se registra una sola vez aunque llegue dos veces, y `aportes` acredita la obligación una sola vez a través de un evento con outbox.
+**DoD:** 98.8 completo (saltos, contratos, duplicado, caída del dependido apagando el contenedor, traza, inconsistencia declarada) + 91.6 (asientos, idempotencia, cuadre, reversa, redondeo) en el REPORTE.
+**Estado:** DESCARTADO — Pablo, 2026-12-03, tras el contraste H4.S1.M4 (`inventario/contraste-decision.md`): obligación y pago se escriben en la misma transacción (`CU21CobrarAporte`, `@Transactional`) y la pasarela solo la usa `aportes`; separarlo vuelve saga cada cobro sin beneficio medido. Se reevalúa si entra un segundo proveedor de pagos con volumen propio.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S2.M1 | Límite exacto (incluida la pasarela simulada: `PasarelaSimulada`, `GuardiaDePasarelaSimulada`, `PasarelaSimuladaController` y el endpoint de EJEC-18, que se mueven con la pasarela y siguen detrás de su guardia): qué clases, tablas y endpoints pasan de `aportes` a `pagos` y qué se queda (obligaciones y sus endpoints, que consume `notificaciones` por EJEC-12g; mora y P-16; calendario; apertura y reversa de EJEC-8; CU-14 y CU-21) | Cada pieza con destino; ningún endpoint de obligaciones se mueve | `inventario/limite-pagos.md` + grep de cada clase listada | DESCARTADO |
+| H4.S2.M2 | Esqueleto `servicios/pagos` (Spring Boot + `plataforma/comun-*`) con `descriptor.yml` y nivel ADR-037 | El módulo compila | `./gradlew :servicios:pagos:build -x test` exit 0 | DESCARTADO |
+| H4.S2.M3 | Migración expand → migrate → contract de las tablas de pasarela, webhook y conciliación | Sin deriva; conteos iguales antes y después | verificación de deriva + consulta de conteos pegada | DESCARTADO |
+| H4.S2.M4 | OpenAPI de `pagos` + tests de contrato `pagos`↔`aportes` y `pagos`↔`nucleo-financiero` | Productor y consumidores en verde | salida de los tests de contrato | DESCARTADO |
+| H4.S2.M5 | Webhook en `pagos`: firma válida e inválida, y el mismo evento dos veces | Inválida → rechazo; duplicado → mismo `id`, sin segundo registro | salida de los tres casos | DESCARTADO |
+| H4.S2.M6 | Evento «pago confirmado» por outbox → `aportes` acredita una vez | Mensaje procesado dos veces → un solo asiento; cuadre desde el mayor | salida del duplicado + asientos + consulta de cuadre | DESCARTADO |
+| H4.S2.M7 | Ruta y upstream en Kong + caída del dependido (`aportes` apagado: `pagos` guarda y encola) + traza | Sin pérdida al volver `aportes`; traza con `correlationId` en los dos | salidas + consulta a Tempo | DESCARTADO |
+
+### H4.S3 — Servicio `kyc` (sale de `identidad`) — lote F
+**Por qué (98.7, ciclo de datos y riesgo propios):** el expediente (documentos, fotos, revisión humana, conservación legal) no es autenticación. `identidad` (179 clases, el servicio más grande) queda solo con cuentas, sesiones, roles, JWKS y step-up.
+**CA:** Dado un participante en el alta CU-01, cuando carga su expediente, entonces lo guarda `kyc`, la revisión la hace una persona, la cuenta se habilita en `identidad` por evento, toda lectura del expediente queda auditada, y el login sigue funcionando aunque `kyc` esté caído.
+**DoD:** 98.8 completo + gate de seguridad 90.6 (autorización negativa, auditoría de lectura, sin PII en logs) en el REPORTE.
+**Estado:** TODO — espera la tanda 2 del MVP (EJEC-10 cambia `identidad`: step-up v2, 1.2.0), el merge del lote B, y las correcciones H4.S5.M1–M3 y H4.S5.M6 (orden que propone el inventario). Confirmado por el contraste H4.S1.M4.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S3.M1 | Límite exacto: expediente, documento, fotos, verificación y borrador de onboarding pasan; cuentas, sesiones, roles, JWKS y step-up se quedan | Cada pieza con destino | `inventario/limite-kyc.md` + grep de cada clase listada | TODO |
+| H4.S3.M2 | Esqueleto `servicios/kyc` con `descriptor.yml` y nivel | El módulo compila | `./gradlew :servicios:kyc:build -x test` exit 0 | TODO |
+| H4.S3.M3 | Migración expand → migrate → contract de las tablas del expediente; los objetos en MinIO siguen en su carpeta por usuario y cambian de dueño, no de lugar | Sin deriva; conteos iguales; ningún objeto con URL pública | deriva + conteos + listado de políticas del bucket | TODO |
+| H4.S3.M4 | Contrato `kyc`→`identidad` (evento de verificación que habilita la cuenta) + test de contrato, **y la API de aprobación de KYC del backoffice que usa EJEC-3x** sigue igual vía Kong (o versión nueva con convivencia) | Ambos lados en verde; la aprobación del backoffice responde igual que antes | salida del test | TODO |
+| H4.S3.M5 | Autorización negativa (otro usuario, rol insuficiente, sin token) + auditoría de lectura (90.2.7) | 403/404 en los tres; cada lectura deja su registro | salida de los tests + consulta a la bitácora de lectura | TODO |
+| H4.S3.M6 | Alta CU-01 de punta a punta vía Kong con `identidad` + `kyc`, incluida la aprobación de KYC desde el backoffice (recorrido de EJEC-3x) | El alta completa con cuenta habilitada | salida de la colección Postman o el e2e contra el stack real | TODO |
+| H4.S3.M7 | Caída de `kyc`: el login y el step-up siguen; la carga del expediente responde un error del contrato, no 500 | Login 200 con `kyc` apagado; carga → error controlado | salidas con el contenedor apagado | TODO |
+
+### H4.S5 — Correcciones de frontera sin servicio nuevo (lote I; aprobadas por Pablo el 2026-12-03: puntos 1, 3 y 4 del inventario)
+**CA:** Ningún servicio lee la base de otro; los eventos con consumidor tienen su productor (o el consumidor se retira con decisión registrada); las tablas AML tienen un solo dueño.
+**DoD:** grep de consultas a esquema ajeno = 0 en los tres servicios; tests de integración contra base real; verificación de deriva en verde. (El punto 3, eventos huérfanos, pasó al MVP: ver M4 y M5.)
+**Estado:** TODO
+**No aprobadas (quedan como hallazgo):** punto 2 (niveles ADR-037 invertidos) y punto 5 (dueño del mercado de turnos).
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S5.M1 | `erp` deja de leer el libro de `nucleo-financiero`: API o proyección por evento | 0 consultas de `erp` al esquema ajeno | `grep` de `nucleo_financiero.` en `servicios/erp/src/main` → 0 + test de integración de `erp` en verde | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC; SIMULACION-65: aceptado, limite e invalido contra doble HTTP del contrato (ver `sesiones/entregas/I.md` § Regla 65); falta la caída del proceso real del dueño |
+| H4.S5.M2 | `cumplimiento` deja de leer `nucleo_financiero.consumo_limite` y `cuenta_billetera` (`LimiteRepositorio.java:84,116`) | 0 consultas al esquema ajeno; la evaluación de límites da el mismo resultado | grep → 0 + test de CU40 contra base real, antes y después | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC; SIMULACION-65: aceptado, limite e invalido contra doble HTTP del contrato (ver `sesiones/entregas/I.md` § Regla 65); falta la caída del proceso real del dueño |
+| H4.S5.M3 | `publicidad` deja de leer `organizador.organizador` (`CU110AltaDeAnunciante.java:177`, `CreativaRepositorio.java:94`) | 0 consultas al esquema ajeno | grep → 0 + test de CU110 en verde | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC; SIMULACION-65: aceptado, limite e invalido contra doble HTTP del contrato (ver `sesiones/entregas/I.md` § Regla 65); falta la caída del proceso real del dueño |
+| H4.S5.M4 | `aportes.periodo_recaudado`: confirmar con el dueño si es un defecto (AMB-C4) y conectar el productor o retirar el consumidor. **Después de la tanda 2 del MVP** (toca `aportes` y `entregas`) | El evento se produce y la entrega automática se dispara, o el consumidor se retira con decisión escrita | test de integración: evento producido → consumido | DESCARTADO — transferida al MVP: pasanaku-c2 confirmó en `origin/dev` que es un **defecto** del ciclo central (`entregas` consume con `ConsumidorDePeriodoRecaudadoKafka` y existe el pacto `contratos/pactos/aportes-entregas-periodo-recaudado.json`, pero `aportes` no lo publica; además, una reversa no lo retracta, según el REPORTE de EJEC-8). Lo corrige el MVP en su carril de aportes + entregas; acá solo se sigue |
+| H4.S5.M5 | `entregas.derecho_cedido`: lo mismo. **Después de la tanda 2** | Ídem | ídem | DESCARTADO — no es un defecto: es alcance retirado. Pablo prohibió permutas y subastas de turno (P-17.1, 2026-12-02), así que `ConsumidorDeCesionesKafka` en `grupos` es código muerto, y lo retira el MVP en el carril de EJEC-11 / tanda 2 |
+| H4.S5.M6 | Mudar las tablas AML/listas/ROS de `auditoria` (09) a `cumplimiento` (12), expand → contract, con conteo en TEST antes del contract. **Después del merge de EJEC-7** (#566 cambia `12_cumplimiento_asfi.puml` y sus tablas) | Un solo dueño; sin deriva | deriva en verde + conteos antes y después | TODO |
+
+### H4.S4 — Descartes registrados
+**CA:** Cada separación no hecha tiene su motivo escrito.
+**DoD:** esta tabla.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S4.M1 | `reclamos` fuera de `cumplimiento` | Motivo escrito | Pablo, 2026-12-02: solo lo justificado; contexto distinto pero sin urgencia ni perfil de riesgo nuevo. Se revisa si los reclamos crecen | DESCARTADO |
+| H4.S4.M2 | `emparejamiento` fuera de `grupos` | Motivo escrito | Pablo, 2026-12-02: sin evidencia de que escale o cambie por separado de la admisión | DESCARTADO |
+| H4.S4.M3 | Contabilidad fuera de `nucleo-financiero` | Motivo escrito | Billetera y mayor cambian juntos en cada movimiento; separarlos vuelve saga cada operación de dinero (91, 98.3) | DESCARTADO |
+| H4.S4.M4 | Sorteo/orden de cobro fuera de `grupos` | Motivo escrito | Es estado del grupo, y EJEC-11 (#568) lo está reemplazando por la calificación | DESCARTADO |
+| H4.S4.M5 | Frameworks distintos por servicio | Motivo escrito | Duplicaría outbox, seguridad, idempotencia y trazabilidad de `plataforma/comun-*` (00.1.4) | DESCARTADO |
+
+## H5 — Kafka, contratos de eventos y observabilidad
+**CA:** Dado un aporte que cruza Kong → servicio → Kafka → consumidor, cuando se busca su `correlationId` en Grafana, entonces se ve la traza completa y sus logs; y cada evento tiene esquema versionado.
+**DoD:** consulta a Tempo con la traza; consulta a Loki con los logs; `curl /subjects` del registry; ADRs de lo descartado en disco.
+**Estado:** TODO
+
+### H5.S1 — Kafka y Schema Registry (lote G, después de EJEC-12 #565)
+**CA:** Topics y consumidores inventariados; esquemas registrados.
+**DoD:** salidas de `kafka-topics` y del registry.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Inventario de topics, productores y consumidores | Cada topic con dueño | `kafka-topics --list` + `inventario/kafka.md` | TODO |
+| H5.S1.M2 | Schema Registry en infra + registro de los esquemas existentes con compatibilidad BACKWARD | Subjects registrados | `curl :8081/subjects` | TODO |
+
+### H5.S2 — Observabilidad (lote D)
+**CA:** Trazas y logs visibles en Grafana.
+**DoD:** consultas pegadas.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S2.M1 | Tempo + Loki + Grafana en `despliegue/observabilidad/` y exporters del OTel Collector | Los tres arriba | `docker compose ... ps` healthy + `curl` de los ready | TODO |
+| H5.S2.M2 | Traza de punta a punta con span de Kong | Tempo devuelve la traza con ≥ 2 servicios | `curl tempo/api/traces/<id>` | TODO |
+| H5.S2.M3 | Logs sin PII en Loki | Consulta por `correlationId` con resultado; grep de patrones de PII = 0 | salidas | TODO |
+
+### H5.S3 — Decisiones registradas (lote D)
+**CA:** Lo descartado tiene ADR y la autenticación entre servicios está verificada.
+**DoD:** ADRs en disco + test.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H5.S3.M1 | ADR Debezium descartado | Existe con la evidencia del outbox | archivo | TODO |
+| H5.S3.M2 | ADR Vault descartado por ahora | Existe con el disparador de revisión | archivo | TODO |
+| H5.S3.M3 | Verificar la autenticación entre servicios; ADR mTLS/mesh | Una llamada sin credencial de servicio → 401 | salida del test; si falla, se agrega una microtarea de token de servicio | TODO |
+
+## H6 — Revisión estricta, regresión y cierre
+**CA:** Cada lote pasó un revisor independiente, la regresión completa y `yarn lint` corrieron antes del PR, `dev` y `test` quedaron iguales y el REPORTE existe.
+**DoD:** veredicto del revisor por lote; salida de la regresión; `git rev-list --count origin/dev..origin/test` = 0 y al revés; REPORTE.md.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Revisor A–D: veredicto PASS/FAIL por microtarea | Todas PASS o devueltas | `sesiones/veredictos/<lote>.md` | TODO |
+| H6.S1.M2 | Regresión completa + `yarn lint` por lote | Verde | salidas | TODO |
+| H6.S1.M3 | PRs a `dev` y `test`, mergeados; espejo sincronizado | Sin diferencias entre ramas ni remotos | `rev-list --count` = 0 en ambos sentidos | TODO |
+| H6.S1.M4 | REPORTE.md | Con las tres secciones y el avance primero | `report_gate.py` no bloquea | TODO |
+
+## Coordinación con el MVP (pasanaku-c2, 2026-12-03 ~02:00 UTC)
+
+Datos de su orquestadora, medidos con `git diff origin/dev...rama`:
+- Todas las ramas EJEC y `nice-mayer` cambian `despliegue/nginx/aportaya.conf` y `scripts/modelo.py`, y casi todas `docker-compose.coolify.yml`. Ninguna toca `plataforma/gateway`, `rutas.yml`, `generar_gateway.py` ni `compose/base.yml`.
+- `nice-mayer` agrega 264 capturas en `docs/trabajo/*/evidencia`, y la tanda 2 entre 264 y 478 por rama (evidencia que las reglas 30/95 les exigen hoy).
+- Estimación de ellos, sin garantía: #562 a dev en ~20–40 min; tanda 2, incluida #565, en 2–4 h o más (EJEC-12 tiene 5 microtareas bloqueadas por decisión).
+- Acuerdos: lote A y lote B mergean después de la tanda 2 (B también después de #562); el guard rechaza solo capturas nuevas; Schema Registry, la raíz y filter-repo esperan; el force-push solo con 0 PRs vivos y el OK de Pablo. Ellos avisan por este canal cuando mergeen.
+
+### Choques avisados por el MVP para `pagos` y `kyc` (pasanaku-c2, 2026-12-03 ~02:10 UTC)
+- `identidad`: EJEC-10 y EJEC-13 (step-up v2, ya en `nice-mayer`) cambian actos de gobierno, step-up y `VERIFICAR_CUENTA_DESTINO`. Todo eso **se queda en identidad**. Ningún carril activo toca expediente, documento ni fotos, pero **EJEC-3x aprueba el KYC por la API del backoffice**: esa API no puede romperse al moverla a `kyc` (misma ruta vía Kong, o una versión nueva con convivencia, 98.1.3). Se agrega a H4.S3.M4 y H4.S3.M6.
+- `aportes`: EJEC-8 cambió la apertura de periodos y la reversa (CU-14, CU-21 compensar). La decisión P-16 de Pablo (se abre el periodo N con cuotas N-1 impagas, que pasan a mora) toca `aportes` en la tanda 2. Ningún carril toca la pasarela, el webhook, `ConciliacionTripartita`, CU99 ni CU100.
+- EJEC-12g: `notificaciones` consulta las obligaciones abiertas a `aportes` por API. **Las obligaciones y sus endpoints se quedan en `aportes`**; `pagos` no se lleva ninguno (H4.S2.M1).
+
+### Protocolo de trabajo con el MVP (acordado con pasanaku-c2, pedido de Pablo)
+1. Antes de lanzar un lote que toque un archivo que también cambia una rama `claude/mvp-*`, se avisa por el canal entre sesiones, y viceversa con las ramas `claude/kong-*` y `pablo/plataforma/kong-*`. Se consulta con `git diff --name-only origin/dev...<rama>`.
+2. El MVP avisa cada merge a `dev` o `test` (tanda 1 = #562 + #561; después, la tanda 2).
+3. EJEC-18 (`claude/mvp-ejec18-pasarela-simulada`) agrega botones de pasarela simulada y quizás un endpoint en `aportes` bajo el prefijo de `PasarelaSimuladaController`, detrás de `GuardiaDePasarelaSimulada`. El MVP pasa la ruta exacta para Kong (H3.S2.M6: nunca en producción).
+4. Si un lote se traba, se avisa y se ordena entre las dos orquestadoras.
+
+## Riesgos y bloqueos previstos
+
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| La reescritura del historial rompe ramas y PRs vivos (hoy 6 del MVP, 623 ramas remotas) | Trabajo perdido en otras máquinas o sesiones | H1.S3 va al final, con backup restaurado, precondición de 0 PRs vivos y OK de Pablo en el momento |
+| `refs/pull/*` retienen las capturas en GitHub | El repo remoto no baja de tamaño | AMB-4: pedido a GitHub Support |
+| El plugin `jwt` OSS no lee JWKS | Una rotación de clave de identidad exige regenerar `kong.yml` | Generador + ADR; revisar Enterprise solo si la rotación se vuelve frecuente |
+| Mover `sql/` y `despliegue/` choca con los carriles EJEC | Conflictos masivos | H2 va después de mergear #562 |
+| Schema Registry choca con EJEC-12 en `comun-mensajeria` | Conflictos | H5.S1 va después de #565 |
+| Sesiones de nube sin Remote Control | El orquestador no las ve en ListAgents | Seguimiento por `RemoteTrigger` y por push a la rama de cada lote |

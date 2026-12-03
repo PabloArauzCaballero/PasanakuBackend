@@ -51,8 +51,12 @@ bloqueados, qué los destraba y de quién depende.
 
 ## 3. Secciones adicionales obligatorias
 
-- **Evidencia** — índice de lo que hay en `evidencia/`: comandos corridos, traces, capturas.
+- **Evidencia** — índice de lo que hay en `evidencia/`: comandos corridos y su salida en texto.
   Comandos con su salida literal recortada, nunca parafraseada.
+  **Las capturas, videos y traces no se versionan en el repo**: se publican como *artifact* de CI
+  (`actions/upload-artifact`) o como adjunto del PR, y esta sección **enlaza** el artifact (nombre y
+  URL del run o del adjunto). Mirarlas sigue siendo obligatorio (regla 95.7.2): solo cambia dónde viven.
+  El guard `scripts/ci/sin_capturas.sh` rechaza en CI un PR que agrega una captura.
 - **No cubierto** — lo que quedó **fuera de verificación** aunque el código esté escrito.
   Es distinto de PENDIENTE: acá va lo que se hizo pero no se probó, y los caminos que no se ejercitaron.
 - **Desvíos del plan** — todo lo que se ejecutó distinto de lo planificado, con el porqué.
@@ -88,6 +92,7 @@ bloqueados, qué los destraba y de quién depende.
 <comando>
 <salida literal recortada>
 ```
+- Artifact de capturas: `<nombre del artifact>` — <URL del run de CI o del adjunto del PR> (o "ninguno: sin cambio visual")
 
 ## No cubierto
 ## Desvíos del plan
@@ -145,7 +150,7 @@ obligatorio**; los demás se anidan bajo él y se referencian, nunca lo reemplaz
 |---|---|---|
 | `REPORTE.md` (esta regla) | El trabajo completo | **Raíz.** Sin él no se cierra. |
 | Reporte de evidencia de QA | Solo la campaña de pruebas | Vive en `evidencia/` y se **enlaza** desde `REPORTE.md`. Ver `qa-evidence-reporting`. |
-| Reporte de seguridad / accesibilidad / visual | Solo ese gate | Sección o archivo en `evidencia/`, enlazado desde `REPORTE.md`. |
+| Reporte de seguridad / accesibilidad / visual | Solo ese gate | Sección o archivo de texto en `evidencia/`, enlazado desde `REPORTE.md`. Las imágenes van en el artifact de CI o adjunto del PR, enlazado desde el mismo reporte. |
 | Resumen en el chat o en el PR | Comunicación del momento | **No es un reporte.** No sustituye al archivo. |
 
 Si un reporte anidado tiene su propia sección "No cubierto", el `REPORTE.md` **consolida**: lo que

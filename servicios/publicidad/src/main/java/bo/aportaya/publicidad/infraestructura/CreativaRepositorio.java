@@ -83,18 +83,18 @@ public class CreativaRepositorio {
         return id;
     }
 
-    /** El usuario dueno del anunciante, cuando el anunciante es un organizador. */
-    // INVARIANTE-11 DECLARADO · la clave foranea la pone el modelo del lado de
-    // publicidad: `anunciante.organizador_id` apunta a `organizador.organizador`.
-    // Resolver el dueno sin ese JOIN exige una llamada de red dentro de la
-    // transaccion (invariante 6) o mover la columna, que es tocar `sql/`.
-    public Optional<UUID> usuarioDelAnunciante(DSLContext dsl, UUID anuncianteId) {
-        return dsl.select(DSL.field("o.usuario_id", UUID.class))
-                .from(DSL.table(DSL.name(ESQUEMA, "anunciante")).as("a"))
-                .join(DSL.table(DSL.name("organizador", "organizador")).as("o"))
-                .on(DSL.field("o.id", UUID.class).eq(DSL.field("a.organizador_id", UUID.class)))
-                .where(DSL.field("a.id", UUID.class).eq(anuncianteId))
-                .fetchOptional(f -> f.get("o.usuario_id", UUID.class));
+    /**
+     * El organizador detras de la pieza, cuando su anunciante es un organizador; vacio para un socio comercial o una
+     * pieza inexistente. Solo del esquema propio: QUIEN es el usuario de ese organizador lo dice {@code organizador}
+     * por contrato ({@code Organizadores}, H4.S5.M3, regla 98.1.1).
+     */
+    public Optional<UUID> organizadorDeLaPieza(DSLContext dsl, UUID piezaId) {
+        return dsl.select(DSL.field("a.organizador_id", UUID.class))
+                .from(DSL.table(DSL.name(ESQUEMA, "pieza_creativa")).as("p"))
+                .join(DSL.table(DSL.name(ESQUEMA, "anunciante")).as("a"))
+                .on(DSL.field("a.id", UUID.class).eq(DSL.field("p.anunciante_id", UUID.class)))
+                .where(DSL.field("p.id", UUID.class).eq(piezaId))
+                .fetchOptional(f -> f.get("a.organizador_id", UUID.class));
     }
 
     public record Pieza(UUID id, UUID anuncianteId, String titulo, String estadoModeracion) {}

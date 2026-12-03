@@ -15,6 +15,7 @@
 #   AP-CU110-02  TIPO_Y_REFERENCIA_INCONSISTENTES · dos referencias, ninguna, o la que no toca
 #   AP-CU110-03  SOCIO_COMERCIAL_NO_VERIFICADO · el socio todavia no esta ACTIVO
 #   AP-CU110-04  FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias
+#   AP-CU110-05  ORGANIZADOR_NO_VERIFICABLE · organizador no respondio: no se da de alta (falla cerrado, H4.S5.M3)
 #
 # CU-111 · Crear y aprobar una campana publicitaria
 #   AP-CU111-01  LIMITE_DE_GASTO_EXCEDIDO    · el presupuesto no cabe en lo que queda del mes
@@ -27,6 +28,7 @@
 #   AP-CU112-02  MOTIVO_OBLIGATORIO_EN_RECHAZO · un rechazo sin motivo no dice nada
 #   AP-CU112-03  MODERADOR_ES_EL_ANUNCIANTE  · R-PUB-05: quien sube no se autoaprueba
 #   AP-CU112-04  FILTRO_DE_LISTADO_INVALIDO · estado de moderacion que no existe o cursor a medias
+#   AP-CU112-05  DUENO_NO_VERIFICABLE        · organizador no respondio: no se modera la pieza de un organizador (R-PUB-05)
 #
 # CU-113 · Entregar un anuncio y medir su desempeno
 #   AP-CU113-01  SIN_ANUNCIO_ELEGIBLE        · el espacio no muestra nada. NO es un error

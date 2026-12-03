@@ -1,0 +1,74 @@
+# H5.S3.M1 — ADR Debezium descartado (con la evidencia del outbox)
+# Fecha: 2026-12-03T02:24:10Z · rama claude/kong-d-observabilidad
+
+# [RONDA 1 — VENCIDA: el ADR cambió después (estado y secciones, gate verificar_boveda). Vale la «Ronda 2» al final.]
+$ ls -la "docs/Arquitectura/ADR-061 Debezium descartado.md" && head -12 "docs/Arquitectura/ADR-061 Debezium descartado.md"
+-rw-r--r-- 1 root root 5920 Dec  3 02:24 docs/Arquitectura/ADR-061 Debezium descartado.md
+---
+tags:
+  - arquitectura
+  - adr
+  - mensajeria
+  - kafka
+titulo: "ADR-061 — Debezium (CDC) descartado: el outbox con relevo ya cubre la publicación de eventos"
+estado: propuesta
+fecha: 2026-12-03
+---
+
+# ADR-061 — Debezium (CDC) descartado
+
+## La evidencia que cita el ADR existe
+$ ls plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/{Outbox,Relevo,Consumidos,InterceptorDeTrazaKafka}.java plataforma/comun-mensajeria/src/test/java/bo/aportaya/plataforma/mensajeria/OutboxE2ETest.java
+plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Consumidos.java
+plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/InterceptorDeTrazaKafka.java
+plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Outbox.java
+plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java
+plataforma/comun-mensajeria/src/test/java/bo/aportaya/plataforma/mensajeria/OutboxE2ETest.java
+$ grep -n "aportaya.outbox.edad_mas_viejo_segundos" .../Relevo.java
+83:        metricas.gauge("aportaya.outbox.edad_mas_viejo_segundos", edadDelMasViejo);
+$ grep -rn "wal_level\|REPLICATION" sql/ | wc -l
+0
+
+## La prueba punta a punta del outbox corre en verde (solo se ejecutó; comun-mensajeria no se tocó)
+$ ./gradlew --no-daemon :plataforma:comun-mensajeria:e2eTest --tests 'bo.aportaya.plataforma.mensajeria.OutboxE2ETest'
+> Task :plataforma:comun-mensajeria:e2eTest
+BUILD SUCCESSFUL in 33s
+$ head -3 plataforma/comun-mensajeria/build/test-results/e2eTest/TEST-bo.aportaya.plataforma.mensajeria.OutboxE2ETest.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.plataforma.mensajeria.OutboxE2ETest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T02:23:03.604Z" hostname="vm" time="19.382">
+  <properties/>
+<testcase name="fila PENDIENTE -&gt; Kafka real -&gt; consumidor recibe las 8 cabeceras -&gt; PUBLICADO" classname="bo.aportaya.plataforma.mensajeria.OutboxE2ETest" time="10.115"/>
+
+(intento previo con la tarea 'test': 'No tests found ... (exclude rules)' — los *E2ETest corren en la tarea e2eTest, aportaya.base.gradle.kts:297)
+
+## Veredicto: PASS — el ADR existe y cita el outbox, el relevo, la deduplicación y la prueba E2E en verde.
+- No cubierto: la aprobación de Pablo (estado 'propuesta'); ningún disparador de revisión está medido hoy (no hay objetivo de frescura declarado).
+
+## Ronda 2 (tras REV-D, regla 30.4: re-ejecutada sobre el ADR actual) — 2026-12-03T05:38:58Z · commit bd1dc91b1
+$ head -12 "docs/Arquitectura/ADR-061 Debezium descartado.md"
+---
+tags:
+  - arquitectura
+  - adr
+  - mensajeria
+  - kafka
+titulo: "ADR-061 — Debezium (CDC) descartado: el outbox con relevo ya cubre la publicación de eventos"
+estado: aceptada
+fecha: 2026-12-03
+---
+
+# ADR-061 — Debezium (CDC) descartado
+$ grep -n "forUpdate\|skipLocked" plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/Relevo.java
+152:                    .forUpdate()
+153:                    .skipLocked();
+$ grep -n "aportaya.outbox.edad_mas_viejo_segundos" .../Relevo.java
+44: * y la metrica {@code aportaya.outbox.edad_mas_viejo_segundos} lo muestra antes de que
+83:        metricas.gauge("aportaya.outbox.edad_mas_viejo_segundos", edadDelMasViejo);
+$ grep -rn "wal_level\|REPLICATION" sql/ | wc -l
+0
+$ ./gradlew --no-daemon -q :plataforma:comun-mensajeria:e2eTest --tests 'bo.aportaya.plataforma.mensajeria.OutboxE2ETest'
+exit=0
+<testsuite name="bo.aportaya.plataforma.mensajeria.OutboxE2ETest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:38:29.505Z" time="23.05">
+<testcase name="fila PENDIENTE -&gt; Kafka real -&gt; consumidor recibe las 8 cabeceras -&gt; PUBLICADO"
+Veredicto ronda 2: PASS — el ADR vigente (estado: aceptada, pendiente de confirmación de Pablo según su propio texto) cita piezas que existen y el E2E del outbox corre en verde hoy.
+- No cubierto: la confirmación de Pablo; ningún disparador de revisión del ADR está medido hoy.
