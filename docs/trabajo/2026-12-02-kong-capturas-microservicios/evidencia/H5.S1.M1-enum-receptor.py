@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Ronda 3 (REV-G2 punto 1): `_metodo_de_enum` resuelve el enum del TIPO DEL RECEPTOR. Fuentes Java SINTETICAS
+"""Ronda 3 (REV-G2 punto 1) y ronda 4 (REV-G3 O-1): `_metodo_de_enum` resuelve el enum del TIPO DEL RECEPTOR. Fuentes Java SINTETICAS
 (en un directorio temporal, nada del producto), tres niveles: correcto, limite, invalido. Sale 1 si algun caso falla."""
 import importlib.util, pathlib, sys, tempfile, textwrap
 
@@ -24,6 +24,13 @@ CASOS = {
     "invalido": ({"HechoA": ENUM_A, "EmisorB": ENUM_B + "}",
                   "EmisorD": 'class EmisorD { void i(Accion accion){\n new EventoDominio(accion.tipoDeEvento(), "x", id, Map.of(), c); }\n void j(HechoA h){ var accion = h.accion();\n new EventoDominio(accion.tipoDeEvento(), "x", id, Map.of(), c); } }'},
                  {}, {"EmisorD.java:2", "EmisorD.java:4"}),
+    # limite (ronda 4, REV-G3 O-1): `import bo.x.HechoA.Accion;` + `Accion.java` top-level en el MISMO paquete. En Java
+    # el import de tipo simple tapa al tipo del paquete (JLS 6.4.1): tiene que dar el enum importado, no el top-level.
+    "import_tapa_toplevel": ({"HechoA": ENUM_A,
+                              "Accion": 'public enum Accion { CUATRO("svc.top_cuatro");\n private final String t; Accion(String t){this.t=t;} public String tipoDeEvento(){return t;} }',
+                              "EmisorE": 'import bo.x.HechoA.Accion;\nclass EmisorE { void k(Accion accion){\n new EventoDominio(accion.tipoDeEvento(), "x", id, Map.of(), c); } }',
+                              "EmisorF": 'class EmisorF { void m(Accion accion){\n new EventoDominio(accion.tipoDeEvento(), "x", id, Map.of(), c); } }'},
+                             {"EmisorE.java:3": {"svc.a_uno", "svc.a_dos"}, "EmisorF.java:2": {"svc.top_cuatro"}}, set()),
 }
 
 fallos = 0
