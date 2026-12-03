@@ -63,7 +63,19 @@ export const AUDIENCIA_SIN_MONTO = {
   RESOLVER_MEDIDA: 'aportaya-identidad',
   LIBERAR_ENTREGA_DE_MEDIDA: 'aportaya-identidad',
 } as const satisfies Partial<Record<`${Acto}`, `${Audiencia}`>>
-export type ActoSinMonto = keyof typeof AUDIENCIA_SIN_MONTO
+
+/**
+ * DOBLE DECLARADO (regla 65): actos sin monto que su servicio ya publica pero que `identidad.yaml` 1.1.0 integrado todavía
+ * no tiene en el enum. `VERIFICAR_CUENTA_DESTINO` (P-25): `entregas.yaml` 2.8.0–2.9.1 de EJEC-10 (rama
+ * `claude/mvp-ejec10-entregas-stepup`, sin integrar), «acto VERIFICAR_CUENTA_DESTINO, recurso = la cuenta, SIN monto ni
+ * moneda», ejecutado por entregas. Hasta que EJEC-13 lo agregue, identidad real responde 422 AP-CU04-12 (o 400 por valor
+ * fuera del enum): verificado solo contra doble. Se mueve a `AUDIENCIA_SIN_MONTO` cuando el enum lo traiga.
+ */
+const ACTOS_PENDIENTES_DE_IDENTIDAD = {
+  VERIFICAR_CUENTA_DESTINO: 'aportaya-entregas',
+} as const satisfies Record<string, `${Audiencia}`>
+const AUDIENCIA_DEL_ACTO_SIN_MONTO = { ...AUDIENCIA_SIN_MONTO, ...ACTOS_PENDIENTES_DE_IDENTIDAD }
+export type ActoSinMonto = keyof typeof AUDIENCIA_DEL_ACTO_SIN_MONTO
 /** Las altas: no hay recurso previo y la evidencia no lo lleva (identidad rechaza uno de más con 422 AP-CU04-12). */
 const ALTAS: readonly ActoSinMonto[] = ['CREAR_ROL', 'CREAR_USUARIO_INTERNO', 'REGISTRAR_CUENTA_DE_SERVICIO']
 export const esAlta = (acto: ActoSinMonto): boolean => ALTAS.includes(acto)
@@ -96,7 +108,7 @@ export function problemaDeAtadura(a: Atadura): AtaduraInvalida['motivo'] | null 
 }
 
 function problemaSinMonto(a: AtaduraSinMonto): AtaduraInvalida['motivo'] | null {
-  if (!Object.hasOwn(AUDIENCIA_SIN_MONTO, a.acto)) return 'acto'
+  if (!Object.hasOwn(AUDIENCIA_DEL_ACTO_SIN_MONTO, a.acto)) return 'acto'
   if ('monto' in a) return 'monto'
   if ('moneda' in a) return 'moneda'
   if (esAlta(a.acto)) return a.recurso === undefined ? null : 'recurso'
@@ -110,7 +122,7 @@ function problemaSinMonto(a: AtaduraSinMonto): AtaduraInvalida['motivo'] | null 
  */
 export function cuerpoDelDesafio(a: Atadura): EntradaDesafioV2 {
   if (!esDeDinero(a)) {
-    const base = { proposito: EntradaDesafioDeStepUpPropositoEnum.Admin, audiencia: AUDIENCIA_SIN_MONTO[a.acto] as Audiencia, acto: a.acto as Acto }
+    const base = { proposito: EntradaDesafioDeStepUpPropositoEnum.Admin, audiencia: AUDIENCIA_DEL_ACTO_SIN_MONTO[a.acto] as Audiencia, acto: a.acto as Acto }
     return a.recurso === undefined ? base : { ...base, recurso: a.recurso.toLowerCase() }
   }
   return {
