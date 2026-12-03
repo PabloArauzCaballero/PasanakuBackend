@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 47 / 52 — 90,4 %.** (H9 — REV-12 3.ª pasada, relevo c, cerrado en la NUBE el 2026-12-02: R12-18 corregido de raíz (un `@KafkaListener` por tópico en la prueba; causa: un solo consumidor para dos tópicos) y **10/10 corridas verdes** con `--rerun-tasks`; R12-20 (texto del producto), R12-21 a y b (con control rojo) corregidos; R12-19 registrado (es de aportes); regresión 271/0 tres veces y `ci_pasos.sh` «FALLOS: ninguno». Las 5 restantes siguen `BLOQUEADO (DECISION_REQUIRED)`.)
+> **AVANCE: 53 / 60 — 88,3 %.** (H10 — relevo e, nube 2026-12-02/03: `origin/claude/nice-mayer-29szbv` fusionada DENTRO de esta rama (`f6ab71e5d`, sin rebase ni force); los 6 conflictos resueltos conservando ambos lados; el merge inverso sobre nice-mayer (también sobre su punta nueva `d89dcaed1`) da 0 conflictos. **Regresión 283 pruebas, 1 ROJA**: `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (B-06) contradice a `CU80PuertasTest` (B-42) sobre la bandeja de un aviso de un solo canal externo — D-15, DECISION_REQUIRED, ninguna aserción debilitada. `ColaMuertaSinAutoCreateKafkaTest` 5/5, `ci_pasos.sh` 15/15 «FALLOS: ninguno», esquema ×2 exit 0 (463 tablas). Las 6 restantes: `BLOQUEADO (DECISION_REQUIRED)`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -47,10 +47,40 @@ origin/claude/nice-mayer-29szbv -- docs/trabajo/2026-12-01-mvp-ciclo-central` va
 Auto-fusionados sin conflicto y revisados: `BaseDeNotificaciones` y `CU83VenenoRolRealTest` ya pasan `tiempoMaximo` y
 `respaldo` al constructor.
 
+**Verificación posterior al merge (H10.S2):**
+- Regresión `{comun-mensajeria,notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} --rerun-tasks --continue`:
+  1.ª ROJA (Spring no arrancaba: `found duplicate key notificaciones` en `application.yml` — B-06 había agregado
+  `aportaya.notificaciones.aviso-de-acceso` arriba, auto-fusionado, y B-58 `aportaya.notificaciones.avisos-del-ciclo`
+  abajo; PRODUCT_BUG del merge → un solo bloque con las dos claves; y spotless del CU-83 de nice-mayer → `spotlessApply`).
+  2.ª ROJA (3): `CU80AvisoDeAccesoTest` ×2 — CU-80 devolvía `SUPRIMIDA` «No hay proveedor activo para el canal CORREO.»
+  (B-42 pregunta la ruta ANTES de escribir; la semilla real deja `CORREO_SMTP` inactivo) → la prueba declara un proveedor
+  de correo activo dentro de su transacción que se deshace (precondición, aserciones intactas); y `BarridoTest` tamaño
+  (`CU83DespacharLote` 372, `CU83VenenoRolRealTest` 392; ya 335/381 en nice-mayer) → H10.S1.M3: `LlamadaAlProveedor` y
+  `ResultadoDelEnvio` extraídos sin cambio de comportamiento (CU-83 280 líneas) y la prueba partida en
+  `BaseDeVenenoRolReal` + `CU83VenenoRolRealTest` (4) + `CU83ReplicasRolRealTest` (2). 3.ª: **283 pruebas, 1 roja** (D-15).
+- `ColaMuertaSinAutoCreateKafkaTest` ×5 con `--rerun-tasks`: 5/5 BUILD SUCCESSFUL.
+- `ci_pasos.sh` (15 pasos de EJEC-7): 15/15 exit 0, «FALLOS: ninguno», sin diff en `sql/`, catálogo, Postman, k8s, Compose.
+- Esquema ×2 (`psql -f sql/aplicar.sql` dos veces, Postgres 16): exit 0 y exit 0, 463 tablas (= integraciones 15/16).
+
+**D-15 (la roja que queda).** Mismo caso, aserciones opuestas: un aviso obligatorio de SEGURIDAD despachado por CU-80 por
+UN solo canal externo cuyo evento no tiene plantilla `IN_APP`. B-06 (`CU80AvisoDeAccesoTest:68`, CORREO) exige una fila
+en `bandeja_entrada`; B-42 (`CU80PuertasTest:69-71`, PUSH) exige cero («la bandeja es solo del canal IN_APP», que es lo que
+dice la skill `notificaciones-consentimiento`, tabla de canales). Se probó «despacho directo de un solo canal deja bandeja
+siempre»: B-06 verde, `CU80PuertasTest` rojo (`expected: 0 but was: 1`) → revertido. Quedó la regla de B-42 (revisada
+por REV-12 ×4 y alineada con la skill). Camino que la skill sugiere y que está fuera de este lote: plantilla `IN_APP` de
+`ACCESO_DE_OPERADOR_CAMBIADO` en las semillas («los eventos tienen plantilla vigente en los tres canales») y que
+`AvisoDeAccesoDeOperador` despache también `IN_APP`. Dueños: CU-80 / EJEC-2 (B-06) / Pablo.
+
 ## Completado
 
 | ID | Qué se logró (observable) | Comando de verificación | Resultado |
 |---|---|---|---|
+| H10.S1.M1 | Merge de nice-mayer en la rama con los 6 conflictos resueltos (tabla H10) | `grep` de marcadores + `git diff --check` + `compileJava compileTestJava` | PASS → `evidencia/H10-S1-M1-merge-y-compilacion.txt` |
+| H10.S1.M2 | El merge inverso (rama sobre nice-mayer) no tiene conflictos, también con la punta nueva `d89dcaed1` | `git merge-tree --write-tree` | PASS exit 0 → `evidencia/H10-S1-M2-merge-inverso.txt` |
+| H10.S1.M3 | Barrido de tamaño en verde tras partir CU-83 y su prueba sin cambiar comportamiento | `./gradlew :servicios:notificaciones:testBarrido --rerun-tasks` | PASS → `evidencia/H10-S1-M3-barrido.txt` |
+| H10.S2.M2 | `ColaMuertaSinAutoCreateKafkaTest` determinista | 5 × `:plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` | PASS 5/5 → `evidencia/H10-S2-M2-colamuerta-cinco.txt` |
+| H10.S2.M3 | Réplica de CI | `ci_pasos.sh` | PASS 15/15 «FALLOS: ninguno» → `evidencia/H10-S2-M3-ci-pasos.txt` |
+| H10.S2.M4 | Esquema ×2 sin deriva | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | PASS exit 0 ×2, 463 tablas → `evidencia/H10-S2-M4-esquema-x2.txt` |
 | H9.S1.M1 | R12-18: `ColaMuertaSinAutoCreateKafkaTest` con un `@KafkaListener` (y `groupId`) por tópico: el tópico CON DLT avanza aunque el SIN DLT esté trabado, en cualquier orden de lote. Causa (INFORME REV-12 §3): un solo consumidor para los dos tópicos; cada fallo de publicación en la DLT inexistente re-buscaba TODAS las particiones del lote. Sin tocar timeouts, reintentos ni aserciones | `./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks` | PASS (`fb9a3ae79`) |
 | H9.S1.M2 | 10 corridas seguidas con `--rerun-tasks` | bucle de 10 × el comando anterior | PASS 10/10, ~15 s cada una, 0 re-búsquedas de la partición CON DLT emparejadas con el SIN DLT → `evidencia/H9-S1-M2-r1218-diez-corridas.txt` |
 | H9.S2.M1 | R12-20: el javadoc de `ConfiguracionMensajeria`/`VerificadorDeColasMuertas`/`AvisoDeColaMuerta`, el texto del ERROR y la descripción de la métrica dicen lo que pasa: sin la DLT de un tópico se detiene el OYENTE entero (todos sus tópicos o su patrón), no solo la partición. Sin cambio de comportamiento | `./gradlew :plataforma:comun-mensajeria:compileJava compileTestJava spotlessCheck` + `grep -rn "particion queda detenida\|DETIENE su" plataforma/comun-mensajeria/src` | PASS (exit 0; grep vacío) → `evidencia/H9-S2-M1-r1220-frase.txt` |
@@ -100,6 +130,18 @@ Auto-fusionados sin conflicto y revisados: `BaseDeNotificaciones` y `CU83VenenoR
 
 ## A medias
 
+### H10.S2.M1 — Regresión tras el merge: 283 pruebas, 1 roja (D-15)
+- **Qué anda:** 282/283 en verde con `--rerun-tasks` en los 10 corredores de `comun-mensajeria` + `notificaciones`
+  (incluidos spotless, barrido y cobertura); los dos lados conviven (R9-07/09/10 + R12-15/18/20/21 + B-06 + B-42/B-58).
+- **Qué no anda:** `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` (B-06) en la línea 68: no hay fila de bandeja para
+  un aviso solo por CORREO. Contradice `CU80PuertasTest#pushVerificadoConProveedor` (B-42). No es un bug: es una
+  decisión de producto (D-15).
+- **Qué falta exactamente:** que el dueño de CU-80 / Pablo decidan D-15. (a) Si la bandeja es solo `IN_APP` (skill):
+  sembrar la plantilla `IN_APP` de `ACCESO_DE_OPERADOR_CAMBIADO` y que `AvisoDeAccesoDeOperador` despache también
+  `IN_APP` (semillas fuera de este lote). (b) Si todo aviso directo deja bandeja: cambiar `CU80PuertasTest:69-71` y
+  `DespachoDeAviso.materializar` (la versión probada está descrita en `evidencia/H10-S2-M1-regresion.txt`).
+- **Dónde quedó:** `claude/mvp-ejec12-notificaciones`, compila, todo empujado sin force.
+
 ### H8 — B-58 contra el productor real (lo único de H8 que no se cerró)
 - **Qué anda:** las 8 microtareas de H8 están HECHO con salida pegada (ver Completado). El aviso «aporte registrado»
   se arma con `grupoNombre`/`periodoNumero` y el consumidor está encendido por omisión; probado contra el ejemplo del
@@ -125,6 +167,7 @@ Auto-fusionados sin conflicto y revisados: `BaseDeNotificaciones` y `CU83VenenoR
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
+| H10.S1.M4 · D-15 bandeja de un aviso de un solo canal externo (B-06 × B-42) | BLOQUEADO (DECISION_REQUIRED, D-15) | Decisión del dueño de CU-80 / Pablo; opciones (a) y (b) en «A medias · H10.S2.M1». |
 | B-42 · `GRUPO_COMPLETO` (grupo iniciado) | BLOQUEADO (DECISION_REQUIRED, D-5) | `grupos.grupo_iniciado` trae `cupos[].participanteId` (= `grupos.participante.id`), no el usuario. Decisión de los dueños de grupos/notificaciones: agregar `cupos[].usuarioId` al evento (cambio en grupos) o consulta HTTP con credencial de servicio. La plantilla además pide `fecha_sorteo`, que el evento no trae. |
 | B-42 · `SORTEO_REALIZADO` | BLOQUEADO (DECISION_REQUIRED, D-5) | `grupos.sorteo_revelado` trae `grupoId` y `semilla`; faltan usuario, turno, total y fecha de turno. |
 | B-42 · cuota generada / `APORTE_POR_VENCER` / `APORTE_VENCIDO` | BLOQUEADO (DECISION_REQUIRED, D-5) | No existe evento notificable «cuota generada» en el catálogo (no se inventa). `aportes.obligaciones_generadas` no trae obligaciones ni usuarios. Los recordatorios son CU-81 (`notificaciones.recordatorio_debido` sí trae `usuarioId`), pero CU-81 no tiene llamador: necesita que aportes le entregue las obligaciones del periodo (monto, vencimiento, usuario). |
@@ -138,6 +181,18 @@ Auto-fusionados sin conflicto y revisados: `BaseDeNotificaciones` y `CU83VenenoR
 | Plataforma | TODO (fuera de alcance) | `buildSrc/.../aportaya.servicio.gradle.kts` fija `commons-compress:1.26.0`, cuyo `TarArchiveOutputStream` necesita `commons-codec`; ningún servicio (salvo identidad) puede arrancar un `KafkaContainer` en sus pruebas. Subir la restricción a ≥ 1.26.1 o agregar `commons-codec`. Aquí se resolvió solo para notificaciones (test). |
 
 ## Evidencia
+
+H10 (relevo e): `evidencia/H10-S1-M1-merge-y-compilacion.txt` · `H10-S1-M2-merge-inverso.txt` · `H10-S1-M3-barrido.txt` ·
+`H10-S2-M1-regresion.txt` (3 corridas, la 3.ª 283/1) · `H10-S2-M2-colamuerta-cinco.txt` · `H10-S2-M3-ci-pasos.txt` ·
+`H10-S2-M4-esquema-x2.txt`.
+
+```text
+$ ./gradlew {:plataforma:comun-mensajeria,:servicios:notificaciones}:{spotlessCheck,check,test,webTest,integrationTest,...,jacocoTestCoverageVerification} --rerun-tasks --continue   (3.ª)
+  notificaciones     integrationTest  clases= 24 pruebas= 116 fallos=1 errores=0 omitidas=0
+  TOTAL pruebas=283 fallos=1 errores=0 omitidas=0
+$ bash ci_pasos.sh
+FALLOS: ninguno
+```
 
 Índice de `evidencia/`:
 - `H9-S1-M2-r1218-diez-corridas.txt` — R12-18: 10 corridas seguidas de `ColaMuertaSinAutoCreateKafkaTest` con `--rerun-tasks`, 10/10 verdes, con el conteo de re-búsquedas por partición.
@@ -188,6 +243,11 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 
 ## No cubierto
 
+- **(H10)** El merge no se verificó en el stack local (14 servicios): solo Testcontainers + Postgres real + `ci_pasos.sh`.
+  La interacción R9-07/R9-09 (marca del lote, tiempo máximo) × R12-15 (respaldo al resolver) se ejercita por las pruebas
+  de CU-83 y `CU80CanalesTest` por separado; no hay una prueba que combine reserva vencida + respaldo. REV-12 debe revisar
+  el merge (es código de CU-83 que ninguna revisión vio junto).
+
 - **H9 (nube, relevo c):** R12-18 sin control rojo propio (la versión anterior es intermitente: el rojo lo demostró
   REV-12, INFORME §3, 40 re-búsquedas de la partición CON DLT). R12-20 se corrigió en el TEXTO (javadoc, ERROR, métrica):
   el comportamiento del producto (un oyente con varios tópicos se detiene entero si falta una DLT) no cambió ni tiene
@@ -224,6 +284,15 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 - **Los scripts del stack y el ajuste de NGINX** son de la rama ejec5 y se usaron como copias temporales, sin commitear: el resultado del recorrido vale para esa combinación.
 
 ## Desvíos del plan
+
+- **(H10) `git pull --rebase` sobre un merge:** el `git pull --rebase origin <rama>` previo al primer push intentó
+  linealizar el merge recién hecho (se detuvo en `fcb7e6168` de nice-mayer). Se abortó con `git rebase --abort` en el
+  acto; la rama local no se había movido y el push subió el merge `f6ab71e5d` intacto (comprobado con `git ls-remote`).
+  Los pushes siguientes: `git fetch` + comprobar que el remoto no avanzó (fast-forward), sin rebase.
+- **(H10) Trabajo agregado al plan:** H10.S1.M3 (barrido de tamaño, que ya estaba rojo en nice-mayer) y H10.S1.M4 (D-15).
+- **(H10) Entorno:** el clon principal tenía `gradlew.bat` marcado como modificado por normalización de fin de línea
+  (`.gitattributes`: `eol=crlf`) y no dejaba cambiar de rama; se trabajó en un worktree aparte
+  (`git worktree add`), sin descartar nada.
 
 - **H9 (nube, relevo c):** el checkout principal volvió a tener `gradlew.bat` sucio solo por fin de línea; se guardó en
   un `git stash` («eol gradlew.bat (solo CRLF)», no se descartó) y se trabajó en un worktree `../ejec12` de la rama.
@@ -262,6 +331,12 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 - Para correr la regresión y el build se levantó una PostgreSQL efímera en `127.0.0.1:5433` (la que jOOQ introspecciona, como en la CI), y se bajó para el stack, que usa ese puerto.
 
 ## Riesgos residuales y deuda
+
+- **(H10) Avisos de acceso de B-06 en producción:** con B-42 CU-80 no escribe un aviso sin proveedor activo del canal; la
+  semilla deja `CORREO_SMTP` inactivo, así que hasta que operaciones lo encienda los avisos de acceso de operador quedan
+  `SUPRIMIDA` con rastro `notificacion_suprimida` en el outbox (antes, con nice-mayer, se escribían y CU-83 los mandaba a
+  la cola muerta por `SIN_PROVEEDOR_PARA_CANAL`). En ninguno de los dos casos llegaban; ahora no queda envío en la cola
+  muerta. Dueño: operaciones / EJEC-2.
 
 - **R12-20 (comportamiento, no solo texto):** en producción, si falta la DLT de UN tópico, el oyente que lo escucha se
   detiene en TODOS sus tópicos (`ConsumidorDeCambiosDeAccesoKafka`, `ConsumidorDeIndicadoresKafka` escuchan por patrón).
@@ -302,6 +377,8 @@ Fragmento (proceso real, Kafka real; identificadores sintéticos de la prueba):
 | D-8 | Backoff de Kafka: 6 reintentos, 1 s inicial, ×2, techo 30 s (≈ 61 s) — configurable por `aportaya.kafka.reintentos.*` | operaciones |
 | D-13 | R12-14: al encender (o tras vencer offsets) se releen TODOS los cobros retenidos por Kafka; no hay corte por antigüedad (no se inventa el plazo N). Un apagado largo puede producir avisos «aporte registrado» tardíos | dueño de CU-80 |
 | D-14 | B-58: consumidor de avisos ENCENDIDO por omisión (`habilitado: true`, `matchIfMissing=true`), por la orden de la orquestadora («Encendé los avisos contra ese contrato»). Seguro con aportes v1: sin rótulo no sale nada. El comentario previo del yml decía que encenderlo era decisión del dueño de CU-80 | dueño de CU-80 / Pablo |
+| D-15 | Fusión B-06 × B-42: la bandeja. Se mantiene «bandeja = aviso `IN_APP`» (B-42, skill `notificaciones-consentimiento`); por eso el aviso de acceso de B-06, que solo tiene plantilla CORREO, no deja fila de bandeja y su prueba queda roja. No se debilitó ninguna de las dos pruebas | dueño de CU-80 / EJEC-2 / Pablo |
+| D-16 | Fusión, `application.yml`: `tanda: 30` (R9-09, la vuelta 4 × 30 × 2 s cabe en el candado PT5M; con 50 `DespachoDeLaCola` no arranca) en vez del 50 de esta rama; `max-intentos: 5` (B-42) y `avisos-del-ciclo.habilitado: true` (B-58/D-14) se conservan | dueño de CU-83 |
 | D-15 | R12-21a: un envío externo en la cola muerta deja su notificación `FALLIDA` SIEMPRE (haya o no respaldo); antes solo si había respaldo pendiente. Supuesto: `FALLIDA` es el estado terminal correcto de una notificación cuyo único envío murió (lo que ya hacía el caso con respaldo). | Dueño de CU-80/CU-83 |
 | D-16 | R12-21b: el respaldo resuelto desde CU-83 actúa con el MISMO actor del lote pero con la traza (`correlation_id`) de la notificación; si la fila no la tiene, la del lote. | Dueño de CU-83 / observabilidad |
 

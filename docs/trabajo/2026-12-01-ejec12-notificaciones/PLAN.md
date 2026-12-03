@@ -280,7 +280,7 @@ lados (EJEC-9 R9-07/R9-09 y lo integrado por EJEC-13/14/16/17; y R12-18/20/21 y 
 merge inverso (esta rama sobre nice-mayer) no tiene conflictos y la regresión queda en verde.
 **DoD:** merge commit empujado sin force; regresión `--rerun-tasks` de `notificaciones` + `comun-mensajeria` 0 fallos;
 `ColaMuertaSinAutoCreateKafkaTest` 5/5 con `--rerun-tasks`; `ci_pasos.sh` sin fallos; esquema ×2 sin deriva;
-`git merge-tree` simulado de esta rama sobre nice-mayer sin conflictos. **Estado:** EN CURSO
+`git merge-tree` simulado de esta rama sobre nice-mayer sin conflictos. **Estado:** A MEDIAS (6/8 HECHO; regresión 283/1 por D-15, DECISION_REQUIRED)
 
 ### H10.S1 — Resolución
 | ID | Microtarea | CA | DoD | Estado |
@@ -294,8 +294,8 @@ merge inverso (esta rama sobre nice-mayer) no tiene conflictos y la regresión q
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H10.S2.M1 | Regresión `notificaciones` + `comun-mensajeria` | 0 fallos | `./gradlew :plataforma:comun-mensajeria:test :servicios:notificaciones:test :servicios:notificaciones:integrationTest --rerun-tasks` | A MEDIAS (`evidencia/H10-S2-M1-regresion.txt`: 283 pruebas, 1 roja = D-15 DECISION_REQUIRED; el resto verde) |
-| H10.S2.M2 | `ColaMuertaSinAutoCreateKafkaTest` cinco veces | 5/5 verdes | bucle de 5 × `--rerun-tasks` | TODO |
-| H10.S2.M3 | Réplica de CI | «FALLOS: ninguno» | `scripts/ci_pasos.sh` | TODO |
+| H10.S2.M2 | `ColaMuertaSinAutoCreateKafkaTest` cinco veces | 5/5 verdes | bucle de 5 × `--rerun-tasks` | HECHO (`evidencia/H10-S2-M2-colamuerta-cinco.txt`: 5/5 BUILD SUCCESSFUL) |
+| H10.S2.M3 | Réplica de CI | «FALLOS: ninguno» | `scripts/ci_pasos.sh` | HECHO (`evidencia/H10-S2-M3-ci-pasos.txt`: 15/15 exit 0, «FALLOS: ninguno») |
 | H10.S2.M4 | Esquema ×2 sin deriva | 2.ª corrida sin cambios, deriva 0 | `psql -f sql/aplicar.sql` dos veces | HECHO (`evidencia/H10-S2-M4-esquema-x2.txt`: exit 0 ×2, 463 tablas) |
 
 ## Riesgos y bloqueos previstos
