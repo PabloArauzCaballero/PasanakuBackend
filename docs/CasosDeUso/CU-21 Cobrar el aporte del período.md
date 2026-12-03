@@ -157,7 +157,7 @@ export const ErroresCU21 = {
 | `aporte.confirmado` | Reputación, tablero del grupo y cancelación de recordatorios | `BILLETERA_OPERAR` |
 | `aporte.vencido` | Recargo y, superado el umbral, incumplimiento | — |
 | `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo | — (consume `nucleo_financiero.aporte_no_aplicado`) |
-| `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): cada cuota impaga pasa a `EN_MORA` (una vez) el día siguiente al fin de su gracia (trabajo diario, `disparador = VENCIMIENTO_DE_GRACIA`, R19-01) o al abrir un periodo posterior si ya estaba vencida (`APERTURA_DE_PERIODO`). Este hecho abre el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] en `garantia` (origen `AUTOMATICO_VENCIMIENTO`, con su plazo de descargo; R19-02). Pacto: `contratos/pactos/aportes-garantia-cuota-en-mora.json`. No sanciona ni toca importes | — (trabajo diario y `grupos.periodo_abierto`) |
+| `aportes.cuota_en_mora` | **P-16** (Pablo, 2026-12-03): cada cuota impaga pasa a `EN_MORA` (una vez) el día siguiente al fin de su gracia (trabajo diario, `disparador = VENCIMIENTO_DE_GRACIA`, R19-01) o al abrir un periodo posterior si ya estaba vencida (`APERTURA_DE_PERIODO`). Si un movimiento de saldo deja impaga una cuota con la gracia vencida (pago parcial `COBRO_PARCIAL`, reversa CU-14 `REVERSA_DE_APORTE`, reembolso CU-19 `REEMBOLSO`, compensación `COMPENSACION`), pasa a `EN_MORA` por el mismo punto (R19-07). Un solo aviso por cuota en toda su vida, aunque salga de la mora y vuelva a entrar. Este hecho abre el expediente de [[CU-25 Declarar el incumplimiento con descargo y evidencia]] en `garantia` (origen `AUTOMATICO_VENCIMIENTO`, con su plazo de descargo; R19-02). Pacto: `contratos/pactos/aportes-garantia-cuota-en-mora.json`. No sanciona ni toca importes | — (trabajo diario y `grupos.periodo_abierto`) |
 
 > **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
 > `aportes.aporte_cobrado` (`pagoId`, `obligacionId`, `grupoId`, `participanteId`, `usuarioId`, `monto`, `moneda`, `canal`, `tipo` y, desde B-58, `grupoNombre` y `periodoNumero` cuando grupos los informa en la admisibilidad) por outbox y
@@ -374,6 +374,46 @@ Entonces no queda ni la marca del evento, ni las cuotas del 2, ni la mora, ni el
 Dada una cuota vencida que se esta pagando (fila tomada por el pago)
 Cuando la apertura del periodo 2 llega a la vez
 Entonces espera, ve la cuota PAGADO y no la pasa a mora ni avisa
+
+Dada una cuota vencida y PAGADA
+Cuando la reversa CU-14 le quita el pago
+Entonces queda EN_MORA con UN aviso cuota_en_mora y su rastro, y el vencimiento diario no emite otro
+
+Dada una cuota vencida que el trabajo diario todavia no paso
+Cuando entra un pago PARCIAL (CU-21)
+Entonces queda EN_MORA con UN aviso y el vencimiento diario no emite otro
+
+Dada una cuota vencida y PAGADA
+Cuando se aprueba el reembolso CU-19 de ese pago
+Entonces queda EN_MORA con UN aviso
+
+Dada una cuota vencida y PAGADA
+Cuando nucleo avisa que el aporte no se aplico (compensacion CU-21)
+Entonces queda EN_MORA con UN aviso
+
+Dada una cuota que el vencimiento diario ya paso a EN_MORA y aviso
+Cuando se paga entera y despues se revierte el pago
+Entonces vuelve a EN_MORA y sigue habiendo UN solo aviso
+
+Dada una cuota vencida
+Cuando entran dos pagos PARCIALES seguidos y despues corre el vencimiento
+Entonces queda EN_MORA con UN solo aviso
+
+Dada una cuota NO vencida
+Cuando entra un pago parcial
+Entonces queda PAGADO_PARCIAL y sin aviso (la gracia no termino)
+
+Dada una cuota vencida
+Cuando se paga entera
+Entonces queda PAGADO y sin aviso
+
+Dada una cuota vencida y PAGADA
+Cuando la reversa CU-14 la deja impaga y el aviso no se puede publicar
+Entonces se revierte todo (pago ACREDITADO, cuota PAGADO, sin marca, sin rastro, sin aviso) y el reintento sano deja EN_MORA con UN aviso
+
+Dada una cuota vencida
+Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
+Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
 
 ```
 
