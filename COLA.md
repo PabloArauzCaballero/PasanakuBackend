@@ -1,0 +1,5 @@
+# Cola de integración de la tanda 2 (la escribe SOLO la orquestadora)
+
+Formato de cada línea: `LISTA <rama> <sha-mínimo>` — la integradora integra esa rama en
+`claude/nice-mayer-29szbv` (en ese sha o uno posterior de la misma rama). `FIN` = no vendrán más.
+
