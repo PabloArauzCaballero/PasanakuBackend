@@ -42,3 +42,46 @@ HTTP 200
     docker exec aportaya-grafana curl -s http://tempo:3200/api/v2/traces/<traceID>
 - No cubierto: un salto servicio → servicio (p. ej. garantia → cumplimiento) además del borde; la traza no lleva el
   trazaId/X-Request-Id (PED-D1); el gateway actual no exporta trazas con su configuración del repo (PED-D4).
+
+## Agregado 2026-12-03T02:33:40Z: span de Kong contra un Kong OSS REAL y efímero (regla 65: B no entregó; el doble es el Kong de verdad con una config mínima FUERA del repo)
+- Imagen: kong:3.9.3 (Docker Hub dio 429 → mirror.gcr.io/library/kong:3.9.3; 'kong version' → 3.9.3). Publicada 2026-10-02.
+- Plugin opentelemetry verificado contra el schema de la versión fijada: https://raw.githubusercontent.com/Kong/kong/3.9.3/kong/plugins/opentelemetry/schema.lua
+  (config.traces_endpoint, config.resource_attributes; 'config.endpoint is deprecated') y kong.conf.default 3.9.3 (tracing_instrumentations, tracing_sampling_rate).
+- Config declarativa usada (en /tmp, NO en despliegue/kong/** que es del lote B):
+    _format_version: "3.0"
+    services:
+      - name: identidad
+        url: http://identidad:8080/sesiones
+        routes:
+          - name: sesiones
+            paths: ["/api/v1/sesiones"]
+            strip_path: true
+    plugins:
+      - name: opentelemetry
+        config:
+          traces_endpoint: http://otel-collector:4318/v1/traces
+          resource_attributes:
+            service.name: kong
+- Arranque: KONG_DATABASE=off KONG_TRACING_INSTRUMENTATIONS=all KONG_TRACING_SAMPLING_RATE=1.0; 'kong config parse' → parse successful
+
+$ curl -s -X POST http://kong:8000/api/v1/sesiones -d '<entrada sintética>' → HTTP 422 (identidad, AP-CU04-01)
+$ curl -sG http://tempo:3200/api/search --data-urlencode 'q={resource.service.name="kong"} && {resource.service.name="identidad"}'
+  f2ce34ed181325c04f4ed8d47beddbba raiz= kong {'identidad': {'spanCount': 5}, 'kong': {'spanCount': 6}}
+$ curl -s http://tempo:3200/api/v2/traces/f2ce34ed181325c04f4ed8d47beddbba
+  identidad  span=VyG//PbZk8I= padre=Nwg9HAHVQTU=     kind=SPAN_KIND_INTERNAL name='secured request' status=-
+  identidad  span=NjtZDRZgwTo= padre=Nwg9HAHVQTU=     kind=SPAN_KIND_INTERNAL name='security filterchain before' status=-
+  identidad  span=UpyhG6T9gk8= padre=Nwg9HAHVQTU=     kind=SPAN_KIND_INTERNAL name='security filterchain after' status=-
+  identidad  span=Nwg9HAHVQTU= padre=1wBcm7CVjEE=     kind=SPAN_KIND_SERVER name='http post /sesiones' status=-
+  identidad  span=9/49ffPOzoc= padre=NjtZDRZgwTo=     kind=SPAN_KIND_INTERNAL name='authorize request' status=-
+  kong       span=u5mUaz3jcag= padre=-                kind=SPAN_KIND_SERVER name='kong' status=422
+  kong       span=0xWxAqv2hC0= padre=u5mUaz3jcag=     kind=SPAN_KIND_INTERNAL name='kong.router' status=-
+  kong       span=tM4jHxzY23Y= padre=u5mUaz3jcag=     kind=SPAN_KIND_INTERNAL name='kong.access.plugin.opentelemetry' status=-
+  kong       span=PKcg4yaLkGg= padre=u5mUaz3jcag=     kind=SPAN_KIND_CLIENT name='kong.dns' status=-
+  kong       span=FI2e1wgPO9Q= padre=u5mUaz3jcag=     kind=SPAN_KIND_INTERNAL name='kong.header_filter.plugin.opentelemetry' status=-
+  kong       span=1wBcm7CVjEE= padre=u5mUaz3jcag=     kind=SPAN_KIND_CLIENT name='kong.balancer' status=-
+servicios en la traza: ['identidad', 'kong'] → 2
+HTTP 200
+
+## Veredicto actualizado: PASS contra Kong real con config mínima (doble de la config del lote B)
+- Qué demuestra: Tempo devuelve una traza cuya RAÍZ es Kong y que incluye identidad (≥ 2 servicios), con propagación W3C de Kong al servicio.
+- Pendiente contra lo real: repetir con el kong.yml GENERADO por el lote B (scripts/generar_gateway.py) cuando mergee: comando arriba (PED-D3).
