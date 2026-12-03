@@ -59,8 +59,9 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
 
     int acreditados(UUID ordenId) {
         return contar(
-                "SELECT count(*)::int FROM entregas.evento_dominio WHERE tipo = 'entregas.desembolso_acreditado'"
-                        + " AND agregado_id = ?",
+                """
+                SELECT count(*)::int FROM entregas.evento_dominio WHERE tipo = 'entregas.desembolso_acreditado'
+                AND agregado_id = ?""",
                 ordenId);
     }
 
@@ -112,8 +113,9 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
 
     void cuentaDejaDeEstarApta(Caso c) {
         dslFixtura.execute(
-                "UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE', verificada_en = NULL"
-                        + " WHERE id = ?",
+                """
+                UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'PENDIENTE', verificada_en = NULL
+                WHERE id = ?""",
                 c.cuentaId());
     }
 
@@ -137,16 +139,18 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
         assertThat(valor("SELECT referencia_proveedor FROM entregas.orden_desembolso WHERE id = ?", o.ordenId()))
                 .isEqualTo("PAGO-R40-J");
         assertThat(contar(
-                        "SELECT count(*)::int FROM entregas.orden_desembolso WHERE id = ? AND anulada_por IS NULL"
-                                + " AND anulada_en IS NULL AND motivo_anulacion IS NULL",
+                        """
+                        SELECT count(*)::int FROM entregas.orden_desembolso WHERE id = ? AND anulada_por IS NULL
+                        AND anulada_en IS NULL AND motivo_anulacion IS NULL""",
                         o.ordenId()))
                 .isEqualTo(1);
         assertThat(incidencias(c, "DESEMBOLSO_RECHAZADO", "RESUELTA")).isEqualTo(1);
         assertThat(incidencias(c, "DESEMBOLSO_RECHAZADO", "ABIERTA")).isZero();
         assertThat(incidencias(c, "CUENTA_DESTINO_NO_VERIFICADA", "ABIERTA")).isZero();
         assertThat(contar(
-                        "SELECT count(*)::int FROM entregas.intento_desembolso WHERE orden_desembolso_id = ?"
-                                + " AND resultado = 'EXITOSO'",
+                        """
+                        SELECT count(*)::int FROM entregas.intento_desembolso WHERE orden_desembolso_id = ?
+                        AND resultado = 'EXITOSO'""",
                         o.ordenId()))
                 .isEqualTo(1);
         var mayor = new MayorDeDoble();
@@ -272,8 +276,9 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
         assertThat(incidencias(c, "ENTREGA_DUPLICADA", "ABIERTA")).isEqualTo(1);
         System.out.println("H19-ASIENTO "
                 + valor(
-                        "SELECT payload->'asiento' FROM entregas.evento_dominio WHERE agregado_id = ?"
-                                + " AND tipo = 'entregas.desembolso_acreditado'",
+                        """
+                        SELECT payload->'asiento' FROM entregas.evento_dominio WHERE agregado_id = ?
+                        AND tipo = 'entregas.desembolso_acreditado'""",
                         o.ordenId()));
     }
 
@@ -390,8 +395,9 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
         pago(o.ordenId(), "PAGO-R42-I");
         assertThat(incidencias(c, "CUENTA_DESTINO_NO_VERIFICADA", "ABIERTA")).isEqualTo(1);
         dslFixtura.execute(
-                "UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'VERIFICADA', verificada_en = now()"
-                        + " WHERE id = ?",
+                """
+                UPDATE entregas.cuenta_bancaria_beneficiario SET estado_verificacion = 'VERIFICADA', verificada_en = now()
+                WHERE id = ?""",
                 c.cuentaId());
 
         SalidaIntento r = pago(o.ordenId(), "PAGO-R42-I");
@@ -415,8 +421,9 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
 
         assertThat(acreditados(o.ordenId())).isZero();
         assertThat(contar(
-                        "SELECT count(*)::int FROM entregas.incidencia_entrega WHERE entrega_id = ?"
-                                + " AND descripcion ILIKE '%recupero%'",
+                        """
+                        SELECT count(*)::int FROM entregas.incidencia_entrega WHERE entrega_id = ?
+                        AND descripcion ILIKE '%recupero%'""",
                         c.entregaId()))
                 .isZero();
     }
