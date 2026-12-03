@@ -1,19 +1,12 @@
-Gates de la integradora, EJEC-7f, HEAD 428ece346, 2026-12-03T10:14:51Z
+Gates de la integradora, EJEC-7f, HEAD 09519b9ac (tras re-merge de nice-mayer @ 4e00e352a), 2026-12-03T10:43:06Z
 
 $ ./gradlew --no-daemon generateOpenApiClients
-> Task :generateOpenApiClients UP-TO-DATE
-
-BUILD SUCCESSFUL in 11s
-39 actionable tasks: 39 up-to-date
-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+BUILD SUCCESSFUL in 13s
+39 actionable tasks: 7 executed, 32 up-to-date
 exit=0
 
 $ yarn install --immutable
-➤ YN0000: ┌ Fetch step
-➤ YN0000: └ Completed in 0s 821ms
-➤ YN0000: ┌ Link step
-➤ YN0000: └ Completed in 0s 290ms
-➤ YN0000: · Done with warnings in 1s 393ms
+➤ YN0000: · Done with warnings in 1s 628ms
 exit=0
 
 $ yarn workspace @aportaya/tokens build
@@ -23,45 +16,41 @@ vectores/monto.json · 5006 casos
 exit=0
 
 $ yarn workspace @aportaya/simulado build
-contratos convertidos desde /home/user/PasanakuBackend: aportes (19 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (18 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (37 rutas) · identidad (68 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (28 rutas) · organizador (23 rutas) · publicidad (14 rutas) · tarifas (16 rutas) · transparencia (22 rutas)
-ejemplos: 0 creados · 0 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 394 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
-simulado: 1945 ejemplos inyectados · 360 rutas en generado/prism/todos.yaml
+ejemplos: 4 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 393 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 1965 ejemplos inyectados · 364 rutas en generado/prism/todos.yaml
 exit=0
 
 $ yarn workspace @aportaya/diseno-flutter build
-  vm_service 15.3.0 (15.4.0 available)
-  web 1.1.1 (1.1.2 available)
 Got dependencies!
-17 packages have newer versions incompatible with dependency constraints.
-Try `flutter pub outdated` for more information.
 exit=0
 
 $ yarn workspace @aportaya/movil build
-  0s json_serializable on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
-  0s json_serializable on 120 inputs: 120 skipped
-  0s source_gen:combining_builder on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
-  0s source_gen:combining_builder on 120 inputs: 120 skipped
+Got dependencies!
+  Built with build_runner/aot in 0s; wrote 0 outputs.
+Got dependencies!
+  Built with build_runner/aot in 0s; wrote 0 outputs.
+Got dependencies!
   Built with build_runner/aot in 0s; wrote 0 outputs.
 exit=0
 
 $ yarn lint
-
  Tasks:    10 successful, 10 total
-Cached:    0 cached, 10 total
-  Time:    12.673s 
-
 exit=0
 
 $ yarn typecheck
-Cached:    1 cached, 14 total
-  Time:    35.67s 
-
- WARNING  no output files found for task @aportaya/diseno-flutter#build. Please check your `outputs` key in `turbo.json`
- WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+@aportaya/tokens:build: generado/tokens.dart · 549 lineas
+@aportaya/tokens:build: vectores/monto.json · 5006 casos
+@aportaya/diseno-flutter:build: Got dependencies!
+@aportaya/simulado:build: ejemplos: 0 creados · 0 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 398 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+@aportaya/simulado:build: simulado: 1965 ejemplos inyectados · 364 rutas en generado/prism/todos.yaml
+ Tasks:    14 successful, 14 total
 exit=0
 
 $ yarn test:front
-@aportaya/diseno-flutter:test:front: 00:41 +152: All tests passed!
-@aportaya/movil:test:front: 02:59 +961: All tests passed!
+@aportaya/movil:test:front: 02:30 +895: /home/user/PasanakuBackend/apps/movil/test/pasanaku/pantallas_enlace_del_grupo_test.dart: unirse a un grupo con el QR o el enlace límite: cerrar la galería sin elegir no muestra error
+@aportaya/movil:test:front: 02:31 +899: /home/user/PasanakuBackend/apps/movil/test/pasanaku/aceptar_contrato_de_organizador_test.dart: inválido: si la firma falla llega el error con su traza y no se renueva la sesión
+@aportaya/movil:test:front: 02:41 +944: /home/user/PasanakuBackend/apps/movil/test/billetera/recargar_inicio_test.dart: inválido: con error del servidor también se puede reintentar deslizando
+@aportaya/movil:test:front: 02:43 +964: /home/user/PasanakuBackend/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: inválido: un error de programación no se traga, se informa (PARCHE-001)
+@aportaya/movil:test:front: 02:43 +966: All tests passed!
  Tasks:    14 successful, 14 total
 exit=0
