@@ -405,3 +405,39 @@ CREATE INDEX IF NOT EXISTS ix_evaluacion_tercero_contrato_tercero_id
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evaluacion_tercero_contrato_tercero_id_periodo
   ON cumplimiento.evaluacion_tercero (contrato_tercero_id, periodo);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_regla_cumplimiento_codigo
+  ON cumplimiento.regla_cumplimiento (codigo);
+
+CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_regla_id
+  ON cumplimiento.alerta_cumplimiento (regla_id);
+
+CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_usuario_id
+  ON cumplimiento.alerta_cumplimiento (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_operacion_id
+  ON cumplimiento.alerta_cumplimiento (operacion_id);
+
+CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_estado
+  ON cumplimiento.alerta_cumplimiento (estado);
+
+CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_detectada_en
+  ON cumplimiento.alerta_cumplimiento (detectada_en);
+
+CREATE INDEX IF NOT EXISTS ix_reporte_operacion_sospechosa_usuario_id
+  ON cumplimiento.reporte_operacion_sospechosa (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reporte_operacion_sospechosa_numero_radicado
+  ON cumplimiento.reporte_operacion_sospechosa (numero_radicado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_lista_restrictiva_externa_version_nombre_lista
+  ON cumplimiento.lista_restrictiva_externa (version, nombre_lista);
+
+CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_lista_id
+  ON cumplimiento.coincidencia_lista (lista_id);
+
+CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_usuario_id
+  ON cumplimiento.coincidencia_lista (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_estado
+  ON cumplimiento.coincidencia_lista (estado);

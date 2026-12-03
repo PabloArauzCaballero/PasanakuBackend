@@ -3068,86 +3068,6 @@ COMMENT ON COLUMN auditoria.indicador_kpi.variacion_periodo_anterior IS '[NEGOCI
 COMMENT ON COLUMN auditoria.indicador_kpi.provisorio IS '[NEGOCIO] Atributo que representa provisorio en el modelo de `indicador_kpi`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN auditoria.indicador_kpi.casos IS '[NEGOCIO] Atributo que representa casos en el modelo de `indicador_kpi`. [SISTEMA] integer, opcional.';
 COMMENT ON COLUMN auditoria.indicador_kpi.calculado_en IS '[NEGOCIO] Marca temporal o fecha de calculado en `indicador_kpi`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
-COMMENT ON TABLE auditoria.regla_cumplimiento IS '[NEGOCIO] Las reglas de detección de operaciones sospechosas, con su umbral, ventana y acción automática.. Las cinco categorías corresponden a tipologías reales:
-- `UMBRAL_MONTO`: operaciones sobre el límite reportable.
-- `FRACCIONAMIENTO`: **la más importante.** Alguien divide un monto grande en varios chicos para no gatillar el umbral. Se detecta con `ventanaHoras` + suma acumulada, nunca operación por operación.
-- `VELOCIDAD`: mucho movimiento en poco tiempo.
-- `RED_SOSPECHOSA`: varias cuentas conectadas entre sí (misma cuenta bancaria destino, mismo dispositivo, mismo pagador).
-- `LISTA_RESTRICTIVA`: coincidencia con listas de PEP, OFAC, ONU.
-
-`accionAutomatica` gradúa la respuesta: `ALERTAR` (revisar después), `RETENER_OPERACION` (frenar hasta revisar), `BLOQUEAR_USUARIO` (casos graves). Retener una operación tiene costo para un usuario legítimo, así que la proporcionalidad importa. [SISTEMA] Esquema `auditoria`, servicio dueño `auditoria`.';
-COMMENT ON COLUMN auditoria.regla_cumplimiento.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN auditoria.regla_cumplimiento.codigo IS '[NEGOCIO] Código mnemotécnico o identificador legible para operadores y personas usuarias. [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
-COMMENT ON COLUMN auditoria.regla_cumplimiento.descripcion IS '[NEGOCIO] Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. [SISTEMA] varchar(300), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.regla_cumplimiento.categoria IS '[NEGOCIO] Atributo que representa categoria en el modelo de `regla_cumplimiento`. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.regla_cumplimiento.expresion IS '[NEGOCIO] Atributo que representa expresion en el modelo de `regla_cumplimiento`. [SISTEMA] varchar(400), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.regla_cumplimiento.umbral IS '[NEGOCIO] Atributo que representa umbral en el modelo de `regla_cumplimiento`. [SISTEMA] decimal(16,2), opcional.';
-COMMENT ON COLUMN auditoria.regla_cumplimiento.ventana_horas IS '[NEGOCIO] Atributo que representa ventana horas en el modelo de `regla_cumplimiento`. [SISTEMA] smallint, opcional.';
-COMMENT ON COLUMN auditoria.regla_cumplimiento.severidad IS '[NEGOCIO] Nivel de gravedad o criticidad asignado al incidente, alerta o evento. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.regla_cumplimiento.accion_automatica IS '[NEGOCIO] Atributo que representa accion automatica en el modelo de `regla_cumplimiento`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.regla_cumplimiento.activa IS '[NEGOCIO] Indicador booleano que determina si la entidad se encuentra actualmente operativa. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON TABLE auditoria.alerta_cumplimiento IS '[NEGOCIO] Cada detección concreta, con su evidencia y su análisis.. Es la unidad de trabajo del oficial de cumplimiento. El flujo `ABIERTA → EN_ANALISIS → DESCARTADA | ESCALADA | REPORTADA` con `conclusion` obligatoria hace que **cada alerta se cierre con una decisión fundamentada**. Eso importa por dos razones: la mayoría de las alertas son falsos positivos (y descartarlas sin fundamento sería negligencia), y ante una inspección hay que poder mostrar el criterio con que se descartaron.
-
-`detalleDeteccion` guarda por qué saltó: qué operaciones, qué montos, qué ventana.
-
-Las tipologías relevantes en un pasanaku digital, según la nota del modelo: fraccionamiento de aportes para evitar umbrales, grupos con participantes ficticios, **una misma cuenta destino para varios usuarios** (detectado en M4 con `hash_numero_cuenta`), y retiro inmediato tras cobrar el turno. [SISTEMA] Esquema `auditoria`, servicio dueño `auditoria`.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.regla_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `regla_cumplimiento`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `regla_cumplimiento`, con índice B-tree.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `grupo`.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.analista_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.reporte_sospechoso_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `reporte_operacion_sospechosa`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `reporte_operacion_sospechosa`.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.operacion_tipo IS '[NEGOCIO] Atributo que representa operacion tipo en el modelo de `alerta_cumplimiento`. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.operacion_id IS '[NEGOCIO] Identificador de referencia para el concepto de operacion en `alerta_cumplimiento`. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.monto_involucrado IS '[NEGOCIO] Importe monetario correspondiente a involucrado en `alerta_cumplimiento`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.detalle_deteccion IS '[NEGOCIO] Atributo que representa detalle deteccion en el modelo de `alerta_cumplimiento`. [SISTEMA] jsonb, obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.severidad IS '[NEGOCIO] Nivel de gravedad o criticidad asignado al incidente, alerta o evento. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.conclusion IS '[NEGOCIO] Atributo que representa conclusion en el modelo de `alerta_cumplimiento`. [SISTEMA] varchar(500), opcional.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.detectada_en IS '[NEGOCIO] Marca temporal o fecha de detectada en `alerta_cumplimiento`. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
-COMMENT ON COLUMN auditoria.alerta_cumplimiento.resuelta_en IS '[NEGOCIO] Marca temporal o fecha de resuelta en `alerta_cumplimiento`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON TABLE auditoria.reporte_operacion_sospechosa IS '[NEGOCIO] El reporte formal a la autoridad competente (UIF), consolidando varias alertas.. Es una **obligación legal**, no una opción. Y la consolidación importa: no se reporta cada alerta por separado, se reporta un caso —un usuario, un período, una tipología, una narrativa que explica el patrón—.
-
-`narrativa` es el corazón del reporte: hay que **contar la historia** de por qué esas operaciones son sospechosas. Los datos crudos no constituyen un reporte.
-
-`aprobadoPor` (oficial de cumplimiento) y `numeroRadicado` cierran el circuito formal. [SISTEMA] Esquema `auditoria`, servicio dueño `auditoria`.';
-COMMENT ON COLUMN auditoria.reporte_operacion_sospechosa.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN auditoria.reporte_operacion_sospechosa.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
-COMMENT ON COLUMN auditoria.reporte_operacion_sospechosa.aprobado_por IS '[NEGOCIO] Identificador del usuario con facultades que autorizó la operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN auditoria.reporte_operacion_sospechosa.tipologia IS '[NEGOCIO] Atributo que representa tipologia en el modelo de `reporte_operacion_sospechosa`. [SISTEMA] varchar(60), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.reporte_operacion_sospechosa.monto_total IS '[NEGOCIO] Importe monetario correspondiente a total en `reporte_operacion_sospechosa`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
-COMMENT ON COLUMN auditoria.reporte_operacion_sospechosa.periodo_analizado IS '[NEGOCIO] Atributo que representa periodo analizado en el modelo de `reporte_operacion_sospechosa`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.reporte_operacion_sospechosa.narrativa IS '[NEGOCIO] Atributo que representa narrativa en el modelo de `reporte_operacion_sospechosa`. [SISTEMA] text, obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.reporte_operacion_sospechosa.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.reporte_operacion_sospechosa.numero_radicado IS '[NEGOCIO] Numeración secuencial o identificador numérico de radicado. [SISTEMA] varchar(40), opcional, restricción UNIQUE.';
-COMMENT ON COLUMN auditoria.reporte_operacion_sospechosa.enviado_en IS '[NEGOCIO] Marca temporal o fecha de enviado en `reporte_operacion_sospechosa`. [SISTEMA] timestamptz, opcional.';
-COMMENT ON TABLE auditoria.lista_restrictiva_externa IS '[NEGOCIO] Las listas de personas restringidas (PEP, OFAC, ONU, locales) y las coincidencias detectadas contra usuarios.. El chequeo contra listas es requisito normativo básico al dar de alta a un usuario y periódicamente después.
-
-`puntajeSimilitud` y el estado `FALSO_POSITIVO` reconocen el problema real de estas listas: **los nombres coinciden con frecuencia y la mayoría son falsos positivos.** "Juan Pérez" va a coincidir con alguien. Sin gestión de falsos positivos, o se bloquea a gente inocente o se ignoran todas las coincidencias — ambos extremos son inaceptables.
-
-`revisadaPor` deja constancia de quién decidió que era falso positivo, que es la decisión que un inspector revisará.
-
-`version` de la lista importa: hay que poder demostrar contra qué versión se verificó a un usuario en su fecha de alta. [SISTEMA] Esquema `auditoria`, servicio dueño `auditoria`.';
-COMMENT ON COLUMN auditoria.lista_restrictiva_externa.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN auditoria.lista_restrictiva_externa.nombre_lista IS '[NEGOCIO] Atributo que representa nombre lista en el modelo de `lista_restrictiva_externa`. [SISTEMA] varchar(30), obligatoria (NOT NULL), restricción UNIQUE.';
-COMMENT ON COLUMN auditoria.lista_restrictiva_externa.version IS '[NEGOCIO] Número de versión para control de concurrencia optimista y auditoría de modificaciones. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.lista_restrictiva_externa.fecha_actualizacion IS '[NEGOCIO] Marca temporal o fecha de actualizacion en `lista_restrictiva_externa`. [SISTEMA] date, obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.lista_restrictiva_externa.registros IS '[NEGOCIO] Atributo que representa registros en el modelo de `lista_restrictiva_externa`. [SISTEMA] integer, obligatoria (NOT NULL).';
-COMMENT ON TABLE auditoria.coincidencia_lista IS '[NEGOCIO] Las listas de personas restringidas (PEP, OFAC, ONU, locales) y las coincidencias detectadas contra usuarios.. El chequeo contra listas es requisito normativo básico al dar de alta a un usuario y periódicamente después.
-
-`puntajeSimilitud` y el estado `FALSO_POSITIVO` reconocen el problema real de estas listas: **los nombres coinciden con frecuencia y la mayoría son falsos positivos.** "Juan Pérez" va a coincidir con alguien. Sin gestión de falsos positivos, o se bloquea a gente inocente o se ignoran todas las coincidencias — ambos extremos son inaceptables.
-
-`revisadaPor` deja constancia de quién decidió que era falso positivo, que es la decisión que un inspector revisará.
-
-`version` de la lista importa: hay que poder demostrar contra qué versión se verificó a un usuario en su fecha de alta. [SISTEMA] Esquema `auditoria`, servicio dueño `auditoria`.';
-COMMENT ON COLUMN auditoria.coincidencia_lista.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
-COMMENT ON COLUMN auditoria.coincidencia_lista.lista_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `lista_restrictiva_externa`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `lista_restrictiva_externa`, con índice B-tree.';
-COMMENT ON COLUMN auditoria.coincidencia_lista.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
-COMMENT ON COLUMN auditoria.coincidencia_lista.revisada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
-COMMENT ON COLUMN auditoria.coincidencia_lista.nombre_coincidente IS '[NEGOCIO] Atributo que representa nombre coincidente en el modelo de `coincidencia_lista`. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.coincidencia_lista.puntaje_similitud IS '[NEGOCIO] Atributo que representa puntaje similitud en el modelo de `coincidencia_lista`. [SISTEMA] decimal(5,4), obligatoria (NOT NULL).';
-COMMENT ON COLUMN auditoria.coincidencia_lista.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(20), obligatoria (NOT NULL), con índice B-tree.';
-COMMENT ON COLUMN auditoria.coincidencia_lista.revisada_en IS '[NEGOCIO] Marca temporal o fecha de revisada en `coincidencia_lista`. [SISTEMA] timestamptz, opcional.';
 COMMENT ON TABLE catalogo.umbral_operativo IS '[NEGOCIO] Cuánto puede mover un usuario según su nivel de KYC.. Implementa el principio de **KYC escalonado**, que es lo que permite tener a la vez baja fricción y cumplimiento:
 
 - Sin verificación: puede participar en grupos chicos.
@@ -4772,6 +4692,86 @@ COMMENT ON COLUMN cumplimiento.evaluacion_tercero.incidentes_atribuibles IS '[NE
 COMMENT ON COLUMN cumplimiento.evaluacion_tercero.resultado IS '[NEGOCIO] Desenlace, dictamen o veredicto de la evaluación o proceso ejecutado. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.evaluacion_tercero.acciones_requeridas IS '[NEGOCIO] Atributo que representa acciones requeridas en el modelo de `evaluacion_tercero`. [SISTEMA] varchar(400), opcional.';
 COMMENT ON COLUMN cumplimiento.evaluacion_tercero.evaluada_en IS '[NEGOCIO] Marca temporal o fecha de evaluada en `evaluacion_tercero`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE cumplimiento.regla_cumplimiento IS '[NEGOCIO] Las reglas de detección de operaciones sospechosas, con su umbral, ventana y acción automática.. Las cinco categorías corresponden a tipologías reales:
+- `UMBRAL_MONTO`: operaciones sobre el límite reportable.
+- `FRACCIONAMIENTO`: **la más importante.** Alguien divide un monto grande en varios chicos para no gatillar el umbral. Se detecta con `ventanaHoras` + suma acumulada, nunca operación por operación.
+- `VELOCIDAD`: mucho movimiento en poco tiempo.
+- `RED_SOSPECHOSA`: varias cuentas conectadas entre sí (misma cuenta bancaria destino, mismo dispositivo, mismo pagador).
+- `LISTA_RESTRICTIVA`: coincidencia con listas de PEP, OFAC, ONU.
+
+`accionAutomatica` gradúa la respuesta: `ALERTAR` (revisar después), `RETENER_OPERACION` (frenar hasta revisar), `BLOQUEAR_USUARIO` (casos graves). Retener una operación tiene costo para un usuario legítimo, así que la proporcionalidad importa. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.regla_cumplimiento.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.regla_cumplimiento.codigo IS '[NEGOCIO] Código mnemotécnico o identificador legible para operadores y personas usuarias. [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN cumplimiento.regla_cumplimiento.descripcion IS '[NEGOCIO] Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. [SISTEMA] varchar(300), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.regla_cumplimiento.categoria IS '[NEGOCIO] Atributo que representa categoria en el modelo de `regla_cumplimiento`. [SISTEMA] varchar(25), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.regla_cumplimiento.expresion IS '[NEGOCIO] Atributo que representa expresion en el modelo de `regla_cumplimiento`. [SISTEMA] varchar(400), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.regla_cumplimiento.umbral IS '[NEGOCIO] Atributo que representa umbral en el modelo de `regla_cumplimiento`. [SISTEMA] decimal(16,2), opcional.';
+COMMENT ON COLUMN cumplimiento.regla_cumplimiento.ventana_horas IS '[NEGOCIO] Atributo que representa ventana horas en el modelo de `regla_cumplimiento`. [SISTEMA] smallint, opcional.';
+COMMENT ON COLUMN cumplimiento.regla_cumplimiento.severidad IS '[NEGOCIO] Nivel de gravedad o criticidad asignado al incidente, alerta o evento. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.regla_cumplimiento.accion_automatica IS '[NEGOCIO] Atributo que representa accion automatica en el modelo de `regla_cumplimiento`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.regla_cumplimiento.activa IS '[NEGOCIO] Indicador booleano que determina si la entidad se encuentra actualmente operativa. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON TABLE cumplimiento.alerta_cumplimiento IS '[NEGOCIO] Cada detección concreta, con su evidencia y su análisis.. Es la unidad de trabajo del oficial de cumplimiento. El flujo `ABIERTA → EN_ANALISIS → DESCARTADA | ESCALADA | REPORTADA` con `conclusion` obligatoria hace que **cada alerta se cierre con una decisión fundamentada**. Eso importa por dos razones: la mayoría de las alertas son falsos positivos (y descartarlas sin fundamento sería negligencia), y ante una inspección hay que poder mostrar el criterio con que se descartaron.
+
+`detalleDeteccion` guarda por qué saltó: qué operaciones, qué montos, qué ventana.
+
+Las tipologías relevantes en un pasanaku digital, según la nota del modelo: fraccionamiento de aportes para evitar umbrales, grupos con participantes ficticios, **una misma cuenta destino para varios usuarios** (detectado en M4 con `hash_numero_cuenta`), y retiro inmediato tras cobrar el turno. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.regla_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `regla_cumplimiento`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `regla_cumplimiento`, con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.grupo_id IS '[NEGOCIO] Referencia al grupo de pasanaku en el que se enmarca esta operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `grupo`.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.analista_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.reporte_sospechoso_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `reporte_operacion_sospechosa`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `reporte_operacion_sospechosa`.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.operacion_tipo IS '[NEGOCIO] Atributo que representa operacion tipo en el modelo de `alerta_cumplimiento`. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.operacion_id IS '[NEGOCIO] Identificador de referencia para el concepto de operacion en `alerta_cumplimiento`. [SISTEMA] uuid, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.monto_involucrado IS '[NEGOCIO] Importe monetario correspondiente a involucrado en `alerta_cumplimiento`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.detalle_deteccion IS '[NEGOCIO] Atributo que representa detalle deteccion en el modelo de `alerta_cumplimiento`. [SISTEMA] jsonb, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.severidad IS '[NEGOCIO] Nivel de gravedad o criticidad asignado al incidente, alerta o evento. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.conclusion IS '[NEGOCIO] Atributo que representa conclusion en el modelo de `alerta_cumplimiento`. [SISTEMA] varchar(500), opcional.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.detectada_en IS '[NEGOCIO] Marca temporal o fecha de detectada en `alerta_cumplimiento`. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.alerta_cumplimiento.resuelta_en IS '[NEGOCIO] Marca temporal o fecha de resuelta en `alerta_cumplimiento`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE cumplimiento.reporte_operacion_sospechosa IS '[NEGOCIO] El reporte formal a la autoridad competente (UIF), consolidando varias alertas.. Es una **obligación legal**, no una opción. Y la consolidación importa: no se reporta cada alerta por separado, se reporta un caso —un usuario, un período, una tipología, una narrativa que explica el patrón—.
+
+`narrativa` es el corazón del reporte: hay que **contar la historia** de por qué esas operaciones son sospechosas. Los datos crudos no constituyen un reporte.
+
+`aprobadoPor` (oficial de cumplimiento) y `numeroRadicado` cierran el circuito formal. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.reporte_operacion_sospechosa.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.reporte_operacion_sospechosa.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.reporte_operacion_sospechosa.aprobado_por IS '[NEGOCIO] Identificador del usuario con facultades que autorizó la operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.reporte_operacion_sospechosa.tipologia IS '[NEGOCIO] Atributo que representa tipologia en el modelo de `reporte_operacion_sospechosa`. [SISTEMA] varchar(60), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.reporte_operacion_sospechosa.monto_total IS '[NEGOCIO] Importe monetario correspondiente a total en `reporte_operacion_sospechosa`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN cumplimiento.reporte_operacion_sospechosa.periodo_analizado IS '[NEGOCIO] Atributo que representa periodo analizado en el modelo de `reporte_operacion_sospechosa`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.reporte_operacion_sospechosa.narrativa IS '[NEGOCIO] Atributo que representa narrativa en el modelo de `reporte_operacion_sospechosa`. [SISTEMA] text, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.reporte_operacion_sospechosa.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.reporte_operacion_sospechosa.numero_radicado IS '[NEGOCIO] Numeración secuencial o identificador numérico de radicado. [SISTEMA] varchar(40), opcional, restricción UNIQUE.';
+COMMENT ON COLUMN cumplimiento.reporte_operacion_sospechosa.enviado_en IS '[NEGOCIO] Marca temporal o fecha de enviado en `reporte_operacion_sospechosa`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON TABLE cumplimiento.lista_restrictiva_externa IS '[NEGOCIO] Las listas de personas restringidas (PEP, OFAC, ONU, locales) y las coincidencias detectadas contra usuarios.. El chequeo contra listas es requisito normativo básico al dar de alta a un usuario y periódicamente después.
+
+`puntajeSimilitud` y el estado `FALSO_POSITIVO` reconocen el problema real de estas listas: **los nombres coinciden con frecuencia y la mayoría son falsos positivos.** "Juan Pérez" va a coincidir con alguien. Sin gestión de falsos positivos, o se bloquea a gente inocente o se ignoran todas las coincidencias — ambos extremos son inaceptables.
+
+`revisadaPor` deja constancia de quién decidió que era falso positivo, que es la decisión que un inspector revisará.
+
+`version` de la lista importa: hay que poder demostrar contra qué versión se verificó a un usuario en su fecha de alta. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.lista_restrictiva_externa.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.lista_restrictiva_externa.nombre_lista IS '[NEGOCIO] Atributo que representa nombre lista en el modelo de `lista_restrictiva_externa`. [SISTEMA] varchar(30), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN cumplimiento.lista_restrictiva_externa.version IS '[NEGOCIO] Número de versión para control de concurrencia optimista y auditoría de modificaciones. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.lista_restrictiva_externa.fecha_actualizacion IS '[NEGOCIO] Marca temporal o fecha de actualizacion en `lista_restrictiva_externa`. [SISTEMA] date, obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.lista_restrictiva_externa.registros IS '[NEGOCIO] Atributo que representa registros en el modelo de `lista_restrictiva_externa`. [SISTEMA] integer, obligatoria (NOT NULL).';
+COMMENT ON TABLE cumplimiento.coincidencia_lista IS '[NEGOCIO] Las listas de personas restringidas (PEP, OFAC, ONU, locales) y las coincidencias detectadas contra usuarios.. El chequeo contra listas es requisito normativo básico al dar de alta a un usuario y periódicamente después.
+
+`puntajeSimilitud` y el estado `FALSO_POSITIVO` reconocen el problema real de estas listas: **los nombres coinciden con frecuencia y la mayoría son falsos positivos.** "Juan Pérez" va a coincidir con alguien. Sin gestión de falsos positivos, o se bloquea a gente inocente o se ignoran todas las coincidencias — ambos extremos son inaceptables.
+
+`revisadaPor` deja constancia de quién decidió que era falso positivo, que es la decisión que un inspector revisará.
+
+`version` de la lista importa: hay que poder demostrar contra qué versión se verificó a un usuario en su fecha de alta. [SISTEMA] Esquema `cumplimiento`, servicio dueño `cumplimiento`.';
+COMMENT ON COLUMN cumplimiento.coincidencia_lista.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN cumplimiento.coincidencia_lista.lista_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `lista_restrictiva_externa`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `lista_restrictiva_externa`, con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.coincidencia_lista.usuario_id IS '[NEGOCIO] Referencia al usuario titular de la cuenta o actor principal de la operación. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.coincidencia_lista.revisada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN cumplimiento.coincidencia_lista.nombre_coincidente IS '[NEGOCIO] Atributo que representa nombre coincidente en el modelo de `coincidencia_lista`. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.coincidencia_lista.puntaje_similitud IS '[NEGOCIO] Atributo que representa puntaje similitud en el modelo de `coincidencia_lista`. [SISTEMA] decimal(5,4), obligatoria (NOT NULL).';
+COMMENT ON COLUMN cumplimiento.coincidencia_lista.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(20), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN cumplimiento.coincidencia_lista.revisada_en IS '[NEGOCIO] Marca temporal o fecha de revisada en `coincidencia_lista`. [SISTEMA] timestamptz, opcional.';
 
 -- ===========================================================================
 -- MÓDULO 13 — CONTABILIDAD FINANCIERA Y ERP
