@@ -1,0 +1,23 @@
+# Front
+$ cd packages/simulado && node scripts/contratos-a-json.mjs && npx vitest run pruebas/ejemplos-contra-esquema.spec.ts
+ Test Files  1 passed (1)
+      Tests  391 passed (391)
+rc=0   (pasada anterior sobre 5084658ff: 8 failed | 388 passed (396))
+
+Yarn 4.18.0: corepack no llega a repo.yarnpkg.com («getaddrinfo ENOTFOUND repo.yarnpkg.com»); se usó @yarnpkg/cli-dist@4.18.0 del registro npm (node yarn.js).
+$ yarn install --immutable -> rc=0
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache -> BUILD SUCCESSFUL (paso 12 del CI)
+  (deja diff en 7 barriles Dart de servicios que EJEC-11 no tocó: aportes, cumplimiento, garantia, identidad, notificaciones, nucleo-financiero, tarifas — deriva previa, no de esta rama; el de grupos no cambia)
+$ yarn workspace @aportaya/{tokens,simulado,diseno-flutter,movil} build -> rc=0 ×4 (f0d)
+$ yarn test:front --concurrency=1   (en serie: el REPORTE anota una carrera de turbo en simulado)
+rc=0
+ Tasks:    14 successful, 14 total
+@aportaya/backoffice:test:front:  Test Files  200 passed (200)
+@aportaya/diseno-flutter:test:front: 00:24 +152: All tests passed!
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/movil:test:front: 02:23 +959: All tests passed!
+@aportaya/simulado:test:front:  Test Files  5 passed (5)
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/web:test:front:  Test Files  16 passed (16)

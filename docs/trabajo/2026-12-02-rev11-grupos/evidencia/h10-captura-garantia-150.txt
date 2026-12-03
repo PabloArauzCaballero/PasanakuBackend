@@ -1,0 +1,5 @@
+# JSON REAL que serializa garantía 1.5.0 (rama origin/claude/mvp-ejec7-importe-con-moneda @ 581ca50ba): CobranzaController + Jackson reales vía MockMvc; solo ConsultarRestriccion es doble (devuelve el record de dominio). Prueba temporal CapturaR11WebTest, borrada después.
+$ ./gradlew --no-daemon :servicios:garantia:webTest --tests "*CapturaR11WebTest*" -i   -> rc=0
+R11CAPTURA|dosMonedas|{"vigente":true,"nivel":"TOTAL","montoQueLaLevanta":null,"moneda":null,"porMoneda":[{"monto":"450.00","moneda":"BOB"},{"monto":"30.00","moneda":"USD"}]}
+R11CAPTURA|sinRestriccion|{"vigente":false,"nivel":null,"montoQueLaLevanta":"0.00","moneda":null,"porMoneda":[]}
+R11CAPTURA|unaMoneda|{"vigente":true,"nivel":"TOTAL","montoQueLaLevanta":"700.00","moneda":"BOB","porMoneda":[{"monto":"700.00","moneda":"BOB"}]}

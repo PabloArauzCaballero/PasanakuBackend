@@ -1,0 +1,14 @@
+# Regresión de grupos — worktree EJEC-11 @ 6284dff4f, Postgres 16 (mirror.gcr.io) en 127.0.0.1:5433 para jOOQ, Testcontainers postgres:16
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:integrationTest :servicios:grupos:check
+(1.ª corrida: :servicios:grupos:generateJooq FAILED — ENVIRONMENT: no había base en :5433; levantada y aplicado aplicar.sql, se repitió)
+BUILD SUCCESSFUL in 3m 24s
+rc=0
+## Conteo desde build/test-results (XML de JUnit)
+test tests 134 failures 0 errors 0 skipped 0
+webTest tests 180 failures 0 errors 0 skipped 0
+integrationTest tests 341 failures 0 errors 0 skipped 0   (contado tras la regresión, antes de que mis pruebas filtradas pisaran el directorio de resultados)
+testBarrido tests 2 failures 0 errors 0 skipped 0
+
+$ ./gradlew --no-daemon --rerun-tasks :servicios:grupos:contractTest
+BUILD SUCCESSFUL in 51s
+CalificacionesPorHttpPactoContratoTest 3/3 · HechosRestriccionGarantiaContratoTest 7/7 (0 fallos)

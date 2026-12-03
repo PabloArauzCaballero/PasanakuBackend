@@ -1,0 +1,16 @@
+# Esquema ×2, seeds ×2, humo y coherencia de los seeds con el orden por calificación — 6284dff4f
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql  (base vacía) -> rc=0 ; 2.a vez -> rc=0 (solo NOTICE "already exists, skipping")
+$ base "semillas": aplicar rc=0 · 60_semillas/sembrar.sql rc=0 · app.entorno=dev
+$ 61_dev/sembrar_dev.sql + 62_volumen/sembrar_volumen.sql ×2   (grupos|turnos|sorteo_turnos|calificacion_turno|turnos con criterio<>REPUTACION)
+corrida 1: rc=0 rc=0 -> 15|78|0|78|0
+corrida 2: rc=0 rc=0 -> 15|78|0|78|0   (idempotente)
+$ 50_verificacion/prueba_humo.sql -> humo rc=0 OK=166 FALLA=0
+## Coherencia (R11H9-04)
+foto_vs_turno_distintos (calificacion_turno.orden_asignado <> turno.orden_asignado) | 0
+violaciones_orden (con historial antes; puntaje desc)                               | 0
+empates (mismo historial y puntaje dentro de un grupo)                              | 0
+foto_titular_distinto (foto.participante <> titular del cupo)                       | 0
+en_curso_sin_foto_completa                                                          | 0
+grupos_con_turnos_sin_foto                                                          | 0
+abiertos_con_turnos                                                                 | 0
+reglamentos sembrados: "El orden de cobro lo fija la calificación ... si hay empate entre quienes no tienen historial, lo resuelve un sorteo verificable" (03-grupo-demo.json:241, 16-campania...json:122)
