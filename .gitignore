@@ -70,7 +70,7 @@ despliegue/compose/servicios.yml
 # Override local de puerto (conflicto de host, no del proyecto)
 despliegue/compose/base.local.yml
 
-# salida de Playwright (trazas y contextos de error); las capturas del catalogo si se versionan
+# salida de Playwright (trazas y contextos de error); las capturas del catalogo van como artifact de CI
 .playwright/
 # consolas y capturas que deja el servidor MCP de Playwright al verificar a mano
 .playwright-mcp/
@@ -84,3 +84,16 @@ clientes/dart/*/pubspec_overrides.yaml
 
 # Estado interno de los candados de .claude/hooks (contadores por sesión); no es trabajo.
 .claude/runtime/
+
+# Capturas y videos de evidencia: NO se versionan. Se publican como artifact de CI o adjunto del PR
+# y el REPORTE.md los enlaza (trabajo 2026-12-02-kong-capturas-microservicios, H1.S1.M3).
+# Los .txt/.md de evidencia sí se versionan. Las goldens viven en */goldens/ y no se ven afectadas.
+# Un archivo ya versionado no se ignora (las 284 referencias golden en evidencia/, ver sesiones/pedidos/A.md).
+**/evidencia/**/*.[Pp][Nn][Gg]
+**/evidencia/**/*.[Jj][Pp][Gg]
+**/evidencia/**/*.[Jj][Pp][Ee][Gg]
+**/evidencia/**/*.[Ww][Ee][Bb][Pp]
+**/evidencia/**/*.[Gg][Ii][Ff]
+**/evidencia/**/*.[Ww][Ee][Bb][Mm]
+**/evidencia/**/*.[Mm][Pp]4
+apps/web/capturas/
