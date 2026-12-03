@@ -101,16 +101,16 @@ en stack local o `BLOQUEADO` con evidencia; regresión `:servicios:notificacione
 
 ### H1.S4 — Los demás avisos del ciclo (agregada al cerrar el descubrimiento: no se omite lo pedido)
 **CA:** cada hecho del ciclo pedido por la orquestadora produce su aviso con plantilla del catálogo.
-**DoD:** igual que H1.S2. **Estado:** EN CURSO (relevo g, ver H12). Antes: BLOQUEADO (DECISION_REQUIRED) — los eventos no traen al usuario destinatario y
+**DoD:** igual que H1.S2. **Estado:** HECHO contra dobles (relevo g, ver H12; productores reales pendientes de sus endpoints). Antes: BLOQUEADO (DECISION_REQUIRED) — los eventos no traen al usuario destinatario y
 notificaciones no puede leer bases ajenas (98.1); no hay contrato que simular hasta que se decida de dónde sale el
 destinatario (campo en el evento del productor o consulta HTTP con credencial de servicio). Ver REPORTE · Pendiente.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | `GRUPO_COMPLETO` desde `grupos.grupo_iniciado`, titular y fecha de sorteo consultados a grupos (H12) | un aviso por titular de cupo; duplicado no suma; sin fecha de sorteo no sale; grupos caído ⇒ reintentable | `--tests '*CU80AvisosConsultadosTest'` (Postgres real, doble del puerto en 3 niveles) | TODO (relevo g: antes BLOQUEADO DECISION_REQUIRED; destrabado por la decisión técnica de la orquestadora) |
-| H1.S4.M2 | `SORTEO_REALIZADO` desde `grupos.sorteo_revelado`, turnos consultados a grupos (H12) | un aviso por titular con su turno, total y fecha | idem | TODO (relevo g) |
-| H1.S4.M3 | `APORTE_POR_VENCER` / `APORTE_VENCIDO` por trabajo `RecordatoriosDeAportes` (no hay evento «cuota generada»): obligaciones abiertas consultadas a aportes + escalera de `programacion_recordatorio` (H12) | dos corridas el mismo día ⇒ un aviso por obligación y escalón; sin escalera ⇒ ninguno; aportes caído ⇒ nada | `--tests '*RecordatoriosDeAportesTest'` | TODO (relevo g) |
-| H1.S4.M4 | `ENTREGA_ACREDITADA` desde `entregas.desembolso_acreditado`: beneficiario y neto consultados a entregas, saldo a nucleo-financiero (H12) | un aviso al beneficiario; neto ≠ monto del evento ⇒ rechazo | `--tests '*CU80AvisosConsultadosTest'` | TODO (relevo g) |
+| H1.S4.M1 | `GRUPO_COMPLETO` desde `grupos.grupo_iniciado`, titular y fecha de sorteo consultados a grupos (H12) | un aviso por titular de cupo; duplicado no suma; sin fecha de sorteo no sale; grupos caído ⇒ reintentable | `--tests '*CU80AvisosConsultadosTest'` (Postgres real, doble del puerto en 3 niveles) | HECHO contra DOBLE del dueño (`evidencia/H1-S4-avisos-consultados.txt`: CU80AvisosConsultadosTest 8/8: correcto, límite sin fecha/404, grupos caído reintentable, grupos que contradice al evento; productor real NO cubierto) |
+| H1.S4.M2 | `SORTEO_REALIZADO` desde `grupos.sorteo_revelado`, turnos consultados a grupos (H12) | un aviso por titular con su turno, total y fecha | idem | HECHO contra DOBLE del dueño (`evidencia/H1-S4-avisos-consultados.txt`: CU80AvisosConsultadosTest: turno propio, total y fecha; titular sin turno rechazado; productor real NO cubierto) |
+| H1.S4.M3 | `APORTE_POR_VENCER` / `APORTE_VENCIDO` por trabajo `RecordatoriosDeAportes` (no hay evento «cuota generada»): obligaciones abiertas consultadas a aportes + escalera de `programacion_recordatorio` (H12) | dos corridas el mismo día ⇒ un aviso por obligación y escalón; sin escalera ⇒ ninguno; aportes caído ⇒ nada | `--tests '*CU81RecordatoriosDeAportesTest'` | HECHO contra DOBLE del dueño (`evidencia/H1-S4-avisos-consultados.txt`: CU81RecordatoriosDeAportesTest 3/3: escalera -3/0/+2, dos corridas = un aviso, sin escalera nada, paginación 130/60, aportes caído corta, grupos caído difiere, sin titular; productor real NO cubierto) |
+| H1.S4.M4 | `ENTREGA_ACREDITADA` desde `entregas.desembolso_acreditado`: beneficiario y neto consultados a entregas, saldo a nucleo-financiero (H12) | un aviso al beneficiario; neto ≠ monto del evento ⇒ rechazo | `--tests '*CU80AvisosConsultadosTest'` | HECHO contra DOBLE del dueño (`evidencia/H1-S4-avisos-consultados.txt`: CU80AvisosConsultadosTest: aviso único con neto y saldo; sin saldo/sin entrega no sale; neto≠monto u otra moneda rechazado; entregas caído reintentable; productor real NO cubierto) |
 
 ### H1.S3 — Recorrido en el stack local · **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |

@@ -40,8 +40,41 @@ aportaya:
       # arma solo con el grupo y el periodo que publica aportes (pacto v2) y, sin ellos, no sale. Encendido a pedido de
       # la orquestadora (decision D-14 en el REPORTE de EJEC-12, a confirmar con el dueño de CU-80).
       habilitado: true
+    # D-16 (decisión TÉCNICA de la orquestadora, 2026-12-03, a confirmar por Pablo): GRUPO_COMPLETO, SORTEO_REALIZADO y
+    # ENTREGA_ACREDITADA se avisan consultando al dueño (ConsumidorDeHechosConsultadosKafka). APAGADO: los endpoints
+    # que consulta no existen todavía en grupos/entregas/nucleo-financiero (pactos *-notificaciones-*-consulta.json).
+    avisos-consultados:
+      habilitado: false
+    # D-16: APORTE_POR_VENCER / APORTE_VENCIDO por trabajo diario (no hay evento «cuota generada»). APAGADO: aportes no
+    # expone todavía abiertas-por-vencimiento y no hay escalera sembrada en programacion_recordatorio.
+    recordatorios-de-aportes:
+      habilitado: false
+      cron: "0 15 8 * * *"          # 08:15 en la zona de la plataforma, dentro de la ventana de envío (sintético)
+    consultas:
+      # Sin esto encendido no hay credencial: toda consulta falla cerrada sin salir. Encendido, la cuenta de servicio
+      # SERVICIO_NOTIFICACIONES es OBLIGATORIA (sin valor por omisión: si falta, no arranca, regla 90.3.4).
+      habilitado: false
+      cuenta-servicio:
+        telefono: ${NOTIFICACIONES_SERVICIO_TELEFONO}
+        clave: ${NOTIFICACIONES_SERVICIO_CLAVE}
+        factor-totp-semilla: ${NOTIFICACIONES_SERVICIO_TOTP_SEMILLA}
+      # Resiliencia (regla 98.2). SINTÉTICOS: los fija el dueño con tráfico real.
+      tiempo-maximo: PT2S            # lectura por intento
+      intentos: 3                    # solo GET (idempotente)
+      espera-inicial: PT0.2S         # ×2 con jitter ±50 %
+      circuito:
+        ventana: 10
+        umbral-de-fallos: 50
+        espera-abierto: PT30S
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
+  servicios:
+    # D-16: a quién se le pregunta (por su contrato; nunca su base, regla 98.1).
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
+    grupos: ${URL_GRUPOS:http://grupos:8080}
+    aportes: ${URL_APORTES:http://aportes:8080}
+    entregas: ${URL_ENTREGAS:http://entregas:8080}
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
   jwt:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
