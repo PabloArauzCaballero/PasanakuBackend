@@ -8,8 +8,8 @@
 | ID | Microtarea | Estado | DoD (comando) | Evidencia | Peldaño |
 |---|---|---|---|---|---|
 | H5.S2.M1 | Tempo + Loki + Grafana y exporters del Collector | HECHO | `docker compose ... ps` + `curl` de los ready | `evidencia/H5.S2.M1.txt` | VERIFIED (local) |
-| H5.S2.M2 | Traza de punta a punta con span de Kong | EN CURSO | `curl tempo/api/traces/<id>` | `evidencia/H5.S2.M2.txt` | UNKNOWN |
-| H5.S2.M3 | Logs sin PII en Loki | TODO | consulta Loki por `correlationId` + grep PII = 0 | `evidencia/H5.S2.M3.txt` | UNKNOWN |
+| H5.S2.M2 | Traza de punta a punta con span de Kong | A MEDIAS | `curl tempo/api/traces/<id>` | `evidencia/H5.S2.M2.txt` | VERIFIED sin Kong (gateway → identidad) |
+| H5.S2.M3 | Logs sin PII en Loki | EN CURSO | consulta Loki por `correlationId` + grep PII = 0 | `evidencia/H5.S2.M3.txt` | UNKNOWN |
 | H5.S3.M1 | ADR Debezium descartado | TODO | archivo | `evidencia/H5.S3.M1.txt` | UNKNOWN |
 | H5.S3.M2 | ADR Vault descartado por ahora | TODO | archivo | `evidencia/H5.S3.M2.txt` | UNKNOWN |
 | H5.S3.M3 | Autenticación entre servicios + ADR mTLS/mesh | TODO | llamada sin credencial → 401 | `evidencia/H5.S3.M3.txt` | UNKNOWN |

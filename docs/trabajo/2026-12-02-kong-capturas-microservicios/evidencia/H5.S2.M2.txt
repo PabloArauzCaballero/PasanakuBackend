@@ -1,0 +1,44 @@
+# H5.S2.M2 — Traza de punta a punta (Kong → servicios) en Tempo
+# Fecha: 2026-12-03T02:17:42Z · rama claude/kong-d-observabilidad · stack: base.yml + observabilidad/compose.yml en dockerd local
+
+## Montaje (no hay Kong todavía: el lote B no tiene rama remota; 'git ls-remote origin refs/heads/claude/kong-*')
+refs/heads/claude/kong-a-capturas
+refs/heads/claude/kong-b-gateway
+refs/heads/claude/kong-c-inventario
+refs/heads/claude/kong-d-observabilidad
+- Servicios reales: jars de ESTE commit (./gradlew :plataforma:gateway:bootJar :servicios:identidad:bootJar ... exit 0) corriendo en la red aportaya-interna con la imagen runtime del Dockerfile (eclipse-temurin@sha256:7739f0ff...), env de despliegue/compose/servicios.yml generado por scripts/generar_compose.py, TRAZAS_MUESTREO=1.0.
+- Esquema: docker exec aportaya-postgres psql -f /repo/sql/aplicar.sql → exit 0; semillas → exit 0.
+- Hallazgo: plataforma/gateway NO exporta trazas en el compose (no usa DefaultsDeObservabilidad de comun-web: sin endpoint OTLP y muestreo 0.1 por omisión). Con muestreo 0.1 el traceparent sale sampled=0 y identidad (parent-based) TAMPOCO exporta: el primer intento por el gateway no dejó ninguna traza (búsqueda vacía en Tempo). Para medir se lanzó el gateway con propiedades estándar de Spring Boot por entorno (sin tocar código): MANAGEMENT_TRACING_SAMPLING_PROBABILITY=1.0, MANAGEMENT_OTLP_TRACING_ENDPOINT=http://otel-collector:4318/v1/traces, MANAGEMENT_OTLP_TRACING_EXPORT_ENABLED=true. Kong (lote B) reemplaza al gateway; su plugin opentelemetry debe enviar al mismo Collector.
+
+## Pedido real por el borde (credencial y teléfono SINTÉTICOS; identidad responde 422 AP-CU04-01)
+$ curl -s -X POST http://gateway:8080/api/v1/sesiones -H 'X-Request-Id: 0c27bd45-8728-4ca5-9546-4a97771ae4c0' -d '{"telefonoE164":"+591700000xx (sintético)","credencial":"***",...}'  → HTTP 422
+
+## Búsqueda TraceQL de trazas que cruzan gateway e identidad
+$ curl -sG http://tempo:3200/api/search --data-urlencode 'q={resource.service.name="gateway"} && {resource.service.name="identidad"}'
+{"traces":[{"traceID":"355732c576f3a9ca3d7f35c7083d9038","rootServiceName":"gateway","rootTraceName":"http post","startTimeUnixNano":"1796264202965052863","durationMs":377,"spanSet":{"spans":[{"spanID":"3c45cc603ea8a9e4","startTimeUnixNano":"1796264203244682259","durationNanos":"86366604","attributes":[{"key":"service.name","value":{"stringValue":"gateway"}}]},{"spanID":"62d83d36e0e4a23e","startTimeUnixNano":"1796264202965052863","durationNanos":"377526873","attributes":[{"key":"service.name","value":{"stringValue":"gateway"}}]},{"spanID":"5b214143e03a9fa7","startTimeUnixNano":"1796264203328171235","durationNanos":"233060","attributes":[{"key":"service.name","value":{"stringValue":"identidad"}}]}],"matched":7},"spanSets":[{"spans":[{"spanID":"3c45cc603ea8a9e4","startTimeUnixNano":"1796264203244682259","durationNanos":"86366604","attributes":[{"key":"service.name","value":{"stringValue":"gateway"}}]},{"spanID":"62d83d36e0e4a23e","startTimeUnixNano":"1796264202965052863","durationNanos":"377526873","attributes":[{"key":"service.name","value":{"stringValue":"gateway"}}]},{"spanID":"5b214143e03a9fa7","startTimeUnixNano":"1796264203328171235","durationNanos":"233060","attributes":[{"key":"service.name","value":{"stringValue":"identidad"}}]}],"matched":7}],"serviceStats":{"gateway":{"spanCount":2},"identidad":{"spanCount":5}}}],"metrics":{"inspectedBytes":"234798","completedJobs":3,"totalJobs":3}}
+
+$ curl -s http://tempo:3200/api/v2/traces/355732c576f3a9ca3d7f35c7083d9038   (resumen por servicio: span, padre, http.route/status)
+  identidad  span=WyFBQ+A6n6c= padre=aRCpVHcIiRc=     kind=SPAN_KIND_INTERNAL name='security filterchain after' route=- status=-
+  identidad  span=EE9ji1d7IOA= padre=aRCpVHcIiRc=     kind=SPAN_KIND_INTERNAL name='secured request' route=- status=-
+  identidad  span=o5XKUjKKqRU= padre=aRCpVHcIiRc=     kind=SPAN_KIND_INTERNAL name='security filterchain before' route=- status=-
+  identidad  span=aRCpVHcIiRc= padre=PEXMYD6oqeQ=     kind=SPAN_KIND_SERVER name='http post /sesiones' route=/sesiones status=422
+  identidad  span=yd7EhyxqXVo= padre=o5XKUjKKqRU=     kind=SPAN_KIND_INTERNAL name='authorize request' route=- status=-
+  gateway    span=PEXMYD6oqeQ= padre=Ytg9NuDkoj4=     kind=SPAN_KIND_CLIENT name='HTTP POST' route=- status=-
+  gateway    span=Ytg9NuDkoj4= padre=-                kind=SPAN_KIND_SERVER name='http post' route=UNKNOWN status=422
+servicios en la traza: ['gateway', 'identidad'] → 2
+HTTP 200
+
+## Veredicto: A MEDIAS (CA "≥ 2 servicios" PASS; "span de Kong" BLOQUEADO por lote B)
+- Qué demuestra: Tempo devuelve UNA traza (355732c5…) con 2 servicios reales encadenados: el span CLIENT del gateway
+  (PEXMYD6oqeQ=) es el padre del span SERVER de identidad (aRCpVHcIiRc=, http post /sesiones → 422). La propagación W3C
+  entre servicios y la canalización servicios → Collector → Tempo funcionan.
+- Qué falta: el span de Kong. Kong no existe todavía (lote B sin rama remota). Comando para repetir cuando B mergee
+  (Kong con el plugin `opentelemetry` apuntando a http://otel-collector:4318/v1/traces, pedido PED-D3):
+    docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml -f despliegue/observabilidad/compose.yml \
+      --profile todo up -d --wait
+    curl -s -X POST http://localhost/api/v1/sesiones -H 'Content-Type: application/json' -d '<entrada sintética>'
+    docker exec aportaya-grafana curl -sG http://tempo:3200/api/search \
+      --data-urlencode 'q={resource.service.name="kong"} && {resource.service.name="identidad"}'
+    docker exec aportaya-grafana curl -s http://tempo:3200/api/v2/traces/<traceID>
+- No cubierto: un salto servicio → servicio (p. ej. garantia → cumplimiento) además del borde; la traza no lleva el
+  trazaId/X-Request-Id (PED-D1); el gateway actual no exporta trazas con su configuración del repo (PED-D4).
