@@ -1,0 +1,19 @@
+$ aplicar.sql @581ca50ba
+ 
+(1 row)
+
+exit=0
+$ aplicar.sql @2ee5ba7ff (1a)
+exit=0
+ 
+(1 row)
+
+$ aplicar.sql @2ee5ba7ff (2a)
+exit=0
+ 
+(1 row)
+
+$ R-TAR-20 en la base
+$ trigger R-TAR-20 y nulabilidad de cargo_comision.devengo_id
+tg_cargo_comision_moneda_del_devengo
+tarifas|NO

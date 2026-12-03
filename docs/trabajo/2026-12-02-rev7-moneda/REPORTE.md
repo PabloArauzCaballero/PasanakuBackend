@@ -1,3 +1,5 @@
+> **AVANCE: séptima pasada 5 / 5 microtareas — 100 %. Veredicto FAIL (0 Alta · 1 Media R7-35 · 1 Baja R7-36)** sobre `2ee5ba7ff`: regresión 1223/1223, ci_pasos 15/15, esquema ×2 exit 0, pacto productor = consumidor (sha256 `c4b566ee…`). R7-35: falta declarar que EJEC-7 se integra junto o después de EJEC-11 (que pasó a tanda 2). Detalle en [INFORME.md](./INFORME.md).
+
 # Reporte — REV-7 sexta pasada (EJEC-7b + 7c)
 
 > **AVANCE: 6 / 6 — 100,0 %.** Veredicto de la revisión: **FAIL** (0 Alta, 1 Media R7-31, 3 Baja). Detalle y evidencia en [INFORME.md](./INFORME.md).

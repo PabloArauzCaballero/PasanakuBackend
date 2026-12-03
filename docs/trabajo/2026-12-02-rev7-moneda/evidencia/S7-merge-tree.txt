@@ -1,0 +1,16 @@
+$ git merge-tree --write-tree --name-only 2ee5ba7ff origin/claude/nice-mayer-29szbv   (origin/claude/nice-mayer-29szbv @ 4108b8530)
+exit=1
+scripts/metadata_enriquecida.json
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU14ContraAsientoTest.java
+
+CONFLICT (content): Merge conflict in scripts/metadata_enriquecida.json
+CONFLICT (content): Merge conflict in servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU14ContraAsientoTest.java
+
+$ git merge-tree --write-tree --name-only 2ee5ba7ff origin/claude/mvp-ejec11-orden-por-calificacion   (origin/claude/mvp-ejec11-orden-por-calificacion @ 62227bccd)
+exit=1
+planes/00 Plan maestro.md
+scripts/metadata_enriquecida.json
+
+CONFLICT (content): Merge conflict in planes/00 Plan maestro.md
+CONFLICT (content): Merge conflict in scripts/metadata_enriquecida.json
+
