@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS tarifas.devolucion_comision (
   estado                             VARCHAR(15) NOT NULL,
   solicitada_en                      TIMESTAMPTZ DEFAULT now() NOT NULL,
   ejecutada_en                       TIMESTAMPTZ,
+  clave_idempotencia                 VARCHAR(100),
   CONSTRAINT pk_devolucion_comision PRIMARY KEY (id),
   CONSTRAINT ck_devolucion_comision_motivo CHECK (motivo IN ('ENTREGA_ANULADA', 'ERROR_DE_TARIFA', 'FALLA_DE_SERVICIO', 'RECLAMO_PROCEDENTE')),
   CONSTRAINT ck_devolucion_comision_monto_devuelto CHECK (monto_devuelto > 0),

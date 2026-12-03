@@ -1,6 +1,6 @@
 # Reporte — Nombre del operador en «Propuso» y «Aprobó» (CU-132, backoffice)
 
-> **AVANCE: 6 / 7 — 85,7 %.**
+> **AVANCE: 7 / 7 — 100 %.**
 
 - Fecha: 2026-11-24 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/nombre-operador-20261124` (sin push)
 - Peldaño de evidencia alcanzado: backoffice `TESTED` (spec + E2E contra doble declarado, capturas revisadas);
@@ -91,3 +91,7 @@ móvil claro, nombre no disponible). Revisadas: nombres visibles en «Rige hoy»
 3. Tests: matriz negativa en `UsuariosInternosControllerWebTest` y Testcontainers en `UsuariosInternosRepositorioTest`.
 4. Resultado: escritas; ejecución pendiente de la CI (ver A medias).
 5. Riesgo residual: quien tiene `TARIFARIO_ADMINISTRAR` puede confirmar qué ids son operadores activos (no clientes).
+
+## Conciliación 2026-12-01 (orquestadora, sesión session_01979NUjuGtxGjtpR6w8PLXu)
+
+H1.S1.M3 pasa a HECHO: entró en #512 (mergeado 2026-11-24). CI de `4fbd17c5f` ([run 45412575400](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/45412575400)): «Los cinco corredores» success (incluye `:servicios:identidad:test`), formato y frontend success.

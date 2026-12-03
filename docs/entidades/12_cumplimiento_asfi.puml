@@ -1062,6 +1062,7 @@ entity "beneficiario_final" as benef {
   tipo_control : VARCHAR(30) <<CK>>
   verificado : BOOLEAN
   registrado_en : TIMESTAMPTZ
+  sustituido_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "declaracion_origen_fondos" as origenfondos {

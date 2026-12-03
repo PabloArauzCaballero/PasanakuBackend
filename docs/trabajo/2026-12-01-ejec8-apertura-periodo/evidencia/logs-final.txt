@@ -1,0 +1,7 @@
+### ERROR por servicio tras las corridas finales (excluido el exportador OTLP sin otel-collector)
+grupos: 0
+aportes: 0
+nucleo-financiero: 0
+### trabajo programado en grupos
+AperturaDePeriodosDiaria [app=grupos traza=sin-traza cu= usr=] - B-15 · periodo 37d273a9-7263-4efd-b786-80930573fa53 ABIERTO
+AperturaDePeriodosDiaria [app=grupos traza=sin-traza cu= usr=] - B-15 · periodo 33b3e9b2-213e-4f63-8e07-3070242a4ee0 ABIERTO

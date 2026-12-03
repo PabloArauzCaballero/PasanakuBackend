@@ -39,6 +39,13 @@ normas: [ASFI conciliación y contabilidad, UIF]
    OCUPADOS, importe de cada uno, turno y fechas del reglamento; permiso `ADMIN_PLATAFORMA`, cuyo token viaja en la
    llamada; un periodo inexistente responde `AP-CU21-08`). `aportes` lo consume con tiempo máximo y *circuit breaker*, y
    si no contesta rechaza (flujo alternativo 1a).
+   **Disparo automático (B-15):** `grupos` abre cada período (el 1 al iniciar el grupo; los siguientes el día de su
+   `fecha_inicio`) y en la misma transacción publica el aviso `grupos.periodo_abierto` con ese mismo calendario; al recibirlo,
+   `aportes` genera las obligaciones con las mismas reglas, sin que operaciones las pida. Si el aviso no se llegó a procesar
+   (por ejemplo, `aportes` o su base estuvieron caídos, o el broker ya no lo retiene), la **reconciliación de cuotas** de
+   `grupos` lo detecta cada hora contra la fuente de verdad: por cada período `ABIERTO` le pregunta a `aportes` si ya tiene
+   obligaciones y, si no tiene, vuelve a publicar el aviso; `aportes` las genera una sola vez. La cantidad de períodos
+   abiertos sin obligaciones queda a la vista para alertar.
 2. El participante elige medio de pago:
    - **saldo** → [[CU-12 Transferir saldo entre billeteras]] hacia la cuenta del grupo;
    - **QR / pasarela** → se emite [[orden_cobro]] con `clave_idempotencia` y
@@ -152,7 +159,7 @@ export const ErroresCU21 = {
 | `aporte_compensado` | Aviso a la persona de que su aporte no se aplicó por falta de saldo | — (consume `nucleo_financiero.aporte_no_aplicado`) |
 
 > **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
-> `aportes.aporte_cobrado` (`pagoId`, `obligacionId`, `grupoId`, `participanteId`, `usuarioId`, `monto`, `moneda`, `canal`, `tipo`) por outbox y
+> `aportes.aporte_cobrado` (`pagoId`, `obligacionId`, `grupoId`, `participanteId`, `usuarioId`, `monto`, `moneda`, `canal`, `tipo` y, desde B-58, `grupoNombre` y `periodoNumero` cuando grupos los informa en la admisibilidad) por outbox y
 > `nucleo-financiero` lo CONSUME (`ConsumoDeAportes`). Con canal `BILLETERA_MOVIL` debita la billetera del participante, acredita la
 > del grupo (`APORTE_A_GRUPO`) y asienta DEBE 2.1.01 / HABER 2.1.02 en la misma transacción; el consumidor es idempotente por evento y
 > por pago, y un rechazo (sin cuenta, sin saldo, moneda sin cuenta en el plan) no escribe nada ni marca el evento. Con saldo insuficiente (`AP-CU12-01`) el rechazo es
@@ -161,7 +168,7 @@ export const ErroresCU21 = {
 > límites por concepto de [[CU-40 Evaluar límites antes de una operación]] sobre el aporte (decisión de Riesgos).
 
 > **Cómo se mueve el dinero (carril I).** `aportes` no escribe el libro (invariante 12): al acreditar emite
-> `aportes.aporte_cobrado` (`pagoId`, `obligacionId`, `grupoId`, `participanteId`, `usuarioId`, `monto`, `moneda`, `canal`, `tipo`) por outbox y
+> `aportes.aporte_cobrado` (`pagoId`, `obligacionId`, `grupoId`, `participanteId`, `usuarioId`, `monto`, `moneda`, `canal`, `tipo` y, desde B-58, `grupoNombre` y `periodoNumero` cuando grupos los informa en la admisibilidad) por outbox y
 > `nucleo-financiero` lo CONSUME (`ConsumoDeAportes`). Con canal `BILLETERA_MOVIL` debita la billetera del participante, acredita la
 > del grupo (`APORTE_A_GRUPO`) y asienta DEBE 2.1.01 / HABER 2.1.02 en la misma transacción; el consumidor es idempotente por evento y
 > por pago, y un rechazo (sin cuenta, sin saldo, moneda sin cuenta en el plan) no escribe nada ni marca el evento. Queda como decisión
@@ -269,6 +276,40 @@ Entonces se rechaza entero: ningún cupo queda con obligación
 Dado un evento cuyo período no es el 1
 Cuando se procesa
 Entonces se rechaza: el inicio del grupo abre la cuota 1 y ninguna otra
+
+Dado un período que se abre con tres cupos ocupados
+Cuando aportes recibe el aviso de apertura del período
+Entonces cada cupo tiene su obligación del período PENDIENTE por el aporte pactado
+Y se avisa una sola vez que las obligaciones se generaron
+
+Dado un aviso de apertura que llega dos veces
+Cuando se procesa el segundo
+Entonces no se crea ninguna obligación nueva ni se repite el aviso de generación
+
+Dado un período cuyas obligaciones ya existen, aunque las haya creado otro camino
+Cuando llega otro aviso de apertura del mismo período
+Entonces no se crea ninguna obligación nueva ni se repite el aviso de generación
+
+Dado un aviso de apertura de un período que no está abierto
+Cuando se procesa
+Entonces se rechaza por PERIODO_CERRADO sin crear obligaciones ni darlo por procesado
+
+Dado un aviso de apertura sin cupos
+Cuando se procesa
+Entonces se rechaza sin crear obligaciones ni darlo por procesado
+
+Dado un período con tres obligaciones vigentes y otro sin ninguna
+Cuando grupos pregunta cuántas cuotas tiene cada período
+Entonces recibe tres y cero, sin datos de personas ni importes
+
+Dado el pago de la cuota del período 2 de un grupo que grupos informa con su nombre
+Cuando aportes avisa que el aporte se cobró
+Entonces el aviso trae el nombre del grupo y el número del período, además de lo que ya traía
+
+Dado el pago de una cuota cuyo nombre de grupo y número de período grupos no informó
+Cuando aportes avisa que el aporte se cobró
+Entonces el aviso sale como antes, sin nombre de grupo ni número de período supuestos
+
 ```
 
 ## Ver también

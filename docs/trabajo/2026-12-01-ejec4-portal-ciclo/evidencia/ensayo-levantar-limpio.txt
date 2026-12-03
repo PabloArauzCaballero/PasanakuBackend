@@ -1,0 +1,16 @@
+ Volume aportaya-datos-pg Creating 
+ Volume aportaya-datos-pg Created 
+ Container aportaya-postgres Creating 
+ Container aportaya-postgres Created 
+ Container aportaya-postgres Starting 
+ Container aportaya-postgres Started 
+ Container aportaya-postgres Waiting 
+ Container aportaya-postgres Healthy 
+[ensayo] sql/aplicar.sql aplicado
+[ensayo] sql/60_semillas/sembrar.sql aplicado
+[ensayo] sql/61_dev/sembrar_dev.sql aplicado
+[ensayo] kafka en 127.0.0.1:9092 con aportaya.identidad.revocacion
+[ensayo] cuentas sintéticas en /tmp/claude-0/-home-user-PasanakuBackend/3c772472-1cfc-5d84-a330-125b6798ab26/scratchpad/ensayo-limpio
+[ensayo] 8 servicios con readiness UP
+41 prefijos → /tmp/claude-0/-home-user-PasanakuBackend/3c772472-1cfc-5d84-a330-125b6798ab26/scratchpad/ensayo-limpio/proxy.json
+EXIT=0

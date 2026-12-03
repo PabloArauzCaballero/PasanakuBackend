@@ -1,0 +1,23 @@
+-- solo lectura, base del stack limpio tras las dos corridas finales (6 recargas de prueba de 150.00 BOB pagadas por API)
+SELECT c.codigo, sum(m.haber) - sum(m.debe) AS saldo_acreedor FROM nucleo_financiero.movimiento_contable m JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id WHERE c.codigo IN ('2.1.01','2.1.02') GROUP BY 1 ORDER BY 1;
+ codigo | saldo_acreedor 
+--------+----------------
+ 2.1.01 |        5589.50
+ 2.1.02 |        4200.00
+(2 rows)
+
+SELECT a.origen_tipo, count(*) FROM nucleo_financiero.asiento_contable a GROUP BY 1 ORDER BY 1;
+ origen_tipo | count 
+-------------+-------
+ BILLETERA   |    12
+ COBERTURA   |     1
+ ENTREGA     |     1
+ PAGO        |    23
+(4 rows)
+
+SELECT estado, count(*) FROM nucleo_financiero.orden_recarga GROUP BY 1 ORDER BY 1;
+   estado   | count 
+------------+-------
+ ACREDITADA |    18
+(1 row)
+
