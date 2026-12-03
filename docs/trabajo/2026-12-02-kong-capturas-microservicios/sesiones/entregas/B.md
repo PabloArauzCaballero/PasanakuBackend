@@ -1,6 +1,6 @@
 # Entregas — Lote B (Kong OSS DB-less con balanceo, H3)
 
-> **AVANCE: 5 / 14 — 35,7 %.**
+> **AVANCE: 6 / 14 — 42,9 %.**
 
 - Rama: `claude/kong-b-gateway` desde `origin/pablo/plataforma/kong-capturas-microservicios`
 - Ejecutor: sesión de nube (rol `sesiones/EJECUTOR.md`). Fecha: 2026-12-03
@@ -14,7 +14,7 @@
 | H3.S2.M2 | `rate-limiting` redis en sensibles | HECHO | `bash rl.sh` (12 POST en 1 s) → 11.º y 12.º 429 + `Retry-After`; Redis apagado → 500 (fail closed) | `evidencia/H3.S2.M2.txt` | VERIFIED (contra identidad real) |
 | H3.S2.M3 | Plugin `jwt` RS256 (clave del JWKS de identidad, re-sync en caliente) | HECHO | curl sin token 401 · vencido 401 · válido 200 (+ kid ajeno, firma ajena, token en query: 401) | `evidencia/H3.S2.M3.txt` | VERIFIED (emisión contra doble declarado: clave sintética) |
 | H3.S2.M4 | `correlation-id` + `opentelemetry` | HECHO | grep del mismo `X-Request-Id` en log de Kong y de identidad + span `kong` padre del span de identidad (misma Trace ID) | `evidencia/H3.S2.M4.txt` | VERIFIED (collector de la sesión con exportador debug) |
-| H3.S2.M5 | `cors` | TODO | 2 preflight | | |
+| H3.S2.M5 | `cors` (orígenes como regex anclada; guarda de arranque) | HECHO | preflight backoffice 200 + ACAO · origen ajeno y `:42000` sin ACAO · sin orígenes/`*` en production → exit 2 | `evidencia/H3.S2.M5.txt` | VERIFIED |
 | H3.S3.M1 | Upstreams + healthchecks | TODO | `/upstreams/<u>/health` | | |
 | H3.S3.M2 | 2 réplicas de aportes | TODO | conteo por host | | |
 | H3.S3.M3 | Failover `docker stop` real | TODO | bucle 50 + UNHEALTHY | | |
