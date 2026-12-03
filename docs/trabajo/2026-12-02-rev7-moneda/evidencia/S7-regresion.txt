@@ -1,0 +1,17 @@
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew --no-parallel --continue --rerun-tasks :servicios:{garantia,nucleo-financiero,tarifas}:{test,webTest,integrationTest} :servicios:garantia:contractTest   (worktree @2ee5ba7ff, PG16 :5433 mirror.gcr.io)
+BUILD SUCCESSFUL in 13m 44s
+rc=0
+garantia test tests 41 fail 0 err 0 skip 0
+garantia webTest tests 58 fail 0 err 0 skip 0
+garantia integrationTest tests 116 fail 0 err 0 skip 0
+garantia contractTest tests 6 fail 0 err 0 skip 0
+nucleo-financiero test tests 109 fail 0 err 0 skip 0
+nucleo-financiero webTest tests 113 fail 0 err 0 skip 0
+nucleo-financiero integrationTest tests 533 fail 0 err 0 skip 0
+tarifas test tests 23 fail 0 err 0 skip 0
+tarifas webTest tests 66 fail 0 err 0 skip 0
+tarifas integrationTest tests 158 fail 0 err 0 skip 0
+total = 1223, 0 fail, 0 err, 0 skip
+
+$ diff pacto productor (garantia, 2ee5ba7ff) vs consumidor (grupos, EJEC-11 @62227bccd)
+IDENTICOS (diff vacio, exit 0); sha256 de ambos: c4b566eed78094bddca1f7d6aab870e0f9cb47b2b241609ef56a213cf1b9a969
