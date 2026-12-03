@@ -43287,6 +43287,297 @@
     }
   },
   {
+    "id": "src-consultarConsumoDeLimites",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/billetera/{cuentaId}/consumo-de-limites",
+    "operationId": "consultarConsumoDeLimites",
+    "modulo": "src",
+    "cu": "CU-40",
+    "proposito": "Nivel de diligencia y consumo vigente de los limites de una billetera",
+    "explicacionNegocio": "Lectura de SOLO servicio para `cumplimiento` (CU-40 de su carril), que antes leia `nucleo_financiero.consumo_limite` y `cuenta_billetera` directo de esta base (regla 98.1.1). Devuelve el nivel de debida diligencia de la cuenta y, por cada limite con fila de consumo cuya ventana contiene el instante de la consulta, lo acumulado y la ventana. Un limite sin fila vigente NO aparece: para quien evalua, su consumo es cero. Los topes NO viajan: viven en `catalogo.limite_operativo_billetera`, que el consumidor ya lee. Exige la identidad de servicio SERVICIO_CUMPLIMIENTO (ADR-024); un usuario final recibe 403. Aditiva: ningun consumidor existente cambia.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarConsumoDeLimites",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cuentaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ConsumoDeLimites",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaId de la operación"
+        },
+        {
+          "nombre": "nivelDebidaDiligencia",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo nivelDebidaDiligencia de la operación"
+        },
+        {
+          "nombre": "alCorteDe",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo alCorteDe de la operación"
+        },
+        {
+          "nombre": "consumos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo consumos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cuentaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nivelDebidaDiligencia": "Ejemplo de texto",
+      "alCorteDe": "2026-10-20T14:30:00Z",
+      "consumos": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarConsumoDeLimites`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-40-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarSaldosDelPeriodo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/contabilidad/periodos/{periodoId}/saldos-del-libro",
+    "operationId": "consultarSaldosDelPeriodo",
+    "modulo": "src",
+    "cu": "CU-100",
+    "proposito": "Totales por moneda y saldo por cuenta del libro de un periodo contable",
+    "explicacionNegocio": "Lectura de SOLO servicio para `erp` (cierre del periodo CU-100 y estado financiero CU-106), que antes sumaba `asiento_contable` y `movimiento_contable` leyendo esta base (regla 98.1.1). Viajan AGREGADOS, no filas: el debe y el haber totales por moneda (nunca se suman monedas distintas, regla 91.1.2) y el saldo de cada cuenta con el signo que le da su naturaleza (DEUDORA: debe - haber; el resto: haber - debe). Un periodo sin asientos devuelve listas vacias. Exige la identidad de servicio SERVICIO_ERP (ADR-024).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarSaldosDelPeriodo",
+      "campos": [
+        {
+          "nombre": "periodoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro periodoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SaldosDelPeriodo",
+      "campos": [
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "totales",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo totales de la operación"
+        },
+        {
+          "nombre": "saldos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "periodoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "totales": [
+        {}
+      ],
+      "saldos": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recarga de billetera, custodia y desembolso de retiro bancario",
+      "paso": "Paso operativo `consultarSaldosDelPeriodo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-100-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarCuentasContables",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/contabilidad/cuentas-contables",
+    "operationId": "consultarCuentasContables",
+    "modulo": "src",
+    "cu": "CU-106",
+    "proposito": "Si cada cuenta contable pedida es de movimiento o sumarizadora",
+    "explicacionNegocio": "Lectura de SOLO servicio para `erp` (validar una plantilla de asiento, CU-106, R-CTB-02), que antes cruzaba `cuenta_contable` de esta base. Devuelve solo las cuentas que existen; las que no, no aparecen. Exige SERVICIO_ERP.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarCuentasContables",
+      "campos": [
+        {
+          "nombre": "ids",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro ids"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CuentasContables",
+      "campos": [
+        {
+          "nombre": "cuentas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "ids": "1"
+    },
+    "payloadRespuesta": {
+      "cuentas": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarCuentasContables`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-106-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarHabilitacionPersonal",
     "servicio": "src",
     "metodo": "GET",
@@ -46526,6 +46817,103 @@
         },
         {
           "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarEstadoDeOrganizador",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/organizadores/{organizadorId}/estado",
+    "operationId": "consultarEstadoDeOrganizador",
+    "modulo": "src",
+    "cu": "CU-110",
+    "proposito": "Estado y usuario titular de un organizador, para otro servicio",
+    "explicacionNegocio": "Lectura de SOLO servicio para `publicidad`, que antes leia `organizador.organizador` de esta base (regla 98.1.1): CU-110 necesita saber si el organizador esta HABILITADO para darlo de alta como anunciante, y CU-112 necesita su usuario titular para que nadie modere su propia pieza (R-PUB-05). Devuelve solo eso: id, usuario titular y estado (respuesta minima, 96.5.3). Exige la identidad de servicio SERVICIO_PUBLICIDAD (ADR-024): un usuario final o backoffice recibe 403. Aditiva: ningun consumidor existente cambia.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarEstadoDeOrganizador",
+      "campos": [
+        {
+          "nombre": "organizadorId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro organizadorId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeOrganizador",
+      "campos": [
+        {
+          "nombre": "organizadorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo organizadorId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: POSTULADO, CAPACITACION_PENDIENTE, HABILITADO, LIMITADO",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "organizadorId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "organizadorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "POSTULADO"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarEstadoDeOrganizador`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-110-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."

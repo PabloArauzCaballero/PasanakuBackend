@@ -1,0 +1,33 @@
+# I.X.1 — auditoria del backend despues del lote I
+# 2026-12-03 · HEAD de la rama claude/kong-i-fronteras
+
+$ grep -rn 'INVARIANTE-11 DECLARADO' servicios/ --include=*.java ; echo exit=$?
+exit=1 (1 = ninguna marca)
+
+$ python3 scripts/auditar_backend.py
+exit=0
+AUDITORIA DEL BACKEND · nota global 9.51/10
+Invariantes      10.00/10  peso 5  ·  1050 revisadas  ·  OK
+Contratos         9.96/10  peso 3  ·  1128 revisadas  ·  4 hallazgo(s)
+NOTA GLOBAL: 9.51/10   ·   con 91/408 pruebas verificadas
+(la seccion 'DIVERGENCIAS DECLARADAS (n)' NO se imprime: la lista quedo vacia — antes listaba las tres fronteras, ver planes/informes/auditoria-backend.md)
+Ninguno de los hallazgos restantes nombra archivos u operaciones del lote I:
+$ grep -i 'consumo|libro|EstadoDeOrganizador|ConsumoDeLimites|LibroContable|OrganizadoresPorHttp|SERVICIO_' <salida> | grep -v garantia | grep -v identidad
+(vacio)
+
+# GRANT cruzado (lote: revocarlo en el mecanismo generado)
+$ grep -nE 'svc_(cumplimiento|erp|publicidad)' sql/00_base/03_permisos.sql | grep -E 'nucleo_financiero|organizador'
+(vacio: NO habia GRANT cruzado que revocar en 03_permisos.sql. Las pruebas de integracion conectan con el usuario dueño del contenedor de prueba; con que rol conectan los servicios desplegados NO lo verifique: HIPOTESIS a confirmar. Nada que cambiar en el generador de permisos.)
+
+$ grep DoD del lote
+grep -rn 'nucleo_financiero\.\|DSL.name("nucleo_financiero"' servicios/erp/src/main servicios/cumplimiento/src/main
+exit=1
+grep -rn 'organizador\.\|DSL.name("organizador"' servicios/publicidad/src/main
+exit=1
+
+## Re-corrida sobre el codigo final (f5e11ed8d)
+$ python3 scripts/auditar_backend.py → exit=0
+Invariantes      10.00/10  peso 5  ·  1050 revisadas  ·  OK
+NOTA GLOBAL: 9.5/10   ·   con 187/408 pruebas verificadas
+seccion DIVERGENCIAS DECLARADAS: ausente
+greps del DoD: exit=1 y exit=1 (cero coincidencias)

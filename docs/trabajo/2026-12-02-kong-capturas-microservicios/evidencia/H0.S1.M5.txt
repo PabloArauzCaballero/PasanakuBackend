@@ -1,0 +1,7 @@
+RemoteTrigger create (2026-12-03T01:55Z UTC) -> HTTP 200 CREATE_TRIGGER_OUTCOME_CREATED x4, run_once_at 2026-12-03T01:58:00Z
+lote A  trig_01AzKhvuQnAEWCyoVnJvYxoX  https://claude.ai/code/routines/trig_01AzKhvuQnAEWCyoVnJvYxoX
+lote B  trig_01A5LxQhdXcbX4a9nbGRvCy7  https://claude.ai/code/routines/trig_01A5LxQhdXcbX4a9nbGRvCy7
+lote C  trig_01MZPKBG4S751awxYyH3brTD  https://claude.ai/code/routines/trig_01MZPKBG4S751awxYyH3brTD
+lote D  trig_01MMib5sv7SvFHM7EL6VhQbV  https://claude.ai/code/routines/trig_01MMib5sv7SvFHM7EL6VhQbV
+Entorno env_01ToEnsTwVTx1hZdLtvwUJMp, modelo claude-opus-5-5, repo PasanakuBackend, base origin/pablo/plataforma/kong-capturas-microservicios
+Conectores adjuntados por el servidor sin pedirlos: Claude_Docs, Claude_Code_Remote.
