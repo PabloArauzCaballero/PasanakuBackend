@@ -57,7 +57,7 @@ for (const v of VIEWPORTS) {
       await expect(page.getByText('Esperando aviso').first()).toBeVisible()
       await page.screenshot({ path: `${DIR}/con-pagos.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
       await page.getByRole('button', { name: 'Simular todos los pendientes' }).click()
-      await expect(page.getByText('Ya estaba confirmado (no se duplicó)')).toBeVisible()
+      await expect(page.getByText('Ya tenía un aviso (no se duplicó)', { exact: false })).toBeVisible()
       await page.screenshot({ path: `${DIR}/resultado.${v.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
       expect(errores, 'consola sin errores inesperados').toEqual([])
     })
