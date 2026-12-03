@@ -1,16 +1,11 @@
-SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AvisoDeAporteCobrado.java:52: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/CU07EjercerDerechos.java:153: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/CU58EjecutarReporte.java:252: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU18VerificarPorOperador.java:183: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU68AceptarIngreso.java:196: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/OrganizadorDecideIngreso.java:174: tipo no literal
-SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/PublicacionDePeriodoAbierto.java:57: tipo no literal
-SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/PublicacionDeTurnos.java:28: tipo no literal
-SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/PublicacionDeTurnos.java:42: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeAccesos.java:57: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/BitacoraDeCuenta.java:94: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU04Autenticar.java:247: tipo no literal
-SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU04StepUp.java:179: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU136GobernarCuentasDeServicio.java:283: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EfectosDeMedida.java:180: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/EventosDeRoles.java:48: tipo no literal
@@ -24,6 +19,7 @@ SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/organizador/src/main/java/bo/apor
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU96EjecutarTarea.java:185: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU112ModerarPieza.java:110: tipo no literal
 SIN_PAYLOAD_ESTABLE (tipo calculado) servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU76PublicarResena.java:178: tipo no literal
+SIN_PAYLOAD_ESTABLE aportes.aporte_cobrado: carga no literal (Map.copyOf(carga)) en servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AvisoDeAporteCobrado.java:52
 SIN_PAYLOAD_ESTABLE aportes.cuota_en_mora: carga no literal (carga) en servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/MoraDeCuotasVencidas.java:187
 SIN_PAYLOAD_ESTABLE aportes.obligaciones_generadas: Map.of impar en servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/RegistroDelCalendario.java:117
 SIN_PAYLOAD_ESTABLE cumplimiento.caso_abierto: clave no literal en servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU44InvestigarYReportar.java:128
@@ -40,6 +36,9 @@ SIN_PAYLOAD_ESTABLE grupos.cupo_traspasado: claves distintas segun el sitio: ser
 SIN_PAYLOAD_ESTABLE grupos.grupo_iniciado: carga no literal (carga) en servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/EventoDeInicio.java:96
 SIN_PAYLOAD_ESTABLE grupos.ingreso_solicitado: carga no literal (Map.ofEntries(
 SIN_PAYLOAD_ESTABLE grupos.invitacion_aceptada: claves distintas segun el sitio: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69Enlace.java:162; servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU69Invitar.java:155
+SIN_PAYLOAD_ESTABLE grupos.periodo_abierto: carga no literal (carga) en servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/PublicacionDePeriodoAbierto.java:57
+SIN_PAYLOAD_ESTABLE grupos.turnos_asignados: carga no literal (TurnoAsignado.carga(grupoId, turnos)) en servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/PublicacionDeTurnos.java:42
+SIN_PAYLOAD_ESTABLE identidad.usuario_interno_step_up_emitido: carga no literal (carga) en servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU04StepUp.java:179
 SIN_PAYLOAD_ESTABLE nucleo_financiero.aporte_aplicado: clave no literal en servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ConsumoDeAportes.java:228
 SIN_PAYLOAD_ESTABLE nucleo_financiero.cargo_a_revertir: carga no literal (carga) en servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CargoDelReverso.java:43
 SIN_PAYLOAD_ESTABLE nucleo_financiero.transaccion_reversada: carga no literal (carga) en servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/EventosDelReverso.java:58

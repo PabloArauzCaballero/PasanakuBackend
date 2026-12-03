@@ -45,7 +45,7 @@ fecha: 2026-12-03
    es un `Map.of(...)` literal: claves = `properties` y `required` (`Map.of` no admite nulos: la clave siempre está);
    tipo solo si el código lo dice sin ambigüedad (`toString()`, `name()`, `String.valueOf`, literal); el resto queda
    sin restricción de tipo; `additionalProperties: false`. `extraer --verificar` detecta deriva código ↔ esquemas.
-   Los tipos sin payload estable (49 hoy) **no** se registran: quedan como hallazgo
+   Los tipos sin payload estable (48 hoy) **no** se registran: quedan como hallazgo
    (`evidencia/H5.S1.M2-sin-payload-estable.txt`).
 6. **Fuera del registro**: `aportaya.identidad.revocacion` (no pasa por el outbox, GU-15) y las `.DLT` (copian el
    mensaje original con cabeceras de error).
@@ -96,4 +96,4 @@ no cae en el «Excluded Purpose». Si no se acepta, se cambia a Karapace (fila d
 - Pablo no acepta la Confluent Community License → Karapace.
 - Un servicio empieza a serializar con el serializador de Confluent (validación en el productor) → revisar subject
   strategy y el `version: "1"` fijo del envelope (`EnvelopeDeEvento.java:44`).
-- Los 49 tipos sin payload estable pasan a `Map.of` literal o a records → se registran solos en la próxima corrida.
+- Los 48 tipos sin payload estable pasan a `Map.of` literal o a records → se registran solos en la próxima corrida.

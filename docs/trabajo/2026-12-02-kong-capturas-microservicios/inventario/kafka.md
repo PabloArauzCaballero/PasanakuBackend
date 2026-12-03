@@ -1,6 +1,6 @@
 # Inventario de Kafka — topicos, productores, consumidores y dueno (H5.S1.M1)
 
-- Fecha: 2026-12-03 · Lote G (EJEC-G) · Rama `claude/kong-g-schema-registry` desde `claude/nice-mayer-29szbv` @ `cdf551fbb`.
+- Fecha: 2026-12-03 · Lote G (EJEC-G) · Rama `claude/kong-g-schema-registry` desde `claude/nice-mayer-29szbv` @ `cdf551fbb`, re-verificado tras el merge de `nice-mayer` @ `9845599c6` (EJEC-20).
 - Fuente de la lista: el **broker real** (`despliegue/compose/base.yml`, servicio `kafka`, `confluentinc/cp-kafka:7.7.1`)
   provisionado con `despliegue/host/crear-topicos.sh` y listado con `kafka-topics --list`
   (evidencia: `evidencia/H5.S1.M1.txt`, lista completa `evidencia/H5.S1.M1-kafka-topics-list.txt`).
@@ -16,17 +16,17 @@
 
 | Medida | Valor |
 |---|---|
-| Topicos `aportaya.*` en el broker | 334 (no hay topicos internos `__*` listados: KRaft y ningun consumidor arrancado) |
+| Topicos `aportaya.*` en el broker | 334 (internos aparte: `__consumer_offsets` y `_schemas` del registro de H5.S1.M2) |
 | Colas muertas `.DLT` | 52 (una por topico consumido; las escribe el `DefaultErrorHandler`, `ConfiguracionMensajeria.java:87`) |
-| Topicos de negocio | 282 = 278 tipos que `listar_topicos.py` lee del codigo (incluye `indicador_calculado` por servicio y los 2 fantasmas de G-2) + 3 consumidos sin productor (G-1) + `aportaya.identidad.revocacion` |
+| Topicos de negocio | 282 = 279 tipos que `listar_topicos.py` lee del codigo (incluye `indicador_calculado` por servicio y los 2 fantasmas de G-2) + 2 consumidos sin productor (G-1) + `aportaya.identidad.revocacion` |
 | Topicos con al menos un consumidor | 52 |
-| Topicos sin consumidor en el codigo | 229 (se publican y nadie los lee hoy: auditoria futura / reproceso; no es un defecto por si solo) |
+| Topicos sin consumidor en el codigo | 229 (+ `aportaya.identidad.revocacion`, que leen todos; se publican y nadie los lee hoy: auditoria futura / reproceso; no es un defecto por si solo) |
 
-## Hallazgos (se registran, no se corrigen: `scripts/**` y `servicios/**` estan fuera del lote G)
+## Hallazgos (se registran, no se corrigen: `servicios/**` y los scripts existentes estan fuera del lote G)
 
 | # | Hallazgo | Evidencia | Impacto |
 |---|---|---|---|
-| G-1 | **Tres topicos consumidos que ningun servicio publica**: `aportaya.aportes.periodo_recaudado`, `aportaya.entregas.derecho_cedido`, `aportaya.grupos.sorteo_revelado`. | Consumidores: `servicios/entregas/.../ConsumidorDePeriodoRecaudadoKafka.java:39`, `servicios/grupos/.../ConsumidorDeCesionesKafka.java:46`, `servicios/notificaciones/.../ConsumidorDeHechosConsultadosKafka.java:53`. `grep -rln periodo_recaudado servicios/aportes`, `derecho_cedido servicios/entregas`, `sorteo_revelado servicios/grupos` → vacio. | La entrega automatica, la cesion de turno y el aviso de sorteo esperan un evento que hoy no existe. `periodo_recaudado` tiene pacto del consumidor que lo confirma (`contratos/pactos/aportes-entregas-periodo-recaudado.json`, `estado`: «el productor todavia no lo emite»); `derecho_cedido` no tiene pacto; `sorteo_revelado` solo aparece mencionado en `contratos/pactos/grupos-notificaciones-destinatarios-consulta.json`. Sin payload real del productor **no se registra esquema** (regla del lote: no se adivina). Pedido en `sesiones/pedidos/G.md`. |
+| G-1 | **Dos topicos consumidos que ningun servicio publica**: `aportaya.entregas.derecho_cedido` y `aportaya.grupos.sorteo_revelado`. (El tercero de la primera corrida, `aportaya.aportes.periodo_recaudado`, quedo resuelto por EJEC-20: `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AvisoDePeriodoRecaudado.java:36`.) | Consumidores: `servicios/grupos/.../ConsumidorDeCesionesKafka.java:46`, `servicios/notificaciones/.../ConsumidorDeHechosConsultadosKafka.java:53`. `grep -rn '"entregas.derecho_cedido"\|"grupos.sorteo_revelado"' servicios/*/src/main` → vacio. `derecho_cedido` no tiene pacto; `sorteo_revelado` solo aparece mencionado en `contratos/pactos/grupos-notificaciones-destinatarios-consulta.json`. | La cesion de turno y el aviso de sorteo esperan un evento que hoy no existe. Sin payload real del productor **no se registra esquema** (regla del lote: no se adivina). Pedido PG-1 en `sesiones/pedidos/G.md`. |
 | G-2 | **Dos topicos fantasma** creados por `crear-topicos.sh`: `aportaya.identidad.cuenta_servicio_` y `aportaya.identidad.usuario_interno_`. | Son prefijos de `startsWith` en `servicios/auditoria/.../ConsumidorDeCambiosDeAccesoKafka.java:121` que `scripts/listar_topicos.py` lee como tipo. | Inofensivo (el script se declara superconjunto), pero ensucia el inventario. Pedido en `sesiones/pedidos/G.md`. |
 | G-3 | `aportaya.identidad.revocacion` no pasa por el outbox ni por el envelope. | `plataforma/comun-web/.../RevocacionDeSesion.java:32` | Su payload no es `EventoDominio.carga`; queda fuera del registro de esquemas de H5.S1.M2 (declarado en el ADR). |
 
@@ -45,10 +45,10 @@
 | `aportaya.aportes.indicador_calculado` | aportes | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/PublicadorDeIndicadores.java:74` (emite, tipo armado en ejecucion) | auditoria `servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeIndicadoresKafka.java:40` |
 | `aportaya.aportes.indicador_calculado.DLT` | plataforma (DLT de `aportaya.aportes.indicador_calculado`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 1 |
 | `aportaya.aportes.obligaciones_generadas` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/RegistroDelCalendario.java:118` (emite) | ninguno (sin consumidor en el codigo) |
-| `aportaya.aportes.periodo_recaudado` | aportes | **sin cita** | entregas `servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/ConsumidorDePeriodoRecaudadoKafka.java:39` |
+| `aportaya.aportes.periodo_recaudado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/AvisoDePeriodoRecaudado.java:36` (literal) | entregas `servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/ConsumidorDePeriodoRecaudadoKafka.java:39` |
 | `aportaya.aportes.periodo_recaudado.DLT` | plataforma (DLT de `aportaya.aportes.periodo_recaudado`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 1 |
 | `aportaya.aportes.proveedor_activado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU99EnrutarProveedor.java:121` (emite) | ninguno (sin consumidor en el codigo) |
-| `aportaya.aportes.recargo_generado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU21CobrarAporte.java:226` (emite) | ninguno (sin consumidor en el codigo) |
+| `aportaya.aportes.recargo_generado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/RecargoDeLasVencidas.java:69` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.aportes.reembolso_ejecutado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU19ReembolsarPago.java:232` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.aportes.reembolso_solicitado` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU19ReembolsarPago.java:147` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.aportes.reversas` | aportes | `servicios/aportes/src/main/java/bo/aportaya/aportes/consumo/ConsumidorDeTransaccionesReversadasKafka.java:42` (literal) | ninguno (sin consumidor en el codigo) |
@@ -102,8 +102,8 @@
 | `aportaya.entregas.derecho_cedido.DLT` | plataforma (DLT de `aportaya.entregas.derecho_cedido`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 1 |
 | `aportaya.entregas.desembolso_acreditado` | entregas | `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/AcreditacionDePago.java:73` (emite) | notificaciones `servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeHechosConsultadosKafka.java:45,53,60`<br>nucleo-financiero `servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/consumo/ConsumidorDeAsientosKafka.java:45` |
 | `aportaya.entregas.desembolso_acreditado.DLT` | plataforma (DLT de `aportaya.entregas.desembolso_acreditado`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 2 |
-| `aportaya.entregas.desembolso_ordenado` | entregas | `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU28EmitirDesembolso.java:126` (emite) | ninguno (sin consumidor en el codigo) |
-| `aportaya.entregas.desembolso_rechazado` | entregas | `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU28EmitirDesembolso.java:233` (emite) | ninguno (sin consumidor en el codigo) |
+| `aportaya.entregas.desembolso_ordenado` | entregas | `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/EscrituraDeLaOrden.java:61` (emite) | ninguno (sin consumidor en el codigo) |
+| `aportaya.entregas.desembolso_rechazado` | entregas | `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU28EmitirDesembolso.java:223` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.entregas.entrega_autorizada` | entregas | `servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/CU22LiquidarEntrega.java:81` (emite) | ninguno (sin consumidor en el codigo) |
 | `aportaya.entregas.indicador_calculado` | entregas | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/PublicadorDeIndicadores.java:74` (emite, tipo armado en ejecucion) | auditoria `servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeIndicadoresKafka.java:40` |
 | `aportaya.entregas.indicador_calculado.DLT` | plataforma (DLT de `aportaya.entregas.indicador_calculado`; la escribe el `DefaultErrorHandler` del consumidor) | `plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java:87` | reproceso manual (`ReprocesoDeColaMuerta.java`) — consumidores del topico base: 1 |

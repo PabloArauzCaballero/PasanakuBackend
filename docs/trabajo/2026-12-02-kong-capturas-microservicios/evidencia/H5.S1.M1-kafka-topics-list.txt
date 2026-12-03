@@ -1,3 +1,5 @@
+__consumer_offsets
+_schemas
 aportaya.aportes.aporte_cobrado
 aportaya.aportes.aporte_cobrado.DLT
 aportaya.aportes.aporte_compensado
