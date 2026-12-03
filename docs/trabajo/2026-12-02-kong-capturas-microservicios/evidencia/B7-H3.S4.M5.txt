@@ -1,0 +1,121 @@
+# B7 — H3.S4.M5 con el criterio corregido por el orquestador (ronda 5) — 2026-12-03T14:39:09Z — rama claude/kong-b-gateway @ 0f7a0fd79 + cambios B7
+# Criterio: kong.yml generado desde el modelo.py mezclado con diff vacio; altas sensibles/explicitas presentes con su rate limit;
+# ninguna ruta explicita para las 6 bajas; y con grupos REAL detras de Kong, las 6 bajas -> 404 DEL SERVICIO (Kong enruta por prefijo, ADR-060).
+
+## 1. Generado desde modelo.py mezclado, diff vacio
+$ python3 scripts/generar_gateway.py && git diff --stat HEAD -- despliegue/kong/*.yml postman/kong   (contra lo commiteado)
+despliegue/kong/kong.yml — 15 servicios, 77 routes, 16 targets
+despliegue/kong/kong.test.yml — 15 servicios, 77 routes, 15 targets
+despliegue/kong/kong.desplegado.yml — 15 servicios, 73 routes, 15 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+(vacio) exit=0
+$ python3 scripts/generar_gateway.py --verificar
+exit=0
+$ git merge-base --is-ancestor origin/claude/nice-mayer-29szbv HEAD
+exit=0 (la tanda 2 y las cierre-t2-* son ancestro)
+
+## 2. Altas y bajas contra los 3 artefactos (banco-b7/altas_bajas.py: ganadora = mayor regex_priority, como el router de Kong)
+$ python3 -I banco-b7/altas_bajas.py .
+## local
+PASS ALTA POST  /cuentas-bancarias/{cuentaId}/verificacion-operador     route=entregas--cuentas-bancarias plugins=['jwt']
+PASS ALTA GET   /entregas/mi-cobro                                      route=entregas--entregas plugins=['jwt']
+PASS ALTA GET   /entregas/{entregaId}                                   route=entregas--entregas plugins=['jwt']
+PASS ALTA GET   /desembolsos/estado-de-las-firmas                       route=entregas--desembolsos plugins=['jwt']
+PASS ALTA POST  /desembolsos/{ordenId}/anulacion                        route=entregas--desembolsos plugins=['jwt']
+PASS ALTA POST  /entregas/{entregaId}/refondeo                          route=entregas--entregas plugins=['jwt']
+PASS ALTA GET   /billetera/retiros/{ordenId}                            route=nucleo-financiero--billetera-retiros plugins=['jwt', 'rate-limiting'] sensible: rate-limiting 10/s
+PASS ALTA GET   /reputacion/calificaciones/de-personas                  route=transparencia--reputacion plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/sorteo                                      contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/sorteo/revelacion                           contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /turnos/permutas                                              contrato=NO ESTA route=grupos--turnos paths=['~/api/v1(?<camino>/turnos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/subastabilidad               contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/elegibilidad-para-subasta                   contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta        contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+## test
+PASS ALTA POST  /cuentas-bancarias/{cuentaId}/verificacion-operador     route=entregas--cuentas-bancarias plugins=['jwt']
+PASS ALTA GET   /entregas/mi-cobro                                      route=entregas--entregas plugins=['jwt']
+PASS ALTA GET   /entregas/{entregaId}                                   route=entregas--entregas plugins=['jwt']
+PASS ALTA GET   /desembolsos/estado-de-las-firmas                       route=entregas--desembolsos plugins=['jwt']
+PASS ALTA POST  /desembolsos/{ordenId}/anulacion                        route=entregas--desembolsos plugins=['jwt']
+PASS ALTA POST  /entregas/{entregaId}/refondeo                          route=entregas--entregas plugins=['jwt']
+PASS ALTA GET   /billetera/retiros/{ordenId}                            route=nucleo-financiero--billetera-retiros plugins=['jwt', 'rate-limiting'] sensible: rate-limiting 10/s
+PASS ALTA GET   /reputacion/calificaciones/de-personas                  route=transparencia--reputacion plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/sorteo                                      contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/sorteo/revelacion                           contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /turnos/permutas                                              contrato=NO ESTA route=grupos--turnos paths=['~/api/v1(?<camino>/turnos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/subastabilidad               contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/elegibilidad-para-subasta                   contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta        contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+## produccion
+PASS ALTA POST  /cuentas-bancarias/{cuentaId}/verificacion-operador     route=entregas--cuentas-bancarias plugins=['jwt']
+PASS ALTA GET   /entregas/mi-cobro                                      route=entregas--entregas plugins=['jwt']
+PASS ALTA GET   /entregas/{entregaId}                                   route=entregas--entregas plugins=['jwt']
+PASS ALTA GET   /desembolsos/estado-de-las-firmas                       route=entregas--desembolsos plugins=['jwt']
+PASS ALTA POST  /desembolsos/{ordenId}/anulacion                        route=entregas--desembolsos plugins=['jwt']
+PASS ALTA POST  /entregas/{entregaId}/refondeo                          route=entregas--entregas plugins=['jwt']
+PASS ALTA GET   /billetera/retiros/{ordenId}                            route=nucleo-financiero--billetera-retiros plugins=['jwt', 'rate-limiting'] sensible: rate-limiting 10/s
+PASS ALTA GET   /reputacion/calificaciones/de-personas                  route=transparencia--reputacion plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/sorteo                                      contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/sorteo/revelacion                           contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /turnos/permutas                                              contrato=NO ESTA route=grupos--turnos paths=['~/api/v1(?<camino>/turnos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/subastabilidad               contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/elegibilidad-para-subasta                   contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta        contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+fallas=0
+exit=0
+
+## 3. Las 6 bajas (GET y POST) contra grupos REAL detras de Kong REAL, en los 3 artefactos
+# grupos: bootJar de la tanda 2 (./gradlew :servicios:grupos:bootJar -x test -> BUILD SUCCESSFUL), en eclipse-temurin:21-jre,
+#   con Postgres 16 (compose/base.yml; sql/aplicar.sql y sql/60_semillas/sembrar.sql con psql ON_ERROR_STOP, exit 0) y Kafka cp-kafka 7.7.1 REALES.
+#   readiness: {"status":"UP"}  (mira base y Kafka)
+# Kong: :8000 kong.yml, :8001 kong.test.yml, :8002 kong.desplegado.yml (aportaya/kong:b7 de construir_produccion.sh).
+# DOBLES (regla 65): identidad = JWKS de clave sintetica (banco-b7/eco.py); token sintetico con rol y SIN sesion_id (banco-b7/token.sh explica por que).
+# log_grupos(rid) = lineas del log de grupos con el X-Request-Id de esa peticion (el 404 de ruta no se loguea; el control si).
+$ TOKEN=... banco-b7/bajas_grupos.sh
+### :8000
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000001"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000002"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000003"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000004"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000005"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000006"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000007"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000008"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000009"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000010"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000011"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000012"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"b7c9c0c2-0000-4000-8000-000000000013"}
+### :8001
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000014"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000015"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000016"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000017"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000018"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000019"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000020"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000021"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000022"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000023"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000024"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000025"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"b7c9c0c2-0000-4000-8000-000000000026"}
+### :8002
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000027"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000028"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000029"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000030"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000031"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000032"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000033"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000034"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000035"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000036"}
+POST   /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000037"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/cupos/00000000-0000-4000-8000-0000000000b7/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"b7c9c0c2-0000-4000-8000-000000000038"}
+GET    /grupos/00000000-0000-4000-8000-0000000000b7/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"b7c9c0c2-0000-4000-8000-000000000039"}
+
+## 4. Resumen
+bajas (6 caminos x GET/POST x 3 artefactos = 36): 404 de grupos (AP-VAL-05 «Esa ruta no existe.», trazaId = X-Request-Id enviado): 36/36 · 404 de Kong (no Route matched): 0 · sin token, 401 de Kong: 39/39
+control (GET /grupos/{id}/detalle, operacion VIGENTE): 3/3 x 422 AP-CU69-14 de grupos (llega al caso de uso)
+Nota: el criterio de la ronda 4 («404 de Kong») lo corrigio el orquestador: Kong no conoce operaciones, solo prefijos de servicio (ADR-060).
