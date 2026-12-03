@@ -104,8 +104,15 @@ No cubierto (CIERRE-T1):
 - El autodespliegue había marcado `67b079c` como fallido (14 construcciones con «Connection to 172.28.0.10:5432 refused» en `generateJooq`) y no lo reintentaba: marca movida a `/opt/aportaya/ultimo-fallido.67b079c-sin-base`. Segunda corrida: 15 imágenes sin falla, `listo en 67b079c` (13:41:30 hora del VPS); Coolify reemplazó los contenedores; a las 18:03 UTC 16 `Up` + `esquema` `Exited (0)`, `GET /api/v1/version` → 200. Acto seguido el temporizador tomó `d6d4112` (Kong) y reconstruye.
 - Espejo PasanakuFrontend sincronizado sin force (`commit-tree` con el árbol de origin y ambos padres): `dev` `d98c9341f`, `test` `a749cd6ab`, árboles iguales a origin.
 
+**Pedido posterior de Pablo (2026-12-03): retomar el alta con solo el correo y alta trabada al volver.**
+- Decisión de Pablo (AskUserQuestion): correo + código, más simple (sin código, cualquiera que sepa un correo vería documento y datos de otro alta).
+- Sesión de nube ALTA-RETOMAR → #586 a `dev` (`c18e6901f`, solo `apps/movil`), promovido con #587 a `test` (`77444b5b3`; rama fija `claude/promo-alta-test`). CI: Frontend y goldens en verde (iOS seguía en curso al mergear, como en #578/#580). Causa raíz, evidencia y «qué probar» en `docs/trabajo/2026-12-03-alta-retomar/`. Peldaño `TESTED`: verificado contra un doble del servidor, falta TEST real y teléfono.
+- **TestFlight 3** build **202612032136** subido (`Upload succeeded`, `EXPORT SUCCEEDED`) desde el árbol `f7a0879b3` = `origin/test` tras el #587. El primer intento falló por DNS a pub.dev (`Failed host lookup`), entorno; reintento verde.
+- Corrección: en TEST **no** hay código fijo (`000000` retirado en PR #412; código de correo `SecureRandom`). El correo sale por Gmail en TEST: hace falta un buzón real.
+- `dev` = `test`; espejo PasanakuFrontend `dev` `3db906084`, `test` `8be7b386b`.
+
 **Abierto:**
-- Que Pablo confirme que TestFlight 202612031525 arranca y llega al backend de TEST.
+- Que Pablo confirme en TestFlight 202612032136 que arranca, que retoma el alta con solo el correo y que no se traba al volver de segundo plano.
 - Verificar el despliegue de `d6d4112` en TEST cuando termine.
 
 ## Completado
