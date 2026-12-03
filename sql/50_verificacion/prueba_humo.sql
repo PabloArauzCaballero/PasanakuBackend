@@ -164,10 +164,12 @@ $q$);
 -- evidencia_step_up_consumida, el jti del step-up de gobierno de accesos, GU-11;
 -- 55 → 57 al sellar historial_estado_entrega y evidencia_step_up_entrega, EJEC10 B-12/B-20;
 -- 57 → 58 al sellar pedido_refondeo, la clave de idempotencia del refondeo, EJEC10 R10-05;
--- 58 → 59 al sellar verificacion_cuenta_destino, la decision del operador sobre una cuenta destino, EJEC10 P-25).
-SELECT CASE WHEN count(*) = 59
-            THEN 'OK    · R-AUD-01 las 59 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 59 tablas selladas' END
+-- 58 → 59 al sellar verificacion_cuenta_destino, la decision del operador sobre una cuenta destino, EJEC10 P-25;
+-- 59 → 61 al integrar nice-mayer, que selló componente_score y snapshot_reputacion (la historia del puntaje de
+-- reputación) sin subir esta cifra: en nice-mayer sola la prueba daba «57 de 55», EJEC10 H17).
+SELECT CASE WHEN count(*) = 61
+            THEN 'OK    · R-AUD-01 las 61 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 61 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
