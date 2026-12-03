@@ -75,6 +75,13 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
                 pasos, pozoCU, Reloj.delSistema(), participante -> Optional.of("BILLETERA_MOVIL"));
     }
 
+    /** Aca la replica la escribe el EVENTO (es lo que se prueba): el caso arranca sin ella. */
+    private Caso casoSinReplica() {
+        var c = caso();
+        fixtura.sinReplica(c.e().turnoId());
+        return c;
+    }
+
     private TurnosAsignados turnos(Caso c, int version) {
         return new TurnosAsignados(
                 UUID.randomUUID(),
@@ -86,7 +93,8 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
                         c.e().periodoId(),
                         c.e().cupoId(),
                         c.e().participanteId(),
-                        version)));
+                        version,
+                        c.usuario())));
     }
 
     private static PeriodoRecaudado aviso(Caso c, String motivo) {
@@ -103,7 +111,7 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
     @Test
     @DisplayName("correcto: con el turno conocido, el aviso de recaudo fondea una entrega sin pedido manual")
     void avisoFondea() {
-        var c = caso();
+        var c = casoSinReplica();
         turnosCU.procesar(turnos(c, 1));
         aportesConfirma(c, "6000.00");
 
@@ -120,7 +128,7 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
     @Test
     @DisplayName("limite: el mismo aviso dos veces deja una sola entrega y no vuelve a preguntar a aportes")
     void avisoDuplicado() {
-        var c = caso();
+        var c = casoSinReplica();
         turnosCU.procesar(turnos(c, 1));
         aportesConfirma(c, "6000.00");
         var aviso = aviso(c, "COMPLETO");
@@ -136,7 +144,7 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
     @Test
     @DisplayName("limite: el aviso antes que los turnos espera, y el barrido fondea una sola vez cuando llegan")
     void fueraDeOrden() {
-        var c = caso();
+        var c = casoSinReplica();
         aportesConfirma(c, "6000.00");
 
         assertThat(automatica.recibir(aviso(c, "COMPLETO"))).isEqualTo(Resultado.ESPERA_TURNO);
@@ -153,7 +161,7 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
     @Test
     @DisplayName("limite: gracia vencida con faltante y despues completo terminan en el MISMO fondeo, destrabado")
     void graciaVencidaYDespuesCompleto() {
-        var c = caso();
+        var c = casoSinReplica();
         turnosCU.procesar(turnos(c, 1));
         aportesConfirma(c, "5000.00");
         assertThat(automatica.recibir(aviso(c, "GRACIA_VENCIDA"))).isEqualTo(Resultado.CON_PENDIENTE);
@@ -181,7 +189,7 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
     @Test
     @DisplayName("invalido: con aportes caido no se escribe nada, y el reintento fondea cuando vuelve")
     void aportesCaidoYVuelve() {
-        var c = caso();
+        var c = casoSinReplica();
         turnosCU.procesar(turnos(c, 1));
         aportesDoble.seCae();
 
@@ -198,7 +206,7 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
     @Test
     @DisplayName("limite: la copia de turnos aplica una version mayor y descarta una vieja o repetida")
     void versionesDeTurnos() {
-        var c = caso();
+        var c = casoSinReplica();
         var v2 = turnos(c, 2);
 
         assertThat(turnosCU.procesar(v2).aplicados()).isEqualTo(1);
@@ -206,5 +214,9 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
         assertThat(turnosCU.procesar(turnos(c, 1)).descartados()).isEqualTo(1);
         assertThat(dsl.fetchValue("SELECT version FROM entregas.turno_del_grupo WHERE turno_id = ?", c.e().turnoId()))
                 .isEqualTo(2);
+        assertThat(dsl.fetchValue(
+                        "SELECT titular_usuario_id FROM entregas.turno_del_grupo WHERE turno_id = ?", c.e().turnoId()))
+                .as("pacto v2 (R10-01): la replica guarda el usuario del titular")
+                .isEqualTo(c.usuario());
     }
 }

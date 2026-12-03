@@ -1,0 +1,7 @@
+## R10-01 ROJO: esquema nuevo (R-DES-02 con titular) + servidor SIN el chequeo (CondicionesDeEmision de 66a6bcc7)
+tests="5" skipped="0" failures="4" errors="0"
+  PASS | rls · INVALIDO · aunque el servidor fallara, la BASE rechaza la orden a una cuenta ajena (R-DES-02)
+  FAIL org.opentest4j.AssertionFailedError:  expected: "AP-CU28-13"  but was: "AP-CU28-02" | rls · LIMITE · grupos todavia no confirmo el usuario del titular: AP-CU28-13 (falla cerrado)
+  FAIL java.lang.AssertionError:  Expecting actual throwable to be an instance of:   bo.aportaya.plataforma.dominio.ErrorDeNegocio but was:   org.jooq.exception.DataAccessException: SQL [insert into "entregas"."orden_desembolso" (i | rls · INVALIDO · el emisor manda el pozo a SU cuenta verificada: AP-CU28-12 y ninguna orden
+  FAIL org.opentest4j.AssertionFailedError:  expected: "AP-CU28-13"  but was: "AP-CU28-02" | rls · LIMITE · el titular de la replica ya no es el beneficiario de la entrega: AP-CU28-13
+  FAIL bo.aportaya.plataforma.dominio.ErrorDeNegocio: Esa cuenta de destino no existe. | rls · CORRECTO · a la cuenta verificada del beneficiario: la orden sale por el neto

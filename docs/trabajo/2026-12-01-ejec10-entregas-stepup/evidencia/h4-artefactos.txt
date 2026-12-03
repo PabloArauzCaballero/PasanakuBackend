@@ -1,0 +1,32 @@
+$ ./gradlew :servicios:entregas:generarClienteAngular :servicios:entregas:generarClienteDart :servicios:nucleo-financiero:generarClienteAngular :servicios:nucleo-financiero:generarClienteDart
+Successfully generated code to /home/user/PasanakuBackend/clientes/angular/entregas
+Successfully generated code to /home/user/PasanakuBackend/clientes/angular/nucleo-financiero
+Successfully generated code to /home/user/PasanakuBackend/clientes/dart/entregas
+Successfully generated code to /home/user/PasanakuBackend/clientes/dart/nucleo-financiero
+BUILD SUCCESSFUL in 2s
+EXIT 0
+
+$ ./gradlew generarClienteAngular && corepack yarn turbo run typecheck --filter=@aportaya/backoffice
+ Tasks:    4 successful, 4 total
+EXIT 0 (backoffice compila contra los clientes Angular nuevos)
+
+Dart: BLOCKED (ENVIRONMENT) — sin SDK de Dart/Flutter en este contenedor; el cliente se genero (barrels versionados +exports) pero no se corrio dart analyze.
+
+$ python3 scripts/generar_postman.py && python3 scripts/generar_catalogo_operaciones.py   (x2)
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+  nucleo-financiero: consultarRetiro
+Total operaciones relevadas: 399
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/PasanakuBackend/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+segunda corrida: cmp de git diff -> SEGUNDA CORRIDA IDENTICA
+
+ .../sistemas/operaciones/dominio/operaciones.json  | 707 ++++++++++++++++--
+ .../entregas/lib/aportaya_cliente_entregas.dart    |   8 +
+ .../lib/aportaya_cliente_nucleofinanciero.dart     |   5 +
+ postman/coleccion/entregas.postman_collection.json | 198 ++++-
+ .../nucleo-financiero.postman_collection.json      |  79 +-
+ postman/humo/entregas.humo.postman_collection.json | 829 +++++++++++++++++----
+ .../nucleo-financiero.humo.postman_collection.json | 158 +++-
+ .../resources/catalogo/catalogo-operaciones.json   | 707 ++++++++++++++++--
+ 8 files changed, 2462 insertions(+), 229 deletions(-)
