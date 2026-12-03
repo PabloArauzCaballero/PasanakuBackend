@@ -46,3 +46,9 @@ Incluye ConsumoDeLimitesWebTest, LibroContableWebTest, EstadoDeOrganizadoresWebT
 
 No cubierto: integrationTest de los dos servicios (el cambio es solo el texto de la anotación web y una fila de rol sembrada);
 spec del backoffice matriz-de-roles.spec.ts no corrido local (sin node_modules): lo valida la CI.
+
+## CI 47077871020 (7e0116f00) · Frontend f2 test:front — FAIL, PRODUCT_BUG de I.X.4
+matriz-de-roles.spec.ts: "AssertionError: expected 37 to be 34" — la spec fija el tamaño del catálogo.
+Corrección: 34 → 37 (los tres roles de servicio ya tienen su decisión `[]`, como SERVICIO_GARANTIA). Aserción exacta, no debilitada.
+Verificación local con la misma lógica de catalogo-de-roles.pruebas.ts (yarn no instalable: corepack no descarga por el proxy):
+roles 37 esperado 37 iguales True
