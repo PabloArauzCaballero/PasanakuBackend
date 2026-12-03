@@ -72,6 +72,27 @@ public class ReversoRepositorio {
     }
 
     /**
+     * Las lineas de un asiento, normalizadas para comparar (R7-18): cuenta, debe y haber con dos decimales, y moneda.
+     * Ordenadas, para que la comparacion no dependa del orden de insercion.
+     */
+    public List<String> lineasDe(DSLContext dsl, UUID asientoId) {
+        return dsl
+                .select(
+                        DSL.field("cuenta_id", UUID.class),
+                        DSL.field("debe", BigDecimal.class),
+                        DSL.field("haber", BigDecimal.class),
+                        DSL.field("moneda", String.class))
+                .from(DSL.table(DSL.name("nucleo_financiero", "movimiento_contable")))
+                .where(DSL.field("asiento_id", UUID.class).eq(asientoId))
+                .fetch(r -> r.value1() + "|" + r.value2().setScale(2).toPlainString() + "|"
+                        + r.value3().setScale(2).toPlainString() + "|"
+                        + r.value4().trim())
+                .stream()
+                .sorted()
+                .toList();
+    }
+
+    /**
      * El cargo que esa transaccion llevaba: la orden que la origino, con su costo y la cotizacion que lo
      * respaldo. Solo las recargas y los retiros cobran; para cualquier otro origen no hay cargo.
      */

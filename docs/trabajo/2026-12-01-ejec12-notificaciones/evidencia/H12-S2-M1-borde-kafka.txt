@@ -1,0 +1,19 @@
+H12.S2.M1 · borde Kafka de los hechos consultados — relevo g, 2026-12-03
+$ ./gradlew :servicios:notificaciones:spotlessApply :servicios:notificaciones:test --tests "*ConsumidorDeHechosConsultadosKafkaTest"  (exit 0)
+test ConsumidorDeHechosConsultadosKafkaTest tests 3 failures 0 errors 0 skipped 0
+  PASS limite: un campo de mas en el evento se ignora; desembolso de 0.00 se lee
+  PASS correcto: el ejemplo del pacto real de grupo_iniciado da grupo, cuposTotales y los participantes; sorteo y desembolso tal como los emiten CU-60 y CU-28
+  PASS rechaza mal formados: sin cabeceras, cuerpo que no es objeto, cupos vacios o distintos de cuposTotales, participante no uuid, monto negativo o con 3 decimales, moneda que no se opera
+
+$ python3 scripts/listar_topicos.py | grep -E "grupo_iniciado|sorteo_revelado|desembolso_acreditado"
+aportaya.entregas.desembolso_acreditado
+aportaya.grupos.grupo_iniciado
+aportaya.grupos.sorteo_revelado
+aportaya.entregas.desembolso_acreditado.DLT
+aportaya.grupos.grupo_iniciado.DLT
+aportaya.grupos.sorteo_revelado.DLT
+$ python3 scripts/test_listar_topicos.py | tail -3
+@KafkaListener: 25 · consumidos: 51 · DLT: 51 · total: 331
+FALLA · servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/consumo/ConsumidorDeAvisosDeAccesoKafka.java: @KafkaListener sin topico ni patron legible
+1 FALLAS
+(La FALLA es de ConsumidorDeAvisosDeAccesoKafka, PREEXISTENTE: el archivo no se toco en este relevo; se registra en REPORTE.)

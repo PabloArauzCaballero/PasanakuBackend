@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.inversiones.aplicacion.IndicadoresDeInversion;
 import bo.aportaya.inversiones.infraestructura.IndicadoresDeInversionRepositorio;
+import bo.aportaya.plataforma.dominio.Indicador;
 import bo.aportaya.plataforma.dominio.PeriodoDeTablero;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -16,7 +18,10 @@ class CUIndicadoresDeInversionTest extends BaseDeInversiones {
     private final IndicadoresDeInversionRepositorio repositorio = new IndicadoresDeInversionRepositorio();
 
     private IndicadoresDeInversionRepositorio.Suma invertidoAl(LocalDate dia) {
-        return tx.en(() -> datos.conContexto(sistema(), d -> repositorio.invertido(d, dia, "BOB")));
+        return tx.en(() -> datos.conContexto(sistema(), d -> repositorio.invertido(d, dia))).stream()
+                .filter(s -> s.moneda().equals("BOB"))
+                .findFirst()
+                .orElse(new IndicadoresDeInversionRepositorio.Suma("BOB", BigDecimal.ZERO, 0));
     }
 
     private LocalDate constitucion(UUID posicion) {
@@ -67,5 +72,28 @@ class CUIndicadoresDeInversionTest extends BaseDeInversiones {
 
         assertThat(c.get(0).indicador().codigo()).isEqualTo("SALDO_INVERTIDO");
         assertThat(c.get(0).indicador().valor()).isNull();
+    }
+
+    @Test
+    @DisplayName(
+            "Dadas posiciones abiertas en BOB y en USD · Cuando se calcula el tablero · Entonces SALDO_INVERTIDO no publica un numero en BOB que omite las USD")
+    void dosMonedasNoSePublicanComoUna() {
+        conSaldo("5000.00");
+        posicionConfirmada(PRODUCTO_DPF, "600.00");
+        UUID usd = posicionConfirmada(PRODUCTO_DPF, "700.00");
+        // Fixtura: ningun flujo real crea posiciones USD todavia (el aliado no informa la moneda del producto).
+        dslFixtura.execute("update inversiones.posicion_inversion set moneda = 'USD' where id = ?", usd);
+
+        var c = tx.en(() -> datos.conContexto(sistema(), d -> new IndicadoresDeInversion(repositorio)
+                .calcular(
+                        d,
+                        PeriodoDeTablero.de(
+                                String.valueOf(LocalDate.now().plusYears(50).getYear())))));
+
+        assertThat(c.get(0).indicador().codigo()).isEqualTo("SALDO_INVERTIDO");
+        assertThat(c.get(0).indicador().valor())
+                .as("con dos monedas no hay un saldo honesto en una sola: regla 91.1.2")
+                .isNull();
+        assertThat(c.get(0).indicador().motivo()).isEqualTo(Indicador.Motivo.NO_IMPLEMENTADO);
     }
 }

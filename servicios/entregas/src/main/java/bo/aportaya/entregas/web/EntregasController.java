@@ -2,14 +2,19 @@ package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
 import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega;
+import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
+import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
 import bo.aportaya.entregas.web.generado.EntregasApi;
 import bo.aportaya.entregas.web.generado.modelo.EjecutarEntregaRequest;
+import bo.aportaya.entregas.web.generado.modelo.EntradaAutorizacionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.EntradaFondeoDelPozo;
 import bo.aportaya.entregas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.entregas.web.generado.modelo.EntradaOferta;
 import bo.aportaya.entregas.web.generado.modelo.EntradaPuja;
 import bo.aportaya.entregas.web.generado.modelo.EntradaSubasta;
+import bo.aportaya.entregas.web.generado.modelo.MiCobro;
 import bo.aportaya.entregas.web.generado.modelo.OfertaParaPago;
+import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregas;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeOfertas;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeSubastas;
 import bo.aportaya.entregas.web.generado.modelo.SalidaAutorizacion;
@@ -20,14 +25,19 @@ import bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo;
 import bo.aportaya.entregas.web.generado.modelo.SalidaLiquidacion;
 import bo.aportaya.entregas.web.generado.modelo.SalidaOferta;
 import bo.aportaya.entregas.web.generado.modelo.SalidaPuja;
+import bo.aportaya.entregas.web.generado.modelo.VistaDeEntrega;
 import bo.aportaya.entregas.web.generado.modelo.VistaDeSubasta;
 import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,12 +55,70 @@ public class EntregasController implements EntregasApi {
 
     private final CU22LiquidarEntrega cu22;
     private final CU22EntregarPozoCompleto pozo;
+    private final ConsultarEntregas consultas;
+    private final ConsultarMiCobro miCobro;
     private final SesionDeLaPeticion sesion;
 
-    public EntregasController(CU22LiquidarEntrega cu22, CU22EntregarPozoCompleto pozo, SesionDeLaPeticion sesion) {
+    public EntregasController(
+            CU22LiquidarEntrega cu22,
+            CU22EntregarPozoCompleto pozo,
+            ConsultarEntregas consultas,
+            ConsultarMiCobro miCobro,
+            SesionDeLaPeticion sesion) {
+        this.miCobro = miCobro;
         this.cu22 = cu22;
         this.pozo = pozo;
+        this.consultas = consultas;
         this.sesion = sesion;
+    }
+
+    // EJEC10 · lecturas para decidir. Quien autoriza, quien emite y Auditoria: nadie mas (respuesta minima, 90.1.8).
+    @Override
+    @Permiso("ENTREGA_AUTORIZAR")
+    @PermisoAlternativo({"ENTREGA_EJECUTAR", "AUDITORIA_LEER"})
+    public ResponseEntity<VistaDeEntrega> consultarEntrega(UUID entregaId) {
+        Traza.marcarCasoDeUso("CU-22", entregaId.toString());
+        var permisos = sesion.permisos();
+        var v = consultas.ver(
+                entregaId,
+                permisos.contains("ENTREGA_AUTORIZAR"),
+                permisos.contains("ENTREGA_EJECUTAR"),
+                ip(),
+                sesion.actual());
+        return ResponseEntity.ok(MapeoDeEntregas.vista(v));
+    }
+
+    // B-34 · lo del beneficiario y nada mas: la persona sale del token y grupos confirma su participacion.
+    @Override
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<MiCobro> consultarMiCobro(UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-22", "mi-cobro");
+        return ResponseEntity.ok(MapeoDeEntregas.miCobro(miCobro.ver(grupoId, ip(), sesion.actual())));
+    }
+
+    /** Desde donde se lee: va al rastro de lectura (regla 90.2.7), nunca al log. */
+    private static String ip() {
+        return ((org.springframework.web.context.request.ServletRequestAttributes)
+                        org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
+                .getRequest()
+                .getRemoteAddr();
+    }
+
+    @Override
+    @Permiso("ENTREGA_AUTORIZAR")
+    @PermisoAlternativo({"ENTREGA_EJECUTAR", "AUDITORIA_LEER"})
+    public ResponseEntity<PaginaDeEntregas> listarEntregas(
+            String bandeja, List<String> estados, Integer limite, LocalDate despuesDeFecha, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-22", "bandeja");
+        var pagina = consultas.listar(
+                Optional.ofNullable(bandeja),
+                estados,
+                Optional.ofNullable(despuesDeFecha),
+                Optional.ofNullable(despuesDeId),
+                limite == null ? 25 : limite,
+                ip(),
+                sesion.actual());
+        return ResponseEntity.ok(MapeoDeEntregas.pagina(pagina));
     }
 
     /**
@@ -69,10 +137,16 @@ public class EntregasController implements EntregasApi {
 
     @Override
     @Permiso("ENTREGA_AUTORIZAR")
-    public ResponseEntity<SalidaAutorizacion> autorizarEntrega(UUID entregaId) {
+    public ResponseEntity<SalidaAutorizacion> autorizarEntrega(
+            UUID entregaId,
+            // Repetido aca a proposito: Spring decide si el cuerpo es obligatorio mirando el metodo del CONTROLADOR,
+            // no la interfaz generada. Sin esto, un POST sin cuerpo ni Content-Type (clientes 2.2.0) recibe 415 y el
+            // cambio dejaria de ser compatible.
+            @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaAutorizacionEntrega cuerpo) {
         Traza.marcarCasoDeUso("CU-22", entregaId.toString());
 
-        var salida = cu22.autorizar(entregaId, sesion.actual());
+        // B-20: la evidencia step-up la valida y la consume el caso de uso, en su transaccion (ExigenciaDeStepUp).
+        var salida = cu22.autorizar(entregaId, cuerpo == null ? null : cuerpo.getEvidenciaMfa(), sesion.actual());
 
         var respuesta = new SalidaAutorizacion();
         respuesta.setEntregaId(salida.entregaId());
@@ -125,6 +199,15 @@ public class EntregasController implements EntregasApi {
         respuesta.setEsNuevo(salida.esNuevo());
         return ResponseEntity.status(salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK)
                 .body(respuesta);
+    }
+
+    /** R4-17 · el refondeo es una escritura explicita, con su permiso; la lectura del fondeo es consultarEntrega. */
+    @Override
+    @Permiso("ENTREGA_EJECUTAR")
+    public ResponseEntity<SalidaFondeoDelPozo> refondearPozo(UUID entregaId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-22", entregaId.toString());
+        var salida = pozo.refondear(entregaId, idempotencyKey.toString(), sesion.actual());
+        return ResponseEntity.ok(MapeoDeEntregas.refondeo(salida));
     }
 
     // --- Cesion de turno retirada (D-L2-1, DECISIONES tanda 7: «subasta y cesion de turno: se elimina») ---

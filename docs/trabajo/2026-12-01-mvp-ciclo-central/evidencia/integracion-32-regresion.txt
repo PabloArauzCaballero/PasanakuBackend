@@ -1,0 +1,72 @@
+Integración 32 · regresión de los proyectos tocados @ e117ad31f · PostgreSQL 16 127.0.0.1:5433 (base pasanaku), dockerd, TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:cumplimiento:check :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest :servicios:cumplimiento:contractTest :servicios:cumplimiento:sagaTest :servicios:cumplimiento:jacocoTestCoverageVerification :servicios:cumplimiento:spotlessCheck :servicios:cumplimiento:testBarrido :servicios:tarifas:check :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest :servicios:tarifas:contractTest :servicios:tarifas:sagaTest :servicios:tarifas:jacocoTestCoverageVerification :servicios:tarifas:spotlessCheck :servicios:tarifas:testBarrido :servicios:inversiones:check :servicios:inversiones:test :servicios:inversiones:webTest :servicios:inversiones:integrationTest :servicios:inversiones:contractTest :servicios:inversiones:sagaTest :servicios:inversiones:jacocoTestCoverageVerification :servicios:inversiones:spotlessCheck :servicios:inversiones:testBarrido :servicios:organizador:check :servicios:organizador:test :servicios:organizador:webTest :servicios:organizador:integrationTest :servicios:organizador:contractTest :servicios:organizador:sagaTest :servicios:organizador:jacocoTestCoverageVerification :servicios:organizador:spotlessCheck :servicios:organizador:testBarrido :servicios:garantia:check :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest :servicios:garantia:contractTest :servicios:garantia:sagaTest :servicios:garantia:jacocoTestCoverageVerification :servicios:garantia:spotlessCheck :servicios:garantia:testBarrido :servicios:nucleo-financiero:check :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :servicios:nucleo-financiero:sagaTest :servicios:nucleo-financiero:jacocoTestCoverageVerification :servicios:nucleo-financiero:spotlessCheck :servicios:nucleo-financiero:testBarrido :servicios:auditoria:check :servicios:auditoria:test :servicios:auditoria:webTest :servicios:auditoria:integrationTest :servicios:auditoria:contractTest :servicios:auditoria:sagaTest :servicios:auditoria:jacocoTestCoverageVerification :servicios:auditoria:spotlessCheck :servicios:auditoria:testBarrido :servicios:grupos:check :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest :servicios:grupos:contractTest :servicios:grupos:sagaTest :servicios:grupos:jacocoTestCoverageVerification :servicios:grupos:spotlessCheck :servicios:grupos:testBarrido
+CU11ServidorRealTest > Dado un envío que se corta antes de llegar al proveedor real · Cuando se despacha la orden y se vuelve a intentar · Entonces la primera vez no hay operación en el proveedor y el dinero sigue retenido · Y el siguiente intento la crea una sola vez y el libro paga una vez FAILED
+549 tests completed, 1 failed
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+BUILD FAILED in 10m 46s
+159 actionable tasks: 159 executed
+rc=1
+Resultados JUnit (build/test-results):
+cumplimiento integrationTest: clases=64 tests=366 skipped=0 failures=0 errors=0
+cumplimiento test: clases=3 tests=16 skipped=0 failures=0 errors=0
+cumplimiento testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+cumplimiento webTest: clases=12 tests=99 skipped=0 failures=0 errors=0
+tarifas integrationTest: clases=30 tests=158 skipped=0 failures=0 errors=0
+tarifas test: clases=4 tests=23 skipped=0 failures=0 errors=0
+tarifas testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+tarifas webTest: clases=12 tests=66 skipped=0 failures=0 errors=0
+inversiones contractTest: clases=5 tests=23 skipped=0 failures=0 errors=0
+inversiones integrationTest: clases=23 tests=157 skipped=0 failures=0 errors=0
+inversiones sagaTest: clases=2 tests=8 skipped=0 failures=0 errors=0
+inversiones test: clases=4 tests=36 skipped=0 failures=0 errors=0
+inversiones testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+inversiones webTest: clases=5 tests=38 skipped=0 failures=0 errors=0
+organizador integrationTest: clases=20 tests=125 skipped=0 failures=0 errors=0
+organizador test: clases=2 tests=15 skipped=0 failures=0 errors=0
+organizador testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+organizador webTest: clases=10 tests=51 skipped=0 failures=0 errors=0
+garantia contractTest: clases=1 tests=6 skipped=0 failures=0 errors=0
+garantia integrationTest: clases=21 tests=122 skipped=0 failures=0 errors=0
+garantia test: clases=8 tests=54 skipped=0 failures=0 errors=0
+garantia testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+garantia webTest: clases=12 tests=58 skipped=0 failures=0 errors=0
+nucleo-financiero contractTest: clases=2 tests=12 skipped=0 failures=0 errors=0
+nucleo-financiero integrationTest: clases=101 tests=549 skipped=0 failures=1 errors=0
+  FALLA: bo.aportaya.nucleofinanciero.CU11ServidorRealTest.Dado un envío que se corta antes de llegar al proveedor real · Cuando se despacha la orden y se vuelve a intentar · Entonces la primera vez no hay operación en el proveedor y el dinero sigue retenido · Y el siguiente intento la crea una sola vez y el libro paga una vez
+nucleo-financiero test: clases=25 tests=112 skipped=0 failures=0 errors=0
+nucleo-financiero testBarrido: clases=2 tests=4 skipped=0 failures=0 errors=0
+nucleo-financiero webTest: clases=20 tests=120 skipped=0 failures=0 errors=0
+auditoria integrationTest: clases=17 tests=81 skipped=0 failures=0 errors=0
+auditoria test: clases=14 tests=66 skipped=0 failures=0 errors=0
+auditoria testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+auditoria webTest: clases=15 tests=82 skipped=0 failures=0 errors=0
+grupos contractTest: clases=2 tests=10 skipped=0 failures=0 errors=0
+grupos integrationTest: clases=60 tests=366 skipped=0 failures=0 errors=0
+grupos test: clases=24 tests=141 skipped=0 failures=0 errors=0
+grupos testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+grupos webTest: clases=31 tests=180 skipped=0 failures=0 errors=0
+
+=== Clasificación del único rojo: nucleo-financiero CU11ServidorRealTest.corteAntesDeLlegar (el mismo intermitente que INTEG-T2c vio en su intento de la integración 27; EJEC-7 no toca ni el test ni ProveedorPythonLocal ni RetirosConProveedor)
+    java.io.IOException: HTTP/1.1 header parser received no bytes
+        at bo.aportaya.nucleofinanciero.ProveedorPythonLocal.control(ProveedorPythonLocal.java:101)
+        at bo.aportaya.nucleofinanciero.ProveedorPythonLocal.resolver(ProveedorPythonLocal.java:115)
+        at bo.aportaya.nucleofinanciero.CU11ServidorRealTest.corteAntesDeLlegar(CU11ServidorRealTest.java:121)
+Reproducción en el mismo árbol e117ad31f:
+$ ×6 ./gradlew :servicios:nucleo-financiero:integrationTest --rerun-tasks --tests bo.aportaya.nucleofinanciero.CU11ServidorRealTest
+CU11ServidorRealTest aislado corrida 1 rc=0 tests="5" skipped="0" failures="0" errors="0"
+CU11ServidorRealTest aislado corrida 2 rc=0 tests="5" skipped="0" failures="0" errors="0"
+CU11ServidorRealTest aislado corrida 3 rc=0 tests="5" skipped="0" failures="0" errors="0"
+CU11ServidorRealTest aislado corrida 4 rc=0 tests="5" skipped="0" failures="0" errors="0"
+CU11ServidorRealTest aislado corrida 5 rc=0 tests="5" skipped="0" failures="0" errors="0"
+CU11ServidorRealTest aislado corrida 6 rc=0 tests="5" skipped="0" failures="0" errors="0"
+$ ./gradlew --continue --rerun-tasks :servicios:nucleo-financiero:{check,test,webTest,integrationTest,contractTest,sagaTest,jacocoTestCoverageVerification,spotlessCheck,testBarrido}
+BUILD SUCCESSFUL in 4m 32s
+44 actionable tasks: 44 executed
+nucleo-financiero contractTest tests 12 fallos 0
+nucleo-financiero integrationTest tests 549 fallos 0
+nucleo-financiero test tests 112 fallos 0
+nucleo-financiero testBarrido tests 4 fallos 0
+nucleo-financiero webTest tests 120 fallos 0
+Veredicto: intermitente PREEXISTENTE no reproducible (0/6 aislado, 0/1 en nucleo-financiero completo con cobertura). Clase probable: TEST_BUG del arnés (o ENVIRONMENT), no del producto: la excepción sale de ProveedorPythonLocal.control (canal de control del test), no del flujo de retiro.
+Hipótesis de causa: el HttpClient compartido del arnés reutiliza una conexión keep-alive que el servidor Python cerró al simular el corte (PERDER_ANTES); la siguiente llamada de control (/control/resolver) va por esa conexión muerta y recibe 'HTTP/1.1 header parser received no bytes'.
+Dueño: EJEC-10 / núcleo (CU-11, arnés ProveedorPythonLocal). Registrado como microtarea en el PLAN. Sin reintentos ni timeouts.

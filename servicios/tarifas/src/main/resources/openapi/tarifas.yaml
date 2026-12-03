@@ -51,6 +51,10 @@
 #   AP-CU35-03  NO_CUADRA_CONTRA_MAYOR · difiere del saldo de la cuenta de ingresos
 #   AP-CU35-04  PERIODO_YA_CERRADO     · devuelve el existente; no es un error
 #   AP-CU35-05  PERIODO_MAL_FORMADO    · no esta en el CU: lo exige el formato AAAA-MM
+#   AP-CU35-06  MONEDAS_MEZCLADAS      · el pedido llega SIN `moneda` y el mes trae devengos,
+#                                        cobros o costos en mas de una: se liquida una por
+#                                        moneda (P-27, 1.2.0), pidiendo cada una. No se
+#                                        suman monedas (regla 91.1.2) ni se escribe nada
 #
 # CU-36 · Segmentar comercialmente y aplicar precio diferenciado
 #   AP-CU36-01  CRITERIO_INVALIDO      · el JSON no compila a expresion evaluable
@@ -61,10 +65,26 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 1.0.0
+  version: 1.2.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.1.0 (2026-12-02) · EJEC-7b (B-10, regla 91.1.2): `moneda` al lado de los importes que viajaban sin ella
+    (ADITIVO: no se quita ni renombra nada). `SimulacionDeTarifario.moneda` (requerida) es la `monedaBase` del
+    tarifario simulado. `SalidaLiquidacion.moneda` (requerida, null si el mes no tuvo movimientos o la
+    liquidacion es anterior) es la unica moneda del mes; un mes con mas de una es 422 AP-CU35-06.
+    `EntradaPublicacion.moneda` y `EntradaLiquidacion.moneda` son OPCIONALES: si llegan y contradicen la moneda
+    del tarifario base o la del consolidado del mes, 400 AP-VAL-01 con el error en el campo `moneda`.
+    No se supone BOB.
+
+
+    1.2.0 (2026-12-02) · EJEC-7c, decision P-27 de Pablo: un mes con dos monedas se liquida POR SEPARADO, una
+    liquidacion por moneda y sin tipo de cambio. `EntradaLiquidacion.moneda` (sigue OPCIONAL) es ademas la moneda de la
+    liquidacion que se cierra: los totales salen solo de esa moneda y el cuadre es contra el saldo del mayor en esa
+    moneda. Idempotente por (periodo, moneda). 422 AP-CU35-06 queda solo para el pedido sin `moneda` en un mes con
+    varias. Sin campos nuevos ni quitados: cambio compatible (lo que antes era siempre 422 ahora cierra con `moneda`).
 
 servers:
   - url: /api/v1
@@ -224,8 +244,9 @@ paths:
       description: >-
         Cada version con su estado, vigencia, dias de preaviso, el expediente del cambio que la
         publico y la ultima simulacion de impacto. Sin filtro trae todos los estados. Cursor
-        (vigenteDesde, id) descendente. El delta de la simulacion viaja SIN moneda porque
-        simulacion_tarifa no la modela. Exige TARIFARIO_PUBLICAR o AUDITORIA_LEER.
+        (vigenteDesde, id) descendente. El delta de la simulacion viaja con `moneda` (desde 1.1.0):
+        simulacion_tarifa no la modela, y es la monedaBase del tarifario simulado. Exige
+        TARIFARIO_PUBLICAR o AUDITORIA_LEER.
       parameters:
         - { name: codigo, in: query, required: false, schema: { type: string, maxLength: 30 } }
         - name: estados
@@ -276,6 +297,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaPublicacion' }
+        '400':
+          description: >-
+            El cuerpo no cumple el contrato, o (desde 1.1.0) `moneda` llega y no es la `monedaBase` del tarifario
+            base: `AP-VAL-01` con el error en el campo `moneda` (sobre de validacion de plataforma, no `Error`:
+            su `codigo` no es de un CU). No se publica nada.
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /tarifas/tarifarios/{tarifarioId}/vigencia:
@@ -327,7 +353,15 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaLiquidacion' }
+        '400':
+          description: >-
+            El cuerpo no cumple el contrato, o (desde 1.1.0) `moneda` llega y no esta entre las monedas del mes con
+            movimientos: `AP-VAL-01` con el error en el campo `moneda` (sobre de validacion de plataforma, no
+            `Error`). No se cierra nada.
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU35-01 DIAS_SIN_CERRAR · AP-CU35-02 EXCEPCIONES_ABIERTAS · AP-CU35-03 NO_CUADRA_CONTRA_MAYOR ·
+        # AP-CU35-06 MONEDAS_MEZCLADAS: pedido sin `moneda` en un mes con importes en mas de una (desde 1.2.0,
+        # P-27: se cierra una liquidacion por moneda); no se suman ni se escribe nada.
 
   /tarifas/costos-de-proveedor:
     get:
@@ -746,7 +780,13 @@ components:
         hashDocumento:  { type: string, minLength: 64, maxLength: 64 }
         canalAviso:     { type: string, maxLength: 30 }
         permiteRescisionSinCosto: { type: boolean, default: false }
-        deltaIngresoEstimado: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        deltaIngresoEstimado: { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda del tarifario base.' }
+        moneda:
+          type: string
+          enum: [BOB, USD]
+          description: >-
+            OPCIONAL (desde 1.1.0). ISO-4217 de `deltaIngresoEstimado`. Si llega, tiene que ser la `monedaBase`
+            del tarifario base; si no, 400 AP-VAL-01 en el campo `moneda`. Ausente, rige la del tarifario base.
         usuariosImpactados:   { type: integer, minimum: 0 }
     SalidaPublicacion:
       type: object
@@ -772,16 +812,30 @@ components:
           type: integer
           minimum: 0
           description: de aportes; idem
-        saldoDeLaCuentaDeIngresos: { type: string, pattern: '^-?\d+\.\d{2}$' }
+        saldoDeLaCuentaDeIngresos: { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda de la liquidacion que se cierra (`moneda`, o la unica del mes).' }
+        moneda:
+          type: string
+          enum: [BOB, USD]
+          description: >-
+            OPCIONAL (desde 1.1.0). ISO-4217 de `saldoDeLaCuentaDeIngresos` y (desde 1.2.0, P-27) de la liquidacion
+            que se cierra: los totales y el cuadre son solo de esa moneda. Necesaria si el mes tiene mas de una
+            (si falta, 422 AP-CU35-06). Si el mes tiene movimientos y no es una de sus monedas, 400 AP-VAL-01 en el
+            campo `moneda`.
     SalidaLiquidacion:
       type: object
       additionalProperties: false
-      required: [liquidacionId, periodo, totalCobrado, ingresoNeto, cuadraContraMayor, yaExistia]
+      required: [liquidacionId, periodo, totalCobrado, ingresoNeto, moneda, cuadraContraMayor, yaExistia]
       properties:
         liquidacionId: { type: string, format: uuid }
         periodo:       { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
-        totalCobrado:  { type: string, pattern: '^-?\d+\.\d{2}$' }
-        ingresoNeto:   { type: string, pattern: '^-?\d+\.\d{2}$' }
+        totalCobrado:  { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda de `moneda`.' }
+        ingresoNeto:   { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda de `moneda`.' }
+        moneda:
+          type: [string, 'null']
+          enum: [BOB, USD, null]
+          description: >-
+            ISO-4217 de los importes (desde 1.1.0): la moneda de esta liquidacion (desde 1.2.0, una por moneda del
+            mes). null solo si el mes no tuvo movimientos o la liquidacion se cerro antes de 1.1.0.
         cuadraContraMayor: { type: boolean }
         yaExistia:         { type: boolean }
     EntradaSegmento:
@@ -875,11 +929,17 @@ components:
     SimulacionDeTarifario:
       type: object
       additionalProperties: false
-      required: [deltaIngresoEstimado, usuariosImpactados, ejecutadaEn]
+      required: [deltaIngresoEstimado, moneda, usuariosImpactados, ejecutadaEn]
       properties:
         deltaIngresoEstimado:
           type: string
-          pattern: '^-?\d+\.\d{2}$'     # CADENA y SIN moneda: simulacion_tarifa no la modela
+          pattern: '^-?\d+\.\d{2}$'     # CADENA, en la moneda de `moneda`
+        moneda:
+          type: string
+          enum: [BOB, USD]
+          description: >-
+            ISO-4217 del delta (desde 1.1.0). simulacion_tarifa no tiene moneda: es la `monedaBase` del tarifario
+            simulado (FK tarifario_id), no un supuesto.
         usuariosImpactados: { type: integer }
         ejecutadaEn: { type: string, format: date-time }
     ParametroFinanciero:

@@ -1,8 +1,18 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../dominio/capturas_del_expediente.dart';
+
+/// La imagen de una captura: archivo en el teléfono, URL `blob:` en la web
+/// (`Image.file` no existe en la web y dejaba el hueco vacío).
+ImageProvider proveedorDeCaptura(String ruta, {int? cacheWidth}) =>
+    ResizeImage.resizeIfNeeded(
+      cacheWidth,
+      null,
+      kIsWeb ? NetworkImage(ruta) : FileImage(File(ruta)) as ImageProvider,
+    );
 
 String etiquetaHeroDeCaptura(Captura captura) => 'captura:${captura.ruta}';
 
@@ -20,12 +30,14 @@ Widget imagenDeCaptura(
   double? height,
 }) {
   final t = Theme.of(context);
-  return Image.file(
-    File(captura.ruta),
+  return Image(
+    image: proveedorDeCaptura(
+      captura.ruta,
+      cacheWidth: anchoDeCacheDeCaptura(context),
+    ),
     fit: fit,
     width: width,
     height: height,
-    cacheWidth: anchoDeCacheDeCaptura(context),
     gaplessPlayback: true,
     errorBuilder: (context, error, stack) => ColoredBox(
       key: const ValueKey('hueco-de-captura'),

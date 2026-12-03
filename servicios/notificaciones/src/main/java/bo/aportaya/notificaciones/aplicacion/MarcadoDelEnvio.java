@@ -2,6 +2,7 @@ package bo.aportaya.notificaciones.aplicacion;
 
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.AdaptadorMensajeria;
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.Detalle;
+import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.RespaldoAlResolver;
 import bo.aportaya.notificaciones.dominio.EsperaDeReintento;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio;
 import bo.aportaya.notificaciones.infraestructura.EnvioRepositorio.EnCola;
@@ -17,7 +18,8 @@ import org.jooq.DSLContext;
 
 /**
  * CU-83, paso 3: marcar el resultado de UN envio, dentro de la transaccion de ese envio que abre
- * {@link CU83DespacharLote}. Pieza del caso de uso, no un bean: no abre transacciones propias.
+ * {@link CU83DespacharLote}: enviado, reprogramado o a la cola muerta, con su evento de outbox y la resolucion del
+ * respaldo de canales (R12-15). Pieza del caso de uso, no un bean: no abre transacciones propias.
  */
 final class MarcadoDelEnvio {
 
@@ -25,12 +27,19 @@ final class MarcadoDelEnvio {
     private final ProveedorRepositorio proveedores;
     private final Outbox outbox;
     private final Duration techoDeEspera;
+    private final RespaldoAlResolver respaldo;
 
-    MarcadoDelEnvio(EnvioRepositorio envios, ProveedorRepositorio proveedores, Outbox outbox, Duration techoDeEspera) {
+    MarcadoDelEnvio(
+            EnvioRepositorio envios,
+            ProveedorRepositorio proveedores,
+            Outbox outbox,
+            Duration techoDeEspera,
+            RespaldoAlResolver respaldo) {
         this.envios = envios;
         this.proveedores = proveedores;
         this.outbox = outbox;
         this.techoDeEspera = techoDeEspera;
+        this.respaldo = respaldo;
     }
 
     Detalle marcar(
@@ -54,6 +63,7 @@ final class MarcadoDelEnvio {
                             item.envioId(),
                             Map.of("proveedor", proveedor, "canal", item.canal().name()),
                             UUID.fromString(ctx.traza().id())));
+            respaldo.entregado(dsl, item, ctx);
             return new Detalle(item.envioId(), proveedor, "ENVIADO", intento);
         }
 
@@ -85,6 +95,7 @@ final class MarcadoDelEnvio {
                         item.envioId(),
                         Map.of("motivo", motivo),
                         UUID.fromString(ctx.traza().id())));
+        respaldo.fallido(dsl, item, ctx);
         return new Detalle(item.envioId(), proveedor, "COLA_MUERTA", intentos);
     }
 }

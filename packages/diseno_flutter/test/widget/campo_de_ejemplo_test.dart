@@ -27,8 +27,10 @@ void main() {
     );
 
     final textField = tester.widget<TextField>(find.byType(TextField));
-    expect(textField.decoration!.hintText, 'Ej.: María');
-    expect(textField.decoration!.hintStyle!.color, Tokens.claro.textoDeEjemplo);
+    // El ejemplo va como `hint` sin semántica (no es el nombre del campo, UX-M-06).
+    final ejemplo = _ejemploDe(textField.decoration!);
+    expect(ejemplo.data, 'Ej.: María');
+    expect(ejemplo.style!.color, Tokens.claro.textoDeEjemplo);
     expect(find.text('Ej.: María'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), 'María');
@@ -94,6 +96,12 @@ void main() {
       find.byType(InputDecorator),
     );
     expect(decoraciones, isNotEmpty);
-    expect(decoraciones.every((d) => d.decoration.hintText == ''), isTrue);
+    expect(
+      decoraciones.every((d) => _ejemploDe(d.decoration).data == ''),
+      isTrue,
+    );
   });
 }
+
+Text _ejemploDe(InputDecoration d) =>
+    (d.hint! as ExcludeSemantics).child! as Text;

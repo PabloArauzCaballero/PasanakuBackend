@@ -1,0 +1,47 @@
+import 'mi_cobro.dart';
+
+/// Tipos de cuenta que acepta `EntradaRegistroCuenta.tipoCuenta` (entregas.yaml).
+enum TipoDeCuenta { ahorro, corriente, billetera }
+
+/// Lo que la persona escribe para registrar su cuenta destino (CU-18). El número entra en
+/// claro SOLO para viajar al servidor, que lo cifra, lo enmascara y lo hashea (SEG-007);
+/// la app no lo guarda ni lo loguea.
+class DatosDeCuenta {
+  const DatosDeCuenta({
+    required this.tipo,
+    required this.entidadFinanciera,
+    required this.numeroCuenta,
+    required this.titularNombre,
+    required this.titularDocumento,
+    required this.moneda,
+  });
+  final TipoDeCuenta tipo;
+  final String entidadFinanciera;
+  final String numeroCuenta;
+  final String titularNombre;
+  final String titularDocumento;
+
+  /// `BOB` o `USD`, las dos del contrato.
+  final String moneda;
+}
+
+/// Cuánto le falta a la cuenta para poder recibir (`consultarDisponibilidad`).
+class DisponibilidadDeCuenta {
+  const DisponibilidadDeCuenta({
+    required this.disponible,
+    required this.restanteSegundos,
+    required this.motivo,
+  });
+  final bool disponible;
+  final int restanteSegundos;
+  final String motivo;
+}
+
+/// El puerto de «Cobrar mi turno», todo sobre `entregas.yaml` 2.4.0: la lectura
+/// `consultarMiCobro`, el alta de la cuenta y su disponibilidad. La verificación de la cuenta
+/// NO está acá: la hace AportaYa con el banco, nunca la persona desde la app (R3-04).
+abstract interface class PuertoDelCobro {
+  Future<MiCobro> miCobro(String grupoId);
+  Future<CuentaDestino> registrarCuenta(DatosDeCuenta datos);
+  Future<DisponibilidadDeCuenta> disponibilidad(String cuentaId);
+}

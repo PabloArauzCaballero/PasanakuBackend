@@ -1,0 +1,70 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [3.714 seconds] - 2026-12-03T05:42:27.222Z
+
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+
+ RUN  v4.1.11 /home/user/ej18c/apps/backoffice
+
+ ×  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > producción (404): la ruta lleva a «no encontrado», sin rótulo de prueba 48ms
+   → Expected one matching request for criteria "Match URL: http://gw/api/v1/qr/simulador/grupos/c9900000-0000-4000-8000-000000000002/pagos", found none.
+ ×  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > producción sin grupo en la URL: sondea con el UUID nulo y también lleva a «no encontrado» 8ms
+   → Expected one matching request for criteria "Match URL: http://gw/api/v1/qr/simulador/grupos/00000000-0000-0000-0000-000000000000/pagos", found none.
+ ×  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > TEST (200): la ruta monta la pantalla del simulador 10ms
+   → Expected one matching request for criteria "Match URL: http://gw/api/v1/qr/simulador/grupos/c9900000-0000-4000-8000-000000000002/pagos", found none.
+ ✓  backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > sin ADMIN_PLATAFORMA: al tablero, sin preguntar al simulador 15ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL   backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > producción (404): la ruta lleva a «no encontrado», sin rótulo de prueba
+Error: Expected one matching request for criteria "Match URL: http://gw/api/v1/qr/simulador/grupos/c9900000-0000-4000-8000-000000000002/pagos", found none.
+ ❯ HttpClientTestingBackend.expectOne ../../../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ navegar src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts:44:12
+     42|     if (sonda) {
+     43|       await new Promise((r) => setTimeout(r))
+     44|       http.expectOne(sonda.url).flush(sonda.cuerpo, { status: sonda.es…
+       |            ^
+     45|     }
+     46|     await ida
+ ❯ src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts:53:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL   backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > producción sin grupo en la URL: sondea con el UUID nulo y también lleva a «no encontrado»
+Error: Expected one matching request for criteria "Match URL: http://gw/api/v1/qr/simulador/grupos/00000000-0000-0000-0000-000000000000/pagos", found none.
+ ❯ HttpClientTestingBackend.expectOne ../../../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ navegar src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts:44:12
+     42|     if (sonda) {
+     43|       await new Promise((r) => setTimeout(r))
+     44|       http.expectOne(sonda.url).flush(sonda.cuerpo, { status: sonda.es…
+       |            ^
+     45|     }
+     46|     await ida
+ ❯ src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts:62:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL   backoffice  src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts > R18-01 · ruta directa al simulador · [UI contra HTTP simulado] > TEST (200): la ruta monta la pantalla del simulador
+Error: Expected one matching request for criteria "Match URL: http://gw/api/v1/qr/simulador/grupos/c9900000-0000-4000-8000-000000000002/pagos", found none.
+ ❯ HttpClientTestingBackend.expectOne ../../../darwin_arm64-fastbuild-ST-fdfa778d11ba/bin/packages/common/http/testing/src/backend.ts:112:12
+ ❯ navegar src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts:44:12
+     42|     if (sonda) {
+     43|       await new Promise((r) => setTimeout(r))
+     44|       http.expectOne(sonda.url).flush(sonda.cuerpo, { status: sonda.es…
+       |            ^
+     45|     }
+     46|     await ida
+ ❯ src/app/rutas/operacion/pagos-simulados/ruta-del-simulador.spec.ts:68:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 1 passed (4)
+   Start at  05:42:27
+   Duration  900ms (transform 160ms, setup 222ms, import 116ms, tests 83ms, environment 358ms)
+
+EXIT=1

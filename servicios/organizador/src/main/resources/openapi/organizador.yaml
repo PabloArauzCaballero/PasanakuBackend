@@ -64,10 +64,29 @@
 openapi: 3.1.0
 info:
   title: organizador
-  version: 1.0.0
+  version: 1.2.0
   description: >-
     Servicio organizador. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.1.0 (2026-12-02) · EJEC-7b (B-10, regla 91.1.2): `moneda` al lado de los limites de monto que
+    viajaban sin ella (ADITIVO: no se quita ni renombra nada). `Habilitacion.moneda` (requerida y
+    nullable) es la moneda de `limiteDeMonto`: null mientras ninguna evaluacion la haya declarado, porque
+    el limite inicial del aprendiz es un parametro sin moneda con procedencia (DECISION_REQUIRED).
+    `EntradaEvaluacion.moneda` es OPCIONAL: si llega, es la moneda de `limiteDeMontoDelNivel` y se guarda
+    con el limite cuando la evaluacion lo aplica; si contradice la moneda ya guardada del organizador,
+    400 AP-VAL-01 con el error en el campo `moneda` y no se escribe nada. Ausente, nada cambia. No se
+    supone BOB.
+
+
+    1.2.0 (2026-12-02) · EJEC-7 (R7-19, regla 91.1.2): un limite sin moneda ya NO hereda la moneda guardada.
+    `EntradaEvaluacion.moneda` sigue OPCIONAL en el esquema (convivencia con los clientes 1.0.0/1.1.0 que no
+    la mandan), pero solo se acepta ausente si el organizador tampoco tiene moneda guardada (limite inicial
+    del aprendiz, DECISION_REQUIRED): el limite queda con moneda null, nunca supuesta. Si el organizador ya
+    tiene moneda y la entrada no la trae, 400 AP-VAL-01 con el error en el campo `moneda` y no se escribe
+    nada (ni evaluacion, ni nivel, ni limite). Sin codigos nuevos. Los clientes que evaluan a un
+    organizador con moneda declarada deben mandar `moneda`.
 
 servers:
   - url: /api/v1
@@ -439,6 +458,13 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaEvaluacion' }
+        '400':
+          description: >-
+            El cuerpo no cumple el contrato, o (desde 1.1.0) `moneda` llega y no es la moneda ya guardada
+            del limite del organizador, o (desde 1.2.0) `moneda` falta y el organizador ya tiene una
+            guardada: `AP-VAL-01` con el error en el campo `moneda` (sobre de validacion
+            de plataforma, no `Error`: su `codigo` no es de un CU). No se registra la evaluacion ni se
+            cambia el nivel.
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /organizadores/{organizadorId}/sanciones:
@@ -689,12 +715,19 @@ components:
     Habilitacion:
       type: object
       additionalProperties: false
-      required: [habilitado, nivel, limiteDeGrupos, limiteDeMonto, gruposActivos]
+      required: [habilitado, nivel, limiteDeGrupos, limiteDeMonto, moneda, gruposActivos]
       properties:
         habilitado:     { type: boolean }
         nivel:          { type: string }
         limiteDeGrupos: { type: integer }
-        limiteDeMonto:  { type: string, pattern: '^-?\d+\.\d{2}$' }
+        limiteDeMonto:  { type: string, pattern: '^-?\d+\.\d{2}$', description: 'En la moneda de `moneda`.' }
+        moneda:
+          type: [string, 'null']
+          enum: [BOB, USD, null]
+          description: >-
+            ISO-4217 de `limiteDeMonto` (desde 1.1.0). null mientras ninguna evaluacion (CU-92) la haya
+            declarado junto al limite del nivel: el limite inicial del aprendiz no tiene moneda con
+            procedencia y no se supone ninguna. Tambien null para un organizador inexistente.
         gruposActivos:  { type: integer }
     Faltante:
       type: object
@@ -896,6 +929,15 @@ components:
         coberturasConsumidas:  { type: integer, minimum: 0 }
         limiteDeGruposDelNivel: { type: integer, minimum: 1 }
         limiteDeMontoDelNivel:  { type: string, pattern: '^\d+\.\d{2}$' }
+        moneda:
+          type: string
+          enum: [BOB, USD]
+          description: >-
+            OPCIONAL (desde 1.1.0). ISO-4217 de `limiteDeMontoDelNivel`. Si llega, se guarda con el limite
+            cuando la evaluacion lo aplica; si el organizador ya tiene otra moneda guardada, 400 AP-VAL-01
+            en el campo `moneda` y no se escribe nada. Ausente (desde 1.2.0): solo se acepta si el
+            organizador no tiene moneda guardada, y el limite queda sin moneda; si ya tiene una, 400
+            AP-VAL-01 en el campo `moneda` y no se escribe nada. El limite nunca hereda una moneda.
     SalidaEvaluacion:
       type: object
       additionalProperties: false

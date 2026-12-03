@@ -1334,10 +1334,10 @@
             }
           ]
         },
-        "description": "## Evaluar el desempeno de un periodo\n\nUna evaluacion por organizador y periodo (R-ORG-04). El puntaje sale de metricas con su peso, y las metricas se guardan: si alguien va a perder su habilitacion por un numero, ese numero tiene que poder abrirse. El descenso se aplica; el ascenso queda SUGERIDO.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `evaluarDesempeno` |\n| **Ruta** | `POST /api/v1/organizadores/{organizadorId}/evaluaciones` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Evaluar el desempeno de un periodo\n\nUna evaluacion por organizador y periodo (R-ORG-04). El puntaje sale de metricas con su peso, y las metricas se guardan: si alguien va a perder su habilitacion por un numero, ese numero tiene que poder abrirse. El descenso se aplica; el ascenso queda SUGERIDO.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `evaluarDesempeno` |\n| **Ruta** | `POST /api/v1/organizadores/{organizadorId}/evaluaciones` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `200`, `400`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"periodo\": \"periodo-de-prueba\",\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"meta\": \"-1.1\",\n      \"peso\": \"1.1\",\n      \"mayorEsMejor\": true\n    }\n  ],\n  \"morosidad\": \"1.11\",\n  \"tasaFinalizacion\": \"1.11\",\n  \"satisfaccion\": \"1.11\",\n  \"tiempoRespuestaHoras\": \"1.11\",\n  \"incidenciasAbiertas\": 0,\n  \"coberturasConsumidas\": 0,\n  \"limiteDeGruposDelNivel\": 1,\n  \"limiteDeMontoDelNivel\": \"1.11\"\n}",
+          "raw": "{\n  \"periodo\": \"periodo-de-prueba\",\n  \"metricas\": [\n    {\n      \"codigo\": \"codigo-de-prueba\",\n      \"valor\": \"-1.1\",\n      \"meta\": \"-1.1\",\n      \"peso\": \"1.1\",\n      \"mayorEsMejor\": true\n    }\n  ],\n  \"morosidad\": \"1.11\",\n  \"tasaFinalizacion\": \"1.11\",\n  \"satisfaccion\": \"1.11\",\n  \"tiempoRespuestaHoras\": \"1.11\",\n  \"incidenciasAbiertas\": 0,\n  \"coberturasConsumidas\": 0,\n  \"limiteDeGruposDelNivel\": 1,\n  \"limiteDeMontoDelNivel\": \"1.11\",\n  \"moneda\": \"BOB\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1353,7 +1353,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 400, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

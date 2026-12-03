@@ -150,6 +150,15 @@ Entonces las ve de la más reciente a la más antigua con su RTO, RPO y resultad
 Dada una prueba que no alcanzó el RTO ya registrada
 Cuando Riesgos la registra otra vez desde el backoffice
 Entonces no se duplica ni se abre un segundo plan de acción
+
+# Moneda de la pérdida cuantificada (EJEC-7b, B-10, regla 91.1.2; contrato 1.1.0)
+Dada una conmutación real con impacto en clientes y pérdida declarada en USD
+Cuando se registra su resultado
+Entonces el evento lleva la pérdida bruta junto a su moneda USD
+
+Dada una conmutación real con impacto en clientes y pérdida declarada sin moneda
+Cuando se registra su resultado
+Entonces el evento lleva la pérdida bruta sin moneda y no supone BOB
 ```
 
 ## Ver también

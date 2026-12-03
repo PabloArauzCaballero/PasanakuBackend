@@ -9,17 +9,5 @@ const periodicidades = {
   'BIMENSUAL': (nombre: 'Bimensual', alAno: '6 al año'),
 };
 
-const modalidades = {
-  'SORTEO_ALEATORIO': (
-    nombre: 'Sorteo al azar',
-    detalle: 'El orden sale de un sorteo que el grupo puede comprobar',
-  ),
-  'ORDEN_DE_INGRESO': (
-    nombre: 'Orden de ingreso',
-    detalle: 'Cobra primero quien entró primero',
-  ),
-  'ACUERDO_MANUAL': (
-    nombre: 'Lo acuerda el grupo',
-    detalle: 'Ustedes fijan el orden entre todos',
-  ),
-};
+// El orden de cobro no se elige al crear (grupos 2.0.0, ADR-059): lo fija el servidor
+// con la calificación de cada integrante al iniciar el grupo (CU-137).

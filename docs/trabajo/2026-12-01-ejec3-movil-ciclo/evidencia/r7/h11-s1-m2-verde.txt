@@ -1,0 +1,17 @@
+$ flutter analyze
+No issues found! (ran in 9.0s)
+EXIT=0
+$ flutter test test/pasanaku/r3_27_reintento_cuotas_test.dart
+00:00 +0: R3-27 · correcto: aportes cae y vuelve «Volver a intentar» de la pantalla vuelve a pedir la cuota
+00:00 +1: R3-27 · correcto: aportes cae y vuelve deslizar para recargar vuelve a pedir la cuota
+00:01 +2: R3-27 · límite solo la cuota cae (el estado se leyó): el acceso al aporte ofrece su propio reintento
+00:01 +3: R3-27 · límite mientras se vuelve a pedir, el botón se ve buscando la cuota
+00:01 +4: R3-27 · límite al abrir, mientras se lee la cuota, el botón se ve buscándola
+00:01 +5: R3-27 · inválido una cuota que no existe (404) no ofrece reintento: es regla, no caída
+00:01 +6: R3-27 · inválido si al reintentar aportes sigue caído, el error vuelve con su reintento
+00:01 +7: All tests passed!
+EXIT=0
+$ flutter test test/pasanaku
+00:36 +209: /home/user/ejec3/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:37 +210: All tests passed!
+EXIT=0

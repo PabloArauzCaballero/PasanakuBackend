@@ -1,0 +1,8 @@
+$ flutter test test/goldens/h10_grupos_mi_estado_visual_test.dart test/goldens/h8_grupos_mi_estado_oscuro_test.dart --update-goldens
+00:02 +24: All tests passed!  (reescribió 25 PNG en docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/{,h10-visual/}; mirados)
+$ (sin update) flutter test test/goldens/h10_grupos_mi_estado_visual_test.dart test/goldens/h8_grupos_mi_estado_oscuro_test.dart
+00:02 +24: All tests passed!
+$ flutter test test/pasanaku/pantalla_mi_estado_montos_test.dart
+00:01 +4: All tests passed!
+$ dart analyze --fatal-infos test/goldens
+No issues found!

@@ -2,7 +2,6 @@ package bo.aportaya.grupos;
 
 import bo.aportaya.grupos.aplicacion.CU69FirmarReglamento;
 import bo.aportaya.grupos.aplicacion.ConsultarDetalleDelGrupo;
-import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.nio.charset.StandardCharsets;
@@ -27,7 +26,7 @@ abstract class BaseDeReglamentoAlIniciar extends BaseDeInicio {
 
     @BeforeEach
     void prepararFirmaYDetalle() {
-        firma = new CU69FirmarReglamento(new Datos(dsl), new CalendarioDelGrupoRepositorio(), Reloj.delSistema());
+        firma = new CU69FirmarReglamento(new Datos(dsl), Reloj.delSistema());
         detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
     }
 
@@ -117,13 +116,6 @@ abstract class BaseDeReglamentoAlIniciar extends BaseDeInicio {
                 """,
                 grupo,
                 (short) version);
-    }
-
-    protected void comprometerConElRolDelServicio(UUID grupo) {
-        transaccion.execute(t -> {
-            dsl.execute("SET LOCAL ROLE svc_grupos");
-            return sortear.comprometer(grupo, List.of(), java.util.Optional.empty(), de(organizador));
-        });
     }
 
     protected static String sha256(String texto) {

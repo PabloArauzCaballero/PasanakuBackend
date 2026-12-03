@@ -71,10 +71,11 @@ public class CU83DespacharLote {
     private final java.time.Duration reserva;
     /** Paso 2: la llamada al proveedor, con su tiempo maximo. */
     private final LlamadaAlProveedor llamada;
-    /** Paso 3: marcar el resultado de un envio, dentro de su transaccion. */
+    /** Paso 3: marcar el resultado de un envio, dentro de su transaccion (y resolver su respaldo, R12-15). */
     private final MarcadoDelEnvio marcado;
 
     private final TransactionTemplate transaccion;
+    private final RespaldoAlResolver respaldo;
 
     public CU83DespacharLote(
             Datos datos,
@@ -87,7 +88,8 @@ public class CU83DespacharLote {
             @Value("${aportaya.envios.reserva}") java.time.Duration reserva,
             @Value("${aportaya.envios.tiempo-maximo-del-proveedor}") java.time.Duration tiempoMaximoDelProveedor,
             AdaptadorMensajeria adaptador,
-            PlatformTransactionManager gestor) {
+            PlatformTransactionManager gestor,
+            RespaldoAlResolver respaldo) {
         this.datos = datos;
         this.envios = envios;
         this.proveedores = proveedores;
@@ -102,8 +104,29 @@ public class CU83DespacharLote {
                     + " positivo: si no, la reserva de un envio vence mientras el proveedor todavia lo procesa");
         }
         this.llamada = new LlamadaAlProveedor(adaptador, tiempoMaximoDelProveedor);
-        this.marcado = new MarcadoDelEnvio(envios, proveedores, outbox, techoDeEspera);
+        this.marcado = new MarcadoDelEnvio(envios, proveedores, outbox, techoDeEspera, respaldo);
         this.transaccion = new TransactionTemplate(gestor);
+        this.respaldo = respaldo;
+    }
+
+    /**
+     * R12-15: el respaldo de un aviso se decide al ENTREGAR. Cuando el envio externo elegido de un hecho se resuelve,
+     * en la MISMA transaccion que lo marca: si salio, los respaldos que esperaban sobran; si fue a la cola muerta, se
+     * confirma el siguiente de {@code cadena_respaldo}. Lo implementa {@code RespaldoDeCanales}.
+     */
+    public interface RespaldoAlResolver {
+        void entregado(DSLContext dsl, EnCola envio, ContextoSesion ctx);
+
+        void fallido(DSLContext dsl, EnCola envio, ContextoSesion ctx);
+
+        /** Sin respaldos (pruebas de CU-83 que no los ejercitan). */
+        RespaldoAlResolver NINGUNO = new RespaldoAlResolver() {
+            @Override
+            public void entregado(DSLContext dsl, EnCola envio, ContextoSesion ctx) {}
+
+            @Override
+            public void fallido(DSLContext dsl, EnCola envio, ContextoSesion ctx) {}
+        };
     }
 
     /**
@@ -200,6 +223,7 @@ public class CU83DespacharLote {
             // registrado.
             return registrar(item, intento, ahora, ctx, dsl -> {
                 envios.aColaMuerta(dsl, item.colaId(), item.envioId(), "SIN_PROVEEDOR_PARA_CANAL", "{}", ahora);
+                respaldo.fallido(dsl, item, ctx);
                 return new Detalle(item.envioId(), null, "COLA_MUERTA", intento);
             });
         }

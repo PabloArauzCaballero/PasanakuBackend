@@ -11,7 +11,8 @@
         "via": "LICENCIA",
         "limitesSandbox": {
           "usuarios": 1,
-          "montoOperacion": "15000.00"
+          "montoOperacion": "15000.00",
+          "moneda": "BOB"
         },
         "motivo": "motivo"
       }
@@ -23,7 +24,8 @@
         "via": "LICENCIA",
         "limitesSandbox": {
           "usuarios": 0,
-          "montoOperacion": "15000.00"
+          "montoOperacion": "15000.00",
+          "moneda": "BOB"
         },
         "motivo": "motivo"
       }
@@ -35,7 +37,8 @@
         "via": "LICENCIA",
         "limitesSandbox": {
           "usuarios": 1,
-          "montoOperacion": "15000.00"
+          "montoOperacion": "15000.00",
+          "moneda": "BOB"
         },
         "motivo": "motivo"
       }

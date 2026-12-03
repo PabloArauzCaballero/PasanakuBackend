@@ -1,0 +1,84 @@
+# H2.S3 · tarifas · regresion (2026-12-02), despues de la ultima edicion
+
+$ ./gradlew :servicios:tarifas:spotlessApply :servicios:tarifas:compileJava :servicios:tarifas:compileTestJava
+
+BUILD SUCCESSFUL in 3s
+25 actionable tasks: 4 executed, 21 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+(spotlessApply reformateo 8 archivos ajenos -CU33*, CU31RolRealTest, DevengoRepositorio- y se revirtieron con git checkout)
+
+$ ./gradlew :servicios:tarifas:test :servicios:tarifas:webTest :servicios:tarifas:integrationTest --continue --rerun-tasks
+BUILD SUCCESSFUL in 1m 22s
+35 actionable tasks: 35 executed
+exit=0
+
+# resumen desde servicios/tarifas/build/test-results/<tarea>/TEST-*.xml
+test             suites=  4 tests=  23 failures=0 errors=0 skipped=0
+webTest          suites= 12 tests=  63 failures=0 errors=0 skipped=0
+integrationTest  suites= 25 tests= 144 failures=0 errors=0 skipped=0
+  integrationTest/TEST-bo.aportaya.tarifas.CU34MonedaTest.xml: tests=4 failures=0 errors=0
+  integrationTest/TEST-bo.aportaya.tarifas.CU35MonedaTest.xml: tests=8 failures=0 errors=0
+  webTest/TEST-bo.aportaya.tarifas.web.TarifariosListadoWebTest.xml: tests=7 failures=0 errors=0
+  webTest/TEST-bo.aportaya.tarifas.web.TarifasMonedaWebTest.xml: tests=11 failures=0 errors=0
+
+# mutante A · moneda fija "BOB" (LiquidacionRepositorio.consolidar y luego ConsultarTarifarios.Simulacion), restaurado
+CU35MonedaTest > Dado un mes con devengos cobrados en una sola moneda · Cuando se cierra la liquidación · Entonces la liquidación guarda y devuelve esa moneda > USD FAILED
+CU35MonedaTest > Dado un mes con devengos cobrados en USD · Cuando se cierra con el saldo del mayor en BOB · Entonces se rechaza la moneda del saldo y el mes queda abierto FAILED
+CU35MonedaTest > Dado un mes sin movimientos · Cuando se cierra la liquidación · Entonces se cierra en cero y sin moneda FAILED
+CU35MonedaTest > Dada una liquidación ya cerrada en USD · Cuando se reintenta el cierre · Entonces se devuelve la existente con su moneda USD FAILED
+12 tests completed, 4 failed
+> Task :servicios:tarifas:integrationTest FAILED
+BUILD FAILED in 27s
+CU34MonedaTest > Dado un tarifario base en USD · Cuando se publica la versión siguiente con el delta en USD · Entonces se publica con el delta en USD FAILED
+CU34MonedaTest > Dado un tarifario base en una moneda · Cuando se publica la versión siguiente sin indicar moneda · Entonces se publica y la simulación queda en la moneda del tarifario base > USD FAILED
+4 tests completed, 2 failed
+> Task :servicios:tarifas:integrationTest FAILED
+BUILD FAILED in 25s
+
+# mutante B · suma sin agrupar (se anula el rechazo AP-CU35-06 en CU35 y la guarda del repositorio), restaurado
+CU35MonedaTest > Dado un mes con devengos en BOB y un costo de proveedor en USD · Cuando se intenta cerrar la liquidación · Entonces el cierre se rechaza con AP-CU35-06 y no se escribe nada FAILED
+CU35MonedaTest > Dado un mes con devengos cobrados en BOB y en USD · Cuando se intenta cerrar la liquidación · Entonces el cierre se rechaza con AP-CU35-06 y no se escribe nada FAILED
+8 tests completed, 2 failed
+> Task :servicios:tarifas:integrationTest FAILED
+BUILD FAILED in 27s
+
+# gates
+### python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 110
+7 FALLAS:
+  - CU-123 · inversiones: prueba sin criterio en la boveda — «Dada una posicion de fondo en USD · Cuando se valora · Entonces el valor de cuota lleva la moneda de la posicion, no BOB»
+  - CU-127 · inversiones: prueba sin criterio en la boveda — «Dada una posicion de fondo en USD · Cuando se estima la comision · Entonces los precios por cuota llevan la moneda de la posicion»
+  - CU-27 · garantia: prueba sin criterio en la boveda — «Dado un restringido con dos deudas vivas en BOB · Entonces moneda BOB y porMoneda con la suma»
+  - CU-27 · garantia: prueba sin criterio en la boveda — «Dado un restringido con deuda viva solo en USD · Entonces moneda USD: la moneda sale de la fila»
+  - CU-27 · garantia: prueba sin criterio en la boveda — «Dado un restringido con deudas vivas en BOB y en USD · Entonces moneda vacia y una suma correcta por moneda; la deuda PAGADA no cuenta»
+  - CU-27 · garantia: prueba sin criterio en la boveda — «Dado un restringido sin deudas vivas · Entonces moneda vacia, porMoneda vacio y monto cero»
+  - CU-27 · garantia: prueba sin criterio en la boveda — «Dado un usuario con deuda viva pero sin restriccion vigente · Entonces no vigente y porMoneda vacio»
+exit=1
+### python3 scripts/verificar_contratos_limites.py
+  - auditoria · openapi/*.yaml#/components/schemas/EntradaFichaDeGobierno/version: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - auditoria · openapi/*.yaml#/components/schemas/EntradaRevisionDeColumna/version: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaAceptacion/version: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaAceptacion/consentimientos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaDiligencia/documentos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaEnvioReporte/reintentos: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaIncidente/usuariosAfectados: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaPep/beneficiariosFinales: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaPruebaDeContinuidad/rtoObtenido: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaPruebaDeContinuidad/rpoObtenido: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - cumplimiento · openapi/*.yaml#/components/schemas/EntradaRiesgoOperativo/descripcion: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - entregas · openapi/*.yaml#/components/schemas/EntradaLiquidacion/deducciones: sin limite (`maxLength`/`maximum`/`maxItems`)
+exit=0
+### python3 scripts/verificar_pruebas_web.py
+La capa web esta cubierta segun ADR-043.
+exit=0
+### python3 scripts/verificar_boveda.py
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 202 restricciones · 56 ADR
+TODO OK
+exit=0
+### python3 scripts/verificar_seguridad.py
+  OK    · las 12 restricciones citadas existen en el catálogo
+  OK    · la cifra de restricciones del estándar está al día (202)
+TODO OK · 7 aviso(s)
+exit=0
+(verificar_criterios: las 7 FALLAS son de inversiones CU-123/127 y garantia CU-27, fuera de este lote; tarifas sin divergencias)

@@ -100,7 +100,7 @@ class EntregaAutomaticaTest {
     private void elRegistroDeja(String estado) {
         var cifras = new FondeoDelPozo.Resultado(
                 bob("6000.00"), bob("6000.00"), bob("0.00"), bob("0.00"), bob("0.00"), bob("0.00"));
-        when(registro.registrar(any(), any(), any(), any()))
+        when(registro.refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(false)))
                 .thenReturn(new RegistroDelFondeo.Salida(UUID.randomUUID(), UUID.randomUUID(), estado, cifras, true));
     }
 
@@ -114,7 +114,8 @@ class EntregaAutomaticaTest {
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.FONDEADO);
 
         var pedido = ArgumentCaptor.forClass(RegistroDelFondeo.Entrada.class);
-        verify(registro).registrar(pedido.capture(), any(), any(), any());
+        // R4-17: la saga usa el refondeo explicito de sistema (no el de una persona), no la creacion.
+        verify(registro).refondear(pedido.capture(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(false));
         assertThat(pedido.getValue().clave()).isEqualTo("fondeo-auto-" + PERIODO);
         assertThat(pedido.getValue().turnoId()).isEqualTo(TURNO);
         assertThat(pedido.getValue().metodoDesembolso()).isEqualTo("BILLETERA_MOVIL");
@@ -143,7 +144,7 @@ class EntregaAutomaticaTest {
 
         assertThat(automatica.recibir(aviso)).isEqualTo(Resultado.DUPLICADO);
         assertThat(aportes.consultas).hasValue(0);
-        verify(registro, never()).registrar(any(), any(), any(), any());
+        verify(registro, never()).refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
     }
 
     @Test
@@ -183,7 +184,7 @@ class EntregaAutomaticaTest {
         hayAviso(turnoDe(GRUPO));
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.ESPERA_APORTES);
-        verify(registro, never()).registrar(any(), any(), any(), any());
+        verify(registro, never()).refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
         verify(pasos).postergar(PERIODO, CORRELACION);
         verify(pasos, never()).cerrar(any(), any(), anyInt(), any());
     }
@@ -195,7 +196,7 @@ class EntregaAutomaticaTest {
         aportesConfirma(UUID.randomUUID(), "6000.00");
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
-        verify(registro, never()).registrar(any(), any(), any(), any());
+        verify(registro, never()).refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
         verify(pasos).cerrar(PERIODO, "FALLIDA", 9, CORRELACION);
     }
 
@@ -228,7 +229,7 @@ class EntregaAutomaticaTest {
         metodo.respuesta = Optional.of("EFECTIVO_ORGANIZADOR");
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
-        verify(registro, never()).registrar(any(), any(), any(), any());
+        verify(registro, never()).refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
         verify(pasos).cerrar(PERIODO, "FALLIDA", 9, CORRELACION);
     }
 

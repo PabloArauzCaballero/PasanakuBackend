@@ -39,7 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
  * titular intervenga (R-SEG-04).
  *
  * <p><b>El mayor se corrige junto con la billetera (B-47, reglas 91.1.3 y 91.1.5).</b> Si la transaccion original
- * tiene asiento en el mayor, el reverso escribe su CONTRA-ASIENTO con CU-24 ({@code reversar}: inverso exacto,
+ * tiene asiento en el mayor, el reverso escribe su CONTRA-ASIENTO ({@link ContraAsientoDelReverso}) con CU-24 ({@code reversar}: inverso exacto,
  * {@code REVERSADO}, enlazado por {@code asiento_reversa_id}) en la MISMA transaccion de base que el espejo, y el
  * espejo nace apuntandolo, igual que el original. O se escriben los dos o ninguno. Una transaccion sin asiento (una
  * transferencia entre billeteras de personas) no lo tiene y su reverso tampoco: no se inventa uno. R-AUD-15 en la base
@@ -58,7 +58,7 @@ public class CU14ReversarTransaccion {
     private final Outbox outbox;
     private final Reloj reloj;
     private final CargoDelReverso cargo;
-    private final CU24RegistrarAsiento mayor;
+    private final ContraAsientoDelReverso contra;
 
     public CU14ReversarTransaccion(
             Datos datos,
@@ -69,7 +69,7 @@ public class CU14ReversarTransaccion {
             Outbox outbox,
             Reloj reloj,
             CargoDelReverso cargo,
-            CU24RegistrarAsiento mayor) {
+            ContraAsientoDelReverso contra) {
         this.datos = datos;
         this.reversos = reversos;
         this.solicitudes = solicitudes;
@@ -78,7 +78,7 @@ public class CU14ReversarTransaccion {
         this.outbox = outbox;
         this.reloj = reloj;
         this.cargo = cargo;
-        this.mayor = mayor;
+        this.contra = contra;
     }
 
     /** Primer acto: registra la solicitud, con quien la pide tomado de la sesion. No mueve saldo. */
@@ -223,17 +223,8 @@ public class CU14ReversarTransaccion {
 
         // B-47 · el contra-asiento PRIMERO (como ConsumoDeAportes): el espejo nace ya enlazado a el, porque el libro es
         // append-only y enlazarlos despues exigiria un UPDATE. Misma transaccion: si algo falla, no queda ninguno.
-        // La glosa no copia el motivo (texto libre del operador): nombra la solicitud, que es lo trazable.
-        // R7-15: si el asiento ya tiene contra-asiento (alguien lo reverso por otro camino), se ADOPTA ese: el mayor
-        // ya esta corregido y un segundo inverso lo rechazaria R-AUD-15. El espejo lo enlaza y la billetera se
-        // completa;
-        // la solicitud termina EJECUTADA en vez de quedar trabada. Si dos caminos compiten a la vez, el que pierde
-        // choca
-        // con R-AUD-15, todo se revierte y el reintento cae aca. R-BIL-33 impide que dos espejos compartan el contra.
-        Optional<UUID> contraAsiento = original.asientoId()
-                .map(asiento -> reversos.contraAsientoDe(dsl, asiento).orElseGet(() -> mayor.reversar(
-                                dsl, asiento, "CU-14 " + solicitud.tipo() + ", solicitud " + solicitud.id(), ctx)
-                        .asientoId()));
+        // Si ya habia uno exacto (R7-15) se adopta; si no es el inverso exacto, AP-CU14-06 (R7-18).
+        Optional<UUID> contraAsiento = contra.resolver(dsl, original, solicitud, ctx);
 
         // La clave del libro sale de la solicitud: autorizar dos veces no puede asentar dos veces.
         UUID transaccionReverso = libro.registrarVinculada(

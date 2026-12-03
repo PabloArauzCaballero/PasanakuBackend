@@ -123,6 +123,7 @@ REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_organizador;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON grupos.calificacion_turno FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.cierre_periodo_contable FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.clic_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cobro_cuenta_por_cobrar FROM svc_erp;
@@ -146,8 +147,10 @@ REVOKE UPDATE, DELETE ON cumplimiento.evento_riesgo_operativo FROM svc_cumplimie
 REVOKE UPDATE, DELETE ON identidad.evidencia_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON nucleo_financiero.evidencia_mfa_consumida FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON identidad.evidencia_step_up_consumida FROM svc_identidad;
+REVOKE UPDATE, DELETE ON entregas.evidencia_step_up_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON erp.factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
+REVOKE UPDATE, DELETE ON entregas.historial_estado_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON identidad.historial_estado_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON aportes.historial_estado_pago FROM svc_aportes;
@@ -162,6 +165,7 @@ REVOKE UPDATE, DELETE ON garantia.movimiento_reserva FROM svc_garantia;
 REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
+REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.recuperacion_respaldo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON aportes.reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_aportes;
@@ -188,6 +192,7 @@ REVOKE UPDATE, DELETE ON grupos.snapshot_sorteo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON grupos.sustitucion_administrador FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON entregas.verificacion_cuenta_destino FROM svc_entregas;
 REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
 
 -- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:

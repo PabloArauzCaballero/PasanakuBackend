@@ -193,38 +193,45 @@ void main() {
     expect(cuerpos.single['etapaMinima'], 'INICIAL');
   });
 
-  // Revisión 2026-10-30: en un teléfono (360 x 760) el selector vive en un ListView
-  // perezoso; al volver arriba se desmonta. La elección no puede perderse con él, o el
+  // Revisión 2026-10-30: en un teléfono el selector vive en un ListView perezoso; al
+  // volver arriba se desmonta. 360 x 600 desde 2026-12-02: sin la pregunta de modalidad
+  // (ADR-059) el formulario es más corto y a 760 de alto el selector ya no se desmontaba. La elección no puede perderse con él, o el
   // grupo nace con la etapa propia (más exigente que la elegida) sin aviso.
-  testWidgets(
-    'la etapa elegida sobrevive a que el selector salga de pantalla',
-    (tester) async {
-      final cuerpos = await _montar(tester);
-      tester.view.physicalSize = const Size(360, 760);
-      await tester.pumpAndSettle();
-      final lista = find.byType(Scrollable).first;
-      await tester.scrollUntilVisible(
-        find.text('Etapa 2 · En marcha'),
-        200,
-        scrollable: lista,
-      );
-      await tester.tap(find.text('Etapa 2 · En marcha'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Etapa 1 · Inicial', findRichText: true));
-      await tester.pumpAndSettle();
+  testWidgets('la etapa elegida sobrevive a que el selector salga de pantalla', (
+    tester,
+  ) async {
+    final cuerpos = await _montar(tester);
+    tester.view.physicalSize = const Size(360, 760);
+    await tester.pumpAndSettle();
+    final lista = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Etapa 2 · En marcha'),
+      200,
+      scrollable: lista,
+    );
+    // El formulario creció (cupos, día de cobro, inicio: UX-M-03): se sube un poco más
+    // para que el selector no quede bajo el pie fijo al tocarlo.
+    await tester.drag(lista, const Offset(0, -200));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Etapa 2 · En marcha'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Etapa 1 · Inicial', findRichText: true));
+    await tester.pumpAndSettle();
 
-      await tester.drag(lista, const Offset(0, 3000));
-      await tester.pumpAndSettle();
-      expect(
-        find.textContaining('Solo pueden entrar', skipOffstage: false),
-        findsNothing,
-        reason: 'el caso exige que el selector se haya desmontado',
-      );
+    await tester.drag(lista, const Offset(0, 3000));
+    await tester.pumpAndSettle();
+    // EJEC-3z2 (H12.S3.M5): `CuerpoConPie` ya no usa lista perezosa, así que el
+    // selector fuera de pantalla sigue montado (antes se desmontaba y este caso lo
+    // forzaba). Se fija esa garantía; el requisito (la etapa sobrevive) va abajo.
+    expect(
+      find.textContaining('Solo pueden entrar', skipOffstage: false),
+      findsOneWidget,
+      reason: 'el selector fuera de pantalla sigue montado (95.3.3)',
+    );
 
-      await _completarYCrear(tester);
-      expect(cuerpos.single['etapaMinima'], 'INICIAL');
-    },
-  );
+    await _completarYCrear(tester);
+    expect(cuerpos.single['etapaMinima'], 'INICIAL');
+  });
 
   testWidgets(
     'si el catálogo falla, lo dice, ofrece reintentar y deja crear igual',

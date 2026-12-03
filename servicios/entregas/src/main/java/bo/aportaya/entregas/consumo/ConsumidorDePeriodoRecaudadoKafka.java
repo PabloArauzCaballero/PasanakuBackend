@@ -19,8 +19,8 @@ import org.springframework.stereotype.Component;
  * fuera del pacto, se RECHAZA: perderlo en silencio deja un turno sin cobrar. Que el turno no se conozca todavia o que
  * {@code aportes} no responda NO es un rechazo: la saga lo guarda y el barrido reintenta.
  *
- * <p><b>Apagado por omision</b> ({@code aportaya.entrega-automatica.habilitada}): el productor todavia no existe y el
- * metodo de desembolso es DECISION_REQUIRED.
+ * <p><b>Apagado por omision</b> ({@code aportaya.entrega-automatica.habilitada}): el productor ya existe (EJEC-20:
+ * {@code aportes} lo emite con motivo COMPLETO desde CU-21), pero el metodo de desembolso sigue DECISION_REQUIRED.
  */
 @Component
 @ConditionalOnProperty(name = "aportaya.entrega-automatica.habilitada", havingValue = "true")

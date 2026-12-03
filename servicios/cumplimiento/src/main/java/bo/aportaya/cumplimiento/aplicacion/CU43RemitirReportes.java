@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -40,6 +41,14 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class CU43RemitirReportes {
+
+    /**
+     * La moneda de {@code monto_total} (EJEC-7b, B-10, regla 91.1.2). No es un supuesto: el total es la suma de
+     * {@code registro_operacion_relevante.monto_equivalente_usd}, que es USD por definicion de la columna (el
+     * equivalente que la UIF pide para comparar contra el umbral). Si un dia se sumara otra columna, esta constante
+     * deja de valer y tiene que cambiar con ella.
+     */
+    private static final Moneda MONEDA_DEL_EQUIVALENTE = Moneda.USD;
 
     private final Datos datos;
     private final ReporteRegulatorioRepositorio reportes;
@@ -110,6 +119,7 @@ public class CU43RemitirReportes {
                     limite,
                     pendientes.size(),
                     total,
+                    MONEDA_DEL_EQUIVALENTE.name(),
                     urlDeCodigo(catalogo.codigo(), entrada.periodo()),
                     hash,
                     ahora);

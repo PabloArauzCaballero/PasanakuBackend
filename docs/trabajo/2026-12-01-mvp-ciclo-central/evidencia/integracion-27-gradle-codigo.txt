@@ -1,0 +1,10 @@
+Integración 27 @ 53360fe92 · gate de código
+=== ./gradlew spotlessCheck
+BUILD SUCCESSFUL in 2m 6s
+exit=0
+=== ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport
+BUILD SUCCESSFUL in 4m 20s
+exit=0
+=== ./gradlew testBarrido
+BUILD SUCCESSFUL in 18s
+exit=0

@@ -9,7 +9,14 @@
       "cuerpo": {
         "vigente": true,
         "nivel": "nivel",
-        "montoQueLaLevanta": "4.44"
+        "montoQueLaLevanta": "4.44",
+        "moneda": "BOB",
+        "porMoneda": [
+          {
+            "monto": "4.44",
+            "moneda": "BOB"
+          }
+        ]
       }
     },
     "vacio": {
@@ -17,7 +24,9 @@
       "cuerpo": {
         "vigente": false,
         "nivel": "nivel",
-        "montoQueLaLevanta": "0.00"
+        "montoQueLaLevanta": "0.00",
+        "moneda": null,
+        "porMoneda": []
       }
     },
     "adverso": {
@@ -25,7 +34,14 @@
       "cuerpo": {
         "vigente": true,
         "nivel": "nivel",
-        "montoQueLaLevanta": "4.44"
+        "montoQueLaLevanta": "4.44",
+        "moneda": "BOB",
+        "porMoneda": [
+          {
+            "monto": "4.44",
+            "moneda": "BOB"
+          }
+        ]
       }
     }
   }

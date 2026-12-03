@@ -6,6 +6,7 @@ import 'package:aportaya_cliente_garantia/aportaya_cliente_garantia.dart'
     as garantia;
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/estado_de_mora.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mi_estado.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/textos.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'cargar_fuentes_de_aplicacion.dart';
+import 'cuotas_de_golden.dart';
 
 const _evidencia =
     '../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/'
@@ -51,10 +53,20 @@ void main() {
               moneda: aportes.EstadoDelParticipanteMonedaEnum.BOB,
             ),
           ),
+          obligacionesAbiertasProvider(
+            _participante,
+          ).overrideWith((ref) => cuotasDeGolden(CuotasDeGolden.enMora)),
           restriccionVigenteProvider(_usuario).overrideWith(
             (ref) async => garantia.RestriccionVigente(
               vigente: true,
               montoQueLaLevanta: '1240.50',
+              moneda: garantia.RestriccionVigenteMonedaEnum.BOB,
+              porMoneda: [
+                garantia.Dinero(
+                  monto: '1240.50',
+                  moneda: garantia.DineroMonedaEnum.BOB,
+                ),
+              ],
             ),
           ),
         ],
@@ -104,11 +116,10 @@ void main() {
     );
 
     final invitar = find.text(TextosInvitacion.accionInvitar);
-    await Scrollable.ensureVisible(
-      tester.element(invitar),
-      alignment: 1,
-      duration: Duration.zero,
-    );
+    // Como lo trae el foco de teclado o el lector (`showOnScreen`): `Scrollable.ensureVisible`
+    // no colapsa la cabecera de `PantallaConCabecera` (un `NestedScrollView`) y deja el botón
+    // 64 px debajo del borde sin moverse (evidencia/r6/h8-invitar-ensurevisible-experimento.txt).
+    tester.renderObject(invitar).showOnScreen();
     await tester.pumpAndSettle();
     for (final texto in [TextosInvitacion.accionInvitar]) {
       final rect = tester.getRect(find.text(texto));
@@ -153,10 +164,15 @@ void main() {
               moneda: aportes.EstadoDelParticipanteMonedaEnum.BOB,
             ),
           ),
+          obligacionesAbiertasProvider(
+            _participante,
+          ).overrideWith((ref) => cuotasDeGolden(CuotasDeGolden.ninguna)),
           restriccionVigenteProvider(_usuario).overrideWith(
             (ref) async => garantia.RestriccionVigente(
               vigente: false,
               montoQueLaLevanta: '0.00',
+              moneda: null,
+              porMoneda: const [],
             ),
           ),
         ],
@@ -214,6 +230,9 @@ void main() {
           estadoDelParticipanteProvider(
             _participante,
           ).overrideWith((ref) => estadoPendiente.future),
+          obligacionesAbiertasProvider(
+            _participante,
+          ).overrideWith((ref) => cuotasDeGolden(CuotasDeGolden.cargando)),
           restriccionVigenteProvider(
             _usuario,
           ).overrideWith((ref) => restriccionPendiente.future),
@@ -277,10 +296,15 @@ void main() {
                 moneda: aportes.EstadoDelParticipanteMonedaEnum.BOB,
               );
             }),
+            obligacionesAbiertasProvider(
+              _participante,
+            ).overrideWith((ref) => cuotasDeGolden(CuotasDeGolden.error)),
             restriccionVigenteProvider(_usuario).overrideWith(
               (ref) async => garantia.RestriccionVigente(
                 vigente: false,
                 montoQueLaLevanta: '0.00',
+                moneda: null,
+                porMoneda: const [],
               ),
             ),
           ],

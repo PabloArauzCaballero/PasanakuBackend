@@ -138,6 +138,12 @@ class _CampoDeFechaState extends State<CampoDeFecha> {
               ),
             ),
             IconButton(
+              // ≥48×48 como todo objetivo táctil del proyecto (R3-20): el
+              // `IconButton` compacto del tema medía 40×40.
+              constraints: const BoxConstraints(
+                minWidth: Tactil.minimo,
+                minHeight: Tactil.minimo,
+              ),
               onPressed: _abrirCalendario,
               icon: Icon(Icons.calendar_month_outlined, color: t.accentTexto),
               tooltip: 'Elegir en el calendario',

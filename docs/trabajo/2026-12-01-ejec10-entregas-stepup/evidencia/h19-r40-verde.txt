@@ -1,0 +1,28 @@
+# H19.S1/S2 · verde · 2026-12-03T01:32:57Z · rama claude/mvp-ejec10-entregas-stepup (sin commitear el fix al correr)
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU28*"
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+rc=0
+resumen XML: tests 98 fallas 0 (antes de agregar los 2 casos de concurrencia y otra referencia)
+
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU28PagoDuranteAnulacionTest*" -i
+rc=0
+resumen XML: tests 13 failures 0 errors 0 skipped 0
+  PASS 1.697s · Dada una orden CANCELADA con la cancelacion confirmada · Cuando el proveedor informa despues un pago · Entonces la orden siguiente se frena con 409 AP-CU28-22
+  PASS 0.631s · Dada la orden acreditada durante la anulacion · Cuando el proveedor repite la confirmacion (con y sin monto) · Entonces no se acredita otra vez
+  PASS 0.598s · Dada una orden CANCELADA sin pago informado · Cuando se emite otra · Entonces se emite (control R10-23)
+  PASS 0.579s · Dada la orden acreditada durante la anulacion · Cuando el proveedor informa OTRA referencia (con monto distinto) · Entonces nada se mueve y se abre ENTREGA_DUPLICADA una vez
+  PASS 0.723s · Dada una orden en ANULACION_PENDIENTE · Cuando llegan cuatro confirmaciones a la vez (dos referencias) · Entonces se acredita una sola vez y la otra referencia abre ENTREGA_DUPLICADA
+  PASS 0.565s · Dada una RETENIDA con monto en discusion sobre cuenta apta · Cuando llega otra referencia · Entonces la incidencia no manda «gestionar el recupero»
+  PASS 0.501s · Dada una RETENIDA por desenlace con un pago retenido por cuenta no apta · Cuando la cuenta vuelve a estar apta y el proveedor reenvia el pago · Entonces se acredita y la incidencia de recupero se resuelve
+  PASS 0.513s · Dada la orden acreditada durante la anulacion · Cuando el operador vuelve a anular con la cancelacion confirmada · Entonces 409 AP-CU28-15 y nada se mueve
+  PASS 0.551s · Dada una orden en ANULACION_PENDIENTE · Cuando el proveedor informa un monto distinto · Entonces vuelve a RETENIDA con MONTO_NO_COINCIDE, sin acreditar ni datos de anulacion colgados
+  PASS 0.474s · Dada una orden RECHAZADA (fallo definitivo) · Cuando el proveedor informa despues que pago · Entonces queda anotado con una incidencia CRITICA de posible doble pago (una sola), sin acreditar
+  PASS 0.603s · Dada una orden en ANULACION_PENDIENTE · Cuando el proveedor confirma el pago sobre una cuenta apta · Entonces queda ACREDITADA una vez, la entrega ENTREGADA, el asiento cuadra y la anulacion queda sin efecto
+  PASS 0.553s · Dada una anulacion en curso · Cuando el pago se confirma mientras se le pide la cancelacion al proveedor y este despues CONFIRMA la cancelacion · Entonces la orden sigue ACREDITADA, 409 AP-CU28-16 y una incidencia CRITICA por la contradiccion
+  PASS 0.517s · Dada una orden en ANULACION_PENDIENTE · Cuando el pago llega sobre una cuenta que dejo de estar apta · Entonces vuelve a RETENIDA con el pago anotado e incidencia CRITICA, sin acreditar
+
+## asiento propuesto (91.6.1) del desembolso_acreditado acreditado desde ANULACION_PENDIENTE
+H19-ASIENTO {"origenTipo":"ENTREGA","origenId":"54684140-c635-48fe-8658-e1cdab21a5d1","partidas":[{"haber":"0.00","cuenta":"POZO_GRUPO","moneda":"BOB","debe":"6000.00"},{"haber":"6000.00","cuenta":"DESEMBOLSO_CONFIRMADO","moneda":"BOB","debe":"0.00"}]}
+debe 6000.00 POZO_GRUPO = haber 6000.00 DESEMBOLSO_CONFIRMADO, BOB; MayorDeDoble: 1 asiento, suma de saldos 0 (aserción del caso J)
+
+## TEST_BUG clasificado: CU28AnulacionProveedorTest.pagoTardioNuncaDosPagos l.159 esperaba ANULACION_PENDIENTE colgado (lo que R10-40 corrige); ahora RETENIDA en el mismo paso; el resto de sus aserciones (AP-CU28-16, una sola orden, 0 acreditados) sin cambio y verdes.
