@@ -22,8 +22,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class PagosSimuladosRepositorio {
 
-    /** Tope de una lectura: el mismo {@code maxItems} del contrato. */
-    public static final int TOPE = 500;
+    /** Filas de una lectura: el mismo {@code maxItems} del contrato (no es cifra regulatoria; patron de {@code ConsultarGruposDeBackoffice.FILAS}). */
+    public static final int FILAS = 500;
 
     /**
      * El estado del aviso del pago: PROCESADO si alguno lo concilio; si no, el ultimo recibido (DESCARTADO); sin
@@ -45,7 +45,7 @@ public class PagosSimuladosRepositorio {
         if (periodoId.isPresent()) {
             condicion = condicion.and(DSL.field("o.periodo_id", UUID.class).eq(periodoId.get()));
         }
-        return leer(dsl, condicion, TOPE);
+        return leer(dsl, condicion, FILAS);
     }
 
     private List<PagoConOrden> leer(DSLContext dsl, Condition condicion, int limite) {
