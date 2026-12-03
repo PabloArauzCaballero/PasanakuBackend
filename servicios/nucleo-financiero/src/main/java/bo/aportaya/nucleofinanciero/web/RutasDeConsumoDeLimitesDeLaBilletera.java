@@ -36,7 +36,7 @@ abstract class RutasDeConsumoDeLimitesDeLaBilletera implements BilleteraApi {
     }
 
     @Override
-    @Permiso(SERVICIO)
+    @Permiso("SERVICIO_CUMPLIMIENTO")
     public ResponseEntity<ConsumoDeLimites> consultarConsumoDeLimites(UUID cuentaId) {
         Traza.marcarCasoDeUso("CU-40", cuentaId.toString());
         return consumos.getObject()

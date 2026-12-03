@@ -113,6 +113,30 @@
           "descripcion": "Identidad de servicio: inversiones y fondos voluntarios"
         },
         {
+          "codigo": "SERVICIO_CUMPLIMIENTO",
+          "nombre": "Identidad de servicio: cumplimiento (lee consumo de límites)",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: cumplimiento consulta el consumo de límites de una billetera en nucleo-financiero (H4.S5.M2), nunca con el token de una persona"
+        },
+        {
+          "codigo": "SERVICIO_ERP",
+          "nombre": "Identidad de servicio: erp (lee saldos del libro)",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: erp consulta los saldos del periodo y las cuentas contables en nucleo-financiero (H4.S5.M1), nunca con el token de una persona"
+        },
+        {
+          "codigo": "SERVICIO_PUBLICIDAD",
+          "nombre": "Identidad de servicio: publicidad (estado del organizador)",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: publicidad consulta el estado de un organizador en organizador (H4.S5.M3), nunca con el token de una persona"
+        },
+        {
           "codigo": "CONTABILIDAD",
           "nombre": "Contabilidad",
           "ambito": "GLOBAL",

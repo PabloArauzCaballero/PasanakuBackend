@@ -41,7 +41,7 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
     }
 
     @Override
-    @Permiso(SERVICIO)
+    @Permiso("SERVICIO_ERP")
     public ResponseEntity<SaldosDelPeriodo> consultarSaldosDelPeriodo(UUID periodoId) {
         Traza.marcarCasoDeUso("CU-100", periodoId.toString());
         var salida = libro.getObject().saldos(periodoId, IdentidadDeServicio.como(sesionDelLibro, SERVICIO));
@@ -68,7 +68,7 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
     }
 
     @Override
-    @Permiso(SERVICIO)
+    @Permiso("SERVICIO_ERP")
     public ResponseEntity<CuentasContables> consultarCuentasContables(List<UUID> ids) {
         Traza.marcarCasoDeUso("CU-106", "cuentas-de-plantilla");
         var respuesta = new CuentasContables();

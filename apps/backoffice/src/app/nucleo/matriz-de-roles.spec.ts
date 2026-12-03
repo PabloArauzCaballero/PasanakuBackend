@@ -40,10 +40,13 @@ const ESPERADO: Record<string, string[]> = {
   ORGANIZADOR: [],
   ANUNCIANTE: [],
   // Identidades de servicio: no son personas ni abren pantallas del backoffice.
+  SERVICIO_CUMPLIMIENTO: [],
   SERVICIO_ENTREGAS: [],
+  SERVICIO_ERP: [],
   SERVICIO_GARANTIA: [],
   SERVICIO_GRUPOS: [],
   SERVICIO_INVERSIONES: [],
+  SERVICIO_PUBLICIDAD: [],
   // Roles internos de Atlas adaptados a Pasanaku (H6):
   INTERNAL_IDENTITY_ADMIN: ['sistemas'],
   SYSTEMS_ADMIN: [],
