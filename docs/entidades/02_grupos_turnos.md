@@ -388,7 +388,10 @@ es la razón de que existan la subasta (`descuentoSubasta`), las permutas y las
 peleas por el orden.
 
 `criterioAsignacion` guarda **cómo** se asignó ese turno (sorteo, orden de
-ingreso, reputación, subasta, acuerdo). Es información que el participante tiene
+ingreso, reputación, subasta, acuerdo). Desde el 2026-12-02 todo grupo nuevo usa
+`REPUTACION` ([[ADR-059 Orden de cobro por calificación|ADR-059]]): la calificación
+congelada al iniciar, con su foto en `calificacion_turno`; los grupos sorteados antes
+conservan `SORTEO`. Es información que el participante tiene
 derecho a ver: no es lo mismo "me tocó el último por sorteo" que "me pusieron
 último".
 
@@ -434,32 +437,6 @@ lujo criptográfico: es el argumento comercial.
 **A nivel de sistema.** `resultado` en JSONB con el mapeo cupo→posición.
 `semilla_servidor` es `NULL` hasta el momento de revelar — el orden temporal está
 codificado en el esquema.
-
----
-
-### `SolicitudPermuta` / `solicitud_permuta`
-
-**Qué es.** El pedido de intercambiar turnos entre dos cupos, con la compensación
-que se ofrece.
-
-**Para qué sirve (negocio).** Cubre una necesidad real y frecuente: a alguien se
-le presentó un gasto urgente (una operación, una matrícula) y necesita cobrar
-antes; a otro no le urge y acepta cambiar, a veces a cambio de una compensación.
-En el pasanaku presencial esto se arregla hablando; el problema es que después
-nadie se acuerda de lo acordado.
-
-El flujo de tres aprobaciones (`solicitante → contraparte → organizador`) es
-deliberado: **la permuta no es un asunto privado entre dos**. Cambiar el orden
-altera el riesgo del grupo entero (si el que ahora cobra primero es el más
-riesgoso, todos quedan más expuestos). Por eso el organizador —o el grupo por
-acuerdo— tiene que validarla.
-
-`compensacionOfrecida` reconoce que estos intercambios tienen precio, y lo
-registra en vez de dejarlo en un acuerdo verbal.
-
-**Por qué debe existir.** Sin ella, o se prohíben las permutas (y el producto es
-rígido frente a una necesidad real) o se permiten sin registro (y aparecen
-disputas sin prueba).
 
 ---
 
@@ -678,6 +655,18 @@ al momento de votar: un expulsado no vota su propia expulsión.
 **A nivel de sistema.** Append-only (R-GRP-18). Una por sorteo (`sorteo_id` único). `roster`, `periodos` y `reglas` en texto; `hash_snapshot` es SHA-256 (64 caracteres) y `semilla_sellada` acompaña a la foto. Se escribe una sola vez (`SorteoRepositorio.guardarSnapshot`).
 
 *Fuente: CU-60; `docs/Restricciones.md` R-GRP-18.*
+
+### `CalificacionTurno` / `calificacion_turno`
+
+**Qué es.** La foto de la calificación (puntaje interno de reputación) con la que se decidió el turno de cobro de cada cupo, congelada al iniciar el grupo.
+
+**Para qué sirve (negocio).** Desde el 2026-12-02 el orden de cobro ya no se sortea: cobra primero quien tiene mejor calificación, y quien no tiene historial va al final ([[ADR-059 Orden de cobro por calificación|ADR-059]]). Cada integrante tiene derecho a saber por qué le tocó su turno: esta foto le muestra **su** puntaje y los factores que lo explican, tal como estaban el día del inicio, aunque su puntaje cambie después. A nadie se le muestra la foto de otro.
+
+**Por qué debe existir.** El puntaje vive en `transparencia` y se reescribe en cada recálculo: sin una copia congelada, el número que decidió el orden se perdería y el orden dejaría de poder explicarse o defenderse en una disputa.
+
+**A nivel de sistema.** Append-only y con política de fila (R-GRP-21): la leen su titular y la auditoría. Una fila por cupo (`uq_calificacion_turno_grupo_cupo`) y un orden único por grupo (`uq_calificacion_turno_grupo_orden`). Sin historial ⇒ `puntaje` nulo (no cero); con historial ⇒ `puntaje`, `modelo_version` y `calculado_en` obligatorios. `factores` es un arreglo JSON de `{codigo, contribucion}` con la contribución como cadena de dos decimales. `fecha_ingreso` es la que desempató. Se escribe una sola vez (`CU137AsignarOrdenPorCalificacion`).
+
+*Fuente: CU-137; ADR-059; `docs/Restricciones.md` R-GRP-21.*
 
 ### `SustitucionAdministrador` / `sustitucion_administrador`
 
