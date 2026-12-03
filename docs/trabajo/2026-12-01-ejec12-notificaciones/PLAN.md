@@ -345,7 +345,7 @@ Postgres real y rol `svc_notificaciones` contra el doble del puerto (3 niveles) 
 | H12.S2.M1 | Bordes de Kafka de los tres hechos (`ConsumidorDeHechosConsultadosKafka`, apagado por omisión) | evento mal formado ⇒ `IllegalArgumentException` (cola muerta sin reintento) | `--tests '*ConsumidorDeHechosConsultadosKafkaTest'` | HECHO (`evidencia/H12-S2-M1-borde-kafka.txt`: 3/3 con el ejemplo del pacto real de grupo_iniciado y las cargas de CU-60/CU-28; las 3 `.DLT` salen de `listar_topicos.py`) |
 | H12.S3.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (en `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer) | 0 marcadores, compila | `grep` + `compileJava compileTestJava` | HECHO (`evidencia/H12-S3-M1-merge.txt`: punta 85c3d8e1f, sin conflictos, docs del ciclo central = nice-mayer, compila) |
 | H12.S3.M2 | Regresión notificaciones + comun-mensajeria `--rerun-tasks` | 0 rojas salvo D-15 | gradle | A MEDIAS (`evidencia/H12-S3-M2-regresion.txt`: 319 pruebas, 1 roja = D-15, la misma de H10/H11 — decidida por Pablo, agendada para la tanda 2 y no tocada por instrucción; las 32 nuevas de H12 en verde; spotless, barrido y cobertura pasan) |
-| H12.S3.M3 | `ColaMuertaSinAutoCreateKafkaTest` ×5 | 5/5 | bucle | TODO |
+| H12.S3.M3 | `ColaMuertaSinAutoCreateKafkaTest` ×5 | 5/5 | bucle | HECHO (`evidencia/H12-S3-M3-colamuerta-cinco.txt`: 5/5 exit 0, ~25 s cada una) |
 | H12.S3.M4 | `ci_pasos.sh` | 15/15 | script | TODO |
 | H12.S3.M5 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | TODO |
 
