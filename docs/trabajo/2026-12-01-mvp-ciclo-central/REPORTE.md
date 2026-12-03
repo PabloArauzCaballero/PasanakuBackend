@@ -1,6 +1,6 @@
 # Reporte — Cierre del traspaso y MVP del ciclo central (orquestación por sesiones)
 
-> **AVANCE: 28 / 46 — 60,9 %.** (`plan_status.py`). **INTEG-T2b (2026-12-03): tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Integración 22 (EJEC-11) VERDE y empujada; 23 (EJEC-15), 24 (EJEC-7) y 25 (EJEC-10) en curso, ver sección INTEG-T2b. Nada fusionado a `dev` ni `test`.
+> **AVANCE: 29 / 46 — 63,0 %.** (`plan_status.py`). **INTEG-T2b (2026-12-03): tanda 2 en `claude/nice-mayer-29szbv`, una rama por vez.** Integraciones 22 (EJEC-11) y 23 (EJEC-15) VERDES y empujadas; 24 (EJEC-7) y 25 (EJEC-10) en curso, ver sección INTEG-T2b. Nada fusionado a `dev` ni `test`.
 
 CIERRE-T1: VERDE @d467b12a5
 
@@ -85,6 +85,7 @@ Entorno: Postgres 16 local en 5433, dockerd 29.9.3, TESTCONTAINERS_RYUK_DISABLED
 | n | Rama | Resultado | Evidencia |
 |---|---|---|---|
 | 22 | `origin/claude/mvp-ejec11-orden-por-calificacion` @ e3449afbf | VERDE — merge sin conflictos; ci_pasos 15/15; esquema ×2 (463 tablas) + semillas ×2 (2.ª: 0 INSERT) + humo 166 OK / 0 FALLA; spotlessCheck/check/testBarrido exit 0; regresión grupos+transparencia+auditoria `--rerun-tasks` con cobertura 1184 tests / 0 fallos; front (generateOpenApiClients → f0d → lint → typecheck → test:front) exit 0 | `evidencia/integracion-22-*.txt` |
+| 23 | `origin/claude/mvp-ejec15-portal-stepup-v2` @ 02a607498 | VERDE — merge sin conflictos (solo `apps/backoffice` y docs); ci_pasos 15/15; esquema ×2 + semillas ×2 + humo 0 FALLA; spotlessCheck/check/testBarrido exit 0; front 8/8 exit 0. Regresión Gradle por servicio: N/A (no toca servicios) | `evidencia/integracion-23-*.txt` |
 
 Hallazgos de entorno (no producto), registrados en la evidencia de la 22:
 - `./gradlew check` suelto falla `jacocoTestCoverageVerification` en **todos** los módulos (incluidos no tocados) porque la cobertura suma corredores que `check` no ejecuta; se verifica cobertura en la regresión por servicio (verde).
