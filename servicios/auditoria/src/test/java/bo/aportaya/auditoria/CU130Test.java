@@ -61,14 +61,14 @@ class CU130Test extends BaseDeAuditoria {
             + " como candidata a retiro · Entonces el catálogo la muestra así y la bitácora registra el cambio")
     void criterio2() {
         FichaDeGobierno guardada = transaccion.execute(e -> cu130.guardar(
-                "auditoria", "regla_cumplimiento", ficha("CANDIDATA_A_RETIRO", "Sistemas", 0), contexto()));
+                "cumplimiento", "regla_cumplimiento", ficha("CANDIDATA_A_RETIRO", "Sistemas", 0), contexto()));
 
         assertThat(guardada.estado()).isEqualTo("CANDIDATA_A_RETIRO");
         assertThat(guardada.version()).isEqualTo(1);
         assertThat(guardada.revisadoPor()).contains(OPERADOR);
 
         var vista = transaccion.execute(e -> cu130.consultar(contexto()));
-        assertThat(vista.fichas().get("auditoria.regla_cumplimiento").estado()).isEqualTo("CANDIDATA_A_RETIRO");
+        assertThat(vista.fichas().get("cumplimiento.regla_cumplimiento").estado()).isEqualTo("CANDIDATA_A_RETIRO");
 
         Number eventos = (Number) dslFixtura
                 .fetchOne(
@@ -78,7 +78,7 @@ class CU130Test extends BaseDeAuditoria {
                         WHERE f.esquema = ? AND f.tabla = ? AND b.accion = 'CAMBIO_CONFIGURACION'
                           AND b.valor_nuevo ->> 'estado' = 'CANDIDATA_A_RETIRO'
                         """,
-                        "auditoria",
+                        "cumplimiento",
                         "regla_cumplimiento")
                 .get(0);
         assertThat(eventos.intValue()).isEqualTo(1);
