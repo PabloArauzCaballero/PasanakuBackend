@@ -37,3 +37,30 @@ lo mismo con `organizador` en `servicios/publicidad/src/main`; `./gradlew :servi
 :servicios:publicidad:test` y sus `integrationTest` (Testcontainers, PostgreSQL real) en verde; verificación de deriva en
 verde; prueba de caída del dueño (servicio apagado de verdad, 98.8.4). Una sola build de Gradle a la vez.
 No mergea hasta la tanda 2 del MVP (`nucleo-financiero` lo cambia EJEC-10).
+
+## H4.S5.M6 — Tablas AML, listas y ROS de `auditoria` (09) a `cumplimiento` (12) (2026-12-03, tras la tanda 2)
+Rama nueva `claude/kong-i6-aml-cumplimiento` desde `origin/dev` (`fc627d869` o posterior, ya con EJEC-7). PR draft a `dev`.
+Gate cumplido: EJEC-7 (#566) entró a dev con la tanda 2 (#578).
+
+1. **Inventario primero**: qué tablas de `docs/entidades/09_auditoria_reportes.puml` son de AML, listas de cumplimiento
+   o ROS; quién las lee y las escribe (grep en `servicios/*/src/main`, permisos `svc_*` generados, seeders, vistas). Si
+   alguna NO es claramente de cumplimiento, no se mueve: se registra como ambigüedad con el supuesto.
+2. **Fuente de verdad del esquema**: el modelo `.puml` → DDL generado (regla 97.1). Nada de DDL a mano.
+3. **Expand → migrate → contract** (97.3.5): (a) expand: las tablas nacen en `cumplimiento`; (b) migrate: copia
+   idempotente con conteos antes y después, en la base efímera del CI y en la tuya; el código de `cumplimiento` lee y
+   escribe las nuevas; (c) contract (quitar las de `auditoria`): **solo** después de un conteo en TEST. Si no tenés
+   acceso a TEST, el contract queda como microtarea aparte `A MEDIAS` con el comando exacto para el orquestador. No lo
+   ejecutes contra ninguna base compartida.
+4. Las tablas de bitácora son **append-only** (regla 91.1.3): la migración copia, no reescribe; los permisos revocados
+   se mantienen en el dueño nuevo.
+5. `auditoria` deja de tener permisos sobre ellas (generador de permisos), y ningún servicio lee el esquema ajeno
+   (98.1.1): `grep` en `servicios/*/src/main` → 0 lecturas cruzadas.
+
+Archivos tuyos: los dos `.puml`, el generador de DDL y de permisos (solo lo de estas tablas), `servicios/cumplimiento/**`
+y `servicios/auditoria/**` en lo que toque estas tablas, seeders de esas tablas, `evidencia/H4.S5.M6*`.
+NO se toca: nada de las ramas vivas del MVP (`git diff --name-only origin/dev...origin/claude/mvp-*` antes de editar un
+archivo existente; si aparece, pedilo en `sesiones/pedidos/I.md`).
+
+DoD: verificación de deriva en verde (fuente ↔ base ↔ jOOQ/ORM), conteos antes y después pegados, seeder dos veces
+(idempotente), `./gradlew :servicios:cumplimiento:test :servicios:auditoria:test` y sus `integrationTest` con PostgreSQL
+real en verde, `verificar_boveda.py` TODO OK y CI del PR por job. Una sola build de Gradle a la vez.
