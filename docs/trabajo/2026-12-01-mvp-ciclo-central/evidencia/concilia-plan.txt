@@ -1,0 +1,17 @@
+# Conciliación 2026-12-04 (orquestadora, Mac) — filas A MEDIAS cuyo DoD es «revisora PASS» sobre lo integrado en test
+
+$ git fetch origin; for s in b471a2a61 3a87419b 087dc958 2ee5ba7ff; do git merge-base --is-ancestor $s origin/test && echo "$s en test"; done
+b471a2a61 en test (origin/test=77444b5b3)
+3a87419b en test (origin/test=77444b5b3)
+087dc958 en test (origin/test=77444b5b3)
+2ee5ba7ff en test (origin/test=77444b5b3)
+
+## Veredictos (git grep sobre las ramas de revisión)
+- REV-3 (origin/claude/mvp-rev3-movil 7ad12c838):
+> **VEREDICTO (vuelta 3): PASS — 0 Altas · 0 Medias · 2 Bajas nuevas.** R3-27 cerrada en `b471a2a61`: con `aportes` caído y vuelto, «Volver a intentar» y deslizar vuelven a pedir la cuota y «Pagar mi 
+- REV-4 (origin/claude/mvp-rev4-portal 392376d6c):
+> **VEREDICTO FINAL DEL PORTAL (pasada final, `3a87419b`): APROBADO CON OBSERVACIONES.** Ningún hallazgo del portal queda en Alta ni Media de producto; observaciones abiertas: R4-04 residual (el README del ensayo no lista los artefactos generados), R4-21 (copy
+- REV-10 (origin/claude/mvp-rev10-entregas e258d82a8):
+  REV10 10a pasada sobre 087dc958: PASS (0 altas, 0 medias); R10-40, R10-41, R10-43 y R10-42 principal cerrados; R10-44 baja nueva (pago tardio sobre RECHAZADA no frena la orden hermana ya en vuelo); 
+- REV-7 (origin/claude/mvp-rev7-moneda ea411a357):
+  REV-7 séptima pasada sobre EJEC-7d 2ee5ba7ff: FAIL por R7-35 Media (orden EJEC-7 ⇒ EJEC-11 no declarado); 1223/1223, ci_pasos 15/15, esquema x2, pacto idéntico
