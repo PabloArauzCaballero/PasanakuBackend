@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:contractTest --rerun-tasks --continue  (worktree limpio 087dc958)
+BUILD SUCCESSFUL in 2m 4s
+$ ./gradlew :servicios:entregas:testBarrido (en la corrida de nucleo)
+entregas test tests 62 fail 0 err 0 skip 0 suites 14
+entregas webTest tests 102 fail 0 err 0 skip 0 suites 16
+entregas integrationTest tests 212 fail 0 err 0 skip 0 suites 42
+entregas contractTest tests 4 fail 0 err 0 skip 0 suites 1
+entregas testBarrido tests 2 fail 0 err 0 skip 0 suites 1

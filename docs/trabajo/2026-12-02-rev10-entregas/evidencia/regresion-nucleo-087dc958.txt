@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:entregas:testBarrido :servicios:nucleo-financiero:testBarrido :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --rerun-tasks --continue
+BUILD SUCCESSFUL in 3m 33s
+nucleo-financiero test tests 112 fail 0 err 0 skip 0 suites 25
+nucleo-financiero webTest tests 120 fail 0 err 0 skip 0 suites 20
+nucleo-financiero integrationTest tests 544 fail 0 err 0 skip 0 suites 100
+nucleo-financiero testBarrido tests 4 fail 0 err 0 skip 0 suites 2
+  bo.aportaya.nucleofinanciero.CU14ContraAsientoBordesTest 3 fail 0
+  bo.aportaya.nucleofinanciero.CU14ContraAsientoDuplicadoTest 4 fail 0
+  bo.aportaya.nucleofinanciero.CU14ContraAsientoTest 4 fail 0
