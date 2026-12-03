@@ -9,11 +9,12 @@ class _Reloj {
 }
 
 class _Escenario {
-  _Escenario() {
+  _Escenario({bool Function()? haySesion}) {
     vigilante = Vigilante(
       ahora: reloj.ahora,
       bloquear: (motivo) => bloqueos.add(motivo),
       bloqueada: () => bloqueos.isNotEmpty,
+      haySesion: haySesion,
     );
   }
 
@@ -169,5 +170,39 @@ void main() {
     caso.vigilante.cambioDeEstado(AppLifecycleState.resumed);
 
     expect(caso.bloqueos, isEmpty);
+  });
+
+  group('sin sesión (alta, portada, login) no hay candado', () {
+    test('volver tras más de 60 s no bloquea', () {
+      final caso = _Escenario(haySesion: () => false);
+      caso.vigilante.cambioDeEstado(AppLifecycleState.paused);
+      caso.reloj.avanzar(const Duration(minutes: 10));
+
+      caso.vigilante.cambioDeEstado(AppLifecycleState.resumed);
+
+      expect(caso.bloqueos, isEmpty);
+    });
+
+    test('cinco minutos sin tocar no bloquean', () {
+      final caso = _Escenario(haySesion: () => false);
+      caso.reloj.avanzar(const Duration(minutes: 6));
+
+      caso.vigilante.revisar();
+
+      expect(caso.bloqueos, isEmpty);
+    });
+
+    test('al abrir sesión el candado vuelve a regir', () {
+      var activa = false;
+      final caso = _Escenario(haySesion: () => activa);
+      caso.reloj.avanzar(const Duration(minutes: 6));
+      caso.vigilante.revisar();
+      expect(caso.bloqueos, isEmpty);
+
+      activa = true;
+      caso.vigilante.revisar();
+
+      expect(caso.bloqueos, [MotivoDeBloqueo.inactividad]);
+    });
   });
 }

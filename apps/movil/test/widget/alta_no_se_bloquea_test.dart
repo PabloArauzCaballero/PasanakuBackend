@@ -53,7 +53,9 @@ void main() {
     );
   }
 
-  void cargarAlgo(ProviderContainer c) {
+  /// Escribir el correo olvida la verificación guardada, con un tope de 3 s sobre
+  /// el almacén: se deja correr ese tope para no dejar temporizadores colgados.
+  Future<void> cargarAlgo(WidgetTester tester, ProviderContainer c) async {
     c
         .read(altaProvider.notifier)
         .actualizarDatos(
@@ -62,12 +64,13 @@ void main() {
             telefono: '+59170000000',
           ),
         );
+    await tester.pump(const Duration(seconds: 4));
   }
 
   testWidgets('sin sesión, volver tras más de 60 s no bloquea el alta ni '
       'pierde lo cargado', (tester) async {
     final app = await montarAlta(tester, sesion: await sesionAnonimaDePrueba());
-    cargarAlgo(app.container);
+    await cargarAlgo(tester, app.container);
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
@@ -87,7 +90,7 @@ void main() {
     tester,
   ) async {
     final app = await montarAlta(tester, sesion: await sesionAnonimaDePrueba());
-    cargarAlgo(app.container);
+    await cargarAlgo(tester, app.container);
 
     app.avanzar(const Duration(minutes: 6));
     await tester.pump(revisionDeInactividad);
