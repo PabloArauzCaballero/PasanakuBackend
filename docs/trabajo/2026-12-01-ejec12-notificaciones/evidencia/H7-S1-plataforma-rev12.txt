@@ -1,0 +1,28 @@
+# H7.S1.M2-M4 · R12-01 / R12-12 / R12-03 / R12-13 (plataforma, broker real)
+$ ./gradlew :plataforma:comun-mensajeria:test   (incluye ColaMuertaSinAutoCreateKafkaTest con apache/kafka:3.8.1 y KAFKA_AUTO_CREATE_TOPICS_ENABLE=false)
+exit=0
+ColaMuertaKafkaTest tests="2" skipped="0" failures="0" errors="0"
+ColaMuertaSinAutoCreateKafkaTest tests="1" skipped="0" failures="0" errors="0"
+EventoDominioTest tests="3" skipped="0" failures="0" errors="0"
+InterceptorDeTrazaKafkaTest tests="9" skipped="0" failures="0" errors="0"
+PublicadorDeIndicadoresTest tests="6" skipped="0" failures="0" errors="0"
+RelevoAutoConfiguracionTest tests="3" skipped="0" failures="0" errors="0"
+RelevoConfiguracionTest tests="3" skipped="0" failures="0" errors="0"
+ReprocesoDeColaMuertaKafkaTest tests="2" skipped="0" failures="0" errors="0"
+TrazaKafkaTest tests="1" skipped="0" failures="0" errors="0"
+
+# lineas de log de la corrida (sin contenido de mensajes):
+2 cola muerta: NO se pudo publicar en prueba.sinauto.sindlt.4e1058c9-333f-4304-af95-19793c7408d3.DLT (particion 0 offset 0 detenidos hasta que exista): causa=KafkaException
+1 cola muerta: topico=prueba.sinauto.condlt.2e4ab1c6-4e5b-4902-bc68-90893d06cdab particion=0 offset=0 event_id=- causa=IllegalArgumentException
+1 cola muerta: topico=prueba.sinauto.sindlt.4e1058c9-333f-4304-af95-19793c7408d3 particion=0 offset=0 event_id=- causa=IllegalArgumentException
+1 faltan 1 cola(s) muerta(s) en el broker: [prueba.sinauto.sindlt.4e1058c9-333f-4304-af95-19793c7408d3.DLT]. Un mensaje que falle en esos topicos DETIENE su particion. Crearlas con despliegue/host/crear-topicos.sh
+1 reproceso de prueba.dlt.bucle.1155dc98-bc88-4384-bbf9-1e6e7bd1e234.DLT: 0 republicado(s) en prueba.dlt.bucle.1155dc98-bc88-4384-bbf9-1e6e7bd1e234, 1 estacionado(s) por el tope de 3
+3 reproceso de prueba.dlt.bucle.1155dc98-bc88-4384-bbf9-1e6e7bd1e234.DLT: 1 republicado(s) en prueba.dlt.bucle.1155dc98-bc88-4384-bbf9-1e6e7bd1e234, 0 estacionado(s) por el tope de 3
+1 reproceso: prueba.dlt.bucle.1155dc98-bc88-4384-bbf9-1e6e7bd1e234.DLT particion 0 offset 3 ya se reproceso 3 vez/veces (tope 3): queda ESTACIONADO en la cola muerta para revision manual
+
+$ ./gradlew :plataforma:comun-dominio:test --tests "*TrazaCanonicaTest*"
+TrazaCanonicaTest tests="10" skipped="0" failures="0" errors="0"
+$ ./gradlew :plataforma:comun-web:webTest --tests "*Traza*"
+TrazaWebTest tests="10" skipped="0" failures="0" errors="0"
+# 1a corrida: ColaMuertaKafkaTest y TrazaKafkaTest en rojo por ENVIRONMENT (el daemon de Docker se cayo: "Could not find a valid Docker environment"); se relanzo dockerd y se repitio.
+OutboxTrazaRepositorioTest tests=3 failures=0 errors=0 (Postgres real; MDC con salto de linea o sin-traza -> se guarda el correlation_id)

@@ -35,7 +35,12 @@ Modulo 05 de la boveda — Notificaciones y Comunicaciones.
 
 | Tema | De quien | Efecto |
 | --- | --- | --- |
-| | | |
+| `aportaya.aportes.aporte_cobrado` | aportes | Prepara el aviso `APORTE_ACREDITADO` (una `notificacion` `CREADA` por canal encendido, sin envio). Pacto: `contratos/pactos/aportes-notificaciones-aporte-cobrado.json` |
+| `aportaya.nucleo_financiero.aporte_aplicado` | nucleo-financiero | Confirma el aviso: CU-80 pasa sus puertas y deja el envio en `cola_envio`. Pacto: `nucleo-financiero-notificaciones-aporte-aplicado.json` |
+| `aportaya.nucleo_financiero.aporte_no_aplicado` | nucleo-financiero | Cancela el aviso preparado (no se avisa «acreditado» lo que el mayor no aplico). Pacto: `nucleo-financiero-notificaciones-aporte-no-aplicado.json` |
+
+Consumidor: `consumo/ConsumidorDeAvisosDelCicloKafka` → `aplicacion/AvisosDelCiclo` (idempotente por `event_id` con
+`evento_consumido`). Lo mal formado va a `<topico>.DLT` sin reintento; lo demas se reintenta con espera y tope (B-13).
 
 ## Trabajos programados
 

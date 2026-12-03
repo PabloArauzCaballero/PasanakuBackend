@@ -1,0 +1,22 @@
+H10.S2.M2 · ColaMuertaSinAutoCreateKafkaTest cinco veces seguidas con --rerun-tasks — nube 2026-12-03, árbol 4f12dbed7
+(Un primer intento con la tarea integrationTest no encontró la clase: vive en la tarea test, como en H9.S1.M1. Se repite con la tarea correcta.)
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks   (corrida 1)
+BUILD SUCCESSFUL in 23s
+exit=0
+tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T00:12:42.757Z"
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks   (corrida 2)
+BUILD SUCCESSFUL in 23s
+exit=0
+tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T00:13:06.320Z"
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks   (corrida 3)
+BUILD SUCCESSFUL in 23s
+exit=0
+tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T00:13:30.073Z"
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks   (corrida 4)
+BUILD SUCCESSFUL in 23s
+exit=0
+tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T00:13:54.081Z"
+$ ./gradlew :plataforma:comun-mensajeria:test --tests "*ColaMuertaSinAutoCreateKafkaTest*" --rerun-tasks   (corrida 5)
+BUILD SUCCESSFUL in 23s
+exit=0
+tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T00:14:17.708Z"

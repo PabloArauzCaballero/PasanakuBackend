@@ -135,7 +135,8 @@ Gestiona los avisos persistentes en [[aviso_interno]] dirigidos a un operador o 
 
 ## Interfaz
 
-- **App:** [[bandeja_entrada]] con el histórico y el detalle de cada aviso.
+- **App:** [[bandeja_entrada]] con el histórico y el detalle de cada aviso. **D-15 (Pablo, 2026-12-03, «siempre en bandeja»):**
+  todo aviso que sale —por correo, push o ambos— deja también su fila en la bandeja, una sola por hecho y destinatario.
 - **Backoffice:** campana de avisos en el shell y monitor de envíos con tasa de entrega por canal y la cola muerta.
 
 ## Restricciones aplicables
@@ -180,6 +181,41 @@ Dado un aviso de acceso para un destinatario sin correo verificado
 Cuando notificaciones lo consume
 Entonces no se crea la notificación y queda el rastro de que no salió
 
+# Siempre en bandeja (D-15, decisión de Pablo del 2026-12-03): todo aviso que sale deja su fila en la bandeja, una por hecho
+Dado un hecho por IN_APP y PUSH (cadena PUSH>CORREO)
+Cuando se confirma
+Entonces salen la bandeja y el PUSH, y el usuario tiene UNA fila en su bandeja
+
+Dado un hecho cuyo IN_APP no tiene plantilla aprobada
+Cuando sale solo por CORREO
+Entonces el correo igual deja su fila en la bandeja, con el texto aprobado
+
+Dado un hecho SIN IN_APP cuyo PUSH va a la cola muerta
+Cuando sale el CORREO de respaldo
+Entonces sigue habiendo UNA fila en la bandeja (la del PUSH)
+
+# Cadena de respaldo en los avisos de D-16 (R12-22, REV-12 final): el hecho sale por la bandeja y por el PRIMER externo
+# viable de `cadena_respaldo`; el siguiente es respaldo, no un segundo mensaje (igual que los avisos del ciclo)
+Dado un integrante con PUSH y CORREO verificados y proveedores activos
+Cuando llega GRUPO_COMPLETO, otra vez el mismo evento y una re-publicación del hecho
+Entonces sale UN externo (PUSH, primero de la cadena), el CORREO queda de respaldo en CREADA y hay UNA fila de bandeja, la del IN_APP
+
+Dado un integrante SIN push verificado y con CORREO verificado
+Cuando llega GRUPO_COMPLETO
+Entonces el hecho cae al siguiente de la cadena y sale por CORREO (un solo externo)
+
+Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo
+Cuando el envío PUSH va a la cola muerta
+Entonces sale el CORREO y la bandeja sigue con UNA fila
+
+Dado un integrante sin ningún canal externo verificado
+Cuando llega GRUPO_COMPLETO
+Entonces sale solo por la bandeja (IN_APP) y ningún externo
+
+Dado un titular con PUSH y CORREO verificados y una obligación que vence hoy
+Cuando el trabajo de recordatorios corre dos veces
+Entonces sale UN externo (PUSH) y UNA fila de bandeja, la del IN_APP
+
 # Plantillas para Auditoría (backoffice carril A)
 Dada una plantilla aprobada y otra en borrador, cada una con su versión
 Cuando Auditoría abre las plantillas
@@ -188,6 +224,32 @@ Entonces ve las dos con su estado de aprobación y su versión, sin cuerpo ni as
 Dadas dos versiones de plantilla
 Cuando Auditoría recorre las plantillas de a una
 Entonces ve cada versión una sola vez, de la más reciente a la más antigua, y la última página cierra sin cursor
+
+# Avisos cuyo evento no trae al destinatario (D-16, decisión técnica de la orquestadora confirmada por Pablo el 2026-12-03):
+# notificaciones consulta al servicio dueño (grupos, entregas, nucleo-financiero) por su API con credencial de servicio.
+Dado un grupo iniciado cuyo evento solo trae a los participantes
+Cuando notificaciones lo consume y grupos da los titulares y la fecha del sorteo
+Entonces cada titular tiene un aviso GRUPO_COMPLETO y el mismo evento otra vez no suma ni vuelve a consultar
+
+Dado un grupo iniciado que grupos no tiene o que todavía no tiene fecha de sorteo
+Cuando notificaciones lo consume
+Entonces no sale ningún aviso y el evento queda consumido
+
+Dado un sorteo revelado
+Cuando grupos da los turnos
+Entonces cada titular recibe SORTEO_REALIZADO con su turno, el total y la fecha de su entrega
+
+Dado un desembolso acreditado
+Cuando entregas da el beneficiario y un neto igual al monto del evento y el mayor da el saldo
+Entonces el beneficiario recibe ENTREGA_ACREDITADA una sola vez
+
+Dado un desembolso acreditado sin saldo en el mayor o cuya entrega no existe
+Cuando notificaciones lo consume
+Entonces no sale ningún aviso y el evento queda consumido
+
+Dado un desembolso acreditado de neto cero con saldo cero
+Cuando notificaciones lo consume
+Entonces el aviso sale con los importes en cero y su moneda
 ```
 
 ## Ver también
