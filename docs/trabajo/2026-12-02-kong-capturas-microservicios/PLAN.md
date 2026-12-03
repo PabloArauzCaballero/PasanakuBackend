@@ -301,9 +301,8 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Inventario de topics, productores y consumidores | Cada topic con dueño | `kafka-topics --list` + `inventario/kafka.md` | TODO |
-| H5.S1.M2 | Schema Registry en infra + registro de los esquemas existentes con compatibilidad BACKWARD | Subjects registrados | `curl :8081/subjects` | TODO |
-
+| H5.S1.M1 | Inventario de topics, productores y consumidores | Cada topic con dueño | `kafka-topics --list` + `inventario/kafka.md` | HECHO — REV-G5 PASS (ronda 5): `--verificar` mata los 15 mutantes de REV-G3/G4, los 10 del ejecutor y los nuevos del revisor; control sano exit 0. Veredicto en `sesiones/veredictos/G.md` (rama `claude/kong-g-schema-registry` @ `f55abe747`), PR #577 |
+| H5.S1.M2 | Schema Registry en infra + registro de los esquemas existentes con compatibilidad BACKWARD | Subjects registrados | `curl :8081/subjects` | HECHO — REV-G5 PASS (ronda 5): `extraer --verificar` 224/0 deriva, registro idempotente y tres niveles de compatibilidad contra Schema Registry real. Veredicto en `sesiones/veredictos/G.md`, PR #577 |
 ### H5.S2 — Observabilidad (lote D)
 **CA:** Trazas y logs visibles en Grafana.
 **DoD:** consultas pegadas.
