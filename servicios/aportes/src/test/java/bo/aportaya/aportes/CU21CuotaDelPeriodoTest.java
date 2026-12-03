@@ -9,6 +9,7 @@ import bo.aportaya.aportes.aplicacion.CU21AbrirCuotaDelPeriodo.Resultado;
 import bo.aportaya.aportes.aplicacion.CalendarioDelPeriodo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -28,7 +29,7 @@ class CU21CuotaDelPeriodoTest extends BaseDeCalendario {
     private static final LocalDate GRACIA = LocalDate.of(2026, 6, 15);
 
     private CU21AbrirCuotaDelPeriodo abridor() {
-        return new CU21AbrirCuotaDelPeriodo(new Datos(dsl), consumidos, generador());
+        return new CU21AbrirCuotaDelPeriodo(new Datos(dsl), consumidos, generador(), mora(Reloj.delSistema()));
     }
 
     private CU21AbrirCuotaDelPeriodo.Salida procesarConRolReal(PeriodoAbierto e) {
