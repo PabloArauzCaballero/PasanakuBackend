@@ -33,3 +33,8 @@ va a `sesiones/pedidos/G.md`. Nada de `PLAN.md`, `REPORTE.md` ni del tablero.
 ## Cierre
 `sesiones/entregas/G.md` con evidencia literal, PR draft a `dev` titulado `[kong-G] Kafka y Schema Registry`, y
 comentario «EJECUTOR: listo para revisión».
+
+## Decisión de Pablo (2026-12-03 13:20 UTC)
+Registro de esquemas: **Confluent Schema Registry 7.7.1** (Confluent Community License; uso interno permitido), del
+mismo origen que el broker `cp-kafka:7.7.1`. Karapace (Apache-2.0, API compatible) queda documentado en el ADR-064 como
+reemplazo. La ambigüedad de licencia queda resuelta: el ADR-064 la registra como decisión tomada, no como pendiente.

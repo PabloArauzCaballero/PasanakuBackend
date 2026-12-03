@@ -110,7 +110,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 
 ## Decisiones y ambigüedades
 
-- **Licencia del registro de esquemas (pendiente de Pablo):** el lote G pedía open source y EJEC-G usó Confluent Schema Registry 7.7.1 (Confluent Community License, no OSI) porque Karapace (Apache-2.0, misma API) no se pudo bajar desde la nube. Queda declarado en el ADR-064; REV-G verifica licencias y compatibilidad de API.
+- **Licencia del registro de esquemas — DECIDIDO por Pablo (2026-12-03 13:20 UTC): Confluent Schema Registry 7.7.1**, con Karapace documentado como reemplazo en el ADR-064. Antecedente: el lote G pedía open source y EJEC-G usó Confluent Schema Registry 7.7.1 (Confluent Community License, no OSI) porque Karapace (Apache-2.0, misma API) no se pudo bajar desde la nube. Queda declarado en el ADR-064; REV-G verifica licencias y compatibilidad de API.
 
 - **ADR de Kong renumerado a ADR-060** (13:07 UTC, orquestador): la tanda 2 trae su propio ADR-059 (orden de cobro), que entra antes a dev. 060 es el único número libre en todas las ramas (D usa 061–063 y G usa 064).
 - **Validación de `X-Request-Id` se mantiene en Kong** (13:07 UTC, orquestador): la tanda 2 la agregó en `nginx/aportaya.conf` (solo UUID o 32 hex; si no, se genera). B retira nginx, así que el control se reimplementa en Kong antes de borrarlo; perderlo no es aceptable (regla 90).
