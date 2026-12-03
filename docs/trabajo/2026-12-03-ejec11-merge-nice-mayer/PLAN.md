@@ -16,16 +16,16 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Resolver 5 docs/planes/JSON | 0 marcadores; JSON = salida del generador | `verificar_boveda.py` TODO OK + `generar_semillas.py` sin diff | TODO |
-| H1.S1.M2 | Resolver `CU69IniciarGrupo.java` (R8-01 periodo_abierto + CU-137 orden + EventoDeInicio) | compila | `:servicios:grupos:compileJava` rc 0 | TODO |
-| H1.S1.M3 | Resolver `ReputacionRepositorio.java` (`componentesDe` + `cerrarVigencia`) | compila | `:servicios:transparencia:compileJava` rc 0 | TODO |
-| H1.S2.M1 | Test: inicio emite `grupos.periodo_abierto` Y asigna orden por calificación | test verde | `integrationTest --tests` dirigido | TODO |
-| H1.S2.M2 | Test: tras recálculo CU-71, calificaciones para orden leen el vigente con sus componentes | test verde | `integrationTest --tests` dirigido | TODO |
-| H1.S3.M1 | Regresión grupos + transparencia | 0 fallos | `./gradlew ... integrationTest check` | TODO |
-| H1.S3.M2 | `ci_pasos.sh` 15/15 | FALLOS: ninguno | `bash ci_pasos.sh` | TODO |
-| H1.S3.M3 | `yarn test:front --concurrency=1` | todas las tareas verdes | salida | TODO |
-| H1.S3.M4 | Esquema ×2 sin deriva | rc 0 ×2, DERIVA: ninguna | `aplicar.sql` ×2 + `h10-deriva.py` | TODO |
-| H1.S3.M5 | Merge-tree inverso limpio + push sin force | sin conflictos; push ok | `git merge-tree` + `git push` | TODO |
+| H1.S1.M1 | Resolver 5 docs/planes/JSON | 0 marcadores; JSON = salida del generador | `verificar_boveda.py` TODO OK + `generar_semillas.py` sin diff | HECHO |
+| H1.S1.M2 | Resolver `CU69IniciarGrupo.java` (R8-01 periodo_abierto + CU-137 orden + EventoDeInicio) | compila | `:servicios:grupos:compileJava` rc 0 | HECHO |
+| H1.S1.M3 | Resolver `ReputacionRepositorio.java` (`componentesDe` + `cerrarVigencia`) | compila | `:servicios:transparencia:compileJava` rc 0 | HECHO |
+| H1.S2.M1 | Test: inicio emite `grupos.periodo_abierto` Y asigna orden por calificación | test verde | `integrationTest --tests` dirigido | HECHO |
+| H1.S2.M2 | Test: tras recálculo CU-71, calificaciones para orden leen el vigente con sus componentes | test verde | `integrationTest --tests` dirigido | HECHO |
+| H1.S3.M1 | Regresión grupos + transparencia | 0 fallos | `./gradlew ... integrationTest check` | HECHO |
+| H1.S3.M2 | `ci_pasos.sh` 15/15 | FALLOS: ninguno | `bash ci_pasos.sh` | HECHO |
+| H1.S3.M3 | `yarn test:front --concurrency=1` | todas las tareas verdes | salida | A MEDIAS |
+| H1.S3.M4 | Esquema ×2 sin deriva | rc 0 ×2, DERIVA: ninguna | `aplicar.sql` ×2 + `h10-deriva.py` | HECHO |
+| H1.S3.M5 | Merge-tree inverso limpio + push sin force | sin conflictos; push ok | `git merge-tree` + `git push` | HECHO |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
