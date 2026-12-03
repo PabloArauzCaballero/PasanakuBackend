@@ -168,10 +168,12 @@ $q$);
 -- 57 → 59 al sellar historial_estado_entrega y evidencia_step_up_entrega, EJEC10 B-12/B-20;
 -- 59 → 60 al sellar pedido_refondeo, la clave de idempotencia del refondeo, EJEC10 R10-05;
 -- 60 → 61 al sellar verificacion_cuenta_destino, la decision del operador sobre una cuenta destino, EJEC10 P-25
--- (EJEC10 H19, R10-41: nice-mayer corrigio a 57 sin las cuatro de entregas; unidas, 61).
-SELECT CASE WHEN count(*) = 61
-            THEN 'OK    · R-AUD-01 las 61 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 61 tablas selladas' END
+-- (EJEC10 H19, R10-41: nice-mayer corrigio a 57 sin las cuatro de entregas; unidas, 61);
+-- 61 → 62 al sellar calificacion_turno, la foto de la calificación que fija el orden de cobro al
+-- iniciar el grupo, R-GRP-21, ADR-059 (EJEC10 integración 25: nice-mayer 58 + las cuatro de entregas).
+SELECT CASE WHEN count(*) = 62
+            THEN 'OK    · R-AUD-01 las 62 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 62 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

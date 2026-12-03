@@ -1,0 +1,14 @@
+$ yarn ng test --include=src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts --reporters=verbose
+ ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts > CU-11 · atadura y rechazos del step-up v2 [contra contrato-espejo nucleo 1.7.0] > correcto > autorizar firma APROBAR_RETIRO sobre la orden por lo SOLICITADO (no el neto) 2ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts > CU-11 · atadura y rechazos del step-up v2 [contra contrato-espejo nucleo 1.7.0] > correcto > rechazar también es una firma: RECHAZAR_RETIRO 1ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts > CU-11 · atadura y rechazos del step-up v2 [contra contrato-espejo nucleo 1.7.0] > límite > el monto máximo del contrato pasa la validación de atadura 0ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts > CU-11 · atadura y rechazos del step-up v2 [contra contrato-espejo nucleo 1.7.0] > límite > desafío vencido (AP-CU04-08) → al campo del código 1ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts > CU-11 · atadura y rechazos del step-up v2 [contra contrato-espejo nucleo 1.7.0] > inválido > un monto mal formado del servidor no se firma (la atadura no pasa) 0ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts > CU-11 · atadura y rechazos del step-up v2 [contra contrato-espejo nucleo 1.7.0] > inválido > AP-CU11-02 (evidencia ausente, de otro acto, orden o monto) → al campo del código 0ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts > CU-11 · atadura y rechazos del step-up v2 [contra contrato-espejo nucleo 1.7.0] > inválido > AP-CU11-07 (evidencia ausente, de otro acto, orden o monto) → al campo del código 0ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts > CU-11 · atadura y rechazos del step-up v2 [contra contrato-espejo nucleo 1.7.0] > inválido > AP-CU04-12 (atadura rechazada por identidad) → al campo del código 0ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts > CU-11 · atadura y rechazos del step-up v2 [contra contrato-espejo nucleo 1.7.0] > inválido > 403 de sesión que no es de operador (AP-CU11-17) → mensaje general accionable, nunca el crudo 0ms
+ ✓  backoffice  src/app/rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro.spec.ts > CU-11 · atadura y rechazos del step-up v2 [contra contrato-espejo nucleo 1.7.0] > inválido > los rechazos de siempre se conservan (autoaprobación, ya resuelta, inexistente) 0ms
+ Test Files  1 passed (1)
+      Tests  10 passed (10)
+EXIT=0

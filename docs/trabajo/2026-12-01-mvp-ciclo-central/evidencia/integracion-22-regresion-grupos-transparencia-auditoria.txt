@@ -1,0 +1,21 @@
+Integración 22 · regresión de los servicios tocados @ efece497d · PostgreSQL 16 127.0.0.1:5433 (base pasanaku), dockerd, TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:grupos:check :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest :servicios:grupos:contractTest :servicios:grupos:sagaTest :servicios:grupos:jacocoTestCoverageVerification :servicios:grupos:spotlessCheck :servicios:grupos:testBarrido :servicios:transparencia:check :servicios:transparencia:test :servicios:transparencia:webTest :servicios:transparencia:integrationTest :servicios:transparencia:contractTest :servicios:transparencia:sagaTest :servicios:transparencia:jacocoTestCoverageVerification :servicios:transparencia:spotlessCheck :servicios:transparencia:testBarrido :servicios:auditoria:check :servicios:auditoria:test :servicios:auditoria:webTest :servicios:auditoria:integrationTest :servicios:auditoria:contractTest :servicios:auditoria:sagaTest :servicios:auditoria:jacocoTestCoverageVerification :servicios:auditoria:spotlessCheck :servicios:auditoria:testBarrido
+BUILD SUCCESSFUL in 4m 11s
+77 actionable tasks: 77 executed
+rc=0
+
+Resultados JUnit (build/test-results):
+grupos contractTest: clases=2 tests=10 skipped=0 failures=0 errors=0
+grupos integrationTest: clases=60 tests=366 skipped=0 failures=0 errors=0
+grupos test: clases=24 tests=141 skipped=0 failures=0 errors=0
+grupos testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+grupos webTest: clases=31 tests=180 skipped=0 failures=0 errors=0
+transparencia contractTest: clases=1 tests=4 skipped=0 failures=0 errors=0
+transparencia integrationTest: clases=27 tests=166 skipped=0 failures=0 errors=0
+transparencia test: clases=4 tests=27 skipped=0 failures=0 errors=0
+transparencia testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+transparencia webTest: clases=11 tests=55 skipped=0 failures=0 errors=0
+auditoria integrationTest: clases=17 tests=81 skipped=0 failures=0 errors=0
+auditoria test: clases=14 tests=66 skipped=0 failures=0 errors=0
+auditoria testBarrido: clases=1 tests=2 skipped=0 failures=0 errors=0
+auditoria webTest: clases=15 tests=82 skipped=0 failures=0 errors=0

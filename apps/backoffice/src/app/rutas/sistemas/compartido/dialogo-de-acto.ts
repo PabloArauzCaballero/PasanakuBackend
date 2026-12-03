@@ -6,7 +6,8 @@ import { Dialogo } from '@aportaya/ui/dialogo/dialogo'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import { of, switchMap, tap, type Observable } from 'rxjs'
 import { esRechazoDefinitivo, traducirErrorDeGobierno, type ErrorDeGobierno } from '../dominio/errores-de-gobierno'
-import { esCodigoValido, LARGO_DEL_CODIGO, pasoDeSeguridad } from '../dominio/paso-de-seguridad'
+import { esCodigoValido, LARGO_DEL_CODIGO } from '../dominio/paso-de-seguridad'
+import { AtaduraInvalida, pasoDeSeguridadAtado, type AtaduraSinMonto } from '../dominio/paso-de-seguridad-v2'
 
 /**
  * El marco de todo acto de gobierno sobre el personal interno (GU-11, decisión de Pablo 2026-11-24): un diálogo con lo
@@ -16,6 +17,11 @@ import { esCodigoValido, LARGO_DEL_CODIGO, pasoDeSeguridad } from '../dominio/pa
  * (`motivo`, `codigo`) o, si es de un campo propio del acto (`rol`, `ambito`), se lo entrega a quien proyecta por
  * `error`, y nunca se muestra el texto crudo del servidor. Un fallo sin respuesta (no se sabe si se registró) conserva
  * la evidencia: reintentar manda lo mismo y la clave de idempotencia evita duplicar.
+ *
+ * Step-up **v2** (B-59, H5.S1.M4): el desafío se ata al acto y a lo que toca (`atadura`: acto de gobierno de
+ * `identidad.yaml` 1.1.0 + el id del rol, solicitud, usuario, asignación, cuenta o expediente; sin recurso en las altas).
+ * Identidad firma esa atadura en la evidencia y el servicio la compara con su pedido: la evidencia de un acto no sirve
+ * para otro. `atadura` es obligatoria: un uso nuevo del diálogo no compila sin decir qué firma.
  */
 @Component({
   selector: 'ap-dialogo-de-acto',
@@ -57,13 +63,15 @@ export class DialogoDeActo {
   readonly valido = input(true)
   /** Lo que se hace con la evidencia del segundo factor y el motivo ya escrito. */
   readonly accion = input.required<(evidencia: string, motivo: string) => Observable<unknown>>()
+  /** Qué firma el segundo factor: el acto y el id de lo que toca (sin id en las altas). */
+  readonly atadura = input.required<AtaduraSinMonto>()
   readonly abierto = model(false)
   /** El último rechazo, para que quien proyecta señale sus campos (`rol`, `ambito`, `vigencia`). */
   readonly error = model<ErrorDeGobierno | null>(null)
   readonly completado = output<unknown>()
 
   protected readonly largo = LARGO_DEL_CODIGO
-  private readonly obtenerEvidencia = pasoDeSeguridad()
+  private readonly obtenerEvidencia = pasoDeSeguridadAtado()
   protected readonly motivo = signal('')
   protected readonly codigo = signal('')
   protected readonly enviando = signal(false)
@@ -102,7 +110,7 @@ export class DialogoDeActo {
     this.enviando.set(true)
     this.error.set(null)
     const motivo = this.motivo().trim()
-    const evidencia$ = this.evidenciaPendiente ? of(this.evidenciaPendiente) : this.obtenerEvidencia(this.codigo())
+    const evidencia$ = this.evidenciaPendiente ? of(this.evidenciaPendiente) : this.obtenerEvidencia(this.atadura(), this.codigo())
     evidencia$
       .pipe(
         tap((e) => {
@@ -118,7 +126,8 @@ export class DialogoDeActo {
           this.completado.emit(resultado)
         },
         error: (e: unknown) => {
-          const traducido = traducirErrorDeGobierno(e, 'No se pudo completar el cambio. Probá de nuevo.')
+          // Una atadura fuera de contrato no llega a la red: es un defecto de la pantalla, no algo que la persona corrija.
+          const traducido = e instanceof AtaduraInvalida ? { mensaje: 'No se pudo preparar la confirmación de este cambio. Recargá la página y volvé a intentarlo.' } : traducirErrorDeGobierno(e, 'No se pudo completar el cambio. Probá de nuevo.')
           this.enviando.set(false)
           // Un rechazo del servidor consume la evidencia; sin respuesta no se sabe, y reintentar lo mismo no duplica.
           if (esRechazoDefinitivo(traducido)) {

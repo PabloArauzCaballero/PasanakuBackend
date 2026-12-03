@@ -46,7 +46,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             CU20CrearGrupo.class,
             CU59CalcularPlazo.class,
             CU64TraspasarCupo.class,
-            bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class,
             CU65Retirarse.class,
             CU68Postular.class,
             CU68AceptarIngreso.class,
@@ -54,7 +53,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             AdmisionDelGrupo.class,
             CU69Invitar.class,
             RespuestasAOtrosServicios.class,
-            SorteoDelGrupo.class,
             CU69EnlaceDeGrupo.class,
             Consultas.class,
             GruposDeBackoffice.class,
@@ -63,17 +61,17 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class GruposFirmaYPerfilWebTest extends BaseDeDetalleYFirmaWeb {
 
     @Test
-    @DisplayName("CU-69 · 200: firmar el reglamento devuelve si el grupo quedo conformado")
+    @DisplayName("CU-69 · 200: firmar devuelve el estado del grupo, que sigue abierto (P-17.3: solo /inicio conforma)")
     void firmar() throws Exception {
         when(firma.firmar(eq(GRUPO), eq(HASH), any(), any()))
-                .thenReturn(new CU69FirmarReglamento.Firmado(PARTICIPANTE, "CONFORMADO", true));
+                .thenReturn(new CU69FirmarReglamento.Firmado(PARTICIPANTE, "ABIERTO_A_INSCRIPCION"));
         mvc.perform(post("/grupos/{g}/reglamento/firma", GRUPO)
                         .with(Sesiones.como("PARTICIPANTE"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"hashReglamento\":\"" + HASH + "\",\"aceptaReglamento\":true}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.grupoConformado").value(true))
-                .andExpect(jsonPath("$.estadoDelGrupo").value("CONFORMADO"));
+                .andExpect(jsonPath("$.grupoConformado").doesNotExist())
+                .andExpect(jsonPath("$.estadoDelGrupo").value("ABIERTO_A_INSCRIPCION"));
     }
 
     @Test

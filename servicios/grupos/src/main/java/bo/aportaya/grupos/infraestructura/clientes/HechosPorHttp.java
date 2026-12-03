@@ -219,8 +219,9 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
 
     @Override
     public Restriccion restriccion(UUID usuarioId) {
-        return garantia.consultar("/cobranza/restricciones/vigentes/" + usuarioId, Restringido.class)
-                .map(r -> new Restriccion(r.vigente(), new BigDecimal(r.montoQueLaLevanta())))
+        return garantia.consultar(
+                        "/cobranza/restricciones/vigentes/" + usuarioId, RestriccionDeGarantia.Restringido.class)
+                .map(RestriccionDeGarantia::aRestriccion)
                 // Sin respuesta se asume restringido: dejar entrar porque el verificador no contesto no se paga solo.
                 .orElse(new Restriccion(true, BigDecimal.ZERO));
     }
@@ -292,8 +293,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     private record Morosos(int morosos) {}
 
     private record Puntaje(boolean tieneHistorial, String puntaje) {}
-
-    private record Restringido(boolean vigente, String montoQueLaLevanta) {}
 
     private record Suprimido(boolean suprimido) {}
 }

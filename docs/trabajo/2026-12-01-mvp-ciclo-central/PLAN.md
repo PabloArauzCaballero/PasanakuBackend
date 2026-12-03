@@ -66,21 +66,33 @@
 | H2.S1.M20 | 4 Orden por calificación | Móvil | R-02 retirar sorteo de la app y mostrar el criterio del orden | sin «sorteo» en la app | revisora PASS EJEC-3 | A MEDIAS |
 | H2.S1.M12 | Calidad | Portal admin | A-01 invitación: errores por campo, QR TOTP, carga | capturas miradas | revisora PASS EJEC-4 | HECHO |
 ## H3 — Tanda 1 lista para PR a dev y test
-**CA:** igual que H3.S1. **DoD:** igual que H3.S1. **Estado:** EN CURSO
+**CA:** igual que H3.S1. **DoD:** igual que H3.S1. **Estado:** HECHO (gates reproducibles en Linux; ver «No cubierto» del REPORTE)
 
 ### H3.S1 — CIERRE-T1: CI completa en verde en nice-mayer para los PR de tanda 1 (2026-12-03)
 **CA:** Dado `claude/nice-mayer-29szbv`, cuando corren todos los pasos de `ci.yml` y `boveda-y-esquema.yml` reproducibles en Linux, entonces ninguno falla y la rama queda lista para los PR a `dev` y `test`.
 **DoD:** salidas en `evidencia/cierre-t1-*.txt`, exit 0 en cada paso; push sin force.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Merge `origin/claude/mvp-pre-pr` (spotless + partición) | una sola partición de CU14, mismos @Test | `grep -c @Test CU14ContraAsiento*Test.java` = 11 = original; `spotlessCheck testBarrido` exit 0 | EN CURSO |
-| H3.S1.M2 | Fallo 1: CU71SnapshotTitularRolRealTest compila con `ContextoSesion` | sin aserciones cambiadas | `:servicios:transparencia:integrationTest` verde | EN CURSO |
-| H3.S1.M3 | Fallo 2: ámbito de `listarMisObligacionesAbiertas` declarado (control ya en código) | `MatrizDeAutorizacionContratoTest` verde | `./gradlew contractTest` exit 0 | EN CURSO |
-| H3.S1.M4 | Fallo 3: humo espera 57 selladas (R9-08 + R9-04 intencionales) | humo sin FALLA | `psql -f prueba_humo.sql` → «las 57 … selladas» | EN CURSO |
-| H3.S1.M5 | Integrar `origin/claude/mvp-ejec3-movil-ciclo` si no hay conflicto de código | merge limpio o tanda 2 | `git merge-tree --write-tree` | EN CURSO |
-| H3.S1.M6 | Regresión CI completa | todos exit 0 | `evidencia/cierre-t1-*.txt` | EN CURSO |
+| H3.S1.M1 | Merge `origin/claude/mvp-pre-pr` (spotless + partición) | una sola partición de CU14, mismos @Test | `grep -c @Test CU14ContraAsiento*Test.java` = 11 = original; `spotlessCheck testBarrido` exit 0 | HECHO (`evidencia/cierre-t1-gradle-codigo.txt`) |
+| H3.S1.M2 | Fallo 1: CU71SnapshotTitularRolRealTest compila con `ContextoSesion` | sin aserciones cambiadas | `:servicios:transparencia:integrationTest` verde | HECHO (CU71 4/4, `cierre-t1-gradle-pruebas.txt`) |
+| H3.S1.M3 | Fallo 2: ámbito de `listarMisObligacionesAbiertas` declarado (control ya en código) | `MatrizDeAutorizacionContratoTest` verde | `./gradlew contractTest` exit 0 | HECHO (Matriz 8/8, contractTest 72/0) |
+| H3.S1.M4 | Fallo 3: humo espera 57 selladas (R9-08 + R9-04 intencionales) | humo sin FALLA | `psql -f prueba_humo.sql` → «las 57 … selladas» | HECHO (`cierre-t1-base.txt`, `cierre-t1-esquema.txt`) |
+| H3.S1.M5 | Integrar `origin/claude/mvp-ejec3-movil-ciclo` si no hay conflicto de código | merge limpio o tanda 2 | `git merge-tree --write-tree` | DESCARTADO en tanda 1: conflicto de contrato en `servicios/grupos/.../grupos.yaml` (version 1.1.0 vs 2.0.0 ADR-059); por mandato CIERRE-T1 pasa a tanda 2 |
+| H3.S1.M6 | Regresión CI completa | todos exit 0 | `evidencia/cierre-t1-*.txt` | HECHO (base, esquema, ci_pasos 15/15, codigo 5/5, pruebas 6/6, frontend 16/16) |
+
+### H3.S2 — INTEG-T2b: integración de tanda 2 en nice-mayer, una rama por vez (2026-12-03)
+**CA:** Dado `claude/nice-mayer-29szbv` @ `85c3d8e1f`, cuando se integra cada rama con `merge --no-ff` en el orden 11 → 15 → 7 → 10, entonces solo se empuja la que deja en verde generados, spotless, check, testBarrido, regresión de los servicios tocados, esquema ×2 + humo + semillas ×2, `ci_pasos.sh` 15/15 y, si toca front, `yarn lint` y `yarn test:front`.
+**DoD:** `evidencia/integracion-<n>-*.txt` por integración (n = 22..25), push sin force tras cada una verde.
+**Estado:** A MEDIAS — entraron 22 (EJEC-11) y 23 (EJEC-15); 24 (EJEC-7) y 25 (EJEC-10) quedaron en rojo y se descartaron con diagnóstico
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Integración 22: `origin/claude/mvp-ejec11-orden-por-calificacion` (REV-11 PASS) | merge sin conflictos y gates verdes | `evidencia/integracion-22-*.txt` (ci-pasos 15/15, esquema-x2, gradle-codigo, regresion grupos/transparencia/auditoria 1184/0, front 8/8 exit 0) | HECHO |
+| H3.S2.M2 | Integración 23: `origin/claude/mvp-ejec15-portal-stepup-v2` (REV-15 2.ª pasada PASS) | merge y gates verdes | `evidencia/integracion-23-*.txt` (sin conflictos; solo apps/backoffice + docs: ci-pasos 15/15, esquema-x2, gradle-codigo, front 8/8 exit 0; regresión Gradle por servicio N/A: no toca servicios) | HECHO |
+| H3.S2.M3 | Integración 24: `origin/claude/mvp-ejec7-importe-con-moneda` (REV-7 FAIL solo R7-35 = orden; va después de EJEC-11) + R7-31 demostrado cerrado en el árbol integrado | conflictos resueltos (generado regenerado, CU14 con R7-18 y R7-27) · productor garantía y consumidor grupos verdes sobre el mismo payload con y sin `montoQueLaLevanta` | `evidencia/integracion-24-NO-integrada.txt` | DESCARTADO en esta pasada (consigna INTEG-T2b: rama en rojo no se empuja). Rojo: nucleo-financiero no compila (`import java.util.Map` perdido en el merge de CU14ReversarTransaccion), testBarrido 300 líneas en 10 archivos de EJEC-7 en 5 servicios, spotless tarifas. R7-31 SÍ demostrado cerrado en el árbol integrado (productor 6/6, consumidor 7/7, mismo payload). Destraba: relevo de EJEC-7 sobre nice-mayer |
+| H3.S2.M4 | Integración 25: `origin/claude/mvp-ejec10-entregas-stepup` (REV-10 10.ª pasada PASS) | merge y gates verdes | `evidencia/integracion-25-NO-integrada.txt` | DESCARTADO en esta pasada (consigna INTEG-T2b: rama en rojo no se empuja). Todo verde salvo `yarn test:front` de simulado: ejemplo `entregas/consultarEntrega` con uuid inválido por bug de `uuidDe` (`hex(h1 ^ h2)` sin `>>> 0`) en packages/simulado/src/muestra.ts. Destraba: relevo de EJEC-10 o dueño de simulado |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

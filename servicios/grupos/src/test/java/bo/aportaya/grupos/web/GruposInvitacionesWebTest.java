@@ -50,7 +50,6 @@ import org.springframework.test.web.servlet.MockMvc;
         })
 @Import(InvitacionesWeb.class)
 @MockitoBean(types = bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo.class)
-@MockitoBean(types = bo.aportaya.grupos.aplicacion.CU64TraspasoPorSubasta.class)
 class GruposInvitacionesWebTest {
 
     private static final UUID GRUPO = UUID.fromString("c9000000-0000-4000-8000-000000000001");
@@ -101,9 +100,6 @@ class GruposInvitacionesWebTest {
 
     @MockitoBean
     private RespuestasAOtrosServicios respuestas;
-
-    @MockitoBean
-    private SorteoDelGrupo sorteo;
 
     @MockitoBean
     private IntegrantesDelGrupo integrantesDelGrupo;
