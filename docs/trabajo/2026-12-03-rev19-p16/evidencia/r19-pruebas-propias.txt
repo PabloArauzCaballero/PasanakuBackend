@@ -1,0 +1,8 @@
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:aportes:integrationTest --tests "*CU21R19*"
+BUILD SUCCESSFUL in 35s
+33 actionable tasks: 14 executed, 19 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+name="bo.aportaya.aportes.CU21R19RevisionP16Test" tests="3" skipped="0" failures="0" errors="0"
+<testcase name="Dada una cuota del periodo 1 vencida e impaga · Cuando la mora falla DESPUES de su UPDATE dentro de la apertura del periodo 2 · Entonces no queda ni la marca del evento, ni las cuotas del 2, ni la mora, ni el aviso" classname="bo.aportaya.aportes.CU21R19RevisionP16Test" time="1.497"
+<testcase name="R19-01 · Dado el calendario real de grupos (gracia 3 dias) y la cuota del periodo 1 impaga · Cuando se abre el periodo 2 el dia en que empieza · Entonces HOY la cuota NO pasa a EN_MORA (sigue PENDIENTE); recien pasa al abrir el periodo 3, un mes despues" classname="bo.aportaya.aportes.CU21R19RevisionP16Test" time="0.417"
+<testcase name="Dada una cuota vencida que se esta pagando (fila tomada por el pago) · Cuando la apertura del periodo 2 llega a la vez · Entonces espera, ve la cuota PAGADO y no la pasa a mora ni avisa" classname="bo.aportaya.aportes.CU21R19RevisionP16Test" time="0.373"

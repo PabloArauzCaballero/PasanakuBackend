@@ -1,0 +1,10 @@
+$ (cd sql && psql -v ON_ERROR_STOP=1 -f aplicar.sql)  corrida 1
+psql:40_reglas/restricciones.sql:4066: NOTICE:  trigger "tg_distribucion_interes_coherente" for relation "distribucion_interes" does not exist, skipping
+psql:40_reglas/restricciones.sql:4072: NOTICE:  constraint "ck_corrida_trabajo_fin" of relation "corrida_trabajo" does not exist, skipping
+psql:40_reglas/restricciones.sql:4073: NOTICE:  constraint "ck_corrida_trabajo_error" of relation "corrida_trabajo" does not exist, skipping
+exit=0
+$ corrida 2 misma base
+psql:40_reglas/restricciones.sql:4162: NOTICE:  relation "ix_transaccion_ocurrida" already exists, skipping
+psql:40_reglas/restricciones.sql:4166: NOTICE:  relation "ix_operelev_periodo" already exists, skipping
+psql:40_reglas/restricciones.sql:4168: NOTICE:  relation "ix_operelev_usuario_fecha" already exists, skipping
+exit=0
