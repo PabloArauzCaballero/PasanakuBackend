@@ -28,13 +28,18 @@ export const MOTIVO_MAXIMO_CUENTA = 300
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 export type CampoDeCuenta = 'cuentaId' | 'decision' | 'motivo' | 'codigo'
-/** Lo que el contrato rechazaría, dicho antes de gastar un desafío: `null` si la entrada cumple. */
-export function problemaDeEntrada(cuentaId: string, decision: DecisionDeCuenta | '', motivo: string): CampoDeCuenta | null {
-  if (!UUID.test(cuentaId.trim())) return 'cuentaId'
-  if (decision !== 'VERIFICADA' && decision !== 'RECHAZADA') return 'decision'
+/** Todo lo que el contrato rechazaría, campo por campo, dicho antes de gastar un desafío (vacío si la entrada cumple). */
+export function problemasDeEntrada(cuentaId: string, decision: DecisionDeCuenta | '', motivo: string): CampoDeCuenta[] {
   const largo = motivo.trim().length
-  return largo < MOTIVO_MINIMO_CUENTA || largo > MOTIVO_MAXIMO_CUENTA ? 'motivo' : null
+  return [
+    ...(UUID.test(cuentaId.trim()) ? [] : ['cuentaId' as const]),
+    ...(decision === 'VERIFICADA' || decision === 'RECHAZADA' ? [] : ['decision' as const]),
+    ...(largo < MOTIVO_MINIMO_CUENTA || largo > MOTIVO_MAXIMO_CUENTA ? ['motivo' as const] : []),
+  ]
 }
+/** El primer problema, o `null` si la entrada cumple. */
+export const problemaDeEntrada = (cuentaId: string, decision: DecisionDeCuenta | '', motivo: string): CampoDeCuenta | null =>
+  problemasDeEntrada(cuentaId, decision, motivo)[0] ?? null
 
 /** Lo que firma el operador: el acto sobre ESA cuenta, sin monto (la misma cuenta que va en la ruta). */
 export const ataduraDeCuenta = (cuentaId: string): AtaduraSinMonto => ({ acto: 'VERIFICAR_CUENTA_DESTINO', recurso: cuentaId.trim().toLowerCase() })
