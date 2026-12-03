@@ -31,7 +31,8 @@ ninguna
 | H4.S1.M1, M2 | TODO (lote C corriendo) | Entrega del ejecutor C |
 | H4.S2 (`pagos`) | DESCARTADO (Pablo, 2026-12-03) | — (se reevalúa con un segundo proveedor de pagos) |
 | H4.S3 (`kyc`) | TODO | Tanda 2 del MVP + lote B + lote I (M1–M3, M6) |
-| H4.S5.M1–M3 | TODO (lote I) | Un cupo de sesión de nube libre (hoy 4/4 ocupados) |
+| H4.S5.M1–M3 | EN CURSO (lote I, `trig_01NCX1yCobM5Xe8tpT3jhY78`, 04:57 UTC) | Entrega + revisor. Las lecturas eran una «divergencia aceptada» (`INVARIANTE-11 DECLARADO`, `planes/informes/auditoria-backend.md:73`); Pablo aprobó cortarlas. No mergea hasta la tanda 2 (EJEC-10 cambia `nucleo-financiero`) |
+| H4.S1.M1–M2 | Ronda 2 entregada (04:49 UTC, PR #570) | REV-C2 en el próximo cupo |
 | H4.S5.M4–M5 | DESCARTADO acá: transferidas al MVP | `periodo_recaudado`: defecto confirmado (la entrega automática nunca se dispara); lo corrige el MVP. `derecho_cedido`: alcance retirado por P-17.1; el MVP retira el consumidor muerto |
 | H4.S5.M6 | TODO | Merge de EJEC-7 (#566), que cambia `12_cumplimiento_asfi.puml` |
 | H4.S4.M1–M5 | DESCARTADO | Motivo escrito en el PLAN (reclamos, emparejamiento, contabilidad, sorteo, frameworks distintos) |
