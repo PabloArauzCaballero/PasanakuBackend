@@ -58,21 +58,21 @@ existan las pruebas que lo ejercitan por HTTP (`ArranquePuertaDeEntradaTest`,
 | La clave de firma se generaba en memoria sin avisar | `EmisorDeAcceso` | Con dos réplicas cada una firma distinto y los tokens de una los rechaza la otra (ADR-037) |
 | `grupos` resolvía un alias con un `JOIN` contra `nucleo_financiero` | `ConsultasRepositorio` | Invariante 11, y lo había escrito yo |
 
-## Divergencias declaradas — diez, y se revisan igual
+## Divergencias declaradas — cerradas (H4.S5.M1–M3, lote I, 2026-12-03)
 
-No bajan la nota porque **no son descuidos**: el modelo pone la clave foránea del otro
-lado, o el bloqueo tiene que ocurrir dentro de la transacción. Cerrarlas exige tocar
-`sql/` o romper el invariante 6, y ninguna de las dos se decide en un carril.
+Eran diez lecturas cruzadas marcadas `INVARIANTE-11 DECLARADO`, en tres fronteras. Pablo decidió cortarlas
+(2026-12-03, regla 98.1.1) y el lote I las cerró **preguntándole al dueño por contrato**, sin servicio nuevo:
 
-| Dónde | Qué lee | Por qué no se cierra |
+| Dónde | Qué leía | Cómo se cerró |
 | --- | --- | --- |
-| `cumplimiento/LimiteRepositorio` | `nucleo_financiero.consumo_limite` | CU-40 lo lee bloqueando **dentro** de la transacción del dinero: dos operaciones simultáneas que vean el mismo acumulado pasan las dos el tope. Por HTTP se pierde el bloqueo y se rompe el invariante 6 |
-| `erp/PeriodoRepositorio` · `erp/PresupuestoRepositorio` | el libro contable | Los estados financieros suman el libro entero de un período: decenas de miles de filas por la red, dentro de la transacción del cierre. Es **sólo lectura**: el invariante 12 queda intacto |
-| `publicidad/CreativaRepositorio` · `CU110AltaDeAnunciante` | `organizador.organizador` | La clave foránea la pone el modelo del lado de publicidad |
+| `cumplimiento/LimiteRepositorio` (CU-40) | `nucleo_financiero.consumo_limite` y `cuenta_billetera` | `GET /billetera/{id}/consumo-de-limites` de `nucleo-financiero` con `SERVICIO_CUMPLIMIENTO`, fuera de la transacción; si no responde, CU-40 **deniega** (AP-CU40-04). El bloqueo que invocaba la marca no existía en esa consulta: el acumulado que vale para mover plata lo bloquea el CU-40 de `nucleo-financiero` |
+| `erp/PeriodoRepositorio` · `erp/PresupuestoRepositorio` (CU-100, CU-106) | el libro contable | `GET /contabilidad/periodos/{id}/saldos-del-libro` y `/contabilidad/cuentas-contables` con `SERVICIO_ERP`: viajan **agregados por moneda**, no filas; si no responde, ni se cierra ni se genera (AP-CU100-06, AP-CU106-05) |
+| `publicidad/CreativaRepositorio` · `CU110AltaDeAnunciante` | `organizador.organizador` | `GET /organizadores/{id}/estado` de `organizador` con `SERVICIO_PUBLICIDAD`; falla cerrado (AP-CU110-05, AP-CU112-05). La FK `anunciante.organizador_id` pasó a referencia lógica en el modelo |
 
-Cada una está marcada en el código con `INVARIANTE-11 DECLARADO` y su razón. La
-auditoría las lista siempre: **una divergencia aceptada que nadie vuelve a mirar deja
-de ser una decisión y pasa a ser una costumbre.**
+`python3 scripts/auditar_backend.py` ya no lista divergencias declaradas. Quedan **fuera del código** y registradas
+como pedidos (`docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/I.md`): los roles de servicio en
+las semillas y el compose, retirar la FK en bases ya provistas, y el trigger `fn_pub_moderador_distinto`, que todavía
+cruza a `organizador` dentro de la base.
 
 ## La métrica que se contestaba a sí misma
 

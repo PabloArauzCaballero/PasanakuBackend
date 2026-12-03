@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aportes.conciliacion_ejecutada",
+  "description": "Carga de aportaya.aportes.conciliacion_ejecutada. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/ConciliarLoteTripartito.java",
+  "type": "object",
+  "properties": {
+    "conciliacionesNuevas": {},
+    "excepcionesNuevas": {},
+    "hallazgos": {}
+  },
+  "required": [
+    "conciliacionesNuevas",
+    "excepcionesNuevas",
+    "hallazgos"
+  ],
+  "additionalProperties": false
+}

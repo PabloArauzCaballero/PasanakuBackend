@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "auditoria.reporte_ejecutado",
+  "description": "Carga de aportaya.auditoria.reporte_ejecutado. Extraido de: servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/CU58EjecutarReporte.java",
+  "type": "object",
+  "properties": {
+    "reporte": {},
+    "solicitadoPor": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "reporte",
+    "solicitadoPor"
+  ],
+  "additionalProperties": false
+}

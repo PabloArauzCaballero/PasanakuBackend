@@ -177,7 +177,7 @@ public class CU06RevisarConocimiento {
     /**
      * Marca vencidas las revisiones que nadie ejecuto y pide limitar esas cuentas.
      *
-     * <p>El estado LIMITADA vive en {@code nucleo_financiero.cuenta_billetera}:
+     * <p>El estado LIMITADA vive en la {@code cuenta_billetera} de {@code nucleo-financiero}:
      * cumplimiento lo **pide por evento**, no lo escribe (invariante 11).
      */
     @Transactional

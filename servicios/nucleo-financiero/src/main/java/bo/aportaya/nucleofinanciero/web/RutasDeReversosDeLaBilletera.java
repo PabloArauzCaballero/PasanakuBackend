@@ -24,7 +24,7 @@ import org.springframework.http.ResponseEntity;
  * {@link CuatroOjos} compara las dos identidades, ambas tomadas de token. El contrato no declara ningun
  * autorizador: un cuerpo que lo traiga se rechaza como campo no declarado.
  */
-abstract class RutasDeReversosDeLaBilletera implements BilleteraApi {
+abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaBilletera implements BilleteraApi {
 
     private SesionDeLaPeticion sesionDelReverso;
     private CuatroOjos cuatroOjos;

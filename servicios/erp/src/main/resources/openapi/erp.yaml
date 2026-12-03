@@ -17,6 +17,8 @@
 #   AP-CU100-04  SIN_PERIODO_VIGENTE          · ningun periodo contiene la fecha de hoy (America/La_Paz):
 #                                              no hay ejercicio abierto para hoy, y no se inventa uno
 #   AP-CU100-05  EJERCICIO_INEXISTENTE        · ese ejercicio fiscal no existe
+#   AP-CU100-06  LIBRO_NO_DISPONIBLE          · nucleo-financiero no entrego el libro del periodo: no se cierra (H4.S5.M1)
+#   AP-CU100-07  MONEDAS_MEZCLADAS            · el periodo tiene asientos en mas de una moneda: no se sella una suma
 #
 # CU-101 · Presupuestar por centro de costo
 #   AP-CU101-01  CENTRO_COSTO_INEXISTENTE     · el centro no existe o esta inactivo
@@ -55,6 +57,8 @@
 #   AP-CU106-02  CUENTA_PLANTILLA_INVALIDA    · la plantilla apunta a una sumarizadora
 #   AP-CU106-03  ESTADO_FINANCIERO_INEXISTENTE · ese estado financiero no existe
 #   AP-CU106-04  INTEGRIDAD_DEL_DOCUMENTO     · lo guardado ya no da el hash sellado: no se entrega
+#   AP-CU106-05  LIBRO_NO_DISPONIBLE          · nucleo-financiero no entrego saldos o cuentas: no se genera (H4.S5.M1)
+#   AP-CU106-06  MONEDAS_MEZCLADAS            · saldos en mas de una moneda: un estado no suma monedas
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
 # planes/informes/carril-3D-erp.md:

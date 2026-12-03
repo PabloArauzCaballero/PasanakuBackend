@@ -37,7 +37,7 @@
 - IN: capturas versionadas (árbol, .gitignore, guard de CI, artifact de CI, reglas/skills que mandan capturas al repo); reescritura del historial (gated); reorganización de la raíz; Kong (rutas, rate limit, JWT, correlación, CORS, OTel, upstreams + healthchecks + balanceo) reemplazando a `plataforma/gateway` y al nginx de borde si su única función es proxy; inventario y propuesta de microservicios; ejecución de los servicios aprobados; Schema Registry; Grafana/Tempo/Loki; ADRs de lo descartado; tablero HTML del avance.
 - OUT: goldens de test (`apps/movil/test/**/goldens`, `packages/diseno_flutter/test/goldens`), íconos y assets de las apps; código de los carriles EJEC del MVP; `plataforma/comun-mensajeria` hasta que mergee EJEC-12; Keycloak; Vault; Debezium; service mesh; migrar a Kubernetes.
 - Ambigüedades registradas:
-  - **AMB-1** "Pocos microservicios": se toma como "proponer la división por bounded context". No se crean servicios por cantidad (98.7). Confirmar con Pablo al aprobar H4.S1.M2.
+  - **AMB-1** "Pocos microservicios": **resuelta por Pablo el 2026-12-02** («solo lo justificado»): se separan `pagos` y `kyc`; nada se crea por cantidad (98.7).
   - **AMB-2** "Frameworks recomendados": se toma como Spring Boot por defecto, con excepción por ADR. Confirmar con Pablo en la propuesta.
   - **AMB-3** nginx de borde: si solo hace proxy al gateway, Kong lo reemplaza; si termina TLS o sirve estáticos, se queda delante. Lo decide H3.S1.M1 con evidencia.
   - **AMB-4** Reescritura del historial: GitHub guarda los objetos referenciados por PRs (`refs/pull/*`); el tamaño del repo en GitHub puede no bajar sin un pedido a GitHub Support. Se declara, no se promete.
@@ -56,7 +56,8 @@
 | C — inventario | H4.S1 | `docs/trabajo/2026-12-02-kong-capturas-microservicios/inventario/**` (solo lectura del resto) | ya |
 | D — observabilidad | H5.S2, H5.S3 | `despliegue/observabilidad/**` (nuevo), config del OTel Collector, `docs/Arquitectura/adr/*` nuevos | ya |
 | E — carpetas | H2 | movimientos de la raíz + referencias | **después** de mergear #562 y los lotes A, B y D |
-| F — servicios | H4.S2 | `servicios/<nuevo>/**` + rutas y upstreams de Kong | después de tu aprobación (H4.S1.M2) y del lote B |
+| F — kyc | H4.S3 (`kyc`; `pagos` descartado) | `servicios/kyc/**`, las clases que salen de `identidad`, ruta y upstream de Kong | después de la tanda 2 del MVP, el lote B y el lote I (M1–M3, M6) |
+| I — fronteras | H4.S5 | `servicios/erp`, `cumplimiento/.../LimiteRepositorio`, `publicidad/...` (M1–M3); `aportes`/`entregas` (M4–M5); modelo 09→12 (M6) | M1–M3 cuando haya un cupo de sesión libre (no chocan con el MVP, verificado con el diff); M4–M5 tras la tanda 2; M6 tras EJEC-7 |
 | G — Schema Registry | H5.S1 | `despliegue/infra.yml` (kafka), registro de esquemas | después de mergear EJEC-12 (#565) |
 | H — historial | H1.S3 | reescritura del historial | **al final**, sin PRs vivos y con OK explícito de Pablo en el momento |
 
@@ -187,6 +188,7 @@
 | H3.S2.M3 | Plugin `jwt` con la clave pública de `identidad` | Sin token → 401, vencido → 401, válido → 200 | salida de los tres curl (token enmascarado) | TODO |
 | H3.S2.M4 | `correlation-id` + `opentelemetry` | El mismo id aparece en el log de Kong y en el del servicio | grep del id en ambos logs | TODO |
 | H3.S2.M5 | `cors` con los orígenes actuales | Preflight del backoffice → 200 con los headers; un origen ajeno no recibe `Access-Control-Allow-Origin` | curl -X OPTIONS de los dos casos | TODO |
+| H3.S2.M6 | Las rutas de la pasarela SIMULADA (`PasarelaSimuladaController`, y la que sume EJEC-18) solo se generan en `kong.yml` de entornos no productivos; en producción no existen | El generador con perfil prod no emite la ruta; con perfil test sí | test del generador por perfil + `grep` sobre los dos `kong.yml` | TODO |
 
 ### H3.S3 — Balanceo de carga
 **CA:** Kong reparte entre réplicas y saca de rotación la que cae.
@@ -213,35 +215,85 @@
 | H3.S4.M4 | Despliegue en TEST (VPS) | Smoke en verde en el VPS | curl al dominio de TEST con las salidas | TODO |
 | H3.S4.M5 | Tras el merge de #562 y la tanda 2 del MVP: rebase de `claude/kong-b-gateway` sobre `dev`, resolver `despliegue/nginx/aportaya.conf`, `scripts/modelo.py` y `docker-compose.coolify.yml`, y regenerar `kong.yml` con los endpoints nuevos del MVP (entregas 2.10.0, step-up v2 de identidad 1.2.0, aportes, garantía) | Toda ruta de `modelo.py` del `dev` nuevo existe en Kong | test del generador + `kong config parse` + smoke Postman sobre la rama rebasada | TODO |
 
-## H4 — Inventario y división de microservicios
-**CA:** Dado el inventario, cuando Pablo lo lee, entonces ve qué bounded context vive en qué servicio hoy, qué se propone separar y por qué (98.7), con qué framework, contrato y eventos; y nada se crea sin su aprobación.
-**DoD:** inventario y propuesta en disco; aprobación de Pablo registrada; cada servicio aprobado con su DoD de H4.S2.
-**Estado:** TODO
+## H4 — Inventario y división de microservicios (solo lo justificado)
+**CA:** Dado el sistema, cuando se separa `kyc` (de `identidad`) y se corrigen las fronteras que violan 98.1.1 y los contratos de eventos, entonces cada servicio es dueño de sus datos, corre detrás de Kong y cumple 98.8; el alta CU-01 y el cobro de aportes siguen funcionando de punta a punta; y nada más se separa ni se fusiona sin aprobación de Pablo.
+**DoD:** inventario en disco; decisión de Pablo citada; H4.S2 y H4.S3 con su evidencia 98.8 y 91.6; descartes registrados.
+**Estado:** EN CURSO
 
-### H4.S1 — Inventario (lote C, solo lectura)
-**CA:** Inventario completo y propuesta presentada.
-**DoD:** archivos + aprobación.
-**Estado:** TODO
+> **Decisión de Pablo (2026-12-02; ajustada el 2026-12-03 tras el inventario: `pagos` DESCARTADO, solo `kyc`; se suman las correcciones de frontera 1, 3 y 4):** «hagamos solo lo que esta justificado asi que ajustemos el plan porfavor para que lo realmente vale la pena».
+> Se toma como aprobación de la propuesta preliminar del orquestador: separar **`pagos`** y **`kyc`**, descartar por ahora `reclamos` y `emparejamiento`, no separar contabilidad ni sorteo, y no fusionar nada sin otra aprobación. Condición: si la matriz del lote C contradice con datos alguna de las dos separaciones, se vuelve a Pablo antes de ejecutar (H4.S1.M4).
+
+### H4.S1 — Inventario (lote C, solo lectura) y decisión
+**CA:** Inventario completo, decisión registrada y contrastada con los datos.
+**DoD:** archivos + decisión citada + contraste.
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | Matriz contextos × servicios: tablas, endpoints, eventos Kafka y dependencias sincrónicas por servicio, contrastados contra `docs/CasosDeUso`, `docs/Modelos` y `docs/entidades` | Cada tabla y cada endpoint tiene un dueño | `inventario/matriz.md` + conteo de tablas = conteo de tablas del modelo | TODO |
-| H4.S1.M2 | Propuesta de servicios nuevos (justificación 98.7, framework, contrato, eventos, nivel ADR-037, plan expand→migrate→contract) | Cada propuesta tiene al menos una justificación 98.7 | `inventario/propuesta.md` | TODO |
-| H4.S1.M3 | Aprobación de Pablo (`DECISION_REQUIRED`) | Lista aprobada escrita | mensaje de Pablo citado en el plan | TODO |
+| H4.S1.M2 | Propuesta (justificación 98.7) incluida la evaluación de fusiones (`organizador`+`grupos`, `publicidad`, `erp`, `notificaciones`, `garantia`), **solo como evaluación** | Cada propuesta y cada fusión con veredicto y evidencia | `inventario/propuesta.md` | TODO |
+| H4.S1.M3 | Decisión de Pablo registrada | Decisión citada en el plan | cita textual arriba (2026-12-02) | HECHO |
+| H4.S1.M4 | Contrastar la decisión con la matriz del lote C: confirma o contradice `pagos` y `kyc` | Veredicto por servicio; si contradice, consulta a Pablo antes de H4.S2/H4.S3 | `inventario/contraste-decision.md`: `kyc` confirmado; `pagos` **contradicho** (misma transacción, `CU21CobrarAporte` `@Transactional`) → consulta a Pablo 2026-12-03 | HECHO |
 
-### H4.S2 — Ejecución por servicio aprobado (lote F)
-**CA:** Cada servicio aprobado corre detrás de Kong, es dueño de sus datos y cumple 98.8.
-**DoD por servicio:** `./gradlew :servicios:<s>:test` en verde; test de contrato productor y consumidor; prueba de duplicado; prueba de caída del dependido apagando el contenedor; traza con `correlationId`; deriva de esquema en verde (97.2).
-**Estado:** TODO — las microtareas se instancian al aprobar H4.S1.M3, una tabla por servicio con esta plantilla:
+### H4.S2 — Servicio `pagos` (sale de `aportes`) — lote F
+**Por qué (98.7, perfil de riesgo):** integración con un tercero externo, firma de webhook y conciliación con el proveedor. Hoy vive en `aportes` (`PasarelaDePagos`, `VerificadorDeFirmaWebhook`, `InterpreteDeWebhook`, `ConciliacionTripartita`, `CU100RecibirWebhookPasarela`, `CU99EnrutarProveedor`) y la necesitan también las recargas de billetera y los desembolsos.
+**CA:** Dado un pago confirmado por el proveedor, cuando llega el webhook a `pagos`, entonces se valida la firma, se registra una sola vez aunque llegue dos veces, y `aportes` acredita la obligación una sola vez a través de un evento con outbox.
+**DoD:** 98.8 completo (saltos, contratos, duplicado, caída del dependido apagando el contenedor, traza, inconsistencia declarada) + 91.6 (asientos, idempotencia, cuadre, reversa, redondeo) en el REPORTE.
+**Estado:** DESCARTADO — Pablo, 2026-12-03, tras el contraste H4.S1.M4 (`inventario/contraste-decision.md`): obligación y pago se escriben en la misma transacción (`CU21CobrarAporte`, `@Transactional`) y la pasarela solo la usa `aportes`; separarlo vuelve saga cada cobro sin beneficio medido. Se reevalúa si entra un segundo proveedor de pagos con volumen propio.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| plantilla-1 | Esqueleto + `descriptor.yml` + `build.gradle.kts` | El módulo compila | `./gradlew :servicios:<s>:build -x test` exit 0 | TODO |
-| plantilla-2 | Migración de tablas (expand → migrate → contract) | Sin deriva | verificación de deriva en verde | TODO |
-| plantilla-3 | OpenAPI + test de contrato | Ambos lados en verde | salida del test | TODO |
-| plantilla-4 | Eventos Kafka con esquema registrado | Subject en el registry | `curl /subjects` | TODO |
-| plantilla-5 | Ruta + upstream en Kong | 200 vía Kong | curl | TODO |
-| plantilla-6 | Autorización negativa + idempotencia + caída del dependido | Las tres pruebas pasan | salidas | TODO |
+| H4.S2.M1 | Límite exacto (incluida la pasarela simulada: `PasarelaSimulada`, `GuardiaDePasarelaSimulada`, `PasarelaSimuladaController` y el endpoint de EJEC-18, que se mueven con la pasarela y siguen detrás de su guardia): qué clases, tablas y endpoints pasan de `aportes` a `pagos` y qué se queda (obligaciones y sus endpoints, que consume `notificaciones` por EJEC-12g; mora y P-16; calendario; apertura y reversa de EJEC-8; CU-14 y CU-21) | Cada pieza con destino; ningún endpoint de obligaciones se mueve | `inventario/limite-pagos.md` + grep de cada clase listada | DESCARTADO |
+| H4.S2.M2 | Esqueleto `servicios/pagos` (Spring Boot + `plataforma/comun-*`) con `descriptor.yml` y nivel ADR-037 | El módulo compila | `./gradlew :servicios:pagos:build -x test` exit 0 | DESCARTADO |
+| H4.S2.M3 | Migración expand → migrate → contract de las tablas de pasarela, webhook y conciliación | Sin deriva; conteos iguales antes y después | verificación de deriva + consulta de conteos pegada | DESCARTADO |
+| H4.S2.M4 | OpenAPI de `pagos` + tests de contrato `pagos`↔`aportes` y `pagos`↔`nucleo-financiero` | Productor y consumidores en verde | salida de los tests de contrato | DESCARTADO |
+| H4.S2.M5 | Webhook en `pagos`: firma válida e inválida, y el mismo evento dos veces | Inválida → rechazo; duplicado → mismo `id`, sin segundo registro | salida de los tres casos | DESCARTADO |
+| H4.S2.M6 | Evento «pago confirmado» por outbox → `aportes` acredita una vez | Mensaje procesado dos veces → un solo asiento; cuadre desde el mayor | salida del duplicado + asientos + consulta de cuadre | DESCARTADO |
+| H4.S2.M7 | Ruta y upstream en Kong + caída del dependido (`aportes` apagado: `pagos` guarda y encola) + traza | Sin pérdida al volver `aportes`; traza con `correlationId` en los dos | salidas + consulta a Tempo | DESCARTADO |
+
+### H4.S3 — Servicio `kyc` (sale de `identidad`) — lote F
+**Por qué (98.7, ciclo de datos y riesgo propios):** el expediente (documentos, fotos, revisión humana, conservación legal) no es autenticación. `identidad` (179 clases, el servicio más grande) queda solo con cuentas, sesiones, roles, JWKS y step-up.
+**CA:** Dado un participante en el alta CU-01, cuando carga su expediente, entonces lo guarda `kyc`, la revisión la hace una persona, la cuenta se habilita en `identidad` por evento, toda lectura del expediente queda auditada, y el login sigue funcionando aunque `kyc` esté caído.
+**DoD:** 98.8 completo + gate de seguridad 90.6 (autorización negativa, auditoría de lectura, sin PII en logs) en el REPORTE.
+**Estado:** TODO — espera la tanda 2 del MVP (EJEC-10 cambia `identidad`: step-up v2, 1.2.0), el merge del lote B, y las correcciones H4.S5.M1–M3 y H4.S5.M6 (orden que propone el inventario). Confirmado por el contraste H4.S1.M4.
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S3.M1 | Límite exacto: expediente, documento, fotos, verificación y borrador de onboarding pasan; cuentas, sesiones, roles, JWKS y step-up se quedan | Cada pieza con destino | `inventario/limite-kyc.md` + grep de cada clase listada | TODO |
+| H4.S3.M2 | Esqueleto `servicios/kyc` con `descriptor.yml` y nivel | El módulo compila | `./gradlew :servicios:kyc:build -x test` exit 0 | TODO |
+| H4.S3.M3 | Migración expand → migrate → contract de las tablas del expediente; los objetos en MinIO siguen en su carpeta por usuario y cambian de dueño, no de lugar | Sin deriva; conteos iguales; ningún objeto con URL pública | deriva + conteos + listado de políticas del bucket | TODO |
+| H4.S3.M4 | Contrato `kyc`→`identidad` (evento de verificación que habilita la cuenta) + test de contrato, **y la API de aprobación de KYC del backoffice que usa EJEC-3x** sigue igual vía Kong (o versión nueva con convivencia) | Ambos lados en verde; la aprobación del backoffice responde igual que antes | salida del test | TODO |
+| H4.S3.M5 | Autorización negativa (otro usuario, rol insuficiente, sin token) + auditoría de lectura (90.2.7) | 403/404 en los tres; cada lectura deja su registro | salida de los tests + consulta a la bitácora de lectura | TODO |
+| H4.S3.M6 | Alta CU-01 de punta a punta vía Kong con `identidad` + `kyc`, incluida la aprobación de KYC desde el backoffice (recorrido de EJEC-3x) | El alta completa con cuenta habilitada | salida de la colección Postman o el e2e contra el stack real | TODO |
+| H4.S3.M7 | Caída de `kyc`: el login y el step-up siguen; la carga del expediente responde un error del contrato, no 500 | Login 200 con `kyc` apagado; carga → error controlado | salidas con el contenedor apagado | TODO |
+
+### H4.S5 — Correcciones de frontera sin servicio nuevo (lote I; aprobadas por Pablo el 2026-12-03: puntos 1, 3 y 4 del inventario)
+**CA:** Ningún servicio lee la base de otro; los eventos con consumidor tienen su productor (o el consumidor se retira con decisión registrada); las tablas AML tienen un solo dueño.
+**DoD:** grep de consultas a esquema ajeno = 0 en los tres servicios; tests de integración contra base real; verificación de deriva en verde. (El punto 3, eventos huérfanos, pasó al MVP: ver M4 y M5.)
+**Estado:** TODO
+**No aprobadas (quedan como hallazgo):** punto 2 (niveles ADR-037 invertidos) y punto 5 (dueño del mercado de turnos).
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S5.M1 | `erp` deja de leer el libro de `nucleo-financiero`: API o proyección por evento | 0 consultas de `erp` al esquema ajeno | `grep` de `nucleo_financiero.` en `servicios/erp/src/main` → 0 + test de integración de `erp` en verde | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC; SIMULACION-65: aceptado, limite e invalido contra doble HTTP del contrato (ver `sesiones/entregas/I.md` § Regla 65); falta la caída del proceso real del dueño |
+| H4.S5.M2 | `cumplimiento` deja de leer `nucleo_financiero.consumo_limite` y `cuenta_billetera` (`LimiteRepositorio.java:84,116`) | 0 consultas al esquema ajeno; la evaluación de límites da el mismo resultado | grep → 0 + test de CU40 contra base real, antes y después | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC; SIMULACION-65: aceptado, limite e invalido contra doble HTTP del contrato (ver `sesiones/entregas/I.md` § Regla 65); falta la caída del proceso real del dueño |
+| H4.S5.M3 | `publicidad` deja de leer `organizador.organizador` (`CU110AltaDeAnunciante.java:177`, `CreativaRepositorio.java:94`) | 0 consultas al esquema ajeno | grep → 0 + test de CU110 en verde | EN CURSO — lote I en la nube desde 2026-12-03 ~05:00 UTC; SIMULACION-65: aceptado, limite e invalido contra doble HTTP del contrato (ver `sesiones/entregas/I.md` § Regla 65); falta la caída del proceso real del dueño |
+| H4.S5.M4 | `aportes.periodo_recaudado`: confirmar con el dueño si es un defecto (AMB-C4) y conectar el productor o retirar el consumidor. **Después de la tanda 2 del MVP** (toca `aportes` y `entregas`) | El evento se produce y la entrega automática se dispara, o el consumidor se retira con decisión escrita | test de integración: evento producido → consumido | DESCARTADO — transferida al MVP: pasanaku-c2 confirmó en `origin/dev` que es un **defecto** del ciclo central (`entregas` consume con `ConsumidorDePeriodoRecaudadoKafka` y existe el pacto `contratos/pactos/aportes-entregas-periodo-recaudado.json`, pero `aportes` no lo publica; además, una reversa no lo retracta, según el REPORTE de EJEC-8). Lo corrige el MVP en su carril de aportes + entregas; acá solo se sigue |
+| H4.S5.M5 | `entregas.derecho_cedido`: lo mismo. **Después de la tanda 2** | Ídem | ídem | DESCARTADO — no es un defecto: es alcance retirado. Pablo prohibió permutas y subastas de turno (P-17.1, 2026-12-02), así que `ConsumidorDeCesionesKafka` en `grupos` es código muerto, y lo retira el MVP en el carril de EJEC-11 / tanda 2 |
+| H4.S5.M6 | Mudar las tablas AML/listas/ROS de `auditoria` (09) a `cumplimiento` (12), expand → contract, con conteo en TEST antes del contract. **Después del merge de EJEC-7** (#566 cambia `12_cumplimiento_asfi.puml` y sus tablas) | Un solo dueño; sin deriva | deriva en verde + conteos antes y después | TODO |
+
+### H4.S4 — Descartes registrados
+**CA:** Cada separación no hecha tiene su motivo escrito.
+**DoD:** esta tabla.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S4.M1 | `reclamos` fuera de `cumplimiento` | Motivo escrito | Pablo, 2026-12-02: solo lo justificado; contexto distinto pero sin urgencia ni perfil de riesgo nuevo. Se revisa si los reclamos crecen | DESCARTADO |
+| H4.S4.M2 | `emparejamiento` fuera de `grupos` | Motivo escrito | Pablo, 2026-12-02: sin evidencia de que escale o cambie por separado de la admisión | DESCARTADO |
+| H4.S4.M3 | Contabilidad fuera de `nucleo-financiero` | Motivo escrito | Billetera y mayor cambian juntos en cada movimiento; separarlos vuelve saga cada operación de dinero (91, 98.3) | DESCARTADO |
+| H4.S4.M4 | Sorteo/orden de cobro fuera de `grupos` | Motivo escrito | Es estado del grupo, y EJEC-11 (#568) lo está reemplazando por la calificación | DESCARTADO |
+| H4.S4.M5 | Frameworks distintos por servicio | Motivo escrito | Duplicaría outbox, seguridad, idempotencia y trazabilidad de `plataforma/comun-*` (00.1.4) | DESCARTADO |
 
 ## H5 — Kafka, contratos de eventos y observabilidad
 **CA:** Dado un aporte que cruza Kong → servicio → Kafka → consumidor, cuando se busca su `correlationId` en Grafana, entonces se ve la traza completa y sus logs; y cada evento tiene esquema versionado.
@@ -299,6 +351,17 @@ Datos de su orquestadora, medidos con `git diff origin/dev...rama`:
 - `nice-mayer` agrega 264 capturas en `docs/trabajo/*/evidencia`, y la tanda 2 entre 264 y 478 por rama (evidencia que las reglas 30/95 les exigen hoy).
 - Estimación de ellos, sin garantía: #562 a dev en ~20–40 min; tanda 2, incluida #565, en 2–4 h o más (EJEC-12 tiene 5 microtareas bloqueadas por decisión).
 - Acuerdos: lote A y lote B mergean después de la tanda 2 (B también después de #562); el guard rechaza solo capturas nuevas; Schema Registry, la raíz y filter-repo esperan; el force-push solo con 0 PRs vivos y el OK de Pablo. Ellos avisan por este canal cuando mergeen.
+
+### Choques avisados por el MVP para `pagos` y `kyc` (pasanaku-c2, 2026-12-03 ~02:10 UTC)
+- `identidad`: EJEC-10 y EJEC-13 (step-up v2, ya en `nice-mayer`) cambian actos de gobierno, step-up y `VERIFICAR_CUENTA_DESTINO`. Todo eso **se queda en identidad**. Ningún carril activo toca expediente, documento ni fotos, pero **EJEC-3x aprueba el KYC por la API del backoffice**: esa API no puede romperse al moverla a `kyc` (misma ruta vía Kong, o una versión nueva con convivencia, 98.1.3). Se agrega a H4.S3.M4 y H4.S3.M6.
+- `aportes`: EJEC-8 cambió la apertura de periodos y la reversa (CU-14, CU-21 compensar). La decisión P-16 de Pablo (se abre el periodo N con cuotas N-1 impagas, que pasan a mora) toca `aportes` en la tanda 2. Ningún carril toca la pasarela, el webhook, `ConciliacionTripartita`, CU99 ni CU100.
+- EJEC-12g: `notificaciones` consulta las obligaciones abiertas a `aportes` por API. **Las obligaciones y sus endpoints se quedan en `aportes`**; `pagos` no se lleva ninguno (H4.S2.M1).
+
+### Protocolo de trabajo con el MVP (acordado con pasanaku-c2, pedido de Pablo)
+1. Antes de lanzar un lote que toque un archivo que también cambia una rama `claude/mvp-*`, se avisa por el canal entre sesiones, y viceversa con las ramas `claude/kong-*` y `pablo/plataforma/kong-*`. Se consulta con `git diff --name-only origin/dev...<rama>`.
+2. El MVP avisa cada merge a `dev` o `test` (tanda 1 = #562 + #561; después, la tanda 2).
+3. EJEC-18 (`claude/mvp-ejec18-pasarela-simulada`) agrega botones de pasarela simulada y quizás un endpoint en `aportes` bajo el prefijo de `PasarelaSimuladaController`, detrás de `GuardiaDePasarelaSimulada`. El MVP pasa la ruta exacta para Kong (H3.S2.M6: nunca en producción).
+4. Si un lote se traba, se avisa y se ordena entre las dos orquestadoras.
 
 ## Riesgos y bloqueos previstos
 

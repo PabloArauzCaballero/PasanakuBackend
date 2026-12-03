@@ -13,6 +13,7 @@
 #   AP-CU40-01  SIN_LIMITE_CONFIGURADO · sin limite para ese concepto y nivel se deniega (R-LIM-01)
 #   AP-CU40-02  LIMITE_EXCEDIDO        · el acumulado mas la operacion supera el tope
 #   AP-CU40-03  CANTIDAD_EXCEDIDA      · supero la cantidad maxima de operaciones de la ventana
+#   AP-CU40-04  CONSUMO_NO_DISPONIBLE  · nucleo-financiero no informo el consumo (o en otra moneda): se deniega (H4.S5.M2)
 #
 # CU-41 · Detectar umbral y registrar el formulario PCC-01
 #   AP-CU41-01  SIN_TIPO_DE_CAMBIO      · sin cotizacion el umbral no seria reproducible
