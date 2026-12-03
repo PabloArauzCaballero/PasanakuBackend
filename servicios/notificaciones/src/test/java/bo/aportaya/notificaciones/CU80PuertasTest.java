@@ -66,9 +66,17 @@ class CU80PuertasTest extends BaseDeNotificaciones {
                         salida.envioId(),
                         canal))
                 .isEqualTo(1);
-        // La bandeja es solo del canal IN_APP: un PUSH no deja fila de bandeja.
+        // D-15 (Pablo, 2026-12-03, «siempre en bandeja»): todo aviso que sale deja su fila en la bandeja, tambien el
+        // que
+        // sale solo por PUSH. Antes (B-42) esta prueba exigia CERO filas («la bandeja es solo del canal IN_APP»); esa
+        // regla la reemplazo la decision de negocio, y la prueba afirma ahora lo decidido: UNA fila, la de este aviso.
         assertThat(contar("SELECT count(*)::int FROM notificaciones.bandeja_entrada"))
-                .isZero();
+                .isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE notificacion_id = ? AND usuario_id = ?",
+                        salida.notificacionId(),
+                        usuario))
+                .isEqualTo(1);
     }
 
     @Test

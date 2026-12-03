@@ -1,6 +1,6 @@
 # Reporte — EJEC-12 · Notificaciones del ciclo central + traza y cola muerta de Kafka
 
-> **AVANCE: 71 / 80 — 88,8 %.** (relevo h, nube 2026-12-03: D-15 «siempre en bandeja» EN CURSO — `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` ya en VERDE sin tocar la prueba; faltan la prueba de D-15 multicanal, la regresión completa, `ci_pasos.sh` y `merge-tree`. Se agregaron 5 microtareas H13.)
+> **AVANCE: 72 / 80 — 90,0 %.** (relevo h, nube 2026-12-03: D-15 «siempre en bandeja» implementada — `CU80AvisoDeAccesoTest#avisoConCorreoVerificado` en VERDE sin tocar la prueba; `CU80PuertasTest` ajustada al requisito decidido; `CU80BandejaSiempreTest` 5/5 con control rojo. Faltan la regresión completa, `ci_pasos.sh` y `merge-tree`.)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec12-notificaciones` (base `dev` + merge de
   `claude/mvp-ejec9-grant-delete`, como pidió la orquestadora). Sin PR, sin merge.
@@ -37,6 +37,12 @@ su fila en la bandeja de la app (historial completo).
   (AP-CU80-04 / `pasar` desde `CREADA`) y la base sostiene una fila por notificación (`uq_bandeja_entrada_notificacion_id`).
   Sin PII en logs: el cambio no agrega ninguna línea de log. `CU80AvisoDeAccesoTest` 4/4 con la prueba SIN cambios
   (`evidencia/H13-S1-M1-bandeja-siempre.txt`). Peldaño TESTED (PostgreSQL real, rol `svc_notificaciones`).
+- H13.S1.M2 **HECHO**: `CU80PuertasTest#pushVerificadoConProveedor` **ajustada al requisito decidido** (antes exigía 0
+  filas para un aviso solo PUSH —regla de B-42 que D-15 reemplaza—; ahora exige 1 fila y que sea la de ESA notificación y
+  ESE usuario). Nueva `CU80BandejaSiempreTest` 5/5 en 3 niveles (multicanal ⇒ 1 fila; solo CORREO ⇒ 1 fila; respaldo
+  tras cola muerta ⇒ sigue 1; reintento ⇒ sigue 1; clave con `_` ⇒ prefijo literal). Control rojo: con el código anterior
+  caen 5 pruebas (incluida la roja original); los mutantes «LIKE en vez de startsWith» y «sin dedupe por hecho» mueren
+  (`evidencia/H13-S1-M2-pruebas-d15.txt`).
 
 ## H12 — Avisos con destinatario consultado al servicio dueño (relevo g, nube 2026-12-03) — A MEDIAS 7/8 (la regresión arrastra D-15)
 
