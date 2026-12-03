@@ -1,0 +1,32 @@
+# H3.S4.M3 — Retiro de plataforma/gateway: NO ejecutado en la rama (2026-12-03T02:45:27Z)
+# Precondición del lote: H3.S4.M1 y H3.S4.M2 en HECHO. H3.S4.M1 está A MEDIAS: docker-compose.coolify.yml (TEST)
+# sigue arrancando aportaya/gateway:test (Spring) hasta que se aplique P-B1. Borrar el módulo ahora rompería el
+# despliegue de TEST (construir-todo.sh / reconstruir-si-cambio.sh construyen 'gateway plataforma').
+
+## Simulación en un worktree descartable (git worktree add <scratch>/wt-m3 HEAD), regla 65
+$ git rm -r plataforma/gateway ; quitar "gateway" de settings.gradle.kts ; build.gradle.kts: desplegables = servicios
+$ ./gradlew --no-daemon -q projects ; echo exit=$?
+|    +--- Project ':plataforma:comun-archivos'
+|    +--- Project ':plataforma:comun-datos'
+|    +--- Project ':plataforma:comun-dominio'
+|    +--- Project ':plataforma:comun-mensajeria'
+|    +--- Project ':plataforma:comun-pruebas'
+|    \--- Project ':plataforma:comun-web'
+project ':plataforma:comun-archivos' - /plataforma/comun-archivos
+project ':plataforma:comun-datos' - /plataforma/comun-datos
+project ':plataforma:comun-dominio' - /plataforma/comun-dominio
+project ':plataforma:comun-mensajeria' - /plataforma/comun-mensajeria
+project ':plataforma:comun-pruebas' - /plataforma/comun-pruebas
+project ':plataforma:comun-web' - /plataforma/comun-web
+$ grep -c plataforma:gateway <salida>
+0
+
+## Lo que el retiro toca y NO es de este lote (pedido P-B7, parche de los dos .kts en sesiones/pedidos/P-B7-retiro-gateway.patch)
+.github/workflows/ci.yml:1061:            plataforma/gateway/build/reports/sbom/*-bom.json
+README.md:80:levantar — ver `plataforma/gateway/src/main/java/bo/aportaya/gateway/ConfiguracionCors.java`
+build.gradle.kts:17:val desplegables = servicios + listOf(project(":plataforma:gateway"))
+despliegue/ensayos/arranque/humo.sh:19:       /Path=/{ p=$0; sub(/.*Path=/,"",p); n=split(p,a,","); for(i=1;i<=n;i++){ sub(/\/\*\*$/,"",a[i]); print h" "a[i] } 
+despliegue/host/reconstruir-si-cambio.sh:131:# `plataforma/gateway/` es SOLO el gateway; el resto de plataforma/ lo comparten los
+despliegue/host/reconstruir-si-cambio.sh:139:  echo "$CAMBIOS" | grep -q '^plataforma/gateway/' && construir /opt/aportaya/bin/construir.sh gateway plataforma
+plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/SpringSinSuperficieVulnerableBarridoTest.java:57:        Path gateway = raiz().r
+plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/SpringSinSuperficieVulnerableBarridoTest.java:67:            usos.add("plataform
