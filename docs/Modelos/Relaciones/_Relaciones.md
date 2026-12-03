@@ -2,13 +2,13 @@
 tags:
   - moc
   - indice
-relaciones_fk: 663
-cross_modulo: 349
+relaciones_fk: 667
+cross_modulo: 348
 ---
 
 # Índice de relaciones (claves foráneas)
 
-Las **663 claves foráneas** del modelo. **349** cruzan módulos.
+Las **667 claves foráneas** del modelo. **348** cruzan módulos.
 
 [[Index|← Índice general]] · [[_Entidades|Entidades →]]
 
@@ -358,7 +358,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[partida_presupuestaria]] | `cuenta_contable_id` | [[cuenta_contable]] | 13 → 03 | no | [[partida_presupuestaria.cuenta_contable_id → cuenta_contable\|ver]] |
 | [[presupuesto]] | `aprobado_por` | [[usuario]] | 13 → 01 | sí | [[presupuesto.aprobado_por → usuario\|ver]] |
 | [[tercero_comercial]] | `cuenta_contable_id` | [[cuenta_contable]] | 13 → 03 | sí | [[tercero_comercial.cuenta_contable_id → cuenta_contable\|ver]] |
-| [[anunciante]] | `organizador_id` | [[organizador]] | 14 → 07 | sí | [[anunciante.organizador_id → organizador\|ver]] |
 | [[campana_publicitaria]] | `aprobada_por` | [[usuario]] | 14 → 01 | sí | [[campana_publicitaria.aprobada_por → usuario\|ver]] |
 | [[clic_anuncio]] | `usuario_id` | [[usuario]] | 14 → 01 | sí | [[clic_anuncio.usuario_id → usuario\|ver]] |
 | [[factura_publicidad]] | `cuenta_por_cobrar_id` | [[cuenta_por_cobrar]] | 14 → 13 | sí | [[factura_publicidad.cuenta_por_cobrar_id → cuenta_por_cobrar\|ver]] |
@@ -1104,7 +1103,6 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 
 | Relación | Destino | Cruza | Opcional |
 | --- | --- | :-: | :-: |
-| [[anunciante.organizador_id → organizador]] | [[organizador]] | ↗ | sí |
 | [[anunciante.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | sí |
 | [[anuncio.conjunto_anuncios_id → conjunto_anuncios]] | [[conjunto_anuncios]] | — | no |
 | [[anuncio.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |

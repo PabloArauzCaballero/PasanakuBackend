@@ -147,33 +147,6 @@ public class PeriodoRepositorio {
                         f.get("fecha_fin", LocalDate.class)));
     }
 
-    /** Los totales del periodo, desde los movimientos. No se guarda un total aparte. */
-    public Totales totalesDe(DSLContext dsl, UUID periodoId) {
-        // INVARIANTE-11 DECLARADO · el libro contable vive en `nucleo_financiero`.
-        //
-        // `erp` arma los estados financieros sumando el libro entero de un periodo. Traer
-        // esos movimientos por HTTP serian decenas de miles de filas por la red para
-        // sumarlas del otro lado, y dentro de la transaccion del cierre: invariante 6.
-        //
-        // La lectura es SOLO lectura. El invariante 12 —el libro no se parte, solo
-        // `nucleo-financiero` lo escribe— se mantiene entero: aca no hay ni un INSERT.
-        // Cerrarlo bien pide una vista materializada del lado de erp alimentada por
-        // eventos, y eso es un cambio de modelo.
-        var a = DSL.table(DSL.name("nucleo_financiero", "asiento_contable")).as("a");
-        var m = DSL.table(DSL.name("nucleo_financiero", "movimiento_contable")).as("m");
-        var fila = dsl.select(
-                        DSL.coalesce(DSL.sum(DSL.field("m.debe", BigDecimal.class)), BigDecimal.ZERO)
-                                .as("debe"),
-                        DSL.coalesce(DSL.sum(DSL.field("m.haber", BigDecimal.class)), BigDecimal.ZERO)
-                                .as("haber"))
-                .from(m)
-                .join(a)
-                .on(DSL.field("a.id", UUID.class).eq(DSL.field("m.asiento_id", UUID.class)))
-                .where(DSL.field("a.periodo_contable_id", UUID.class).eq(periodoId))
-                .fetchOne();
-        return new Totales(fila.get("debe", BigDecimal.class), fila.get("haber", BigDecimal.class));
-    }
-
     /**
      * Cierra el periodo y deja constancia del cuadre.
      *
@@ -275,5 +248,9 @@ public class PeriodoRepositorio {
 
     public record Periodo(UUID id, UUID ejercicioId, int mes, String estado, LocalDate desde, LocalDate hasta) {}
 
+    /**
+     * Debe y haber del periodo. Salen del libro de {@code nucleo-financiero}, que los entrega por contrato
+     * ({@code LibroContable}, H4.S5.M1): este servicio no suma la base ajena (regla 98.1.1).
+     */
     public record Totales(BigDecimal debe, BigDecimal haber) {}
 }

@@ -1,0 +1,16 @@
+# H4.S5.M3 — productor: organizador expone GET /estado-de-organizadores/{id} (SERVICIO_PUBLICIDAD)
+$ ./gradlew :servicios:organizador:webTest --tests '*EstadoDeOrganizadoresWebTest' :servicios:organizador:integrationTest --tests '*EstadoDeOrganizadorRepositorioTest' --console=plain
+BUILD SUCCESSFUL in 20s
+exit=0 (la primera corrida fallo al compilar: assertThat ambiguo con Optional — TEST_BUG mio, corregido tipando la variable)
+ name="bo.aportaya.organizador.EstadoDeOrganizadorRepositorioTest"  tests="3"  skipped="0"  failures="0"  errors="0" 
+  PASS "invalido: inexistente da vacio (404); el titular u otro servicio no leen por esta via"
+  PASS "correcto: el servicio lee el estado y el usuario titular aunque la fila no sea suya"
+  PASS "limite: un organizador SUSPENDIDO se informa tal cual; decidir es de quien pregunta"
+ name="bo.aportaya.organizador.web.EstadoDeOrganizadoresWebTest"  tests="4"  skipped="0"  failures="0"  errors="0" 
+  PASS "200: SERVICIO_PUBLICIDAD recibe id, usuario titular y estado; nada mas"
+  PASS "403: el organizador, backoffice, ADMIN_PLATAFORMA y otro servicio no leen; el caso de uso no corre"
+  PASS "404: el organizador no existe"
+  PASS "401: sin token; 400: id que no es UUID"
+
+organizador.yaml: hunk solo aditivo; git merge-file contra origin/claude/mvp-ejec7-importe-con-moneda → conflictos=0
+cumplimiento.yaml: +1 linea (AP-CU40-04) en la cabecera; git merge-file contra mvp-ejec7 → conflictos=0
