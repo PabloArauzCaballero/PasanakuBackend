@@ -1,0 +1,30 @@
+# Entregas — Lote B (Kong OSS DB-less con balanceo, H3)
+
+> **AVANCE: 1 / 14 — 7,1 %.**
+
+- Rama: `claude/kong-b-gateway` desde `origin/pablo/plataforma/kong-capturas-microservicios`
+- Ejecutor: sesión de nube (rol `sesiones/EJECUTOR.md`). Fecha: 2026-12-03
+- Versión fijada: **Kong Gateway OSS 3.9.1** (`kong:3.9.1`). Fuentes: `evidencia/H3.fuentes-kong-3.9.1.txt`
+  (docs.konghq.com no resuelve desde la sesión de nube → se verificó contra el código del tag 3.9.1).
+
+| ID | Microtarea | Estado | Comando del DoD | Evidencia | Peldaño |
+|---|---|---|---|---|---|
+| H3.S1.M1 | ADR-059 Kong reemplaza a SCG + AMB-3 (NGINX se retira) | HECHO | `grep -c` filas R/A/J/N vs fuentes (20/22/7/17) | `evidencia/H3.S1.M1.txt` | WRITTEN (documento; sin superficie de runtime) |
+| H3.S2.M1 | Generador → `despliegue/kong/kong.yml` | TODO | `kong config parse` + test | | |
+| H3.S2.M2 | `rate-limiting` redis en sensibles | TODO | curl en bucle | | |
+| H3.S2.M3 | Plugin `jwt` RS256 | TODO | 3 curl | | |
+| H3.S2.M4 | `correlation-id` + `opentelemetry` | TODO | grep del id | | |
+| H3.S2.M5 | `cors` | TODO | 2 preflight | | |
+| H3.S3.M1 | Upstreams + healthchecks | TODO | `/upstreams/<u>/health` | | |
+| H3.S3.M2 | 2 réplicas de aportes | TODO | conteo por host | | |
+| H3.S3.M3 | Failover `docker stop` real | TODO | bucle 50 + UNHEALTHY | | |
+| H3.S3.M4 | Recuperación `docker start` | TODO | HEALTHY + conteo | | |
+| H3.S4.M1 | Kong en compose | TODO | `docker compose config -q` + curl | | |
+| H3.S4.M2 | Postman smoke | TODO | `postman collection run` | | |
+| H3.S4.M3 | Retirar `plataforma/gateway` | TODO | `./gradlew projects` | | |
+| H3.S4.M4 | Despliegue TEST (VPS) | TODO | curl al dominio | | |
+
+H3.S4.M5 (rebase tras #562 y tanda 2) queda fuera de esta sesión por diseño del plan.
+
+## No cubierto
+(se completa al cerrar)
