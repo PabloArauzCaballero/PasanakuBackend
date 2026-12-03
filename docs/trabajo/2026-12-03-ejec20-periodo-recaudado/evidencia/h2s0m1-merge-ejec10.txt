@@ -1,0 +1,6 @@
+$ git merge --no-ff origin/claude/mvp-ejec10-entregas-stepup  (087dc9588)
+61e3e428976661a12597c642cdcb5f25bc3372a8 Merge origin/claude/mvp-ejec10-entregas-stepup (087dc9588, REV-10 PASS) en claude/mvp-ejec20-periodo-recaudado — EJEC-20b H2.S0.M1: CU-28 se corrige sobre su
+conflictos: ninguno
+
+$ ./gradlew -q :servicios:entregas:compileTestJava :servicios:aportes:compileTestJava
+exit=0

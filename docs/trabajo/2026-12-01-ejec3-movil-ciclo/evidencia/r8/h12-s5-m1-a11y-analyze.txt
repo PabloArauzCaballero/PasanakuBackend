@@ -1,0 +1,10 @@
+$ yarn workspace @aportaya/movil test:a11y
+00:02 +6: All tests passed!
+rc=0
+$ yarn workspace @aportaya/diseno-flutter test:a11y
+00:02 +16: All tests passed!
+rc=0
+$ (apps/movil) flutter analyze
+No issues found! (ran in 5.3s)
+$ (apps/movil) dart format --output=none --set-exit-if-changed lib test
+Formatted 715 files (0 changed) in 1.22 seconds.

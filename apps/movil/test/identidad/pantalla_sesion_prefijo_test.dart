@@ -13,32 +13,35 @@ void main() {
   Boton ingresar(WidgetTester tester) =>
       tester.widget<Boton>(find.widgetWithText(Boton, 'Ingresar'));
 
-  testWidgets(
-    'el prefijo +591 viene puesto: con ocho dígitos y clave se habilita',
-    (tester) async {
-      final (:dio, :adaptador) = dioSimulado();
-      await tester.pumpWidget(conApp(const PantallaDeSesion(), dio: dio));
-      await tester.pump();
-      final camposTexto = tester.widgetList<TextField>(find.byType(TextField));
-      expect(camposTexto, hasLength(2));
-      expect(
-        camposTexto.every((campo) => campo.decoration!.hintText!.isNotEmpty),
-        isTrue,
-      );
-      expect(
-        camposTexto.elementAt(1).decoration!.hintText,
-        'Mínimo 8 caracteres',
-      );
-      expect(find.text('+591'), findsWidgets);
-      expect(ingresar(tester).onPressed, isNull);
+  testWidgets('el prefijo +591 viene puesto: con ocho dígitos y clave se habilita', (
+    tester,
+  ) async {
+    final (:dio, :adaptador) = dioSimulado();
+    await tester.pumpWidget(conApp(const PantallaDeSesion(), dio: dio));
+    await tester.pump();
+    final camposTexto = tester.widgetList<TextField>(find.byType(TextField));
+    expect(camposTexto, hasLength(2));
+    expect(
+      // El ejemplo pasó de `hintText` a `hint` (widget) para que no sea el nombre accesible
+      // del campo (REV-3, R3-19): el requisito «todo campo tiene ejemplo» sigue igual.
+      camposTexto.every(
+        (campo) =>
+            campo.decoration!.hint != null ||
+            (campo.decoration!.hintText ?? '').isNotEmpty,
+      ),
+      isTrue,
+    );
+    // El ejemplo de la contraseña se sigue viendo (ahora como `hint`, no como nombre).
+    expect(find.text('Mínimo 8 caracteres'), findsOneWidget);
+    expect(find.text('+591'), findsWidgets);
+    expect(ingresar(tester).onPressed, isNull);
 
-      final campos = find.byType(EditableText);
-      await tester.enterText(campos.at(0), '70000001');
-      await tester.enterText(campos.at(1), 'Clave-Segura-123');
-      await tester.pump();
-      expect(ingresar(tester).onPressed, isNotNull);
-    },
-  );
+    final campos = find.byType(EditableText);
+    await tester.enterText(campos.at(0), '70000001');
+    await tester.enterText(campos.at(1), 'Clave-Segura-123');
+    await tester.pump();
+    expect(ingresar(tester).onPressed, isNotNull);
+  });
 
   testWidgets('con menos de ocho dígitos sigue apagado', (tester) async {
     final (:dio, :adaptador) = dioSimulado();

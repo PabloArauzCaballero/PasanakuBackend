@@ -1,0 +1,3 @@
+$ flutter test test/capturas/pie_desplazable_200_test.dart  (apps/movil, comparando con los PNG regenerados)
+00:23 +132: All tests passed!
+rc=0

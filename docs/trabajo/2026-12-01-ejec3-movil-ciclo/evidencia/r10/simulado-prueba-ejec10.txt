@@ -1,0 +1,8 @@
+# merge LOCAL de prueba con EJEC-10 (a5e103754, no empujado)
+$ yarn workspace @aportaya/simulado build && yarn workspace @aportaya/simulado test:front
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > entregas/consultarEntrega
+AssertionError: ok (200): data/fondeo/fondeadaPor must match format "uuid": expected false to be true // Object.is equality
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 437 passed (438)
+rc=1

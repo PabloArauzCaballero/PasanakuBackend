@@ -1,0 +1,20 @@
+$ select estado, monto_esperado, monto_pagado, saldo_pendiente, moneda from aportes.obligacion_aporte where id=<obligacion>
+ estado | monto_esperado | monto_pagado | saldo_pendiente | moneda 
+--------+----------------+--------------+-----------------+--------
+ PAGADO |         500.00 |       500.00 |            0.00 | BOB
+(1 row)
+
+$ asiento 26: lineas
+ codigo |                 nombre                  |  debe  | haber  | moneda 
+--------+-----------------------------------------+--------+--------+--------
+ 2.1.01 | Dinero electrónico por pagar — usuarios | 500.00 |   0.00 | BOB
+ 2.1.02 | Dinero electrónico por pagar — grupos   |   0.00 | 500.00 | BOB
+(2 rows)
+
+$ cuadre por asiento (ultimos 60 min)
+ numero |  debe  | haber  | diferencia 
+--------+--------+--------+------------
+     26 | 500.00 | 500.00 |       0.00
+(1 row)
+
+segundo pago de la misma cuota con clave nueva -> 422 AP-CU21-01 (ver chat/REPORTE); asientos en la ventana: 1

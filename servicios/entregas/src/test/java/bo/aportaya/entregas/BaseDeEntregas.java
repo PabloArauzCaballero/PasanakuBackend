@@ -176,7 +176,10 @@ abstract class BaseDeEntregas {
                 Reloj.delSistema(),
                 INTENTOS_MAXIMOS,
                 Duration.ofMinutes(15),
-                Duration.ofHours(24));
+                Duration.ofHours(24),
+                // EJEC-20b (R20-01): CU-28 relee el recaudo del dueño antes de emitir; el doble de aportes (regla 65).
+                aportesDoble,
+                transaccion);
     }
 
     /**
