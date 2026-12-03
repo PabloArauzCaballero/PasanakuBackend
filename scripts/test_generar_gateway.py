@@ -131,7 +131,8 @@ class GenerarGatewayTest(unittest.TestCase):
 
     def test_upstreams_con_salud_activa_y_pasiva(self):
         for u in self.local["upstreams"]:
-            self.assertEqual(u["algorithm"], "least-connections")
+            # round-robin: least-connections de Kong 3.9.1 da 500 en el failover (ADR-059 §9).
+            self.assertEqual(u["algorithm"], "round-robin")
             activa = u["healthchecks"]["active"]
             self.assertEqual(activa["http_path"], "/actuator/health/readiness")
             self.assertGreater(activa["healthy"]["interval"], 0)

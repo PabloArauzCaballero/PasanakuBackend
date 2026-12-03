@@ -1362,7 +1362,7 @@ services:
     regex_priority: 300
 upstreams:
 - name: aportes.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: &id001
     active:
       type: http
@@ -1407,85 +1407,85 @@ upstreams:
   - target: aportes-2:8080
     weight: 100
 - name: auditoria.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: auditoria:8080
     weight: 100
 - name: cumplimiento.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: cumplimiento:8080
     weight: 100
 - name: entregas.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: entregas:8080
     weight: 100
 - name: erp.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: erp:8080
     weight: 100
 - name: garantia.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: garantia:8080
     weight: 100
 - name: grupos.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: grupos:8080
     weight: 100
 - name: identidad.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: identidad:8080
     weight: 100
 - name: inversiones.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: inversiones:8080
     weight: 100
 - name: notificaciones.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: notificaciones:8080
     weight: 100
 - name: nucleo-financiero.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: nucleo-financiero:8080
     weight: 100
 - name: organizador.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: organizador:8080
     weight: 100
 - name: publicidad.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: publicidad:8080
     weight: 100
 - name: tarifas.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: tarifas:8080
     weight: 100
 - name: transparencia.upstream
-  algorithm: least-connections
+  algorithm: round-robin
   healthchecks: *id001
   targets:
   - target: transparencia:8080

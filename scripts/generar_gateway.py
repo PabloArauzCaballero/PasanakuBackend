@@ -67,8 +67,11 @@ LIMITE_GLOBAL_POR_SEGUNDO = 100
 # `aportaya-redis` es el container_name en local (base.yml) y en TEST (/opt/aportaya).
 REDIS = {"host": "aportaya-redis", "port": 6379, "timeout": 1000}
 
-# ADR-059 §9: balanceo y salud.
-ALGORITMO = "least-connections"
+# ADR-059 §9: balanceo y salud. round-robin, NO least-connections: en Kong 3.9.1 el balanceador
+# least-connections revienta en la fase balancer (`binaryheap.lua:119: attempt to compare nil with
+# number`) cuando una replica sale del DNS con reintentos en curso, y el cliente recibe 500
+# (REV-B2 §6.3: 5 de 8 corridas con 5xx; round-robin 0 en 5). Evidencia: H3.S3.M3.txt § Ronda 3.
+ALGORITMO = "round-robin"
 SALUD = {
     "active": {
         "type": "http",
@@ -84,10 +87,9 @@ SALUD = {
             "http_statuses": [429, 404, 500, 501, 502, 503, 504, 505],
         },
     },
-    # Pasivo: UN fallo de TCP (connect rechazado o vencido) saca a la replica. Con 3, tras un
-    # `docker stop` real el reintento de least-connections volvia a elegir la replica caida
-    # (tiene 0 conexiones activas) y un cliente vio un 500 (evidencia H3.S3.M3). El activo la
-    # devuelve cuando /actuator/health/readiness vuelve a dar 200.
+    # Pasivo: UN fallo de TCP (connect rechazado o vencido) saca a la replica, para que el
+    # reintento no vuelva a elegirla tras un `docker stop` real (evidencia H3.S3.M3). El activo
+    # la devuelve cuando /actuator/health/readiness vuelve a dar 200.
     "passive": {
         "type": "http",
         "healthy": {"successes": 5},
