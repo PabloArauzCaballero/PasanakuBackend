@@ -109,8 +109,11 @@ void main() {
       expect(_avisoNoSeLeyo, findsOneWidget);
       expect(_aportar, findsNothing);
 
-      // El «Volver a intentar» del estado (el primero, arriba de todo).
-      await tester.tap(find.text('Volver a intentar').first);
+      // Un solo «Volver a intentar» (el del estado): también vuelve a pedir la cuota, así
+      // que el acceso al aporte no repite el suyo.
+      expect(find.text('Volver a intentar'), findsOneWidget);
+      expect(find.byKey(const ValueKey('reintentar-cuota')), findsNothing);
+      await tester.tap(find.text('Volver a intentar'));
       await tester.pumpAndSettle();
 
       expect(l.estado, 2);
