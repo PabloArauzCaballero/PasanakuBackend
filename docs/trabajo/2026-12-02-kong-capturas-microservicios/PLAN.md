@@ -187,6 +187,7 @@
 | H3.S2.M3 | Plugin `jwt` con la clave pública de `identidad` | Sin token → 401, vencido → 401, válido → 200 | salida de los tres curl (token enmascarado) | TODO |
 | H3.S2.M4 | `correlation-id` + `opentelemetry` | El mismo id aparece en el log de Kong y en el del servicio | grep del id en ambos logs | TODO |
 | H3.S2.M5 | `cors` con los orígenes actuales | Preflight del backoffice → 200 con los headers; un origen ajeno no recibe `Access-Control-Allow-Origin` | curl -X OPTIONS de los dos casos | TODO |
+| H3.S2.M6 | Las rutas de la pasarela SIMULADA (`PasarelaSimuladaController`, y la que sume EJEC-18) solo se generan en `kong.yml` de entornos no productivos; en producción no existen | El generador con perfil prod no emite la ruta; con perfil test sí | test del generador por perfil + `grep` sobre los dos `kong.yml` | TODO |
 
 ### H3.S3 — Balanceo de carga
 **CA:** Kong reparte entre réplicas y saca de rotación la que cae.
@@ -241,7 +242,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S2.M1 | Límite exacto: qué clases, tablas y endpoints pasan de `aportes` a `pagos` y qué se queda (obligaciones y sus endpoints, que consume `notificaciones` por EJEC-12g; mora y P-16; calendario; apertura y reversa de EJEC-8; CU-14 y CU-21) | Cada pieza con destino; ningún endpoint de obligaciones se mueve | `inventario/limite-pagos.md` + grep de cada clase listada | TODO |
+| H4.S2.M1 | Límite exacto (incluida la pasarela simulada: `PasarelaSimulada`, `GuardiaDePasarelaSimulada`, `PasarelaSimuladaController` y el endpoint de EJEC-18, que se mueven con la pasarela y siguen detrás de su guardia): qué clases, tablas y endpoints pasan de `aportes` a `pagos` y qué se queda (obligaciones y sus endpoints, que consume `notificaciones` por EJEC-12g; mora y P-16; calendario; apertura y reversa de EJEC-8; CU-14 y CU-21) | Cada pieza con destino; ningún endpoint de obligaciones se mueve | `inventario/limite-pagos.md` + grep de cada clase listada | TODO |
 | H4.S2.M2 | Esqueleto `servicios/pagos` (Spring Boot + `plataforma/comun-*`) con `descriptor.yml` y nivel ADR-037 | El módulo compila | `./gradlew :servicios:pagos:build -x test` exit 0 | TODO |
 | H4.S2.M3 | Migración expand → migrate → contract de las tablas de pasarela, webhook y conciliación | Sin deriva; conteos iguales antes y después | verificación de deriva + consulta de conteos pegada | TODO |
 | H4.S2.M4 | OpenAPI de `pagos` + tests de contrato `pagos`↔`aportes` y `pagos`↔`nucleo-financiero` | Productor y consumidores en verde | salida de los tests de contrato | TODO |
@@ -339,6 +340,12 @@ Datos de su orquestadora, medidos con `git diff origin/dev...rama`:
 - `identidad`: EJEC-10 y EJEC-13 (step-up v2, ya en `nice-mayer`) cambian actos de gobierno, step-up y `VERIFICAR_CUENTA_DESTINO`. Todo eso **se queda en identidad**. Ningún carril activo toca expediente, documento ni fotos, pero **EJEC-3x aprueba el KYC por la API del backoffice**: esa API no puede romperse al moverla a `kyc` (misma ruta vía Kong, o una versión nueva con convivencia, 98.1.3). Se agrega a H4.S3.M4 y H4.S3.M6.
 - `aportes`: EJEC-8 cambió la apertura de periodos y la reversa (CU-14, CU-21 compensar). La decisión P-16 de Pablo (se abre el periodo N con cuotas N-1 impagas, que pasan a mora) toca `aportes` en la tanda 2. Ningún carril toca la pasarela, el webhook, `ConciliacionTripartita`, CU99 ni CU100.
 - EJEC-12g: `notificaciones` consulta las obligaciones abiertas a `aportes` por API. **Las obligaciones y sus endpoints se quedan en `aportes`**; `pagos` no se lleva ninguno (H4.S2.M1).
+
+### Protocolo de trabajo con el MVP (acordado con pasanaku-c2, pedido de Pablo)
+1. Antes de lanzar un lote que toque un archivo que también cambia una rama `claude/mvp-*`, se avisa por el canal entre sesiones, y viceversa con las ramas `claude/kong-*` y `pablo/plataforma/kong-*`. Se consulta con `git diff --name-only origin/dev...<rama>`.
+2. El MVP avisa cada merge a `dev` o `test` (tanda 1 = #562 + #561; después, la tanda 2).
+3. EJEC-18 (`claude/mvp-ejec18-pasarela-simulada`) agrega botones de pasarela simulada y quizás un endpoint en `aportes` bajo el prefijo de `PasarelaSimuladaController`, detrás de `GuardiaDePasarelaSimulada`. El MVP pasa la ruta exacta para Kong (H3.S2.M6: nunca en producción).
+4. Si un lote se traba, se avisa y se ordena entre las dos orquestadoras.
 
 ## Riesgos y bloqueos previstos
 
