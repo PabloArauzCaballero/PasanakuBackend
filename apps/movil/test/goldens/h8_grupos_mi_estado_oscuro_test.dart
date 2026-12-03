@@ -55,6 +55,13 @@ void main() {
             (ref) async => garantia.RestriccionVigente(
               vigente: true,
               montoQueLaLevanta: '1240.50',
+              moneda: garantia.RestriccionVigenteMonedaEnum.BOB,
+              porMoneda: [
+                garantia.Dinero(
+                  monto: '1240.50',
+                  moneda: garantia.DineroMonedaEnum.BOB,
+                ),
+              ],
             ),
           ),
         ],
@@ -157,6 +164,8 @@ void main() {
             (ref) async => garantia.RestriccionVigente(
               vigente: false,
               montoQueLaLevanta: '0.00',
+              moneda: null,
+              porMoneda: const [],
             ),
           ),
         ],
@@ -281,6 +290,8 @@ void main() {
               (ref) async => garantia.RestriccionVigente(
                 vigente: false,
                 montoQueLaLevanta: '0.00',
+                moneda: null,
+                porMoneda: const [],
               ),
             ),
           ],
