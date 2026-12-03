@@ -1,4 +1,6 @@
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
+import 'package:aportaya_diseno/tema.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -28,6 +30,7 @@ Finder _tituloGrande(String titulo) => find.byWidgetPredicate(
 );
 
 void main() {
+  cambioDeTemaEnCaliente();
   testWidgets('arriba el título grande; al desplazar se compacta', (t) async {
     t.view.physicalSize = const Size(360, 640);
     t.view.devicePixelRatio = 1;
@@ -130,4 +133,50 @@ void main() {
     await t.pumpAndSettle();
     expect(refrescos, 1);
   });
+}
+
+Color? _colorDeLaFranja(WidgetTester t) =>
+    ((t.widget<DecoratedBox>(_caja()).decoration) as BoxDecoration).color;
+
+void cambioDeTemaEnCaliente() {
+  // R3-08: la pantalla se abre empujada sobre otra (como el detalle del grupo) y el
+  // tema del sistema cambia con la app abierta. Antes la franja quedaba clara.
+  for (final desplazado in [0.0, 300.0]) {
+    testWidgets('la franja del título sigue al tema del sistema en caliente '
+        '(desplazado $desplazado)', (t) async {
+      t.view.physicalSize = const Size(360, 640);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      addTearDown(t.platformDispatcher.clearPlatformBrightnessTestValue);
+      final navegador = GlobalKey<NavigatorState>();
+      await t.pumpWidget(
+        MaterialApp(
+          navigatorKey: navegador,
+          theme: temaDesde(Tokens.claro, Brightness.light),
+          darkTheme: temaDesde(Tokens.oscuro, Brightness.dark),
+          home: const Scaffold(body: Text('inicio')),
+        ),
+      );
+      navegador.currentState!.push(
+        MaterialPageRoute<void>(builder: (_) => _pantalla('Título')),
+      );
+      await t.pumpAndSettle();
+      if (desplazado > 0) {
+        await t.drag(find.text('fila 3'), Offset(0, -desplazado));
+        await t.pumpAndSettle();
+      }
+      expect(_colorDeLaFranja(t), Tokens.claro.bg);
+
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+      await t.pumpAndSettle();
+      expect(_colorDeLaFranja(t), Tokens.oscuro.bg);
+      final grande = t.widget<Text>(_tituloGrande('Título'));
+      expect(grande.style!.color, Tokens.oscuro.text);
+
+      t.platformDispatcher.platformBrightnessTestValue = Brightness.light;
+      await t.pumpAndSettle();
+      expect(_colorDeLaFranja(t), Tokens.claro.bg);
+    });
+  }
 }

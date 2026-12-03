@@ -1,0 +1,7 @@
+$ git diff --stat origin/claude/nice-mayer-29szbv -- sql/ docs/entidades/ scripts/generar_ddl.py
+(vacio = sin cambio de esquema)
+NOTICE:  database "esquema2" does not exist, skipping
+corrida 1: psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql exit=0 (errores: 0)
+corrida 2: psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql exit=0 (errores: 0)
+$ tabla del outbox de aportes (columnas usadas por el evento)
+agregado,agregado_id,causation_id,correlation_id,estado,id,intentos,metadatos,ocurrido_en,payload,proximo_intento_en,publicado_en,tipo,tomado_en,tomado_por,ultimo_error,version

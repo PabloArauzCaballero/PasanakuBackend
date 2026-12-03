@@ -13,6 +13,7 @@ import 'dominio/cierre_de_sesion.dart';
 import 'dominio/vigilante_de_sesion.dart';
 import 'dominio/tope_de_sesion.dart';
 import 'navegacion/rutas.dart';
+import 'navegacion/url_en_web.dart';
 import 'pantallas/soporte/arranque_segun_capacidades.dart';
 import 'proveedores/bloqueo.dart';
 import 'proveedores/sesion.dart';
@@ -88,6 +89,7 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa> {
       await _tope.revisar();
       if (!mounted) return;
     }
+    urlReflejaLaPantallaEmpujada();
     setState(() {
       _enrutador = crearEnrutador(
         inicial: widget.inicial ?? '/portada',

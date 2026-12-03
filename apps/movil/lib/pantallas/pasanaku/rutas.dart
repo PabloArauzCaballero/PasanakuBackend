@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'cobro/pantalla_cobrar_mi_turno.dart';
 import 'pantalla_aportar.dart';
 import 'pantalla_crear_grupo.dart';
 import 'pantalla_enlace_del_grupo.dart';
@@ -8,6 +9,7 @@ import 'pantalla_invitar.dart';
 import 'pantalla_solicitudes_del_grupo.dart';
 import 'pantalla_del_grupo.dart';
 import 'pantalla_firmar_reglamento.dart';
+import 'pantalla_turno.dart';
 import 'pantalla_unirse_a_un_grupo.dart';
 import 'pantalla_unirse_al_grupo.dart';
 import 'pantalla_mi_estado.dart';
@@ -17,11 +19,10 @@ import 'pantalla_reclamo_pendiente.dart';
 import 'pantalla_retiro.dart';
 import 'pantalla_transparencia.dart';
 import 'pantalla_traspaso.dart';
-import 'pantalla_turno.dart';
 import 'pantalla_escanear.dart';
 import 'pantalla_unirse.dart';
-import 'pantalla_verificar_sorteo.dart';
 import 'pantalla_detalle_miembro.dart';
+import 'pantalla_verificar_sorteo.dart';
 
 part 'rutas_operacion.dart';
 
@@ -72,6 +73,15 @@ final List<RouteBase> rutasPasanaku = [
     name: 'pasanaku.firmarReglamento',
     builder: (context, state) =>
         PantallaFirmarReglamento(grupoId: state.pathParameters['grupoId']!),
+  ),
+  // M-01 (EJEC-3): dónde cobro y cuánto me llega, línea por línea.
+  GoRoute(
+    path: '/pasanaku/grupos/:grupoId/cobrar',
+    name: 'pasanaku.cobrar',
+    builder: (context, state) => PantallaCobrarMiTurno(
+      grupoId: state.pathParameters['grupoId']!,
+      nombre: state.uri.queryParameters['nombre'],
+    ),
   ),
   GoRoute(
     path: '/pasanaku/grupos/:grupoId',

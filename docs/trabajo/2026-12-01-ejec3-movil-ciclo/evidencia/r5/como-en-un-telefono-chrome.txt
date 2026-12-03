@@ -1,0 +1,5 @@
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/wt-ejec3/packages/diseno_flutter/test/widget/como_en_un_telefono_estado_test.dart
+00:00 +0: pasar de 390 a 800 de ancho conserva el estado de la app
+00:00 +1: All tests passed!
+rc=0

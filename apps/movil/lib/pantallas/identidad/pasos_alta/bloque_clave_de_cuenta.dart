@@ -54,8 +54,9 @@ class BloqueClaveDeCuenta extends StatelessWidget {
             etiqueta: TextosDelAlta.claveNueva,
             controlador: clave,
             foco: focoClave,
+            // UX-M-23: la regla vive solo en la ayuda; repetirla como ejemplo dentro del
+            // campo la decía dos veces con palabras distintas.
             ayuda: TextosDelAlta.claveAyuda,
-            ejemplo: TextosDelAlta.ejemploContrasena,
             error: errorRemoto ?? errorClave,
             onChanged: onCambioClave,
           ),

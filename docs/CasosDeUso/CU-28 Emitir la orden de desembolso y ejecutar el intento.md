@@ -33,6 +33,12 @@ normas: [ASFI conciliación, BCB pagos, contabilidad]
    operativo suficiente en la cuenta de custodia.
 4. El monto está **retenido** ([[retencion_saldo]]): no se ordena un desembolso
    contra saldo que otra operación puede gastar mientras tanto.
+5. El período de la entrega **sigue recaudado según su dueño** (EJEC-20b, R20-01, reglas 98.4.2 y 91.3): justo
+   antes de emitir, fuera de toda transacción, CU-28 vuelve a preguntar `GET /aportes/periodos/{id}/recaudo`. El
+   fondeo es una foto: entre el fondeo y el desembolso una reversa (CU-14), un reembolso (CU-19) o la compensación de
+   núcleo (CU-21) pueden devolver cuotas a pendiente. Con faltante mayor que el pendiente del fondeo → `AP-CU28-23`;
+   sin respuesta de `aportes` (o con el recaudo de otro período) → `AP-CU28-24`. El reintento con la misma clave
+   devuelve la orden existente sin volver a preguntar.
 
 ## Flujo principal
 
@@ -124,6 +130,23 @@ export const ErroresCU28 = {
   RECHAZO_DEFINITIVO:     'AP-CU28-06',
   FILTRO_DE_LISTADO_INVALIDO: 'AP-CU28-07',
   ENTREGA_RETENIDA_POR_MEDIDA: 'AP-CU28-08',
+  // 09–22: los declaro EJEC-10 en openapi/entregas.yaml; EJEC-20b los suma aca para que la bóveda siga correlativa
+  ORDEN_VIVA_EXISTENTE: 'AP-CU28-09',
+  STEP_UP_REQUERIDO: 'AP-CU28-10',
+  STEP_UP_INVALIDO: 'AP-CU28-11',
+  CUENTA_NO_ES_DEL_BENEFICIARIO: 'AP-CU28-12',
+  TITULAR_NO_CONFIRMADO: 'AP-CU28-13',
+  SOLO_OPERADOR: 'AP-CU28-14',
+  ORDEN_NO_RETENIDA: 'AP-CU28-15',
+  ORDEN_PAGADA_NO_SE_ANULA: 'AP-CU28-16',
+  EMISOR_NO_ANULA: 'AP-CU28-17',
+  MOTIVO_DE_ANULACION_INVALIDO: 'AP-CU28-18',
+  STEP_UP_ANULACION_REQUERIDO: 'AP-CU28-19',
+  STEP_UP_ANULACION_INVALIDO: 'AP-CU28-20',
+  CANCELACION_RECHAZADA: 'AP-CU28-21',
+  PAGO_SIN_CONCILIAR: 'AP-CU28-22',
+  PERIODO_NO_RECAUDADO:   'AP-CU28-23',
+  RECAUDO_NO_CONFIRMADO:  'AP-CU28-24',
 } as const
 ```
 
@@ -137,6 +160,22 @@ export const ErroresCU28 = {
 | `RECHAZO_DEFINITIVO` | El proveedor rechazó por un motivo que no se reintenta |
 | `FILTRO_DE_LISTADO_INVALIDO` | La bandeja recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
 | `ENTREGA_RETENIDA_POR_MEDIDA` | El beneficiario tiene una medida vigente sobre su cuenta, o identidad no pudo confirmar que no la tenga: la entrega queda AUTORIZADA con su saldo retenido y se desembolsa al levantarse la medida ([[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]], D-11) |
+| `ORDEN_VIVA_EXISTENTE` | 409: la entrega ya tiene una orden viva y el pedido trae OTRA clave (R-DES-01) |
+| `STEP_UP_REQUERIDO` | Emitir sin `evidenciaMfa` (obligatoria desde el fin de la convivencia) |
+| `STEP_UP_INVALIDO` | `evidenciaMfa` ajena, vencida, ya usada, o de otro acto, entrega o monto |
+| `CUENTA_NO_ES_DEL_BENEFICIARIO` | La cuenta destino no es del beneficiario de la entrega (R10-01) |
+| `TITULAR_NO_CONFIRMADO` | No se puede confirmar el usuario titular del cobro: no se paga (R10-01) |
+| `SOLO_OPERADOR` | 403: emitir o anular desde una sesión que no es de operador (H9) |
+| `ORDEN_NO_RETENIDA` | Anular una orden que no está RETENIDA, o que cambió mientras se anulaba |
+| `ORDEN_PAGADA_NO_SE_ANULA` | El proveedor informó que la orden se pagó: no se anula (habilitaría un segundo pago) |
+| `EMISOR_NO_ANULA` | Quien emitió la orden no la anula (R-SEG-04) |
+| `MOTIVO_DE_ANULACION_INVALIDO` | Motivo de anulación vacío o fuera de largo |
+| `STEP_UP_ANULACION_REQUERIDO` | Anular sin `evidenciaMfa` (fin de la convivencia) |
+| `STEP_UP_ANULACION_INVALIDO` | `evidenciaMfa` de anulación inválida, ya usada o atada a otro recurso que la orden |
+| `CANCELACION_RECHAZADA` | 409: el proveedor no canceló la orden (puede haberla pagado): sigue RETENIDA con incidencia CRITICA |
+| `PAGO_SIN_CONCILIAR` | 409: una orden anterior CANCELADA o RECHAZADA tiene un pago informado sin conciliar (R10-43) |
+| `PERIODO_NO_RECAUDADO` | `aportes` informa HOY un faltante del período mayor que el pendiente del fondeo (una reversa, un reembolso o una compensación devolvió cuotas a pendiente después del fondeo): no sale la plata (R20-01) |
+| `RECAUDO_NO_CONFIRMADO` | `aportes` no respondió, o respondió el recaudo de otro período: denegar por omisión; reintentar con la misma clave |
 
 **Bandeja de desembolsos (backoffice carril A · H8).** `GET /desembolsos` (`listarDesembolsos`,
 `ENTREGA_EJECUTAR` o `AUDITORIA_LEER`) muestra por omisión las excepciones que esperan a una persona
@@ -367,6 +406,15 @@ Entonces se acredita y la incidencia de recupero se resuelve
 Dada una RETENIDA con monto en discusion sobre cuenta apta
 Cuando llega otra referencia
 Entonces la incidencia no manda «gestionar el recupero»
+
+Dada una entrega autorizada cuyo período aportes informa recaudado completo
+Cuando Tesorería emite la orden
+Entonces CU-28 le pregunta el recaudo a aportes justo antes
+Y la orden nace por el pozo
+
+Dada una entrega autorizada cuyo período aportes informa con sobrante
+Cuando Tesorería emite la orden
+Entonces la orden nace
 ```
 
 ## Ver también

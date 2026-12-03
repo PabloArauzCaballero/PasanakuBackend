@@ -1,0 +1,4 @@
+00:10 +86: /home/user/wt-ejec3/apps/movil/test/capturas/ejec3_capturas_test.dart: grupo error 1280 light
+00:10 +87: /home/user/wt-ejec3/apps/movil/test/capturas/ejec3_capturas_test.dart: (tearDownAll)
+00:10 +87: All tests passed!
+rc=0

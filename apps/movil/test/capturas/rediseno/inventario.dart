@@ -206,6 +206,27 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/pasanaku/sorteos/$_sorteo/verificar',
     patron: '/pasanaku/sorteos/:sorteoId/verificar',
   ),
+  // H12.S2.M2 (EJEC-3y): las tres rutas que `inventario_test` daba sin captura.
+  PantallaDeCaptura(
+    'grupos',
+    'reglamento',
+    '/pasanaku/grupos/$_grupo/reglamento',
+    patron: '/pasanaku/grupos/:grupoId/reglamento',
+  ),
+  // Los datos del integrante llegan por la URL, como desde la lista del grupo
+  // (nombre sintético).
+  PantallaDeCaptura(
+    'grupos',
+    'integrante',
+    '/pasanaku/grupos/$_grupo/integrante/$_cupo'
+        '?nombre=Integrante%20de%20prueba&numero=3&turno=3&estado=FIRMADO',
+    patron: '/pasanaku/grupos/:grupoId/integrante/:cupoId',
+  ),
+  PantallaDeCaptura(
+    'grupos',
+    'unirse-a-un-grupo',
+    '/pasanaku/unirse-a-un-grupo',
+  ),
   PantallaDeCaptura(
     'grupos',
     'aportar',
@@ -249,4 +270,10 @@ const rutasExcluidas = <String, String>{
       'Marcador del shell (rutas.dart): redirige, no tiene pantalla propia',
   '/pasanaku':
       'Marcador del shell (rutas.dart): redirige, no tiene pantalla propia',
+  // EJEC-3: estas dos tienen su matriz de capturas (anchos × temas × estados) en
+  // test/capturas/ejec3_capturas_test.dart → docs/trabajo/2026-12-01-ejec3-movil-ciclo/.
+  '/pasanaku/grupos/:grupoId/cobrar':
+      'Capturada en ejec3_capturas_test (cobrar: datos, neto cero, sin cuenta, vacío, error, cargando)',
+  '/pasanaku/grupos/:grupoId':
+      'Capturada en ejec3_capturas_test (grupo: datos, cargando, error)',
 };

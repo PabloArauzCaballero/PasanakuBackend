@@ -1,0 +1,33 @@
+## docker ps (2026-12-01)
+aportaya-aportes	eclipse-temurin:21-jre	Up 2 minutes (healthy)
+aportaya-entregas	eclipse-temurin:21-jre	Up 27 seconds (healthy)
+aportaya-garantia	eclipse-temurin:21-jre	Up 27 seconds (healthy)
+aportaya-gateway	eclipse-temurin:21-jre	Up 2 minutes (healthy)
+aportaya-grupos	eclipse-temurin:21-jre	Up 27 seconds (healthy)
+aportaya-identidad	eclipse-temurin:21-jre	Up 3 minutes (healthy)
+aportaya-kafka	confluentinc/cp-kafka:7.7.1	Up 27 minutes (healthy)
+aportaya-nginx	nginx:1.27-alpine	Up 2 minutes (healthy)
+aportaya-notificaciones	eclipse-temurin:21-jre	Up 2 minutes (healthy)
+aportaya-nucleo-financiero	eclipse-temurin:21-jre	Up 2 minutes (healthy)
+aportaya-organizador	eclipse-temurin:21-jre	Up 2 minutes (healthy)
+aportaya-pgbouncer	edoburu/pgbouncer:latest	Up 27 minutes (healthy)
+aportaya-postgres	postgres:16	Up 27 minutes (healthy)
+aportaya-redis	redis:7.4.2-alpine	Up 27 minutes (healthy)
+aportaya-tarifas	eclipse-temurin:21-jre	Up 2 minutes (healthy)
+aportaya-transparencia	eclipse-temurin:21-jre	Up 2 minutes (healthy)
+
+## readiness por servicio (desde la red interna)
+identidad: HTTP/1.1 200 
+grupos: HTTP/1.1 200 
+organizador: HTTP/1.1 200 
+aportes: HTTP/1.1 200 
+nucleo-financiero: HTTP/1.1 200 
+entregas: HTTP/1.1 200 
+garantia: HTTP/1.1 200 
+tarifas: HTTP/1.1 200 
+notificaciones: HTTP/1.1 200 
+transparencia: HTTP/1.1 200 
+
+## entrada publica sin token
+GET /api/v1/grupos/mis-participaciones -> 401
+GET /api/v1/entregas/mi-cobro -> 401
