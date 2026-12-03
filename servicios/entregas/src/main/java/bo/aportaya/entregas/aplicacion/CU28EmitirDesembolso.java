@@ -48,6 +48,7 @@ public class CU28EmitirDesembolso {
     private final int intentosMaximos;
     private final Duration baseDeEspera;
     private final RetencionEnVuelo retencion;
+    private final PagoSobreOrdenCerrada cerrada;
     private final AcreditacionDePago acreditacion;
 
     public CU28EmitirDesembolso(
@@ -73,6 +74,7 @@ public class CU28EmitirDesembolso {
         this.intentosMaximos = intentosMaximos;
         this.baseDeEspera = baseDeEspera;
         this.retencion = new RetencionEnVuelo(desembolsos, retenciones, (int) slaDeLaRetencion.toHours());
+        this.cerrada = new PagoSobreOrdenCerrada(retenciones, retencion, (int) slaDeLaRetencion.toHours());
         this.acreditacion = new AcreditacionDePago(desembolsos, entregas, outbox);
     }
 
@@ -152,11 +154,11 @@ public class CU28EmitirDesembolso {
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(28, 5), "Esa orden no existe."));
 
             if ("ACREDITADA".equals(orden.estado())) {
-                retencion.otraReferencia(dsl, orden, entrada, ahora); // R10-37: otro pago sobre una ya acreditada
+                cerrada.otraReferencia(dsl, orden, entrada, ahora); // R10-37: otro pago sobre una ya acreditada
                 return new SalidaIntento(null, orden.estado(), 0, null, false);
             }
             if ("RECHAZADA".equals(orden.estado())) {
-                return retencion.sobreRechazada(dsl, orden, entrada, ahora); // H19: el pago no se pierde en silencio
+                return cerrada.sobreRechazada(dsl, orden, entrada, ahora); // H19: el pago no se pierde en silencio
             }
             // R10-37: el monto que el proveedor dice haber pagado no es el de la orden: no se acredita, se concilia.
             if (retencion.montoDistinto(orden, entrada)) {
