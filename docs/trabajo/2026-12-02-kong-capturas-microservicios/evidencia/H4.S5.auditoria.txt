@@ -24,3 +24,10 @@ grep -rn 'nucleo_financiero\.\|DSL.name("nucleo_financiero"' servicios/erp/src/m
 exit=1
 grep -rn 'organizador\.\|DSL.name("organizador"' servicios/publicidad/src/main
 exit=1
+
+## Re-corrida sobre el codigo final (f5e11ed8d)
+$ python3 scripts/auditar_backend.py → exit=0
+Invariantes      10.00/10  peso 5  ·  1050 revisadas  ·  OK
+NOTA GLOBAL: 9.5/10   ·   con 187/408 pruebas verificadas
+seccion DIVERGENCIAS DECLARADAS: ausente
+greps del DoD: exit=1 y exit=1 (cero coincidencias)

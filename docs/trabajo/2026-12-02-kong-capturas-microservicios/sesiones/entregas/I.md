@@ -1,7 +1,8 @@
 # Entrega — Lote I (H4.S5.M1–M3): fronteras sin servicio nuevo
 
-> **AVANCE: 9 / 11 — 81,8 %.** (microtareas de ejecución del lote; se actualiza al abrir y cerrar cada una)
+> **AVANCE: 10 / 11 — 90,9 %.** Única no hecha: I.M2.5 (`A MEDIAS`, caída del proceso real del dueño). (microtareas de ejecución del lote; se actualiza al abrir y cerrar cada una)
 
+- Peldaño (regla 30): `TESTED` en los cinco servicios, con caída del dueño simulada con un servidor HTTP real que se apaga. No llega a `VERIFIED`: falta el stack real con las cuentas de servicio.
 - Rama: `claude/kong-i-fronteras` (desde `origin/pablo/plataforma/kong-capturas-microservicios`)
 - Ejecutor: EJEC-I (sesión de nube) · Fecha: 2026-12-03
 - Orden: M2 (cumplimiento) → M1 (erp) → M3 (publicidad)
@@ -36,7 +37,7 @@
 | I.M3.1 | `publicidad` CU-110 pregunta la habilitación a `organizador` por API | grep `organizador.` SQL en CU110 → 0; CU110 test verde | grep + test | HECHO (CU-110 pregunta a `organizador`; apagado → AP-CU110-05; regresión publicidad 9+21+61 verde) | `evidencia/H4.S5.M3-antes.txt`, `H4.S5.M3-productor.txt`, `H4.S5.M3.txt` |
 | I.M3.2 | `publicidad` CU-112 deja el JOIN a `organizador.organizador` | grep en `CreativaRepositorio` → 0; CU112 test verde | grep + test | HECHO (R-PUB-05 con el usuario que da `organizador`; apagado → AP-CU112-05) | `evidencia/H4.S5.M3.txt` |
 | I.X.1 | Auditoría: quitar marcadores y actualizar `auditoria-backend.md` | `python3 scripts/auditar_backend.py` no lista las tres | salida del script | HECHO (0 marcas; sin sección de divergencias declaradas; Invariantes 10/10) | `evidencia/H4.S5.auditoria.txt` |
-| I.X.3 | Regresión de los cinco servicios tocados + spotless, después del formato | test + webTest + integrationTest + spotlessCheck en verde | `./gradlew :servicios:{cumplimiento,erp,publicidad,organizador,nucleo-financiero}:{spotlessCheck,test,webTest,integrationTest}` | EN CURSO | `evidencia/H4.S5.regresion.txt` |
+| I.X.3 | Regresión de los cinco servicios tocados + spotless, después del formato | test + webTest + integrationTest + spotlessCheck en verde | `./gradlew :servicios:{cumplimiento,erp,publicidad,organizador,nucleo-financiero}:{spotlessCheck,test,webTest,integrationTest}` | HECHO (1ª corrida FAIL: prefijos reservados, beans del slice web y capa web→infraestructura; corregido; 2ª corrida 1859 pruebas en verde) | `evidencia/H4.S5.regresion.txt` |
 | I.X.2 | Deriva modelo ↔ DDL ↔ base en verde | sin deriva | script de deriva | HECHO en base nueva (FK retirada del modelo y del sql; 7/7 columnas); en bases provistas la FK sigue → P-I-5 | `evidencia/H4.S5.deriva.txt` |
 
 ## Regla 65 — contratos simulados (declarado acá porque `PLAN.md` es del orquestador y el ejecutor no lo edita)
