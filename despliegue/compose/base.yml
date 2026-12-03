@@ -261,6 +261,10 @@ services:
       KONG_NGINX_HTTP_CLIENT_MAX_BODY_SIZE: 12m
       KONG_UPSTREAM_KEEPALIVE_IDLE_TIMEOUT: "15"
       KONG_DNS_RESOLVER: 127.0.0.11
+      # El DNS de Docker responde TTL 600 y Kong cachea un NXDOMAIN 30 s: una replica que nace
+      # despues que Kong, o que vuelve con otra IP, tardaria eso en entrar (observado: DNS_ERROR).
+      KONG_DNS_VALID_TTL: "5"
+      KONG_DNS_NOT_FOUND_TTL: "5"
       KONG_TRACING_INSTRUMENTATIONS: request
       KONG_TRACING_SAMPLING_RATE: "1.0"
       # Una linea por peticion: el id de correlacion y la replica que la atendio. Sin IP, sin

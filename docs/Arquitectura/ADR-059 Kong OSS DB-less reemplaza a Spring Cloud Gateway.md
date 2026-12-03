@@ -179,7 +179,7 @@ reemplaza_parcialmente: "ADR-050 (el mecanismo; la decisión de cortar por tasa 
 | N-14 | buffers `proxy_buffer*` | Defaults de Kong (`proxy_buffering on`) |
 | N-15 | `proxy_connect/send/read_timeout` 3s/30s/30s | `connect_timeout: 3000`, `write_timeout`/`read_timeout: 15000` del service (más estrictos, los del gateway) |
 | N-16 | `proxy_next_upstream … tries 3` | `service.retries: 2` + healthchecks pasivos |
-| N-17 | `resolver 127.0.0.11 valid=5s` | `KONG_DNS_RESOLVER=127.0.0.11` y `KONG_DNS_STALE_TTL` por defecto |
+| N-17 | `resolver 127.0.0.11 valid=5s` | `KONG_DNS_RESOLVER=127.0.0.11`, `KONG_DNS_VALID_TTL=5` y `KONG_DNS_NOT_FOUND_TTL=5` (una réplica nueva o con otra IP entra en segundos) |
 
 ## Consecuencias
 
