@@ -1975,27 +1975,38 @@ CREATE POLICY pol_calificacion_turno_auditor ON grupos.calificacion_turno
 -- Las tablas de cumplimiento que NO llevan usuario_id quedan igualmente fuera
 -- del alcance de la aplicación: sólo cumplimiento y auditoría las leen.
 DO $$
-DECLARE t TEXT;
+DECLARE
+  t TEXT;
+  rel REGCLASS;
+  nombre TEXT;
 BEGIN
   -- `reporte_operacion_sospechosa` y `registro_operacion_relevante` NO van acá:
   -- llevan usuario_id, así que el recorrido de arriba ya les puso política
   -- privilegiada. Repetirlas crearía dos políticas permisivas sobre la misma
   -- tabla, que PostgreSQL combina con OR y sólo sirven para confundir a quien
   -- audite después.
+  --
+  -- H4.S5.M6 · `lista_restrictiva_externa` va CALIFICADA: se mudó de `auditoria` a
+  -- `cumplimiento`, y hasta el contract conviven las dos copias. Sin esquema, el
+  -- search_path (auditoria antes que cumplimiento) le ponía la política a la copia
+  -- vieja y dejaba la nueva sin RLS. Cada nombre se resuelve UNA vez a regclass:
+  -- los que no llevan esquema resuelven igual que antes.
   FOREACH t IN ARRAY ARRAY[
-      'regla_monitoreo_lft','matriz_riesgo_lft','lista_restrictiva_externa',
+      'regla_monitoreo_lft','matriz_riesgo_lft','cumplimiento.lista_restrictiva_externa',
       'registro_acceso_datos','requerimiento_autoridad'] LOOP
-    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
-    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
+    rel := t::regclass;
+    SELECT c.relname INTO nombre FROM pg_class c WHERE c.oid = rel;
+    EXECUTE format('ALTER TABLE %s ENABLE ROW LEVEL SECURITY', rel);
+    EXECUTE format('ALTER TABLE %s FORCE ROW LEVEL SECURITY', rel);
     -- Igual que el recorrido de arriba: el esquema se reaplica sobre bases que
     -- ya lo tienen, y PostgreSQL no ofrece CREATE POLICY IF NOT EXISTS. Acá la
     -- guarda se escribe a mano porque la política se arma con SQL dinámico:
     -- scripts/idempotencia.py no mira —ni debe mirar— dentro de un literal.
-    EXECUTE format('DROP POLICY IF EXISTS pol_%s_reservado ON %I', t, t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_reservado ON %s', nombre, rel);
     EXECUTE format(
-      'CREATE POLICY pol_%s_reservado ON %I FOR ALL TO rol_aplicacion '
+      'CREATE POLICY pol_%s_reservado ON %s FOR ALL TO rol_aplicacion '
       'USING (fn_seg_rol_privilegiado()) WITH CHECK (fn_seg_rol_privilegiado())',
-      t, t);
+      nombre, rel);
   END LOOP;
   -- B-34 (EJEC10, 2026-12-02) · la regla 90.2.7 exige rastro de TODA lectura de
   -- datos financieros, también la de la propia persona (su cobro). Con sólo la

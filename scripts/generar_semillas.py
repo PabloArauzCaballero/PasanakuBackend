@@ -67,7 +67,17 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from modelo import cargar, clase_de  # noqa: E402
+from modelo import cargar, clase_de, ESQUEMA, MUDANZA_H4S5M6  # noqa: E402
+
+
+def nombre_sql(tabla):
+    """Nombre con el que la semilla nombra la tabla.
+
+    Las semillas van sin esquema y las resuelve el search_path. La excepcion son las tablas de la mudanza
+    H4.S5.M6 (auditoria -> cumplimiento): hasta el contract conviven las dos copias, y el search_path pone
+    `auditoria` primero, asi que sin esquema la semilla escribiria en la vieja. Al contraer, vuelve a ser el nombre.
+    """
+    return f"{ESQUEMA['12']}.{tabla}" if tabla in MUDANZA_H4S5M6 else tabla
 
 ORIGEN = pathlib.Path("seeders")
 DESTINOS = {
@@ -172,7 +182,7 @@ def lit(valor):
         if "$ref" in valor:
             tabla = valor["$ref"]
             cond = " AND ".join(f"{k} = {lit(v)}" for k, v in valor.items() if k != "$ref")
-            return f"(SELECT id FROM {tabla} WHERE {cond})"
+            return f"(SELECT id FROM {nombre_sql(tabla)} WHERE {cond})"
         return "'" + json.dumps(valor, ensure_ascii=False).replace("'", "''") + "'::jsonb"
     if isinstance(valor, list):
         return "'" + json.dumps(valor, ensure_ascii=False).replace("'", "''") + "'::jsonb"
@@ -239,11 +249,11 @@ def bloque_sql(b, dev=False):
         L.append(f"-- Jerarquía en la propia tabla: una sentencia por fila para"
                  f" que cada\n-- hija vea a su madre ya insertada.")
         for f in filas:
-            L.append(f"INSERT INTO {tabla} ({', '.join(columnas)}) VALUES\n  ("
+            L.append(f"INSERT INTO {nombre_sql(tabla)} ({', '.join(columnas)}) VALUES\n  ("
                      + ", ".join(lit(f.get(c)) for c in columnas) + ")" + cola())
         sql = "\n".join(L) + "\n"
     else:
-        L.append(f"INSERT INTO {tabla} ({', '.join(columnas)}) VALUES")
+        L.append(f"INSERT INTO {nombre_sql(tabla)} ({', '.join(columnas)}) VALUES")
         L.append(",\n".join(
             "  (" + ", ".join(lit(f.get(c)) for c in columnas) + ")" for f in filas))
         L[-1] += cola()
@@ -253,7 +263,7 @@ def bloque_sql(b, dev=False):
     # volver a sembrar no duplique.
     if b.get("solo_si_vacia"):
         cuerpo = "\n".join("  " + l for l in sql.splitlines())
-        sql = (f"DO $$\nBEGIN\n  IF NOT EXISTS (SELECT 1 FROM {tabla}) THEN\n"
+        sql = (f"DO $$\nBEGIN\n  IF NOT EXISTS (SELECT 1 FROM {nombre_sql(tabla)}) THEN\n"
                f"{cuerpo}\n  END IF;\nEND $$;\n")
     elif dev:
         # `solo_si_vacia` ya emitió su propio DO, y un DO no anida dentro de otro:
