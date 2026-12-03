@@ -1,10 +1,10 @@
 # Entrega — Lote A (capturas fuera del árbol)
 
-> **AVANCE DEL LOTE: 5 / 8 — 62,5 %.**
+> **AVANCE DEL LOTE: 6 / 8 — 75 %.**
 
 - Rama: `claude/kong-a-capturas` (desde `origin/pablo/plataforma/kong-capturas-microservicios`, `f8ed5943f`)
 - Rol: `sesiones/EJECUTOR.md` · Alcance: `sesiones/lote-A.md`
-- Peldaño del lote: `WRITTEN` (M1 `VERIFIED`: inventario observado y sumado)
+- Peldaño del lote: `WRITTEN` (el más bajo de sus áreas: el paso de CI de H1.S2.M1 no corrió todavía). Por área: inventario, `git rm`, `.gitignore`, guard y goldens intactos `TESTED`/observados localmente con salida pegada; reglas y plantilla `WRITTEN` (documentación, sin superficie ejecutable más allá del grep)
 
 | ID | Microtarea | Estado | Comando del DoD | Evidencia |
 |---|---|---|---|---|
@@ -15,8 +15,34 @@
 | H1.S1.M5 | Goldens y assets intactos | HECHO | `git diff --cached --stat origin/dev -- '*goldens*' '*AppIcon*' '*mipmap*'` → vacío (y LaunchImage, web/icons, favicon, landing/assets, public, fuentes → vacío); 52/49/284/38 protegidos versionados | `evidencia/H1.S1.M5.txt` |
 | H1.S1.M6 | Reglas 40 (§3 y §7), 95.7.1 y skill `visual-proof` (§4.0, antipatrón, DoD) → artifact de CI o adjunto del PR | HECHO | `grep -rn png ...` → solo el ejemplo de Playwright con `dir` ignorado; `grep 'traces, capturas\|→ ruta del archivo'` exit 1. Reglas 10 y 20 fuera del lote: P-A3 | `evidencia/H1.S1.M6.txt` |
 | H1.S2.M1 | Paso `actions/upload-artifact@v7` (v7.0.2 verificado en el repo oficial) `f6b` en `ci.yml/frontend`, `if: always()`, sube las capturas de los E2E del backoffice | A MEDIAS — anda: versión verificada, YAML válido, el PR activa el job `frontend`. No anda / falta: el DoD exige un run real con el artifact listado; se completa cuando corra el CI del PR. Dónde: esta rama, `.github/workflows/ci.yml` | `gh api repos/.../actions/runs/<id>/artifacts` → `backoffice-capturas-<sha>` | `evidencia/H1.S2.M1.txt` |
-| H1.S2.M2 | Plantilla del REPORTE enlaza el artifact | EN CURSO | `grep -n artifact .claude/rules/40-reporte-obligatorio.md` | `evidencia/H1.S2.M2.txt` |
+| H1.S2.M2 | La plantilla del REPORTE (regla 40 §4, sección Evidencia) tiene el campo "Artifact de capturas: nombre — URL" | HECHO | `grep -n artifact .claude/rules/40-reporte-obligatorio.md` → línea 95 dentro de la plantilla | `evidencia/H1.S2.M2.txt` |
 
 ## No cubierto
 
-(se completa al cerrar)
+- **El guard y el paso de artifact no corrieron en GitHub Actions todavía**: el guard se probó local con 8 casos
+  (fixtures en un worktree temporal); el upload-artifact solo se validó como YAML. Ambos se ven en el CI del PR.
+- **Los tests de Flutter no se corrieron** (no hay SDK de Flutter en la sesión de nube). La protección de las 284
+  goldens-en-evidencia se basa en un resolver estático de `matchesGoldenFile` (script en `evidencia/H1.S1.M1.txt`),
+  que sobre-incluye a propósito. Si el resolver omitió alguna referencia, `test:goldens`/`test:front` del CI del PR
+  lo va a mostrar (archivo golden inexistente).
+- **Referencias rotas en Markdown**: los `REPORTE.md`/`PLAN.md` históricos que enlazaban PNG borrados quedan con
+  enlaces muertos (no se reescriben documentos de trabajos cerrados). La imagen sigue en el historial hasta H1.S3.
+- `apps/movil/test/capturas/**` y `packages/diseno_flutter/test/capturas/**` (generadores manuales, fuera de CI)
+  comparan contra PNG borrados: sin `--update-goldens` fallan; con él los regeneran (ahora ignorados por `.gitignore`).
+- H1.S1.M7 (rebase tras la tanda 2 del MVP) no es de este turno.
+
+## Desvíos del plan
+
+- El universo de "binarios" de H1.S1.M1 es `git ls-files --eol` i/-text ∪ extensión de imagen/video (6400), no el
+  6024 del PLAN (dev siguió sumando capturas). Dos clases nuevas: `golden-en-evidencia` (284) y `captura-conservada` (38).
+- H1.S1.M2 borra 5883 y no 6205: ver pedidos P-A1 y P-A2.
+- H1.S1.M5 se mide con `--cached` contra `origin/dev` y contra el merge-base (el DoD literal da lo mismo: vacío).
+- H1.S2.M1 usa `@v7` en el paso nuevo; los `@v4` existentes no se tocan (upgrade no pedido).
+
+## Decisiones y ambigüedades (a confirmar con Pablo / orquestador)
+
+- P-A1: ¿mover las 284 goldens de `2026-10-11-alta-atlas-sesion-premium/evidencia/` a `*/goldens/` (lo hace el dueño
+  de `apps/movil/test`) o aceptar la excepción en el kill-test?
+- P-A2: ¿borrar las 38 `captura-conservada` en H1.S1.M7?
+- P-A3: reglas 10 y 20 todavía nombran capturas en `evidencia/` (fuera del lote).
+- `apps/web/capturas/` pasa a ignorado: el catálogo web ya se publicaba como artifact `catalogo-capturas`.
