@@ -92,6 +92,7 @@ bloqueados, qué los destraba y de quién depende.
 <comando>
 <salida literal recortada>
 ```
+- Artifact de capturas: `<nombre del artifact>` — <URL del run de CI o del adjunto del PR> (o "ninguno: sin cambio visual")
 
 ## No cubierto
 ## Desvíos del plan
