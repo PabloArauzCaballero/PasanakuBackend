@@ -269,7 +269,7 @@
 
 ### H4.S5 — Correcciones de frontera sin servicio nuevo (lote I; aprobadas por Pablo el 2026-12-03: puntos 1, 3 y 4 del inventario)
 **CA:** Ningún servicio lee la base de otro; los eventos con consumidor tienen su productor (o el consumidor se retira con decisión registrada); las tablas AML tienen un solo dueño.
-**DoD:** grep de consultas a esquema ajeno = 0 en los tres servicios; tests de integración contra base real; test de evento producido → consumido; verificación de deriva en verde.
+**DoD:** grep de consultas a esquema ajeno = 0 en los tres servicios; tests de integración contra base real; verificación de deriva en verde. (El punto 3, eventos huérfanos, pasó al MVP: ver M4 y M5.)
 **Estado:** TODO
 **No aprobadas (quedan como hallazgo):** punto 2 (niveles ADR-037 invertidos) y punto 5 (dueño del mercado de turnos).
 
@@ -278,8 +278,8 @@
 | H4.S5.M1 | `erp` deja de leer el libro de `nucleo-financiero`: API o proyección por evento | 0 consultas de `erp` al esquema ajeno | `grep` de `nucleo_financiero.` en `servicios/erp/src/main` → 0 + test de integración de `erp` en verde | TODO |
 | H4.S5.M2 | `cumplimiento` deja de leer `nucleo_financiero.consumo_limite` y `cuenta_billetera` (`LimiteRepositorio.java:84,116`) | 0 consultas al esquema ajeno; la evaluación de límites da el mismo resultado | grep → 0 + test de CU40 contra base real, antes y después | TODO |
 | H4.S5.M3 | `publicidad` deja de leer `organizador.organizador` (`CU110AltaDeAnunciante.java:177`, `CreativaRepositorio.java:94`) | 0 consultas al esquema ajeno | grep → 0 + test de CU110 en verde | TODO |
-| H4.S5.M4 | `aportes.periodo_recaudado`: confirmar con el dueño si es un defecto (AMB-C4) y conectar el productor o retirar el consumidor. **Después de la tanda 2 del MVP** (toca `aportes` y `entregas`) | El evento se produce y la entrega automática se dispara, o el consumidor se retira con decisión escrita | test de integración: evento producido → consumido | TODO |
-| H4.S5.M5 | `entregas.derecho_cedido`: lo mismo. **Después de la tanda 2** | Ídem | ídem | TODO |
+| H4.S5.M4 | `aportes.periodo_recaudado`: confirmar con el dueño si es un defecto (AMB-C4) y conectar el productor o retirar el consumidor. **Después de la tanda 2 del MVP** (toca `aportes` y `entregas`) | El evento se produce y la entrega automática se dispara, o el consumidor se retira con decisión escrita | test de integración: evento producido → consumido | DESCARTADO — transferida al MVP: pasanaku-c2 confirmó en `origin/dev` que es un **defecto** del ciclo central (`entregas` consume con `ConsumidorDePeriodoRecaudadoKafka` y existe el pacto `contratos/pactos/aportes-entregas-periodo-recaudado.json`, pero `aportes` no lo publica; además, una reversa no lo retracta, según el REPORTE de EJEC-8). Lo corrige el MVP en su carril de aportes + entregas; acá solo se sigue |
+| H4.S5.M5 | `entregas.derecho_cedido`: lo mismo. **Después de la tanda 2** | Ídem | ídem | DESCARTADO — no es un defecto: es alcance retirado. Pablo prohibió permutas y subastas de turno (P-17.1, 2026-12-02), así que `ConsumidorDeCesionesKafka` en `grupos` es código muerto, y lo retira el MVP en el carril de EJEC-11 / tanda 2 |
 | H4.S5.M6 | Mudar las tablas AML/listas/ROS de `auditoria` (09) a `cumplimiento` (12), expand → contract, con conteo en TEST antes del contract. **Después del merge de EJEC-7** (#566 cambia `12_cumplimiento_asfi.puml` y sus tablas) | Un solo dueño; sin deriva | deriva en verde + conteos antes y después | TODO |
 
 ### H4.S4 — Descartes registrados

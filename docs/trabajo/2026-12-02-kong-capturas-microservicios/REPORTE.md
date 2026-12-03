@@ -1,6 +1,6 @@
 # Reporte — Capturas fuera del repo, raíz ordenada, Kong con balanceo, inventario de microservicios y stack
 
-> **AVANCE: 7 / 85 — 8,2 %.** (más 12 DESCARTADO con motivo, que no suman)
+> **AVANCE: 7 / 85 — 8,2 %.** (más 14 DESCARTADO con motivo, que no suman)
 
 - Fecha: 2026-12-02 (UTC 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `pablo/plataforma/kong-capturas-microservicios` (en `origin` y `frontend-mirror`)
 - Peldaño de evidencia alcanzado: H0 (orquestación) `VERIFIED` con evidencia en `evidencia/H0.*`. H1 a H6 en `UNKNOWN`: ningún cambio de producto escrito todavía en esta rama.
@@ -32,7 +32,7 @@ ninguna
 | H4.S2 (`pagos`) | DESCARTADO (Pablo, 2026-12-03) | — (se reevalúa con un segundo proveedor de pagos) |
 | H4.S3 (`kyc`) | TODO | Tanda 2 del MVP + lote B + lote I (M1–M3, M6) |
 | H4.S5.M1–M3 | TODO (lote I) | Un cupo de sesión de nube libre (hoy 4/4 ocupados) |
-| H4.S5.M4–M5 | TODO | Tanda 2 del MVP |
+| H4.S5.M4–M5 | DESCARTADO acá: transferidas al MVP | `periodo_recaudado`: defecto confirmado (la entrega automática nunca se dispara); lo corrige el MVP. `derecho_cedido`: alcance retirado por P-17.1; el MVP retira el consumidor muerto |
 | H4.S5.M6 | TODO | Merge de EJEC-7 (#566), que cambia `12_cumplimiento_asfi.puml` |
 | H4.S4.M1–M5 | DESCARTADO | Motivo escrito en el PLAN (reclamos, emparejamiento, contabilidad, sorteo, frameworks distintos) |
 | H5.S2, H5.S3 | TODO (lote D corriendo) | Entrega del ejecutor D + revisor |
@@ -66,6 +66,8 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - Las ramas de los lotes salen de esta rama, no de `origin/dev`, para que tengan el plan y los prompts.
 
 ## Riesgos residuales
+
+- **La entrega automática nunca se dispara**: `aportes` no publica `periodo_recaudado` (confirmado por el MVP en `origin/dev`), así que hoy la entrega sale por la mesa del operador. Además, una reversa no retracta ese evento. Es del MVP; acá queda como riesgo hasta que lo cierren.
 
 - **Trabajo vivo del MVP** (PRs #562, #563, #565, #566, #568 y #569): la reescritura del historial y la reorganización de carpetas quedaron detrás de su merge. Si se hicieran antes, romperían esas ramas.
 - **`refs/pull/*` en GitHub** retienen las capturas aunque se reescriba el historial (AMB-4): el repo remoto puede no bajar de tamaño sin un pedido a GitHub Support.
