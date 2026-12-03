@@ -265,11 +265,28 @@ def _slug(texto: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", texto.lower()).strip("-")
 
 
+def _regex_bloqueo(prefijo: str) -> str:
+    """El bloqueo de produccion no puede depender de como escriba el cliente el camino (H3.S2.M6, ronda 5).
+
+    `(?i)` (despues de `~/`, que Kong exige al principio): `/qr/SIMULADOR` o `/API/V1/QR/Simulador` caen igual. Cada `/` interno admite tambien
+    `%2F`/`%2f` (Kong no decodifica los reservados; `%73` y demas no reservados ya llegan decodificados
+    al router). Despues del nombre, cualquier caracter que no siga un identificador (`/`, `%`, `;`, `.`)
+    tambien corta: `simulador%2Fpagar`, `simulador;x=1`, `simulador.json`. Probado contra Kong real
+    (evidencia/B7-bloqueo-produccion.txt).
+    """
+    segmentos = [re.escape(s) for s in prefijo.strip("/").split("/")]
+    cuerpo = "(?:/|%2f)+" + "(?:/|%2f)+".join(segmentos)
+    # Kong exige que un camino regex empiece con `~/`: el flag va despues de la primera barra.
+    return f"~/(?i){PREFIJO_PUBLICO.lstrip('/')}(?<camino>{cuerpo}(?:[^a-z0-9_-].*)?)$"
+
+
 def _bloqueo_del_simulador() -> dict:
-    """Produccion: `/api/v1/qr/simulador/**` no llega a ningun servicio (H3.S2.M6)."""
+    """Produccion: `/api/v1/qr/simulador/**` (y sus variantes de mayusculas y codificacion) no llega a
+    ningun servicio (H3.S2.M6). Es la UNICA aparicion del texto `/qr/simulador` en kong.desplegado.yml:
+    una route sin service que solo responde 404 (cumplimiento por intencion, ADR-060)."""
     return {
         "name": "gateway--simulador-fuera-de-produccion",
-        "paths": [_regex_prefijo(SIMULADOR_PREFIJO)],
+        "paths": [_regex_bloqueo(SIMULADOR_PREFIJO)],
         "regex_priority": PRIORIDAD_BLOQUEO,
         "plugins": [{
             "name": "request-termination",
