@@ -83,9 +83,10 @@
 | H2.S4.M1 | Regresión aportes `--rerun-tasks` | 0 fallos | `:servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido}` | TODO |
 | H2.S4.M2 | Regresión entregas `--rerun-tasks` | 0 fallos | ídem entregas | TODO |
 | H2.S4.M3 | Regresión núcleo `--rerun-tasks` | 0 fallos | ídem nucleo-financiero | TODO |
-| H2.S4.M4 | Esquema ×2 | exit 0 ×2 | `aplicar.sql` dos veces | TODO |
+| H2.S4.M4 | Esquema ×2 | exit 0 ×2 | `aplicar.sql` dos veces | HECHO (evidencia/h2s4m4-esquema-x2.txt: exit 0 ×2, humo 165 OK / 0 FALLA, 62 selladas) |
 | H2.S4.M5 | `ci_pasos.sh` 15/15 | 15/15 | `evidencia/ci_pasos.sh` | TODO |
 | H2.S4.M6 | merge-tree contra EJEC-10 y nice-mayer | sin conflictos | `git merge-tree --write-tree` ×2 | TODO |
+| H2.S4.M7 | (agregada en ejecución) Fusionar nice-mayer 53d7c5f6b: 6 conflictos heredados de EJEC-10 (los mismos que registró la integración 25) + bóveda CU-28 correlativa 01–24 (el gate de la bóveda exige códigos correlativos y EJEC-10 no había anotado 09–22) | `verificar_boveda.py` y `verificar_criterios.py` exit 0 | `git merge --no-ff origin/claude/nice-mayer-29szbv` + gates | HECHO (commit 3c5a3389f; boveda «TODO OK», criterios «Sin divergencias») |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
