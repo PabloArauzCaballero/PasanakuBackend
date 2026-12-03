@@ -1,0 +1,45 @@
+{
+  "productor": "aportes",
+  "consumidor": "garantia",
+  "version": 1,
+  "descripcion": "P-16 / REV-19 R19-05 y R19-02. Cada cuota APORTE_PERIODICO con la gracia vencida e impaga pasa a EN_MORA UNA vez y aportes publica por su outbox, en la MISMA transaccion del UPDATE, aportes.cuota_en_mora. Disparadores: el trabajo diario MoraPorVencimientoDiaria (VENCIMIENTO_DE_GRACIA, el real) y la apertura de un periodo posterior (APERTURA_DE_PERIODO). Consumidor: ExpedientePorCuotaEnMora (garantia) via ConsumidorDeCuotasEnMoraKafka abre el expediente de CU-25 con origen AUTOMATICO_VENCIMIENTO y su plazo de descargo; no sanciona. Lo comparten CU21PactoCuotaEnMoraTest (aportes, el productor emite al menos estos campos) y ConsumidorDeCuotasEnMoraKafkaTest#pactoConAportes (garantia, el consumidor lee este ejemplo).",
+  "topico": "aportaya.aportes.cuota_en_mora",
+  "tipo": "aportes.cuota_en_mora",
+  "agregado": "obligacion_aporte",
+  "cabeceras": ["event_id", "correlation_id"],
+  "campos": {
+    "obligacionId": "uuid de aportes.obligacion_aporte (clave del mensaje: agregado_id); un expediente por obligacion",
+    "grupoId": "uuid del grupo",
+    "periodoId": "uuid del periodo de la cuota (no el que se abrio)",
+    "cupoId": "uuid del cupo",
+    "participanteId": "uuid de grupos.participante, titular del cupo",
+    "montoPendiente": "saldo impago, cadena decimal con dos decimales (dinero-decimal), positivo",
+    "moneda": "ISO-4217 del saldo (regla 91.1.2)",
+    "diasMora": "entero >= 1: dias desde el fin de la gracia",
+    "origenDeteccion": "siempre AUTOMATICO_VENCIMIENTO (ck_registro_incumplimiento_origen_deteccion)",
+    "disparador": "VENCIMIENTO_DE_GRACIA | APERTURA_DE_PERIODO"
+  },
+  "camposOpcionales": {
+    "periodoAbiertoId": "uuid del periodo cuya apertura la paso a mora; solo con disparador APERTURA_DE_PERIODO"
+  },
+  "consumidorExige": ["obligacionId", "grupoId", "periodoId", "cupoId", "participanteId", "montoPendiente", "moneda", "diasMora"],
+  "ejemplo": {
+    "obligacionId": "c0000000-0000-4000-8000-000000000001",
+    "grupoId": "c0000000-0000-4000-8000-000000000002",
+    "periodoId": "c0000000-0000-4000-8000-000000000003",
+    "cupoId": "c0000000-0000-4000-8000-000000000004",
+    "participanteId": "c0000000-0000-4000-8000-000000000005",
+    "montoPendiente": "500.00",
+    "moneda": "BOB",
+    "diasMora": 1,
+    "origenDeteccion": "AUTOMATICO_VENCIMIENTO",
+    "disparador": "VENCIMIENTO_DE_GRACIA"
+  },
+  "garantias": [
+    "aportes emite UN evento por transicion a EN_MORA, en la misma transaccion del UPDATE (outbox, regla 98.3.3); otra corrida, un reintento o el otro disparador no emiten nada (precondicion en la escritura)",
+    "garantia procesa cada event_id UNA vez (evento_consumido) y abre UN expediente por obligacion (porObligacion): el mismo hecho republicado con otro event_id no abre otro",
+    "garantia rechaza sin escribir ni marcar consumido un evento sin los campos exigidos, con monto no positivo o con diasMora < 1",
+    "si garantia no puede resolver el titular (usuario) del participante, no escribe ni marca consumido: lanza para que el broker reintente",
+    "ni aportes ni garantia sancionan por este evento: el expediente nace con su plazo de descargo (regla 91.4)"
+  ]
+}
