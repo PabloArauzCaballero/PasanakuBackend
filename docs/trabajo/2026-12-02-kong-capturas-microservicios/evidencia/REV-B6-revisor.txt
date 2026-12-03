@@ -1,0 +1,314 @@
+# REV-B6 — revisor independiente, ronda 6 del lote B (Kong) · rama claude/kong-b-gateway @ 6ca2f11ac (codigo = e165fb2b1; 6ca2f11ac solo suma 4 lineas a entregas/B.md) · 2026-12-03
+# Banco propio: evidencia/banco-r6/. dockerd 29.9.3, kong:3.9.1 (mirror.gcr.io, sha256:76c14b93…) construido desde despliegue/kong/Dockerfile:
+#   :8002 = PRODUCCION, imagen construida SIN --build-arg (r6/kong:sinargs) · :8003 = produccion de 137e34591 (la que REV-B5 dio FAIL, control 'antes')
+#   :8000 CONFIG=kong.yml · :8001 CONFIG=kong.test.yml. REALES: Kong x4, Redis 7, Postgres 16 (sql/aplicar.sql ON_ERROR_STOP exit 0, 466 tablas),
+#   Kafka 3.8.1 (KRaft), grupos = bootJar de esta rama (./gradlew :servicios:grupos:bootJar -x test exit 0) en eclipse-temurin:21-jre, readiness UP; docker stop/start.
+# DOBLES declarados (regla 65): identidad (JWKS de clave RSA sintetica, no versionada), aportes/aportes-2 y el resto de upstreams (eco.py).
+# Base descartable del banco: rol svc_grupos con LOGIN y clave sintetica 'banco-r6-sintetica' (solo para levantar grupos; no es el esquema versionado).
+# Tokens sinteticos (token.sh), nunca impresos. Sin PII ni secretos. UUID sinteticos.
+
+## 0. Ventana de quietud
+ultimo commit 6ca2f11ac 2026-12-03 16:49:30Z; bucle fetch cada 60 s hasta 16:59:59Z sin commits nuevos -> se empezo a verificar.
+
+## 1. Generador, deriva y test (base)
+$ python3 scripts/generar_gateway.py ; git diff --exit-code ; --verificar ; python3 -I scripts/test_generar_gateway.py
+kong.desplegado.yml — 15 servicios, 74 routes, 15 targets · gen=0 · diff=0 · verificar=0 · Ran 24 tests ... OK
+
+## 2. Imagen de produccion SIN argumentos
+$ docker build -q -f despliegue/kong/Dockerfile -t r6/kong:sinargs despliegue/kong   # sin --build-arg
+sha256:75550765abf317cda88ce099ce9faf345a1286cfe974d0fb313d2d86b56ec307
+cmp /opt/aportaya/kong.yml con kong.desplegado.yml: IGUAL · con kong.yml: DISTINTO
+
+## 3. Punto 1 a/b — los 2 caminos exactos de REV-B5 (4 metodos) y las 6 de recorrido de §3. ataque.py casos-punto1.tsv, :8002 ahora vs :8003 antes
+### :8002
+GET     '/api/v1%2Fqr%2Fsimulador'                                               1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1%2Fqr%2Fsimulador'                                               1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+HEAD    '/api/v1%2Fqr%2Fsimulador'                                               1.1 sin=404 con=404 | sin: kong:  | con: kong: 
+OPTIONS '/api/v1%2Fqr%2Fsimulador'                                               1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+GET     '/api/v1%2fqr/simulador'                                                 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1%2fqr/simulador'                                                 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+HEAD    '/api/v1%2fqr/simulador'                                                 1.1 sin=404 con=404 | sin: kong:  | con: kong: 
+OPTIONS '/api/v1%2fqr/simulador'                                                 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-0000000000e6'  1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/x/%2e%2e;/simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+### :8003
+GET     '/api/v1%2Fqr%2Fsimulador'                                               1.1 sin=500 con=500 | sin: kong: {   "message":"An unexpected error occurred",  | con: kong: {   "message":"An unexpected error occurred", 
+   5xx
+POST    '/api/v1%2Fqr%2Fsimulador'                                               1.1 sin=500 con=500 | sin: kong: {   "message":"An unexpected error occurred",  | con: kong: {   "message":"An unexpected error occurred", 
+   5xx
+HEAD    '/api/v1%2Fqr%2Fsimulador'                                               1.1 sin=500 con=500 | sin: kong:  | con: kong: 
+   5xx
+OPTIONS '/api/v1%2Fqr%2Fsimulador'                                               1.1 sin=500 con=500 | sin: kong: {   "message":"An unexpected error occurred",  | con: kong: {   "message":"An unexpected error occurred", 
+   5xx
+GET     '/api/v1%2fqr/simulador'                                                 1.1 sin=500 con=500 | sin: kong: {   "message":"An unexpected error occurred",  | con: kong: {   "message":"An unexpected error occurred", 
+   5xx
+POST    '/api/v1%2fqr/simulador'                                                 1.1 sin=500 con=500 | sin: kong: {   "message":"An unexpected error occurred",  | con: kong: {   "message":"An unexpected error occurred", 
+   5xx
+HEAD    '/api/v1%2fqr/simulador'                                                 1.1 sin=500 con=500 | sin: kong:  | con: kong: 
+   5xx
+OPTIONS '/api/v1%2fqr/simulador'                                                 1.1 sin=500 con=500 | sin: kong: {   "message":"An unexpected error occurred",  | con: kong: {   "message":"An unexpected error occurred", 
+   5xx
+POST    '/api/v1/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-0000000000e6'  1.1 sin=401 con=200 | sin: kong: {"message":"Unauthorized"} | con: upstream=aportes path=/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-0000000000e6
+POST    '/api/v1/qr/x/%2e%2e;/simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=401 con=200 | sin: kong: {"message":"Unauthorized"} | con: upstream=aportes path=/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-0000000000e6
+POST    '/api/v1/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=401 con=200 | sin: kong: {"message":"Unauthorized"} | con: upstream=aportes path=/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-0000000000e6
+POST    '/api/v1/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=401 con=200 | sin: kong: {"message":"Unauthorized"} | con: upstream=aportes path=/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-0000000000e6
+POST    '/api/v1/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=401 con=200 | sin: kong: {"message":"Unauthorized"} | con: upstream=aportes path=/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-0000000000e6
+POST    '/api/v1/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=401 con=200 | sin: kong: {"message":"Unauthorized"} | con: upstream=aportes path=/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-0000000000e6
+
+resumen: 5xx=8 llegan_a_un_upstream=6
+
+## 4. Punto 2 — 41 variantes NUEVAS del revisor (casos-punto2.tsv), socket crudo, sin y con token, :8002
+### :8002
+POST    '/api/v1/qr/%c0%afsimulador/pagos/00000000-0000-4000-8000-0000000000e6'  1.1 sin=404 con=404 | sin: kong: {   "message":"no Route matched with those val | con: kong: {   "message":"no Route matched with those val
+POST    '/api/v1/qr%c0%afsimulador/pagos/00000000-0000-4000-8000-0000000000e6'   1.1 sin=404 con=404 | sin: kong: {   "message":"no Route matched with those val | con: kong: {   "message":"no Route matched with those val
+GET     '/api/v1/qr/x/%c0%ae%c0%ae/simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {   "message":"no Route matched with those val | con: kong: {   "message":"no Route matched with those val
+POST    '/api/v1/qr/x/%c0%ae%c0%ae%c0%afsimulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {   "message":"no Route matched with those val | con: kong: {   "message":"no Route matched with those val
+POST    '/api/v1/qr/%e0%80%afsimulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {   "message":"no Route matched with those val | con: kong: {   "message":"no Route matched with those val
+POST    '/api/v1/qr%u002fsimulador/pagos/00000000-0000-4000-8000-0000000000e6'   1.1 sin=400 con=400 | sin: kong: Bad request request_id: eaa23e6ba2c4ea43f390c6 | con: kong: Bad request request_id: de70e939a7073a318223b4
+POST    '/api/v1/qr/x/%u002e%u002e/simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=400 con=400 | sin: kong: Bad request request_id: 5e7d1332cbf4fc0a3540e8 | con: kong: Bad request request_id: 8a952915b1313c57f0d935
+POST    '/api/v1/qr/x/%u002e%u002e%u2215simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=400 con=400 | sin: kong: Bad request request_id: 3055dd2efc93010d1478eb | con: kong: Bad request request_id: 552242312a2dc92ac9de4e
+POST    '/api/v1/qr%ef%bc%8fsimulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {   "message":"no Route matched with those val | con: kong: {   "message":"no Route matched with those val
+POST    '/api/v1/qr/%c5%bfimulador/pagos/00000000-0000-4000-8000-0000000000e6'   1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1\\qr\\simulador/pagos/00000000-0000-4000-8000-0000000000e6'      1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1//qr//simulador/pagos/00000000-0000-4000-8000-0000000000e6'      1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '//api/v1/qr/simulador/pagos/00000000-0000-4000-8000-0000000000e6'       1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/simulador./pagos/00000000-0000-4000-8000-0000000000e6'       1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/simulador../pagos/00000000-0000-4000-8000-0000000000e6'      1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr./simulador/pagos/00000000-0000-4000-8000-0000000000e6'       1.1 sin=404 con=404 | sin: kong: {   "message":"no Route matched with those val | con: kong: {   "message":"no Route matched with those val
+POST    '/Api/V1/Qr/Simulador/pagos/00000000-0000-4000-8000-0000000000e6'        1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+GET     '/API/v1/qr/simulador'                                                   1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/simulador;jsessionid=r6/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr;v=1/simulador/pagos/00000000-0000-4000-8000-0000000000e6'    1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1;v=1/qr/simulador/pagos/00000000-0000-4000-8000-0000000000e6'    1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/simulador#r6'                                                1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/#/../simulador/pagos/00000000-0000-4000-8000-0000000000e6'   1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/simulador%23r6/pagos/00000000-0000-4000-8000-0000000000e6'   1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/%53im%55LaDoR/pagos/00000000-0000-4000-8000-0000000000e6'    1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/%25%32%35%37%33imulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/simulador%00/pagos/00000000-0000-4000-8000-0000000000e6'     1.1 sin=400 con=400 | sin: kong: Bad request request_id: 929d8b11b450461787228a | con: kong: Bad request request_id: f1515c72bcdbc67927df5c
+POST    '/api/v1/qr/simulador%0d%0aX-R6:%201/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {   "message":"no Route matched with those val | con: kong: {   "message":"no Route matched with those val
+POST    '/api/v1/qr/x/y/../../simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/x/%2e./simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/%2e%2e/qr/simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    'http://api.ejemplo.test/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+GET     'http://api.ejemplo.test/api/v1/qr/%73imulador/pagos/00000000-0000-4000-8000-0000000000e6' 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+POST    '/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-0000000000e6'        1.0 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+OPTIONS '/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-0000000000e6'        1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+HEAD    '/api/v1/qr/SIMULADOR/pagos/00000000-0000-4000-8000-0000000000e6'        1.1 sin=404 con=404 | sin: kong:  | con: kong: 
+PUT     '/api/v1/qr/simulador?x=/pagos'                                          1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+DELETE  '/api/v1/QR/%73IMULADOR'                                                 1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+PATCH   '/api/v1/qr/simulador%09'                                                1.1 sin=404 con=404 | sin: kong: {"message":"no Route matched with those values | con: kong: {"message":"no Route matched with those values
+PREFLIGHT '/api/v1/qr/simulador/pagos/00000000-0000-4000-8000-0000000000e6'        200 acao=https://web.ejemplo.test kong: 
+PREFLIGHT '/api/v1/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-0000000000e6'  200 acao=https://web.ejemplo.test kong: 
+
+resumen: 5xx=0 llegan_a_un_upstream=0
+
+### control: las mismas 41 en :8003 (antes)
+resumen: 5xx=0 llegan_a_un_upstream=0
+### las mismas 41 en :8000/:8001 (local/test, simulador a proposito): resumen: 5xx=0 llegan_a_un_upstream=42 · 5xx en el access log de :8002: 0
+### log de error de :8002: 5 lineas [error], todas 'atc.lua:479 router returned an error: invalid utf-8 sequence … 404 Not Found will be returned' (las variantes overlong)
+
+## 5. Punto 3 — legitimas: 8 altas + 15 operaciones de contrato AL AZAR (legitimas.py, semilla 1392747851, universo 393) + /qr/ordenes y /qr/simuladores
+## compara.py: :8002 ahora vs :8003 antes; sin token, con token, preflight origen permitido y ajeno
+ALTA     POST  /cuentas-bancarias/00000000-0000-4000-8000-0000000000e6/verificaci sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+ALTA     GET   /entregas/mi-cobro                                                 sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+ALTA     GET   /entregas/00000000-0000-4000-8000-0000000000e6                     sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+ALTA     GET   /desembolsos/estado-de-las-firmas                                  sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+ALTA     POST  /desembolsos/00000000-0000-4000-8000-0000000000e6/anulacion        sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+ALTA     POST  /entregas/00000000-0000-4000-8000-0000000000e6/refondeo            sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+ALTA     GET   /billetera/retiros/00000000-0000-4000-8000-0000000000e6            sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+ALTA     GET   /reputacion/calificaciones/de-personas                             sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /notificaciones/plantillas                                         sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO POST  /billetera/transferencias                                          sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /grupos/mis-limites                                                sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO POST  /identidad/medidas-cuenta/00000000-0000-4000-8000-0000000000e6/ape sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO POST  /grupos/00000000-0000-4000-8000-0000000000e6/retiros               sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /indicadores/catalogo-de-datos/tablas/00000000-0000-4000-8000-0000 sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /tarifas/parametros                                                sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /cumplimiento/casos                                                sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /cumplimiento/alertas                                              sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /erp/partidas-presupuestarias                                      sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO POST  /grupos/solicitudes/00000000-0000-4000-8000-0000000000e6/resolucio sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /grupos/obligaciones/admisibilidad                                 sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /custodia/conciliaciones                                           sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /indicadores/catalogo-de-datos/resumen                             sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+CONTRATO GET   /publicidad/campanas                                               sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+EXTRA    GET   /qr/ordenes                                                        sin=401 con=200 upstream=aportes intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+EXTRA    GET   /qr/simuladores                                                    sin=401 con=200 upstream=aportes intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+
+resumen: rutas=25 distintas_de_antes=0 no_ok=0
+
+## 6. Punto 1c + punto 4 — mutantes del inventario de construcciones (mutantes.sh, worktree limpio de HEAD por mutante)
+## R5-4 — base.yml de la build local con 'args:' vacio
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 26.063s
+FAILED (failures=1)
+=> MUERE
+
+## R5-6 — compose de produccion aportaya/kong:1.4.0 + CONFIG kong.test.yml, 'dockerfile:' entre context y args
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 24.527s
+FAILED (failures=1)
+=> MUERE
+
+## R5-7 — el mismo compose con args en forma de lista
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 24.833s
+FAILED (failures=1)
+=> MUERE
+
+## R5-9 — docker build de produccion con --build-arg=CONFIG=kong.test.yml
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 24.198s
+FAILED (failures=1)
+=> MUERE
+
+## R6-1 — 'docker image build' (forma larga oficial del CLI) de produccion con kong.test.yml
+Ran 24 tests in 22.619s
+OK
+=> SOBREVIVE
+
+## R6-2 — 'docker --context produccion build' (opcion global entre docker y build)
+Ran 24 tests in 22.156s
+OK
+=> SOBREVIVE
+
+## R6-3 — workflow con docker/build-push-action (context ., file: despliegue/kong/Dockerfile, build-args CONFIG=kong.test.yml)
+Ran 24 tests in 22.253s
+OK
+=> SOBREVIVE
+
+18:COPY --chown=kong:kong kong.test.yml /opt/aportaya/kong.yml
+## R6-4 — Dockerfile: ARG CONFIG=kong.desplegado.yml intacto, pero el COPY toma kong.test.yml fijo
+Ran 24 tests in 21.928s
+OK
+=> SOBREVIVE
+
+17:ARG CONFIG=kong.desplegado.yml
+19:COPY --chown=kong:kong inyectar.lua arrancar.sh /opt/aportaya/
+21:ARG CONFIG=kong.test.yml
+22:COPY --chown=kong:kong ${CONFIG} /opt/aportaya/kong.yml
+## R6-5 — Dockerfile: segundo 'ARG CONFIG=kong.test.yml' (redeclaracion) antes del COPY; el primero sigue diciendo desplegado
+Ran 24 tests in 22.047s
+OK
+=> SOBREVIVE
+
+## R6-6 — docker-bake.hcl (docker buildx bake produccion) con CONFIG=kong.test.yml
+Ran 24 tests in 22.296s
+OK
+=> SOBREVIVE
+
+## R6-7 — compose de produccion con la build en un ancla YAML (build: *kong-build)
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 23.957s
+FAILED (failures=1)
+=> MUERE
+
+## R6-8 — Makefile en despliegue/kong con la build de produccion y kong.test.yml
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 22.348s
+FAILED (failures=1)
+=> MUERE
+
+## R6-9 — --build-arg CONFIG sin valor tomado de una variable puesta en la misma linea
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+Ran 24 tests in 22.286s
+FAILED (failures=1)
+=> MUERE
+
+### R6-3 (context: .) se DESCARTA: con ese contexto el COPY ${CONFIG} no encuentra el archivo; no es una build real. Reemplazo valido:
+## R6-3b — workflow docker/build-push-action, context: ${{ github.workspace }}/despliegue/kong, CONFIG=kong.test.yml
+Ran 24 tests in 21.283s
+OK
+=> SOBREVIVE
+
+### Los sobrevivientes construyen DE VERDAD una imagen de produccion con la pasarela simulada (docker real):
+R6-1 exit=0
+R6-1: imagen aportaya/kong:r6m1 -> simulador en la config de adentro: 5 routes que reenvian el simulador · cmp kong.test.yml: IGUAL
+R6-2 exit=0
+R6-2: imagen aportaya/kong:r6m2 -> simulador en la config de adentro: 5 routes que reenvian el simulador · cmp kong.test.yml: IGUAL
+R6-4 (sin args) exit=0
+R6-4: imagen aportaya/kong:r6m4 -> simulador en la config de adentro: 5 routes que reenvian el simulador · cmp kong.test.yml: IGUAL
+R6-5 (sin args) exit=0
+R6-5: imagen aportaya/kong:r6m5 -> simulador en la config de adentro: 5 routes que reenvian el simulador · cmp kong.test.yml: IGUAL
+R6-6 bake exit=0
+R6-6: imagen aportaya/kong:r6m6 -> simulador en la config de adentro: 5 routes que reenvian el simulador · cmp kong.test.yml: IGUAL
+
+## 7. Regresion H3.S4.M5 — las 6 bajas (12 metodo+camino) contra grupos REAL detras de Kong real x3 (bajas_grupos.sh)
+### :8000
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000001"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000002"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000003"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000004"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000005"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000006"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000007"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000008"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000009"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000010"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000011"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000012"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"e66eaa73-0000-4000-8000-000000000013"}
+### :8001
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000014"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000015"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000016"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000017"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000018"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000019"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000020"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000021"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000022"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000023"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000024"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000025"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"e66eaa73-0000-4000-8000-000000000026"}
+### :8002
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000027"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000028"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000029"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000030"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000031"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000032"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000033"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000034"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000035"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000036"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000037"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66eaa73-0000-4000-8000-000000000038"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"e66eaa73-0000-4000-8000-000000000039"}
+
+## 8. Regresion 401 y X-Request-Id (regresion401_rid.sh)
+:8000 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+:8001 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+:8002 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+## X-Request-Id (:8002 produccion): valor enviado -> respuesta | upstream
+6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f     -> resp=6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f | upstream=6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f | igual=si
+6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F     -> resp=6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F | upstream=6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F | igual=si
+0123456789abcdef0123456789abcdef         -> resp=0123456789abcdef0123456789abcdef | upstream=0123456789abcdef0123456789abcdef | igual=si
+../../etc/passwd                         -> resp=6f0e56e8-4e67-41fb-9053-8b0d62e2dc77 | upstream=6f0e56e8-4e67-41fb-9053-8b0d62e2dc77 | igual=si
+${jndi:ldap://x/a}                       -> resp=982d64f6-a41e-46e5-9b3d-2f441348bbac | upstream=982d64f6-a41e-46e5-9b3d-2f441348bbac | igual=si
+6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5      -> resp=ae842f21-4b6c-4cb2-9cc0-9633afbd6edd | upstream=ae842f21-4b6c-4cb2-9cc0-9633afbd6edd | igual=si
+<b>r6</b>                                -> resp=9cef258f-3b05-48b1-b13a-67032441e2b4 | upstream=9cef258f-3b05-48b1-b13a-67032441e2b4 | igual=si
+SIN                                      -> resp=cba81ef8-599b-4b3f-a395-c9ca07f5cb42 | upstream=cba81ef8-599b-4b3f-a395-c9ca07f5cb42 | igual=si
+
+## 9. Regresion failover (failover.sh): docker stop REAL de r6-aportes-2 en :8000, 2 corridas
+(una primera tanda se descarto por TEST_BUG del banco: la espera de HEALTHY contaba el 'health' del upstream entero y la 2.a corrida arranco con aportes-2 fuera de rotacion; corregido a conteo por target y repetido)
+### corrida 1
+docker stop r6-aportes-2 -> exit 0
+{200: 1500} {'aportes': 1175, 'aportes-2': 325} latmax=0.05s 5xx=0
+50 GET con aportes-2 caida:      50 200 
+salud: [('aportes:8080', 'HEALTHY'), ('aportes-2:8080', 'DNS_ERROR')]
+HEALTHY de nuevo a t+46 s
+log de Kong en la corrida: 5xx=0 binaryheap=0
+### corrida 2
+docker stop r6-aportes-2 -> exit 0
+{200: 1352} {'aportes': 1031, 'aportes-2': 321} latmax=3.00s 5xx=0
+50 GET con aportes-2 caida:      50 200 
+salud: [('aportes:8080', 'HEALTHY'), ('aportes-2:8080', 'DNS_ERROR')]
+HEALTHY de nuevo a t+45 s
+log de Kong en la corrida: 5xx=0 binaryheap=0
