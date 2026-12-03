@@ -1,0 +1,19 @@
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21R19MoraPorOtrosCaminos*'
+CU21R19MoraPorOtrosCaminosTest > R19-07 · Dada una cuota vencida y PAGADA · Cuando se aprueba el reembolso CU-19 de ese pago · Entonces queda EN_MORA con UN aviso FAILED
+    expected: 1
+     but was: 0
+CU21R19MoraPorOtrosCaminosTest > R19-07 limite · Dada una cuota vencida · Cuando entran dos pagos PARCIALES seguidos y despues corre el vencimiento · Entonces queda EN_MORA con UN solo aviso FAILED
+    expected: 1
+     but was: 0
+CU21R19MoraPorOtrosCaminosTest > R19-07 · Dada una cuota vencida que el trabajo diario todavia no paso · Cuando entra un pago PARCIAL (CU-21) · Entonces queda EN_MORA con UN aviso y el vencimiento diario no emite otro FAILED
+    expected: 1
+     but was: 0
+CU21R19MoraPorOtrosCaminosTest > R19-07 · Dada una cuota vencida y PAGADA · Cuando la reversa CU-14 le quita el pago · Entonces queda EN_MORA con UN aviso cuota_en_mora y su rastro, y el vencimiento diario no emite otro FAILED
+    expected: 1
+     but was: 0
+CU21R19MoraPorOtrosCaminosTest > R19-07 · Dada una cuota vencida y PAGADA · Cuando nucleo avisa que el aporte no se aplico (compensacion CU-21) · Entonces queda EN_MORA con UN aviso FAILED
+    expected: 1
+     but was: 0
+8 tests completed, 5 failed
+> Task :servicios:aportes:integrationTest FAILED
+BUILD FAILED in 2m 52s

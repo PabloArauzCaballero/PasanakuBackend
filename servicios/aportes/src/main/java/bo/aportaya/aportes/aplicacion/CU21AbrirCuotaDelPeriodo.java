@@ -20,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
  * por la unicidad periodo + cupo, que deja cero nuevas y no emite nada. Un calendario que no cierra (no ABIERTO, sin
  * cupos, importe no positivo, monedas mezcladas, gracia antes del vencimiento) se RECHAZA con la excepcion de la validacion
  * y la transaccion se revierte entera: la marca tampoco queda.
+ *
+ * <p>P-16: en la misma transaccion, {@link MoraDeCuotasVencidas} pasa a {@code EN_MORA} las cuotas vencidas e impagas
+ * de periodos anteriores del grupo. La apertura no se frena por ellas.
  */
 @Service
 public class CU21AbrirCuotaDelPeriodo {
@@ -39,16 +42,20 @@ public class CU21AbrirCuotaDelPeriodo {
     public record PeriodoAbierto(
             java.util.UUID eventoId, java.util.UUID correlationId, CalendarioDelPeriodo.Periodo periodo) {}
 
-    public record Salida(Resultado resultado, int creadas) {}
+    /** {@code enMora}: cuotas de periodos anteriores que esta apertura paso a {@code EN_MORA} (P-16). */
+    public record Salida(Resultado resultado, int creadas, int enMora) {}
 
     private final Datos datos;
     private final Consumidos consumidos;
     private final GenerarObligacionesDelPeriodo generar;
+    private final MoraDeCuotasVencidas mora;
 
-    public CU21AbrirCuotaDelPeriodo(Datos datos, Consumidos consumidos, GenerarObligacionesDelPeriodo generar) {
+    public CU21AbrirCuotaDelPeriodo(
+            Datos datos, Consumidos consumidos, GenerarObligacionesDelPeriodo generar, MoraDeCuotasVencidas mora) {
         this.datos = datos;
         this.consumidos = consumidos;
         this.generar = generar;
+        this.mora = mora;
     }
 
     @Transactional
@@ -57,10 +64,14 @@ public class CU21AbrirCuotaDelPeriodo {
                 ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         boolean nuevo = datos.conContexto(ctx, dsl -> consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR));
         if (!nuevo) {
-            return new Salida(Resultado.DUPLICADO, 0);
+            return new Salida(Resultado.DUPLICADO, 0, 0);
         }
         // Misma transaccion que la marca: o quedan la marca y las obligaciones, o ninguna.
         var salida = generar.generarDesde(e.periodo(), ctx);
-        return new Salida(Resultado.GENERADA, salida.creadas());
+        // P-16: la apertura de N procede aunque haya cuotas anteriores impagas; las vencidas pasan a EN_MORA en esta
+        // MISMA transaccion (si algo falla, no queda ni la marca, ni las cuotas de N, ni el cambio de estado).
+        int enMora = datos.conContexto(ctx, dsl -> mora.alAbrir(dsl, e.periodo(), e.correlationId()))
+                .size();
+        return new Salida(Resultado.GENERADA, salida.creadas(), enMora);
     }
 }

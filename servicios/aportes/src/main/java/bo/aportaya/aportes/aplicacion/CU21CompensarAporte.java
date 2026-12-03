@@ -1,6 +1,5 @@
 package bo.aportaya.aportes.aplicacion;
 
-import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
@@ -70,6 +69,7 @@ public class CU21CompensarAporte {
     private final Consumidos consumidos;
     private final Outbox outbox;
     private final AuditoriaRepositorio auditoria;
+    private final DevolucionDeUnPago devolucion;
     private final Reloj reloj;
 
     public CU21CompensarAporte(
@@ -79,6 +79,7 @@ public class CU21CompensarAporte {
             Consumidos consumidos,
             Outbox outbox,
             AuditoriaRepositorio auditoria,
+            DevolucionDeUnPago devolucion,
             Reloj reloj) {
         this.datos = datos;
         this.pagos = pagos;
@@ -86,6 +87,7 @@ public class CU21CompensarAporte {
         this.consumidos = consumidos;
         this.outbox = outbox;
         this.auditoria = auditoria;
+        this.devolucion = devolucion;
         this.reloj = reloj;
     }
 
@@ -124,14 +126,9 @@ public class CU21CompensarAporte {
             }
 
             var monto = pago.get().monto();
-            var saldoDespues = new SaldoDeLaObligacion.Estado(
-                    obligacion.saldo().esperado(),
-                    obligacion.saldo().pagado().menos(monto),
-                    obligacion.saldo().condonado(),
-                    obligacion.saldo().cubiertoPorGarantia());
-            boolean vencida = obligacion.finDeGracia().isBefore(reloj.hoy());
-            String estadoNuevo = SaldoDeLaObligacion.estadoSegunSaldo(saldoDespues, vencida);
-            obligaciones.revertirPago(dsl, obligacion.id(), monto, estadoNuevo);
+            // R19-07 · vencida la gracia, queda EN_MORA por el unico punto que avisa (una vez por cuota).
+            String estadoNuevo =
+                    devolucion.quitar(dsl, obligacion, monto, MoraDeCuotasVencidas.POR_COMPENSACION, e.correlationId());
 
             // Rastro append-only de una correccion automatica sobre dinero (regla 90.2.7): sin actor persona.
             auditoria.registrar(

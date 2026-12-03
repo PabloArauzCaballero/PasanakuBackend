@@ -1,6 +1,6 @@
 # Reporte — EJEC10 · brechas S1 de entregas (B-12) y contratos de dinero con step-up (B-20)
 
-> **AVANCE: 126 / 129 — 97,7 %.** (EJEC-10 relevo h, NUBE, 2026-12-03, **H19 = REV-10 9.ª pasada: R10-40 CORREGIDO, peldaño TESTED** — el pago confirmado durante `ANULACION_PENDIENTE` sobre cuenta apta se acredita UNA vez por `AcreditacionDePago` (mismo camino que R10-37, asiento POZO_GRUPO 6000.00 / DESEMBOLSO_CONFIRMADO 6000.00 BOB) y la anulación queda sin efecto; barrido de la máquina de estados: RECHAZADA + pago ya no se pierde; R10-42 y R10-43 (AP-CU28-22) corregidos; R10-41: merge `--no-ff` de nice-mayer `f1c206a5` (2 conflictos), `merge-tree` LIMPIO. Contrato entregas 2.11.0. Regresión `--rerun-tasks`: entregas 62/102/212/4/2 y núcleo 112/120/544/12/4, **0 fallas** (el `testBarrido` de CU-14 ya pasa); `ci_pasos.sh` **15/15**; esquema ×2 sin deriva, humo 165/0. `plan_status.py` da 125/129 por el falso TODO de H17.S1.M1. Hito H19 A MEDIAS solo por el proveedor DOBLE (P-14) y la 10.ª pasada de REV-10.) — anterior: **AVANCE: 117 / 120 — 97,5 %.** (EJEC-10 relevo g, NUBE, 2026-12-03, **H18 = REV-10 8.ª pasada: R10-37 CORREGIDO, peldaño TESTED** — una orden RETENIDA por desenlace desconocido cuyo proveedor confirma el pago sobre una cuenta apta pasa a ACREDITADA por el MISMO camino del éxito (`AcreditacionDePago`, extraído), entrega ENTREGADA, un solo `desembolso_acreditado` con asiento que cuadra, incidencia de desenlace RESUELTA, sin incidencia de recupero; monto distinto → RETENIDA + `MONTO_NO_COINCIDE`; otra referencia sobre una acreditada → `ENTREGA_DUPLICADA`, nada se mueve. Contrato entregas 2.10.0. `ci_pasos.sh` **15/15**; regresión entregas 62/102/199/4/2 **verde**; núcleo verde salvo el `testBarrido` preexistente de CU-14 (H17, EXTERNAL); esquema ×2 sin deriva. Nota: `plan_status.py` da 116/120 porque lee el literal «TODO OK» de la evidencia de H17.S1.M1 (HECHO) como estado TODO; de ahí salió también el 111/115 anterior (la tabla daba 112/115). Sin ese falso TODO, 117/120.) — anterior: **AVANCE: 111 / 115 — 96,5 %.** (EJEC-10 relevo f, NUBE, 2026-12-03, **H17 = merge de `nice-mayer` DENTRO de la rama: el merge inverso queda LIMPIO** (`git merge-tree` rc=0 contra `d89dcaed` y contra el tip nuevo `98f0edc1`). 10 conflictos resueltos; generados regenerados con su generador; `ci_pasos.sh` **15/15**; esquema ×2 sin deriva, humo 165/0. Regresión: entregas 62/102/191/4/2 **verde**; núcleo 112/120/544/12 verde **pero `testBarrido` ROJO (1)** por dos archivos de CU-14 que llegan idénticos desde nice-mayer (313 y 595 líneas): preexistente allí, EXTERNAL, no lo introdujo el merge. Colisiones registradas: `R-DES-07` deducción → `R-DES-09` (A21), doble `1.6.0` núcleo → `1.8.0` (A22).) — anterior: **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
+> **AVANCE: 130 / 133 — 97,7 %.** (EJEC-10f, NUBE, 2026-12-03, **H20 = integración 25 destrabada: HECHO** — merge `--no-ff` de nice-mayer `53d7c5f6b` (6 conflictos resueltos como la integradora: humo 62 selladas, metadata regenerada, cifras 205/366/116/57) y `uuidDe` del simulado corregido (`>>> 0` + relleno a 8; prueba roja 5/9 → verde 9/9). `yarn test:front` **14/14** (simulado 442, movil 959), `yarn lint` 10/10, `yarn typecheck` 14/14, `ci_pasos.sh` **15/15**, regresión entregas+núcleo+auditoría `--rerun-tasks` **1405/0/0**, esquema ×2 sin deriva (humo 165/0), `git merge-tree` contra nice-mayer **limpio** (y contra EJEC-18). `plan_status.py` da 129/133 por el falso TODO de H17.S1.M1.) — anterior: **AVANCE: 126 / 129 — 97,7 %.** (EJEC-10 relevo h, NUBE, 2026-12-03, **H19 = REV-10 9.ª pasada: R10-40 CORREGIDO, peldaño TESTED** — el pago confirmado durante `ANULACION_PENDIENTE` sobre cuenta apta se acredita UNA vez por `AcreditacionDePago` (mismo camino que R10-37, asiento POZO_GRUPO 6000.00 / DESEMBOLSO_CONFIRMADO 6000.00 BOB) y la anulación queda sin efecto; barrido de la máquina de estados: RECHAZADA + pago ya no se pierde; R10-42 y R10-43 (AP-CU28-22) corregidos; R10-41: merge `--no-ff` de nice-mayer `f1c206a5` (2 conflictos), `merge-tree` LIMPIO. Contrato entregas 2.11.0. Regresión `--rerun-tasks`: entregas 62/102/212/4/2 y núcleo 112/120/544/12/4, **0 fallas** (el `testBarrido` de CU-14 ya pasa); `ci_pasos.sh` **15/15**; esquema ×2 sin deriva, humo 165/0. `plan_status.py` da 125/129 por el falso TODO de H17.S1.M1. Hito H19 A MEDIAS solo por el proveedor DOBLE (P-14) y la 10.ª pasada de REV-10.) — anterior: **AVANCE: 117 / 120 — 97,5 %.** (EJEC-10 relevo g, NUBE, 2026-12-03, **H18 = REV-10 8.ª pasada: R10-37 CORREGIDO, peldaño TESTED** — una orden RETENIDA por desenlace desconocido cuyo proveedor confirma el pago sobre una cuenta apta pasa a ACREDITADA por el MISMO camino del éxito (`AcreditacionDePago`, extraído), entrega ENTREGADA, un solo `desembolso_acreditado` con asiento que cuadra, incidencia de desenlace RESUELTA, sin incidencia de recupero; monto distinto → RETENIDA + `MONTO_NO_COINCIDE`; otra referencia sobre una acreditada → `ENTREGA_DUPLICADA`, nada se mueve. Contrato entregas 2.10.0. `ci_pasos.sh` **15/15**; regresión entregas 62/102/199/4/2 **verde**; núcleo verde salvo el `testBarrido` preexistente de CU-14 (H17, EXTERNAL); esquema ×2 sin deriva. Nota: `plan_status.py` da 116/120 porque lee el literal «TODO OK» de la evidencia de H17.S1.M1 (HECHO) como estado TODO; de ahí salió también el 111/115 anterior (la tabla daba 112/115). Sin ese falso TODO, 117/120.) — anterior: **AVANCE: 111 / 115 — 96,5 %.** (EJEC-10 relevo f, NUBE, 2026-12-03, **H17 = merge de `nice-mayer` DENTRO de la rama: el merge inverso queda LIMPIO** (`git merge-tree` rc=0 contra `d89dcaed` y contra el tip nuevo `98f0edc1`). 10 conflictos resueltos; generados regenerados con su generador; `ci_pasos.sh` **15/15**; esquema ×2 sin deriva, humo 165/0. Regresión: entregas 62/102/191/4/2 **verde**; núcleo 112/120/544/12 verde **pero `testBarrido` ROJO (1)** por dos archivos de CU-14 que llegan idénticos desde nice-mayer (313 y 595 líneas): preexistente allí, EXTERNAL, no lo introdujo el merge. Colisiones registradas: `R-DES-07` deducción → `R-DES-09` (A21), doble `1.6.0` núcleo → `1.8.0` (A22).) — anterior: **AVANCE: 104 / 106 — 98,1 %.** (EJEC-10 relevo e, NUBE, 2026-12-02, H16 = REV-10 7.ª pasada: **R10-33 CORREGIDO, peldaño TESTED** — una orden sin siguiente intento con algún intento TIMEOUT/PENDIENTE queda RETENIDA (no RECHAZADA, sin `desembolso_rechazado`, sin segunda orden) y se libera solo por la anulación de R10-23 con cancelación confirmada; también en la base (R-DES-07). Regresión `--rerun-tasks` entregas 62/102/190/4/2 y núcleo 112/119/528/4, 0 fallas. `ci_pasos.sh` **14/15**: el único rojo sigue siendo R10-34 (espejo `apps/backoffice`, fuera del lote) → H16 y H15.S4.M2 A MEDIAS por ese gate. Sigue A MEDIAS H4.S1.M2 (`dart analyze`).)
 
 - Fecha: 2026-12-02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec10-entregas-stepup` (desde `dev` `da44e755`)
 - **Parada ordenada (2026-12-02):** último lote cerrado = H13 (REV-10 4.ª pasada: R10-21 y R10-23). Pruebas al detener:
@@ -25,6 +25,39 @@
   - Esquema: **TESTED** — `generar_ddl.py` ×2 idéntico, `aplicar.sql` sobre base existente y nueva, semillas ×2, humo 166/0.
   - **No** `VERIFIED`: no se levantó el stack con gateway ni el backoffice; la evidencia step-up la firma un **doble
     declarado** de `identidad` (JWKS real por HTTP, regla 65), no `identidad` real.
+
+## H20 — 2026-12-03 (NUBE, EJEC-10f): integración 25 en ROJO → `uuidDe` del simulado + re-merge de nice-mayer `53d7c5f6b`
+
+- **Por qué:** la integración 25 (`docs/trabajo/2026-12-01-mvp-ciclo-central/evidencia/integracion-25-NO-integrada.txt` en nice-mayer)
+  quedó en rojo por una sola falla: `yarn test:front` simulado 1/433, `entregas/consultarEntrega.fondeadaPor` =
+  `93473614-6c08-4774-8-b0-6ea0ff4fdd88` (no es uuid).
+- **Merge (H20.S1.M1, `b19d7d8d0`):** `git merge --no-ff origin/claude/nice-mayer-29szbv`; 6 conflictos resueltos como la integradora:
+  `prueba_humo.sql` 62 selladas (58 de nice-mayer + 4 de entregas); `metadata_enriquecida.json` = nice-mayer + `inyectar_metadata.py`
+  (366 tablas, 3996 columnas); `docs/Seguridad.md` y `planes/00/05/06` con 205 restricciones · 366 tablas · 116 CU · 57 ADR
+  (`verificar_boveda.py` rc=0).
+- **Causa raíz (confirmada):** en `packages/simulado/src/muestra.ts`, `hex(h1 ^ h2)`: el XOR de JS da un int32 con signo y
+  `toString(16)` de un negativo mete un «-» en el crudo. Si el hex negativo es corto, el guion cae dentro del UUID (formato
+  inválido); si es largo, cae en una posición que se descarta y los tramos se corren (formato válido, valor equivocado).
+- **Prueba roja → verde (H20.S1.M2–M3):** `pruebas/uuid-de.spec.ts`, 9 casos en tres niveles. **Correcto:** semilla común, estable y
+  distinta. **Límite:** palabras del hash 0/0, 2^32-1/2^32-1 y 2^32-1/0 (por `uuidDePalabras`, extraído sin cambiar el comportamiento).
+  **Inválido para el código viejo:** XOR negativo corto («semilla-74»), XOR negativo largo («c»), XOR = 0x80000000 y un barrido de
+  2000 semillas sintéticas. Con el código viejo: 5 fallan / 4 pasan (`evidencia/h20-uuid-rojo.txt`); con
+  `hex = (n >>> 0).toString(16).padStart(8, '0')`: 9/9 (`evidencia/h20-uuid-verde.txt`).
+- **Ejemplo versionado:** en `consultarEntrega.json` solo se reemplazó `fondeadaPor` (×3) por la salida del generador corregido
+  (`93473614-6c08-4774-8f4f-9160ff4fdd88`). La regeneración completa además cambiaba el escenario de error curado
+  (AP-CU22-16 → AP-CU22-20), así que no se adoptó.
+- **Gates sobre el árbol unido:** `yarn test:front` 14/14 tareas (ui 233, tokens 52, simulado 442, dominio-cliente 44, diseno-flutter 152,
+  tutoriales 9, movil 959, backoffice 1551, web 74); `yarn lint` 10/10; `yarn typecheck` 14/14; `ci_pasos.sh` 15/15 «FALLOS: ninguno»;
+  `generar_semillas` + `inyectar_metadata` sin diff; esquema ×2 (base nueva y existente) rc=0, 0 ERROR, humo 165 OK / 0 FALLA «62 tablas
+  append-only selladas»; regresión `--rerun-tasks` entregas 62/102/212/4/2, núcleo 112/120/544/12/4, auditoría 66/82/81/2 → 1405, 0 fallas,
+  0 omitidos; `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` rc=0 (nice-mayer ya es ancestro).
+- **EJEC-18:** `claude/mvp-ejec18-pasarela-simulada` (`a8853ec4b`) solo agrega 4 ejemplos `packages/simulado/ejemplos/aportes/*Simulado*.json`
+  y **no toca `muestra.ts`**. Sus UUID se generaron con el código viejo, pero ninguno está mal formado (revisado). `merge-tree` contra
+  HEAD rc=0. Al rehacer esos ejemplos con el generador nuevo, los UUID cambiarían de valor; los versionados siguen siendo válidos.
+- **Entorno (ENVIRONMENT, no producto):** sin SDK de Dart, así que se instaló Flutter 3.44.8 (la versión del CI) en `/opt/sdk`. La 1.ª corrida
+  de `test:front` dio movil +509 −89 por clientes Dart / `.g.dart` sin generar; se corrió `generateOpenApiClients` y el build de movil,
+  como la integradora. La 1.ª regresión falló en `generateJooq` por falta de base en 5433; se levantó Postgres 16 en docker.
+  Los byproducts de build (barriles `clientes/dart`, 5 ejemplos nuevos y 1 reescrito del simulado) no se commitearon.
 
 ## H19 — 2026-12-03 (NUBE, EJEC-10 relevo h): REV-10 9.ª pasada (FAIL @3231ac99) — R10-40, barrido de estados, R10-41/42/43
 
@@ -282,6 +315,12 @@ Plan: `PLAN.md` §H14. Rojo: `evidencia/h14-rojo.txt` (12 casos, 6 fallas espera
   la pantalla del backoffice.
 
 ### No cubierto
+- H20: no se rehicieron con el generador corregido los ejemplos versionados con UUID de formato válido pero valor corrido (el bug también
+  corría tramos sin romper el formato); las pantallas no los distinguen por valor, y regenerarlos pisaría escenarios curados.
+- H20: los conteos de la integradora no coinciden del todo con los míos: humo «166 OK» vs 165 aquí (el mismo archivo da 165 en H19 y en
+  ambos padres) y regresión «1409» vs 1405 (`auditoria:contractTest` es NO-SOURCE). No pude reconciliar la diferencia; las dos corridas
+  tienen 0 FALLA / 0 fallas.
+- H20: E2E y goldens de Flutter no se corrieron (fuera de `test:front`; las goldens no corren en CI).
 - H19: proveedor DOBLE (P-14) para pago y cancelación; núcleo no consumió `desembolso_acreditado` (mayor = `MayorDeDoble`).
 - H19: migración en caliente de órdenes que ya estén `RETENIDA` con pago informado por el camino viejo de R10-40 (quedaron sin
   salida antes de este cambio): no hay script de reparación; esas órdenes siguen el camino de la DECISION_REQUIRED.
@@ -310,6 +349,7 @@ eliminado. Se corrió `./gradlew --stop` al cerrar. Nada de este trabajo queda c
 
 | ID | Qué se logró (observable) | Comando | Resultado |
 |---|---|---|---|
+| H20.S1.M1–M4 | Integración 25 destrabada: merge `--no-ff` de nice-mayer `53d7c5f6b`; `uuidDe` sin signo (rojo 5/9 → verde 9/9); `consultarEntrega.fondeadaPor` válido; todos los gates verdes | `yarn test:front` · `yarn lint` · `yarn typecheck` · `ci_pasos.sh` · gradle `--rerun-tasks` · `git merge-tree` | PASS · `evidencia/h20-*.txt` (test:front 14/14, ci 15/15, regresión 1405/0, merge-tree rc=0) |
 | H19.S1.M1–M4 | **R10-40**: pago confirmado durante `ANULACION_PENDIENTE` → ACREDITADA una vez (asiento que cuadra, anulación sin efecto); repetida, concurrente, otra referencia, cancelación confirmada después (409 AP-CU28-16 + CRITICA), monto distinto y cuenta no apta → RETENIDA; RECHAZADA + pago anotado | `integrationTest --tests '*CU28*'` | PASS · `evidencia/h19-r40-rojo.txt` (10/11 rojos antes) · `evidencia/h19-r40-verde.txt` (98/0; 13/13) |
 | H19.S2.M1–M2 | **R10-42** recupero resuelto al acreditar y sin «recupero» con cuenta apta; **R10-43** emitir frenado con 409 AP-CU28-22 mientras haya pago sin conciliar | ídem | PASS · `evidencia/h19-r40-verde.txt` |
 | H19.S2.M3 | Contrato entregas 2.11.0, 13 criterios CU-28, Postman regenerado | `bash evidencia/ci_pasos.sh` | PASS 15/15 · `evidencia/h19-ci-pasos.txt` |
@@ -581,6 +621,8 @@ ilegible, caída). La evidencia step-up se valida con el JWKS público de `ident
 - Prueba de contrato productor de `aportes` para el 422 `AP-CU21-05` (no es mi servicio).
 
 ## Desvíos del plan
+- **D-H20-1:** el `git pull --rebase` del primer push intentó linealizar el merge (conflicto en un commit de EJEC-11); se abortó al instante (`git rebase --abort`, HEAD intacto, el push ya había subido el merge `b19d7d8d0` tal cual). Después, como en D-H19-2: `git fetch` + ancestro (fast-forward) antes de cada push. Ningún force, ningún rebase.
+- **D-H20-2:** `consultarEntrega.json` se corrigió en el campo roto en vez de regenerarlo entero, para no pisar el escenario de error curado.
 - H19 (D-H19-1): `CU28AnulacionProveedorTest` l.159 afirmaba el `ANULACION_PENDIENTE` colgado tras un pago sobre cuenta no apta;
   `TEST_BUG` por cambio de requisito declarado (R10-40): pasa a `RETENIDA`, el resto del test intacto.
 - H19 (D-H19-2): `git pull --rebase` con el merge local intentó linealizar los commits de nice-mayer; abortado al instante

@@ -90,7 +90,8 @@ abstract class BaseDeDespachoConRolReal extends BaseDeNotificaciones {
                 // Por debajo de la reserva (lo exige el constructor) y por encima de la latencia del doble lento.
                 reserva.compareTo(Duration.ofSeconds(1)) <= 0 ? Duration.ofMillis(800) : Duration.ofSeconds(2),
                 proveedor,
-                new DataSourceTransactionManager(fuente));
+                new DataSourceTransactionManager(fuente),
+                CU83DespacharLote.RespaldoAlResolver.NINGUNO);
     }
 
     @AfterEach
