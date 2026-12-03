@@ -607,7 +607,7 @@ apta durante `ANULACION_PENDIENTE` → RETENIDA con el pago anotado, 0 acreditac
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H19.S1.M1 | Prueba `CU28PagoDuranteAnulacionTest` (caso J y sus límites/inválidos, RECHAZADA + pago) roja con `3231ac99` | roja en J | `integrationTest --tests '*CU28PagoDuranteAnulacionTest*'` | TODO |
+| H19.S1.M1 | Prueba `CU28PagoDuranteAnulacionTest` (caso J y sus límites/inválidos, RECHAZADA + pago) roja con `3231ac99` | roja en J | `integrationTest --tests '*CU28PagoDuranteAnulacionTest*'` | HECHO (`evidencia/h19-r40-rojo.txt`: 11 tests, 10 failed — caso J queda ANULACION_PENDIENTE/RETENIDA sin acreditar, RECHAZADA pierde el pago, CANCELADA deja emitir; el control R10-23 pasa) |
 | H19.S1.M2 | Acreditar desde `ANULACION_PENDIENTE` por `AcreditacionDePago` (limpia datos de anulación; el booleano del `UPDATE` ya no se ignora) | J verde | ídem + `*CU28*` | TODO |
 | H19.S1.M3 | Anulación que se resuelve después del pago: 409 AP-CU28-16 + CRITICA si el proveedor confirma la cancelación; cuenta no apta / monto distinto en `ANULACION_PENDIENTE` → RETENIDA | límites e inválidos verdes | ídem | TODO |
 | H19.S1.M4 | RECHAZADA + pago: referencia anotada + `ENTREGA_DUPLICADA` CRITICA una vez | verde | ídem | TODO |
