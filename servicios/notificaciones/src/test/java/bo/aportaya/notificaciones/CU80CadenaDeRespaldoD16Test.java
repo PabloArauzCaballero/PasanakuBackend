@@ -123,7 +123,7 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
 
     @Test
     @DisplayName(
-            "límite · Dado un integrante SIN push verificado y con CORREO verificado · Cuando llega GRUPO_COMPLETO · Entonces el hecho cae al siguiente de la cadena y sale por CORREO (un solo externo)")
+            "Dado un integrante SIN push verificado y con CORREO verificado · Cuando llega GRUPO_COMPLETO · Entonces el hecho cae al siguiente de la cadena y sale por CORREO (un solo externo)")
     void sinPushCaeAlCorreo() {
         UUID u = fixtura.usuario();
         UUID p = UUID.randomUUID();
@@ -139,7 +139,7 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
 
     @Test
     @DisplayName(
-            "límite · Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo · Cuando el envío PUSH va a la cola muerta · Entonces sale el CORREO y la bandeja sigue con UNA fila")
+            "Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo · Cuando el envío PUSH va a la cola muerta · Entonces sale el CORREO y la bandeja sigue con UNA fila")
     void elPushFallidoCaeAlCorreo() {
         UUID u = fixtura.usuario();
         UUID p = UUID.randomUUID();
@@ -160,7 +160,7 @@ class CU80CadenaDeRespaldoD16Test extends BaseDeAvisosConsultados {
 
     @Test
     @DisplayName(
-            "inválido · Dado un integrante sin ningún canal externo verificado · Cuando llega GRUPO_COMPLETO · Entonces sale solo por la bandeja (IN_APP) y ningún externo")
+            "Dado un integrante sin ningún canal externo verificado · Cuando llega GRUPO_COMPLETO · Entonces sale solo por la bandeja (IN_APP) y ningún externo")
     void sinExternosSoloBandeja() {
         UUID u = fixtura.usuario();
         UUID p = UUID.randomUUID();

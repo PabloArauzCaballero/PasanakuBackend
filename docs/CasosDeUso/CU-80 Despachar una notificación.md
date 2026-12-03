@@ -194,6 +194,28 @@ Dado un hecho SIN IN_APP cuyo PUSH va a la cola muerta
 Cuando sale el CORREO de respaldo
 Entonces sigue habiendo UNA fila en la bandeja (la del PUSH)
 
+# Cadena de respaldo en los avisos de D-16 (R12-22, REV-12 final): el hecho sale por la bandeja y por el PRIMER externo
+# viable de `cadena_respaldo`; el siguiente es respaldo, no un segundo mensaje (igual que los avisos del ciclo)
+Dado un integrante con PUSH y CORREO verificados y proveedores activos
+Cuando llega GRUPO_COMPLETO, otra vez el mismo evento y una re-publicación del hecho
+Entonces sale UN externo (PUSH, primero de la cadena), el CORREO queda de respaldo en CREADA y hay UNA fila de bandeja, la del IN_APP
+
+Dado un integrante SIN push verificado y con CORREO verificado
+Cuando llega GRUPO_COMPLETO
+Entonces el hecho cae al siguiente de la cadena y sale por CORREO (un solo externo)
+
+Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo
+Cuando el envío PUSH va a la cola muerta
+Entonces sale el CORREO y la bandeja sigue con UNA fila
+
+Dado un integrante sin ningún canal externo verificado
+Cuando llega GRUPO_COMPLETO
+Entonces sale solo por la bandeja (IN_APP) y ningún externo
+
+Dado un titular con PUSH y CORREO verificados y una obligación que vence hoy
+Cuando el trabajo de recordatorios corre dos veces
+Entonces sale UN externo (PUSH) y UNA fila de bandeja, la del IN_APP
+
 # Plantillas para Auditoría (backoffice carril A)
 Dada una plantilla aprobada y otra en borrador, cada una con su versión
 Cuando Auditoría abre las plantillas

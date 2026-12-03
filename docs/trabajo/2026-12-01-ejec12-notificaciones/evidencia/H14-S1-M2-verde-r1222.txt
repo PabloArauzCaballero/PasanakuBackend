@@ -9,3 +9,9 @@ testcase name="Dado un integrante con PUSH y CORREO verificados y proveedores ac
 testcase name="límite · Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo · Cuando el envío PUSH va a la cola muerta · Entonces sale el CORREO y la bandeja sigue con UNA fila"
 testcase name="límite · Dado un integrante SIN push verificado y con CORREO verificado · Cuando llega GRUPO_COMPLETO · Entonces el hecho cae al siguiente de la cadena y sale por CORREO (un solo externo)"
 testcase name="inválido · Dado un integrante sin ningún canal externo verificado · Cuando llega GRUPO_COMPLETO · Entonces sale solo por la bandeja (IN_APP) y ningún externo"
+
+Re-corrida tras quitar los prefijos «límite ·»/«inválido ·» del DisplayName (el gate verificar_criterios exige que el nombre sea el criterio de la bóveda; aserciones intactas) y agregar los 5 criterios a docs/CasosDeUso/CU-80:
+$ ./gradlew :servicios:notificaciones:{spotlessCheck,integrationTest} --tests "*CU80CadenaDeRespaldoD16Test*" --rerun-tasks
+BUILD SUCCESSFUL · exit=0 · tests=5 failures=0 errors=0
+$ python3 scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo. · exit=0
