@@ -1,0 +1,4 @@
+[22m[39mREV18 enlace= Cargar pagos simulados (solo entorno de prueba) href= /operacion/pagos-simulados?grupo=c9900000-0000-4000-8000-000000000001 pedidosAlSimulador= 0
+ [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/grupos/rev18-enlace-simulador.spec.ts[2m > [22mREV-18 · enlace al simulador en un entorno sin simulador · [UI contra HTTP simulado][2m > [22mADMIN_PLATAFORMA en producción: el enlace «Cargar pagos simulados» se pinta sin preguntar al servidor[32m 78[2mms[22m[39m
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
