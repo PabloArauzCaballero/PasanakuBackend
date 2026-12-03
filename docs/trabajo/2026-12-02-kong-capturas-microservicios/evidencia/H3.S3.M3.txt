@@ -44,3 +44,152 @@ $ docker unpause aportaya-aportes-2   (para dejar el entorno como estaba; la rec
   upstream timed out (110) while connecting ... 172.19.0.10 ; 'trying to increment a target that is not in the list'
   Causa: least-connections volvió a elegir la réplica caída (0 conexiones activas) en el reintento y el umbral pasivo
   de 3 no llegó antes de que el DNS la quitara. Tras el healthcheck, aun entonces, 50/50 dieron 200.
+
+## Ronda 3 (EJEC-B5, 2026-12-03 ~09:30–10:40 UTC) — config VERSIONADA en round-robin, re-ejecución de REV-B2 §6.3
+# Rama claude/kong-b-gateway @ c547c63c. dockerd 29.9.3 en la sesión. kong:3.9.1 de mirror.gcr.io (429 de Docker Hub),
+# sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c (el mismo que REV-B2).
+# Kong REAL: imagen construida desde la config versionada, sin tocarla:
+#   docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.yml -t aportaya/kong:banco despliegue/kong
+# con el entorno de Kong de despliegue/compose/base.yml (KONG_DNS_RESOLVER=127.0.0.11, KONG_DNS_VALID_TTL=5, PROXY 8080, …;
+# extraído con yaml.safe_load, $$ des-escapado). Redis real (redis:7-alpine) como aportaya-redis.
+# DOBLES DECLARADOS (regla 65): identidad (JWKS de una clave RSA SINTÉTICA de openssl, no versionada) y las réplicas
+# aportes / aportes-2 (python:3.12-alpine con un servidor HTTP que responde 200 con su nombre; ignora SIGTERM → docker stop
+# termina con SIGKILL a los 10 s, igual que en REV-B2). Token RS256 sintético con exp de 3 h (no se pega). Sin PII.
+# No hay OTel Collector en el banco: los errores "[otel] … otel-collector … name error" del log se filtran del agrupado.
+# Guiones (scratchpad, no versionados): carga.py = 4 clientes, 1 GET /api/v1/pagos/proveedores cada ~80 ms; ronda.sh =
+# 3 s de carga, docker <stop|kill> aportes-2, 25 s más (28 s en total); después docker start y espera por condición a que
+# /upstreams/aportes.upstream/health dé todo HEALTHY. Sin reintentos en el cliente; timeout de cliente 60 s (no se alcanzó).
+
+### Comprobación previa
+GET /api/v1/version → 200 · sin token → 401 · 20 GET con token → 10 aportes / 10 aportes-2
+admin /upstreams/aportes.upstream → "algorithm":"round-robin" · /health → aportes:8080 HEALTHY · aportes-2:8080 HEALTHY
+
+### A. docker stop / docker kill REALES de aportes-2 con la config versionada (round-robin) — 10 rondas
+ronda 1 (stop, stop duro 10.2s): 1028 × 200 · max_lat=6.005s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 52s
+    errores del log de Kong (agrupados):
+            8 upstream timed out (110: Connection timed out) while connecting to upstream
+ronda 2 (kill, kill duro 0.2s): 1316 × 200 · max_lat=0.021s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 41s
+    errores del log de Kong (agrupados):
+            2 connect() failed (111: Connection refused) while connecting to upstream
+ronda 3 (stop, stop duro 10.2s): 1308 × 200 · max_lat=0.016s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 52s
+    errores del log de Kong (agrupados):
+            3 connect() failed (111: Connection refused) while connecting to upstream
+ronda 4 (kill, kill duro 0.2s): 1180 × 200 · max_lat=3.005s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 41s
+    errores del log de Kong (agrupados):
+            4 upstream timed out (110: Connection timed out) while connecting to upstream
+ronda 5 (stop, stop duro 10.2s): 1316 × 200 · max_lat=0.028s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 52s
+    errores del log de Kong (agrupados):
+            4 connect() failed (111: Connection refused) while connecting to upstream
+ronda 6 (kill, kill duro 0.2s): 1324 × 200 · max_lat=0.013s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 40s
+    errores del log de Kong (agrupados):
+            1 connect() failed (111: Connection refused) while connecting to upstream
+ronda 7 (stop, stop duro 10.2s): 1328 × 200 · max_lat=0.025s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 51s
+    errores del log de Kong (agrupados):
+            3 connect() failed (111: Connection refused) while connecting to upstream
+ronda 8 (kill, kill duro 0.2s): 1336 × 200 · max_lat=0.025s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 40s
+    errores del log de Kong (agrupados):
+            2 connect() failed (111: Connection refused) while connecting to upstream
+ronda 9 (stop, stop duro 10.2s): 1336 × 200 · max_lat=0.016s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 51s
+    errores del log de Kong (agrupados):
+            1 connect() failed (111: Connection refused) while connecting to upstream
+ronda 10 (kill, kill duro 0.2s): 1329 × 200 · max_lat=0.157s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 40s
+    errores del log de Kong (agrupados):
+            1 connect() failed (111: Connection refused) while connecting to upstream
+TOTAL A: 10 rondas (5 stop, 5 kill) · 12 801 × 200 · **0 × 5xx** · 0 errores binaryheap · 0 errores de cliente.
+
+### B. CONTROL (config del banco, NO versionada): mismo kong.yml con sed 's/round-robin/least-connections/'
+#### B1. Entorno de base.yml, stop/kill — 4 rondas
+ronda c1 (stop, stop duro 10.2s): 1307 × 200 · max_lat=0.097s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 54s
+    errores del log de Kong (agrupados):
+            1 connect() failed (111: Connection refused) while connecting to upstream
+ronda c2 (kill, kill duro 0.2s): 1324 × 200 · max_lat=0.022s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 41s
+    errores del log de Kong (agrupados):
+            2 connect() failed (111: Connection refused) while connecting to upstream
+ronda c3 (stop, stop duro 10.2s): 1323 × 200 · max_lat=0.048s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 51s
+    errores del log de Kong (agrupados):
+            1 connect() failed (111: Connection refused) while connecting to upstream
+ronda c4 (kill, kill duro 0.2s): 1320 × 200 · max_lat=0.018s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 40s
+    errores del log de Kong (agrupados):
+            2 connect() failed (111: Connection refused) while connecting to upstream
+#### B2. Entorno mínimo como REV-B2 §6 (solo APORTAYA_ENTORNO y JWKS_URI) — 4 rondas
+ronda d1 (stop, stop duro 10.2s): 1297 × 200 · max_lat=0.031s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=UNHEALTHY · binaryheap en log: 0 · HEALTHY de nuevo tras 3s
+    errores del log de Kong (agrupados):
+            3 connect() failed (111: Connection refused) while connecting to upstream
+ronda d2 (kill, kill duro 0.2s): 1313 × 200 · max_lat=0.032s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=UNHEALTHY · binaryheap en log: 0 · HEALTHY de nuevo tras 3s
+    errores del log de Kong (agrupados):
+            2 connect() failed (111: Connection refused) while connecting to upstream
+ronda d3 (stop, stop duro 10.2s): 1308 × 200 · max_lat=0.021s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=UNHEALTHY · binaryheap en log: 0 · HEALTHY de nuevo tras 3s
+    errores del log de Kong (agrupados):
+            3 connect() failed (111: Connection refused) while connecting to upstream
+ronda d4 (kill, kill duro 0.2s): 1314 × 200 · max_lat=0.026s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=UNHEALTHY · binaryheap en log: 0 · HEALTHY de nuevo tras 5s
+    errores del log de Kong (agrupados):
+            2 connect() failed (111: Connection refused) while connecting to upstream
+→ En este banco, stop/kill NO reprodujeron el defecto de least-connections (8 rondas, 0 × 5xx, 0 binaryheap). Diferencia
+  observada con REV-B2: acá el connect a la réplica caída falla casi siempre con "Connection refused" (RST inmediato), y en
+  REV-B2 dominaba "upstream timed out … while connecting" (13 de 17 errores), que es el camino que llega a binaryheap:update.
+  Por eso A, solo, no discrimina: se agregó C para forzar el connect timeout.
+
+#### B3. Control least-connections + `docker network disconnect banco aportes-2` (la IP deja de responder: connect timeout)
+ronda e1 (desconexion, desconexion duro 0.1s): 1159 × 200 · 1 × 500 · max_lat=3.005s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 4 · HEALTHY de nuevo tras 44s
+    errores del log de Kong (agrupados):
+            1 failed to run balancer_by_lua*: /usr/local/share/lua/5.1/binaryheap.lua:119: attempt to compare nil with number
+            1 failed to run log_by_lua*: /usr/local/share/lua/5.1/binaryheap.lua:119: attempt to compare nil with number
+            4 upstream timed out (110: Connection timed out) while connecting to upstream
+ronda e2 (desconexion, desconexion duro 0.2s): 1214 × 200 · 2 × 500 · max_lat=3.006s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 8 · HEALTHY de nuevo tras 40s
+    errores del log de Kong (agrupados):
+            2 failed to run balancer_by_lua*: /usr/local/share/lua/5.1/binaryheap.lua:119: attempt to compare nil with number
+            2 failed to run log_by_lua*: /usr/local/share/lua/5.1/binaryheap.lua:119: attempt to compare nil with number
+            3 upstream timed out (110: Connection timed out) while connecting to upstream
+→ El banco SÍ reproduce el defecto cuando el connect vence: 2 de 2 rondas con 500 y binaryheap.lua:119 (3 × 500 en total).
+
+### C. MISMA prueba discriminante (desconexión de red) con la config VERSIONADA (round-robin) — 5 rondas
+ronda r1 (desconexion, desconexion duro 0.1s): 955 × 200 · max_lat=15.007s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 44s
+    errores del log de Kong (agrupados):
+            5 upstream timed out (110: Connection timed out) while connecting to upstream
+            1 upstream timed out (110: Connection timed out) while reading response header from upstream
+ronda r2 (desconexion, desconexion duro 0.1s): 1169 × 200 · max_lat=3.007s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 40s
+    errores del log de Kong (agrupados):
+            4 upstream timed out (110: Connection timed out) while connecting to upstream
+ronda r3 (desconexion, desconexion duro 0.1s): 1181 × 200 · max_lat=3.009s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 40s
+    errores del log de Kong (agrupados):
+            4 upstream timed out (110: Connection timed out) while connecting to upstream
+ronda r4 (desconexion, desconexion duro 0.1s): 1156 × 200 · max_lat=6.004s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 42s
+    errores del log de Kong (agrupados):
+            5 upstream timed out (110: Connection timed out) while connecting to upstream
+ronda r5 (desconexion, desconexion duro 0.1s): 970 × 200 · max_lat=6.005s
+    /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR · binaryheap en log: 0 · HEALTHY de nuevo tras 44s
+    errores del log de Kong (agrupados):
+           10 upstream timed out (110: Connection timed out) while connecting to upstream
+TOTAL C: 5 rondas · 5 431 × 200 · **0 × 5xx** · 0 binaryheap · los 29 timeouts (28 de connect, 1 de lectura) los absorbe el reintento (retries: 2).
+
+### Veredicto de la ronda 3
+PASS del criterio del orquestador con la config versionada: 0 × 5xx después del healthcheck — y también durante — en
+10 rondas de docker stop/kill reales (A) y en 5 rondas de desconexión de red (C). La discriminación está demostrada:
+en el mismo banco y con la misma carga, least-connections da 500 (B3) y round-robin no (C).
+No cubierto: servicios Spring reales detrás de Kong (apagado ordenado real); la latencia de cola durante el failover llega
+a 3–6 s (un connect timeout + reintento) y a 15 s en una petición de C/r1 (read timeout del upstream + reintento): sin 5xx,
+pero lenta; el banco no tiene OTel Collector.
