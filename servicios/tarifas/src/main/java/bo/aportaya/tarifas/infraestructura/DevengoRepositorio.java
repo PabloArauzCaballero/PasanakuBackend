@@ -94,7 +94,8 @@ public class DevengoRepositorio {
      * {@code uq_cargo_comision_cobrado} (R-TAR-19), un solo cargo COBRADO por devengo.
      */
     public Optional<Devengo> bloquear(DSLContext dsl, UUID id) {
-        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))", "tarifas.devengo_comision|cobro|" + id);
+        dsl.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))", "tarifas.devengo_comision|cobro|" + id);
         return ver(dsl, id);
     }
 

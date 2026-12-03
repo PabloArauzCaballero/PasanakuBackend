@@ -1,0 +1,20 @@
+$ yarn ng test --include=src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts --reporters=verbose
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > correcto > abre el desafío con los cinco campos tal cual y la audiencia del acto, y devuelve la evidencia 23ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > correcto > los actos de entregas van con la audiencia de entregas 5ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > límite > acepta el monto 999999999999.99 en el borde del patrón del contrato 3ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > límite > acepta el monto 0.01 en el borde del patrón del contrato 2ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > límite > acepta el monto 0.00 en el borde del patrón del contrato 2ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > límite > rechaza 13 enteros (fuera del borde) sin tocar la red 2ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > límite > desafío vencido o ya usado (AP-CU04-08) → el error va al campo del código 3ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > inválido > atadura con monto fuera de contrato → rechazo local, sin desafío 2ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > inválido > atadura con monto fuera de contrato → rechazo local, sin desafío 3ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > inválido > atadura con recurso fuera de contrato → rechazo local, sin desafío 2ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > inválido > atadura con acto fuera de contrato → rechazo local, sin desafío 2ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > inválido > atadura con moneda fuera de contrato → rechazo local, sin desafío 1ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > inválido > identidad rechaza la atadura (422 AP-CU04-12) → error traducido, sin verificación 2ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > inválido > sin sesión o sin sesión de operador (401) → error, sin evidencia 2ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > inválido > sin sesión o sin sesión de operador (403) → error, sin evidencia 2ms
+ ✓  backoffice  src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.spec.ts > paso de seguridad v2 · [contra doble de identidad 1.1.0] > inválido > código equivocado (AP-CU04-04) → al campo del código 2ms
+ Test Files  1 passed (1)
+      Tests  16 passed (16)
+EXIT=0

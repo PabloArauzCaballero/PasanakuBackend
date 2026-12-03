@@ -57,4 +57,19 @@ class TextosDetalleDelGrupo {
   static const tituloFirma = 'Reglamento del grupo';
   static const firmar = 'Firmar el reglamento';
   static const firmado = 'Listo, firmaste el reglamento.';
+
+  // Sorteo
+  static const verSorteo = 'Ver el orden de cobro';
+  static const esperandoFirmas =
+      'Cuando todos los cupos estén ocupados y firmados vas a poder iniciar el sorteo.';
+  static const tituloSorteo = 'Sorteo de turnos';
+  static const sorteoAyuda =
+      'El orden lo decide el servidor con una semilla sellada antes del sorteo: nadie '
+      'puede elegirlo ni repetirlo. Cualquiera puede verificarlo después.';
+  static const girar = 'Girar la ruleta';
+  static const girando = 'Sorteando…';
+  static const ordenDeCobro = 'Orden de cobro';
+  static String posicion(int n, String nombre) => '$n.º  $nombre';
+  static const listo = 'Volver al grupo';
+  static const ruletaEtiqueta = 'Ruleta del sorteo de turnos';
 }

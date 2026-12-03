@@ -60,6 +60,26 @@ class TextosPasanaku {
       'Tu posición es DEUDORA: tenés saldo pendiente con el grupo.';
   static const posicionNeutra = 'Tu posición es NEUTRA: no debés ni te deben.';
 
+  // Turno
+  static const tituloTurno = 'El turno del grupo';
+  static const verificarPublicamente = 'Verificar afuera';
+  static const sorteoTitulo = 'Cómo se sorteó el orden';
+  static const calendarioTitulo = 'Calendario del ciclo';
+  static const plazoGuardado =
+      'Fecha límite guardada al calcularse; no se recalcula.';
+
+  // Verificación pública (CU-61)
+  static const tituloVerificacion = 'Verificación pública del sorteo';
+  static const verificacionAyuda =
+      'Cualquiera puede reproducir este sorteo con estos datos: nadie, ni la plataforma, pudo elegir el resultado después de conocerlo.';
+  static const hashComprometido = 'Hash comprometido (antes de sortear)';
+  static const semillaRevelada = 'Semilla revelada';
+  static const ordenPublicado = 'Orden publicado';
+  static const reproducir = 'Reproducir el sorteo';
+  static const coincideSi = 'El orden reproducido coincide con el guardado.';
+  static const coincideNo =
+      'El orden reproducido NO coincide. Reportalo: esto es un hallazgo, no un detalle.';
+
   // Aporte (CU-21)
   static const tituloAportar = 'Aportar este período';
   static const aportarBoton = 'Aportar';

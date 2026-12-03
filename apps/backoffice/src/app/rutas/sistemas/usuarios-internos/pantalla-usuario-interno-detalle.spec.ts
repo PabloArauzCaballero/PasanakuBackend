@@ -12,7 +12,7 @@ import { estabilizar, pulsar } from '../compartido/pruebas.apoyo'
 import { PantallaUsuarioInternoDetalle } from './pantalla-usuario-interno-detalle'
 
 const USUARIO_DETALLE: UsuarioInternoDetalle = {
-  id: 'u-1',
+  id: '00000000-0000-4000-8000-000000000001',
   usuarioId: 'usr-1',
   codigoPublico: 'USR-001',
   nombres: 'Carlos',
@@ -41,7 +41,7 @@ describe('PantallaUsuarioInternoDetalle', () => {
         { provide: GATEWAY, useValue: 'http://gw/api/v1' },
         {
           provide: ActivatedRoute,
-          useValue: { snapshot: { paramMap: { get: () => 'u-1' } } },
+          useValue: { snapshot: { paramMap: { get: () => '00000000-0000-4000-8000-000000000001' } } },
         },
       ],
     })
@@ -54,7 +54,7 @@ describe('PantallaUsuarioInternoDetalle', () => {
     const fixture = TestBed.createComponent(PantallaUsuarioInternoDetalle)
     fixture.detectChanges()
 
-    http.expectOne('http://gw/api/v1/usuarios-internos/u-1').flush(USUARIO_DETALLE)
+    http.expectOne('http://gw/api/v1/usuarios-internos/00000000-0000-4000-8000-000000000001').flush(USUARIO_DETALLE)
     await fixture.whenStable()
     fixture.detectChanges()
 
@@ -70,14 +70,14 @@ describe('PantallaUsuarioInternoDetalle', () => {
 describe('PantallaUsuarioInternoDetalle · acciones sin prompt()', () => {
   it('Suspender abre el diálogo con motivo y manda PATCH estado=SUSPENDIDO; nunca usa window.prompt', async () => {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: GATEWAY, useValue: 'http://gw/api/v1' }, { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'u-1' } } } }],
+      providers: [provideZonelessChangeDetection(), provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: GATEWAY, useValue: 'http://gw/api/v1' }, { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => '00000000-0000-4000-8000-000000000001' } } } }],
     })
     const http = TestBed.inject(HttpTestingController)
     TestBed.inject(Sesion).abrir('token', ['USUARIOS_INTERNOS_GESTIONAR'], 'OPERADOR')
     const prompt = vi.spyOn(window, 'prompt')
     const f = TestBed.createComponent(PantallaUsuarioInternoDetalle)
     f.detectChanges()
-    http.expectOne('http://gw/api/v1/usuarios-internos/u-1').flush(USUARIO_DETALLE)
+    http.expectOne('http://gw/api/v1/usuarios-internos/00000000-0000-4000-8000-000000000001').flush(USUARIO_DETALLE)
     const el = await estabilizar(f)
     pulsar(el, 'Suspender cuenta')
     await estabilizar(f)
@@ -88,13 +88,13 @@ describe('PantallaUsuarioInternoDetalle · acciones sin prompt()', () => {
     escribirCodigoDePrueba(d)
     await estabilizar(f)
     pulsar(d, 'Suspender')
-    verificarPasoDeSeguridad(http, 'http://gw/api/v1')
-    const req = http.expectOne('http://gw/api/v1/usuarios-internos/u-1')
+    verificarPasoDeSeguridad(http, 'http://gw/api/v1', { acto: 'ACTUALIZAR_USUARIO_INTERNO', recurso: '00000000-0000-4000-8000-000000000001' })
+    const req = http.expectOne('http://gw/api/v1/usuarios-internos/00000000-0000-4000-8000-000000000001')
     expect(req.request.method).toBe('PATCH')
     expect(req.request.body).toEqual({ estado: 'SUSPENDIDO', motivo: 'Licencia prolongada', evidenciaMfa: EVIDENCIA_DE_PRUEBA })
     req.flush(USUARIO_DETALLE)
     f.detectChanges()
-    http.expectOne('http://gw/api/v1/usuarios-internos/u-1').flush(USUARIO_DETALLE)
+    http.expectOne('http://gw/api/v1/usuarios-internos/00000000-0000-4000-8000-000000000001').flush(USUARIO_DETALLE)
     await estabilizar(f)
     expect(prompt).not.toHaveBeenCalled()
     prompt.mockRestore()
@@ -107,13 +107,13 @@ describe('PantallaUsuarioInternoDetalle · operador sin dato de fecha (GU-17)', 
 
   async function montar(permisos: string[], detalle: UsuarioInternoDetalle) {
     TestBed.configureTestingModule({
-      providers: [provideZonelessChangeDetection(), provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: GATEWAY, useValue: 'http://gw/api/v1' }, { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => 'u-1' } } } }],
+      providers: [provideZonelessChangeDetection(), provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: GATEWAY, useValue: 'http://gw/api/v1' }, { provide: ActivatedRoute, useValue: { snapshot: { paramMap: { get: () => '00000000-0000-4000-8000-000000000001' } } } }],
     })
     const http = TestBed.inject(HttpTestingController)
     TestBed.inject(Sesion).abrir('token', permisos, 'OPERADOR')
     const f = TestBed.createComponent(PantallaUsuarioInternoDetalle)
     f.detectChanges()
-    http.expectOne('http://gw/api/v1/usuarios-internos/u-1').flush(detalle)
+    http.expectOne('http://gw/api/v1/usuarios-internos/00000000-0000-4000-8000-000000000001').flush(detalle)
     const el = await estabilizar(f)
     return { f, el, http }
   }
@@ -149,13 +149,13 @@ describe('PantallaUsuarioInternoDetalle · operador sin dato de fecha (GU-17)', 
     escribirCodigoDePrueba(d)
     await estabilizar(f)
     pulsar(d, 'Guardar la fecha')
-    verificarPasoDeSeguridad(http, 'http://gw/api/v1')
-    const req = http.expectOne('http://gw/api/v1/usuarios-internos/u-1')
+    verificarPasoDeSeguridad(http, 'http://gw/api/v1', { acto: 'ACTUALIZAR_USUARIO_INTERNO', recurso: '00000000-0000-4000-8000-000000000001' })
+    const req = http.expectOne('http://gw/api/v1/usuarios-internos/00000000-0000-4000-8000-000000000001')
     expect(req.request.method).toBe('PATCH')
     expect(req.request.body).toEqual({ fechaNacimiento: '1985-06-15', motivo: 'Dato verificado con su documento', evidenciaMfa: EVIDENCIA_DE_PRUEBA })
     req.flush({ ...USUARIO_DETALLE })
     f.detectChanges()
-    http.expectOne('http://gw/api/v1/usuarios-internos/u-1').flush({ ...USUARIO_DETALLE })
+    http.expectOne('http://gw/api/v1/usuarios-internos/00000000-0000-4000-8000-000000000001').flush({ ...USUARIO_DETALLE })
     await estabilizar(f)
     expect(el.textContent).not.toContain('Falta la fecha de nacimiento')
   })

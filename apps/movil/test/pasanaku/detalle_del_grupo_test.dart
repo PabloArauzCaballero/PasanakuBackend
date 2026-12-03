@@ -52,6 +52,7 @@ Map<String, dynamic> _detalle({
   int ocupados = 2,
   bool? puedoIniciar,
   Map<String, dynamic>? ordenDeCobro,
+  Map<String, dynamic>? sorteo,
   List<Map<String, dynamic>>? integrantes,
 }) => {
   'grupoId': _grupo,
@@ -64,10 +65,9 @@ Map<String, dynamic> _detalle({
   'cuposOcupados': ocupados,
   'soyOrganizador': organizador,
   'debeFirmar': debeFirmar,
-  // Obligatorio en el contrato y siempre false desde 2.0.0 (deprecado).
-  'puedeSortear': false,
   if (puedoIniciar != null) 'minimoParaIniciar': 3,
   'puedoIniciar': ?puedoIniciar,
+  'sorteo': ?sorteo,
   'reglamento': {'texto': 'Reglamento de prueba.', 'hash': _hash},
   'ordenDeCobro': ?ordenDeCobro,
   'integrantes':
@@ -112,6 +112,13 @@ Future<List<String>> _montar(
       ),
       GoRoute(
         path: '/pasanaku/grupos/:id/:accion',
+        builder: (c, s) {
+          visitadas.add(s.uri.path);
+          return const Scaffold(body: Text('destino'));
+        },
+      ),
+      GoRoute(
+        path: '/pasanaku/sorteos/:id/verificar',
         builder: (c, s) {
           visitadas.add(s.uri.path);
           return const Scaffold(body: Text('destino'));
@@ -219,6 +226,52 @@ void main() {
     );
 
     testWidgets(
+      'límite: con todos firmados y sin iniciar no hay sorteo que abrir (ADR-059: el orden lo fija /inicio)',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(200, _detalle(ocupados: 3)),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Invitar a alguien a mi grupo'), findsNothing);
+        expect(find.text('Ver el orden de cobro'), findsNothing);
+        expect(find.text('Iniciar sorteo'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'correcto: iniciado con sorteo de desempate (P-19), «Ver el orden de cobro» abre la verificación pública',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            _detalle(
+              estado: 'CONFORMADO',
+              ocupados: 3,
+              sorteo: {
+                'sorteoId': 'c6900000-0000-4000-8000-0000000000c1',
+                'estado': 'REVELADO',
+              },
+            ),
+          ),
+        );
+        final visitadas = await _montar(
+          tester,
+          const SeccionDelGrupo(grupoId: _grupo),
+          dio,
+        );
+        await tester.tap(find.text('Ver el orden de cobro'));
+        await asentar(tester);
+        expect(visitadas, [
+          '/pasanaku/sorteos/c6900000-0000-4000-8000-0000000000c1/verificar',
+        ]);
+      },
+    );
+
+    testWidgets(
       'quien tiene que firmar lo ve primero, y la tarjeta abre su información sin teléfono',
       (tester) async {
         final (:dio, :adaptador) = dioSimulado();
@@ -272,7 +325,6 @@ void main() {
             s.reply(200, {
               'participanteId': 'c6900000-0000-4000-8000-0000000000b1',
               'estadoDelGrupo': 'ABIERTO_A_INSCRIPCION',
-              'grupoConformado': false,
             });
           }, data: Matchers.any);
         dio.interceptors.add(

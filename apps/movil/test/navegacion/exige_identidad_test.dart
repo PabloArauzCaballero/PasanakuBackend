@@ -1,10 +1,9 @@
 import 'package:aportaya_movil/navegacion/acceso_a_rutas.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// UX-A11Y-001: retiro del grupo y traspaso de cupo exigen identidad (la permuta de turno se
-/// retiró con el sorteo, REV-3)
-/// en el servidor; sin la guardia, la persona llenaba el formulario y recién al enviar
-/// recibía un 403.
+/// UX-A11Y-001: retiro del grupo y traspaso de cupo exigen identidad en el servidor; sin
+/// la guardia, la persona llenaba el formulario y recién al enviar recibía un 403. (La
+/// permuta de turno se retiró con el modelo de orden por calificación, ADR-059.)
 void main() {
   group('correcto: lo que compromete a la persona pide identidad antes', () {
     for (final ruta in [
@@ -20,7 +19,7 @@ void main() {
   group('límite', () {
     test('con query sigue exigiendo', () {
       expect(
-        exigeIdentidadVerificada('/pasanaku/grupos/g1/retiro?motivo=1'),
+        exigeIdentidadVerificada('/pasanaku/grupos/g1/retiro?origen=detalle'),
         isTrue,
       );
     });
@@ -33,6 +32,8 @@ void main() {
     for (final ruta in [
       '/pasanaku/grupos/g1/retiro/extra',
       '/pasanaku/grupos//retiro',
+      '/pasanaku/turnos/permutas',
+      // Retirada (ADR-059): ya no existe la ruta ni su guardia.
       '/pasanaku/turnos/permuta',
     ]) {
       test(ruta, () => expect(exigeIdentidadVerificada(ruta), isFalse));

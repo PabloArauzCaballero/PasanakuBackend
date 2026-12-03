@@ -54,8 +54,6 @@ DetalleDelGrupo _d({
   cuposOcupados: ocupados,
   soyOrganizador: organizador,
   debeFirmar: debeFirmar,
-  // Obligatorio en el contrato y siempre false desde grupos 2.0.0 (deprecado).
-  puedeSortear: false,
   minimoParaIniciar: minimo,
   puedoIniciar: puedoIniciar,
   ordenDeCobro: ordenDeCobro,

@@ -9,6 +9,7 @@ import 'pantalla_invitar.dart';
 import 'pantalla_solicitudes_del_grupo.dart';
 import 'pantalla_del_grupo.dart';
 import 'pantalla_firmar_reglamento.dart';
+import 'pantalla_turno.dart';
 import 'pantalla_unirse_a_un_grupo.dart';
 import 'pantalla_unirse_al_grupo.dart';
 import 'pantalla_mi_estado.dart';
@@ -21,6 +22,7 @@ import 'pantalla_traspaso.dart';
 import 'pantalla_escanear.dart';
 import 'pantalla_unirse.dart';
 import 'pantalla_detalle_miembro.dart';
+import 'pantalla_verificar_sorteo.dart';
 
 part 'rutas_operacion.dart';
 

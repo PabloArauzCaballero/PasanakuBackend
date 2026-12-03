@@ -42,10 +42,9 @@ class CU03BeneficiarioFinalRolRealTest extends BaseDeCumplimiento {
                 beneficiario,
                 ctx.usuarioId());
 
-        String error = rechazaLaBase(
-                ("SET LOCAL ROLE svc_cumplimiento; SELECT set_config('app.rol', 'sistema', true);"
-                                + " DELETE FROM cumplimiento.beneficiario_final WHERE id = '%s'")
-                        .formatted(beneficiario));
+        String error = rechazaLaBase(("SET LOCAL ROLE svc_cumplimiento; SELECT set_config('app.rol', 'sistema', true);"
+                        + " DELETE FROM cumplimiento.beneficiario_final WHERE id = '%s'")
+                .formatted(beneficiario));
 
         assertThat(error).contains("permission denied for table beneficiario_final");
         assertThat(contar("SELECT count(*)::int FROM cumplimiento.beneficiario_final WHERE id = ?", beneficiario))

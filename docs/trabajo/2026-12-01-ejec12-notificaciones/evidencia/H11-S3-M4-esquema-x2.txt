@@ -1,0 +1,15 @@
+H11 · esquema ×2 — nube 2026-12-03, árbol del 2.º merge de nice-mayer (b5d216f85) en EJEC-12, Postgres 16 (mirror.gcr.io) 127.0.0.1:5433
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (1.ª)
+exit=0
+NOTICE: 1328
+psql:sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (2.ª)
+exit=0
+NOTICE: 1523
+psql:sql/15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:sql/15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+$ tablas
+463
