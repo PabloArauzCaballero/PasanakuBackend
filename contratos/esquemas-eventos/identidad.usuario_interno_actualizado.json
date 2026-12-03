@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "identidad.usuario_interno_actualizado",
+  "description": "Carga de aportaya.identidad.usuario_interno_actualizado. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/GestionarUsuariosInternos.java",
+  "type": "object",
+  "properties": {
+    "estado": {},
+    "motivo": {},
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "estado",
+    "motivo",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

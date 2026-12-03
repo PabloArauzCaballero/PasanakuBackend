@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "organizador.postulacion_aprobada",
+  "description": "Carga de aportaya.organizador.postulacion_aprobada. Extraido de: servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU90PostularOrganizador.java, servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU90ResolverHabilitacion.java",
+  "type": "object",
+  "properties": {
+    "estado": {
+      "type": "string"
+    },
+    "nivel": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "estado",
+    "nivel",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

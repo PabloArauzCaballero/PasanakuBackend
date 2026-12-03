@@ -788,3 +788,6 @@ c179837957411a130c37e923356eac0f0f27bbe1:docs/trabajo/2026-12-01-ejec8-apertura-
 21ae3cfe3103f8a2a994581410b6a32c36bd7499:plataforma/comun-web/src/test/java/bo/aportaya/plataforma/web/observabilidad/PatronDeLogTest.java:generic-api-key:86
 # El primer commit de este bloque (534da43a3) citó ese token en el comentario de arriba; ya no figura.
 534da43a3088142ad4780b91275ad384903ade5b:.gitleaksignore:generic-api-key:786
+# Lote G (ronda 5, decision del orquestador): 504d5e960 es la copia linealizada de 534da43a3 (git pull --rebase de la
+# ronda 2 en claude/kong-g-schema-registry); misma linea 786, misma fixture sintetica de PatronDeLogTest, sin secreto real.
+504d5e960be4ecf4bb25928a7c9a31f69b853416:.gitleaksignore:generic-api-key:786
