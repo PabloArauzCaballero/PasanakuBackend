@@ -1,4 +1,4 @@
-> **AVANCE: 19 / 20 — 95,0 %.** EJEC-19b: **R19-01 corregido (TESTED)** — la cuota impaga pasa a `EN_MORA` el día siguiente al fin de su gracia por un trabajo diario, sin depender de otra apertura (también la del último periodo). **R19-02 a medias**: `garantia` abre el expediente CU-25 (origen `AUTOMATICO_VENCIMIENTO`, plazo de descargo, sin sanción), TESTED **contra un doble del titular** y **apagado por omisión** hasta que `grupos` exponga participante → usuario (H2.S2.M4 TODO). R19-03, R19-05 y R19-06 resueltos. Regresión `aportes` y `garantia` 0 fallos, `ci_pasos.sh` 15/15, `merge-tree` limpio. **No VERIFIED**: sin stack real con Kafka.
+> **AVANCE: 29 / 30 — 96,7 %.** EJEC-19c: **R19-07 corregido (TESTED)** — toda transición a `EN_MORA` (trabajo diario, apertura, y ahora pago parcial CU-21, reversa CU-14, reembolso CU-19 y compensación) pasa por UN punto (`MoraDeCuotasVencidas`) que publica `aportes.cuota_en_mora` por outbox en la misma transacción y **una sola vez por cuota** (marca estable en `aportes.evento_consumido`); rojo 5/8 → verde, tres niveles incluido rollback por fallo de publicación. **R19-02r** (Baja) corregida: el listener de `garantia` arranca en `earliest`. Regresión `aportes` y `garantia` 0 fallos, `ci_pasos.sh` 15/15, `merge-tree` limpio. Queda TODO H2.S2.M4 (titular real desde `grupos`). **No VERIFIED**: sin stack real con Kafka.
 
 # Reporte — EJEC19 · P-16: abrir el periodo N con cuotas del N-1 impagas
 
@@ -8,6 +8,7 @@
   - `servicios/aportes` (mora al abrir): **TESTED** — dirigidos contra Postgres 16 real (Testcontainers) con el rol
     `svc_aportes`, rojo antes y verde después, regresión completa del módulo en verde.
   - Integración con `garantia` (expediente): **UNKNOWN / no construida** (A1).
+  - EJEC-19c, R19-07 (`aportes`) y R19-02r (`garantia`): **TESTED** — rojo antes, verde después, regresión en verde.
   - Peldaño del trabajo: **TESTED** (el más bajo en alcance).
 
 ## Qué hace ahora el sistema
@@ -26,6 +27,35 @@
    `EstadoDelParticipanteRepositorio` (`obligaciones_en_mora`) y el trabajo de recargos existente.
 
 **Endpoint nuevo: ninguno** (nada para la sesión de Kong).
+
+## EJEC-19c — R19-07 y R19-02r (H3 del PLAN, segunda pasada de REV-19)
+
+**Qué cambió (observable).** Antes, cuatro casos de uso escribían `EN_MORA` directamente (`estadoSegunSaldo(…, vencida)`) y
+no avisaban; como el trabajo diario solo toma `PENDIENTE`/`PAGADO_PARCIAL`, esas cuotas quedaban en mora **para siempre sin
+expediente**. Ahora:
+- `CU21CobrarAporte`, `CU14RevertirAporte`, `CU19ReembolsarPago` y `CU21CompensarAporte` escriben el estado **sin mora**
+  (`SaldoDeLaObligacion.estadoSinMora`) y delegan en `MoraDeCuotasVencidas.alMoverElSaldo`, que hace la misma transición que
+  el trabajo diario (`UPDATE … SET estado='EN_MORA'` con la precondición en la escritura, ahora por id:
+  `MoraAlAbrirRepositorio.pasarAMoraSiVencio`). Es el único lugar del servicio que escribe `EN_MORA`.
+- El rastro (`comun.bitacora_evento`) y el aviso salen de un solo método (`registrar`) y **una vez por cuota en toda su
+  vida**: `INSERT … ON CONFLICT DO NOTHING` de `(claveDelAviso(obligacionId), 'aportes.cuota_en_mora.emitido')` en
+  `aportes.evento_consumido` (PK real; `claveDelAviso = UUID.nameUUIDFromBytes("aportes.cuota_en_mora:" + id)`). Dos
+  caminos, un reintento o una cuota que sale de la mora y vuelve a entrar no emiten otro. Si el outbox falla, la marca se va
+  con el rollback.
+- `disparador` del evento: `COBRO_PARCIAL`, `REVERSA_DE_APORTE`, `REEMBOLSO`, `COMPENSACION` (además de los dos que había).
+  Pacto actualizado (aditivo; `garantia` no exige ese campo).
+- Solo `APORTE_PERIODICO` avisa (mismo alcance que el trabajo diario); un `RECARGO_MORA` vencido sigue quedando `EN_MORA`
+  como antes, sin aviso.
+- `DevolucionDeUnPago` (nueva): CU-19 y la compensación compartían la misma resta de lo pagado; se separó porque CU-19 ya
+  estaba en 299 líneas y el barrido de tamaño (300) bloqueó la regresión.
+- R19-02r: `@KafkaListener(…, properties = "auto.offset.reset=earliest")` en `ConsumidorDeCuotasEnMoraKafka` (API verificada
+  en `spring-kafka-3.3.16.jar`, `KafkaListener.properties()`).
+
+| Nivel | Prueba (`CU21R19MoraPorOtrosCaminos*Test`, Postgres 16 real) | Resultado |
+|---|---|---|
+| correcto | reversa, pago parcial, reembolso, compensación de una cuota vencida → `EN_MORA`, 1 aviso, 1 rastro; el vencimiento diario no emite otro | rojo (0 avisos) → PASS |
+| límite | vencimiento diario → pago total → reversa: 1 aviso; dos parciales + vencimiento: 1 aviso; parcial sin vencer: `PAGADO_PARCIAL` sin aviso; pago total de vencida: `PAGADO` sin aviso | PASS |
+| inválido | el outbox de la mora apunta a un esquema inexistente (el `INSERT` revienta): reversa y pago parcial no dejan ni movimiento, ni mora, ni marca, ni rastro, ni aviso; el reintento sano deja `EN_MORA` con 1 aviso | PASS |
 
 ## EJEC-19b — correcciones de REV-19 (H2 del PLAN)
 
@@ -60,6 +90,16 @@ el más bajo en alcance.
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
+| H3.S1.M1 | Rojo R19-07: los 4 caminos dejaban `EN_MORA` sin aviso | `./gradlew :servicios:aportes:integrationTest --tests '*CU21R19MoraPorOtrosCaminos*'` | FAIL esperado 5/8 `expected: 1 but was: 0` — `evidencia/h3-m1-rojo.txt` |
+| H3.S1.M2 | Punto único de transición + un aviso por cuota | `./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*' --tests '*P16*' --tests '*CU14*' --tests '*CU19*' --tests '*CU21Compensa*' --tests '*CU21ZonaHoraria*'` | PASS 100/100 — `evidencia/h3-m2-verde.txt` |
+| H3.S1.M3 | Pacto, README, 10 criterios gherkin en CU-21 | `… --tests '*Pacto*Mora*'` + `python3 scripts/verificar_criterios.py --servicio aportes` | PASS, «Sin divergencias» — `evidencia/h3-m3-pacto-criterios.txt` |
+| H3.S1.M4 | `DevolucionDeUnPago`: CU-19 bajo 300 líneas | `./gradlew --rerun-tasks :servicios:aportes:testBarrido` + dirigidos | 4/4 y 100/100 — `evidencia/h3-m4-barrido-y-dirigidos.txt` |
+| H3.S2.M1 | R19-02r: listener en `earliest` | `./gradlew :servicios:garantia:test --tests '*ConsumidorDeCuotasEnMora*'` | rojo → PASS 13/13 — `evidencia/h3-r1902r-rojo.txt`, `h3-r1902r-verde.txt` |
+| H3.S3.M1 | Regresión `aportes` `--rerun-tasks` | `./gradlew --continue --rerun-tasks :servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido,check}` | `BUILD SUCCESSFUL`; 95 · 121 · 257 · 4; contractTest/sagaTest NO-SOURCE — `evidencia/h3-regresion.txt` |
+| H3.S3.M2 | Regresión `garantia` `--rerun-tasks` | ídem con `:servicios:garantia:` | 54 · 55 · 114 · 2, 0 fallos — `evidencia/h3-regresion.txt` |
+| H3.S3.M3 | Esquema ×2 (sin cambio de `sql/`) | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | `exit=0` ×2 — `evidencia/h3-esquema-x2.txt` |
+| H3.S3.M4 | `ci_pasos.sh` | `bash docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh` | 15 × `exit=0`, `FALLOS: ninguno` — `evidencia/h3-ci-pasos.txt` |
+| H3.S3.M5 | Merge limpio | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | `exit=0` contra `53d7c5f6b` — `evidencia/h3-merge-tree.txt` |
 | H1.S1.M1 | Descubierto con test: HOY la apertura del periodo 2 procede y la cuota vencida e impaga del 1 queda `PENDIENTE` | `./gradlew :servicios:aportes:integrationTest --tests '*P16*'` | FAIL esperado en HEAD: `expected: "EN_MORA" but was: "PENDIENTE"` — `evidencia/m1-rojo.txt` |
 | H1.S2.M1 | La apertura de N pasa a `EN_MORA` las cuotas anteriores vencidas e impagas, con bitácora y `aportes.cuota_en_mora`, en la misma transacción | `./gradlew :servicios:aportes:integrationTest --tests '*P16*' --tests '*CU21CuotaDelPeriodo*'` | PASS — `evidencia/dirigidos-1.txt`, `dirigidos-3.txt` |
 | H1.S3.M1 | 11 casos (abajo), tres niveles | ídem | PASS 6/6 + 5/5, `CU21CuotaDelPeriodoTest` 5/5 — `evidencia/dirigidos-3.txt` |
@@ -111,8 +151,34 @@ el más bajo en alcance.
 | H2.S2.M4 · titular real desde `grupos` + encendido del expediente automático | TODO | Endpoint nuevo en `grupos` (sesión de Kong / Pablo). Contrato nombrado y simulado en tres niveles (regla 65) |
 | Recorrido en el stack real con Kafka | TODO | Levantar el stack completo; no se hizo |
 | R19-04 grupo `CONFORMADO` sin turnos | sin cambio | `grupos` (REV-8 pregunta 2) |
+| R19-08 precondición 3 de CU-25 | sin cambio | DECISION_REQUIRED de Pablo (A6) |
+| R19-09 vencimiento diario en una transacción, sin último éxito visible | deuda registrada | Rediseño por lotes de grupo + métrica de último éxito; fuera de este lote |
 
 ## Evidencia
+EJEC-19c (en `evidencia/`): `h3-m1-rojo.txt`, `h3-m2-verde.txt`, `h3-m3-pacto-criterios.txt`, `h3-r1902r-rojo.txt`,
+`h3-r1902r-verde.txt`, `h3-m4-barrido-y-dirigidos.txt`, `h3-regresion.txt`, `h3-sql-texto.txt`, `h3-esquema-x2.txt`,
+`h3-ci-pasos.txt`, `h3-merge-tree.txt`.
+
+```text
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21R19MoraPorOtrosCaminos*'      (antes del cambio)
+CU21R19MoraPorOtrosCaminosTest > R19-07 · … reembolso CU-19 … FAILED   expected: 1  but was: 0
+… (reversa, parcial, compensación, dos parciales: igual)
+8 tests completed, 5 failed
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*' --tests '*P16*' --tests '*CU14*' …   (después)
+BUILD SUCCESSFUL in 45s
+integrationTest tests=100 fallos=0 skipped=0
+$ ./gradlew --continue --rerun-tasks :servicios:{aportes,garantia}:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido,check}
+BUILD SUCCESSFUL in 2m 34s
+aportes test 95 · webTest 121 · integrationTest 257 · testBarrido 4 · garantia test 54 · webTest 55 · integrationTest 114 · testBarrido 2 — 0 fallos, 0 skipped
+$ bash …/ci_pasos.sh   →  15 × exit=0   FALLOS: ninguno
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD   →  merge-tree exit=0
+```
+Evidencia de dinero de EJEC-19c (regla 91.6): (1) asientos: **ninguno** — solo cambia el estado de la cuota; el movimiento de
+saldo lo hacían ya los casos de uso. (2) Idempotencia: `vencimientoPagoYReversaUnSoloAviso`, `dosParcialesUnSoloAviso`
+(UN aviso tras dos/tres caminos; la unicidad la da la PK de `evento_consumido`). (3) Cuadre: `montoPendiente` del aviso =
+`saldo_pendiente` (columna generada), sin cambios en importes. (4) Reversa: la reversa CU-14 deja `EN_MORA` con 1 aviso; el
+fallo inyectado revierte todo. (5) Redondeo: no aplica (no se calcula ningún importe).
+
 EJEC-19b (en `evidencia/`): `h2-m1-rojo.txt`, `h2-m2-verde.txt`, `h2-r1905-pacto.txt`, `h2-r1902-rojo.txt`,
 `h2-r1902-verde.txt`, `h2-regresion.txt`, `h2-esquema-x2.txt`, `h2-ci-pasos.txt`, `h2-merge-tree.txt`.
 
@@ -180,6 +246,15 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - Riesgo residual: el evento lleva `montoPendiente` (como `aporte_cobrado` lleva `monto`), por Kafka interno.
 
 ## No cubierto
+- EJEC-19c: los caminos se ejercitaron por sus casos de uso con transacción real; los bordes HTTP/Kafka que los disparan
+  (`POST` de cobro y reembolso, consumidores de reversa y compensación) no se re-ejecutaron con este escenario (sí en su
+  regresión `webTest`/`integrationTest`, verdes).
+- EJEC-19c: concurrencia de dos caminos a la vez sobre la misma cuota no se probó con hilos; los caminos toman el candado
+  de la fila antes de escribir y la unicidad del aviso la da la PK, no el orden.
+- EJEC-19c: tras pasar el SQL de las pruebas nuevas a bloques de texto (por `verificar_seguridad.py`) se re-ejecutaron esas
+  dos clases y el barrido (10/10, 4/4), no la regresión completa: el cambio fue solo en esas pruebas.
+- EJEC-19c: `earliest` en el listener se verificó leyendo la anotación; sin broker real. Si el expediente se enciende
+  después de la retención del tópico, lo más viejo se pierde igual (ver Riesgos).
 - EJEC-19b: el `@Scheduled`/ShedLock de `MoraPorVencimientoDiaria` no se disparó por reloj; se probó `MoraPorVencimiento`
   (la misma llamada, contexto de sistema, rol real) y que el bean existe (`ArranqueTest`).
 - EJEC-19b: el expediente automático se probó contra un DOBLE del titular; nunca contra `grupos`. El `@KafkaListener` de
@@ -196,6 +271,15 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - Prueba de caída del dependido (98.8.4) y traza con `correlationId` cruzando servicios: no aplican sin consumidor; no hechas.
 
 ## Desvíos del plan
+- EJEC-19c: H3.S1.M4 (`DevolucionDeUnPago`) no estaba planificada: la regresión falló por el barrido de tamaño
+  (`CU19ReembolsarPago.java 308 lineas (limite 300)`; ya tenía 299). Se agregó al plan y se resolvió separando la pieza
+  repetida, sin cambiar comportamiento.
+- EJEC-19c: `ci_pasos.sh` falló la primera vez en 6b (`verificar_seguridad.py`: SQL concatenado con `+` en las pruebas
+  nuevas, aunque solo literales); se pasaron a bloques de texto y se repitió: 15/15.
+- EJEC-19c: la prueba de rollback (nivel inválido) se escribió con el verde, no antes: necesita el punto único para inyectar
+  el outbox roto. Las aserciones fallan si la marca o la mora sobrevivieran al fallo.
+- EJEC-19c: el checkout principal volvió a tener el `gradlew.bat` fantasma; se trabajó en el worktree `/home/user/ejec19c`
+  (el `git switch -f` fue denegado por el clasificador; no hizo falta).
 - EJEC-19b: la prueba de caracterización de REV-19 (afirmaba el defecto) se reescribió como criterio, con el prefijo
   `R19-01 ·` quitado del nombre porque `verificar_criterios.py` exige que empiece por Dado.
 - EJEC-19b: `BaseDeMoraAlAbrir` carga el feriado del año en `@BeforeEach`: las pruebas que no usaban el armado del grupo
@@ -219,8 +303,15 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 
 ## Riesgos residuales y deuda
 - ~~Mora que vence después de abrir N~~: resuelto por R19-01 (trabajo diario).
-- Mientras el expediente automático esté apagado, `aportes.cuota_en_mora` se publica y nadie lo consume: al encenderlo, sin
-  leer desde el principio del tópico, se pierden las detecciones anteriores (retención del tópico).
+- Mientras el expediente automático esté apagado, `aportes.cuota_en_mora` se publica y nadie lo consume. EJEC-19c: el grupo
+  nuevo arranca en `earliest` (R19-02r), así que al encenderlo lee lo retenido; lo que ya salió de la retención del tópico se
+  pierde igual y exige re-emisión desde `aportes.evento_dominio`.
+- EJEC-19c: cuotas que hoy ya están `EN_MORA` por los cuatro caminos sin aviso (antes de esta corrección) no reciben aviso
+  retroactivo; lo reciben si un movimiento posterior las vuelve a tocar. Una re-emisión por lote es una decisión operativa.
+- EJEC-19c: la marca `aportes.cuota_en_mora.emitido` vive en `evento_consumido`, una tabla de consumo; el uso es el mismo
+  que ya hace CU-14 (`porOriginal`), pero no es su propósito original. Si se purga esa tabla, una cuota podría volver a avisar
+  (garantía igual abre UN expediente por obligación).
+- R19-09 (Baja, deuda): el vencimiento diario sigue en UNA transacción para todos los grupos y sin último éxito visible.
 - `EN_MORA` hace `alDia = false` en `aportes` y `grupos` niega permuta/traspaso/subasta (señalado por REV-19, R19-02): ahora
   ocurre el día siguiente a la gracia y no un periodo tarde. Es la precondición vigente de esos casos de uso, no una sanción.
 - El expediente nace `NOTIFICADO` porque es el único estado de apertura que implementa CU-25 (append-only: `notificado_en`
@@ -231,6 +322,11 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - `dias_mora` de la fila no se actualiza (nadie lo mantiene hoy); el atraso viaja en el evento.
 
 ## Decisiones y ambigüedades (a confirmar con Pablo)
+- **A7 (supuesto, EJEC-19c)**: «una sola vez» se interpretó como **un aviso por cuota en toda su vida**, no uno por cada
+  entrada a la mora (una cuota pagada y revertida no abre un segundo expediente; `garantia` igual tiene uno por obligación).
+- **A8 (supuesto, EJEC-19c)**: un `RECARGO_MORA` vencido no avisa (mismo alcance que el trabajo diario). Confirmar si el
+  recargo impago también debe abrir expediente.
+- R19-08 (DECISION_REQUIRED) y R19-04 (de `grupos`) quedan como estaban (A6 y A4).
 - **A1 (cerrada por EJEC-19b, R19-02)**: el expediente CU-25 se abre solo, porque CU-25 «Actores y disparador» ya define al
   sistema como detector «vencido el plazo de gracia» y P-16 pide «sigue el debido proceso». Abrirlo no sanciona.
 - **A5 (supuesto, EJEC-19b)**: el expediente automático nace `APORTE_IMPAGO`, severidad `LEVE`, `afecto_a_la_entrega=false`,
@@ -244,4 +340,5 @@ Datos de prueba sintéticos; ninguna salida contiene datos de personas.
 - **A4**: grupo `CONFORMADO` sin turnos — `aportes` no lo frena (test `grupoConformadoSinTurnos`); es de `grupos`.
 
 ## Procesos que quedan corriendo
+EJEC-19c: ninguno — contenedor `ejec19c-pg` eliminado, `dockerd` detenido, daemon de Gradle detenido (ver cierre).
 EJEC-19b: ninguno — contenedor `ejec19b-pg` eliminado, `dockerd` detenido, daemon de Gradle detenido (`./gradlew --stop`).
