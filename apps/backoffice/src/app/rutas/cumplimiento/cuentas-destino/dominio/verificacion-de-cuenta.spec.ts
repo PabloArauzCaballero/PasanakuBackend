@@ -14,9 +14,9 @@ import { ataduraDeCuenta, crearVerificarCuenta, problemaDeEntrada, rechazoDeCuen
 
 /**
  * P-25 **contra DOBLE** (regla 65): el contrato es `entregas.yaml` 2.9.1 de EJEC-10 (`verificarCuentaPorOperador`, sin
- * integrar) y el acto `VERIFICAR_CUENTA_DESTINO`, que identidad 1.1.0 integrada todavía no tiene en su enum. El doble es
+ * integrar) y el acto `VERIFICAR_CUENTA_DESTINO` del enum REAL de identidad 1.2.0 (integrada). El doble es
  * `HttpTestingController` respondiendo lo que ese contrato promete. Tres niveles: correcto, límite, inválido. No prueba la
- * integración con entregas ni identidad reales: queda pendiente hasta integrar EJEC-10 y que EJEC-13 agregue el acto.
+ * integración con entregas ni identidad corriendo: queda pendiente hasta integrar EJEC-10.
  */
 const GW = 'http://gw/api/v1'
 const CUENTA = 'C0FFEE00-1111-4222-8333-444455556666'

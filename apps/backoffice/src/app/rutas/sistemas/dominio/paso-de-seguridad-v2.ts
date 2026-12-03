@@ -65,16 +65,13 @@ export const AUDIENCIA_SIN_MONTO = {
 } as const satisfies Partial<Record<`${Acto}`, `${Audiencia}`>>
 
 /**
- * DOBLE DECLARADO (regla 65): actos sin monto que su servicio ya publica pero que `identidad.yaml` 1.1.0 integrado todavía
- * no tiene en el enum. `VERIFICAR_CUENTA_DESTINO` (P-25): `entregas.yaml` 2.8.0–2.9.1 de EJEC-10 (rama
- * `claude/mvp-ejec10-entregas-stepup`, sin integrar), «acto VERIFICAR_CUENTA_DESTINO, recurso = la cuenta, SIN monto ni
- * moneda», ejecutado por entregas. Hasta que EJEC-13 lo agregue, identidad real responde 422 AP-CU04-12 (o 400 por valor
- * fuera del enum): verificado solo contra doble. Se mueve a `AUDIENCIA_SIN_MONTO` cuando el enum lo traiga.
+ * La única excepción cerrada de un servicio de dinero sin monto (identidad 1.2.0, R10-26, P-25):
+ * `VERIFICAR_CUENTA_DESTINO` con `aportaya-entregas`, recurso = la cuenta destino, SIN monto ni moneda.
  */
-const ACTOS_PENDIENTES_DE_IDENTIDAD = {
+const ACTOS_DE_DINERO_SIN_MONTO = {
   VERIFICAR_CUENTA_DESTINO: 'aportaya-entregas',
-} as const satisfies Record<string, `${Audiencia}`>
-const AUDIENCIA_DEL_ACTO_SIN_MONTO = { ...AUDIENCIA_SIN_MONTO, ...ACTOS_PENDIENTES_DE_IDENTIDAD }
+} as const satisfies Partial<Record<`${Acto}`, `${Audiencia}`>>
+const AUDIENCIA_DEL_ACTO_SIN_MONTO = { ...AUDIENCIA_SIN_MONTO, ...ACTOS_DE_DINERO_SIN_MONTO }
 export type ActoSinMonto = keyof typeof AUDIENCIA_DEL_ACTO_SIN_MONTO
 /** Las altas: no hay recurso previo y la evidencia no lo lleva (identidad rechaza uno de más con 422 AP-CU04-12). */
 const ALTAS: readonly ActoSinMonto[] = ['CREAR_ROL', 'CREAR_USUARIO_INTERNO', 'REGISTRAR_CUENTA_DE_SERVICIO']
