@@ -39,3 +39,47 @@
 
 1. Corregir la base del guard (M4) y obtener un run de CI verde **sobre el head nuevo** con `dev` adelantado respecto de `base.sha`; agregar ese caso a la evidencia.
 2. M2: resolver P-A1 (mover las 284 a `*/goldens/` o aceptar la excepción en el kill-test, registrada en el PLAN).
+
+---
+
+## Ronda 2
+
+> **VEREDICTO DEL LOTE (ronda 2): PASS** — 8 PASS · 0 FAIL sobre 8 microtareas.
+
+- Revisor: REV-A3 (sesión de nube independiente, no escribió el código) · Fecha: 2026-12-03
+- Rama revisada: `claude/kong-a-capturas` @ `eb999f7a6` · `origin/dev` `74849bee9` · PR base.sha `da44e755c` (congelado: dev adelantado) · base del lote `f8ed5943f`
+- Evidencia literal: [`evidencia/REV-A3.txt`](../../evidencia/REV-A3.txt) (solo texto, fixtures sintéticos, sin PII)
+
+| ID | Veredicto | Comando | Salida (recortada) | Motivo |
+|---|---|---|---|---|
+| H1.S1.M4 | PASS | arnés propio de 16 casos (`casos.sh`, en la evidencia) sobre repo temporal + guard sobre el repo real + `gh api …/jobs/{144033513503,144048093042}` y sus logs | Local: sin fixture 0 · nueva en evidencia 1 · video con espacio/mayús 1 · golden nueva 0 · preexistente modificada 0 · rename preexistente 1 (desvío declarado, `--no-renames`) · rename a goldens 0 · copia 1 · base inexistente 2 · **dev adelantado (merge commit) 0** · control con base.sha congelado 1 (reproduce el bug de ronda 1) · **dev adelantado + captura del PR 1** · nueva en carpeta P-A1 1 · push real 1 / ceros 1. Repo real: `origin/dev` 0; merge simulado sobre dev 74849bee9 0. CI: run 47042278268 (head 46eaf5515) y **run 47046680901 (head eb999f7a6 = punta de la rama)** paso `Sin capturas nuevas en el repo` **success**, log `merge-base(HEAD, origin/dev) = 74849bee9…` | CA cumplido en CI real con `dev` adelantado respecto de `base.sha`; rojo demostrado con captura propia del PR y en la carpeta exceptuada |
+| H1.S1.M2 | PASS | kill-test literal de `PLAN.md:7` (versión con exclusión P-A1, commit `5287f2773`) + `cmp` de la carpeta excluida contra la clase `golden-en-evidencia` | `0`; sin la exclusión: 284, todas bajo `2026-10-11-alta-atlas-sesion-premium/evidencia/` (59+7+211+7); carpeta excluida = 284 imágenes = inventario `golden-en-evidencia` (IGUALES) | La excepción cubre solo las 284; las 38 `captura` de esa carpeta sí se borraron. El patrón es por carpeta, pero una PNG nueva ahí hace fallar al guard (caso 11), así que no abre una puerta |
+| H1.S1.M1 | PASS | conteo de clases de `binarios.tsv` cruzado con `git ls-files` | 6400 filas; `captura` 5883 ausentes del árbol, demás clases 517 presentes; borrados del PR = 5883, fuera de la clase `captura` = 0 | Sigue en pie |
+| H1.S1.M3 | PASS | `git check-ignore -v --no-index` sobre 6 rutas | `.gitignore:92/93/97/99`; `.txt` y `goldens/x.png` no ignorados | Sigue en pie |
+| H1.S1.M5 | PASS | `git diff --stat origin/dev...HEAD -- '*goldens*' '*AppIcon*' '*mipmap*' '*LaunchImage*' '*web/icons*' '*favicon*' landing/assets` (y vs `f8ed5943f`) | vacío / vacío | Sigue en pie (los tests Flutter locales de ronda 1 no se re-corrieron: entre heads solo cambiaron script de CI y `.md/.txt`) |
+| H1.S1.M6 | PASS | `grep -rn -i png .claude/rules/40* .claude/rules/95* .claude/skills/visual-proof` + grep de la instrucción vieja | solo `SKILL.md:14` y `:63`; vieja → exit 1; `95-frontend.md:86` "Mirar la captura" | Sigue en pie |
+| H1.S2.M1 | PASS | `gh api …/actions/runs/47042278268/artifacts` | `backoffice-capturas-726fa080…  116147099  false` | El artifact existe en un run real del head de la ronda 2 |
+| H1.S2.M2 | PASS | `grep -n -i artifact .claude/rules/40-reporte-obligatorio.md` | `95:- Artifact de capturas: <nombre> — <URL …>` | Sigue en pie |
+
+### Chequeos de rechazo automático (ronda 2)
+
+| Chequeo | Resultado |
+|---|---|
+| Archivos fuera del lote (`git diff --name-status --diff-filter=d f8ed5943f HEAD`) | Ninguno: reglas 40/95, skill `visual-proof`, `ci.yml` (solo guard + upload-artifact), `.gitignore`, `scripts/ci/sin_capturas.sh`, `evidencia/H1.*` y `REV-A2`, `inventario/binarios.tsv`, `sesiones/{entregas,pedidos,veredictos}/A.md`, `lote-A.md` (decisiones del orquestador) |
+| Borrados fuera de la clase `captura` | 0 de 5883 |
+| Binarios de captura agregados (vs `origin/dev`) | 0 |
+| Tests borrados / skip / aserción debilitada | Ningún archivo de test no binario tocado |
+| Secretos / PII en lo agregado | Ninguno |
+| Palabra más fuerte que la evidencia | La entrega ronda 2 coincide con lo re-ejecutado |
+
+### Observaciones (no bloquean)
+
+- El `PLAN.md` **de esta rama** todavía tiene el kill-test sin la exclusión P-A1; la versión con la excepción vive en `origin/pablo/plataforma/kong-capturas-microservicios` (`5287f2773`, no es ancestro de la rama). El PLAN es del orquestador, no del lote: se reconcilia al integrar. Con el kill-test viejo, la salida son exactamente las 284 de P-A1.
+- La rama anterior a ronda 2 tenía el guard en un job que, al fallar, dejaba skipped todo el CI; con el arreglo ese efecto ya no se observa en el head actual.
+
+### No cubierto (ronda 2)
+
+- El guard en evento `push` y `workflow_dispatch` en CI real: solo local (casos 12a/12b).
+- Tests Flutter (goldens) no re-corridos en esta ronda; `App — goldens (Linux)` sigue skipped en CI (mobile=false).
+- Contenido del artifact no descargado (solo listado).
+- H1.S1.M7 y H1.S3 fuera de esta revisión.
