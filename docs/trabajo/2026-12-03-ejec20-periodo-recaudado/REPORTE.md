@@ -1,6 +1,6 @@
 # Reporte — EJEC-20 · aportes publica `aportes.periodo_recaudado`
 
-> **AVANCE: 6 / 11 — 54,5 %.** Regresión y gates (H1.S4) en curso.
+> **AVANCE: 12 / 12 — 100 %.** Microtareas todas HECHO; el hito queda en peldaño `TESTED`+regresión, NO `VERIFIED` (falta E2E cruzado, regla 98.8).
 
 - Fecha: 2026-12-03 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec20-periodo-recaudado` (desde `origin/claude/nice-mayer-29szbv` @ 85c3d8e1f)
 - Peldaño: emisión `TESTED` (dirigidos + contrato productor/consumidor contra PostgreSQL real); `VERIFIED` no: el relevo a Kafka y `entregas` vivo no se ejercitaron juntos.
@@ -14,17 +14,32 @@
 | H1.S2.M2 | Prueba de contrato PRODUCTOR contra el mismo JSON del pacto: claves exactas = `campos` = `ejemplo`, tipo, tópico, agregado, clave = periodo, motivo en el enumerado, `ocurridoEn` UTC, sin importes | `./gradlew :servicios:aportes:contractTest` | 3/3 PASS — `evidencia/h1s2m2-contrato-productor.txt` |
 | H1.S2.M3 | Mitad consumidora del pacto sigue verde | `:servicios:entregas:test --tests '*PactosDeLaEntregaAutomaticaTest*'` | 5/5 PASS — `evidencia/h1s2m3-h1s3-entregas.txt` |
 | H1.S3.M1 | Decisión sobre la reversa, con evidencia (ver «Decisiones») | `:servicios:entregas:test --tests '*EntregaAutomaticaTest*'` | 12/12 PASS |
+| H1.S4.M1 | Regresión aportes | `:servicios:aportes:test webTest integrationTest contractTest sagaTest testBarrido` | BUILD SUCCESSFUL — test 95 · webTest 121 · integrationTest 235 · contractTest 3 · testBarrido 4 · sagaTest sin clases; 0 fallas — `evidencia/h1s4m1-regresion-aportes.log` |
+| H1.S4.M2 | Regresión entregas | `:servicios:entregas:test webTest integrationTest contractTest sagaTest testBarrido` | BUILD SUCCESSFUL — test 49 · webTest 65 · integrationTest 77 · testBarrido 2 · contractTest/sagaTest sin clases; 0 fallas — `evidencia/h1s4m2-regresion-entregas.log` |
+| H1.S4.M3 | Esquema ×2 (sin cambio de esquema) | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 sobre base vacía | exit 0 ×2, 0 ERROR; diff de `sql/ docs/entidades/ generar_ddl.py` vacío — `evidencia/h1s4m3-esquema-x2.txt` |
+| H1.S4.M6 | Gates 6b/6d (rojos en la 1ª corrida por mis tests) corregidos | `verificar_seguridad.py`, `verificar_criterios.py` + rerun | exit 0; dirigidos 6/6, contrato 3/3, barrido 4/4 — `evidencia/h1s4m6-rerun-tras-gates.txt` |
+| H1.S4.M4 | `ci_pasos.sh` (jobs boveda+contratos) | `bash evidencia/ci_pasos.sh` | 15× exit=0, `FALLOS: ninguno` — `evidencia/h1s4m4-ci-pasos.txt` |
+| H1.S4.M5 | Sin conflictos con nice-mayer | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | árbol `40662bc6…`, exit 0; nice-mayer es ancestro — `evidencia/h1s4m5-merge-tree.txt` |
 
 ## A medias
-ninguna
+### H1 (hito) — peldaño, no microtarea
+- Qué anda: emisión por outbox en la transacción del pago, una vez por transición, probada contra PostgreSQL real (dirigidos, concurrencia, reversa, contrato productor/consumidor) y regresión verde.
+- Qué no anda / no se probó: el camino vivo relevo→Kafka→`ConsumidorDePeriodoRecaudadoKafka`→saga con los dos servicios levantados; caída de `entregas` con el evento en el tópico; traza con `correlationId` cruzando servicios (regla 98.8, puntos 3–5).
+- Qué falta exactamente: levantar compose con Kafka, `aportes` y `entregas` con `aportaya.entrega-automatica.habilitada=true` y un `MetodoDeDesembolso` (hoy DECISION_REQUIRED), pagar un periodo completo y observar `entregas.estado_saga`; apagar `entregas`, pagar, volver a prender.
+- Dónde quedó: rama `claude/mvp-ejec20-periodo-recaudado`, compila, todo verde.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S4.M1–M5 | TODO | regresión aportes/entregas, esquema ×2, ci_pasos 15/15, merge-tree (en curso) |
+| Motivo `GRACIA_VENCIDA` | TODO (fuera de lote) | lote de vencimiento de gracia/mora (EJEC-19) |
+| E2E cruzado 98.8 | TODO | decisión del método de desembolso (Pablo) para habilitar la entrega automática |
 
 ## Evidencia
 ```text
+$ bash evidencia/ci_pasos.sh   (árbol commiteado @18322e491)
+15 × exit=0 · FALLOS: ninguno
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD
+40662bc60a6efb929863ef1e8cee51f3ab6f9604  exit=0
 $ ./gradlew :servicios:aportes:integrationTest --tests '*CU21PeriodoRecaudadoTest*'
 BUILD SUCCESSFUL in 31s   → TEST-...CU21PeriodoRecaudadoTest.xml tests="6" skipped="0" failures="0" errors="0"
 $ (mutación: sin pg_advisory_xact_lock) mismo comando
@@ -44,6 +59,8 @@ BUILD SUCCESSFUL in 12s   → EntregaAutomaticaTest 12/12 · PactosDeLaEntregaAu
 ## Desvíos del plan
 - H1.S1.M2 se verificó con los dirigidos (que ejercitan CU-21 entero) en vez de `*CU21Test*`; `CU21Test` corre en la regresión H1.S4.M1.
 - Sin cambio de esquema (D-1): no se tocó `generar_ddl.py` ni `sql/`.
+- Se agregó H1.S4.M6: la 1ª corrida de `ci_pasos.sh` dio 13/15 (6b: SQL concatenado con `+` en dos tests nuevos; 6d: pruebas `CU21*` sin criterio en la bóveda). Clase `TEST_BUG`. Se pasaron a text blocks y se agregaron 5 escenarios gherkin a `docs/CasosDeUso/CU-21 Cobrar el aporte del período.md` con el nombre exacto de cada prueba (el de concurrencia usa el prefijo admitido `concurrencia:`). El escenario de la reversa codifica la ambigüedad A-1: si Pablo decide otra cosa, cambia ese criterio y su prueba.
+- Fuera del alcance de código pero tocado: la bóveda de CU-21 (solo criterios nuevos, nada existente cambió).
 
 ## Riesgos residuales
 - Reversa DESPUÉS del fondeo/desembolso: el aviso no la cubre ni un evento compensatorio la cubriría (la plata ya salió). Qué hacer con un aporte revertido de un turno ya entregado es **DECISION_REQUIRED (Pablo)** — el riesgo que dejó EJEC-8 queda acotado a ese caso.
