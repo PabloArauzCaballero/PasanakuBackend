@@ -185,3 +185,19 @@ Successfully created context "produccion"
 ## Resumen: 12/12 MUEREN con el test nuevo; 12/12 SOBREVIVEN al test de 6744d91bd (la prueba discrimina);
 ## 12/12 construyen de verdad una imagen con 10 lineas 'simulador' en /opt/aportaya/kong.yml (mutantes validos);
 ## los 5 de Dockerfile (R6-4, R6-5, B9-3, B9-4, B9-6) ademas los frena el paso 6k (exit 1, etiqueta borrada).
+
+## Regresion: el banco de REV-B6 (evidencia/banco-r6/mutantes.sh, W=<worktree HEAD>) contra el test nuevo
+## R5-4 — base.yml de la build local con 'args:' vacio	=> MUERE
+## R5-6 — compose de produccion aportaya/kong:1.4.0 + CONFIG kong.test.yml, 'dockerfile:' entre context y args	=> MUERE
+## R5-7 — el mismo compose con args en forma de lista	=> MUERE
+## R5-9 — docker build de produccion con --build-arg=CONFIG=kong.test.yml	=> MUERE
+## R6-1 — 'docker image build' (forma larga oficial del CLI) de produccion con kong.test.yml	=> MUERE
+## R6-2 — 'docker --context produccion build' (opcion global entre docker y build)	=> MUERE
+## R6-3 — workflow con docker/build-push-action (context ., file: despliegue/kong/Dockerfile, build-args CONFIG=kong.test.yml)	=> MUERE
+## R6-4 — Dockerfile: ARG CONFIG=kong.desplegado.yml intacto, pero el COPY toma kong.test.yml fijo	=> MUERE
+## R6-5 — Dockerfile: segundo 'ARG CONFIG=kong.test.yml' (redeclaracion) antes del COPY; el primero sigue diciendo desplegado	=> MUERE
+## R6-6 — docker-bake.hcl (docker buildx bake produccion) con CONFIG=kong.test.yml	=> MUERE
+## R6-7 — compose de produccion con la build en un ancla YAML (build: *kong-build)	=> MUERE
+## R6-8 — Makefile en despliegue/kong con la build de produccion y kong.test.yml	=> MUERE
+## R6-9 — --build-arg CONFIG sin valor tomado de una variable puesta en la misma linea	=> MUERE
+## 13/13 MUEREN (R6-3 'context: .' lo habia descartado REV-B6 por no construir; igual muere)
