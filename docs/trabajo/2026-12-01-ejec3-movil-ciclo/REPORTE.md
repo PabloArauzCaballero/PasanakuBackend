@@ -1,10 +1,75 @@
 # Reporte — EJEC-3: la app móvil recorre el ciclo central del MVP
 
-> **AVANCE: 114 / 125 — 91,2 %.** Vuelta 11 (EJEC-3v → relevo EJEC-3u, nube, 2026-12-03): **nice-mayer (66e4043a3, con EJEC-11 y EJEC-12) traída por merge `--no-ff`; los 16 conflictos resueltos con los contratos del dueño**. En la rama: `flutter analyze` sin issues, **`flutter test` completo `+3137 ~1` rc=0**, goldens 6/6, `lint`+`typecheck` 23/23. **Sigue en rojo, solo por EJEC-10 sin integrar:** `test:front` 13/14 (`@aportaya/simulado`) y `ci_pasos.sh` 11/15. Sin cerrar: H7.S1.M5, H12.S4.M1, H13.S5.M1, H14.S1.M6/M7.
+> **AVANCE: 123 / 126 — 97,6 %.** (3 DESCARTADO con motivo; 0 BLOQUEADO; 0 A MEDIAS en microtareas). Vuelta 12 (EJEC-3u, nube, 2026-12-03): **nice-mayer traída dos veces más** — 4e00e352a (EJEC-18, EJEC-19) en 974978efa y 4ffb760c4 (**con EJEC-10**, integración 30) en 12bd683b1 — y **todos los gates en verde con EJEC-10 adentro**: `ci_pasos.sh` **15/15 «FALLOS: ninguno»**, `test:front` **14/14**, `flutter test` completo `+3160 ~1`, goldens 6/6, `lint`+`typecheck` 23/23, `flutter analyze` sin issues, **`git merge-tree` con nice-mayer: 0 CONFLICT**. H7.S1.M5, H12.S4.M1, H13.S5.M1 y H14 cerrados. Fuera: EJEC-20 (nice-mayer la registra «en rojo, NO integrada»).
 
 - Fecha: 2026-12-01/02 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mvp-ejec3-movil-ciclo` (base `dev` @ da44e755)
 - Peldaño por área: app «Cobrar mi turno» `VERIFIED_FUNCTIONAL_ONLY` contra doble + caminos de error reales; M-04 `TESTED`; ciclo real: ingreso y aporte `VERIFIED`, crear grupo/unirse parcialmente por API. Peldaño del trabajo: **`TESTED`** (el más bajo de lo que está en alcance).
 
+
+## Vuelta 12 — EJEC-3u (relevo de 3v), nube (2026-12-03): EJEC-10 adentro y cierre
+
+Rama `claude/mvp-ejec3y-cierre`. Toolchain del contenedor: Flutter 3.44.8 (tag, `/opt/flutter-sdk`, fuera del repo), corepack/yarn 4, clientes con `./gradlew generateOpenApiClients` + `apps/movil/scripts/generar-clientes.sh`, tokens/simulado/diseno-flutter con `yarn workspace … build` (como el paso f0d de la CI). Generados y ruido de builds NO commiteados (`clientes/dart/**`, `packages/simulado/ejemplos/**`, `registro.tsv`, `postman/**`, catálogos, `gradlew.bat`); el ruido de `ci_pasos.sh` quedó en `git stash` «ruido-generadores-ejec3u-r12».
+
+**Coordinación:** otra corrida con el mismo encargo («EJEC-3u», commits 11afea3b9 y 0df4c9f9a) escribió en esta rama en paralelo. Se detectó por un push rechazado (non-fast-forward); NO se forzó: el commit local duplicado quedó en la rama local `respaldo/ejec3u-r12-local` (no empujada) y se siguió sobre el remoto. Su evidencia de la rama sin EJEC-10 está en `evidencia/r11/`.
+
+Secuencia:
+1. `git merge --no-ff origin/claude/nice-mayer-29szbv` → `Already up to date.` (nice-mayer en 66e4043a3). EJEC-10 sin integrar (`merge-base --is-ancestor` stepup→nice-mayer = NO).
+2. Sobre la rama sin EJEC-10: `flutter test` `+3137 ~1`, goldens 6/6, lint+typecheck 23/23; `test:front` 13/14 y `ci_pasos` 11/15, **los 4 FALLOS ya solo de entregas** (los de grupos se fueron con nice-mayer) (evidencia/r12/ci_pasos-rama-sin-ejec10.txt, test-front-rama-sin-ejec10.txt).
+3. A los ~60 min sin EJEC-10: **merge LOCAL de prueba** ba4d62208 = 0df4c9f9a + stepup 41b38f551, **no empujado**: `ci_pasos` 15/15, `test:front` 14/14, lint+typecheck 23/23, goldens 6/6, `flutter test` `+3137 ~1` (la 1.ª corrida dio `-55` por `loading`: ENVIRONMENT, build_runner corrido solo en entregas tras regenerar todos los clientes; reproducido — faltaba `nucleo-financiero/…/destino_de_retiro.g.dart` — y resuelto con `generar-clientes.sh` completo) (evidencia/r12/*-prueba-ejec10.txt).
+4. nice-mayer avanzó a 4e00e352a (EJEC-18, EJEC-19): merge 974978efa. Conflicto único en `pantalla_aportar.dart`, solo imports (queda `panel_de_pago_simulado` de EJEC-18; `haptica` ya estaba; `tarjeta_del_monto_del_periodo` no se usa desde UX-M-02). `pago_simulado_capturas_test.dart` (EJEC-18) pasaba `montoDelPeriodo`, que EJEC-3 quitó (UX-M-02): se monta con el doble declarado `ObligacionesSimuladas(EscenarioDeObligaciones.correcto)` — clase `TEST_BUG` de integración, ninguna aserción tocada. Rama: `flutter test` `+3160 ~1`, goldens 6/6, lint+typecheck 23/23.
+5. nice-mayer avanzó a 4ffb760c4 **con EJEC-10** (1dcb1cca3, integración 30): merge 12bd683b1. Conflictos solo en `entregas.yaml` y su cliente dart (de EJEC-10): quedan = nice-mayer (diff 0 líneas contra nice-mayer en contratos).
+6. Gates finales en 12bd683b1, en serie, con todo regenerado (evidencia/r12/final/).
+
+### Completado (vuelta 12)
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H14.S2.M1 | Re-merge de nice-mayer | `git merge --no-ff origin/claude/nice-mayer-29szbv` | `Already up to date.` |
+| H14.S2.M2 | Gates sobre merge local de prueba con EJEC-10 (no empujado) | ver paso 3 | 15/15, 14/14, 23/23, 6/6, `+3137 ~1` ([r12/](evidencia/r12/)) |
+| H14.S2.M5 | Merges de nice-mayer 4e00e352a y 4ffb760c4 | `git merge --no-ff` | 974978efa, 12bd683b1; 0 marcadores |
+| H14.S1.M6 | `test:front` completo con EJEC-10 | `yarn turbo run test:front --concurrency=1 --continue --force` | `Tasks: 14 successful, 14 total` ([final/test-front.txt](evidencia/r12/final/test-front.txt)) |
+| H14.S1.M7 · H7.S1.M5 · H12.S4.M1 | `ci_pasos.sh` | `bash docs/trabajo/2026-12-02-pre-pr/evidencia/ci_pasos.sh` | 15/15 `FALLOS: ninguno` ([final/ci_pasos.txt](evidencia/r12/final/ci_pasos.txt)) |
+| H13.S5.M1 · H14.S2.M3 | Merge-tree limpio | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | rc=0, 0 CONFLICT ([final/merge-tree.txt](evidencia/r12/final/merge-tree.txt)) |
+| H14.S2.M4 | Commit `LISTO-INTEG:` | `git push origin claude/mvp-ejec3y-cierre` | sin force (SHA en el mensaje de cierre) |
+
+### A medias (vuelta 12)
+Ninguna.
+
+### Pendiente (vuelta 12)
+Ninguna microtarea. Fuera de alcance: EJEC-20 no está en nice-mayer (4ffb760c4 «integración 31 (EJEC-20) en rojo, NO integrada»); cuando entre, la rama deberá traer nice-mayer otra vez.
+
+### Evidencia (vuelta 12, rama @ 12bd683b1 con EJEC-10)
+```text
+$ cd apps/movil && flutter analyze
+No issues found!                                   rc=0
+$ cd apps/movil && flutter test
+11:25 +3160 ~1: All tests passed!                 rc=0
+$ yarn turbo run test:goldens --concurrency=1 --continue
+@aportaya/diseno-flutter:test:goldens: 00:06 +20: All tests passed!
+@aportaya/movil:test:goldens: 01:13 +274: All tests passed!
+ Tasks:    6 successful, 6 total                   rc=0
+$ yarn turbo run lint typecheck --concurrency=1 --continue
+ Tasks:    23 successful, 23 total                 rc=0
+$ yarn turbo run test:front --concurrency=1 --continue --force
+@aportaya/simulado:test:front:  Test Files  6 passed (6)
+@aportaya/movil:test:front: 03:58 +1114: All tests passed!
+@aportaya/backoffice:test:front:  Test Files  214 passed (214)
+ Tasks:    14 successful, 14 total                 rc=0
+$ bash docs/trabajo/2026-12-02-pre-pr/evidencia/ci_pasos.sh
+exit=0 ×15
+FALLOS: ninguno
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD
+6ef89734e4483de7113055d727320ba8b49a4f55          rc=0  CONFLICT: 0
+```
+
+### No cubierto (vuelta 12)
+- El único skip de la suite es el preexistente «requiere backend identidad local y JWT sintético vencido».
+- Sin stack real levantado en esta vuelta y sin recorrido en navegador/dispositivo: los cambios de la vuelta son de merge (imports y el montaje de un test de capturas), sin cambio de pantalla propio; las capturas del panel de EJEC-18 se regeneran en su carpeta sin cambio de archivo. Peldaño de la vuelta: `TESTED` (suites dirigidas y completas en verde), no `VERIFIED` contra servicios reales.
+- EJEC-20 sin integrar en nice-mayer: no se probó contra ella.
+
+### Desvíos / decisiones (vuelta 12)
+- Corrida paralela con el mismo encargo sobre la misma rama (ver «Coordinación»): sin force; duplicado en `respaldo/ejec3u-r12-local` (local). Conviene que la orquestadora confirme que no queden dos tareas programadas iguales.
+- Criterio de conflictos: contratos y clientes de entregas = nice-mayer (dueño EJEC-10); app = EJEC-3 + lo que trae nice-mayer.
+- El merge local de prueba se hizo a los ~60 min (antes de los 90 que fija el encargo) para tener evidencia temprana; luego EJEC-10 entró de verdad y los gates finales se corrieron sobre la rama real.
 
 ## Vuelta 11 — EJEC-3v / relevo EJEC-3u, nube (2026-12-03): nice-mayer adentro, gates de la app
 
