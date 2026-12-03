@@ -192,6 +192,13 @@ reemplaza_parcialmente: "ADR-050 (el mecanismo; la decisión de cortar por tasa 
 - Riesgo: `X-Request-Id` del cliente se propaga; `Traza.normalizar` lo deja pasar si no es UUID y
   hay casos de uso que hacen `UUID.fromString`. Pedido a `comun-web` en `sesiones/pedidos/B.md`.
 
+- Riesgo: una réplica que vuelve tras un `docker stop` tarda ~60 s en recibir tráfico (medido en
+  H3.S3.M4: JVM ~12 s + re-intento de DNS del balanceador, `REQUERY_INTERVAL = 30` fijo en
+  `kong/runloop/balancer/balancers.lua:27`, no configurable). Sacarla es inmediato (H3.S3.M3).
+- El error log de NGINX/Kong incluye la IP del cliente en cada línea de error (formato fijo de
+  NGINX, no del `log_format`). Es la IP de Traefik o del puente Docker, no un dato de la persona,
+  pero se anota por la regla 90.2.1.
+
 ## Alternativas descartadas
 
 - **Mantener Spring Cloud Gateway y agregar Spring Cloud LoadBalancer**: no hay discovery
