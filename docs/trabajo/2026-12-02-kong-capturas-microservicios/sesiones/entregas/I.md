@@ -71,10 +71,21 @@ solo el salto de red y el apagado del proceso.
 - `CU40EvaluarLimites` de cumplimiento **no tiene ruta ni consumidor en producción** (el CU-40 real es el de
   nucleo-financiero). Se migró igual; si sobra es una decisión de producto, no de este lote.
 
+## CI paso 6h (`generar_compose.py --coolify`) — autorizado por el orquestador
+- Cambio: `scripts/generar_compose.py` declara las nueve `{CUMPLIMIENTO,ERP,PUBLICIDAD}_SERVICIO_{TELEFONO,CLAVE,TOTP_SEMILLA}`
+  junto a `GARANTIA_SERVICIO_*`: `""` en la tabla local y `${X:-}` en la de Coolify (secreto inyectado, sin valor
+  literal). `docker-compose.coolify.yml` regenerado con el generador (+15 líneas: las nueve variables y las `URL_*`
+  que el generador deriva de los `application.yml`); `despliegue/compose/servicios.yml` y `despliegue/coolify/` sin diff.
+- Antes `exit=1` (las nueve sin declarar); después generador `exit=0`, `verificar_limites_compose.py` `exit=0`,
+  `docker compose -f docker-compose.coolify.yml config -q` `exit=0`. Salida: `evidencia/H4.S5.compose-6h.txt`.
+- Diff aditivo y mínimo: el lote B y EJEC-10 tocan el mismo archivo; se concilia en el rebase posterior a la tanda 2.
+- Resultado de la CI del PR #575: ver comentario «EJECUTOR: listo para revisión» en el PR.
+
 ## No cubierto
 - Apagar el **proceso real** de nucleo-financiero / organizador (98.8.4): se apagó un servidor HTTP real que habla el
   contrato. Pendiente con el stack (perfil dinero) cuando existan las cuentas de servicio.
-- Cuentas y roles `SERVICIO_CUMPLIMIENTO`, `SERVICIO_ERP`, `SERVICIO_PUBLICIDAD` y variables del compose (P-I-2/3/4/7):
+- Cuentas y roles `SERVICIO_CUMPLIMIENTO`, `SERVICIO_ERP`, `SERVICIO_PUBLICIDAD` (P-I-2/4/7); las variables del compose
+  (P-I-3) ya están declaradas (ver «CI paso 6h») pero sin valor cargado en Coolify:
   sin ellas, en un entorno real las tres funciones **deniegan** (falla cerrado), no autorizan.
 - FK `fk_anunciante_organizador_id` en bases ya provistas (P-I-5) y trigger R-PUB-05 que cruza a organizador en la base (P-I-6).
 - Prueba de contrato consumer-driven en CI (98.1.4): los JSON de productor y consumidor son los mismos a mano, no un pacto.
