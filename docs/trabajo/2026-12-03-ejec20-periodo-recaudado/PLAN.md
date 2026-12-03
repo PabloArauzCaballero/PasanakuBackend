@@ -27,25 +27,25 @@
 ## H1 — aportes publica periodo_recaudado
 **CA:** Dado un periodo con N cuotas periódicas, cuando se acredita la última, entonces hay exactamente 1 evento `aportes.periodo_recaudado` (motivo COMPLETO) con el payload del pacto, en la misma transacción; con cuotas faltantes, 0; ante webhook duplicado o acreditaciones concurrentes, 1.
 **DoD:** dirigidos PASS · contractTest aportes y pacto consumidor entregas PASS · regresión aportes/entregas (test, webTest, integrationTest, contractTest, sagaTest) · testBarrido · esquema ×2 · `ci_pasos.sh` 15/15 · `git merge-tree` limpio.
-**Estado:** TODO
+**Estado:** EN CURSO — falta H1.S4 (regresión y gates)
 
 ### H1.S1 — Emisión por outbox
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | `AvisoDePeriodoRecaudado` (aplicación): candado por periodo + faltante antes/después + `outbox.emitir` con payload del pacto | compila | `./gradlew :servicios:aportes:compileJava` exit 0 | HECHO (evidencia/h1s1-compila.txt) |
-| H1.S1.M2 | Enganche en `CU21CobrarAporte.acreditar` (solo APORTE_PERIODICO) | compila y CU21Test sigue verde | `:servicios:aportes:integrationTest --tests '*CU21Test*'` PASS | TODO |
+| H1.S1.M2 | Enganche en `CU21CobrarAporte.acreditar` (solo APORTE_PERIODICO) | compila y CU21Test sigue verde | `:servicios:aportes:integrationTest --tests '*CU21Test*'` PASS | HECHO (h1s2m1-dirigidos.txt: CU-21 ejercitado en los 6 casos) |
 
 ### H1.S2 — Pruebas dirigidas
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `CU21PeriodoRecaudadoTest`: completo→1, incompleto→0, último pago duplicado→1, dos últimas concurrentes→1, reversa→ no retracta y re-pago→2º aviso, recargo no emite | 6 casos PASS | `integrationTest --tests '*CU21PeriodoRecaudadoTest*'` | TODO |
-| H1.S2.M2 | `PeriodoRecaudadoContratoTest` (productor): payload exacto = campos del pacto, sin importes, tipo/tema/agregado/cabeceras | PASS | `:servicios:aportes:contractTest` | TODO |
-| H1.S2.M3 | Consumidor: `PactosDeLaEntregaAutomaticaTest` lee el payload real del productor | PASS | `:servicios:entregas:test --tests '*PactosDeLaEntregaAutomatica*'` | TODO |
+| H1.S2.M1 | `CU21PeriodoRecaudadoTest`: completo→1, incompleto→0, último pago duplicado→1, dos últimas concurrentes→1, reversa→ no retracta y re-pago→2º aviso, recargo no emite | 6 casos PASS | `integrationTest --tests '*CU21PeriodoRecaudadoTest*'` | HECHO (h1s2m1-dirigidos.txt 6/6; h1s2m1-mutacion-sin-candado.txt) |
+| H1.S2.M2 | `PeriodoRecaudadoContratoTest` (productor): payload exacto = campos del pacto, sin importes, tipo/tema/agregado/cabeceras | PASS | `:servicios:aportes:contractTest` | HECHO (h1s2m2-contrato-productor.txt 3/3) |
+| H1.S2.M3 | Consumidor: `PactosDeLaEntregaAutomaticaTest` lee el payload real del productor | PASS | `:servicios:entregas:test --tests '*PactosDeLaEntregaAutomatica*'` | HECHO (h1s2m3-h1s3-entregas.txt 5/5) |
 
 ### H1.S3 — Reversa
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Decisión con evidencia: re-verificación contra el dueño (98.4.2) vs evento compensatorio | test de entregas que muestra fondeo con faltante = CON_PENDIENTE citado y corrido | `:servicios:entregas:test --tests '*EntregaAutomaticaTest*'` PASS + nota en REPORTE | TODO |
+| H1.S3.M1 | Decisión con evidencia: re-verificación contra el dueño (98.4.2) vs evento compensatorio | test de entregas que muestra fondeo con faltante = CON_PENDIENTE citado y corrido | `:servicios:entregas:test --tests '*EntregaAutomaticaTest*'` PASS + nota en REPORTE | HECHO (h1s2m3-h1s3-entregas.txt 12/12 + decision en REPORTE) |
 
 ### H1.S4 — Regresión y gates
 | ID | Microtarea | CA | DoD | Estado |
