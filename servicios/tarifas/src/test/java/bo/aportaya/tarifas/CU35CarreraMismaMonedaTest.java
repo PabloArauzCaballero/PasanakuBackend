@@ -1,7 +1,6 @@
 package bo.aportaya.tarifas;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -33,8 +32,8 @@ import org.junit.jupiter.api.Test;
  * <p>R7-33: dos cierres concurrentes del mismo (mes, moneda) leían los dos «no existe» y el segundo moría en el
  * índice único con un 409 AP-BD-01 que el contrato no declara. Ahora el segundo recibe la liquidación del primero,
  * como un reintento (AP-CU35-04). La carrera se fuerza con una barrera en la lectura (ataque de REV-7,
- * {@code CU35Rev7SextaTest}). R7-34: el agregado del descuadre distingue la moneda. R7-32: la base rechaza un cargo
- * cobrado en otra moneda que la de su devengo (R-TAR-20).
+ * {@code CU35Rev7SextaTest}). R7-34: el agregado del descuadre distingue la moneda. R7-32 (la base rechaza un cargo en
+ * otra moneda que la de su devengo) está en {@code CU31CargoEnOtraMonedaTest}, junto a su regla R-TAR-20.
  *
  * <p>Periodos propios ({@code 2241-nn}): los devengos son append-only y no se limpian entre pruebas. Datos sintéticos.
  */
@@ -120,7 +119,7 @@ class CU35CarreraMismaMonedaTest extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "R7-33 · Dado un mes en BOB · Cuando dos cierres de (mes, BOB) leen «no existe» a la vez · Entonces una fila, un evento, y el segundo recibe la misma liquidación con yaExistia, sin error")
+            "concurrencia · R7-33 · Dado un mes en BOB · Cuando dos cierres de (mes, BOB) leen «no existe» a la vez · Entonces una fila, un evento, y el segundo recibe la misma liquidación con yaExistia, sin error")
     void mismaMonedaEnCarrera() throws Exception {
         String periodo = "2241-01";
         devengo(periodo, "BOB");
@@ -142,7 +141,7 @@ class CU35CarreraMismaMonedaTest extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "R7-33 límite · Dado un mes con BOB y USD · Cuando se cierran las dos monedas a la vez · Entonces dos liquidaciones distintas, ninguna adopta la otra")
+            "concurrencia · R7-33 límite · Dado un mes con BOB y USD · Cuando se cierran las dos monedas a la vez · Entonces dos liquidaciones distintas, ninguna adopta la otra")
     void dosMonedasEnCarrera() throws Exception {
         String periodo = "2241-02";
         devengo(periodo, "BOB");
@@ -161,7 +160,7 @@ class CU35CarreraMismaMonedaTest extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "R7-33 inválido · Dado un mes ya cerrado sin movimientos (moneda NULL) · Cuando se cierra en BOB · Entonces se devuelve el mes cerrado, sin otra fila")
+            "reintento · R7-33 inválido · Dado un mes ya cerrado sin movimientos (moneda NULL) · Cuando se cierra en BOB · Entonces se devuelve el mes cerrado, sin otra fila")
     void mesVacioCubreLaMoneda() {
         String periodo = "2241-03";
         ContextoSesion ctx = contextoDe(fixtura.usuario());
@@ -179,7 +178,7 @@ class CU35CarreraMismaMonedaTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo")
+    @DisplayName("cuadre · R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo")
     void agregadoDelDescuadrePorMoneda() {
         UUID bob = CU35CerrarLiquidacion.agregadoDelDescuadre("2241-04", "BOB");
         UUID usd = CU35CerrarLiquidacion.agregadoDelDescuadre("2241-04", "USD");
@@ -189,54 +188,5 @@ class CU35CarreraMismaMonedaTest extends BaseDeTarifas {
         assertThat(bob).isNotEqualTo(sinMoneda);
         assertThat(sinMoneda).isEqualTo(UUID.nameUUIDFromBytes("2241-04".getBytes(StandardCharsets.UTF_8)));
         assertThat(CU35CerrarLiquidacion.agregadoDelDescuadre("2241-04", "BOB")).isEqualTo(bob);
-    }
-
-    @Test
-    @DisplayName(
-            "R7-32 · Dado un devengo en BOB · Cuando se escribe un cargo cobrado en USD sobre él · Entonces la base lo rechaza (R-TAR-20); en BOB entra")
-    void cargoEnOtraMonedaQueSuDevengo() {
-        String periodo = "2241-05";
-        UUID modelo = devengo("2241-09", "BOB");
-        UUID d = UUID.randomUUID();
-        // Un devengo BOB del periodo sin cargo propio (copia del modelo con otra clave), para colgarle cargos.
-        dslFixtura.execute(
-                """
-                INSERT INTO tarifas.devengo_comision
-                    (id, concepto_tarifa_id, tarifario_id, usuario_obligado_id, referencia_tipo, referencia_id,
-                     monto_base, monto_comision, monto_descuento, monto_impuesto, monto_total, moneda, estado,
-                     fecha_devengo, periodo_contable, clave_idempotencia)
-                SELECT ?, concepto_tarifa_id, tarifario_id, usuario_obligado_id, referencia_tipo, gen_random_uuid(),
-                       monto_base, monto_comision, monto_descuento, monto_impuesto, monto_total, 'BOB', estado,
-                       fecha_devengo, ?, ?
-                  FROM tarifas.devengo_comision WHERE id = ?
-                """,
-                d,
-                periodo,
-                "r7-32-" + d,
-                modelo);
-        String cargo =
-                """
-                INSERT INTO tarifas.cargo_comision
-                    (id, devengo_id, forma_cobro, monto_cobrado, moneda, estado, intentos, cobrado_en)
-                VALUES (gen_random_uuid(), '%s', 'DEDUCCION_DE_ENTREGA', 7.00, '%s', '%s', 1, now())
-                """;
-
-        // Inválido: cobrado en USD sobre un devengo BOB.
-        assertThat(rechazaLaBase(cargo.formatted(d, "USD", "COBRADO"))).contains("R-TAR-20");
-        // Correcto: en la moneda del devengo entra.
-        dslFixtura.execute(cargo.formatted(d, "BOB", "COBRADO"));
-        // Límite: cambiarle la moneda después tampoco.
-        assertThat(rechazaLaBase("UPDATE tarifas.cargo_comision SET moneda = 'USD' WHERE devengo_id = '" + d + "'"))
-                .contains("R-TAR-20");
-
-        // El cobro queda en la liquidación de su moneda y el mes no tiene USD: nada queda afuera de las dos.
-        ContextoSesion ctx = contextoDe(fixtura.usuario());
-        var bob = transaccion.execute(
-                t -> liquidacionCU.cerrar(new EntradaLiquidacion(periodo, 0, 0, new BigDecimal("7.00"), "BOB"), ctx));
-        assertThat(bob.totalCobrado()).isEqualByComparingTo("7.00");
-        assertThat(bob.consolidado().monedas()).containsExactly("BOB");
-        assertThatThrownBy(() -> transaccion.execute(t -> liquidacionCU.cerrar(
-                        new EntradaLiquidacion(periodo, 0, 0, new BigDecimal("0.00"), "USD"), ctx)))
-                .hasMessageContaining("no esta entre las del mes");
     }
 }

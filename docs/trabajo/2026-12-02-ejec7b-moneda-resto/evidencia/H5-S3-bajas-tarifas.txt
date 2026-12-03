@@ -55,3 +55,14 @@ $ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35CarreraMismaMonedaT
 exit=1
 bo.aportaya.tarifas.CU35CarreraMismaMonedaTest tests 5 failures 1 errors 0
   FAIL R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo -> java.lang.AssertionError:  Expecting actual:   08da5698-1faf-3484-83f7-a1821611fdfd not to be equal to:   08da5698-1faf-3484-83f7-a1821611fdfd
+
+== Tras mover R7-32 a CU31CargoEnOtraMonedaTest y prefijar los nombres (verificar_criterios), sin cambio de codigo de produccion
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35CarreraMismaMonedaTest*' --tests '*CU31CargoEnOtraMonedaTest*'
+exit=0
+bo.aportaya.tarifas.CU31CargoEnOtraMonedaTest tests 1 failures 0 errors 0 skipped 0
+  PASS rechaza · R7-32 · R-TAR-20 · Dado un devengo en BOB · Cuando se escribe un cargo cobrado en USD sobre él · Entonces la b 
+bo.aportaya.tarifas.CU35CarreraMismaMonedaTest tests 4 failures 0 errors 0 skipped 0
+  PASS concurrencia · R7-33 límite · Dado un mes con BOB y USD · Cuando se cierran las dos monedas a la vez · Entonces dos liqu 
+  PASS cuadre · R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo 
+  PASS reintento · R7-33 inválido · Dado un mes ya cerrado sin movimientos (moneda NULL) · Cuando se cierra en BOB · Entonces s 
+  PASS concurrencia · R7-33 · Dado un mes en BOB · Cuando dos cierres de (mes, BOB) leen «no existe» a la vez · Entonces una fi 
