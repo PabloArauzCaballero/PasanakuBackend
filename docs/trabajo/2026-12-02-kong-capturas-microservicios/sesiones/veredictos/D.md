@@ -77,7 +77,7 @@
 | ID | Veredicto | Comando | Salida (recortada) | Motivo |
 |---|---|---|---|---|
 | H5.S2.M1 | **PASS** | `up -d --wait` del stack (base de B + observabilidad de D) | `exit=0`: gateway, tempo, loki, grafana, prometheus, kafka, postgres, pgbouncer y redis Healthy/Up | Desde `6c1c2737` solo cambió el comentario de `datasources.yml` (`git diff --stat 6c1c2737 HEAD -- despliegue/`). |
-| H5.S2.M3 | **PASS** (contra doble) | Grep de los 5 patrones del Collector sobre todo Loki de la sesión (1 h) | 7494 líneas (identidad 4, Kong y otros 7484, prueba 6): email, teléfono, cuenta, documento y QR → **0**; valores sintéticos del revisor → **0** | La config de redacción no cambió. Ahora además hay logs reales de identidad y de Kong, y siguen sin PII. |
+| H5.S2.M3 | **PASS** (contra doble) | Grep de los 5 patrones del Collector sobre todo Loki de la sesión (1 h) | 7494 líneas (identidad 4, `unknown_service` 7484 —Kong, infraestructura—, prueba 6): email, teléfono, cuenta, documento y QR → **0**; valores sintéticos del revisor → **0** | La config de redacción no cambió. Ahora además hay logs reales de identidad y de Kong, y siguen sin PII. |
 | H5.S3.M2 | **PASS** | `verificar_boveda.py` → `TODO OK`; el ADR-062 no cambió desde `6c1c2737` | — | Sin cambios. |
 | H5.S3.M3 | **PASS** | Las 7 suites de 401/403 de la entrega (`webTest` de aportes, cumplimiento, identidad y notificaciones + `integrationTest` de aportes) | `exit=0`; 55 tests, 0 fallos, 0 errores, 0 skipped (4+6+11+10+9+6+9) | Lo que se pedía en la ronda 1 era corregir el ADR, y se corrigió; los tests siguen en verde. |
 
