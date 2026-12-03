@@ -214,3 +214,44 @@ BUILD SUCCESSFUL in 4m 40s
 bootJar de servicios ejecutados: 15
 Veredicto M5: PASS (compilación + análisis estático + empaquetado del árbol completo con el catálogo nuevo);
 el DoD literal `build -x test` queda en rojo por la causa preexistente de arriba, demostrada.
+
+## §9 P-B8.M9 — grep de retiro del revisor + compose
+$ docker compose --env-file $D3_DIR/entorno.env -f docker-compose.coolify.yml config -q
+coolify config_q=0
+$ (cd despliegue/compose && docker compose -f base.yml --profile todo config -q)
+base config_q=0
+(el compose del ensayo D3 con su override: config_q=0, §1)
+
+$ git grep -nE 'plataforma/gateway|MODULO=plataforma|aportaya/gateway|spring-cloud-gateway' -- . ':!docs/trabajo' ':!evidencia' | wc -l
+59
+$ … | grep -vE '^(docs/|"?planes/)'
+(vacío: CERO referencias en código, guiones, compose, Dockerfiles, CI, catálogo de versiones, README ni despliegue/)
+Por archivo (uniq -c):
+      1 "planes/01 Fase 0 \302\267 Cimientos del repositorio.md"
+      1 "planes/19 Contrato de carril \302\267 conflicto cero, skills y calidad verificada.md"
+      1 "planes/20 Saneamiento del plan \302\267 huecos de la migraci\303\263n a microservicios.md"
+      5 docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md
+      5 docs/Arquitectura/ADR-059 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md
+      3 docs/auditoria-produccion/PLAN.md
+      1 docs/auditoria-produccion/baseline.md
+      2 docs/auditoria-produccion/carriles/PR5-ci-operacion.md
+     11 docs/auditoria-produccion/evidencia/H2-S2-M1-write-locks.txt
+      5 docs/auditoria-produccion/evidencia/H2-S4-M1-trivy-gateway-table.txt
+      1 docs/auditoria-produccion/evidencia/H3-S1-M4-redis-caido-fail-closed.txt
+      2 docs/auditoria-produccion/evidencia/H3-S2-cors.txt
+      5 docs/auditoria-produccion/evidencia/H5-gitleaks.txt
+      1 docs/auditoria-produccion/limites-de-recursos.md
+     13 docs/auditoria-recursos/01-comparacion-archivos.md
+      2 planes/07 Carriles de trabajo concurrente.md
+Clasificación:
+- HISTÓRICO MARCADO: ADR-050 (5) — callout «Decisión superada el 2026-12-03 … registro histórico» (§7).
+- LA DECISIÓN DEL RETIRO: ADR-059 (5) — contexto y tabla de equivalencias de lo que se reemplaza; describe el
+  sistema anterior por definición.
+- REGISTRO FECHADO DE AUDITORÍA: docs/auditoria-produccion/** (31) y docs/auditoria-recursos/** (13): planes,
+  evidencias y comparaciones de 2026-09/10, salidas literales de corridas pasadas. No se reescribe evidencia
+  (regla 40 §6). No tienen una marca explícita «histórico».
+- NORMATIVO DESACTUALIZADO, SIN MARCAR (5 líneas): planes/01 l.322, planes/07 l.193 y 204, planes/19 l.419,
+  planes/20 l.261. Describen `plataforma/gateway` y el fragmento `rutas/<servicio>.yml` por carril, que con
+  ADR-059 ya no existen. NO están en la lista autorizada de P-B8 → no se tocaron (regla 00 §3) → pedido P-B11.
+Veredicto M9: A MEDIAS — el DoD («vacío o solo histórico marcado») se cumple salvo por las 5 líneas de planes/ y la
+falta de marca explícita en las auditorías; lo destraba P-B11 (decisión del orquestador / Pablo sobre planes/).

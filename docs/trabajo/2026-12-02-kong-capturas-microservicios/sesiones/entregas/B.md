@@ -1,9 +1,9 @@
 # Entregas — Lote B (Kong OSS DB-less con balanceo, H3)
 
-> **AVANCE: 13 / 14 — 92,9 %.** A MEDIAS: H3.S4.M4 (sin acceso al VPS de TEST; comandos exactos en la evidencia). Ningún test en rojo. H3.S4.M5 fuera de esta sesión por plan.
+> **AVANCE: 21 / 23 — 91,3 %.** A MEDIAS: H3.S4.M4 (sin acceso al VPS de TEST) y P-B8.M9 (quedan 5 líneas normativas en `planes/`, fuera de la lista autorizada: pedido P-B11). **`./gradlew build -x test` literal en ROJO** por `:plataforma:comun-web:jacocoTestCoverageVerification`, preexistente y ajeno a P-B8 (reproducido sin el cambio; con los tests pasa). H3.S4.M5 fuera de esta sesión por plan.
 
 - Rama: `claude/kong-b-gateway` desde `origin/pablo/plataforma/kong-capturas-microservicios`
-- Ejecutor: sesión de nube (rol `sesiones/EJECUTOR.md`). Fecha: 2026-12-03. Segunda sesión (EJEC-B2): el orquestador amplió el alcance a P-B1, P-B6, P-B7 y PED-D3, aplicados en esta rama.
+- Ejecutor: sesión de nube (rol `sesiones/EJECUTOR.md`). Fecha: 2026-12-03. Segunda sesión (EJEC-B2): el orquestador amplió el alcance a P-B1, P-B6, P-B7 y PED-D3, aplicados en esta rama. Tercera sesión (EJEC-B3): tras el FAIL del revisor (`veredictos/B.md`), el orquestador autorizó **P-B8 completo**; aplicado en esta rama (tabla P-B8 abajo, evidencia `evidencia/P-B8.txt`).
 - Peldaño del lote: **VERIFIED en local** para S2 y S3 (camino real con identidad y dos réplicas reales de aportes, Kong real, Redis real, `docker stop` real). S4.M1 y S4.M3 VERIFIED en local (compose de TEST real con identidad como doble declarado; árbol Gradle sin el módulo: `compileJava`, `testBarrido` 47/47, `:cyclonedxBom`). TEST sin verificar. No es `REGRESSION_VERIFIED`: no se corrió `./gradlew check` completo ni el workflow de CI.
 - Versión fijada: **Kong Gateway OSS 3.9.1** (`kong:3.9.1`). Fuentes: `evidencia/H3.fuentes-kong-3.9.1.txt`
   (docs.konghq.com no resuelve desde la sesión de nube → se verificó contra el código del tag 3.9.1).
@@ -22,7 +22,7 @@
 | H3.S3.M4 | Recuperación con `docker start` real | HECHO | `/health` → HEALTHY (t+61 s) + 20 requests: 10 a `aportes-2`; 118/118 en 200 mientras volvía | `evidencia/H3.S3.M4.txt` | VERIFIED |
 | H3.S4.M1 | Kong en `compose/base.yml` y `docker-compose.coolify.yml` | HECHO | base: `config -q` 0 + `curl :80/api/v1/version` 200 · coolify: P-B1 aplicado, regenerado (`git diff --exit-code` 0), `config -q` 0, Kong del compose real healthy, 200 / 401 (sin token, vencido, firma alterada), guarda CORS | `evidencia/H3.S4.M1.txt` §C | VERIFIED en local (identidad = doble declarado; TEST sin desplegar) |
 | H3.S4.M2 | Colección de humo contra Kong (generada) | HECHO | `newman run postman/kong/humo-kong.postman_collection.json` → 44 requests, 102 aserciones, 0 fallos (Postman CLI no instalable: newman 6.2.1) | `evidencia/H3.S4.M2.txt` | VERIFIED (local; servicios no levantados → 503 admitido en @Publico) |
-| H3.S4.M3 | Retirar `plataforma/gateway` | HECHO | `./gradlew projects` exit 0 sin el módulo + `./gradlew compileJava` (árbol, jOOQ contra Postgres efímero) exit 0 + `testBarrido` 47/47 + `:cyclonedxBom` 15 SBOM + `humo.sh` contra Kong 0 fallas | `evidencia/H3.S4.M3.txt` (sección EJECUTADO) | VERIFIED en local |
+| H3.S4.M3 | Retirar `plataforma/gateway` (+ referencias residuales: P-B8, EJEC-B3) | HECHO | `./gradlew projects` exit 0 sin el módulo + `./gradlew compileJava` (árbol, jOOQ contra Postgres efímero) exit 0 + `testBarrido` 47/47 + `:cyclonedxBom` 15 SBOM + `humo.sh` contra Kong 0 fallas | `evidencia/H3.S4.M3.txt` (sección EJECUTADO) | VERIFIED en local |
 | H3.S4.M4 | Despliegue en TEST (VPS) | A MEDIAS | sin acceso (sin `~/.ssh`, `:22` rechazado, proxy de la sesión sin salida al host de TEST: re-intentado 2026-12-03T04:56Z); comandos exactos y rollback actualizado en la evidencia | `evidencia/H3.S4.M4.txt` | BLOCKED (acceso) |
 
 H3.S4.M5 (rebase tras #562 y tanda 2) queda fuera de esta sesión por diseño del plan.
@@ -38,7 +38,7 @@ H3.S4.M5 (rebase tras #562 y tanda 2) queda fuera de esta sesión por diseño de
 | P-B8.M6 | `TEST.md:542` sin `aportaya/gateway` | texto con Kong | `git grep` | HECHO | `evidencia/P-B8.txt` §6 |
 | P-B8.M7 | ADR-050 «superado por ADR-059» | estado `superada por ADR-059` con el formato de la bóveda | `python3 scripts/verificar_boveda.py` | HECHO | `evidencia/P-B8.txt` §7 |
 | P-B8.M8 | `despliegue/nginx/aportaya.conf` | borrado si nada lo usa | `git grep -n 'nginx/aportaya.conf'` | HECHO | `evidencia/P-B8.txt` §8 |
-| P-B8.M9 | Grep de retiro del revisor | vacío fuera de texto histórico marcado | `git grep -nE '…'` | TODO | §9 |
+| P-B8.M9 | Grep de retiro del revisor | vacío fuera de texto histórico marcado | `git grep -nE '…'` | A MEDIAS (5 líneas de `planes/` → P-B11) | `evidencia/P-B8.txt` §9 |
 
 ### Pedidos aplicados en la rama por ampliación de alcance (EJEC-B2)
 | Pedido | Qué se hizo | Verificación | Evidencia |
@@ -49,9 +49,15 @@ H3.S4.M5 (rebase tras #562 y tanda 2) queda fuera de esta sesión por diseño de
 | PED-D3 | `opentelemetry` con `service.name=kong` (antes `gateway`) hacia `otel-collector:4318`; test nuevo | 16/16 · span `kong` en Tempo con el Collector/Tempo/Loki de la config del lote D · traceparent del cliente conservado · Collector apagado → 5/5 200 | `evidencia/H3.PED-D3.txt` |
 
 ## Completado
-Las 13 filas en `HECHO` de la tabla, cada una con su salida literal en `evidencia/<ID>.txt`.
+Las 13 filas en `HECHO` de la tabla del lote, cada una con su salida literal en `evidencia/<ID>.txt`, y P-B8.M1 a M8 (EJEC-B3), con su salida en `evidencia/P-B8.txt` §1–§8.
 
 ## A medias
+### P-B8.M9 — grep de retiro del revisor
+- Qué anda: cero referencias ejecutables (código, guiones, compose, Dockerfiles, CI, catálogo, README, `despliegue/`); `config -q` de coolify, base y el ensayo D3 en 0; ADR-050 marcado histórico.
+- Qué no anda: 5 líneas normativas de `planes/` (01 l.322, 07 l.193 y 204, 19 l.419, 20 l.261) siguen describiendo `plataforma/gateway` y `rutas/<servicio>.yml` sin marca de histórico; las auditorías fechadas de `docs/auditoria-*` (44 aciertos) no llevan una marca explícita.
+- Qué falta exactamente: que el orquestador o Pablo decida P-B11 (reescribir esas 5 líneas hacia `scripts/generar_gateway.py` + `despliegue/kong/`, o marcarlas «histórico (ADR-059)») y, si quiere, una nota de «registro histórico» en las auditorías; después, re-correr el grep de §9.
+- Dónde quedó: rama `claude/kong-b-gateway`, sin cambios en `planes/` ni en `docs/auditoria-*`.
+
 ### H3.S4.M4 — Despliegue en TEST
 - Qué anda: nada en TEST desde esta sesión.
 - Qué no anda: sin credencial SSH y el proxy de la sesión rechaza `api.aportaya.161.97.85.216.sslip.io` (403).
@@ -64,12 +70,13 @@ Las 13 filas en `HECHO` de la tabla, cada una con su salida literal en `evidenci
 | H3.S4.M5 | TODO (fuera de esta sesión por plan) | merge de #562 y la tanda 2 del MVP |
 
 ## No cubierto
+- **EJEC-B3 / P-B8**: (1) el ensayo D3 completo con los 15 servicios no se corrió: el build Gradle dentro de Docker falla por PKIX (la CA del proxy de la sesión no está en el JDK de `eclipse-temurin`; ENVIRONMENT, mismo hallazgo de EJEC-B2). Se verificó lo que cambió: `construir_imagenes.sh kong` construye `aportaya/kong:test` de verdad, `arranque_completo.sh` pasa el paso 0 y el chequeo de las imágenes `esquema` y `kong` y se detiene en `aportaya/identidad:test` (exit 11), y el Kong del ensayo arranca con la infra del ensayo (healthy, 200/401). (2) OSV-Scanner y Trivy no se corrieron (bajar el binario fue denegado en la sesión): la quita de la excepción de webflux se respaldó con el grep de los 15 lockfiles; lo corre el job `dependencias` del CI. (3) `./gradlew build -x test` literal queda rojo por jacoco de `comun-web` (preexistente, demostrado en `evidencia/P-B8.txt` §5); el árbol completo pasa con `build -x test -x jacocoTestCoverageVerification`. (4) `despliegue/Dockerfile:48` (`COPY ${MODULO}/${SERVICIO}`) quedó igual: es genérico, nadie pasa ya `MODULO=plataforma`, y no se pudo reconstruir para verificar un cambio.
 - **EJEC-B2 (dobles declarados)**: en H3.S4.M1 y PED-D3 `identidad` fue un **doble** (servidor Python de la sesión con JWKS de clave RSA sintética que responde 200); Kong, Redis, Collector, Tempo y Loki fueron reales. La traza Kong → servicio real instrumentado no se ejercitó (el doble no exporta spans; se verificó que recibe el `traceparent` con el mismo trace id).
 - **Muestreo de TEST (0.1)**: no ejercitado; PED-D3 se midió con `KONG_TRACING_SAMPLING_RATE=1.0` por override de la sesión.
 - **Paso `6k` y CI**: el cuerpo del paso se ejecutó en la sesión; el workflow en GitHub Actions no (lo corre el CI del PR #574).
 - **Gradle**: `projects`, `compileJava`, `testBarrido`, `:cyclonedxBom` y `spotlessCheck` de `comun-pruebas`; no `./gradlew check` ni los tests de los servicios.
 - **`humo.sh` con servicios arriba**: solo la parte del borde (Kong); secciones 1, 2 y 4 dependen de los servicios del ensayo D3.
-- **Retiro del gateway — referencias fuera del alcance autorizado** (no tocadas, pedido P-B8): `despliegue/ensayos/arranque/construir_imagenes.sh` y `arranque_completo.sh` (construyen `gateway` con `MODULO=plataforma`), `README.md` l. 80 (`ConfiguracionCors.java`), `.github/osv-scanner.toml` (la razón de CVE-2026-47892 cita al gateway), `gradle/libs.versions.toml` (`spring-cloud-gateway` y Redis reactivo sin uso).
+- **Retiro del gateway — referencias residuales (EJEC-B2)**: RESUELTO en EJEC-B3 por P-B8 (ver la tabla P-B8 y `evidencia/P-B8.txt`); queda solo lo de P-B8.M9 / P-B11.
 - **Emisión real de tokens**: los tokens de H3.S2.M3/M4/S3 se firmaron con una clave RSA **sintética** cargada en identidad por `JWT_CLAVE_FIRMA` (override de la sesión, no versionado). La validación (Kong + identidad) es real; el login real (`POST /sesiones` con MFA) no se ejercitó porque los códigos de verificación del alta no salen del servicio en local.
 - **Servicios no levantados**: solo identidad y aportes (×2) corrieron. Las routes de los otros 13 servicios se probaron hasta Kong (401 sin token, @Publico enrutadas → 503 sin upstream), no hasta el servicio.
 - **minio** no se pudo bajar (quay.io bloqueado): identidad arrancó igual; nada de archivos se probó.
@@ -82,6 +89,7 @@ Las 13 filas en `HECHO` de la tabla, cada una con su salida literal en `evidenci
 - **Regresión de módulos y CI**: no se corrieron `./gradlew check` ni el workflow de CI.
 
 ## Desvíos del plan
+- EJEC-B3: P-B8 aplicado por autorización del orquestador. Además del pedido literal: (a) `despliegue/ensayos/arranque_completo.sh` exigía `aportaya/gateway:test` y (b) `servicios.override.yml` rompía el compose del ensayo (mem_limit vs deploy) y le ponía `JAVA_TOOL_OPTIONS` a Kong: ambos son parte de «arreglá el ensayo D3». (c) Para marcar ADR-050 con el formato de la bóveda hubo que mover su fila del índice `docs/Arquitectura/_Arquitectura.md` a «Decisiones superadas» (una línea, lo exige `verificar_boveda.py`). (d) Las imágenes base se bajaron de mirror.gcr.io por 429 de Docker Hub y se re-etiquetaron localmente; ningún Dockerfile cambió.
 - EJEC-B2: P-B1, P-B6, P-B7 y PED-D3 se aplicaron en la rama del lote por **ampliación de alcance del orquestador** (archivos `scripts/generar_compose.py`, `docker-compose.coolify.yml`, `.github/workflows/ci.yml`, `build.gradle.kts`, `despliegue/host/reconstruir-si-cambio.sh`, `despliegue/ensayos/arranque/humo.sh`, `plataforma/comun-pruebas/.../SpringSinSuperficieVulnerableBarridoTest.java`).
 - Se retiraron dos tests junto con el módulo: `gatewaySinServlet` (su objeto, `plataforma/gateway`, no existe; justificación en `evidencia/H3.S4.M3.txt`) y `plataforma/gateway/src/test/.../ArranqueRateLimitGatewayTest.java` (probaba el `RequestRateLimiter` de Spring; su equivalente en Kong es `evidencia/H3.S2.M2.txt`).
 - `service.name` del span de Kong pasó de `gateway` a `kong` (contrato de PED-D3): la evidencia previa de H3.S2.M4 mostraba `gateway`.
@@ -93,6 +101,8 @@ Las 13 filas en `HECHO` de la tabla, cada una con su salida literal en `evidenci
 - H3.S3.M3: primera corrida con 1×500 durante el stop; se corrigió `passive.tcp_failures` 3→1 y se repitió todo.
 
 ## Riesgos residuales
+- **k8s (qa/prod)**: `generar_k8s.py` ya emite `aportaya/kong`, pero su plantilla del gateway conserva las sondas de Spring (`/actuator/...`), que Kong no sirve: pedido P-B10. No afecta a TEST (compose).
+- **Ensayo D3**: el override arreglaba memoria solo con `mem_limit`; el compose desplegado también declara `deploy.resources.limits.memory` (ya en `origin/dev`), y compose rechazaba el proyecto. Corregido en esta rama (ancla `x-limite`); quien tenga un ensayo D3 local en otra rama lo va a ver romper igual.
 - **IP del cliente en Tempo**: el span de Kong trae `http.client_ip` y `net.peer.ip`, que `attributes/redaccion` del Collector del lote D no borra (pedido P-B9).
 - **Rollback de TEST**: depende de que `aportaya/gateway:test` siga en el host (ya no se puede construir desde esta rama).
 - **Conflicto con el MVP**: `scripts/generar_compose.py` y `docker-compose.coolify.yml` también los cambia `claude/mvp-ejec10-entregas-stepup`; el cambio de esta rama es solo el bloque `gateway`. Se resuelve en H3.S4.M5 regenerando, nunca a mano.
