@@ -18,3 +18,15 @@
   hacen fallar. `.gitignore` (H1.S1.M3) no afecta archivos ya versionados.
 - **Decisión que necesita** (no la tomo yo): ¿se mueven a `goldens/` o se acepta una excepción en el
   kill-test para `2026-10-11-alta-atlas-sesion-premium/evidencia`? A confirmar con Pablo / orquestador.
+
+## P-A2 — 38 capturas con `goldens` en la ruta (decisión)
+
+- **Qué encontré**: 38 PNG de evidencia que son diffs de goldens fallidas o capturas de goldens, no
+  referencias de test: `docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/**`
+  (36), `docs/trabajo/2026-10-29-rediseno-bancario-al-repo-desplegado/evidencia/goldens-billetera-portada.png` y
+  `docs/trabajo/2026-10-29-rediseno-bancario-tanda-3/evidencia/perfil-goldens.png`. Lista en
+  `inventario/binarios.tsv` (clase `captura-conservada`).
+- **Por qué no las borré**: el kill-test del PLAN y el DoD de H1.S1.M5 (`git diff --stat origin/dev -- '*goldens*'`)
+  protegen todo lo que tenga `goldens` en la ruta, y el lote dice "goldens no se tocan". Ante la duda, se conservan.
+- **Decisión que necesita**: Pablo / orquestador — ¿se borran (1,7 MB) en H1.S1.M7 o quedan? Si se borran, el
+  DoD de M5 tiene que acotar el pathspec a `'*/goldens/*'`.

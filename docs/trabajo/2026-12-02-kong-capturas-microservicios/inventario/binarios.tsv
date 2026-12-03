@@ -70,7 +70,6 @@ captura	10028	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/est
 captura	100299	docs/trabajo/2026-11-30-gu-f4/evidencia/capturas/roles-datos-reales-tablet-dark.png
 captura	100306	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F2/capturas/h9-comercial-cargando-escritorio-dark.png
 captura	100306	docs/trabajo/2026-10-18-catalogo-de-metadata/evidencia/capturas/h9-comercial-cargando-escritorio-dark.png
-captura	10032	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_maskedDiff.png
 captura	10039	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/solicitudes__datos__600__claro.png
 captura	10039	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/solicitudes__peorCaso__600__claro.png
 captura	10043	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/perfil/baja__cargando__412__oscuro.png
@@ -87,7 +86,6 @@ captura	10049	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billeter
 captura	10075	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/mi-puntaje__peorCaso__412__oscuro.png
 captura	10086	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/recargar__error__360__oscuro.png
 captura	100882	docs/trabajo/2026-11-23-continuar-traspaso/evidencia/backoffice-rediseno/visual-caso-tablet-oscuro-inicial.png
-captura	10089	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_masterImage.png
 captura	10089	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/transferir__error__360__claro.png
 captura	10097	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/camara__vacio__360__claro.png
 captura	10097	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/camara__vacio__360__oscuro.png
@@ -2009,13 +2007,11 @@ captura	178756	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidenci
 captura	178758	docs/trabajo/2026-10-02-escaner-identidad-5-caras/evidencia/app-03c-datos-fix.png
 captura	179068	docs/trabajo/2026-10-24-recorrido-real-local/evidencia/recorrido/escritorio-1440/operacion-estado.png
 captura	179068	docs/trabajo/2026-10-24-recorrido-real-local/evidencia/recorrido/escritorio-1440/operacion.png
-captura	179128	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/transicion_ingreso_llega_testImage.png
 captura	17914	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/sorteo-verificar__datos__360__oscuro.png
 captura	17914	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/sorteo-verificar__peorCaso__360__oscuro.png
 captura	17933	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/sorteo-verificar__datos__360__claro.png
 captura	17933	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/sorteo-verificar__peorCaso__360__claro.png
 captura	17973	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/inicio__datos__600__claro.png
-captura	179937	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/transicion_ingreso_llega_masterImage.png
 captura	180097	docs/trabajo/2026-10-02-escaner-identidad-5-caras/evidencia/app-03k-fecha-year.png
 captura	18012	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/sorteo-verificar__vacio__360__oscuro.png
 captura	18047	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/bienvenida__cargando__412__claro.png
@@ -2037,7 +2033,6 @@ captura	18230	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h3/
 captura	18230	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h3/perfil/perfil__peorCaso__412__oscuro.png
 captura	18230	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h3/perfil/perfil__vacio__412__oscuro.png
 captura	182379	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-a/shell-cumplimiento-incidentes-1280-oscuro.png
-captura	182388	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/transicion_ingreso_llega_maskedDiff.png
 captura	18240	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/nuevo__datos__360__oscuro.png
 captura	18240	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/nuevo__peorCaso__360__oscuro.png
 captura	18246	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/perfil/verificacion__datos__360__oscuro.png
@@ -2757,7 +2752,6 @@ captura	27228	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F
 captura	272300	docs/trabajo/2026-10-21-catalogo-de-datos-y-rediseno/evidencia/capturas/antes/_tablero_catalogo_de_datos-1440-dark.png
 captura	27276	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/perfil/perfil__error__412__claro.png
 captura	272922	docs/trabajo/2026-10-16-tableros-por-rol/evidencia/H9-visual/capturas/h9-financiero-datos-tablet-dark.png
-captura	27294	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/transicion_ingreso_llega_isolatedDiff.png
 captura	273218	docs/trabajo/2026-10-21-catalogo-de-datos-y-rediseno/evidencia/capturas/antes/_tablero_catalogo_de_datos-1440-light.png
 captura	27386	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/verificacion-basica__cargando__360__claro.png
 captura	27394	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/verificacion-basica__datos__360__claro.png
@@ -3298,7 +3292,6 @@ captura	359264	docs/trabajo/2026-10-28-verificacion-tabla-ficha-y-menu/evidencia
 captura	35928	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/entrada/portada__cargando__600__claro.png
 captura	359441	docs/trabajo/2026-10-18-backoffice-como-atlas/evidencia/H3/cu130-lista-escritorio-light.png
 captura	35961	docs/trabajo/2026-10-30-escaneo-qr-y-perfil/evidencia/capturas/despues/escanear_oscuro.png
-captura	359847	docs/trabajo/2026-10-29-rediseno-bancario-al-repo-desplegado/evidencia/goldens-billetera-portada.png
 captura	359887	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-e/compras-facturas-375-claro.png
 captura	360782	docs/trabajo/2026-10-24-backoffice-correccion-y-atlas/evidencia/H0-S2/capturas-v3/cu130-ficha-operaciones-directas-movil-dark.png
 captura	361046	docs/trabajo/2026-10-18-catalogo-de-metadata/evidencia/capturas/h9-catalogo-datos-escritorio-light.png
@@ -3539,7 +3532,6 @@ captura	402421	docs/trabajo/2026-10-21-catalogo-de-datos-y-rediseno/evidencia/ca
 captura	40257	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-H17/capturas-app/selector-de-fecha-movil-claro.png
 captura	40268	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h4/billetera/inicio__peorCaso__412__oscuro.png
 captura	40284	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/billetera/recargar__error__360__claro.png
-captura	4029	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_oscuro_isolatedDiff.png
 captura	40299	docs/trabajo/2026-10-21-menu-plegable-y-guardia-sistemas/evidencia/cabecera-390.png
 captura	40342	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/aceptacion-mock/capturas/mock/F5-b-retiro-rechazado-escritorio-light.png
 captura	403437	docs/trabajo/2026-10-17-estado-real/evidencia/capturas/estado-salud-consultando-movil-light.png
@@ -3720,8 +3712,6 @@ captura	43755	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/entrad
 captura	43755	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/entrada/ingreso__peorCaso__600__claro.png
 captura	43755	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/entrada/ingreso__vacio__600__claro.png
 captura	43919	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-d/capturas/servicios-768.png
-captura	4393	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_claro_isolatedDiff.png
-captura	4393	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/escanear_denegado_movil_claro_isolatedDiff.png
 captura	43937	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/grupos/solicitudes__datos__600__oscuro.png
 captura	43937	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/grupos/solicitudes__peorCaso__600__oscuro.png
 captura	44013	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-H17/capturas-s9/m7-despues-movil-texto1.0x-claro.png
@@ -3965,9 +3955,6 @@ captura	51446	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/grupos
 captura	514489	docs/trabajo/2026-10-29-rediseno-marketing/evidencia/grupos-1-claro.png
 captura	51483	docs/trabajo/2026-10-30-pantallas-y-testflight/evidencia/capturas/despues-grupos-permuta__datos.png
 captura	515016	docs/trabajo/2026-10-16-tableros-por-rol/evidencia/H9-visual/hoja-catalogo-lista.png
-captura	5155	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_oscuro_testImage.png
-captura	5159	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_claro_testImage.png
-captura	5159	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/escanear_denegado_movil_claro_testImage.png
 captura	5165	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h4/billetera/recargar__cargando__360__oscuro.png
 captura	517986	docs/trabajo/2026-10-17-acceso-por-correo-y-backoffice/evidencia/H6/antes/ingreso-escritorio-dark.png
 captura	51811	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/grupos/mi-estado__datos__600__oscuro.png
@@ -4349,7 +4336,6 @@ captura	57758	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F
 captura	57767	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/entrega-simulada-corrida/aceptacion-mock/capturas/mock/F2-b-resolver-errores-por-campo-movil-dark.png
 captura	57768	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/despues/organismos__claro.png
 captura	57772	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/grupos/mi-estado__vacio__600__claro.png
-captura	5793	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_oscuro_isolatedDiff.png
 captura	5793	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h4/billetera/transferir__cargando__600__claro.png
 captura	5795	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/solicitudes__cargando__412__oscuro.png
 captura	57999	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-d/capturas/servicios-375.png
@@ -4373,7 +4359,6 @@ captura	58274	docs/trabajo/2026-10-02-escaner-identidad-5-caras/evidencia/h7-bo-
 captura	58298	docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h6-rendimiento.png
 captura	58311	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/aceptacion-mock/capturas/mock/F5-b-retiro-autoaprobacion-rechazada-movil-dark.png
 captura	5832	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h4/billetera/retirar__cargando__600__oscuro.png
-captura	583217	docs/trabajo/2026-10-29-rediseno-bancario-tanda-3/evidencia/perfil-goldens.png
 captura	58396	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/aceptacion-mock/capturas/mock/F5-b-retiro-autoaprobacion-rechazada-movil-light.png
 captura	58408	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/intermedio-h4/organismos__claro.png
 captura	5841	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/transferir__cargando__600__oscuro.png
@@ -4455,7 +4440,6 @@ captura	60127	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F
 captura	60132	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F2/capturas/bo-propuesta-y-formulario-movil-dark.png
 captura	60142	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-H/34-A-grupos-sin-grupo.png
 captura	60164	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/componentes/antes/moleculas__claro.png
-captura	6022	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_claro_isolatedDiff.png
 captura	60252	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F2/capturas/bo-billetera-excede-movil-light.png
 captura	60252	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/capturas-e2e/bo-billetera-excede-movil-light.png
 captura	6029	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/estado__error__412__oscuro.png
@@ -4492,7 +4476,6 @@ captura	61067	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F
 captura	61076	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/movimiento/saldo-oculto/normal-oscuro-000ms.png
 captura	6108	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/sorteo-verificar__cargando__360__claro.png
 captura	61080	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-E3/capturas/mock/F3-b-rechazar-sin-motivo-escritorio-light.png
-captura	6109	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_oscuro_maskedDiff.png
 captura	6111	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/mi-puntaje__cargando__412__oscuro.png
 captura	61147	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/entrega-simulada-corrida/aceptacion-mock/capturas/mock/F3-b-rechazar-sin-motivo-escritorio-light.png
 captura	61186	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/aceptacion-mock/capturas/mock/F3-b-rechazar-sin-motivo-escritorio-light.png
@@ -4553,7 +4536,6 @@ captura	62086	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F
 captura	62104	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-d/capturas/permisos-768.png
 captura	62155	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/entrega-simulada-corrida/aceptacion-mock/capturas/mock/F2-b-expediente-ya-resuelto-escritorio-light.png
 captura	62157	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-H/39-A-invitar-formulario-nuevo.png
-captura	6217	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_oscuro_masterImage.png
 captura	62175	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/aceptacion-mock/capturas/mock/F2-b-expediente-ya-resuelto-escritorio-light.png
 captura	62181	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-E3/capturas/mock/F2-b-resolucion-confirmada-escritorio-dark.png
 captura	62232	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-E3/capturas/mock/F2-b-expediente-ya-resuelto-escritorio-dark.png
@@ -4617,8 +4599,6 @@ captura	6295	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/esta
 captura	6295	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/verificacion-de-sesion__error__600__claro.png
 captura	62950	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F2/capturas/bo-billetera-posiciones-tablet-dark.png
 captura	62950	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/capturas-e2e/bo-billetera-posiciones-tablet-dark.png
-captura	6299	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_claro_masterImage.png
-captura	6299	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/escanear_denegado_movil_claro_masterImage.png
 captura	62991	docs/trabajo/2026-10-30-rojos-de-dev/evidencia/visual/escritorio-light.png
 captura	62993	docs/trabajo/2026-10-30-rojos-de-dev/evidencia/visual/telefono-light.png
 captura	6300	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h3/perfil/verificacion__cargando__360__oscuro.png
@@ -4651,8 +4631,6 @@ captura	63832	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F
 captura	63920	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-H3/04-A-login-lleno.png
 captura	639654	docs/trabajo/2026-10-18-catalogo-de-metadata/evidencia/capturas/cu130-ficha-escritorio-dark.png
 captura	63976	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/grupos/nuevo__vacio__360__claro.png
-captura	6400	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_claro_maskedDiff.png
-captura	6400	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/escanear_denegado_movil_claro_maskedDiff.png
 captura	64004	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/entrega-simulada-corrida/aceptacion-mock/capturas/mock/F5-b-retiro-autoaprobacion-rechazada-escritorio-dark.png
 captura	64062	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-H17/capturas-app/mfa-rechazo-tablet-oscuro.png
 captura	6408	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/nuevo__cargando__600__claro.png
@@ -4756,7 +4734,6 @@ captura	6595	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/mi
 captura	6596	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/mi-estado__cargando__412__oscuro.png
 captura	66008	docs/trabajo/2026-11-23-continuar-traspaso/evidencia/movil-antes/recarga-qr-error-768-claro.png
 captura	66008	docs/trabajo/2026-11-23-continuar-traspaso/evidencia/movil/recarga-qr-error-768-claro.png
-captura	6602	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_oscuro_isolatedDiff.png
 captura	66029	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/movimiento/barra-tira.png
 captura	66077	docs/trabajo/2026-10-18-catalogo-de-metadata/evidencia/capturas/h9-comercial-error-movil-light.png
 captura	6610	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/perfil/verificacion__cargando__412__oscuro.png
@@ -4838,7 +4815,6 @@ captura	67439	docs/trabajo/2026-11-23-continuar-traspaso/evidencia/backoffice-an
 captura	67474	docs/trabajo/2026-11-23-continuar-traspaso/evidencia/backoffice-antes/visual-caso-movil-claro-con-causal.png
 captura	67484	docs/trabajo/2026-10-27-backoffice-rediseno/evidencia/despues-375/operacion__desembolsos.png
 captura	67535	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-d/capturas/roles-768.png
-captura	6754	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_isolatedDiff.png
 captura	67574	evidencia/visual-caso-movil-oscuro-inicial.png
 captura	67637	docs/trabajo/2026-10-30-qr-recarga-dinamico/evidencia/capturas/recarga-qr-error-412-oscuro.png
 captura	67638	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/entrada/tour__cargando__360__oscuro.png
@@ -5388,7 +5364,6 @@ captura	83436	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F
 captura	83436	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/capturas-e2e/web-invitacion-sin-codigo-movil-light.png
 captura	83436	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/entrega-simulada-corrida/aceptacion-mock/capturas/mock/A-invitacion-sin-codigo-movil-light.png
 captura	83436	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F4/entrega-simulada-corrida/aceptacion-mock/capturas/mock/F1-a-recarga-sin-codigo-movil-light.png
-captura	8354	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/pantalla_de_saldo_claro_isolatedDiff.png
 captura	83563	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-b/retiros-375-claro.png
 captura	83632	docs/trabajo/2026-10-16-tableros-por-rol/evidencia/H9-visual/capturas/h9-catalogo-vacio-escritorio-dark.png
 captura	8367	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h3/perfil/verificacion__error__600__oscuro.png
@@ -5471,7 +5446,6 @@ captura	8535	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/pe
 captura	8537	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/identidad-requerida__error__600__oscuro.png
 captura	85384	docs/trabajo/2026-10-15-alta-correo-duplicado/evidencia/capturas/contrato_escritorio_claro_final.png
 captura	85439	docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-s2-m6-android-2026-10-15/h10-s2-m6-actividad-economica-360x640.png
-captura	8544	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/pantalla_de_saldo_claro_testImage.png
 captura	8545	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/subida__cargando__600__oscuro.png
 captura	8545	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/subida__datos__600__oscuro.png
 captura	8545	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/subida__error__600__oscuro.png
@@ -5539,7 +5513,6 @@ captura	8731	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/veri
 captura	87314	docs/trabajo/2026-10-24-recorrido-real-local/evidencia/recorrido/escritorio-1440/configuracion.png
 captura	8732	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/camara__vacio__360__claro.png
 captura	8732	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/camara__vacio__360__oscuro.png
-captura	8741	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_oscuro_testImage.png
 captura	87484	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-H2/04-A-login-error-real-TEST.png
 captura	87807	docs/trabajo/2026-11-26-gu-17-fecha-real/evidencia/capturas-acceso/recuperaciones-datos.movil.light.png
 captura	878985	docs/trabajo/2026-10-18-catalogo-de-metadata/evidencia/capturas/h9-catalogo-ficha-movil-light.png
@@ -5581,7 +5554,6 @@ captura	8904	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera
 captura	8907	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/estado__datos__360__oscuro.png
 captura	8907	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/estado__peorCaso__360__oscuro.png
 captura	8907	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/estado__vacio__360__oscuro.png
-captura	8912	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_claro_testImage.png
 captura	89297	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-d/capturas/despliegues-1280-oscuro.png
 captura	89349	docs/trabajo/2026-10-27-backoffice-rediseno/evidencia/despues-768/sistemas__usuarios-internos.png
 captura	8949	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/contrato__vacio__412__oscuro.png
@@ -5645,7 +5617,6 @@ captura	91691	docs/trabajo/2026-10-21-catalogo-de-datos-y-rediseno/evidencia/cap
 captura	9172	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/contrato__error__360__claro.png
 captura	9172	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/mi-estado__vacio__412__oscuro.png
 captura	91728	docs/trabajo/2026-10-17-acceso-por-correo-y-backoffice/evidencia/H6/antes/ingreso-tablet-light.png
-captura	9173	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_oscuro_testImage.png
 captura	9175	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/subida__cargando__600__claro.png
 captura	9175	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/subida__datos__600__claro.png
 captura	9175	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/subida__error__600__claro.png
@@ -5709,7 +5680,6 @@ captura	9333	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h3/p
 captura	9333	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h3/perfil/contrasena__error__600__oscuro.png
 captura	9333	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h3/perfil/contrasena__peorCaso__600__oscuro.png
 captura	9333	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h3/perfil/contrasena__vacio__600__oscuro.png
-captura	9338	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_testImage.png
 captura	9338	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/recargar__datos__412__oscuro.png
 captura	9338	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/recargar__peorCaso__412__oscuro.png
 captura	9338	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/recargar__vacio__412__oscuro.png
@@ -5727,7 +5697,6 @@ captura	9360	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/esta
 captura	9360	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/estado__peorCaso__412__claro.png
 captura	9360	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/estado__vacio__412__claro.png
 captura	93608	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-b/escaladas-768-claro.png
-captura	9366	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_oscuro_maskedDiff.png
 captura	9367	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h4/billetera/recargar__datos__360__oscuro.png
 captura	9367	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h4/billetera/recargar__peorCaso__360__oscuro.png
 captura	9367	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h4/billetera/recargar__vacio__360__oscuro.png
@@ -5790,7 +5759,6 @@ captura	9505	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/cama
 captura	9520	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/contrato__error__412__claro.png
 captura	95285	docs/trabajo/2026-10-18-backoffice-como-atlas/evidencia/H3/cu130-revision-sin-motivo-movil-dark.png
 captura	95334	docs/trabajo/2026-10-02-escaner-identidad-5-caras/evidencia/h8-14-estado-en-revision.png
-captura	9538	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_oscuro_masterImage.png
 captura	95510	docs/trabajo/2026-11-26-gu-17-edad-y-sin-dato/evidencia/capturas/detalle-sin-dato.movil.dark.png
 captura	9552	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/mi-puntaje__vacio__360__oscuro.png
 captura	9558	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/mi-estado__datos__600__claro.png
@@ -5864,9 +5832,7 @@ captura	9682	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/intermedio-h4/b
 captura	96924	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/grupos/enlace-de-grupo__cargando__360__claro.png
 captura	96992	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-c/casos-decision-error-375.png
 captura	97003	docs/trabajo/2026-10-27-backoffice-rediseno/evidencia/h5/catalogo-columnas-despues-375.png
-captura	9722	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_claro_maskedDiff.png
 captura	97247	docs/trabajo/2026-10-17-acceso-por-correo-y-backoffice/evidencia/H6/antes/contabilidad-escritorio-light.png
-captura	9730	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_oscuro_maskedDiff.png
 captura	97347	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/entrada/tour__cargando__600__oscuro.png
 captura	97347	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/entrada/tour__datos__600__oscuro.png
 captura	97347	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/entrada/tour__error__600__oscuro.png
@@ -5892,7 +5858,6 @@ captura	9759	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/re
 captura	9759	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/retiro__peorCaso__412__claro.png
 captura	9759	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/retiro__vacio__412__claro.png
 captura	97611	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/entrada/portada__cargando__600__oscuro.png
-captura	9764	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_claro_masterImage.png
 captura	9770	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/despues/alta/contrato__error__412__oscuro.png
 captura	9784	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/mi-puntaje__peorCaso__360__claro.png
 captura	97889	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-d/capturas/outbox-1280.png
@@ -5908,12 +5873,10 @@ captura	9814	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/perfil/ve
 captura	98162	docs/trabajo/2026-11-26-gu-f2/evidencia/capturas/cuentas-datos-escritorio-light.png
 captura	98164	docs/trabajo/2026-11-23-continuar-traspaso/evidencia/backoffice-rediseno/visual-caso-movil-claro-con-causal.png
 captura	98179	docs/trabajo/2026-10-26-backoffice-listados-y-navegacion/evidencia/franja-c/alertas-768.png
-captura	9820	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/pantalla_de_saldo_claro_masterImage.png
 captura	9827	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/unirse__datos__360__oscuro.png
 captura	9827	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/unirse__error__360__oscuro.png
 captura	9827	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/unirse__peorCaso__360__oscuro.png
 captura	9827	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/grupos/unirse__vacio__360__oscuro.png
-captura	9835	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_oscuro_masterImage.png
 captura	9839	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/transferir__datos__412__claro.png
 captura	9839	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/transferir__peorCaso__412__claro.png
 captura	9839	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/transferir__vacio__412__claro.png
@@ -5927,7 +5890,6 @@ captura	9857	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera
 captura	9857	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/transferir__vacio__412__oscuro.png
 captura	98619	docs/trabajo/2026-10-02-escaner-identidad-5-caras/evidencia/h8-09-paso7.png
 captura	9862	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/web/antes/08-grupos__412.png
-captura	9865	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/pantalla_de_saldo_claro_maskedDiff.png
 captura	9866	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/billetera/retirar__error__360__oscuro.png
 captura	98690	docs/trabajo/2026-11-23-continuar-traspaso/evidencia/backoffice-rediseno/visual-caso-movil-oscuro-con-causal.png
 captura	9871	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/perfil/verificacion-profunda__cargando__360__claro.png
@@ -5969,6 +5931,44 @@ captura	99902	docs/trabajo/2026-11-30-gu-f4/evidencia/capturas/roles-datos-reale
 captura	99903	docs/trabajo/2026-11-24-gu-e/evidencia/visual-inactividad-aviso-escritorio-claro.png
 captura	99913	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-F2/capturas/h9-catalogo-vacio-movil-light.png
 captura	9999	docs/trabajo/2026-10-21-rediseno-bancario/evidencia/antes/alta/identidad-requerida__vacio__412__claro.png
+captura-conservada	10032	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_maskedDiff.png
+captura-conservada	10089	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_masterImage.png
+captura-conservada	179128	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/transicion_ingreso_llega_testImage.png
+captura-conservada	179937	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/transicion_ingreso_llega_masterImage.png
+captura-conservada	182388	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/transicion_ingreso_llega_maskedDiff.png
+captura-conservada	27294	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/transicion_ingreso_llega_isolatedDiff.png
+captura-conservada	359847	docs/trabajo/2026-10-29-rediseno-bancario-al-repo-desplegado/evidencia/goldens-billetera-portada.png
+captura-conservada	4029	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_oscuro_isolatedDiff.png
+captura-conservada	4393	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_claro_isolatedDiff.png
+captura-conservada	4393	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/escanear_denegado_movil_claro_isolatedDiff.png
+captura-conservada	5155	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_oscuro_testImage.png
+captura-conservada	5159	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_claro_testImage.png
+captura-conservada	5159	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/escanear_denegado_movil_claro_testImage.png
+captura-conservada	5793	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_oscuro_isolatedDiff.png
+captura-conservada	583217	docs/trabajo/2026-10-29-rediseno-bancario-tanda-3/evidencia/perfil-goldens.png
+captura-conservada	6022	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_claro_isolatedDiff.png
+captura-conservada	6109	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_oscuro_maskedDiff.png
+captura-conservada	6217	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_oscuro_masterImage.png
+captura-conservada	6299	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_claro_masterImage.png
+captura-conservada	6299	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/escanear_denegado_movil_claro_masterImage.png
+captura-conservada	6400	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_movil_claro_maskedDiff.png
+captura-conservada	6400	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/escanear_denegado_movil_claro_maskedDiff.png
+captura-conservada	6602	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_oscuro_isolatedDiff.png
+captura-conservada	6754	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_isolatedDiff.png
+captura-conservada	8354	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/pantalla_de_saldo_claro_isolatedDiff.png
+captura-conservada	8544	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/pantalla_de_saldo_claro_testImage.png
+captura-conservada	8741	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_oscuro_testImage.png
+captura-conservada	8912	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_claro_testImage.png
+captura-conservada	9173	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_oscuro_testImage.png
+captura-conservada	9338	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_claro_testImage.png
+captura-conservada	9366	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_oscuro_maskedDiff.png
+captura-conservada	9538	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_oscuro_masterImage.png
+captura-conservada	9722	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_claro_maskedDiff.png
+captura-conservada	9730	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_oscuro_maskedDiff.png
+captura-conservada	9764	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_tableta_claro_masterImage.png
+captura-conservada	9820	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/pantalla_de_saldo_claro_masterImage.png
+captura-conservada	9835	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/control-commit-018c4d68/escanear_denegado_escritorio_oscuro_masterImage.png
+captura-conservada	9865	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-L/goldens-fallidos-antes/pantalla_de_saldo_claro_maskedDiff.png
 evidencia-texto	10178	docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/invitacion-gates.log
 evidencia-texto	1146	docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h0-gate-frontend.txt
 evidencia-texto	11758	docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h2-s2-m1-ROJO.txt
