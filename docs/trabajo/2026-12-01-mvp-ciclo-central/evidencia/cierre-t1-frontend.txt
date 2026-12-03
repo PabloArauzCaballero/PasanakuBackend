@@ -1,0 +1,156 @@
+HEAD=b5d216f85644750ba9fc005f6667d8e5209d7e82 · jobs contratos, frontend, app-goldens · Flutter 3.44.8 • channel [user-branch] • unknown source
+=== ./gradlew generateOpenApiClients --no-parallel --no-build-cache --console=plain && test -s clientes/angular/identidad/index.ts && test -s clientes/dart/identidad/pubspec.yaml && grep -q "sdk: '>=3.8.0" clientes/dart/identidad/pubspec.yaml
+> Task :servicios:transparencia:generarClientes
+> Task :generateOpenApiClients
+
+BUILD SUCCESSFUL in 9s
+39 actionable tasks: 30 executed, 9 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0 (10s)
+
+=== python3 scripts/verificar_maqueta.py
+  OK    · cada pieza de planes/22 §6 tiene al menos un mundo 
+        32 piezas · 30 Flutter · 24 Angular
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+  OK    · ningún plan de frontend nombra el stack anterior fuera de la transición 
+
+TODO OK
+exit=0 (0s)
+
+=== yarn workspace @aportaya/tokens build && yarn workspace @aportaya/simulado build && yarn workspace @aportaya/diseno-flutter build && yarn workspace @aportaya/movil build
+W json_serializable on lib/src/model/acta_en_lista.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  3s json_serializable on 120 inputs: 55 output, 65 no-op; spent 2s sdk
+  0s source_gen:combining_builder on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s source_gen:combining_builder on 120 inputs: 55 output, 65 no-op
+  Built with build_runner/aot in 41s; wrote 110 outputs.
+exit=0 (585s)
+
+=== yarn lint
+@aportaya/backoffice:lint: TODO OK
+
+ Tasks:    10 successful, 10 total
+Cached:    0 cached, 10 total
+  Time:    13.235s 
+
+exit=0 (14s)
+
+=== yarn typecheck
+ Tasks:    14 successful, 14 total
+Cached:    1 cached, 14 total
+  Time:    39.389s 
+
+ WARNING  no output files found for task @aportaya/diseno-flutter#build. Please check your `outputs` key in `turbo.json`
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+exit=0 (40s)
+
+=== yarn test:front --concurrency=1
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/datos-simulados.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/dominio/cu113-cu114-consumo.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/sin-simulado-en-pantallas.spec.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/publicidad/publicidad.routes.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/proveedor-fuentes.demo.spec.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/ingreso/dominio/identificador.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/nucleo/tabla/navegacion-por-teclado.spec.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/compartido/cifras.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/incidentes/pantalla-incidentes.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 373[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/proveedores/pantalla-proveedores.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 308[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/respaldos/pantalla-respaldos.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 309[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/webhooks/pantalla-webhooks.spec.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 369[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/sistemas/dominio/adaptador-fuente-no-disponible.spec.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 2[2mms[22m[39m
+@aportaya/backoffice:test:front:  [32m✓[39m [30m[42m backoffice [49m[39m src/app/rutas/operacion/dominio/cu13.contrato.spec.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 1[2mms[22m[39m
+@aportaya/backoffice:test:front: 
+@aportaya/backoffice:test:front: [2m Test Files [22m [1m[32m204 passed[39m[22m[90m (204)[39m
+@aportaya/backoffice:test:front: [2m      Tests [22m [1m[32m1459 passed[39m[22m[90m (1459)[39m
+@aportaya/backoffice:test:front: [2m   Start at [22m 01:33:38
+@aportaya/backoffice:test:front: [2m   Duration [22m 49.21s[2m (transform 4.57s, setup 1.12s, import 5.18s, tests 41.75s, environment 453ms)[22m
+@aportaya/backoffice:test:front: 
+
+ Tasks:    14 successful, 14 total
+Cached:    5 cached, 14 total
+  Time:    5m49.281s 
+
+exit=0 (349s)
+
+=== yarn test:a11y --concurrency=1
+@aportaya/web:test:a11y: 
+
+ Tasks:    14 successful, 14 total
+Cached:    5 cached, 14 total
+  Time:    1m55.61s 
+
+exit=0 (116s)
+
+=== cd apps/movil && dart format --output=none --set-exit-if-changed lib test
+Formatted 672 files (0 changed) in 1.45 seconds.
+exit=0 (2s)
+
+=== yarn workspace @aportaya/movil typecheck
+Analyzing movil...
+No issues found!
+exit=0 (11s)
+
+=== yarn workspace @aportaya/movil test:front
+02:39 +959: /home/user/nm/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: con la cuenta ya habilitada no consulta nada
+02:39 +960: /home/user/nm/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: con la cuenta ya habilitada no consulta nada
+02:39 +961: /home/user/nm/apps/movil/test/navegacion/exige_identidad_test.dart: inválido: rutas parecidas no se confunden /pasanaku/grupos/g1/retiro/extra
+02:39 +962: /home/user/nm/apps/movil/test/navegacion/exige_identidad_test.dart: inválido: rutas parecidas no se confunden /pasanaku/grupos//retiro
+02:39 +963: /home/user/nm/apps/movil/test/navegacion/exige_identidad_test.dart: inválido: rutas parecidas no se confunden /pasanaku/turnos/permutas
+02:39 +964: All tests passed!
+exit=0 (166s)
+
+=== yarn workspace @aportaya/movil test:a11y
+00:01 +2: /home/user/nm/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: la pantalla de saldo cumple las guías de accesibilidad de Flutter
+00:01 +3: /home/user/nm/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: el estado de error también: el botón de reintento se alcanza y se lee
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 401 codigo=AP-CU04-01 traza=t
+00:02 +4: /home/user/nm/apps/movil/test/a11y/reducir_movimiento_test.dart: el helper central convierte cualquier animación en cero
+00:02 +5: /home/user/nm/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:03 +6: All tests passed!
+exit=0 (9s)
+
+=== yarn workspace @aportaya/backoffice build && yarn workspace @aportaya/web build && grep -q 'name="robots" content="noindex' apps/backoffice/dist/backoffice/browser/index.html
+
+▲ [WARNING] ../../packages/ui/src/tabla-de-datos/tabla-de-datos.css exceeded maximum budget. Budget 4.00 kB was not met by 478 bytes with a total of 4.48 kB.
+
+
+Output location: /home/user/nm/apps/web/dist/web
+
+exit=0 (45s)
+
+=== yarn workspace @aportaya/web test:e2e
+  ✓  34 [chromium] › pruebas/e2e/web-verificacion.e2e.ts:67:7 › verificación pública recomputada en el cliente › la página de verificación de certificado (CU-75) es noindex (308ms)
+  ✓  17 [chromium] › pruebas/e2e/f2-saldos-y-estados.e2e.ts:64:7 › sitio público · saldos y posiciones, estados y teclado › catálogo: las posiciones de saldo y el error de envío se ven en claro y oscuro (14.6s)
+  ✓  35 [chromium] › pruebas/e2e/f2-saldos-y-estados.e2e.ts:77:7 › sitio público · saldos y posiciones, estados y teclado › teclado: el enlace de invitación se recorre con Tab, cada parada tiene foco visible y no hay trampas (292ms)
+  ✓  36 [chromium] › pruebas/e2e/f2-saldos-y-estados.e2e.ts:98:7 › sitio público · saldos y posiciones, estados y teclado › sin código y código inválido: el aviso se anuncia como alerta y se puede volver al inicio con teclado (1.4s)
+
+  36 passed (37.3s)
+exit=0 (38s)
+
+=== yarn workspace @aportaya/backoffice test:e2e
+  ✓  395 [chromium] › e2e/visual-tabla-de-datos.e2e.ts:36:9 › publicidad/anunciantes — escritorio × light (error del servidor, interceptado) (1.8s)
+  ✓  396 [chromium] › e2e/visual-tabla-de-datos.e2e.ts:27:9 › operacion/estado — escritorio × dark (1.8s)
+  ✓  397 [chromium] › e2e/visual-tabla-de-datos.e2e.ts:36:9 › publicidad/anunciantes — escritorio × dark (error del servidor, interceptado) (1.7s)
+  ✓  398 [chromium] › e2e/visual-tabla-de-datos.e2e.ts:52:5 › publicidad/anunciantes — escritorio × light, con datos (interceptado con la forma del contrato) (1.8s)
+
+  398 passed (10.8m)
+exit=0 (651s)
+
+=== yarn workspace @aportaya/diseno-flutter test:goldens
+00:03 +15: /home/user/nm/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Organismos · oscuro
+00:03 +16: /home/user/nm/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Móviles · claro
+00:04 +17: /home/user/nm/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Móviles · oscuro
+00:04 +18: /home/user/nm/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · claro
+00:04 +19: /home/user/nm/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · oscuro
+00:04 +20: All tests passed!
+exit=0 (8s)
+
+=== yarn workspace @aportaya/movil test:goldens
+00:56 +270: /home/user/nm/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 412 dp · texto 130 %
+00:56 +271: /home/user/nm/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 412 dp · texto 130 %
+00:56 +272: /home/user/nm/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+00:56 +273: /home/user/nm/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+00:56 +274: /home/user/nm/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: (tearDownAll)
+00:56 +274: All tests passed!
+exit=0 (63s)
+
+FALLOS: ninguno
