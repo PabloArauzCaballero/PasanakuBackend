@@ -1,26 +1,39 @@
 #!/usr/bin/env python3
 """
-Esquemas de los eventos de dominio en el Schema Registry (H5.S1.M2, lote G, ADR-060).
+Esquemas de los eventos de dominio en el Schema Registry (H5.S1.M2, lote G, ADR-064).
 
     python3 scripts/registrar_esquemas.py extraer [--verificar]   # codigo -> contratos/esquemas-eventos/*.json
+    python3 scripts/registrar_esquemas.py tipos                   # tipo<TAB>sitio<TAB>via<TAB>literal
     python3 scripts/registrar_esquemas.py registrar --registry http://schema-registry:8081
 
-`extraer` lee el codigo (nunca inventa): por cada `new EventoDominio("<tipo>", <agregado>, <id>, Map.of(...), <corr>)`
-de `servicios/*/src/main/java` con tipo LITERAL y carga `Map.of(...)` LITERAL, arma un JSON Schema (draft-07):
+`extraer` lee el codigo (nunca inventa). Recorre TODO `new EventoDominio(` de `servicios/*/src/main/java` (sin
+comentarios: se blanquean antes, conservando las lineas) y resuelve el TIPO de cada sitio a los literales que puede tomar:
+
+- literal `"x.y"` o constante `static final String X = "x.y"` del mismo archivo;
+- ternario `c ? "x.a" : "x.b"` y `switch` con ramas literales: todos los literales de las ramas;
+- variable local: lo que se le asigna en el metodo; parametro del metodo: el argumento de cada llamada al metodo (mismo
+  archivo, o archivos del mismo servicio que nombran la clase), hasta 3 saltos;
+- `x.metodo()` de un enum: los literales de las constantes del enum que declara `String metodo()` en el servicio.
+
+Si no puede resolver un sitio (o la llamada no se lee, o no tiene 5 argumentos, o el tipo no es `<modulo>.<evento>`), el
+sitio sale como `DESCARTE <archivo:linea>: <motivo>`: NUNCA se salta en silencio (REV-G). `sitios leidos = resueltos +
+descartes` y `--verificar` falla si hay algun descarte. `tipos` lista cada (tipo, sitio): es la fuente del inventario M1.
+
+Con la carga `Map.of(...)` LITERAL de cada sitio arma un JSON Schema (draft-07):
 
 - `properties` y `required` = las claves del `Map.of`. `Map.of` rechaza valores nulos
   (https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Map.html#unmodifiable), asi que toda clave
   esta siempre presente: por eso son obligatorias.
-- el tipo del evento puede ser un literal o una constante `static final String X = "..."` del mismo archivo.
 - tipo del valor, solo cuando el codigo lo dice sin ambiguedad: `x.toString()`, `String.valueOf(x)`, `x.name()`,
-  literales de texto y constantes `static final String` del mismo archivo -> `string`; `true`/`false` -> `boolean`. Cualquier otra expresion queda SIN restriccion de tipo
-  (`{}`): adivinar el tipo de una variable por su nombre es inventar.
+  literales de texto y constantes `static final String` del mismo archivo -> `string`; `true`/`false` -> `boolean`.
+  Cualquier otra expresion queda SIN restriccion de tipo (`{}`): adivinar el tipo de una variable por su nombre es inventar.
 - `additionalProperties: false`: la carga es un `Map.of` cerrado, no lleva otras claves.
 
-Si un tipo se emite desde varios lugares con claves distintas, o su carga no es un `Map.of` literal (se arma en una
-variable, en un metodo o con tipo calculado), NO se escribe esquema: se lista como hallazgo `SIN_PAYLOAD_ESTABLE`.
+Si un tipo se emite desde varios sitios (incluidos los de tipo calculado) con claves distintas, o en algun sitio su carga
+no es un `Map.of` literal, NO se escribe esquema: se lista como hallazgo `SIN_PAYLOAD_ESTABLE` con las citas.
 
-`--verificar` no escribe: compara lo extraido con lo que hay en disco y sale 1 si difieren (deriva codigo <-> esquemas).
+`--verificar` no escribe: compara lo extraido con lo que hay en disco y sale 1 si difieren (deriva codigo <-> esquemas)
+o si hay algun DESCARTE.
 
 `registrar` sube cada archivo al subject `aportaya.<tipo>-value` (TopicNameStrategy, el default del serializador
 de Confluent), fija la compatibilidad del subject en BACKWARD con `PUT /config/<subject>` y registra con
