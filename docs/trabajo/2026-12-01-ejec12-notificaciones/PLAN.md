@@ -101,16 +101,16 @@ en stack local o `BLOQUEADO` con evidencia; regresión `:servicios:notificacione
 
 ### H1.S4 — Los demás avisos del ciclo (agregada al cerrar el descubrimiento: no se omite lo pedido)
 **CA:** cada hecho del ciclo pedido por la orquestadora produce su aviso con plantilla del catálogo.
-**DoD:** igual que H1.S2. **Estado:** BLOQUEADO (DECISION_REQUIRED) — los eventos no traen al usuario destinatario y
+**DoD:** igual que H1.S2. **Estado:** EN CURSO (relevo g, ver H12). Antes: BLOQUEADO (DECISION_REQUIRED) — los eventos no traen al usuario destinatario y
 notificaciones no puede leer bases ajenas (98.1); no hay contrato que simular hasta que se decida de dónde sale el
 destinatario (campo en el evento del productor o consulta HTTP con credencial de servicio). Ver REPORTE · Pendiente.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | `GRUPO_COMPLETO` desde `grupos.grupo_iniciado` | un aviso por titular de cupo | test de consumo + recorrido | BLOQUEADO (DECISION_REQUIRED: `cupos[].participanteId` no es usuario; falta `fecha_sorteo`) |
-| H1.S4.M2 | `SORTEO_REALIZADO` desde `grupos.sorteo_revelado` | un aviso por participante con su turno | idem | BLOQUEADO (DECISION_REQUIRED: el evento no trae usuarios ni turnos) |
-| H1.S4.M3 | Cuota generada / `APORTE_POR_VENCER` / `APORTE_VENCIDO` | recordatorio por obligación | idem | BLOQUEADO (DECISION_REQUIRED: no hay evento «cuota generada» en el catálogo; CU-81 sin llamador, necesita las obligaciones de aportes) |
-| H1.S4.M4 | `ENTREGA_ACREDITADA` desde `entregas.desembolso_acreditado` | un aviso al beneficiario | idem | BLOQUEADO (DECISION_REQUIRED: el evento no trae beneficiario; la plantilla pide `saldo`) |
+| H1.S4.M1 | `GRUPO_COMPLETO` desde `grupos.grupo_iniciado`, titular y fecha de sorteo consultados a grupos (H12) | un aviso por titular de cupo; duplicado no suma; sin fecha de sorteo no sale; grupos caído ⇒ reintentable | `--tests '*CU80AvisosConsultadosTest'` (Postgres real, doble del puerto en 3 niveles) | TODO (relevo g: antes BLOQUEADO DECISION_REQUIRED; destrabado por la decisión técnica de la orquestadora) |
+| H1.S4.M2 | `SORTEO_REALIZADO` desde `grupos.sorteo_revelado`, turnos consultados a grupos (H12) | un aviso por titular con su turno, total y fecha | idem | TODO (relevo g) |
+| H1.S4.M3 | `APORTE_POR_VENCER` / `APORTE_VENCIDO` por trabajo `RecordatoriosDeAportes` (no hay evento «cuota generada»): obligaciones abiertas consultadas a aportes + escalera de `programacion_recordatorio` (H12) | dos corridas el mismo día ⇒ un aviso por obligación y escalón; sin escalera ⇒ ninguno; aportes caído ⇒ nada | `--tests '*RecordatoriosDeAportesTest'` | TODO (relevo g) |
+| H1.S4.M4 | `ENTREGA_ACREDITADA` desde `entregas.desembolso_acreditado`: beneficiario y neto consultados a entregas, saldo a nucleo-financiero (H12) | un aviso al beneficiario; neto ≠ monto del evento ⇒ rechazo | `--tests '*CU80AvisosConsultadosTest'` | TODO (relevo g) |
 
 ### H1.S3 — Recorrido en el stack local · **Estado:** HECHO
 | ID | Microtarea | CA | DoD | Estado |
@@ -169,7 +169,7 @@ sola vez.
 | H6.S2.M1 | Métrica `aportaya_kafka_cola_muerta_total{topico}` + log WARN sin contenido al mandar a la DLT | el contador sube 1 por mensaje muerto | `ColaMuertaKafkaTest` verde | HECHO (`evidencia/H6-S2-cola-muerta-reprocesable.txt`) |
 | H6.S2.M2 | `ReprocesoDeColaMuerta`: lee `<tópico>.DLT` y republica al tópico original con las cabeceras | el mensaje reprocesado llega al consumidor | `ColaMuertaKafkaTest` verde | HECHO (`evidencia/H6-S2-cola-muerta-reprocesable.txt`) |
 | H6.S2.M3 | Escenario real en notificaciones: `REVOKE` del permiso de `svc_notificaciones` → DLT → `GRANT` → reproceso → UN aviso | tres avisos preparados tras el reproceso, ninguno antes | `CU80ColaMuertaKafkaTest` verde | HECHO (`evidencia/H6-S2-cola-muerta-reprocesable.txt`) |
-| H6.S2.M4 | Regla de alerta sobre la métrica (si `despliegue/alertas/reglas.yml` la admite) | regla presente y válida | `python3 -c yaml.safe_load` + verificador si existe | BLOQUEADO (DECISION_REQUIRED: `despliegue/alertas/reglas.yml` solo admite detectores SQL con evento del catálogo, y `prometheus.yml` no tiene `rule_files`; umbral, responsable y canal de la alerta sobre `aportaya_kafka_cola_muerta_total` los decide operaciones) |
+| H6.S2.M4 | Regla de alerta sobre la métrica (si `despliegue/alertas/reglas.yml` la admite) | regla presente y válida | `python3 -c yaml.safe_load` + verificador si existe | DESCARTADO (relevo g, por instrucción de la orquestadora: `reglas.yml:3` «Cada regla es DATO: un detector (SQL de solo lectura)»; `evaluar_alarmas.py:78-84` `sql_de` solo acepta SQL o `@outbox_detenido*`; `AlarmasContratoTest.java:141-147` exige `SELECT`; `prometheus.yml` sin `rule_files` (grep = 0). La métrica es de Prometheus: no hay detector que la lea. Evidencia `evidencia/H12-H6-S2-M4-descartado.txt`) |
 
 ## H7 — Correcciones de REV-12 (FAIL, rama `claude/mvp-rev12-notificaciones` @ b1c504095, pedido de la orquestadora)
 **CA:** los hallazgos R12-01..13 quedan corregidos o registrados con su decisión; prueba con broker real SIN auto-create.
@@ -315,6 +315,39 @@ salida pegada; regresión `--rerun-tasks` de notificaciones + comun-mensajeria; 
 | H11.S3.M2 | `ColaMuertaSinAutoCreateKafkaTest` ×5 `--rerun-tasks` | 5/5 | bucle | HECHO (`evidencia/H11-S3-M2-colamuerta-cinco.txt`: 5/5, ~15 s cada una) |
 | H11.S3.M3 | `ci_pasos.sh` | 15/15 «FALLOS: ninguno» | `bash ci_pasos.sh` | HECHO (`evidencia/H11-S3-M3-ci-pasos.txt`: 15/15 exit 0, «FALLOS: ninguno») |
 | H11.S3.M4 | Esquema ×2 | exit 0 ×2 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` ×2 | HECHO (`evidencia/H11-S3-M4-esquema-x2.txt`: exit 0 ×2, 463 tablas) |
+
+## H12 — Los avisos sin destinatario se resuelven consultando al servicio dueño (decisión técnica de la orquestadora) — EJEC-12 relevo g, nube 2026-12-03
+**Decisión (orquestadora, técnica, a confirmar por Pablo):** NO se cambian los eventos de otros servicios. El consumidor de
+notificaciones RESUELVE destinatarios y datos faltantes preguntándole a la API del servicio dueño (grupos: cupo → usuario
+titular, nombre, turnos; aportes: obligaciones abiertas y vencimientos; entregas: beneficiario y neto; nucleo-financiero:
+saldo del mayor), con tiempo máximo, reintento solo en GET (idempotente), circuit breaker y degradación declarada
+(98.2). Si la API no existe con credencial de servicio, se construye el doble del contrato y se ejercita en 3 niveles
+(regla 65), y se anota el endpoint faltante del lado productor.
+**Hallazgo (descubrimiento):** ninguna de las cuatro consultas existe hoy para una credencial de servicio:
+`grupos GET /grupos/{grupoId}/detalle` es `@Permiso("PARTICIPANTE")` y solo para integrantes
+(`servicios/grupos/.../web/RutasDelGrupo.java:75`); `aportes GET /aportes/participantes/{p}/obligaciones-abiertas` es
+`BILLETERA_VER` y solo de la persona de la sesión (`aportes.yaml:427`); entregas no tiene GET de una entrega
+(`entregas.yaml`); nucleo-financiero da el saldo por `cuentaId` al titular (`nucleo-financiero.yaml:89`). ⇒ los cuatro
+clientes HTTP se escriben contra el contrato PROPUESTO (pactos `contratos/pactos/*-notificaciones-*-consulta.json`) y se
+verifican contra dobles; quedan APAGADOS por omisión hasta que el productor publique el endpoint.
+**CA:** Dado cada hecho del ciclo (grupo iniciado, sorteo revelado, desembolso acreditado, obligación en su escalón de
+recordatorio), cuando notificaciones lo procesa, entonces consulta al dueño fuera de la transacción y deja exactamente un
+aviso por destinatario y canal (idempotente por clave), y si el dueño no responde no inventa nada: el mensaje se
+reintenta y termina en la cola muerta reprocesable (o el trabajo lo deja para la próxima vuelta).
+**Los cuatro avisos son las microtareas H1.S4.M1–M4** (no se duplican acá; su fila se actualiza en H1.S4).
+**DoD:** pruebas del cliente contra servidor HTTP doble (correcto/límite/inválido) + pruebas de los casos de uso con
+Postgres real y rol `svc_notificaciones` contra el doble del puerto (3 niveles) + regresión. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H12.S1.M1 | Cliente HTTP de servicio de notificaciones (`ClienteDelDueno`): credencial de servicio, tiempo máximo explícito, reintento SOLO GET con backoff+jitter+tope, circuit breaker; 4xx de negocio ⇒ vacío, red/5xx/circuito ⇒ `DuenoNoDisponible` | correcto 200 ⇒ cuerpo; 500 dos veces y 200 ⇒ cuerpo (reintento); timeout ⇒ excepción; 404 ⇒ vacío; sin credencial ⇒ excepción sin pedido | `./gradlew :servicios:notificaciones:test --tests '*ClienteDelDuenoTest'` | TODO |
+| H12.S1.M2 | 4 adaptadores (`GruposParaAvisosPorHttp`, `AportesParaAvisosPorHttp`, `EntregasParaAvisosPorHttp`, `SaldoDelMayorPorHttp`) + 4 pactos de consumo propuestos | cada adaptador traduce el ejemplo del pacto (correcto), el borde (listas vacías, nulos permitidos) y rechaza el cuerpo que viola el pacto (inválido) | `--tests '*ParaAvisosPorHttpTest' --tests '*SaldoDelMayorPorHttpTest'` | TODO |
+| H12.S2.M1 | Bordes de Kafka de los tres hechos (`ConsumidorDeHechosConsultadosKafka`, apagado por omisión) | evento mal formado ⇒ `IllegalArgumentException` (cola muerta sin reintento) | `--tests '*ConsumidorDeHechosConsultadosKafkaTest'` | TODO |
+| H12.S3.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (en `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer) | 0 marcadores, compila | `grep` + `compileJava compileTestJava` | TODO |
+| H12.S3.M2 | Regresión notificaciones + comun-mensajeria `--rerun-tasks` | 0 rojas salvo D-15 | gradle | TODO |
+| H12.S3.M3 | `ColaMuertaSinAutoCreateKafkaTest` ×5 | 5/5 | bucle | TODO |
+| H12.S3.M4 | `ci_pasos.sh` | 15/15 | script | TODO |
+| H12.S3.M5 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` | exit 0 | git | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
