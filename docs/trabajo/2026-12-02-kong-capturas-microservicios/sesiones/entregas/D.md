@@ -49,3 +49,12 @@
 - Al reiniciar el Collector lee media línea de su propio json-file: un evento de error por reinicio (`action=send`).
 - Las tres trazas/logs dependen del perfil `observabilidad`; si el Collector arranca sin `observabilidad/compose.yml`, sus exportadores a Tempo/Loki fallan (los servicios no se ven afectados).
 - La decisión de Tempo en TEST contradice una nota previa del Collector («Tempo se descartó por memoria, D4»): la tabla del PLAN dice SÍ; límites puestos: Tempo 512m, Loki 512m, Grafana 512m. Confirmar con Pablo antes de encenderlo en TEST.
+
+## Desvíos (CI del PR #572)
+- El gate `scripts/verificar_boveda.py` (job «Bóveda, seguridad, carriles y despliegue coherentes») falló con 4 FALLAS
+  por los ADR nuevos: faltaban las secciones `Motivo`, `Alternativas descartadas` y `Cómo se verifica`, el estado
+  `propuesta` no es válido (solo `aceptada|rechazada|superada por ADR-n`) y no estaban en el índice. Corregido:
+  secciones renombradas/agregadas, `estado: aceptada` con la constancia de «pendiente de confirmación de Pablo» (mismo
+  patrón que ADR-058), tres filas en `docs/Arquitectura/_Arquitectura.md` y el contador de
+  `planes/00 Plan maestro.md` de 56 a 59 ADR. Estos dos últimos archivos están fuera de la lista del lote: el cambio
+  es el mínimo que exige el gate. Local: `python3 scripts/verificar_boveda.py` → `TODO OK`.

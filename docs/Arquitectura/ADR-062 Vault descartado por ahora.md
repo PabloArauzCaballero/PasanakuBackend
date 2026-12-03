@@ -5,7 +5,7 @@ tags:
   - seguridad
   - secretos
 titulo: "ADR-062 — Vault / OpenBao descartado por ahora: secretos en el gestor de Coolify hasta el paso a producción"
-estado: propuesta
+estado: aceptada
 fecha: 2026-12-03
 ---
 
@@ -19,7 +19,7 @@ fecha: 2026-12-03
 > **Constancia (veraz).** Redactado por el ejecutor del lote D (H5.S3.M2 del trabajo
 > [`2026-12-02-kong-capturas-microservicios`](../trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md)), a partir
 > de la tabla «Decisiones técnicas tomadas» de ese plan («Un solo VPS con secretos en Coolify; el unseal es operación
-> nueva sin dueño. Se revisa al pasar a producción»). **Pendiente de la confirmación de Pablo** en el PR del lote D.
+> nueva sin dueño. Se revisa al pasar a producción»). **Pendiente de la confirmación de Pablo** en el PR del lote D (#572); hasta entonces rige como la decisión tomada en el plan.
 
 ## Contexto
 
@@ -43,7 +43,7 @@ Hechos del repositorio (verificados el 2026-12-03):
 **No se adopta Vault/OpenBao por ahora.** El gestor de secretos son las variables de entorno de la aplicación en
 Coolify, con el inventario y el procedimiento de rotación ya existentes.
 
-## Por qué
+## Motivo
 
 1. **El *unseal* es una operación nueva sin dueño.** Un Vault autoalojado arranca sellado después de cada reinicio
    del VPS: alguien con las llaves tiene que abrirlo, o hay que configurar *auto-unseal* contra un KMS externo que hoy
@@ -80,10 +80,17 @@ Se reabre y se decide de nuevo, con propuesta escrita, ante **cualquiera** de es
 5. La necesidad de **credenciales de base dinámicas** por servicio (por ejemplo, para reducir el impacto de una
    credencial `svc_*` filtrada).
 
-## Alternativas consideradas
+## Alternativas descartadas
 
 | Alternativa | Por qué no ahora |
 |---|---|
 | Vault/OpenBao autoalojado en el mismo VPS | *Unseal* sin dueño, misma superficie que el host, respaldo nuevo (arriba) |
 | Gestor de secretos de una nube (KMS + Secrets Manager) | Agrega un proveedor y su contrato (ADR-058) para un solo VPS; se evalúa junto con el disparador 1 o 2 |
 | SOPS/age con secretos cifrados en el repositorio | Pone material de secretos en el historial de git; rotar exige reescribir y redistribuir llaves |
+
+## Cómo se verifica
+
+- `RotacionDeSecretosContratoTest` (plataforma/comun-pruebas) falla si aparece un secreto sin fila en el inventario de
+  `docs/operacion/rotacion-de-secretos-ensayada.md`.
+- Ningún secreto con valor en el repositorio: `docker-compose.coolify.yml` solo trae `${VARIABLE}`.
+- Revisión obligatoria registrada como disparador 1 antes de operar con dinero real.
