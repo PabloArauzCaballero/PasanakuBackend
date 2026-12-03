@@ -1,0 +1,16 @@
+$ git -C rev-wt rev-parse HEAD
+14573ba6194b01f4f88ad13d3a2d7acbe338b9b4
+$ ./gradlew :servicios:aportes:integrationTest --tests bo.aportaya.aportes.CU21R19TerceraPasadaTest   (prueba copiada al worktree, sin commitear alli)
+<testsuite name="bo.aportaya.aportes.CU21R19TerceraPasadaTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:24:45.048Z" hostname="vm" time="30.355">
+   testcase name="REV19c · limite: una cuota que salio de la mora (pagada) y vuelve por reembolso queda EN_MORA sin un segundo aviso (uno por cuota en su vida)"
+   testcase name="REV19c · la mora por movimiento solo cambia el estado: importes = los del movimiento, sin recargo, y el aviso lleva el saldo real"
+   testcase name="REV19c · el vencimiento diario tiene la fila (EN_MORA + aviso, sin commit) cuando llega un pago PARCIAL: el pago espera; al final hay UN aviso y el pago o entra sin avisar o se rechaza entero"
+   testcase name="REV19c · un pago PARCIAL tiene la fila (ya la paso a EN_MORA y aviso, sin commit) cuando corre el vencimiento diario: el vencimiento espera y no emite otro"
+   testcase name="REV19c · la base no tiene otra via: ninguna funcion ni trigger escribe EN_MORA, y svc_aportes no puede escribir el mayor ni garantia"
+   testcase name="REV19c · invalido: la compensacion deja la cuota vencida impaga y el aviso no se puede publicar: no queda nada; el reintento sano deja EN_MORA con UN aviso"
+REV19c REENTRADA | vencimiento->aviso, pago total, compensacion -> EN_MORA avisos=1
+REV19c IMPORTES | [500.00, 200.00, 0.00, 0.00, 0.00, 300.00, EN_MORA] | aviso montoPendiente=300.00 | eventos=[aportes.aporte_cobrado, aportes.cuota_en_mora]
+REV19c CONC venc->parcial | pago=EN_MORA pagado=200.00 pagos=1 estado=EN_MORA avisos=1 marcas=1
+REV19c CONC parcial->venc | estado=EN_MORA avisos=1 marcas=1 rastros=1
+REV19c BASE | funciones con EN_MORA=[] | triggers en obligacion_aporte=[] | escrituras de svc_aportes fuera de aportes/comun=[]
+REV19c ROLLBACK compensacion | tras fallo: PAGADO/ACREDITADO, 0 marcas, 0 avisos | reintento: EN_MORA avisos=1
