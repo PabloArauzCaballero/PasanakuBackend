@@ -2,6 +2,7 @@ package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.dominio.CuadreContable;
 import bo.aportaya.erp.infraestructura.CierresDelEjercicioRepositorio;
+import bo.aportaya.erp.dominio.LibroContable;
 import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -20,7 +21,9 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-100 · Abrir y cerrar el periodo contable.
@@ -39,14 +42,24 @@ public class CU100AbrirCerrarPeriodo {
     private final Datos datos;
     private final PeriodoRepositorio periodos;
     private final CierresDelEjercicioRepositorio cierres = new CierresDelEjercicioRepositorio();
+    private final LibroContable libro;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final TransactionTemplate transaccion;
 
-    public CU100AbrirCerrarPeriodo(Datos datos, PeriodoRepositorio periodos, Outbox outbox, Reloj reloj) {
+    public CU100AbrirCerrarPeriodo(
+            Datos datos,
+            PeriodoRepositorio periodos,
+            LibroContable libro,
+            Outbox outbox,
+            Reloj reloj,
+            PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.periodos = periodos;
+        this.libro = libro;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.transaccion = new TransactionTemplate(transacciones);
     }
 
     /** Abre los doce periodos del ejercicio de una vez: un calendario a medias se olvida. */
@@ -75,11 +88,19 @@ public class CU100AbrirCerrarPeriodo {
         });
     }
 
-    @Transactional
+    /**
+     * Cierra el periodo con el debe y el haber del libro.
+     *
+     * <p>El libro es de {@code nucleo-financiero}: sus totales se le preguntan por contrato ANTES y FUERA de la
+     * transaccion del cierre (H4.S5.M1, reglas 98.1.1 e invariante 6). Si no responde, el periodo NO se cierra
+     * (AP-CU100-06): un cierre contra totales que no se pudieron leer sellaria un cuadre que nadie verifico. Y un
+     * periodo con asientos en mas de una moneda no se sella en una sola cifra (AP-CU100-07, regla 91.1.2).
+     */
     public SalidaCierre cerrarPeriodo(EntradaCierre entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var totales = totalesDelLibro(entrada.periodoId());
 
-        return datos.conContexto(ctx, dsl -> {
+        return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> {
             var periodo = periodos.periodoPorId(dsl, entrada.periodoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(100, 1), "Ese periodo no existe."));
             // AP-CU100-01.
@@ -97,7 +118,6 @@ public class CU100AbrirCerrarPeriodo {
                                 .formatted(anterior.get().mes()));
             }
 
-            var totales = periodos.totalesDe(dsl, entrada.periodoId());
             var cuadre = CuadreContable.verificar(totales.debe(), totales.haber());
             // AP-CU100-04. Se dice POR CUANTO y de que lado: un «no cuadra» a secas
             // obliga a buscar la diferencia a mano entre miles de asientos.
@@ -134,7 +154,26 @@ public class CU100AbrirCerrarPeriodo {
 
             return new SalidaCierre(
                     cierreId, entrada.periodoId(), cuadre.totalDebe(), cuadre.totalHaber(), true, ahora);
-        });
+        }));
+    }
+
+    /** Los totales del periodo segun su dueno, o el rechazo que corresponde. Red: fuera de toda transaccion. */
+    private PeriodoRepositorio.Totales totalesDelLibro(UUID periodoId) {
+        var saldos = libro.saldosDelPeriodo(periodoId)
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(100, 6),
+                        "No se pudo leer el libro del periodo en el nucleo financiero: el periodo no se cierra hasta"
+                                + " poder verificar el cuadre."));
+        if (saldos.totales().size() > 1) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(100, 7),
+                    "El periodo tiene asientos en mas de una moneda: el cierre no suma monedas distintas.");
+        }
+        return saldos.totales().stream()
+                .findFirst()
+                .map(t -> new PeriodoRepositorio.Totales(t.debe(), t.haber()))
+                .orElseGet(() -> new PeriodoRepositorio.Totales(
+                        java.math.BigDecimal.ZERO, java.math.BigDecimal.ZERO));
     }
 
     /**
