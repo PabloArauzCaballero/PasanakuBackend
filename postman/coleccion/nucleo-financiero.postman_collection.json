@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · nucleo-financiero",
-    "description": "# AportaYa · nucleo-financiero\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**33 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · nucleo-financiero\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**36 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -2697,7 +2697,228 @@
             }
           ]
         },
-        "description": "## Reversos de transacciones, del mas reciente al mas antiguo\n\nPara Tesoreria y Auditoria: tipo, estado, quien autorizo y monto (cadena decimal) con su `moneda`, la de la transaccion original del mayor. Sin estados devuelve todos. Cursor (solicitadaEn, id) descendente. Exige AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarReversos` |\n| **Ruta** | `GET /api/v1/contabilidad/reversos` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU14-04` | Filtro de listado invalido |\n| `AP-CU51-01` | Excepciones abiertas |\n| `AP-CU51-02` | Custodia descuadrada |\n| `AP-CU51-03` | Asientos sin confirmar |\n| `AP-CU51-05` | Filtro de listado invalido |\n| `AP-CU51-06` | Dia no terminado |\n| `AP-CU51-07` | Monedas mezcladas |\n| `AP-CU51-08` | Recaudo no disponible |\n| `AP-CU51-04` | Dia ya cerrado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Reversos de transacciones, del mas reciente al mas antiguo\n\nPara Tesoreria y Auditoria: tipo, estado, quien autorizo y monto (cadena decimal) con su `moneda`, la de la transaccion original del mayor. Sin estados devuelve todos. Cursor (solicitadaEn, id) descendente. Exige AUDITORIA_LEER.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `listarReversos` |\n| **Ruta** | `GET /api/v1/contabilidad/reversos` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU14-04` | Filtro de listado invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarConsumoDeLimites · Nivel de diligencia y consumo vigente de los limites de una billetera",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/billetera/:cuentaId/consumo-de-limites",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "billetera",
+            ":cuentaId",
+            "consumo-de-limites"
+          ],
+          "variable": [
+            {
+              "key": "cuentaId",
+              "value": "{{cuentaId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Nivel de diligencia y consumo vigente de los limites de una billetera\n\nLectura de SOLO servicio para `cumplimiento` (CU-40 de su carril), que antes leia `nucleo_financiero.consumo_limite` y `cuenta_billetera` directo de esta base (regla 98.1.1). Devuelve el nivel de debida diligencia de la cuenta y, por cada limite con fila de consumo cuya ventana contiene el instante de la consulta, lo acumulado y la ventana. Un limite sin fila vigente NO aparece: para quien evalua, su consumo es cero. Los topes NO viajan: viven en `catalogo.limite_operativo_billetera`, que el consumidor ya lee. Exige la identidad de servicio SERVICIO_CUMPLIMIENTO (ADR-024); un usuario final recibe 403. Aditiva: ningun consumidor existente cambia.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `consultarConsumoDeLimites` |\n| **Ruta** | `GET /api/v1/billetera/{cuentaId}/consumo-de-limites` |\n| **Permiso** | `SERVICIO_CUMPLIMIENTO` |\n| **Respuestas** | `200`, `404`, `403`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU40-04` | Solo servicio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 404, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarSaldosDelPeriodo · Totales por moneda y saldo por cuenta del libro de un periodo contable",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/contabilidad/periodos/:periodoId/saldos-del-libro",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "contabilidad",
+            "periodos",
+            ":periodoId",
+            "saldos-del-libro"
+          ],
+          "variable": [
+            {
+              "key": "periodoId",
+              "value": "{{periodoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Totales por moneda y saldo por cuenta del libro de un periodo contable\n\nLectura de SOLO servicio para `erp` (cierre del periodo CU-100 y estado financiero CU-106), que antes sumaba `asiento_contable` y `movimiento_contable` leyendo esta base (regla 98.1.1). Viajan AGREGADOS, no filas: el debe y el haber totales por moneda (nunca se suman monedas distintas, regla 91.1.2) y el saldo de cada cuenta con el signo que le da su naturaleza (DEUDORA: debe - haber; el resto: haber - debe). Un periodo sin asientos devuelve listas vacias. Exige la identidad de servicio SERVICIO_ERP (ADR-024).\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `consultarSaldosDelPeriodo` |\n| **Ruta** | `GET /api/v1/contabilidad/periodos/{periodoId}/saldos-del-libro` |\n| **Permiso** | `SERVICIO_ERP` |\n| **Respuestas** | `200`, `403`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU100-08` | Solo servicio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarCuentasContables · Si cada cuenta contable pedida es de movimiento o sumarizadora",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/contabilidad/cuentas-contables",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "contabilidad",
+            "cuentas-contables"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "ids",
+              "value": "['{{ids}}']",
+              "description": "",
+              "disabled": false
+            }
+          ]
+        },
+        "description": "## Si cada cuenta contable pedida es de movimiento o sumarizadora\n\nLectura de SOLO servicio para `erp` (validar una plantilla de asiento, CU-106, R-CTB-02), que antes cruzaba `cuenta_contable` de esta base. Devuelve solo las cuentas que existen; las que no, no aparecen. Exige SERVICIO_ERP.\n\n| | |\n| --- | --- |\n| **Servicio** | `nucleo-financiero` |\n| **Operacion** | `consultarCuentasContables` |\n| **Ruta** | `GET /api/v1/contabilidad/cuentas-contables` |\n| **Permiso** | `SERVICIO_ERP` |\n| **Respuestas** | `200`, `403`, `422`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU100-08` | Solo servicio |\n| `AP-CU51-01` | Excepciones abiertas |\n| `AP-CU51-02` | Custodia descuadrada |\n| `AP-CU51-03` | Asientos sin confirmar |\n| `AP-CU51-05` | Filtro de listado invalido |\n| `AP-CU51-06` | Dia no terminado |\n| `AP-CU51-07` | Monedas mezcladas |\n| `AP-CU51-08` | Recaudo no disponible |\n| `AP-CU51-04` | Dia ya cerrado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2808,6 +3029,10 @@
       "value": ""
     },
     {
+      "key": "ids",
+      "value": ""
+    },
+    {
       "key": "instrumentoDestinoId",
       "value": ""
     },
@@ -2825,6 +3050,10 @@
     },
     {
       "key": "ordenId",
+      "value": ""
+    },
+    {
+      "key": "periodoId",
       "value": ""
     },
     {

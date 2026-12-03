@@ -65,6 +65,9 @@ for (const vp of viewports) {                       // los del proyecto
 }
 ```
 
+0. `dir` es una carpeta que git ignora (por ejemplo `evidencia/` del trabajo: `.gitignore` excluye
+   imágenes y videos bajo `**/evidencia/**`). Las capturas **no se commitean**: en CI se suben con
+   `actions/upload-artifact` y en local se adjuntan al PR. El `REPORTE.md` enlaza el artifact (regla 40).
 1. Esperá a que la vista esté estable con una aserción web-first, nunca con esperas fijas.
 2. `reducedMotion: 'reduce'` evita capturar a mitad de una transición. Si lo que cambió es una animación, revisala aparte (`frontend-motion`).
 3. Estados difíciles de provocar (error, vacío, lento): forzalos interceptando la respuesta con `page.route`. Esto es válido para **evidencia visual de UI**; no cuenta como prueba del flujo real contra el backend — etiquetalo así.
@@ -117,12 +120,14 @@ En SSR, mirá también los avisos de hidratación (`angular-ssr-hydration`).
 - ❌ Corregir un defecto visual y no re-capturar.
 - ❌ Actualizar en bloque los snapshots de regresión visual para que pase la suite (`visual-regression-testing`).
 - ❌ Capturas con datos reales de personas.
+- ❌ Commitear las capturas al repo: van como artifact de CI o adjunto del PR (el guard de CI lo rechaza).
 
 ## Evidencia / DoD
 
 Para afirmar **verificado visualmente**, el reporte contiene:
 
-- [ ] Tabla de celdas capturadas: viewport (con px) × tema × estado → ruta del archivo.
+- [ ] Enlace al artifact de CI o al adjunto del PR que contiene las capturas (no rutas versionadas en el repo).
+- [ ] Tabla de celdas capturadas: viewport (con px) × tema × estado → nombre del archivo dentro del artifact.
 - [ ] Por cada captura, el resultado de la inspección de §5 en una línea: `OK` o el defecto hallado.
 - [ ] Por cada defecto: descripción → corrección (`archivo:línea`) → ruta de la re-captura.
 - [ ] Salida literal de la aserción de consola/red (`problemas` vacío), y las exclusiones deliberadas.

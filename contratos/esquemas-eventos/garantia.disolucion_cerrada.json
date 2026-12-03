@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "garantia.disolucion_cerrada",
+  "description": "Carga de aportaya.garantia.disolucion_cerrada. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU67DisolverGrupo.java",
+  "type": "object",
+  "properties": {
+    "cerradaPor": {
+      "type": "string"
+    },
+    "momento": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cerradaPor",
+    "momento"
+  ],
+  "additionalProperties": false
+}

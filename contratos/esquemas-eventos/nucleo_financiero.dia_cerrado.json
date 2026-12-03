@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.dia_cerrado",
+  "description": "Carga de aportaya.nucleo_financiero.dia_cerrado. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU51EjecutarCierreDiario.java",
+  "type": "object",
+  "properties": {
+    "cuadrado": {},
+    "excepcionesAbiertas": {},
+    "fecha": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cuadrado",
+    "excepcionesAbiertas",
+    "fecha"
+  ],
+  "additionalProperties": false
+}

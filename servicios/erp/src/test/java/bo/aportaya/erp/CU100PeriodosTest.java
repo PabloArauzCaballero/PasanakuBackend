@@ -28,7 +28,12 @@ class CU100PeriodosTest extends BaseDeErp {
 
     private CU100AbrirCerrarPeriodo conReloj(String instante) {
         return new CU100AbrirCerrarPeriodo(
-                new Datos(dsl), new PeriodoRepositorio(), new Outbox("erp"), Reloj.fijo(Instant.parse(instante)));
+                new Datos(dsl),
+                new PeriodoRepositorio(),
+                libro,
+                new Outbox("erp"),
+                Reloj.fijo(Instant.parse(instante)),
+                transaccion.getTransactionManager());
     }
 
     private ContextoSesion contador() {

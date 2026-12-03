@@ -1,6 +1,6 @@
 # Reporte — Capturas fuera del repo, raíz ordenada, Kong con balanceo, inventario de microservicios y stack
 
-> **AVANCE: 5 / 58 — 8,6 %.**
+> **AVANCE: 7 / 85 — 8,2 %.** (más 14 DESCARTADO con motivo, que no suman)
 
 - Fecha: 2026-12-02 (UTC 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `pablo/plataforma/kong-capturas-microservicios` (en `origin` y `frontend-mirror`)
 - Peldaño de evidencia alcanzado: H0 (orquestación) `VERIFIED` con evidencia en `evidencia/H0.*`. H1 a H6 en `UNKNOWN`: ningún cambio de producto escrito todavía en esta rama.
@@ -15,6 +15,8 @@
 | H0.S1.M3 | Prompts de orquestador, ejecutor, revisor y lotes A–D | `ls sesiones/` | PASS: `evidencia/H0.S1.M3.txt` |
 | H0.S1.M4 | Rama en los dos remotos | `git ls-remote` en ambos | PASS: mismo sha, `evidencia/H0.S1.M4.txt` |
 | H0.S1.M5 | Ejecutores A–D lanzados en la nube | `RemoteTrigger create` ×4 | PASS: 4 × HTTP 200, `evidencia/H0.S1.M5.txt` |
+| H4.S1.M4 | Contraste de la decisión con el inventario | `inventario/contraste-decision.md` + grep propio | PASS: `kyc` confirmado; `pagos` contradicho (misma transacción en `CU21CobrarAporte`) → Pablo lo descartó |
+| H4.S1.M3 | Decisión de Pablo sobre microservicios registrada | cita textual en el PLAN (H4) | PASS: separar `pagos` y `kyc`; el resto descartado o solo evaluado |
 
 ## A medias
 
@@ -27,8 +29,13 @@ ninguna
 | H1.S1, H1.S2 | TODO (lote A corriendo en la nube) | Entrega del ejecutor A + revisor. **Merge recién después de la tanda 2 del MVP**, y luego H1.S1.M7 |
 | H3 | TODO (lote B corriendo) | Entrega del ejecutor B + revisor. **Merge recién después de #562 y la tanda 2 del MVP**, y luego H3.S4.M5 |
 | H4.S1.M1, M2 | TODO (lote C corriendo) | Entrega del ejecutor C |
-| H4.S1.M3 | TODO — DECISION_REQUIRED | **Pablo** aprueba la lista de servicios nuevos |
-| H4.S2 | TODO | H4.S1.M3 + merge del lote B |
+| H4.S2 (`pagos`) | DESCARTADO (Pablo, 2026-12-03) | — (se reevalúa con un segundo proveedor de pagos) |
+| H4.S3 (`kyc`) | TODO | Tanda 2 del MVP + lote B + lote I (M1–M3, M6) |
+| H4.S5.M1–M3 | EN CURSO (lote I, `trig_01NCX1yCobM5Xe8tpT3jhY78`, 04:57 UTC) | Entrega + revisor. Las lecturas eran una «divergencia aceptada» (`INVARIANTE-11 DECLARADO`, `planes/informes/auditoria-backend.md:73`); Pablo aprobó cortarlas. No mergea hasta la tanda 2 (EJEC-10 cambia `nucleo-financiero`) |
+| H4.S1.M1–M2 | Ronda 2 entregada (04:49 UTC, PR #570) | REV-C2 en el próximo cupo |
+| H4.S5.M4–M5 | DESCARTADO acá: transferidas al MVP | `periodo_recaudado`: defecto confirmado (la entrega automática nunca se dispara); lo corrige el MVP. `derecho_cedido`: alcance retirado por P-17.1; el MVP retira el consumidor muerto |
+| H4.S5.M6 | TODO | Merge de EJEC-7 (#566), que cambia `12_cumplimiento_asfi.puml` |
+| H4.S4.M1–M5 | DESCARTADO | Motivo escrito en el PLAN (reclamos, emparejamiento, contabilidad, sorteo, frameworks distintos) |
 | H5.S2, H5.S3 | TODO (lote D corriendo) | Entrega del ejecutor D + revisor |
 | H5.S1 | TODO | Merge de EJEC-12 (PR #565), que toca `comun-mensajeria` |
 | H2 | TODO | Merge de #562 (MVP) y de los lotes A, B y D, para no mover carpetas debajo de ramas vivas |
@@ -42,8 +49,8 @@ ninguna
 ```text
 $ python3 .claude/hooks/plan_status.py
 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
-  Avance: 5/58 microtareas HECHO  (8.6%)
-  Estados: TODO=53  HECHO=5
+  Avance: 6/78 microtareas HECHO  (7.7%)
+  Estados: TODO=67  HECHO=6  DESCARTADO=5
 ```
 
 ## No cubierto
@@ -54,6 +61,9 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 
 ## Desvíos del plan
 
+- **2026-12-03 04:29 UTC, relanzamiento:** el revisor A quedó cortado por el límite de uso de 5 horas (03:04 UTC) sin escribir su veredicto. El revisor C dio FAIL (F1–F4). Se lanzaron REV-A2 (`trig_018FtFAW4e1S6CnyFhbBvG8b`), EJEC-C2 (`trig_01HqhEoe6akkaEfFqArWN2ik`), EJEC-B2 (`trig_01D9irEFWCrdxfqZUm7Douyw`) y REV-D (`trig_01HLQNHa7xQSgKeHEoou3sui`). **El alcance del lote B se amplió** a sus pedidos P-B1, P-B6, P-B7 y PED-D3, para que el lote cierre entero sin esperar a otros dueños. P-B3 y P-B4 pasan al MVP (EJEC-12 ya toca `Traza` y logback).
+- El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
+
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
 
 - El ejecutor ya no edita el `PLAN.md` (estado en `sesiones/entregas/<lote>.md`) y no pushea al espejo; el espejo lo sincroniza el orquestador. Motivo: cuatro ramas editando el mismo archivo chocan, y no está verificado que las sesiones de nube tengan permiso de escritura sobre PasanakuFrontend.
@@ -61,12 +71,20 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 
 ## Riesgos residuales
 
+- **Elevar la debida diligencia no cambia los topes de la billetera** (hallazgo del revisor del lote C, F2): `nucleo_financiero.cuenta_billetera.nivel_debida_diligencia` se escribe fijo en `SIMPLIFICADA` al abrir la cuenta y ningún consumidor escucha `diligencia_elevada`. Afecta a `kyc` (H4.S3); decisión de Pablo.
+
+- **La entrega automática nunca se dispara**: `aportes` no publica `periodo_recaudado` (confirmado por el MVP en `origin/dev`), así que hoy la entrega sale por la mesa del operador. Además, una reversa no retracta ese evento. Es del MVP; acá queda como riesgo hasta que lo cierren.
+
 - **Trabajo vivo del MVP** (PRs #562, #563, #565, #566, #568 y #569): la reescritura del historial y la reorganización de carpetas quedaron detrás de su merge. Si se hicieran antes, romperían esas ramas.
 - **`refs/pull/*` en GitHub** retienen las capturas aunque se reescriba el historial (AMB-4): el repo remoto puede no bajar de tamaño sin un pedido a GitHub Support.
 - **El plugin `jwt` de Kong OSS no lee JWKS**: una rotación de clave de identidad obliga a regenerar `kong.yml`.
 - Las sesiones de nube recibieron los conectores Claude_Docs y Claude_Code_Remote sin pedirlos (el servidor los adjunta por defecto).
 
 ## Decisiones y ambigüedades
+
+- **2026-12-03, Pablo, tras el inventario:** `pagos` DESCARTADO (el inventario y la verificación propia mostraron que obligación y pago van en una sola transacción y que la pasarela solo la usa `aportes`; el orquestador había afirmado sin verificar que también la usaban recargas y desembolsos). Se suman las correcciones de frontera 1 (lecturas de base ajena), 3 (eventos huérfanos) y 4 (tablas AML); la 2 (niveles ADR-037) y la 5 (mercado de turnos) quedan como hallazgo sin ejecutar.
+
+- **2026-12-02, Pablo: «hagamos solo lo que esta justificado».** El plan se recortó a: separar `pagos` (de `aportes`) y `kyc` (de `identidad`); descartar `reclamos`, `emparejamiento`, contabilidad fuera del núcleo, sorteo fuera de `grupos` y frameworks distintos; evaluar fusiones sin ejecutarlas. Se interpretó también como confirmación de las decisiones técnicas (Grafana/Tempo/Loki y Schema Registry sí; Debezium, Vault y mesh no, con ADR). Si la matriz del lote C contradice con datos alguna de las dos separaciones, vuelve a Pablo (H4.S1.M4).
 
 - Decisiones de Pablo (capturas + historial, artifact de CI, Kong OSS DB-less, identidad propia, inventario con aprobación, raíz limpia, sesiones de nube, Kafka, balanceo de Kong): tabla en el PLAN.
 - Decisiones técnicas tomadas por el orquestador, **a confirmar por Pablo**: Grafana/Tempo/Loki y Schema Registry **sí**; Debezium, Vault y mesh mTLS **no por ahora** (con ADR); Spring Boot por defecto para los servicios nuevos.

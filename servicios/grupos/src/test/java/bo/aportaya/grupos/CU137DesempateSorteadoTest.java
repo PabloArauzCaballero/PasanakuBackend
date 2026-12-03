@@ -189,7 +189,9 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
                         paquete.semillaRevelada(), paquete.cuposEnOrdenOriginal()))
                 .isEqualTo(paquete.ordenPublicado());
         assertThat(paquete.cuposEnOrdenOriginal()).containsExactly("1", "2", "3", "4");
-        assertThat(String.join("|", paquete.entropias()) + paquete.ordenPublicado())
+        // La entropia es "snapshot:<sha256 hex>": el puntaje se busca fuera de los digests (un hash con "512" la
+        // tumbaba al azar, ~1,5 % de las corridas; ver IdsAleatoriosTest).
+        assertThat(IdsAleatorios.neutralizados(String.join("|", paquete.entropias()) + paquete.ordenPublicado()))
                 .doesNotContain("512");
     }
 

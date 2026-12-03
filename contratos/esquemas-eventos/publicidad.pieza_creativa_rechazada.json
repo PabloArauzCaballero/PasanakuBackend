@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "publicidad.pieza_creativa_rechazada",
+  "description": "Carga de aportaya.publicidad.pieza_creativa_rechazada. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU112ModerarPieza.java",
+  "type": "object",
+  "properties": {
+    "decision": {},
+    "motivo": {},
+    "revisionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "decision",
+    "motivo",
+    "revisionId"
+  ],
+  "additionalProperties": false
+}

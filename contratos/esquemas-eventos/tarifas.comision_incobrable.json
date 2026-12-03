@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "tarifas.comision_incobrable",
+  "description": "Carga de aportaya.tarifas.comision_incobrable. Extraido de: servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU31DevengarComision.java",
+  "type": "object",
+  "properties": {
+    "cuentaPorCobrarId": {
+      "type": "string"
+    },
+    "intentos": {}
+  },
+  "required": [
+    "cuentaPorCobrarId",
+    "intentos"
+  ],
+  "additionalProperties": false
+}

@@ -76,6 +76,15 @@ jobs:
           else
             python3 scripts/auditoria/detectar_cambios.py --all --output "$GITHUB_OUTPUT"
           fi
+      # H1.S1.M4 (trabajo 2026-12-02-kong-capturas-microservicios): el repo no versiona capturas.
+      # Falla solo si el cambio AGREGA una imagen/video fuera de goldens e íconos; las preexistentes no.
+      - name: Sin capturas nuevas en el repo
+        # Base = git merge-base HEAD origin/<base_ref> calculado en la corrida (no pull_request.base.sha,
+        # que queda desfasado cuando la base avanza): ver el encabezado del script.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: bash scripts/ci/sin_capturas.sh
 
   # ------------------------------------------------------------------ codigo --
   codigo:
@@ -424,6 +433,24 @@ jobs:
         with:
           name: backoffice-e2e-reporte
           path: .playwright/backoffice/**
+      # H1.S2.M1 (trabajo 2026-12-02-kong-capturas-microservicios): las capturas no se versionan.
+      # Los E2E del backoffice las escriben en evidencia/, docs/trabajo/**/evidencia/ y
+      # .playwright/backoffice/visual/ (oculta: de ahí include-hidden-files) y el REPORTE enlaza este
+      # artifact. Se excluye la carpeta cuyas PNG son referencias golden versionadas (pedido P-A1).
+      # actions/upload-artifact v7.0.2 verificado en su repo oficial (action.yml: node24; inputs name,
+      # path con exclusiones '!', include-hidden-files, if-no-files-found) el 2026-12-03.
+      - name: f6b · capturas del backoffice como artifact (no van al repo)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backoffice-capturas-${{ github.sha }}
+          path: |
+            evidencia/**/*.png
+            docs/trabajo/**/evidencia/**/*.png
+            .playwright/backoffice/visual/**/*.png
+            !docs/trabajo/2026-10-11-alta-atlas-sesion-premium/**
+          include-hidden-files: true
+          if-no-files-found: warn
 
       # H4.S1.M3 -- el humo (`postman/humo/`, contra un backend real en
       # `localhost:8080`) todavia no tiene, en NINGUN job de este workflow, un

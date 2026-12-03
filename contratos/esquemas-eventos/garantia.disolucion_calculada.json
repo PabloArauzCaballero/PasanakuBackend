@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "garantia.disolucion_calculada",
+  "description": "Carga de aportaya.garantia.disolucion_calculada. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU67DisolverGrupo.java",
+  "type": "object",
+  "properties": {
+    "causal": {},
+    "grupoId": {
+      "type": "string"
+    },
+    "masaARepartir": {
+      "type": "string"
+    },
+    "participantes": {},
+    "totalACobrar": {
+      "type": "string"
+    },
+    "totalADevolver": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "causal",
+    "grupoId",
+    "masaARepartir",
+    "participantes",
+    "totalACobrar",
+    "totalADevolver"
+  ],
+  "additionalProperties": false
+}

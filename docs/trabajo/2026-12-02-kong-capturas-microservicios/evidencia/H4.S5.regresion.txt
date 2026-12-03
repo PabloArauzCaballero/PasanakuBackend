@@ -1,0 +1,26 @@
+# I.X.3 — regresion de los cinco servicios tocados (despues del formato y de mover las rutas)
+# 2026-12-03 · commit f5e11ed8d · PostgreSQL 16 real (Testcontainers)
+$ ./gradlew :servicios:{cumplimiento,erp,publicidad,organizador,nucleo-financiero}:{spotlessCheck,test,webTest,integrationTest} --continue --console=plain
+BUILD SUCCESSFUL in 6m 48s
+EXIT=0
+cumplimiento       test             clases=  4 tests=  24 failures=0 errors=0 skipped=0
+cumplimiento       webTest          clases= 12 tests=  92 failures=0 errors=0 skipped=0
+cumplimiento       integrationTest  clases= 55 tests= 335 failures=0 errors=0 skipped=0
+erp                test             clases=  1 tests=   5 failures=0 errors=0 skipped=0
+erp                webTest          clases=  7 tests=  52 failures=0 errors=0 skipped=0
+erp                integrationTest  clases= 25 tests= 123 failures=0 errors=0 skipped=0
+publicidad         test             clases=  2 tests=   9 failures=0 errors=0 skipped=0
+publicidad         webTest          clases=  5 tests=  21 failures=0 errors=0 skipped=0
+publicidad         integrationTest  clases= 15 tests=  61 failures=0 errors=0 skipped=0
+organizador        test             clases=  2 tests=  15 failures=0 errors=0 skipped=0
+organizador        webTest          clases= 10 tests=  47 failures=0 errors=0 skipped=0
+organizador        integrationTest  clases= 18 tests= 121 failures=0 errors=0 skipped=0
+nucleo-financiero  test             clases= 24 tests= 109 failures=0 errors=0 skipped=0
+nucleo-financiero  webTest          clases= 21 tests= 122 failures=0 errors=0 skipped=0
+nucleo-financiero  integrationTest  clases= 98 tests= 522 failures=0 errors=0 skipped=0
+
+## Primera corrida (regresion.log, antes de corregir): FAIL — clasificacion PRODUCT_BUG mio
+- organizador/nucleo-financiero ArranqueTest: 'toda ruta del producto cae en un prefijo reservado' → /consumos-de-limite, /libro-contable, /estado-de-organizadores no estaban en los prefijos del servicio.
+- SeguridadWebTest de ambos: NoSuchBeanDefinition de los controladores nuevos en el slice web.
+- nucleo-financiero ArquitecturaTest.laWebNoTieneReglas: el controlador del libro usaba records de infraestructura.
+Correccion: rutas bajo /billetera, /contabilidad, /organizadores como clases Rutas* con ObjectProvider; records en aplicacion. Re-corrida: arriba, en verde.
