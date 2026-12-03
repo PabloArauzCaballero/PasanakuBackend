@@ -1,8 +1,8 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
-import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
-import bo.aportaya.aportes.infraestructura.ObligacionRepositorio.PasadaAMora;
+import bo.aportaya.aportes.infraestructura.MoraAlAbrirRepositorio;
+import bo.aportaya.aportes.infraestructura.MoraAlAbrirRepositorio.PasadaAMora;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
  *
  * <p>Corre DENTRO de la transaccion que procesa {@code grupos.periodo_abierto} ({@link CU21AbrirCuotaDelPeriodo}): la
  * apertura de N no se frena; cada cuota de un periodo anterior del grupo con la gracia vencida y todavia impaga pasa a
- * {@code EN_MORA} (precondicion en el {@code UPDATE}, {@link ObligacionRepositorio#pasarAMoraLasVencidas}), deja una fila
+ * {@code EN_MORA} (precondicion en el {@code UPDATE}, {@link MoraAlAbrirRepositorio#pasarAMoraLasVencidas}), deja una fila
  * append-only en {@code comun.bitacora_evento} y publica por outbox {@code aportes.cuota_en_mora}.
  *
  * <p><b>No sanciona</b> (regla 91.4): no genera recargo, no toca importes ni el mayor, no restringe a nadie. El evento es el
@@ -35,13 +35,13 @@ public class MoraDeCuotasVencidas {
     /** El origen con el que el expediente de CU-25 registraria esta deteccion ({@code ck_..._origen_deteccion}). */
     public static final String ORIGEN = "AUTOMATICO_VENCIMIENTO";
 
-    private final ObligacionRepositorio obligaciones;
+    private final MoraAlAbrirRepositorio obligaciones;
     private final AuditoriaRepositorio auditoria;
     private final Outbox outbox;
     private final Reloj reloj;
 
     public MoraDeCuotasVencidas(
-            ObligacionRepositorio obligaciones, AuditoriaRepositorio auditoria, Outbox outbox, Reloj reloj) {
+            MoraAlAbrirRepositorio obligaciones, AuditoriaRepositorio auditoria, Outbox outbox, Reloj reloj) {
         this.obligaciones = obligaciones;
         this.auditoria = auditoria;
         this.outbox = outbox;

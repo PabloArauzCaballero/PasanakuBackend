@@ -7,6 +7,7 @@ import bo.aportaya.aportes.aplicacion.RegistroDelCalendario;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.CalendarioDeObligacionesRepositorio;
 import bo.aportaya.aportes.infraestructura.FeriadosRepositorio;
+import bo.aportaya.aportes.infraestructura.MoraAlAbrirRepositorio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -55,7 +56,7 @@ abstract class BaseDeCalendario extends BaseDeAportes {
     /** P-16 · la mora al abrir, con el reloj que diga la prueba. */
     protected static MoraDeCuotasVencidas mora(Reloj reloj) {
         return new MoraDeCuotasVencidas(
-                new ObligacionRepositorio(), new AuditoriaRepositorio(), new Outbox("aportes"), reloj);
+                new MoraAlAbrirRepositorio(), new AuditoriaRepositorio(), new Outbox("aportes"), reloj);
     }
 
     protected static Dinero bob(String monto) {
