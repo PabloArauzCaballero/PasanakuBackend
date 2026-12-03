@@ -13,3 +13,13 @@ kill-test: 0
 $ bash scripts/ci/sin_capturas.sh origin/dev
 sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = f42503438…
 guard exit=0
+
+--- Corrección (15:45 UTC): el borrado se pasó de la raya ---
+CI del PR #571 (run 47135641846, job «Frontend — Flutter y Angular», paso f2 test:front): 1110 passed, 6 failed.
+apps/movil/test/identidad/nota_de_custodia_visible_test.dart (vía fotoDeCaptura, test/capturas/ayudas_de_captura.dart:71)
+compara contra docs/trabajo/2026-12-01-ejec3-movil-ciclo/evidencia/r8/capturas/ingreso-al-final-{360,768,1280}-{dark,light}.png
+→ «Could not be compared against non-existent file». Causa: la búsqueda de referencias fue por nombre de archivo y el
+test arma la ruta en ejecución. Clase TEST/PROCESO del orquestador, no del producto.
+Fix 831815329: `git checkout origin/dev -- <los 6>` (golden-en-evidencia, misma excepción que P-A1, deuda DT-A1).
+$ bash scripts/ci/sin_capturas.sh origin/dev → OK, guard=0
+Kill-test del PLAN sobre la rama: 6 (exactamente estos 6; se suman a la exclusión de P-A1).
