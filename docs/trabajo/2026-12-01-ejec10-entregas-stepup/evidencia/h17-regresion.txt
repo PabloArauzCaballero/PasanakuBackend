@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:entregas:check :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:contractTest :servicios:entregas:testBarrido --rerun-tasks   (merge b9548c46 + humo e06d1cce)
+BUILD SUCCESSFUL in 3m 50s
+test 62 fallas 0 omitidas 0
+webTest 102 fallas 0 omitidas 0
+integrationTest 191 fallas 0 omitidas 0   (190 de H16 + rechazaRDES09 de nice-mayer)
+contractTest 4 fallas 0 omitidas 0
+testBarrido 2 fallas 0 omitidas 0
+
+testcase name="rechaza por R-DES-09: una segunda deduccion con la misma clave sobre la misma entrega"
