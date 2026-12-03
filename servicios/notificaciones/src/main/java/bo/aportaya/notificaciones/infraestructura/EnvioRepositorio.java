@@ -145,7 +145,9 @@ public class EnvioRepositorio {
      */
     public Optional<Short> reclamar(DSLContext dsl, UUID colaId, OffsetDateTime reservaDelLote, OffsetDateTime hasta) {
         return dsl.update(DSL.table(DSL.name("notificaciones", "cola_envio")))
-                .set(DSL.field("intentos", Short.class), DSL.field("intentos", Short.class).plus(1))
+                .set(
+                        DSL.field("intentos", Short.class),
+                        DSL.field("intentos", Short.class).plus(1))
                 .set(DSL.field("bloqueada_hasta", OffsetDateTime.class), hasta)
                 .where(DSL.field("id", UUID.class).eq(colaId))
                 .and(DSL.field("bloqueada_hasta", OffsetDateTime.class).eq(reservaDelLote))
@@ -159,12 +161,12 @@ public class EnvioRepositorio {
      * cola muerta los acepta; no se vuelven a mandar, pero alguien tiene que mirarlos.
      */
     public int contarAtascados(DSLContext dsl) {
-        return dsl.fetchCount(
-                DSL.selectOne()
-                        .from(DSL.table(DSL.name("notificaciones", "cola_envio")).as("c"))
-                        .join(DSL.table(DSL.name("notificaciones", "envio_notificacion")).as("e"))
-                        .on(DSL.field("c.envio_id", UUID.class).eq(DSL.field("e.id", UUID.class)))
-                        .where(DSL.field("c.intentos", Short.class).gt(DSL.field("e.max_intentos", Short.class))));
+        return dsl.fetchCount(DSL.selectOne()
+                .from(DSL.table(DSL.name("notificaciones", "cola_envio")).as("c"))
+                .join(DSL.table(DSL.name("notificaciones", "envio_notificacion"))
+                        .as("e"))
+                .on(DSL.field("c.envio_id", UUID.class).eq(DSL.field("e.id", UUID.class)))
+                .where(DSL.field("c.intentos", Short.class).gt(DSL.field("e.max_intentos", Short.class))));
     }
 
     /**

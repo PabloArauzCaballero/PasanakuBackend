@@ -79,7 +79,8 @@ public class DespachoDeLaCola {
             try {
                 despacho.ejecutar(new EntradaLote(particion, tanda), sistema);
             } catch (RuntimeException fallo) {
-                // Una particion que falla (la base no contesta al tomar, por ejemplo) no le quita la vuelta a las demas.
+                // Una particion que falla (la base no contesta al tomar, por ejemplo) no le quita la vuelta a las
+                // demas.
                 LOG.warn("CU-83: la particion {} fallo en esta vuelta; siguen las demas", particion, fallo);
             }
         }
@@ -88,8 +89,10 @@ public class DespachoDeLaCola {
             int ahora = despacho.contarAtascados(sistema);
             atascados.set(ahora);
             if (ahora > 0) {
-                LOG.error("CU-83: {} envio(s) atascados en cola_envio (superaron sus intentos y no entran en cola"
-                        + " muerta); revisar la cola", ahora);
+                LOG.error(
+                        "CU-83: {} envio(s) atascados en cola_envio (superaron sus intentos y no entran en cola"
+                                + " muerta); revisar la cola",
+                        ahora);
             }
         } catch (RuntimeException sinConteo) {
             LOG.warn("CU-83: no se pudo contar los envios atascados en esta vuelta", sinConteo);

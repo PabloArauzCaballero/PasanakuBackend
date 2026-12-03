@@ -1,0 +1,6 @@
+H10.S1.M2 · merge inverso simulado (esta rama sobre nice-mayer, como lo hará la integradora) — nube 2026-12-02
+$ git merge-tree --write-tree --name-only origin/claude/nice-mayer-29szbv f6ab71e5d   (nice-mayer 71701c356)
+238ed4258a563207194d354db0bade4ec206e2f8
+exit=0
+$ git merge-base --is-ancestor origin/claude/nice-mayer-29szbv f6ab71e5d
+exit=0 (0 = nice-mayer ya contenida: el merge inverso no puede tener conflictos)

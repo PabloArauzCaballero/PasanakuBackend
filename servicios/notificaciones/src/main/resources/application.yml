@@ -35,6 +35,11 @@ aportaya:
     # B-06: consumidor de identidad.aviso_de_acceso_solicitado (ConsumidorDeAvisosDeAccesoKafka). Se apaga con false.
     aviso-de-acceso:
       habilitado: true
+    avisos-del-ciclo:
+      # B-58 (2026-12-02): encendido. R12-09 lo habia apagado hasta D-1 («(sin dato)» en el aviso); ahora el aviso se
+      # arma solo con el grupo y el periodo que publica aportes (pacto v2) y, sin ellos, no sale. Encendido a pedido de
+      # la orquestadora (decision D-14 en el REPORTE de EJEC-12, a confirmar con el dueño de CU-80).
+      habilitado: true
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:
@@ -69,12 +74,6 @@ aportaya:
       habilitado: false             # B-25: el trabajador de CU-83; se enciende en el despliegue
       intervalo: PT5S               # entre una vuelta por las cuatro particiones y la siguiente
       tanda: 30                     # envios por particion y por vuelta: 4 × 30 × 2 s = 240 s < PT5M; 30 × 2 s < PT2M
-  notificaciones:
-    avisos-del-ciclo:
-      # B-58 (2026-12-02): encendido. R12-09 lo habia apagado hasta D-1 («(sin dato)» en el aviso); ahora el aviso se
-      # arma solo con el grupo y el periodo que publica aportes (pacto v2) y, sin ellos, no sale. Encendido a pedido de
-      # la orquestadora (decision D-14 en el REPORTE de EJEC-12, a confirmar con el dueño de CU-80).
-      habilitado: true
   ventana-de-envio:
     # Nadie recibe un aviso a las tres de la manana salvo que sea obligatorio.
     desde: "08:00"
