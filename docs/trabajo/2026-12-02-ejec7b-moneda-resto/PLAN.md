@@ -163,3 +163,27 @@ productor rojo→verde o verde con mutante muerto; regresión garantía, núcleo
 | H5.S3.M2 | R7-33 · el 2.º cierre concurrente del mismo (mes, moneda) responde la existente (`yaExistia`) o el 409 queda documentado en el contrato | sin 409 no declarado | dirigida de tarifas | HECHO (`evidencia/H5-S3-bajas-tarifas.txt`: `INSERT … ON CONFLICT DO NOTHING` + relectura → el 2.º cierre concurrente recibe la misma liquidación con `yaExistia=true`; 1 fila, 1 evento; mutante sin ON CONFLICT muerto) |
 | H5.S3.M3 | R7-32 · un cargo cuya moneda difiere de la de su devengo no queda fuera de las dos liquidaciones en silencio | la base o el cierre lo rechazan con código | dirigida de tarifas / psql | HECHO (`evidencia/H5-S3-bajas-tarifas.txt`: R-TAR-20 en `Restricciones.md` (trigger + prechequeo), rojo «la base acepta» → verde; generar_ddl ×2 mismo sha; aplicar ×2 exit 0) |
 | H5.S4.M1 | Cierre: regresión garantía, núcleo y tarifas `--rerun-tasks`, `ci_pasos.sh` 15/15, `aplicar.sql` ×2, REPORTE | todo verde | `evidencia/H5-*` | HECHO (`evidencia/H5-S4-cierre.txt`: 1223/1223 `--rerun-tasks` (garantía 41+58+116+6, núcleo 109+113+533, tarifas 23+66+158); ci_pasos 15/15 «FALLOS: ninguno»; aplicar.sql ×2 con esquema previo y ×2 en base limpia exit 0) |
+
+## H6 — Tanda 7e (nube, 2026-12-03, EJEC-7 relevo e): integración 24 en rojo → rama lista para integrar
+**Origen:** `origin/claude/nice-mayer-29szbv:docs/trabajo/2026-12-01-mvp-ciclo-central/evidencia/integracion-24-NO-integrada.txt`
+(INTEG-T2b, @ 6cda1983c): tras el merge, `nucleo-financiero:compileJava` falla (`Map` sin import), `testBarrido` en rojo por
+10 archivos ≥300 líneas de EJEC-7 y `tarifas:spotlessJavaCheck` en rojo.
+**CA:** Dado el merge de nice-mayer en esta rama, cuando se corren los gates de la integración, entonces compila, ningún
+archivo llega a 300 líneas, spotless y `check` pasan, la regresión de los servicios tocados queda en 0 fallos con los
+mismos tests (ninguno borrado ni debilitado) y `git merge-tree` contra nice-mayer no tiene CONFLICT.
+**DoD:** spotlessCheck, check, testBarrido exit 0; regresión `--rerun-tasks` (garantía, núcleo, tarifas, cumplimiento,
+organizador, inversiones, grupos: test, webTest, integrationTest, contractTest, sagaTest) 0 fallos; `aplicar.sql` ×2 +
+semillas ×2 + humo; `ci_pasos.sh` 15/15; `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` limpio.
+**Fuera de alcance:** cambiar comportamiento; dev/test/main/nice-mayer; servicios/grupos salvo correr su regresión.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` con los conflictos resueltos como la integradora (CU14 → `CU14ContraAsientoAdopcionTest` con R7-18/R7-27; metadata regenerada; plan maestro con cifras de `verificar_boveda`; 203→204 en planes 05/06 y `Seguridad.md`) | 2 padres, sin marcadores, @Test CU14ContraAsiento* = 14 | `git grep '^<<<<<<<'` vacío; `verificar_boveda.py` TODO OK | HECHO (merge `7d8031b89`; 4+3+3+4 = 14 @Test; verificar_boveda/verificar_seguridad TODO OK) |
+| H6.S1.M2 | Restituir `import java.util.Map` en `CU14ReversarTransaccion` | compila | `:servicios:nucleo-financiero:testClasses` rc=0 | HECHO (rc=0; luego el `Map.of` pasó a `ContraAsientoDelReverso`) |
+| H6.S2.M1 | Partir por responsabilidad los 3 de producción ≥300: `CU14ReversarTransaccion` → `ContraAsientoDelReverso`; `CU52AtenderReclamo` → `ReintentoDeRespuesta`; `OrganizadorRepositorio` → `FilasDeOrganizador` | <300 y sin cambio de comportamiento | `testBarrido` + regresión del servicio | TODO |
+| H6.S2.M2 | Partir los 7 tests ≥300 sin borrar ni debilitar: `CU43Test` (+`BaseDeCU43`), `CumplimientoControllerWebTest` (+`CumplimientoPlazosWebTest`), `RestriccionVigenteProductorContratoTest` (+`BaseDelPactoRestriccionVigente`), `CU123Test` (+`CU123FondoTest`), `InversionesAnalisisWebTest` (+`InversionesReporteFiscalWebTest`), `InversionesControllerWebTest` (+`InversionesRescateWebTest`), `CU35MonedaTest` (+`BaseDeCU35Moneda`, `CU35MonedaBordesTest`) | mismo número de @Test por familia y todos verdes | conteo de @Test antes/después + regresión | TODO |
+| H6.S3.M1 | spotlessApply (tarifas) + spotlessCheck, check, testBarrido | exit 0 | `evidencia/ejec7e-gradle-codigo.txt` | TODO |
+| H6.S3.M2 | Regresión `--rerun-tasks` de los 7 servicios | 0 fallos | `evidencia/ejec7e-regresion.txt` | TODO |
+| H6.S3.M3 | Esquema ×2 + semillas ×2 + humo; `ci_pasos.sh` 15/15 | exit 0 / «FALLOS: ninguno» | `evidencia/ejec7e-esquema.txt`, `evidencia/ejec7e-ci-pasos.txt` | TODO |
+| H6.S3.M4 | `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` limpio (re-merge si avanzó) | sin CONFLICT | salida pegada en `evidencia/ejec7e-merge-tree.txt` | TODO |
