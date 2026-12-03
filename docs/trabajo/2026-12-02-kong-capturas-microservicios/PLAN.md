@@ -297,7 +297,7 @@
 **DoD:** consulta a Tempo con la traza; consulta a Loki con los logs; `curl /subjects` del registry; ADRs de lo descartado en disco.
 **Estado:** TODO
 
-### H5.S1 — Kafka y Schema Registry (lote G, después de EJEC-12 #565)
+### H5.S1 — Kafka y Schema Registry (lote G: arranca desde `nice-mayer`, que ya trae EJEC-12; mergea después de la tanda 2 — decisión de Pablo 2026-12-03)
 **CA:** Topics y consumidores inventariados; esquemas registrados.
 **DoD:** salidas de `kafka-topics` y del registry.
 **Estado:** TODO
