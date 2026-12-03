@@ -1,16 +1,19 @@
-# H1.S1.M1 — Inventario de binarios versionados clasificados
-# Fecha: 2026-12-03T02:02:30Z · Base: f8ed5943f (origin/pablo/plataforma/kong-capturas-microservicios)
+# H1.S1.M1 — Inventario de binarios versionados clasificados (re-ejecutado: corrige la 1.ª versión)
+# Fecha: 2026-12-03T02:05:46Z · Base: f8ed5943f (+ commit de la 1.ª versión del inventario)
+# Corrección: la 1.ª versión clasificaba como 'captura' 284 PNG bajo
+#   docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/ que son REFERENCIAS de matchesGoldenFile
+#   en tests que CI corre (apps/movil test:goldens y test:front -> test/identidad). Borrarlas rompe esos tests.
+#   Ahora son la clase 'golden-en-evidencia' y NO se tocan (lote-A: goldens no se tocan).
 # Universo = binarios según Git ('git ls-files --eol' con i/-text) ∪ archivos con extensión de imagen/video
 #   (9 .png vacíos figuran como i/none y también son capturas).
-# Clases: captura (imagen/video bajo evidencia/ o apps/web/capturas), golden (/goldens/),
-#         asset (íconos, LaunchImage, favicon, fuentes, landing/assets, public/), evidencia-texto
-#         (.txt/.log de evidencia que Git ve como binarios: se QUEDAN), herramienta (gradle-wrapper.jar, .jqwik-database).
-# SIN_CLASE debe no aparecer.
+# Clases: captura (imagen/video bajo evidencia/ o apps/web/capturas, sin referencia de test), golden (/goldens/),
+#   golden-en-evidencia (ver arriba), asset (íconos, LaunchImage, favicon, fuentes, landing/assets, public/),
+#   evidencia-texto (.txt/.log de evidencia que Git ve como binarios: se QUEDAN), herramienta (gradle-wrapper.jar, .jqwik-database).
 
-$ git ls-files --eol -z | tr "\0" "\n" | grep -cE "^i/-text|\.(png|jpe?g|webp|gif|webm|mp4)$"   (case-insensitive)
+$ git ls-files --eol -z | tr "\0" "\n" | grep -ciE "^i/-text|\.(png|jpe?g|webp|gif|webm|mp4)$"
 6400
 
-$ python3 inv.py inventario/binarios.tsv   (script al pie)
+$ python3 inv.py inventario/binarios.tsv                       # pasada 1: sin lista de goldens
 total_binarios=6400
 asset	49	1440584 bytes
 captura	6205	489426026 bytes
@@ -18,23 +21,132 @@ evidencia-texto	79	6593292 bytes
 golden	52	3621708 bytes
 herramienta	15	47561 bytes
 suma_clases=6400
+$ python3 goldens_en_evidencia.py inventario/binarios.tsv > golden_ev.txt   # resuelve matchesGoldenFile
+golden_ev.txt: 284 rutas; plantillas por archivo de test (hits  test  plantilla):
+     5  apps/movil/test/goldens/h10_alta_actividad_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-actividad-vacia-$tema-$ancho-130.png
+     1  apps/movil/test/goldens/h10_alta_actividad_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-5-360-130-scroll-restablecido.png
+     5  apps/movil/test/goldens/h10_alta_contrato_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-contrato-previo-$tema-$ancho-130.png
+     1  apps/movil/test/goldens/h10_alta_contrato_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-6-360-130-scroll-restablecido.png
+     5  apps/movil/test/goldens/h10_alta_correo_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-correo-inicial-$tema-$ancho-130.png
+     1  apps/movil/test/goldens/h10_alta_correo_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-2-360-130.png
+     5  apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-cuenta-vacia-$tema-$ancho-130.png
+     1  apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-1-360-130.png
+     5  apps/movil/test/goldens/h10_alta_datos_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-datos-inicial-$tema-$ancho-130.png
+     1  apps/movil/test/goldens/h10_alta_datos_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-4-360-130-scroll-restablecido.png
+     6  apps/movil/test/goldens/h10_alta_documento_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-documento-inicial-$tema-$ancho-130.png
+     6  apps/movil/test/goldens/h10_alta_documento_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-alta-documento-inicial-${x}-${x}-130.png
+    12  apps/movil/test/goldens/h10_ayuda_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-ayuda-$estado-$tema-$ancho-130.png
+    12  apps/movil/test/goldens/h10_ayuda_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-ayuda-${x}-${x}-${x}-130.png
+     6  apps/movil/test/goldens/h10_bienvenida_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-bienvenida-principal-$tema-$ancho-130.png
+     6  apps/movil/test/goldens/h10_bienvenida_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-bienvenida-principal-${x}-${x}-130.png
+    24  apps/movil/test/goldens/h10_billetera_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-billetera-$estado-$tema-$ancho-130.png
+    24  apps/movil/test/goldens/h10_billetera_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-billetera-${x}-${x}-${x}-130.png
+     6  apps/movil/test/goldens/h10_camara_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-camara-concedida-$tema-$ancho-130.png
+     6  apps/movil/test/goldens/h10_camara_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-camara-concedida-${x}-${x}-130.png
+     6  apps/movil/test/goldens/h10_candado_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-candado-inicial-$tema-$ancho-130.png
+     6  apps/movil/test/goldens/h10_candado_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-candado-inicial-${x}-${x}-130.png
+    20  apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-grupos-mi-estado-$estado-$tema-$ancho-130.png
+    20  apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-grupos-mi-estado-${x}-${x}-${x}-130.png
+    16  apps/movil/test/goldens/h10_ingreso_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-ingreso-$nombreEstado-$tema-$ancho-130.png
+     1  apps/movil/test/goldens/h10_ingreso_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-ingreso-error-oscuro-360-130.png
+     1  apps/movil/test/goldens/h10_ingreso_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-ingreso-oscuro-360-130.png
+    16  apps/movil/test/goldens/h10_mfa_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-mfa-$nombreEstado-$tema-$ancho-130.png
+     1  apps/movil/test/goldens/h10_mfa_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-mfa-error-oscuro-360-130.png
+     1  apps/movil/test/goldens/h10_mfa_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-mfa-oscuro-360-130.png
+     1  apps/movil/test/goldens/h10_perfil_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-perfil-fila-contrasena-presionada-claro-412-130.png
+     6  apps/movil/test/goldens/h10_perfil_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-perfil-inicial-$tema-$ancho-130.png
+     6  apps/movil/test/goldens/h10_perfil_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-perfil-inicial-${x}-${x}-130.png
+     4  apps/movil/test/goldens/h10_portada_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-portada-principal-$tema-$ancho-130.png
+     4  apps/movil/test/goldens/h10_portada_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-portada-principal-${x}-${x}-130.png
+     5  apps/movil/test/goldens/h10_prueba_vida_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-prueba-vida-inicial-$tema-$ancho-130.png
+     1  apps/movil/test/goldens/h10_prueba_vida_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-prueba-vida-oscura-frente-360-130.png
+    11  apps/movil/test/goldens/h10_subida_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-subida-$estado-$tema-$ancho-130.png
+     1  apps/movil/test/goldens/h10_subida_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-subida-oscura-360-130.png
+     1  apps/movil/test/goldens/h10_texto_200_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-texto-200/alta-360-200-desplazado.png
+     1  apps/movil/test/goldens/h10_texto_200_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-texto-200/alta-360-200.png
+     1  apps/movil/test/goldens/h10_texto_200_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-texto-200/alta-fecha-360-200.png
+     1  apps/movil/test/goldens/h10_texto_200_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-texto-200/billetera-360-200-desplazado.png
+     1  apps/movil/test/goldens/h10_texto_200_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-texto-200/billetera-360-200.png
+     1  apps/movil/test/goldens/h10_texto_200_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-texto-200/ingreso-360-200-desplazado.png
+     1  apps/movil/test/goldens/h10_texto_200_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-texto-200/ingreso-360-200.png
+    21  apps/movil/test/goldens/h10_tour_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-tour-lamina-${indice + 1}-$tema-$ancho-130.png
+     4  apps/movil/test/goldens/h10_tour_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-tour-oscuro-lamina-${indice + 1}-360-130.png
+    26  apps/movil/test/goldens/h10_verificacion_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-verificacion-${caso.clave}-$tema-$ancho-130.png
+     4  apps/movil/test/goldens/h10_verificacion_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-verificacion-${caso.clave}-oscura-360-130.png
+     6  apps/movil/test/goldens/h1_candado_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h1-candado-${caso.nombre}.png
+     6  apps/movil/test/goldens/h1_candado_visual_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h1-candado-${x}.png
+     0  apps/movil/test/goldens/h8_alta_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/ : }.png
+    22  apps/movil/test/goldens/h8_alta_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-${x}-360-130${x}.png
+     8  apps/movil/test/goldens/h8_alta_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-${x}-abajo-360-130${x}.png
+     1  apps/movil/test/goldens/h8_alta_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-3-fecha-responsive-360-130.png
+     1  apps/movil/test/goldens/h8_alta_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-3-final-responsive-360-130.png
+     1  apps/movil/test/goldens/h8_alta_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-4-fecha-responsive-360-130.png
+     1  apps/movil/test/goldens/h8_alta_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-alta-oscuro-paso-4-final-responsive-360-130.png
+     1  apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-bienvenida-oscuro-360-130.png
+     1  apps/movil/test/goldens/h8_break_ui_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-break-ui/alta-cuenta-email-150-200.png
+     1  apps/movil/test/goldens/h8_break_ui_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-break-ui/alta-datos-60-200.png
+     1  apps/movil/test/goldens/h8_break_ui_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-break-ui/billetera-40-movimientos-200-oscuro.png
+     1  apps/movil/test/goldens/h8_break_ui_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-break-ui/billetera-40-movimientos-200.png
+     1  apps/movil/test/goldens/h8_break_ui_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-break-ui/billetera-saldo-alto-vacios-200.png
+     1  apps/movil/test/goldens/h8_break_ui_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-break-ui/billetera-saldo-cero-200.png
+     1  apps/movil/test/goldens/h8_break_ui_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-break-ui/perfil-email-150-200.png
+     1  apps/movil/test/goldens/h8_camara_identidad_permiso_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-camara-identidad-bloqueada-oscura-360-130.png
+     1  apps/movil/test/goldens/h8_camara_identidad_permiso_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-camara-identidad-denegada-oscura-360-130.png
+     1  apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-ayuda-oscura-360-130-inicio.png
+     1  apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-ayuda-oscura-360-130-lista.png
+     1  apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-grupos-mi-estado-al-dia-oscuro-360-130.png
+     1  apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-grupos-mi-estado-cargando-oscuro-360-130.png
+     1  apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-grupos-mi-estado-deuda-oscuro-360-130-acciones.png
+     1  apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-grupos-mi-estado-deuda-oscuro-360-130-inicio.png
+     1  apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-grupos-mi-estado-error-oscuro-360-130.png
+     1  apps/movil/test/goldens/h8_ingreso_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-ingreso-error-oscuro-360-130.png
+     1  apps/movil/test/goldens/h8_ingreso_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-ingreso-oscuro-360-130.png
+     1  apps/movil/test/goldens/h8_perfil_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-perfil-oscuro-360-130.png
+     1  apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-mfa-error-oscuro-360-130.png
+     1  apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-mfa-oscuro-360-130.png
+     1  apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-portada-claro-360-130.png
+     1  apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-portada-oscuro-360-130.png
+     1  apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-prueba-vida-oscura-frente-360-130.png
+     1  apps/movil/test/goldens/h8_subida_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-subida-error-oscura-320-200.png
+     1  apps/movil/test/goldens/h8_subida_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-subida-fallida-oscura-360-130.png
+     1  apps/movil/test/goldens/h8_subida_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-subida-oscura-360-130.png
+     4  apps/movil/test/goldens/h8_tour_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-tour-oscuro-lamina-${i + 1}-360-130.png
+     4  apps/movil/test/goldens/h8_tour_oscuro_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-tour-oscuro-lamina-${x}-360-130.png
+     4  apps/movil/test/goldens/h8_verificacion_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-verificacion-${caso.clave}-oscura-360-130.png
+     4  apps/movil/test/goldens/h8_verificacion_oscura_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-verificacion-${x}-oscura-360-130.png
+     1  apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h1-ingreso-caducada.png
+     1  apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart  ../../../../docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h1-ingreso-cerrada.png
+$ python3 inv.py inventario/binarios.tsv golden_ev.txt          # pasada 2: definitiva
+total_binarios=6400
+asset	49	1440584 bytes
+captura	5921	465949264 bytes
+evidencia-texto	79	6593292 bytes
+golden	52	3621708 bytes
+golden-en-evidencia	284	23476762 bytes
+herramienta	15	47561 bytes
+suma_clases=6400
 
 $ tail -n +2 inventario/binarios.tsv | cut -f1 | sort | uniq -c
      49 asset
-   6205 captura
+   5921 captura
      79 evidencia-texto
      52 golden
+    284 golden-en-evidencia
      15 herramienta
-
 $ tail -n +2 inventario/binarios.tsv | wc -l
 6400
 
+# Cuadre: imágenes/videos en git ls-files -z = 6286
+#   = captura + golden (52) + golden-en-evidencia + 29 assets de imagen (íconos/LaunchImage/favicon/og.png).
 # Nota: el PLAN cita 6024 binarios al 2026-12-02; la base actual tiene más porque dev siguió sumando capturas.
-# Capturas = 6205 = las 6286 imágenes/videos de 'git ls-files' menos 52 goldens y 29 íconos/LaunchImage/favicon/og.
+# Las plantillas con comodín sobre-incluyen a propósito (p. ej. 'paso-${x}-360-130${x}.png'): ante la duda, se conserva.
+# Archivos de test excluidos del escaneo: apps/movil/test/capturas y packages/diseno_flutter/test/capturas
+#   (generadores manuales; CI no los corre — grep de 'test/capturas' en package.json/*.yml: sin resultados).
 
 # --- inv.py ---
 """Clasifica todo binario versionado (git ls-files --eol: i/-text) y todo archivo con extensión de
-imagen/video (incluye .png vacíos, que Git marca i/none) en una clase."""
+imagen/video (incluye .png vacíos, que Git marca i/none) en una clase.
+Uso: inv.py <salida.tsv> [<lista de golden-en-evidencia de goldens_en_evidencia.py>]"""
 import subprocess, re, collections, sys
 out = subprocess.run(['git','ls-files','--eol','-z'], capture_output=True, check=True).stdout.decode()
 bins = []
@@ -52,8 +164,10 @@ batch = '\n'.join(shas[p] for p in bins) + '\n'
 res = subprocess.run(['git','cat-file','--batch-check=%(objectsize)'], input=batch.encode(), capture_output=True, check=True).stdout.decode().split()
 img = re.compile(r'\.(png|jpe?g|webp|gif|webm|mp4)$', re.I)
 asset = re.compile(r'AppIcon|mipmap|LaunchImage|web/icons|web/favicon|landing/assets|/public/|/fuentes/|favicon')
+GOLDEN_EV = set(open(sys.argv[2]).read().split('\n')) - {''} if len(sys.argv) > 2 else set()
 def clase(p):
     if '/goldens/' in p: return 'golden'
+    if p in GOLDEN_EV: return 'golden-en-evidencia'
     if img.search(p):
         if asset.search(p): return 'asset'
         if re.search(r'(^|/)evidencia/', p) or p.startswith('apps/web/capturas/'): return 'captura'
@@ -73,3 +187,95 @@ with open(sys.argv[1], 'w') as f:
 print(f"total_binarios={len(bins)}")
 for k in sorted(cnt): print(f"{k}\t{cnt[k]}\t{byt[k]} bytes")
 print(f"suma_clases={sum(cnt.values())}")
+
+# --- goldens_en_evidencia.py ---
+"""Resuelve qué capturas bajo evidencia/ son referencias de matchesGoldenFile en las suites
+de tests que corre CI: todo apps/movil/test y packages/diseno_flutter/test salvo test/capturas
+(generadores manuales que CI no corre).
+Uso: python3 goldens_en_evidencia.py <binarios.tsv>  -> imprime rutas (una por línea)."""
+import re, os, sys, subprocess
+raiz = subprocess.run(['git','rev-parse','--show-toplevel'],capture_output=True,text=True).stdout.strip()
+capt = [l.rstrip('\n').split('\t',2)[2] for l in open(sys.argv[1]).readlines()[1:] if l.startswith('captura\t')]
+lit = re.compile(r"'((?:[^'\\\n]|\\.)*)'")
+def grupos(src):
+    out=[]; cur=[]; last=None
+    for m in lit.finditer(src):
+        if last is not None and src[last:m.start()].strip()=='' : cur.append(m.group(1))
+        else:
+            if cur: out.append(cur)
+            cur=[m.group(1)]
+        last=m.end()
+    if cur: out.append(cur)
+    return [''.join(g) for g in out]
+
+COMODIN='\x00'
+def argumentos_golden(src, consts):
+    """Plantillas de los argumentos literales de matchesGoldenFile(...), con interpolaciones
+    anidadas (${a ? 'x' : ''}) reemplazadas por un comodín."""
+    out=[]
+    for m in re.finditer(r'matchesGoldenFile\(', src):
+        i=m.end(); n=len(src); buf=''; en_lit=False; prof=0
+        while i<n:
+            c=src[i]
+            if not en_lit:
+                if c in '),': break
+                if c=="'": en_lit=True
+                elif not c.isspace(): buf=None; break   # argumento no literal: lo cubren los grupos
+                i+=1; continue
+            if c=="'": en_lit=False; i+=1; continue
+            if c=='$' and src[i+1:i+2]=='{':
+                j=i+2; d=1
+                while j<n and d:
+                    if src[j]=='{': d+=1
+                    elif src[j]=='}': d-=1
+                    j+=1
+                nombre=src[i+2:j-1].strip()
+                buf+=consts.get(nombre, COMODIN); i=j; continue
+            if c=='$':
+                mm=re.match(r'\$(\w+)', src[i:])
+                buf+=consts.get(mm.group(1), COMODIN); i+=len(mm.group(0)); continue
+            buf+=c; i+=1
+        if buf and '.png' in buf: out.append(buf)
+    return out
+
+dirs=['apps/movil/test','packages/diseno_flutter/test']
+refs=set(); detalle=[]
+for d in dirs:
+    for dp,_,fs in os.walk(os.path.join(raiz,d)):
+        if '/test/capturas' in dp: continue
+        for f in fs:
+            if not f.endswith('.dart'): continue
+            p=os.path.join(dp,f); src=open(p,encoding='utf-8').read()
+            if 'matchesGoldenFile' not in src: continue
+            consts={}
+            for m in re.finditer(r"const\s+(_\w+)\s*=\s*((?:\s*'(?:[^'\\\n]|\\.)*')+)\s*;", src):
+                consts[m.group(1)]=''.join(lit.findall(m.group(2)))
+            dirs_ev=[v for v in consts.values() if 'evidencia' in v and v.endswith('/')]
+            plantillas=[]
+            for g in grupos(src):
+                if '.png' not in g: continue
+                t=g
+                for k,v in consts.items():
+                    t=t.replace('${'+k+'}',v).replace('$'+k,v)
+                if 'evidencia' in t: plantillas.append(t)
+                elif '/' not in t and 'matchesGoldenFile' in src:
+                    # nombre suelto en una lista que se concatena a un directorio de evidencia
+                    plantillas += [dv+t for dv in dirs_ev]
+            plantillas += [a.replace(COMODIN,'${x}') for a in argumentos_golden(src, consts) if 'evidencia' in a]
+            for t in set(plantillas):
+                rx=re.escape(t)
+                rx=re.sub(r"\\\$\\\{[^}]*\\\}|\\\$\w+", '[^/]*', rx)
+                base=os.path.relpath(dp,raiz)
+                full=os.path.normpath(os.path.join(base, t.split('$')[0])) if False else None
+                # resolver la parte fija del prefijo relativo
+                pref=re.match(r"((?:\.\./)+)", t)
+                ups=pref.group(1) if pref else ''
+                anchor=os.path.normpath(os.path.join(base, ups)) if ups else base
+                rest=rx[len(re.escape(ups)):] if ups else rx
+                rxfull=('' if anchor=='.' else re.escape(anchor)+'/')+rest
+                rc=re.compile('^'+rxfull+'$')
+                hits=[c for c in capt if rc.match(c)]
+                detalle.append((os.path.relpath(p,raiz), t, len(hits)))
+                refs.update(hits)
+for p,t,n in detalle: print(f"# {n:4d}  {p}  {t}", file=sys.stderr)
+for r in sorted(refs): print(r)

@@ -8,7 +8,7 @@
 
 | ID | Microtarea | Estado | Comando del DoD | Evidencia |
 |---|---|---|---|---|
-| H1.S1.M1 | Inventario de binarios clasificados (6400 = 6205 captura + 52 golden + 49 asset + 79 evidencia-texto + 15 herramienta) | HECHO | `python3 inv.py inventario/binarios.tsv` + `cut -f1 \| uniq -c` vs `git ls-files --eol` | `evidencia/H1.S1.M1.txt` |
+| H1.S1.M1 | Inventario de binarios clasificados (6400 = 5921 captura + 52 golden + 284 golden-en-evidencia + 49 asset + 79 evidencia-texto + 15 herramienta). Re-ejecutado: la 1.ª versión contaba como captura 284 referencias de `matchesGoldenFile` | HECHO | `python3 inv.py binarios.tsv golden_ev.txt` + `cut -f1 \| uniq -c` vs `git ls-files --eol` (scripts pegados en la evidencia) | `evidencia/H1.S1.M1.txt` |
 | H1.S1.M2 | `git rm` de las capturas de evidencia | EN CURSO | kill-test | `evidencia/H1.S1.M2.txt` |
 | H1.S1.M3 | `.gitignore` para evidencia binaria | TODO | `git check-ignore -v` | `evidencia/H1.S1.M3.txt` |
 | H1.S1.M4 | Guard de CI `scripts/ci/sin_capturas.sh` | TODO | exit 1 con fixture / exit 0 sin él | `evidencia/H1.S1.M4.txt` |
