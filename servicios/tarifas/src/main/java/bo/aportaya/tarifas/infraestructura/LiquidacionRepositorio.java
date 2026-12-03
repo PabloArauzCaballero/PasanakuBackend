@@ -139,7 +139,12 @@ public class LiquidacionRepositorio {
                 moneda != null && monedas.contains(moneda) ? moneda : null);
     }
 
-    public UUID cerrar(
+    /**
+     * Inserta la liquidacion cerrada. Vacio si la base ya tiene la de ese (periodo, moneda) —o el mes vacio que lo
+     * cubre—: lo escribio un cierre concurrente que gano la carrera (R7-33). {@code ON CONFLICT DO NOTHING} sin
+     * objetivo cubre el indice unico y la exclusion; la invariante la sigue decidiendo la base (regla 91.2.4).
+     */
+    public Optional<UUID> cerrar(
             DSLContext dsl,
             String periodo,
             LocalDate desde,
@@ -155,7 +160,7 @@ public class LiquidacionRepositorio {
             throw new IllegalStateException("El periodo " + periodo + " trae mas de una moneda: no se liquida.");
         }
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("tarifas", "liquidacion_ingresos")))
+        int insertadas = dsl.insertInto(DSL.table(DSL.name("tarifas", "liquidacion_ingresos")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("periodo", String.class), periodo)
                 .set(DSL.field("fecha_inicio", LocalDate.class), desde)
@@ -172,8 +177,9 @@ public class LiquidacionRepositorio {
                 .set(DSL.field("estado", String.class), estado)
                 .set(DSL.field("cerrada_por", UUID.class), cerradaPor)
                 .set(DSL.field("cerrada_en", OffsetDateTime.class), ahora)
+                .onConflictDoNothing()
                 .execute();
-        return id;
+        return insertadas == 1 ? Optional.of(id) : Optional.empty();
     }
 
     public record Consolidado(

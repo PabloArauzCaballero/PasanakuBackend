@@ -1125,6 +1125,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-17 | Un grupo congela una sola versión por parámetro y nivel | ADR-056 §6: rige solo para grupos nuevos | F3.S8.M6 Congelamiento por grupo |
 | R-TAR-18 | Una devolución de comisión por devengo y clave de idempotencia: reintentar la devolución no devuelve dos veces | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-19 | Un devengo tiene a lo sumo un cargo cobrado: la misma comisión no se cobra dos veces | Integridad del dinero (regla 91.2) | [[CU-31 Devengar y cobrar la comisión]] |
+| R-TAR-20 | Un cargo se cobra en la moneda de su devengo: un cobro en otra moneda no cae en ninguna liquidación por moneda | Regla 91.1.2 y P-27 (REV-7 R7-32) | [[CU-31 Devengar y cobrar la comisión]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -1349,6 +1350,36 @@ END $$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cargo_comision_cobrado
   ON cargo_comision (devengo_id)
   WHERE estado = 'COBRADO';
+
+-- R-TAR-20 · un cargo se cobra en la moneda de su devengo (REV-7 R7-32, EJEC-7d 2026-12-03). Con P-27 cada liquidacion
+-- filtra devengos y cargos por SU moneda: un cargo USD sobre un devengo BOB no entraba ni en la de BOB ni en la de USD,
+-- y con saldos en cero las dos cerraban con ese cobro en ningun lado. CU-31 siempre escribe la del devengo, pero esa
+-- invariante vivia en la aplicacion (regla 91.2). Prechequeo: si ya hay filas fuera de la regla, aplicar corta con el
+-- conteo en vez de dejar el trigger sobre datos que lo violan.
+DO $$
+DECLARE v_fuera INT;
+BEGIN
+  SELECT count(*) INTO v_fuera
+    FROM cargo_comision c JOIN devengo_comision d ON d.id = c.devengo_id
+   WHERE c.moneda <> d.moneda;
+  IF v_fuera > 0 THEN
+    RAISE EXCEPTION 'R-TAR-20: % cargo(s) en otra moneda que su devengo; se corrigen con su contra-asiento antes de aplicar', v_fuera;
+  END IF;
+END $$;
+
+CREATE OR REPLACE FUNCTION fn_tar_cargo_moneda_del_devengo() RETURNS trigger AS $$
+DECLARE v_moneda CHAR(3);
+BEGIN
+  SELECT d.moneda INTO v_moneda FROM devengo_comision d WHERE d.id = NEW.devengo_id;
+  IF v_moneda IS DISTINCT FROM NEW.moneda THEN
+    RAISE EXCEPTION 'R-TAR-20: el cargo de % va en la moneda de su devengo (%), no en %', NEW.devengo_id, v_moneda, NEW.moneda;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_cargo_comision_moneda_del_devengo
+  BEFORE INSERT OR UPDATE OF moneda, devengo_id ON cargo_comision
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_cargo_moneda_del_devengo();
 ```
 
 ---
