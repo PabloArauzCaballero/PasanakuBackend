@@ -5,3 +5,4 @@ Formato de cada línea: `LISTA <rama> <sha-mínimo>` — la integradora integra 
 
 LISTA claude/mvp-ejec12-notificaciones 75a5d4429
 LISTA claude/mvp-ejec7-importe-con-moneda 872c7211c
+LISTA claude/mvp-ejec18-pasarela-simulada a8853ec4b
