@@ -74,7 +74,10 @@ abstract class BaseDeStepUp extends BaseDeEntregas {
                 Reloj.delSistema(),
                 INTENTOS_MAXIMOS,
                 Duration.ofMinutes(15),
-                Duration.ofHours(24));
+                Duration.ofHours(24),
+                // EJEC-20b (R20-01): CU-28 relee el recaudo del dueño antes de emitir; el doble de aportes (regla 65).
+                aportesDoble,
+                transaccion);
         // Convivencia con su tope real (R10-04) y un reloj FIJO antes del tope: la prueba no depende de la fecha de
         // hoy.
         var convivencia = new ExigenciaDeStepUp(validador, consumos, "2026-12-15T00:00:00Z");

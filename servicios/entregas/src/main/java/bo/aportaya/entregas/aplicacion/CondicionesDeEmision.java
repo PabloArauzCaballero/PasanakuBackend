@@ -1,11 +1,13 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 
@@ -42,6 +44,7 @@ final class CondicionesDeEmision {
     Listas comprobar(
             org.jooq.DSLContext dsl,
             CU28EmitirDesembolso.EntradaOrden entrada,
+            java.util.Optional<RecaudoDelPozo.Recaudo> recaudoVigente,
             ContextoSesion ctx,
             OffsetDateTime ahora) {
         // Con candado: dos emisiones de la misma entrega se ponen en fila (la segunda ve la orden viva).
@@ -121,6 +124,10 @@ final class CondicionesDeEmision {
                     "El saldo de la entrega no esta retenido: su pozo no esta fondeado y completo, no se ordena el"
                             + " pago.");
         }
+        // AP-CU28-23/24 · R20-01 (EJEC-20b, reglas 98.4.2 y 91.3): el fondeo es una foto del recaudo; entre el fondeo y
+        // este instante una reversa (CU-14), un reembolso (CU-19) o la compensacion de nucleo (CU-21) pueden haber
+        // devuelto cuotas a pendiente. La cifra con la que sale la plata se lee de su dueño, recien preguntada.
+        exigirRecaudoVigente(dsl, entrega, recaudoVigente);
         // AP-CU28-09 · R-DES-01: una orden VIVA por entrega. El indice unico es la barrera; esto da el codigo y el
         // mensaje del contrato antes de chocar contra el.
         var viva = desembolsos.vivaDe(dsl, entrada.entregaId());
@@ -147,6 +154,34 @@ final class CondicionesDeEmision {
                         .mas(c.cubiertoEmpresa())
                         .esMenorQue(entrega.neto()))
                 .orElse(false);
+    }
+
+    /**
+     * El periodo de la entrega sigue recaudado segun {@code aportes}: el faltante que informa HOY no supera el pendiente
+     * que el fondeo dejo registrado (cero en un pozo FONDEADO). Sin respuesta del dueño no se paga (denegar por omision,
+     * mismo fallback que el fondeo: el usuario ve «procesando» y reintenta con la misma clave).
+     */
+    private void exigirRecaudoVigente(
+            org.jooq.DSLContext dsl,
+            EntregaRepositorio.Entrega entrega,
+            java.util.Optional<RecaudoDelPozo.Recaudo> recaudoVigente) {
+        var recaudo = recaudoVigente
+                .filter(r -> r.periodoId().equals(entrega.periodoId()))
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(28, 24),
+                        "No se pudo confirmar con aportes que el periodo siga recaudado: no se ordena el pago."
+                                + " Reintenta en unos minutos con la misma clave."));
+        var pendienteDelFondeo = fondeos.deLaEntrega(dsl, entrega.id())
+                .map(f -> f.cifras().pendiente())
+                .orElse(Dinero.cero(entrega.neto().moneda()));
+        var faltante = recaudo.faltante();
+        if (faltante.moneda() != pendienteDelFondeo.moneda() || faltante.esMayorQue(pendienteDelFondeo)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(28, 23),
+                    "El periodo de esta entrega ya no esta recaudado: segun aportes faltan " + faltante + " " + faltante.moneda()
+                            + " (una reversa o un reembolso devolvio cuotas a pendiente). No se ordena el pago.",
+                    java.util.Map.of("faltante", faltante.monto().toPlainString(), "moneda", faltante.moneda().name()));
+        }
     }
 
     static ErrorDeNegocio segregacionIncumplida() {

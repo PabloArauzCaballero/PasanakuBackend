@@ -73,8 +73,8 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S0.M1 | Fusionar EJEC-10 (087dc9588) antes de tocar CU-28 | merge sin conflicto | `git merge --no-ff origin/claude/mvp-ejec10-entregas-stepup` exit 0 + compila entregas | HECHO (evidencia/h2s0m1-merge-ejec10.txt) |
-| H2.S1.M1 | Invertir `CU28Rev20ReversaTrasFondeoTest` (traído de la rama de la revisora) y verlo ROJO | rojo con la causa esperada (nace la orden) | `:servicios:entregas:integrationTest --tests '*CU28Rev20*'` FAIL | TODO |
-| H2.S1.M2 | Barrera en CU-28: relectura del recaudo fuera de la tx + AP-CU28-23/24 en `CondicionesDeEmision` | test invertido VERDE | mismo comando PASS | TODO |
+| H2.S1.M1 | Invertir `CU28Rev20ReversaTrasFondeoTest` (traído de la rama de la revisora) y verlo ROJO | rojo con la causa esperada (nace la orden) | `:servicios:entregas:integrationTest --tests '*CU28Rev20*'` FAIL | HECHO (evidencia/h2s1m1-rojo.txt) |
+| H2.S1.M2 | Barrera en CU-28: relectura del recaudo fuera de la tx + AP-CU28-23/24 en `CondicionesDeEmision` | test invertido VERDE | mismo comando PASS | HECHO (evidencia/h2s1m2-verde.txt; CU28Test 10/10 sigue verde) |
 | H2.S1.M3 | Tres niveles del contrato (regla 65): correcto (recaudo completo emite), límite (faltante 0.01; periodo ajeno; recaudo con sobrante), inválido (aportes caído) | 5 casos PASS | `--tests '*CU28RecaudoVigenteTest*'` | TODO |
 | H2.S1.M4 | Contrato entregas 2.12.0 (códigos aditivos) + CU-28 en la bóveda con criterios | gates 6b/6d exit 0 | `verificar_criterios.py`, contractTest entregas | TODO |
 | H2.S2.M1 | aportes: CU-19 (reembolso) y compensación de núcleo bajan el recaudo que lee el dueño (lo que entregas consulta) | 2 casos PASS | `:servicios:aportes:integrationTest --tests '*RecaudoTrasReversa*'` | TODO |

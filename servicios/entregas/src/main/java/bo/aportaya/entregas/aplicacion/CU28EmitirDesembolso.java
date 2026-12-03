@@ -1,6 +1,7 @@
 package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.dominio.ReintentoDeDesembolso;
+import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
@@ -23,6 +24,7 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 /**
  * CU-28 · Emitir la orden de desembolso y ejecutar el intento.
@@ -50,6 +52,8 @@ public class CU28EmitirDesembolso {
     private final RetencionEnVuelo retencion;
     private final PagoSobreOrdenCerrada cerrada;
     private final AcreditacionDePago acreditacion;
+    private final RecaudoDelPozo recaudos;
+    private final TransactionOperations transaccion;
 
     public CU28EmitirDesembolso(
             Datos datos,
@@ -63,7 +67,9 @@ public class CU28EmitirDesembolso {
             Reloj reloj,
             @Value("${aportaya.desembolso.intentos-maximos}") int intentosMaximos,
             @Value("${aportaya.desembolso.espera-entre-intentos}") Duration baseDeEspera,
-            @Value("${aportaya.incidencia-cuenta-destino.sla}") Duration slaDeLaRetencion) {
+            @Value("${aportaya.incidencia-cuenta-destino.sla}") Duration slaDeLaRetencion,
+            RecaudoDelPozo recaudos,
+            TransactionOperations transaccion) {
         this.datos = datos;
         this.desembolsos = desembolsos;
         this.entregas = entregas;
@@ -76,11 +82,32 @@ public class CU28EmitirDesembolso {
         this.retencion = new RetencionEnVuelo(desembolsos, retenciones, (int) slaDeLaRetencion.toHours());
         this.cerrada = new PagoSobreOrdenCerrada(retenciones, retencion, (int) slaDeLaRetencion.toHours());
         this.acreditacion = new AcreditacionDePago(desembolsos, entregas, outbox);
+        this.recaudos = recaudos;
+        this.transaccion = transaccion;
     }
 
-    @Transactional
+    /**
+     * Emite la orden. NO es {@code @Transactional} a proposito (EJEC-20b, R20-01): justo antes de que salga la plata se le
+     * vuelve a preguntar el recaudo del periodo a su dueño, {@code aportes} (regla 98.4.2), y esa pregunta va FUERA de
+     * toda transaccion (invariante 6). Tres pasos: (1) lectura corta del periodo de la entrega; (2) la
+     * consulta remota; (3) la escritura, en su propia transaccion, con el recaudo recien leido como precondicion
+     * ({@link CondicionesDeEmision}). Llamado dentro de una transaccion ajena, los pasos 1 y 3 se unen a ella.
+     */
     public SalidaOrden emitir(EntradaOrden entrada, ContextoSesion ctx) {
         ActoDeOperador.exigir(ctx, CodigoError.de(28, 14)); // H9: antes de la base
+        var periodo = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+            // El reintento idempotente no vuelve a preguntar: devuelve la orden que ya existe (paso 3).
+            if (desembolsos.porClave(dsl, entrada.entregaId(), entrada.claveIdempotencia()).isPresent()) {
+                return java.util.Optional.<UUID>empty();
+            }
+            return entregas.ver(dsl, entrada.entregaId()).map(EntregaRepositorio.Entrega::periodoId);
+        }));
+        java.util.Optional<RecaudoDelPozo.Recaudo> recaudo = periodo.flatMap(recaudos::consultar);
+        return transaccion.execute(t -> emitirConRecaudo(entrada, recaudo, ctx));
+    }
+
+    private SalidaOrden emitirConRecaudo(
+            EntradaOrden entrada, java.util.Optional<RecaudoDelPozo.Recaudo> recaudo, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
@@ -95,7 +122,7 @@ public class CU28EmitirDesembolso {
             }
 
             // Las precondiciones de la emision, en orden: autorizada, R1, step-up, cuenta, medida, R2 y orden viva.
-            var listas = condiciones.comprobar(dsl, entrada, ctx, ahora);
+            var listas = condiciones.comprobar(dsl, entrada, recaudo, ctx, ahora);
             var entrega = listas.entrega();
             var cuenta = listas.cuenta();
             if (!entregas.marcarEjecutor(dsl, entrega.id(), ctx.usuarioId(), entrega.version())) {
