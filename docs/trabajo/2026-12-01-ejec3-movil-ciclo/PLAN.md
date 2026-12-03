@@ -96,6 +96,22 @@ ve «Esperando la primera cuota: faltan N de M» y el botón de sorteo deshabili
 | H1.S1.M5 | Paso 5 aporte | Obligación pagada + asiento | captura + respuesta + consulta del mayor | A MEDIAS — PASS real con el código de la vuelta 1 (antes de UX-M-02); con el código actual el camino lee la cuota y no se recorrió contra el real (REV-3 R3-07a) |
 | H1.S1.M6 | Paso 6 cobrar mi turno | Cuenta registrada; entrega visible | captura | A MEDIAS — real: 404 de la lectura + 422 AP-CU18-01 en campo; camino feliz solo contra doble (semilla sin pimienta) |
 
+### H1.S2 — Vuelta 8 (EJEC-3x, nube, 2026-12-03): recorrido real de punta a punta, rama `claude/mvp-ejec3x-recorrido`
+**CA:** Dado el stack real (15 servicios + gateway + nginx + base con semillas + MinIO real), cuando se recorre la app web
+(Flutter web, Playwright/Chromium) paso por paso, entonces cada paso queda con captura + respuesta del servidor (sin PII)
+y el aporte con consulta del mayor; lo que depende de la lectura de entrega se cierra contra doble declarado en 3 niveles.
+**DoD:** archivos `evidencia/h1x-*` por fila. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Entorno: MinIO real (compilado del código oficial vía proxy.golang.org; quay.io/Docker Hub/mirror.gcr.io sin la imagen) en lugar del doble s3mock, + stack con `despliegue/ensayos/ciclo_central_stack.sh` | 16/16 healthy, bucket `aportaya-archivos` en MinIO | `evidencia/h1x-entorno.txt` | HECHO — 16/16 healthy, nginx 200; MinIO real (fuente oficial vía proxy.golang.org) con `aportaya-archivos` versionado y privado; desvío: jars de entregas/grupos con su yaml previo a e41918a62 (h1x-entorno.txt) |
+| H1.S2.M2 | App web compilada contra el stack (`flutter build web`) + arnés Playwright que escribe en el `<input>` de edición de Flutter | build rc=0; arnés escribe un texto completo | `evidencia/h1x-arnes.txt` | TODO |
+| H1.S2.M3 | Paso 1 alta + KYC por la UI real (OTP del buzón por el doble del guion existente) | persona nueva ingresa; KYC aprobado | capturas + `evidencia/h1x-paso1.txt` | TODO |
+| H1.S2.M4 | Paso 2 crear grupo por la UI real | `POST /grupos` 202 desde la UI | `evidencia/h1x-paso2.txt` | TODO |
+| H1.S2.M5 | Paso 3 unirse por la UI real (`/g/:codigo`) | solicitud 201 desde la UI | `evidencia/h1x-paso3.txt` | TODO |
+| H1.S2.M6 | Paso 5 aporte real con el código actual (lee la cuota) + consulta del mayor + duplicado | obligación pagada; asiento cuadrado; duplicado rechazado | `evidencia/h1x-paso5.txt` | TODO |
+| H1.S2.M7 | Paso 6 cuenta bancaria real (persona con documento con pimienta) + lectura de entrega contra doble 3 niveles | registrar 201 real; doble: correcto/límite/inválido | `evidencia/h1x-paso6.txt` | TODO |
+
 ## H5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
