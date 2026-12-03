@@ -162,6 +162,15 @@ class GenerarGatewayTest(unittest.TestCase):
             for p in r["paths"]:
                 self.assertIn("(?<camino>", p, r["name"])
 
+    def test_la_coleccion_de_humo_cubre_cada_servicio_y_cada_publica(self):
+        humo = gg.coleccion_de_humo()
+        carpetas = {c["name"]: c["item"] for c in humo["item"]}
+        sin_token = next(v for k, v in carpetas.items() if k.startswith("2"))
+        self.assertEqual(len(sin_token), len(PREFIJOS))
+        abiertas = next(v for k, v in carpetas.items() if k.startswith("3"))
+        self.assertEqual(len(abiertas), sum(len(v) for v in gg.operaciones_publicas().values()))
+        self.assertEqual(gg.SALIDA_HUMO.read_text(encoding="utf-8"), gg.emitir_humo())
+
     def test_es_deterministico(self):
         self.assertEqual(gg.emitir("local"), gg.emitir("local"))
 
