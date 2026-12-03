@@ -30,10 +30,11 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
     private int vencerHoy() {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_aportes");
-            var ctx = ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+            var ctx = ContextoSesion.deSistema(
+                    UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
             return new Datos(dsl)
-                    .conContexto(ctx, d -> BaseDeCalendario.mora(Reloj.delSistema())
-                            .alVencer(d, UUID.randomUUID()))
+                    .conContexto(
+                            ctx, d -> BaseDeCalendario.mora(Reloj.delSistema()).alVencer(d, UUID.randomUUID()))
                     .size();
         });
     }
@@ -170,8 +171,7 @@ class CU21R19MoraPorOtrosCaminosTest extends BaseDeReversaDeAporte {
     }
 
     @Test
-    @DisplayName(
-            "R19-07 limite · Dada una cuota vencida · Cuando se paga entera · Entonces queda PAGADO y sin aviso")
+    @DisplayName("R19-07 limite · Dada una cuota vencida · Cuando se paga entera · Entonces queda PAGADO y sin aviso")
     void pagoTotalDeVencidaNoAvisa() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "500.00", -10);
