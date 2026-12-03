@@ -1493,7 +1493,7 @@ upstreams:
 routes:
 - name: gateway--version
   paths:
-  - ~/api/v1/version$
+  - ~/api/v1(?<camino>/version)$
   methods:
   - GET
   regex_priority: 300
@@ -1518,7 +1518,7 @@ plugins:
 - name: cors
   config:
     origins:
-    - http://localhost:4200
+    - ^http://localhost:4200$
     methods:
     - GET
     - POST

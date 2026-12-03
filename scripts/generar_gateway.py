@@ -95,6 +95,13 @@ SALUD = {
 }
 
 CORS_LOCAL = ["http://localhost:4200"]
+
+
+def origen_cors(origen: str) -> str:
+    """El origen como regex anclada. Kong 3.9 (cors/handler.lua, configure_origin) manda
+    `Access-Control-Allow-Origin: <origen>` a CUALQUIER peticion si hay un solo origen
+    literal, y `*` si la lista esta vacia. Como regex, solo responde al Origin que coincide."""
+    return "^" + re.escape(origen) + "$"
 CORS_METODOS = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"]
 CORS_CABECERAS = ["Authorization", "Content-Type", "X-Request-Id"]
 
@@ -270,7 +277,9 @@ def configuracion(entorno: str) -> dict:
         "routes": [{
             # ADR-059 §10: la sonda de conectividad de las apps. No toca ningun servicio.
             "name": "gateway--version",
-            "paths": [f"~{PREFIJO_PUBLICO}/version$"],
+            # Con `camino` como toda route: el request-transformer global corre antes que
+            # request-termination y sin captura reescribe el URI a "" (500, probado).
+            "paths": [f"~{PREFIJO_PUBLICO}(?<camino>/version)$"],
             "methods": ["GET"],
             "regex_priority": PRIORIDAD_PUBLICA,
             "plugins": [{
@@ -289,7 +298,8 @@ def configuracion(entorno: str) -> dict:
             {
                 "name": "cors",
                 "config": {
-                    "origins": CORS_LOCAL if entorno == "local" else [],
+                    # Desplegado: los pone inyectar.lua desde APORTAYA_CORS_ORIGENES; vacio no arranca.
+                    "origins": [origen_cors(o) for o in CORS_LOCAL] if entorno == "local" else [],
                     "methods": CORS_METODOS,
                     "headers": CORS_CABECERAS,
                     "exposed_headers": ["X-Request-Id"],

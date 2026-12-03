@@ -140,7 +140,9 @@ class GenerarGatewayTest(unittest.TestCase):
 
     def test_cors_local_y_desplegado_sin_origenes_fijos(self):
         cors = lambda c: next(p for p in c["plugins"] if p["name"] == "cors")["config"]  # noqa: E731
-        self.assertEqual(cors(self.local)["origins"], ["http://localhost:4200"])
+        self.assertEqual(cors(self.local)["origins"], [r"^http://localhost:4200$"])
+        self.assertRegex("http://localhost:4200", cors(self.local)["origins"][0])
+        self.assertNotRegex("http://localhost:42000", cors(self.local)["origins"][0])
         self.assertEqual(cors(self.desplegado)["origins"], [])
         self.assertFalse(cors(self.local)["credentials"])
 
@@ -152,6 +154,13 @@ class GenerarGatewayTest(unittest.TestCase):
     def test_lo_versionado_esta_al_dia(self):
         for salida, entorno in ((gg.SALIDA_LOCAL, "local"), (gg.SALIDA_DESPLEGADO, "desplegado")):
             self.assertEqual(salida.read_text(encoding="utf-8"), gg.emitir(entorno), salida.name)
+
+    def test_toda_route_captura_camino(self):
+        # Sin `camino`, el request-transformer global deja el URI vacio y Kong responde 500.
+        todas = [r for s in self.local["services"] for r in s["routes"]] + self.local["routes"]
+        for r in todas:
+            for p in r["paths"]:
+                self.assertIn("(?<camino>", p, r["name"])
 
     def test_es_deterministico(self):
         self.assertEqual(gg.emitir("local"), gg.emitir("local"))

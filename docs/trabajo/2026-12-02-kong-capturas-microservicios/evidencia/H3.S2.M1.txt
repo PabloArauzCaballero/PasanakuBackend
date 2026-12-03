@@ -43,3 +43,17 @@ Comprobación empírica previa: el lookahead (?=/|$) en paths hace fallar el arr
   'error: look-around, including look-ahead and look-behind, is not supported' (init.lua:731).
 Con captura nombrada + request-transformer replace.uri, contra un eco real:
   GET /api/v1/aportes -> /aportes · /api/v1/aportes/123/b?q=1&z=%20 -> /aportes/123/b?q=1&z=%20 · /api/v1/aportesX -> 404 (no Route matched)
+
+## Re-verificación 2026-12-03T02:21:31Z tras corregir en runtime: /version sin captura (500) y CORS de un origen literal (ACAO a cualquiera)
+$ python3 scripts/generar_gateway.py --verificar; echo exit=$?
+exit=0
+$ kong config parse kong.yml / kong.desplegado.yml
+parse successful
+exit=0
+parse successful
+exit=0
+$ python3 -I scripts/test_generar_gateway.py
+----------------------------------------------------------------------
+Ran 14 tests in 6.530s
+
+OK
