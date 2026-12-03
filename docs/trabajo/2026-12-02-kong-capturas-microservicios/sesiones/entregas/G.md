@@ -1,7 +1,8 @@
-# Entrega — Lote G (Kafka y Schema Registry, H5.S1) — EJEC-G / EJEC-G2 / EJEC-G3
+# Entrega — Lote G (Kafka y Schema Registry, H5.S1) — EJEC-G / EJEC-G2 / EJEC-G3 / EJEC-G4
 
-> **AVANCE: 2 / 2 — 100 %.** Ronda 3 (EJEC-G3): cierra los 4 puntos de «Qué destraba el PASS (ronda 3)» de REV-G2
-> (`sesiones/veredictos/G.md`, «Ronda 2») y trae `nice-mayer` @ `012946ead` por `git merge`; pendiente de revisión 3. El PR mergea DESPUÉS del merge de la tanda 2 del MVP.
+> **AVANCE: 2 / 2 — 100 %.** Ronda 4 (EJEC-G4): cierra los puntos 1 a 3 de «Qué destraba el PASS (ronda 4)» de
+> REV-G3 (`sesiones/veredictos/G.md`, «Ronda 3») y también el 4 (O-1 y O-2); trae `origin/dev` @ `fc627d869` por
+> `git merge`. Pendiente de revisión 4. El PR mergea DESPUÉS del merge de la tanda 2 del MVP.
 
 - Fecha: 2026-12-03 · Rama: `claude/kong-g-schema-registry` desde `origin/claude/nice-mayer-29szbv` @ `cdf551fbb`; las
   bases nuevas se trajeron siempre con `git merge` (última: `nice-mayer` @ `012946ead`, ronda 3). M1 y M2 se re-ejecutaron en la
@@ -9,6 +10,9 @@
 - Ronda 3: M1 vuelve a **VERIFIED** (cambió el rastreo y el inventario: se re-ejecutó `--verificar`, mutantes y
   `extraer --verificar` sobre el código final). M2 conserva la evidencia de registry de la ronda 2: los 224 esquemas
   quedaron **byte a byte** iguales (`extraer` → `git status --porcelain contratos/` = 0).
+- Ronda 4: M1 vuelve a **VERIFIED** sobre el código final (cambiaron el inventario, `--verificar` y `_metodo_de_enum`:
+  se re-ejecutaron `--verificar`, los 24 mutantes, los 4 casos del enum y `extraer --verificar`). M2: los 224 esquemas
+  siguen byte a byte iguales (`git status --porcelain contratos/` = 0) y `tipos` idéntico (289 pares).
 - Peldaño alcanzado: **VERIFIED** en las dos microtareas (broker y registro reales del compose, persistencia real en
   `_schemas`, idempotencia ejercitada, kill-test de la verificación automática). No `REGRESSION_VERIFIED`: falta el
   veredicto del revisor sobre la ronda 2.
@@ -17,7 +21,7 @@
 
 | ID | Microtarea | Estado | Comando de verificación | Evidencia | Peldaño |
 |---|---|---|---|---|---|
-| H5.S1.M1 | Inventario de topics, productores y consumidores con dueño | HECHO | `bash despliegue/host/crear-topicos.sh aportaya-kafka` → `334 de 334` · `kafka-topics --list` (336, idéntica) · `python3 evidencia/H5.S1.M1-inventariar.py <lista>` (`emitidos sin topico=6 · sin productor=2 · fantasmas=3 · descartes del rastreo=0 · filas=340`) · **`python3 evidencia/H5.S1.M1-inventariar.py --verificar inventario/kafka.md`** → `faltantes=0 · fallos=0`, exit 0 (kill-tests: sin la fila de `plan.vencido` → exit 1; `aportes.reversas` con productor → exit 1; **ronda 3**: 4 mutantes con citas de emisión falsas → exit 1, 0 vivos) | `evidencia/H5.S1.M1.txt` (sección «Ronda 2»), `H5.S1.M1-verificar.txt`, `H5.S1.M1-ronda3-verificar.txt`, `H5.S1.M1-mutantes-verificar.sh`, `H5.S1.M1-enum-receptor.{py,txt}`, `H5.S1.M1-kafka-topics-list.txt`, `inventario/kafka.md` (340 filas) | VERIFIED |
+| H5.S1.M1 | Inventario de topics, productores y consumidores con dueño | HECHO | **Ronda 4**: `python3 evidencia/H5.S1.M1-inventariar.py <lista>` → `listeners=26 · topicos consumidos=53 · consumidos sin DLT=1 · descartes=0 · filas=340`; `--verificar inventario/kafka.md` → `26 listeners · 340 filas · citas leidas=487 · fallos=0`, exit 0; contra el inventario de la ronda 3 → `fallos=79`, exit 1; `bash evidencia/H5.S1.M1-mutantes-verificar.sh` → `casos=26 (24 mutantes + 2 controles) vivos=0 invalidos=0`, exit 0 · Rondas previas: `bash despliegue/host/crear-topicos.sh aportaya-kafka` → `334 de 334` · `kafka-topics --list` (336, idéntica) · `python3 evidencia/H5.S1.M1-inventariar.py <lista>` (`emitidos sin topico=6 · sin productor=2 · fantasmas=3 · descartes del rastreo=0 · filas=340`) · **`python3 evidencia/H5.S1.M1-inventariar.py --verificar inventario/kafka.md`** → `faltantes=0 · fallos=0`, exit 0 (kill-tests: sin la fila de `plan.vencido` → exit 1; `aportes.reversas` con productor → exit 1; **ronda 3**: 4 mutantes con citas de emisión falsas → exit 1, 0 vivos) | `evidencia/H5.S1.M1.txt` (sección «Ronda 2»), `H5.S1.M1-verificar.txt`, `H5.S1.M1-ronda3-verificar.txt`, `H5.S1.M1-mutantes-verificar.sh`, `H5.S1.M1-enum-receptor.{py,txt}`, `H5.S1.M1-kafka-topics-list.txt`, `inventario/kafka.md` (340 filas), **`H5.S1.M1-ronda4-verificar.txt`** | VERIFIED |
 | H5.S1.M2 | Schema Registry en infra + esquemas existentes con BACKWARD + 3 niveles | HECHO | `extraer --verificar` → `leidos=237 · resueltos=237 · descartes=0` y `224 en el codigo, 224 en disco, 0 con deriva`, exit 0 · `registrar` ×2 → `224/224` y `IDS_IDENTICOS` · `GET /subjects` 224 = disco · `GET /config/<s>` `BACKWARD=224 otros=0` · `H5.S1.M2-niveles.sh` sobre `entregas.cuenta_destino_registrada`: mismo id 49 y versiones `[1]` · opcional nuevo → `[1,2]` · obligatorio quitado → `HTTP 409 PROPERTY_REMOVED_FROM_CLOSED_CONTENT_MODEL` · tipo cambiado → `HTTP 409 TYPE_CHANGED` · real intacto `[1]` | `evidencia/H5.S1.M2.txt`, `H5.S1.M2-subjects.json`, `H5.S1.M2-niveles.sh` (autocontenido), `H5.S1.M2-sin-payload-estable.txt`, `H5.S1.M2-ronda3-extraer.txt` | VERIFIED |
 
 ## Ronda 2 — «Qué destraba el PASS» de REV-G, punto por punto
@@ -62,6 +66,16 @@ recuperados del comentario + 32 de tipo calculado = 224). En un registro compart
 | 3 | `--verificar`: fallar si **alguna** cita de emisión no emite el tipo; kill-test con la cita `BitacoraDeCuenta.java:94` en `rol_asignado` | `_citas_ajenas`: cada segmento de la columna de emisión que cita `servicios/…:N` tiene que ser un sitio real de ese tipo, y su «literal en» el origen de ese tipo en ese sitio. Contra el inventario **viejo**: `fallos=18`, exit 1 (las 18 filas). Contra el regenerado: `fallos=0`, exit 0. Mutantes (copia temporal): m1 el kill-test pedido → exit 1; m2 cita real reemplazada → exit 1; m3 «literal en» de otro tipo → exit 1; m4 cita de otro tipo en `transparencia` → exit 1. `mutantes vivos=0`. | `H5.S1.M1-ronda3-verificar.txt`, `H5.S1.M1-mutantes-verificar.sh` |
 | 4 | Re-correr `extraer --verificar` (224, deriva 0) | `leidos=237 · resueltos=237 · descartes=0 · tipos sin payload estable=50` · `224 esquemas en el codigo, 224 en disco, 0 con deriva` · exit 0; `extraer` no reescribe nada (`git status --porcelain contratos/` → 0). Los mismos 50 `SIN_PAYLOAD_ESTABLE`; en su evidencia cambian solo las 18 citas de `identidad` (ahora un sitio). | `H5.S1.M2-ronda3-extraer.txt`, `H5.S1.M2-sin-payload-estable.txt` |
 | 5 (orquestador) | Traer `nice-mayer` (head `012946ead`) con `git merge` | Ver «Desvíos»: `012946ead` es ancestro de la rama (`git merge-base --is-ancestor` → OK), árbol sin cambios respecto del merge. | `git log --graph` |
+
+## Ronda 4 — «Qué destraba el PASS (ronda 4)» de REV-G3, punto por punto
+
+| # REV-G3 | Qué pedía | Qué quedó | Evidencia |
+|---|---|---|---|
+| 1 | Consumidores por listener: cada fila cita solo el `@KafkaListener` que escucha ese tópico (12 citas falsas en 6 filas) | `H5.S1.M1-inventariar.py` ya no usa `listar_topicos.oyentes()` (agrupaba por archivo): lee cada `@KafkaListener(` de `servicios/*/src/main` y `plataforma/*/src/main` fuera de comentarios, con su propia línea, y resuelve `topics` (uno o `{…}`) / `topicPattern` como expresión Java (`_Resolutor`: literales, constantes del archivo, `X.CONST` por import o paquete, concatenación con `+`; `${…}` o lo que no se resuelve → DESCARTE, exit 1). 26 listeners, 0 descartes. Las 6 filas: `aporte_cobrado` → `ConsumidorDeAvisosDelCicloKafka.java:57`, `aporte_aplicado` → `:65`, `aporte_no_aplicado` → `:74`, `grupo_iniciado` → `ConsumidorDeHechosConsultadosKafka.java:45`, `sorteo_revelado` → `:53`, `desembolso_acreditado` → `:60` (más sus otros consumidores). `git diff` del inventario: esas 6 filas, la del punto 2, `identidad.revocacion` (ahora cita `LectorDeRevocaciones.java:139`, el `KafkaConsumer` de `comun-web`) y las 32 «literal en» del punto 4. | `inventario/kafka.md`, `H5.S1.M1-ronda4-verificar.txt` |
+| 2 | `aviso_de_acceso_solicitado` con su consumidor `notificaciones`; G-5; cifras 53 / 52 | Fila: `notificaciones ConsumidorDeAvisosDeAccesoKafka.java:42` (`topics = TEMA`, `TEMA = "aportaya." + AvisoDeAccesoDeOperador.TIPO_DEL_EVENTO`, resuelta por `_Resolutor`). **G-5** en `inventario/kafka.md`: tópico consumido sin `.DLT` en el broker con auto-create apagado; la causa es que `scripts/listar_topicos.py` devuelve `topicos: []` para ese listener (comprobado), así que `crear-topicos.sh` no crea la `.DLT`. **PG-6** en `pedidos/G.md`. Resumen: 53 tópicos consumidos, 52 `.DLT`. | `inventario/kafka.md` (G-5), `pedidos/G.md` (PG-6) |
+| 3 | `--verificar` como contrato: toda cita con cualquier separador; filas repetidas; indicador y revocación; consumidores; dueño. Kill-tests r1, r2, r3, r5, r7, r8 | `--verificar` lee **cada fila** y **toda** cita `servicios/…:N` / `plataforma/…:N` (regex sobre la celda, con o sin backticks, `<br>`, `; `, `a,b,c` expandido) y compara contra el modelo calculado del código + la lista del broker: fila repetida / faltante / sobrante; dueño exacto; emisión (cada cita es sitio de ESE tipo, ningún sitio real falta, la vía coincide, cada «literal en» es la línea del literal para ese sitio); `indicador_calculado`, `revocacion`, `.DLT` y FANTASMA contra su sitio **localizado** en el código (no fijado a mano); consumo (cada cita es un listener de ESE tópico, ninguno falta, servicio rotulado = el del listener; conteo de la `.DLT`); tópico consumido sin `.DLT` declarado en G-5; descartes. **24 mutantes → exit 1** (r1..r8 de REV-G3 reconstruidos desde su descripción, m1..m4 de la ronda 3, p1..p12 propios) y **2 controles** que solo cambian el separador → exit 0 (el contrato no depende del formato). Contra el inventario de la ronda 3: `fallos=79` (las 12 citas falsas, el consumidor omitido, `LectorDeRevocaciones`, G-5 y las 32 «literal en» imprecisas). | `H5.S1.M1-mutantes-verificar.sh`, `H5.S1.M1-ronda4-verificar.txt` |
+| 4 (no bloqueaba) | O-1: el `import` explícito desempata antes que el archivo homónimo. O-2: «literal en» en la línea del literal | O-1: `scripts/registrar_esquemas.py` `_metodo_de_enum`: orden propio archivo → import de tipo simple → homónimo del paquete (JLS 6.4.1). Caso nuevo `import_tapa_toplevel` en `H5.S1.M1-enum-receptor.py`: **FAIL antes del fix**, PASS después (`casos=4 fallos=0`). Sin efecto en el código real: `tipos` idéntico (289 pares), `extraer --verificar` 237/237, 224 esquemas, 0 deriva. O-2: el inventario busca el literal desde la línea del rastreo hasta 8 abajo; **73/73** «literal en» contienen `"<tipo>"` en su línea (antes 41), 0 «llamada en». | `H5.S1.M1-enum-receptor.{py,txt}`, `H5.S1.M2-ronda4-extraer.txt`, `H5.S1.M1-ronda4-verificar.txt` |
+| orquestador | Traer `origin/dev` (tanda 2, `fc627d869`) con `git merge` | Merge hecho (sin cambios de árbol: el contenido ya estaba). Un `git pull --rebase` linealizó el primer merge antes del push; se rehízo como merge nuevo (`7ae5c8d1b`), sin reescribir historia publicada. `git merge-base --is-ancestor fc627d869 origin/claude/kong-g-schema-registry` → OK. | `git log --graph` |
 
 ## Desvíos del lote
 
@@ -114,6 +128,12 @@ del camino de usuario se afecta**: ningún servicio lo consulta para publicar ni
 
 ## No cubierto
 
+- Ronda 4: broker y registry **no** se re-levantaron: la lista del broker es la misma (`H5.S1.M1-kafka-topics-list.txt`)
+  y los 224 esquemas no cambiaron (deriva 0). `--verificar` y los mutantes corren contra el código y esa lista.
+- Ronda 4: los mutantes r1..r8 se reconstruyeron desde la descripción del veredicto (el `revg3_mutantes.sh` del revisor
+  vivía en su scratch y no está en el repo); pueden diferir en el texto exacto de la mentira, no en su clase.
+- Ronda 4: `_Resolutor` resuelve `X.CONST` con `X` de primer nivel; una constante de una clase anidada
+  (`A.B.CONST`) o un `${propiedad}` sale DESCARTE (exit 1), no se adivina. Hoy no hay ninguno.
 - Ronda 3: el registry real **no** se re-ejecutó: el cambio de la ronda 3 no altera ningún esquema (224 archivos
   idénticos, deriva 0), así que la evidencia de registro ×2 / BACKWARD / 3 niveles de la ronda 2 sigue aplicando a los
   mismos bytes. El broker tampoco (la lista de tópicos es la misma de la ronda 2).
@@ -137,4 +157,4 @@ del camino de usuario se afecta**: ningún servicio lo consulta para publicar ni
 
 ## Hallazgos y pedidos
 
-`inventario/kafka.md` (G-1 a G-4) y `sesiones/pedidos/G.md` (PG-1 a PG-5).
+`inventario/kafka.md` (G-1 a G-5) y `sesiones/pedidos/G.md` (PG-1 a PG-6). G-5 / PG-6 (ronda 4): `aportaya.identidad.aviso_de_acceso_solicitado` se consume y no tiene `.DLT` en el broker.
