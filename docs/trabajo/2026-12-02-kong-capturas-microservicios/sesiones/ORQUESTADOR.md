@@ -13,3 +13,4 @@
 5. Antes de cada PR: regresión completa + `yarn lint`. Después: PRs a `dev` **y** `test`, mergeados, y el espejo
    sincronizado (`git rev-list --count` = 0 en ambos sentidos).
 6. Actualiza el tablero en cada cambio de estado de una microtarea.
+7. **Trabajo de la mano con la orquestadora del MVP** (`pasanaku-c2`): seguir el protocolo de la sección «Protocolo de trabajo con el MVP» del PLAN antes de lanzar cualquier lote y al recibir cada aviso de merge.
