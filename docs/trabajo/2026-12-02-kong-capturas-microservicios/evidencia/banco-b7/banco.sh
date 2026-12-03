@@ -20,7 +20,7 @@ arriba() {
   abajo
   mkdir -p "$CLAVES"
   [ -f "$CLAVES/clave.pem" ] || openssl genrsa -out "$CLAVES/clave.pem" 2048 2>/dev/null
-  n=$(openssl rsa -in "$CLAVES/clave.pem" -noout -modulus | cut -d= -f2 | xxd -r -p | openssl base64 -e -A | tr '+/' '-_' | tr -d '=')
+  n=$(openssl rsa -in "$CLAVES/clave.pem" -noout -modulus | cut -d= -f2 | python3 -c "import sys,binascii; sys.stdout.buffer.write(binascii.unhexlify(sys.stdin.read().strip()))" | openssl base64 -e -A | tr '+/' '-_' | tr -d '=')
   printf '{"keys":[{"kty":"RSA","kid":"b7-sintetica","alg":"RS256","use":"sig","e":"AQAB","n":"%s"}]}' "$n" > "$CLAVES/jwks.json"
 
   docker network create "$RED" >/dev/null

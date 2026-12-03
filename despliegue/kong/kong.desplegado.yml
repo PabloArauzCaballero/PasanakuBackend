@@ -1492,6 +1492,7 @@ routes:
 - name: gateway--simulador-fuera-de-produccion
   paths:
   - ~/(?i)api/v1(?<camino>(?:/|%2f)+qr(?:/|%2f)+simulador(?:[^a-z0-9_-].*)?)$
+  - ~/(?i)api/v1(?<camino>(?:/|%2f)+qr(?:/|%2f)+[^/]*%25.*)$
   regex_priority: 400
   plugins:
   - name: request-termination

@@ -273,7 +273,8 @@ class GenerarGatewayTest(unittest.TestCase):
         for camino in (f"/qr/SIMULADOR/pagos/{uuid}", f"/qr/Simulador/pagos/{uuid}/aviso", "/QR/SIMULADOR",
                        f"/qr%2Fsimulador/pagos/{uuid}", f"/qr%2fsimulador/grupos/{uuid}/pagos",
                        f"/qr/simulador%2Fpagos%2F{uuid}", f"/qr/SIMULADOR%2fpagos/{uuid}", "/qr//simulador/x",
-                       "/qr/simulador;x=1/pagos", "/qr/simulador.json", "/qr/simulador"):
+                       "/qr/simulador;x=1/pagos", "/qr/simulador.json", "/qr/simulador",
+                       f"/qr/%2573imulador/pagos/{uuid}", f"/qr/%2553IMULADOR/pagos/{uuid}"):
             for url in (gg.PREFIJO_PUBLICO + camino, gg.PREFIJO_PUBLICO.upper() + camino):
                 servicio, r = self._ganadora(self.desplegado, url)
                 self.assertIsNone(servicio, (url, r["name"]))
