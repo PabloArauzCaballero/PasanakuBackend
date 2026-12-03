@@ -1,6 +1,6 @@
 # Reporte — Capturas fuera del repo, raíz ordenada, Kong con balanceo, inventario de microservicios y stack
 
-> **AVANCE: 6 / 78 — 7,7 %.** (más 5 DESCARTADO con motivo, que no suman)
+> **AVANCE: 7 / 85 — 8,2 %.** (más 12 DESCARTADO con motivo, que no suman)
 
 - Fecha: 2026-12-02 (UTC 2026-12-03) · Plan: [PLAN.md](./PLAN.md) · Rama: `pablo/plataforma/kong-capturas-microservicios` (en `origin` y `frontend-mirror`)
 - Peldaño de evidencia alcanzado: H0 (orquestación) `VERIFIED` con evidencia en `evidencia/H0.*`. H1 a H6 en `UNKNOWN`: ningún cambio de producto escrito todavía en esta rama.
@@ -15,6 +15,7 @@
 | H0.S1.M3 | Prompts de orquestador, ejecutor, revisor y lotes A–D | `ls sesiones/` | PASS: `evidencia/H0.S1.M3.txt` |
 | H0.S1.M4 | Rama en los dos remotos | `git ls-remote` en ambos | PASS: mismo sha, `evidencia/H0.S1.M4.txt` |
 | H0.S1.M5 | Ejecutores A–D lanzados en la nube | `RemoteTrigger create` ×4 | PASS: 4 × HTTP 200, `evidencia/H0.S1.M5.txt` |
+| H4.S1.M4 | Contraste de la decisión con el inventario | `inventario/contraste-decision.md` + grep propio | PASS: `kyc` confirmado; `pagos` contradicho (misma transacción en `CU21CobrarAporte`) → Pablo lo descartó |
 | H4.S1.M3 | Decisión de Pablo sobre microservicios registrada | cita textual en el PLAN (H4) | PASS: separar `pagos` y `kyc`; el resto descartado o solo evaluado |
 
 ## A medias
@@ -28,8 +29,11 @@ ninguna
 | H1.S1, H1.S2 | TODO (lote A corriendo en la nube) | Entrega del ejecutor A + revisor. **Merge recién después de la tanda 2 del MVP**, y luego H1.S1.M7 |
 | H3 | TODO (lote B corriendo) | Entrega del ejecutor B + revisor. **Merge recién después de #562 y la tanda 2 del MVP**, y luego H3.S4.M5 |
 | H4.S1.M1, M2 | TODO (lote C corriendo) | Entrega del ejecutor C |
-| H4.S1.M4 | TODO | Matriz del lote C; si contradice `pagos` o `kyc`, consulta a Pablo |
-| H4.S2 (`pagos`), H4.S3 (`kyc`) | TODO | Tanda 2 del MVP (toca `aportes` e `identidad`) + merge del lote B + H4.S1.M4 |
+| H4.S2 (`pagos`) | DESCARTADO (Pablo, 2026-12-03) | — (se reevalúa con un segundo proveedor de pagos) |
+| H4.S3 (`kyc`) | TODO | Tanda 2 del MVP + lote B + lote I (M1–M3, M6) |
+| H4.S5.M1–M3 | TODO (lote I) | Un cupo de sesión de nube libre (hoy 4/4 ocupados) |
+| H4.S5.M4–M5 | TODO | Tanda 2 del MVP |
+| H4.S5.M6 | TODO | Merge de EJEC-7 (#566), que cambia `12_cumplimiento_asfi.puml` |
 | H4.S4.M1–M5 | DESCARTADO | Motivo escrito en el PLAN (reclamos, emparejamiento, contabilidad, sorteo, frameworks distintos) |
 | H5.S2, H5.S3 | TODO (lote D corriendo) | Entrega del ejecutor D + revisor |
 | H5.S1 | TODO | Merge de EJEC-12 (PR #565), que toca `comun-mensajeria` |
@@ -69,6 +73,8 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - Las sesiones de nube recibieron los conectores Claude_Docs y Claude_Code_Remote sin pedirlos (el servidor los adjunta por defecto).
 
 ## Decisiones y ambigüedades
+
+- **2026-12-03, Pablo, tras el inventario:** `pagos` DESCARTADO (el inventario y la verificación propia mostraron que obligación y pago van en una sola transacción y que la pasarela solo la usa `aportes`; el orquestador había afirmado sin verificar que también la usaban recargas y desembolsos). Se suman las correcciones de frontera 1 (lecturas de base ajena), 3 (eventos huérfanos) y 4 (tablas AML); la 2 (niveles ADR-037) y la 5 (mercado de turnos) quedan como hallazgo sin ejecutar.
 
 - **2026-12-02, Pablo: «hagamos solo lo que esta justificado».** El plan se recortó a: separar `pagos` (de `aportes`) y `kyc` (de `identidad`); descartar `reclamos`, `emparejamiento`, contabilidad fuera del núcleo, sorteo fuera de `grupos` y frameworks distintos; evaluar fusiones sin ejecutarlas. Se interpretó también como confirmación de las decisiones técnicas (Grafana/Tempo/Loki y Schema Registry sí; Debezium, Vault y mesh no, con ADR). Si la matriz del lote C contradice con datos alguna de las dos separaciones, vuelve a Pablo (H4.S1.M4).
 
