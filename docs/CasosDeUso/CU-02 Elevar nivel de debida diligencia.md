@@ -138,6 +138,11 @@ Entonces la aprobación es rechazada por falta de segunda revisión (R-UIF-10)
 Dado un usuario cuya debida_diligencia venció
 Cuando intenta una recarga
 Entonces la operación es rechazada y la cuenta figura LIMITADA
+
+# Moneda de los limites nuevos (EJEC-7b, B-10, regla 91.1.2; contrato 1.1.0)
+Dado un nivel ESTANDAR con un tope en USD y otro en BOB en el catálogo
+Cuando se eleva la diligencia a ESTANDAR
+Entonces cada límite nuevo viaja con la moneda de su tope en el catálogo
 ```
 
 ## Ver también

@@ -82,6 +82,25 @@ COLUMNAS_AGREGADAS = {
     # (regla 91.1.2). NULL en los cierres de antes y en un dia sin recaudo; CU-51 la copia
     # del recaudo que informa aportes en todo cierre nuevo. No se supone BOB.
     ("cierre_diario", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10): la moneda del mes liquidado (regla 91.1.2). NULL en las
+    # liquidaciones de antes y en un mes sin movimientos; CU-35 guarda la UNICA moneda del
+    # consolidado y rechaza el mes que trae mas de una (AP-CU35-06). No se supone BOB.
+    ("liquidacion_ingresos", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10, cumplimiento): el limite de monto del sandbox regulado
+    # (regla 91.1.2). NULL hasta que cumplimiento la cargue con procedencia: es dato del
+    # catalogo regulatorio (regla 97.5.4, DECISION_REQUIRED); no se siembra ni se supone BOB.
+    ("entorno_prueba_regulado", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10, A-7): la moneda del monto reclamado. CU-52 la guarda si llega
+    # con el monto; NULL en los reclamos de antes y en un monto declarado sin moneda.
+    ("reclamo_cliente", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10): la moneda de monto_total. CU-43 la escribe con la de lo que
+    # suma (registro_operacion_relevante.monto_equivalente_usd: USD); NULL en los de antes.
+    ("reporte_regulatorio", "moneda"),
+    # 2026-12-02 · EJEC-7b (B-10, organizador): la moneda de limite_monto_administrado.
+    # NULL hasta que una evaluacion (CU-92) la declare junto al limite del
+    # nivel: el limite inicial de CU-90 es un parametro sin moneda con procedencia (regla 97.5.4,
+    # DECISION_REQUIRED); no se siembra ni se supone BOB.
+    ("organizador", "moneda"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),

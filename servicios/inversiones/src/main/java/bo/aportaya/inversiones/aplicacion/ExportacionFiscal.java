@@ -7,10 +7,12 @@ import static bo.aportaya.inversiones.aplicacion.CU128ReporteFiscal.NOTA_FISCAL;
 import bo.aportaya.inversiones.aplicacion.CU128ReporteFiscal.Linea;
 import bo.aportaya.inversiones.aplicacion.CU128ReporteFiscal.Reporte;
 import bo.aportaya.inversiones.aplicacion.CU128ReporteFiscal.Totales;
+import bo.aportaya.inversiones.aplicacion.CU128ReporteFiscal.TotalesPorMoneda;
+import java.util.List;
 
 /**
  * El reporte fiscal de CU-128 como CSV: nota fiscal y periodo como comentarios, el encabezado, una fila por
- * linea y una fila {@code TOTAL}. Son las mismas cifras del reporte, no un calculo aparte.
+ * linea y una fila {@code TOTAL} por moneda. Son las mismas cifras del reporte, no un calculo aparte.
  */
 final class ExportacionFiscal {
 
@@ -55,24 +57,33 @@ final class ExportacionFiscal {
                     .append(l.estadoEnLibro())
                     .append('\n');
         }
-        Totales t = r.totales();
-        csv.append("TOTAL,,,,,")
-                .append(t.principalSuscrito().toPlainString())
-                .append(',')
-                .append(t.interes().toPlainString())
-                .append(',')
-                .append(t.impuesto().toPlainString())
-                .append(',')
-                .append(t.comision().toPlainString())
-                .append(',')
-                .append(t.perdidaRealizada().toPlainString())
-                .append(',')
-                .append(t.netoAcreditado().toPlainString())
-                .append(",BOB,")
-                .append(r.origen())
-                .append(',')
-                .append(r.conciliacion().cuadra() ? CONCILIADA : DIFERENCIA)
-                .append('\n');
+        // Una fila TOTAL por moneda: nunca se suman importes de monedas distintas (regla 91.1.2). Un periodo vacio
+        // conserva su fila en cero, etiquetada BOB como antes (no hay comprobante del que tomar la moneda).
+        var porMoneda = r.totalesPorMoneda().isEmpty()
+                ? List.of(new TotalesPorMoneda("BOB", r.totales(), null, null, null, null))
+                : r.totalesPorMoneda();
+        for (TotalesPorMoneda m : porMoneda) {
+            Totales t = m.totales();
+            csv.append("TOTAL,,,,,")
+                    .append(t.principalSuscrito().toPlainString())
+                    .append(',')
+                    .append(t.interes().toPlainString())
+                    .append(',')
+                    .append(t.impuesto().toPlainString())
+                    .append(',')
+                    .append(t.comision().toPlainString())
+                    .append(',')
+                    .append(t.perdidaRealizada().toPlainString())
+                    .append(',')
+                    .append(t.netoAcreditado().toPlainString())
+                    .append(',')
+                    .append(m.moneda())
+                    .append(',')
+                    .append(r.origen())
+                    .append(',')
+                    .append(r.conciliacion().cuadra() ? CONCILIADA : DIFERENCIA)
+                    .append('\n');
+        }
         return csv.toString();
     }
 

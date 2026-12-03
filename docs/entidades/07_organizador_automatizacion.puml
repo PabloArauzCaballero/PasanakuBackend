@@ -373,6 +373,7 @@ entity "organizador" as org {
   grupos_activos : SMALLINT
   grupos_historicos : SMALLINT
   monto_administrado_actual : DECIMAL(16,2)
+  moneda : CHAR(3) <<NULL>>
   calificacion_promedio : DECIMAL(3,2)
   indice_morosidad_cartera : DECIMAL(5,2)
   fecha_postulacion : TIMESTAMPTZ

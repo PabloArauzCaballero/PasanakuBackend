@@ -2049,6 +2049,7 @@ COMMENT ON COLUMN organizador.organizador.limite_monto_administrado IS '[NEGOCIO
 COMMENT ON COLUMN organizador.organizador.grupos_activos IS '[NEGOCIO] Atributo que representa grupos activos en el modelo de `organizador`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN organizador.organizador.grupos_historicos IS '[NEGOCIO] Atributo que representa grupos historicos en el modelo de `organizador`. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN organizador.organizador.monto_administrado_actual IS '[NEGOCIO] Importe monetario correspondiente a administrado actual en `organizador`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN organizador.organizador.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN organizador.organizador.calificacion_promedio IS '[NEGOCIO] Atributo que representa calificacion promedio en el modelo de `organizador`. [SISTEMA] decimal(3,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN organizador.organizador.indice_morosidad_cartera IS '[NEGOCIO] Atributo que representa indice morosidad cartera en el modelo de `organizador`. [SISTEMA] decimal(5,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN organizador.organizador.fecha_postulacion IS '[NEGOCIO] Marca temporal o fecha de postulacion en `organizador`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
@@ -4047,6 +4048,7 @@ COMMENT ON COLUMN tarifas.liquidacion_ingresos.total_incobrable IS '[NEGOCIO] Im
 COMMENT ON COLUMN tarifas.liquidacion_ingresos.total_impuestos IS '[NEGOCIO] Importe monetario correspondiente a impuestos en `liquidacion_ingresos`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.liquidacion_ingresos.total_costo_proveedores IS '[NEGOCIO] Importe monetario correspondiente a costo proveedores en `liquidacion_ingresos`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.liquidacion_ingresos.ingreso_neto IS '[NEGOCIO] Atributo que representa ingreso neto en el modelo de `liquidacion_ingresos`. [SISTEMA] decimal(16,2), obligatoria (NOT NULL), calculada por la base de datos.';
+COMMENT ON COLUMN tarifas.liquidacion_ingresos.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN tarifas.liquidacion_ingresos.cantidad_operaciones IS '[NEGOCIO] Atributo que representa cantidad operaciones en el modelo de `liquidacion_ingresos`. [SISTEMA] integer, obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.liquidacion_ingresos.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN tarifas.liquidacion_ingresos.asiento_contable_id IS '[NEGOCIO] Referencia al asiento de partida doble que respalda el movimiento financiero. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `asiento_contable`.';
@@ -4363,6 +4365,7 @@ COMMENT ON COLUMN cumplimiento.reporte_regulatorio.estado IS '[NEGOCIO] Estado o
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.cantidad_registros IS '[NEGOCIO] Atributo que representa cantidad registros en el modelo de `reporte_regulatorio`. [SISTEMA] integer, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.reporte_en_cero IS '[NEGOCIO] Atributo que representa reporte en cero en el modelo de `reporte_regulatorio`. [SISTEMA] boolean, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.monto_total IS '[NEGOCIO] Importe monetario correspondiente a total en `reporte_regulatorio`. [SISTEMA] decimal(18,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';
+COMMENT ON COLUMN cumplimiento.reporte_regulatorio.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.url_archivo IS '[NEGOCIO] Localizador uniforme de recursos (URL/URI) correspondiente a archivo. [SISTEMA] varchar(255), opcional.';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.hash_archivo IS '[NEGOCIO] Resumen criptográfico SHA-256 para verificación inmutable de archivo. [SISTEMA] varchar(64), opcional, sensibilidad DERIVADO.';
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.fecha_limite IS '[NEGOCIO] Marca temporal o fecha de limite en `reporte_regulatorio`. [SISTEMA] date, obligatoria (NOT NULL), con índice B-tree.';
@@ -4476,6 +4479,7 @@ COMMENT ON COLUMN cumplimiento.reclamo_cliente.devolucion_comision_id IS '[NEGOC
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.categoria IS '[NEGOCIO] Atributo que representa categoria en el modelo de `reclamo_cliente`. [SISTEMA] varchar(30), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.producto IS '[NEGOCIO] Atributo que representa producto en el modelo de `reclamo_cliente`. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.monto_reclamado IS '[NEGOCIO] Importe monetario correspondiente a reclamado en `reclamo_cliente`. [SISTEMA] decimal(14,2), opcional, sensibilidad FINANCIERO.';
+COMMENT ON COLUMN cumplimiento.reclamo_cliente.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.descripcion IS '[NEGOCIO] Detalle descriptivo que explica el contenido, propósito o contexto de la entidad. [SISTEMA] text, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.canal_ingreso IS '[NEGOCIO] Atributo que representa canal ingreso en el modelo de `reclamo_cliente`. [SISTEMA] varchar(15), obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
@@ -4628,6 +4632,7 @@ COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.servicio_en_prueba IS '[N
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.alcance IS '[NEGOCIO] Atributo que representa alcance en el modelo de `entorno_prueba_regulado`. [SISTEMA] jsonb, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.limite_usuarios IS '[NEGOCIO] Atributo que representa limite usuarios en el modelo de `entorno_prueba_regulado`. [SISTEMA] integer, opcional.';
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.limite_monto_operacion IS '[NEGOCIO] Atributo que representa limite monto operacion en el modelo de `entorno_prueba_regulado`. [SISTEMA] decimal(16,2), opcional, sensibilidad FINANCIERO.';
+COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), opcional.';
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.garantia_constituida IS '[NEGOCIO] Atributo que representa garantia constituida en el modelo de `entorno_prueba_regulado`. [SISTEMA] decimal(16,2), opcional.';
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.fecha_inicio IS '[NEGOCIO] Marca temporal o fecha de inicio en `entorno_prueba_regulado`. [SISTEMA] date, obligatoria (NOT NULL).';
 COMMENT ON COLUMN cumplimiento.entorno_prueba_regulado.fecha_fin IS '[NEGOCIO] Marca temporal o fecha de fin en `entorno_prueba_regulado`. [SISTEMA] date, obligatoria (NOT NULL).';

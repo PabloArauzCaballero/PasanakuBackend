@@ -69,6 +69,29 @@ public class CU92EvaluarDesempeno {
                     .bloquear(dsl, entrada.organizadorId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(92, 1), "Ese organizador no existe."));
 
+            // Regla 91.1.2: la moneda de la entrada es la del limite de monto del nivel. Es opcional; si llega y el
+            // organizador ya tiene OTRA guardada, se rechaza ANTES de escribir: un limite en USD guardado sobre una
+            // ficha en BOB es un numero que miente. Va antes de la evaluacion previa por lo mismo: la entrada se
+            // contradice con la ficha, repetida o no.
+            if (entrada.moneda() != null
+                    && organizador.moneda() != null
+                    && !entrada.moneda().equals(organizador.moneda())) {
+                throw new MonedaQueNoCoincide(
+                        "moneda",
+                        "La moneda del limite del nivel (" + entrada.moneda() + ") no es la del organizador ("
+                                + organizador.moneda() + ").");
+            }
+            // R7-19 (contrato 1.2.0): un limite sin moneda NO hereda la guardada. Si el organizador ya tiene moneda,
+            // el numero que llega sin la suya no se sabe en que moneda esta: se rechaza en el mismo campo, antes de
+            // escribir. Sin moneda guardada y sin moneda en la entrada (limite inicial del CU-90, DECISION_REQUIRED)
+            // el limite se guarda con la moneda NULL: tampoco se inventa una.
+            if (entrada.moneda() == null && organizador.moneda() != null) {
+                throw new MonedaQueNoCoincide(
+                        "moneda",
+                        "Falta la moneda del limite del nivel: el organizador tiene su limite en "
+                                + organizador.moneda() + ".");
+            }
+
             // AP-CU92-01 · R-ORG-04: una evaluacion por organizador y periodo.
             var previa = desempenos.evaluacionDe(dsl, organizador.id(), entrada.periodo());
             if (previa.isPresent()) {
@@ -113,6 +136,7 @@ public class CU92EvaluarDesempeno {
                         nivelSugerido.name(),
                         entrada.limiteDeGruposDelNivel(),
                         entrada.limiteDeMontoDelNivel(),
+                        entrada.moneda(),
                         organizador.version());
             }
 
@@ -181,7 +205,40 @@ public class CU92EvaluarDesempeno {
             int incidenciasAbiertas,
             int coberturasConsumidas,
             int limiteDeGruposDelNivel,
-            BigDecimal limiteDeMontoDelNivel) {}
+            BigDecimal limiteDeMontoDelNivel,
+            String moneda) {
+
+        /**
+         * Sin {@code moneda} (contrato 1.0.0). Solo se acepta si el organizador tampoco tiene moneda guardada: el
+         * limite no hereda una moneda que no trajo (R7-19).
+         */
+        public EntradaEvaluacion(
+                UUID organizadorId,
+                String periodo,
+                List<PuntajeDeDesempeno.Metrica> metricas,
+                BigDecimal morosidad,
+                BigDecimal tasaFinalizacion,
+                BigDecimal satisfaccion,
+                BigDecimal tiempoRespuestaHoras,
+                int incidenciasAbiertas,
+                int coberturasConsumidas,
+                int limiteDeGruposDelNivel,
+                BigDecimal limiteDeMontoDelNivel) {
+            this(
+                    organizadorId,
+                    periodo,
+                    metricas,
+                    morosidad,
+                    tasaFinalizacion,
+                    satisfaccion,
+                    tiempoRespuestaHoras,
+                    incidenciasAbiertas,
+                    coberturasConsumidas,
+                    limiteDeGruposDelNivel,
+                    limiteDeMontoDelNivel,
+                    null);
+        }
+    }
 
     public record SalidaEvaluacion(
             UUID evaluacionId, String nivelActual, String nivelSugerido, BigDecimal puntaje, boolean esNueva) {}

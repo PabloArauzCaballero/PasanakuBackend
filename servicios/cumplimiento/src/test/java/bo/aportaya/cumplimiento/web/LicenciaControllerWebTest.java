@@ -66,7 +66,7 @@ class LicenciaControllerWebTest {
                 .thenReturn(new CU46VerificarAlcance.SalidaAlcance(
                         true,
                         "SANDBOX",
-                        new CU46VerificarAlcance.LimitesSandbox(500, "1000.00"),
+                        new CU46VerificarAlcance.LimitesSandbox(500, "1000.00", "USD"),
                         "entorno de prueba regulado"));
 
         pedir("BILLETERA")
@@ -76,7 +76,26 @@ class LicenciaControllerWebTest {
                 // Un «si» sin los topes deja al llamador operando fuera de lo
                 // autorizado sin enterarse.
                 .andExpect(jsonPath("$.limitesSandbox.usuarios").value(500))
-                .andExpect(jsonPath("$.limitesSandbox.montoOperacion").value("1000.00"));
+                .andExpect(jsonPath("$.limitesSandbox.montoOperacion").value("1000.00"))
+                // EJEC-7b (B-10, contrato 1.1.0): el tope de monto viaja con su moneda.
+                .andExpect(jsonPath("$.limitesSandbox.moneda").value("USD"));
+    }
+
+    @Test
+    @DisplayName("CU-46 · sandbox cuya moneda no se cargó: moneda null, presente y no inventada")
+    void sandboxSinMonedaTraeNull() throws Exception {
+        when(cu46.ejecutar(any(), any()))
+                .thenReturn(new CU46VerificarAlcance.SalidaAlcance(
+                        true,
+                        "SANDBOX",
+                        new CU46VerificarAlcance.LimitesSandbox(500, "1000.00", null),
+                        "entorno de prueba regulado"));
+
+        pedir("BILLETERA")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.limitesSandbox.montoOperacion").value("1000.00"))
+                .andExpect(jsonPath("$.limitesSandbox.moneda").hasJsonPath())
+                .andExpect(jsonPath("$.limitesSandbox.moneda").isEmpty());
     }
 
     @Test

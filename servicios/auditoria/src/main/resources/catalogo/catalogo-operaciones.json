@@ -6130,6 +6130,7 @@
         {
           "concepto": {},
           "monto": {},
+          "moneda": {},
           "ventana": {}
         }
       ]
@@ -7462,7 +7463,7 @@
     "modulo": "src",
     "cu": "CU-52",
     "proposito": "Bandeja de reclamos, el que vence antes primero",
-    "explicacionNegocio": "La cola del Punto de Reclamo (CU-52, Interfaz: \"Bandeja con vencimientos primero\"). Ordena por el limite vigente —la prorroga si la hay, si no el plazo de respuesta— y desempata por id; pagina por cursor (limiteVigente, id). Los plazos son los GUARDADOS al ingresar o al prorrogar (R-CON-01): aca no se recalcula ninguno; `vencido` solo compara el guardado con la hora del servidor.\nRespuesta minima: no viaja el texto del reclamo ni la persona que reclama; eso esta en la ficha, con otro permiso. `montoReclamado` es cadena decimal SIN moneda porque reclamo_cliente no la modela (ambiguedad A-7 del carril A): no se supone BOB.\nSin `estados` devuelve los abiertos (INGRESADO, EN_ANALISIS). Exige RECLAMO_VER.",
+    "explicacionNegocio": "La cola del Punto de Reclamo (CU-52, Interfaz: \"Bandeja con vencimientos primero\"). Ordena por el limite vigente —la prorroga si la hay, si no el plazo de respuesta— y desempata por id; pagina por cursor (limiteVigente, id). Los plazos son los GUARDADOS al ingresar o al prorrogar (R-CON-01): aca no se recalcula ninguno; `vencido` solo compara el guardado con la hora del servidor.\nRespuesta minima: no viaja el texto del reclamo ni la persona que reclama; eso esta en la ficha, con otro permiso. `montoReclamado` es cadena decimal y viaja con `moneda` (desde 1.1.0): la de reclamo_cliente.moneda, que escribe CU-52 al ingresar; null en los reclamos de antes y en un monto declarado sin moneda (ambiguedad A-7 del carril A): no se supone BOB. Desde 1.1.1: el ingreso de CU-52 todavia no tiene camino de produccion (sin endpoint ni consumidor).\nSin `estados` devuelve los abiertos (INGRESADO, EN_ANALISIS). Exige RECLAMO_VER.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -7669,6 +7670,7 @@
         "producto": {},
         "canalIngreso": {},
         "montoReclamado": {},
+        "moneda": {},
         "estado": {},
         "fechaIngreso": {},
         "plazoRespuesta": {},
@@ -8542,7 +8544,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Reportes regulatorios, del corte mas reciente al mas antiguo",
-    "explicacionNegocio": "Estado, plazo y conteo de cada reporte; el monto total va como cadena SIN moneda (reporte_regulatorio no la modela). Cursor descendente con desempate por id. Exige CUMPLIMIENTO_REPORTAR o AUDITORIA_LEER.",
+    "explicacionNegocio": "Estado, plazo y conteo de cada reporte; el monto total va como cadena con `moneda` (desde 1.1.0): la de lo que suma, `monto_equivalente_usd`, que es USD; null en los reportes generados antes de 1.1.0. Cursor descendente con desempate por id. Exige CUMPLIMIENTO_REPORTAR o AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -9276,6 +9278,13 @@
           "requerido": false,
           "validacion": "Patrón: ^\\d+\\.\\d{2}$",
           "descripcion": "Campo perdidaCuantificada de la operación"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: BOB, USD",
+          "descripcion": "OPCIONAL (desde 1.1.0). ISO-4217 de `perdidaCuantificada`; viaja en el evento `cumplimiento.prueba_continuidad_registrada` como `moneda`, junto a `perdidaBruta`. Ausente, el evento no lleva moneda: no se supone BOB."
         }
       ]
     },
@@ -9329,7 +9338,8 @@
       "rpoObtenido": 0,
       "evidenciaUrl": "Ejemplo de texto",
       "impactoEnClientes": true,
-      "perdidaCuantificada": "150.00"
+      "perdidaCuantificada": "150.00",
+      "moneda": "BOB"
     },
     "payloadRespuesta": {
       "pruebaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -9809,7 +9819,8 @@
       "via": "LICENCIA",
       "limitesSandbox": {
         "usuarios": 1,
-        "montoOperacion": "150.00"
+        "montoOperacion": "150.00",
+        "moneda": "BOB"
       },
       "motivo": "Ejemplo de texto"
     },
@@ -18702,10 +18713,30 @@
         },
         {
           "nombre": "montoQueLaLevanta",
-          "tipo": "string",
+          "tipo": [
+            "string",
+            "null"
+          ],
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
-          "descripcion": "Campo montoQueLaLevanta de la operación"
+          "descripcion": "DEPRECADO desde 1.5.0: leer `porMoneda` (y `moneda`). Suma del saldo de las deudas vivas cuando son todas de una sola moneda (la de `moneda`); \"0.00\" sin deudas vivas o sin restriccion vigente; null cuando hay deudas en mas de una moneda, porque no se suman monedas distintas (regla 91.1.2). Se conserva, siempre presente, para no romper a quien ya lo consume (regla 98.1.3)."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD, None",
+          "descripcion": "La moneda de las deudas vivas, si son todas de una sola. Null si no hay deudas vivas (o no hay restriccion vigente) o si hay deudas en mas de una moneda."
+        },
+        {
+          "nombre": "porMoneda",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que la levanta, una entrada por moneda con su suma. Vacio si no hay deudas vivas o no hay restriccion vigente."
         }
       ]
     },
@@ -18715,7 +18746,11 @@
     "payloadRespuesta": {
       "vigente": true,
       "nivel": "valor",
-      "montoQueLaLevanta": "150.00"
+      "montoQueLaLevanta": "valor",
+      "moneda": "BOB",
+      "porMoneda": [
+        {}
+      ]
     },
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
@@ -35863,6 +35898,7 @@
       "valoracion": {
         "cuotas": {},
         "valorCuota": {},
+        "moneda": {},
         "fechaValor": {},
         "antiguedadDias": {},
         "desactualizado": {},
@@ -36740,7 +36776,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{6}$",
-          "descripcion": "Campo valorCuota de la operación"
+          "descripcion": "Precio por cuota (6 decimales), en la moneda de `moneda`."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "ISO-4217 de los precios por cuota: la de la fila de valor_cuota, que es la de la posicion (desde 1.1.0; 1.1.1: un precio en otra moneda no se usa)."
         },
         {
           "nombre": "fechaValor",
@@ -36754,7 +36797,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{6}$",
-          "descripcion": "Campo marcaMaximaPrevia de la operación"
+          "descripcion": "Marca maxima previa por cuota, en la moneda de `moneda`."
         },
         {
           "nombre": "tasa",
@@ -36782,14 +36825,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{6}$",
-          "descripcion": "Campo cuotaNetaEstimada de la operación"
+          "descripcion": "Cuota neta estimada de comision, en la moneda de `moneda`."
         },
         {
           "nombre": "marcaMaximaNueva",
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{6}$",
-          "descripcion": "Campo marcaMaximaNueva de la operación"
+          "descripcion": "Marca maxima nueva por cuota, en la moneda de `moneda`."
         },
         {
           "nombre": "comisionCobradaAntes",
@@ -36821,6 +36864,7 @@
       "posicionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "cuotas": "150.00",
       "valorCuota": "150.00",
+      "moneda": "BOB",
       "fechaValor": "2026-10-20",
       "marcaMaximaPrevia": "150.00",
       "tasa": "150.00",
@@ -36937,10 +36981,17 @@
         },
         {
           "nombre": "totales",
-          "tipo": "TotalesFiscales",
+          "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo totales de la operación"
+          "descripcion": "Los totales del periodo, en la moneda de sus comprobantes. null si hay comprobantes en mas de una moneda (desde 1.2.0): usar `totalesPorMoneda`, que nunca suma monedas distintas."
+        },
+        {
+          "nombre": "totalesPorMoneda",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Un renglon por moneda, ordenado por moneda; vacio si el periodo no tiene comprobantes (desde 1.2.0)."
         },
         {
           "nombre": "conciliacion",
@@ -36982,15 +37033,10 @@
       "lineas": [
         {}
       ],
-      "totales": {
-        "principalSuscrito": {},
-        "principalDevuelto": {},
-        "interes": {},
-        "impuesto": {},
-        "comision": {},
-        "perdidaRealizada": {},
-        "netoAcreditado": {}
-      },
+      "totales": "Ejemplo de texto",
+      "totalesPorMoneda": [
+        {}
+      ],
       "conciliacion": {
         "debitadoSegunComprobantes": {},
         "debitadoEnLibro": {},
@@ -44711,7 +44757,17 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
-          "descripcion": "Campo limiteDeMonto de la operación"
+          "descripcion": "En la moneda de `moneda`."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD, None",
+          "descripcion": "ISO-4217 de `limiteDeMonto` (desde 1.1.0). null mientras ninguna evaluacion (CU-92) la haya declarado junto al limite del nivel: el limite inicial del aprendiz no tiene moneda con procedencia y no se supone ninguna. Tambien null para un organizador inexistente."
         },
         {
           "nombre": "gruposActivos",
@@ -44730,6 +44786,7 @@
       "nivel": "Ejemplo de texto",
       "limiteDeGrupos": 1,
       "limiteDeMonto": "150.00",
+      "moneda": "BOB",
       "gruposActivos": 1
     },
     "flujo": {
@@ -45314,6 +45371,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^\\d+\\.\\d{2}$",
           "descripcion": "Campo limiteDeMontoDelNivel de la operación"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: BOB, USD",
+          "descripcion": "OPCIONAL (desde 1.1.0). ISO-4217 de `limiteDeMontoDelNivel`. Si llega, se guarda con el limite cuando la evaluacion lo aplica; si el organizador ya tiene otra moneda guardada, 400 AP-VAL-01 en el campo `moneda` y no se escribe nada. Ausente (desde 1.2.0): solo se acepta si el organizador no tiene moneda guardada, y el limite queda sin moneda; si ya tiene una, 400 AP-VAL-01 en el campo `moneda` y no se escribe nada. El limite nunca hereda una moneda."
         }
       ]
     },
@@ -45372,7 +45436,8 @@
       "incidenciasAbiertas": 0,
       "coberturasConsumidas": 0,
       "limiteDeGruposDelNivel": 1,
-      "limiteDeMontoDelNivel": "150.00"
+      "limiteDeMontoDelNivel": "150.00",
+      "moneda": "BOB"
     },
     "payloadRespuesta": {
       "evaluacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -49468,7 +49533,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Tarifarios y sus versiones, del mas reciente al mas antiguo",
-    "explicacionNegocio": "Cada version con su estado, vigencia, dias de preaviso, el expediente del cambio que la publico y la ultima simulacion de impacto. Sin filtro trae todos los estados. Cursor (vigenteDesde, id) descendente. El delta de la simulacion viaja SIN moneda porque simulacion_tarifa no la modela. Exige TARIFARIO_PUBLICAR o AUDITORIA_LEER.",
+    "explicacionNegocio": "Cada version con su estado, vigencia, dias de preaviso, el expediente del cambio que la publico y la ultima simulacion de impacto. Sin filtro trae todos los estados. Cursor (vigenteDesde, id) descendente. El delta de la simulacion viaja con `moneda` (desde 1.1.0): simulacion_tarifa no la modela, y es la monedaBase del tarifario simulado. Exige TARIFARIO_PUBLICAR o AUDITORIA_LEER.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -49694,7 +49759,14 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Patrón: ^-?\\d+\\.\\d{2}$",
-          "descripcion": "Campo deltaIngresoEstimado de la operación"
+          "descripcion": "En la moneda del tarifario base."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: BOB, USD",
+          "descripcion": "OPCIONAL (desde 1.1.0). ISO-4217 de `deltaIngresoEstimado`. Si llega, tiene que ser la `monedaBase` del tarifario base; si no, 400 AP-VAL-01 en el campo `moneda`. Ausente, rige la del tarifario base."
         },
         {
           "nombre": "usuariosImpactados",
@@ -49764,6 +49836,7 @@
       "canalAviso": "Ejemplo de texto",
       "permiteRescisionSinCosto": true,
       "deltaIngresoEstimado": "150.00",
+      "moneda": "BOB",
       "usuariosImpactados": 0
     },
     "payloadRespuesta": {
@@ -49962,7 +50035,14 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
-          "descripcion": "Campo saldoDeLaCuentaDeIngresos de la operación"
+          "descripcion": "En la moneda de la liquidacion que se cierra (`moneda`, o la unica del mes)."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: BOB, USD",
+          "descripcion": "OPCIONAL (desde 1.1.0). ISO-4217 de `saldoDeLaCuentaDeIngresos` y (desde 1.2.0, P-27) de la liquidacion que se cierra: los totales y el cuadre son solo de esa moneda. Necesaria si el mes tiene mas de una (si falta, 422 AP-CU35-06). Si el mes tiene movimientos y no es una de sus monedas, 400 AP-VAL-01 en el campo `moneda`."
         }
       ]
     },
@@ -49988,14 +50068,24 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
-          "descripcion": "Campo totalCobrado de la operación"
+          "descripcion": "En la moneda de `moneda`."
         },
         {
           "nombre": "ingresoNeto",
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^-?\\d+\\.\\d{2}$",
-          "descripcion": "Campo ingresoNeto de la operación"
+          "descripcion": "En la moneda de `moneda`."
+        },
+        {
+          "nombre": "moneda",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD, None",
+          "descripcion": "ISO-4217 de los importes (desde 1.1.0): la moneda de esta liquidacion (desde 1.2.0, una por moneda del mes). null solo si el mes no tuvo movimientos o la liquidacion se cerro antes de 1.1.0."
         },
         {
           "nombre": "cuadraContraMayor",
@@ -50016,13 +50106,15 @@
     "payloadEjemplo": {
       "diasSinCerrar": 0,
       "excepcionesAbiertas": 0,
-      "saldoDeLaCuentaDeIngresos": "150.00"
+      "saldoDeLaCuentaDeIngresos": "150.00",
+      "moneda": "BOB"
     },
     "payloadRespuesta": {
       "liquidacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "periodo": "Ejemplo de texto",
       "totalCobrado": "150.00",
       "ingresoNeto": "150.00",
+      "moneda": "BOB",
       "cuadraContraMayor": true,
       "yaExistia": true
     },

@@ -57,6 +57,7 @@ public class ConsultarHabilitacion {
                             DSL.field("nivel", String.class),
                             DSL.field("limite_grupos_simultaneos", Integer.class),
                             DSL.field("limite_monto_administrado", BigDecimal.class),
+                            DSL.field("moneda", String.class),
                             DSL.field("grupos_activos", Integer.class))
                     .from(DSL.table(DSL.name("organizador", "organizador")))
                     .where(DSL.field("id", UUID.class).eq(organizadorId))
@@ -71,10 +72,25 @@ public class ConsultarHabilitacion {
                     fila.get("nivel", String.class),
                     fila.get("limite_grupos_simultaneos", Integer.class),
                     fila.get("limite_monto_administrado", BigDecimal.class),
+                    // Regla 91.1.2: la moneda del limite, tal como esta guardada. NULL mientras ninguna evaluacion
+                    // la haya declarado (DECISION_REQUIRED sobre la del limite inicial): no se supone ninguna.
+                    fila.get("moneda", String.class),
                     fila.get("grupos_activos", Integer.class));
         });
     }
 
     public record Habilitacion(
-            boolean habilitado, String nivel, int limiteDeGrupos, BigDecimal limiteDeMonto, int gruposActivos) {}
+            boolean habilitado,
+            String nivel,
+            int limiteDeGrupos,
+            BigDecimal limiteDeMonto,
+            String moneda,
+            int gruposActivos) {
+
+        /** Sin moneda declarada (contrato 1.0.0, o un organizador inexistente). */
+        public Habilitacion(
+                boolean habilitado, String nivel, int limiteDeGrupos, BigDecimal limiteDeMonto, int gruposActivos) {
+            this(habilitado, nivel, limiteDeGrupos, limiteDeMonto, null, gruposActivos);
+        }
+    }
 }

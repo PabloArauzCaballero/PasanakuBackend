@@ -35,10 +35,28 @@
 openapi: 3.1.0
 info:
   title: inversiones
-  version: 1.0.0
+  version: 1.2.0
   description: >-
     Servicio inversiones. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.1.0 (2026-12-02) · EJEC-7 (B-10, regla 91.1.2): `Valoracion` y `SalidaComision` suman `moneda` al lado
+    de sus precios por cuota (ADITIVO: no se quita ni renombra nada). Es la moneda de la posicion, la misma
+    de los importes `Dinero` del mismo objeto. No se supone BOB.
+
+
+    1.1.1 (2026-12-02) · REV-7 R7-23 (sin cambio de forma): el precio por cuota es el ultimo `valor_cuota`
+    publicado EN la moneda de la posicion, y `moneda` sale de esa fila. Un precio en otra moneda no valora
+    ni estima: `valoracion` se omite (CU-123) o responde AP-CU127-02 (CU-127), y una liquidacion cuyo valor
+    del dia esta en otra moneda responde AP-CU125-02.
+
+
+    1.2.0 (2026-12-02) · EJEC-7b (regla 91.1.2): el reporte fiscal (CU-128) sumaba comprobantes de todas las
+    monedas del titular en un solo total etiquetado BOB. ADITIVO: `ReporteFiscal.totalesPorMoneda[]` (requerido)
+    trae un renglon por moneda. `totales` pasa a nullable y deprecated: null si el periodo tiene comprobantes en
+    mas de una moneda; los cuatro montos de `conciliacion` tambien son null en ese caso (los conteos y `cuadra`
+    siguen). Un periodo sin comprobantes informa ceros en BOB, como antes. El CSV trae una fila TOTAL por moneda.
 
 servers:
   - url: /api/v1
@@ -563,10 +581,11 @@ components:
     Valoracion:
       type: object
       additionalProperties: false
-      required: [cuotas, valorCuota, fechaValor, antiguedadDias, desactualizado, valorBruto, variacion, comisionDeExitoDevengada, valorNetoEstimado, origenDatos, advertencia]
+      required: [cuotas, valorCuota, moneda, fechaValor, antiguedadDias, desactualizado, valorBruto, variacion, comisionDeExitoDevengada, valorNetoEstimado, origenDatos, advertencia]
       properties:
         cuotas:         { type: string, pattern: '^\d+\.\d{6}$' }
-        valorCuota:     { type: string, pattern: '^\d+\.\d{6}$' }
+        valorCuota:     { type: string, pattern: '^\d+\.\d{6}$', description: 'Precio por cuota (6 decimales), en la moneda de `moneda`.' }
+        moneda:         { type: string, enum: [BOB, USD], description: 'ISO-4217 de los precios por cuota: la de la fila de valor_cuota, que es la de la posicion (desde 1.1.0; 1.1.1: un precio en otra moneda no se usa).' }
         fechaValor:     { type: string, format: date }
         antiguedadDias: { type: integer }
         desactualizado: { type: boolean }
@@ -713,18 +732,19 @@ components:
     SalidaComision:
       type: object
       additionalProperties: false
-      required: [posicionId, cuotas, valorCuota, fechaValor, marcaMaximaPrevia, tasa, baseElegible, comisionEstimada, cuotaNetaEstimada, marcaMaximaNueva, comisionCobradaAntes, origenDatos, advertencia]
+      required: [posicionId, cuotas, valorCuota, moneda, fechaValor, marcaMaximaPrevia, tasa, baseElegible, comisionEstimada, cuotaNetaEstimada, marcaMaximaNueva, comisionCobradaAntes, origenDatos, advertencia]
       properties:
         posicionId:           { type: string, format: uuid }
         cuotas:               { type: string, pattern: '^\d+\.\d{6}$' }
-        valorCuota:           { type: string, pattern: '^\d+\.\d{6}$' }
+        valorCuota:           { type: string, pattern: '^\d+\.\d{6}$', description: 'Precio por cuota (6 decimales), en la moneda de `moneda`.' }
+        moneda:               { type: string, enum: [BOB, USD], description: 'ISO-4217 de los precios por cuota: la de la fila de valor_cuota, que es la de la posicion (desde 1.1.0; 1.1.1: un precio en otra moneda no se usa).' }
         fechaValor:           { type: string, format: date }
-        marcaMaximaPrevia:    { type: string, pattern: '^\d+\.\d{6}$' }
+        marcaMaximaPrevia:    { type: string, pattern: '^\d+\.\d{6}$', description: 'Marca maxima previa por cuota, en la moneda de `moneda`.' }
         tasa:                 { type: string, pattern: '^\d+\.\d{6}$' }
         baseElegible:         { $ref: '#/components/schemas/Dinero' }
         comisionEstimada:     { $ref: '#/components/schemas/Dinero' }
-        cuotaNetaEstimada:    { type: string, pattern: '^\d+\.\d{6}$' }
-        marcaMaximaNueva:     { type: string, pattern: '^\d+\.\d{6}$' }
+        cuotaNetaEstimada:    { type: string, pattern: '^\d+\.\d{6}$', description: 'Cuota neta estimada de comision, en la moneda de `moneda`.' }
+        marcaMaximaNueva:     { type: string, pattern: '^\d+\.\d{6}$', description: 'Marca maxima nueva por cuota, en la moneda de `moneda`.' }
         comisionCobradaAntes: { $ref: '#/components/schemas/Dinero' }
         origenDatos:          { type: string, enum: [SINTETICO, VERIFICADO] }
         advertencia:          { type: string }
@@ -758,15 +778,27 @@ components:
         comision:          { $ref: '#/components/schemas/Dinero' }
         perdidaRealizada:  { $ref: '#/components/schemas/Dinero' }
         netoAcreditado:    { $ref: '#/components/schemas/Dinero' }
+    TotalesFiscalesPorMoneda:
+      type: object
+      additionalProperties: false
+      description: Totales y montos de conciliacion de UNA moneda; cada comprobante suma solo en el renglon de la suya.
+      required: [moneda, totales, debitadoSegunComprobantes, debitadoEnLibro, acreditadoSegunComprobantes, acreditadoEnLibro]
+      properties:
+        moneda:                      { type: string, enum: [BOB, USD] }
+        totales:                     { $ref: '#/components/schemas/TotalesFiscales' }
+        debitadoSegunComprobantes:   { $ref: '#/components/schemas/Dinero' }
+        debitadoEnLibro:             { $ref: '#/components/schemas/Dinero' }
+        acreditadoSegunComprobantes: { $ref: '#/components/schemas/Dinero' }
+        acreditadoEnLibro:           { $ref: '#/components/schemas/Dinero' }
     ConciliacionConElLibro:
       type: object
       additionalProperties: false
       required: [debitadoSegunComprobantes, debitadoEnLibro, acreditadoSegunComprobantes, acreditadoEnLibro, lineasPendientesEnLibro, lineasConDiferencia, distribucionesConDiscrepancia, cuadra]
       properties:
-        debitadoSegunComprobantes:    { $ref: '#/components/schemas/Dinero' }
-        debitadoEnLibro:              { $ref: '#/components/schemas/Dinero' }
-        acreditadoSegunComprobantes:  { $ref: '#/components/schemas/Dinero' }
-        acreditadoEnLibro:            { $ref: '#/components/schemas/Dinero' }
+        debitadoSegunComprobantes:    { oneOf: [{ $ref: '#/components/schemas/Dinero' }, { type: 'null' }], description: 'null si hay comprobantes en mas de una moneda (desde 1.2.0): ver totalesPorMoneda.' }
+        debitadoEnLibro:              { oneOf: [{ $ref: '#/components/schemas/Dinero' }, { type: 'null' }], description: 'null si hay comprobantes en mas de una moneda (desde 1.2.0): ver totalesPorMoneda.' }
+        acreditadoSegunComprobantes:  { oneOf: [{ $ref: '#/components/schemas/Dinero' }, { type: 'null' }], description: 'null si hay comprobantes en mas de una moneda (desde 1.2.0): ver totalesPorMoneda.' }
+        acreditadoEnLibro:            { oneOf: [{ $ref: '#/components/schemas/Dinero' }, { type: 'null' }], description: 'null si hay comprobantes en mas de una moneda (desde 1.2.0): ver totalesPorMoneda.' }
         lineasPendientesEnLibro:      { type: integer }
         lineasConDiferencia:          { type: integer }
         distribucionesConDiscrepancia: { type: integer }
@@ -774,14 +806,25 @@ components:
     ReporteFiscal:
       type: object
       additionalProperties: false
-      required: [desde, hasta, lineas, totales, conciliacion, origenDatos, aptoProduccion, notaFiscal]
+      required: [desde, hasta, lineas, totales, totalesPorMoneda, conciliacion, origenDatos, aptoProduccion, notaFiscal]
       properties:
         desde:         { type: string, format: date }
         hasta:         { type: string, format: date }
         lineas:
           type: array
           items: { $ref: '#/components/schemas/LineaFiscal' }
-        totales:       { $ref: '#/components/schemas/TotalesFiscales' }
+        totales:
+          deprecated: true
+          description: >-
+            Los totales del periodo, en la moneda de sus comprobantes. null si hay comprobantes en mas de una
+            moneda (desde 1.2.0): usar `totalesPorMoneda`, que nunca suma monedas distintas.
+          oneOf:
+            - { $ref: '#/components/schemas/TotalesFiscales' }
+            - { type: 'null' }
+        totalesPorMoneda:
+          type: array
+          description: Un renglon por moneda, ordenado por moneda; vacio si el periodo no tiene comprobantes (desde 1.2.0).
+          items: { $ref: '#/components/schemas/TotalesFiscalesPorMoneda' }
         conciliacion:  { $ref: '#/components/schemas/ConciliacionConElLibro' }
         origenDatos:   { type: string, enum: [SINTETICO, VERIFICADO] }
         aptoProduccion: { type: boolean }

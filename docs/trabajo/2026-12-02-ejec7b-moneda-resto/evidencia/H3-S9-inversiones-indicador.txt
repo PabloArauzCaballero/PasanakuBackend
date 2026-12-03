@@ -1,0 +1,27 @@
+# H3.S9.M1 · lote 1 tanda 7b · inversiones: SALDO_INVERTIDO deja de fijar BOB y omitir las posiciones USD
+# Barrido: grep de SUM(/.add(/reduce( en servicios/inversiones y servicios/cumplimiento src/main
+# Hallazgo: IndicadoresDeInversion.calcular -> repositorio.invertido(dsl, fin, Moneda.BOB.name()) y publicaba Dinero BOB
+
+## ROJO (test nuevo, codigo sin cambiar)
+$ ./gradlew :servicios:inversiones:integrationTest --tests '*CUIndicadoresDeInversionTest'
+CUIndicadoresDeInversionTest > Dadas posiciones abiertas en BOB y en USD · Cuando se calcula el tablero · Entonces SALDO_INVERTIDO no publica un numero en BOB que omite las USD FAILED
+4 tests completed, 1 failed
+> Task :servicios:inversiones:integrationTest FAILED
+org.opentest4j.AssertionFailedError: [con dos monedas no hay un saldo honesto en una sola: regla 91.1.2] expected: null but was: 600.00
+(un primer intento cayo por fixture: 'El monto minimo de este producto es 500.00 BOB' -> TEST_BUG, montos 600/700)
+
+## VERDE (repositorio GROUP BY moneda; una moneda -> se publica en ella; varias -> NO_IMPLEMENTADO; ninguna -> SIN_DATOS)
+tests=4 failures=0 errors=0
+
+## MUTANTE: sin la rama 'varias monedas'
+CUIndicadoresDeInversionTest > Dadas posiciones abiertas en BOB y en USD · Cuando se calcula el tablero · Entonces SALDO_INVERTIDO no publica un numero en BOB que omite las USD FAILED
+4 tests completed, 1 failed
+> Task :servicios:inversiones:integrationTest FAILED
+=> muerto. Restaurado.
+
+## REGRESION inversiones --rerun-tasks
+test 36/0 · webTest 37/0 · integrationTest 156/0 (0 skipped)
+spotlessJavaCheck: fallo solo por formato del test nuevo -> spotlessApply (solo ese archivo) -> check exit 0 -> dirigido re-corrido exit 0
+
+## Resto del barrido (leido): cumplimiento CU43/CU41/UmbralAlcanzado suman monto_equivalente_usd (USD por definicion): OK.
+## ComprobanteRepositorio/PosicionRepositorio/RescateRepositorio: sumas acotadas a una posicion (una moneda). CU128ReporteFiscal: ver H3.S10.M1.

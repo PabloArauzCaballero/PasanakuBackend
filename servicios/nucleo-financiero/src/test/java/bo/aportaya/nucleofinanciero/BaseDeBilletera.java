@@ -155,11 +155,13 @@ abstract class BaseDeBilletera {
                 new bo.aportaya.nucleofinanciero.aplicacion.CargoDelReverso(
                         new ReversoRepositorio(), new Outbox("nucleo_financiero")),
                 // B-47: el contra-asiento del reverso lo escribe CU-24 en la misma transaccion.
-                new bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento(
-                        new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio(),
-                        new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio(),
-                        new Outbox("nucleo_financiero"),
-                        Reloj.delSistema()));
+                new bo.aportaya.nucleofinanciero.aplicacion.ContraAsientoDelReverso(
+                        new ReversoRepositorio(),
+                        new bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento(
+                                new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio(),
+                                new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio(),
+                                new Outbox("nucleo_financiero"),
+                                Reloj.delSistema())));
         conciliaciones = new ConciliacionRepositorio();
         extractoCU = new CU15EmitirExtracto(
                 new Datos(dsl),

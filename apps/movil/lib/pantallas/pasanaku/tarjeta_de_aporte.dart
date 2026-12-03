@@ -115,20 +115,24 @@ class AvisoDeRestriccion extends StatelessWidget {
   const AvisoDeRestriccion({
     super.key,
     required this.vigente,
-    required this.montoQueLaLevanta,
+    this.montoQueLaLevanta,
   });
   final bool vigente;
 
-  /// Ya formateado, con espacio sin corte entre moneda y cifra.
-  final String montoQueLaLevanta;
+  /// Ya formateado, con espacio sin corte entre moneda y cifra; una suma por moneda.
+  /// Null cuando el backend no informa deudas vivas: no se muestra ningún monto.
+  final String? montoQueLaLevanta;
 
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     if (vigente) {
+      final monto = montoQueLaLevanta;
       return Alerta(
         titulo: TextosPasanaku.tituloRestriccion,
-        detalle: TextosPasanaku.levantaRestriccion(montoQueLaLevanta),
+        detalle: monto == null
+            ? TextosPasanaku.restriccionSinMonto
+            : TextosPasanaku.levantaRestriccion(monto),
         tono: Tono.aviso,
       );
     }
