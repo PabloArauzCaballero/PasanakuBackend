@@ -202,3 +202,132 @@ index a5fbb9eea..de8414e2f 100755
    | tr '\0' '\n' \
    | grep -iE "$EXTENSIONES" \
    | grep -vE "$ALLOWLIST" || true)"
+
+==================================================================================================
+# RONDA 2 (EJEC-A2, 2026-12-03T05:23:02Z) — base = git merge-base HEAD origin/<base_ref> calculado en la corrida
+# Decisión del orquestador tras REV-A2 (sesiones/lote-A.md, commit 5287f2773). Reemplaza el fix anterior (HEAD_SHA):
+# ci.yml pasa BASE_REF=${{ github.base_ref }} (vacío fuera de pull_request) y BEFORE_SHA=${{ github.event.before }} (push).
+# El script resuelve REF = arg | origin/$BASE_REF | $BEFORE_SHA (no ceros) | origin/dev, y BASE = git merge-base HEAD REF.
+# Doc: https://git-scm.com/docs/git-merge-base · https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#github-context (github.base_ref: solo pull_request/pull_request_target)
+# Harness: repo sintético (bare 'origin' + clon), fixtures de bytes sintéticos, sin PII. Script del harness: casos.sh (scratchpad, no versionado).
+
+== 1. CORRECTO — PR sin archivos nuevos
+### 1-sin-fixture
+$ env BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 17dd7e1695df7870fc90c862c3fcb899f0824209.
+exit=0
+
+== 2. INVÁLIDO — captura nueva en evidencia/
+### 2-captura-nueva
+$ env BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 17dd7e1695df7870fc90c862c3fcb899f0824209:
+  docs/trabajo/x/evidencia/a.png
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+exit=1
+
+== 3. LÍMITE — espacio, mayúsculas, video, .WebP fuera de evidencia/
+### 3-limite
+$ env BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: el cambio agrega 3 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 17dd7e1695df7870fc90c862c3fcb899f0824209:
+  apps/web/capturas/Catalogo Dark.PNG
+  docs/trabajo/x/Mi Carpeta/V.MP4
+  docs/trabajo/x/d.WebP
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+exit=1
+
+== 4. LÍMITE — allowlist (golden, AppIcon) + .txt de evidencia
+### 4-allowlist
+$ env BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 17dd7e1695df7870fc90c862c3fcb899f0824209.
+exit=0
+
+== 5. LÍMITE — captura preexistente modificada
+### 5-modificada
+$ env BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 17dd7e1695df7870fc90c862c3fcb899f0824209.
+exit=0
+
+== 6. LÍMITE — git mv de una preexistente a otra evidencia/ (--no-renames: cuenta como agregada)
+### 6-rename
+$ env BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 17dd7e1695df7870fc90c862c3fcb899f0824209:
+  docs/trabajo/w/evidencia/vieja.png
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+exit=1
+
+== 6b. LÍMITE — git mv de una preexistente a */goldens/ (camino de DT-A1)
+fatal: renaming 'docs/trabajo/v/evidencia/vieja.png' failed: No such file or directory
+### 6b-rename-a-goldens
+$ env BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 17dd7e1695df7870fc90c862c3fcb899f0824209.
+exit=0
+
+== 7. INVÁLIDO — copia de una preexistente
+### 7-copia
+$ env BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 17dd7e1695df7870fc90c862c3fcb899f0824209:
+  docs/trabajo/w/evidencia/copia.png
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+exit=1
+
+== 8. INVÁLIDO — base inexistente
+### 8a-ref-inexistente
+$ bash scripts/ci/sin_capturas.sh origin/no-existe
+sin_capturas: no existe 'origin/no-existe' en este clon (¿checkout con fetch-depth: 0?).
+exit=2
+
+### 8b-BASE_REF-inexistente
+$ env BASE_REF=no-existe bash scripts/ci/sin_capturas.sh
+sin_capturas: no existe 'origin/no-existe' en este clon (¿checkout con fetch-depth: 0?).
+exit=2
+
+== 9. CORRECTO — dev ADELANTADO respecto de base.sha: dev agrega una captura DESPUÉS de abrir el PR
+padres del merge (como refs/pull/N/merge): 1cd63e2 5e4098f  · base.sha del evento: 17dd7e169 · origin/dev: 1cd63e2
+### 9-guard-actual (BASE_REF=dev)
+$ env BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 1cd63e2152464409b394d28c9ee0c8543aba74de.
+exit=0
+
+# contraste: lo que hacía el guard original del run 47023527011 (base.sha congelado vs merge commit)
+### 9-antes
+$ git diff --no-renames --name-only --diff-filter=A 17dd7e1695df7870fc90c862c3fcb899f0824209...HEAD
+docs/trabajo/dev/evidencia/de-dev.png
+docs/trabajo/v/nota.md
+exit=0
+
+== 9b. INVÁLIDO — dev adelantado Y el PR agrega una captura: lista solo la del PR
+### 9b
+$ env BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 1cd63e2152464409b394d28c9ee0c8543aba74de:
+  docs/trabajo/x/evidencia/del-pr.png
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+exit=1
+
+== 10. push: (a) LÍMITE BEFORE_SHA en ceros cae a origin/dev → 0; (b) INVÁLIDO push a dev que sí agregó una captura → 1
+### 10a
+$ env BEFORE_SHA=0000000000000000000000000000000000000000 bash scripts/ci/sin_capturas.sh
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 1cd63e2152464409b394d28c9ee0c8543aba74de.
+exit=0
+
+### 10b
+$ env BEFORE_SHA=17dd7e1695df7870fc90c862c3fcb899f0824209 bash scripts/ci/sin_capturas.sh
+sin_capturas: el cambio agrega 1 captura(s) o video(s) respecto de merge-base(HEAD, 17dd7e1695df7870fc90c862c3fcb899f0824209) = 17dd7e1695df7870fc90c862c3fcb899f0824209:
+  docs/trabajo/dev/evidencia/de-dev.png
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+exit=1
+
+## 11. Repo real: merge commit simulado (worktree en origin/dev 74849bee9 + merge --no-ff de la rama, como refs/pull/571/merge)
+padres: 74849bee9 4b45f3717
+$ BASE_REF=dev bash scripts/ci/sin_capturas.sh
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 74849bee944b1b54d23182ec0e88ac52cc6fcc63.
+exit=0
+# contraste con la base congelada del evento: git diff --no-renames --name-only --diff-filter=A da44e755c...HEAD | grep -icE '<ext>'
+264   (capturas que dev sumó después de da44e755c; el guard nuevo no las atribuye al PR)
+
+$ bash -n scripts/ci/sin_capturas.sh -> exit=0
