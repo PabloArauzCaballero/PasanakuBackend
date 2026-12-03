@@ -13,7 +13,8 @@ comentarios: se blanquean antes, conservando las lineas) y resuelve el TIPO de c
 - ternario `c ? "x.a" : "x.b"` y `switch` con ramas literales: todos los literales de las ramas;
 - variable local: lo que se le asigna en el metodo; parametro del metodo: el argumento de cada llamada al metodo (mismo
   archivo, o archivos del mismo servicio que nombran la clase), hasta 3 saltos;
-- `x.metodo()` de un enum: los literales de las constantes del enum que declara `String metodo()` en el servicio.
+- `x.metodo()` de un enum: los literales de las constantes del enum del TIPO DECLARADO de `x` (parametro, local o
+  campo), y solo de ese enum; si el tipo no se lee o nombra mas de un enum candidato, DESCARTE (REV-G2 ronda 2).
 
 Si no puede resolver un sitio (o la llamada no se lee, o no tiene 5 argumentos, o el tipo no es `<modulo>.<evento>`), el
 sitio sale como `DESCARTE <archivo:linea>: <motivo>`: NUNCA se salta en silencio (REV-G). `sitios leidos = resueltos +
@@ -250,9 +251,9 @@ class _Rastreo:
             return [], "", f"switch con ramas no literales ({e[:60]})"
         if re.fullmatch(r"\w+", e):
             return self._identificador(e, f, pos, prof)
-        enum = re.fullmatch(r"[\w.]+\.(\w+)\(\)", e)
+        enum = re.fullmatch(r"(\w+)\.(\w+)\(\)", e)
         if enum:
-            return self._metodo_de_enum(enum.group(1), f)
+            return self._metodo_de_enum(enum.group(1), enum.group(2), f, pos)
         return [], "", f"expresion no resoluble ({e[:60]})"
 
     def _identificador(self, nombre: str, f: _Fuente, pos: int, prof: int):
@@ -302,16 +303,79 @@ class _Rastreo:
             return [], "", "; ".join(motivos)
         return tipos, "parametro", ""
 
-    def _metodo_de_enum(self, metodo: str, f: _Fuente):
-        tipos = []
+    def _metodo_de_enum(self, receptor: str, metodo: str, f: _Fuente, pos: int):
+        """`receptor.metodo()`: las constantes del enum del TIPO DECLARADO de `receptor`, y solo de ese enum.
+
+        REV-G2 ronda 2: en `identidad` hay dos `enum Accion` con `String tipoDeEvento()` (`HechoDeAcceso.Accion` y
+        `BitacoraDeCuenta.Accion`); tomar la union de todos los enums del servicio le atribuia a cada sitio los tipos
+        del otro. Si el tipo del receptor no se lee, o nombra mas de un enum candidato, el sitio es DESCARTE.
+        """
+        tipo = _tipo_declarado(receptor, f, pos)
+        if not tipo:
+            return [], "", f"tipo declarado de `{receptor}` no legible en {f.cita(pos)} (`{receptor}.{metodo}()`)"
+        partes = tipo.split(".")
+        simple, externa = partes[-1], (partes[-2] if len(partes) > 1 else None)
+        candidatos = []
         for g in self.por_servicio[f.servicio]:
-            if not re.search(rf"\bString\s+{re.escape(metodo)}\s*\(\s*\)", g.texto) or not re.search(r"\benum\s+\w+", g.texto):
-                continue
-            for m in re.finditer(r'(?m)^\s*[A-Z][A-Z0-9_]*\s*\(\s*"([^"]+)"', g.texto):
-                tipos.append((m.group(1), g.cita(m.start(1))))
+            for m in re.finditer(rf"\benum\s+{re.escape(simple)}\b[^{{;]*\{{", g.texto):
+                ini = m.end() - 1
+                fin = _cierre_de_llave(g.texto, ini)
+                if fin > ini and re.search(rf"\bString\s+{re.escape(metodo)}\s*\(\s*\)", g.texto[ini:fin]):
+                    candidatos.append((g, ini, fin))
+        if externa and externa[0].isupper():
+            elegidos = [c for c in candidatos if c[0].archivo.stem == externa]
+        elif externa:
+            elegidos = [c for c in candidatos if c[0].archivo.stem == simple]
+        else:
+            elegidos = ([c for c in candidatos if c[0] is f]
+                        or [c for c in candidatos if c[0].archivo.stem == simple]
+                        or [c for c in candidatos
+                            if re.search(rf"\bimport\s+[\w.]*\b{re.escape(c[0].archivo.stem)}\.{re.escape(simple)}\s*;", f.texto)])
+        if len(elegidos) != 1:
+            return [], "", (f"`{receptor}` es `{tipo}`: {len(elegidos)} de {len(candidatos)} enums con `String {metodo}()` "
+                            f"en el servicio (se exige exactamente 1)")
+        g, ini, fin = elegidos[0]
+        constantes = g.texto[ini + 1:fin]
+        corte = _nivel_superior(constantes + ";", ";")  # las constantes van antes del primer `;` del cuerpo
+        tipos = [(m.group(1), g.cita(ini + 1 + m.start(1)))
+                 for m in re.finditer(r'(?:^|,)\s*[A-Z][A-Z0-9_]*\s*\(\s*"([^"]+)"', constantes[:corte])]
         if not tipos:
-            return [], "", f"`{metodo}()` sin enum con literales en el servicio"
+            return [], "", f"enum `{tipo}` sin constantes con literal en {g.rel}"
         return tipos, "enum", ""
+
+
+def _cierre_de_llave(texto: str, llave: int) -> int:
+    """Posicion de la `}` que cierra la `{` en `llave` (saltando textos y caracteres); -1 si no cierra."""
+    nivel, i = 0, llave
+    while i < len(texto):
+        c = texto[i]
+        if c in "\"'":
+            fin = i + 1
+            while fin < len(texto) and texto[fin] != c and texto[fin] != "\n":
+                fin += 2 if texto[fin] == "\\" else 1
+            i = fin + 1
+            continue
+        if c == "{":
+            nivel += 1
+        elif c == "}":
+            nivel -= 1
+            if nivel == 0:
+                return i
+        i += 1
+    return -1
+
+
+def _tipo_declarado(nombre: str, f: _Fuente, pos: int) -> str | None:
+    """Tipo con el que se declara `nombre` (parametro o local del metodo que contiene `pos`; si no, campo del archivo).
+    `var` o una declaracion que no se lee -> None (no se adivina)."""
+    decl = rf"\b([A-Z]\w*(?:\.[A-Z]\w*)*)(?:<[^()]*?>)?\s+{re.escape(nombre)}\s*(?=[=,);:])"
+    metodo = f.metodo_que_contiene(pos)
+    if metodo:
+        hallados = list(re.finditer(decl, f.texto[metodo[3]:pos]))
+        if hallados:
+            return hallados[-1].group(1)
+    campo = re.search(rf"(?:(?:private|protected|public|static|final)\s+)+{decl[2:]}", f.texto)
+    return campo.group(1) if campo else None
 
 
 def fuentes_main() -> list[_Fuente]:
