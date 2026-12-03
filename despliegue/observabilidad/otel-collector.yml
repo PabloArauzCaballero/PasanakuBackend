@@ -3,6 +3,16 @@
 #
 # La redaccion va ACA y no solo en cada servicio: es el ultimo lugar por donde pasa todo antes de guardarse, y una
 # libreria que mañana agregue un atributo con datos de una persona no deberia poder filtrarlo (regla 90.2.1).
+#
+# H5.S2.M1 (lote D): las trazas van a Tempo y los logs a Loki. Tempo, Loki y Grafana viven en
+# `observabilidad/compose.yml`, que se combina con `compose/base.yml` (mismos perfiles que este Collector):
+#   docker compose -f despliegue/compose/base.yml -f despliegue/observabilidad/compose.yml --profile observabilidad up -d
+# Componentes verificados contra contrib v0.115.0 (la imagen 0.115.1 es un parche de esa linea, sin tag propio en
+# el repo contrib):
+#   https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/v0.115.0/receiver/filelogreceiver/README.md
+#   https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/v0.115.0/pkg/stanza/docs/operators/container.md
+#   https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/v0.115.0/pkg/stanza/docs/operators/regex_parser.md
+#   https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/v0.115.0/pkg/ottl/ottlfuncs/README.md
 receivers:
   otlp:
     protocols:
@@ -10,6 +20,26 @@ receivers:
         endpoint: 0.0.0.0:4318
       grpc:
         endpoint: 0.0.0.0:4317
+  # Logs de los contenedores. Los servicios escriben a stdout (logback-spring.xml de comun-web) y no exportan logs por
+  # OTLP: el Collector lee el json-file de Docker. El montaje de solo lectura lo agrega `observabilidad/compose.yml`;
+  # sin ese archivo no hay nada que leer y el receptor queda inactivo.
+  filelog/contenedores:
+    include: [/var/lib/docker/containers/*/*-json.log]
+    start_at: end
+    operators:
+      - type: container
+        format: docker
+        add_metadata_from_filepath: false
+      # El patron CONSOLA de logback trae `[app=<servicio> traza=<trazaId> ...]`; el trazaId es el correlationId
+      # (X-Request-Id, comun-web/traza/Traza.java). Las lineas de contenedores que no son servicios (postgres, kafka)
+      # no lo traen: pasan igual, sin servicio, y el fallo del parser queda en debug.
+      - type: regex_parser
+        regex: 'app=(?P<servicio>[a-z0-9-]+) traza=(?P<trazaId>[0-9A-Za-z-]+)'
+        on_error: send_quiet
+      - type: move
+        if: 'attributes.servicio != nil'
+        from: attributes.servicio
+        to: resource["service.name"]
 
 processors:
   memory_limiter:
@@ -31,24 +61,57 @@ processors:
       - { key: net.sock.peer.addr, action: delete }
       - { key: network.peer.address, action: delete }
       - { key: enduser.id, action: delete }
+  # Ultima red contra PII en el CUERPO del log (regla 90.2.1). Los servicios ya enmascaran (EnmascaradorPii), pero un
+  # contenedor que no es nuestro, o una libreria nueva, no. Patrones de H5.S2.M3: email, cuenta bancaria (10 a 20
+  # digitos), telefono movil boliviano (8 digitos que empiezan en 6 o 7, con +591 opcional) y documento de identidad
+  # (CI de 5 a 9 digitos con complemento opcional). Los bordes excluyen hexadecimales y guiones para no romper UUID
+  # ni trace id: el trazaId es la llave de busqueda. RE2 no tiene lookahead y el borde consume un caracter, por eso
+  # cuenta, telefono y documento corren dos veces (numeros separados por un solo espacio; medido en H5.S2.M3: con una
+  # sola pasada se filtraba uno de cada dos). Efecto aceptado: tambien se tapan fracciones de segundo largas de
+  # timestamps dentro del cuerpo (Loki guarda su propio timestamp). `$$` es `$` en este archivo.
+  transform/redaccion_logs:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        statements:
+          # `*` incluido: EnmascaradorPii deja `a***@dominio.com`, que todavia dice el dominio de la persona.
+          - replace_pattern(body, "[A-Za-z0-9._%+*-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}", "[email]")
+          # Payload de QR EMVCo (abre con `000201` + `0102` punto de iniciacion): se tapa el token entero, va primero
+          # porque un payload numerico largo tambien parece una cuenta.
+          - replace_pattern(body, "0002010102[0-9A-Za-z.:/_-]*", "[qr]")
+          - replace_pattern(body, "(^|[^0-9A-Fa-f-])[0-9]{10,20}([^0-9A-Fa-f-]|$$)", "$${1}[cuenta]$${2}")
+          - replace_pattern(body, "(^|[^0-9A-Fa-f-])[0-9]{10,20}([^0-9A-Fa-f-]|$$)", "$${1}[cuenta]$${2}")
+          - replace_pattern(body, "(^|[^0-9A-Fa-f-])(\\+?591[ -]?)?[67][0-9]{7}([^0-9A-Fa-f-]|$$)", "$${1}[telefono]$${3}")
+          - replace_pattern(body, "(^|[^0-9A-Fa-f-])(\\+?591[ -]?)?[67][0-9]{7}([^0-9A-Fa-f-]|$$)", "$${1}[telefono]$${3}")
+          - replace_pattern(body, "(^|[^0-9A-Fa-f-])[0-9]{5,9}(-[0-9][A-Z])?([^0-9A-Fa-f-]|$$)", "$${1}[documento]$${3}")
+          - replace_pattern(body, "(^|[^0-9A-Fa-f-])[0-9]{5,9}(-[0-9][A-Z])?([^0-9A-Fa-f-]|$$)", "$${1}[documento]$${3}")
 
 exporters:
   prometheus:
     endpoint: 0.0.0.0:8889
     resource_to_telemetry_conversion:
       enabled: true
-  # Sin almacen de trazas en TEST (Tempo se descarto por memoria, D4): se ven en el log del Collector. En desarrollo
-  # se puede sumar Jaeger sin tocar los servicios.
-  debug:
-    verbosity: basic
+  # Trazas a Tempo por OTLP gRPC dentro de la red interna.
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  # Logs a Loki por su OTLP nativo; Loki exige `otlphttp`:
+  #   https://raw.githubusercontent.com/grafana/loki/v3.7.10/docs/sources/shared/otel.md
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
 
 service:
   pipelines:
     traces:
       receivers: [otlp]
       processors: [memory_limiter, attributes/redaccion, batch]
-      exporters: [debug]
+      exporters: [otlp/tempo]
     metrics:
       receivers: [otlp]
       processors: [memory_limiter, attributes/redaccion, batch]
       exporters: [prometheus]
+    logs:
+      receivers: [otlp, filelog/contenedores]
+      processors: [memory_limiter, attributes/redaccion, transform/redaccion_logs, batch]
+      exporters: [otlphttp/loki]
