@@ -1,0 +1,48 @@
+(node:19785) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19797) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 2 tests using 1 worker
+
+(node:19915) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+REV18B-A red:
+  GET http://127.0.0.1:4300/ingreso [desde blank]
+  POST http://127.0.0.1:4300/api/v1/sesion/refrescar [desde /ingreso]
+  POST http://127.0.0.1:4300/api/v1/sesiones [desde /ingreso]
+  POST http://127.0.0.1:4300/api/v1/sesiones [desde /ingreso]
+  GET http://127.0.0.1:4300/api/v1/grupos/backoffice/0e180000-0000-4000-8000-0000000000a1 [desde /grupos/0e180000-0000-4000-8000-0000000000a1]
+  GET http://127.0.0.1:4300/api/v1/qr/simulador/grupos/0e180000-0000-4000-8000-0000000000a1/pagos [desde /grupos/0e180000-0000-4000-8000-0000000000a1]
+  GET http://127.0.0.1:4300/api/v1/qr/simulador/grupos/00000000-0000-0000-0000-000000000000/pagos [desde /grupos/0e180000-0000-4000-8000-0000000000a1]
+REV18B-A consola (sin filtro):
+  navego: http://127.0.0.1:4300/ingreso
+  navego: http://127.0.0.1:4300/ingreso
+  navego: http://127.0.0.1:4300/tablero
+  navego: http://127.0.0.1:4300/grupos/0e180000-0000-4000-8000-0000000000a1
+  navego: http://127.0.0.1:4300/grupos/0e180000-0000-4000-8000-0000000000a1
+  error: Failed to load resource: the server responded with a status of 404 (Not Found)
+  error: Failed to load resource: the server responded with a status of 404 (Not Found)
+  ✓  1 [chromium] › e2e/rev18b-ataques-sonda.e2e.ts:38:5 › A · producción, detalle del grupo: sin enlace; qué queda en consola y red (1.7s)
+REV18B-B red:
+  GET http://127.0.0.1:4300/ingreso [desde blank]
+  POST http://127.0.0.1:4300/api/v1/sesion/refrescar [desde /ingreso]
+  POST http://127.0.0.1:4300/api/v1/sesiones [desde /ingreso]
+  POST http://127.0.0.1:4300/api/v1/sesiones [desde /ingreso]
+  GET http://127.0.0.1:4300/api/v1/grupos/backoffice/0e180000-0000-4000-8000-0000000000a1?x=/pagos [desde /operacion/pagos-simulados]
+  GET http://127.0.0.1:4300/api/v1/grupos/backoffice [desde /operacion/pagos-simulados]
+  GET http://127.0.0.1:4300/api/v1/grupos/backoffice/0e180000-0000-4000-8000-0000000000a1?x=/pagos [desde /operacion/pagos-simulados]
+REV18B-B url final: http://127.0.0.1:4300/operacion/pagos-simulados?grupo=..%2F..%2F..%2Fgrupos%2Fbackoffice%2F0e180000-0000-4000-8000-0000000000a1%3Fx%3D
+REV18B-B main: OperaciónCargar pagos simuladosSolo en el entorno de prueba: simular que la pasarela avisa los pagos de un periodo. Cada aviso va firmado por el mismo camino que la pasarela real y repetirlo no acredita dos veces.Entorno de prueba: pagos simulados. Nada de esto mueve dinero real.GrupoElegí un grupoPeriodoElegí un periodo
+REV18B-B consola:
+  navego: http://127.0.0.1:4300/ingreso
+  navego: http://127.0.0.1:4300/ingreso
+  navego: http://127.0.0.1:4300/tablero
+  navego: http://127.0.0.1:4300/operacion/pagos-simulados?grupo=..%2F..%2F..%2Fgrupos%2Fbackoffice%2F0e180000-0000-4000-8000-0000000000a1%3Fx%3D
+  navego: http://127.0.0.1:4300/operacion/pagos-simulados?grupo=..%2F..%2F..%2Fgrupos%2Fbackoffice%2F0e180000-0000-4000-8000-0000000000a1%3Fx%3D
+  error: ERROR TypeError: Cannot read properties of undefined (reading 'map')
+REV18B-B sondas-desviadas=2 titulo="Pagos simulados · AportaYa" rotuloDePrueba=2 noEncontrada=0
+  ✓  2 [chromium] › e2e/rev18b-ataques-sonda.e2e.ts:47:5 › B · R18-06 producción, ruta directa con traversal en ?grupo=: la sonda pega a otro endpoint 200 y la pantalla de prueba monta (1.7s)
+
+  2 passed (35.1s)
+EXIT=0

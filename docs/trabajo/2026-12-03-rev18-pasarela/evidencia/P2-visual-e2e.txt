@@ -1,0 +1,42 @@
+(node:20021) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20033) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 30 tests using 1 worker
+
+(node:20150) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — movil × light (1.0s)
+  ✓   2 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — movil × light (664ms)
+  ✓   3 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — movil × light (623ms)
+  ✓   4 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — movil × light (649ms)
+  ✓   5 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — movil × light (716ms)
+  ✓   6 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — movil × dark (907ms)
+  ✓   7 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — movil × dark (728ms)
+  ✓   8 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — movil × dark (633ms)
+  ✓   9 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — movil × dark (716ms)
+  ✓  10 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — movil × dark (741ms)
+  ✓  11 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — tablet × light (876ms)
+  ✓  12 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — tablet × light (729ms)
+  ✓  13 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — tablet × light (758ms)
+  ✓  14 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — tablet × light (728ms)
+  ✓  15 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — tablet × light (722ms)
+  ✓  16 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — tablet × dark (814ms)
+  ✓  17 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — tablet × dark (672ms)
+  ✓  18 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — tablet × dark (627ms)
+  ✓  19 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — tablet × dark (737ms)
+  ✓  20 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — tablet × dark (754ms)
+  ✓  21 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — escritorio × light (976ms)
+  ✓  22 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — escritorio × light (737ms)
+  ✓  23 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — escritorio × light (657ms)
+  ✓  24 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — escritorio × light (772ms)
+  ✓  25 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — escritorio × light (808ms)
+  ✓  26 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — escritorio × dark (952ms)
+  ✓  27 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — escritorio × dark (768ms)
+  ✓  28 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — escritorio × dark (720ms)
+  ✓  29 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — escritorio × dark (767ms)
+  ✓  30 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — escritorio × dark (757ms)
+
+  30 passed (54.7s)
+EXIT=0
