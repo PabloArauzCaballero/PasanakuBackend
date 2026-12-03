@@ -129,6 +129,15 @@ trabajo `2026-12-02-kong-capturas-microservicios`, tabla «Decisiones de Pablo»
       `simulador.json`). `%73` y demás no reservados los decodifica Kong antes de rutear; un segundo
       path corta la doble codificación (`%25` en el segmento siguiente a `/qr`). Probado contra Kong
       3.9.1 real: 23 de 23 variantes → 404 sin llegar a ningún upstream, y `/qr/ordenes` sigue en aportes.
+    - **Ronda 6 (REV-B5)**: (a) cada route que corta con 404 lleva su propio `request-transformer` **vacío**,
+      que reemplaza al global para esa route: el global reescribe el URI a `camino` antes que
+      `request-termination`, y con `%2f` pegado a `/api/v1` `camino` no empieza con `/` → Kong daba **500**.
+      (b) En producción, una route de prioridad 410 corta con 404 todo path bajo `/api/v1` que traiga
+      `%2F`, `%5C`, `\`, `;` o `%3B`: Kong no resuelve `..;` ni `..%2F`, así que un bloqueo anclado a
+      `qr/simulador` no veía `/qr/x%2F..%2Fsimulador` (llegaba a aportes). `%5C` lo decodifica Kong a `\`
+      antes de rutear (observado), por eso van los dos. Spring los rechaza igual (`StrictHttpFirewall`):
+      ninguna petición legítima los usa. Probado contra Kong 3.9.1 real: 38 de 38 variantes → 404 y 0 × 5xx
+      en los tres artefactos.
     - **Cumplimiento por intención**: el texto `/qr/simulador` aparece en `kong.desplegado.yml` **solo**
       en esa route de bloqueo, que no tiene service y nunca reenvía. Se acepta así (decisión del
       orquestador, ronda 5): el criterio «producción sin rutas del simulador» se lee como «ninguna route
