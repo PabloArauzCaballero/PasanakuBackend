@@ -1,0 +1,4 @@
+$ ./gradlew -q :servicios:entregas:integrationTest --tests '*CU28Rev20*'   (test invertido, ANTES de la correccion)
+1 test completed, 1 failed
+exit=1
+falla: java.lang.AssertionError: Expecting code to raise a throwable.  (CU-28 emitio la orden pese al faltante 500: R20-01 reproducido)

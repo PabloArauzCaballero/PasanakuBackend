@@ -2,8 +2,12 @@ import 'package:aportaya_cliente_aportes/aportaya_cliente_aportes.dart'
     as aportes;
 import 'package:aportaya_cliente_garantia/aportaya_cliente_garantia.dart'
     as garantia;
+import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligaciones_simuladas.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/estado_de_mora.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mi_estado.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/textos.dart';
@@ -158,4 +162,60 @@ void main() {
     // Ningún «Se levanta pagando …» con un monto o una moneda inventados.
     expect(textos.contains('Se levanta pagando'), isFalse, reason: textos);
   });
+
+  /// R3-14: un primario por vista. Con cuota (DOBLE declarado del puerto, forma real del
+  /// contrato) «Aportar» manda e «Invitar» es secundario; sin cuotas, «Invitar» es primario.
+  for (final (escenario, variante) in [
+    (EscenarioDeObligaciones.correcto, BotonVariante.secundario),
+    (EscenarioDeObligaciones.sinCuotas, BotonVariante.primario),
+    (EscenarioDeObligaciones.sinPendiente, BotonVariante.secundario),
+  ]) {
+    testWidgets('«Invitar» es ${variante.name} con ${escenario.name}', (
+      tester,
+    ) async {
+      const p = 'pppppppp-0000-4000-8000-000000000002';
+      const u = 'uuuuuuuu-0000-4000-8000-000000000002';
+      await tester.pumpWidget(
+        ProviderScope(
+          retry: (_, _) => null,
+          overrides: [
+            puertoDeObligacionesProvider.overrideWithValue(
+              ObligacionesSimuladas(escenario),
+            ),
+            estadoDelParticipanteProvider(p).overrideWith(
+              (ref) async => aportes.EstadoDelParticipante(
+                alDia: true,
+                totalAportado: '0.00',
+                deudaVigente: '0.00',
+                porAportar: '500.00',
+                obligacionesAbiertas: 1,
+                moneda: aportes.EstadoDelParticipanteMonedaEnum.BOB,
+              ),
+            ),
+            restriccionVigenteProvider(u).overrideWith(
+              (ref) async => garantia.RestriccionVigente(
+                vigente: false,
+                montoQueLaLevanta: '0.00',
+                moneda: null,
+                porMoneda: const [],
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            theme: temaDesde(Tokens.claro, Brightness.light),
+            home: const PantallaMiEstado(
+              participanteId: p,
+              usuarioId: u,
+              grupoId: 'gggggggg-0000-4000-8000-000000000002',
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final invitar = tester.widget<Boton>(
+        find.widgetWithText(Boton, 'Invitar a alguien a mi grupo'),
+      );
+      expect(invitar.variante, variante);
+    });
+  }
 }

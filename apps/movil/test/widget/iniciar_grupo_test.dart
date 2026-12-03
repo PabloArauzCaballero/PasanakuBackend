@@ -1,6 +1,7 @@
 import 'dart:ui' show Tristate;
 
 import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_movil/dominio/errores.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/seccion_del_grupo.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -284,4 +285,92 @@ void main() {
       },
     );
   }
+  // CU-137: al iniciar, el servidor fija el orden de cobro por calificación. Si
+  // `transparencia` no contesta, 422 AP-CU137-01, el grupo queda como estaba y se
+  // reintenta con la MISMA clave (grupos.yaml 2.0.0, iniciarGrupo).
+  testWidgets(
+    'AP-CU137-01: dice que no se pudo calcular el orden y reintenta con la misma clave',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      final claves = <String?>[];
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (o, handler) {
+            if (o.method == 'POST' && o.path == _inicio) {
+              claves.add(o.headers['Idempotency-Key'] as String?);
+              if (claves.length == 1) {
+                return handler.reject(
+                  DioException(
+                    requestOptions: o,
+                    error: ErrorDeApi(
+                      codigo: 'AP-CU137-01',
+                      trazaId: 'traza-inicio-de-prueba',
+                      estado: 422,
+                    ),
+                  ),
+                );
+              }
+            }
+            handler.next(o);
+          },
+        ),
+      );
+      adaptador
+        ..onGet(
+          _detalle,
+          (s) => s.reply(200, _detalleDe(ocupados: 8, puedoIniciar: true)),
+        )
+        ..onPost(
+          _inicio,
+          (s) => s.reply(200, {
+            'grupoId': _grupo,
+            'estado': 'CONFORMADO',
+            'cuposTotales': 8,
+            'numPeriodos': 8,
+          }),
+        );
+      await _montar(tester, dio);
+
+      await tester.tap(find.byKey(const ValueKey('iniciar-grupo')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Sí, iniciar'));
+      await asentar(tester);
+
+      expect(
+        find.text(
+          'No pudimos calcular el orden de cobro. Probá de nuevo en unos minutos.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Iniciaste'), findsNothing);
+
+      await tester.ensureVisible(
+        find.byKey(const ValueKey('reintentar-inicio')),
+      );
+      await tester.tap(find.byKey(const ValueKey('reintentar-inicio')));
+      await asentar(tester);
+
+      expect(claves, hasLength(2));
+      expect(claves[1], claves[0], reason: 'el contrato pide la misma clave');
+      expect(find.text('Iniciaste el grupo con 8 personas.'), findsOneWidget);
+    },
+  );
+
+  testWidgets('un rechazo definitivo (AP-CU69-17) no ofrece reintentar', (
+    tester,
+  ) async {
+    final (:dio, :adaptador) = dioSimulado();
+    adaptador
+      ..onGet(
+        _detalle,
+        (s) => s.reply(200, _detalleDe(ocupados: 8, puedoIniciar: true)),
+      )
+      ..onPost(_inicio, (s) => s.reply(422, _error('AP-CU69-17')));
+    await _montar(tester, dio);
+    await tester.tap(find.byKey(const ValueKey('iniciar-grupo')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sí, iniciar'));
+    await asentar(tester);
+    expect(find.byKey(const ValueKey('reintentar-inicio')), findsNothing);
+  });
 }

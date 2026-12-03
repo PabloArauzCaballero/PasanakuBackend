@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'dominio/iniciar_grupo.dart';
 import 'errores_de_etapa_e_inicio.dart';
 import 'textos_de_etapa_e_inicio.dart';
+import 'detalle_siguiente_paso.dart';
 
 /// Cuánto falta para poder iniciar el grupo (75 % de los cupos ocupados) y, para quien
 /// organiza, el botón Iniciar. Si se puede o no lo dice el servidor (`puedoIniciar`);
@@ -48,9 +49,12 @@ class _InicioDelGrupoState extends ConsumerState<InicioDelGrupo> {
     return TextosDeEtapaEInicio.motivoGeneral;
   }
 
-  Future<void> _iniciar() async {
+  /// [confirmar] en falso solo para «Volver a intentar» tras `AP-CU137-0n`: la persona
+  /// ya confirmó y el grupo quedó como estaba.
+  Future<void> _iniciar({bool confirmar = true}) async {
     final d = widget.detalle;
-    if (!await _confirmar(d) || !mounted) return;
+    if (_trabajando) return;
+    if (confirmar && (!await _confirmar(d) || !mounted)) return;
     setState(() {
       _trabajando = true;
       _error = null;
@@ -138,11 +142,14 @@ class _InicioDelGrupoState extends ConsumerState<InicioDelGrupo> {
             Boton(
               key: const ValueKey('iniciar-grupo'),
               texto: TextosDeEtapaEInicio.iniciarBoton,
-              variante: BotonVariante.primario,
+              // UX-M-11: un solo primario por vista; «Iniciar» lo es solo si es el paso.
+              variante: DetalleSiguientePaso.de(
+                d,
+              ).variantePara(DetalleSiguientePaso.iniciar),
               expandido: true,
               cargando: _trabajando,
               motivoDeBloqueo: motivo,
-              onPressed: motivo == null ? _iniciar : null,
+              onPressed: motivo == null ? () => _iniciar() : null,
             ),
           ],
           if (rechazo != null) ...[
@@ -153,6 +160,15 @@ class _InicioDelGrupoState extends ConsumerState<InicioDelGrupo> {
                   ? null
                   : 'Código de seguimiento: ${rechazo.traza}',
               tono: Tono.error,
+              accion: rechazo.reintentable
+                  ? Boton(
+                      key: const ValueKey('reintentar-inicio'),
+                      texto: TextosDeEtapaEInicio.reintentar,
+                      variante: BotonVariante.secundario,
+                      cargando: _trabajando,
+                      onPressed: () => _iniciar(confirmar: false),
+                    )
+                  : null,
             ),
           ],
         ],

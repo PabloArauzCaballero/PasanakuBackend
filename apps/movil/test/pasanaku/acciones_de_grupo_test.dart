@@ -1,3 +1,5 @@
+import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/acciones_de_grupo.dart';
@@ -9,13 +11,22 @@ import 'package:go_router/go_router.dart';
 /// existían pero ninguna pantalla llevaba hasta ellas. Estas pruebas fijan que desde la
 /// pestaña «Grupos» se llega a las dos, y que «invitar» no aparece sin un grupo.
 void main() {
-  Future<List<String>> montar(WidgetTester tester, {String? grupoId}) async {
+  Future<List<String>> montar(
+    WidgetTester tester, {
+    String? grupoId,
+    bool hayAccionPrincipal = false,
+  }) async {
     final visitadas = <String>[];
     final enrutador = GoRouter(
       routes: [
         GoRoute(
           path: '/',
-          builder: (c, s) => Scaffold(body: AccionesDeGrupo(grupoId: grupoId)),
+          builder: (c, s) => Scaffold(
+            body: AccionesDeGrupo(
+              grupoId: grupoId,
+              hayAccionPrincipal: hayAccionPrincipal,
+            ),
+          ),
         ),
         GoRoute(
           path: '/pasanaku/grupos/nuevo',
@@ -82,5 +93,26 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('destino-invitar'), findsOneWidget);
     expect(visitadas, ['/pasanaku/grupos/$id/invitar']);
+  });
+
+  testWidgets('R3-14: sin cuota, «Invitar» es el primario del grupo', (
+    tester,
+  ) async {
+    await montar(tester, grupoId: 'aaaaaaaa-0000-4000-8000-000000000001');
+    final b = tester.widget<Boton>(find.byType(Boton));
+    expect(b.variante, BotonVariante.primario);
+  });
+
+  testWidgets('R3-14: con cuota por pagar, «Invitar» pasa a secundario', (
+    tester,
+  ) async {
+    await montar(
+      tester,
+      grupoId: 'aaaaaaaa-0000-4000-8000-000000000001',
+      hayAccionPrincipal: true,
+    );
+    final b = tester.widget<Boton>(find.byType(Boton));
+    expect(b.texto, 'Invitar a alguien a mi grupo');
+    expect(b.variante, BotonVariante.secundario);
   });
 }

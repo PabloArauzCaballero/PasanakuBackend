@@ -1,0 +1,2 @@
+$ ./gradlew :servicios:aportes:spotlessApply :servicios:aportes:compileJava -q
+exit=0  (base de jOOQ: postgres:16 en 5433 con sql/aplicar.sql exit 0)
