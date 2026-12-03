@@ -41,3 +41,33 @@ $ grep -c "^| \`aportaya" inventario/kafka.md   # 334 del broker + 6 emitidos si
 340
 $ diff <(python3 evidencia/H5.S1.M1-inventariar.py evidencia/H5.S1.M1-kafka-topics-list.txt | sed "/^Topicos internos/,$d") <(sed -n "/^## Tabla completa/,$p" inventario/kafka.md | sed 1,2d) && echo "tabla = salida del script"
 tabla = salida del script
+
+## Ronda 2 (EJEC-G2, tras REV-G) — broker nuevo, inventario desde el rastreo de 237 sitios
+$ docker compose -f despliegue/compose/base.yml --profile base --profile esquemas up -d --wait kafka schema-registry
+ Container aportaya-kafka Healthy 
+ Container aportaya-schema-registry Healthy 
+$ bash despliegue/host/crear-topicos.sh aportaya-kafka
+crear-topicos: rc=0, topicos aportaya.* existentes: 334 de 334
+$ docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list | wc -l ; diff contra H5.S1.M1-kafka-topics-list.txt
+336
+IDENTICO
+$ python3 evidencia/H5.S1.M1-inventariar.py <lista> | tail
+Topicos internos del broker: `__consumer_offsets`, `_schemas`
+TOTAL broker aportaya.*=334 · DLT=52 · tipos emitidos=283 (rastreo 274 + indicadores 8 + revocacion 1) · emitidos sin topico=6 · sin productor=2 · fantasmas=3 · descartes del rastreo=0 · filas=340
+SIN_TOPICO aportaya.plan.vencido
+SIN_TOPICO aportaya.riesgo.evento_registrado
+SIN_TOPICO aportaya.seguridad.incidente_detectado
+SIN_TOPICO aportaya.seguridad.incidente_reportado
+SIN_TOPICO aportaya.seguridad.plazo_reporte_vencido
+SIN_TOPICO aportaya.seguridad.titulares_notificados
+SIN_PRODUCTOR aportaya.entregas.derecho_cedido
+SIN_PRODUCTOR aportaya.grupos.sorteo_revelado
+FANTASMA aportaya.aportes.reversas
+FANTASMA aportaya.identidad.cuenta_servicio_
+FANTASMA aportaya.identidad.usuario_interno_
+exit=0
+(la tabla generada es identica a la de inventario/kafka.md: diff vacio)
+
+$ python3 evidencia/H5.S1.M1-inventariar.py --verificar inventario/kafka.md   (y kill-tests: H5.S1.M1-verificar.txt)
+verificar inventario: 274 tipos emitidos por `new EventoDominio(` · 340 filas · faltantes=0 · fallos=0
+exit=0
