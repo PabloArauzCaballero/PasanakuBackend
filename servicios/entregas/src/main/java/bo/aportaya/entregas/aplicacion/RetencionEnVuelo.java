@@ -28,6 +28,9 @@ final class RetencionEnVuelo {
     private static final org.slf4j.Logger BITACORA = org.slf4j.LoggerFactory.getLogger(RetencionEnVuelo.class);
     static final List<String> VIVAS = List.of("CREADA", "ENVIADA_A_PROVEEDOR", "EN_PROCESO");
 
+    /** R10-37 / R10-40 · de donde se concilia un pago confirmado tarde: la RETENIDA y la misma con la anulacion pedida. */
+    static final List<String> CONCILIABLES = List.of("RETENIDA", CU28AnularOrden.PENDIENTE);
+
     private final DesembolsoRepositorio desembolsos;
     private final RetencionDeOrdenRepositorio retenciones;
     private final int slaHoras;
@@ -109,9 +112,13 @@ final class RetencionEnVuelo {
      * R10-37 · la RETENIDA por desenlace desconocido (su incidencia la abrio {@link #agotadaSinDesenlace}) cuyo pago
      * confirma el proveedor tarde sobre una cuenta que SIGUE apta: la plata salio bien y se acredita por el camino de
      * siempre. Una retenida por cuenta no apta (R10-18) o con un monto en discusion no: la decide una persona.
+     *
+     * <p>R10-40 · lo mismo con la anulacion pedida ({@code ANULACION_PENDIENTE}): el operador la pidio porque no se sabia
+     * si se habia pagado; el proveedor contesta que SI. Se acredita y la anulacion queda sin efecto (nunca dos pagos: la
+     * entrega queda ENTREGADA y no admite otra orden).
      */
     boolean conciliable(DSLContext dsl, Orden orden, EntradaRespuesta entrada) {
-        if (!entrada.exitoso() || !"RETENIDA".equals(orden.estado()) || entrada.referenciaProveedor() == null) {
+        if (!entrada.exitoso() || !CONCILIABLES.contains(orden.estado()) || entrada.referenciaProveedor() == null) {
             return false;
         }
         if (!retenciones.retenidaPorDesenlace(dsl, orden.id())
@@ -131,21 +138,23 @@ final class RetencionEnVuelo {
             Supplier<SalidaIntento> acreditar) {
         cerrarIntento(dsl, orden, entrada, ahora);
         var salida = acreditar.get();
-        retenciones.resolverIncidenciaDeDesenlace(
-                dsl,
-                orden.id(),
-                "R10-37: el proveedor confirmo el pago (referencia " + entrada.referenciaProveedor()
-                        + "); la orden quedo ACREDITADA.",
-                ahora);
-        BITACORA.info("CU-28 · R10-37 pago tardio conciliado: orden={}", orden.id());
+        String resolucion = "R10-37: el proveedor confirmo el pago (referencia " + entrada.referenciaProveedor()
+                + "); la orden quedo ACREDITADA."
+                + (CU28AnularOrden.PENDIENTE.equals(orden.estado())
+                        ? " R10-40: la anulacion pedida queda sin efecto (la plata salio)."
+                        : "");
+        retenciones.resolverIncidenciaDeDesenlace(dsl, orden.id(), resolucion, ahora);
+        // R10-42: la incidencia de «recupero» de ESTA orden ya no tiene objeto (la cuenta volvio a estar apta).
+        retenciones.resolverIncidenciasDeCuentaDeOrden(dsl, orden.id(), resolucion, ahora);
+        BITACORA.info("CU-28 · R10-37 pago tardio conciliado: orden={}, desde={}", orden.id(), orden.estado());
         return salida;
     }
 
-    /** R10-37 · el proveedor informa haber pagado un monto distinto del de la orden (viva o retenida). */
+    /** R10-37 · el proveedor informa haber pagado un monto distinto del de la orden (viva, retenida o en anulacion). */
     boolean montoDistinto(Orden orden, EntradaRespuesta entrada) {
         return entrada.exitoso()
                 && entrada.montoAcreditado() != null
-                && (VIVAS.contains(orden.estado()) || "RETENIDA".equals(orden.estado()))
+                && (VIVAS.contains(orden.estado()) || CONCILIABLES.contains(orden.estado()))
                 && !entrada.montoAcreditado().equals(orden.monto());
     }
 
@@ -157,6 +166,9 @@ final class RetencionEnVuelo {
             return new SalidaIntento(orden.id(), "RETENIDA", desembolsos.intentosDe(dsl, orden.id()), null, false);
         }
         int numero = cerrarIntento(dsl, orden, entrada, ahora);
+        // R10-40: con la anulacion pedida, el pago informado la deja sin objeto: vuelve a RETENIDA sin datos de
+        // anulacion.
+        retenciones.volverARetenida(dsl, orden.id());
         retenciones.retener(dsl, orden.id(), VIVAS, referencia);
         retenciones.anotarPagoInformado(dsl, orden.id(), referencia);
         retenciones.abrirIncidencia(
@@ -204,27 +216,81 @@ final class RetencionEnVuelo {
     /**
      * Una respuesta sobre una orden ya RETENIDA o CANCELADA nunca la mueve. El mismo pago informado otra vez es un
      * reintento del proveedor (no duplica nada); un pago informado por primera vez sobre una detenida es plata que
-     * salio sin poder acreditarse: queda anotado y abre una incidencia CRITICA.
+     * salio sin poder acreditarse: queda anotado y abre una incidencia CRITICA (una por referencia, con la referencia en
+     * la evidencia: R10-43 la usa para frenar la orden siguiente).
+     *
+     * <p>R10-40 · sobre {@code ANULACION_PENDIENTE} (aca solo llega si no se pudo conciliar: cuenta no apta o monto en
+     * discusion) la anulacion pierde objeto en el mismo paso: vuelve a RETENIDA, sin datos de anulacion. R10-42 · solo se
+     * habla de «recupero» cuando la cuenta ya no esta apta; con la cuenta apta, se concilia con el proveedor.
      */
     SalidaIntento sobreDetenida(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
         var informado = retenciones.pagoInformado(dsl, orden.id());
-        if (!entrada.exitoso() || (informado.isPresent() && informado.get().equals(entrada.referenciaProveedor()))) {
+        String referencia = entrada.referenciaProveedor();
+        if (!entrada.exitoso()
+                || (informado.isPresent() && informado.get().equals(referencia))
+                || (referencia != null
+                        && retenciones.hayIncidenciaDeReferencia(
+                                dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_CUENTA, referencia))) {
             if (!entrada.exitoso()) {
                 cerrarIntento(dsl, orden, entrada, ahora);
             }
             return new SalidaIntento(orden.id(), orden.estado(), desembolsos.intentosDe(dsl, orden.id()), null, false);
         }
         int numero = cerrarIntento(dsl, orden, entrada, ahora);
-        retenciones.anotarPagoInformado(dsl, orden.id(), entrada.referenciaProveedor());
-        abrir(
+        String estado = orden.estado();
+        if (CU28AnularOrden.PENDIENTE.equals(estado)) {
+            retenciones.volverARetenida(dsl, orden.id());
+            estado = "RETENIDA";
+        }
+        retenciones.anotarPagoInformado(dsl, orden.id(), referencia);
+        var noApta = motivoNoApta(dsl, orden);
+        String que = "el proveedor informo un pago sobre una orden " + orden.estado() + ". No se acredito: "
+                + (noApta.isPresent()
+                        ? "la cuenta destino ya no esta apta (" + noApta.get()
+                                + "); confirmar con el proveedor y gestionar el recupero."
+                        : "conciliar con el proveedor.");
+        retenciones.abrirIncidencia(
                 dsl,
-                orden,
+                orden.entregaId(),
+                orden.id(),
+                referencia,
+                RetencionDeOrdenRepositorio.TIPO_CUENTA,
                 "CRITICA",
-                "el proveedor informo un pago sobre una orden " + orden.estado()
-                        + ". No se acredito: confirmar con el proveedor y gestionar el recupero.",
+                "R10-18: la orden de desembolso " + orden.id() + " quedo detenida: " + que,
+                slaHoras,
                 ahora);
-        BITACORA.warn(
-                "CU-28 · R10-18 pago informado sobre orden detenida: orden={}, estado={}", orden.id(), orden.estado());
+        BITACORA.warn("CU-28 · R10-18 pago informado sobre orden detenida: orden={}, estado={}", orden.id(), estado);
+        return new SalidaIntento(orden.id(), estado, numero, null, true);
+    }
+
+    /**
+     * H19 (barrido) · el proveedor informa que pago una orden RECHAZADA (le habia contestado un fallo definitivo). Antes
+     * se ignoraba en silencio: la entrega ya se habia liberado y la noticia de esa plata se perdia. No se acredita (puede
+     * haber otra orden para la misma entrega): queda la referencia anotada y una incidencia CRITICA de posible doble pago,
+     * una por referencia; R10-43 frena la orden siguiente mientras siga abierta.
+     */
+    SalidaIntento sobreRechazada(DSLContext dsl, Orden orden, EntradaRespuesta entrada, OffsetDateTime ahora) {
+        String referencia = entrada.referenciaProveedor();
+        if (!entrada.exitoso()
+                || referencia == null
+                || retenciones.hayIncidenciaDeReferencia(
+                        dsl, orden.id(), RetencionDeOrdenRepositorio.TIPO_DUPLICADO, referencia)) {
+            return new SalidaIntento(null, orden.estado(), 0, null, false);
+        }
+        int numero = cerrarIntento(dsl, orden, entrada, ahora);
+        retenciones.anotarPagoInformado(dsl, orden.id(), referencia);
+        retenciones.abrirIncidencia(
+                dsl,
+                orden.entregaId(),
+                orden.id(),
+                referencia,
+                RetencionDeOrdenRepositorio.TIPO_DUPLICADO,
+                "CRITICA",
+                "H19: el proveedor informo el pago de la orden de desembolso " + orden.id()
+                        + ", que habia rechazado: posible doble pago. No se acredito: conciliar con el proveedor.",
+                slaHoras,
+                ahora);
+        BITACORA.warn("CU-28 · H19 pago informado sobre orden rechazada: orden={}", orden.id());
         return new SalidaIntento(orden.id(), orden.estado(), numero, null, true);
     }
 

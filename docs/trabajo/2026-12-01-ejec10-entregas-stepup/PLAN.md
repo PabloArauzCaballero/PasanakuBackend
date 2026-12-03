@@ -603,16 +603,19 @@ durante `ANULACION_PENDIENTE` → RETENIDA + `MONTO_NO_COINCIDE`, 0 acreditacion
 apta durante `ANULACION_PENDIENTE` → RETENIDA con el pago anotado, 0 acreditaciones. RECHAZADA + pago → referencia anotada + 1 CRITICA.
 **DoD:** prueba roja antes / verde después (Testcontainers, rol real); `*CU28*` verdes; regresión entregas y núcleo `--rerun-tasks`;
 `ci_pasos.sh` 15/15; esquema ×2; `git merge-tree` limpio contra nice-mayer.
+**Desvío D-H19-1:** `CU28AnulacionProveedorTest.pagoTardioNuncaDosPagos` (l.159) afirmaba el estado intermedio `ANULACION_PENDIENTE`
+tras un pago informado sobre cuenta no apta: es justo la anulación colgada que R10-40 corrige. Clasificado `TEST_BUG` por cambio de
+requisito declarado en esta tabla; la aserción pasa a `RETENIDA` (igual de estricta) y el resto del test queda intacto.
 **Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H19.S1.M1 | Prueba `CU28PagoDuranteAnulacionTest` (caso J y sus límites/inválidos, RECHAZADA + pago) roja con `3231ac99` | roja en J | `integrationTest --tests '*CU28PagoDuranteAnulacionTest*'` | HECHO (`evidencia/h19-r40-rojo.txt`: 11 tests, 10 failed — caso J queda ANULACION_PENDIENTE/RETENIDA sin acreditar, RECHAZADA pierde el pago, CANCELADA deja emitir; el control R10-23 pasa) |
-| H19.S1.M2 | Acreditar desde `ANULACION_PENDIENTE` por `AcreditacionDePago` (limpia datos de anulación; el booleano del `UPDATE` ya no se ignora) | J verde | ídem + `*CU28*` | TODO |
-| H19.S1.M3 | Anulación que se resuelve después del pago: 409 AP-CU28-16 + CRITICA si el proveedor confirma la cancelación; cuenta no apta / monto distinto en `ANULACION_PENDIENTE` → RETENIDA | límites e inválidos verdes | ídem | TODO |
-| H19.S1.M4 | RECHAZADA + pago: referencia anotada + `ENTREGA_DUPLICADA` CRITICA una vez | verde | ídem | TODO |
-| H19.S2.M1 | R10-42: la conciliación resuelve la incidencia «recupero» de ESA orden; sin «recupero» en el texto cuando la cuenta está apta | casos I y G2 verdes | `*CU28PagoTardioRetenidaTest*` + nuevo | TODO |
-| H19.S2.M2 | R10-43: emitir se frena (409 AP-CU28-22) con un pago informado sin conciliar en la entrega | J2 verde | ídem + `*CU28*` | TODO |
+| H19.S1.M2 | Acreditar desde `ANULACION_PENDIENTE` por `AcreditacionDePago` (limpia datos de anulación; el booleano del `UPDATE` ya no se ignora) | J verde | ídem + `*CU28*` | HECHO (`evidencia/h19-r40-verde.txt`: `*CU28*` 98/0; `CU28PagoDuranteAnulacionTest` 13/13 — caso J ACREDITADA, 1 evento, asiento 6000.00/6000.00, anulada_* NULL, desenlace RESUELTA) |
+| H19.S1.M3 | Anulación que se resuelve después del pago: 409 AP-CU28-16 + CRITICA si el proveedor confirma la cancelación; cuenta no apta / monto distinto en `ANULACION_PENDIENTE` → RETENIDA | límites e inválidos verdes | ídem | HECHO (`evidencia/h19-r40-verde.txt`: `*CU28*` 98/0; `CU28PagoDuranteAnulacionTest` 13/13 — cancelación confirmada después → AP-CU28-16 + BENEFICIARIO_NO_RECIBIO/CRITICA, re-anular → AP-CU28-15; monto distinto y cuenta no apta → RETENIDA; concurrencia → 1 acreditación. TEST_BUG clasificado en `CU28AnulacionProveedorTest` l.159, ver desvío D-H19-1) |
+| H19.S1.M4 | RECHAZADA + pago: referencia anotada + `ENTREGA_DUPLICADA` CRITICA una vez | verde | ídem | HECHO (`evidencia/h19-r40-verde.txt`: `*CU28*` 98/0; `CU28PagoDuranteAnulacionTest` 13/13 — RECHAZADA + pago → ref anotada, ENTREGA_DUPLICADA una vez) |
+| H19.S2.M1 | R10-42: la conciliación resuelve la incidencia «recupero» de ESA orden; sin «recupero» en el texto cuando la cuenta está apta | casos I y G2 verdes | `*CU28PagoTardioRetenidaTest*` + nuevo | HECHO (`evidencia/h19-r40-verde.txt`: `*CU28*` 98/0; `CU28PagoDuranteAnulacionTest` 13/13 — caso I: recupero RESUELTA al acreditar; G2 sin «recupero» con cuenta apta) |
+| H19.S2.M2 | R10-43: emitir se frena (409 AP-CU28-22) con un pago informado sin conciliar en la entrega | J2 verde | ídem + `*CU28*` | HECHO (`evidencia/h19-r40-verde.txt`: `*CU28*` 98/0; `CU28PagoDuranteAnulacionTest` 13/13 — J2 y RECHAZADA → AP-CU28-22; CANCELADA sin pago sigue emitiendo) |
 | H19.S2.M3 | OpenAPI 2.11.0 + changelog (15) + criterios CU-28 + generados | `ci_pasos.sh` 15/15 | `bash evidencia/ci_pasos.sh` | TODO |
 | H19.S3.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (R10-41; en `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer; generados regenerados) | merge commit, generadores sin diff | `git merge-tree` limpio + generadores | TODO |
 | H19.S3.M2 | Regresión entregas + núcleo `--rerun-tasks`, `ci_pasos` 15/15, esquema ×2, `merge-tree` contra nice-mayer, REPORTE, push | 0 fallas nuevas | gradle + ci_pasos + merge-tree | TODO |

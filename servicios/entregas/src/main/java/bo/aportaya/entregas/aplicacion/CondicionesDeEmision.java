@@ -59,6 +59,14 @@ final class CondicionesDeEmision {
             throw segregacionIncumplida();
         }
 
+        // AP-CU28-22 · R10-43: una orden anterior de esta entrega (CANCELADA o RECHAZADA) tiene un pago informado por
+        // el
+        // proveedor que nadie concilio: emitir otra puede ser pagar dos veces. Antes del step-up: no gasta la
+        // evidencia.
+        if (desembolsos.pagoSinConciliar(dsl, entrega.id())) {
+            throw new PagoSinConciliar();
+        }
+
         stepUp.exigir(
                 dsl,
                 ctx,

@@ -19,6 +19,12 @@ public class RetencionDeOrdenRepositorio {
 
     private static final String TIPO = "CUENTA_DESTINO_NO_VERIFICADA";
 
+    /** La incidencia de la orden detenida con pago informado (R10-18). */
+    public static final String TIPO_CUENTA = TIPO;
+
+    /** R10-40 · el proveedor confirmo la cancelacion de una orden cuyo pago ya habia confirmado: se contradice. */
+    public static final String TIPO_CONTRADICCION = "BENEFICIARIO_NO_RECIBIO";
+
     /** R10-33 · la orden se quedo sin intentos con desenlace desconocido: tipo del catalogo existente de incidencias. */
     public static final String TIPO_DESENLACE = "DESEMBOLSO_RECHAZADO";
 
@@ -267,6 +273,20 @@ public class RetencionDeOrdenRepositorio {
                 .where(DSL.field("entrega_id", UUID.class).eq(entregaId))
                 .and(DSL.field("tipo", String.class).eq(TIPO))
                 .and(DSL.field("estado", String.class).in("ABIERTA", "EN_GESTION", "ESCALADA"))
+                .execute();
+    }
+
+    /** R10-42 · al acreditar, las incidencias de cuenta («recupero») de ESA orden quedan resueltas (no las de otras). */
+    public int resolverIncidenciasDeCuentaDeOrden(
+            DSLContext dsl, UUID ordenId, String resolucion, OffsetDateTime ahora) {
+        return dsl.update(DSL.table(DSL.name("entregas", "incidencia_entrega")))
+                .set(DSL.field("estado", String.class), "RESUELTA")
+                .set(DSL.field("resolucion", String.class), resolucion)
+                .set(DSL.field("resuelta_en", OffsetDateTime.class), ahora)
+                .where(DSL.field("tipo", String.class).eq(TIPO))
+                .and(DSL.field("estado", String.class).in("ABIERTA", "EN_GESTION", "ESCALADA"))
+                .and(DSL.condition(
+                        "evidencias @> jsonb_build_array(jsonb_build_object('ordenId', ?::text))", ordenId.toString()))
                 .execute();
     }
 

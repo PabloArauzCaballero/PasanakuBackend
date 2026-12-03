@@ -156,7 +156,10 @@ class CU28AnulacionProveedorTest extends EscenarioDeDesembolso {
         // El proveedor informa que la pago (aviso tardio).
         transaccion.execute(t -> desembolsoCU.anotarRespuesta(
                 new EntradaRespuesta(o.ordenId(), arranco(), true, "REF-TARDE-1", null, "OK"), tesoreria));
-        assertThat(estadoDe(o.ordenId())).isEqualTo("ANULACION_PENDIENTE");
+        // R10-40 (H19): la cuenta no esta apta, asi que no se concilia; la anulacion pierde objeto en el mismo paso y
+        // la
+        // orden vuelve a RETENIDA con el pago anotado (antes quedaba colgada en ANULACION_PENDIENTE).
+        assertThat(estadoDe(o.ordenId())).isEqualTo("RETENIDA");
 
         // ... y despues "confirma" la cancelacion: no se anula, vuelve a RETENIDA.
         proveedor.confirma("CANC-CONTRADICTORIA");

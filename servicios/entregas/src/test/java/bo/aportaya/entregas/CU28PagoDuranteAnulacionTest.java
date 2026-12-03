@@ -120,8 +120,9 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
     // ---------------------------------------------------------------- R10-40 · correcto
 
     @Test
-    @DisplayName("Dada una orden en ANULACION_PENDIENTE · Cuando el proveedor confirma el pago sobre una cuenta apta"
-            + " · Entonces queda ACREDITADA una vez, la entrega ENTREGADA, el asiento cuadra y la anulacion queda sin efecto")
+    @DisplayName(
+            "Dada una orden en ANULACION_PENDIENTE · Cuando el proveedor confirma el pago sobre una cuenta apta"
+                    + " · Entonces queda ACREDITADA una vez, la entrega ENTREGADA, el asiento cuadra y la anulacion queda sin efecto")
     void pagoDuranteAnulacionPendienteAcredita() {
         Caso c = caso(true, true);
         SalidaOrden o = enAnulacionPendiente(c, "r40-j");
@@ -175,9 +176,10 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dada una anulacion en curso · Cuando el pago se confirma mientras se le pide la cancelacion al proveedor"
-            + " y este despues CONFIRMA la cancelacion · Entonces la orden sigue ACREDITADA, 409 AP-CU28-16 y una"
-            + " incidencia CRITICA por la contradiccion")
+    @DisplayName(
+            "Dada una anulacion en curso · Cuando el pago se confirma mientras se le pide la cancelacion al proveedor"
+                    + " y este despues CONFIRMA la cancelacion · Entonces la orden sigue ACREDITADA, 409 AP-CU28-16 y una"
+                    + " incidencia CRITICA por la contradiccion")
     void cancelacionConfirmadaDespuesDelPago() {
         Caso c = caso(true, true);
         SalidaOrden o = enAnulacionPendiente(c, "r40-canc");
@@ -217,6 +219,62 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
                 .isEqualTo("AP-CU28-15");
         assertThat(estadoDe(o.ordenId())).isEqualTo("ACREDITADA");
         assertThat(acreditados(o.ordenId())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una orden en ANULACION_PENDIENTE · Cuando llegan cuatro confirmaciones a la vez (dos referencias)"
+                    + " · Entonces se acredita una sola vez y la otra referencia abre ENTREGA_DUPLICADA")
+    void confirmacionesConcurrentes() throws Exception {
+        Caso c = caso(true, true);
+        SalidaOrden o = enAnulacionPendiente(c, "r40-conc");
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        var listo = new java.util.concurrent.CountDownLatch(1);
+        var futuros = new java.util.ArrayList<java.util.concurrent.Future<SalidaIntento>>();
+        for (String ref : new String[] {"PAGO-R40-C", "PAGO-R40-C", "PAGO-R40-C", "PAGO-R40-C2"}) {
+            futuros.add(pool.submit(() -> {
+                listo.await();
+                return pago(o.ordenId(), ref);
+            }));
+        }
+        listo.countDown();
+        int nuevos = 0;
+        for (var f : futuros) {
+            nuevos += f.get().esNuevo() ? 1 : 0;
+        }
+        pool.shutdown();
+
+        assertThat(estadoDe(o.ordenId())).isEqualTo("ACREDITADA");
+        assertThat(acreditados(o.ordenId())).isEqualTo(1);
+        assertThat(nuevos).isEqualTo(1);
+        String ref = valor("SELECT referencia_proveedor FROM entregas.orden_desembolso WHERE id = ?", o.ordenId());
+        assertThat(ref).isIn("PAGO-R40-C", "PAGO-R40-C2");
+        // La referencia que no gano: si llego despues de acreditar, abre ENTREGA_DUPLICADA (una sola).
+        assertThat(incidencias(c, "ENTREGA_DUPLICADA", "ABIERTA")).isLessThanOrEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada la orden acreditada durante la anulacion · Cuando el proveedor informa OTRA referencia (con monto"
+                    + " distinto) · Entonces nada se mueve y se abre ENTREGA_DUPLICADA una vez")
+    void otraReferenciaTrasAcreditar() {
+        Caso c = caso(true, true);
+        SalidaOrden o = enAnulacionPendiente(c, "r40-otra");
+        pago(o.ordenId(), "PAGO-R40-O1");
+
+        pago(o.ordenId(), "PAGO-R40-O2");
+        pago(o.ordenId(), "PAGO-R40-O2", Dinero.de("1.00", Moneda.BOB));
+
+        assertThat(estadoDe(o.ordenId())).isEqualTo("ACREDITADA");
+        assertThat(acreditados(o.ordenId())).isEqualTo(1);
+        assertThat(valor("SELECT referencia_proveedor FROM entregas.orden_desembolso WHERE id = ?", o.ordenId()))
+                .isEqualTo("PAGO-R40-O1");
+        assertThat(incidencias(c, "ENTREGA_DUPLICADA", "ABIERTA")).isEqualTo(1);
+        System.out.println("H19-ASIENTO "
+                + valor(
+                        "SELECT payload->'asiento' FROM entregas.evento_dominio WHERE agregado_id = ?"
+                                + " AND tipo = 'entregas.desembolso_acreditado'",
+                        o.ordenId()));
     }
 
     // ---------------------------------------------------------------- R10-40 · invalido
@@ -295,7 +353,8 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
         Caso c = caso(true, true);
         SalidaOrden o = retenidaPorDesenlace(c, "r43-j2");
         proveedor.confirma("CANC-R43");
-        assertThat(anulacionCU.anular(o.ordenId(), MOTIVO, null, operador).estado()).isEqualTo("CANCELADA");
+        assertThat(anulacionCU.anular(o.ordenId(), MOTIVO, null, operador).estado())
+                .isEqualTo("CANCELADA");
 
         pago(o.ordenId(), "PAGO-R43");
 
@@ -305,7 +364,8 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("Dada una orden CANCELADA sin pago informado · Cuando se emite otra · Entonces se emite (control R10-23)")
+    @DisplayName(
+            "Dada una orden CANCELADA sin pago informado · Cuando se emite otra · Entonces se emite (control R10-23)")
     void canceladaSinPagoDejaEmitir() {
         Caso c = caso(true, true);
         SalidaOrden o = retenidaPorDesenlace(c, "r43-ok");
@@ -320,8 +380,9 @@ class CU28PagoDuranteAnulacionTest extends EscenarioDeDesembolso {
     // ---------------------------------------------------------------- R10-42
 
     @Test
-    @DisplayName("Dada una RETENIDA por desenlace con un pago retenido por cuenta no apta · Cuando la cuenta vuelve a"
-            + " estar apta y el proveedor reenvia el pago · Entonces se acredita y la incidencia de recupero se resuelve")
+    @DisplayName(
+            "Dada una RETENIDA por desenlace con un pago retenido por cuenta no apta · Cuando la cuenta vuelve a"
+                    + " estar apta y el proveedor reenvia el pago · Entonces se acredita y la incidencia de recupero se resuelve")
     void recuperoSeResuelveAlAcreditar() {
         Caso c = caso(true, true);
         SalidaOrden o = retenidaPorDesenlace(c, "r42-i");
