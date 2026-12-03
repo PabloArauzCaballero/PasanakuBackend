@@ -12,6 +12,8 @@ export type EstadoDeConsulta = 'inactiva' | 'cargando' | 'hallada' | 'noEsta' | 
 export class ConsultaDeEntrega {
   readonly vista = signal<VistaDeEntregaParaFirmar | null>(null)
   readonly estado = signal<EstadoDeConsulta>('inactiva')
+  /** El neto que se mostraba antes de releer, solo si el servidor ahora dice otro: el cambio se muestra, no se esconde (98.4.1). */
+  readonly netoAnterior = signal<VistaDeEntregaParaFirmar['neto'] | null>(null)
 
   constructor(private readonly consultar: (entregaId: string) => Promise<VistaDeEntregaParaFirmar>) {}
 
@@ -37,5 +39,18 @@ export class ConsultaDeEntrega {
   olvidar(): void {
     this.vista.set(null)
     this.estado.set('inactiva')
+    this.netoAnterior.set(null)
+  }
+
+  /**
+   * M1 (REV-15) · tras un rechazo de la firma, lo traído puede estar vencido (p. ej. 422 AP-CU22-14 porque el neto cambió
+   * en el servidor): se vuelve a leer la misma entrega, para que la próxima firma y la confirmación usen el neto vigente.
+   */
+  async releer(): Promise<void> {
+    const previa = this.vista()
+    if (!previa) return
+    this.olvidar()
+    const v = await this.cargar(previa.entregaId)
+    if (v && (v.neto.monto !== previa.neto.monto || v.neto.moneda !== previa.neto.moneda)) this.netoAnterior.set(previa.neto)
   }
 }

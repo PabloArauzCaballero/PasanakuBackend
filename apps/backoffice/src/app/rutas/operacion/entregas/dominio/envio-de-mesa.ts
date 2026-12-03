@@ -81,12 +81,15 @@ export class EnvioDeMesa<R> {
    * B-59 · `enviar`, firmando antes con step-up v2 (evidencia atada al acto, la entrega y su neto). Sin respuesta, la
    * evidencia se conserva para reintentar lo mismo; un rechazo la descarta y su error del segundo factor va al código.
    */
-  enviarFirmado(firma: FirmaAtada, atadura: AtaduraDeDinero, operacion: (evidenciaMfa: string) => Observable<R>, ataduraLocal: string): void {
+  enviarFirmado(firma: FirmaAtada, atadura: AtaduraDeDinero, operacion: (evidenciaMfa: string) => Observable<R>, ataduraLocal: string, alRechazar?: () => void): void {
     this.ataduraLocal = ataduraLocal
+    this.alRechazar = alRechazar
     this.enviar(() => firma.firmar(atadura, operacion), firma)
   }
 
   private ataduraLocal = ''
+  /** M1 (REV-15) · lo que hay que releer tras un rechazo del servidor (la entrega y su neto), antes de pedir otra firma. */
+  private alRechazar?: () => void
 
   private alFallarFirmado(e: unknown, firma: FirmaAtada): void {
     if (e instanceof AtaduraInvalida) {
@@ -99,6 +102,7 @@ export class EnvioDeMesa<R> {
     const { codigo, ...resto } = this.erroresDelServidor()
     this.erroresDelServidor.set(resto)
     firma.rechazada(codigo)
+    this.alRechazar?.()
   }
 
   private alFallar(e: ErrorTraducido): void {

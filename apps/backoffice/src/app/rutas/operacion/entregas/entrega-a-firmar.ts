@@ -23,6 +23,7 @@ import { textosEntregas } from './textos'
       @case ('hallada') {
         @if (consulta().vista(); as v) {
           <p class="fila"><span>{{ f.neto }}</span> <ap-monto [monto]="v.neto.monto" [moneda]="v.neto.moneda" [etiqueta]="f.neto" /></p>
+          @if (consulta().netoAnterior(); as antes) { <ap-alerta tono="aviso">{{ f.netoCambio }} <ap-monto [monto]="antes.monto" [moneda]="antes.moneda" [etiqueta]="f.netoAnteriorEtiqueta" />.</ap-alerta> }
           @if (!corresponde()) { <ap-alerta tono="aviso">{{ f.servidorNoOfrece }}</ap-alerta> }
         }
       }
