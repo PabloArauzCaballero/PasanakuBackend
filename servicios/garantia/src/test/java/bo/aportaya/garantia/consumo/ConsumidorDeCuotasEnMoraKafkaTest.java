@@ -39,17 +39,22 @@ class ConsumidorDeCuotasEnMoraKafkaTest {
     }
 
     @Test
-    @DisplayName("pacto con aportes · consumidor: lee el ejemplo de cuota_en_mora con la obligacion, el titular y el saldo")
+    @DisplayName(
+            "pacto con aportes · consumidor: lee el ejemplo de cuota_en_mora con la obligacion, el titular y el saldo")
     void pactoConAportes() throws IOException {
         JsonNode pacto = pacto();
         JsonNode ejemplo = pacto.path("ejemplo");
 
         var e = ConsumidorDeCuotasEnMoraKafka.leer(registro(ejemplo.toString()));
 
-        assertThat(e.obligacionId().toString()).isEqualTo(ejemplo.path("obligacionId").asText());
-        assertThat(e.participanteId().toString()).isEqualTo(ejemplo.path("participanteId").asText());
-        assertThat(e.montoPendiente().monto().toPlainString()).isEqualTo(ejemplo.path("montoPendiente").asText());
-        assertThat(e.montoPendiente().moneda().name()).isEqualTo(ejemplo.path("moneda").asText());
+        assertThat(e.obligacionId().toString())
+                .isEqualTo(ejemplo.path("obligacionId").asText());
+        assertThat(e.participanteId().toString())
+                .isEqualTo(ejemplo.path("participanteId").asText());
+        assertThat(e.montoPendiente().monto().toPlainString())
+                .isEqualTo(ejemplo.path("montoPendiente").asText());
+        assertThat(e.montoPendiente().moneda().name())
+                .isEqualTo(ejemplo.path("moneda").asText());
         assertThat(e.diasMora()).isEqualTo(ejemplo.path("diasMora").asInt());
         for (JsonNode campo : pacto.path("consumidorExige")) {
             assertThat(ejemplo.has(campo.asText())).as(campo.asText()).isTrue();
@@ -90,7 +95,12 @@ class ConsumidorDeCuotasEnMoraKafkaTest {
     @Test
     @DisplayName("rechaza: sin cabecera event_id no hay idempotencia posible")
     void sinCabecera() throws IOException {
-        var r = new ConsumerRecord<>("aportaya.aportes.cuota_en_mora", 0, 0L, "clave", pacto().path("ejemplo").toString());
+        var r = new ConsumerRecord<>(
+                "aportaya.aportes.cuota_en_mora",
+                0,
+                0L,
+                "clave",
+                pacto().path("ejemplo").toString());
         assertThatThrownBy(() -> ConsumidorDeCuotasEnMoraKafka.leer(r)).isInstanceOf(IllegalArgumentException.class);
     }
 }

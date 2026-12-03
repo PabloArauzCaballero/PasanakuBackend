@@ -54,8 +54,10 @@ abstract class BaseDeMoraAlAbrir extends BaseDeCalendario {
     int vencer(Reloj reloj) {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_aportes");
-            var ctx = ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
-            return new Datos(dsl).conContexto(ctx, d -> mora(reloj).alVencer(d, UUID.randomUUID()))
+            var ctx = ContextoSesion.deSistema(
+                    UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+            return new Datos(dsl)
+                    .conContexto(ctx, d -> mora(reloj).alVencer(d, UUID.randomUUID()))
                     .size();
         });
     }

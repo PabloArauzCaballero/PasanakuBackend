@@ -60,12 +60,14 @@ public class AperturaAutomaticaDelExpediente {
 
     /** El codigo del expediente automatico: determinista por obligacion (20 caracteres, {@code uq_..._codigo}). */
     static String codigoDe(UUID obligacionId) {
-        return "MORA-" + obligacionId.toString().replace("-", "").substring(0, 15).toUpperCase();
+        return "MORA-"
+                + obligacionId.toString().replace("-", "").substring(0, 15).toUpperCase();
     }
 
     @Transactional
     public Resultado abrir(CuotaEnMora e, UUID usuarioId) {
-        ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
+        ContextoSesion ctx =
+                ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         boolean nuevo = datos.conContexto(ctx, dsl -> consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR));
         if (!nuevo) {
             return Resultado.DUPLICADO;

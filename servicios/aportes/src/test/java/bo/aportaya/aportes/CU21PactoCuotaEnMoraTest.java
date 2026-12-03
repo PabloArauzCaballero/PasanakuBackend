@@ -53,9 +53,13 @@ class CU21PactoCuotaEnMoraTest extends BaseDeMoraAlAbrir {
             assertThat(emitido.has(campo)).as("el evento trae " + campo).isTrue();
         }
         for (JsonNode exigido : pacto.path("consumidorExige")) {
-            assertThat(emitido.has(exigido.asText())).as("exige " + exigido.asText()).isTrue();
+            assertThat(emitido.has(exigido.asText()))
+                    .as("exige " + exigido.asText())
+                    .isTrue();
         }
-        assertThat(emitido.has("periodoAbiertoId")).as("opcional: solo con la apertura").isFalse();
+        assertThat(emitido.has("periodoAbiertoId"))
+                .as("opcional: solo con la apertura")
+                .isFalse();
         assertThat(emitido.path("montoPendiente").asText()).isEqualTo("500.00");
         assertThat(emitido.path("diasMora").asInt()).isEqualTo(2);
         assertThat(emitido.path("origenDeteccion").asText()).isEqualTo("AUTOMATICO_VENCIMIENTO");

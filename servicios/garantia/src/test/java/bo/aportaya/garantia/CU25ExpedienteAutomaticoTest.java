@@ -132,12 +132,14 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
                         c.usuario()))
                 .isZero();
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.cobertura_incumplimiento WHERE registro_id = ?", expediente))
+                        "SELECT count(*)::int FROM garantia.cobertura_incumplimiento WHERE registro_id = ?",
+                        expediente))
                 .isZero();
     }
 
     @Test
-    @DisplayName("evento duplicado: la misma cuota en mora con el mismo id de evento no abre otro expediente ni otro aviso")
+    @DisplayName(
+            "evento duplicado: la misma cuota en mora con el mismo id de evento no abre otro expediente ni otro aviso")
     void mismoEventoDosVeces() {
         var c = caso();
         var e = cuota(c, UUID.randomUUID());
@@ -166,12 +168,27 @@ class CU25ExpedienteAutomaticoTest extends BaseDeGarantia {
     void expedienteManualPrevio() {
         var c = caso();
         var e = c.escenario();
-        ContextoSesion gestor = ContextoSesion.de(fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        ContextoSesion gestor = ContextoSesion.de(
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
         transaccion.execute(t -> expedienteCU.declarar(
-                new EntradaDeclaracion("EXP-" + UUID.randomUUID().toString().substring(0, 8), c.usuario(),
-                        e.participanteId(), e.grupoId(), e.periodoId(), e.cupoId(), e.obligacionId(), "APORTE_IMPAGO",
-                        "GRAVE", "REPORTE_DE_ORGANIZADOR", Dinero.de("500.00", Moneda.BOB), 3, false, "LOG_SISTEMA",
-                        "Recordatorios acusados", null, null),
+                new EntradaDeclaracion(
+                        "EXP-" + UUID.randomUUID().toString().substring(0, 8),
+                        c.usuario(),
+                        e.participanteId(),
+                        e.grupoId(),
+                        e.periodoId(),
+                        e.cupoId(),
+                        e.obligacionId(),
+                        "APORTE_IMPAGO",
+                        "GRAVE",
+                        "REPORTE_DE_ORGANIZADOR",
+                        Dinero.de("500.00", Moneda.BOB),
+                        3,
+                        false,
+                        "LOG_SISTEMA",
+                        "Recordatorios acusados",
+                        null,
+                        null),
                 gestor));
 
         assertThat(procesar(cuota(c, UUID.randomUUID()), resuelve(c.usuario()))).isEqualTo(Resultado.YA_EXISTIA);
