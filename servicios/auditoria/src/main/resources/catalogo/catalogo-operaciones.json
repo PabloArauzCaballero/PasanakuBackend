@@ -2453,6 +2453,437 @@
     }
   },
   {
+    "id": "src-consultarMiPagoSimulado",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/qr/simulador/pagos/{pagoId}",
+    "operationId": "consultarMiPagoSimulado",
+    "modulo": "src",
+    "cu": "CU-100",
+    "proposito": "El pago propio cuya orden esta en la pasarela SIMULADA, con el estado de su aviso",
+    "explicacionNegocio": "SOLO existe en `local`/`test` con `aportaya.aportes.pasarela.modo=simulada` (en cualquier otro entorno la ruta no esta mapeada: 404). La app la usa para DECIDIR si muestra el boton «Simular pago recibido»: el servidor, no una bandera del cliente, dice si hay pasarela simulada. Exige `BILLETERA_VER` y solo contesta si el pago es de la persona de la sesion (la pertenencia la afirma `grupos`, como en `consultarMiObligacion`) y su referencia es de una orden del doble; lo ajeno, lo inexistente y el pago sin orden simulada son 404 sin cuerpo. `estadoAviso` es el del webhook verificado por CU-100: `PROCESADO` es lo unico que significa «la pasarela lo confirmo».",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarMiPagoSimulado",
+      "campos": [
+        {
+          "nombre": "pagoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro pagoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PagoSimulado",
+      "campos": [
+        {
+          "nombre": "pagoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo pagoId de la operación"
+        },
+        {
+          "nombre": "obligacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo obligacionId de la operación"
+        },
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo monto de la operación"
+        },
+        {
+          "nombre": "estadoAviso",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SIN_AVISO, PROCESADO, DESCARTADO",
+          "descripcion": "SIN_AVISO (la orden espera el aviso), PROCESADO (CU-100 verifico y concilio), DESCARTADO (llego y se rechazo)"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pagoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "pagoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "obligacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "estadoAviso": "SIN_AVISO"
+    },
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recarga de billetera, custodia y desembolso de retiro bancario",
+      "paso": "Paso operativo `consultarMiPagoSimulado`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-100-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-simularAvisoDeMiPago",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/qr/simulador/pagos/{pagoId}/aviso",
+    "operationId": "simularAvisoDeMiPago",
+    "modulo": "src",
+    "cu": "CU-100",
+    "proposito": "Simular que la pasarela avisa el pago de la orden de un pago propio",
+    "explicacionNegocio": "SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Mismo camino que `emitirAvisoDePagoSimulado`: el doble firma con el secreto del entorno y CU-100 verifica firma y ventana, deduplica y concilia. La clave de idempotencia es la de la orden (`idEvento` derivado de la referencia): repetir devuelve DUPLICADO y no escribe una segunda fila. El monto y la moneda son los de la orden, nunca del cliente (el cuerpo no existe). Exige `BILLETERA_OPERAR` y solo vale para el pago de la persona de la sesion: lo ajeno es 404 sin cuerpo. Deja bitacora.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_simularAvisoDeMiPago",
+      "campos": [
+        {
+          "nombre": "pagoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro pagoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAvisoSimulado",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROCESADO, DUPLICADO, DESCARTADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "webhookId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo webhookId de la operación"
+        },
+        {
+          "nombre": "pagoId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pagoId de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "pagoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "estado": "PROCESADO",
+      "webhookId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "pagoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "Ejemplo de texto"
+    },
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recarga de billetera, custodia y desembolso de retiro bancario",
+      "paso": "Paso operativo `simularAvisoDeMiPago`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-100-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarPagosSimuladosDelGrupo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/qr/simulador/grupos/{grupoId}/pagos",
+    "operationId": "listarPagosSimuladosDelGrupo",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Los pagos de un grupo cuya orden esta en la pasarela SIMULADA, con el estado de su aviso",
+    "explicacionNegocio": "SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Exige `ADMIN_PLATAFORMA`. Respuesta minima: ids, periodo, monto con su moneda y estado del aviso; nada de la persona. Hasta 500, ordenados por (periodo, pago). Filtrable por periodo.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarPagosSimuladosDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "periodoId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro periodoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PagosSimuladosDelGrupo",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid",
+      "periodoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarPagosSimuladosDelGrupo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-emitirAvisosSimuladosDelGrupo",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/qr/simulador/grupos/{grupoId}/avisos-de-pago",
+    "operationId": "emitirAvisosSimuladosDelGrupo",
+    "modulo": "src",
+    "cu": "CU-100",
+    "proposito": "Simular el aviso de pago de uno, varios o todos los pagos de un periodo del grupo",
+    "explicacionNegocio": "SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Exige `ADMIN_PLATAFORMA`. Cada pago va por el MISMO camino que `emitirAvisoDePagoSimulado` (aviso firmado → CU-100 → conciliacion), uno por uno, con la clave de idempotencia de SU orden: dos clics no acreditan dos veces (el segundo devuelve DUPLICADO por pago). Con `alcance: TODOS` se avisan todos los del periodo que todavia no tienen aviso PROCESADO. Un `pagoId` que no es del grupo y periodo pedidos, o sin orden simulada, se informa como `NO_ES_DEL_PERIODO` y no se avisa. Cada aviso deja bitacora.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAvisosSimuladosDelGrupo",
+      "campos": [
+        {
+          "nombre": "periodoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo periodoId de la operación"
+        },
+        {
+          "nombre": "alcance",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TODOS, SELECCION",
+          "descripcion": "Campo alcance de la operación"
+        },
+        {
+          "nombre": "pagoIds",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo pagoIds de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAvisosSimuladosDelGrupo",
+      "campos": [
+        {
+          "nombre": "resultados",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo resultados de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "periodoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "alcance": "TODOS",
+      "pagoIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "payloadRespuesta": {
+      "resultados": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recarga de billetera, custodia y desembolso de retiro bancario",
+      "paso": "Paso operativo `emitirAvisosSimuladosDelGrupo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-100-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-ejercerDerechos",
     "servicio": "src",
     "metodo": "POST",

@@ -626,3 +626,20 @@ Queda además una DECISION_REQUIRED (RETENIDA por cuenta no apta o por monto con
 | H19.S2.M3 | OpenAPI 2.11.0 + changelog (15) + criterios CU-28 + generados | `ci_pasos.sh` 15/15 | `bash evidencia/ci_pasos.sh` | HECHO (`evidencia/h19-ci-pasos.txt`: 15/15 «FALLOS: ninguno» sobre el árbol commiteado; 13 criterios nuevos en CU-28; Postman regenerado) |
 | H19.S3.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (R10-41; en `docs/trabajo/2026-12-01-mvp-ciclo-central/*` gana nice-mayer; generados regenerados) | merge commit, generadores sin diff | `git merge-tree` limpio + generadores | HECHO (`evidencia/h19-merge.txt`: merge `4f952718`, 2 conflictos resueltos (humo 61 = 57 + 4, verificada 165/0 en base limpia y existente; metadata regenerada 3997), ciclo-central = nice-mayer, `merge-tree` rc=0, generadores sin diff) |
 | H19.S3.M2 | Regresión entregas + núcleo `--rerun-tasks`, `ci_pasos` 15/15, esquema ×2, `merge-tree` contra nice-mayer, REPORTE, push | 0 fallas nuevas | gradle + ci_pasos + merge-tree | HECHO (`evidencia/h19-regresion.txt`: entregas 62/102/212/4/2 y núcleo 112/120/544/12/4, 0 fallas, 0 omitidas (1.ª corrida de entregas: `testBarrido` rojo por tamaño, partido en `f6e3bb2f`); `ci_pasos` 15/15; `merge-tree` rc=0 contra `f1c206a5`; `evidencia/h19-esquema.txt`: generar_ddl ×2 sin diff, aplicar ×2 base nueva + existente rc=0, humo 165/0 y «61 tablas selladas») |
+
+## H20 — Integración 25 en ROJO: `uuidDe` del simulado con signo + re-merge de nice-mayer `53d7c5f6b` · 2026-12-03 (NUBE, EJEC-10f)
+**CA:** Dado el árbol de la rama con nice-mayer `53d7c5f6b` unido, cuando se corre `yarn test:front` completo, entonces el simulado
+pasa 433/433: `entregas/consultarEntrega` trae `fondeadaPor` con formato uuid y `uuidDe` devuelve un UUID v4 válido para toda semilla,
+incluida la que hace negativo `h1 ^ h2` (con signo en JS) y los límites 0 y 2^32-1 del hash.
+**DoD:** test rojo con el código viejo y verde con el fix; `yarn test:front`, `yarn lint`, `yarn typecheck` exit 0; `ci_pasos.sh` 15/15;
+regresión entregas + núcleo + auditoría `--rerun-tasks`; `git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD` limpio.
+**Alcance:** IN `packages/simulado/src/muestra.ts`, su prueba nueva, ejemplos regenerados del simulado, docs de este trabajo.
+OUT: el resto del simulado y EJEC-18 (`claude/mvp-ejec18-pasarela-simulada` agrega 4 ejemplos `aportes/*Simulado*.json`, no toca `muestra.ts`).
+**Estado:** HECHO — 4/4 microtareas HECHO con salida pegada; gates de la integración 25 re-ejecutados en verde sobre el árbol unido.
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H20.S1.M1 | `git merge --no-ff origin/claude/nice-mayer-29szbv` (`53d7c5f6b`); 6 conflictos como la integradora (humo 62, metadata regenerada, cifras 205/366/116/57) | merge commit sin marcadores | `python3 scripts/verificar_boveda.py` → TODO OK | HECHO (merge `b19d7d8d0`; `verificar_boveda.py`: rc=0, 116 CU · 366 tablas · 205 restricciones · 57 ADR (salida literal en `evidencia/h20-merge.txt`)) |
+| H20.S1.M2 | Test `uuid-de.spec.ts` en tres niveles (semilla normal; semilla con XOR negativo; hash 0 y 2^32-1) ROJO con el código viejo | rojo en XOR negativo | `yarn workspace @aportaya/simulado vitest run pruebas/uuid-de.spec.ts` | HECHO (`evidencia/h20-uuid-rojo.txt`: 5 failed / 4 passed — p. ej. `7c9b9f12-8368-4ba8-80-c-0b4600040aba`, XOR 0x80000000 → `8800`) |
+| H20.S1.M3 | Fix `uuidDe`: `>>> 0` sin signo y relleno a 8; regenerar ejemplos afectados | spec verde | ídem + `ejemplos` | HECHO (`evidencia/h20-uuid-verde.txt`: 9/9; simulado 437/437; `fondeadaPor` = `93473614-6c08-4774-8f4f-9160ff4fdd88`) |
+| H20.S1.M4 | Gates: `yarn test:front` completo, `yarn lint`, `yarn typecheck`, `ci_pasos.sh` 15/15, regresión entregas+núcleo+auditoría `--rerun-tasks`, `merge-tree` limpio | todo exit 0 | comandos | HECHO (`evidencia/h20-test-front.txt` 14/14 tareas, simulado 442, movil 959; `h20-lint-typecheck.txt` 10/10 y 14/14; `h20-ci-pasos.txt` 15/15 «FALLOS: ninguno»; `h20-regresion.txt` 1405/0/0; `h20-esquema.txt` ×2 rc=0, humo 165/0 «62 selladas»; `h20-merge-tree.txt` rc=0) |

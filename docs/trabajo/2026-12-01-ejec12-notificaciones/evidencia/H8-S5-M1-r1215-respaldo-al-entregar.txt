@@ -1,0 +1,41 @@
+H8.S5.M1 · R12-15 (Media) · el respaldo PUSH>CORREO se decide al ENTREGAR (CU-83), no al encolar (CU-80) — nube, 2026-12-02
+
+Cambios:
+- CU80DespacharNotificacion.confirmarEn: el 1.er externo viable se encola; los siguientes de cadena_respaldo quedan CREADA
+  («Respaldo en espera de la entrega por PUSH.»). Un externo ya en curso de una confirmación anterior cuenta (NotificacionRepositorio.externoEnCurso).
+- CU80DespacharNotificacion.suprimirRespaldosEn: CREADA -> SUPRIMIDA «Respaldo no necesario: el aviso ya salio por X.» + notificacion_suprimida.
+- CU83DespacharLote: puerto RespaldoAlResolver llamado en la MISMA transacción que marca ENVIADO / cola muerta (también SIN_PROVEEDOR_PARA_CANAL).
+- RespaldoDeCanales (nuevo): entregado -> suprime respaldos; fallido -> notificación del externo FALLIDA + CU-80 confirmarEn (puertas de ahora).
+  En punto de guardado: si falla, no deshace la marca del envío (R9-02); log solo con envioId.
+
+Casos (CU80CanalesTest, PostgreSQL real, CU-83 real con adaptador espía):
+  respetaLaCadenaDeRespaldo (cambia lo esperado por R12-15): IN_APP+PUSH encolados, CORREO CREADA; 2.ª confirmación no larga CORREO
+  siElPrimeroSaleElRespaldoSobra: PUSH ENVIADO -> CORREO SUPRIMIDA, 0 envíos CORREO, 1 notificacion_suprimida con el motivo
+  siElPrimeroVaALaColaMuertaSaleElRespaldo: PUSH FALLIDO (max_intentos=1, proveedor rechaza) -> aviso PUSH FALLIDA, CORREO EN_COLA y en cola_envio; 2.º lote: CORREO ENVIADO; bandeja 1 sola vez
+  siElRespaldoNoPasaLasPuertasNoSale: CORREO sin canal ACTIVO -> SUPRIMIDA, 0 envíos
+
+$ ./gradlew :servicios:notificaciones:spotlessApply :servicios:notificaciones:integrationTest --tests "*CU80CanalesTest*"
+BUILD SUCCESSFUL in 17s
+tests="5" skipped="0" failures="0" errors="0"
+
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80*" --tests "*CU83*"
+BUILD SUCCESSFUL in 46s
+name="bo.aportaya.notificaciones.CU80AvisosDelCicloKafkaTest" tests="1" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80AvisosDelCicloTest" tests="8" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80CanalesTest" tests="5" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80ColaMuertaKafkaTest" tests="1" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80EncendidoSinOffsetsKafkaTest" tests="1" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80PlantillasTest" tests="3" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80PuertasTest" tests="6" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80RechazosTest" tests="4" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU80Test" tests="10" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU83DespachoDeLaColaTest" tests="1" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU83EnviosTest" tests="3" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU83RechazosTest" tests="6" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU83RolRealTest" tests="4" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU83Test" tests="10" skipped="0" failures="0" errors="0"
+name="bo.aportaya.notificaciones.CU83VenenoRolRealTest" tests="3" skipped="0" failures="0" errors="0"
+
+No cubierto: control rojo con el código anterior NO corrido (las pruebas nuevas no compilan contra el CU-83 viejo); el defecto lo reprodujo REV-12 (s4 caso D).
+Las pruebas R12-15 corren como superusuario (no SET ROLE svc_notificaciones); CU83RolRealTest sí usa el RespaldoDeCanales real con el rol.
+Cadena de 3+ externos y PROGRAMADA (ventana) no ejercitados.

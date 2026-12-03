@@ -41,19 +41,10 @@ public final class Traza {
      * se arregla en seis lugares se olvida en el septimo.
      */
     private static String normalizar(String valor) {
-        if (valor == null || valor.isBlank()) {
-            return UUID.randomUUID().toString();
-        }
-        String limpio = valor.trim();
-        if (limpio.length() == 32 && limpio.chars().allMatch(c -> Character.digit(c, 16) >= 0)) {
-            return new StringBuilder(limpio)
-                    .insert(20, '-')
-                    .insert(16, '-')
-                    .insert(12, '-')
-                    .insert(8, '-')
-                    .toString();
-        }
-        return limpio;
+        // R5-12 (REV-5): lo que no es un UUID canonico (ni los 32 hex de NGINX) NO se propaga: se genera uno nuevo. La
+        // regla es una sola para HTTP y Kafka (bo.aportaya.plataforma.dominio.Traza#canonico).
+        return bo.aportaya.plataforma.dominio.Traza.canonico(valor)
+                .orElseGet(() -> UUID.randomUUID().toString());
     }
 
     /**

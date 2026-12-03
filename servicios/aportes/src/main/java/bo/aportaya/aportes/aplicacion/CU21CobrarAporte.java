@@ -45,11 +45,18 @@ public class CU21CobrarAporte {
     private final ObligacionRepositorio obligaciones;
     private final PagoRepositorio pagos;
     private final Outbox outbox;
+    private final MoraDeCuotasVencidas mora;
     private final Reloj reloj;
     private final AvisoDePeriodoRecaudado periodoRecaudado;
 
     public CU21CobrarAporte(
-            Datos datos, ObligacionRepositorio obligaciones, PagoRepositorio pagos, Outbox outbox, Reloj reloj) {
+            Datos datos,
+            ObligacionRepositorio obligaciones,
+            PagoRepositorio pagos,
+            Outbox outbox,
+            MoraDeCuotasVencidas mora,
+            Reloj reloj) {
+        this.mora = mora;
         this.datos = datos;
         this.obligaciones = obligaciones;
         this.pagos = pagos;
@@ -125,16 +132,23 @@ public class CU21CobrarAporte {
                     obligacion.saldo().pagado().mas(entrada.monto()),
                     obligacion.saldo().condonado(),
                     obligacion.saldo().cubiertoPorGarantia());
-            // El dia de la obligacion es el de La Paz, no el de UTC: a las 21:00 de La Paz del ultimo dia de
-            // gracia, UTC ya marca el dia siguiente y la persona quedaria en mora por pagar a tiempo.
-            boolean vencida = obligacion.finDeGracia().isBefore(reloj.hoy());
-            String estadoNuevo = SaldoDeLaObligacion.estadoSegunSaldo(saldoDespues, vencida);
+            String estadoSinMora = SaldoDeLaObligacion.estadoSinMora(saldoDespues);
 
             if (!obligaciones.acreditar(
-                    dsl, obligacion.id(), entrada.monto(), estadoNuevo, obligacion.version(), ahora)) {
+                    dsl, obligacion.id(), entrada.monto(), estadoSinMora, obligacion.version(), ahora)) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(21, 1), "Otro pago modifico esa obligacion primero: reintenta.");
             }
+            // R19-07 · un pago parcial sobre una cuota con la gracia vencida la deja EN_MORA por el unico punto que
+            // avisa (una vez por cuota). El dia de la obligacion es el de La Paz, no el de UTC (lo resuelve el Reloj):
+            // a las 21:00 de La Paz del ultimo dia de gracia, UTC ya marca el dia siguiente y la persona quedaria en
+            // mora por pagar a tiempo.
+            String estadoNuevo = mora.alMoverElSaldo(
+                    dsl,
+                    obligacion.id(),
+                    estadoSinMora,
+                    MoraDeCuotasVencidas.POR_COBRO_PARCIAL,
+                    UUID.fromString(ctx.traza().id()));
 
             // El movimiento de dinero lo hace nucleo-financiero, no este servicio.
             outbox.emitir(dsl, AvisoDeAporteCobrado.de(pagoId, obligacion, entrada, estadoNuevo, ctx));

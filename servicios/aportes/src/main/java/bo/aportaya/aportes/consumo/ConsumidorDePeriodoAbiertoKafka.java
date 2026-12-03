@@ -57,12 +57,13 @@ public class ConsumidorDePeriodoAbiertoKafka {
         var salida = abrir.procesar(abierto);
         // Identificadores y resultados, nunca importes ni datos de personas (regla 90.2).
         BITACORA.info(
-                "periodo abierto {} (grupo {}, periodo {}) -> {} ({} obligaciones nuevas)",
+                "periodo abierto {} (grupo {}, periodo {}) -> {} ({} obligaciones nuevas, {} cuota(s) anteriores a EN_MORA)",
                 abierto.eventoId(),
                 abierto.periodo().grupoId(),
                 abierto.periodo().periodoId(),
                 salida.resultado(),
-                salida.creadas());
+                salida.creadas(),
+                salida.enMora());
     }
 
     static PeriodoAbierto leer(ConsumerRecord<String, String> registro) {

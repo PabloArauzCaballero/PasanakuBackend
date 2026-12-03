@@ -1,0 +1,10 @@
+$ ./gradlew --continue --rerun-tasks :servicios:{aportes,garantia}:{test,integrationTest,webTest,testBarrido,check}
+BUILD SUCCESSFUL in 2m 37s
+aportes test tests=95 fallos=0 skipped=0
+aportes integrationTest tests=247 fallos=0 skipped=0
+aportes webTest tests=121 fallos=0 skipped=0
+aportes testBarrido tests=4 fallos=0 skipped=0
+garantia test tests=53 fallos=0 skipped=0
+garantia integrationTest tests=114 fallos=0 skipped=0
+garantia webTest tests=55 fallos=0 skipped=0
+garantia testBarrido tests=2 fallos=0 skipped=0

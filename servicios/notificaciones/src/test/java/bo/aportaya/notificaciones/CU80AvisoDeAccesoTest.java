@@ -189,6 +189,17 @@ class CU80AvisoDeAccesoTest extends BaseDeNotificaciones {
                     st.execute(semilla);
                 }
             });
+            // Fusion con B-42 (EJEC-12, 2026-12-02): CU-80 pregunta la ruta ANTES de escribir y, sin proveedor activo
+            // del canal, el aviso no sale (AP-CU80, `notificacion_suprimida`). La semilla real deja CORREO_SMTP
+            // inactivo hasta que operaciones lo encienda, asi que el escenario declara esa precondicion: un proveedor
+            // de correo activo, dentro de la misma transaccion que se deshace.
+            fixtura.proveedor(
+                    "CORREO_ACCESO_" + UUID.randomUUID().toString().substring(0, 8),
+                    "CORREO",
+                    3,
+                    new java.math.BigDecimal("0.0200"),
+                    100,
+                    true);
             escenario.run();
             return null;
         });
