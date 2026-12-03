@@ -1,0 +1,54 @@
+# I.X.4 — contractTest: permiso vacío en los 4 endpoints de servicio del lote I
+Clasificación (regla 80.4): PRODUCT_BUG del lote I. Causa: @Permiso(CONSTANTE) — MapaDeSeguridad.valorDe lee el texto de la anotación
+(plataforma/comun-pruebas/src/main/java/.../MapaDeSeguridad.java:117), así que una constante se lee como «»; y los roles
+SERVICIO_CUMPLIMIENTO/ERP/PUBLICIDAD no estaban en el catálogo. Patrón seguido: @Permiso("SERVICIO_ENTREGAS") literal
+(servicios/nucleo-financiero/.../web/BilleteraController.java:202) + rol de servicio en seeders/minimos/10-roles-y-permisos.json (SERVICIO_GARANTIA).
+
+## ANTES: ./gradlew :plataforma:comun-pruebas:contractTest
+MatrizDeAutorizacionContratoTest > rechaza: todo permiso que un controlador exige existe en el catalogo sembrado FAILED
+    java.lang.AssertionError: [un permiso que solo vive en una anotacion no se le puede dar a nadie: queda cerrado o abierto] 
+    Expecting empty but was: ["nucleo-financiero GET /billetera/{cuentaId}/consumo-de-limites (consultarConsumoDeLimites) exige «», que no esta en seeders/minimos/10-roles-y-permisos.json (servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDeConsumoDeLimitesDeLaBilletera.java:40)",
+        "nucleo-financiero GET /contabilidad/periodos/{periodoId}/saldos-del-libro (consultarSaldosDelPeriodo) exige «», que no esta en seeders/minimos/10-roles-y-permisos.json (servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDelLibroParaErp.java:45)",
+        "nucleo-financiero GET /contabilidad/cuentas-contables (consultarCuentasContables) exige «», que no esta en seeders/minimos/10-roles-y-permisos.json (servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/RutasDelLibroParaErp.java:72)",
+        "organizador GET /organizadores/{organizadorId}/estado (consultarEstadoDeOrganizador) exige «», que no esta en seeders/minimos/10-roles-y-permisos.json (servicios/organizador/src/main/java/bo/aportaya/organizador/web/RutasDeEstadoParaServicios.java:42)"]
+        at bo.aportaya.plataforma.pruebas.seguridad.MatrizDeAutorizacionContratoTest.todoPermisoExisteEnElCatalogo(MatrizDeAutorizacionContratoTest.java:89)
+
+20 tests completed, 1 failed
+
+> Task :plataforma:comun-pruebas:contractTest FAILED
+
+FAILURE: Build failed with an exception.
+BUILD FAILED in 2m 16s
+
+## generar_semillas.py (2 corridas)
+1ª exit=0; 2ª exit=0 y git status sin archivos nuevos modificados (idempotente)
++  ('SERVICIO_CUMPLIMIENTO', 'Identidad de servicio: cumplimiento (lee consumo de límites
++  ('SERVICIO_ERP', 'Identidad de servicio: erp (lee saldos del libro)', 'GLOBAL', TRUE, '
++  ('SERVICIO_PUBLICIDAD', 'Identidad de servicio: publicidad (estado del organizador)', '
+
+## DESPUÉS: ./gradlew :plataforma:comun-pruebas:contractTest --rerun-tasks
+28:> Task :plataforma:comun-pruebas:contractTest
+32:BUILD SUCCESSFUL in 14s
+<testsuite name="bo.aportaya.plataforma.pruebas.DocumentacionVivaContratoTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.plataforma.pruebas.PrefijoSinDosDuenosContratoTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.plataforma.pruebas.RutaEnPrefijoContratoTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.plataforma.pruebas.seguridad.AlarmasContratoTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.plataforma.pruebas.seguridad.MatrizDeAutorizacionContratoTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.plataforma.pruebas.seguridad.RotacionDeSecretosContratoTest" tests="2" skipped="0" failures="0" errors="0"
+
+## Servicios tocados (una build): ./gradlew :servicios:{nucleo-financiero,organizador}:{spotlessCheck,test,webTest}
+Entorno: dockerd + aportaya-postgres (imagen postgres:16 desde mirror.gcr.io: Docker Hub respondió 429) + sql/aplicar.sql (como ci.yml:105) para generateJooq.
+91:BUILD SUCCESSFUL in 46s
+nucleo-financiero:test 109/0 fallos · webTest 123/0 · organizador:test 15/0 · webTest 47/0
+Incluye ConsumoDeLimitesWebTest, LibroContableWebTest, EstadoDeOrganizadoresWebTest (401 sin token, 403 titular/otro servicio/sin permisos).
+
+## python3 scripts/auditar_backend.py → exit=0, sin cambios en el árbol
+
+No cubierto: integrationTest de los dos servicios (el cambio es solo el texto de la anotación web y una fila de rol sembrada);
+spec del backoffice matriz-de-roles.spec.ts no corrido local (sin node_modules): lo valida la CI.
+
+## CI 47077871020 (7e0116f00) · Frontend f2 test:front — FAIL, PRODUCT_BUG de I.X.4
+matriz-de-roles.spec.ts: "AssertionError: expected 37 to be 34" — la spec fija el tamaño del catálogo.
+Corrección: 34 → 37 (los tres roles de servicio ya tienen su decisión `[]`, como SERVICIO_GARANTIA). Aserción exacta, no debilitada.
+Verificación local con la misma lógica de catalogo-de-roles.pruebas.ts (yarn no instalable: corepack no descarga por el proxy):
+roles 37 esperado 37 iguales True

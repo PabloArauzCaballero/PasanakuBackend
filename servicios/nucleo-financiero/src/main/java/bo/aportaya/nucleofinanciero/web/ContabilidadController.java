@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
  * (null en los cierres anteriores o sin recaudo). No se supone BOB.
  */
 @RestController
-public class ContabilidadController implements ContabilidadApi {
+public class ContabilidadController extends RutasDelLibroParaErp implements ContabilidadApi {
 
     private final ConsultarTesoreria tesoreria;
     private final CierreDiarioDesdeContabilidad cierres;

@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Los periodos de un ejercicio con su cierre (backoffice carril A · H7): solo lectura y solo del
- * esquema {@code erp}. Los totales son los sellados en {@code cierre_periodo_contable}; no se suma el
- * libro de {@code nucleo_financiero} para listar (esa lectura cruzada queda acotada al cierre).
+ * esquema {@code erp}. Los totales son los sellados en {@code cierre_periodo_contable}; para listar no se le
+ * pregunta nada al libro de {@code nucleo-financiero} (al cierre se le pregunta por contrato, H4.S5.M1).
  */
 @Component
 public class CierresDelEjercicioRepositorio {
