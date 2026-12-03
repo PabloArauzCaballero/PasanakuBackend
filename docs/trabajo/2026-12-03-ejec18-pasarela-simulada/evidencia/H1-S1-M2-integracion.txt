@@ -1,0 +1,74 @@
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+> Task :plataforma:comun-pruebas:processResources UP-TO-DATE
+> Task :plataforma:comun-mensajeria:processResources UP-TO-DATE
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+> Task :plataforma:comun-datos:processResources UP-TO-DATE
+> Task :plataforma:comun-web:processResources UP-TO-DATE
+> Task :servicios:aportes:generarServidorOpenApi UP-TO-DATE
+> Task :servicios:aportes:generateJooq UP-TO-DATE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :servicios:aportes:processResources UP-TO-DATE
+> Task :servicios:aportes:processTestResources UP-TO-DATE
+> Task :plataforma:comun-dominio:compileJava UP-TO-DATE
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes UP-TO-DATE
+> Task :plataforma:comun-dominio:jar UP-TO-DATE
+> Task :plataforma:comun-datos:compileJava UP-TO-DATE
+> Task :plataforma:comun-datos:classes UP-TO-DATE
+> Task :plataforma:comun-datos:jar UP-TO-DATE
+> Task :plataforma:comun-mensajeria:compileJava UP-TO-DATE
+> Task :plataforma:comun-mensajeria:classes UP-TO-DATE
+> Task :plataforma:comun-mensajeria:jar UP-TO-DATE
+> Task :plataforma:comun-pruebas:compileJava UP-TO-DATE
+> Task :plataforma:comun-pruebas:classes UP-TO-DATE
+> Task :plataforma:comun-pruebas:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileJava UP-TO-DATE
+> Task :plataforma:comun-web:classes UP-TO-DATE
+> Task :plataforma:comun-web:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:aportes:compileJava UP-TO-DATE
+> Task :servicios:aportes:classes UP-TO-DATE
+> Task :servicios:aportes:compileTestJava
+> Task :servicios:aportes:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:aportes:integrationTest
+
+BUILD SUCCESSFUL in 19s
+33 actionable tasks: 2 executed, 31 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+=== resumen junit (build/test-results/integrationTest)
+CU100AvisoSimuladoTest tests 5 fail 0 err 0 skip 0
+  - invalido: una orden que el doble no emitio -> AP-CU100-11 y no se escribe nada
+  - invalido: monto del pago distinto al de la orden queda DESCARTADO, no conciliado
+  - limite: disparar dos veces el mismo aviso -> DUPLICADO, una sola fila de webhook y un solo pago
+  - correcto: orden -> aviso -> CU-100 PROCESADO sobre el pago, con rastro en la bitacora y la orden PAGADA
+  - invalido: proveedor inactivo o secreto distinto -> AP-CU100-12 explicativo, sin webhook escrito
+CU100PasarelaSimuladaTest tests 6 fail 0 err 0 skip 0
+  - invalido: referencia de una orden que no existe como pago -> DESCARTADO
+  - limite: el MISMO aviso dos veces -> segundo DUPLICADO (mismo webhook y pago), una sola fila, un solo pago
+  - limite: timestamp a 5 min exactos se acepta y a 5 min 1 s se rechaza (reloj de CU-100 fijo)
+  - correcto: orden simulada -> pago -> aviso firmado -> CU-100 PROCESADO sobre ese pago
+  - invalido: firma adulterada, o firmada con otro secreto -> FIRMA_INVALIDA y no se escribe nada
+  - invalido: monto distinto al del pago -> DESCARTADO, el pago no se concilia
+CU100SimularPagosDePasarelaTest tests 6 fail 0 err 0 skip 0
+  - invalido: otra persona no ve ni avisa el pago ajeno (vacio = 404) y no se escribe nada
+  - invalido: pago cuya orden el doble no conoce (reinicio del doble) -> vacio, no se avisa
+  - correcto: el dueno ve SIN_AVISO con el monto exacto, avisa -> PROCESADO, y la relectura dice PROCESADO
+  - lote invalido: un pago de otro grupo, o de otro periodo del grupo, sale NO_ES_DEL_PERIODO y no se avisa
+  - limite: dos clics del dueno -> PROCESADO y DUPLICADO, una sola fila de webhook
+  - lote correcto + idempotencia: todos -> 2 PROCESADO; de nuevo sin ids -> nada; con ids -> 2 DUPLICADO
