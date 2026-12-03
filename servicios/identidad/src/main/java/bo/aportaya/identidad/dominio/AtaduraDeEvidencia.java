@@ -21,9 +21,14 @@ import java.util.regex.Pattern;
  * <p>R10-15: los actos de gobierno de la propia identidad ({@code aud = aportaya-identidad}, {@link ActoDeGobierno})
  * se atan al acto y, si recae sobre algo existente, al recurso; no llevan monto ni moneda.
  *
+ * <p>R10-26 (P-25): EXCEPCION CERRADA. Un acto de un servicio de dinero que no mueve plata se firma sin monto ni moneda
+ * solo si el par (acto, audiencia) esta en {@link #ACTOS_SIN_DINERO}; hoy es uno solo: verificar la cuenta destino de
+ * una entrega ({@code recurso} = la cuenta). Cualquier otro acto de esas audiencias sigue exigiendo recurso, monto y
+ * moneda, y el acto sin dinero NO admite monto (una evidencia con monto se firmo para otra cosa).
+ *
  * @param recurso nulo solo en un acto de gobierno de alta.
  * @param monto cadena decimal exacta con dos decimales ({@code DECIMAL(14,2)}, regla 91.1.1): nunca float. Nulo solo en
- *     un acto de gobierno.
+ *     un acto de gobierno o en un acto de {@link #ACTOS_SIN_DINERO}.
  */
 public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, BigDecimal monto, Moneda moneda) {
 
@@ -37,15 +42,33 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
     private static final Map<String, String> AUDIENCIA_DEL_ACTO = Map.of(
             "AUTORIZAR_ENTREGA", "aportaya-entregas",
             "EMITIR_DESEMBOLSO", "aportaya-entregas",
-            // R10-22 · entregas 2.6.0 (R10-18): anular una orden RETENIDA; recurso = la entrega, monto = el de la
-            // orden.
+            // R10-22 · entregas (R10-18): anular una orden RETENIDA. REV-13 B6 / R10-31: recurso = la ORDEN,
+            // monto = el de la orden (entregas 2.8.0).
             "ANULAR_DESEMBOLSO", "aportaya-entregas",
             "APROBAR_RETIRO", "aportaya-nucleo-financiero",
             "RECHAZAR_RETIRO", "aportaya-nucleo-financiero");
 
+    /**
+     * R10-26 · lista blanca CERRADA de actos de un servicio de dinero que no mueven plata: se firman con recurso y SIN
+     * monto ni moneda. Agregar un par aca es una decision de contrato (con su consumidor y su prueba), no un ajuste.
+     */
+    private static final Map<String, String> ACTOS_SIN_DINERO = Map.of(
+            // P-25 · entregas (EJEC-10 @ f72f4580, CU-18): un operador verifica la cuenta destino de un beneficiario;
+            // recurso = la cuenta destino.
+            "VERIFICAR_CUENTA_DESTINO", "aportaya-entregas");
+
     /** Los actos de dinero que identidad firma, con la audiencia de su servicio (para la prueba de contrato). */
     public static Map<String, String> actosDeDinero() {
         return AUDIENCIA_DEL_ACTO;
+    }
+
+    /** R10-26 · los actos sin plata de un servicio de dinero, con su audiencia (para la prueba de contrato). */
+    public static Map<String, String> actosSinDinero() {
+        return ACTOS_SIN_DINERO;
+    }
+
+    private static boolean sinDinero(String audiencia, String acto) {
+        return audiencia.equals(ACTOS_SIN_DINERO.get(acto));
     }
 
     /** {@code DECIMAL(14,2)} sin signo: el signo lo da la cuenta, no el numero (regla 91.2.2). */
@@ -63,6 +86,10 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
             ActoDeGobierno elActo = ActoDeGobierno.deNombre(acto);
             if (elActo == null || monto != null || moneda != null || elActo.conRecurso() != (recurso != null)) {
                 throw invalida("Ese acto de gobierno no se firma asi.");
+            }
+        } else if (sinDinero(audiencia, acto)) {
+            if (recurso == null || monto != null || moneda != null) {
+                throw invalida("Ese acto no mueve plata: va con su recurso y sin monto ni moneda.");
             }
         } else if (!audiencia.equals(AUDIENCIA_DEL_ACTO.get(acto))
                 || recurso == null
@@ -92,6 +119,15 @@ public record AtaduraDeEvidencia(String audiencia, String acto, UUID recurso, Bi
         }
         if (ActoDeGobierno.AUDIENCIA.equals(audiencia)) {
             return Optional.of(deGobierno(acto, recurso, monto, moneda));
+        }
+        if (sinDinero(audiencia, acto)) {
+            if (monto != null || moneda != null) {
+                throw invalida("Ese acto no mueve plata: no lleva monto ni moneda.");
+            }
+            if (recurso == null) {
+                throw invalida("Ese acto recae sobre un recurso: indica cual.");
+            }
+            return Optional.of(new AtaduraDeEvidencia(audiencia, acto, uuidCanonico(recurso), null, null));
         }
         if (recurso == null || monto == null || moneda == null) {
             throw invalida(

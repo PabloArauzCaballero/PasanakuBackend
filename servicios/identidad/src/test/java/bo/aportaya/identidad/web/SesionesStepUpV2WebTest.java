@@ -45,6 +45,13 @@ import org.springframework.test.web.servlet.MockMvc;
 class SesionesStepUpV2WebTest {
 
     private static final String ENTREGA = "eeeeeeee-0000-4000-8000-000000000022";
+    private static final String CUENTA = "cccccccc-0000-4000-8000-000000000018";
+
+    /** R10-26 · P-25: un acto de entregas sin plata, con su recurso y sin monto ni moneda. */
+    private static String sinMonto(String audiencia, String acto, String recurso) {
+        return "{\"proposito\":\"ADMIN\",\"audiencia\":\"" + audiencia + "\",\"acto\":\"" + acto + "\""
+                + (recurso == null ? "" : ",\"recurso\":\"" + recurso + "\"") + "}";
+    }
 
     @Autowired
     private MockMvc mvc;
@@ -126,7 +133,7 @@ class SesionesStepUpV2WebTest {
     }
 
     @Test
-    @DisplayName("REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 24 actos")
+    @DisplayName("REV-13 M1 · 403 por cada acto: un PARTICIPANTE no obtiene evidencia de ninguno de los 25 actos")
     void participanteNoPideNingunActo() throws Exception {
         String[] entregas = {"AUTORIZAR_ENTREGA", "EMITIR_DESEMBOLSO", "ANULAR_DESEMBOLSO"};
         String[] nucleo = {"APROBAR_RETIRO", "RECHAZAR_RETIRO"};
@@ -137,12 +144,13 @@ class SesionesStepUpV2WebTest {
         for (String acto : nucleo) {
             n += participante(cuerpo("aportaya-nucleo-financiero", acto, "6000.00", "BOB"));
         }
+        n += participante(sinMonto("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", CUENTA));
         for (var acto : bo.aportaya.identidad.dominio.ActoDeGobierno.values()) {
             String recurso = acto.conRecurso() ? ",\"recurso\":\"" + ENTREGA + "\"" : "";
             n += participante("{\"proposito\":\"ADMIN\",\"audiencia\":\"aportaya-identidad\",\"acto\":\"" + acto.name()
                     + "\"" + recurso + "}");
         }
-        assertThat(n).isEqualTo(24);
+        assertThat(n).isEqualTo(25);
         verifyNoInteractions(cu04StepUp);
     }
 
@@ -178,6 +186,60 @@ class SesionesStepUpV2WebTest {
         abrir(cuerpo("aportaya-nucleo-financiero", "AUTORIZAR_ENTREGA", "1500.00", "BOB"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
+        verifyNoInteractions(cu04StepUp);
+    }
+
+    @Test
+    @DisplayName("R10-26 · 201: el operador abre el desafio de P-25 (VERIFICAR_CUENTA_DESTINO, la cuenta, sin monto)")
+    @SuppressWarnings("unchecked")
+    void abreElDesafioDeP25() throws Exception {
+        var desafio = UUID.fromString("cccccccc-0000-4000-8000-000000000025");
+        when(cu04StepUp.abrir(eq("ADMIN"), any(Optional.class), any()))
+                .thenReturn(new CU04StepUp.Desafio(desafio, Instant.parse("2026-12-02T12:05:00Z")));
+
+        abrir(sinMonto("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", CUENTA))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.desafioId").value(desafio.toString()));
+
+        ArgumentCaptor<Optional<AtaduraDeEvidencia>> atadura = ArgumentCaptor.forClass(Optional.class);
+        verify(cu04StepUp).abrir(eq("ADMIN"), atadura.capture(), any());
+        assertThat(atadura.getValue())
+                .contains(new AtaduraDeEvidencia(
+                        "aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", UUID.fromString(CUENTA), null, null));
+    }
+
+    @Test
+    @DisplayName(
+            "R10-26 · 422 AP-CU04-12: P-25 con monto, sin recurso o recurso vacio; otro acto de entregas sin monto")
+    void p25IncoherenteEs422() throws Exception {
+        abrir("{\"proposito\":\"ADMIN\",\"audiencia\":\"aportaya-entregas\",\"acto\":\"VERIFICAR_CUENTA_DESTINO\","
+                        + "\"recurso\":\"" + CUENTA + "\",\"monto\":\"0.00\",\"moneda\":\"BOB\"}")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
+        abrir(sinMonto("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", null))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
+        // Recurso vacio: el contrato lo declara uuid y Jackson lo lee como ausente; el dominio lo rechaza igual.
+        abrir(sinMonto("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", ""))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
+        for (String acto : new String[] {"AUTORIZAR_ENTREGA", "EMITIR_DESEMBOLSO", "ANULAR_DESEMBOLSO"}) {
+            abrir(sinMonto("aportaya-entregas", acto, CUENTA))
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
+        }
+        abrir(sinMonto("aportaya-nucleo-financiero", "VERIFICAR_CUENTA_DESTINO", CUENTA))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU04-12"));
+        verifyNoInteractions(cu04StepUp);
+    }
+
+    @Test
+    @DisplayName("R10-26 · 400: acto desconocido o recurso que no es UUID quedan fuera del contrato")
+    void p25MalFormadoEs400() throws Exception {
+        abrir(sinMonto("aportaya-entregas", "VERIFICAR_CUENTA", CUENTA)).andExpect(status().isBadRequest());
+        abrir(sinMonto("aportaya-entregas", "VERIFICAR_CUENTA_DESTINO", "la-cuenta"))
+                .andExpect(status().isBadRequest());
         verifyNoInteractions(cu04StepUp);
     }
 }

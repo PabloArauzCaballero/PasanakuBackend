@@ -1,0 +1,9 @@
+# relevo d (nube 2026-12-02) @ ad6125224. Entorno: PostgreSQL 16 en 127.0.0.1:5433 (/var/lib/pg16e13d) con sql/aplicar.sql exit=0; dockerd 29.9.3 para Testcontainers. Datos sintéticos.
+# 1.ª corrida sin Postgres: generateJooq FAILED 'Connection to 127.0.0.1:5433 refused' -> clase ENVIRONMENT, resuelta levantando la base.
+$ ./gradlew --no-daemon :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue
+BUILD SUCCESSFUL in 2m 49s
+test: clases=27 tests=195 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=237 skipped=0 failures=0 errors=0
+integrationTest: clases=68 tests=329 skipped=0 failures=0 errors=0
+testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
+jacocoTestCoverageVerification y spotlessCheck ejecutados sin fallo.

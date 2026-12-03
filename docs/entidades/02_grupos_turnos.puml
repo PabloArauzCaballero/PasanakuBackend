@@ -895,6 +895,8 @@ entity "periodo" as periodo {
   monto_objetivo : DECIMAL(14,2)
   monto_recaudado : DECIMAL(14,2)
   cupos_morosos : SMALLINT
+  cuotas_confirmadas : SMALLINT <<NULL>>
+  cuotas_confirmadas_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "turno" as turno {
