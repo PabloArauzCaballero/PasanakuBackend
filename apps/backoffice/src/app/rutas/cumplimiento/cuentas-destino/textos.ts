@@ -16,6 +16,15 @@ export const textosCuentaDestino = {
     codigo: 'Código de 6 dígitos de tu aplicación de autenticación',
   },
   confirmar: { VERIFICADA: 'Verificar cuenta', RECHAZADA: 'Rechazar cuenta' },
+  confirmacion: {
+    VERIFICADA: 'La cuenta queda verificada y podrá recibir desembolsos cuando termine el enfriamiento. La decisión no se puede editar.',
+    RECHAZADA: 'La cuenta queda rechazada y no recibe desembolsos. El titular puede pedir una revisión, que decide otra persona.',
+    cancelar: 'Seguir revisando',
+  },
+  codigoAyuda: 'La firma queda atada a esta cuenta: no sirve para otra.',
+  reintentar: 'Volver a intentar',
+  otra: 'Decidir otra cuenta',
+  sinConexion: 'No hay conexión. Lo que escribiste se conserva; enviá cuando vuelva.',
   enviando: 'Registrando…',
   errores: {
     cuentaId: 'Escribí el identificador completo de la cuenta: 36 caracteres, letras, números y guiones.',
