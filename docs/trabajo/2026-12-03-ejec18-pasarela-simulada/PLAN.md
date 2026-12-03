@@ -67,6 +67,36 @@
 | H4.S1.M2 | `ci_pasos.sh` 15/15 | FALLOS: ninguno | `bash docs/trabajo/2026-12-03-ejec18-pasarela-simulada/evidencia/ci_pasos.sh` | HECHO (`evidencia/H4-S1-M2-ci-pasos.txt` FALLOS: ninguno, 15/15) |
 | H4.S1.M3 | `git merge-tree` contra `origin/claude/nice-mayer-29szbv` sin conflictos | sin `<<<<<<<` | `git merge-tree --write-tree HEAD origin/claude/nice-mayer-29szbv` exit 0 | HECHO (`evidencia/H4-S1-M3-merge-tree.txt` exit=0) |
 
+## H5 — EJEC-18c · R18-01: el backoffice ofrece el simulador SOLO donde el servidor lo tiene (TEST)
+Origen: REV-18 FAIL (0 Alta · 1 Media · 4 Baja), `origin/claude/mvp-rev18-pasarela:docs/trabajo/2026-12-03-rev18-pasarela/INFORME.md`.
+Pedido de Pablo: «solo en TEST». **Fuente de verdad**: el perfil Spring `local`/`test` de `aportes` — el único lugar donde
+`PasarelaSimuladaController` (`@Profile({"local","test"})` + `modo=simulada`) mapea `/qr/simulador/**`; fuera de ahí 404
+(probado por `PasarelaSimuladaEnProduccionWebTest`). No existe en el repo ningún endpoint/configuración de «entorno» o
+feature flag del backoffice (buscado: `entorno|perfilActivo|featureFlag|interruptor` en los 15 `openapi/*.yaml`, y
+`environment|config.json` en `apps/backoffice`: nada). Se usa la **consulta existente** `listarPagosSimuladosDelGrupo`
+como sonda: 200 ⇒ el simulador existe; cualquier otra respuesta (404, 5xx, sin red) ⇒ no existe (fail-closed). Ningún
+flag paralelo. El 404 del servidor sigue siendo la barrera real (regla 95.6.1).
+**CA:** Dado un ADMIN_PLATAFORMA en un entorno sin simulador (prod), cuando abre el detalle de un grupo, entonces no ve
+«Cargar pagos simulados»; y si pega `/operacion/pagos-simulados`, ve «no encontrado» sin rótulo de prueba. En TEST (la
+sonda responde 200) ve el enlace y la pantalla como antes.
+**DoD:** spec de la revisora invertido (rojo antes, verde después) · spec de la ruta · `yarn lint` · `yarn test:front` ·
+capturas 360/768/1280 claro/oscuro con y sin simulador, miradas · `ci_pasos.sh` 15/15 · `merge-tree` limpio.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Spec R18-01 (el de la revisora, invertido): sonda 404 ⇒ sin enlace; sonda 200 ⇒ enlace; sonda 500 ⇒ sin enlace | ROJO contra el código actual | `npx vitest run …/rev18-enlace-simulador.spec.ts` con fallas | HECHO (`evidencia/H5-S1-M1-spec-rojo.txt`: 3 failed | 1 passed, «Expected one matching request … found none») |
+| H5.S1.M2 | `simuladorDisponible(grupoId)` (sonda sobre la consulta existente) + el enlace del detalle depende de ella | el spec de M1 en VERDE | mismo comando, 0 fallas | TODO |
+| H5.S1.M3 | `canMatch` de `pagos-simulados` con la sonda + ruta hermana «no encontrado» (sin rótulo de prueba) | spec de rutas: prod ⇒ «no encontrado»; TEST ⇒ pantalla; sin permiso ⇒ tablero. Rojo antes, verde después | `npx vitest run …/operacion.routes.spec.ts` | TODO |
+| H5.S1.M4 | Bajas baratas del front: R18-04 (el vacío menciona el reinicio de aportes en TEST) y R18-03 (DUPLICADO dice «ya tenía aviso», no «ya estaba confirmado») | spec de textos de la pantalla verde | `npx vitest run …/pagos-simulados` | TODO |
+| H5.S1.M5 | `yarn lint` + `yarn test:front` | TODO OK / 0 fallas | `yarn lint`, `yarn test:front` | TODO |
+| H5.S1.M6 | Capturas del detalle de grupo con y sin simulador + «no encontrado», 360/768/1280 × claro/oscuro, miradas | archivos en `evidencia/backoffice/` | `playwright test e2e/visual-pagos-simulados.e2e.ts` | TODO |
+| H5.S1.M7 | `ci_pasos.sh` 15/15 + `git merge-tree` limpio contra `origin/claude/nice-mayer-29szbv` | FALLOS: ninguno · exit 0 | `bash …/ci_pasos.sh`; `git merge-tree --write-tree HEAD origin/claude/nice-mayer-29szbv` | TODO |
+
+OUT de H5 (lote = front del backoffice): R18-02 (captura de `uq_webhook_idem` en `CU100RecibirWebhookPasarela`), R18-03
+del lado servidor (no reenviar DESCARTADO en TODOS) y R18-05 (bitácora de lectura) son backend de `aportes`: quedan
+registrados en el REPORTE como pendientes, no se tocan acá.
+
 ## Desvíos registrados durante la ejecución
 - D1 (H1.S1, microtarea M3): el generador produce UNA interfaz `QrApi` para todo `/qr/...`; una segunda clase que la implemente duplica los mapeos. Las 4 operaciones nuevas viven en el `PasarelaSimuladaController` existente (mismo `@Profile` y `@ConditionalOnProperty`), delegando en `CU100SimularPagosDePasarela`. No hay controladores nuevos.
 - D2 (H1.S1, microtarea M3): el generador inicializa `pagoIds` como conjunto vacío aunque no venga; «ausente = todos» quedaba imposible de distinguir de «vacío». El contrato pasó a `alcance: TODOS|SELECCION` explícito, con 422 `AP-CU100-13` si no concuerda (una lista vacía nunca significa «todos»).
