@@ -11,6 +11,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 
 /**
  * P-16 (Pablo, 2026-12-03; origen REV-8 R8-04) · el armado comun de las pruebas de «abrir el periodo N con cuotas del N-1
@@ -25,6 +26,15 @@ abstract class BaseDeMoraAlAbrir extends BaseDeCalendario {
     static final LocalDate LIMITE_2 = LocalDate.of(2026, 7, 10);
     static final LocalDate GRACIA_2 = LocalDate.of(2026, 7, 13);
     static final LocalDate HOY = LocalDate.of(2026, 7, 1);
+
+    /**
+     * Sin calendario de feriados del año no se calcula ningun vencimiento. Cada prueba lo carga (idempotente): antes, las
+     * que no usaban {@link #grupoConPeriodoUnoGenerado} dependian de que otra lo hubiera cargado (orden de ejecucion).
+     */
+    @BeforeEach
+    void conFeriadosDelAnio() {
+        fixtura.feriado(LocalDate.of(2026, 6, 6), "Dia del Maestro - sintetico de prueba");
+    }
 
     static Reloj el(LocalDate dia) {
         return Reloj.fijo(dia.atTime(12, 0).atZone(Reloj.ZONA).toInstant());
