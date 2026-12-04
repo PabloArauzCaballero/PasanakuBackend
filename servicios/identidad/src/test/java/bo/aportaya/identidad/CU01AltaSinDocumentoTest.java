@@ -102,7 +102,8 @@ class CU01AltaSinDocumentoTest extends BaseDeCU01 {
     }
 
     @Test
-    @DisplayName("fuera de orden · un aviso sobre una cuenta que no esta INCOMPLETO_KYC no la toca (precondicion en el UPDATE)")
+    @DisplayName(
+            "fuera de orden · un aviso sobre una cuenta que no esta INCOMPLETO_KYC no la toca (precondicion en el UPDATE)")
     void cuentaQueNoEstaIncompleta() {
         var salida = registrar("+59177090004", "9090904");
         assertThat(estadoDe(salida.usuarioId())).isEqualTo("PENDIENTE_VERIFICACION");
