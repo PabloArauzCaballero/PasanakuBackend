@@ -118,30 +118,42 @@ public class CompraAAliadoRepositorio {
             Optional<String> motivo,
             boolean devolverStock,
             OffsetDateTime ahora) {
-        String estados = String.join(
-                ",", desde.stream().map(e -> "'" + soloLetras(e) + "'").toList());
+        // Los estados viajan como parametro (lista blanca abajo), nunca pegados al SQL (prohibicion 2).
+        String[] estados =
+                desde.stream().map(CompraAAliadoRepositorio::soloLetras).toArray(String[]::new);
         if (!devolverStock) {
             return dsl.execute(
-                            "UPDATE publicidad.compra_a_aliado SET estado = ?, motivo_cierre = COALESCE(?::varchar, motivo_cierre),"
-                                    + " actualizada_en = ?::timestamptz WHERE id = ?::uuid AND estado IN (" + estados
-                                    + ")",
+                            """
+                            UPDATE publicidad.compra_a_aliado
+                               SET estado = ?, motivo_cierre = COALESCE(?::varchar, motivo_cierre),
+                                   actualizada_en = ?::timestamptz
+                             WHERE id = ?::uuid AND estado = ANY (?::varchar[])
+                            """,
                             hacia,
                             motivo.orElse(null),
                             ahora,
-                            compraId)
+                            compraId,
+                            estados)
                     == 1;
         }
         return dsl.execute(
-                        "WITH cerrada AS (UPDATE publicidad.compra_a_aliado SET estado = ?,"
-                                + " motivo_cierre = COALESCE(?::varchar, motivo_cierre), actualizada_en = ?::timestamptz"
-                                + " WHERE id = ?::uuid AND estado IN (" + estados + ")"
-                                + " RETURNING publicacion_comercial_id)"
-                                + " UPDATE publicidad.publicacion_comercial p SET stock_reservado = p.stock_reservado - 1"
-                                + " FROM cerrada WHERE p.id = cerrada.publicacion_comercial_id",
+                        """
+                        WITH cerrada AS (
+                            UPDATE publicidad.compra_a_aliado
+                               SET estado = ?, motivo_cierre = COALESCE(?::varchar, motivo_cierre),
+                                   actualizada_en = ?::timestamptz
+                             WHERE id = ?::uuid AND estado = ANY (?::varchar[])
+                         RETURNING publicacion_comercial_id)
+                        UPDATE publicidad.publicacion_comercial p
+                           SET stock_reservado = p.stock_reservado - 1
+                          FROM cerrada
+                         WHERE p.id = cerrada.publicacion_comercial_id
+                        """,
                         hacia,
                         motivo.orElse(null),
                         ahora,
-                        compraId)
+                        compraId,
+                        estados)
                 == 1;
     }
 
@@ -169,8 +181,11 @@ public class CompraAAliadoRepositorio {
     /** Si ese usuario representa (ACTIVO) a ese socio: el control a nivel de objeto de la confirmacion. */
     public boolean representa(DSLContext dsl, UUID usuarioId, UUID socioId) {
         return dsl.fetchOne(
-                        "SELECT EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial"
-                                + " WHERE usuario_id = ?::uuid AND socio_comercial_id = ?::uuid AND estado = 'ACTIVO')",
+                        """
+                        SELECT EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial
+                                        WHERE usuario_id = ?::uuid AND socio_comercial_id = ?::uuid
+                                          AND estado = 'ACTIVO')
+                        """,
                         usuarioId,
                         socioId)
                 .get(0, Boolean.class);
@@ -179,18 +194,22 @@ public class CompraAAliadoRepositorio {
     /** Registra la clave de una confirmacion o cancelacion; la UNIQUE decide entre dos iguales. */
     public Optional<Operacion> operacion(DSLContext dsl, String clave) {
         return Optional.ofNullable(dsl.fetchOne(
-                        "SELECT compra_a_aliado_id, tipo FROM publicidad.compra_a_aliado_operacion"
-                                + " WHERE clave_idempotencia = ?",
+                        """
+                        SELECT compra_a_aliado_id, tipo FROM publicidad.compra_a_aliado_operacion
+                         WHERE clave_idempotencia = ?
+                        """,
                         clave))
                 .map(f -> new Operacion(f.get("compra_a_aliado_id", UUID.class), f.get("tipo", String.class)));
     }
 
     public boolean registrarOperacion(DSLContext dsl, UUID compraId, String tipo, String clave, OffsetDateTime ahora) {
         return dsl.execute(
-                        "INSERT INTO publicidad.compra_a_aliado_operacion"
-                                + " (id, compra_a_aliado_id, tipo, clave_idempotencia, creada_en)"
-                                + " VALUES (gen_random_uuid(), ?::uuid, ?, ?, ?::timestamptz)"
-                                + " ON CONFLICT (clave_idempotencia) DO NOTHING",
+                        """
+                        INSERT INTO publicidad.compra_a_aliado_operacion
+                            (id, compra_a_aliado_id, tipo, clave_idempotencia, creada_en)
+                        VALUES (gen_random_uuid(), ?::uuid, ?, ?, ?::timestamptz)
+                        ON CONFLICT (clave_idempotencia) DO NOTHING
+                        """,
                         compraId,
                         tipo,
                         clave,
