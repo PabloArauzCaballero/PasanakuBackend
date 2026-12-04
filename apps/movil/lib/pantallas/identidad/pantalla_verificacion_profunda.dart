@@ -17,7 +17,7 @@ import 'textos.dart';
 import 'textos_de_tramites.dart';
 
 /// CU-02 (elevar nivel de debida diligencia) + CU-03 (declaración PEP), una sola
-/// pantalla como marca `planes/12` fila 2.8 de la maqueta: la elevación de nivel
+/// pantalla como marca `docs/planes/12` fila 2.8 de la maqueta: la elevación de nivel
 /// la dispara el servidor cuando corresponde (por ejemplo, un monto declarado alto
 /// en el perfil transaccional); acá solo se recoge la declaración PEP, que es lo
 /// único con forma propia en la bóveda para esta pantalla.

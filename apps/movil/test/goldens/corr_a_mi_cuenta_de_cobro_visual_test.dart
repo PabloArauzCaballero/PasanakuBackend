@@ -16,7 +16,7 @@ import 'cargar_fuentes_de_aplicacion.dart';
 /// Linux, `pasanaku-flutter-linux:3.44.8`) y las guías de accesibilidad (contraste, área
 /// táctil, etiqueta) en carga, vacío, pendiente, en espera, lista y error, en los dos temas.
 /// Contra el DOBLE declarado del cobro (regla 65); datos SINTÉTICOS.
-// REV-A R-A-14: en la carpeta versionada de goldens de la app (evidencia/**/*.png se ignora).
+// REV-A R-A-14: en la carpeta versionada de goldens de la app (docs/evidencia/**/*.png se ignora).
 const _goldens = 'imagenes/corr_a_mi_cuenta_de_cobro/';
 final _ahora = DateTime.utc(2026, 12, 1, 15);
 

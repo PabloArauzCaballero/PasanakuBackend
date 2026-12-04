@@ -15,7 +15,7 @@ import java.util.Set;
  * <p><b>Hueco declarado:</b> {@code docs/CasosDeUso/CU-19} nombra {@code MONTO_ERRONEO},
  * {@code NO_RECONOCIDO} y {@code SERVICIO_NO_PRESTADO}, y un campo {@code observacion}.
  * La DDL de {@code aportes.reembolso} no admite ninguno de los tres ni tiene esa
- * columna. Por precedencia manda la DDL; el desvio esta en {@code planes/informes/carril-3A.md}.
+ * columna. Por precedencia manda la DDL; el desvio esta en {@code docs/planes/informes/carril-3A.md}.
  */
 public final class MotivoDeReembolso {
 

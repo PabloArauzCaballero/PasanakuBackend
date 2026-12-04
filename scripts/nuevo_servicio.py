@@ -443,7 +443,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
  * regla del pasanaku aca, esta mal ubicado — va a aplicacion/.
  *
  * La configuracion se valida al arrancar: si falta una clave, el proceso NO levanta
- * y dice cual (planes/01 §0.7).
+ * y dice cual (docs/planes/01 §0.7).
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan
@@ -465,7 +465,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Las reglas propias de planes/00 §6 aplicadas a las fuentes de este servicio.
+ * Las reglas propias de docs/planes/00 §6 aplicadas a las fuentes de este servicio.
  *
  * <p>La implementacion vive en plataforma/comun-pruebas: ningun servicio puede
  * desactivarlas, y el que agrega la regla numero trece la agrega una sola vez.

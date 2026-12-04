@@ -98,7 +98,7 @@ public class CU30CotizarComision {
             // AP-CU30-01. El CU pide registrar una cotizacion en cero «y no omitirla»,
             // pero `cotizacion_comision.concepto_tarifa_id` es NOT NULL: sin concepto
             // la fila no se puede guardar. Manda la DDL; el hueco esta declarado en
-            // planes/informes/carril-2B.md. Se responde que es gratuita, sin inventar
+            // docs/planes/informes/carril-2B.md. Se responde que es gratuita, sin inventar
             // un concepto para poder escribir la fila.
             var elegido = tarifarios
                     .concepto(dsl, tarifarioId, entrada.hechoGenerador())
