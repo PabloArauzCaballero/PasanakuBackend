@@ -52,6 +52,9 @@ void main() {
     await t.tap(boton);
     await t.pumpAndSettle();
     await t.ensureVisible(find.text(TextosDelAlta.claveNoCoincide));
+    // Que se vean los dos campos y el error, no solo el error.
+    await t.ensureVisible(_campo(TextosDelAlta.claveNueva));
+    await t.pumpAndSettle();
   }
 
   final estados =
