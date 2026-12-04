@@ -82,7 +82,17 @@ class CodigoDeCorreoPorPerfilTest {
     @DisplayName("invalido: con un perfil productivo combinado con local o test el codigo fijo no se activa")
     void perfilesCombinados() {
         for (String perfiles : new String[] {
-            "production,local", "local,production", "prod,local", "staging,local", "test,staging", "local,test,prod"
+            "production,local",
+            "local,production",
+            "prod,local",
+            "staging,local",
+            "test,staging",
+            "local,test,prod",
+            "PRODUCTION,local",
+            "Production,local",
+            "produccion,local",
+            "Prod,test",
+            "local,cualquiera"
         }) {
             runner.withPropertyValues("spring.profiles.active=" + perfiles, FIJO)
                     .run(ctx -> assertThat(ctx.getBean(GeneradorDeCodigoDeCorreo.class))

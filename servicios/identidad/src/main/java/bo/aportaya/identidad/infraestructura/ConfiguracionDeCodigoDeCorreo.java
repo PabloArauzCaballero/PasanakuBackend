@@ -1,12 +1,14 @@
 package bo.aportaya.identidad.infraestructura;
 
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
-import org.springframework.core.env.Profiles;
 
 /**
  * Elige el {@link GeneradorDeCodigoDeCorreo}.
@@ -15,8 +17,8 @@ import org.springframework.core.env.Profiles;
  *
  * <ol>
  *   <li>un perfil de prueba activo ({@code local} o {@code test}; TEST corre con {@code local});
- *   <li><b>ningun</b> perfil productivo activo ({@code production}, {@code prod} o {@code staging}), en
- *       cualquier combinacion: {@code production,local} NO activa el fijo (REV-B, R-B-03);
+ *   <li><b>ningun</b> otro perfil activo (lista blanca, sin distinguir mayusculas): {@code production,local},
+ *       {@code PRODUCTION,local} o {@code produccion,local} NO activan el fijo (REV-B, R-B-03 y R-B-12);
  *   <li>la propiedad {@code aportaya.verificacion-correo.codigo-fijo} con valor (variable
  *       {@code CODIGO_CORREO_FIJO}).
  * </ol>
@@ -31,14 +33,14 @@ class ConfiguracionDeCodigoDeCorreo {
     static final String PROPIEDAD = "aportaya.verificacion-correo.codigo-fijo";
 
     private static final Logger BITACORA = LoggerFactory.getLogger(ConfiguracionDeCodigoDeCorreo.class);
-    private static final Profiles DE_PRUEBA = Profiles.of("local | test");
-    private static final Profiles PRODUCTIVOS = Profiles.of("production | prod | staging");
+    /** Lista BLANCA (R-B-12): solo estos perfiles, en cualquier mayuscula; cualquier otro anula el fijo. */
+    private static final Set<String> DE_PRUEBA = Set.of("local", "test");
 
     @Bean
     GeneradorDeCodigoDeCorreo generadorDeCodigoDeCorreo(
             Environment entorno, @Value("${" + PROPIEDAD + ":}") String codigo) {
         boolean cargado = codigo != null && !codigo.isBlank();
-        boolean permitido = entorno.acceptsProfiles(DE_PRUEBA) && !entorno.acceptsProfiles(PRODUCTIVOS);
+        boolean permitido = soloPerfilesDePrueba(entorno.getActiveProfiles());
         if (!cargado) {
             return new CodigoDeCorreoAleatorio();
         }
@@ -55,5 +57,17 @@ class ConfiguracionDeCodigoDeCorreo {
                         + " (no se registra). Nunca en produccion.",
                 PROPIEDAD);
         return fijo;
+    }
+
+    /**
+     * {@code true} solo si hay al menos un perfil activo y TODOS son {@code local} o {@code test}, sin distinguir
+     * mayusculas: {@code production,local}, {@code PRODUCTION,local}, {@code produccion,local}, {@code prod} o
+     * {@code staging} lo anulan, igual que cualquier perfil desconocido.
+     */
+    static boolean soloPerfilesDePrueba(String[] activos) {
+        return activos.length > 0
+                && Arrays.stream(activos)
+                        .map(p -> p.trim().toLowerCase(Locale.ROOT))
+                        .allMatch(DE_PRUEBA::contains);
     }
 }

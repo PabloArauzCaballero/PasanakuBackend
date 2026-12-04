@@ -15,10 +15,7 @@ class AltaNotifier extends Notifier<EstadoAlta> {
   @override
   EstadoAlta build() {
     ref.watch(generacionDeSesionProvider);
-    final usuario = ref.read(sesionProvider).usuarioIdActual;
-    final resguardo = ref.read(resguardoDeVerificacionProvider); // R-B-01
-    listenSelf((_, estado) => resguardo.recordar(usuario, estado));
-    return resguardo.inicial(usuario);
+    return inicioDelAlta(ref, (oyente) => listenSelf(oyente)); // R-B-01, R-B-10
   }
 
   void actualizarDatos(DatosPersonales datos) {
