@@ -178,3 +178,21 @@ bash docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S3.M6-sta
 ## Al cerrar el turno
 - Quedan en el contenedor efímero: el stack `aportaya-*` (con el Kong del worktree), `pg-jooq`, `dockerd` y los
   worktrees `/tmp/wt-b` y `/tmp/wt-bsola`. Se reclaman con el contenedor.
+
+# EJEC-F9 (Mac, relevo de EJEC-F8 para M3) · 2026-12-04
+
+> **AVANCE de este relevo: 1 / 1 — 100 %** (lo que faltaba de H4.S3.M3: MinIO en vivo).
+
+| ID | Estado | DoD (comando) | Evidencia | Peldaño |
+|---|---|---|---|---|
+| H4.S3.M3 (MinIO en vivo) | HECHO (la parte de MinIO; deriva y conteos de M3 no se tocaron acá) | `mc anonymous get/list/get-json` por bucket + GET anónimo directo a la API S3 + control + mutante | `evidencia/H4.S3.M3-minio-vivo.txt` §EJEC-F9 | VERIFIED contra MinIO real (imagen sustituta) |
+
+- Job `minio_bucket` de `base.yml`, entrypoint literal: `bucket listo`, exit 0. Único bucket `aportaya-archivos`:
+  `anonymous get` → `private`, `anonymous list` → sin reglas, `get-json` → `{}`, prefijo `identidad/` → `private`.
+- Objeto sintético en `s3://identidad/<usuarioId>/anverso-<uuid>.jpg`: GET anónimo **403 AccessDenied**; listado anónimo 403.
+  Control: `mc cat` con credenciales y URL prefirmada → **200**.
+- Mutante `mc anonymous set download` → GET anónimo **200** (`…/* => readonly`); restaurado `set none` → **403**.
+- Desvío: `quay.io/minio/minio` y `quay.io/minio/mc` dan 401 desde la Mac; se usaron `cgr.dev/chainguard/minio`
+  (RELEASE.2026-09-22, con `--user 0:0` por el volumen) y `quay.io/minio/aistor/mc`. Sin stack completo: el objeto lo
+  subió `mc`, no kyc.
+- No se tocó `PLAN.md` ni `REPORTE.md`. Al cerrar: contenedor, volúmenes y red `f9-*` borrados; worktree quitado.
