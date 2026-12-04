@@ -1,0 +1,115 @@
+# Base efimera propia (postgres:16, contenedor revc-pg, 127.0.0.1:55491), candado /tmp/pasanaku-docker.lock
+$ psql -f sql/aplicar.sql
+psql:40_reglas/restricciones.sql:4417: NOTICE:  trigger "tg_distribucion_interes_coherente" for relation "distribucion_interes" does not exist, skipping
+psql:40_reglas/restricciones.sql:4423: NOTICE:  constraint "ck_corrida_trabajo_fin" of relation "corrida_trabajo" does not exist, skipping
+psql:40_reglas/restricciones.sql:4424: NOTICE:  constraint "ck_corrida_trabajo_error" of relation "corrida_trabajo" does not exist, skipping
+exit=0
+$ psql -f sql/60_semillas/sembrar.sql
+exit=0
+$ consultas de verificacion
+SET
+ publicaciones | publicadas | monedas | min | max 
+---------------+------------+---------+-----+-----
+             0 |          0 |       0 |     |    
+(1 row)
+
+ huerfanas 
+-----------
+         0
+(1 row)
+
+ id | count 
+----+-------
+(0 rows)
+
+ vigente_desde | id | precio | moneda 
+---------------+----+--------+--------
+(0 rows)
+
+                  indexname                  
+---------------------------------------------
+ ix_publicacion_comercial_catalogo
+ ix_publicacion_comercial_estado
+ ix_publicacion_comercial_pieza_creativa_id
+ ix_publicacion_comercial_socio_comercial_id
+ pk_publicacion_comercial
+(5 rows)
+
+                    conname                     
+------------------------------------------------
+ ck_publicacion_comercial_entrega_estimada_dias
+ ck_publicacion_comercial_estado
+ ck_publicacion_comercial_moneda
+ ck_publicacion_comercial_precio
+ ck_publicacion_comercial_vigencia
+ fk_publicacion_comercial_pieza_creativa_id
+ fk_publicacion_comercial_socio_comercial_id
+ pk_publicacion_comercial
+(8 rows)
+
+      column_name      |        data_type         | numeric_precision | numeric_scale | is_nullable 
+-----------------------+--------------------------+-------------------+---------------+-------------
+ id                    | uuid                     |                   |               | NO
+ socio_comercial_id    | uuid                     |                   |               | NO
+ pieza_creativa_id     | uuid                     |                   |               | NO
+ precio                | numeric                  |                14 |             2 | NO
+ moneda                | character                |                   |               | NO
+ entrega_estimada_dias | smallint                 |                16 |             0 | NO
+ vigente_desde         | timestamp with time zone |                   |               | NO
+ vigente_hasta         | timestamp with time zone |                   |               | YES
+ estado                | character varying        |                   |               | NO
+ creada_en             | timestamp with time zone |                   |               | NO
+(10 rows)
+
+    grantee     |                       string_agg                        
+----------------+---------------------------------------------------------
+ pasanaku       | DELETE,INSERT,REFERENCES,SELECT,TRIGGER,TRUNCATE,UPDATE
+ rol_auditor    | SELECT
+ svc_publicidad | INSERT,SELECT,UPDATE
+(3 rows)
+
+BEGIN
+ acepta_moneda_fuera_del_contrato 
+----------------------------------
+(0 rows)
+
+INSERT 0 0
+ROLLBACK
+
+# Semilla de dev dos veces (sembrar_dev.sql con app.entorno=dev): xmin_max igual = la segunda corrida no escribio nada
+$ psql -f sql/61_dev/sembrar_dev.sql   # corrida 1
+COMMIT
+exit=0
+filas catalogo: socios=3 piezas=5 publicaciones=5 xmin_max=735
+$ psql -f sql/61_dev/sembrar_dev.sql   # corrida 2
+COMMIT
+exit=0
+filas catalogo: socios=3 piezas=5 publicaciones=5 xmin_max=735
+$ catalogo a la venta (misma consulta que CatalogoDeAliadosRepositorio.A_LA_VENTA)
+                  id                  |             razon_social              | precio  | moneda |         vigente_desde         | vigente_hasta 
+--------------------------------------+---------------------------------------+---------+--------+-------------------------------+---------------
+ c47a0000-0000-4000-8000-0000000000d5 | Aliado de demostración 3 · Hogar      |  460.50 | BOB    | 2026-12-03 02:59:16.079108+00 | 
+ c47a0000-0000-4000-8000-0000000000d4 | Aliado de demostración 2 · Tecnología | 1250.00 | BOB    | 2026-12-03 02:59:16.079108+00 | 
+ c47a0000-0000-4000-8000-0000000000d3 | Aliado de demostración 2 · Tecnología |  320.00 | BOB    | 2026-12-03 02:59:16.079108+00 | 
+ c47a0000-0000-4000-8000-0000000000d2 | Aliado de demostración 1 · Almacén    |   40.00 | BOB    | 2026-12-03 02:59:16.079108+00 | 
+ c47a0000-0000-4000-8000-0000000000d1 | Aliado de demostración 1 · Almacén    |   85.00 | BOB    | 2026-12-03 02:59:16.079108+00 | 
+(5 rows)
+
+BEGIN
+ la_base_acepta_moneda_fuera_del_enum_del_contrato 
+---------------------------------------------------
+ EUR
+(1 row)
+
+INSERT 0 1
+ROLLBACK
+                                                 QUERY PLAN                                                 
+------------------------------------------------------------------------------------------------------------
+ Limit  (cost=9.51..9.51 rows=2 width=24)
+   ->  Sort  (cost=9.51..9.51 rows=2 width=24)
+         Sort Key: vigente_desde DESC, id DESC
+         ->  Bitmap Heap Scan on publicacion_comercial p  (cost=4.16..9.50 rows=2 width=24)
+               Recheck Cond: ((estado)::text = 'PUBLICADA'::text)
+               ->  Bitmap Index Scan on ix_publicacion_comercial_catalogo  (cost=0.00..4.15 rows=2 width=0)
+(6 rows)
+
