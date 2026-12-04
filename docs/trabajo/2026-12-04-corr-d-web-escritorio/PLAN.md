@@ -72,6 +72,7 @@
 | H5.S1.M8 | Bajas R-D-09 a R-D-12 (vigilante, literales, barra de activo, fila de tabla) | — | analyze + tests + capturas | HECHO |
 | H5.S1.M9 | R-D-15 (pasada 2): con diálogo u hoja abiertos el menú no recibe puntero, sale del foco y de la semántica (`emergentes.dart`, observador en cada navegador) | no navega, Tab no sale, el lector no lo ve | `flutter test test/widget/escritorio_modal_test.dart` | HECHO |
 | H5.S1.M10 | R-D-16: en la bandeja queda encendida la entrada de abajo | «Mis grupos» activa sobre la bandeja | idem | HECHO |
+| H5.S1.M11 | R-D-19 (pasada 3): el menú se apaga solo por emergentes vivas y a la vista; se reevalúa tras cada cambio de ruta | 3 tests (URL a otra rama, salir del shell y volver, rama A→B→A) | `flutter test test/widget/escritorio_modal_test.dart` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
