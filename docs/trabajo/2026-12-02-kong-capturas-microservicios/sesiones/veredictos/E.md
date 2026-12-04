@@ -43,3 +43,32 @@
 2. Agregar la clase «raíz por profundidad relativa dentro de una carpeta que se mueve», con las 13 líneas de (c), y
    anotar en AMB-E1 que el supuesto de subcarpeta obliga a reescribirlas.
 3. Recomendado: ampliar el kill-test de H2.S2.M4 para que vea las dos clases, y marcar NB1 en §2.3.
+
+## Ronda 2
+
+> **REVISOR: FAIL.** F1, F2 y NB1 a NB3 quedan incorporados, y `--simular-infra` funciona. Pero el kill-test
+> da un **falso negativo sobre una referencia viva**: deja afuera `despliegue/Dockerfile.esquema:19` (`COPY sql /sql`)
+> por considerarla una «ruta de contenedor». Además no ve 3 de las 6 formas testigo que agregó el revisor.
+
+- Revisado: `f96b72552` (rama `claude/kong-e-mapa`) el 2026-12-03. Lo revisó REV-E2, un revisor independiente.
+- Método: el sandbox no deja correr `python3 <script>` a secas. Se corrió `python3 -I <ruta absoluta>/H2.S2.M4-kill-test.py`.
+  Las búsquedas de F1 y F2 se hicieron con `git grep` propio. Los testigos se agregaron como archivos temporales
+  (`git add -N`) y se restauraron después: `git status --short` vacío. No se usó Gradle ni Docker.
+
+| ID | Veredicto | Comando del revisor | Salida (recortada) | Motivo |
+|---|---|---|---|---|
+| F1 | **PASS** | `python3 -I …/H2.S2.M4-kill-test.py`; `git grep -n -I -E '(context:\|cwd[:=]\|--project-dir\|--directory\|-C\|chdir\(\|working_dir:\|workdir)…(sql\|seeders\|…)' -- . ':!docs/trabajo' ':!evidencia' ':!planes'` | `ENCONTRADO F1 cd sql en ci.yml: …:114, :235, :846, :916, :1031`. La búsqueda de otras formas sin barra da **0 líneas** | Las 5 líneas están en el mapa (§2.3, fila F1) y el kill-test las ve. Hoy no hay otras formas vivas sin barra. |
+| F2 | **PASS** | Kill-test, parte B; `git grep -n -I -E '(dirname\|__file__\|BASH_SOURCE\|\.\.["/ )]\|parent\|rootDir\|projectDir)' -- bd seeders carga tools planes entregables herramientas`; `git grep -E '\.\./(scripts\|servicios\|…)' -- despliegue bd seeders carga tools sql` | Parte B: 13 líneas, todas `OK`. Fuera de `despliegue/` solo aparecen `bd/build.gradle.kts:7` (`rootProject…`, no sube niveles) y `mkdir(parents=True)` (no es una ruta). Las referencias relativas a carpetas hermanas que se quedan dan **0** | Las 13 líneas están en §2.3. Ninguna otra carpeta que se mueve calcula la raíz por profundidad. |
+| Kill-test, testigos | **FAIL** | Se agregaron 7 testigos temporales: `working-directory: seeders` (`pages-landing.yml`), `bd/testigo.sh` con `../../sql` y `$(dirname "$0")/..`, `Path.of("planes")` en un `.java`, y `despliegue/testigo.yml` con `context: ./sql`, `cwd: seeders` y `--project-dir carga` | Parte A pasa de 2653 a **2656** (cd/wd +1, nombre suelto +1, relativa +1). Parte B: `MAL bd/testigo.sh:2`. **No se detectaron** `context: ./sql`, `cwd: seeders`, `--project-dir carga` ni el `$(dirname "$0")/..` de un solo nivel | Se detectaron los 3 testigos que pidió el orquestador. No se detectaron 4 formas. Hoy ninguna de esas 4 existe viva, así que solas no bloquearían. |
+| Kill-test, exclusión de contenedor | **FAIL** | Salida del kill-test: `contenedor (no se reescriben): … despliegue/Dockerfile.esquema:19 …`; `sed -n 19p despliegue/Dockerfile.esquema` | `COPY sql /sql` | **Falso negativo sobre una referencia viva.** El origen `sql` de ese `COPY` es una ruta del contexto de build, o sea del repo, no del contenedor. `CONTENEDOR` (`COPY \S+ /sql\b`) quita la línea entera. Si H2.S2 no la reescribe, el kill-test igual da exit 0 y la imagen del esquema (el job que corre antes del despliegue) no se construye. El mapa sí la lista (§2.3), pero el guard no la protege. |
+| `--simular-infra` | **PASS** | `python3 -I …/H2.S2.M4-kill-test.py --simular-infra` | `Parte B (F2) simulando infra/: 13 lineas suben niveles, 13 NO llegan a la raiz` y `RESULTADO: parteA=2653 parteB_mal=13 testigos_ciegos=0` | Marca las 13 como rotas si se mueven sin reescribir. Funciona como debe. |
+| NB1 a NB3 | **PASS** | `grep -nE 'NB1\|NB2\|NB3' inventario/mapa-carpetas.md` | Líneas 196 a 198: NB1 con los 4 tests (y `:29` `Path.of`) marcados como **Rotura**, NB2 `ci.yml:433` y NB3 `verificar_seguridad.py:88` | Están incorporados. `Path.of(` se sumó a «nombre suelto». |
+| Alcance | **PASS** | `git diff --name-only origin/dev...HEAD \| grep -v '^docs/trabajo/2026-12-02-kong-capturas-microservicios/'`; grep de PII y secretos sobre `git diff 60323a3c6 HEAD` | 0 archivos fuera de alcance; 0 coincidencias | Solo hay docs del trabajo. No hay código, lockfiles ni movimientos. |
+
+### Qué hace falta para PASS
+
+1. **Bloquea.** Que `CONTENEDOR` no excluya el **origen** de un `COPY`/`ADD`. Lo que va después del `COPY` y
+   antes del destino es una ruta del repo. Por ejemplo, excluir solo el destino (`\s/sql\b$`) y volver a evaluar el resto de la línea.
+   Agregar `COPY sql /sql` de `Dockerfile.esquema:19` como caso testigo.
+2. **No bloquea, pero se recomienda.** Ampliar el patrón F1 con `context:\s*\./?`, `cwd:`, `--project-dir` y `--directory`, y la parte B
+   con el ascenso de un solo nivel (`dirname …/..`, `.parent` simple con `__file__`) para los archivos con profundidad 1 (`bd/`, `carga/`, `tools/`).
