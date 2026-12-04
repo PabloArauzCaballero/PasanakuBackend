@@ -16,9 +16,8 @@ import 'cargar_fuentes_de_aplicacion.dart';
 /// Linux, `pasanaku-flutter-linux:3.44.8`) y las guías de accesibilidad (contraste, área
 /// táctil, etiqueta) en carga, vacío, pendiente, en espera, lista y error, en los dos temas.
 /// Contra el DOBLE declarado del cobro (regla 65); datos SINTÉTICOS.
-const _evidencia =
-    '../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/'
-    'evidencia/mi-cuenta-visual/';
+// REV-A R-A-14: en la carpeta versionada de goldens de la app (evidencia/**/*.png se ignora).
+const _goldens = 'imagenes/corr_a_mi_cuenta_de_cobro/';
 final _ahora = DateTime.utc(2026, 12, 1, 15);
 
 /// La carga: una lectura que no termina mientras se mide.
@@ -79,7 +78,7 @@ void main() {
         await expectLater(
           find.byType(PantallaMiCuentaDeCobro),
           matchesGoldenFile(
-            '${_evidencia}en-espera-${_tema(brillo)}-$ancho.png',
+            '${_goldens}en-espera-${_tema(brillo)}-$ancho.png',
           ),
         );
       });
@@ -95,7 +94,7 @@ void main() {
       expect(find.text('Guardar cuenta'), findsOneWidget);
       await expectLater(
         find.byType(PantallaMiCuentaDeCobro),
-        matchesGoldenFile('${_evidencia}sin-cuenta-${_tema(brillo)}-412.png'),
+        matchesGoldenFile('${_goldens}sin-cuenta-${_tema(brillo)}-412.png'),
       );
     });
 
