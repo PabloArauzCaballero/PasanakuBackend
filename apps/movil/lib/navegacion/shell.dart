@@ -13,7 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// La tab bar de la app: Inicio · Grupos · [QR] · Movimientos · Perfil (ADR-053, A6).
+/// La tab bar de la app: Inicio · Grupos · [QR] · Tienda · Perfil (ADR-053, A6; «Tienda» en el
+/// lugar de «Movimientos» desde CORR-C, REV-C R-C-09).
 ///
 /// **El shell no dibuja cabecera.** Antes ponía una barra con «AportaYa» y la campana,
 /// y encima cada pantalla ponía su propio título: dos cabeceras apiladas para una sola
@@ -21,12 +22,10 @@ import 'package:go_router/go_router.dart';
 /// cada pantalla trae la suya —saludo y título en las de nivel superior, volver y
 /// título en las interiores— y la campana viaja con ella ([AccionDeAvisos]).
 ///
-/// **Supuesto declarado:** `Inicio` y `Movimientos` son las dos entradas de la maqueta
-/// hacia el dominio `billetera` (`/billetera/inicio` y `/billetera/extracto`).
-/// `StatefulShellRoute.indexedStack` da una pila propia por **rama**, y las dos
-/// comparten rama porque son el mismo dominio (mismo `rutas.dart`, que este shell no
-/// edita): tocar `Movimientos` navega dentro de la rama de `billetera` en vez de
-/// cambiar de rama.
+/// **Supuesto declarado:** `Inicio` es la entrada de la barra al dominio `billetera`; el
+/// extracto (`/billetera/extracto`) vive en la misma rama y se llega desde Inicio
+/// («Movimientos · Todos»). Hasta CORR-C también tenía su pestaña; la cedió a «Tienda»
+/// (REV-C R-C-09, decisión a confirmar con Pablo).
 class ShellPrincipal extends ConsumerWidget {
   const ShellPrincipal({super.key, required this.navigationShell});
 
@@ -46,11 +45,14 @@ class ShellPrincipal extends ConsumerWidget {
       rama: 1,
       ruta: '/pasanaku/mi-estado',
     ),
+    // CORR-C (D1-b, REV-C R-C-09): la Tienda toma el lugar de «Movimientos». Con cinco destinos el
+    // QR no queda en el medio sin bajar algún destino de 48 px a 320 de ancho (3×48 + QR + 3×48 no
+    // entra en 296 px). El extracto sigue a un toque desde Inicio («Movimientos · Todos»).
     (
-      texto: 'Movimientos',
-      icono: IconosDeMarca.movimientos,
-      rama: 0,
-      ruta: '/billetera/extracto',
+      texto: 'Tienda',
+      icono: IconosDeMarca.tienda,
+      rama: 4,
+      ruta: '/alianzas/tienda',
     ),
     (
       texto: 'Perfil',
@@ -114,7 +116,7 @@ class ShellPrincipal extends ConsumerWidget {
             unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
             refrescarAlCambiarDePestana(ref);
             // Siempre a la ruta del destino (H6.S4.M8): con `goBranch(rama, initialLocation)`
-            // «Movimientos» desde otra rama caía en la casa de la rama, que es Inicio.
+            // un destino desde otra rama caía en la casa de la rama, no en su pantalla.
             context.go(d.ruta);
           },
         ),
@@ -122,12 +124,14 @@ class ShellPrincipal extends ConsumerWidget {
     );
   }
 
-  /// Dos destinos visibles (`Inicio`, `Movimientos`) apuntan a la misma rama: se
-  /// marca el que coincide con la ubicación actual, no siempre el primero.
+  /// Qué destino se enciende según la rama: la tienda es la rama 4, el perfil cuelga Ayuda (3), y
+  /// toda la billetera —incluido el extracto— enciende Inicio.
   int _indiceVisibleDesde(int rama, String ubicacion) => switch (rama) {
     1 => 1,
+    4 => 2,
     // Ayuda (rama 3) cuelga del perfil desde que dejó la barra.
     2 || 3 => 3,
-    _ => ubicacion.startsWith('/billetera/extracto') ? 2 : 0,
+    // El extracto vive en la rama de la billetera: se llega desde Inicio, y Inicio queda encendido.
+    _ => 0,
   };
 }
