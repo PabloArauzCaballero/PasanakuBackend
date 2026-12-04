@@ -63,11 +63,16 @@ public class VerificacionDeCuentaDePrueba {
         var doble = verificador.orElseThrow(() -> new IllegalStateException("Sin verificador de prueba."));
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
-            var cuenta = cuentas.ver(dsl, cuentaId)
+            var leida = cuentas.ver(dsl, cuentaId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(18, 4), "Esa cuenta no existe."));
-            if (!cuenta.usuarioId().equals(ctx.usuarioId())) {
+            if (!leida.usuarioId().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(18, 1), "Esa cuenta no es de quien la esta validando.");
             }
+            // REV-A R-A-10: dos validaciones a la vez del mismo titular (de cuentas distintas) se serializan sobre sus
+            // cuentas; si no, las dos bajan y suben la principal y la segunda choca con uq_cuenta_benef_principal
+            // (500).
+            cuentas.bloquearDelTitular(dsl, ctx.usuarioId());
+            var cuenta = cuentas.ver(dsl, cuentaId).orElseThrow();
             if (!"PENDIENTE".equals(cuenta.estadoVerificacion())) {
                 return new Salida(
                         cuenta.id(), cuenta.enmascarado(), cuenta.estadoVerificacion(), cuenta.bloqueadaHasta(), false);

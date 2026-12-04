@@ -171,6 +171,16 @@ public class CuentaDestinoRepositorio {
                 .execute();
     }
 
+    /** REV-A R-A-10 · bloquea las cuentas del titular, en orden estable, hasta el fin de la transaccion. */
+    public void bloquearDelTitular(DSLContext dsl, UUID usuarioId) {
+        dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
+                .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
+                .orderBy(DSL.field("id"))
+                .forUpdate()
+                .fetch();
+    }
+
     /** Baja la principal anterior. Una sola por usuario (uq_cuenta_benef_principal). */
     public void quitarPrincipal(DSLContext dsl, UUID usuarioId) {
         dsl.update(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))

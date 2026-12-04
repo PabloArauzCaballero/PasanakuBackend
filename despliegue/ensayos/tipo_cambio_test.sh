@@ -26,6 +26,8 @@
 #   1. Perfil: el contenedor nucleo-financiero debe correr con el perfil `local` (el de TEST), nunca uno de produccion.
 #   2. Marca de entorno de la base: si `app.entorno` esta definida, no puede ser de produccion.
 #
+# bash 3.2 (macOS) con UTF-8: toda variable pegada a un caracter no ASCII («») va con llaves (REV-A R-A-07).
+#
 # VARIABLES (opcionales): PG_CONTENEDOR=aportaya-postgres  PG_ENV=/opt/aportaya/postgres/.env  PG_BASE=pasanaku
 #   NUCLEO_CONTENEDOR=<nombre>  OMITIR_GUARDA_DE_PERFIL=1 (SOLO para un ensayo local con un Postgres desechable)
 #   PSQL_LOCAL="psql -h 127.0.0.1 -p 55433 -U pasanaku" (SOLO ensayo local: usa ese psql en vez de docker exec)
@@ -52,7 +54,7 @@ main() {
       [ -r "$ENV_PG" ] || return 0
       grep -E "^[[:space:]]*(export[[:space:]]+)?$1=" "$ENV_PG" | head -1 | sed -E "s/^[^=]*=//; s/^[\"']//; s/[\"']\$//"
     }
-    docker inspect -f '{{.State.Running}}' "$PG" 2>/dev/null </dev/null | grep -q true || { echo "ERROR: no encuentro el contenedor de Postgres «$PG» en marcha" >&2; return 3; }
+    docker inspect -f '{{.State.Running}}' "$PG" 2>/dev/null </dev/null | grep -q true || { echo "ERROR: no encuentro el contenedor de Postgres «${PG}» en marcha" >&2; return 3; }
     local pgu pgp
     pgu="$(valor_env POSTGRES_USER)"; [ -n "$pgu" ] || pgu="$(valor_env BD_USUARIO_ADMIN)"
     [ -n "$pgu" ] || pgu="$(docker exec "$PG" printenv POSTGRES_USER 2>/dev/null </dev/null)"
@@ -60,7 +62,7 @@ main() {
     [ -n "$pgu" ] || { echo "ERROR: no pude determinar el usuario administrador de la base" >&2; return 3; }
     psql_pg() { PGPASSWORD="$pgp" docker exec -i -e PGPASSWORD "$PG" psql -X -q -v ON_ERROR_STOP=1 -U "$pgu" -d "$BASE" "$@"; }
   fi
-  psql_pg -tA -c 'SELECT 1' </dev/null >/dev/null 2>&1 || { echo "ERROR: no pude conectarme a la base «$BASE»" >&2; return 3; }
+  psql_pg -tA -c 'SELECT 1' </dev/null >/dev/null 2>&1 || { echo "ERROR: no pude conectarme a la base «${BASE}»" >&2; return 3; }
 
 # >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde seeders/dev/20-tipo-cambio-test.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
@@ -69,13 +71,13 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 -- Tipo de cambio BOB -> USD SINTETICO para DEV y TEST: sin una fila, toda acreditacion de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo) falla al confirmar con R-UIF-04 y la app solo ve un error.
 -- GENERADO desde seeders/dev/20-tipo-cambio-test.json — no editar a mano.
 
--- SINTETICO · apto_produccion=false. Una sola fila con id estable: la segunda corrida no inserta nada.
+-- SINTETICO · apto_produccion=false. Una sola fila con id estable; el conflicto es la clave natural (uq_tipo_cambio_moneda_destino_fecha_moneda_origen, REV-A R-A-08): si ya hay una cotizacion BOB->USD de esa fecha, no se inserta nada y la siembra no aborta.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en) VALUES
       ('7c3e0f2a-5d1b-4b8e-9a64-20261204c0a1', 'BOB', 'USD', '2026-01-01', 0.143678, 'MANUAL', '2026-12-04T00:00:00Z')
-    ON CONFLICT (id) DO NOTHING;
+    ON CONFLICT (moneda_destino, fecha, moneda_origen) DO NOTHING;
   END IF;
 END $siembra$;
 SQL_SEMILLA_TIPO_CAMBIO
@@ -117,7 +119,7 @@ SQL
     fi
     perfil="$(docker exec "$c" printenv SPRING_PROFILES_ACTIVE 2>/dev/null </dev/null)"
     case ",$perfil," in
-      *,prod,*|*,production,*|*,produccion,*) echo "ERROR: nucleo-financiero corre con el perfil «$perfil», de produccion: aca no se siembra un tipo de cambio sintetico" >&2; return 5 ;;
+      *,prod,*|*,production,*|*,produccion,*) echo "ERROR: nucleo-financiero corre con el perfil «${perfil}», de produccion: aca no se siembra un tipo de cambio sintetico" >&2; return 5 ;;
     esac
     case ",$perfil," in
       *,local,*) ;;
@@ -127,7 +129,7 @@ SQL
   # Guarda 2: la marca de entorno de la base.
   local marca; marca="$(psql_pg -tA -c "SELECT coalesce(current_setting('app.entorno', true), '')" </dev/null 2>/dev/null)"
   case "$marca" in
-    prod|production|produccion) echo "ERROR: la base esta marcada app.entorno=«$marca»: aca no se siembra" >&2; return 5 ;;
+    prod|production|produccion) echo "ERROR: la base esta marcada app.entorno=«${marca}»: aca no se siembra" >&2; return 5 ;;
   esac
 
   local antes; antes="$(estado)"; echo "[tc] antes:   $antes"
