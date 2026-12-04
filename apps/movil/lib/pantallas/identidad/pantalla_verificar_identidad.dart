@@ -52,8 +52,10 @@ class _PantallaVerificarIdentidadState
 
   @override
   void dispose() {
-    // Si se va sin enviar, las fotos sacadas no quedan en el teléfono.
-    if (!_capturasTransferidas) unawaited(_alta.abandonar());
+    // Si se va sin enviar, las fotos sacadas no quedan en el teléfono. Salvo que
+    // se haya caído la sesión (R-B-01): ahí se guardan para retomar al volver.
+    final sesionCaida = !ref.read(sesionProvider).activa;
+    if (!_capturasTransferidas && !sesionCaida) unawaited(_alta.abandonar());
     super.dispose();
   }
 
