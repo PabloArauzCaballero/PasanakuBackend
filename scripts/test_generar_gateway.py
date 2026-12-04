@@ -47,6 +47,34 @@ def _camino(route, url):
     return None
 
 
+def _desplazar_32(valor, bits):
+    """`bit.lshift(valor, bits)` de LuaJIT sobre un NUMERO: aritmetica de 32 bits (cuenta mod 32, resultado con signo)
+    que despues `bit.bor` extiende con signo a 64 bits al combinarlo con un uint64."""
+    x = (int(valor) << (bits & 31)) & 0xFFFFFFFF
+    return (x - (1 << 32) if x & 0x80000000 else x) & 0xFFFFFFFFFFFFFFFF
+
+
+def _prioridad_kong(route):
+    """`get_priority` de Kong 3.9.1 para una route http del router `traditional_compatible` (el default):
+    https://github.com/Kong/kong/blob/3.9.1/kong/router/transform.lua (igual byte a byte al de la imagen). Lo fija
+    test_la_prioridad_modelada_es_la_de_kong_3_9_1 con valores sacados de la imagen. Como Kong, no admite regex y
+    planos (o planos de distinto largo) en la misma route: el router los parte antes; el generador no los mezcla."""
+    vacio = lambda v: not v  # noqa: E731  (None, [] o {}: is_empty_field)
+    peso = sum(not vacio(route.get(k)) for k in ("sources", "destinations", "methods", "hosts"))
+    cabeceras = len(route.get("headers") or {})
+    peso += (cabeceras > 0) + (not vacio(route.get("snis"))) + (not vacio(route.get("paths")))
+    hosts = route.get("hosts")
+    solo_host_plano = isinstance(hosts, list) and not any("*" in h for h in hosts)
+    caminos = route.get("paths") or []
+    regex = bool(caminos) and caminos[0].startswith("~")
+    if any(c.startswith("~") != regex or (not regex and len(c) != len(caminos[0])) for c in caminos):
+        raise ValueError(f"route con paths de distinto grupo: {route.get('name')}")
+    largo = 0 if regex or not caminos else len(caminos[0])
+    return (_desplazar_32(peso, 61) | (1 << 60 if solo_host_plano else 0) | (1 << 51 if regex else 0)
+            | _desplazar_32(min(cabeceras, 255), 52) | _desplazar_32(route.get("regex_priority", 0) if regex else 0, 19)
+            | (largo & 0x7FFFF))
+
+
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 # H3.S2.M6, ronda 8 (REV-B7 punto 2): el inventario recorre TODO el repositorio (`git ls-files` con los no
 # rastreados que git no ignora), no una lista de carpetas: un `Makefile` o un `compose.*.yaml` en la raiz entraban por
@@ -537,16 +565,81 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(gg.SALIDA_HUMO.read_text(encoding="utf-8"), gg.emitir_humo())
 
     # --- H3.S2.M6: la pasarela simulada solo fuera de produccion ---------------------------------
-    def _ganadora(self, config, url):
-        """La route que Kong elige para `url`: entre las que matchean, la de mayor regex_priority."""
+    def _ganadora(self, config, url, metodo=None):
+        """La route que Kong 3.9.1 elige para `url`: entre las que matchean (path y, si la route tiene `methods`, el
+        metodo), la de mayor prioridad REAL del router (_prioridad_kong, no `regex_priority` crudo: H3.S2.M7 ronda 3,
+        punto 4 de EJEC-B11). Sin `metodo`, la ganadora tiene que ser la MISMA para todos los metodos de CORS: una route
+        con `methods` le gana a la que no los tiene aunque su regex_priority sea menor."""
+        if metodo is None:
+            ganadoras = {m: self._ganadora(config, url, m) for m in gg.CORS_METODOS}
+            nombres = {m: r["name"] for m, (_, r) in ganadoras.items()}
+            self.assertEqual(len(set(nombres.values())), 1, (url, nombres))
+            return next(iter(ganadoras.values()))
         candidatas = [(s["name"], r) for s in config["services"] for r in s["routes"]]
-        candidatas += [(None, r) for r in config["routes"]]
-        matchean = [(svc, r) for svc, r in candidatas if _camino(r, url) is not None]
-        self.assertTrue(matchean, url)
-        mejor = max(r["regex_priority"] for _, r in matchean)
-        ganadoras = [(svc, r) for svc, r in matchean if r["regex_priority"] == mejor]
-        self.assertEqual(len(ganadoras), 1, (url, [r["name"] for _, r in ganadoras]))
+        candidatas += [(r.get("service"), r) for r in config["routes"]]
+        matchean = [(svc, r) for svc, r in candidatas
+                    if _camino(r, url) is not None and (not r.get("methods") or metodo in r["methods"])]
+        self.assertTrue(matchean, (url, metodo))
+        mejor = max(_prioridad_kong(r) for _, r in matchean)
+        ganadoras = [(svc, r) for svc, r in matchean if _prioridad_kong(r) == mejor]
+        self.assertEqual(len(ganadoras), 1, (url, metodo, [r["name"] for _, r in ganadoras]))
         return ganadoras[0]
+
+    def test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador(self):
+        # H3.S2.M7, ronda 3: en produccion inyectar.lua solo admite el request-transformer global con ESTA uri y el
+        # pre-function global con ESTE codigo (por huella). Si el generador cambia alguno, la imagen de produccion no
+        # arranca: este test lo avisa antes, sin Docker.
+        import hashlib
+        guardia = (RAIZ / "despliegue/kong/inyectar.lua").read_text(encoding="utf-8")
+        uri = re.search(r'^local URI_GLOBAL = "([^"]*)"$', guardia, re.M).group(1)
+        huella = re.search(r'^local HUELLA_PRE_FUNCTION = "([0-9a-f]{32})"', guardia, re.M).group(1)
+        globales = {p["name"]: p for p in self.desplegado["plugins"]}
+        self.assertEqual(globales["request-transformer"], {"name": "request-transformer", "config": {"replace": {"uri": uri}}})
+        self.assertEqual(globales["pre-function"], {"name": "pre-function", "config": {"access": [gg.VALIDAR_X_REQUEST_ID]}})
+        self.assertEqual(hashlib.md5(gg.VALIDAR_X_REQUEST_ID.encode("utf-8")).hexdigest(), huella)
+        # Toda route que reenvia: strip_path false, sin path_handling, y paths ~/api/v1(?<camino>...)$.
+        for s in self.desplegado["services"]:
+            self.assertFalse({"path", "url"} & set(s), s["name"])
+            for r in s["routes"]:
+                self.assertIs(r["strip_path"], False, r["name"])
+                self.assertNotIn("path_handling", r, r["name"])
+                for p in r["paths"]:
+                    self.assertTrue(p.startswith("~" + gg.PREFIJO_PUBLICO + "(?<camino>") and p.endswith(")$"), (r["name"], p))
+
+    def test_la_prioridad_modelada_es_la_de_kong_3_9_1(self):
+        # Valores de `require("kong.router.transform").get_priority(route)` en la imagen kong:3.9.1 (evidencia
+        # H3.S2.M7.txt §R3.4). Fijan el modelo: el peso de match (methods, hosts, headers...) va por encima de
+        # regex_priority; regex_priority se corre 19 bits en 32 (4096 -> casi la maxima, 8192 -> 0, -1 -> la maxima);
+        # las partes se combinan con OR (headers_count << 20 se pisa con regex_priority << 19).
+        referencia = [
+            ({"paths": ["~/x"], "regex_priority": 400}, 2251800560271360),
+            ({"paths": ["~/x"], "regex_priority": 410}, 2251800565514240),
+            ({"paths": ["~/x"], "regex_priority": 100, "methods": ["POST"]}, 2251800939855872),
+            ({"paths": ["~/x"], "regex_priority": 300, "methods": ["GET"]}, 2251801044713472),
+            ({"paths": ["~/x"], "regex_priority": 0}, 2251800350556160),
+            ({"paths": ["~/x"], "regex_priority": 4095}, 2251801960644608),
+            ({"paths": ["~/x"], "regex_priority": 4096}, 18446744072098938880),
+            ({"paths": ["~/x"], "regex_priority": 8192}, 2251800350556160),
+            ({"paths": ["~/x"], "regex_priority": -1}, 18446744073709027328),
+            ({"paths": ["/api/v1/qr"], "regex_priority": 999}, 536870922),
+            ({"paths": ["~/x"], "hosts": ["a.b"], "regex_priority": 0}, 1155173305494274048),
+            ({"paths": ["~/x"], "hosts": ["*.b"], "regex_priority": 0}, 2251800887427072),
+            ({"paths": ["~/x"], "headers": {"x": ["1"], "y": ["2"]}, "regex_priority": 5}, 2251800890048512),
+            ({"paths": ["~/x"], "headers": {"x": ["1"]}, "regex_priority": 0}, 2251800888475648),
+            ({"methods": ["GET"]}, 536870912),
+        ]
+        for route, esperado in referencia:
+            self.assertEqual(_prioridad_kong(route), esperado, route)
+        # Y _ganadora la usa: una route con methods y regex_priority 0 le gana a la terminadora del borde (400), que es
+        # justo lo que el modelo crudo de regex_priority decia al reves (Y4 de la ronda 2).
+        config = {"services": [{"name": "aportes", "routes": [
+                      {"name": "y4", "paths": ["~/api/v1(?<camino>/qr/s[i]mulador/.*)$"], "methods": ["POST"], "regex_priority": 0}]}],
+                  "routes": [r for r in self.desplegado["routes"] if r["name"] == "gateway--simulador-fuera-de-produccion"]}
+        url = gg.PREFIJO_PUBLICO + "/qr/simulador/pagos/U"
+        self.assertEqual(self._ganadora(config, url, "POST")[1]["name"], "y4")
+        self.assertEqual(self._ganadora(config, url, "GET")[1]["name"], "gateway--simulador-fuera-de-produccion")
+        with self.assertRaises(AssertionError):  # sin metodo: la ganadora depende del metodo
+            self._ganadora(config, url)
 
     def _urls_del_simulador(self):
         caminos = gg.caminos_del_simulador()
