@@ -17,7 +17,7 @@ import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
 /// Estado del aporte y restricción vigente, **solo con hechos guardados**. Ni
 /// `EstadoDelParticipante` ni `RestriccionVigente` traen días de mora ni fecha
-/// límite por persona (huecos declarados: `planes/informes/carril-M3.md`); esta
+/// límite por persona (huecos declarados: `docs/planes/informes/carril-M3.md`); esta
 /// pantalla nunca inventa un número de días — muestra `alDia`, `deudaVigente` y
 /// lo que la levanta (`porMoneda`) tal como el backend los guarda. Cumple el gate propio de F5:
 /// la mora se comunica en hechos, nunca en probabilidad.

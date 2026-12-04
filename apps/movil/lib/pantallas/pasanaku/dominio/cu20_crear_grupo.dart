@@ -115,7 +115,7 @@ final crearGrupoProvider =
 /// `aprobarPostulacion`), no algo que se pueda pedir de antemano sin disparar un
 /// efecto. Por eso esta pantalla muestra estado y límites vigentes, y NO el listado
 /// ítem por ítem que pide la maqueta; se pide a `organizador` un endpoint de solo
-/// lectura que devuelva los 14 ítems (`planes/informes/carril-M3.md`).
+/// lectura que devuelva los 14 ítems (`docs/planes/informes/carril-M3.md`).
 final habilitacionOrganizadorProvider = FutureProvider.autoDispose
     .family<org.Habilitacion, String>((ref, organizadorId) async {
       ref.watch(generacionDeSesionProvider);

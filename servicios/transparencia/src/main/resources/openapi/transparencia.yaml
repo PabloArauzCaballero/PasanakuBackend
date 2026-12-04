@@ -64,7 +64,7 @@
 #   AP-CU97-05  CIERRE_SIN_DESENLACE · cerrar sin resultado no deja calibrar nada
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
-# planes/informes/carril-3B.md:
+# docs/planes/informes/carril-3B.md:
 #   · CU-72 nombra `hashContenido`; la tabla guarda `raiz_merkle` (arbol de Merkle
 #     sobre los hechos sellados) y es lo que devuelve este contrato.
 #   · CU-72 declara `hashAnterior` nulable; la columna es NOT NULL y el genesis va con

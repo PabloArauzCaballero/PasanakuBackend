@@ -10,7 +10,7 @@ const String versionDeContratoCompilada = '1';
 
 /// Al iniciar, pregunta al gateway (`GET /version`) si el contrato compilado sigue
 /// siendo compatible. Si no, la persona ve un aviso para actualizar en vez de
-/// errores `4xx` sueltos en cada pantalla — regla del shell (`planes/12` §alcance).
+/// errores `4xx` sueltos en cada pantalla — regla del shell (`docs/planes/12` §alcance).
 enum EstadoContrato { compatible, desactualizado, sinVerificar }
 
 final verificacionContratoProvider = FutureProvider<EstadoContrato>((

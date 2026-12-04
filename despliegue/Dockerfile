@@ -32,7 +32,7 @@ RUN apt-get update \
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY gradle gradle
 COPY buildSrc buildSrc
-COPY bd bd
+COPY infra/bd infra/bd
 
 # El catalogo de errores se GENERA desde `sql/` en cada build: es lo que impide que
 # el mensaje de una restriccion y su codigo AP-CU se separen. Por eso `sql/` y

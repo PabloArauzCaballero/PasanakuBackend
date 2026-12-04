@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test'
  * F12.1 `web-verificacion.e2e.ts` — CU-61, `/publico/sorteos/:id`
  * (`apps/web/src/app/verificadores/verificador-de-sorteo.ts`). Corre contra
  * Prism (`yarn dev:mock`, puerto 4010) porque no hay backend real desplegado en este
- * sandbox — ver `planes/informes/carril-F12.md`. El id es un UUID cualquiera: Prism
+ * sandbox — ver `docs/planes/informes/carril-F12.md`. El id es un UUID cualquiera: Prism
  * devuelve el mismo ejemplo declarado en
  * `packages/simulado/ejemplos/transparencia/verificarSorteo.json` sin importar el
  * parámetro.
@@ -14,7 +14,7 @@ import { expect, test } from '@playwright/test'
  * NO recomputa nada todavía — el propio comentario del archivo dice
  * "`serializarCanonico` y `hashDeBloque` aún no tienen una implementación de
  * referencia publicada por el backend". El recorrido `/publico/grupos/:codigo` de
- * `planes/15` §F12.1 ("web-verificacion.e2e.ts … recomputando en el cliente") no se
+ * `docs/planes/15` §F12.1 ("web-verificacion.e2e.ts … recomputando en el cliente") no se
  * puede probar de verdad para la cadena hasta que ese carril (transparencia/backend)
  * publique la referencia.
  *

@@ -9742,7 +9742,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Qué es.** Lo que un socio comercial ACTIVO ofrece en la tienda de la app, con precio en bolivianos.
 
-**Por qué existe.** `pieza_creativa` describe qué se muestra, no qué se vende ni a cuánto. Ponerle precio a la pieza mezclaría la moderación de un anuncio con una oferta comercial que tiene su propio ciclo (se pausa, vence o se retira sin volver a moderar). Es la primera tabla de `CommercialPublication` (M16, `planes/21 …` §1.1), apoyada en M14 como pide ese plan.
+**Por qué existe.** `pieza_creativa` describe qué se muestra, no qué se vende ni a cuánto. Ponerle precio a la pieza mezclaría la moderación de un anuncio con una oferta comercial que tiene su propio ciclo (se pausa, vence o se retira sin volver a moderar). Es la primera tabla de `CommercialPublication` (M16, `docs/planes/21 …` §1.1), apoyada en M14 como pide ese plan.
 
 **Casos de uso que la nombran.** CU-138 Consultar el catálogo de aliados
 

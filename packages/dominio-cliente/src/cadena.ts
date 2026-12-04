@@ -2,7 +2,7 @@ import { sha256Hex } from './sha256'
 
 /**
  * `serializarCanonico` y `hashDeBloque` — los átomos que CU-72 y CU-73 exigen
- * compartidos entre sellar y verificar (planes/14 F9.3).
+ * compartidos entre sellar y verificar (docs/planes/14 F9.3).
  *
  * **Supuesto declarado (regla cero):** al momento de escribir esto no existe en
  * `servicios/transparencia` una clase Java `serializarCanonico`/`hashDeBloque`

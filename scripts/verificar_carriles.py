@@ -36,9 +36,9 @@ if hasattr(sys.stdout, "reconfigure"):
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SKILLS = RAIZ / ".claude" / "skills"
-P17 = RAIZ / "planes" / "17 Plan de acción secuencial · coordinación de cinco máquinas.md"
-P18 = RAIZ / "planes" / "18 Fichas de carril · las 38 unidades de trabajo.md"
-P19 = RAIZ / "planes" / "19 Contrato de carril · conflicto cero, skills y calidad verificada.md"
+P17 = RAIZ / "docs/planes" / "17 Plan de acción secuencial · coordinación de cinco máquinas.md"
+P18 = RAIZ / "docs/planes" / "18 Fichas de carril · las 38 unidades de trabajo.md"
+P19 = RAIZ / "docs/planes" / "19 Contrato de carril · conflicto cero, skills y calidad verificada.md"
 SERVICIOS = RAIZ / "servicios"
 
 TOLERANCIA = 0.35   # ±35 % sobre la media antes de considerarlo desbalance
@@ -52,13 +52,13 @@ DUENO_DE_SERVICIO = {
     "4A": "entregas", "4B": "garantia", "5A": "erp", "5B": "publicidad",
 }
 
-# Servicios que existen en el repo y todavia no tienen ficha de carril en planes/18.
+# Servicios que existen en el repo y todavia no tienen ficha de carril en docs/planes/18.
 # No es un carril: es una deuda declarada, con su dueno del codigo y su motivo, que el
 # verificador imprime como AVISO en cada corrida. Asignarlos a un carril ajeno seria decidir
 # por el equipo (que puesto y que tramo los lleva); crear la ficha es de quien planifica.
 # Sale de aca cuando el servicio tenga su ficha y entre en DUENO_DE_SERVICIO.
 SERVICIO_SIN_FICHA = {
-    "inversiones": "M18 Inversion no tiene ficha en planes/18 ni en planes/21; "
+    "inversiones": "M18 Inversion no tiene ficha en docs/planes/18 ni en docs/planes/21; "
                    "dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)",
     "kyc": "sale de identidad (carril 1A) por H4.S3 de docs/trabajo/2026-12-02-kong-capturas-microservicios; "
            "no tiene ficha en planes/18; dueno del codigo: el de identidad, @PabloArauzCaballero",
@@ -66,7 +66,7 @@ SERVICIO_SIN_FICHA = {
 
 
 def indice_de_fichas():
-    """Los carriles del índice de planes/18: id → (puesto, {tramos}, peso)."""
+    """Los carriles del índice de docs/planes/18: id → (puesto, {tramos}, peso)."""
     t = P18.read_text(encoding="utf-8")
     idx = t[t.index("## Índice"):t.index("★ carriles nuevos")]
     fichas = {}
@@ -78,7 +78,7 @@ def indice_de_fichas():
 
 
 def asignacion_en_coordinacion():
-    """Lo que dicen las tablas por tramo de planes/17: id → {(puesto, tramo)}.
+    """Lo que dicen las tablas por tramo de docs/planes/17: id → {(puesto, tramo)}.
 
     Lee TODO lo que sigue al puesto en la fila, porque las tablas tienen dos
     formatos —con columna de carril y sin ella— y el carril aparece en
@@ -100,7 +100,7 @@ def asignacion_en_coordinacion():
 
 
 def pares_en_serie():
-    """Los `X → Y` que planes/17 declara: dos carriles seguidos en un mismo puesto."""
+    """Los `X → Y` que docs/planes/17 declara: dos carriles seguidos en un mismo puesto."""
     serie = set()
     for a, b in re.findall(r"`?\*?\*?([A-Z0-9][A-Z0-9.-]{1,3})\*?\*?`?\s*→\s*`?\*?\*?([A-Z0-9][A-Z0-9.-]{1,3})\*?\*?`?",
                            P17.read_text(encoding="utf-8")):
@@ -109,7 +109,7 @@ def pares_en_serie():
 
 
 def skills_de_la_matriz():
-    """Todo lo que planes/19 §1 y §2 nombran entre comillas invertidas."""
+    """Todo lo que docs/planes/19 §1 y §2 nombran entre comillas invertidas."""
     t = P19.read_text(encoding="utf-8")
     seccion = t[t.index("## 1 · Arranque de máquina"):t.index("## 3 · Conflicto cero")]
     nombradas = set(re.findall(r"`([a-z0-9-]{3,})`", seccion))
@@ -166,7 +166,7 @@ def main():
         errores.append(f"carriles del índice sin ficha: {', '.join(sin_ficha)}")
 
     # 3 · alineación entre el plan de coordinación y las fichas
-    print("\n=== ALINEACIÓN planes/17 ↔ planes/18 ===")
+    print("\n=== ALINEACIÓN docs/planes/17 ↔ docs/planes/18 ===")
     desalineados = []
     for lane, (puesto, tramos, _) in sorted(fichas.items()):
         en17 = coordinacion.get(lane)
@@ -222,7 +222,7 @@ def main():
     if solapados:
         errores.append("carriles simultáneos sin declarar en serie: " + " · ".join(solapados))
         for s in solapados:
-            print(f"    FALLA · {s} — o van en serie (`X → Y` en planes/17) o son dos máquinas")
+            print(f"    FALLA · {s} — o van en serie (`X → Y` en docs/planes/17) o son dos máquinas")
     else:
         print("    OK    · ningún puesto con dos carriles a la vez sin declararlo en serie")
 
@@ -242,12 +242,12 @@ def main():
 
     if desparejos:
         mensaje = (f"tramos con un puesto cargando 4x o más que otro: {', '.join(desparejos)}."
-                   f" Se corrige moviendo una deuda declarada, no partiendo un carril (planes/19 §11)")
+                   f" Se corrige moviendo una deuda declarada, no partiendo un carril (docs/planes/19 §11)")
         (errores if estricto else avisos).append(mensaje)
         print(f"\n  {'FALLA' if estricto else 'AVISO'} · {mensaje}")
     if fuera:
         print(f"  NOTA  · acumulado fuera de ±{TOLERANCIA:.0%}: {', '.join(fuera)} —"
-              f" es estructural, no reasignable (planes/19 §11)")
+              f" es estructural, no reasignable (docs/planes/19 §11)")
 
     # 5 · todo servicio con dueño y con nivel declarado
     print("\n=== SERVICIOS Y SUS DUEÑOS ===")

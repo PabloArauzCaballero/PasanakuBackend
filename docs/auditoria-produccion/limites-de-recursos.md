@@ -44,7 +44,7 @@ ningún caso de uso puntual, se declara la brecha.
 sin resultados). Corre con los defaults de `spring-kafka`/Kafka client:
 `batch.size=16384`, `buffer.memory=33554432`, `max.poll.records=500`. No se
 midió si estos defaults alcanzan bajo carga real — es lo que la corrida de
-`carga/k6/outbox.js` con Kafka arriba de verdad tendría que revelar, y hoy no
+`infra/carga/k6/outbox.js` con Kafka arriba de verdad tendría que revelar, y hoy no
 hay ningún consumidor productivo corriendo (solo los tópicos existen).
 
 ## Pool de clientes HTTP salientes (entre servicios)
