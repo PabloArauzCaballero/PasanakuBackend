@@ -238,3 +238,44 @@ Rúbrica `ui-quality-review` de la pasada 2: jerarquía 2 · grilla 2 · espacia
 
 ## Qué falta para PASS
 R-D-19 con sus dos tests. Las Bajas de la pasada 2 (R-D-08 como coordinación con #588, R-D-14, R-D-17 y R-D-18) siguen anotadas y no bloquean.
+
+---
+
+# Pasada 4 — sobre `396c52150` (filtro por `isActive` y `TickerMode`)
+
+> **VEREDICTO PASADA 4: PASS — 0 Bloqueantes, 0 Altas, 0 Medias.** R-D-19 queda cerrado. Hay una Baja nueva (R-D-20) que la UI de hoy no puede alcanzar, y siguen anotadas las Bajas anteriores (R-D-08 como coordinación con #588, R-D-14, R-D-17 y R-D-18). El peldaño es `TESTED` con tests de widget. No hubo navegador ni lector de pantalla reales.
+
+- Fecha: 2026-12-03 · `396c52150` mergeado en `claude/rev-d-web` con commit normal, sin force push. Todo bajo `flock.py`.
+- Evidencia: [`evidencia-rev/pasada4.txt`](./evidencia-rev/pasada4.txt). Test de la revisora en `pasada4_rev_d4_tmp_test.dart.txt`; se borró del árbol después de correrlo.
+
+## R-D-19: los tres casos, reproducidos por mí con el mismo test de la pasada 3 (Q3 y Q3b)
+
+| Con una `HojaDeConfirmacion` abierta en la billetera, `go()` a… | Pasada 3 | Pasada 4 |
+|---|---|---|
+| otra rama (`/pasanaku/mi-estado`) | `hayAbierta=true` con la hoja fuera de la vista, y el menú muerto | `hayAbierta=false` y el menú navega. Al volver a la billetera la hoja reaparece y el menú se tapa de nuevo: `hayAbierta=true`, `hojaVisible=1`, coherente |
+| la bandeja, y vuelta al shell | El menú queda muerto para siempre | `hayAbierta=false`; en el perfil el clic en «Movimientos» navega a `/billetera/extracto` |
+| la portada, y vuelta | El menú queda muerto | En la portada: con marco, sin menú. Ya en el perfil: `hayAbierta=false` y el menú navega |
+
+## Casos que el filtro tenía que cubrir
+
+| Caso | Resultado |
+|---|---|
+| Q5 · Diálogo en el **navegador de arriba** (`useRootNavigator: true`) sobre una rama, y después `go()` a otra rama | El diálogo sigue a la vista sobre la rama nueva, y el menú sigue tapado y no navega: **coherente** |
+| Q6 · La **sesión vence** (`cerrar(motivo: caducada)`) con una hoja abierta | Redirige a `/ingreso?volver=…`, sin menú, la hoja desaparece y `hayAbierta=false`, sin excepción |
+| Q7 · **La bandeja sobre una hoja** (`push`) y después volver | En la bandeja la hoja queda tapada y `hayAbierta=false`. Al volver, la hoja aparece otra vez y el menú se tapa: **coherente** |
+| Q1, Q2 y Q4 (hojas reales, apiladas y reemplazadas) | Igual que en la pasada 3: correctos |
+
+### R-D-20 — Baja — Con la bandeja apilada sobre una hoja, Tab no mueve el foco
+- **Reproducción (Q8):** en la billetera, con `HojaDeConfirmacion` abierta, hago `push('/notificaciones/bandeja')` y aprieto Tab 10 veces. El foco se queda en un `FocusScopeNode` del área de contenido y no llega al menú ni a la bandeja. Sin la hoja debajo, el mismo recorrido entra al menú.
+- **Por qué es Baja:** hoy la UI no puede llegar a ese estado. El único `push` a la bandeja es la campana (`accion_de_avisos.dart:25`), que queda bajo la barrera de la hoja, y los deep links usan `go`, que este caso ya cubre. Es latente: queda anotado para el día que algo apile una ruta de arriba por código con una hoja abierta. El mismo atrapamiento de foco ocurriría en el celular, porque es cómo Flutter maneja el foco de la ruta modal tapada.
+- **Dónde:** `navegacion/escritorio/escritorio_de_la_app.dart`, en `_alTeclear`, que solo rescata el foco cuando no hay emergentes.
+
+## Regresiones: ninguna
+- iPad nativo apaisado y vertical, web a 412 y web a 1023: `barra=1 menu=0` (P8).
+- Sin sesión, todo va a ingreso o portada sin menú (P6). Deep links al grupo y a la bandeja con menú (P7).
+- P3, P4, P5 y P9 sin cambios.
+- `00:18 +115: All tests passed!` (los tests del PR, `deep_link`, `pestanas`, `enchufe_de_rutas`, `billetera`, `detalle_ux_del_grupo` y los míos). `dart analyze --fatal-infos lib`: `No issues found!`. `verificar_frontend.py movil`: `TODO OK`.
+
+## No cubierto (se arrastra)
+- Navegador real (hover, rueda, zoom, atrás y adelante de verdad), lector de pantalla real, goldens del celular en Linux y el job de CI del PR.
+- Tocar afuera de la hoja de `CampoDeSeleccion`: en el test no la cerró (Q1); hay que mirarlo en el navegador.
