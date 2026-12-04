@@ -55,5 +55,11 @@ class RecargarSaldo extends AsyncNotifier<SalidaRecarga?> {
   }
 }
 
+/// Se libera al salir de la pantalla (CORR-A H1): global, la orden anterior —ya pagada o
+/// vencida— reaparecía al volver a «Recargar» con «Simular pago» otra vez y no había forma de
+/// empezar una recarga nueva. La clave de idempotencia NO vive acá (`idempotenciaProvider`):
+/// salir y volver con el mismo intento sin cerrar sigue reusando la misma clave.
 final recargarSaldoProvider =
-    AsyncNotifierProvider<RecargarSaldo, SalidaRecarga?>(RecargarSaldo.new);
+    AsyncNotifierProvider.autoDispose<RecargarSaldo, SalidaRecarga?>(
+      RecargarSaldo.new,
+    );
