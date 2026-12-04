@@ -70,7 +70,7 @@ class PublicidadListadosWebTest {
     private ConsultarListadosDePublicidad listados;
 
     @MockitoBean
-    private bo.aportaya.publicidad.aplicacion.ConsultarCatalogoDeAliados catalogo;
+    private bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados catalogo;
 
     @Test
     @DisplayName("200: anunciantes con su cuenta y el limite como Dinero; sin limite, null")

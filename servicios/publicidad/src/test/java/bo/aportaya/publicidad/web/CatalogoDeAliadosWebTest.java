@@ -16,8 +16,8 @@ import bo.aportaya.publicidad.aplicacion.CU111CrearCampana;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
-import bo.aportaya.publicidad.aplicacion.ConsultarCatalogoDeAliados;
-import bo.aportaya.publicidad.aplicacion.ConsultarCatalogoDeAliados.FilaDelCatalogo;
+import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
+import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados.FilaDelCatalogo;
 import bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * CORR-C H4 · el contrato HTTP del catalogo de aliados: el precio como CADENA con su moneda,
  * nada del socio que no sea su nombre comercial, el cursor completo o ninguno, y 404 sin contar
  * por que. La matriz negativa generica (sin token 401, sin rol 403) la recorre SeguridadWebTest.
- * Lo que hace la consulta contra la base: CatalogoDeAliadosRepositorioTest. Datos SINTETICOS.
+ * Lo que hace la consulta contra la base: CU138CatalogoDeAliadosTest. Datos SINTETICOS.
  */
 @PruebaWeb(PublicidadController.class)
 class CatalogoDeAliadosWebTest {
@@ -66,7 +66,7 @@ class CatalogoDeAliadosWebTest {
     private ConsultarListadosDePublicidad listados;
 
     @MockitoBean
-    private ConsultarCatalogoDeAliados catalogo;
+    private CU138ConsultarCatalogoDeAliados catalogo;
 
     private static FilaDelCatalogo fila() {
         return new FilaDelCatalogo(
@@ -87,7 +87,7 @@ class CatalogoDeAliadosWebTest {
     @DisplayName("200: el participante ve el precio como cadena con dos decimales y su moneda, sin datos del socio")
     void listado() throws Exception {
         when(catalogo.pagina(any(), any(), eq(20), any()))
-                .thenReturn(new ConsultarCatalogoDeAliados.Pagina(
+                .thenReturn(new CU138ConsultarCatalogoDeAliados.Pagina(
                         List.of(fila()), Optional.of(DESDE), Optional.of(PUBLICACION)));
 
         String cuerpo = mvc.perform(get("/publicidad/catalogo").with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
