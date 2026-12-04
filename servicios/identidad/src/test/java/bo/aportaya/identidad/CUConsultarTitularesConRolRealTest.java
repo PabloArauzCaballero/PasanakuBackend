@@ -13,7 +13,6 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -41,8 +40,6 @@ import org.springframework.transaction.support.TransactionTemplate;
  * Datos sinteticos.
  */
 class CUConsultarTitularesConRolRealTest {
-
-    private static final AtomicInteger TELEFONO = new AtomicInteger(73000000);
 
     private static DSLContext dsl;
     private static TransactionTemplate transaccion;
@@ -115,7 +112,12 @@ class CUConsultarTitularesConRolRealTest {
     }
 
     private static UUID persona() {
-        return fixtura.usuario("+591" + TELEFONO.incrementAndGet());
+        return fixtura.usuario(telefonoUnico());
+    }
+
+    /** Al azar y no por contador: la base es compartida con las otras clases y un contador fijo choca. */
+    private static String telefonoUnico() {
+        return "+5917%07d".formatted(Math.floorMod(UUID.randomUUID().getMostSignificantBits(), 10_000_000L));
     }
 
     private static Traza nuevaTraza() {
