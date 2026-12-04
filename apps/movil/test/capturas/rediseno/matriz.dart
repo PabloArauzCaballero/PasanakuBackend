@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../comun.dart';
 import 'adaptador_por_contrato.dart';
@@ -56,8 +57,10 @@ Future<(AdaptadorPorContrato, Future<List<String>> Function())> montarRuta(
   PantallaDeCaptura p,
   EstadoDeCaptura estado,
   Size viewport,
-  Brightness brillo,
-) async {
+  Brightness brillo, {
+  // Para envolver la app como la web (marco de teléfono, escritorio: CORR-D, H7).
+  Widget Function(GoRouter enrutador, Widget app)? envolver,
+}) async {
   t.view.physicalSize = viewport;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -101,6 +104,9 @@ Future<(AdaptadorPorContrato, Future<List<String>> Function())> montarRuta(
         darkTheme: temaDesde(Tokens.oscuro, Brightness.dark),
         themeMode: brillo == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
         routerConfig: enrutador,
+        builder: envolver == null
+            ? null
+            : (context, hijo) => envolver(enrutador, hijo!),
       ),
     ),
   );

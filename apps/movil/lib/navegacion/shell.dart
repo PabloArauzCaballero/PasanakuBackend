@@ -1,4 +1,6 @@
 import 'aviso_de_verificacion.dart';
+import 'escritorio/corte.dart';
+import 'escritorio/shell_de_escritorio.dart';
 import 'refrescar_al_cambiar_de_pestana.dart';
 import 'vigilante_de_aprobacion.dart';
 import 'dart:async';
@@ -63,21 +65,33 @@ class ShellPrincipal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ubicacion = GoRouterState.of(context).uri.toString();
     final actual = _indiceVisibleDesde(navigationShell.currentIndex, ubicacion);
-    return Scaffold(
-      // El `indexedStack` cambia de rama sin transición: la pantalla nueva aparece de
-      // golpe y no queda claro que uno se movió. Un fundido con un empujón corto hacia
-      // arriba lo cuenta sin hacer esperar —180 ms, menos que el tiempo de sacar el
-      // dedo—. La clave es el índice de rama: sin ella, Flutter reusa el mismo
-      // elemento y no hay nada que fundir.
-      // El vigilante se entera solo de que aprobaron la identidad y activa la cuenta.
-      body: VigilanteDeAprobacion(
-        hijo: AvisoDeVerificacion(
-          hijo: _RamaConTransicion(
-            indice: navigationShell.currentIndex,
-            child: navigationShell,
-          ),
+    // El `indexedStack` cambia de rama sin transición: la pantalla nueva aparece de
+    // golpe y no queda claro que uno se movió. Un fundido con un empujón corto hacia
+    // arriba lo cuenta sin hacer esperar —180 ms, menos que el tiempo de sacar el
+    // dedo—. La clave es el índice de rama: sin ella, Flutter reusa el mismo
+    // elemento y no hay nada que fundir.
+    // El vigilante se entera solo de que aprobaron la identidad y activa la cuenta.
+    final cuerpo = VigilanteDeAprobacion(
+      hijo: AvisoDeVerificacion(
+        hijo: _RamaConTransicion(
+          indice: navigationShell.currentIndex,
+          child: navigationShell,
         ),
       ),
+    );
+    // H7: en la web de escritorio, menú lateral fijo en lugar de la barra inferior.
+    if (esEscritorio(context)) {
+      return ShellDeEscritorio(
+        ubicacion: ubicacion,
+        cuerpo: cuerpo,
+        alElegir: (ruta) {
+          refrescarAlCambiarDePestana(ref);
+          context.go(ruta);
+        },
+      );
+    }
+    return Scaffold(
+      body: cuerpo,
       bottomNavigationBar: MarcaDeTutorial(
         id: 'shell.pestanas',
         hijo: BarraPestanas(

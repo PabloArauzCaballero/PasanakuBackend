@@ -2,6 +2,8 @@ import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
+import '../../navegacion/escritorio/corte.dart';
+import '../escritorio/grilla_de_tarjetas.dart';
 import 'dominio/mis_grupos.dart';
 import 'tarjeta_de_mi_grupo.dart';
 import 'textos.dart';
@@ -77,6 +79,11 @@ class _Seccion extends StatelessWidget {
         const SizedBox(height: Espacio.s2),
         if (grupos.isEmpty)
           Text(vacio, style: Tipo.cuerpoChico.copyWith(color: t.text3))
+        // H7: en la web de escritorio, las tarjetas en grilla.
+        else if (esEscritorio(context))
+          GrillaDeTarjetas(
+            hijos: [for (final g in grupos) TarjetaDeMiGrupo(grupo: g)],
+          )
         else
           for (final g in grupos) ...[
             TarjetaDeMiGrupo(grupo: g),
