@@ -51,25 +51,6 @@ const Map<String, String> _catalogo = {
       'No pudimos enviar el código al correo verificado. Esperá un minuto y volvé a pedirlo.',
   // CU-13 · el saldo. Con TEST real, la cuenta que la app consulta no existe (422) y se leía como falla del servidor.
   'AP-CU13-01': 'Tu billetera todavía no está activa.',
-  // CU-139 · compra en la tienda de aliados (CORR-C H5): qué pasó y qué hacer, nunca el error crudo.
-  'AP-CU139-01': 'El precio de esta oferta cambió. Revisalo antes de comprar.',
-  'AP-CU139-02':
-      'Esta oferta ya no está a la venta. Volvé a la tienda para ver las que siguen.',
-  'AP-CU139-03': 'Se agotó esta oferta. Volvé a la tienda para ver otras.',
-  'AP-CU139-04':
-      'No te alcanza el saldo disponible. Recargá tu billetera y volvé a intentar.',
-  'AP-CU139-05':
-      'Esta oferta tarda más en entregarse de lo que tu saldo puede quedar apartado. Elegí otra.',
-  'AP-CU139-06':
-      'Esta compra ya se cerró. Revisá su estado en tus movimientos.',
-  'AP-CU139-07':
-      'La compra venció antes de confirmarse la entrega y el saldo ya volvió a la billetera.',
-  'AP-CU139-08':
-      'No pudimos repetir la compra. Cerrá la hoja y probá de nuevo.',
-  'AP-CU139-09':
-      'No pudimos hablar con tu billetera. Tocá «Comprar» de nuevo: no se te va a cobrar dos veces.',
-  'AP-CU139-10':
-      'Tu billetera no permitió esta compra. Si sigue pasando, escribinos desde Ayuda.',
   // CU-20 · crear grupo: rechazos de negocio explicables, no «algo salió mal» (carril H3, TEST real).
   'AP-CU20-01':
       'Todavía no hay una tarifa vigente para crear grupos. Probá más adelante.',
@@ -114,7 +95,7 @@ enum CampoDeErrorApi { contrasena, fechaExpiracion }
 /// ¿La app tiene un texto propio para este código? Las pantallas lo usan para no tapar un rechazo
 /// explicable con el genérico por estado.
 bool tieneMensajePropio(String codigo) =>
-    _catalogo.containsKey(codigo) || fallasDeLaBase.containsKey(codigo);
+    _catalogo.containsKey(codigo) || catalogoAparte.containsKey(codigo);
 
 String mensajeDe(
   String codigo, {
@@ -142,7 +123,7 @@ String mensajeDe(
   if (contexto == ContextoErrorApi.registro && codigo == 'AP-CU01-11') {
     return 'Confirmá el código de correo antes de crear la cuenta.';
   }
-  final conocido = _catalogo[codigo] ?? fallasDeLaBase[codigo];
+  final conocido = _catalogo[codigo] ?? catalogoAparte[codigo];
   if (conocido != null) return conocido;
   final porContexto = mensajePorContexto(estado, contexto);
   if (porContexto != null) return porContexto;
