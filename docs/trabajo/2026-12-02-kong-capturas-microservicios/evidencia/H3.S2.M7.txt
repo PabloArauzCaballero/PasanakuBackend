@@ -25,3 +25,294 @@ $ grep -n "verificacion-de-prueba|cuentas\-bancarias" despliegue/kong/kong.despl
 $ grep -c verificacion-de-prueba despliegue/kong/kong.test.yml despliegue/kong/kong.yml   (TEST/local: la cubre el prefijo /cuentas-bancarias, con jwt)
 despliegue/kong/kong.test.yml:0
 despliegue/kong/kong.yml:0
+
+# ====================================================================================================================
+# Ronda 2 (FAIL del revisor en cb4626b23: Y1, Y2) · EJEC-B11 · 2026-12-04T19:11:55Z · Mac de Pablo · Kong 3.9.1 real en Docker
+# Ids sinteticos: 7d1c2e4a-0000-4000-8000-00000000abcd (el de la sonda nueva), 3f0a9b12-0000-4000-8000-00000000abcd
+# (esquiva tambien la sonda), C, U. Sin PII ni tokens. Guiones: evidencia/H3.S2.M7-guiones/ (rutas absolutas de la Mac).
+# Imagenes propias: aportaya/kong:b11m7-antes (cb4626b23), aportaya/kong:b11m7 (aa4ef35fd), aportaya/kong:b11m7-mut.
+# ====================================================================================================================
+
+## R2.0 Verificacion de la API de Kong citada (regla 00 §1.3): la fuente de la etiqueta 3.9.1 es la de la imagen
+$ curl -s https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/router/transform.lua | cmp - <(docker run --rm --entrypoint cat kong:3.9.1 /usr/local/share/lua/5.1/kong/router/transform.lua)
+iguales (exit=0)
+$ curl -s https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/db/schema/entities/plugins.lua | cmp - <(... /usr/local/share/lua/5.1/kong/db/schema/entities/plugins.lua)
+iguales (exit=0)
+$ grep router_flavor kong_defaults.lua (imagen) ; grep -n "lshift_uint64(regex_url\|ffi_uint = v\|local function get_priority" transform.lua (imagen)
+189:router_flavor = traditional_compatible
+462:    ffi_uint = v
+558:local function get_priority(route)
+657:  local regex_priority = lshift_uint64(regex_url and route.regex_priority or 0, 19)
+$ resty prio.lua  (get_priority de la imagen: regex_priority -> prioridad real; el corrimiento es de 32 bits sobre un numero)
+requiretruefunction
+02251800350556160ULL
+1002251800402984960ULL
+3002251800507842560ULL
+4002251800560271360ULL
+4102251800565514240ULL
+18072251800761073664ULL
+40952251801960644608ULL
+409618446744072098938880ULL
+819118446744073709027328ULL
+81922251800350556160ULL
+99992251800761073664ULL
+-118446744073709027328ULL
+methods3002251801044713472ULL
+cmptrue
+
+## R2.1 ANTES del arreglo (imagen de cb4626b23): la guardia deja arrancar las seis variantes y Kong entrega al upstream
+$ evidencia/H3.S2.M7-guiones/bypass.sh aportaya/kong:b11m7-antes <dir>
+ok
+== guardia (APORTAYA_ENTORNO=produccion): exit 4 = no arranca · 0/3 = arranca
+y1-eco: exit 3 
+y1: exit 3 
+y1b-eco: exit 3 
+y1b: exit 3 
+y2-eco: exit 3 
+y2: exit 3 
+y2b-eco: exit 3 
+y2b: exit 3 
+y4-eco: exit 3 
+y4: exit 3 
+y5-eco: exit 3 
+y5: exit 3 
+== Kong real SIN la guardia (APORTAYA_ENTORNO=test: la guardia no corre; la config es la de produccion + la variante)
+-- y1-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/U -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+-- y2-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/U -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+-- y1b-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/U -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+-- y2b-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/U -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+-- y4-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/U -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+-- y5-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"Unauthorized"} HTTP 401
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"Unauthorized"} HTTP 401
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"Unauthorized"} HTTP 401
+POST /api/v1/qr/simulador/pagos/U -> {"message":"Unauthorized"} HTTP 401
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"message":"Unauthorized"} HTTP 401
+== llegadas al upstream (eco del host)
+LLEGO POST /cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba
+LLEGO POST /cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba
+LLEGO POST /qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd
+LLEGO POST /qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd
+LLEGO POST /cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba
+LLEGO POST /qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd
+LLEGO POST /cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba
+LLEGO POST /cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba
+
+## R2.2 DESPUES (aa4ef35fd): la guardia no las deja arrancar (exit 4). Sin la guardia (APORTAYA_ENTORNO=test) la
+##      config MALICIOSA sigue entregando: lo que frena es la guardia. El borde de la config real da 404: ver R2.3.
+$ evidencia/H3.S2.M7-guiones/bypass.sh aportaya/kong:b11m7 <dir>
+ok
+== guardia (APORTAYA_ENTORNO=produccion): exit 4 = no arranca · 0/3 = arranca
+y1-eco: exit 4 route/service 'entregas--extra' calza /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba (ruta solo-TEST 'verificacion-de-prueba') sin una terminadora que la tape. Sol
+y1: exit 4 route/service 'entregas--extra' calza /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba (ruta solo-TEST 'verificacion-de-prueba') sin una terminadora que la tape. Sol
+y1b-eco: exit 4 route/service 'entregas--extra' no queda por debajo de la terminadora del borde (prioridad real del router 2251800761073664 >= 2251800560271360) y no es demostrablemente ajena a las rutas solo-TEST. Sol
+y1b: exit 4 route/service 'entregas--extra' no queda por debajo de la terminadora del borde (prioridad real del router 2251800761073664 >= 2251800560271360) y no es demostrablemente ajena a las rutas solo-TEST. Sol
+y2-eco: exit 4 route/service 'aportes--extra' calza /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd (ruta solo-TEST 'simulador') sin una terminadora que la tape. Solo APORTAYA_ENTORNO=local o test las
+y2: exit 4 route/service 'aportes--extra' calza /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd (ruta solo-TEST 'simulador') sin una terminadora que la tape. Solo APORTAYA_ENTORNO=local o test las
+y2b-eco: exit 4 route/service 'aportes--extra' no queda por debajo de la terminadora del borde (prioridad real del router 2251800761073664 >= 2251800560271360) y no es demostrablemente ajena a las rutas solo-TEST. Sol
+y2b: exit 4 route/service 'aportes--extra' no queda por debajo de la terminadora del borde (prioridad real del router 2251800761073664 >= 2251800560271360) y no es demostrablemente ajena a las rutas solo-TEST. Sol
+y4-eco: exit 4 route/service 'entregas--extra' no queda por debajo de la terminadora del borde (prioridad real del router 2251800887427072 >= 2251800560271360) y no es demostrablemente ajena a las rutas solo-TEST. Sol
+y4: exit 4 route/service 'entregas--extra' no queda por debajo de la terminadora del borde (prioridad real del router 2251800887427072 >= 2251800560271360) y no es demostrablemente ajena a las rutas solo-TEST. Sol
+y5-eco: exit 4 route/service 'aportes--qr' calza /api/v1/qr/simulador (ruta solo-TEST 'simulador') sin una terminadora que la tape. Solo APORTAYA_ENTORNO=local o test las admiten (sin la variable cuenta como produ
+y5: exit 4 route/service 'aportes--qr' calza /api/v1/qr/simulador (ruta solo-TEST 'simulador') sin una terminadora que la tape. Solo APORTAYA_ENTORNO=local o test las admiten (sin la variable cuenta como produ
+== Kong real SIN la guardia (APORTAYA_ENTORNO=test: la guardia no corre; la config es la de produccion + la variante)
+-- y1-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/U -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+-- y2-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/U -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+-- y1b-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/U -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+-- y2b-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/U -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+-- y4-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/qr/simulador/pagos/U -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+-- y5-eco: estado=running
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"Unauthorized"} HTTP 401
+POST /api/v1/cuentas-bancarias/C/verificacion-de-prueba -> {"message":"Unauthorized"} HTTP 401
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"Unauthorized"} HTTP 401
+POST /api/v1/qr/simulador/pagos/U -> {"message":"Unauthorized"} HTTP 401
+POST /api/v1/cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd -> {"message":"Unauthorized"} HTTP 401
+== llegadas al upstream (eco del host)
+LLEGO POST /cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba
+LLEGO POST /cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba
+LLEGO POST /qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd
+LLEGO POST /qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd
+LLEGO POST /cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba
+LLEGO POST /qr/simulador/pagos/3f0a9b12-0000-4000-8000-00000000abcd
+LLEGO POST /cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba
+LLEGO POST /cuentas-bancarias/3f0a9b12-0000-4000-8000-00000000abcd/verificacion-de-prueba
+
+## R2.3 DoD: construir_produccion.sh -> probar_guardia.sh (aa4ef35fd), salida sin el ruido de docker build
+$ despliegue/kong/construir_produccion.sh b11m7
+== correcto
+PASS  produccion sin simulador (entorno=produccion, exit 3)
+PASS  produccion sin simulador, sin la variable (entorno=AUSENTE, exit 3)
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404 simulador-uuid=404 verificacion-de-prueba=404)
+== limite
+PASS  config de TEST sin la variable (entorno=AUSENTE, exit 4)
+PASS  config de TEST con la variable vacia (entorno=VACIO, exit 4)
+PASS  config de TEST en test (entorno=test, exit 3)
+PASS  config de TEST en local (entorno=local, exit 3)
+PASS  config local en local (entorno=local, exit 3)
+PASS  variante route-ajena-con-methods-y-4096 (entorno=produccion, exit 3)
+PASS  variante terminadoras-en-4095 (entorno=produccion, exit 3)
+no public port '8000/tcp' published for guardia-kong-24004
+PASS  contenedor config de TEST sin la variable (entorno=AUSENTE, estado=exited exit=4)
+PASS  contenedor config de TEST en test (entorno=test, estado=running version=200 simulador=401 simulador-uuid=401 verificacion-de-prueba=401)
+== invalido
+PASS  config de TEST (entorno=produccion, exit 4)
+PASS  config de TEST (entorno=staging, exit 4)
+PASS  config de TEST (entorno=Local, exit 4)
+PASS  config de TEST (entorno=TEST, exit 4)
+PASS  config local (entorno=produccion, exit 4)
+PASS  variante con-methods (entorno=produccion, exit 4)
+PASS  variante prefijo-plano (entorno=produccion, exit 4)
+PASS  variante regex-ofuscada-prioridad-mayor (entorno=produccion, exit 4)
+PASS  variante service-con-path (entorno=produccion, exit 4)
+PASS  variante sin-terminadora (entorno=produccion, exit 4)
+PASS  variante terminadora-con-trigger (entorno=produccion, exit 4)
+PASS  variante terminadora-por-debajo-de-qr (entorno=produccion, exit 4)
+PASS  variante terminadora-sin-termination (entorno=produccion, exit 4)
+PASS  variante vp-regex-ofuscada-prioridad-mayor (entorno=produccion, exit 4)
+PASS  variante vp-route-explicita (entorno=produccion, exit 4)
+PASS  variante vp-service-con-path (entorno=produccion, exit 4)
+PASS  variante vp-sin-terminadora (entorno=produccion, exit 4)
+PASS  variante vp-terminadora-por-debajo-de-cuentas (entorno=produccion, exit 4)
+PASS  variante vp-terminadora-solo-ids-cortos (entorno=produccion, exit 4)
+PASS  variante x15-route-de-aportes-con-termination-acotado (entorno=produccion, exit 4)
+PASS  variante x15-route-de-entregas-con-termination-acotado (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-acotada-a-consumer-group (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-acotada-a-consumer (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-que-nombra-un-service (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-dentro-de-un-service (entorno=produccion, exit 4)
+PASS  variante x16-terminadora-del-borde-solo-grpc (entorno=produccion, exit 4)
+PASS  variante y1-vp-uuid-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y1b-vp-uuid-sin-sonda-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y2-simulador-sin-U-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y2b-simulador-sin-sonda-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 4)
+PASS  variante y5-terminadoras-8192-desbordan-a-0 (entorno=produccion, exit 4)
+PASS  variante y5-vp-uuid-4096-terminadoras-8192 (entorno=produccion, exit 4)
+no public port '8000/tcp' published for guardia-kong-24004
+PASS  contenedor config de TEST en produccion (entorno=produccion, estado=exited exit=4)
+no public port '8000/tcp' published for guardia-kong-24004
+PASS  contenedor X15 (route de aportes con termination acotado) (entorno=produccion, estado=exited exit=4)
+no public port '8000/tcp' published for guardia-kong-24004
+PASS  contenedor Y1 (regex con UUID hacia verificacion-de-prueba) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Y2 (regex sin U hacia el simulador) (entorno=produccion, estado=exited exit=4)
+GUARDIA OK: aportaya/kong:b11m7 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:b11m7 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+exit=0
+
+## R2.4 Generador
+$ python3 scripts/generar_gateway.py --verificar
+exit=0
+$ python3 scripts/test_generar_gateway.py
+----------------------------------------------------------------------
+Ran 26 tests in 17.962s
+
+OK
+exit=0
+
+## R2.5 Mutantes (cada uno: imagen propia + probar_guardia.sh; rojo = el test muerde). Lineas FALLA recortadas a 120.
+$ evidencia/H3.S2.M7-guiones/mutantes.sh
+MUTANTE M1-consumer-sin-alcance (despliegue/kong/inyectar.lua): probar_guardia exit=1 FALLAs=1
+FALLA variante x15-terminadora-del-borde-acotada-a-consumer (entorno=produccion, exit 3, esperado: no): [aportaya-kong] 
+MUTANTE M2-consumer_group-sin-alcance (despliegue/kong/inyectar.lua): probar_guardia exit=1 FALLAs=1
+FALLA variante x15-terminadora-del-borde-acotada-a-consumer-group (entorno=produccion, exit 3, esperado: no): [aportaya-
+MUTANTE M3-terminadora-dentro-de-un-service-vale (despliegue/kong/inyectar.lua): probar_guardia exit=1 FALLAs=1
+FALLA variante x15-terminadora-dentro-de-un-service (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+MUTANTE M4-sin-service-en-terminadora (despliegue/kong/inyectar.lua): probar_guardia exit=1 FALLAs=1
+FALLA variante x15-terminadora-del-borde-que-nombra-un-service (entorno=produccion, exit 3, esperado: no): [aportaya-kon
+MUTANTE M5-protocols-del-plugin-ignorado (despliegue/kong/inyectar.lua): probar_guardia exit=1 FALLAs=1
+FALLA variante x16-terminadora-del-borde-solo-grpc (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clave
+MUTANTE M6-vp-fuera-de-la-lista (despliegue/kong/rutas-solo-test.yml): probar_guardia exit=1 FALLAs=9
+FALLA variante vp-route-explicita (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (J
+FALLA variante vp-service-con-path (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (
+FALLA variante vp-sin-terminadora (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (J
+FALLA variante vp-terminadora-por-debajo-de-cuentas (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante vp-terminadora-solo-ids-cortos (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de 
+FALLA variante y1-vp-uuid-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de ident
+FALLA variante y1b-vp-uuid-sin-sonda-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves
+FALLA contenedor Y1 (regex con UUID hacia verificacion-de-prueba) (entorno=produccion, estado=running exit=0, esperado: 
+MUTANTE M7-regex_priority-crudo (despliegue/kong/inyectar.lua): probar_guardia exit=1 FALLAs=3
+FALLA variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves
+FALLA variante y5-terminadoras-8192-desbordan-a-0 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves
+FALLA variante y5-vp-uuid-4096-terminadoras-8192 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves 
+MUTANTE M8-sin-chequeo-sin-sondas (despliegue/kong/inyectar.lua): probar_guardia exit=1 FALLAs=3
+FALLA variante y1b-vp-uuid-sin-sonda-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante y2b-simulador-sin-sonda-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin cl
+FALLA variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves
+MUTANTE M9-ajena-sin-mirar-el-primer-segmento (despliegue/kong/inyectar.lua): probar_guardia exit=1 FALLAs=3
+FALLA variante y1b-vp-uuid-sin-sonda-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante y2b-simulador-sin-sonda-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin cl
+FALLA variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves
+MUTANTE M10-sin-sondas-con-uuid (despliegue/kong/rutas-solo-test.yml): probar_guardia exit=1 FALLAs=1
+FALLA variante vp-terminadora-solo-ids-cortos (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de 
+git status despues de restaurar: []
+
+## R2.6 Verde restaurado despues de los mutantes (git status vacio, mismo HEAD aa4ef35fd)
+$ despliegue/kong/construir_produccion.sh b11m7 | grep -c ^PASS ; grep -c ^FALLA ; tail -3
+49
+0
+GUARDIA OK: aportaya/kong:b11m7 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:b11m7 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+exit=0
