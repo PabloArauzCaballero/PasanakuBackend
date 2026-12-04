@@ -17,12 +17,12 @@
 ## H5 — Compra con retención (build siguiente)
 **CA:** Dado un participante con saldo, cuando compra una publicación, entonces su saldo queda retenido 7 días; si el aliado confirma la entrega se le paga, y si no, la retención se libera sola.
 **DoD:** evidencia completa de las reglas 91.6 y 98.8 en `evidencia/`; regresión de `nucleo-financiero`, `publicidad` y app; `yarn lint`; PR draft a `dev` sin merge.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (falta `yarn lint` en CI y el ensayo con los servicios levantados)
 
 ### H5.S0 — Modelo y contrato (lo que faltaba en el plan original)
 **CA:** el esquema y los contratos admiten la compra sin romper a ningún consumidor (cambios aditivos).
 **DoD:** `python3 scripts/generar_ddl.py` → «Sin pendientes a nivel de datos.»; deriva en verde contra base real; OpenAPI versionados (publicidad 1.2.0, núcleo 1.9.0).
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -32,31 +32,31 @@
 ### H5.S1 — Compra (microtareas del plan original, tal cual)
 **CA:** la compra retiene, paga una sola vez y libera una sola vez.
 **DoD:** los tests de abajo en verde contra base real (Testcontainers).
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H5.S1.M1 | `comprarAAliado` (retención CU-13 `COMPRA_A_ALIADO`, 7 días) | doble envío → mismo `compraId` | test de idempotencia con base real: `./gradlew :servicios:publicidad:test --tests '*CompraAAliado*'` | HECHO (`evidencia/s1-m1-m3-publicidad-compra.txt`: misma clave → mismo `compraId`, una retención; base real; núcleo como doble declarado) |
 | H5.S1.M2 | `pagarAlAliado` solo servicio (núcleo 1.9.0), comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor: `./gradlew :servicios:nucleo-financiero:test --tests '*PagoAlAliado*'` | HECHO (`evidencia/s1-m2-nucleo-pago-al-aliado.txt`, regresión `evidencia/s1-regresion-nucleo.txt`) |
 | H5.S1.M3 | Confirmación de entrega (BOLA) con marca `ejecucion_pendiente` + evento `retencion_liberada` | carrera resuelta, stock devuelto una vez | test de concurrencia + reloj + evento repetido (publicidad y núcleo) | HECHO (núcleo: `evidencia/s1-m2-nucleo-pago-al-aliado.txt` reloj + carrera; publicidad: concurrencia y evento repetido en `evidencia/s1-m1-m3-publicidad-compra.txt`) |
-| H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación (reemplaza el botón apagado) | doble envío bloqueado | test de widget `flutter test test/alianzas/` (goldens Linux: job de CI «App — goldens (Linux)») | EN CURSO (hoja, notifier y test de widget escritos; falta regenerar el cliente Dart y correr `flutter test`) |
+| H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación (reemplaza el botón apagado) | doble envío bloqueado | test de widget `flutter test test/alianzas/` (goldens Linux: job de CI «App — goldens (Linux)») | HECHO (`evidencia/s1-m4-app.txt`: 18/18 widget, doble envío → 1 POST; peldaño VERIFIED_FUNCTIONAL_ONLY: goldens Linux y capturas por viewport/tema los juzga la CI) |
 
 ### H5.S2 — Cliente, autorización negativa y evidencia
 **CA:** la app consume el contrato generado; nadie fuera del titular/aliado/servicio puede operar una compra.
 **DoD:** ver filas.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H5.S2.M1 | Cliente Dart de publicidad con las operaciones de compra | compila | `dart analyze clientes/dart/publicidad` sin errores | TODO |
+| H5.S2.M1 | Cliente Dart de publicidad con las operaciones de compra | compila | `dart analyze clientes/dart/publicidad` sin errores | HECHO (`evidencia/s1-m4-app.txt`: `dart analyze` sin errores; 1 warning en código generado) |
 | H5.S2.M2 | Matriz de autorización negativa (80.2.3): sin token, otro participante, otro aliado confirma, rol insuficiente en `pagarAlAliado` | 401/403/404 según contrato | tests web de publicidad y `AutorizacionNegativaTest` de núcleo en verde | HECHO (`CompraAAliadoWebTest` 9/9 y `PagoAlAliadoWebTest` 4/4: 401, 403 rol/servicio, 404 BOLA, 503; `CU139EntregaDeCompraTest.soloElAliadoDuenoConfirma`) |
-| H5.S2.M3 | Evidencia 91.6 (asientos, idempotencia, cuadre, reversa, redondeo) y 98.8 (saltos, contrato, duplicado, caída, traza, inconsistencia) | los 11 puntos tienen salida pegada o BLOQUEADO declarado | `evidencia/91-6.md`, `evidencia/98-8.md` | TODO |
+| H5.S2.M3 | Evidencia 91.6 (asientos, idempotencia, cuadre, reversa, redondeo) y 98.8 (saltos, contrato, duplicado, caída, traza, inconsistencia) | los 11 puntos tienen salida pegada o BLOQUEADO declarado | `evidencia/91-6.md`, `evidencia/98-8.md` | HECHO (`evidencia/91-6.md`, `evidencia/98-8.md`; lo no ejercitado declarado BLOCKED/No cubierto) |
 
 ### H5.S3 — Gates y entrega
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H5.S3.M1 | Regresión de módulos tocados + `yarn lint` | verde | salidas en `evidencia/regresion.txt` | TODO |
-| H5.S3.M2 | PR draft a `dev` con avance y evidencia; comentario final | abierto, sin merge | `gh api repos/PabloArauzCaballero/PasanakuBackend/pulls?head=...` | TODO |
+| H5.S3.M1 | Regresión de módulos tocados + `yarn lint` | verde | salidas en `evidencia/regresion.txt` | A MEDIAS (regresión Java y app en verde: `evidencia/s1-regresion-*.txt`, `s1-m4-app.txt`; `yarn lint` BLOCKED(ENVIRONMENT): `evidencia/lint.txt`, lo corre la CI del PR) |
+| H5.S3.M2 | PR draft a `dev` con avance y evidencia; comentario final | abierto, sin merge | `gh api repos/PabloArauzCaballero/PasanakuBackend/pulls?head=...` | HECHO (PR draft #604 a `dev`, sin merge) |
 
 ## Simulación de dependencias (regla 65)
 - `tarifas` (comisión): contrato `POST /comisiones/cotizaciones` → `CotizadorDeComision.costoDe`. Doble en tests de núcleo en tres niveles: **correcto** (0 por `AP-CU30-01` gratuita), **límite** (comisión que no divide exacto → HALF_EVEN, residuo al aliado; comisión = precio), **inválido** (tarifas caído → vacío → no se paga, falla cerrado).
