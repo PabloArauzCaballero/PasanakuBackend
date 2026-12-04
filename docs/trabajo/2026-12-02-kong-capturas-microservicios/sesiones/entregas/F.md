@@ -238,6 +238,52 @@ compila y sus pruebas pasan. `servicios/identidad` **no compila contra el esquem
 - **Supuesto tomado:** en el evento, el rechazo lleva `nivelKyc = NINGUNO`, que es un valor que ya existe en
   `ck_usuario_nivel_kyc`. `Map.of` no admite nulos, e identidad lo ignora en el rechazo. Lo confirma el revisor.
 
+## H4.S3.M4 — corte de código con AMB-F10 y AMB-F11 decididas (EJEC-F3-X3, 2026-12-04) — A MEDIAS
+
+Pablo decidió las dos ambigüedades. **AMB-F10:** kyc consulta a identidad por API, con token de servicio, timeout y
+circuit breaker, sin copiar datos personales. **AMB-F11:** identidad le reenvía el documento a kyc con una llamada
+sincrónica e idempotente; la app no cambia.
+
+- **Qué anda (evidencia §6):** identidad **compila contra el esquema de la rama** y sus pruebas pasan:
+  - `test` 201/0 + `KycPorHttpTest` 5/0;
+  - `webTest` 179/0, que incluye `RutasParaKycWebTest` 6/0;
+  - `integrationTest` 317/0, que incluye `CU01DocumentoEnKycTest` 5/0 y `CU01AltaSinDocumentoTest` 5/0;
+  - `contractTest` 3/0;
+  - las pruebas de prefijos de plataforma, 4/0.
+
+  kyc queda reemplazado por el **doble declarado** `KycEnMemoria` (regla 65), así que la integración real es M6. El
+  cliente Dart que usa la app sale idéntico. Los gates Python de la bóveda pasan, salvo Kong (ver abajo).
+- **Qué no anda:**
+  - el lado kyc (clases, `kyc.yaml`, pacto `kyc.verificacion_iniciada`) está **commiteado como WIP (`cbf42589e`) sin
+    compilar ni probar**;
+  - `generar_gateway.py --verificar` falla por los `@Publico` de kyc sin `operationId`, así que Kong no está regenerado;
+  - `MatrizDeAutorizacionContratoTest` espera 15 servicios y hay 16;
+  - `PoliticaDeAcceso` todavía apunta `iniciarVerificacion` a identidad;
+  - no se probaron entregas, grupos ni transparencia.
+- **Qué falta exactamente:**
+  1. `:servicios:kyc:check` y su `webTest`, `integrationTest` y `contractTest`. Comprobar que cada prueba que salió de
+     identidad existe en kyc con el mismo DisplayName.
+  2. Regenerar Kong, Postman, `packages/simulado` y `generar_compose --coolify` con las variables de kyc.
+  3. Ajustar la matriz de autorización y `PoliticaDeAcceso`.
+  4. Prueba de contrato del consumidor de `kyc.verificacion_iniciada` en identidad.
+  5. Compilar y probar entregas, grupos y transparencia.
+  6. Comentar `EJECUTOR: listo para revisión 1` en #601.
+- **Dónde quedó:** rama `claude/kong-f-separacion`, commits `bbd858969` … `9981943a3` (identidad, en verde) y
+  `cbf42589e` (kyc, WIP). identidad compila; **kyc no se compiló**.
+- **Por qué se detuvo:** el disco libre es 4,7 GB, debajo del piso de 6 GB (lo usa la compilación de TestFlight 4).
+  Hay una espera por condición, cada 60 s y con tope de 30 min. No se borraron volúmenes ajenos.
+- **Decisiones técnicas sin confirmar (para el revisor y Pablo):**
+  - **Roles de servicio y token:** roles nuevos `SERVICIO_KYC` y `SERVICIO_IDENTIDAD`, con un token de servicio de
+    2 minutos firmado por identidad. En el backoffice cambia solo una prueba: la matriz de roles pasa de 37 a 39.
+  - **Error nuevo `AP-CU01-13`:** el dependido no respondió y la respuesta es 422, no 500.
+  - **Alta con la cuenta creada y kyc fallando:** se reintenta una vez de forma idempotente. Si vuelve a fallar, la
+    cuenta pasa a `INCOMPLETO_KYC` y el alta responde 202, que permite reintentar después.
+  - **Evento nuevo `kyc.verificacion_iniciada`:** cubre el paso `INCOMPLETO_KYC` → `PENDIENTE_VERIFICACION`.
+  - **Cliente Dart en convivencia** por `x-cliente-dart`, con fecha de retiro propuesta 2027-03-31.
+  - **`EMBUDO_KYC_APROBADO` pasa a kyc.**
+  - **Barrido 13:** el prefijo más específico es el dueño de la ruta.
+  - **Si kyc está caído al confirmar el correo,** el borrador guardado se pierde y la persona lo carga de nuevo.
+
 ## No cubierto
 
 - **H4.S3.M3 en TEST:** ni la migración ni el contract corrieron sobre una base con datos reales. Todo fue sobre
