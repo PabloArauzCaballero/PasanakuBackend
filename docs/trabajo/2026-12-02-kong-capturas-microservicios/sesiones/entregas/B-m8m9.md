@@ -67,3 +67,6 @@
   no tienen nada en `BLOQUEADO` ni en `EN CURSO`.
 - Destraba: el dueño de `2026-12-04-corr-b-alta` declara la simulación con el formato que el candado reconoce, o el candado
   se limita a los planes que tocó la sesión.
+- Causa exacta (`.claude/hooks/blocker_gate.py` l. 64-75 y 127-155): el candado busca las palabras `aceptado`, `limite` e
+  `invalido`, o la marca `SIMULACION-65`. La fila de H9.S1.M5 dice «simulado en tres niveles», pero no nombra los niveles.
+  Lo arregla el dueño de `2026-12-04-corr-b-alta` en su `PLAN.md` con una línea: `SIMULACION-65: aceptado|limite|invalido`.
