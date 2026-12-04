@@ -1,7 +1,7 @@
 # Entregas — Lote F (servicio `kyc`, sale de `identidad`)
 
-> **AVANCE: 3 / 7 — 42,9 %** de H4.S3. H4.S3.M1, H4.S3.M2 y H4.S3.M3 HECHO. **H4.S3.M4 A MEDIAS** (corte de código en curso,
-> EJEC-F4). M5, M6 y M7 en TODO.
+> **AVANCE: 4 / 7 — 57,1 %** de H4.S3. H4.S3.M1, M2, M3 y **M4 HECHO** (M4: corte de código terminado por EJEC-F4,
+> peldaño `TESTED`, pendiente de la revisión independiente). M5, M6 y M7 en TODO. Nada en rojo.
 >
 > Historia del encabezado (conservada del merge de `claude/kong-f-esqueleto`):
 > - Rama separación (EJEC-F3-X2): **AVANCE: 2 / 7 — 28,6 %** de H4.S3. H4.S3.M1 y **H4.S3.M3 HECHO** (esquema, CI del job de esquema en verde). **H4.S3.M4 A MEDIAS:** el contrato kyc → identidad está escrito y probado, incluido el duplicado. **Falta el corte de código:** identidad **no compila** contra el esquema de esta rama, así que el PR #601 **no se puede mergear**. El corte está bloqueado por AMB-F10 y AMB-F11. H4.S3.M2 A MEDIAS (CI de #596). M5, M6 y M7 en TODO.
@@ -17,7 +17,7 @@
 | H4.S3.M1 | Límite exacto: qué pasa a `kyc` y qué se queda en `identidad` | HECHO | `inventario/limite-kyc.md` + `git grep -n -w -E "(class\|record\|enum) (…)"` de las 21 clases que pasan o se parten (21/21 encontradas) y de las 40 de identidad (40/40), más tablas, FK, endpoints, consumidores, MinIO y eventos | `evidencia/H4.S3.M1.txt` (§1–§12) | DISCOVERED |
 | H4.S3.M2 | Esqueleto `servicios/kyc` (EJEC-F2, rama `claude/kong-f-esqueleto`, PR #596) | HECHO | `./gradlew :servicios:kyc:build -x test` → exit 0 · `ArranqueTest` 3/3 en CI (integrationTest) · deriva 97.2 → 0 diferencias · CI de #596 verde en `7f35e0059` (Release iOS = BR-22, ajeno) | `evidencia/H4.S3.M2.txt` §2–§11 | TESTED |
 | H4.S3.M3 | Las 3 tablas pasan a `kyc` (expand → migrate; contract declarado) — EJEC-F3-X2, rama `claude/kong-f-separacion`, PR #601 | HECHO | deriva 97.2 = 0 problemas (367 tablas) · conteos origen = destino (8/8/1) · 2.ª corrida copia 0 · humo 166 OK / 0 FALLA · contract probado en 3 niveles · CI #601 run 47373024529: «Esquema, semillas y prueba de humo sobre PostgreSQL real» success | `evidencia/H4.S3.M3.txt` | TESTED (esquema); el código que lo usa, ver M4 |
-| H4.S3.M4 | Contrato `kyc`→`identidad` + API del backoffice + corte de código — EJEC-F3-X2, PR #601 | A MEDIAS | productor `:servicios:kyc:contractTest` 3/3 · consumidor `:servicios:identidad:contractTest` 3/3 · caso de uso con duplicado `:servicios:identidad:integrationTest` 4/4 (el mismo evento dos veces → una activación) · **falta el corte de código** (identidad no compila contra el esquema de M3) y la convivencia de la API vía Kong | `evidencia/H4.S3.M4.txt` | TESTED (solo el contrato); el resto WRITTEN/UNKNOWN |
+| H4.S3.M4 | Contrato `kyc`→`identidad` + API del backoffice + corte de código — EJEC-F3-X2/X3 y EJEC-F4, PR #601 | HECHO (pendiente REV) | identidad `check`+test 206/0, webTest 179/0, integrationTest 317/0, contractTest 17/0 · kyc `check`+test 23/0, webTest 92/0, integrationTest 43/0, contractTest 9/0 · 4 pactos kyc↔identidad con prueba de los dos lados · `generar_gateway.py --verificar` exit 0 · 21 gates locales exit 0 · deriva 0/367 · semillas x2 sin inserciones · humo 0 FALLA | `evidencia/H4.S3.M4.txt` + `evidencia/H4.S3.M4-corte.txt` | TESTED (la integración real vía Kong es M6) |
 | H4.S3.M5 | Autorización negativa + auditoría de lectura | TODO (no se llegó: M4 no cerró) | tests + consulta a la bitácora | — | UNKNOWN |
 | H4.S3.M6 | Alta CU-01 de punta a punta vía Kong | TODO | colección Postman o e2e | — | UNKNOWN |
 | H4.S3.M7 | Caída de `kyc` | TODO (no se llegó: M4 no cerró) | salidas con el contenedor apagado | — | UNKNOWN |
@@ -289,6 +289,84 @@ sincrónica e idempotente; la app no cambia.
   - **Barrido 13:** el prefijo más específico es el dueño de la ruta.
   - **Si kyc está caído al confirmar el correo,** el borrador guardado se pierde y la persona lo carga de nuevo.
 
+## H4.S3.M4 — corte de código terminado (EJEC-F4, 2026-12-04) — HECHO, pendiente de revisión
+
+Relevo de EJEC-F3-X3. Antes de empezar: merge de `origin/claude/kong-f-esqueleto` (conflicto solo en este archivo, se
+conservaron las dos historias) y de `origin/dev` (sin conflictos; `generar_ddl.py` y `generar_semillas.py` sin diff).
+Evidencia literal: `evidencia/H4.S3.M4-corte.txt`.
+
+### Estado por punto del corte
+
+| Punto | Estado | Prueba |
+|---|---|---|
+| Clases a kyc | HECHO | kyc compila contra el esquema de la rama; el único error era de prueba (métodos estáticos dentro de la anotación `ConDoblesDeUsuariosApi` → `TokensDeAltaDePrueba`). 61 de 65 DisplayName que salieron de identidad están idénticos en kyc; los 4 restantes se reescribieron con equivalente (el repositorio del borrador se partió entre los dos servicios, y el token del alta pasó a JWT) |
+| identidad y kyc compilan contra el esquema de la rama | HECHO | §1 y §2: las cuatro suites completas en verde |
+| Rutas en `PREFIJOS` y Kong | HECHO | `generar_gateway.py --verificar` exit 0. Las 10 operaciones mantienen la misma ruta y el mismo contrato (§4; la única diferencia es `Token-De-Alta` maxLength 200 → 2048) |
+| Borrador AMB-F5 (a) | HECHO | pacto nuevo `identidad-kyc-borrador-del-alta.json`: kyc `BorradorDelAltaPactoWebTest` 3/0 e identidad `BorradorDelAltaPactoContratoTest` 4/0, con kill-test |
+| Titularidad AMB-F3 | HECHO | **había un PRODUCT_BUG**: entregas le seguía preguntando a `http://identidad:8080`. Después del corte, identidad responde 404 y entregas lo leía como «no coincide», así que nadie podía registrar su cuenta de cobro. Ahora `TitularPorHttp` va a `aportaya.servicios.kyc` (`URL_KYC`, con circuito propio). Resultados de entregas: test 68/0, webTest 111/0, contractTest 4/0 |
+| Token de alta con JWKS AMB-F4 | HECHO | pacto nuevo `identidad-kyc-token-de-alta.json`: lado emisor (identidad `TokenDeAltaPactoContratoTest`, 3/0) y lado validador (kyc `TokenDeAltaPactoContratoTest`, 3/0) |
+| OpenAPI de kyc | HECHO | `generarClientes` de kyc e identidad exit 0. Postman, simulado (los ejemplos curados se mudaron, no se regeneraron), compose, catálogos, `inventario_endpoints --check` y `verificar_pruebas_web`: todos exit 0 y sin diff |
+| AMB-F10 y AMB-F11 | HECHO (contra dobles) | `IdentidadPorHttpTest`, `KycPorHttpTest`, `CU01DocumentoEnKycTest` y `RutasParaKycWebTest` en verde. La integración real queda para M6 |
+| Test «Continuar mi registro» | HECHO | `BorradorDelAltaPactoContratoTest` recorre la confirmación de correo con el cliente HTTP real: correcto, límite e inválido (kyc con 500, cuerpo ilegible o caído) |
+| Contrato del evento | HECHO | consumidor nuevo de `kyc.verificacion_iniciada` en identidad (3/0). Los dos pactos de eventos pasan a VIGENTE |
+
+### Otros cambios necesarios (fuera de las clases, declarados)
+
+- **`scripts/verificar_criterios.py`:** acepta varias cabeceras `## Contrato`. Con una sola cabecera se comporta igual que
+  antes: lo verifiqué con la misma salida antes y después.
+- **CU-01:** suma la cabecera `## Contrato · openapi/kyc.yaml`. Los 5 criterios del envío del carnet se partieron en la
+  mitad de kyc y la mitad de identidad (con un comentario en el gherkin), y se sumó el criterio del alta con documento
+  (AMB-F11).
+- **Pruebas renombradas:** la de kyc pasó a `CU01IniciarVerificacionTest`, y 7 DisplayName nuevos de identidad tomaron
+  los prefijos que el gate admite (`rechaza`, `evento duplicado`, `fuera de orden`). Ninguna aserción cambió.
+- **Plataforma:** `MatrizDeAutorizacionContratoTest` pasó de 15 a 16 servicios. `PoliticaDeAcceso` (5 controles) y los
+  README de kyc e identidad apuntan a kyc. Resultados: `:plataforma:comun-pruebas` contractTest 22/0 y test 64/0.
+- **Pacto `kyc-identidad-verificacion-iniciada.json`:** `iniciadaEn` sale de `consumidorExige`, porque el consumidor no
+  la usa. Es lo mismo que pasa con `resueltaEn` en el pacto hermano.
+- **`CUDocumentosDelAltaTest` (kyc):** el SQL concatenado que marcaba `verificar_seguridad` pasó a jOOQ con nombres.
+- **`TokenDeAltaFirmadoTest`:**
+  - Fue un rojo intermedio, clasificado como TEST_BUG que la carga de la máquina destapó.
+  - Causa: dos claves RSA-2048 se generaban en el mismo `@BeforeAll`, con un presupuesto de 5 s.
+  - Arreglo: la segunda clave se genera dentro de su prueba. No se subió ningún plazo.
+
+### Qué anda
+
+Todo lo de la tabla, con salida pegada en `evidencia/H4.S3.M4-corte.txt`.
+
+### Qué no anda
+
+Nada en rojo.
+
+### Qué falta (no es de M4)
+
+- **M5:** autorización negativa y auditoría de lectura.
+- **M6:** identidad y kyc reales vía Kong, con Kafka real.
+- **M7:** prueba con kyc apagado.
+- **Contract (`CONTRAER_H4S3M3`):** ya se cumple su condición (1), porque identidad no lee las tres tablas. Siguen
+  pendientes las condiciones (2) a (5) de M3.
+
+### Ambigüedades nuevas (para Pablo)
+
+- **AMB-F12, la frase «entregas la llama vía Kong» (AMB-F3).**
+  - Lo que hay hoy: ningún servicio llama a otro a través de Kong. Todos usan la URL directa y una credencial de
+    servicio.
+  - Supuesto tomado: la ruta pública pasa por Kong hacia kyc, y la llamada interna de entregas va directo a
+    `http://kyc:8080` con `SERVICIO_ENTREGAS`.
+  - A confirmar con Pablo.
+- **AMB-F13, la pimienta compartida.** kyc usa la misma `SEGURIDAD_PIMIENTA` que identidad para el hash del documento,
+  porque los hashes ya guardados se calcularon con ella. AMB-F4 quitó el secreto compartido del token, pero no este.
+  Supuesto: se mantiene hasta que se planifique una rotación. A confirmar con Pablo y Seguridad.
+- **AMB-F14, los criterios de CU-01 partidos por servicio.** La conjunción de las dos mitades equivale al criterio
+  original. Supuesto: no cambia la semántica (regla 00.1.6). A confirmar con el revisor.
+
+### Riesgos
+
+- Las pruebas que leen `contratos/pactos/*.json` no declaran el pacto como entrada de Gradle. En local, un cambio que
+  solo toca el pacto deja la tarea UP-TO-DATE; la CI no tiene ese problema porque compila limpio. Esto ya pasaba con
+  los pactos anteriores.
+- Los textos de ayuda del backoffice (`textos-como-funciona.ts`) siguen citando `identidad.yaml` como fuente de
+  `listarVerificaciones` y `resolverVerificacion`. Es cosmético y queda fuera del lote; se anota.
+
 ## No cubierto
 
 - **H4.S3.M3 en TEST:** ni la migración ni el contract corrieron sobre una base con datos reales. Todo fue sobre
@@ -310,6 +388,12 @@ sincrónica e idempotente; la app no cambia.
 - La auditoría de lectura del expediente (AMB-F8): no localizada en tres archivos; no se afirma su ausencia.
 
 ## Procesos
+
+- EJEC-F4: PostgreSQL 16 efímero en `:55435` (scratchpad de la sesión), bajado y borrado al cerrar. Los Gradle corrieron
+  de a uno; el daemon de Gradle queda vivo (el de siempre). Los contenedores de Testcontainers los limpia Ryuk.
+
+### Procesos (EJEC-F3)
+
 
 - EJEC-F3-X2: PostgreSQL 16 efímero en `:55433` (`/private/tmp/kycm3`), bajado y borrado al cerrar. Los contenedores
   de Testcontainers los limpia Ryuk. No se dejaron imágenes: el intento de pull del MinIO falló, y la red `kycm3net` se
