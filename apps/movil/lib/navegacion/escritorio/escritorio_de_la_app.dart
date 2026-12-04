@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import 'ancho_por_pagina.dart';
 import 'corte.dart';
+import 'destinos_de_escritorio.dart';
+import 'emergentes.dart';
 import 'menu_lateral.dart';
 
 /// La web en escritorio (H7): el menú lateral fijo a la izquierda y, al lado, la app.
@@ -49,16 +51,19 @@ class _EscritorioDeLaAppState extends State<EscritorioDeLaApp> {
   final _llave = GlobalKey(debugLabel: 'escritorio-de-la-app');
 
   GoRouterDelegate get _delegado => widget.enrutador.routerDelegate;
+  Emergentes get _emergentes => emergentesDe(widget.enrutador);
 
   @override
   void initState() {
     super.initState();
     _delegado.addListener(_alCambiar);
+    _emergentes.addListener(_alCambiar);
   }
 
   @override
   void dispose() {
     _delegado.removeListener(_alCambiar);
+    _emergentes.removeListener(_alCambiar);
     _focoDelLogo.dispose();
     _nodoDelMenu.dispose();
     super.dispose();
@@ -94,7 +99,10 @@ class _EscritorioDeLaAppState extends State<EscritorioDeLaApp> {
         evento.logicalKey == LogicalKeyboardKey.tab &&
         !HardwareKeyboard.instance.isShiftPressed;
     final sinFoco = FocusManager.instance.primaryFocus is FocusScopeNode;
-    if (!tab || !sinFoco) return KeyEventResult.ignored;
+    // Con un modal abierto el foco no sale de él (R-D-15).
+    if (!tab || !sinFoco || _emergentes.hayAbierta) {
+      return KeyEventResult.ignored;
+    }
     _focoDelLogo.requestFocus();
     return KeyEventResult.handled;
   }
@@ -103,7 +111,15 @@ class _EscritorioDeLaAppState extends State<EscritorioDeLaApp> {
   Widget build(BuildContext context) {
     final app = KeyedSubtree(key: _llave, child: widget.child);
     if (!esEscritorio(context)) return app;
-    final ubicacion = widget.enrutador.state.uri.toString();
+    // R-D-16: en una ruta de arriba sin entrada propia (la bandeja), sigue encendida la
+    // de la pantalla de abajo.
+    final arriba = widget.enrutador.state.uri.toString();
+    final ubicacion = destinoActivo(arriba) != null
+        ? arriba
+        : _delegado.currentConfiguration.uri.toString();
+    // R-D-15: con un diálogo u hoja abierta, el menú queda detrás de su barrera: no se
+    // toca, no entra en el orden de foco y el lector no lo ve.
+    final tapado = _emergentes.hayAbierta;
     return Focus(
       canRequestFocus: false,
       skipTraversal: true,
@@ -123,10 +139,19 @@ class _EscritorioDeLaAppState extends State<EscritorioDeLaApp> {
                   type: MaterialType.transparency,
                   child: Focus(
                     focusNode: _nodoDelMenu,
-                    child: MenuLateral(
-                      ubicacion: ubicacion,
-                      alElegir: _elegir,
-                      focoDelLogo: _focoDelLogo,
+                    child: IgnorePointer(
+                      ignoring: tapado,
+                      child: ExcludeSemantics(
+                        excluding: tapado,
+                        child: ExcludeFocus(
+                          excluding: tapado,
+                          child: MenuLateral(
+                            ubicacion: ubicacion,
+                            alElegir: _elegir,
+                            focoDelLogo: _focoDelLogo,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
