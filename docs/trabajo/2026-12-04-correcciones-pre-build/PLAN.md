@@ -8,7 +8,14 @@
 ## Alcance
 - IN: los seis reportes de Pablo del 2026-12-04 (H1–H6), la adaptación web (H7) y el build y promoción (H8).
 - OUT: cambios de reglas de dinero fuera de lo pedido; pasarela real; rediseño de pantallas no mencionadas.
-- Ambigüedades registradas (a confirmar con Pablo, AskUserQuestion):
+- **Decisiones de Pablo (2026-12-04, AskUserQuestion):**
+  - D1 (A1): el «marketplace» son **dos** cosas: (a) el **mercado de turnos dentro del grupo** (traspaso o subasta del cupo, que ya existe en `pantalla_traspaso*.dart`, tiene que verse desde el grupo); (b) la **tienda de aliados**: socios comerciales que ofrecen productos con precio dentro de la app, que se pagan con el **saldo digital** del pozo. Backend existente a reusar: servicio `publicidad` (`socio_comercial`, campañas, publicaciones; `openapi/publicidad.yaml`).
+  - D2 (A2): en este build, **ciclo central** de la web en escritorio (inicio, grupos, aporte, cobro, billetera y perfil); el resto en el build siguiente.
+  - D3 (A3): **una cuenta de cobro, cambio con espera** (enfriamiento de la regla 91.3.3), enmascarada en el perfil.
+  - D4: ejecución en **sesiones de nube con la cuenta actual**.
+- Ambigüedades abiertas:
+  - A5 — pagar en la tienda de aliados con el saldo: si `publicidad` o `nucleo-financiero` no tienen contrato de compra/canje con débito de saldo, el flujo de dinero (asiento, idempotencia, reversa, qué recibe el aliado y cuándo) es una decisión de negocio. Se implementa catálogo y detalle contra el backend real, y el pago solo si el contrato existe; si no, se registra DECISION_REQUIRED con propuesta de contrato.
+- Ambigüedades registradas originalmente (resueltas por D1–D4 salvo A4):
   - **A1 — «marketplace».** En el repo hay dos cosas que encajan: (a) la *postulación de emparejamiento* RF-19 (`docs/entidades/02_grupos_turnos.md` §Conformación Automática: «quiero aportar entre Bs 300 y 500…»), y (b) el *mercado de turnos / traspaso de cupos* (`TurnMarketplaceOffer` en `planes/21 …`, pantallas `apps/movil/lib/pantallas/pasanaku/pantalla_traspaso*.dart`). Supuesto provisorio: (a), porque es la que se llama «marketplace» en la documentación de entidades.
   - **A2 — «versión web».** Supuesto: la app web (`app.aportaya…`, Flutter web de `apps/movil`), no el sitio público `apps/web`. Falta confirmar el alcance: layout de escritorio de verdad (navegación lateral, columnas, tablas) en todas las pantallas, o primero las del ciclo central.
   - **A3 — cuenta de cobro.** «Fijada en el perfil»: una sola cuenta por persona, editable desde el perfil. La regla 91.3.3 exige que el desembolso vaya a una cuenta verificada y que haya un periodo de enfriamiento después de cambiarla. Supuesto: la validación es simulada **solo en TEST** (mismo patrón que «Simular pago»), y en el perfil se muestra enmascarada (`•••• 1234`). El enfriamiento se respeta.
