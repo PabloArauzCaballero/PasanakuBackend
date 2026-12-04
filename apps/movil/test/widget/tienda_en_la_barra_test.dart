@@ -88,11 +88,9 @@ void main() {
 
     await tester.tap(find.descendant(of: barra, matching: find.text('Tienda')));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.descendant(of: barra, matching: find.text('Movimientos')),
-    );
+    await tester.tap(find.descendant(of: barra, matching: find.text('Perfil')));
     await tester.pumpAndSettle();
-    expect(router.state.uri.toString(), startsWith('/billetera/extracto'));
+    expect(router.state.uri.toString(), '/identidad/perfil');
   });
 
   testWidgets('sin sesión, la tienda lleva al ingreso (ruta privada)', (
@@ -107,6 +105,31 @@ void main() {
     expect(router.state.uri.toString(), isNot(startsWith('/alianzas/')));
     expect(find.text('Tienda de aliados'), findsNothing);
   });
+
+  testWidgets(
+    'a 320 px la barra real (Inicio · Grupos · [QR] · Tienda · Perfil) tiene el QR al centro y pasa el área táctil',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final semantica = tester.ensureSemantics();
+      final router = crearEnrutador(
+        inicial: '/alianzas/tienda',
+        sesion: await sesionActivaDePrueba(),
+      );
+      await tester.pumpWidget(appCon(router));
+      await tester.pumpAndSettle();
+      final rect = tester.getRect(barra);
+      final qr = tester.getRect(find.byKey(const ValueKey('accion-central')));
+      expect((qr.center.dx - rect.center.dx).abs(), lessThan(0.5));
+      expect(
+        find.descendant(of: barra, matching: find.text('Movimientos')),
+        findsNothing,
+      );
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      semantica.dispose();
+    },
+  );
 
   testWidgets('en oscuro también se dibuja', (tester) async {
     comoTelefono(tester);

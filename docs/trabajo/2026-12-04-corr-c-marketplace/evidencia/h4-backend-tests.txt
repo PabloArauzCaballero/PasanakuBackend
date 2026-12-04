@@ -1,4 +1,4 @@
-$ ./gradlew --no-daemon :servicios:publicidad:webTest :servicios:publicidad:integrationTest --tests (Catalogo*, Seguridad, ControllerWeb, ListadosWeb, CU110Listado, Arranque) && :test :testBarrido :spotlessCheck   (BUILD SUCCESSFUL ×2; base efimera con sql/aplicar.sql para generateJooq; Testcontainers postgres:16)
+$ ./gradlew --no-daemon :servicios:publicidad:webTest :integrationTest (CU138*, Catalogo*, Seguridad, ControllerWeb, ListadosWeb, CU110Listado, Arranque) && :test :testBarrido :spotlessCheck   (BUILD SUCCESSFUL ×2; base efimera; REV-C pasada 2)
 [webTest] CatalogoDeAliadosWebTest: tests=6 fallas=0 errores=0 omitidos=0
     PASS · 401: sin sesion no se ve el catalogo
     PASS · 403: un operador de publicidad no entra por la ruta del participante
@@ -19,12 +19,12 @@ $ ./gradlew --no-daemon :servicios:publicidad:webTest :servicios:publicidad:inte
     PASS · seguridad: sin sesion, toda ruta que no sea @Publico responde 401
 [integrationTest] ArranqueTest: tests=1 fallas=0 errores=0 omitidos=0
 [integrationTest] CU110ListadoTest: tests=2 fallas=0 errores=0 omitidos=0
-[integrationTest] CatalogoDeAliadosRepositorioTest: tests=5 fallas=0 errores=0 omitidos=0
-    PASS · invalido: borrador, pausada, retirada, socio no ACTIVO o pieza de otro socio no se muestran
-    PASS · limite: no vigente todavia, vencida justo ahora, o vigente hasta un instante despues
-    PASS · invalido: la base rechaza precio cero, moneda que no es ISO y vigencia al reves (R-PUB-07)
-    PASS · limite: pagina de a uno en orden (vigente_desde, id) descendente, sin repetir ni saltear
-    PASS · correcto: publicada y vigente se muestra con precio, moneda y el nombre del socio
+[integrationTest] CU138CatalogoDeAliadosTest: tests=5 fallas=0 errores=0 omitidos=0
+    PASS · Dada una publicación en borrador, pausada o retirada, de un socio no ACTIVO o con la pieza de otro socio · Cuando un participante abre el catálogo o su detalle · Entonces no la ve
+    PASS · Dada una publicación que todavía no empezó o que ya venció · Cuando un participante abre el catálogo · Entonces no la ve
+    PASS · Dada una publicación con precio cero, moneda distinta de BOB o vigencia al revés · Cuando se intenta guardar · Entonces la base la rechaza
+    PASS · Dadas varias publicaciones a la venta · Cuando el participante pagina de a una · Entonces las recorre de la más nueva a la más vieja sin repetir ni saltear
+    PASS · Dada una publicacion_comercial PUBLICADA y vigente de un socio ACTIVO con su pieza APROBADA · Cuando un participante abre el catálogo · Entonces la ve con su precio, su moneda y el nombre del socio
 [test] ArquitecturaTest: tests=5 fallas=0 errores=0 omitidos=0
 [test] OrganizadoresPorHttpTest: tests=4 fallas=0 errores=0 omitidos=0
 [testBarrido] BarridoTest: tests=2 fallas=0 errores=0 omitidos=0

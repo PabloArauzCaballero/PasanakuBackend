@@ -278,7 +278,10 @@ void main() {
         find.byKey(const ValueKey('tienda-comprar')),
       );
       expect(comprar.onPressed, isNull, reason: 'sin compra en este build');
-      expect(comprar.motivoDeBloqueo, 'Muy pronto podrás comprar con tu saldo');
+      expect(
+        comprar.motivoDeBloqueo,
+        'Muy pronto vas a poder comprar con tu saldo',
+      );
       semantica.dispose();
     },
   );

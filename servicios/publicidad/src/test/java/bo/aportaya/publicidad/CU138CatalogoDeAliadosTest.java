@@ -4,8 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.publicidad.aplicacion.ConsultarCatalogoDeAliados;
-import bo.aportaya.publicidad.aplicacion.ConsultarCatalogoDeAliados.FilaDelCatalogo;
+import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
+import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados.FilaDelCatalogo;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -22,21 +22,21 @@ import org.junit.jupiter.api.Test;
 /**
  * CORR-C H4 · el catalogo de aliados contra PostgreSQL real (Testcontainers, sql/aplicar.sql).
  *
- * <p>Que se muestra (PUBLICADA, vigente, socio ACTIVO, pieza APROBADA del mismo socio), en que
+ * <p>CU-138 (R-PUB-07, R-PUB-04). Que se muestra (PUBLICADA, vigente, socio ACTIVO, pieza APROBADA del mismo socio), en que
  * orden y como pagina; y que la base rechaza lo que R-PUB-07 prohibe. Datos SINTETICOS.
  */
-class CatalogoDeAliadosRepositorioTest extends BaseDePublicidad {
+class CU138CatalogoDeAliadosTest extends BaseDePublicidad {
 
     private static final OffsetDateTime AHORA = OffsetDateTime.of(2026, 12, 4, 12, 0, 0, 0, ZoneOffset.UTC);
 
     private final List<UUID> creadas = new ArrayList<>();
-    private ConsultarCatalogoDeAliados catalogo;
+    private CU138ConsultarCatalogoDeAliados catalogo;
     private UUID socio;
     private UUID pieza;
 
     @BeforeEach
     void preparar() {
-        catalogo = new ConsultarCatalogoDeAliados(
+        catalogo = new CU138ConsultarCatalogoDeAliados(
                 new Datos(dsl), new CatalogoDeAliadosRepositorio(), Reloj.fijo(AHORA.toInstant()));
         socio = fixtura.socio("ACTIVO");
         pieza = fixtura.piezaAprobada(anuncianteDe(socio, "ACTIVO"));
@@ -50,7 +50,9 @@ class CatalogoDeAliadosRepositorioTest extends BaseDePublicidad {
     }
 
     @Test
-    @DisplayName("correcto: publicada y vigente se muestra con precio, moneda y el nombre del socio")
+    @DisplayName("Dada una publicacion_comercial PUBLICADA y vigente de un socio ACTIVO con su pieza APROBADA"
+            + " · Cuando un participante abre el catálogo"
+            + " · Entonces la ve con su precio, su moneda y el nombre del socio")
     void seMuestra() {
         UUID id = publicacion(socio, pieza, "120.50", "PUBLICADA", AHORA.minusDays(1), null);
 
@@ -63,7 +65,9 @@ class CatalogoDeAliadosRepositorioTest extends BaseDePublicidad {
     }
 
     @Test
-    @DisplayName("limite: no vigente todavia, vencida justo ahora, o vigente hasta un instante despues")
+    @DisplayName("Dada una publicación que todavía no empezó o que ya venció"
+            + " · Cuando un participante abre el catálogo"
+            + " · Entonces no la ve")
     void bordesDeVigencia() {
         UUID futura = publicacion(socio, pieza, "10.00", "PUBLICADA", AHORA.plusSeconds(1), null);
         UUID vencida = publicacion(socio, pieza, "10.00", "PUBLICADA", AHORA.minusDays(2), AHORA);
@@ -74,7 +78,9 @@ class CatalogoDeAliadosRepositorioTest extends BaseDePublicidad {
     }
 
     @Test
-    @DisplayName("limite: pagina de a uno en orden (vigente_desde, id) descendente, sin repetir ni saltear")
+    @DisplayName("Dadas varias publicaciones a la venta"
+            + " · Cuando el participante pagina de a una"
+            + " · Entonces las recorre de la más nueva a la más vieja sin repetir ni saltear")
     void pagina() {
         UUID vieja = publicacion(socio, pieza, "10.00", "PUBLICADA", AHORA.minusDays(3), null);
         UUID media = publicacion(socio, pieza, "20.00", "PUBLICADA", AHORA.minusDays(2), null);
@@ -99,7 +105,10 @@ class CatalogoDeAliadosRepositorioTest extends BaseDePublicidad {
     }
 
     @Test
-    @DisplayName("invalido: borrador, pausada, retirada, socio no ACTIVO o pieza de otro socio no se muestran")
+    @DisplayName(
+            "Dada una publicación en borrador, pausada o retirada, de un socio no ACTIVO o con la pieza de otro socio"
+                    + " · Cuando un participante abre el catálogo o su detalle"
+                    + " · Entonces no la ve")
     void noSeMuestra() {
         UUID borrador = publicacion(socio, pieza, "10.00", "BORRADOR", AHORA.minusDays(1), null);
         UUID pausada = publicacion(socio, pieza, "10.00", "PAUSADA", AHORA.minusDays(1), null);
@@ -122,7 +131,9 @@ class CatalogoDeAliadosRepositorioTest extends BaseDePublicidad {
     }
 
     @Test
-    @DisplayName("invalido: la base rechaza precio cero, moneda que no es ISO y vigencia al reves (R-PUB-07)")
+    @DisplayName("Dada una publicación con precio cero, moneda distinta de BOB o vigencia al revés"
+            + " · Cuando se intenta guardar"
+            + " · Entonces la base la rechaza")
     void laBaseRechaza() {
         String insertar =
                 """
@@ -133,14 +144,17 @@ class CatalogoDeAliadosRepositorioTest extends BaseDePublicidad {
                 """;
         assertThat(rechazaLaBase(insertar, socio, pieza, "0.00", "BOB", AHORA, null))
                 .contains("ck_publicacion_comercial_precio");
-        assertThat(rechazaLaBase(insertar, socio, pieza, "10.00", "bob", AHORA, null))
-                .contains("ck_publicacion_comercial_moneda");
+        // R-PUB-07 · la moneda es la del contrato del catalogo (BOB): ni otra ISO valida ni basura.
+        for (String moneda : new String[] {"USD", "EUR", "bob"}) {
+            assertThat(rechazaLaBase(insertar, socio, pieza, "10.00", moneda, AHORA, null))
+                    .contains("ck_publicacion_comercial_moneda");
+        }
         assertThat(rechazaLaBase(insertar, socio, pieza, "10.00", "BOB", AHORA, AHORA.minusDays(1)))
                 .contains("ck_publicacion_comercial_vigencia");
     }
 
     /** Fuera de Spring no hay @Transactional: la transaccion la abre la prueba, como en produccion el servicio. */
-    private ConsultarCatalogoDeAliados.Pagina pagina(int limite, Optional<OffsetDateTime> f, Optional<UUID> id) {
+    private CU138ConsultarCatalogoDeAliados.Pagina pagina(int limite, Optional<OffsetDateTime> f, Optional<UUID> id) {
         return transaccion.execute(estado -> catalogo.pagina(f, id, limite, contextoDe(UUID.randomUUID())));
     }
 
@@ -148,7 +162,7 @@ class CatalogoDeAliadosRepositorioTest extends BaseDePublicidad {
         return transaccion.execute(estado -> catalogo.una(publicacionId, contextoDe(UUID.randomUUID())));
     }
 
-    private static List<UUID> ids(ConsultarCatalogoDeAliados.Pagina p) {
+    private static List<UUID> ids(CU138ConsultarCatalogoDeAliados.Pagina p) {
         return p.items().stream().map(FilaDelCatalogo::publicacionId).toList();
     }
 

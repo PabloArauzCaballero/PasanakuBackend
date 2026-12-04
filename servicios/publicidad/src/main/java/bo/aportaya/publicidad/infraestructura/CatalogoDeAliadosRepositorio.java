@@ -16,7 +16,8 @@ import org.springframework.stereotype.Component;
  * <p>A la venta = publicacion PUBLICADA y vigente, de un socio ACTIVO, con su pieza APROBADA
  * (R-PUB-04) y subida por un anunciante ACTIVO de ESE mismo socio: un socio no puede vender con
  * la pieza de otro. No se lee el documento ni el contacto del socio: lo que no se lee no se puede
- * filtrar por error a la respuesta.
+ * filtrar por error a la respuesta. El nombre que se devuelve es la razon social del socio verificado
+ * (CU-110), no un nombre comercial: la boveda no modela ese dato todavia (REV-C R-C-11).
  */
 @Component
 public class CatalogoDeAliadosRepositorio {

@@ -8,7 +8,7 @@ import bo.aportaya.publicidad.aplicacion.CU111CrearCampana;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
-import bo.aportaya.publicidad.aplicacion.ConsultarCatalogoDeAliados;
+import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
 import bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad;
 import bo.aportaya.publicidad.web.generado.PublicidadApi;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaAnunciante;
@@ -71,7 +71,7 @@ public class PublicidadController implements PublicidadApi {
             CU113EntregarAnuncio cu113,
             CU114LiquidarPublicidad cu114,
             ConsultarListadosDePublicidad listados,
-            ConsultarCatalogoDeAliados catalogo,
+            CU138ConsultarCatalogoDeAliados catalogo,
             SesionDeLaPeticion sesion) {
         this.cu110 = cu110;
         this.cu111 = cu111;

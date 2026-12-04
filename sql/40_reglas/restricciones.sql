@@ -4159,7 +4159,8 @@ ALTER TABLE espacio_publicitario DROP CONSTRAINT IF EXISTS ck_espacio_pub_capaci
 ALTER TABLE espacio_publicitario
   ADD CONSTRAINT ck_espacio_pub_capacidad CHECK (capacidad_maxima_simultanea > 0);
 
--- R-PUB-07 · catálogo de aliados (CORR-C H4): vigencia coherente, moneda ISO-4217 y
+-- R-PUB-07 · catálogo de aliados (CU-138): vigencia coherente, precio en BOB (la misma
+-- moneda que admite el contrato `PrecioDelCatalogo`; REV-C R-C-10) y
 -- el índice que respalda el orden del listado (vigente_desde DESC, id DESC) solo
 -- sobre lo que se muestra.
 ALTER TABLE publicacion_comercial DROP CONSTRAINT IF EXISTS ck_publicacion_comercial_vigencia;
@@ -4169,7 +4170,7 @@ ALTER TABLE publicacion_comercial
 
 ALTER TABLE publicacion_comercial DROP CONSTRAINT IF EXISTS ck_publicacion_comercial_moneda;
 ALTER TABLE publicacion_comercial
-  ADD CONSTRAINT ck_publicacion_comercial_moneda CHECK (moneda ~ '^[A-Z]{3}$');
+  ADD CONSTRAINT ck_publicacion_comercial_moneda CHECK (moneda = 'BOB');
 
 CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_catalogo
   ON publicacion_comercial (vigente_desde DESC, id DESC)

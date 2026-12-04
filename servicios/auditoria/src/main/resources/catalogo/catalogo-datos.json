@@ -174,10 +174,10 @@
   {
    "nombre": "publicidad",
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
-   "tablas": 17,
-   "tablasDeNegocio": 14,
-   "columnas": 127,
-   "relaciones": 23,
+   "tablas": 18,
+   "tablasDeNegocio": 15,
+   "columnas": 137,
+   "relaciones": 25,
    "appendOnly": 4,
    "conDatosPersonales": 1,
    "servicio": "publicidad"
@@ -77895,6 +77895,11 @@
        "operationId": "moderarPiezaCreativa"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-138",
+     "titulo": "Consultar el catálogo de aliados",
+     "endpoints": []
     }
    ]
   },
@@ -79965,6 +79970,16 @@
     "entrantes": [
      {
       "columna": "pieza_creativa_id",
+      "tabla": "publicacion_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_comercial_pieza_creativa_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "pieza_creativa_id",
       "tabla": "revision_creativa",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -79985,7 +80000,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de anunciante. La referencian anuncio, revision_creativa.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de anunciante. La referencian anuncio, publicacion_comercial, revision_creativa.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -80040,6 +80055,175 @@
        "operationId": "registrarClic"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-138",
+     "titulo": "Consultar el catálogo de aliados",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "publicacion_comercial",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Lo que un socio comercial ACTIVO ofrece en la tienda de la app, con precio en bolivianos.",
+    "porQue": "pieza_creativa describe qué se muestra, no qué se vende ni a cuánto. Ponerle precio a la pieza mezclaría la moderación de un anuncio con una oferta comercial que tiene su propio ciclo (se pausa, vence o se retira sin volver a moderar). Es la primera tabla de CommercialPublication (M16, planes/21 … §1.1), apoyada en M14 como pide ese plan."
+   },
+   "notaDeSistema": "lectura para participantes con sesión (listarCatalogoDeAliados, verPublicacionDeAliado, [[CU-138 Consultar el catálogo de aliados]]). Todavía no hay compra: el precio se muestra, pero ningún flujo mueve saldo con él (la compra con retención de 7 días es el trabajo siguiente). Los aliados de TEST son sintéticos de demostración (seeders/dev/), nunca comercios reales.",
+   "reglas": [
+    "ck_publicacion_comercial_vigencia",
+    "ck_publicacion_comercial_moneda",
+    "ix_publicacion_comercial_catalogo"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "socio_comercial",
+     "negocio": "Referencia por clave foránea a la entidad socio_comercial.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a socio_comercial, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "pieza_creativa_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "pieza_creativa",
+     "negocio": "Referencia por clave foránea a la entidad pieza_creativa.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a pieza_creativa, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "precio",
+     "tipo": "DECIMAL(14,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa precio en el modelo de publicacion_comercial.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(14,2), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "moneda",
+     "tipo": "CHAR(3)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(3), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "entrega_estimada_dias",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa entrega estimada dias en el modelo de publicacion_comercial.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vigente_desde",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vigente_hasta",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Hasta cuándo rigió esta versión; vacía mientras sigue vigente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC en que la entidad fue creada en la base de datos.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "socio_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_comercial_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "pieza_creativa_id",
+      "tabla": "pieza_creativa",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_comercial_pieza_creativa_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de pieza_creativa, socio_comercial. Reglas nombradas: ck_publicacion_comercial_vigencia, ck_publicacion_comercial_moneda, ix_publicacion_comercial_catalogo.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-138",
+     "titulo": "Consultar el catálogo de aliados",
+     "endpoints": []
     }
    ]
   },
@@ -80506,10 +80690,20 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "publicacion_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_comercial_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian anunciante.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian anunciante, publicacion_comercial.",
    "clasificacion": {
     "personales": 3,
     "financieros": 0,
@@ -80540,6 +80734,11 @@
        "operationId": "verificarSocioComercial"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-138",
+     "titulo": "Consultar el catálogo de aliados",
+     "endpoints": []
     }
    ]
   },

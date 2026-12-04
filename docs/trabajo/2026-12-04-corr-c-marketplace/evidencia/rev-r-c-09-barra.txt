@@ -1,0 +1,4 @@
+$ (packages/diseno_flutter) flutter test test/widget/barra_pestanas_centro_test.dart test/widget/barra_pestanas_test.dart test/widget/barra_pestanas_resorte_test.dart test/widget/barra_pestanas_texto_grande_test.dart test/widget/comportamiento_test.dart && dart analyze --fatal-infos   (plazo 420 s)
+00:01 +41: All tests passed!
+No issues found!
+exit=0

@@ -139,4 +139,4 @@ Entonces solo ve la pendiente, la mas antigua primero
 
 ## Ver también
 
-[[CU-111 Crear y aprobar una campaña publicitaria]] · [[CU-113 Entregar un anuncio y medir su desempeño]]
+[[CU-111 Crear y aprobar una campaña publicitaria]] · [[CU-113 Entregar un anuncio y medir su desempeño]] · [[CU-138 Consultar el catálogo de aliados]]

@@ -2,11 +2,11 @@ package bo.aportaya.publicidad.web;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.web.traza.Traza;
-import bo.aportaya.publicidad.aplicacion.ConsultarCatalogoDeAliados;
-import bo.aportaya.publicidad.aplicacion.ConsultarCatalogoDeAliados.FilaDelCatalogo;
+import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
+import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados.FilaDelCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.AliadoDelCatalogo;
-import bo.aportaya.publicidad.web.generado.modelo.Dinero;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCatalogo;
+import bo.aportaya.publicidad.web.generado.modelo.PrecioDelCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.PublicacionDelCatalogo;
 import jakarta.validation.ConstraintViolationException;
 import java.math.RoundingMode;
@@ -23,9 +23,9 @@ import java.util.UUID;
  */
 final class CatalogoDeAliadosWeb {
 
-    private final ConsultarCatalogoDeAliados catalogo;
+    private final CU138ConsultarCatalogoDeAliados catalogo;
 
-    CatalogoDeAliadosWeb(ConsultarCatalogoDeAliados catalogo) {
+    CatalogoDeAliadosWeb(CU138ConsultarCatalogoDeAliados catalogo) {
         this.catalogo = catalogo;
     }
 
@@ -52,9 +52,9 @@ final class CatalogoDeAliadosWeb {
         var aliado = new AliadoDelCatalogo();
         aliado.setSocioId(p.socioId());
         aliado.setNombre(p.nombreDelSocio());
-        var precio = new Dinero();
+        var precio = new PrecioDelCatalogo();
         precio.setMonto(p.precio().setScale(2, RoundingMode.UNNECESSARY).toPlainString());
-        precio.setMoneda(Dinero.MonedaEnum.fromValue(p.moneda()));
+        precio.setMoneda(PrecioDelCatalogo.MonedaEnum.fromValue(p.moneda()));
         var r = new PublicacionDelCatalogo();
         r.setPublicacionId(p.publicacionId());
         r.setAliado(aliado);

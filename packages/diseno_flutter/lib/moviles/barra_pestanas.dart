@@ -87,25 +87,16 @@ class _BarraPestanasState extends State<BarraPestanas>
 
   @override
   Widget build(BuildContext context) {
-    final pesos = pesosDeCasilleros(
-      widget.destinos.length,
-      conCentral: widget.central != null,
-    );
-    final total = pesos.fold<int>(0, (a, b) => a + b);
+    final casilleros =
+        widget.destinos.length + (widget.central == null ? 0 : 1);
     return LayoutBuilder(
       builder: (context, limites) {
         if (!limites.hasBoundedWidth) return _barra(context);
-        // Cada etiqueta contra SU columna: con 5 destinos las de la derecha son más anchas.
-        final util = limites.maxWidth - Espacio.s3 * 2;
-        var escala = double.infinity;
-        for (var i = 0; i < widget.destinos.length; i++) {
-          final propia = escalaDeEtiquetasDePestanas(
-            textos: [widget.destinos[i].texto],
-            anchoDeColumna: util * pesos[_casilleroDe(i)] / total,
-            direccion: Directionality.of(context),
-          );
-          if (propia < escala) escala = propia;
-        }
+        final escala = escalaDeEtiquetasDePestanas(
+          textos: [for (final d in widget.destinos) d.texto],
+          anchoDeColumna: (limites.maxWidth - Espacio.s3 * 2) / casilleros,
+          direccion: Directionality.of(context),
+        );
         return MediaQuery.withClampedTextScaling(
           maxScaleFactor: escala,
           child: Builder(builder: _barra),
@@ -129,12 +120,7 @@ class _BarraPestanasState extends State<BarraPestanas>
         (MediaQuery.textScalerOf(context).scale(Tipo.pestana.fontSize!) -
             Tipo.pestana.fontSize!) *
         (Tipo.pestana.height ?? 1);
-    final pesos = pesosDeCasilleros(
-      destinos.length,
-      conCentral: central != null,
-    );
     Widget destino(int i) => Expanded(
-      flex: pesos[_casilleroDe(i)],
       child: _DestinoDePestanas(
         destino: destinos[i],
         seleccionado: i == widget.actual,
@@ -144,6 +130,7 @@ class _BarraPestanasState extends State<BarraPestanas>
       ),
     );
     final mitad = (destinos.length / 2).ceil();
+    final casilleros = destinos.length + (central == null ? 0 : 1);
     return ColoredBox(
       color: t.bg,
       child: SafeArea(
@@ -178,7 +165,7 @@ class _BarraPestanasState extends State<BarraPestanas>
                     // La píldora, detrás de los íconos.
                     _Pildora(
                       posicion: _posicion,
-                      pesos: pesos,
+                      casilleros: casilleros,
                       color: t.brandBg,
                     ),
                     Row(
@@ -188,7 +175,6 @@ class _BarraPestanasState extends State<BarraPestanas>
                         else ...[
                           for (var i = 0; i < mitad; i++) destino(i),
                           Expanded(
-                            flex: pesos[mitad],
                             child: _BotonCentral(accion: central, tokens: t),
                           ),
                           for (var i = mitad; i < destinos.length; i++)

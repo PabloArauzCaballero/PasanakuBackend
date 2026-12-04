@@ -1,6 +1,6 @@
 # Reporte — CORR-C: marketplace visible y usable en el celular
 
-> **AVANCE: 17 / 23 — 73,9 %.** (1 DESCARTADO aparte: H2.S1.M2 «Próximamente», reemplazada por el catálogo real.)
+> **AVANCE: 23 / 29 — 79,3 %.** (1 DESCARTADO aparte: H2.S1.M2 «Próximamente», reemplazada por el catálogo real.) CI del PR: 16 pass · 2 skipping · 1 fail **preexistente en `dev`** («Release iOS», deep link sin sesión; `evidencia/rev-r-c-08-ci.txt`).
 
 - Fecha: 2026-12-04 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-c-marketplace` · PR #588 a `dev` (sin merge)
 - Peldaño por área:
@@ -28,6 +28,16 @@
 | H4.S1.M5 | Tienda y detalle contra el contrato: cargando, datos, vacío, error, sin permiso, precio inválido, «Ver más» (también con fallo), detalle, 404, compra apagada | `flutter test test/alianzas/tienda_test.dart …` (10 archivos) | 76/76 · `evidencia/h4-app-tienda-tests.txt` |
 | H3.S1.M1 | Gates | `dart analyze`, `dart format`, `verificar_frontend.py`, spotless, barrido, arquitectura | PASS · `evidencia/gates-dart.txt` |
 | H3.S1.M2 | PR #588 abierto, sin merge | `gh pr view 588` | OPEN · `evidencia/pr.txt` |
+
+### Pasada 2 de REV-C (FAIL a `113c263bd`) → commit `02ab29f3e`
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H7.S1.M2 | R-C-09: barra de 4 destinos (Inicio · Grupos · [QR] · Tienda · Perfil). Con 5 no hay geometría que deje el QR al centro y todo ≥ 48 px a 320 (3×48 + QR + 3×48 = 344 > 296 px). `BarraPestanas` vuelve a lo de `dev`; el extracto, desde Inicio | `(diseno_flutter) flutter test test/widget/barra_pestanas_centro_test.dart …` (QR centrado, cada destino ≥ 48, `androidTapTargetGuideline` e `iOSTapTargetGuideline` a 320) · shell real a 320 en `tienda_en_la_barra_test` | 41/41 · 77/77 · regresión de lo que nombra «Movimientos» 54/54 · `evidencia/rev-r-c-09-*.txt` |
+| H7.S1.M3 | R-C-10: `CHECK (moneda = 'BOB')` (R-PUB-07) y `PrecioDelCatalogo` con `enum [BOB]` en el contrato | `CU138CatalogoDeAliadosTest` rechaza USD, EUR y `bob` | 5/5 · `evidencia/h4-backend-tests.txt` |
+| H7.S1.M4 | R-C-11: `aliado.nombre` documentado como razón social del socio verificado (la bóveda no modela un nombre comercial) | revisión | contrato, repositorio y ficha |
+| H7.S1.M5 | R-C-12: «Muy pronto vas a poder comprar con tu saldo» | `tienda_test.dart` | PASS |
+| H7.S1.M6 | R-C-13: plazos de entrega vs retención de 7 días, anotado para decidir antes de H5 | — | `evidencia/propuesta-contrato-tienda.md` §4 |
+| H7.S1.M1 | R-C-08: CU-138 en la bóveda (13 secciones, gherkin ↔ `CU138CatalogoDeAliadosTest`, R-PUB-07), `operationId` con `# CU-138`, cifras (367 tablas, 207 restricciones, 117 casos, 342 entidades), notas de entidad del módulo 14 y catálogo de datos | los 12 guiones de los dos jobs de CI, en local | todos exit 0, sin deriva · `evidencia/rev-r-c-08-boveda.txt` · CI: «La bóveda y el esquema no divergen» y «Bóveda, seguridad…» en **pass** (`evidencia/rev-r-c-08-ci.txt`) |
 
 ## A medias
 ### H4 (hito) — Catálogo real de aliados
@@ -121,7 +131,9 @@ Este PR **no mueve dinero**: el precio se muestra y la compra está apagada. Las
 - **A5 / A-C1: RESUELTA por Pablo (2026-12-04, vía orquestadora):** retención y pago contra entrega, liberación automática si no entrega, sin comisión por ahora (parámetro con fuente), siempre desde la billetera personal y nunca del pozo. El diseño reusa CU-13 (`retenerSaldo`, `cerrarRetencion`, `vencerLasCaducadas`) y el molde del `pagarAlTercero` retirado.
 - **Aplicadas en la segunda pasada (Pablo, 2026-12-04):** retención de 7 días; la devolución después de pagar la paga el aliado, descontada de su próxima liquidación; el catálogo entra en TestFlight 4 y la compra en el build siguiente; semillas sintéticas declaradas.
 - **DECISION_REQUIRED (Pablo), para el PR de compra:** (1) plazo de liquidación al aliado (T+N); (2) qué hace el aliado ante `COMPRA_VENCIDA` si de verdad entregó; (3) consulta a cumplimiento: si pagarle a comercios exige reporte a la UIF o alta del aliado.
-- **A-C2 (confirmar con Pablo y CORR-D):** la Tienda como 5.º destino de la barra móvil (el QR ya queda centrado).
+- **A-C2 (decisión tomada, a confirmar con Pablo y CORR-D):** la Tienda **reemplaza a «Movimientos»** en la barra móvil (REV-C R-C-09). El extracto sigue a un toque desde Inicio («Movimientos · Ver extracto»). Alternativa: 5 destinos sin QR central (el escáner queda en Grupos → «Unirse a un grupo»).
+- **R-C-13 (Pablo, antes de H5):** acotar `entrega_estimada_dias < 7` o atar el vencimiento de la retención al plazo de la oferta.
+- Durante la pasada 2, `generar_boveda.py` también reescribía notas de otros módulos y `docs/Index.md`, y `matriz_de_pruebas.py` la matriz entera: es deriva previa de `dev`, ajena a este PR. Se revirtió y no se incluye.
 - **A-C3 (Pablo):** con el grupo SUSPENDIDO la puerta del traspaso se sigue mostrando, porque el servidor no mira ese estado para traspasar.
 - Por qué no se veía el mercado de turnos: no dependía de estado ni de rol. La puerta `AccesoAlTraspaso` existía, con su test, pero no estaba en el árbol: la subasta la reemplazó (`94b25c7a9`, 2026-10-30) y al retirar la subasta (`d445f620e`, 2026-11-21) se borró su puerta sin reponer la del traspaso.
 
