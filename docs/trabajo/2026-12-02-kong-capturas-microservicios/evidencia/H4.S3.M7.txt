@@ -93,6 +93,9 @@ evidencia: /tmp/claude-0/ev/m7/H4.S3.M7-caida-20261204-201729.txt
 
 ## Corrida previa (misma situación): kyc vuelve 'healthy' en docker pero Kong sigue 503 ~36-44 s (healthcheck activo de ADR-060: 5 s × 2 éxitos, más el arranque de Spring); se cambió el guion para esperar por condición.
 
+## RE-VERIFICACIÓN sobre el head 63e71c3ef (imágenes reconstruidas) → exit=1, mismo único FAIL
+# H4.S3.M7 · caida de kyc · 20261204-222940 · http://127.0.0.1/api/v1
+  clave_dev.py rc=0: Dispositivo 055bb401… marcado como de confianza.
 ################################################################################
 # EJEC-F8 · 2026-12-04 · re-corrida de M7 (docker stop aportaya-kyc real) sobre el stack de M6 §F8
 ################################################################################
@@ -108,6 +111,46 @@ evidencia: /tmp/claude-0/ev/m7/H4.S3.M7-caida-20261204-201729.txt
   $ docker inspect -f '{{.State.Status}}' aportaya-kyc -> exited
 
 ## 1 · login (identidad) con kyc apagado
+  login participante sembrada POST /sesiones X-Request-Id=9376523d-b4e0-4b80-9eda-96e036eb3471
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "f6dc9a67-0a11-4e32-a516-0ef50007c6c0", "expiraEn": "2026-12-05T06:29:52.770268Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  login operador (TOTP) POST /sesiones X-Request-Id=5614990f-96fa-4357-b46c-7f4c40741950
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "8dc5542f-3778-41a9-8141-16c71d91ef10", "expiraEn": "2026-12-05T06:30:00.411591Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+
+## 2 · step-up (identidad) con kyc apagado: abrir desafio y presentar el TOTP
+  step-up: desafio POST /sesiones/desafios X-Request-Id=83eaf813-22c6-4a67-9290-5243d7b25055 Idempotency-Key=7d10b0e0-3b3f-46b8-95c7-cc66e60f3d76
+    pedido: {"proposito": "ADMIN"}
+    -> 201 {"desafioId": "52654fd5-f848-4b86-b1f9-a9cb77bc8104", "expiraEn": "2026-12-04T22:35:00.571184652Z"}
+  step-up: verificacion POST /sesiones/desafios/52654fd5-f848-4b86-b1f9-a9cb77bc8104/verificacion X-Request-Id=087f43c1-cad8-47bb-996a-73c59667896e
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<enmascarado>", "expiraEn": "2026-12-04T22:35:30.105276475Z", "jti": "41cd209e-c255-49c7-af9f-83e077dfd19c"}
+
+## 3 · lo que es de kyc, con kyc apagado (via Kong)
+  carga del expediente (kyc apagado) POST /usuarios/06ba5206-4320-4df0-a12f-770d3b5e0d9e/documentos X-Request-Id=16329d0c-28dd-4b31-a801-6ef3d0edb998 Idempotency-Key=8126b4e6-766d-45ca-a833-461b3d227577
+    pedido: "<multipart>"
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "d7cbe132b3050c72e09a0320a3b3f270"}
+  estado del expediente (kyc apagado) GET /usuarios/06ba5206-4320-4df0-a12f-770d3b5e0d9e/verificacion X-Request-Id=234dec43-49c5-495e-8a56-d956e295c5c4
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "68a2b950f5eaa7676c942f40db59775e"}
+
+## 3b · alta CU-01 con kyc apagado (identidad le registra el documento a kyc en sincronico, AMB-F11)
+  CU-01 pedir OTP (M7 kyc apagado) POST /usuarios/verificaciones/correo X-Request-Id=5deba05f-0b93-4d29-b350-63f5c066b12d Idempotency-Key=2d255258-3651-4837-a339-f9d6787b5cd8
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "d23e7ae6-6fbb-4445-95e1-79390dd3ab80", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-04T22:40:30.144474Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  INVALIDO OTP equivocado (doble del buzon) POST /usuarios/verificaciones/correo/d23e7ae6-6fbb-4445-95e1-79390dd3ab80/confirmacion X-Request-Id=9b1e0b25-bb63-446a-af34-082b1f31d746
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "El codigo no es correcto.", "detalle": {}, "trazaId": "9b1e0b25-bb63-446a-af34-082b1f31d746"}
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/d23e7ae6-6fbb-4445-95e1-79390dd3ab80/confirmacion X-Request-Id=0d798697-dfc7-4a79-adc6-a65dc7d59e57
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  LIMITE OTP ya consumido (doble del buzon) POST /usuarios/verificaciones/correo/d23e7ae6-6fbb-4445-95e1-79390dd3ab80/confirmacion X-Request-Id=1df892df-7461-4c01-a0e7-f8d52acc2d5c
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (M7 kyc apagado) POST /usuarios X-Request-Id=b890104b-ad22-45fb-a59d-a8cdba868aba Idempotency-Key=117bf968-1688-423b-8eb8-85428f026105
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-03"}, "aceptaContratos": ["8737742f-8c7a-4e53-8504-d174811cc37f"]}
+    -> 422 {"codigo": "AP-CU01-13", "mensaje": "No pudimos completar tu registro en este momento. Volve a intentar en unos minutos.", "detalle": {}, "trazaId": "b890104b-ad22-45fb-a59d-a8cdba868aba"}
+==> P1: FAIL — el alta respondio 422 (X-Request-Id=b890104b-ad22-45fb-a59d-a8cdba868aba)
   login participante sembrada POST /sesiones X-Request-Id=2f8efbb2-1d69-4f40-b865-8a307fc5d90f
     pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
     -> 200 {"sesionId": "bf5981d0-adde-43a6-9da5-a036d414ed8f", "expiraEn": "2026-12-05T06:32:36.643458Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
@@ -154,6 +197,12 @@ evidencia: /tmp/claude-0/ev/m7/H4.S3.M7-caida-20261204-201729.txt
 ## 4 · se PRENDE kyc otra vez y se mide que vuelve
   $ docker start aportaya-kyc -> aportaya-kyc
   salud de kyc (docker): healthy
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "a5fb6b53b6c70455a243b70abc174c49"}
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "84aeda34-3c50-40db-88f4-9185fb83b3d7"}
+  Kong vuelve a rutear a kyc 54.2 s despues de que docker la ve sana
+  carga del expediente con kyc de vuelta (token sintetico: 403 de kyc) POST /usuarios/06ba5206-4320-4df0-a12f-770d3b5e0d9e/documentos X-Request-Id=9cc4cc7f-9d93-4df0-888e-c0aa5dcfe305 Idempotency-Key=9243312d-6c92-4aa8-b5d4-f3f277ae9580
+    pedido: "<multipart>"
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "9cc4cc7f-9d93-4df0-888e-c0aa5dcfe305"}
   sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=5c61664a-75ec-4d02-a4d3-085d6a992b14
     -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "80a8724003a14c40c8099a7764869e40"}
   sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=b698b90e-29f3-45c6-afcb-07ff7d2fd769
@@ -209,6 +258,8 @@ evidencia: /tmp/claude-0/ev/m7/H4.S3.M7-caida-20261204-201729.txt
   [PASS] kyc de vuelta: responde kyc (403)
 ==> M7: FAIL — login=200/200 stepup=201/200 carga=503 None estado=503 vuelta=403
 
+evidencia: /tmp/claude-0/ev/m7b/H4.S3.M7-caida-20261204-222940.txt
+(se omiten los sondeos repetidos 503 mientras Kong espera su healthcheck)
 evidencia: /tmp/kyc_m6/evid/H4.S3.M7-caida-20261204-223230.txt
 
 ## F8.B Contra Kong construido de un WORKTREE APARTE (/tmp/wt-b, NO esta rama): claude/kong-f-m5m7 @ cf29a4957
