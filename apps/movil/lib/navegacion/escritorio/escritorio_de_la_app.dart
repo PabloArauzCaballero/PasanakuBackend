@@ -70,16 +70,16 @@ class _EscritorioDeLaAppState extends State<EscritorioDeLaApp> {
   }
 
   /// El enrutador avisa a veces en medio de un cuadro: se reconstruye al terminarlo.
+  /// Siempre se vuelve a mirar después del cuadro: un cambio de ruta descarta o tapa
+  /// navegadores (y sus hojas) recién al construirse, sin que ningún observador avise
+  /// (R-D-19).
   void _alCambiar() {
     if (!mounted) return;
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
     final fase = SchedulerBinding.instance.schedulerPhase;
-    if (fase == SchedulerPhase.persistentCallbacks) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        if (mounted) setState(() {});
-      });
-      return;
-    }
-    setState(() {});
+    if (fase != SchedulerPhase.persistentCallbacks) setState(() {});
   }
 
   /// Al elegir con el teclado, el foco vuelve a la entrada elegida: cambiar de pestaña
