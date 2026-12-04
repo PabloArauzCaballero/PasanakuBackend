@@ -1,6 +1,6 @@
 # Reporte — CORR-C: marketplace visible y usable en el celular
 
-> **AVANCE: 25 / 32 — 78,1 %.** (Pasada 3 de REV-C: PASS con condición de merge; el merge con `dev` está resuelto y verificado, y falta ver el CI sobre el merge, H8.S1.M3.) Antes: **23 / 29 — 79,3 %.** (1 DESCARTADO aparte: H2.S1.M2 «Próximamente», reemplazada por el catálogo real.) CI del PR: 16 pass · 2 skipping · 1 fail **preexistente en `dev`** («Release iOS», deep link sin sesión; `evidencia/rev-r-c-08-ci.txt`).
+> **AVANCE: 26 / 32 — 81,2 %.** Pasada 3 de REV-C: PASS. El merge con `dev` (`d3e236d3e`) está resuelto, el PR quedó MERGEABLE y el CI no tiene rojos propios (16 pass · 2 skipping · 1 fail «Release iOS» = BR-22, previo en `dev`; `evidencia/h8-merge-ci.txt`). (1 DESCARTADO aparte: H2.S1.M2 «Próximamente», reemplazada por el catálogo real.) CI del PR: 16 pass · 2 skipping · 1 fail **preexistente en `dev`** («Release iOS», deep link sin sesión; `evidencia/rev-r-c-08-ci.txt`).
 
 - Fecha: 2026-12-04 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-c-marketplace` · PR #588 a `dev` (sin merge)
 - Peldaño por área:
