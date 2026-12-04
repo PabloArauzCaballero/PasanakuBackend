@@ -133,6 +133,17 @@
 - **Peldaño:** `TESTED` para el esquema: corrió sobre PostgreSQL real local y el job de CI dio verde. No llega a
   `VERIFIED` en TEST: no hay acceso a TEST desde esta sesión.
 
+## H4.S3.M4 — corte de código (EJEC-F3-X3, 2026-12-04) — EN CURSO
+
+Microtareas de esta sesión (AMB-F10/F11 ya decididas por Pablo):
+
+| ID | Microtarea | DoD | Estado |
+|---|---|---|---|
+| M4.a | Contratos: 10 operaciones de `identidad.yaml` → `kyc.yaml` (bloques copiados crudos) + 4 internas de kyc + 2 internas de identidad | refs sin faltantes; clientes Dart de identidad iguales | EN CURSO |
+| M4.b | Código kyc: las 18 clases + la parte kyc de las 9 partidas, `aportaya.jooq`, cliente a identidad con credencial de servicio, timeout y circuit breaker | `:servicios:kyc:check` | TODO |
+| M4.c | Código identidad: sin las tablas de kyc; alta CU-01 con kyc (AMB-F11), borrador por HTTP (AMB-F5 a), token de alta JWT (AMB-F4), internas para kyc (AMB-F10) | `:servicios:identidad:check` | TODO |
+| M4.d | Kong, semillas de roles de servicio, despliegue, catálogos y gates | gates de `ci.yml` locales | TODO |
+
 ## H4.S3.M4 — contrato `kyc` → `identidad` (EJEC-F3-X2, 2026-12-04) — A MEDIAS
 
 ### Qué anda (con salida en `evidencia/H4.S3.M4.txt`)
