@@ -921,6 +921,32 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+- name: kyc
+  protocol: http
+  host: kyc.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: kyc--kyc
+    paths:
+    - ~/api/v1(?<camino>/kyc(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
 - name: notificaciones
   protocol: http
   host: notificaciones.upstream
@@ -1451,6 +1477,12 @@ upstreams:
   healthchecks: *id001
   targets:
   - target: inversiones:8080
+    weight: 100
+- name: kyc.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: kyc:8080
     weight: 100
 - name: notificaciones.upstream
   algorithm: round-robin

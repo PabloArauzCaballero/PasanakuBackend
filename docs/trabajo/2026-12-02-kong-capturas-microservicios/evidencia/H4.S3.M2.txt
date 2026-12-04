@@ -256,3 +256,28 @@ exit=0
 $ python3 scripts/generar_postman.py   → crea postman/coleccion/kyc.postman_collection.json y postman/humo/kyc.humo.postman_collection.json
   (misma plantilla que los demas: solo la carpeta «00 · sesion»; el CI exige `git diff --exit-code -- postman/`) → se versionan.
 Gates de §5 y §7 repetidos sobre este estado: todos exit=0.
+
+## 10. CI del commit 2c41f2a43: 15 verdes, 2 rojos
+(a) «Los cinco corredores» → :plataforma:comun-pruebas:contractTest → RutaEnPrefijoContratoTest
+    AssertionError: [kyc no figura en PREFIJOS]  — lo dispara openapi/kyc.yaml (todo contrato necesita su servicio en PREFIJOS).
+    Arreglo, como entraron los otros 15: PREFIJOS["kyc"] = ["/kyc"] en scripts/modelo.py (aditivo) y la cuenta del test
+    hasSize(15) → hasSize(16). Precedente: 76cd567d4 «contrato de prefijos con 15 servicios» (14 → 15 al sumar inversiones).
+    No es debilitar: la asercion sigue siendo «PREFIJOS completo», con el numero real de servicios.
+    $ python3 scripts/generar_gateway.py
+    despliegue/kong/kong.yml — 16 servicios, 78 routes, 17 targets
+    despliegue/kong/kong.test.yml — 16 servicios, 78 routes, 16 targets
+    despliegue/kong/kong.desplegado.yml — 16 servicios, 75 routes, 16 targets
+    postman/kong/humo-kong.postman_collection.json — humo de Kong
+      → cada kong*.yml gana el service `kyc` (route ~/api/v1(?<camino>/kyc(?:/.*)?)$ con jwt) y el upstream `kyc.upstream`
+        (target kyc:8080, healthchecks compartidos *id001). Ninguna ruta de negocio.
+    $ python3 scripts/generar_gateway.py --verificar   exit=0
+    $ python3 scripts/test_generar_gateway.py          OK
+    `kong config parse` necesita docker: lo corre el paso 6k de la CI.
+    $ ./gradlew :plataforma:comun-pruebas:contractTest --rerun-tasks      BUILD SUCCESSFUL, exit=0
+      RutaEnPrefijoContratoTest 1/1 · AlarmasContratoTest 7/7 · PrefijoSinDosDuenosContratoTest 1/1 ·
+      MatrizDeAutorizacionContratoTest 8/8 · DocumentacionVivaContratoTest 1/1 · RotacionDeSecretosContratoTest 2/2 (0 fallas)
+    Gates de §5/§7 repetidos: 16/16 exit=0; generar_ddl.py sin diff en sql/.
+(b) «Release iOS (macOS)» → deep_link_test 02 en el simulador. AJENO al lote:
+    $ git diff --name-only origin/dev...HEAD | grep -c "^apps/\|^packages/"
+    0
+    $ gh run rerun 47352745282 --failed   (una vez, anotado)
