@@ -126,3 +126,74 @@
 ## Decisiones y ambigüedades
 - La severidad de R-D-06 depende de AD2/OUT del plan (las notificaciones quedaron fuera del ciclo central). La puse en Media porque la campana está **dentro** del ciclo central. Confirmar con Pablo.
 - Pablo tiene que confirmar AD1 (que «Billetera» sea en la práctica el «Inicio» con otro nombre) y AD3 (el iPad fuera).
+
+---
+
+# Pasada 2 — sobre `7e1407b1a` (y `219e420da`, REPORTE.md)
+
+> **VEREDICTO PASADA 2: FAIL — 0 Bloqueantes, 1 Alta (nueva, regresión), 0 Medias, 5 Bajas.**
+
+- Fecha: 2026-12-03 · Rama revisada: `origin/claude/corr-d-web-escritorio` @ `7e1407b1a`, mergeada en `claude/rev-d-web` para probar.
+- Todo Flutter corrió bajo `flock.py /tmp/pasanaku-flutter.lock`: esta vez el candado no estaba trabado.
+- Evidencia: [`evidencia-rev/pasada2.txt`](./evidencia-rev/pasada2.txt). Tests de la revisora en `pasada2_*.dart.txt`; se borraron del árbol después de correrlos.
+- Ciclo de la revisión: test de widget con la app real, `comoEnLaWeb` (igual que `app_real.dart`) y el enrutador real. Sin navegador.
+
+## Estado de cada hallazgo de la pasada 1
+
+| ID | Estado | Reproducción |
+|---|---|---|
+| R-D-01 | **Cerrado** | P1 a 1280 sobre la app completa: «Menú principal», el logo y las 9 entradas están en el árbol semántico, cada una con `[tap]` |
+| R-D-02 | **Cerrado** | P1: «AportaYa, volver a la billetera[tap]» |
+| R-D-03 | **Cerrado** | Existe `REPORTE.md` (`219e420da`) |
+| R-D-04 | **Cerrado** | P2: Tab desde cero → logo, Billetera, …, Ayuda, y recién después el contenido (Ayuda y Avisos de la cabecera, el botón); el ciclo vuelve al logo |
+| R-D-05 | **Cerrado** | P3: el inicio sigue en 984 durante el push y recargar sigue en 720 durante el pop; ya no hay salto |
+| R-D-06 | **Cerrado** | P5 y P7: la bandeja (por push y por deep link) se ve con el menú y en columna de 720; captura `bandeja__datos__1280__claro` |
+| R-D-07 | **Cerrado** | Capturas: en el grupo las acciones van en fila (`grupo__datos__1440__oscuro`); en Aportar el botón va bajo el contenido (`aportar__datos__1280__claro`); en mis grupos, «Organizar» y «Unirse» van lado a lado |
+| R-D-08 | **Abierto como coordinación (Baja)** | Con #588 sigue el conflicto de contenido en `seccion_del_grupo.dart`. `shell.dart` tras el merge queda en 142 líneas (antes 208). La entrada «Tienda» no puede ir antes de que exista la ruta: queda el punto de extensión documentado en `destinos_de_escritorio.dart`, y quien mergee #588 tiene que agregarla. #591 sigue sin conflicto |
+| R-D-09 | **Cerrado** | P9: al cruzar 1280 → 800 → 1280 se conservan la pantalla y el vigilante (`vigilante mismo=true`) |
+| R-D-10 | **Cerrado** | `anchoMinimoDeTarjeta` y `_anchoDeLaPalabra` con nombre y motivo |
+| R-D-11 | **Cerrado** | Barra de marca a la izquierda de la entrada activa (visible en todas las capturas) |
+| R-D-12 | **Cerrado** | `tabla_de_movimientos.dart:91-93`: una etiqueta hablada por fila |
+| R-D-13 | **Cerrado** | P10 a 1024×600 con texto al 200 %: `errores=[]` |
+| R-D-14 | Abierto (Baja) | Las pantallas interiores abiertas por menú o deep link siguen sin «volver» (sin cambio) |
+
+## Hallazgos nuevos
+
+### R-D-15 — Alta — Con un diálogo u hoja modal abiertos, el menú sigue vivo debajo (regresión de `EscritorioDeLaApp`)
+- **Reproducción:** P4 a 1280 en el inicio: `showDialog` y `showModalBottomSheet` sobre el navegador de la app. En los dos casos:
+  1. el menú sigue en el árbol semántico («Mis grupos[tap]»);
+  2. el primer Tab con el modal abierto **sale del modal** y va al logo, y después recorre el menú;
+  3. un clic en «Mis grupos» navega **debajo** del modal (`ruta=/pasanaku/mi-estado`) y el modal queda abierto encima de otra pantalla (`modal-sigue=true`).
+- **Por qué es Alta:** en el ciclo central hay hojas modales reales: `HojaDeConfirmacion` en `inicio_del_grupo.dart` y la hoja de `CampoDeSeleccion` en el formulario de cobro. Con el menú vivo, la persona puede dejar una confirmación abierta sobre una pantalla que no es la suya. Además el modal no atrapa el foco ni oculta el resto al lector (WCAG 2.4.3 y 1.3.1 para modales). En el celular la barrera tapaba la barra inferior; esto lo trajo mover el menú por encima del navegador.
+- **Dónde:** `apps/movil/lib/navegacion/escritorio/escritorio_de_la_app.dart:113-150`. El menú queda fuera del `Navigator` y la barrera de las rutas emergentes no lo cubre.
+- **Arreglo sugerido:** que el menú se apague mientras haya una ruta emergente arriba. Por ejemplo, un `NavigatorObserver` que detecte `PopupRoute` y envuelva el menú en `ExcludeFocus` + `IgnorePointer` + `ExcludeSemantics`, o pinte una barrera equivalente sobre el menú. Agregar un test con un diálogo abierto que pruebe Tab, el clic y la semántica.
+
+### R-D-16 — Baja — En la bandeja ninguna entrada del menú queda encendida
+- P5 y P7: `activas=[]` en `/notificaciones/bandeja`. Es coherente (la bandeja no está en el menú), pero la persona pierde la referencia de dónde está. Sugerencia: dejar encendida la entrada de origen, o ninguna pero con el título de la página como ancla, que ya lo es.
+
+### R-D-17 — Baja, preexistente — `/` con sesión muestra «Ruta no encontrada» en el marco de teléfono
+- P7: `/` y `/ruta-que-no-existe` con sesión dan `menu=0` y el `errorBuilder` dentro del marco. No viene de este PR (el `errorBuilder` no cambió), pero en escritorio la raíz debería redirigir a `/billetera/inicio`.
+
+### R-D-18 — Baja — Mis grupos: «Revisar mi verificación» queda colgado bajo la segunda columna
+- Captura `mis-grupos__datos__1440__claro`: la tercera acción no se alinea con la grilla de dos de arriba (`pantallas/escritorio/acciones_en_fila.dart`).
+
+## Regresiones buscadas sin hallazgo
+
+| Qué | Resultado |
+|---|---|
+| Sin sesión, a 1280, en `/billetera/inicio`, `/`, `/portada`, `/notificaciones/bandeja` y `/alianzas/tienda` | Redirige a `/ingreso?volver=…` o queda en la portada, con `menu=0` y sin excepción (P6) |
+| Deep link con sesión a `/pasanaku/grupos/g1` y a la bandeja | Aparece el menú, con «Mis grupos» encendida en el grupo (P7) |
+| iPad nativo apaisado y vertical, celular web 412, web 1023 | `barra=1 menu=0` en los cuatro (P8) |
+| Los 13 blancos dirigidos de `gates-rev-d.txt` | `01:03 +120: All tests passed!` |
+| `dart analyze --fatal-infos lib test` y `verificar_frontend.py movil` | `No issues found!` y `TODO OK` (`shell.dart` en 133 líneas) |
+| Capturas a 1280 y 1440, claro y oscuro, más vacío, error y peor caso | 42 generadas y miradas: `inicio` (claro y oscuro), `grupo`, `mis-grupos`, `aportar`, `bandeja` |
+
+Rúbrica `ui-quality-review` de la pasada 2: jerarquía 2 · grilla 2 · espaciado 2 · sistema 2 · **accesibilidad 1** (R-D-15) · densidad 1 · estados 2 · pulido 2 = **14/16. La dimensión 5, que es bloqueante de la rúbrica, no llega a 2, así que la pantalla queda RECHAZADA** hasta cerrar R-D-15.
+
+## Qué falta para PASS
+1. R-D-15: apagar el menú (foco, puntero y semántica) mientras haya una ruta emergente, con su test.
+2. Las Bajas (R-D-08 como coordinación con #588, R-D-14, R-D-16, R-D-17, R-D-18) no bloquean el PASS; quedan anotadas.
+
+## No cubierto en la pasada 2
+- Navegador real, lector de pantalla real y goldens del celular en Linux (Docker sigue sin tocarse).
+- La hoja real de `CampoDeSeleccion` y `HojaDeConfirmacion` dentro de su pantalla: P4 usa `showDialog` y `showModalBottomSheet` genéricos sobre el mismo navegador, que es el mecanismo que esas piezas usan.
