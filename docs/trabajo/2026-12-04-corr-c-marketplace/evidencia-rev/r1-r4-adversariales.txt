@@ -1,0 +1,42 @@
+$ (apps/movil) flutter test test/rev_c/rev_c_test.dart   # prueba temporal de la revisora; copia en rev_c_test.dart.txt (no queda en apps/)
+Expected: no matching candidates
+  Actual: _KeyWidgetFinder:<Found 1 widget with key [<'traspasar-mi-cupo'>]: [
+00:00 +0 -1: R1 puerta del traspaso vs CU-64 (cupo OCUPADO y turno sin cobrar) PENDIENTE_FIRMA (cupo RESERVADO, debeFirmar): no deberia verse [E]
+Expected: no matching candidates
+  Actual: _KeyWidgetFinder:<Found 1 widget with key [<'traspasar-mi-cupo'>]: [
+00:00 +0 -2: R1 puerta del traspaso vs CU-64 (cupo OCUPADO y turno sin cobrar) grupo FINALIZADO: no deberia verse [E]
+Expected: no matching candidates
+  Actual: _KeyWidgetFinder:<Found 1 widget with key [<'traspasar-mi-cupo'>]: [
+00:00 +0 -3: R1 puerta del traspaso vs CU-64 (cupo OCUPADO y turno sin cobrar) grupo CANCELADO: no deberia verse [E]
+Expected: no matching candidates
+  Actual: _KeyWidgetFinder:<Found 1 widget with key [<'traspasar-mi-cupo'>]: [
+00:00 +0 -4: R1 puerta del traspaso vs CU-64 (cupo OCUPADO y turno sin cobrar) grupo DISUELTO_ANTICIPADAMENTE: no deberia verse [E]
+MEDIDA destinos=4 ancho=320.0 escala=1.0 centroBarra=160.0 centroQR=160.0 desvioQR=0.0 altoMovimientos=6.36 altoInicio=11.66 anchoMovimientos=59.2 excepcion=null
+MEDIDA destinos=5 ancho=320.0 escala=1.0 centroBarra=160.0 centroQR=184.7 desvioQR=24.7 altoMovimientos=5.30 altoInicio=9.72 anchoMovimientos=49.3 excepcion=null
+MEDIDA destinos=4 ancho=320.0 escala=2.0 centroBarra=160.0 centroQR=160.0 desvioQR=0.0 altoMovimientos=6.36 altoInicio=11.66 anchoMovimientos=59.2 excepcion=null
+MEDIDA destinos=5 ancho=320.0 escala=2.0 centroBarra=160.0 centroQR=184.7 desvioQR=24.7 altoMovimientos=5.30 altoInicio=9.72 anchoMovimientos=49.3 excepcion=null
+MEDIDA destinos=4 ancho=360.0 escala=1.0 centroBarra=180.0 centroQR=180.0 desvioQR=0.0 altoMovimientos=7.22 altoInicio=13.00 anchoMovimientos=67.2 excepcion=null
+MEDIDA destinos=5 ancho=360.0 escala=1.0 centroBarra=180.0 centroQR=208.0 desvioQR=28.0 altoMovimientos=6.02 altoInicio=11.03 anchoMovimientos=56.0 excepcion=null
+MEDIDA destinos=4 ancho=360.0 escala=2.0 centroBarra=180.0 centroQR=180.0 desvioQR=0.0 altoMovimientos=7.22 altoInicio=13.00 anchoMovimientos=67.2 excepcion=null
+MEDIDA destinos=5 ancho=360.0 escala=2.0 centroBarra=180.0 centroQR=208.0 desvioQR=28.0 altoMovimientos=6.02 altoInicio=11.03 anchoMovimientos=56.0 excepcion=null
+MEDIDA destinos=4 ancho=412.0 escala=1.0 centroBarra=206.0 centroQR=206.0 desvioQR=0.0 altoMovimientos=8.34 altoInicio=13.00 anchoMovimientos=77.6 excepcion=null
+MEDIDA destinos=5 ancho=412.0 escala=1.0 centroBarra=206.0 centroQR=238.3 desvioQR=32.3 altoMovimientos=6.95 altoInicio=12.74 anchoMovimientos=64.7 excepcion=null
+MEDIDA destinos=4 ancho=412.0 escala=2.0 centroBarra=206.0 centroQR=206.0 desvioQR=0.0 altoMovimientos=8.34 altoInicio=13.00 anchoMovimientos=77.6 excepcion=null
+MEDIDA destinos=5 ancho=412.0 escala=2.0 centroBarra=206.0 centroQR=238.3 desvioQR=32.3 altoMovimientos=6.95 altoInicio=12.74 anchoMovimientos=64.7 excepcion=null
+SEM tienda-tab Brightness.dark: SemanticsData(Rect.fromLTRB(0.0, 0.0, 49.3, 72.0), [1.0,0.0,0.0,110.7; 0.0,1.0,0.0,586.7; 0.0,0.0,1.0,0.0; 0.0,0.0,0.0,1.0], actions: [tap], flags: [isSelected, isButton, hasSelectedState], label: "Tienda", textDirection: ltr)
+GUIDE Brightness.dark Text contrast should follow WCAG guidelines: PASS
+GUIDE Brightness.dark Tappable objects should be at least Size(48.0, 48.0): PASS
+GUIDE Brightness.dark Tappable objects should be at least Size(44.0, 44.0): PASS
+GUIDE Brightness.dark Tappable widgets should have a semantic label: PASS
+SEM tienda-tab Brightness.light: SemanticsData(Rect.fromLTRB(0.0, 0.0, 49.3, 72.0), [1.0,0.0,0.0,110.7; 0.0,1.0,0.0,586.7; 0.0,0.0,1.0,0.0; 0.0,0.0,0.0,1.0], actions: [tap], flags: [isSelected, isButton, hasSelectedState], label: "Tienda", textDirection: ltr)
+GUIDE Brightness.light Text contrast should follow WCAG guidelines: PASS
+GUIDE Brightness.light Tappable objects should be at least Size(48.0, 48.0): PASS
+GUIDE Brightness.light Tappable objects should be at least Size(44.0, 44.0): PASS
+GUIDE Brightness.light Tappable widgets should have a semantic label: PASS
+IDX /identidad/perfil -> /identidad/perfil actual=4 (Perfil)
+IDX /soporte/ayuda -> /soporte/ayuda actual=4 (Perfil)
+IDX /billetera/extracto -> /billetera/extracto actual=3 (Movimientos)
+IDX /alianzas/tienda -> /alianzas/tienda actual=2 (Tienda)
+IDX /pasanaku/mi-estado -> /pasanaku/mi-estado actual=1 (Grupos)
+00:01 +20 -4: Some tests failed.
+exit=1
