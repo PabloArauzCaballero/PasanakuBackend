@@ -1,0 +1,71 @@
+# REV-B8 §6 integracion — 2026-12-04T01:29:40Z
+origin/claude/kong-b-gateway = 3d86207d5 · HEAD = 3d86207d5 · origin/dev = c18e6901f
+$ git merge-base --is-ancestor origin/dev HEAD
+exit=1
+merge-base = b58fc5726
+$ git log --oneline origin/dev ^HEAD | wc -l   (commits de dev que faltan en la rama)
+      30
+$ git diff --name-only origin/dev HEAD | grep -iE "lock"
+plataforma/gateway/gradle.lockfile
+$ git diff --name-only d0175c4d3 HEAD   (lo que cambio B10 respecto del head que reviso REV-B7)
+despliegue/kong/construir_produccion.sh
+despliegue/kong/inyectar.lua
+despliegue/kong/probar_guardia.sh
+docs/Arquitectura/ADR-060 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/B10-guardia.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/B10-mutantes-arranque.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/B10-mutantes-test.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/B10-regresion.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/banco-b10/mutantes-arranque.sh
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/banco-b10/mutantes-test.sh
+docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/B.md
+docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/B.md
+scripts/test_generar_gateway.py
+$ git diff --name-only origin/dev...HEAD | cut -d/ -f1-2 | sort | uniq -c
+   1 "planes/01 Fase 0 \302\267 Cimientos del repositorio.md"
+   1 "planes/19 Contrato de carril \302\267 conflicto cero, skills y calidad verificada.md"
+   1 "planes/20 Saneamiento del plan \302\267 huecos de la migraci\303\263n a microservicios.md"
+   1 .github/.trivyignore
+   1 .github/osv-scanner.toml
+   1 .github/workflows
+   1 README.md
+   1 build.gradle.kts
+   1 despliegue/TEST.md
+   1 despliegue/compose
+   4 despliegue/ensayos
+   1 despliegue/host
+   1 despliegue/infra.yml
+   9 despliegue/kong
+   1 despliegue/nginx
+   1 docker-compose.coolify.yml
+   3 docs/Arquitectura
+  87 docs/trabajo
+   1 gradle/libs.versions.toml
+   1 planes/00 Plan maestro.md
+   1 planes/07 Carriles de trabajo concurrente.md
+   1 plataforma/comun-pruebas
+  13 plataforma/gateway
+   1 postman/kong
+   1 scripts/generar_compose.py
+   1 scripts/generar_gateway.py
+   1 scripts/modelo.py
+   1 scripts/test_generar_gateway.py
+   1 settings.gradle.kts
+$ git diff --name-only origin/dev...HEAD -- servicios plataforma/comun-web apps packages
+(fin)
+$ python3 scripts/verificar_boveda.py
+
+TODO OK
+exit=0
+$ tests: conteo de self.assert / def test_ en d0175c4d3 vs HEAD
+d0175c4d3: tests=24 asserts=108
+HEAD: tests=24 asserts=108
+$ git diff d0175c4d3 HEAD -- scripts/test_generar_gateway.py | grep -c "^-.*self.assert"
+0
+$ binarios agregados (git diff --numstat d0175c4d3 HEAD | grep "^-")
+(ninguno)
+$ grep -c eyJ en evidencia B10
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a1f8939f41f2d5c76/docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/B10-guardia.txt:0
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a1f8939f41f2d5c76/docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/B10-mutantes-arranque.txt:0
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a1f8939f41f2d5c76/docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/B10-mutantes-test.txt:0
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a1f8939f41f2d5c76/docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/B10-regresion.txt:0

@@ -92,3 +92,76 @@
 | Corrida de hoy y `--simular-infra` | **PASS** | Las dos corridas | Hoy: `parteA=2654 parteB_mal=0 testigos_ciegos=0`, parte B con `20 lineas; 13 a la raiz, 7 internas, 0 MAL`. Simulando `infra/`: `0 a la raiz, 7 internas, 13 MAL`, `parteB_mal=13` | Coinciden con `H2.S2.M4-kill-test.txt` (líneas 25, 38, 71, 75 y 97). |
 | Sin regresión | **PASS** | `git ls-tree --name-only HEAD \| wc -l`; `grep` de F1, F2, NB1 a NB3 y AMB-E1 a E6 en el mapa | `48`; las 12 marcas siguen | Lo que pasó en las rondas 1 y 2 sigue en pie. |
 | Alcance | **PASS** | `git diff --name-only origin/dev...HEAD \| grep -v '^docs/trabajo/2026-12-02-kong-capturas-microservicios/'`; grep de PII y secretos sobre `git diff cf3d7950c HEAD` | Vacío; `0` | Solo hay docs del trabajo. |
+
+---
+
+## Ronda 1 — movimientos (#597)
+
+> **REVISOR: FAIL** — 6 de 7 microtareas PASS; **H2.S2.M4 FAIL**: `docs/PROGRESO.md` quedó con 30 enlaces Markdown
+> rotos por la mudanza (resolvían en `dev`, no resuelven en el head). Ninguno de los dos kill-tests los ve.
+
+- Revisado: `d91d72828` (rama `claude/kong-e-movimientos`), 2026-12-04, por REV-E4 (revisor independiente, Mac de Pablo,
+  worktree aislado). No escribió el código; re-ejecutó cada DoD. El encabezado de arriba (rondas 1–3 del mapa, #594) se
+  copió tal cual de `origin/claude/kong-e-mapa` para que esta rama no choque con ese archivo al integrar.
+- Scripts del revisor (fuera del repo, solo lectura sobre el árbol): (a) kill-test ORIGINAL de #594 con `N` sin `sql`,
+  `despliegue` ni `seeders`, más un clasificador por línea; (b) **diferencial**: toda ruta citada con un nombre movido
+  (`planes|entregables|evidencia|bd|carga|tools|PROGRESO|PENDIENTES`, con `\` normalizado a `/`) que resuelve en
+  `origin/dev` (desde la raíz o desde la carpeta del archivo, con el archivo en su ruta vieja) y no resuelve en el head;
+  (c) **enlaces relativos dentro de los 187 archivos movidos** (`../x`, `./x`, `](x)`), resueltos desde la carpeta vieja
+  en `dev` y desde la nueva en el head.
+
+| ID | veredicto | comando | salida recortada | motivo |
+|---|---|---|---|---|
+| H2.S2.M1 | **PASS** | `git log --follow --name-status --oneline -3 -- docs/planes/informe.md` | `R100 planes/informe.md docs/planes/informe.md` y antes `ec2f89bea … M planes/informe.md` | La historia se conserva. |
+| H2.S2.M2 | **PASS** | `git log --follow … -- infra/bd/build.gradle.kts`; `./gradlew projects` | `R100 bd/build.gradle.kts infra/bd/build.gradle.kts`, antes `b2d91e70e A bd/…`; `project ':bd' - /infra/bd`, `BUILD SUCCESSFUL`, exit 0 | `include(":bd")` + `projectDir = file("infra/bd")`; `infra/bd` arma rutas desde `rootProject`, no desde su carpeta. |
+| H2.S2.M3 | **PASS** | `git log --follow … -- herramientas/extraer_anexos.py`; `ls tools` | `R100 tools/extraer_anexos.py herramientas/extraer_anexos.py`, antes `452446ac8 A tools/…`; `No such file or directory` | Una sola carpeta, historia conservada. |
+| H2.S2.M4 | **FAIL** | (c) enlaces relativos en archivos movidos; confirmación: `python3 -c` sobre `re.findall(r'\]\((docs/[^)#]+)', …docs/PROGRESO.md)` | `tokens relativos revisados: 259 roturas: 31` → 30 en `docs/PROGRESO.md` (líneas 11, 15, 17, 19, 21, 23, 25, 27, 35, 37, 41, 53, 55, 57, 63, 81, 83–86, 89, 92, 93, 96, 97, 346) + 1 en `docs/evidencia/carril-R/ESTADO.md:1`; confirmación: `30` enlaces, `0` resuelven desde `docs/`, `30` desde la raíz | `PROGRESO.md` usaba `](docs/trabajo/…)` relativo a la raíz; movido a `docs/`, GitHub y Obsidian los resuelven a `docs/docs/trabajo/…` (no existe). El archivo **es vivo** según la propia entrega: no está entre los históricos del ajuste 7 y el ejecutor lo reescribió (R099: `planes/19` → `docs/planes/19`, `.\PROGRESO.md` → `.\docs\PROGRESO.md`) pero no tocó estos enlaces. Ningún ajuste los esconde: los dos kill-tests son ciegos a esta forma (parte A busca nombres movidos; parte B excluye `*.md`). Arreglo: `](docs/trabajo/` → `](trabajo/` en esas 26 líneas. |
+| H2.S2.M4 — kill-test e4 | **PASS** (reproduce) | `python3 …/H2.S2.M4-kill-test-e4.py` | `RESULTADO: parteA=0 parteB_mal=0`, exit 0 | Reproduce lo declarado. `testigos_ciegos=7` es esperable: los testigos son de `dev`. |
+| H2.S2.M4 — kill-test ORIGINAL sin `sql/despliegue/seeders` | **PASS** (todos los hits son falsos positivos) | (a) | `vivas 539 hist 3748 cont 3`: `con barra 478`, `Gradle :bd 50`, `relativa ../ 8`, `anclada /x/ 2`, `PROGRESO/PENDIENTES 1`; parte B `MAL: []`. Clasificados: `OTRO 324`, `VIEJA 118`, `Gradle 50`, `REL-OK 45`, `SIN-TOKEN 2` | Los 118 que nombran una entrada vieja de la raíz están todos en fotos históricas: 113 en `docs/auditoria-recursos/01-comparacion-archivos.md` (tabla SHA-256 por ruta) y 5 en `docs/auditoria-produccion/evidencia/*.txt` (salidas literales). Los 50 `:bd` son el nombre Gradle conservado (y `:bd:tasks` corre). Los 45 `REL-OK` resuelven desde el archivo. Los 324 `OTRO`: `evidencia/` de cada trabajo, `carga/vacío/error`, `tools/` de skills de terceros, prosa. |
+| Ajustes 1–7 del kill-test | **PASS** | (b) diferencial sobre todo el árbol, sin `docs/trabajo/`, sin `*/evidencia/*` y sin `01-comparacion-archivos.md` | `45` líneas: todas `evidencia/` genérica (reglas 10/20/40, skills, `.gitignore`, comentarios de goldens que arman `../../docs/trabajo/…/evidencia/`), `├── carga/` de `artifacts/` en una skill, `"carga"` como clave JSON, `/"evidencia/"` en Postman | Ningún ajuste deja pasar una referencia viva rota: `git grep` de `tools/` = solo skills de terceros (`tools/integrations`, `tools/platforms`); `carga/` fuera de `carga/vac\|dato` = prosa y la foto SHA; rutas Windows con `\` = 0 rutas movidas; `blob/<rama>/<movido>` = solo URLs de terceros. |
+| H2.S3.M1 | **PASS** | `pgrep -fl GradleWrapperMain` (vacío); `./gradlew projects`; `./gradlew :bd:tasks` | `BUILD SUCCESSFUL in 2s`, exit 0; `aplicar`, `humo`, `reset` listadas, `BUILD SUCCESSFUL in 1s`, exit 0 | De a un Gradle por vez; no se mató ningún daemon. |
+| H2.S3.M2 | **PASS** | `docker compose -f <f> config -q` (solo config) | `compose/base.yml`, `coolify/{backoffice,movil,web}.yml`, `ensayos/arranque/infra.yml`, `docker-compose.coolify.yml`: exit 0. Combinados: `base+observabilidad`, `base+servicios`, `base+servicios+kong/replicas`, `coolify+ensayos/servicios.override`: exit 0 | `despliegue/infra.yml` (modelo de infraestructura, no compose), `observabilidad/compose.yml` y `kong/replicas.yml` solos fallan por diseño: sus cabeceras piden combinarlos. `servicios.yml` se generó con `generar_compose.py` (ignorado por git) y se borró. |
+| H2.S3.M3 | **PASS** (con 1 que no bloquea) | `gh pr checks 597`; `gh api …/commits/12e8ce60c/check-runs` | Head `d91d72828`: `no checks reported`, exit 1 (0 runs para ese SHA). `12e8ce60c`: 17 `success`, 2 `skipped` (los dos «Punta a punta»), 0 `failure` | `12e8ce60c..d91d72828` solo toca `evidencia/H2.S3.M3.txt` y `entregas/E.md`. El push de este veredicto vuelve a disparar la CI. |
+| `verificar_boveda.py` (desvío) | **PASS** — no bloquea | `python3 scripts/verificar_boveda.py`; mutantes `[[NotaQueNoExiste-rev-e4]]` en `docs/` y en `docs/evidencia/` | `TODO OK`, exit 0; mutantes: exit 1 y exit 1 (borrados después) | Antes el rglob de `docs/` no veía `planes/` (estaba en la raíz): excluir `docs/planes/` conserva exactamente ese alcance, y `docs/evidencia`, `docs/entregables`, `PROGRESO` y `PENDIENTES` entran al chequeo (más estricto). Los 7 wikilinks rotos de `docs/planes/` quedan como microtarea aparte, ya anotada. |
+| Fuera de alcance | **PASS** | `git diff --name-status -M origin/dev...HEAD -- sql seeders despliegue \| grep -E '^(R\|D)'`; `git diff --stat origin/dev...HEAD -- '*lockfile*' '*.lock' yarn.lock` ; `git diff --name-only origin/dev...HEAD \| grep ^docs/trabajo/` | vacío; vacío; solo `docs/trabajo/2026-12-02-kong-capturas-microservicios` (12 archivos) | `sql/`, `despliegue/` y `seeders/` no se movieron; ningún lockfile; ningún `docs/trabajo/*` viejo reescrito. |
+| PII y secretos | **PASS** | `grep` de correos, números de 7–10 dígitos, `eyJ…` y `clave/token/secret = "…"` sobre las líneas agregadas | 0 | — |
+
+### Observaciones que no bloquean
+
+1. `docs/evidencia/carril-R/ESTADO.md:1` — `](../../docs/trabajo/2026-10-08-endurecimiento-integral/REPORTE.md)` resolvía desde
+   `evidencia/carril-R/` y ahora apunta a `docs/docs/trabajo/…`. Es evidencia histórica (excluida por el kill-test original), así que se
+   anota; si se toca, `../../trabajo/…`.
+2. `.github/workflows/ci.yml:437` — el comentario sigue diciendo «las escriben en evidencia/»; la lista de `path` de debajo ya dice
+   `docs/evidencia/**/*.png`. Solo comentario.
+3. CI sin correr sobre el head `d91d72828` (ver H2.S3.M3).
+
+### Qué se pide para la ronda 2
+
+- Reescribir los 30 enlaces de `docs/PROGRESO.md` (`](docs/trabajo/` → `](trabajo/`) y sumar al kill-test e4 un chequeo de
+  **enlaces relativos dentro de archivos movidos** (incluidos `*.md`), con `docs/PROGRESO.md` como testigo.
+- Volver a correr la CI sobre el head nuevo.
+
+---
+
+## Ronda 2 — movimientos (#597)
+
+> **REVISOR: PASS** — 7 de 7 microtareas PASS. Queda cerrado el FAIL de la ronda 1 (H2.S2.M4).
+
+- Revisado: `23f1965d9`, 2026-12-04, por REV-E4. Re-ejecuté todo con mis propios scripts. No usé las salidas del ejecutor.
+
+| ID | veredicto | comando | salida recortada | motivo |
+|---|---|---|---|---|
+| H2.S2.M4 — `docs/PROGRESO.md` | **PASS** | `python3 -c` sobre los `](x)` no-URL de `docs/PROGRESO.md`, resueltos desde `docs/` | `30 30` (30 enlaces, 30 resuelven) | Se cerró el FAIL de la ronda 1. |
+| H2.S2.M4 — otros `.md` movidos | **PASS** | Script propio (c) de la ronda 1, `movidos-rel.py`: `../x`, `./x` y `](x)` en los 187 renombres, comparando dev (ruta vieja) con head (ruta nueva) | `tokens relativos revisados: 259 roturas: 1` → `docs/evidencia/carril-R/ESTADO.md:1` | Esa línea es evidencia histórica y ya estaba anotada como «no bloquea». Mi chequeo cubre más formas (259) que la Parte C (31, solo `](x)`). |
+| H2.S2.M4 — diferencial | **PASS** | Script propio (b), `diferencial.py`, sobre el head nuevo (con #588 y #590) | Fuera de históricos y de la `evidencia/` genérica quedan 3 líneas: `├── carga/` (×2, skill) y `"carga"` (clave JSON). `git grep 'planes/2[0-9]'` vivo = 0 | Ninguna referencia viva rota, tampoco en lo que trajo el merge. |
+| Parte C del kill-test | **PASS** | Mutante: `sed '11s#](trabajo/#](docs/trabajo/#' docs/PROGRESO.md`, después el kill-test e4, después `git checkout -- docs/PROGRESO.md` | `1 MAL vivos` → `MAL docs/PROGRESO.md:11 …`, `RESULTADO: … parteC_mal=1`, exit 1. Sin el mutante: `parteC_mal=0`, exit 0. Restaurado: `git status` limpio | La Parte C detecta el caso. |
+| `24-metadata-comentarios.sql` | **PASS** | `generar_ddl.py`, `generar_semillas.py`, `catalogo_de_datos.py --escribir`, después `git diff --stat`. Mutante: volví la línea a `planes/21` y corrí `generar_semillas.py` | Diff vacío. El mutante quedó revertido por el generador (`generar_semillas.py:553` llama a `inyectar_metadata.generar()`) y el diff volvió a vacío | El `COMMENT` sale del modelo (`docs/entidades/14_publicidad_campanas.*` y la ficha), no de una edición a mano de `sql/`. |
+| H2.S3.M1 | **PASS** | `pgrep -fl GradleWrapperMain` (vacío), después `./gradlew projects` y `./gradlew :bd:tasks`, de a uno | `project ':bd' - /infra/bd`, `BUILD SUCCESSFUL`, exit 0. Lista `aplicar`, `humo` y `reset`, exit 0 | Sigue igual que en la ronda 1. |
+| H2.S3.M2 | **PASS** | `docker compose … config -q`, solo config | 10 de 10 exit 0: 6 solos y 4 combinaciones | Sigue igual. `servicios.yml` se generó y después se borró. |
+| H2.S3.M3 | **PASS** | `gh api …/commits/e3689444c/check-runs`; `gh pr checks 597`; `check-runs` de `origin/dev` | `e3689444c`: 16 success, 2 skipped («Punta a punta»), `Release iOS (macOS)` cancelled. En `dev`, `Release iOS (macOS)` = failure | El único no-verde es Release iOS (BR-22, ajeno; también falla en dev). La CI del head `23f1965d9` estaba en curso al revisar. Contra `e3689444c` solo cambian `evidencia/H2.S3.M3-ronda2.txt` y `entregas/E.md`. |
+| Alcance | **PASS** | `git diff --stat origin/dev...HEAD -- '*lockfile*' '*.lock' yarn.lock`; `--name-status -M … -- sql seeders despliegue`; `docs/trabajo` tocados; `verificar_boveda.py` | Vacío. En `sql/`, `seeders/` y `despliegue/` no hay ni `R` ni `D`: son 5 `M` de rutas reescritas más el SQL regenerado. Solo `docs/trabajo/2026-12-02-kong-capturas-microservicios`. Bóveda: exit 0 | — |
+
+### No bloquea (sigue de la ronda 1)
+
+- `docs/evidencia/carril-R/ESTADO.md:1`: es evidencia histórica.
+- `.github/workflows/ci.yml:437`: el comentario está desactualizado.

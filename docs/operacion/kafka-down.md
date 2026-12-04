@@ -69,7 +69,7 @@ docker exec aportaya-kafka kafka-consumer-groups --bootstrap-server localhost:90
 ```bash
 docker exec aportaya-kafka kafka-broker-api-versions --bootstrap-server localhost:9092
 # outbox_pending vuelve a bajar (no se queda estancado) en los minutos
-# siguientes — ver la consulta en carga/k6/README.md
+# siguientes — ver la consulta en infra/carga/k6/README.md
 docker exec aportaya-postgres psql -U pasanaku -d pasanaku -c \
   "SELECT count(*) FROM nucleo_financiero.evento_dominio WHERE publicado_en IS NULL;"
 ```

@@ -24,6 +24,8 @@ final _exigenIdentidad = <RegExp>[
   RegExp(r'^/pasanaku/grupos/[^/]+/cupos/[^/]+/traspaso$'),
   // R3-17: registra la cuenta donde se deposita el pozo; el servidor lo valida igual.
   RegExp(r'^/pasanaku/grupos/[^/]+/cobrar$'),
+  // CORR-A H2: la misma cuenta, desde el perfil.
+  RegExp(r'^/pasanaku/mi-cuenta-de-cobro$'),
 ];
 
 bool exigeIdentidadVerificada(String ruta) {

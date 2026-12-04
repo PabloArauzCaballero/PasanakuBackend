@@ -1,0 +1,19 @@
+# H3.S3.M2 — 2 réplicas REALES de aportes como targets: 20 requests se reparten entre las dos (2026-12-03T02:33:47Z)
+# aportes = contenedor aportaya-aportes; aportes-2 = aportaya-aportes-2 (despliegue/kong/replicas.yml, extends del bloque generado).
+  aportaya-aportes -> 172.19.0.9 (healthy)
+  aportaya-aportes-2 -> 172.19.0.10 (healthy)
+
+$ for i in $(seq 1 20); do curl -s -o /dev/null -w "%{http_code} " -H "Authorization: Bearer <válido, TABLERO_SISTEMAS_VER>" localhost/api/v1/pagos/proveedores; done
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 
+
+$ docker logs --since <inicio> aportaya-gateway | grep "GET /api/v1/pagos/proveedores" | grep -o "arriba=[^ ]*" | sort | uniq -c
+     10 arriba=172.19.0.10:8080
+     10 arriba=172.19.0.9:8080
+
+# Las primeras 6 líneas del log de Kong (orden de atención):
+2026-12-03T02:33:47+00:00 GET /api/v1/pagos/proveedores 200 rid=14d52aed-e4b1-4219-9da7-18fd3d5c9c2b arriba=172.19.0.9:8080 t=0.086
+2026-12-03T02:33:47+00:00 GET /api/v1/pagos/proveedores 200 rid=b06d4692-1c3b-406b-b71d-ee9c73878028 arriba=172.19.0.10:8080 t=0.017
+2026-12-03T02:33:47+00:00 GET /api/v1/pagos/proveedores 200 rid=f3cbce41-5cd8-41bd-8f22-2e6bba9de0df arriba=172.19.0.9:8080 t=0.010
+2026-12-03T02:33:47+00:00 GET /api/v1/pagos/proveedores 200 rid=9a93d8b3-c6f2-447e-99d7-2e7dc83ca531 arriba=172.19.0.10:8080 t=0.011
+2026-12-03T02:33:47+00:00 GET /api/v1/pagos/proveedores 200 rid=90593a2c-fb95-4431-939b-9134bb507028 arriba=172.19.0.9:8080 t=0.013
+2026-12-03T02:33:47+00:00 GET /api/v1/pagos/proveedores 200 rid=40c8f171-eb7a-4472-96b4-2e903b178cef arriba=172.19.0.10:8080 t=0.010

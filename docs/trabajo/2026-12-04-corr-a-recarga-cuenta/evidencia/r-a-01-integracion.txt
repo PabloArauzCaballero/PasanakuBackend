@@ -1,0 +1,24 @@
+# REV-A R-A-01 · integrationTest con Testcontainers (PostgreSQL real), Docker sano · 2026-12-03 22:04:44
+$ flock /tmp/pasanaku-docker.lock flock /tmp/pasanaku-gradle.lock ./gradlew --no-daemon :servicios:entregas:{spotlessApply,spotlessCheck,test,webTest} :servicios:entregas:integrationTest --tests "*CU18VerificacionDePrueba*" :servicios:nucleo-financiero:integrationTest --tests "*CU10QrDinamico*"
+BUILD SUCCESSFUL in 25s
+exit=0
+  [integrationTest] bo.aportaya.entregas.CU18VerificacionDePruebaTest: tests=8 skipped=0 failures=0 errors=0
+[integrationTest] TOTAL tests=8 skipped=0 failures=0 errors=0
+  [integrationTest] bo.aportaya.nucleofinanciero.CU10QrDinamicoTest: tests=6 skipped=0 failures=0 errors=0
+[integrationTest] TOTAL tests=6 skipped=0 failures=0 errors=0
+[test] TOTAL tests=68 skipped=0 failures=0 errors=0
+[webTest] TOTAL tests=111 skipped=0 failures=0 errors=0
+  PASS "Dado un usuario con una cuenta destino registrada · Cuando consulta su cuenta de cobro desde el perfil · Entonces ve solo el número enmascarado · Y la lectura queda registrada"
+  PASS "concurrencia: dos validaciones simultaneas del mismo titular no terminan en error y dejan una principal"
+  PASS "rechaza la validación simulada de una cuenta ajena y la cuenta sigue PENDIENTE"
+  PASS "Dada una cuenta destino PENDIENTE en un ambiente de prueba · Cuando su titular la valida de forma simulada · Entonces la cuenta queda VERIFICADA y principal con el fin del enfriamiento guardado · Y no se escribe ninguna decisión de operador"
+  PASS "Dada una cuenta principal verificada · Cuando su titular registra otra y la valida de forma simulada · Entonces la nueva queda como única principal y espera su propio enfriamiento"
+  PASS "rechaza la validación simulada donde no existe el doble de prueba"
+  PASS "Dada una cuenta ya validada de forma simulada · Cuando su titular la vuelve a validar · Entonces se devuelve el estado guardado sin una segunda fila en la bitácora"
+  PASS "Dada una cuenta destino PENDIENTE cuyo número termina en la terminación rechazada del doble · Cuando su titular la valida de forma simulada · Entonces la cuenta queda RECHAZADA sin enfriamiento y no es principal"
+  PASS "simularElPagoAcreditaUnaSolaVezYElAsientoCuadra()"
+  PASS "sinElDobleDePruebaLaOperacionNoEstaDisponible()"
+  PASS "otraPersonaNoPuedeSimularElPagoDeUnaOrdenAjena()"
+  PASS "reintentarConLaMismaClaveDevuelveLaMismaOrdenYElMismoQr()"
+  PASS "unaOrdenSinQrDePruebaNoSePuedeDarPorPagada()"
+  PASS "laOrdenDevuelveYGuardaElQrDePrueba()"

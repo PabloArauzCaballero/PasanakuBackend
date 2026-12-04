@@ -1,0 +1,41 @@
+# REV-B8 §4 mutantes de la guardia contra probar_guardia.sh — 2026-12-04T01:44:25Z
+## G1: sin variable = local (no produccion) — diff contra el repo:
+   45c45
+   < if entorno == nil or entorno == "" then entorno = "produccion" end
+   ---
+   > if entorno == nil or entorno == "" then entorno = "local" end
+   FALLA config de TEST sin la variable (entorno=AUSENTE, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincr
+   FALLA config de TEST con la variable vacia (entorno=VACIO, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima s
+   FALLA contenedor config de TEST sin la variable (entorno=AUSENTE, estado=running exit=0, esperado: no)
+   probar_guardia.sh exit=1 fallas=3 => ROJO-MUERE
+## G2: produccion admitida en ENTORNOS_CON_SIMULADOR — diff contra el repo:
+   46c46
+   < local ENTORNOS_CON_SIMULADOR = { ["local"] = true, test = true }
+   ---
+   > local ENTORNOS_CON_SIMULADOR = { ["local"] = true, test = true, produccion = true }
+   FALLA config de TEST sin la variable (entorno=AUSENTE, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincr
+   FALLA config de TEST con la variable vacia (entorno=VACIO, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima s
+   FALLA contenedor config de TEST sin la variable (entorno=AUSENTE, estado=running exit=0, esperado: no)
+   FALLA config de TEST (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+   probar_guardia.sh exit=1 fallas=14 => ROJO-MUERE
+## G3: guardia desactivada (os.exit(4) -> nada) — diff contra el repo:
+   184c184
+   <     os.exit(4)
+   ---
+   >     -- os.exit(4)
+   FALLA config de TEST sin la variable (entorno=AUSENTE, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincr
+   FALLA config de TEST con la variable vacia (entorno=VACIO, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima s
+   FALLA contenedor config de TEST sin la variable (entorno=AUSENTE, estado=running exit=0, esperado: no)
+   FALLA config de TEST (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+   probar_guardia.sh exit=1 fallas=17 => ROJO-MUERE
+## G4: entorno comparado sin distinguir mayusculas (lower) — diff contra el repo:
+   45c45
+   < if entorno == nil or entorno == "" then entorno = "produccion" end
+   ---
+   > if entorno == nil or entorno == "" then entorno = "produccion" end; entorno = entorno:lower()
+   FALLA config de TEST (entorno=Local, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+   FALLA config de TEST (entorno=TEST, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+   probar_guardia.sh exit=1 fallas=2 => ROJO-MUERE
+## restaurado: imagen del repo (aportaya/kong:revb8, construida sin args en §2)
+GUARDIA OK: aportaya/kong:revb8 no arranca con la pasarela simulada fuera de local/test
+   probar_guardia.sh exit=0 PASS=24

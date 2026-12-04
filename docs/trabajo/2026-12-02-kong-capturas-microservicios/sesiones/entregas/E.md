@@ -87,3 +87,92 @@ Todas se confirman con Pablo o el orquestador. Ninguna se resolvió por convenie
   `.parent / "reglas.yml"`), clasificados `INT`: se mueven con su carpeta y no hay que reescribirlas.
 - No cubierto en la ronda 3: el exit 0 del kill-test sigue sin ejercitarse, porque exige los movimientos de H2.S2,
   que están prohibidos en este lote. Las formas sintéticas se ejercitaron solo en el repo temporal del autotest.
+
+---
+
+# Entrega — Lote E · H2.S2 (Movimientos) y H2.S3 (Verificación) — EJEC-E4
+
+- Rama: `claude/kong-e-movimientos`, desde `origin/dev` = `f590d2e29` (#591). Trae de `claude/kong-e-mapa` (#594)
+  el inventario, el kill-test y este archivo. Corre en la Mac de Pablo, en un worktree aislado.
+- Alcance (decisiones de Pablo, orden del orquestador): grupo docs → `docs/` (AMB-E4: `evidencia/` → `docs/evidencia/`);
+  `bd/` → `infra/bd/` conservando el nombre Gradle `:bd` (AMB-E2); `carga/` → `infra/carga/` (AMB-E5);
+  `tools/` + `herramientas/` → `herramientas/`. **No se mueven** en este PR: `sql/` (AMB-E3), `despliegue/` (AMB-E6) y
+  `seeders/` (lo toca #588; lo mueve un PR posterior).
+
+| ID | Microtarea | Estado | Comando del DoD | Evidencia |
+|---|---|---|---|---|
+| H2.S2.M1 | `git mv` de `planes/`, `entregables/`, `evidencia/`, `PROGRESO.md` y `PENDIENTES.md` a `docs/` (177 renames, R100) | HECHO | `git log --follow --name-status --oneline -3 -- <archivo movido>` (4 archivos, uno por carpeta) → exit 0, cada uno muestra el `R100` y los commits previos con la ruta vieja | `evidencia/H2.S2.M1.txt` |
+| H2.S2.M2 | `git mv bd infra/bd` y `git mv carga infra/carga`; `settings.gradle.kts` conserva `include(":bd")` y agrega `project(":bd").projectDir = file("infra/bd")` (API `ProjectDescriptor.setProjectDir(File)`, verificada en https://docs.gradle.org/current/javadoc/org/gradle/api/initialization/ProjectDescriptor.html; wrapper 9.7.1) | HECHO | `./gradlew projects` → `BUILD SUCCESSFUL`, exit 0, `project ':bd' - /infra/bd` | `evidencia/H2.S2.M2.txt` |
+| H2.S2.M3 | `git mv tools/extraer_anexos.py herramientas/extraer_anexos.py`. Sin choque de nombres: `herramientas/` solo tenía `aliado_simulado/` y `proveedor_simulado/`; no hubo ambigüedad que registrar | HECHO | `ls herramientas` → `aliado_simulado extraer_anexos.py proveedor_simulado`, exit 0; `ls tools` → `No such file or directory` | `evidencia/H2.S2.M3.txt` |
+| H2.S2.M4 | Reescribir las referencias vivas: 459 reemplazos en 222 archivos con `evidencia/H2.S2.M4-reescribir.py` (rutas ancladas en la raíz) y a mano los casos con variable, relativos y por nombre: `COPY infra/bd infra/bd` (`despliegue/Dockerfile:35`), `$RAIZ/docs/evidencia` (`despliegue/ensayos/arranque/lib.sh:16`, `scripts/entrega_simulada.sh:10,21`), `../../docs/evidencia/` (2 E2E del backoffice, 5 líneas), `../../docs/planes/` (READMEs de aportes, erp y publicidad), `$(pwd)/infra/carga/k6` (README de k6), `R / "docs/planes"` (`verificar_boveda.py`, `verificar_carriles.py`, `verificar_maqueta.py`), `ci.yml:433` → `docs/evidencia/**/*.png`, `verificar_seguridad.py:88` sin `"planes"` (ya lo cubre `docs`), `.dockerignore` sin la línea `planes` (ya la cubre `docs`), `docs/Arquitectura/dependency-impact.yaml` (`infra/bd/**`, `docs/planes/**`, …). CODEOWNERS y `.gitignore` no nombran rutas movidas. Ningún test busca la raíz por una carpeta movida (los de NB1 buscan `sql/` y `seeders/`, que se quedan) | HECHO | `python3 evidencia/H2.S2.M4-kill-test-e4.py` → `RESULTADO: parteA=0 parteB_mal=0`, exit 0 · el mismo contra un export de `origin/dev` → `parteA=442`, exit 1 (no está ciego) · autotest del original 16/16 PASS · reescritura en seco → 0 · `verificar_boveda/carriles/maqueta/seguridad/frontend.py` exit 0 · catálogo de operaciones regenerado = lo reescrito | `evidencia/H2.S2.M4.txt`, `evidencia/H2.S2.M4-kill-test-e4.py`, `evidencia/H2.S2.M4-reescribir.py` |
+| H2.S3.M1 | Gradle configura con todos los movimientos y la reescritura | HECHO | `./gradlew projects` → `BUILD SUCCESSFUL`, exit 0, `project ':bd' - /infra/bd`; `./gradlew :bd:tasks --group "base de datos"` → lista `aplicar`, `humo`, `reset`…, exit 0 | `evidencia/H2.S3.M1.txt` |
+| H2.S3.M2 | Los 7 compose del repo, solos y en las combinaciones que documentan sus cabeceras (`base`+`observabilidad`, `base`+`servicios`, `base`+`servicios`+`kong/replicas`, `coolify`+`ensayos/arranque/servicios.override`). Más los pasos 6h y 6e de `ci.yml`. Los `.yml` de `despliegue/kong/` con `services:` son config declarativa de Kong, no compose | HECHO | `docker compose -f <cada uno> config -q` → 10 de 10 exit 0. `generar_compose.py --coolify` + `git diff --exit-code` → sin deriva. `generar_k8s.py` exit 0. `observabilidad` lleva `GRAFANA_ADMIN_PASSWORD=relleno-de-validacion`, solo para interpolar (es `:?` a propósito) | `evidencia/H2.S3.M2.txt` |
+| H2.S3.M3 | CI del PR #597 en verde | HECHO | `gh pr checks 597` → exit 0: 17 pass, 2 skipping (los dos «punta a punta», que no aplican: no hay impacto financiero y uno corre solo en `main`), 0 fail. Ningún flaky hizo falta re-correr | `evidencia/H2.S3.M3.txt` |
+
+- PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/597 (draft a `dev`).
+- **AVANCE EJEC-E4: 7 / 7 — 100 %** (H2.S2.M1–M4, H2.S3.M1–M3). La ronda 2 reabrió H2.S2.M4 y volvió a cerrarla (ver abajo). H2.S3.M3 se re-verifica con la CI de la ronda 2.
+- Peldaño (regla 30): `TESTED`. Hay evidencia local (Gradle, compose, gates en Python, kill-test exit 0) y la CI del PR está completa en verde.
+  No es `REGRESSION_VERIFIED` hasta que pase la revisión independiente.
+
+## Ronda 2 (veredicto REV-E4 en `beebf4075`: FAIL solo en H2.S2.M4)
+
+| ID | Corrección | Estado | Comando del DoD | Evidencia |
+|---|---|---|---|---|
+| H2.S2.M4 (r2) | Se corrigieron los 30 enlaces `](docs/trabajo/…)` de `docs/PROGRESO.md` (líneas 11–97 y 346) a `](trabajo/…)`: desde `docs/` apuntaban a `docs/docs/trabajo/…`. El kill-test e4 suma la **Parte C**, que revisa los enlaces Markdown relativos dentro de cada archivo movido (`git diff -M` contra la merge-base con `origin/dev`). Cada enlace queda MAL (resolvía desde la carpeta vieja y ya no resuelve), OK o PREVIO (ya roto antes). `--autotest` suma 4 testigos, con `docs/PROGRESO.md` entre ellos. También se corrigió el comentario de `ci.yml:437` (`docs/evidencia/`) | HECHO | Antes del arreglo, kill-test e4 → `parteC_mal=30`, exit 1. Después → `parteA=0 parteB_mal=0 parteC_mal=0`, exit 0 (31 enlaces revisados: 30 OK y 1 MAL en histórico). `--autotest` → `4/4 PASS`. Autotest del original → `16/16 PASS` | `evidencia/H2.S2.M4-ronda2.txt` |
+
+- Se revisaron con el mismo criterio **todos** los archivos movidos (los 68 `.md` renombrados). Solo aparecen los
+  30 de `docs/PROGRESO.md` y `docs/evidencia/carril-R/ESTADO.md:1` (`](../../docs/trabajo/2026-10-08-endurecimiento-integral/REPORTE.md)`).
+  Ese último **queda como está**: es evidencia histórica de un trabajo cerrado y no se reescribe. La Parte C lo lista aparte y
+  no lo cuenta como falla.
+- **Merge de `origin/dev`** (#588 y #590, sin conflictos): la CI del PR no corría porque GitHub lo marcaba `CONFLICTING`. El merge trajo 5 referencias nuevas a `planes/21`. Se reescribieron en el modelo y se regeneraron los derivados con `generar_ddl.py`, `generar_semillas.py` y `catalogo_de_datos.py --escribir`. Eso cambió 1 `COMMENT` generado en `sql/60_semillas/24-metadata-comentarios.sql`: es regeneración, no una edición a mano. Después del merge el kill-test e4 sigue en exit 0 (§6 de `H2.S2.M4-ronda2.txt`).
+- **H2.S3.M3 (ronda 2)**: CI de #597 sobre e3689444c → 16 pass, 2 skipping y 1 fail. El fail es «Release iOS (macOS)»: en el intento 1 cayó `deep_link_test 02`, que es BR-22 (`docs/trabajo/2026-12-04-correcciones-pre-build/INVENTARIO.md`), flaky conocido del MVP que también está rojo en dev. Se re-corrió una vez con `gh run rerun --failed`. El intento 2 se canceló sin ejecutar ningún paso. Se anota como **ajeno (BR-22)** y no como rojo del lote; no se re-corrió más. Evidencia: `evidencia/H2.S3.M3-ronda2.txt`.
+- Límite de la Parte C: solo revisa los enlaces `](…)` de los `.md` movidos. Los enlaces de archivos no movidos que apuntan a
+  rutas movidas los cubre la Parte A (texto anclado y `../X` con resolución). Los wikilinks `[[…]]` los cubre `verificar_boveda.py`.
+
+## No cubierto (EJEC-E4)
+
+- En local no se corrió ninguna suite de Gradle, Flutter ni E2E: las corrió la CI del PR (H2.S3.M3), en verde. No se verificó
+  aparte que los dos E2E de captura del backoffice hayan escrito en `docs/evidencia/` (el artifact `f6b` no se inspeccionó).
+- En local no se construyó ninguna imagen. En la CI, el job «bootJar y docker build» (que hace `COPY infra/bd infra/bd`) pasó.
+- `./gradlew bd:reset` y las demás tareas `bd:*` no se ejecutaron (levantan PostgreSQL). Solo se comprobó que el proyecto `:bd`
+  resuelve en `infra/bd` y que lista sus tareas.
+- Host y Coolify (AMB-E6) no aplican: `despliegue/` y `docker-compose.coolify.yml` no se movieron.
+
+## Desvíos (H2.S2.M4)
+
+- **El kill-test se ajustó más allá de excluir `sql/`, `despliegue/` y `seeders/`.** La orden pedía ajustarlo solo para
+  eso. Con solo esa exclusión da 972 líneas sobre esta rama, y la mayoría no son rutas viejas. Por eso se escribió una
+  copia, `H2.S2.M4-kill-test-e4.py`, que deja intacto el original de #594 y declara cada ajuste en su docstring:
+  1. sin el patrón «Gradle :bd»: por AMB-E2 el nombre `:bd` se conserva y `./gradlew bd:reset` sigue siendo correcto
+     (43 líneas en la corrida del original, §4 de `H2.S2.M4.txt`; reescribirlas no corresponde);
+  2. `carga` cuenta solo como `carga/k6`: «carga/vacío/error» y «carga/dato/error» aparecen en skills y código;
+  3. `tools` cuenta solo como `tools/extraer_anexos`: `tools/integrations` y «tools/platforms» son de skills de terceros;
+  4. `evidencia/` anclado cuenta solo si nombra una de las 28 entradas de la vieja `evidencia/` de la raíz (o `**`).
+     El resto es la `evidencia/` de cada trabajo (reglas 10, 20, 40 y skills). `$RAIZ/evidencia` y `../evidencia` siguen contando;
+  5. un `../X` que existe resuelto desde la carpeta del archivo es un enlace válido. Ejemplo:
+     `docs/operacion/branch-protection.md` → `../entregables/` = `docs/entregables/`, que ahora existe;
+  6. `docs\X` (ruta de Windows) se lee como `docs/X`;
+  7. se suman como históricos toda `*/evidencia/*` (salidas literales de otros trabajos, como
+     `docs/auditoria-produccion/evidencia/`) y `docs/auditoria-recursos/01-comparacion-archivos.md`, que es una foto
+     con SHA-256 y bytes por ruta. Reescribirlos los falsearía.
+  - Para que el ajuste no esconda nada, la evidencia incluye la corrida contra un export de `origin/dev`: `parteA=442`, exit 1, y ve
+    `COPY bd bd` y `$RAIZ/evidencia`. También incluye la corrida del original sin ajustar sobre esta rama (§4 de `H2.S2.M4.txt`).
+  - **Confirmar con el orquestador** que estos siete ajustes son aceptables. Si no lo son, la alternativa es reescribir
+    prosa que no nombra rutas (por ejemplo, «carga/vacío/error»), y eso cambia la semántica (regla 00 §1.6).
+- **`scripts/verificar_boveda.py`**: con `planes/` dentro de `docs/`, la bóveda de Obsidian (raíz `docs/`) empezó a revisar
+  sus wikilinks y encontró 7 rotos que ya existían. Ejemplos: `[[disenar-frontend]]` es una skill, y `[[18 Fichas de carril]]`
+  es un nombre parcial. Se conservó el alcance que tenía el gate excluyendo `docs/planes/` del chequeo de wikilinks, y se dejó
+  el porqué en un comentario. Arreglar esos 7 enlaces queda **pendiente** como microtarea aparte (no se hizo «de paso»).
+- `.dockerignore`: se borró la línea `planes` en vez de reescribirla, porque `docs` ya excluye `docs/planes`.
+
+## Hallazgos registrados, no arreglados (EJEC-E4)
+
+- `docs/entregables/secretos-ios.md` (antes `entregables/…`), citado en `ci.yml`, sigue sin existir. Ya estaba roto en dev.
+- Hay 7 wikilinks rotos en `docs/planes/` (lista en el desvío de arriba).
+- En el export de `origin/dev`, `verificar_boveda.py` da 2 FALLAS (CU-134) que en el worktree no aparecen. Es la normalización
+  Unicode del nombre al extraer el tar en macOS: es del entorno, no del repo.
+
+## Pendiente fuera de este PR
+
+- **`seeders/` → `infra/seeders/`**: lo mueve un PR posterior, cuando mergee #588 (toca `seeders/dev`).
+- `sql/` y `despliegue/` se quedan (AMB-E3, AMB-E6).

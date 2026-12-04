@@ -6,7 +6,7 @@ const HOY = vigente(1)
 
 /**
  * **El gate propio del carril B3, punto 1.** Un período cerrado se ve cerrado: la pantalla NO ofrece la acción de
- * asentar en él, y el motivo queda escrito a la vista. Es la prueba que exige la ficha `F13` de `planes/18`. Desde
+ * asentar en él, y el motivo queda escrito a la vista. Es la prueba que exige la ficha `F13` de `docs/planes/18`. Desde
  * L3 los períodos llegan del ejercicio del período de HOY (`GET /erp/periodos/vigente`), no de un identificador fijo.
  */
 describe('PantallaDePeriodo · un período CERRADO no ofrece asentar', () => {

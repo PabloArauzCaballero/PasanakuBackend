@@ -1,0 +1,24 @@
+NOTICE:  database "tc_guardas" does not exist, skipping
+/bin/bash: GNU bash, version 3.2.57(1)-release (arm64-apple-darwin25)
+
+$ guarda 1 · nucleo con perfil production
+ERROR: nucleo-financiero corre con el perfil «production», de produccion: aca no se siembra un tipo de cambio sintetico
+exit=5
+
+$ guarda 2 · base marcada app.entorno=production
+ERROR: la base esta marcada app.entorno=«production»: aca no se siembra
+exit=5
+
+$ límite · ya existe otra fila de la misma fecha (perfil local)
+[tc] antes:   fila_sintetica=0 bob_usd_total=1 convierte_hoy=si 
+[tc] despues: fila_sintetica=0 bob_usd_total=1 convierte_hoy=si 
+[tc] cambios: 0 (idempotente)
+[listo] tipo de cambio BOB->USD SINTETICO en TEST (no es del BCB). Retirar: --retirar.
+exit=0
+
+$ segunda corrida
+[tc] antes:   fila_sintetica=0 bob_usd_total=1 convierte_hoy=si 
+[tc] despues: fila_sintetica=0 bob_usd_total=1 convierte_hoy=si 
+[tc] cambios: 0 (idempotente)
+[listo] tipo de cambio BOB->USD SINTETICO en TEST (no es del BCB). Retirar: --retirar.
+exit=0

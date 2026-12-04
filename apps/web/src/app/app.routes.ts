@@ -154,7 +154,7 @@ const seoPlazos: MetaDeRuta = {
 
 /**
  * Una carpeta por página en `paginas/`. Lo indexable se prerenderiza; lo vivo va en
- * servidor (`app.routes.server.ts`). Las quince rutas de `planes/14` F9.1, más
+ * servidor (`app.routes.server.ts`). Las quince rutas de `docs/planes/14` F9.1, más
  * `/plazos` (CU-59, ya scaffoldeado por F0-W antes de este carril).
  */
 export const routes: Routes = [

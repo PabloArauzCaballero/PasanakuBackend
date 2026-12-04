@@ -72,13 +72,12 @@ cache y la corrida muere a los cuatro minutos.
 
 ### Perfiles (H3.S2)
 
-El gateway (y, cuando cada servicio los adopte, el resto) usa
-`spring.profiles.active` para decidir su configuración: `local` (default en
-`despliegue/compose/base.yml`), `test` (espejo de `dev`), `staging` y
-`production`. Los dos últimos son **fail closed**: arrancan sin CORS
-configurado (`APORTAYA_CORS_ORIGENES` sin setear) y el proceso se niega a
-levantar — ver `plataforma/gateway/src/main/java/bo/aportaya/gateway/ConfiguracionCors.java`
-y [[ADR-050]].
+Los servicios usan `spring.profiles.active` para decidir su configuración:
+`local` (default en `despliegue/compose/base.yml`), `test` (espejo de `dev`),
+`staging` y `production`. La entrada pública es Kong ([[ADR-060]]): recibe el
+entorno en `APORTAYA_ENTORNO` y es **fail closed** con CORS en todos los
+entornos: sin `APORTAYA_CORS_ORIGENES` (o con `*`) se niega a levantar — ver
+`despliegue/kong/inyectar.lua` (sección CORS).
 
 ```bash
 # local (lo que trae el compose de desarrollo por omisión)
@@ -148,7 +147,7 @@ python3 scripts/verificar_seguridad.py   # patrones prohibidos, secretos y rutas
 ```
 
 **Que hay y que falta** esta en
-[`planes/informes/carril-T.md`](planes/informes/carril-T.md): 122 de las 138
+[`docs/planes/informes/carril-T.md`](docs/planes/informes/carril-T.md): 122 de las 138
 operaciones servidas, dieciseis declaradas como huecos de contrato entre carriles, y
 la lista de lo que la Fase 17 todavia debe.
 
@@ -191,7 +190,7 @@ python3 scripts/generar_ddl.py      # esquema SQL completo desde los .puml + el 
 ./gradlew bd:humo                   # 165 comprobaciones, sobre una base DESECHABLE
 ```
 
-El esquema son **366 tablas en un archivo cada una**, con las claves foráneas y los
+El esquema son **367 tablas en un archivo cada una**, con las claves foráneas y los
 índices en pasadas aparte —el orden que necesita la introspección de tipos— más el
 sellado de las tablas append-only y el catálogo de restricciones. Verificado sobre
 PostgreSQL 16: aplica sin errores **las veces que haga falta** —cada objeto se borra

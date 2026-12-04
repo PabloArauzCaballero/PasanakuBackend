@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 /**
  * CU-51 · Ejecutar el cierre diario.
  *
- * <p>Vive aca y no en aportes, aunque planes/07 lo asigne al carril 3A: escribe
+ * <p>Vive aca y no en aportes, aunque docs/planes/07 lo asigne al carril 3A: escribe
  * {@code cierre_diario} y lee {@code asiento_contable}, y las dos tablas son de este
  * esquema. Ponerlo en aportes exigiria escribir un esquema ajeno (invariante 11).
  */

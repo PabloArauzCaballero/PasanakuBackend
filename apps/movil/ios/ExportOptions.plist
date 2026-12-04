@@ -5,7 +5,7 @@
   <!--
     H3.S1.M3/M4 (PR13-Ci.Frontend). Usado por `flutter build ipa --export-options-plist`
     en el job `release-ios` de `.github/workflows/ci.yml`, SOLO en el paso de firma
-    (condicionado a los cinco secretos de entregables/secretos-ios.md). Sin secretos,
+    (condicionado a los cinco secretos de docs/entregables/secretos-ios.md). Sin secretos,
     el build sin firmar (`--no-codesign`) no lo necesita.
 
     `teamID` y `PRODUCT_BUNDLE_IDENTIFIER` (implícito en el proyecto) son los mismos

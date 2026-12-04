@@ -1,0 +1,7 @@
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 748 files (0 changed) in 1.26 seconds.
+EXIT 0
+  OK    · el shell tiene proveedores/sesion.dart
+
+TODO OK
+verificar_frontend EXIT 0

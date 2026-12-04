@@ -25,7 +25,7 @@ export function espejoMarkdownDe(ruta: string): string {
 /**
  * Metadatos de una ruta indexable. F11 (GEO) agrega `alternateMarkdown` acá — es el
  * único campo que le pertenece; el resto es de F10 y no se edita desde otro carril
- * (planes/18, ficha F10 «Dónde se rompe»).
+ * (docs/planes/18, ficha F10 «Dónde se rompe»).
  */
 export interface MetaDeRuta {
   /** Se antepone a "· AportaYa" salvo que `tituloCompleto` sea true. */

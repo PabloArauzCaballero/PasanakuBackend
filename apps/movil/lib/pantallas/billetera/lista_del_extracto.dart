@@ -12,6 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/cu13_consultar_saldo.dart';
 import 'lista_de_movimientos.dart' show FilaDeMovimiento;
+import '../../navegacion/escritorio/corte.dart';
+import '../escritorio/tabla_de_movimientos.dart';
 import 'movimientos_del_periodo.dart';
 import 'textos.dart';
 
@@ -91,6 +93,11 @@ class _ListaDelExtractoState extends ConsumerState<ListaDelExtracto> {
                   const EstadoVacio(
                     icono: IconosDeMarca.sinDatos,
                     mensaje: TextosBilletera.sinMovimientosConEseFiltro,
+                  )
+                // H7: en la web de escritorio, una tabla con la fecha en su columna.
+                else if (esEscritorio(context))
+                  TablaDeMovimientos(
+                    movimientos: [for (final d in dias) ...d.filas],
                   )
                 else
                   for (final d in dias) ...[
