@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# Construye las imagenes aportaya/<servicio>:test y aportaya/esquema:test EXACTAMENTE como las
-# arma el host de TEST (/opt/aportaya/bin/construir.sh): con despliegue/Dockerfile y
-# despliegue/Dockerfile.esquema, y con jOOQ introspeccionando una base viva con el esquema actual.
+# Construye las imagenes aportaya/<servicio>:test, aportaya/esquema:test y aportaya/kong:test
+# EXACTAMENTE como las arma el host de TEST (/opt/aportaya/bin/construir.sh): con
+# despliegue/Dockerfile y despliegue/Dockerfile.esquema, y con jOOQ introspeccionando una base viva
+# con el esquema actual. El servicio `gateway` del compose desplegado es Kong (ADR-060): su imagen
+# sale de despliegue/kong/Dockerfile con la config de TEST (kong.test.yml), sin Gradle ni base.
 #
-#   bash despliegue/ensayos/arranque/construir_imagenes.sh [esquema] [gateway] [servicio ...]
-#   (sin argumentos: esquema, gateway y los quince servicios, DE A UNO)
+#   bash despliegue/ensayos/arranque/construir_imagenes.sh [esquema] [kong] [servicio ...]
+#   (sin argumentos: esquema, kong y los quince servicios, DE A UNO; `gateway` es alias de `kong`)
 #
 # Va bajo el guardian de RAM (lo hace el guion de entrada o quien lo invoque):
 #   bash C:/Users/Usuario/.claude/ram-guard/heavy.sh bash despliegue/ensayos/arranque/construir_imagenes.sh identidad
@@ -21,7 +23,29 @@ asegurar_docker || exit 3
 # shellcheck disable=SC1090
 set -a; source "$ENVF"; set +a
 
-QUE=("$@"); [ "${#QUE[@]}" -eq 0 ] && QUE=(esquema gateway "${SERVICIOS_NEGOCIO[@]}")
+QUE=("$@"); [ "${#QUE[@]}" -eq 0 ] && QUE=(esquema kong "${SERVICIOS_NEGOCIO[@]}")
+RC_TOTAL=0
+
+# --- Kong (servicio `gateway` del compose): sin Gradle ni base, con la config de TEST ---
+CON_GRADLE=0
+for s in "${QUE[@]}"; do
+  case "$s" in
+    kong|gateway)
+      log "construyendo aportaya/kong:test (despliegue/kong, CONFIG=kong.test.yml)"
+      if docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml \
+           -t aportaya/kong:test despliegue/kong > "$D3_DIR/build-kong.log" 2>&1; then
+        log "OK kong"
+      else
+        log "FALLA construyendo kong -> $EVID/construccion-kong.log"; RC_TOTAL=1
+      fi
+      enmascarar < "$D3_DIR/build-kong.log" | tail -60 > "$EVID/construccion-kong.log" ;;
+    *) CON_GRADLE=1 ;;
+  esac
+done
+if [ "$CON_GRADLE" -eq 0 ]; then
+  docker images --format '{{.Repository}}:{{.Tag}} {{.Size}}' | grep '^aportaya/' | tee "$EVID/imagenes-construidas.txt"
+  exit $RC_TOTAL
+fi
 
 # --- Dockerfile de Gradle acotado ---
 DF="$D3_DIR/Dockerfile.ensayo"
@@ -38,11 +62,9 @@ docker build -q -f despliegue/Dockerfile.esquema -t aportaya/esquema:test . >/de
 docker run --rm --network aportaya-d3-interna -e PGHOST=postgres -e PGUSER="$BD_USUARIO_ADMIN" -e PGPASSWORD="$BD_CLAVE_ADMIN" -e PGDATABASE=pasanaku \
   aportaya/esquema:test 2>&1 | enmascarar | tee "$EVID/construccion-esquema-job.log" | tail -4
 
-RC_TOTAL=0
 for s in "${QUE[@]}"; do
-  [ "$s" = esquema ] && continue
+  case "$s" in esquema|kong|gateway) continue ;; esac
   ARGS=(--build-arg SERVICIO="$s")
-  [ "$s" = gateway ] && ARGS+=(--build-arg MODULO=plataforma)
   log "construyendo aportaya/$s:test (libres Windows: $(libres_windows_mb) MB)"
   t0=$(date +%s)
   docker build --network host -f "$DF" "${ARGS[@]}" \

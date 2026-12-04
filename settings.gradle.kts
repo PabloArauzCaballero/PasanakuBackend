@@ -45,7 +45,6 @@ listOf(
     // aparte, dos de ellos van a poner una URL publica en la columna.
     "comun-archivos",
     "comun-pruebas",
-    "gateway",
 ).forEach { include(":plataforma:$it") }
 
 // servicios/ — BARRIDO. Un directorio con build.gradle.kts es un servicio.

@@ -190,7 +190,7 @@ orden en que están listados (A primero).
 | `servicios/<su-servicio>/**` | **Todo**: `build.gradle.kts`, `application.yml`, `openapi/`, las cuatro capas, `trabajos/`, pruebas, `descriptor.yml`, `README.md` |
 | `planes/informes/carril-<id>.md` | Su informe de progreso |
 | `despliegue/compose/<su-servicio>.yml` | Su fragmento de compose. **Lo crea el generador `nuevoServicio`** y lo posee el carril ([[20 Saneamiento del plan · huecos de la migración a microservicios]] §3.1) |
-| `plataforma/gateway/src/main/resources/rutas/<su-servicio>.yml` | **Excepción a `plataforma/**`**: su fragmento de la tabla de rutas del gateway. Lo crea el generador `nuevoServicio`; el gateway **compone** su tabla de rutas desde estos archivos, uno por servicio (§3.1 de [[20 Saneamiento del plan · huecos de la migración a microservicios]]) |
+| ~~`plataforma/gateway/src/main/resources/rutas/<su-servicio>.yml`~~ **[histórico: REEMPLAZADO por Kong — ADR-060; las routes las genera `scripts/generar_gateway.py` desde `scripts/modelo.py`, ningún carril escribe en `despliegue/kong/`]** | **Excepción a `plataforma/**`**: su fragmento de la tabla de rutas del gateway. Lo crea el generador `nuevoServicio`; el gateway **compone** su tabla de rutas desde estos archivos, uno por servicio (§3.1 de [[20 Saneamiento del plan · huecos de la migración a microservicios]]) |
 
 **Eso es todo lo que necesita.** No hay ningún archivo fuera de su directorio que
 tenga que tocar para entregar un caso de uso completo — y esa frase es el objetivo
@@ -201,7 +201,7 @@ entero de este documento.
 | Ruta | Quién la cambia |
 | --- | --- |
 | `sql/**`, `docs/**`, `scripts/**` | Nadie durante los carriles. Cambio de modelo = para todo y se hace en troncal |
-| `plataforma/**` | Ola 0. Un átomo nuevo compartido = micro-PR. **Excepción:** `plataforma/gateway/src/main/resources/rutas/<servicio>.yml` lo posee el carril dueño del servicio (§3.1 de [[20 Saneamiento del plan · huecos de la migración a microservicios]]) |
+| `plataforma/**` | Ola 0. Un átomo nuevo compartido = micro-PR. **Excepción [histórico: REEMPLAZADA por Kong — ADR-060; ya no aplica]:** `plataforma/gateway/src/main/resources/rutas/<servicio>.yml` lo posee el carril dueño del servicio (§3.1 de [[20 Saneamiento del plan · huecos de la migración a microservicios]]) |
 | `gradle/libs.versions.toml` | **Micro-PR.** Una dependencia nueva nunca se agrega en rama de carril |
 | `settings.gradle.kts` | Nadie: descubre `servicios/` por barrido |
 | `despliegue/Dockerfile`, `despliegue/k8s/**` | Ola 0 y Ola 5. Los manifiestos son **generados** |

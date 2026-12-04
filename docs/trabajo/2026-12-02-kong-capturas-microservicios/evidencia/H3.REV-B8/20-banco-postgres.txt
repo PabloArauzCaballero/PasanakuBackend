@@ -1,0 +1,6 @@
+# REV-B8 §5a Postgres 16 + sql/aplicar.sql + sembrar.sql — 2026-12-04T01:47:27Z
+pg_isready tras 2 s
+aplicar.sql exit=0 (avisos: 1380)
+sembrar.sql exit=0
+tablas: 466
+svc_grupos LOGIN (clave sintetica del banco) exit=0

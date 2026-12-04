@@ -1,0 +1,39 @@
+# B8 — mutantes de H3.S2.M6 sobre HEAD 12997c0bf (incluye los commits de EJEC-B7 097a5bdd/caa62329) + test de B8. 2026-12-03T16:11:15Z
+## A. Inventario de construcciones (punto 3): 4 sobrevivientes de REV-B5 §5 + 4 propios
+$ python3 banco-b8/mutantes.py <worktree>
+control sin mutar: exit 0 OK
+MUERE     exit 1 FAILED (failures=1)    R5-1 compose prod :1.4.0 + CONFIG test, dockerfile entre context y args
+MUERE     exit 1 FAILED (failures=1)    R5-2 compose prod con args en lista
+MUERE     exit 1 FAILED (failures=1)    R5-3 docker build --build-arg=CONFIG=kong.test.yml -t :1.4.0
+MUERE     exit 1 FAILED (failures=1)    R5-4 base.yml con args vacio
+MUERE     exit 1 FAILED (failures=1)    B8-1 --build-arg CONFIG sin valor (del entorno) con etiqueta de produccion
+MUERE     exit 1 FAILED (failures=1)    B8-2 compose prod con args lista `- CONFIG` (del entorno)
+MUERE     exit 1 FAILED (failures=1)    B8-3 context . + dockerfile de Kong + CONFIG test, image de produccion
+MUERE     exit 1 FAILED (failures=1)    B8-4 compose que no parsea con una build de Kong
+sobrevivientes: 0/8
+
+### Control: el mismo banco con el test de EJEC-B7 (`git show caa623296:scripts/test_generar_gateway.py`)
+control sin mutar: exit 0 OK
+MUERE     exit 1 FAILED (failures=1)    R5-1 compose prod :1.4.0 + CONFIG test, dockerfile entre context y args
+MUERE     exit 1 FAILED (failures=1)    R5-2 compose prod con args en lista
+MUERE     exit 1 FAILED (failures=1)    R5-3 docker build --build-arg=CONFIG=kong.test.yml -t :1.4.0
+MUERE     exit 1 FAILED (failures=1)    R5-4 base.yml con args vacio
+SOBREVIVE exit 0 OK                     B8-1 --build-arg CONFIG sin valor (del entorno) con etiqueta de produccion
+SOBREVIVE exit 0 OK                     B8-2 compose prod con args lista `- CONFIG` (del entorno)
+SOBREVIVE exit 0 OK                     B8-3 context . + dockerfile de Kong + CONFIG test, image de produccion
+MUERE     exit 1 FAILED (failures=1)    B8-4 compose que no parsea con una build de Kong
+sobrevivientes: 3/8
+
+## B. Generador (puntos 1 y 2): cada mutante se regenera y corre el test completo
+$ bash banco-b8/mut_gen.sh <worktree>
+MUERE     G1 sin request-transformer propio en las routes que cortan (vuelve el 500): FAILED (failures=1)
+MUERE     G2 sin la route de separadores codificados: FAILED (failures=2)
+MUERE     G3 separadores sin %5c: FAILED (failures=2)
+MUERE     G4 separadores sin ;: FAILED (failures=2)
+MUERE     G5 separadores por debajo del prefijo de grupos (prioridad 0): FAILED (failures=2)
+exit=0
+
+$ python3 -I scripts/test_generar_gateway.py   (arbol de trabajo)
+Ran 24 tests in 19.121s
+
+OK
