@@ -77,7 +77,7 @@
 | H9.S1.M6 | R-B-05: cada ojo con su nombre accesible | dos nombres distintos | `repetir_contrasena_test.dart` | HECHO (`h9-dirigidos.txt`) |
 | H9.S1.M7 | R-B-06: visor según la orientación aplicada | apaisado → caja apaisada | `visor_sin_aumento_test.dart` | HECHO (`h9-dirigidos.txt`) |
 | H9.S1.M8 | R-B-02: goldens regenerados en Linux y mirados | 0 fallas sin `--update-goldens` | `docker run … pasanaku-flutter-linux:3.44.8 flutter test <goldens>` | HECHO (`h9-goldens-linux-update.txt` +48; `h9-goldens-linux-verificacion.txt` sin update: +783, 0 fallas) |
-| H9.S1.M9 | REPORTE actualizado y `gh pr checks 590` | checks revisados | `gh pr checks 590` | TODO |
+| H9.S1.M9 | REPORTE actualizado y `gh pr checks 590` | checks revisados | `gh pr checks 590` | HECHO (run 47256327146 sobre `8e7ffdadd`: todos los checks en verde, incluidos Frontend, App — goldens (Linux) y secretos; los dos de iOS (macOS) seguían corriendo) |
 
 ## H7 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
