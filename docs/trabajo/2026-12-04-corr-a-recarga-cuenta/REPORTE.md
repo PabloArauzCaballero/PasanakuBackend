@@ -1,9 +1,9 @@
-> **AVANCE: 30 / 30 — 100 %.** Las 30 microtareas del plan están en HECHO. **Nada está verificado en TEST real** (ver Pendiente): el plan no tiene una microtarea para eso porque la ejecuta la orquestadora después del merge.
+> **AVANCE: 32 / 32 — 100 %.** Las 32 microtareas del plan están en HECHO. **Nada está verificado en TEST real** (ver Pendiente): el plan no tiene una microtarea para eso porque la ejecuta la orquestadora después del merge.
 
 # Reporte — CORR-A: recarga con «Simular pago» (H1) y cuenta de cobro en el perfil (H2), con las correcciones de REV-A (H4)
 
 - Fecha: 2026-12-04 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-a-recarga-cuenta` · PR: #591 a `dev`, sin mergear. Título: «CORR-A: Simular pago (causa R-UIF-04 demostrada en réplica de TEST) y cuenta de cobro en el perfil».
-- Revisión: REV-A dio FAIL (2 Altas, 4 Medias, 6 Bajas; `REVISION.md` en `origin/claude/rev-a-recarga-cuenta`). Se corrigió todo salvo R-A-12, que queda declarado como riesgo residual (H4).
+- Revisión: REV-A dio FAIL en la pasada 1 (2 Altas, 4 Medias, 6 Bajas) y en la pasada 2 (2 Altas nuevas: R-A-13 Postman, R-A-14 goldens fuera del repo); `REVISION.md` en `origin/claude/rev-a-recarga-cuenta`). Se corrigió todo salvo R-A-12, que queda declarado como riesgo residual (H4).
 
 ## Peldaño de evidencia (regla 30)
 
@@ -41,7 +41,7 @@
 | H4.M1 · R-A-01 | Integración corrida | `integrationTest` de entregas y nucleo | PASS 8 + 6 · `evidencia/r-a-01-integracion.txt` |
 | H4.M2 · R-A-02 | Goldens del perfil regenerados en Linux y mirados (cambian los de 600 dp claro y oscuro: aparece la sección «Tu cobro») | Docker sobre una copia del worktree | PASS |
 | H4.M3 · R-A-03 | La clave se cierra aunque se salga con el pedido en vuelo | `flutter test test/unidad/recarga_salir_en_vuelo_test.dart` | Rojo `UnmountedRefException` → verde · `evidencia/r-a-03-en-vuelo.txt` |
-| H4.M4 · R-A-04 | Goldens de «Mi cuenta de cobro» en 360/768/1280 × claro/oscuro, más «sin cuenta» en los dos temas, mirados; `meetsGuideline` (contraste, área táctil, etiqueta) en carga, vacío, pendiente, en espera, lista y error | Linux | PASS · `evidencia/mi-cuenta-visual/` |
+| H4.M4 · R-A-04 | Goldens de «Mi cuenta de cobro» (hoy en `apps/movil/test/goldens/imagenes/corr_a_mi_cuenta_de_cobro/`, ver R-A-14) en 360/768/1280 × claro/oscuro, más «sin cuenta» en los dos temas, mirados; `meetsGuideline` (contraste, área táctil, etiqueta) en carga, vacío, pendiente, en espera, lista y error | Linux | PASS |
 | H4.M5 · R-A-05 | Este reporte: lo no corrido ya no figura como PASS | — | — |
 | H4.M6 · R-A-06 | Estado real de TEST registrado; título del PR al peldaño real | — | `evidencia/r-a-06-estado-en-test.txt` |
 | H4.M7 · R-A-07 | Guardas con `/bin/bash` 3.2 y UTF-8: exit 5 con el motivo, para perfil `production` y para la base marcada `production` | ensayo con un contenedor alpine de perfil y la base desechable | PASS · `evidencia/r-a-07-08-guardas.txt` |
@@ -49,6 +49,8 @@
 | H4.M9 · R-A-09 | EN_REVISION se muestra «En revisión» y sin «Validar» | widget | PASS |
 | H4.M10 · R-A-10 | Dos validaciones simultáneas del mismo titular: sin error, una sola principal (se bloquean las cuentas del titular) | `CU18VerificacionDePruebaTest.concurrencia` | PASS |
 | H4.M11 · R-A-11 | Barril Dart de entregas regenerado y versionado | — | commit 1743f5b47 |
+| H4.M12 · R-A-13 (pasada 2) | Colección y humo de Postman de entregas 2.13.0 regenerados; el check «Contratos y clientes generados» ya no diverge | `python3 scripts/generar_postman.py && git diff --exit-code -- postman/` | PASS (sin divergencia) |
+| H4.M13 · R-A-14 (pasada 2) | Los 8 goldens de «Mi cuenta de cobro» pasan a la carpeta versionada `apps/movil/test/goldens/imagenes/corr_a_mi_cuenta_de_cobro/` (antes quedaban en `evidencia/**/*.png`, que `.gitignore` ignora); regenerados en Linux sobre una copia nueva | corrida SIN `--update-goldens` sobre `git archive HEAD` (7a3be9332) | PASS +20, 0 fallas · `evidencia/r-a-14-goldens-checkout-limpio.txt` |
 
 ## A medias
 Ninguna.
@@ -63,7 +65,7 @@ Ninguna.
 Índice de `evidencia/`:
 - H1: `h1-repro-publico`, `h1-rojo-uif`, `h1-control-uif`, `h1-verde-uif`, `h1-rojo-widget`, `h1-verde-widget`, `h1-semilla-tc`.
 - H2: `h2-descubrimiento`, `h2-entregas-tests`, `h2-sql-entregas`, `h2-movil-piramide`, `h3-piramide`.
-- REV-A: `r-a-01-integracion`, `r-a-02-04-goldens-linux`, `mi-cuenta-visual/*.png`, `r-a-03-en-vuelo`, `r-a-06-estado-en-test`, `r-a-07-08-guardas`, `r-a-piramide-movil`.
+- REV-A: `r-a-01-integracion`, `r-a-02-04-goldens-linux` (corrida de la pasada 1; las imágenes de ese entonces quedaron en una ruta ignorada), `r-a-14-goldens-checkout-limpio`, `r-a-03-en-vuelo`, `r-a-06-estado-en-test`, `r-a-07-08-guardas`, `r-a-piramide-movil`.
 
 ```text
 $ gradle integrationTest  → CU18VerificacionDePruebaTest 8/8 · CU10QrDinamicoTest 6/6 · BUILD SUCCESSFUL
@@ -95,6 +97,7 @@ $ TEST real --estado → fila_sintetica=0 bob_usd_total=0 convierte_hoy=no
 **Riesgo residual (R-A-12):** un despliegue real con el perfil `local` expondría la autovalidación. Es el mismo patrón que `RecargasProveedorLocal`; la guardia solo cubre `production`.
 
 ## No cubierto
+- CI del #591 (run 47257633157, commit 6b133815a): todo verde salvo «Release iOS (macOS)», paso «release-ios · deep link (simulador)». Falla `deep_link_test 02` porque no encuentra el texto «Invitación al grupo» en 10 s. Lo clasifico como `ENVIRONMENT`/ajeno, no como causado por este PR: este PR no toca invitaciones ni deep links, y el mismo paso falla en la rama de CORR-D (run 47254968610), que tiene otros cambios. En ese paso, `dev` pasó el 2026-12-03 (47203515787). No lo reintenté para no tapar un intermitente; tiene que mirarlo quien sea dueño del e2e de iOS.
 - TEST real y el teléfono (BLOCKED, ver Pendiente).
 - `ArranqueTest` de entregas no se corrió.
 - Los ejemplos de Prism para las dos operaciones nuevas no existen.
