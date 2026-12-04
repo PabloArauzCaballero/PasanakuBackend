@@ -75,6 +75,20 @@ class _EntradaDelMenuState extends State<EntradaDelMenu> {
             child: ExcludeSemantics(
               child: Row(
                 children: [
+                  // R-D-11: una barra de marca a la izquierda marca la entrada activa;
+                  // el fondo solo (brandBg sobre surface) apenas se distingue.
+                  AnimatedContainer(
+                    duration: reducirMovimiento(context)
+                        ? Duration.zero
+                        : Movimiento.micro,
+                    width: Borde.foco,
+                    height: Espacio.s5,
+                    decoration: BoxDecoration(
+                      color: activa ? t.brand : t.brand.withValues(alpha: 0),
+                      borderRadius: BorderRadius.circular(Radios.pill),
+                    ),
+                  ),
+                  const SizedBox(width: Espacio.s2),
                   Icon(widget.icono, size: Espacio.s5, color: color),
                   const SizedBox(width: Espacio.s3),
                   Expanded(

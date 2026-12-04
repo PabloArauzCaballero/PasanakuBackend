@@ -15,7 +15,11 @@ typedef SeccionDelMenu = ({String titulo, List<DestinoDeEscritorio> destinos});
 /// NO van acá: dependen de los topes (`AccionesDeGrupo`) y la pantalla de grupos ya los
 /// ofrece apagados con su motivo.
 ///
-/// Una entrada nueva en la barra del celular (`shell.dart`) se agrega también acá.
+/// Una entrada nueva en la barra del celular (`shell.dart`) se agrega también acá. Es el
+/// punto de extensión de la **Tienda** de aliados (#588, `/alianzas/tienda`): esa ruta
+/// todavía no existe en `dev`; al mergearse, va como entrada de «Tu plata» con el mismo
+/// ícono que en la barra. Las rutas `/alianzas/…` ya se ven en escritorio con el menú
+/// (`shell_a_la_vista.dart`) y en columna de lectura (`ancho_por_pagina.dart`).
 const seccionesDelMenu = <SeccionDelMenu>[
   (
     titulo: 'Tu plata',

@@ -5,8 +5,6 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../navegacion/escritorio/corte.dart';
-import '../escritorio/columnas_del_grupo.dart';
 import 'acciones_de_grupo.dart';
 import 'aviso_de_revision_en_grupos.dart';
 import 'dominio/mis_grupos.dart';
@@ -54,11 +52,7 @@ class PantallaMisGrupos extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: Espacio.s4),
-              // H7: en escritorio, las acciones en la columna principal, no a lo ancho.
-              if (esEscritorio(context))
-                SoloColumnaPrincipal(hijo: AccionesDeGrupo(limites: limites))
-              else
-                AccionesDeGrupo(limites: limites),
+              AccionesDeGrupo(limites: limites),
             ],
           ),
         ),

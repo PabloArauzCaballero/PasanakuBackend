@@ -1,6 +1,8 @@
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/widgets.dart';
 
+import '../../navegacion/escritorio/corte.dart';
+
 /// Tarjetas en grilla para la web de escritorio (H7): tantas columnas como entren con un
 /// mínimo de [anchoMinimo] cada una, todas del mismo ancho, y cada fila tan alta como su
 /// tarjeta más alta para que los bordes no bailen. Con una sola tarjeta, no se estira a
@@ -9,7 +11,7 @@ class GrillaDeTarjetas extends StatelessWidget {
   const GrillaDeTarjetas({
     super.key,
     required this.hijos,
-    this.anchoMinimo = 380,
+    this.anchoMinimo = anchoMinimoDeTarjeta,
   });
 
   final List<Widget> hijos;

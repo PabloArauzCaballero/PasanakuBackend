@@ -2,15 +2,15 @@ import 'package:aportaya_diseno/moviles/como_en_un_telefono.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/navegacion/escritorio/shell_a_la_vista.dart';
-import 'package:aportaya_movil/navegacion/escritorio/corte.dart';
+import 'package:aportaya_movil/navegacion/escritorio/menu_lateral.dart';
 import 'package:aportaya_movil/navegacion/rutas.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_de_saldo.dart';
-import 'package:aportaya_movil/pantallas/notificaciones/pantalla_de_bandeja.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../comun.dart';
+import '../escritorio_comun.dart';
 
 /// H7 (CORR-D): en la web, el marco «como en un teléfono» se retira solo desde 1024 px y
 /// solo si lo que está a la vista tiene versión de escritorio. Lo demás queda como hoy.
@@ -123,7 +123,7 @@ void main() {
   );
 
   testWidgets(
-    'con el enrutador real: el marco entra y sale al apilar los avisos, sin romper el cuadro',
+    'con el enrutador real: avisos con menú; el alta al marco; sin romper el cuadro',
     (t) async {
       t.view.physicalSize = const Size(1280, 800);
       t.view.devicePixelRatio = 1;
@@ -137,32 +137,31 @@ void main() {
           child: MaterialApp.router(
             theme: temaDesde(Tokens.claro, Brightness.light),
             routerConfig: router,
-            builder: (c, app) => EscritorioHabilitado(
-              habilitado: true,
-              child: ComoEnUnTelefono(
-                esWeb: true,
-                sinMarco: () => shellALaVista(router),
-                cambios: router.routerDelegate,
-                anchoSinMarco: anchoDeEscritorio,
-                child: app!,
-              ),
-            ),
+            builder: (c, app) => comoEnLaWeb(router, app!),
           ),
         ),
       );
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
+      expect(rutaConEscritorio(router), isTrue);
       expect(t.getSize(find.byType(PantallaDeSaldo)).width, greaterThan(430));
 
       router.push('/notificaciones/bandeja');
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
-      expect(t.getSize(find.byType(PantallaDeBandeja)).width, 430);
+      expect(shellALaVista(router), isFalse);
+      expect(rutaConEscritorio(router), isTrue);
+      expect(find.byType(MenuLateral), findsOneWidget);
 
       router.pop();
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
-      expect(t.getSize(find.byType(PantallaDeSaldo)).width, greaterThan(430));
+
+      // El alta (contrato) sigue en el marco de teléfono.
+      router.go('/identidad/contrato');
+      await t.pumpAndSettle();
+      expect(rutaConEscritorio(router), isFalse);
+      expect(find.byType(MenuLateral), findsNothing);
     },
   );
 }
