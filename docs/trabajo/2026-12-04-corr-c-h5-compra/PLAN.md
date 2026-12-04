@@ -11,6 +11,7 @@
 - Ambigüedades registradas:
   - **A-H5-1 (REV-C R-C-13)** plazo de entrega ≥ 7 días vs retención fija de 7 días. Supuesto: la retención es **7 días fijos** (decisión de Pablo) y `comprarAAliado` rechaza con 422 `PLAZO_DE_ENTREGA_FUERA_DE_RETENCION` las ofertas con `entrega_estimada_dias >= 7` (opción (a) del diseño, la más conservadora: nadie queda con una compra que vence antes de poder entregarse). Confirmar con Pablo.
   - **A-H5-2** cuenta de billetera de la compra: el cuerpo trae `cuentaBilleteraId` (el diseño no la nombra); núcleo verifica que sea del titular del token (BOLA en el dueño del dato) y que sea la billetera **personal** (nunca la del pozo, decisión 2026-12-04). Confirmar con Pablo.
+  - **A-H5-4** quién actúa por el aliado: no existía vínculo usuario↔socio comercial. Supuesto: tabla nueva `representante_socio_comercial` (socio, usuario, ACTIVO/REVOCADO); sin fila nadie confirma. Su alta (pantalla o endpoint de backoffice) queda fuera de este trabajo: hoy se carga por semilla/SQL de operaciones. Confirmar con Pablo.
   - **A-H5-3** stock: `publicacion_comercial` no tiene stock hoy; se agregan `stock_total` (NULL = sin tope) y `stock_reservado` con `CHECK 0 ≤ reservado ≤ total` como pide el diseño §2.
 
 ## H5 — Compra con retención (build siguiente)
@@ -26,7 +27,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H5.S0.M1 | Modelo: motivo `COMPRA_A_ALIADO` + `ejecucion_pendiente` en `retencion_saldo`; tablas `compra_a_aliado`, `compra_a_aliado_operacion`, stock en `publicacion_comercial`; tipo de transacción `COMPRA_A_ALIADO`; cuenta de sistema obligación con aliados | el DDL generado aplica en base limpia | `python3 scripts/generar_ddl.py` + `ArranqueTest`/deriva de ambos servicios en verde → `evidencia/s0-modelo.txt` | HECHO (`evidencia/s0-modelo.txt`) |
-| H5.S0.M2 | Contrato OpenAPI: núcleo 1.9.0 (`pagarAlAliado`, `marcarEjecucionPendiente`), publicidad 1.2.0 (`comprarAAliado`, `confirmarEntregaDeCompra`, `cancelarCompra`) | compila el código generado | `./gradlew :servicios:nucleo-financiero:compileJava :servicios:publicidad:compileJava` exit 0 | EN CURSO (núcleo 1.9.0 hecho y compilado; falta publicidad 1.2.0) |
+| H5.S0.M2 | Contrato OpenAPI: núcleo 1.9.0 (`pagarAlAliado`, `marcarEjecucionPendiente`), publicidad 1.2.0 (`comprarAAliado`, `confirmarEntregaDeCompra`, `cancelarCompra`) | compila el código generado | `./gradlew :servicios:nucleo-financiero:compileJava :servicios:publicidad:compileJava` exit 0 | HECHO (núcleo 1.9.0 y publicidad 1.2.0 compilan: código generado usado por los controladores; `evidencia/s1-regresion-*.txt`) |
 
 ### H5.S1 — Compra (microtareas del plan original, tal cual)
 **CA:** la compra retiene, paga una sola vez y libera una sola vez.
@@ -35,10 +36,10 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | `comprarAAliado` (retención CU-13 `COMPRA_A_ALIADO`, 7 días) | doble envío → mismo `compraId` | test de idempotencia con base real: `./gradlew :servicios:publicidad:test --tests '*CompraAAliado*'` | TODO |
+| H5.S1.M1 | `comprarAAliado` (retención CU-13 `COMPRA_A_ALIADO`, 7 días) | doble envío → mismo `compraId` | test de idempotencia con base real: `./gradlew :servicios:publicidad:test --tests '*CompraAAliado*'` | HECHO (`evidencia/s1-m1-m3-publicidad-compra.txt`: misma clave → mismo `compraId`, una retención; base real; núcleo como doble declarado) |
 | H5.S1.M2 | `pagarAlAliado` solo servicio (núcleo 1.9.0), comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor: `./gradlew :servicios:nucleo-financiero:test --tests '*PagoAlAliado*'` | HECHO (`evidencia/s1-m2-nucleo-pago-al-aliado.txt`, regresión `evidencia/s1-regresion-nucleo.txt`) |
-| H5.S1.M3 | Confirmación de entrega (BOLA) con marca `ejecucion_pendiente` + evento `retencion_liberada` | carrera resuelta, stock devuelto una vez | test de concurrencia + reloj + evento repetido (publicidad y núcleo) | TODO |
-| H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación (reemplaza el botón apagado) | doble envío bloqueado | test de widget `flutter test test/alianzas/` (goldens Linux: job de CI «App — goldens (Linux)») | TODO |
+| H5.S1.M3 | Confirmación de entrega (BOLA) con marca `ejecucion_pendiente` + evento `retencion_liberada` | carrera resuelta, stock devuelto una vez | test de concurrencia + reloj + evento repetido (publicidad y núcleo) | HECHO (núcleo: `evidencia/s1-m2-nucleo-pago-al-aliado.txt` reloj + carrera; publicidad: concurrencia y evento repetido en `evidencia/s1-m1-m3-publicidad-compra.txt`) |
+| H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación (reemplaza el botón apagado) | doble envío bloqueado | test de widget `flutter test test/alianzas/` (goldens Linux: job de CI «App — goldens (Linux)») | EN CURSO (hoja, notifier y test de widget escritos; falta regenerar el cliente Dart y correr `flutter test`) |
 
 ### H5.S2 — Cliente, autorización negativa y evidencia
 **CA:** la app consume el contrato generado; nadie fuera del titular/aliado/servicio puede operar una compra.
@@ -48,7 +49,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H5.S2.M1 | Cliente Dart de publicidad con las operaciones de compra | compila | `dart analyze clientes/dart/publicidad` sin errores | TODO |
-| H5.S2.M2 | Matriz de autorización negativa (80.2.3): sin token, otro participante, otro aliado confirma, rol insuficiente en `pagarAlAliado` | 401/403/404 según contrato | tests web de publicidad y `AutorizacionNegativaTest` de núcleo en verde | TODO |
+| H5.S2.M2 | Matriz de autorización negativa (80.2.3): sin token, otro participante, otro aliado confirma, rol insuficiente en `pagarAlAliado` | 401/403/404 según contrato | tests web de publicidad y `AutorizacionNegativaTest` de núcleo en verde | HECHO (`CompraAAliadoWebTest` 9/9 y `PagoAlAliadoWebTest` 4/4: 401, 403 rol/servicio, 404 BOLA, 503; `CU139EntregaDeCompraTest.soloElAliadoDuenoConfirma`) |
 | H5.S2.M3 | Evidencia 91.6 (asientos, idempotencia, cuadre, reversa, redondeo) y 98.8 (saltos, contrato, duplicado, caída, traza, inconsistencia) | los 11 puntos tienen salida pegada o BLOQUEADO declarado | `evidencia/91-6.md`, `evidencia/98-8.md` | TODO |
 
 ### H5.S3 — Gates y entrega
