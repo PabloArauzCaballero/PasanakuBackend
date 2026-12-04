@@ -225,7 +225,8 @@ end
 --       * plugins: los que no tocan el camino (PLUGINS_SIN_CAMINO, verificados en la imagen: ninguno llama set_path,
 --         set_raw_path, ngx.req.set_uri ni escribe upstream_uri); request-transformer SOLO global con
 --         replace.uri = $(uri_captures.camino), o vacio en una terminadora del borde; pre-function SOLO global con el
---         codigo del generador (huella md5). Todo lo demas (post-function, otro request-transformer, grpc-*, ai-*,
+--         codigo del generador (huella md5); post-function SOLO global, SOLO header_filter y body_filter y con el codigo
+--         del generador (H3.S2.M8, huellas md5). Todo lo demas (otro post-function, otro request-transformer, grpc-*, ai-*,
 --         uno desconocido) no arranca.
 local CLAVES_CONFIG = { _format_version = true, _transform = true, services = true, upstreams = true, routes = true,
   consumers = true, plugins = true }
@@ -242,6 +243,13 @@ local PLUGINS_SIN_CAMINO = { jwt = true, ["rate-limiting"] = true, cors = true, 
 -- Las dos formas que el generador emite; scripts/test_generar_gateway.py comprueba que siguen siendo esas.
 local URI_GLOBAL = "$(uri_captures.camino)"
 local HUELLA_PRE_FUNCTION = "2e8cead5bf3a73851d9f8405d875985f" -- md5 de generar_gateway.VALIDAR_X_REQUEST_ID
+-- H3.S2.M8: el post-function global del error del borde (502/503/504 con el contrato de la casa). Corre en header_filter
+-- y body_filter, despues de proxiar: no puede tocar el camino al upstream. Se admite SOLO global, SOLO esas dos fases y
+-- SOLO con el codigo del generador (huellas md5 de ERROR_DEL_BORDE_ENCABEZADO y ERROR_DEL_BORDE_CUERPO).
+local HUELLAS_POST_FUNCTION = {
+  header_filter = "98ba0dd2b34e37bb161edcbc2d472e7c", -- md5 de generar_gateway.ERROR_DEL_BORDE_ENCABEZADO
+  body_filter = "9a667c27b8bcd47ea37c80679bba0781", -- md5 de generar_gateway.ERROR_DEL_BORDE_CUERPO
+}
 
 local function clave_ajena(t, permitidas) -- la primera clave con valor que no esta en `permitidas`
   if type(t) ~= "table" then return "(no es un objeto)" end
@@ -326,6 +334,18 @@ local function plugin_admitido(pl, global, en_terminadora)
     local a = pl.config.access
     if type(a) ~= "table" or clave_ajena(a, { [1] = true }) or type(a[1]) ~= "string" then return false end
     return ngx.md5(a[1]) == HUELLA_PRE_FUNCTION
+  end
+  if pl.name == "post-function" then
+    if not global or clave_ajena(pl, SOLO) or type(pl.config) ~= "table" or clave_ajena(pl.config, HUELLAS_POST_FUNCTION) then
+      return false
+    end
+    for fase, huella in pairs(HUELLAS_POST_FUNCTION) do
+      local f = pl.config[fase]
+      if type(f) ~= "table" or clave_ajena(f, { [1] = true }) or type(f[1]) ~= "string" or ngx.md5(f[1]) ~= huella then
+        return false
+      end
+    end
+    return true
   end
   return false
 end
