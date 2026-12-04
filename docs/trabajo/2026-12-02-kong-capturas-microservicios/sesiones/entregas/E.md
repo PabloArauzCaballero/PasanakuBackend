@@ -222,3 +222,22 @@ después del merge dio exactamente esas 6.
   los `*ContratoTest` corren en otra tarea. Los ejercita la CI.
 - No se ejecutó ninguna tarea `bd:*` que necesite base (`bd:semillas`, `bd:dev`).
 - No se construyó ninguna imagen en local. `.dockerignore` ahora excluye `infra/seeders`.
+
+## CI (H2.S2.M5) — EN ROJO por 2 jobs que este cambio no causa
+
+`ci.yml` no corre en un PR con base `claude/kong-e-movimientos`. Se lanzó por `workflow_dispatch` sobre `838776c2c`
+(run 47373043030). `boveda-y-esquema.yml` se lanzó igual (run 47373705836): **success**, incluida la siembra real en PostgreSQL
+corrida dos veces.
+
+- **PASS (13)**: detectar impacto, formato y compilación, contratos, bóveda y esquema, base efímera con semillas y permisos,
+  OSV, Frontend Flutter + Angular, cinco corredores, bootJar + docker build, punta a punta financiero, goldens Linux y
+  navegación iOS. Esta última salió `cancelled` en la primera corrida y pasó en la única re-corrida.
+- **FAIL `Release iOS (macOS)`**: falla `deep_link_test 02 deep link con la app abierta navega sin reiniciar` (TimeoutException del Finder).
+  El mismo job falla en `dev` (run 47369251510, merge de #588). Es preexistente: el PR solo cambia 2 comentarios en `apps/movil`.
+- **FAIL `Dependencias, secretos e imagen` · 19b gitleaks**: con `workflow_dispatch`, gitleaks recorre la historia
+  completa (3405 commits) y no el rango del PR. Encuentra 13 hallazgos, todos en `docs/trabajo/**` de commits ajenos (por
+  ejemplo `sesiones/entregas/G.md`, `40f6f3265`). Sobre los commits propios del PR, `gitleaks detect --log-opts="--no-merges
+  origin/claude/kong-e-movimientos..HEAD --first-parent"` da `5 commits scanned … no leaks found`. Clase: `ENVIRONMENT`, por
+  el disparador. Es determinista, así que no se re-corrió.
+- Por eso **no** se comentó «EJECUTOR: listo para revisión 1». Destrabarlo depende del orquestador: aceptar estos dos rojos
+  como ajenos, o correr la CI cuando #597 entre a dev y este PR pase a tener base `dev`.
