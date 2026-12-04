@@ -1,0 +1,23 @@
+$ git merge origin/dev (34d195f1c, local, sin push) && flutter test test/identidad test/widget test/unidad test/navegacion --timeout 60s
+# Incluye las dos pruebas TEMPORALES de la revisora (revb_tmp_*): 5 de los 19 rojos son suyos. La etiqueta GOLDEN/OTRO es heuristica.
+ULTIMA: 01:34 +950 -19: Some tests failed.
+FALLOS: 19
+GOLDEN  test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+GOLDEN  test/identidad/motivo_de_salida_en_ingreso_test.dart: informa una vez cuando la sesión se cerró por otra razón
+GOLDEN  test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+OTRO    test/identidad/componentes_de_fase_test.dart: captura la cabecera integrada de fase 2 a 360 por 800
+OTRO    test/identidad/revb_tmp_refresco_5xx_test.dart: refresco con 502: la sesión sigue activa
+OTRO    test/identidad/revb_tmp_refresco_5xx_test.dart: refresco con 503: la sesión sigue activa
+OTRO    test/identidad/revb_tmp_refresco_5xx_test.dart: refresco con 504: la sesión sigue activa
+OTRO    test/identidad/revb_tmp_refresco_5xx_test.dart: refresco con 429: la sesión sigue activa
+GOLDEN  test/identidad/revb_tmp_dispose_test.dart: salir de la pantalla con la sesión activa no lanza en dispose
+GOLDEN  test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 130.0%: la nota de custodia no queda tapada por el pie
+GOLDEN  test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 dark texto 130.0%: la nota de custodia no queda tapada por el pie
+GOLDEN  test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 dark texto 130.0%: la nota de custodia no queda tapada por el pie
+GOLDEN  test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 light texto 130.0%: la nota de custodia no queda tapada por el pie
+GOLDEN  test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 light texto 130.0%: la nota de custodia no queda tapada por el pie
+GOLDEN  test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 light texto 130.0%: la nota de custodia no queda tapada por el pie
+GOLDEN  test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+GOLDEN  test/widget/paso_capturas_test.dart: el marco conserva las dos elevaciones tokenizadas
+GOLDEN  test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp
+OTRO    test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo

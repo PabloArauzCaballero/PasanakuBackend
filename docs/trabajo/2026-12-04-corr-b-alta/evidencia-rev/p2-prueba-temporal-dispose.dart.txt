@@ -1,0 +1,29 @@
+// REV-B pasada 2 (TEMPORAL, no se commitea): ¿salir de «Verificar identidad» rompe el dispose?
+import 'package:aportaya_movil/pantallas/identidad/pantalla_verificar_identidad.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../comun.dart';
+
+void main() {
+  testWidgets('salir de la pantalla con la sesión activa no lanza en dispose', (
+    tester,
+  ) async {
+    final sesion = await sesionActivaDePrueba();
+    final (:dio, :adaptador) = dioSimulado();
+    await tester.pumpWidget(
+      conApp(
+        const PantallaVerificarIdentidad(),
+        dio: dio,
+        extra: [sesionProvider.overrideWithValue(sesion)],
+      ),
+    );
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    final error = tester.takeException();
+    // ignore: avoid_print
+    print('REVB excepcion al desmontar: $error');
+    expect(error, isNull);
+  });
+}

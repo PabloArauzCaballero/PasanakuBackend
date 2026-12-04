@@ -1,0 +1,19 @@
+$ ./gradlew :servicios:identidad:test -x generateJooq --tests *CodigoDeCorreoPorPerfilTest --tests *RevBPerfilesP2Test   (RevBPerfilesP2Test temporal; CodigoDeCorreoPorPerfilTest: tests=6 failures=0)
+    REVB [] -> CodigoDeCorreoAleatorio correo=true
+    REVB [local] -> CodigoDeCorreoFijo correo=false
+    REVB [test] -> CodigoDeCorreoFijo correo=false
+    REVB [local,test] -> CodigoDeCorreoFijo correo=false
+    REVB [production] -> CodigoDeCorreoAleatorio correo=true
+    REVB [prod] -> CodigoDeCorreoAleatorio correo=true
+    REVB [staging] -> CodigoDeCorreoAleatorio correo=true
+    REVB [production,local] -> CodigoDeCorreoAleatorio correo=true
+    REVB [local,production] -> CodigoDeCorreoAleatorio correo=true
+    REVB [test,staging] -> CodigoDeCorreoAleatorio correo=true
+    REVB [local,test,prod] -> CodigoDeCorreoAleatorio correo=true
+    REVB [staging,test] -> CodigoDeCorreoAleatorio correo=true
+    REVB [default] -> CodigoDeCorreoAleatorio correo=true
+    REVB [dev] -> CodigoDeCorreoAleatorio correo=true
+    REVB [PRODUCTION,local] -> CodigoDeCorreoFijo correo=false
+    REVB [Production,local] -> CodigoDeCorreoFijo correo=false
+    REVB [produccion,local] -> CodigoDeCorreoFijo correo=false
+BUILD SUCCESSFUL in 13s

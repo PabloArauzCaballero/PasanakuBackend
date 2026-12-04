@@ -1,0 +1,19 @@
+$ flutter test test/identidad/revb_tmp_refresco_5xx_test.dart test/identidad/refresco_sin_respuesta_test.dart test/identidad/verificacion_retomada_test.dart   (HEAD eed44b0bc)
+REVB refresco 502 -> activa=false
+00:00 +0 -1: test/identidad/revb_tmp_refresco_5xx_test.dart: refresco con 502: la sesión sigue activa [E]
+  Expected: true
+    Actual: <false>
+REVB refresco 503 -> activa=false
+00:00 +0 -2: test/identidad/revb_tmp_refresco_5xx_test.dart: refresco con 503: la sesión sigue activa [E]
+  Expected: true
+    Actual: <false>
+REVB refresco 504 -> activa=false
+00:00 +0 -3: test/identidad/revb_tmp_refresco_5xx_test.dart: refresco con 504: la sesión sigue activa [E]
+  Expected: true
+    Actual: <false>
+REVB refresco 429 -> activa=false
+00:00 +0 -4: test/identidad/revb_tmp_refresco_5xx_test.dart: refresco con 429: la sesión sigue activa [E]
+  Expected: true
+    Actual: <false>
+00:00 +6 -4: Some tests failed.
+EXIT=1

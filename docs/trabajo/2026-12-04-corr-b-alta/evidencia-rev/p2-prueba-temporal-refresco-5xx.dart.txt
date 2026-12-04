@@ -1,0 +1,49 @@
+// REV-B pasada 2 (TEMPORAL, no se commitea): ¿un 502/503 del gateway al refrescar cierra la sesión?
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../comun.dart';
+
+class _Gateway implements HttpClientAdapter {
+  _Gateway(this.estadoDelRefresco);
+  final int estadoDelRefresco;
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions o,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    final estado = o.path == '/sesion/refrescar' ? estadoDelRefresco : 401;
+    return ResponseBody.fromBytes(
+      utf8.encode(jsonEncode({'codigo': 'X', 'trazaId': 't'})),
+      estado,
+      headers: {
+        Headers.contentTypeHeader: [Headers.jsonContentType],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
+void main() {
+  for (final estado in [502, 503, 504, 429]) {
+    test('refresco con $estado: la sesión sigue activa', () async {
+      final sesion = Sesion(AlmacenEnMemoria(), () => DateTime.utc(2026, 12, 4));
+      await sesion.abrir(acceso: 'vencido', refresco: 'r1');
+      final dio = Dio(BaseOptions(baseUrl: 'https://pruebas.aportaya.bo/api/v1'))
+        ..httpClientAdapter = _Gateway(estado);
+      instalarInterceptores(dio, sesion);
+      await dio.get<Object>('/billetera/saldo').then((_) {}, onError: (_) {});
+      // ignore: avoid_print
+      print('REVB refresco $estado -> activa=${sesion.activa}');
+      expect(sesion.activa, isTrue);
+    });
+  }
+}
