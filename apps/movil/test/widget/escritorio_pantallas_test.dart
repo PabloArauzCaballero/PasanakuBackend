@@ -1,4 +1,5 @@
-import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
+import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart'
+    show DetalleDelGrupo, IntegranteDelGrupo, IntegranteDelGrupoEstadoEnum;
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
 import 'package:aportaya_diseno/moleculas/fila_de_movimiento.dart' as diseno;
 import 'package:aportaya_diseno/tema.dart';
@@ -10,7 +11,6 @@ import 'package:aportaya_movil/pantallas/escritorio/columnas_del_grupo.dart';
 import 'package:aportaya_movil/pantallas/escritorio/grilla_de_tarjetas.dart';
 import 'package:aportaya_movil/pantallas/escritorio/inicio_en_columnas.dart';
 import 'package:aportaya_movil/pantallas/escritorio/tabla_de_movimientos.dart';
-import 'package:aportaya_movil/pantallas/pasanaku/dominio/detalle_del_grupo.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/integrantes_del_grupo.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/seccion_del_grupo.dart';
 import 'package:flutter/material.dart';
@@ -19,24 +19,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// H7 (CORR-D): las pantallas del ciclo central cambian de composición en escritorio y
 /// quedan idénticas en el celular. Datos SINTÉTICOS.
-MovimientoBilletera _mov(String id, {bool credito = true}) =>
-    MovimientoBilletera(
-      id: id,
-      sentido: credito
-          ? MovimientoBilleteraSentidoEnum.CREDITO
-          : MovimientoBilleteraSentidoEnum.DEBITO,
-      monto: Dinero(monto: '150.00', moneda: DineroMonedaEnum.BOB),
-      saldoDisponiblePosterior: Dinero(
-        monto: '0.00',
-        moneda: DineroMonedaEnum.BOB,
-      ),
-      saldoRetenidoPosterior: Dinero(
-        monto: '0.00',
-        moneda: DineroMonedaEnum.BOB,
-      ),
-      glosa: 'Movimiento $id',
-      registradoEn: DateTime.utc(2026, 11, 20, 14),
-    );
+MovimientoBilletera _mov(
+  String id, {
+  bool credito = true,
+}) => MovimientoBilletera(
+  id: id,
+  sentido: credito
+      ? MovimientoBilleteraSentidoEnum.CREDITO
+      : MovimientoBilleteraSentidoEnum.DEBITO,
+  monto: Dinero(monto: '150.00', moneda: DineroMonedaEnum.BOB),
+  saldoDisponiblePosterior: Dinero(monto: '0.00', moneda: DineroMonedaEnum.BOB),
+  saldoRetenidoPosterior: Dinero(monto: '0.00', moneda: DineroMonedaEnum.BOB),
+  glosa: 'Movimiento $id',
+  registradoEn: DateTime.utc(2026, 11, 20, 14),
+);
 
 DetalleDelGrupo _grupo() => DetalleDelGrupo(
   grupoId: 'c6900000-0000-4000-8000-0000000000f2',
@@ -122,11 +118,18 @@ void main() {
         retenido: Dinero(monto: '0.00', moneda: DineroMonedaEnum.BOB),
         alCorteDe: DateTime.utc(2026, 11, 20),
       ),
-      movimientos: AsyncData(ListaMovimientosBilletera(cuentaId: 'cuenta-1', movimientos: [_mov('a')])),
+      movimientos: AsyncData(
+        ListaMovimientosBilletera(
+          cuentaId: 'cuenta-1',
+          movimientos: [_mov('a')],
+        ),
+      ),
       reintentarMovimientos: () {},
     );
 
-    testWidgets('escritorio: dos columnas, movimientos a la derecha', (t) async {
+    testWidgets('escritorio: dos columnas, movimientos a la derecha', (
+      t,
+    ) async {
       await _montar(t, _escritorio, cuerpo());
       expect(find.byType(InicioEnColumnas), findsOneWidget);
       final tabla = t.getTopLeft(find.byType(TablaDeMovimientos));

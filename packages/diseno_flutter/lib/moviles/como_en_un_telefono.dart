@@ -2,6 +2,7 @@ import 'dart:math' as matematica;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 
 import '../tokens/tokens.dart';
 
@@ -43,8 +44,7 @@ class ComoEnUnTelefono extends StatefulWidget {
 
   final Widget child;
 
-  /// ¿Lo que está a la vista tiene versión de escritorio? Se pregunta en cada cuadro en
-  /// que [cambios] avisa.
+  /// ¿Lo que está a la vista tiene versión de escritorio?
   final bool Function()? sinMarco;
 
   /// Avisa cuando la respuesta de [sinMarco] puede haber cambiado.
@@ -88,16 +88,40 @@ class _ComoEnUnTelefonoState extends State<ComoEnUnTelefono> {
   static const _escalaMaxima = ComoEnUnTelefono._escalaMaxima;
 
   @override
-  Widget build(BuildContext context) {
-    final cambios = widget.cambios;
-    if (cambios == null) return _construir(context);
-    return ListenableBuilder(
-      listenable: cambios,
-      builder: (c, _) => _construir(c),
-    );
+  void initState() {
+    super.initState();
+    widget.cambios?.addListener(_alCambiar);
   }
 
-  Widget _construir(BuildContext context) {
+  @override
+  void didUpdateWidget(ComoEnUnTelefono anterior) {
+    super.didUpdateWidget(anterior);
+    if (anterior.cambios == widget.cambios) return;
+    anterior.cambios?.removeListener(_alCambiar);
+    widget.cambios?.addListener(_alCambiar);
+  }
+
+  @override
+  void dispose() {
+    widget.cambios?.removeListener(_alCambiar);
+    super.dispose();
+  }
+
+  /// Si el aviso llega en medio de un cuadro, se reconstruye al terminarlo.
+  void _alCambiar() {
+    if (!mounted) return;
+    final fase = SchedulerBinding.instance.schedulerPhase;
+    if (fase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+      return;
+    }
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final child = KeyedSubtree(key: _llave, child: widget.child);
     if (!widget.esWeb) return child;
 

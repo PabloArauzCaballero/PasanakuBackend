@@ -17,42 +17,42 @@
 ## H1 — Diagnóstico
 **CA:** Dado el código de `dev`, cuando se revisa la web del ciclo central a 1280 px, entonces queda escrito qué se ve y qué hay de responsive, con capturas miradas.
 **DoD:** `evidencia/diagnostico.md` + capturas «antes» generadas y miradas.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Capturas «antes» del ciclo central a 1280 px reproduciendo el marco web + informe | informe con hallazgos y rutas:línea | `flutter test test/capturas/escritorio --update-goldens --dart-define=FASE=antes` en verde + `evidencia/diagnostico.md` | TODO |
+| H1.S1.M1 | Capturas «antes» del ciclo central a 1280 px reproduciendo el marco web + informe | informe con hallazgos y rutas:línea | `flutter test test/capturas/escritorio --update-goldens --dart-define=FASE=antes` en verde + `evidencia/diagnostico.md` | HECHO |
 
 ## H2 — Shell de escritorio
 **CA:** Dada una ventana web ≥ 1024 px dentro del shell, cuando se abre cualquier pestaña, entonces hay un menú lateral fijo (no plegable, cada entrada con ícono, sin «Inicio»), el contenido no pasa de su ancho máximo y no hay barra inferior; por debajo de 1024 px la barra inferior y el layout siguen idénticos.
 **DoD:** tests de widget por ancho en verde; `dart analyze --fatal-infos` limpio.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H2.S1 — Corte, marco y menú
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Corte de escritorio (`esEscritorio`) y liberación del marco de teléfono solo en rutas del shell | ≥1024 + web + shell → sin marco; resto → marco como hoy | `flutter test test/widget/escritorio_marco_test.dart` en verde | TODO |
-| H2.S1.M2 | Menú lateral fijo con secciones e íconos, foco y hover | todas las entradas con ícono, sin «Inicio», sin plegado, navega | `flutter test test/widget/menu_lateral_test.dart` en verde | TODO |
-| H2.S1.M3 | `ShellPrincipal` bifurca por ancho; contenido con ancho máximo por composición de ruta | 360/412/768 → barra; 1280/1440 → menú y sin barra | `flutter test test/widget/shell_por_ancho_test.dart test/widget/pestanas_test.dart` en verde | TODO |
+| H2.S1.M1 | Corte de escritorio (`esEscritorio`) y liberación del marco de teléfono solo en rutas del shell | ≥1024 + web + shell → sin marco; resto → marco como hoy | `flutter test test/widget/escritorio_marco_test.dart` en verde | HECHO |
+| H2.S1.M2 | Menú lateral fijo con secciones e íconos, foco y hover | todas las entradas con ícono, sin «Inicio», sin plegado, navega | `flutter test test/widget/menu_lateral_test.dart` en verde | HECHO |
+| H2.S1.M3 | `ShellPrincipal` bifurca por ancho; contenido con ancho máximo por composición de ruta | 360/412/768 → barra; 1280/1440 → menú y sin barra | `flutter test test/widget/shell_por_ancho_test.dart test/widget/pestanas_test.dart` en verde | HECHO |
 
 ## H3 — Pantallas del ciclo central
 **CA:** Dada la web en escritorio, cuando se abre cada pantalla del ciclo central, entonces su composición es de escritorio (columnas, tabla o grilla donde aporta; columna de lectura en formularios).
 **DoD:** capturas por pantalla a 1280/1440/768 × claro/oscuro miradas; tests de widget dirigidos.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Inicio/billetera en dos columnas (saldo y pasanakus · movimientos) | a 1280 hay dos columnas; a 412 una | `flutter test test/widget/escritorio_pantallas_test.dart` | TODO |
-| H3.S1.M2 | Movimientos en tabla (inicio y extracto) | a 1280 tabla con encabezados Fecha/Concepto/Monto; a 412 filas de hoy | `flutter test test/widget/tabla_de_movimientos_test.dart` | TODO |
-| H3.S1.M3 | Grupos en grilla | a 1280 las tarjetas van en 2+ columnas | `flutter test test/widget/escritorio_pantallas_test.dart` | TODO |
-| H3.S1.M4 | Detalle del grupo con orden de cobro e integrantes al costado | a 1280 dos columnas; a 412 igual que hoy | `flutter test test/widget/escritorio_pantallas_test.dart` | TODO |
-| H3.S1.M5 | Aporte, cobro y perfil en columna de lectura centrada (desde el shell, sin tocar sus archivos) | ancho de contenido ≤ ancho de lectura | assert en `shell_por_ancho_test.dart` + capturas | TODO |
+| H3.S1.M1 | Inicio/billetera en dos columnas (saldo y pasanakus · movimientos) | a 1280 hay dos columnas; a 412 una | `flutter test test/widget/escritorio_pantallas_test.dart` | HECHO |
+| H3.S1.M2 | Movimientos en tabla (inicio y extracto) | a 1280 tabla con encabezados Fecha/Concepto/Monto; a 412 filas de hoy | `flutter test test/widget/escritorio_pantallas_test.dart` (grupo «movimientos»; desvío: el test vive junto a los demás de pantallas) | HECHO |
+| H3.S1.M3 | Grupos en grilla | a 1280 las tarjetas van en 2+ columnas | `flutter test test/widget/escritorio_pantallas_test.dart` | HECHO |
+| H3.S1.M4 | Detalle del grupo con orden de cobro e integrantes al costado | a 1280 dos columnas; a 412 igual que hoy | `flutter test test/widget/escritorio_pantallas_test.dart` | HECHO |
+| H3.S1.M5 | Aporte, cobro y perfil en columna de lectura centrada (desde el shell, sin tocar sus archivos) | ancho de contenido ≤ ancho de lectura | assert en `shell_por_ancho_test.dart` + capturas | HECHO |
 
 ## H4 — Verificación y entrega
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Capturas «después» 1280/1440/768 × claro/oscuro, miradas, con rúbrica `ui-quality-review` | sin hallazgos bloqueantes | `flutter test test/capturas/escritorio --update-goldens --dart-define=FASE=despues` + `evidencia/revision-visual.md` | TODO |
-| H4.S1.M2 | Gates: analyze, tests dirigidos y de regresión del shell, `yarn lint` | todo en verde | salidas en `evidencia/gates.txt` | TODO |
+| H4.S1.M1 | Capturas «después» 1280/1440/768 × claro/oscuro, miradas, con rúbrica `ui-quality-review` | sin hallazgos bloqueantes | `flutter test test/capturas/escritorio --update-goldens --dart-define=FASE=despues` + `evidencia/revision-visual.md` | HECHO |
+| H4.S1.M2 | Gates: analyze, tests dirigidos y de regresión del shell, lint | todo en verde | salidas en `evidencia/gates.txt` (desvío: en vez de `yarn lint` —sin `node_modules` en el worktree— el script `lint` de `@aportaya/movil` y `@aportaya/diseno-flutter`, que es lo que `turbo run lint` ejecuta en esos dos workspaces) | HECHO |
 | H4.S1.M3 | PR a `dev` (sin merge) | PR abierto | `gh pr view` | TODO |
 
 ## Riesgos y bloqueos previstos

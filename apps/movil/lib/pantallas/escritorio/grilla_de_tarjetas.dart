@@ -9,7 +9,7 @@ class GrillaDeTarjetas extends StatelessWidget {
   const GrillaDeTarjetas({
     super.key,
     required this.hijos,
-    this.anchoMinimo = 340,
+    this.anchoMinimo = 380,
   });
 
   final List<Widget> hijos;
