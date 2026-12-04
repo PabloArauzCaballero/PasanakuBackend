@@ -1,6 +1,6 @@
 # Reporte — CORR-C H5: compra con retención en la tienda de aliados
 
-> **AVANCE: 11 / 11 — 100 %.** Peldaño del trabajo: **TESTED** (no «listo»): falta el ensayo con núcleo, publicidad y Kafka levantados juntos, que queda fuera del plan y se declara abajo.
+> **AVANCE: 12 / 13 — 92,3 %.** La revisión independiente (`evidencia/REVISION.md`) dio FAIL por F1; F1 está corregido (H5.S1.M5) y falta ver en CI que `test/alianzas` corre (H5.S3.M3). Peldaño: **TESTED**.
 
 - Fecha: 2026-12-04 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-c-h5-compra` (desde `origin/dev`) · PR draft: #604 a `dev` (sin merge)
 - Peldaño de evidencia alcanzado:
@@ -21,11 +21,16 @@
 | H5.S2.M1 | Cliente Dart de publicidad 1.2.0 | `./gradlew generateOpenApiClients` + `dart analyze` | PASS (0 errores) — `evidencia/s1-m4-app.txt` |
 | H5.S2.M2 | Matriz de autorización negativa (80.2.3) en las dos puntas | webTests `CompraAAliadoWebTest` 9/9, `PagoAlAliadoWebTest` 4/4, `soloElAliadoDuenoConfirma` | PASS |
 | H5.S2.M3 | Evidencia 91.6 y 98.8 | — | [`evidencia/91-6.md`](./evidencia/91-6.md), [`evidencia/98-8.md`](./evidencia/98-8.md) |
+| H5.S1.M5 | F1: una retención con la entrega confirmada ya no se puede liberar por `/cierre` (precondición en el `UPDATE`); el pago al aliado sigue asentando | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU13PagoAlAliadoCarreraTest*'` (rojo sin arreglo, verde con él) + regresión completa | PASS — [`evidencia/s1-m5-f1-liberacion-marcada.txt`](./evidencia/s1-m5-f1-liberacion-marcada.txt) |
 | H5.S3.M1 | Regresión de los módulos tocados + `yarn lint` | local: secuencia de CI de núcleo y publicidad, `flutter analyze`/`test`; CI del PR: job Frontend 145357889497 | PASS — `evidencia/s1-regresion-*.txt`, [`evidencia/lint.txt`](./evidencia/lint.txt) |
 | H5.S3.M2 | PR draft a `dev` | `gh api …/pulls/604` | abierto, sin merge |
 
 ## A medias
-Ninguna. (H5.S3.M1 estuvo A MEDIAS mientras `yarn lint` no podía correr en el contenedor —sin acceso a repo.yarnpkg.com para yarn 4—; la CI del PR lo corrió en verde.)
+### H5.S3.M3 — La CI corre `test/alianzas` (O2 de la revisión)
+- Qué anda: `apps/movil/package.json` → `test:front` incluye `test/alianzas`; local `flutter test test/alianzas --timeout 60s` → 13/13.
+- Qué no anda: todavía no lo vi correr en el job «Frontend — Flutter y Angular» de la CI.
+- Qué falta exactamente: que el job Frontend del último push pase y su log muestre `test/alianzas`.
+- Dónde quedó: rama `claude/corr-c-h5-compra`; compila.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -66,6 +71,7 @@ pendientes al cerrar la sesión: App — navegación en simulador iOS (macOS) y 
 - **Pacto consumer-driven** automatizado entre publicidad y núcleo.
 - Descuento de la devolución «en la próxima liquidación del aliado»: la liquidación por lote no existe aún.
 - `yarn lint` no corrió localmente (sin yarn 4 en el contenedor); corrió en verde en la CI.
+- **Corrección de una sobre-afirmación anterior (O2 de la revisión):** este reporte decía que la CI corría «las pruebas de la app» de la tienda. No era así: `test:front` no incluía `test/alianzas`, así que `compra_test.dart` (el DoD de H5.S1.M4) solo había corrido localmente. Se agregó a `test:front` (H5.S3.M3).
 
 ## Desvíos del plan
 - `pagarAlAliado` no consulta a `publicidad` socio/precio (el diseño lo sugería): el importe es exactamente lo retenido y el reparto por aliado vive en la compra; evitar la cadena de tres saltos (98.2.5). Núcleo acredita una cuenta `OBLIGACION_ALIADOS` por moneda.
@@ -80,6 +86,8 @@ pendientes al cerrar la sesión: App — navegación en simulador iOS (macOS) y 
 - Los tests y clases que pasaron de 300 líneas se dividieron (barrido): `EntregaDeCompra`, `CuerpoDelCierre`, `BaseDeCompras`, `BaseDePagoAlAliado`.
 
 - Al cerrar, el candado `blocker_gate.py` (regla 65) señaló **H9.S1.M5 [BLOQUEADO]** de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md`: es de otro trabajo (CORR-B), ya está en `dev`, y su fila declara la simulación en tres niveles (`refresco_sin_respuesta_test.dart`) con una redacción que el candado no reconoce. No se tocó (fuera de alcance, regla 00 §3). A confirmar por la sesión dueña de CORR-B.
+
+- **Revisión independiente** (`evidencia/REVISION.md`, otra sesión): FAIL por **F1** — el titular podía liberar por `POST /billetera/retenciones/{id}/cierre` una retención `COMPRA_A_ALIADO` con la entrega ya confirmada (`ejecucion_pendiente` solo la respetaba el vencimiento), y el aliado quedaba sin cobrar. Corregido en H5.S1.M5. **O1** (una billetera ajena se informa como «saldo insuficiente» porque núcleo usa `AP-CU13-01` para las dos cosas) queda registrado, sin cambiar: separarlo es un cambio del contrato de errores de CU-13 que afecta a otros consumidores; nada se retiene en ese caso. **O3** ya estaba declarado.
 
 ## Riesgos residuales
 - **Compra `PENDIENTE_RETENCION` abandonada**: si núcleo cae y la persona no reintenta, la unidad de stock queda reservada (sin plata apartada). Falta un trabajo de barrido.

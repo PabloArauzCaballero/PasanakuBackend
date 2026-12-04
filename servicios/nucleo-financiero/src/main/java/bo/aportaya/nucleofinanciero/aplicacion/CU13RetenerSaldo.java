@@ -236,7 +236,7 @@ public class CU13RetenerSaldo {
             // patron que CU24RegistrarAsiento.iniciadaPor: sistema, sin autor humano.
             Optional<UUID> liberadaPor = ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId());
             if (!retenciones.cerrar(dsl, retencionId, estado, liberadaPor, ahora)) {
-                throw new ErrorDeNegocio(CodigoError.de(13, 3), "Otra operacion cerro esa retencion primero.");
+                throw new ErrorDeNegocio(CodigoError.de(13, 3), retenciones.motivoDeNoCierre(dsl, retencionId));
             }
 
             outbox.emitir(
