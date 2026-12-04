@@ -1,0 +1,19 @@
+$ (apps/movil) flutter test <28 archivos: navegacion/, pestanas, tienda_en_la_barra, deep_link, enchufe_de_rutas, destinos_de_enlaces, enlaces_profundos, acceso_a_rutas, url_refleja_push, tour, portada, traspaso_desde_el_grupo, acceso_al_traspaso, detalle_del_grupo, detalle_ux_del_grupo, capturas de barra y alta; sin goldens de Linux>
+   Which: Could not be compared against non-existent file:
+00:01 +1 -1: test/capturas/movimiento/barra_de_pestanas_test.dart: píldora de la barra · claro [E]
+   Which: Could not be compared against non-existent file:
+00:01 +4 -2: test/capturas/movimiento/barra_de_pestanas_test.dart: píldora de la barra · claro · reducido [E]
+   Which: Could not be compared against non-existent file:
+00:01 +4 -3: test/capturas/movimiento/barra_de_pestanas_test.dart: píldora de la barra · oscuro [E]
+   Which: Could not be compared against non-existent file:
+00:01 +4 -4: test/capturas/continuar_alta_captura_test.dart: login · claro [E]
+   Which: Could not be compared against non-existent file:
+00:01 +4 -5: test/capturas/movimiento/barra_de_pestanas_test.dart: píldora de la barra · oscuro · reducido [E]
+   Which: Could not be compared against non-existent file:
+00:02 +14 -6: test/capturas/continuar_alta_captura_test.dart: login · oscuro [E]
+   Which: Could not be compared against non-existent file:
+00:03 +15 -7: test/capturas/continuar_alta_captura_test.dart: paso1-continuar · claro [E]
+   Which: Could not be compared against non-existent file:
+00:03 +18 -8: test/capturas/continuar_alta_captura_test.dart: paso1-continuar · oscuro [E]
+00:20 +196 -8: Some tests failed.
+exit=1

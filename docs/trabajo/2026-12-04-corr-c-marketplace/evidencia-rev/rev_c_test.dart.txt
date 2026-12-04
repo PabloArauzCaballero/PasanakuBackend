@@ -1,0 +1,185 @@
+// REV-C: pruebas adversariales TEMPORALES de la revisora (no se commitean en apps/).
+// Copia literal en docs/trabajo/2026-12-04-corr-c-marketplace/evidencia-rev/.
+// Datos SINTÉTICOS.
+import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/moviles/barra_pestanas.dart';
+import 'package:aportaya_diseno/tema.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/navegacion/rutas.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/acceso_al_traspaso.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../comun.dart';
+
+DetalleDelGrupo _detalle(
+  String estadoGrupo,
+  IntegranteDelGrupoEstadoEnum estadoYo, {
+  bool debeFirmar = false,
+}) => DetalleDelGrupo(
+  grupoId: 'g1',
+  nombre: 'Vecinos',
+  estado: estadoGrupo,
+  montoAporte: '100.00',
+  moneda: 'BOB',
+  periodicidad: 'MENSUAL',
+  cuposTotales: 2,
+  cuposOcupados: 2,
+  soyOrganizador: false,
+  debeFirmar: debeFirmar,
+  integrantes: [
+    IntegranteDelGrupo(
+      numero: 1,
+      cupoId: 'c1',
+      usuarioId: 'u',
+      nombre: 'Ana',
+      estado: estadoYo,
+      esOrganizador: false,
+      soyYo: true,
+    ),
+  ],
+);
+
+Future<void> _puerta(WidgetTester t, DetalleDelGrupo d) async {
+  await t.pumpWidget(
+    MaterialApp(
+      theme: temaDesde(Tokens.claro, Brightness.light),
+      home: Scaffold(body: AccesoAlTraspaso(detalle: d)),
+    ),
+  );
+  await t.pumpAndSettle();
+}
+
+const _puertaKey = ValueKey('traspasar-mi-cupo');
+
+List<({String texto, IconData icono, IconData iconoActivo, int novedades})>
+_destinos(List<String> textos) => [
+  for (final x in textos)
+    (texto: x, icono: IconosDeMarca.inicio, iconoActivo: IconosDeMarca.inicio, novedades: 0),
+];
+
+Future<void> _medirBarra(
+  WidgetTester t,
+  List<String> textos,
+  double ancho,
+  double escala,
+) async {
+  t.view.physicalSize = Size(ancho * 3, 700 * 3);
+  t.view.devicePixelRatio = 3;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(
+    MediaQuery(
+      data: MediaQueryData(
+        size: Size(ancho, 700),
+        textScaler: TextScaler.linear(escala),
+      ),
+      child: MaterialApp(
+        theme: temaDesde(Tokens.claro, Brightness.light),
+        home: Scaffold(
+          bottomNavigationBar: BarraPestanas(
+            destinos: _destinos(textos),
+            actual: 0,
+            onChanged: (_) {},
+            central: (icono: IconosDeMarca.escanear, etiqueta: 'Escanear invitación', alTocar: () {}),
+          ),
+        ),
+      ),
+    ),
+  );
+  await t.pumpAndSettle();
+  final barra = t.getRect(find.byType(BarraPestanas));
+  final qr = t.getRect(find.bySemanticsLabel('Escanear invitación'));
+  final mov = t.getRect(find.text('Movimientos'));
+  final ini = t.getRect(find.text('Inicio'));
+  // ignore: avoid_print
+  print(
+    'MEDIDA destinos=${textos.length} ancho=$ancho escala=$escala '
+    'centroBarra=${barra.center.dx.toStringAsFixed(1)} centroQR=${qr.center.dx.toStringAsFixed(1)} '
+    'desvioQR=${(qr.center.dx - barra.center.dx).toStringAsFixed(1)} '
+    'altoMovimientos=${mov.height.toStringAsFixed(2)} altoInicio=${ini.height.toStringAsFixed(2)} '
+    'anchoMovimientos=${mov.width.toStringAsFixed(1)} excepcion=${t.takeException()}',
+  );
+}
+
+void main() {
+  group('R1 puerta del traspaso vs CU-64 (cupo OCUPADO y turno sin cobrar)', () {
+    testWidgets('PENDIENTE_FIRMA (cupo RESERVADO, debeFirmar): no deberia verse', (t) async {
+      await _puerta(t, _detalle('ABIERTO_A_INSCRIPCION', IntegranteDelGrupoEstadoEnum.PENDIENTE_FIRMA, debeFirmar: true));
+      expect(find.byKey(_puertaKey), findsNothing);
+    });
+    for (final e in ['FINALIZADO', 'CANCELADO', 'DISUELTO_ANTICIPADAMENTE']) {
+      testWidgets('grupo $e: no deberia verse', (t) async {
+        await _puerta(t, _detalle(e, IntegranteDelGrupoEstadoEnum.FIRMADO));
+        expect(find.byKey(_puertaKey), findsNothing);
+      });
+    }
+    testWidgets('control: CONFORMADO + FIRMADO se ve', (t) async {
+      await _puerta(t, _detalle('CONFORMADO', IntegranteDelGrupoEstadoEnum.FIRMADO));
+      expect(find.byKey(_puertaKey), findsOneWidget);
+    });
+  });
+
+  group('R2 geometria de la barra (4 destinos = dev, 5 = PR)', () {
+    const dev = ['Inicio', 'Grupos', 'Movimientos', 'Perfil'];
+    const pr = ['Inicio', 'Grupos', 'Tienda', 'Movimientos', 'Perfil'];
+    for (final ancho in [320.0, 360.0, 412.0]) {
+      for (final escala in [1.0, 2.0]) {
+        testWidgets('dev $ancho x$escala', (t) => _medirBarra(t, dev, ancho, escala));
+        testWidgets('pr $ancho x$escala', (t) => _medirBarra(t, pr, ancho, escala));
+      }
+    }
+  });
+
+  group('R3 tienda real en el shell: 320 px, letra x2, claro/oscuro, a11y', () {
+    for (final brillo in Brightness.values) {
+      testWidgets('tienda 320 x2 $brillo', (t) async {
+        final sem = t.ensureSemantics();
+        t.view.physicalSize = const Size(960, 2000);
+        t.view.devicePixelRatio = 3;
+        t.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+        final router = crearEnrutador(inicial: '/alianzas/tienda', sesion: await sesionActivaDePrueba());
+        await t.pumpWidget(ProviderScope(
+          child: MaterialApp.router(
+            theme: temaDesde(brillo == Brightness.light ? Tokens.claro : Tokens.oscuro, brillo),
+            routerConfig: router,
+          ),
+        ));
+        await t.pumpAndSettle();
+        expect(t.takeException(), isNull, reason: 'sin overflow');
+        expect(find.text('La tienda de aliados está en camino'), findsOneWidget);
+        final tab = t.getSemantics(find.descendant(of: find.byType(BarraPestanas), matching: find.text('Tienda')));
+        // ignore: avoid_print
+        print('SEM tienda-tab $brillo: ${tab.getSemanticsData()}');
+        final sb = StringBuffer();
+        for (final g in [textContrastGuideline, androidTapTargetGuideline, iOSTapTargetGuideline, labeledTapTargetGuideline]) {
+          final r = await g.evaluate(t);
+          sb.writeln('GUIDE $brillo ${g.description}: ${r.passed ? 'PASS' : 'FAIL ${r.reason}'}');
+        }
+        // ignore: avoid_print
+        print(sb);
+        sem.dispose();
+      });
+    }
+  });
+
+  group('R4 deep links y rama vieja', () {
+    for (final ruta in ['/identidad/perfil', '/soporte/ayuda', '/billetera/extracto', '/alianzas/tienda', '/pasanaku/mi-estado']) {
+      testWidgets('indice visible para $ruta', (t) async {
+        t.view.physicalSize = const Size(1080, 2280);
+        t.view.devicePixelRatio = 2.625;
+        addTearDown(t.view.reset);
+        final router = crearEnrutador(inicial: ruta, sesion: await sesionActivaDePrueba());
+        await t.pumpWidget(ProviderScope(child: MaterialApp.router(theme: temaDesde(Tokens.claro, Brightness.light), routerConfig: router)));
+        await t.pumpAndSettle();
+        final b = t.widget<BarraPestanas>(find.byType(BarraPestanas));
+        // ignore: avoid_print
+        print('IDX $ruta -> ${router.state.uri} actual=${b.actual} (${b.destinos[b.actual].texto})');
+      });
+    }
+  });
+}
