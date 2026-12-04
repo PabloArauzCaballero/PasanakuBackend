@@ -9,6 +9,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -34,6 +37,11 @@ import org.springframework.web.client.RestClient;
  * <p><b>H4.S3.M4 (AMB-F3).</b> {@code verificarTitularidad} se mudo de identidad a {@code kyc}, con la misma ruta, el
  * mismo contrato y el mismo permiso alternativo {@code SERVICIO_ENTREGAS}: la pregunta va ahora a kyc. La credencial de
  * servicio la sigue emitiendo identidad ({@link CredencialDeServicio}), y kyc la valida con el JWKS.
+ *
+ * <p><b>AMB-F15 (P-F6-2).</b> Ademas viaja, en {@code Token-Del-Operador}, el token de acceso de la PERSONA que
+ * registra su cuenta (el de esta peticion, patron {@code ClienteDeServicio.propagarElToken}): kyc lo reenvia a
+ * identidad, que deja el rastro de la lectura de su nombre como lectura propia. El {@code Authorization} sigue siendo
+ * la credencial de servicio. Sin la sesion de la persona no sale ninguna peticion (falla cerrado).
  */
 @Component
 public class TitularPorHttp implements TitularDeLaBilletera {
@@ -67,10 +75,16 @@ public class TitularPorHttp implements TitularDeLaBilletera {
             BITACORA.warn("verificar titularidad sin credencial de servicio: no coincide");
             return false;
         }
+        Authentication sesion = SecurityContextHolder.getContext().getAuthentication();
+        if (sesion == null || !(sesion.getPrincipal() instanceof Jwt persona)) {
+            BITACORA.warn("verificar titularidad sin la sesion de la persona: no coincide");
+            return false;
+        }
         try {
             var respuesta = kyc.ejecutar(rest -> rest.post()
                     .uri("/usuarios/{id}/titularidad/verificacion", usuarioId)
                     .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
+                    .header("Token-Del-Operador", persona.getTokenValue())
                     .body(Map.of("nombreCompleto", nombreDeclarado, "documento", documentoDeclarado))
                     .retrieve()
                     .body(Veredicto.class));

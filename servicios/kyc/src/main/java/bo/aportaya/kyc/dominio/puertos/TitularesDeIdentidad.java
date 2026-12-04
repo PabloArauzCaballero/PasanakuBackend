@@ -20,6 +20,14 @@ public interface TitularesDeIdentidad {
     /** Los titulares de esos usuarios. Los que identidad no conoce no estan. */
     Map<UUID, Titular> de(Collection<UUID> usuarioIds);
 
+    /**
+     * Lo mismo, pero el rastro de la lectura queda a nombre de {@code tokenDelOperador} (el token de acceso de quien
+     * origino la lectura fuera de kyc, AMB-F15) cuando viene; si es {@code null}, a nombre de la peticion en curso.
+     */
+    default Map<UUID, Titular> aNombreDe(Collection<UUID> usuarioIds, String tokenDelOperador) {
+        return de(usuarioIds);
+    }
+
     /** Lo minimo que muestra el portal de riesgo para localizar a la persona. */
     record Titular(UUID usuarioId, String nombres, String apellidos, String telefono, String correo) {
 

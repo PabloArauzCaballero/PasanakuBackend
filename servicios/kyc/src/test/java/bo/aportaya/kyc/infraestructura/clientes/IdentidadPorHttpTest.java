@@ -22,6 +22,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -42,6 +45,11 @@ class IdentidadPorHttpTest {
     private final List<JsonNode> cuerpos = new ArrayList<>();
     private final List<String> autorizaciones = new ArrayList<>();
     private final List<String> trazas = new ArrayList<>();
+    private final List<String> operadores = new ArrayList<>();
+
+    /** El token de acceso (sintetico) del operador que esta en la peticion de kyc: lo pone el filtro de seguridad. */
+    private static final String TOKEN_DEL_OPERADOR = "token-de-acceso-del-operador-sintetico";
+
     private volatile int estado = 200;
     private volatile long demora;
 
@@ -51,17 +59,29 @@ class IdentidadPorHttpTest {
         servidor.createContext("/usuarios/titulares/consulta", this::titulares);
         servidor.createContext("/usuarios/verificaciones/correo/", this::comprobacion);
         servidor.start();
+        operadorEnSesion();
     }
 
     @AfterEach
     void bajar() {
         servidor.stop(0);
+        SecurityContextHolder.clearContext();
+    }
+
+    private static void operadorEnSesion() {
+        Jwt jwt = Jwt.withTokenValue(TOKEN_DEL_OPERADOR)
+                .header("alg", "RS256")
+                .subject(UUID.randomUUID().toString())
+                .claim("rol", "BACKOFFICE")
+                .build();
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
     }
 
     private void anotar(HttpExchange intercambio) throws IOException {
         cuerpos.add(JSON.readTree(intercambio.getRequestBody().readAllBytes()));
         autorizaciones.add(intercambio.getRequestHeaders().getFirst("Authorization"));
         trazas.add(intercambio.getRequestHeaders().getFirst("X-Request-Id"));
+        operadores.add(intercambio.getRequestHeaders().getFirst("Token-Del-Operador"));
         if (demora > 0) {
             try {
                 Thread.sleep(demora);
@@ -132,8 +152,22 @@ class IdentidadPorHttpTest {
         assertThat(titulares).containsOnlyKeys(uno);
         assertThat(titulares.get(uno).nombreCompleto()).isEqualTo("Nombre0 Sintetico");
         assertThat(autorizaciones).containsExactly("Bearer token-de-servicio-sintetico");
+        assertThat(operadores).as("P-F6-2: el rastro va a nombre del operador").containsExactly(TOKEN_DEL_OPERADOR);
         assertThat(trazas.get(0)).isNotBlank();
         assertThat(cuerpos.get(0).get("usuarioIds")).hasSize(2);
+    }
+
+    @Test
+    @DisplayName("correcto (AMB-F15): con un token reenviado (la persona del cotejo) viaja ESE en Token-Del-Operador y"
+            + " no el de la peticion; en blanco, el de la peticion")
+    void tokenReenviado() {
+        UUID uno = UUID.randomUUID();
+
+        cliente().aNombreDe(List.of(uno, UUID.randomUUID()), "token-de-la-persona-sintetico");
+        cliente().aNombreDe(List.of(uno, UUID.randomUUID()), " ");
+
+        assertThat(operadores).containsExactly("token-de-la-persona-sintetico", TOKEN_DEL_OPERADOR);
+        assertThat(autorizaciones).containsOnly("Bearer token-de-servicio-sintetico");
     }
 
     @Test
@@ -168,6 +202,22 @@ class IdentidadPorHttpTest {
 
         servidor.stop(0);
         esNoDisponible(() -> cliente().de(List.of(UUID.randomUUID())));
+    }
+
+    @Test
+    @DisplayName("invalido (P-F6-2): sin operador en la peticion (ninguna sesion con un JWT) no sale ninguna peticion y"
+            + " es AP-CU01-13; identidad que responde 400 o 403 por el operador tambien es AP-CU01-13")
+    void sinOperadorNoSePregunta() {
+        SecurityContextHolder.clearContext();
+        esNoDisponible(() -> cliente().de(List.of(UUID.randomUUID())));
+        assertThat(cuerpos).as("sin operador no sale ninguna peticion").isEmpty();
+
+        operadorEnSesion();
+        for (int rechazo : new int[] {400, 403}) {
+            estado = rechazo;
+            esNoDisponible(() -> cliente().de(List.of(UUID.randomUUID())));
+        }
+        assertThat(operadores).containsOnly(TOKEN_DEL_OPERADOR);
     }
 
     @Test

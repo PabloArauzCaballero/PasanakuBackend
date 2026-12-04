@@ -82,6 +82,17 @@ class RutasParaKycWebTest {
     @MockitoBean
     private ConsultarTitulares titulares;
 
+    /** Lo criptografico del Token-Del-Operador lo prueba {@link OperadorQueOriginaTest}; aca, su doble. */
+    @MockitoBean
+    private OperadorQueOrigina operador;
+
+    private static final String TOKEN_DEL_OPERADOR = "token-del-operador-sintetico";
+    private static final bo.aportaya.plataforma.dominio.ContextoSesion OPERADOR =
+            bo.aportaya.plataforma.dominio.ContextoSesion.de(
+                    UUID.fromString("dddddddd-0000-4000-8000-0000000000a3"),
+                    "BACKOFFICE",
+                    new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+
     @MockitoBean
     private ComprobarVerificacionDeCorreo comprobacion;
 
@@ -103,6 +114,7 @@ class RutasParaKycWebTest {
             lista.append(lista.isEmpty() ? "" : ",").append('"').append(id).append('"');
         }
         return post("/usuarios/titulares/consulta")
+                .header("Token-Del-Operador", TOKEN_DEL_OPERADOR)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"usuarioIds\":[" + lista + "]}");
     }
@@ -114,9 +126,11 @@ class RutasParaKycWebTest {
     }
 
     @Test
-    @DisplayName("titulares · 200 para SERVICIO_KYC: nombre, apellido y contacto, y nada mas")
+    @DisplayName("titulares · 200 para SERVICIO_KYC: nombre, apellido y contacto, y nada mas; el rastro va a nombre del"
+            + " operador del Token-Del-Operador (P-F6-2)")
     void titularesParaKyc() throws Exception {
-        when(titulares.ejecutar(any(), any(), any()))
+        when(operador.de(TOKEN_DEL_OPERADOR)).thenReturn(OPERADOR);
+        when(titulares.ejecutar(any(), any(), eq(OPERADOR)))
                 .thenReturn(List.of(new ConsultarTitulares.Titular(
                         TITULAR, "Ana", "Sintetica", "+59170000001", "ana@ejemplo.test")));
 
@@ -127,6 +141,29 @@ class RutasParaKycWebTest {
                 .andExpect(jsonPath("$[0].correo").value("ana@ejemplo.test"))
                 .andExpect(jsonPath("$[0].documento").doesNotExist())
                 .andExpect(jsonPath("$[0].estado").doesNotExist());
+        verify(titulares).ejecutar(eq(List.of(TITULAR)), any(), eq(OPERADOR));
+    }
+
+    @Test
+    @DisplayName(
+            "titulares · P-F6-2 invalido: sin Token-Del-Operador 400 AP-VAL-02; con uno que no acredita a nadie 403"
+                    + " AP-SEG-01; en los dos, el caso de uso no se toca")
+    void titularesSinOperador() throws Exception {
+        var kyc = Sesiones.como("SERVICIO_KYC");
+        mvc.perform(post("/usuarios/titulares/consulta")
+                        .with(kyc)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"usuarioIds\":[\"" + TITULAR + "\"]}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
+
+        when(operador.de(TOKEN_DEL_OPERADOR))
+                .thenThrow(new org.springframework.security.access.AccessDeniedException("operador no acreditado"));
+        mvc.perform(titularesDe(TITULAR).with(kyc))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-SEG-01"));
+
+        verifyNoInteractions(titulares);
     }
 
     @Test
@@ -136,7 +173,7 @@ class RutasParaKycWebTest {
         for (RequestPostProcessor ajeno : AJENOS) {
             mvc.perform(titularesDe(TITULAR).with(ajeno)).andExpect(status().isForbidden());
         }
-        verifyNoInteractions(titulares);
+        verifyNoInteractions(titulares, operador);
     }
 
     @Test

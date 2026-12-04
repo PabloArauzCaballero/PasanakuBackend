@@ -1463,7 +1463,7 @@
           ],
           "variable": []
         },
-        "description": "## [INTERNA · SOLO kyc] Nombre y contacto de los titulares de unos expedientes\n\nAMB-F10: kyc no copia datos personales a su base; cuando los necesita (la cola del backoffice y el cotejo de titularidad) se los pide a identidad, el dueno. Exige la identidad de servicio SERVICIO_KYC; cualquier otra sesion recibe 403. Cada lectura queda en comun.registro_acceso_datos (90.2.7). Los identificadores viajan en el cuerpo, nunca en la URL; a lo sumo 200 por pedido. Un id sin cuenta no aparece.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarTitulares` |\n| **Ruta** | `POST /api/v1/usuarios/titulares/consulta` |\n| **Permiso** | `SERVICIO_KYC` |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## [INTERNA · SOLO kyc] Nombre y contacto de los titulares de unos expedientes\n\nAMB-F10: kyc no copia datos personales a su base; cuando los necesita (la cola del backoffice y el cotejo de titularidad) se los pide a identidad, el dueno. Exige la identidad de servicio SERVICIO_KYC; cualquier otra sesion recibe 403. Cada lectura queda en comun.registro_acceso_datos (90.2.7) A NOMBRE DEL OPERADOR que la origino en kyc (P-F6-2): su token de acceso, firmado por identidad, viaja en Token-Del-Operador y se verifica con el mismo JWKS y la misma lista de revocacion que el Authorization. Sin esa cabecera, 400 AP-VAL-02; con un token invalido, vencido, revocado o que no es de acceso, 403 AP-SEG-01. BACKOFFICE, CUMPLIMIENTO y AUDITOR leen a cualquier titular; cualquier otro rol (la persona que registra su cuenta de cobro, cuyo token reenvian entregas y kyc) solo a si mismo, como lectura propia: si pregunta por otra persona, 403 AP-SEG-01. En ningun caso de rechazo se lee ni se escribe nada. Los identificadores viajan en el cuerpo, nunca en la URL; a lo sumo 200 por pedido. Un id sin cuenta no aparece.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarTitulares` |\n| **Ruta** | `POST /api/v1/usuarios/titulares/consulta` |\n| **Permiso** | `SERVICIO_KYC` |\n| **Respuestas** | `200`, `400`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"usuarioIds\": [\n    \"{{usuarioIds}}\"\n  ]\n}",
@@ -1482,7 +1482,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 403, 422];",
+              "const esperadas = [200, 400, 401, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

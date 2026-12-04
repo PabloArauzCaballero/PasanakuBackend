@@ -533,8 +533,23 @@ paths:
       description: >-
         AMB-F10: kyc no copia datos personales a su base; cuando los necesita (la cola del backoffice y el cotejo
         de titularidad) se los pide a identidad, el dueno. Exige la identidad de servicio SERVICIO_KYC; cualquier
-        otra sesion recibe 403. Cada lectura queda en comun.registro_acceso_datos (90.2.7). Los identificadores
-        viajan en el cuerpo, nunca en la URL; a lo sumo 200 por pedido. Un id sin cuenta no aparece.
+        otra sesion recibe 403. Cada lectura queda en comun.registro_acceso_datos (90.2.7) A NOMBRE DEL OPERADOR que
+        la origino en kyc (P-F6-2): su token de acceso, firmado por identidad, viaja en Token-Del-Operador y se
+        verifica con el mismo JWKS y la misma lista de revocacion que el Authorization. Sin esa cabecera, 400
+        AP-VAL-02; con un token invalido, vencido, revocado o que no es de acceso, 403 AP-SEG-01. BACKOFFICE,
+        CUMPLIMIENTO y AUDITOR leen a cualquier titular; cualquier otro rol (la persona que registra su cuenta de
+        cobro, cuyo token reenvian entregas y kyc) solo a si mismo, como lectura propia: si pregunta por otra persona,
+        403 AP-SEG-01. En ningun caso de rechazo se lee ni se escribe nada. Los
+        identificadores viajan en el cuerpo, nunca en la URL; a lo sumo 200 por pedido. Un id sin cuenta no aparece.
+      parameters:
+        - name: Token-Del-Operador
+          in: header
+          required: true
+          description: >-
+            El token de acceso (JWT RS256 de identidad) de quien origino la lectura en kyc: el operador del backoffice,
+            o la persona que registra su cuenta de cobro en el cotejo de titularidad. No reemplaza al Authorization (que sigue siendo SERVICIO_KYC):
+            dice A NOMBRE DE QUIEN queda el rastro. Nunca va al log.
+          schema: { type: string, maxLength: 4096 }
       requestBody:
         required: true
         content:
@@ -548,9 +563,19 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/TitularDeExpediente' }
+        '400':
+          description: Falta Token-Del-Operador o el cuerpo no cumple el esquema (AP-VAL-02)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403':
-          description: No es la identidad de servicio de kyc
+          description: >-
+            No es la identidad de servicio de kyc, el Token-Del-Operador no acredita a nadie, o una persona sin rol
+            privilegiado pregunta por otra (AP-SEG-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /usuarios/verificaciones/correo/{verificacionId}/comprobacion:

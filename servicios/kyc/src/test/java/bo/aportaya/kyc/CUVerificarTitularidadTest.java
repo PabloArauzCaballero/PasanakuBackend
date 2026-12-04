@@ -98,7 +98,7 @@ class CUVerificarTitularidadTest {
         // del servicio antes de leer (el doble de identidad no toca la base).
         return Boolean.TRUE.equals(transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_kyc");
-            return verificar.coincide(usuario, nombre, documento, "192.0.2.20", ctx);
+            return verificar.coincide(usuario, nombre, documento, "192.0.2.20", ctx, null);
         }));
     }
 

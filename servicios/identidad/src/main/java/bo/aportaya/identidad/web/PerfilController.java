@@ -34,6 +34,7 @@ public abstract class PerfilController extends InvitacionesController {
     private CU07FotoDePerfil fotoDePerfil;
     private ConsultarTitulares titulares;
     private ComprobarVerificacionDeCorreo comprobacionDeCorreo;
+    private OperadorQueOrigina operador;
 
     /** El token que devuelve el alta y autoriza las fotos de ESA persona (las valida kyc); lo emite la subclase. */
     protected final EmitirTokenDeAlta tokenDeAlta;
@@ -77,9 +78,13 @@ public abstract class PerfilController extends InvitacionesController {
 
     /** Las dos piezas de las rutas internas para kyc, por setter por la misma razon. */
     @Autowired
-    void conRutasParaKyc(ConsultarTitulares titulares, ComprobarVerificacionDeCorreo comprobacionDeCorreo) {
+    void conRutasParaKyc(
+            ConsultarTitulares titulares,
+            ComprobarVerificacionDeCorreo comprobacionDeCorreo,
+            OperadorQueOrigina operador) {
         this.titulares = titulares;
         this.comprobacionDeCorreo = comprobacionDeCorreo;
+        this.operador = operador;
     }
 
     /** CU-07: la foto de perfil propia. Sin id en la ruta: sale de la sesion. */
@@ -116,13 +121,15 @@ public abstract class PerfilController extends InvitacionesController {
 
     /**
      * H4.S3.M4 (AMB-F10) · nombre y contacto de los titulares de unos expedientes, SOLO para la identidad de servicio de
-     * kyc. Cada persona devuelta deja su lectura en {@code comun.registro_acceso_datos} (90.2.7).
+     * kyc. Cada persona devuelta deja su lectura en {@code comun.registro_acceso_datos} (90.2.7), a nombre del operador
+     * que la origino en kyc y que acredita {@code Token-Del-Operador} (P-F6-2, {@link OperadorQueOrigina}).
      */
     @Override
     @Permiso("SERVICIO_KYC")
-    public ResponseEntity<List<TitularDeExpediente>> consultarTitulares(ConsultaDeTitulares cuerpo) {
+    public ResponseEntity<List<TitularDeExpediente>> consultarTitulares(
+            String tokenDelOperador, ConsultaDeTitulares cuerpo) {
         Traza.marcarCasoDeUso("CU-02", "titulares-para-kyc");
-        var leidos = titulares.ejecutar(cuerpo.getUsuarioIds(), ip(), sesion.actual()).stream()
+        var leidos = titulares.ejecutar(cuerpo.getUsuarioIds(), ip(), operador.de(tokenDelOperador)).stream()
                 .map(t -> new TitularDeExpediente(t.usuarioId(), t.nombres(), t.apellidos())
                         .telefono(t.telefono())
                         .correo(t.correo()))

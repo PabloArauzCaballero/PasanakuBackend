@@ -338,11 +338,23 @@ paths:
 
         La usa `entregas` antes de registrar una cuenta bancaria — R-SEG-02 exige que
         la cuenta sea de quien la registra, y ese dato vive aca.
+
+        AMB-F15 (P-F6-2): entregas reenvia en Token-Del-Operador el token de acceso de la
+        persona que registra SU cuenta, y kyc lo pasa a identidad al pedir el nombre del
+        titular: el rastro de esa lectura queda como lectura propia de la persona. Sin la
+        cabecera, kyc pregunta con el token de su propia peticion (convivencia).
       parameters:
         - name: usuarioId
           in: path
           required: true
           schema: { type: string, format: uuid }
+        - name: Token-Del-Operador
+          in: header
+          required: false
+          description: >-
+            El token de acceso (JWT de identidad) de la persona que origino el cotejo en entregas. kyc no lo
+            interpreta: lo reenvia a identidad, que lo verifica. Nunca va al log.
+          schema: { type: string, maxLength: 4096 }
       requestBody:
         required: true
         content:
