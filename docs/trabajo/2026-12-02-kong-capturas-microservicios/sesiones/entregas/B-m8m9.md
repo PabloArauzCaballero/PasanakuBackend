@@ -39,7 +39,9 @@
   401 del `jwt`, 429) siguen con el cuerpo de Kong (fuera del CA). Una respuesta del upstream sin línea de estado HTTP
   la reenvía nginx como HTTP/0.9: es contenido del upstream, no error del borde. La colección de humo no tiene caso 5xx.
 - M9: no se arrancó identidad con el compose regenerado; la prueba es `docker compose config`.
-- La CI del PR no se observó todavía.
+- CI del PR #606: corrió «Bóveda, esquema, semillas y despliegue» → success. `ci.yml` (pasos 6h y 6k) **no corre** en este PR
+  porque su base no es `main`/`dev`/`test`; los pasos 6h y 6k se corrieron a mano acá (evidencias M8 §1-3 y M9 §4).
+  Van a correr cuando #602 se mergee o se cambie la base.
 
 ## Desvíos
 
