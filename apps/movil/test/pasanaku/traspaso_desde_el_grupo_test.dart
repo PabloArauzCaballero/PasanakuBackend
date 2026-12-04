@@ -99,33 +99,34 @@ Future<GoRouter> _montar(WidgetTester tester, Dio dio) async {
 }
 
 void main() {
-  testWidgets('titular de un cupo: ve «Traspasar mi cupo» y abre el de SU cupo', (
-    tester,
-  ) async {
-    final (:dio, :adaptador) = dioSimulado();
-    adaptador.onGet(
-      '/grupos/$_grupo/detalle',
-      (s) => s.reply(
-        200,
-        _detalle([
-          _integrante(1, _otroCupo, 'FIRMADO'),
-          _integrante(2, _miCupo, 'FIRMADO', yo: true),
-        ]),
-      ),
-    );
-    final enrutador = await _montar(tester, dio);
-    final puerta = find.byKey(const ValueKey('traspasar-mi-cupo'));
-    expect(puerta, findsOneWidget);
-    expect(find.text('Traspasar mi cupo'), findsOneWidget);
-    await tester.ensureVisible(puerta);
-    await tester.tap(puerta);
-    await asentar(tester);
-    expect(find.text('traspaso $_miCupo'), findsOneWidget);
-    expect(
-      enrutador.state.uri.path,
-      '/pasanaku/grupos/$_grupo/cupos/$_miCupo/traspaso',
-    );
-  });
+  testWidgets(
+    'titular de un cupo: ve «Traspasar mi cupo» y abre el de SU cupo',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/grupos/$_grupo/detalle',
+        (s) => s.reply(
+          200,
+          _detalle([
+            _integrante(1, _otroCupo, 'FIRMADO'),
+            _integrante(2, _miCupo, 'FIRMADO', yo: true),
+          ]),
+        ),
+      );
+      final enrutador = await _montar(tester, dio);
+      final puerta = find.byKey(const ValueKey('traspasar-mi-cupo'));
+      expect(puerta, findsOneWidget);
+      expect(find.text('Traspasar mi cupo'), findsOneWidget);
+      await tester.ensureVisible(puerta);
+      await tester.tap(puerta);
+      await asentar(tester);
+      expect(find.text('traspaso $_miCupo'), findsOneWidget);
+      expect(
+        enrutador.state.uri.path,
+        '/pasanaku/grupos/$_grupo/cupos/$_miCupo/traspaso',
+      );
+    },
+  );
 
   testWidgets('sin cupo propio en el grupo: la puerta no aparece', (
     tester,

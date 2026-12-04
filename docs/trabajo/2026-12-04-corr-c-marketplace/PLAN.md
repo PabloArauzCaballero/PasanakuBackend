@@ -28,7 +28,7 @@
 ## H1 — Mercado de turnos visible desde el grupo
 **CA:** Dado un participante titular de un cupo ocupado, cuando abre su grupo, entonces ve «Traspasar mi cupo» y al tocarlo llega al traspaso de ese cupo; quien no tiene cupo propio no lo ve.
 **DoD:** test de widget sobre `SeccionDelGrupo` con el contrato de `obtenerDetalleDelGrupo` (doble HTTP) en verde; `dart analyze --fatal-infos`.
-**Estado:** TODO
+**Estado:** HECHO (peldaño TESTED; falta prueba en TestFlight)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -38,13 +38,13 @@
 ## H2 — Tienda de aliados alcanzable desde la navegación principal
 **CA:** Dado un participante con sesión, cuando toca «Tienda» en la barra, entonces ve la tienda de aliados con un estado honesto («Próximamente», sin precios ni botón de pago inventados) y puede volver a las otras pestañas.
 **DoD:** tests de widget de la barra y de la pantalla en verde; `dart analyze --fatal-infos`; `yarn lint`.
-**Estado:** TODO
+**Estado:** HECHO (peldaño TESTED; la tienda muestra «Próximamente» hasta H4)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Ruta `/alianzas/tienda` (rama propia, enchufe `pantallas/alianzas/rutas.dart`) + destino «Tienda» en la barra + ícono | la barra muestra «Tienda» y navega a `/alianzas/tienda` | `flutter test test/widget/tienda_en_la_barra_test.dart test/widget/pestanas_test.dart test/unidad/enchufe_de_rutas_test.dart test/unidad/destinos_de_enlaces_test.dart` | TODO |
-| H2.S1.M2 | Pantalla de la tienda con estado «Próximamente» que orienta | sin precios ni pago; ofrece volver a Grupos; claro y oscuro | `flutter test test/widget/tienda_en_la_barra_test.dart` (casos de pantalla) | TODO |
-| H2.S1.M3 | Diseño del contrato de catálogo y compra con la decisión de Pablo | asientos, idempotencia, reversa, liberación y liquidación al aliado escritos, reusando CU-13 | `evidencia/propuesta-contrato-tienda.md` | TODO |
+| H2.S1.M1 | Ruta `/alianzas/tienda` (rama propia, enchufe `pantallas/alianzas/rutas.dart`) + destino «Tienda» en la barra + ícono | la barra muestra «Tienda» y navega a `/alianzas/tienda` | `flutter test test/widget/tienda_en_la_barra_test.dart test/widget/pestanas_test.dart test/unidad/enchufe_de_rutas_test.dart test/unidad/destinos_de_enlaces_test.dart` | HECHO (`evidencia/h2-tienda-tests.txt`, 62 verdes) |
+| H2.S1.M2 | Pantalla de la tienda con estado «Próximamente» que orienta | sin precios ni pago; ofrece volver a Grupos; claro y oscuro | `flutter test test/widget/tienda_en_la_barra_test.dart` (casos de pantalla) | HECHO (`evidencia/h2-tienda-tests.txt`) |
+| H2.S1.M3 | Diseño del contrato de catálogo y compra con la decisión de Pablo | asientos, idempotencia, reversa, liberación y liquidación al aliado escritos, reusando CU-13 | `evidencia/propuesta-contrato-tienda.md` | HECHO (`evidencia/propuesta-contrato-tienda.md`) |
 
 ## H4 — Catálogo real de aliados (PR siguiente)
 **CA:** Dado un participante con sesión, cuando abre «Tienda», entonces ve las publicaciones vigentes de aliados ACTIVOS (sintéticos y declarados en TEST) con precio en Bs, y su detalle, con cargando, vacío, error y sin permiso.
@@ -78,7 +78,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Gates estáticos | sin hallazgos | `dart analyze --fatal-infos` + `yarn lint` → `evidencia/gates.txt` | TODO |
+| H3.S1.M1 | Gates estáticos | sin hallazgos | `dart analyze --fatal-infos` + `yarn lint` → `evidencia/gates.txt` | HECHO (`evidencia/gates-dart.txt`) |
 | H3.S1.M2 | PR a `dev` sin merge | PR abierto | `gh pr view <n>` | TODO |
 
 ## Desvíos registrados
