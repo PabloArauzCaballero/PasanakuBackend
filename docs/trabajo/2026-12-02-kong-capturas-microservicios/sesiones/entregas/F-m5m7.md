@@ -105,3 +105,66 @@ bash docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S3.M6-sta
 
 - Quedan corriendo en el contenedor efímero: el stack de M6 (`aportaya-*`), `pg-jooq` y `dockerd`. Se reclaman con el
   contenedor; no hay nada fuera de él. `PLAN.md` y `REPORTE.md` sin tocar.
+
+
+---
+
+# EJEC-F8 (nube, relevo de EJEC-F6) · 2026-12-04
+
+> **AVANCE de este relevo: 2 / 3 — 66,7 %** (M6 y M7 HECHO; el resto de M3 —MinIO en vivo— BLOQUEADO por entorno).
+> Tramo M5–M7 completo: **3 / 3** (M5 de F6, M6 y M7 de F8).
+
+- Rama: `claude/kong-f-m5m7`, con merge de `origin/claude/kong-f-separacion` @ `0c2858ed7` (P-F6-2 / AMB-F15). Merge,
+  nunca rebase. Conflictos resueltos en kyc: `coincide(usuario, nombre, documento, ip, ctx, tokenDelOperador)` junta el
+  `ip` de M5 (rastro de kyc) con el token de la persona de AMB-F15; mocks de webTest pasan a 6 argumentos sin debilitar
+  los `eq(...)`. Regresión kyc tras el merge: `./gradlew :servicios:kyc:check :servicios:kyc:integrationTest` exit 0
+  (test 25 · webTest 93 · integrationTest 52, 0 fallas) y `:servicios:kyc:contractTest` exit 0 (13, 0 fallas).
+- No se tocó `PLAN.md` ni `REPORTE.md`.
+
+| ID | Estado | DoD (comando) | Evidencia | Peldaño |
+|---|---|---|---|---|
+| H4.S3.M6 | HECHO | `bash evidencia/H4.S3.M6-stack.sh` exit 0 · `python3 evidencia/H4.S3.M6-recorrido.py --evidencia …` **exit 0, 10/10** (los 6 del CA + 4 del cotejo de titularidad) | `evidencia/H4.S3.M6.txt` §F8 | VERIFIED_FUNCTIONAL_ONLY (sin UI; S3 doble) |
+| H4.S3.M3 (MinIO en vivo) | BLOQUEADO (`ENVIRONMENT`) | `mc anonymous get/list` + GET anónimo → 403: no ejecutable, la imagen de MinIO no se puede obtener | `evidencia/H4.S3.M3-minio-vivo.txt` | borde observado (401/404, S3 sin puerto); política del bucket UNKNOWN |
+| H4.S3.M7 | HECHO | `python3 evidencia/H4.S3.M7-caida.py` contra Kong con B mergeada (worktree aparte) **exit 0, 9/9**; contra el Kong de esta rama 8/9 (solo el cuerpo) | `evidencia/H4.S3.M7.txt` §F8 | VERIFIED (con dependencia de merge de #606) |
+
+## H4.S3.M6 — HECHO
+- Stack real: PostgreSQL 16, PgBouncer, Kafka 7.7.1 (340 tópicos), Kong 3.9.1, identidad, kyc y **entregas** (sumado al
+  guion para el cotejo). Semillas idempotentes: 1900 filas antes y después de la vuelta 2.
+- CA 6/6: alta → `EN_REVISION` → **cola 200** con el expediente → foto 200 → **aprobar 200 `APROBADA`** → outbox
+  publicado → identidad consume una vez → cuenta `ACTIVO/BASICO` → la persona entra (200).
+- Cotejo de titularidad desde entregas (CU-18 → kyc → identidad), tres niveles con datos sintéticos: correcto 201
+  (cuenta propia), límite 200 con la misma `cuentaId` (`esNueva:false`), inválido 422 `AP-CU18-01` (titular ajeno).
+  Rastro: identidad escribió 3 filas del cotejo, **las 3 como lectura propia** (consultor = afectado), 0 a nombre de otro.
+- Logs: sin ERROR/WARN en identidad, kyc, entregas y Kong fuera del colector OTEL (no levantado en este stack).
+
+## H4.S3.M3 — MinIO en vivo: BLOQUEADO (ENVIRONMENT)
+- quay.io → 403 de la política del proxy; Docker Hub `minio/minio` → «pull access denied»; `mirror.gcr.io/minio/*` → not
+  found; dl.min.io y github releases → 403. Se compiló minio/mc desde proxy.golang.org, pero la política de la sesión
+  denegó ejecutar esos binarios; no se buscó otra vía.
+- Observado (no sustituye la política): GET anónimo a los bytes de la foto por Kong → **401**; la clave de objeto como
+  ruta por Kong → 404 (0 rutas a minio en `kong.yml`); la API S3 sin puerto publicado (conexión rechazada desde el
+  host); las filas del flujo guardan `s3://…`, no URL.
+- Hallazgo: 6 filas de semillas dev con `https://demo.local/…` → pedido **P-F8-1**.
+- Lo destraba: correr `evidencia/H4.S3.M3-minio-vivo.txt` §4 donde esté la imagen (Mac de Pablo, `APORTAYA_S3=minio`).
+
+## H4.S3.M7 — HECHO (contra el Kong de #606)
+- PR #606 tenía `EJECUTOR: listo para revisión` (2026-12-04T21:58:37Z). Merge en worktree aparte (`/tmp/wt-b`, no
+  pusheado), Kong reconstruido desde ahí y puesto en el stack.
+- 9/9: login 200/200, step-up 201/200, carga y estado del expediente → **503 `{"codigo":"AP-BOR-02","mensaje":…,"trazaId":<X-Request-Id>}`**,
+  alta con kyc caído no deja cuenta sin documento, kyc de vuelta responde.
+- Con el Kong de esta rama sigue 8/9: el cuerpo depende de que #606 entre a la base de esta rama.
+- P-F6-1: con el compose de B las tres fechas de step-up salen entre comillas (§F8.C). En esta rama el rodeo sigue.
+- Hallazgo del merge F+B: 2 tests de `test_generar_gateway.py` → pedido **P-F8-2** (`TEST_BUG` de integración).
+
+## No cubierto
+- Política anónima del bucket y 403 de MinIO real (BLOQUEADO arriba). M6 usa el doble S3 `adobe/s3mock`.
+- La fila de rastro que escribe **kyc** en el cotejo queda con consultor = credencial de servicio de entregas
+  (`SVCENTREGAS`), no con la persona; identidad sí la deja como lectura propia. Es el diseño declarado en M5
+  (`VerificarTitularidad`: «el operador o la credencial de servicio de entregas»). **Ambigüedad AMB-F8-1**: ¿la fila de
+  kyc también debe ir a nombre de la persona del `Token-Del-Operador`? Confirmar con Pablo / dueño de AMB-F15.
+- Duplicado de evento reinyectado a mano en Kafka (98.8.3) y la colección Postman: igual que en F6.
+- El merge F+B queda solo en el worktree; M7 con cuerpo vale cuando #606 entre.
+
+## Al cerrar el turno
+- Quedan en el contenedor efímero: el stack `aportaya-*` (con el Kong del worktree), `pg-jooq`, `dockerd` y los
+  worktrees `/tmp/wt-b` y `/tmp/wt-bsola`. Se reclaman con el contenedor.

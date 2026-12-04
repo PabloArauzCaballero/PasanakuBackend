@@ -92,3 +92,268 @@ $ python3 evidencia/H4.S3.M7-caida.py → exit=1 (un criterio en FAIL, ver abajo
 evidencia: /tmp/claude-0/ev/m7/H4.S3.M7-caida-20261204-201729.txt
 
 ## Corrida previa (misma situación): kyc vuelve 'healthy' en docker pero Kong sigue 503 ~36-44 s (healthcheck activo de ADR-060: 5 s × 2 éxitos, más el arranque de Spring); se cambió el guion para esperar por condición.
+
+################################################################################
+# EJEC-F8 · 2026-12-04 · re-corrida de M7 (docker stop aportaya-kyc real) sobre el stack de M6 §F8
+################################################################################
+
+## F8.A Contra el Kong de ESTA rama (claude/kong-f-m5m7 @ cf29a4957) → exit=1, 8/9
+## Lo unico rojo es el cuerpo del 503 (Kong propio, sin {codigo}); lo resuelve H3.S2.M8 (EJEC-B13).
+# H4.S3.M7 · caida de kyc · 20261204-223230 · http://127.0.0.1/api/v1
+  clave_dev.py rc=0: Dispositivo c5c8d90b… marcado como de confianza.
+  operadores sinteticos listos: OPCICLOCUM, OPCICLOADM, OPCICLORIE, OPCICLOTES, OPCICLORI2
+
+## 0 · se APAGA kyc de verdad
+  $ docker stop aportaya-kyc -> aportaya-kyc
+  $ docker inspect -f '{{.State.Status}}' aportaya-kyc -> exited
+
+## 1 · login (identidad) con kyc apagado
+  login participante sembrada POST /sesiones X-Request-Id=2f8efbb2-1d69-4f40-b865-8a307fc5d90f
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "bf5981d0-adde-43a6-9da5-a036d414ed8f", "expiraEn": "2026-12-05T06:32:36.643458Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  login operador (TOTP) POST /sesiones X-Request-Id=8e379d2c-ffc4-46a5-a20a-4e0d4abdcb78
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "eb6ffd30-5d4d-4918-aae9-1424ef1975df", "expiraEn": "2026-12-05T06:32:36.805146Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+
+## 2 · step-up (identidad) con kyc apagado: abrir desafio y presentar el TOTP
+  step-up: desafio POST /sesiones/desafios X-Request-Id=9dae33ae-9032-488b-ae41-562785f0baca Idempotency-Key=664edef0-8588-4c2e-9f50-8ccffba9c26f
+    pedido: {"proposito": "ADMIN"}
+    -> 201 {"desafioId": "a4cfd1e4-d4be-41ea-85a9-8da2e3f2645f", "expiraEn": "2026-12-04T22:37:36.98293224Z"}
+  step-up: verificacion POST /sesiones/desafios/a4cfd1e4-d4be-41ea-85a9-8da2e3f2645f/verificacion X-Request-Id=41438cbb-a01f-4c33-adf9-3636649327ef
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<enmascarado>", "expiraEn": "2026-12-04T22:38:00.517022312Z", "jti": "613ca65d-d3ff-4799-b06a-e3dbdee7c680"}
+
+## 3 · lo que es de kyc, con kyc apagado (via Kong)
+  carga del expediente (kyc apagado) POST /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/documentos X-Request-Id=cf44a506-50f3-49c9-9e07-80a92c74b59a Idempotency-Key=c7fde746-8166-455a-ac63-d199676da02a
+    pedido: "<multipart>"
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "0091ab5dd00b8d4295c9f464fdff1c2f"}
+  estado del expediente (kyc apagado) GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=46289faa-bcd2-4ceb-bdbc-e89edb1a406d
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "1ddde467b8d59333ed9787687a11d579"}
+
+## 3b · alta CU-01 con kyc apagado (identidad le registra el documento a kyc en sincronico, AMB-F11)
+  CU-01 pedir OTP (M7 kyc apagado) POST /usuarios/verificaciones/correo X-Request-Id=029b2e8f-aabd-439b-8a57-a0573ef3d926 Idempotency-Key=98458043-b092-4695-b6c3-ef585f06eeaf
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "c86842ce-6806-4503-a42b-006ab287cd36", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-04T22:43:00.548388Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  INVALIDO OTP equivocado (doble del buzon) POST /usuarios/verificaciones/correo/c86842ce-6806-4503-a42b-006ab287cd36/confirmacion X-Request-Id=5c841904-fd91-4db6-a776-9b6536289cd4
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "El codigo no es correcto.", "detalle": {}, "trazaId": "5c841904-fd91-4db6-a776-9b6536289cd4"}
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/c86842ce-6806-4503-a42b-006ab287cd36/confirmacion X-Request-Id=1a2d5343-57ba-4e84-8b23-70af9395e39b
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  LIMITE OTP ya consumido (doble del buzon) POST /usuarios/verificaciones/correo/c86842ce-6806-4503-a42b-006ab287cd36/confirmacion X-Request-Id=b56cf5e3-05ee-4eb0-b074-381e31bc1107
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (M7 kyc apagado) POST /usuarios X-Request-Id=33a53799-9a4d-4886-be6a-7d0c6e34aa81 Idempotency-Key=556efe17-878e-473b-8c07-f303695445ef
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-03"}, "aceptaContratos": ["2a15fe36-a439-4a17-ae81-44181d99c876"]}
+    -> 422 {"codigo": "AP-CU01-13", "mensaje": "No pudimos completar tu registro en este momento. Volve a intentar en unos minutos.", "detalle": {}, "trazaId": "33a53799-9a4d-4886-be6a-7d0c6e34aa81"}
+==> P1: FAIL — el alta respondio 422 (X-Request-Id=33a53799-9a4d-4886-be6a-7d0c6e34aa81)
+  alta: rechazada (el guion del recorrido la marca como «P1 FAIL»: es lo esperado con kyc apagado)
+  base: cuentas creadas en los ultimos 2 min SIN documento en kyc = 0
+
+## 4 · se PRENDE kyc otra vez y se mide que vuelve
+  $ docker start aportaya-kyc -> aportaya-kyc
+  salud de kyc (docker): healthy
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=5c61664a-75ec-4d02-a4d3-085d6a992b14
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "80a8724003a14c40c8099a7764869e40"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=b698b90e-29f3-45c6-afcb-07ff7d2fd769
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "0cdb1a6d4b1c875ba857bd370c6cc64a"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=7b5d4644-79d7-40ee-84e4-63b3ff9afd3c
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "1b28141e3d21b21c096ce37943d31c11"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=1fd040d0-bd0e-45ff-b8da-362c99146276
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "2a7dc14a77f9b35863a03064193c6e74"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=c9ca8be4-002d-4c1c-8041-ecf9aa97ebb4
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "15b8252d6cd1c3092ed1d50bdf1bb345"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=24daec4b-5e0b-487a-9aeb-532e317ba0eb
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "91374939b3b12b05e8ef843d06a64225"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=b0f29b8c-4b3c-41ca-9297-18aaabd64750
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "9f18ed0dc8b50746c3cfc60ed46fba4b"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=06f09599-4421-47de-8c06-09e75362dbe5
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "162f3913be60013bbb07375396d7ab53"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=31496260-c662-49f4-a56a-a1a38a75d974
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "c1014e7b8311d14afa5d4a14cedc6868"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=2b42f5d6-8260-49b1-a59e-b35165b3f88a
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "ce2d5826a2b5074cda482f33ea556c44"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=a670b620-f4e8-41cf-b6ac-1c60eb1eaf22
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "e0d6b968e4b4122d2d2989550a547b33"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=2ccfae7f-5f73-4d2f-a91f-f3958337854f
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "5baec60590c9b9392390e9277066ec32"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=bd50cee1-788e-44a2-b0e6-75a24e7aa158
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "fc9a7d435161bf334f829f788dd2c67c"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=19fa129d-8c3d-4bbc-8a5b-c64e35a01e0f
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "0413eb383872243693780922a42bd846"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=6486cb72-c77e-4b91-ad55-bb43a64bef83
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "00282c7c5748d030789b92121657650f"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=111dadda-b38f-48aa-b6c2-1c513749aeb2
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "15a9d16b34a3c965ad2e1163d7aa1f67"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=6646730b-c48a-4b7e-a2f2-c87882c04817
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "b7b49a30a78c5b77a587884f86e2f256"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=0044a5b6-8f9b-4d2d-9cbd-a7246ab62350
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "4a4263437fd0b70270385f1b2a191d2c"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=76816c6c-1e7d-487c-a4da-c55fce5444a2
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "6385ca2f9d61e870346d985fbe339135"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=4e920b26-834e-463c-b0fe-bbe5e68cd565
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "4e920b26-834e-463c-b0fe-bbe5e68cd565"}
+  Kong vuelve a rutear a kyc 38.2 s despues de que docker la ve sana
+  carga del expediente con kyc de vuelta (token sintetico: 403 de kyc) POST /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/documentos X-Request-Id=27d3f7aa-0c87-4b08-9dd2-d16f8c6b1b01 Idempotency-Key=89a42b22-4d94-4507-add1-67391fcd798c
+    pedido: "<multipart>"
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "27d3f7aa-0c87-4b08-9dd2-d16f8c6b1b01"}
+  [PASS] login participante 200
+  [PASS] login operador 200
+  [PASS] step-up desafio 201
+  [PASS] step-up verificacion 200
+  [PASS] carga del expediente: error controlado, no 500 ni traza
+  [PASS] estado del expediente: error controlado, no 500 ni traza
+  [FAIL] carga del expediente: cuerpo del contrato de errores {codigo,...}
+  [PASS] alta con kyc apagado: no deja cuenta sin documento
+  [PASS] kyc de vuelta: responde kyc (403)
+==> M7: FAIL — login=200/200 stepup=201/200 carga=503 None estado=503 vuelta=403
+
+evidencia: /tmp/kyc_m6/evid/H4.S3.M7-caida-20261204-223230.txt
+
+## F8.B Contra Kong construido de un WORKTREE APARTE (/tmp/wt-b, NO esta rama): claude/kong-f-m5m7 @ cf29a4957
+##      + merge de origin/claude/kong-b-error-borde @ 5369e6bd8 (PR #606, 'EJECUTOR: listo para revision' 2026-12-04T21:58:37Z)
+##      worktree: merge 7082a8ada; conflictos resueltos ahi (test_generar_gateway.py: version de B; docker-compose.coolify.yml: regenerado)
+$ docker compose (wt-b) --profile base build gateway → build=0 · up -d --no-deps --force-recreate gateway → healthy
+$ docker exec aportaya-gateway grep -c 'AP-BOR-02' /opt/aportaya/kong.yml → 1
+→ exit=0, 9/9
+# H4.S3.M7 · caida de kyc · 20261204-223412 · http://127.0.0.1/api/v1
+  clave_dev.py rc=0: Dispositivo c5c8d90b… marcado como de confianza.
+  operadores sinteticos listos: OPCICLOCUM, OPCICLOADM, OPCICLORIE, OPCICLOTES, OPCICLORI2
+
+## 0 · se APAGA kyc de verdad
+  $ docker stop aportaya-kyc -> aportaya-kyc
+  $ docker inspect -f '{{.State.Status}}' aportaya-kyc -> exited
+
+## 1 · login (identidad) con kyc apagado
+  login participante sembrada POST /sesiones X-Request-Id=f45184bd-ba4c-4e55-9e7e-c0a17f217f56
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "d14918af-7171-44d0-8fb9-129e4f9fb6ff", "expiraEn": "2026-12-05T06:34:17.389211Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  login operador (TOTP) POST /sesiones X-Request-Id=c63c7595-6268-4bb6-921f-47f961f39802
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "83be6bea-0fdc-4b62-aa72-ae6534ea426c", "expiraEn": "2026-12-05T06:34:17.580133Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+
+## 2 · step-up (identidad) con kyc apagado: abrir desafio y presentar el TOTP
+  step-up: desafio POST /sesiones/desafios X-Request-Id=4feefd55-1bfd-4484-8afd-3d7d7565fe53 Idempotency-Key=b481923c-2797-4dc5-854b-3e1e3643b19f
+    pedido: {"proposito": "ADMIN"}
+    -> 201 {"desafioId": "143f9cd4-2987-462c-bde2-f1c8e78f418b", "expiraEn": "2026-12-04T22:39:17.761261809Z"}
+  step-up: verificacion POST /sesiones/desafios/143f9cd4-2987-462c-bde2-f1c8e78f418b/verificacion X-Request-Id=2d92f16c-9810-493b-9008-436b7d2dcc79
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<enmascarado>", "expiraEn": "2026-12-04T22:39:30.284760027Z", "jti": "8a6edfa5-b544-4099-8d0a-4fa909930f56"}
+
+## 3 · lo que es de kyc, con kyc apagado (via Kong)
+  carga del expediente (kyc apagado) POST /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/documentos X-Request-Id=f66ab82e-3e35-4150-9c32-be3c7884061c Idempotency-Key=c13582d6-183a-4388-b6cf-995d53ef01ef
+    pedido: "<multipart>"
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "f66ab82e-3e35-4150-9c32-be3c7884061c"}
+  estado del expediente (kyc apagado) GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=9aa49eb0-4ba8-44a3-83ce-3e9940096032
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "9aa49eb0-4ba8-44a3-83ce-3e9940096032"}
+
+## 3b · alta CU-01 con kyc apagado (identidad le registra el documento a kyc en sincronico, AMB-F11)
+  CU-01 pedir OTP (M7 kyc apagado) POST /usuarios/verificaciones/correo X-Request-Id=e27489e9-8d25-4ab5-bcf8-d65b9a4df6b2 Idempotency-Key=77a314ba-2bbd-4031-92f1-81f85c586937
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "8c70c95d-ce4a-4d2a-b1fe-b65aa086f3b4", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-04T22:44:30.315335Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  INVALIDO OTP equivocado (doble del buzon) POST /usuarios/verificaciones/correo/8c70c95d-ce4a-4d2a-b1fe-b65aa086f3b4/confirmacion X-Request-Id=93840449-e963-4669-9d62-2222f3a3a92b
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "El codigo no es correcto.", "detalle": {}, "trazaId": "93840449-e963-4669-9d62-2222f3a3a92b"}
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/8c70c95d-ce4a-4d2a-b1fe-b65aa086f3b4/confirmacion X-Request-Id=8d845e08-3c43-4e63-97f9-e2d7ba1d71d6
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  LIMITE OTP ya consumido (doble del buzon) POST /usuarios/verificaciones/correo/8c70c95d-ce4a-4d2a-b1fe-b65aa086f3b4/confirmacion X-Request-Id=cc2a8030-ec27-4b1a-9b8c-82678e7070ed
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (M7 kyc apagado) POST /usuarios X-Request-Id=c2b6c75b-1563-4524-809c-198b9e6c1a32 Idempotency-Key=9203fdf7-4d91-4d4c-abd0-e4b185959f44
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-03"}, "aceptaContratos": ["7575dd8d-63e3-4231-a1a2-d438c6615e89"]}
+    -> 422 {"codigo": "AP-CU01-13", "mensaje": "No pudimos completar tu registro en este momento. Volve a intentar en unos minutos.", "detalle": {}, "trazaId": "c2b6c75b-1563-4524-809c-198b9e6c1a32"}
+==> P1: FAIL — el alta respondio 422 (X-Request-Id=c2b6c75b-1563-4524-809c-198b9e6c1a32)
+  alta: rechazada (el guion del recorrido la marca como «P1 FAIL»: es lo esperado con kyc apagado)
+  base: cuentas creadas en los ultimos 2 min SIN documento en kyc = 0
+
+## 4 · se PRENDE kyc otra vez y se mide que vuelve
+  $ docker start aportaya-kyc -> aportaya-kyc
+  salud de kyc (docker): healthy
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=c10d8968-bd91-4038-95a0-c4a7b86a39a4
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "c10d8968-bd91-4038-95a0-c4a7b86a39a4"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=689efc4b-eb6b-46a8-b0b1-516eddfa955e
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "689efc4b-eb6b-46a8-b0b1-516eddfa955e"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=1dcb0ea7-4eb7-40ce-9ae6-d8a3d43a6019
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "1dcb0ea7-4eb7-40ce-9ae6-d8a3d43a6019"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=565cc398-8b40-4c43-92ad-0246a831626f
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "565cc398-8b40-4c43-92ad-0246a831626f"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=ff5c95a6-fb46-44fa-9185-c319c3c7cb3a
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "ff5c95a6-fb46-44fa-9185-c319c3c7cb3a"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=50b918d1-69eb-4e85-b8f8-2e256515cbfa
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "50b918d1-69eb-4e85-b8f8-2e256515cbfa"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=875bd400-f429-4ede-b447-e0c1260f675f
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "875bd400-f429-4ede-b447-e0c1260f675f"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=8d008c2d-7cae-4ed2-a2a2-07a0c15895f2
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "8d008c2d-7cae-4ed2-a2a2-07a0c15895f2"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=88793d40-bb00-414b-8361-86d01e4627d7
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "88793d40-bb00-414b-8361-86d01e4627d7"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=81eb644f-82c3-480f-af39-253779f041d9
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "81eb644f-82c3-480f-af39-253779f041d9"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=813aef71-153e-4450-8009-0d95c6bcd1f4
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "813aef71-153e-4450-8009-0d95c6bcd1f4"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=db4425c7-9573-44e2-a4f7-d2b15b6586ef
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "db4425c7-9573-44e2-a4f7-d2b15b6586ef"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=052151a6-5bc1-4866-b8f6-9876fc8e609a
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "052151a6-5bc1-4866-b8f6-9876fc8e609a"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=4b67a5da-814a-4464-877e-5c60588df77e
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "4b67a5da-814a-4464-877e-5c60588df77e"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=98f8ccbd-d875-43f2-a135-5087533c5b7e
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "98f8ccbd-d875-43f2-a135-5087533c5b7e"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=09705635-0ba8-4d1e-9b17-005dc1b14bbc
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "09705635-0ba8-4d1e-9b17-005dc1b14bbc"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=3b717304-b5c9-4d41-b612-f86819e4c974
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "3b717304-b5c9-4d41-b612-f86819e4c974"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=d6bb1301-2685-418d-9190-6c3a896e5cf6
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "d6bb1301-2685-418d-9190-6c3a896e5cf6"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=68ed26eb-23c1-4cda-bbd9-9bcfc8e0ac19
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "68ed26eb-23c1-4cda-bbd9-9bcfc8e0ac19"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=73ad37b0-f38a-4db1-9c07-8cde0669b3ca
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "73ad37b0-f38a-4db1-9c07-8cde0669b3ca"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=e5de4843-7153-4cb4-baec-de25f983f973
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "e5de4843-7153-4cb4-baec-de25f983f973"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=69e5ded3-3d86-4b61-bf94-410fd4ce05cf
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "69e5ded3-3d86-4b61-bf94-410fd4ce05cf"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=946a4616-b844-4809-97e8-545debc4b3cb
+    -> 503 {"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.", "trazaId": "946a4616-b844-4809-97e8-545debc4b3cb"}
+  sondeo: Kong vuelve a rutear a kyc GET /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/verificacion X-Request-Id=83a4c1d6-49c2-43da-9810-8aea2722d2e7
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "83a4c1d6-49c2-43da-9810-8aea2722d2e7"}
+  Kong vuelve a rutear a kyc 46.2 s despues de que docker la ve sana
+  carga del expediente con kyc de vuelta (token sintetico: 403 de kyc) POST /usuarios/2f5526b3-bd8c-4512-bde2-0ae5ad0e5819/documentos X-Request-Id=4daa044f-ec43-4691-96d5-2739c88ce251 Idempotency-Key=3225244c-0df9-4808-88c1-e0193c73e01b
+    pedido: "<multipart>"
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "4daa044f-ec43-4691-96d5-2739c88ce251"}
+  [PASS] login participante 200
+  [PASS] login operador 200
+  [PASS] step-up desafio 201
+  [PASS] step-up verificacion 200
+  [PASS] carga del expediente: error controlado, no 500 ni traza
+  [PASS] estado del expediente: error controlado, no 500 ni traza
+  [PASS] carga del expediente: cuerpo del contrato de errores {codigo,...}
+  [PASS] alta con kyc apagado: no deja cuenta sin documento
+  [PASS] kyc de vuelta: responde kyc (403)
+==> M7: PASS — login=200/200 stepup=201/200 carga=503 AP-BOR-02 estado=503 vuelta=403
+
+evidencia: /tmp/kyc_m6/evid/H4.S3.M7-caida-20261204-223412.txt
+Nota: '==> P1: FAIL — el alta respondio 422' lo imprime el ayudante alta() de ciclo_central_recorrido al recibir el 422
+esperado del alta con kyc apagado; el criterio de M7 es 'no deja cuenta sin documento', que da PASS.
+trazaId del 503 = X-Request-Id de la peticion (ver las lineas de 'carga del expediente' y 'estado del expediente').
+
+## F8.C P-F6-1 con el compose de B (H3.S2.M9): docker compose config | grep STEP_UP
+-- worktree con B (comillas): 
+      ENTREGAS_STEP_UP_EXIGIDO_DESDE: "2026-12-15T00:00:00Z"
+      IDENTIDAD_STEP_UP_V1_HASTA: "2026-12-15T00:00:00Z"
+      NUCLEO_STEP_UP_EXIGIDO_DESDE: "2026-12-15T00:00:00Z"
+-- esta rama (sin B, por eso el rodeo de H4.S3.M6-stack.sh sigue):
+      ENTREGAS_STEP_UP_EXIGIDO_DESDE: 2026-12-15 00:00:00 +0000 UTC
+      IDENTIDAD_STEP_UP_V1_HASTA: 2026-12-15 00:00:00 +0000 UTC
+      NUCLEO_STEP_UP_EXIGIDO_DESDE: 2026-12-15 00:00:00 +0000 UTC
+
+## F8.D Hallazgo de integracion del worktree (no de esta rama): python3 -m unittest scripts/test_generar_gateway.py
+B sola (5369e6bd8): Ran 30 tests OK · esta rama (cf29a4957): Ran 28 tests OK · merge F+B (7082a8ada): Ran 34, FAILED (failures=2):
+FAIL: test_cada_operacion_de_cada_contrato_llega_a_su_dueno (scripts.test_generar_gateway.GenerarGatewayTest.test_cada_operacion_de_cada_contrato_llega_a_su_dueno)
+AssertionError: None != 'entregas' : ('produccion', 'post', '/cuentas-bancarias/{cuentaId}/verificacion-de-prueba', 'gateway--verificacion-de-prueba-fuera-de-produccion')
+FAIL: test_kyc_gana_sus_sub_rutas_e_identidad_conserva_las_vecinas (scripts.test_generar_gateway.GenerarGatewayTest.test_kyc_gana_sus_sub_rutas_e_identidad_conserva_las_vecinas)
+AssertionError: 2 != 1 : ('/api/v1/usuarios/00000000-0000-4000-8000-000000000000/documentos', {'GET': 'kyc--usuarios-usuarioid-documentos', 'POST': 'kyc--publico--subirdocumento', 'PUT': 'kyc--usuarios-usuarioid-documentos', 'PATCH': 'kyc--usuarios-usuarioid-documentos', 'DELETE': 'kyc--usuarios-usuarioid-documentos', 'OPTIONS': 'kyc--usuarios-usuarioid-documentos'})
+→ pedido P-F8-2 (sesiones/pedidos/F-m5m7.md). Clase TEST_BUG de integracion: el ruteo real del merge da PASS en F8.B.
