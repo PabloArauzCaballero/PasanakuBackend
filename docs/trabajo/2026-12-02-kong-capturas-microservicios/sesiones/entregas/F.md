@@ -476,13 +476,8 @@ contract test en el paquete `web` contra `ArquitecturaTest`), corregidos sin toc
 
 ### Decisiones y ambigüedades (para Pablo)
 
-- **AMB-F15 · el cotejo de titularidad.** En `VerificarTitularidad` quien está en la petición de kyc es la cuenta de
-  servicio de entregas (`SERVICIO_ENTREGAS`): su token es el que viaja como operador y el rastro queda a su nombre. Se
-  supuso que su `rol` es uno de los privilegiados (P-F6-2 dice «rol BACKOFFICE de la cuenta de servicio»); **no se
-  verificó contra una cuenta de servicio real**. Si no lo fuera, el cotejo daría `AP-CU01-13` (entregas lo trata como
-  «no coincide»). Confirmar con Pablo; lo ejercita el recorrido de M6/M7.
-- **AMB-F16 · IP del rastro.** La IP que queda en la fila es la de kyc llamando a identidad, no la del operador. No se
-  pidió cambiarla; si hace falta la del operador, es otra cabecera del contrato.
+- **AMB-F15 · el cotejo de titularidad — cerrada en la ronda 3b (abajo), con código, no con un supuesto.**
+- **AMB-F16 · IP del rastro — sigue abierta (ver ronda 3b).**
 - **Roles que dejan rastro duplicados en código:** `ConsultarTitulares.ROLES_QUE_DEJAN_RASTRO` repite
   `fn_seg_rol_privilegiado()` para rechazar con 403 antes de leer; la base sigue siendo el control final.
 
@@ -497,6 +492,58 @@ contract test en el paquete `web` contra `ArquitecturaTest`), corregidos sin toc
 
 Un Gradle a la vez. Contenedor propio `ejecf7pg` (postgres:16 en :5433, para `generateJooq`) borrado al terminar;
 Testcontainers no dejó contenedores. Queda vivo el daemon de Gradle, como siempre.
+
+## H4.S3.M4 — ronda 3b: AMB-F15 cerrada con código, AMB-F16 registrada (EJEC-F7, 2026-12-04) — HECHO, pendiente de revisión 3
+
+Evidencia: `evidencia/H4.S3.M4-revf2.txt` §8. Peldaño `TESTED`.
+
+### Hechos (con archivo y línea)
+
+- **Quién origina el cotejo:** la PERSONA. `servicios/entregas/.../web/CuentasBancariasController.java:150-159`:
+  `registrarCuentaDestino` exige `@Permiso("BILLETERA_OPERAR")` y llama `titular.esElMismo(ctx.usuarioId(), …)` con
+  `ctx = sesion.actual()`: el token en entregas es el de la persona que registra SU cuenta, con `rol=PARTICIPANTE`
+  (`servicios/identidad/.../web/SesionesController.java:41` y `:222`).
+- **Con qué token llamaba entregas a kyc:** con la credencial de servicio `SERVICIO_ENTREGAS`, no con la de la persona
+  (`servicios/entregas/.../infraestructura/TitularPorHttp.java:25-31` y `:86`). Por eso, con la ronda 3, el rastro
+  quedaba a nombre de la cuenta de servicio.
+- **Rol de la cuenta de servicio de entregas:** `SERVICIO_ENTREGAS` es un ROL del catálogo
+  (`seeders/minimos/10-roles-y-permisos.json:84`, `sql/60_semillas/10-roles-y-permisos.sql:14`). El reclamo `rol` del
+  token lo pone el login: `BACKOFFICE` para toda cuenta operadora (`SesionesController.java:56`, `:222`); las cuentas
+  de servicio son operadoras y se aprovisionan en el entorno (`seeders/minimos/22-cuentas-de-sistema.json:7`,
+  `servicios/inversiones/README.md:69-70`: «el reclamo `rol` de un token real es `BACKOFFICE`»).
+
+### Diseño aplicado (coordinador, 2026-12-04)
+
+- entregas reenvía el token de la persona en `Token-Del-Operador` (mismo patrón `propagarElToken`); sin sesión de la
+  persona no sale ninguna petición (falla cerrado). El `Authorization` sigue siendo `SERVICIO_ENTREGAS`.
+- kyc: `verificarTitularidad` suma la cabecera **opcional** `Token-Del-Operador` (`kyc.yaml`) y la pasa sin
+  interpretarla a identidad (`VerificarTitularidad.coincide(…, tokenDelOperador)` → `TitularesDeIdentidad.aNombreDe`).
+  Sin la cabecera, kyc pregunta con el token de su propia petición (convivencia declarada, regla 98.1.3).
+- identidad `ConsultarTitulares` admite (a) BACKOFFICE, CUMPLIMIENTO o AUDITOR sobre cualquier titular y (b) cualquier
+  rol cuando TODOS los pedidos son la propia persona: el rastro queda como lectura propia (consultor = afectado,
+  `pol_registro_acceso_datos_propio`). Una persona sobre otra (sola o junto con ella misma): 403 `AP-SEG-01`, nada
+  leído ni escrito. `identidad.yaml`, `kyc.yaml` y el pacto `kyc-identidad-titulares.json` actualizados; Postman y
+  catálogo regenerados.
+
+| Test | Nivel | Antes (código de la ronda 3) | Después |
+|---|---|---|---|
+| `CUConsultarTitularesConRolRealTest.lecturaPropia` (`svc_identidad`, RLS) | correcto: PARTICIPANTE sobre sí, 1 fila consultor = afectado | FAILED (`AccessDeniedException`) | PASS |
+| `…elOperadorLeeYQuedaElRastro` · `…desconocidoYAuditor` | límite: BACKOFFICE y AUDITOR sobre otra persona | PASS | PASS |
+| `…sinOperadorNoHayLectura` | inválido: PARTICIPANTE sobre otra (sola y junto con él) → 403, 0 filas | — | PASS |
+| `TitularPorHttpTest` (entregas) | el token de la persona viaja en `Token-Del-Operador`; sin sesión, ninguna petición | — | 4/4 PASS |
+| `UsuariosTitularidadWebTest.elTokenDeLaPersonaLlegaReenviado` (kyc) | la cabecera llega tal cual al caso de uso; sin ella, `null` | — | PASS |
+| `IdentidadPorHttpTest.tokenReenviado` (kyc) | el token reenviado es el que sale hacia identidad | — | PASS |
+
+### AMB-F16 · IP del rastro — abierta
+
+No hay en el repo un patrón para la IP real del cliente detrás de Kong. Kong la resuelve para sí
+(`despliegue/compose/base.yml:291-293`: `KONG_TRUSTED_IPS`, `KONG_REAL_IP_HEADER: X-Forwarded-For`,
+`KONG_REAL_IP_RECURSIVE`), pero ningún servicio confía en `X-Forwarded-For`: no hay `server.forward-headers-strategy`
+ni `ForwardedHeaderFilter`, y todos usan `getRemoteAddr()` (`identidad/web/InvitacionesController.java:52-53`,
+`RutasDeParticipantes.java:224-225`; `entregas/web/CuentasBancariasController.java:116`, `EntregasController.java:104`).
+Por eso **no se inventó un mecanismo**. La fila guarda la IP del salto anterior (kyc). Hay que decidir si los servicios
+confían en `X-Forwarded-For` desde Kong y si la IP viaja por la cadena entregas → kyc → identidad. Lo decide Pablo, con
+seguridad.
 
 ## No cubierto
 

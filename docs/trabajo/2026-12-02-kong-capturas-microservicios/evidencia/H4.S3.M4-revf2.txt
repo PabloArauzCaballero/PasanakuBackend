@@ -71,3 +71,41 @@ catalogo-operaciones.json y operaciones.json del backoffice (descripcion de cons
   `telefonoUnico()` al azar de las clases vecinas (CU04TotpConRolRealTest). Ninguna asercion cambio.
 - 2.a corrida: ArquitecturaTest > laWebNoTieneReglas FAILED: TitularesParaKycPactoContratoTest vivia en el paquete
   `web` y usa EmisorDeAcceso (infraestructura). TEST_BUG: se movio al paquete raiz, como TokenDeAltaPactoContratoTest.
+
+## 8. Ronda 3b (EJEC-F7) · AMB-F15: el cotejo de titularidad lo origina la PERSONA; AMB-F16 queda abierta
+Hechos y diseño: sesiones/entregas/F.md, «ronda 3b». Commit 5af676d0f.
+
+### 8.1 ROJO: el test nuevo de lectura propia contra ConsultarTitulares de la ronda 3 (HEAD 71a08bfc4)
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CUConsultarTitularesConRolRealTest' --rerun
+CUConsultarTitularesConRolRealTest > rls · correcto (AMB-F15): la persona se lee a si misma con su token de PARTICIPANTE y el rastro es una lectura propia, consultor = afectado FAILED
+org.springframework.security.access.AccessDeniedException: la lectura de titulares exige el operador que la origino
+4 tests completed, 1 failed
+> Task :servicios:identidad:integrationTest FAILED
+BUILD FAILED in 14s
+EXIT=1
+
+### 8.2 VERDE: pruebas dirigidas con el fix
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CUConsultarTitularesConRolRealTest' :servicios:kyc:test --tests '*IdentidadPorHttpTest' :servicios:kyc:webTest --tests '*UsuariosTitularidad*' :servicios:entregas:test --tests '*TitularPorHttpTest' --rerun
+BUILD SUCCESSFUL in 31s
+EXIT=0 · CUConsultarTitularesConRolRealTest 4/0 · IdentidadPorHttpTest 6/0 · UsuariosTitularidadWebTest 9/0 · UsuariosTitularidadLimiteWebTest 2/0 · TitularPorHttpTest (entregas) 4/0
+
+### 8.3 La verificación pedida
+$ ./gradlew :servicios:identidad:check :servicios:kyc:check :servicios:identidad:integrationTest :servicios:kyc:integrationTest :servicios:identidad:contractTest :servicios:kyc:contractTest :servicios:entregas:test :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:contractTest --rerun
+BUILD SUCCESSFUL in 4m 15s
+EXIT=0
+Conteo leído de los XML de JUnit:
+  identidad test: tests=210 failures=0 errors=0 skipped=0
+  identidad webTest: tests=180 failures=0 errors=0 skipped=0
+  identidad integrationTest: tests=324 failures=0 errors=0 skipped=0
+  identidad contractTest: tests=21 failures=0 errors=0 skipped=0
+  kyc test: tests=25 failures=0 errors=0 skipped=0
+  kyc webTest: tests=93 failures=0 errors=0 skipped=0
+  kyc integrationTest: tests=43 failures=0 errors=0 skipped=0
+  kyc contractTest: tests=13 failures=0 errors=0 skipped=0
+  entregas test: tests=69 failures=0 errors=0 skipped=0
+  entregas webTest: tests=111 failures=0 errors=0 skipped=0
+  entregas integrationTest: tests=228 failures=0 errors=0 skipped=0
+  entregas contractTest: tests=4 failures=0 errors=0 skipped=0
+$ python3 scripts/generar_gateway.py --verificar
+EXIT=0
+$ python3 scripts/generar_postman.py ; python3 scripts/generar_catalogo_operaciones.py → EXIT=0 y 0 (cambian identidad y kyc en postman, y el catálogo)
