@@ -1,0 +1,27 @@
+# H3.S2.M7 — Segunda defensa en el borde (EJEC-B11) · rama claude/kong-b-segunda-defensa · 2026-12-04T18:06:51Z · Mac de Pablo
+# Sin PII ni tokens: los caminos usan UUID sinteticos (00000000-...), C, U, G.
+
+## 1. Generador
+$ python3 scripts/generar_gateway.py
+despliegue/kong/kong.yml — 15 servicios, 77 routes, 16 targets
+despliegue/kong/kong.test.yml — 15 servicios, 77 routes, 15 targets
+despliegue/kong/kong.desplegado.yml — 15 servicios, 75 routes, 15 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+exit=0
+$ git status --short despliegue/kong postman   (vacio = lo versionado es lo generado)
+$ python3 scripts/generar_gateway.py --verificar
+exit=0
+$ python3 scripts/test_generar_gateway.py
+----------------------------------------------------------------------
+Ran 26 tests in 21.539s
+
+OK
+
+$ grep -n "verificacion-de-prueba|cuentas\-bancarias" despliegue/kong/kong.desplegado.yml   (produccion: el prefijo de entregas y la route del borde que corta)
+252:    - ~/api/v1(?<camino>/cuentas\-bancarias(?:/.*)?)$
+1517:- name: gateway--verificacion-de-prueba-fuera-de-produccion
+1519:  - ~/(?i)api/v1(?<camino>(?:/|%2f)+cuentas\-bancarias(?:/|%2f)+[^/]*(?:/|%2f)+verificacion\-de\-prueba(?:[^a-z0-9_-].*)?)$
+1520:  - ~/(?i)api/v1(?<camino>(?:/|%2f)+cuentas\-bancarias(?:/|%2f)+(?:[^/]*(?:/|%2f)+){0,1}[^/]*%25.*)$
+$ grep -c verificacion-de-prueba despliegue/kong/kong.test.yml despliegue/kong/kong.yml   (TEST/local: la cubre el prefijo /cuentas-bancarias, con jwt)
+despliegue/kong/kong.test.yml:0
+despliegue/kong/kong.yml:0
