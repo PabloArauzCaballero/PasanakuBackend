@@ -44,6 +44,26 @@ ALTER TABLE publicidad.clic_anuncio
   ADD CONSTRAINT fk_clic_anuncio_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE publicidad.compra_a_aliado DROP CONSTRAINT IF EXISTS fk_compra_a_aliado_comprada_por;
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT fk_compra_a_aliado_comprada_por
+  FOREIGN KEY (comprada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.compra_a_aliado DROP CONSTRAINT IF EXISTS fk_compra_a_aliado_publicacion_comercial_id;
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT fk_compra_a_aliado_publicacion_comercial_id
+  FOREIGN KEY (publicacion_comercial_id) REFERENCES publicidad.publicacion_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.compra_a_aliado DROP CONSTRAINT IF EXISTS fk_compra_a_aliado_socio_comercial_id;
+ALTER TABLE publicidad.compra_a_aliado
+  ADD CONSTRAINT fk_compra_a_aliado_socio_comercial_id
+  FOREIGN KEY (socio_comercial_id) REFERENCES publicidad.socio_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.compra_a_aliado_operacion DROP CONSTRAINT IF EXISTS fk_compra_a_aliado_operacion_compra_a_aliado_id;
+ALTER TABLE publicidad.compra_a_aliado_operacion
+  ADD CONSTRAINT fk_compra_a_aliado_operacion_compra_a_aliado_id
+  FOREIGN KEY (compra_a_aliado_id) REFERENCES publicidad.compra_a_aliado (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE publicidad.conjunto_anuncios DROP CONSTRAINT IF EXISTS fk_conjunto_anuncios_campana_publicitaria_id;
 ALTER TABLE publicidad.conjunto_anuncios
   ADD CONSTRAINT fk_conjunto_anuncios_campana_publicitaria_id

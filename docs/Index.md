@@ -3,8 +3,8 @@ tags:
   - moc
   - indice
 titulo: "AportaYa — modelo de datos"
-entidades: 345
-relaciones_fk: 697
+entidades: 355
+relaciones_fk: 722
 modulos: 14
 ---
 
@@ -21,14 +21,14 @@ modulos: 14
 docs/
 ├── Index.md                 ← estás acá
 ├── Modelos/
-│   ├── Entidades/           ← una nota por tabla (345), en 14 carpetas
+│   ├── Entidades/           ← una nota por tabla (355), en 14 carpetas
 │   │   ├── 01 - Identidad, Usuarios y Seguridad/
 │   │   ├── 02 - Grupos, Cupos, Turnos y Gobernanza/
 │   │   └── ...
-│   └── Relaciones/          ← una nota por clave foránea (697), en 14 carpetas
+│   └── Relaciones/          ← una nota por clave foránea (722), en 14 carpetas
 │       ├── 01 - Identidad, Usuarios y Seguridad/
 │       └── ...
-├── CasosDeUso/              ← un caso de uso por flujo (113), con criterios de aceptación
+├── CasosDeUso/              ← un caso de uso por flujo (118), con criterios de aceptación
 ├── Cumplimiento.md          ← matriz normativa ASFI · UIF · BCB · SIN · ISO
 ├── Restricciones.md         ← catálogo de restricciones con DDL
 └── entidades/               ← justificación de negocio + diagramas .puml
@@ -57,10 +57,10 @@ Casi todo el modelo se explica con cinco ideas. Si vas a leer solo cinco notas, 
 
 | # | Módulo | Foco de negocio | Tablas | FK | Fichas |
 | :-: | --- | --- | --: | --: | --- |
-| 01 | Identidad, Usuarios y Seguridad | Saber con certeza a quién le estás confiando plata ajena | 32 | 46 | [[01_identidad_usuarios\|negocio]] |
-| 02 | Grupos, Cupos, Turnos y Gobernanza | Reglas del juego, orden de cobro y decisiones colectivas | 27 | 52 | [[02_grupos_turnos\|negocio]] |
+| 01 | Identidad, Usuarios y Seguridad | Saber con certeza a quién le estás confiando plata ajena | 36 | 60 | [[01_identidad_usuarios\|negocio]] |
+| 02 | Grupos, Cupos, Turnos y Gobernanza | Reglas del juego, orden de cobro y decisiones colectivas | 27 | 50 | [[02_grupos_turnos\|negocio]] |
 | 03 | Aportes, Pagos QR y Conciliación | Que "pagué" signifique "el banco lo confirmó" | 25 | 51 | [[03_aportes_pagos_qr\|negocio]] |
-| 04 | Entregas de Fondo | Que la bolsa llegue completa, a la persona correcta, una sola vez | 16 | 38 | [[04_entregas_fondo\|negocio]] |
+| 04 | Entregas de Fondo | Que la bolsa llegue completa, a la persona correcta, una sola vez | 19 | 46 | [[04_entregas_fondo\|negocio]] |
 | 05 | Notificaciones y Comunicaciones | WhatsApp como canal real de cobro, sin spam ni doble aviso | 16 | 22 | [[05_notificaciones\|negocio]] |
 | 06 | Transparencia y Reputación | Que nadie tenga que "creerle" al organizador | 18 | 24 | [[06_transparencia_reputacion\|negocio]] |
 | 07 | Organizador y Automatización | Administrar es un rol, no un negocio: el organizador no cobra ni custodia | 13 | 17 | [[07_organizador_automatizacion\|negocio]] |
@@ -70,7 +70,7 @@ Casi todo el modelo se explica con cinco ideas. Si vas a leer solo cinco notas, 
 | 11 | Tarifas, Comisiones, Impuestos y Facturación | La política de cobro es dato, no código: se cambia con un seeder | 30 | 68 | [[11_tarifas_comisiones\|negocio]] |
 | 12 | Cumplimiento Regulatorio y Consumidor Financiero | Que una inspección se responda con consultas, no armando carpetas | 52 | 112 | [[12_cumplimiento_asfi\|negocio]] |
 | 13 | Contabilidad Financiera y ERP | Que cerrar un mes no dependa de un Excel armado a mano | 18 | 39 | [[13_contabilidad_erp\|negocio]] |
-| 14 | Publicidad y Campañas | Que un partner se anuncie dentro de la app sin inventar un segundo cobro | 14 | 24 | [[14_publicidad_campanas\|negocio]] |
+| 14 | Publicidad y Campañas | Que un partner se anuncie dentro de la app sin inventar un segundo cobro | 17 | 29 | [[14_publicidad_campanas\|negocio]] |
 
 ## Entidades más conectadas
 
@@ -78,22 +78,22 @@ El grado (FK entrantes + salientes) es un buen proxy de importancia estructural:
 
 | Entidad | Módulo | FK salientes | FK entrantes | Grado |
 | --- | :-: | --: | --: | --: |
-| [[usuario]] | 01 | 0 | 231 | **231** |
-| [[grupo]] | 02 | 1 | 50 | **51** |
-| [[participante]] | 02 | 3 | 29 | **32** |
+| [[usuario]] | 01 | 0 | 247 | **247** |
+| [[grupo]] | 02 | 1 | 51 | **52** |
+| [[participante]] | 02 | 3 | 28 | **31** |
 | [[transaccion_billetera]] | 10 | 5 | 16 | **21** |
 | [[registro_incumplimiento]] | 08 | 9 | 11 | **20** |
+| [[entrega_fondo]] | 04 | 8 | 11 | **19** |
 | [[cuenta_billetera]] | 10 | 4 | 15 | **19** |
-| [[entrega_fondo]] | 04 | 8 | 9 | **17** |
+| [[token_verificacion]] | 01 | 4 | 12 | **16** |
 | [[asiento_contable]] | 03 | 4 | 12 | **16** |
-| [[token_verificacion]] | 01 | 4 | 11 | **15** |
 | [[obligacion_aporte]] | 03 | 7 | 8 | **15** |
 | [[pago]] | 03 | 4 | 11 | **15** |
 | [[cuenta_contable]] | 03 | 3 | 12 | **15** |
 
 ## Acoplamiento entre módulos
 
-De las 697 claves foráneas, **355 cruzan módulos**. La matriz muestra
+De las 722 claves foráneas, **359 cruzan módulos**. La matriz muestra
 cuántas FK van de un módulo (fila) a otro (columna):
 
 | desde \ hacia | 01 | 02 | 03 | 04 | 05 | 06 | 07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 |
@@ -101,7 +101,7 @@ cuántas FK van de un módulo (fila) a otro (columna):
 | **01** | · | · | · | · | · | · | · | 1 | · | · | · | · | · | · |
 | **02** | 12 | · | 2 | · | · | · | 1 | 1 | · | · | · | · | · | · |
 | **03** | 13 | 9 | · | · | · | · | · | · | · | · | · | · | 1 | · |
-| **04** | 8 | 16 | 1 | · | · | · | · | · | · | · | · | · | · | · |
+| **04** | 12 | 16 | 1 | · | · | · | · | · | · | · | · | · | · | · |
 | **05** | 5 | 1 | 1 | · | · | · | · | · | · | · | · | · | · | · |
 | **06** | 7 | 7 | · | · | · | · | · | · | · | · | · | · | · | · |
 | **07** | 7 | 1 | · | · | · | · | · | · | · | · | · | · | · | · |
@@ -111,7 +111,7 @@ cuántas FK van de un módulo (fila) a otro (columna):
 | **11** | 15 | 6 | 6 | 1 | · | · | · | 1 | · | 3 | · | 1 | · | · |
 | **12** | 66 | 1 | · | · | · | · | · | · | 3 | 5 | 1 | · | · | · |
 | **13** | 8 | · | 10 | · | · | · | · | · | · | · | · | · | · | · |
-| **14** | 6 | · | · | · | · | · | 1 | · | · | · | 1 | · | 1 | · |
+| **14** | 7 | · | · | · | · | · | · | · | · | · | 1 | · | 1 | · |
 
 > [!tip] Cómo leerla
 > La columna **01** llena de números confirma que identidad es el cimiento: casi

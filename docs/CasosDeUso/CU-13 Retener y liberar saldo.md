@@ -175,4 +175,4 @@ Entonces AP-CU13-08 y no se toca
 
 ## Ver también
 
-[[CU-12 Transferir saldo entre billeteras]] (rescate de inversión) · [[CU-14 Reversar una transacción]] (el débito y el pago se compensan con el espejo) · [[CU-11 Retirar saldo]] · [[CU-22 Liquidar y entregar el fondo]] · [[CU-17 Bloquear saldo por orden de autoridad]]
+[[CU-12 Transferir saldo entre billeteras]] (rescate de inversión) · [[CU-14 Reversar una transacción]] (el débito y el pago se compensan con el espejo) · [[CU-11 Retirar saldo]] · [[CU-22 Liquidar y entregar el fondo]] · [[CU-17 Bloquear saldo por orden de autoridad]] · [[CU-139 Comprar a un aliado con saldo retenido]] (motivo `COMPRA_A_ALIADO`)
