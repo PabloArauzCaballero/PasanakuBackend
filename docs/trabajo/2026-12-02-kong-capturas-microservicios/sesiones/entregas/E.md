@@ -107,7 +107,21 @@ Todas se confirman con Pablo o el orquestador. Ninguna se resolvió por convenie
 | H2.S2.M4 | Reescribir las referencias vivas: 459 reemplazos en 222 archivos con `evidencia/H2.S2.M4-reescribir.py` (rutas ancladas en la raíz) y a mano los casos con variable, relativos y por nombre: `COPY infra/bd infra/bd` (`despliegue/Dockerfile:35`), `$RAIZ/docs/evidencia` (`despliegue/ensayos/arranque/lib.sh:16`, `scripts/entrega_simulada.sh:10,21`), `../../docs/evidencia/` (2 E2E del backoffice, 5 líneas), `../../docs/planes/` (READMEs de aportes, erp y publicidad), `$(pwd)/infra/carga/k6` (README de k6), `R / "docs/planes"` (`verificar_boveda.py`, `verificar_carriles.py`, `verificar_maqueta.py`), `ci.yml:433` → `docs/evidencia/**/*.png`, `verificar_seguridad.py:88` sin `"planes"` (ya lo cubre `docs`), `.dockerignore` sin la línea `planes` (ya la cubre `docs`), `docs/Arquitectura/dependency-impact.yaml` (`infra/bd/**`, `docs/planes/**`, …). CODEOWNERS y `.gitignore` no nombran rutas movidas. Ningún test busca la raíz por una carpeta movida (los de NB1 buscan `sql/` y `seeders/`, que se quedan) | HECHO | `python3 evidencia/H2.S2.M4-kill-test-e4.py` → `RESULTADO: parteA=0 parteB_mal=0`, exit 0 · el mismo contra un export de `origin/dev` → `parteA=442`, exit 1 (no está ciego) · autotest del original 16/16 PASS · reescritura en seco → 0 · `verificar_boveda/carriles/maqueta/seguridad/frontend.py` exit 0 · catálogo de operaciones regenerado = lo reescrito | `evidencia/H2.S2.M4.txt`, `evidencia/H2.S2.M4-kill-test-e4.py`, `evidencia/H2.S2.M4-reescribir.py` |
 | H2.S3.M1 | Gradle configura con todos los movimientos y la reescritura | HECHO | `./gradlew projects` → `BUILD SUCCESSFUL`, exit 0, `project ':bd' - /infra/bd`; `./gradlew :bd:tasks --group "base de datos"` → lista `aplicar`, `humo`, `reset`…, exit 0 | `evidencia/H2.S3.M1.txt` |
 | H2.S3.M2 | Los 7 compose del repo, solos y en las combinaciones que documentan sus cabeceras (`base`+`observabilidad`, `base`+`servicios`, `base`+`servicios`+`kong/replicas`, `coolify`+`ensayos/arranque/servicios.override`). Más los pasos 6h y 6e de `ci.yml`. Los `.yml` de `despliegue/kong/` con `services:` son config declarativa de Kong, no compose | HECHO | `docker compose -f <cada uno> config -q` → 10 de 10 exit 0. `generar_compose.py --coolify` + `git diff --exit-code` → sin deriva. `generar_k8s.py` exit 0. `observabilidad` lleva `GRAFANA_ADMIN_PASSWORD=relleno-de-validacion`, solo para interpolar (es `:?` a propósito) | `evidencia/H2.S3.M2.txt` |
-| H2.S3.M3 | CI | TODO | `gh pr checks <n>` | — |
+| H2.S3.M3 | CI del PR #597 en verde | HECHO | `gh pr checks 597` → exit 0: 17 pass, 2 skipping (los dos «punta a punta», que no aplican: no hay impacto financiero y uno corre solo en `main`), 0 fail. Ningún flaky hizo falta re-correr | `evidencia/H2.S3.M3.txt` |
+
+- PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/597 (draft a `dev`).
+- **AVANCE EJEC-E4: 7 / 7 — 100 %** (H2.S2.M1–M4, H2.S3.M1–M3).
+- Peldaño (regla 30): `TESTED`. Hay evidencia local (Gradle, compose, gates en Python, kill-test exit 0) y la CI del PR está completa en verde.
+  No es `REGRESSION_VERIFIED` hasta que pase la revisión independiente.
+
+## No cubierto (EJEC-E4)
+
+- En local no se corrió ninguna suite de Gradle, Flutter ni E2E: las corrió la CI del PR (H2.S3.M3), en verde. No se verificó
+  aparte que los dos E2E de captura del backoffice hayan escrito en `docs/evidencia/` (el artifact `f6b` no se inspeccionó).
+- En local no se construyó ninguna imagen. En la CI, el job «bootJar y docker build» (que hace `COPY infra/bd infra/bd`) pasó.
+- `./gradlew bd:reset` y las demás tareas `bd:*` no se ejecutaron (levantan PostgreSQL). Solo se comprobó que el proyecto `:bd`
+  resuelve en `infra/bd` y que lista sus tareas.
+- Host y Coolify (AMB-E6) no aplican: `despliegue/` y `docker-compose.coolify.yml` no se movieron.
 
 ## Desvíos (H2.S2.M4)
 
