@@ -168,8 +168,14 @@ public class CU02RevisarExpediente {
             }
             // La decision y su aviso en la MISMA transaccion (outbox): o quedan las dos, o ninguna.
             var resolucion = resoluciones.resolver(
-                    dsl, verificacionId, aprueba ? "APROBADA" : "RECHAZADA", aprueba ? null : motivo, ctx.usuarioId(), ahora);
-            aviso.emitir(dsl, resolucion, ctx.usuarioId(), ahora, AvisoDeVerificacionIniciada.correlacionDe(ctx.traza()));
+                    dsl,
+                    verificacionId,
+                    aprueba ? "APROBADA" : "RECHAZADA",
+                    aprueba ? null : motivo,
+                    ctx.usuarioId(),
+                    ahora);
+            aviso.emitir(
+                    dsl, resolucion, ctx.usuarioId(), ahora, AvisoDeVerificacionIniciada.correlacionDe(ctx.traza()));
             return null;
         });
     }

@@ -1,7 +1,7 @@
 package bo.aportaya.kyc.web;
 
-import static bo.aportaya.kyc.web.ConDoblesDeUsuariosApi.aceptarTokensDe;
-import static bo.aportaya.kyc.web.ConDoblesDeUsuariosApi.tokenDeAltaDe;
+import static bo.aportaya.kyc.web.TokensDeAltaDePrueba.aceptarTokensDe;
+import static bo.aportaya.kyc.web.TokensDeAltaDePrueba.tokenDeAltaDe;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -106,7 +106,8 @@ class UsuariosIniciarVerificacionWebTest {
     }
 
     @Test
-    @DisplayName("rechaza: verificacion ya iniciada es 422 AP-CU01-12; documento de otra cuenta, 422 AP-CU01-03 campo documento")
+    @DisplayName(
+            "rechaza: verificacion ya iniciada es 422 AP-CU01-12; documento de otra cuenta, 422 AP-CU01-03 campo documento")
     void rechazosDelCasoDeUsoSonDelContrato() throws Exception {
         when(iniciarVerificacion.ejecutar(eq(TITULAR), any(), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(1, 12), "Tu verificacion ya esta en curso."))

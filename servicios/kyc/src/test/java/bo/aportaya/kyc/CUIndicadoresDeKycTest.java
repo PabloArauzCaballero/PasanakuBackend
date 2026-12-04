@@ -45,7 +45,8 @@ class CUIndicadoresDeKycTest {
     }
 
     private static ContextoSesion sistema() {
-        return ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
     }
 
     private <T> T leer(java.util.function.Function<DSLContext, T> consulta) {

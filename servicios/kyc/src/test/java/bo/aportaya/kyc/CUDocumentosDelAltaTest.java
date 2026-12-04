@@ -58,7 +58,12 @@ class CUDocumentosDelAltaTest {
 
     private static DocumentoDeIdentidad carnet(String numero) {
         return DocumentoDeIdentidad.de(
-                DocumentoDeIdentidad.Tipo.CI, numero, PIMIENTA, "BO", "LP", LocalDate.now().plusYears(4));
+                DocumentoDeIdentidad.Tipo.CI,
+                numero,
+                PIMIENTA,
+                "BO",
+                "LP",
+                LocalDate.now().plusYears(4));
     }
 
     private static String numero() {
@@ -67,12 +72,18 @@ class CUDocumentosDelAltaTest {
 
     private static DocumentosDelAlta.Registro registrar(UUID usuario, DocumentoDeIdentidad documento) {
         return transaccion.execute(e -> documentos.registrar(
-                usuario, documento, "cifrado:" + documento.hashNumero(), UUID.randomUUID().toString()));
+                usuario,
+                documento,
+                "cifrado:" + documento.hashNumero(),
+                UUID.randomUUID().toString()));
     }
 
     private static boolean disponible(DocumentoDeIdentidad documento, UUID excepto) {
         return Boolean.TRUE.equals(transaccion.execute(e -> documentos.disponible(
-                documento.hashNumero(), documento.lugarExpedicion(), excepto, UUID.randomUUID().toString())));
+                documento.hashNumero(),
+                documento.lugarExpedicion(),
+                excepto,
+                UUID.randomUUID().toString())));
     }
 
     private static long filas(String tabla, UUID usuario) {
@@ -81,7 +92,8 @@ class CUDocumentosDelAltaTest {
     }
 
     @Test
-    @DisplayName("correcto: el documento del alta abre UNA verificacion BASICO EN_REVISION, con su aviso, tal como llego")
+    @DisplayName(
+            "correcto: el documento del alta abre UNA verificacion BASICO EN_REVISION, con su aviso, tal como llego")
     void registraElDocumentoDelAlta() {
         UUID usuario = UUID.randomUUID();
         var documento = carnet(numero());
@@ -145,7 +157,8 @@ class CUDocumentosDelAltaTest {
 
         assertThatThrownBy(() -> registrar(usuario, carnet(numero())))
                 .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-12"));
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-12"));
         assertThat(filas("documento_identidad", usuario)).isEqualTo(1);
     }
 
@@ -158,12 +171,17 @@ class CUDocumentosDelAltaTest {
     @DisplayName("invalido: el indice UNIQUE rechaza el duplicado aunque el lugar sea nulo (pasaporte)")
     void indiceUnicoConLugarNulo() {
         var pasaporte = DocumentoDeIdentidad.de(
-                DocumentoDeIdentidad.Tipo.PASAPORTE, "P" + numero(), PIMIENTA, "BO", null, LocalDate.now().plusYears(4));
+                DocumentoDeIdentidad.Tipo.PASAPORTE,
+                "P" + numero(),
+                PIMIENTA,
+                "BO",
+                null,
+                LocalDate.now().plusYears(4));
         assertThat(registrar(UUID.randomUUID(), pasaporte).creado()).isTrue();
 
         var registros = new RegistroRepositorio();
-        var segundo = transaccion.execute(
-                e -> registros.guardarDocumento(dsl, UUID.randomUUID(), pasaporte, "cifrado:" + pasaporte.hashNumero()));
+        var segundo = transaccion.execute(e ->
+                registros.guardarDocumento(dsl, UUID.randomUUID(), pasaporte, "cifrado:" + pasaporte.hashNumero()));
 
         assertThat(segundo).isEmpty();
     }

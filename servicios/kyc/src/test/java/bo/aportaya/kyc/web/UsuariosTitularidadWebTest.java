@@ -179,10 +179,11 @@ class UsuariosTitularidadWebTest {
         UUID verificacion = UUID.fromString("dddddddd-0000-4000-8000-000000000003");
         when(guardarBorrador.ejecutar(any(), any(), any())).thenAnswer(inv -> inv.getArgument(1));
 
-        mvc.perform(put("/usuarios/verificaciones/correo/{id}/borrador", verificacion)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(
-                                """
+        mvc.perform(
+                        put("/usuarios/verificaciones/correo/{id}/borrador", verificacion)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content(
+                                        """
                         {
                           "correo": "pablo@example.com",
                           "telefonoE164": "+59171234567",

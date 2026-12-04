@@ -128,7 +128,8 @@ class KycControllerWebTest {
     }
 
     @Test
-    @DisplayName("alta: 201 cuando abre la verificacion, 200 con la misma en el reintento, 422 AP-CU01-03 si es de otro")
+    @DisplayName(
+            "alta: 201 cuando abre la verificacion, 200 con la misma en el reintento, 422 AP-CU01-03 si es de otro")
     void documentoDelAlta() throws Exception {
         UUID verificacion = UUID.randomUUID();
         when(documentos.registrar(eq(USUARIO), any(), eq("cifrado:" + HASH), any()))
@@ -153,8 +154,21 @@ class KycControllerWebTest {
     @DisplayName("borrador: devuelve el borrador vigente y el documento sin numero; el correo viaja en el cuerpo")
     void consultaDelBorrador() throws Exception {
         var borrador = new BorradorOnboardingDatos(
-                "persona@example.test", null, "Ana", "Quispe", null, null, null, null, null, null, null, null, null,
-                null, "datos");
+                "persona@example.test",
+                null,
+                "Ana",
+                "Quispe",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                "datos");
         when(borradores.consultar(eq("persona@example.test"), eq(USUARIO), any()))
                 .thenReturn(new BorradoresDelAlta.LoDelAlta(
                         Optional.of(borrador),

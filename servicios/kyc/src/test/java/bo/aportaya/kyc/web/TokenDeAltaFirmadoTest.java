@@ -44,8 +44,10 @@ class TokenDeAltaFirmadoTest {
         clave = new RSAKeyGenerator(2048).keyID("identidad-1").generate();
         otraClave = new RSAKeyGenerator(2048).keyID("forjada").generate();
         // Sin validadores de tiempo del decodificador: la vigencia la decide el validador con su propio reloj.
-        var decodificador = NimbusJwtDecoder.withPublicKey(clave.toRSAPublicKey()).build();
-        decodificador.setJwtValidator(token -> org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.success());
+        var decodificador =
+                NimbusJwtDecoder.withPublicKey(clave.toRSAPublicKey()).build();
+        decodificador.setJwtValidator(
+                token -> org.springframework.security.oauth2.core.OAuth2TokenValidatorResult.success());
         validador = new TokenDeAltaFirmado(decodificador, Clock.fixed(AHORA, ZoneOffset.UTC));
     }
 
@@ -60,7 +62,10 @@ class TokenDeAltaFirmadoTest {
                 .claim("proposito", "alta-expediente");
         cambio.accept(reclamos);
         var jwt = new SignedJWT(
-                new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(firma.getKeyID()).build(), reclamos.build());
+                new JWSHeader.Builder(JWSAlgorithm.RS256)
+                        .keyID(firma.getKeyID())
+                        .build(),
+                reclamos.build());
         jwt.sign(new RSASSASigner(firma));
         return jwt.serialize();
     }

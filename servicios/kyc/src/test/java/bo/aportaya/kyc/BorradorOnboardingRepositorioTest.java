@@ -108,7 +108,8 @@ class BorradorOnboardingRepositorioTest {
         UUID usuario = UUID.randomUUID();
         ExpedientesDePrueba.expediente(usuario, "EN_REVISION", true);
         dsl.execute(
-                "UPDATE kyc.documento_identidad SET fecha_expiracion = DATE '2031-01-31' WHERE usuario_id = ?", usuario);
+                "UPDATE kyc.documento_identidad SET fecha_expiracion = DATE '2031-01-31' WHERE usuario_id = ?",
+                usuario);
 
         var lo = tx.execute(s -> borradores.consultar("sin-borrador@example.com", usuario, "traza"));
 

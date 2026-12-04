@@ -142,7 +142,9 @@ public class RegistroRepositorio {
     /** Tipo, lugar y vencimiento del documento de la persona; el numero no sale. */
     public Optional<ResumenDeDocumento> resumenDelDocumento(DSLContext dsl, UUID usuarioId) {
         return dsl.select(
-                        DOCUMENTO_IDENTIDAD.TIPO, DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION, DOCUMENTO_IDENTIDAD.FECHA_EXPIRACION)
+                        DOCUMENTO_IDENTIDAD.TIPO,
+                        DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION,
+                        DOCUMENTO_IDENTIDAD.FECHA_EXPIRACION)
                 .from(DOCUMENTO_IDENTIDAD)
                 .where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuarioId))
                 .limit(1)

@@ -36,8 +36,7 @@ final class TitularesEnMemoria implements TitularesDeIdentidad, CorreoConfirmado
 
     UUID conocido(UUID usuarioId, String nombres, String apellidos) {
         titulares.put(
-                usuarioId,
-                new Titular(usuarioId, nombres, apellidos, "+5917000" + (1000 + titulares.size()), null));
+                usuarioId, new Titular(usuarioId, nombres, apellidos, "+5917000" + (1000 + titulares.size()), null));
         return usuarioId;
     }
 

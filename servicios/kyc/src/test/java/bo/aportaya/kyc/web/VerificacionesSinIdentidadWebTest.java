@@ -46,8 +46,8 @@ class VerificacionesSinIdentidadWebTest {
     void colaSinIdentidad() throws Exception {
         when(revision.cola(any(), any())).thenThrow(SIN_IDENTIDAD);
 
-        String cuerpo = mvc.perform(get("/identidad/verificaciones")
-                        .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
+        String cuerpo = mvc.perform(
+                        get("/identidad/verificaciones").with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU01-13"))
                 .andReturn()

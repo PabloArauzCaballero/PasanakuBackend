@@ -10,7 +10,6 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import java.util.UUID;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
@@ -20,7 +19,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  * que se mudaron. Las pruebas obtienen cada doble con {@code @Autowired}. El token de alta es un JWT que firma
  * identidad; aca se dobla su validador y la criptografia de verdad (firma, vencimiento, emisor, audiencia, sujeto y
  * proposito) la prueba {@link TokenDeAltaFirmadoTest}. El doble valida SOLO el par (token, usuario) que la prueba
- * declara con {@link #tokenDeAltaDe}; cualquier otro par es invalido, como en el validador real.
+ * declara con {@link TokensDeAltaDePrueba#tokenDeAltaDe}; cualquier otro par es invalido, como en el validador real.
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
@@ -34,18 +33,4 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             GuardarBorradorOnboarding.class,
             TokenDeAltaFirmado.class
         })
-@interface ConDoblesDeUsuariosApi {
-
-    /** El token de alta sintetico que la prueba le da a una persona. */
-    static String tokenDeAltaDe(UUID usuario) {
-        return "token-de-alta-sintetico-de-" + usuario;
-    }
-
-    /** Declara valido el token de alta de cada una de esas personas, y solo para ella. */
-    static void aceptarTokensDe(TokenDeAltaFirmado doble, UUID... usuarios) {
-        for (UUID usuario : usuarios) {
-            org.mockito.Mockito.when(doble.valido(tokenDeAltaDe(usuario), usuario))
-                    .thenReturn(true);
-        }
-    }
-}
+@interface ConDoblesDeUsuariosApi {}

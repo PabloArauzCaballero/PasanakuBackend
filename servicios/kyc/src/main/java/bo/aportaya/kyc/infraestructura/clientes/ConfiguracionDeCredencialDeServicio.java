@@ -25,6 +25,7 @@ class ConfiguracionDeCredencialDeServicio {
             @Value("${aportaya.kyc.identidad.cuenta-servicio.telefono:}") String telefono,
             @Value("${aportaya.kyc.identidad.cuenta-servicio.clave:}") String clave,
             @Value("${aportaya.kyc.identidad.cuenta-servicio.factor-totp-semilla:}") String semilla) {
-        return CredencialDeServicioConfigurada.de("kyc", "KYC", identidad, timeout, tokenEmitido, telefono, clave, semilla);
+        return CredencialDeServicioConfigurada.de(
+                "kyc", "KYC", identidad, timeout, tokenEmitido, telefono, clave, semilla);
     }
 }

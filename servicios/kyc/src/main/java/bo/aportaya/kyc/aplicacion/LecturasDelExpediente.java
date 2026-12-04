@@ -48,8 +48,6 @@ public class LecturasDelExpediente {
      */
     @Transactional(readOnly = true)
     public Optional<String> hashDelDocumento(UUID usuarioId, ContextoSesion ctx) {
-        return datos.conContexto(
-                ctx,
-                dsl -> Datos.comoSistema(dsl, () -> registros.hashDelDocumento(dsl, usuarioId)));
+        return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> registros.hashDelDocumento(dsl, usuarioId)));
     }
 }

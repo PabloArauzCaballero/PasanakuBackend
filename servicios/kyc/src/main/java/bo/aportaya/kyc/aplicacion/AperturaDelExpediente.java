@@ -46,7 +46,8 @@ public class AperturaDelExpediente {
             String numeroCifrado,
             OffsetDateTime ahora,
             Traza traza) {
-        if (registros.documentoYaRegistradoPorOtro(dsl, documento.hashNumero(), documento.lugarExpedicion(), usuarioId)) {
+        if (registros.documentoYaRegistradoPorOtro(
+                dsl, documento.hashNumero(), documento.lugarExpedicion(), usuarioId)) {
             throw documentoDeOtro();
         }
         UUID documentoId = registros

@@ -1,8 +1,8 @@
 package bo.aportaya.kyc;
 
 import static bo.aportaya.kyc.ExpedientesDePrueba.avisos;
-import static bo.aportaya.kyc.ExpedientesDePrueba.contexto;
 import static bo.aportaya.kyc.ExpedientesDePrueba.conVencimiento;
+import static bo.aportaya.kyc.ExpedientesDePrueba.contexto;
 import static bo.aportaya.kyc.ExpedientesDePrueba.expediente;
 import static bo.aportaya.kyc.ExpedientesDePrueba.expedienteCompleto;
 import static bo.aportaya.kyc.ExpedientesDePrueba.usuario;

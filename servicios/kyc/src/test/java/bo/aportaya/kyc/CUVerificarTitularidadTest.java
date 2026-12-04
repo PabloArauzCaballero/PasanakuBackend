@@ -72,7 +72,10 @@ class CUVerificarTitularidadTest {
 
     /** Quien pregunta es un servicio, no el titular ni backoffice: la politica de fila NO le abre la fila. */
     private boolean comoServicio(UUID usuario, String nombre, String documento) {
-        var ctx = ContextoSesion.de(UUID.randomUUID(), "SERVICIO_ENTREGAS", new Traza(UUID.randomUUID().toString()));
+        var ctx = ContextoSesion.de(
+                UUID.randomUUID(),
+                "SERVICIO_ENTREGAS",
+                new Traza(UUID.randomUUID().toString()));
         // En produccion la lectura del hash es su propia transaccion; aca la abre la prueba para fijar el rol REAL
         // del servicio antes de leer (el doble de identidad no toca la base).
         return Boolean.TRUE.equals(transaccion.execute(t -> {
@@ -131,6 +134,7 @@ class CUVerificarTitularidadTest {
 
         assertThatThrownBy(() -> comoServicio(titular, "Ana Quispe", "7654325"))
                 .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
     }
 }
