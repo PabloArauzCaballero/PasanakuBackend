@@ -415,3 +415,28 @@ recarga en verde. `p3-regresion-merge-dev.txt`.
 2. Bajas (pueden quedar como deuda declarada): confirmar con Pablo y la orquestadora si
    `AP-CU04-08` cierra la sesión (R-B-15), reintentar los borrados fallidos (R-B-16) y confirmar
    BR-22 (R-B-17).
+
+---
+
+# Pasada 4 — cabeza `ce8de62fe`
+
+> **VEREDICTO PASADA 4: PASS — 0 Bloqueantes · 0 Altas · 0 Medias.** Quedan las Bajas declaradas
+> (R-B-17: jobs de iOS).
+
+- Fecha: 2026-12-04. Revisado `60e2d7165..ce8de62fe` (1 commit: `refrescador.dart` y
+  `fotos_de_identidad.dart`, más pruebas). Probado sobre el árbol mergeado localmente con `origin/dev`,
+  sin conflictos.
+
+| ID | Estado | Evidencia (`evidencia-rev/p4-dirigidos-y-regresion.txt`) |
+|---|---|---|
+| R-B-14 | Cerrado | `fotosDeIdentidadProvider` escucha la `Sesion` y borra al pasar de activa a sin sesión. Con la prueba temporal (sin volver a leer el alta después del cierre): `cierre voluntario`, `caducada` y `cerrada` → `existe=false registro=null`. El provider lo crea `app.dart` al arrancar y no es autoDispose, así que siempre está escuchando. |
+| R-B-15 | Cerrado | `esRechazoDelRefresco` cierra solo con 401 o 403. `refresco 422 AP-CU04-08 -> activa=true`. |
+| R-B-16 | Cerrado | Una ruta cuyo borrado falla queda anotada y se reintenta: `intentos=2`, registro presente después del primer intento fallido y `null` después del segundo. `_borrarYConfirmar` verifica en disco que el archivo ya no exista. |
+| R-B-17 | Baja abierta | CI de `ce8de62fe`: 16 en verde (Frontend, App — goldens (Linux), gitleaks, cinco corredores). «App — navegación en simulador iOS» y «Release iOS» seguían **sin conclusión** al revisar. Mergear con la navegación iOS en verde y BR-22 confirmado. |
+
+**Regresión** (`test/identidad test/unidad test/navegacion test/widget`, con `dev` mergeado):
+`+973 -14`. Los 14 rojos son exactamente los goldens de Linux comparados en la Mac de las pasadas
+anteriores. Sesión real, candado, MFA, tope de 8 h, `cliente_refresco`, `refresco_sin_respuesta`,
+`verificacion_retomada`, `verificar_identidad_desmontaje` y `fotos_de_identidad`: en verde.
+
+**No cubierto:** nada en teléfono ni en simulador, ni contra TEST.
