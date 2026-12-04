@@ -33,9 +33,9 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Reproducción pública contra TEST (rutas y gateway) | la ruta existe (401, no 404) | `bash sondear.sh …` → `evidencia/h1-repro-publico.txt` | TODO |
+| H1.S1.M1 | Reproducción pública contra TEST (rutas y gateway) | la ruta existe (401, no 404) | `bash sondear.sh …` → `evidencia/h1-repro-publico.txt` | HECHO |
 | H1.S1.M2 | Test de widget en rojo: volver a «Recargar» muestra la orden vieja | el test falla en `origin/dev` | `flutter test test/widget/pantalla_recargar_test.dart` rojo → `evidencia/h1-rojo-widget.txt` | TODO |
-| H1.S1.M3 | Test de integración en rojo: sin tipo de cambio la acreditación del pago de prueba falla (R-UIF-04) | el test reproduce el error de la base | `./gradlew :servicios:nucleo-financiero:test --tests '*CU10QrDinamico*'` → `evidencia/h1-rojo-uif.txt` | TODO |
+| H1.S1.M3 | Test de integración en rojo: sin tipo de cambio la acreditación del pago de prueba falla (R-UIF-04) | el test reproduce el error de la base | DESVÍO (Docker caído, sin Testcontainers): `psql -f evidencia/h1-repro-uif.sql` contra PostgreSQL 16 real armado como TEST, más su control → `evidencia/h1-rojo-uif.txt` | HECHO |
 
 ### H1.S2 — Corrección
 **CA:** el test de cada causa pasa. **DoD:** salidas en `evidencia/`. **Estado:** TODO
