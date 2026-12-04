@@ -57,11 +57,11 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Descubrimiento del contrato de cuenta destino | rutas y líneas documentadas | `evidencia/h2-descubrimiento.md` | TODO |
-| H2.S1.M2 | Contrato OpenAPI `entregas` 2.13.0 (aditivo): `GET /cuentas-bancarias/mia` y `POST /cuentas-bancarias/{cuentaId}/verificacion-de-prueba` | el contrato valida y solo agrega | `./gradlew :servicios:entregas:compileJava` + diff sin cambios incompatibles | TODO |
-| H2.S1.M3 | Lectura «mi cuenta de cobro» enmascarada, con rastro de acceso | nunca devuelve el número completo | `./gradlew :servicios:entregas:test --tests '*MiCuenta*'` | TODO |
-| H2.S1.M4 | Verificador de PRUEBA (`local`/`test` + `aportaya.cuentas.verificacion.modo=prueba`) y guardia en `production` | en TEST valida y fija el enfriamiento; en producción no existe y el arranque falla con la propiedad | `./gradlew :servicios:entregas:test --tests '*VerificacionDePrueba*'` | TODO |
-| H2.S1.M5 | Matriz negativa: sin token, otra persona, cuenta inexistente, número rechazado por el doble | 401 / 422 / 404 / RECHAZADA | test web de `entregas` en verde | TODO |
+| H2.S1.M1 | Descubrimiento del contrato de cuenta destino | rutas y líneas documentadas | `evidencia/h2-descubrimiento.md` | HECHO |
+| H2.S1.M2 | Contrato OpenAPI `entregas` 2.13.0 (aditivo): `GET /cuentas-bancarias/mia` y `POST /cuentas-bancarias/{cuentaId}/verificacion-de-prueba` | el contrato valida y solo agrega | `./gradlew :servicios:entregas:compileJava` + diff sin cambios incompatibles (solo agrega) | HECHO |
+| H2.S1.M3 | Lectura «mi cuenta de cobro» enmascarada, con rastro de acceso | nunca devuelve el número completo | `CuentaDeCobroWebTest` (webTest, HECHO) + `CU18VerificacionDePruebaTest.lecturaEnmascaradaConRastro` (integrationTest: escrito, NO corrido, Docker caído) | A MEDIAS |
+| H2.S1.M4 | Verificador de PRUEBA (`local`/`test` + `aportaya.cuentas.verificacion.modo=prueba`) y guardia en `production` | en TEST valida y fija el enfriamiento; en producción no existe y el arranque falla con la propiedad | `GuardiaDeVerificacionDePruebaTest` (test, verde) + `CU18VerificacionDePruebaTest` (integrationTest: escrito, NO corrido, Docker caído) | A MEDIAS |
+| H2.S1.M5 | Matriz negativa: sin token, otra persona, cuenta inexistente, número rechazado por el doble | 401 / 422 / 404 / RECHAZADA | `./gradlew :servicios:entregas:webTest` → `evidencia/h2-entregas-tests.txt` | HECHO |
 
 ### H2.S2 — App
 **CA:** el perfil muestra la cuenta enmascarada y permite alta, validación y cambio con enfriamiento; el cobro no la pide de nuevo. **DoD:** tests de widget + golden (Linux). **Estado:** TODO
