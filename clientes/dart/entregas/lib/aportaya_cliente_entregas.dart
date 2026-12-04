@@ -37,6 +37,8 @@ export 'package:aportaya_cliente_entregas/src/model/linea_de_deduccion.dart';
 export 'package:aportaya_cliente_entregas/src/model/mi_cobro.dart';
 export 'package:aportaya_cliente_entregas/src/model/mi_cobro_cuenta_destino.dart';
 export 'package:aportaya_cliente_entregas/src/model/mi_cobro_entrega.dart';
+export 'package:aportaya_cliente_entregas/src/model/mi_cuenta_de_cobro.dart';
+export 'package:aportaya_cliente_entregas/src/model/mi_cuenta_de_cobro_cuenta.dart';
 export 'package:aportaya_cliente_entregas/src/model/mi_puja.dart';
 export 'package:aportaya_cliente_entregas/src/model/oferta_para_pago.dart';
 export 'package:aportaya_cliente_entregas/src/model/orden_viva_de_entrega.dart';
@@ -57,6 +59,7 @@ export 'package:aportaya_cliente_entregas/src/model/salida_orden_desembolso.dart
 export 'package:aportaya_cliente_entregas/src/model/salida_puja.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_registro_cuenta.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_verificacion_cuenta.dart';
+export 'package:aportaya_cliente_entregas/src/model/salida_verificacion_de_prueba.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_verificacion_operador.dart';
 export 'package:aportaya_cliente_entregas/src/model/verificar_cuenta_destino_request.dart';
 export 'package:aportaya_cliente_entregas/src/model/vista_de_entrega.dart';

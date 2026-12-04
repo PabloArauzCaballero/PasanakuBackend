@@ -53,6 +53,13 @@ class VerificacionPorOperadorWebTest {
     @MockitoBean
     private TitularDeLaBilletera titular;
 
+    /** CORR-A H2: el controlador los inyecta; aca no se ejercitan (ver {@code CuentaDeCobroWebTest}). */
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro consultarMiCuentaDeCobro;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba verificacionDeCuentaDePrueba;
+
     private ResultActions decidir(String cuerpo, String clave, String rol, String... permisos) throws Exception {
         var pedido = post("/cuentas-bancarias/" + CUENTA + "/verificacion-operador")
                 .with(Sesiones.como(rol, permisos))

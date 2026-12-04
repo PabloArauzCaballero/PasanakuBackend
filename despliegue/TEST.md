@@ -84,7 +84,7 @@ repositorio — el «gestor de secretos» que el propio esquema describe.
 Hay un operador de plataforma; sus credenciales están en
 `/opt/aportaya/credenciales-admin-test.txt` del VPS, nunca en el repositorio.
 
-**Desde F1.S3.M2 (PR #412) no hay código fijo en ningún perfil**: el `000000` del perfil `local`
+**Desde F1.S3.M2 (PR #412) no hay código fijo de segundo factor en ningún perfil** (el del correo del alta, ver abajo, es otra cosa): el `000000` del perfil `local`
 ya no existe. El operador entra con su contraseña y un **TOTP real** de una app autenticadora.
 TEST sigue con `PERFIL_SPRING=local` (lo exige `nucleo-financiero`, ver «Secretos…»), pero ese
 perfil ya no trae segundo factor de desarrollo.
@@ -108,6 +108,27 @@ El código público del operador está en el mismo archivo de credenciales del V
 
 `--estado` solo cuenta quién tiene TOTP. Si el operador pierde su app, el camino de recuperación
 todavía no está decidido (DECISION_REQUIRED D1 del REPORTE de F1).
+
+## Código de correo fijo en TEST (decisión P2 de Pablo, 2026-12-04)
+
+Para probar el alta con **cualquier** correo (sin tener que abrir la casilla), identidad puede usar un
+código de verificación de correo fijo. **Solo en TEST:**
+
+- Lo leen únicamente los perfiles `local` y `test` (`ConfiguracionDeCodigoDeCorreo.java`). TEST corre con
+  `PERFIL_SPRING=local`. Con `production` (o `staging`) la variable **no tiene efecto**: el código sigue
+  saliendo de `SecureRandom` (`CodigoDeCorreoPorPerfilTest`).
+- El valor no está en el repositorio: se carga en Coolify como variable del entorno
+  **`CODIGO_CORREO_FIJO`** (seis dígitos; ya está declarada en `docker-compose.coolify.yml` con
+  `${CODIGO_CORREO_FIJO:-}`). Vacía o ausente = código aleatorio, como siempre.
+- Un valor que no sea de seis dígitos impide arrancar identidad, sin mostrar el valor en el error.
+- El valor no se loguea ni se devuelve en ninguna respuesta. El correo con el código se sigue enviando
+  igual que con el aleatorio (si el proveedor de correo está activo).
+- Las reglas del código no cambian: vence, tiene tope de intentos y de reenvíos por hora/día, y solo
+  confirma el correo para el que se pidió.
+
+Cómo activarlo: en Coolify, recurso del stack de TEST → variables → `CODIGO_CORREO_FIJO=<seis dígitos>`
+→ redesplegar **solo** identidad. Cómo apagarlo: borrar la variable (o dejarla vacía) y redesplegar.
+El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni en un PR.
 
 ## Cuentas sintéticas de prueba en TEST (2026-10-11)
 
@@ -253,6 +274,24 @@ Los tres de código viajan en el despliegue; falta una acción en el VPS **que n
 - **Admisión humana:** producción debe fijar `ADMISION_HUMANA_OBLIGATORIA=true` (es además el valor por omisión de la aplicación;
   el compose de TEST la deja en `false` para conservar «aceptar por enlace»).
 - **Sustitución automática del administrador:** `SUSTITUCION_AUTOMATICA_ADMIN=false` (manual) por omisión.
+
+## Tipo de cambio sintético para que «Simular pago» acredite (CORR-A, 2026-12-04)
+
+**Por qué.** Toda transacción de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo)
+dispara al confirmar `tg_movimiento_umbrales_uif`, que convierte a dólares con `fn_fx_a_usd` y **rechaza el COMMIT** si
+no hay tipo de cambio BOB→USD (R-UIF-04). La base de TEST no trae ninguno: el único del repo vive en `seeders/dev/01`.
+Reproducido contra PostgreSQL real en `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/h1-rojo-uif.txt`.
+
+**Qué se hace.** `despliegue/ensayos/tipo_cambio_test.sh` aplica `seeders/dev/20-tipo-cambio-test.json`: **una** fila
+BOB→USD con fecha 2026-01-01, el mismo valor sintético de las semillas de dev (`MANUAL`, **no es del BCB**). Cubre toda
+operación posterior (`fn_fx_a_usd` toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
+perfil `local` y la base sin marca de producción. **Nunca en producción**, que necesita la carga real con procedencia.
+
+```bash
+ssh root@161.97.85.216 'bash -s -- --estado'  < despliegue/ensayos/tipo_cambio_test.sh   # solo lee
+ssh root@161.97.85.216 'bash -s'              < despliegue/ensayos/tipo_cambio_test.sh   # aplica (idempotente)
+ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/tipo_cambio_test.sh   # borra solo esa fila
+```
 
 ## El corpus de identidad
 
