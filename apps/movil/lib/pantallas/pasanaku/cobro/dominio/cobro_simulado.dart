@@ -96,6 +96,36 @@ class CobroSimulado implements PuertoDelCobro {
   }
 
   @override
+  Future<CuentaDestino?> miCuenta() async {
+    _fallarSiInvalido();
+    if (_ultimaCuenta != null) return _ultimaCuenta;
+    // Sin una cuenta registrada en esta sesión del doble, la del escenario (la misma que
+    // devuelve la lectura del cobro). Los escenarios que fallan la lectura fallan acá igual.
+    return (await miCobro('doble')).cuenta;
+  }
+
+  /// La validación simulada del doble, con la misma regla que el doble del servidor
+  /// (`VerificadorDeCuentaLocal`): termina en 0000 → RECHAZADA; si no, VERIFICADA con la
+  /// espera de seguridad de 24 h (`aportaya.cuentas.enfriamiento`).
+  @override
+  Future<CuentaDestino?> validarDePrueba(String cuentaId) async {
+    _fallarSiInvalido();
+    final previa = _ultimaCuenta;
+    if (previa == null || previa.cuentaId != cuentaId) {
+      _rechazo('AP-CU18-04', 422);
+    }
+    if (previa.estado != EstadoDeCuenta.pendiente) return previa;
+    final rechazada = previa.numeroEnmascarado.endsWith('0000');
+    return _ultimaCuenta = CuentaDestino(
+      cuentaId: previa.cuentaId,
+      numeroEnmascarado: previa.numeroEnmascarado,
+      estado: rechazada ? EstadoDeCuenta.rechazada : EstadoDeCuenta.verificada,
+      entidadFinanciera: previa.entidadFinanciera,
+      disponibleDesde: rechazada ? null : _ahora.add(const Duration(hours: 24)),
+    );
+  }
+
+  @override
   Future<DisponibilidadDeCuenta> disponibilidad(String cuentaId) async {
     _fallarSiInvalido();
     final hasta = _ultimaCuenta?.disponibleDesde;

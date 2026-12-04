@@ -99,7 +99,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 2.12.0
+  version: 2.13.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -242,6 +242,15 @@ info:
     dueño (`GET /aportes/periodos/{id}/recaudo`, regla 98.4.2): con faltante mayor que el pendiente del fondeo responde
     422 AP-CU28-23 (detalle `faltante`, `moneda`); sin respuesta de aportes, 422 AP-CU28-24. El reintento con la misma
     clave devuelve la orden existente sin volver a preguntar.
+    (17) 2.13.0 · CORR-A H2 (2026-12-04, D3 de Pablo: «una cuenta de cobro, cambio con espera»). COMPATIBLE (solo se
+    agregan dos operaciones; ningun campo existente cambia). `consultarMiCuentaDeCobro` (`GET /cuentas-bancarias/mia`):
+    la cuenta de cobro de QUIEN CONSULTA (la principal, o la ultima verificada), solo enmascarada, para el perfil; deja
+    su rastro de lectura. `verificarCuentaDePrueba` (`POST /cuentas-bancarias/{cuentaId}/verificacion-de-prueba`): la
+    validacion SIMULADA de una cuenta propia PENDIENTE, que existe SOLO en ambientes de prueba (perfil local/test con
+    `aportaya.cuentas.verificacion.modo=prueba`); en cualquier otro responde 404 como una ruta inexistente y en
+    `production` con esa propiedad el proceso no arranca. Nunca escribe en `verificacion_cuenta_destino` (esa fila es
+    la decision de un operador, P-25): VERIFICADA guarda el fin del enfriamiento (regla 91.3.3) y la cuenta pasa a
+    ser la principal; un numero terminado en la terminacion rechazada configurada queda RECHAZADA.
 
 servers:
   - url: /api/v1
@@ -276,6 +285,74 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRegistroCuenta' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /cuentas-bancarias/mia:
+    get:
+      operationId: consultarMiCuentaDeCobro     # CU-18, vista del perfil (2.13.0, CORR-A H2)
+      summary: Mi cuenta de cobro, enmascarada
+      description: >-
+        La cuenta donde cobra QUIEN CONSULTA (sale del token, nunca de un parametro): la principal, o si no hay, la ultima
+        verificada o registrada. Respuesta minima (90.1.8): numero solo enmascarado, sin titular ni documento.
+        «Todavia no registre una» es 200 con `cuenta` nula, no 404. La lectura queda en `comun.registro_acceso_datos`
+        (90.2.7). Exige BILLETERA_OPERAR.
+      responses:
+        '200':
+          description: La cuenta de cobro (puede no haber ninguna todavia)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiCuentaDeCobro' }
+        '403':
+          description: Sin BILLETERA_OPERAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /cuentas-bancarias/{cuentaId}/verificacion-de-prueba:
+    post:
+      operationId: verificarCuentaDePrueba      # CU-18 · solo ambientes de prueba (2.13.0, CORR-A H2)
+      summary: Valida de forma SIMULADA una cuenta propia pendiente (solo TEST)
+      description: >-
+        Existe SOLO donde la verificacion de cuentas es el doble de prueba (perfil local/test con
+        `aportaya.cuentas.verificacion.modo=prueba`). En cualquier otro ambiente responde 404, igual que una ruta
+        inexistente, y en `production` con esa propiedad el proceso no arranca. La ruta misma dice que no es una
+        operacion de produccion. Solo el titular y solo una cuenta PENDIENTE: VERIFICADA guarda el fin del enfriamiento
+        (`disponibleDesde`, regla 91.3.3) y la deja como principal (el cambio de cuenta espera); un numero terminado en
+        la terminacion rechazada del doble queda RECHAZADA. Repetirlo devuelve el estado guardado (`esNueva` false).
+        No escribe la decision de un operador (P-25) ni consume evidencia step-up.
+      parameters:
+        - name: cuentaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El resultado de la validacion simulada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaVerificacionDePrueba' }
+        '404':
+          description: El ambiente no tiene verificador de prueba
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU18-01 la cuenta no es de quien la valida · AP-CU18-04 la cuenta no existe
+        '403':
+          description: Sin BILLETERA_OPERAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /cuentas-bancarias/{cuentaId}/verificacion:
     post:
@@ -1454,6 +1531,31 @@ components:
         titularNombre:    { type: string, maxLength: 120 }
         titularDocumento: { type: string, maxLength: 30 }
         moneda:           { type: string, enum: [BOB, USD] }
+    MiCuentaDeCobro:
+      type: object
+      additionalProperties: false
+      properties:
+        cuenta:
+          description: ausente o nula mientras la persona no registro ninguna
+          type: [object, 'null']
+          additionalProperties: false
+          required: [cuentaId, numeroEnmascarado, estado]
+          properties:
+            cuentaId:          { type: string, format: uuid }
+            numeroEnmascarado: { type: string, maxLength: 30, description: lo unico que se muestra del numero }
+            entidadFinanciera: { type: [string, 'null'], maxLength: 60 }
+            estado:            { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION] }
+            disponibleDesde:   { type: [string, 'null'], format: date-time }
+    SalidaVerificacionDePrueba:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, numeroEnmascarado, estado, esNueva]
+      properties:
+        cuentaId:          { type: string, format: uuid }
+        numeroEnmascarado: { type: string, maxLength: 30 }
+        estado:            { type: string, enum: [PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION] }
+        disponibleDesde:   { type: [string, 'null'], format: date-time }
+        esNueva:           { type: boolean, description: false si ya estaba decidida y se devuelve lo guardado }
     SalidaRegistroCuenta:
       type: object
       additionalProperties: false

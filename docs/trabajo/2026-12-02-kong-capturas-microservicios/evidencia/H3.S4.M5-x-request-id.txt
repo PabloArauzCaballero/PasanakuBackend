@@ -1,0 +1,45 @@
+# X-Request-Id en Kong (decision (b) del orquestador, EJEC-B6, 2026-12-03)
+# Kong 3.9.1 real (kong:3.9.1) con despliegue/kong/kong.desplegado.yml GENERADO; upstream cumplimiento = DOBLE declarado (eco Python, regla 65)
+# que devuelve en el cuerpo y registra el X-Request-Id que recibio. Ruta @Publico GET /api/v1/cumplimiento/contratos/vigentes.
+$ bash xrid.sh   (script en el scratchpad de la sesion; cada linea: estado | X-Request-Id de la respuesta | lo que recibio el upstream)
+[correcto  UUID] HTTP/1.1 200 OK | respuesta X-Request-Id=0b1c2d3e-0000-4000-8000-00000000beef | upstream={"upstream_x_request_id": ["0b1c2d3e-0000-4000-8000-00000000beef"]}
+[correcto  UUID MAYUS] HTTP/1.1 200 OK | respuesta X-Request-Id=0B1C2D3E-0000-4000-8000-00000000BEEF | upstream={"upstream_x_request_id": ["0B1C2D3E-0000-4000-8000-00000000BEEF"]}
+[correcto  32 hex] HTTP/1.1 200 OK | respuesta X-Request-Id=0b1c2d3e00004000800000000000beef | upstream={"upstream_x_request_id": ["0b1c2d3e00004000800000000000beef"]}
+[limite    sin cabecera] HTTP/1.1 200 OK | respuesta X-Request-Id=7622040d-cd46-4907-bc76-d1cbfd519e73 | upstream={"upstream_x_request_id": ["7622040d-cd46-4907-bc76-d1cbfd519e73"]}
+[limite    vacia] HTTP/1.1 200 OK | respuesta X-Request-Id=b00da1e3-353d-4ccf-b948-fcfda63fb35c | upstream={"upstream_x_request_id": ["b00da1e3-353d-4ccf-b948-fcfda63fb35c"]}
+[limite    33 hex] HTTP/1.1 200 OK | respuesta X-Request-Id=03124ed5-76ba-4730-85db-96af28a9b534 | upstream={"upstream_x_request_id": ["03124ed5-76ba-4730-85db-96af28a9b534"]}
+[limite    UUID con g] HTTP/1.1 200 OK | respuesta X-Request-Id=404b62b2-05a4-416f-a41c-897691b7e43e | upstream={"upstream_x_request_id": ["404b62b2-05a4-416f-a41c-897691b7e43e"]}
+[limite    repetida] HTTP/1.1 200 OK | respuesta X-Request-Id=07187d76-0926-45b9-9ab7-6848a2f843ab | upstream={"upstream_x_request_id": ["07187d76-0926-45b9-9ab7-6848a2f843ab"]}
+[invalido  arbitrario] HTTP/1.1 200 OK | respuesta X-Request-Id=45364397-effa-4f73-a694-87afcc82a5f9 | upstream={"upstream_x_request_id": ["45364397-effa-4f73-a694-87afcc82a5f9"]}
+[invalido  inyeccion] HTTP/1.1 200 OK | respuesta X-Request-Id=7ef7d4bf-0df8-406e-8cb1-29fbc489381a | upstream={"upstream_x_request_id": ["7ef7d4bf-0df8-406e-8cb1-29fbc489381a"]}
+[invalido  sql] HTTP/1.1 200 OK | respuesta X-Request-Id=e36c65dc-c702-49ac-9e9b-652dee8e7869 | upstream={"upstream_x_request_id": ["e36c65dc-c702-49ac-9e9b-652dee8e7869"]}
+[invalido  largo 5000] HTTP/1.1 200 OK | respuesta X-Request-Id=841cbccc-8d6f-4e65-8ea2-ce42a75e86c4 | upstream={"upstream_x_request_id": ["841cbccc-8d6f-4e65-8ea2-ce42a75e86c4"]}
+
+$ docker logs cumplimiento   (doble: lo que llego al upstream)
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['0b1c2d3e-0000-4000-8000-00000000beef']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['0B1C2D3E-0000-4000-8000-00000000BEEF']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['0b1c2d3e00004000800000000000beef']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['bb783d19-3ba2-4d04-a05e-b933211a31f1']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['fd057212-717f-4fa5-af25-7c4d8c6fed19']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['dfb063a0-aa1b-4749-a16e-7a045fc0c864']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['c27fbe49-e350-4378-8526-40a811bde808']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['1f8dc4b2-e085-45b6-9ec2-2c51b97e8664']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['8a0a910a-5ae0-438a-93d5-4a7cd78b4245']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['0e7eeab6-1d04-466a-b6b4-4ab142b12d65']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['64f76ce0-634b-4083-92d1-c08edded0adf']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['179a19c3-da29-4696-a11e-a253572af864']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['0b1c2d3e-0000-4000-8000-00000000beef']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['0B1C2D3E-0000-4000-8000-00000000BEEF']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['0b1c2d3e00004000800000000000beef']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['7622040d-cd46-4907-bc76-d1cbfd519e73']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['b00da1e3-353d-4ccf-b948-fcfda63fb35c']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['03124ed5-76ba-4730-85db-96af28a9b534']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['404b62b2-05a4-416f-a41c-897691b7e43e']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['07187d76-0926-45b9-9ab7-6848a2f843ab']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['45364397-effa-4f73-a694-87afcc82a5f9']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['7ef7d4bf-0df8-406e-8cb1-29fbc489381a']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['e36c65dc-c702-49ac-9e9b-652dee8e7869']
+UPSTREAM /cumplimiento/contratos/vigentes X-Request-Id= ['841cbccc-8d6f-4e65-8ea2-ce42a75e86c4']
+
+$ docker logs kongxr 2>&1 | grep -ciE "\[error\]|pre-function|sandbox"
+0

@@ -22,7 +22,8 @@ import org.junit.jupiter.api.Test;
  *   <li>CVE-2026-47890 (GHSA-j9f9-w8pj-32f8): SSE con fragmentos de vistas. Exige SSE y renderizado de vistas.
  *   <li>CVE-2026-47884 (GHSA-pc63-qcmh-9cmg): {@code XsltView} con un mapeo {@code /**} que renderiza vistas.
  *   <li>CVE-2026-47892 (GHSA-9qf2-26p9-2q2q): endpoints funcionales de WebFlux desplegados bajo
- *       {@code DispatcherServlet}. El gateway los usa (una sonda) pero corre sobre Netty, sin servlet.
+ *       {@code DispatcherServlet}. Los servicios servlet no los declaran (barrido de abajo). El gateway Spring que
+ *       los usaba se retiro con ADR-060 (Kong, sin modulo Gradle): su barrido {@code gatewaySinServlet} se fue con el.
  * </ul>
  *
  * <p>Se borra junto con la excepcion de {@code .github/osv-scanner.toml} al migrar a Spring Boot 4.
@@ -30,10 +31,20 @@ import org.junit.jupiter.api.Test;
 class SpringSinSuperficieVulnerableBarridoTest {
 
     private static final List<String> MECANISMOS_PROHIBIDOS = List.of(
-            "XsltView", "FragmentsRendering", "SseEmitter", "TEXT_EVENT_STREAM", "text/event-stream", "ViewResolver");
+            "XsltView",
+            "FragmentsRendering",
+            "SseEmitter",
+            "TEXT_EVENT_STREAM",
+            "text/event-stream",
+            "ViewResolver",
+            // GHSA-549f-4rpc-3rw9 (CVE-2026-59281): XSS al renderizar errores de binding escapados a HTML.
+            "EscapedErrors",
+            "setDefaultHtmlEscape",
+            "defaultHtmlEscape");
 
     @Test
-    @DisplayName("barrido: ningun codigo de produccion usa SSE, vistas ni XSLT (superficie de CVE-2026-47890 y -47884)")
+    @DisplayName(
+            "barrido: ningun codigo de produccion usa SSE, vistas, XSLT ni errores escapados a HTML (CVE-2026-47890, -47884 y -59281)")
     void sinSseNiVistas() {
         List<String> usos = new ArrayList<>();
         for (Path fuente : fuentesDeProduccion(raiz())) {
@@ -48,27 +59,6 @@ class SpringSinSuperficieVulnerableBarridoTest {
         assertThat(usos)
                 .as(
                         "usa un mecanismo del que depende una vulnerabilidad de Spring 6.2 sin parche: migrar o revisar la excepcion de OSV")
-                .isEmpty();
-    }
-
-    @Test
-    @DisplayName("barrido: el gateway no corre sobre servlet (CVE-2026-47892 exige DispatcherServlet)")
-    void gatewaySinServlet() {
-        Path gateway = raiz().resolve("plataforma/gateway");
-        List<String> usos = new ArrayList<>();
-        for (Path fuente : fuentesDeProduccion(gateway)) {
-            String texto = leer(fuente);
-            if (texto.contains("jakarta.servlet") || texto.contains("@EnableWebMvc")) {
-                usos.add(raiz().relativize(fuente).toString());
-            }
-        }
-        String build = leer(gateway.resolve("build.gradle.kts"));
-        if (build.contains("starter-web\"") || build.contains("spring.boot.web")) {
-            usos.add("plataforma/gateway/build.gradle.kts declara el starter servlet");
-        }
-
-        assertThat(usos)
-                .as("el gateway dejo de ser solo reactivo: la excepcion de GHSA-9qf2-26p9-2q2q ya no aplica")
                 .isEmpty();
     }
 

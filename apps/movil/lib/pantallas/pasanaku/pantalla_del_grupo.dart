@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
+import '../../navegacion/escritorio/corte.dart';
+import '../escritorio/columnas_del_grupo.dart';
 import 'dominio/detalle_del_grupo.dart';
 import 'aporte/acceso_al_aporte.dart';
 import 'aporte/dominio/proveedores_de_obligaciones.dart';
@@ -56,7 +58,13 @@ class PantallaDelGrupo extends ConsumerWidget {
               padding: const EdgeInsets.all(Espacio.s4),
               children: [
                 // UX-M-01: desde el grupo, pagar la cuota es la acción principal.
-                AccesoAlAporte(participanteId: participanteId ?? ''),
+                // H7: en escritorio, el botón de pagar no cruza las dos columnas.
+                if (esEscritorio(context))
+                  SoloColumnaPrincipal(
+                    hijo: AccesoAlAporte(participanteId: participanteId ?? ''),
+                  )
+                else
+                  AccesoAlAporte(participanteId: participanteId ?? ''),
                 SeccionDelGrupo(grupoId: grupoId),
               ],
             ),

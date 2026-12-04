@@ -180,6 +180,21 @@ jobs:
           python3 -I scripts/catalogo_de_datos.py --escribir
           git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
 
+      # ADR-060: la config de Kong (despliegue/kong/*.yml) y la colección de humo (postman/kong/) se generan de
+      # scripts/modelo.py. Un prefijo nuevo sin regenerar dejaría a Kong sin su route; `kong config parse` valida
+      # el resultado con el mismo Kong que se despliega (DB-less, sin base ni red).
+      - name: 6k · generar_gateway.py — Kong al día con el modelo y parseable
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -I scripts/test_generar_gateway.py
+          python3 scripts/generar_gateway.py --verificar
+          for config in kong.yml kong.test.yml kong.desplegado.yml; do
+            docker run --rm -v "$PWD/despliegue/kong:/k:ro" -e KONG_DATABASE=off kong:3.9.1 kong config parse "/k/$config"
+          done
+          # H3.S2.M6 (ronda 7): la imagen de produccion se construye SIN --build-arg y se verifica por dentro: su
+          # /opt/aportaya/kong.yml tiene que ser kong.desplegado.yml byte a byte (falla cerrado por el artefacto real).
+          despliegue/kong/construir_produccion.sh ci
+
       # `verificar_pruebas_web.py` lee los contratos con PyYAML, que el runner no trae:
       # el paso moria con ModuleNotFoundError antes de verificar nada. El workflow de la
       # boveda ya lo instalaba; este no.
@@ -1085,7 +1100,6 @@ jobs:
           name: sbom-${{ github.sha }}
           path: |
             servicios/*/build/reports/sbom/*-bom.json
-            plataforma/gateway/build/reports/sbom/*-bom.json
           if-no-files-found: error
 
   # 19c · dependencias vulnerables. Job aparte porque el workflow reusable de
