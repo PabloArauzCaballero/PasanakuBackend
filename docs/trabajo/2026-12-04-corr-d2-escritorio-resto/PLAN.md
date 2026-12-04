@@ -59,7 +59,7 @@ Ya tenían escritorio por CORR-D: el shell entero (incluye traspaso, transparenc
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Capturas 1280/1440/768/412 × claro/oscuro de las rutas del inventario, miradas | sin hallazgos bloqueantes | `flutter test test/capturas/escritorio_resto --update-goldens` + `evidencia/revision-visual.md` | HECHO («+104: All tests passed!», 9 miradas) |
-| H3.S1.M2 | Gates: `flutter analyze`, `flutter test` de `apps/movil` y `packages/diseno_flutter`, `yarn lint` | todo en verde | `evidencia/gates.txt` | TODO |
+| H3.S1.M2 | Gates: `flutter analyze`, `flutter test` de `apps/movil` y `packages/diseno_flutter`, `yarn lint` | todo en verde | `evidencia/gates.txt` | HECHO (analyze «No issues found!» ×3; movil +1318/+294/+6; diseño +195/+20/+16; `yarn lint` 10/10; capturas sin referencia clasificadas) |
 | H3.S1.M3 | PR draft a `dev` con avance en el cuerpo | PR abierto, draft | `gh api repos/.../pulls/<n>` → `draft: true` | TODO |
 | H3.S1.M4 | REPORTE.md + comentario final en el PR | reporte con 3 secciones; comentario publicado | `report_gate` sin bloqueo; `gh api .../comments` | TODO |
 
