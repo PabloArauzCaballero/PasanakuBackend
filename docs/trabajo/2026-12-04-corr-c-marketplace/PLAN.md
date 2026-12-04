@@ -62,11 +62,11 @@
 ## H7 — Correcciones de la revisión REV-C, pasada 2 (FAIL a `113c263bd`)
 **CA:** CI del PR sin rojos propios; barra con el QR centrado y ningún destino por debajo de 48 px; la moneda de la base igual a la del contrato; las Bajas corregidas o anotadas.
 **DoD:** los guiones de la bóveda de CI en local; tests dirigidos; `gh pr checks 588`.
-**Estado:** A MEDIAS hasta ver `gh pr checks 588`
+**Estado:** HECHO (CI: 16 pass, 2 skipping, 1 fail preexistente en `dev`)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H7.S1.M1 | R-C-08: CU-138 en la bóveda (13 secciones, gherkin ↔ `CU138CatalogoDeAliadosTest`, cita R-PUB-07), `operationId` con `# CU-138`, cifras (367 tablas, 207 restricciones, 117 casos, 342 entidades), catálogo de datos regenerado | verificadores en verde | `evidencia/rev-r-c-08-boveda.txt` + `gh pr checks 588` | EN CURSO |
+| H7.S1.M1 | R-C-08: CU-138 en la bóveda (13 secciones, gherkin ↔ `CU138CatalogoDeAliadosTest`, cita R-PUB-07), `operationId` con `# CU-138`, cifras (367 tablas, 207 restricciones, 117 casos, 342 entidades), catálogo de datos regenerado | verificadores en verde | `evidencia/rev-r-c-08-boveda.txt` + `evidencia/rev-r-c-08-ci.txt` | HECHO |
 | H7.S1.M2 | R-C-09: barra de 4 destinos (Inicio · Grupos · [QR] · Tienda · Perfil); `BarraPestanas` vuelve a lo de `dev`; guía de área táctil a 320 | QR centrado y todo ≥ 48 px | `evidencia/rev-r-c-09-barra.txt` (41/41), `evidencia/h4-app-tienda-tests.txt` (77/77), `evidencia/rev-r-c-09-regresion-movimientos.txt` (54/54) | HECHO |
 | H7.S1.M3 | R-C-10: `CHECK (moneda = 'BOB')` + esquema `PrecioDelCatalogo` (`enum [BOB]`); test rechaza USD, EUR y minúsculas | la base rechaza | `evidencia/h4-backend-tests.txt` (CU138 5/5) | HECHO |
 | H7.S1.M4 | R-C-11: el nombre del aliado se documenta como razón social del socio verificado (contrato, repositorio, ficha) | dice lo que es | revisión | HECHO |
