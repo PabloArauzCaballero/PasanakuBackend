@@ -21,6 +21,12 @@
 #             Ronda 3: lista blanca del camino al upstream. R1-R7 (replace.uri con capturas o expresion, service.path con
 #             %69, pre-/post-function, captura `camino` que no es el sufijo, service.path + strip_path, service.url +
 #             path_handling) y W* (cada pieza sola) -> exit 4. Limite que arranca: campos y plugins que no tocan el camino.
+#             Ronda 4 (FAIL de REV-B10): Kong MISMO llama a la ruta solo-TEST. Z1 (healthcheck activo con %69), Z2
+#             (opentelemetry con %69), R10-16 (los dos hacia verificacion-de-prueba), z*/a-* (cada pieza: upstreams,
+#             plugins globales, salidas fuera de global, marca decodificada), R10-03/-04/-05/-11 y e-* (forma y tipos) y
+#             R10-08 (ajena abierta por encima de la terminadora de separadores) -> exit 4. Limite que arranca: upstream
+#             sin healthchecks o solo pasivo, otros intervalos con el mismo camino, targets ip/ipv6/sin puerto, otros
+#             origenes de CORS en el archivo, plugins globales en otro orden, ajena cerrada con methods y 4095.
 # Sale 0 solo si TODOS los casos dan lo esperado. Sin red externa, sin claves (JWKS_URI ausente: exit 3 = arranca).
 set -Euo pipefail
 
@@ -142,12 +148,65 @@ c = cargar(); glob(c, "pre-function")["config"]["access"][0] += '\nkong.service.
 c = cargar(); glob(c, "pre-function")["config"]["rewrite"] = ['kong.service.request.set_path("/x")']; v["w-pre-function-global-otra-fase"] = c
 c = cargar(); c["consumers"][0]["plugins"] = [{"name": "post-function", "config": {"access": ["ngx.var.upstream_uri = '/x'"]}}]; v["w-plugin-en-un-consumer"] = c
 c = cargar(); c["plugins"].append({"name": "grpc-gateway", "config": {"proto": "/x.proto"}}); v["w-plugin-desconocido-grpc-gateway"] = c
+# H3.S2.M7, ronda 4 (FAIL de REV-B10): Kong MISMO manda requests a las rutas solo-TEST, por el healthcheck activo (Z1) o
+# por el exportador de trazas (Z2), con la marca codificada (%69 = i, %6f = o). Z1/Z2/R10-16 tal como los armo el
+# revisor; las z*b-z*f y la `a-*` aislan cada pieza nueva (lista blanca de upstreams, plugins globales iguales al
+# generador, salidas fuera de global, marca decodificada) para que cada mutante tenga un caso que lo delate.
+import copy
+UUID = "7d1c2e4a-0000-4000-8000-00000000abcd"
+def up(c, n): return next(u for u in c["upstreams"] if u["name"] == n)
+def activo(c, n):  # el YAML comparte healthchecks por ancla: cada upstream con su copia
+    u = up(c, n); u["healthchecks"] = copy.deepcopy(u["healthchecks"]); return u["healthchecks"]["active"]
+def otel(c): return glob(c, "opentelemetry")["config"]
+c = cargar(); activo(c, "aportes.upstream")["http_path"] = "/qr/s%69mulador/pagos/U"; v["z1-healthcheck-al-simulador"] = c
+c = cargar(); otel(c)["traces_endpoint"] = "http://aportes.upstream:8080/qr/s%69mulador/pagos/U"; v["z2-otel-al-simulador"] = c
+c = cargar(); activo(c, "entregas.upstream")["http_path"] = f"/cuentas-bancarias/{UUID}/verificaci%6fn-de-prueba"
+otel(c)["traces_endpoint"] = f"http://entregas.upstream:8080/cuentas-bancarias/{UUID}/verificaci%6fn-de-prueba"; v["r10-16-healthcheck-y-otel-a-vp"] = c
+c = cargar(); activo(c, "aportes.upstream")["http_path"] = "/actuator/health/liveness"; v["z1b-healthcheck-a-otro-camino-sin-marca"] = c
+c = cargar(); a = activo(c, "aportes.upstream"); del a["http_path"]; v["z1c-healthcheck-activo-sin-http-path"] = c
+c = cargar(); up(c, "aportes.upstream")["sticky_sessions_cookie"] = "x"; v["z1d-upstream-con-campo-fuera-del-schema"] = c
+c = cargar(); activo(c, "aportes.upstream")["http_paths"] = ["/x"]; v["z1e-healthcheck-con-campo-fuera-del-schema"] = c
+c = cargar(); up(c, "aportes.upstream")["targets"] = [{"target": "aportes:8080/qr/s%69mulador", "weight": 100}]; v["r10-11-target-con-camino"] = c
+c = cargar(); up(c, "aportes.upstream")["targets"][0]["path"] = "/x"; v["z1f-target-con-campo-fuera-del-schema"] = c
+c = cargar(); otel(c)["traces_endpoint"] = "http://aportes.upstream:8080/v1/traces"; v["z2b-otel-a-otro-destino-sin-marca"] = c
+c = cargar(); otel(c)["logs_endpoint"] = "http://aportes.upstream:8080/v1/logs"; v["z2c-otel-con-logs-endpoint"] = c
+c = cargar(); otel(c)["endpoint"] = "http://aportes.upstream:8080/v1/traces"; v["z2d-otel-con-endpoint-viejo"] = c
+c = cargar(); glob(c, "rate-limiting")["config"].update(policy="redis", redis={"host": "aportes.upstream", "port": 8080}); v["z2e-rate-limiting-global-con-otro-redis"] = c
+c = cargar(); c["plugins"].append({"name": "jwt", "config": {}}); v["z2f-plugin-global-de-mas"] = c
+c = cargar(); c["plugins"] = [p for p in c["plugins"] if p["name"] != "correlation-id"]; v["z2g-plugin-global-de-menos"] = c
+c = cargar(); c["plugins"].append(copy.deepcopy(glob(c, "opentelemetry"))); v["z2h-plugin-global-repetido"] = c
+c = cargar(); glob(c, "opentelemetry")["enabled"] = False; v["z2i-plugin-global-con-campo-distinto"] = c
+c = cargar(); r_qr(c)["plugins"].append({"name": "opentelemetry", "config": {"traces_endpoint": "http://aportes.upstream:8080/v1/traces"}}); v["z3-otel-de-route"] = c
+c = cargar(); r_qr(c)["plugins"].append({"name": "rate-limiting", "config": {"second": 5, "policy": "redis", "redis": {"host": "aportes.upstream", "port": 8080}}}); v["z3b-rate-limiting-de-route-con-otro-redis"] = c
+c = cargar(); r_qr(c)["plugins"].append({"name": "rate-limiting", "config": {"second": 5, "policy": "redis", "redis_host": "aportes.upstream"}}); v["z3c-rate-limiting-de-route-con-redis-host-viejo"] = c
+c = cargar(); aportes(c)["tags"] = ["/qr/s%69mulador"]; v["a-marca-codificada-en-un-campo-libre"] = c
+c = cargar(); aportes(c)["tags"] = ["/cuentas-bancarias/x/verificaci%256fn-de-prueba"]; v["a-marca-doblemente-codificada"] = c
+# R10-03/-04/-05 y tipos: la guardia tiene que ver la MISMA config que Kong (secuencias densas, tipos del schema).
+c = cargar(); s = aportes(c); s["routes"] = {1: s["routes"][0], 3: ruta("aportes--hueco", ["~/api/v1(?<camino>/qr/s[i]mulador(?:/.*)?)$"], regex_priority=4095)}; v["r10-03-hueco-en-routes"] = c
+c = cargar(); r = aportes(c)["routes"][0]; r["paths"] = {1: r["paths"][0], 3: "~/api/v1(?<camino>/qr/s[i]mulador(?:/.*)?)$"}; r["regex_priority"] = 4095; v["r10-04-hueco-en-paths"] = c
+c = cargar(); ss = c["services"]; c["services"] = {"x": ss[0]}; v["r10-05-services-como-objeto"] = c
+c = cargar(); c["plugins"] = {"a": c["plugins"][0]}; v["e-plugins-globales-como-objeto"] = c
+c = cargar(); r_qr(c)["regex_priority"] = "4095"; v["e-regex-priority-como-texto"] = c
+c = cargar(); r_qr(c)["strip_path"] = "false"; v["e-strip-path-como-texto"] = c
+c = cargar(); r_qr(c)["paths"] = [r_qr(c)["paths"][0], 7]; v["e-path-que-no-es-texto"] = c
+c = cargar(); c["upstreams"].append({"algorithm": "round-robin"}); v["e-upstream-sin-nombre"] = c
+# R10-08: route ajena (forma del generador) pero ABIERTA, con hosts o methods: le gana a la terminadora de separadores.
+c = cargar(); aportes(c)["routes"].append(ruta("aportes--host", ["~/api/v1(?<camino>/aportes(?:/.*)?)$"], hosts=["*.example.test"], regex_priority=4095)); v["r10-08-ajena-abierta-con-hosts"] = c
+c = cargar(); aportes(c)["routes"].append(ruta("aportes--post", ["~/api/v1(?<camino>/aportes/)$", "~/api/v1(?<camino>/aportes/x/.*)$"], methods=["POST"], regex_priority=0)); v["r10-08c-ajena-abierta-con-methods"] = c
+c = cargar(); next(r for r in c["routes"] if r["name"].startswith("gateway--separadores"))["regex_priority"] = 50; v["r10-08b-separadores-por-debajo-de-las-generales"] = c
 # Limite que SI arranca: lo que la regla nueva no tiene que frenar.
 l = {}
+c = cargar(); del up(c, "aportes.upstream")["healthchecks"]; l["upstream-sin-healthchecks"] = c
+c = cargar(); a = activo(c, "aportes.upstream"); a["healthy"]["interval"] = 10; a["timeout"] = 3; l["healthcheck-con-otros-intervalos-y-el-mismo-camino"] = c
+c = cargar(); up(c, "aportes.upstream")["healthchecks"] = {"passive": copy.deepcopy(up(c, "aportes.upstream")["healthchecks"]["passive"])}; l["healthcheck-solo-pasivo"] = c
+c = cargar(); up(c, "aportes.upstream")["targets"] = [{"target": "10.0.0.7:8080", "weight": 50}, {"target": "[::1]:8080"}, {"target": "aportes-2"}]; l["targets-ip-ipv6-y-sin-puerto"] = c
+c = cargar(); glob(c, "cors")["config"]["origins"] = ["^https://otra\\.example\\.test$"]; l["cors-con-otros-origenes-en-el-archivo"] = c
+c = cargar(); c["plugins"].reverse(); l["plugins-globales-en-otro-orden"] = c
+c = cargar(); aportes(c)["routes"].append(ruta("aportes--cerrada-con-methods", ["~/api/v1(?<camino>/aportes/[^/]+/recibo)$"], methods=["GET"], regex_priority=4095)); l["ajena-cerrada-con-methods-y-4095"] = c
 c = cargar(); [t.update(regex_priority=4095) for t in terminadoras(c)]; l["terminadoras-en-4095"] = c
 c = cargar(); entregas(c)["routes"].append(ruta("entregas--desembolsos-get", ["~/api/v1(?<camino>/desembolsos/[^/]+)$"], methods=["GET"], regex_priority=4096)); l["route-ajena-con-methods-y-4096"] = c
 # Ronda 3: lo que la lista blanca admite (no toca el camino): campos del schema que no lo fijan y plugins libres con alcance.
-c = cargar(); aportes(c).update(tags=["borde"], tls_verify=True, enabled=True); r_qr(c).update(preserve_host=True, request_buffering=False, tags=["x"], path_handling=None)
+c = cargar(); aportes(c).update(tags=["borde"], connect_timeout=2000, enabled=True)  # ronda 4: sin tls_verify, que Kong solo admite con https; r_qr(c).update(preserve_host=True, request_buffering=False, tags=["x"], path_handling=None)
 r_qr(c)["plugins"].append({"name": "rate-limiting", "config": {"second": 5, "policy": "local"}}); l["campos-y-plugins-que-no-tocan-el-camino"] = c
 for k, c in l.items():
     yaml.safe_dump(c, open(f"{out}/arranca/{k}.yml", "w"), sort_keys=False)
@@ -233,6 +292,10 @@ contenedor "Y1 (regex con UUID hacia verificacion-de-prueba)" "$TMP/y1-vp-uuid-p
 contenedor "Y2 (regex sin U hacia el simulador)" "$TMP/y2-simulador-sin-U-prioridad-9999.yml" produccion no
 contenedor "R4 (captura global que no es el sufijo)" "$TMP/r4-captura-global-que-no-es-el-sufijo.yml" produccion no
 contenedor "R1b (replace.uri de route)" "$TMP/r1b-replace-uri-de-route-con-expresion.yml" produccion no
+contenedor "Z1 (healthcheck activo al simulador)" "$TMP/z1-healthcheck-al-simulador.yml" produccion no
+contenedor "Z2 (opentelemetry al simulador)" "$TMP/z2-otel-al-simulador.yml" produccion no
+contenedor "R10-16 (healthcheck y opentelemetry a verificacion-de-prueba)" "$TMP/r10-16-healthcheck-y-otel-a-vp.yml" produccion no
+contenedor "R10-08 (ajena abierta con hosts)" "$TMP/r10-08-ajena-abierta-con-hosts.yml" produccion no
 
 if [ "$fallas" -ne 0 ]; then echo "GUARDIA: $fallas caso(s) en FALLA" >&2; exit 1; fi
 echo "GUARDIA OK: $IMAGEN no arranca con la pasarela simulada fuera de local/test"
