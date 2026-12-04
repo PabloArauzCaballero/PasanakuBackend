@@ -32,3 +32,14 @@ No se tocaron: están fuera del lote. Cada uno con su evidencia y el rodeo decla
   punto 1; regla 00 §3).
 - El candado (regla 65) pide que su plan declare la simulación del contrato en tres niveles. Hay que pasárselo al dueño
   de `corr-b-alta`. Las microtareas de EJEC-F6 no están en BLOQUEADO ni en EN CURSO (ver `entregas/F-m5m7.md`).
+
+## P-F8-1 · Semillas de desarrollo con URL `https://demo.local/...` en `kyc.documento_identidad` (EJEC-F8, 2026-12-04)
+
+- **Qué pasa:** en el stack vivo, 6 filas de `kyc.documento_identidad` traen `url_anverso`/`url_reverso` con
+  `https://demo.local/...`; las del alta real del flujo traen clave de objeto `s3://...` (ADR-034: en la columna nunca va
+  una URL). Origen: `sql/61_dev/02-usuarios-y-billeteras.sql` y `sql/61_dev/15-usuarios-dev.sql`, generadas desde
+  `seeders/dev/*.json`. Evidencia: `evidencia/H4.S3.M3-minio-vivo.txt` §3.5.
+- **Por qué importa:** son datos de demostración, no objetos reales, pero enseñan el formato prohibido y cualquier
+  consumidor que «resuelva» esa columna como URL lo haría también con las reales.
+- **Arreglo sugerido (dueño de los seeders):** que el generador de semillas dev emita claves `s3://identidad/<usuario>/...`
+  sintéticas. No se tocó: fuera del lote F.
