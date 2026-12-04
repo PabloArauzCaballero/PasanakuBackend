@@ -1,0 +1,36 @@
+# REV-B8 §6b dev avanzo: archivos de dev que faltan y prueba de merge sin tocar el arbol — 2026-12-04T01:29:53Z
+$ git log --oneline HEAD..origin/dev | head -40
+c18e6901f Merge pull request #586 from PabloArauzCaballero/claude/mvp-alta-retomar
+02eeb9c28 docs(alta-retomar): el avance es la primera linea del reporte
+c819f547b docs(alta-retomar): PR #586 y avance 13/13
+61e33fe2a docs(alta-retomar): reporte con causa raiz, evidencia y prueba para Pablo
+b0e2a0675 feat(movil): capturas del retomar y ajuste de textos tras mirarlas (fase 6)
+42c08fbf1 feat(movil): quien retoma el alta elige la contrasena antes del contrato (H3.S1.M4, H3.S1.M5)
+5117012e9 feat(movil): continuar el registro con solo el correo (H3.S1.M2, H3.S1.M3)
+24c6603ca feat(movil): el rechazo del codigo de correo conserva codigo y campo (H3.S1.M1)
+c9c040a7d fix(movil): la camara del carnet sobrevive a salir de la app y una foto fallida se puede repetir (H2.S1.M3)
+1c20b1d2a fix(movil): la prueba de vida suelta y reabre la camara al ir y volver de segundo plano (H2.S1.M2)
+909aa409a fix(movil): sin sesion el candado no traba el alta al volver de segundo plano (H2.S1.M1)
+907c20de4 test(movil): reproduce que continuar el alta exige mas que el correo (H1.S1.M2)
+9fa6cd4c1 test(movil): reproduce el candado que traba el alta anónima al volver (H1.S1.M1)
+9ec6b212b docs(alta-retomar): plan y baseline del retomar con solo el correo
+38bede60d Merge pull request #581: [lote I] H4.S5.M6 tablas AML a cumplimiento (expand + migrate)
+d517775ad docs(i6): REV-I6 veredicto PASS de H4.S5.M6 (contract A MEDIAS declarado)
+039c1df71 docs(i6): REV-I6 re-ejecución sobre 8e3c75393 (merge de dev): IT y deriva en verde
+7e1276df8 docs(i6): REV-I6 veredicto provisional de H4.S5.M6 (integrationTest en curso)
+8e3c75393 docs(i6): H4.S5.M6.h CI verde en 03e1f9c8b; rojo de grupos CU64 intermitente y ajeno, registrado como riesgo
+d6ffd51e1 merge: origin/dev en claude/kong-i6-aml-cumplimiento (conflicto de contadores de la bóveda)
+03e1f9c8b docs(i6): H4.S5.M6.h CI del HEAD con un rojo ajeno e intermitente en grupos CU64; registrado, no re-corrido
+c9c140beb docs(i6): H4.S5.M6.h CI del PR en verde; contract A MEDIAS a la espera del conteo en TEST
+0ca9df559 docs(i6): H4.S5.M6 no cubierto y riesgos residuales
+3c48e83fc feat(esquema): H4.S5.M6.g contract detras de CONTRAER_H4S5M6 (apagada) — espera el conteo en TEST
+a4797c58a test: H4.S5.M6.f pruebas de cumplimiento, auditoria e identidad CU01 en verde con PostgreSQL real
+1421b5c2f test(cumplimiento,auditoria): H4.S5.M6.e fixturas y comentarios apuntan a cumplimiento.* tras la mudanza
+c478c7060 fix(esquema): H4.S5.M6.d semillas y RLS de las tablas mudadas apuntan a cumplimiento durante la ventana
+863b5870c feat(esquema): H4.S5.M6.c migrate — copia idempotente auditoria -> cumplimiento generada en 15_infra
+cf87da6ac feat(esquema): H4.S5.M6.b expand — regla, alerta, ROS, lista y coincidencia AML pasan de 09 (auditoria) a 12 (cumplimiento)
+f0bc3fc43 docs(i6): H4.S5.M6.a inventario de tablas AML/listas/ROS en auditoria
+$ archivos cambiados en dev desde el merge-base que TAMBIEN cambia la rama B
+scripts/modelo.py
+$ git merge-tree --write-tree --name-only HEAD origin/dev
+exit=0 (0 = merge limpio, 1 = conflictos)
