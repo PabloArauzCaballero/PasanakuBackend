@@ -1,5 +1,5 @@
 # H2.S2.M5 — seeders/ -> infra/seeders/ (EJEC-E5, rama claude/kong-e-seeders, apilada sobre #597 + merge de origin/dev)
-# HEAD del arbol medido: 406d6cfc9 (+ cambios de trabajo sin commitear: 3 archivos)
+# HEAD del arbol medido: 301a00cfc (+ cambios de trabajo sin commitear: 1 archivos)
 
 ## 1. Kill-test E5 (excluye solo sql/ y despliegue/) sobre esta rama
 $ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M5-kill-test-e5.py
@@ -106,17 +106,14 @@ $ python3 scripts/verificar_pruebas_web.py -> exit=0
 $ python3 scripts/verificar_carriles.py -> exit=0
 $ python3 scripts/verificar_maqueta.py -> exit=0
 $ python3 scripts/verificar_narrativas.py -> exit=0
-$ python3 scripts/verificar_boveda.py   (falla igual ANTES de mover, ver §8)
-  FALLA · toda entidad tiene al menos un caso de uso ['desbloqueo_etapa', 'disponibilidad_servicio_dia', 'etapa', 'evidencia_step_up_consumida', 'evidencia_step_up_entrega']
-  FALLA · ninguna cifra desfasada en los planes ['docs/planes/00 Plan maestro.md: dice 342 entidades, son 353']
-2 FALLAS
-
-## 8. verificar_boveda.py sobre el export de 75d92aacf (antes de mover): mismas FALLAS + las 2 de CU-134 (normalizacion Unicode del tar en macOS)
-  FALLA · toda entidad tiene al menos un caso de uso ['desbloqueo_etapa', 'disponibilidad_servicio_dia', 'etapa', 'evidencia_step_up_consumida', 'evidencia_step_up_entrega']
-  FALLA · índice de casos completo (sobran ['CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso'], faltan ['CU-134 Directorio y ficha del 
-  FALLA · ningún wikilink roto en la bóveda ['docs/CasosDeUso/CU-07 Ejercer derechos sobre datos personales.md → CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seg
-  FALLA · ninguna cifra desfasada en los planes ['docs/planes/00 Plan maestro.md: dice 342 entidades, son 353']
-4 FALLAS
+$ python3 scripts/verificar_boveda.py -> exit=0
+# verificar_boveda dio 2 FALLAS en la primera corrida de CI (run 47372359669) por 32 notas de boveda agregadas por
+# error en 75d92aacf; se quitaron en 301a00cfc y docs/Modelos queda = origin/dev salvo la linea planes/21.
+$ git diff --stat origin/dev -- docs/Modelos docs/Index.md
+ .../14 - Publicidad y Campa\303\261as/publicacion_comercial.md"         | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ .../14 - Publicidad y Campa\303\261as/publicacion_comercial.md"         | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 ## 9. Gradle (un solo build; pgrep -fl GradleWrapperMain vacio antes de lanzar)
 $ ./gradlew projects :bd:generarSemillas --console=plain   (generarSemillas = python3 scripts/generar_semillas.py, no necesita base)
