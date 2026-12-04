@@ -1,4 +1,4 @@
-> **AVANCE: 56 / 89 — 62,9 %.** (más 14 DESCARTADO con motivo, que no suman; 4 A MEDIAS: H3.S4.M4, H4.S5.M6, H4.S3.M6 y H4.S3.M7)
+> **AVANCE: 58 / 89 — 65,2 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
@@ -147,6 +147,12 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - P-F6-4 (el candado de la regla 65 marca H9.S1.M5 de `corr-b-alta`, ajena) queda para la sesión dueña de ese trabajo.
 - **22:05 UTC:** EJEC-F7 cerró FAIL-2 y P-F6-2 (`0c2858ed7`). El orquestador detectó que el primer arreglo rompía el cotejo de titularidad: solo admitía roles privilegiados, y el cotejo lo origina la persona al registrar su cuenta de cobro, que es el flujo de TestFlight 4. Lo devolvió y se corrigió: ahora se reenvía el token de la persona y se registra como lectura propia. AMB-F16 (la IP real del cliente) queda abierta para Pablo y Seguridad. En la nube se lanzaron REV-F3 (`trig_013CFRkXzTnoSa7zmc7b8N14`, revisa M4 3b y M5) y EJEC-F8 (`trig_01S4AvBeCny7MRCv3g93ebxz`, M6 6/6, MinIO en vivo para M3 y M7).
 - **22:15 UTC — Pablo: «traspasemos todo a una nueva cuenta» (uso al 99 %).** El relevo quedó en `sesiones/RELEVO-2026-12-04.md`, con las 4 sesiones de nube vivas, cómo seguirlas sin API, el orden de cierre y las decisiones abiertas. No queda ningún subagente local corriendo.
+- **23:25 UTC — cuenta nueva.** Lo que dejó la cuenta vieja:
+  - REV-F3 dio PASS a M4 y M5 → **HECHO** (+2).
+  - EJEC-F8 cerró M6 (10/10) y M7 (9/9 con #606). MinIO en vivo no se pudo hacer en la nube.
+  - EJEC-B13 entregó #606 (M8 y M9).
+  - REV-B10 dio FAIL a #602 (Z1 healthcheck, Z2 opentelemetry).
+  La cuenta nueva usa el entorno `env_01VBYQNXLQ58TpEiRm9abXru`. Se lanzaron en la nube EJEC-B14 (#602), REV-F4 (M6/M7) y REV-B13 (#606), y en la Mac EJEC-F9 (MinIO en vivo, M3).
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
