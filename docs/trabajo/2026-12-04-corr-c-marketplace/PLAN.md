@@ -76,13 +76,13 @@
 ## H8 — Merge con `dev` (condición del PASS de REV-C, pasada 3) y R-C-14
 **CA:** el PR deja de estar en conflicto, la barra confirmada por Pablo (Inicio · Grupos · [QR] · Tienda · Perfil) sigue igual y el CI no tiene rojos propios.
 **DoD:** `git merge origin/dev` (sin rebase ni force push) resuelto según `p3-resolucion-del-merge.diff`; tests de la app y de publicidad; guiones de la bóveda; `gh pr checks 588`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H8.S1.M1 | Resolver el merge: `rutas.dart` (rama Tienda con observers), `seccion_del_grupo.dart` (último de `principal`), `planes/00` (117/342/207/62), semilla del catálogo renumerada a `dev/21` (dev trajo su `dev/20`), Tienda en «Tu plata» del menú de escritorio | sin conflictos, verde | `evidencia/h8-merge-app-tests.txt` (106), `evidencia/h8-merge-escritorio-tests.txt` (20), `evidencia/h8-merge-boveda.txt`, `evidencia/h4-backend-tests.txt` | HECHO |
 | H8.S1.M2 | R-C-14: «Ver extracto» a la vista en una cuenta sin movimientos (el flag `conMovimientos` es de la columna de escritorio, no de la lista) | test | `pantalla_de_saldo_test.dart` caso «vacío» (en la tanda de 106) | HECHO |
-| H8.S1.M3 | CI del PR sin rojos propios (Release iOS = BR-22, no cuenta) | sin rojos propios | `gh pr checks 588` | TODO |
+| H8.S1.M3 | CI del PR sin rojos propios (Release iOS = BR-22, no cuenta) | sin rojos propios | `evidencia/h8-merge-ci.txt` (16 pass, 2 skipping, 1 fail BR-22; MERGEABLE) | HECHO |
 
 ## H4 — Catálogo real de aliados (entra en TestFlight 4)
 **CA:** Dado un participante con sesión, cuando abre «Tienda», entonces ve las publicaciones vigentes de aliados ACTIVOS con precio en Bs y su detalle, con cargando, vacío, error y sin permiso; la compra está apagada con su motivo.
