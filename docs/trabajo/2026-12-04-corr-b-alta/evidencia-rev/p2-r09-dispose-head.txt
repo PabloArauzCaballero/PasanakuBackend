@@ -1,0 +1,7 @@
+$ flutter test test/identidad/revb_tmp_dispose_test.dart   (prueba temporal de la revisora, HEAD eed44b0bc)
+REVB excepcion al desmontar: Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.
+Expected: null
+  Actual: StateError:<Bad state: Using "ref" when a widget is about to or has been unmounted is
+00:00 +0 -1: salir de la pantalla con la sesión activa no lanza en dispose [E]
+00:00 +0 -1: Some tests failed.
+EXIT=1

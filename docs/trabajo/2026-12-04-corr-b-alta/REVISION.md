@@ -189,3 +189,130 @@ Las pruebas dirigidas del PR (`alta_sin_credencial_sobrante`, `repetir_contrasen
 4. R-B-01: confirmar con Pablo el texto y la pantalla; si fue el aviso azul, reproducir el camino con
    sesión activa antes de dar BR-07 por cerrado.
 5. R-B-08: escribir el `REPORTE.md`. Las Bajas (R-B-05..07) pueden quedar como deuda declarada.
+
+---
+
+# Pasada 2 — cabeza `eed44b0bc`
+
+> **VEREDICTO PASADA 2: FAIL — 0 Bloqueantes · 2 Altas · 1 Media · 2 Bajas.**
+
+- Fecha: 2026-12-03 (hora de la Mac). Revisado: `7ee94dc64..eed44b0bc` (8 commits) más el merge con
+  `origin/dev` `34d195f1c` (Kong #574 y web de escritorio #589).
+- **Merge con `dev`: limpio.** `git merge-tree --write-tree origin/dev HEAD` → `8051e3ff6` sin
+  conflictos. GitHub dice `MERGEABLE`. Después del merge, `scripts/generar_compose.py --coolify` no
+  cambia nada (sigue `CODIGO_CORREO_FIJO`).
+- CI: en `8e7ffdadd` están en verde Frontend, App — goldens (Linux), Dependencias/secretos (gitleaks)
+  y los cinco corredores. «App — navegación en simulador iOS» quedó `cancelled`. En `eed44b0bc` el CI
+  estaba `pending` al revisar.
+
+## Estado de los hallazgos de la pasada 1
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| R-B-01 | **A medias** (ver R-B-09, R-B-10 y R-B-11) | El rojo y el verde se reproducen: `refresco_sin_respuesta_test` falla con `cliente.dart`/`refrescador.dart` de `7ee94dc64` (`Expected: true, Actual: <false>`) y pasa con HEAD (`p2-r01-rojo-7ee94dc64.txt`, `p2-r11-refresco-5xx.txt`). Una sesión revocada de verdad (401 al refrescar) se sigue cerrando. No hay bucle: el reintento lleva la marca `reintentada` y cada petición intenta un solo refresco. |
+| R-B-02 | Cerrado | Silueta, `h10_alta_*` y `h10_camara` regenerados en Linux; CI de goldens en verde. Miré cuatro (silueta oscura izquierda, cuenta vacía 600 claro, cámara concedida 360 claro, alta oscura paso 1): óvalo más chico centrado, dos campos de contraseña cada uno con su ojo, carnet al 74 %, sin cortes ni superposiciones. En la regresión con `dev` mergeado la silueta pasa en la Mac. |
+| R-B-03 | Cerrado (queda R-B-12, Baja) | Barrido de 17 combinaciones (`p2-r03-perfiles.txt`): `production,local`, `local,production`, `test,staging`, `local,test,prod`, `staging,test` → aleatorio y con correo. Fijo solo con `local`, `test` o `local,test`. `CodigoDeCorreoPorPerfilTest`: 6/6. Hay WARN sin el valor. |
+| R-B-04 | Cerrado | La entrada de `.gitleaksignore` es una sola huella, `e8d828979…:docs/trabajo/2026-12-04-corr-b-alta/evidencia/h4-causa.md:curl-auth-header:15`: commit, archivo, regla y línea. No silencia nada más. El archivo ya usa `$TOKEN_INVALIDO`. |
+| R-B-05 | Cerrado | Cada ojo nombra su campo (`campo_contrasena.dart`). |
+| R-B-06 | Cerrado | El visor calcula la proporción según la orientación (`visor_sin_aumento.dart`, prueba nueva). |
+| R-B-07 | Cerrado | Con el fijo, `seEnviaPorCorreo()` es `false` y `SolicitarVerificacionCorreo` no manda el correo. **En `production` no puede pasar**: `CodigoDeCorreoFijo` es `final` y package-private, y su único `new` es el de `ConfiguracionDeCodigoDeCorreo.java:52`, detrás de `permitido`; con perfil productivo sale `CodigoDeCorreoAleatorio`, que hereda `seEnviaPorCorreo() = true`. Ver R-B-12 por la prueba que falta. |
+| R-B-08 | Cerrado | `REPORTE.md` presente. |
+
+## Hallazgos nuevos
+
+### R-B-09 — Alta — Salir de «Verificar identidad» lanza en `dispose` y las fotos del carnet no se borran
+
+- `pantalla_verificar_identidad.dart:57` (en `eed44b0bc`) hace `ref.read(sesionProvider)` dentro de
+  `dispose()`. En `flutter_riverpod 3.4.3`, `ref.read` llama `_assertNotDisposed()`
+  (`consumer.dart:561-562`), que lanza si `!context.mounted`. En `dispose`, el elemento ya está
+  desmontado: `Element.unmount` pone `_widget = null` antes de llamar a `state.dispose()`
+  (`framework.dart:4863` y `:6029-6030`).
+- **Efecto.** Toda salida de la pantalla lanza `StateError`. No se llega a `_alta.abandonar()` ni a
+  `super.dispose()`, así que **las fotos del carnet y la selfie quedan en el teléfono** (regla 90.2) y
+  el error llega al monitoreo. Es una regresión del PR: con el archivo de `7ee94dc64` la misma prueba
+  pasa.
+- **Reproducción** (prueba temporal, copiada en `evidencia-rev/p2-prueba-temporal-dispose.dart.txt`):
+  montar `PantallaVerificarIdentidad` con sesión activa y desmontarla.
+  `p2-r09-dispose-head.txt`: `Bad state: Using "ref" when a widget is about to or has been unmounted is unsafe.`
+  `p2-r09-dispose-7ee94dc64.txt`: `All tests passed!`.
+- **Por qué no lo vio nadie.** Ninguna prueba monta y desmonta esta pantalla. `verificacion_retomada_test`
+  prueba solo el notifier.
+- **Corregir.** Guardar la `Sesion` en un campo en `initState`, como ya se hace con `_alta`, y agregar
+  una prueba de widget que desmonte la pantalla en los dos casos: con sesión, que borra las fotos, y
+  con la sesión caída, que las conserva.
+
+### R-B-10 — Media — Las fotos de identidad sobreviven a cualquier cierre de sesión, incluso el voluntario
+
+- El dispose de la pantalla, una vez arreglado R-B-09, trata como «sesión caída» **todo** estado no
+  activo: el «Cerrar sesión» voluntario, el tope de 8 h y «Entrar con mi contraseña» desde el candado.
+  En todos esos casos no borra. `ResguardoDeVerificacion` guarda las rutas en memoria
+  (`resguardo_de_verificacion.dart:21-27`) y solo las borra si entra **otra** persona (`:37`).
+  `inicial(null)` no las toca (`:33`). `Sesion._borrarTokens` (la purga) no las incluye.
+- **Efecto.** Después de que la persona cierra sesión, el anverso y el reverso del carnet y las selfies
+  quedan en el directorio temporal. Si la app se mata, se pierde la referencia en memoria y **los
+  archivos quedan huérfanos** (el comentario «matar la app lo borra» vale para la memoria, no para el
+  disco).
+- **Corregir.** Conservar solo ante un cierre **no voluntario** (`MotivoDeSalida.cerrada` por rechazo
+  o `caducada`, a decidir) y borrar en el cierre voluntario. Sumar la limpieza de esas rutas a la
+  purga del cierre, o una limpieza de huérfanos al arrancar.
+
+### R-B-11 — Alta — Un 5xx o un 429 del gateway al refrescar sigue cerrando la sesión
+
+- `refrescador.dart:52`: toda respuesta HTTP cuenta como `rechazado`, y eso cierra con «Tu sesión se
+  cerró» (`cliente.dart:156`). Un 502, 503 o 504 del gateway (Kong entró en `dev` con el #574) o un
+  429 no son rechazos del refresco: son la misma clase de falla que R-B-01 dice corregir, ahora
+  detrás del gateway.
+- **Reproducción** (prueba temporal en `evidencia-rev/p2-prueba-temporal-refresco-5xx.dart.txt`;
+  salida en `p2-r11-refresco-5xx.txt`):
+  `REVB refresco 502 -> activa=false`, `503 -> false`, `504 -> false`, `429 -> false`.
+- **Corregir.** Cerrar solo ante un rechazo explícito del refresco (401/403, o el código `AP-CU04-08`
+  del contrato). 5xx, 429 y los sin respuesta → error reintentable. Agregar estos casos a
+  `refresco_sin_respuesta_test` (nivel límite).
+
+### R-B-12 — Baja — Restos de P2
+
+- El bloqueo es por nombre exacto: `PRODUCTION,local`, `Production,local` y `produccion,local`
+  activan el fijo (`p2-r03-perfiles.txt`). No cargan `application-production.yml`, así que no son
+  producción real, pero vale una lista blanca (`local`/`test` y **ningún otro perfil**) en vez de una
+  negra.
+- Sigue el residuo estructural: hoy un despliegue productivo tendría que correr con `local`
+  (`despliegue/TEST.md:511`).
+- No hay prueba de que `SolicitarVerificacionCorreo` **no** llame a `correo.enviarCodigo` con el fijo
+  ni de que **sí** lo llame con el aleatorio. Solo se prueba el flag del generador.
+
+### R-B-13 — Baja — CI de la cabeza final
+
+- En `eed44b0bc` el CI estaba `pending` y en `8e7ffdadd` «App — navegación en simulador iOS» quedó
+  `cancelled`. Mergear con la corrida de la cabeza final en verde.
+
+## Regresión con `dev` mergeado (local, sin push)
+
+```text
+$ git merge origin/dev && flutter test test/identidad test/widget test/unidad test/navegacion --timeout 60s
+01:34 +950 -19: Some tests failed.
+```
+
+19 rojos = **14 goldens de Linux comparados en la Mac**: el mismo conjunto que falla con el `lib` de
+`dev` en la pasada 1 (`motivo_de_salida_en_ingreso` ×2, `h4_ci_icono_visual`, `componentes_de_fase`,
+`nota_de_custodia_visible` ×6, `paso_capturas` ×2, `pautas_publicas_golden`,
+`ilustracion_de_pauta_golden`). Los otros **5 son las pruebas temporales de la revisora** (R-B-09 ×1,
+R-B-11 ×4). Fuera de eso no hay rojos. Sesión real, candado, MFA y tope de 8 h están en verde:
+`guardian_de_sesion`, `capa_de_bloqueo_*`, `pantalla_mfa`, `tope_de_sesion`, `purga_de_sesion`,
+`cliente_refresco`, `refrescador_compartido` y `cierre_de_sesion`. Pasan las dirigidas del PR
+(`refresco_sin_respuesta`, `verificacion_retomada`, `repetir_contrasena`, `visor_sin_aumento`) y la
+silueta. Salida: `evidencia-rev/p2-regresion-merge-dev.txt`.
+
+## No cubierto (pasada 2)
+
+- Nada en teléfono ni en simulador. Los 5xx de Kong no se observaron contra TEST: solo con el doble
+  de la prueba temporal.
+- Para compilar se reusaron los generados de la pasada 1 (jOOQ, clientes Dart y `tokens.dart`). `dev`
+  no cambia `openapi`, `packages/tokens` ni `pubspec`.
+
+## Qué corregir para pasar
+
+1. R-B-09: no usar `ref` en `dispose`; prueba de widget de desmontaje.
+2. R-B-11: cerrar la sesión solo con un rechazo explícito del refresco; 5xx y 429 reintentables, con
+   prueba.
+3. R-B-10: borrar las fotos en el cierre voluntario, y limpiar en la purga o al arrancar.
+4. Bajas R-B-12 y R-B-13: lista blanca de perfiles, prueba del no-envío y CI de la cabeza final en verde.

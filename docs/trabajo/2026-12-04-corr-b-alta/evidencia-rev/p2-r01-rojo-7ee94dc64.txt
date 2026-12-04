@@ -1,0 +1,6 @@
+$ git checkout 7ee94dc64 -- apps/movil/lib/dominio/cliente.dart apps/movil/lib/dominio/refrescador.dart && flutter test test/identidad/refresco_sin_respuesta_test.dart
+00:00 +1 -1: límite: si el refresco no llega al servidor, la sesión NO se cierra y la pantalla recibe un error de red (reintentable) [E]
+  Expected: true
+    Actual: <false>
+00:00 +2 -1: Some tests failed.
+EXIT=1
