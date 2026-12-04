@@ -1,5 +1,5 @@
 # H2.S1.M2 — referencias por ruta: salida literal (2026-12-03, EJEC-E1)
-# Base: HEAD = origin/dev = f9d5a5977. Solo lectura. Lista por archivo: H2.S1.M2-lista.txt
+# Base: HEAD = origin/dev = 60323a3c6. Solo lectura. Lista por archivo: H2.S1.M2-lista.txt
 
 $ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S1.M2-referencias.py
 ## planes/  regex=(^|[^/[:alnum:]_.-])planes/
@@ -41,9 +41,9 @@ $ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S1.M
 ## tools/  regex=(^|[^/[:alnum:]_.-])tools/
    lineas=30 archivos=6 | config-agentes=4 doc-historico=24 trabajo-activo=2
    fuera de comentario (no .md, no docs): 0
-## nombre suelto en construccion de ruta  regex=(resolve\(|Path\(|/ *)["'](planes|entregables|evidencia|despliegue|bd|sql|seeders|carga...
-   lineas=27 archivos=18 | codigo=6 compose-coolify-docker=1 doc-historico=1 doc-vivo=1 script=18
-   fuera de comentario (no .md, no docs): codigo=6 compose-coolify-docker=1 script=18
+## nombre suelto en construccion de ruta  regex=(resolve\(|Path\(|Path\.of\(|Paths\.get\(|/ *)["'](planes|entregables|evidencia|desplie...
+   lineas=28 archivos=18 | codigo=7 compose-coolify-docker=1 doc-historico=1 doc-vivo=1 script=18
+   fuera de comentario (no .md, no docs): codigo=7 compose-coolify-docker=1 script=18
 ## ruta desde variable de raiz  regex=(\$[{]?[[:alnum:]_]+[}]?|[{][[:alnum:]_]+[}]|\))/(planes|entregables|evidencia|desplieg...
    lineas=35 archivos=18 | compose-coolify-docker=16 config-agentes=2 doc-historico=10 doc-vivo=3 script=3 trabajo-activo=1
    fuera de comentario (no .md, no docs): compose-coolify-docker=16 script=3
@@ -56,8 +56,14 @@ $ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S1.M
 ## COPY/ADD de Dockerfile con nombre suelto  regex=(COPY|ADD)[[:space:]](.*[[:space:]])?(planes|entregables|evidencia|despliegue|bd|sql|se...
    lineas=15 archivos=14 | compose-coolify-docker=2 doc-historico=13
    fuera de comentario (no .md, no docs): compose-coolify-docker=2
+## cd/working-directory/-f con nombre suelto  regex=(cd|pushd|working-directory:|-f|--file|-C)[[:space:]]+["']?(\./)?(planes|entregables|ev...
+   lineas=15 archivos=9 | CI=5 doc-historico=5 trabajo-activo=5
+   fuera de comentario (no .md, no docs): CI=5
+## raiz por profundidad dentro de carpeta que se mueve  regex=(\.\./\.\.|parent\.parent|parents\[[0-9]\])
+   lineas=13 archivos=12 | compose-coolify-docker=13
+   fuera de comentario (no .md, no docs): compose-coolify-docker=13
 ## nombre suelto en linea propia  regex=^!?/?(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)/?$
    lineas=6 archivos=5 | compose-coolify-docker=2 config-agentes=2 doc-vivo=2
    fuera de comentario (no .md, no docs): compose-coolify-docker=2
-TOTAL lineas (sin 'evidencia/ amplio'): 11417
+TOTAL lineas (sin 'evidencia/ amplio'): 11446
 exit=0

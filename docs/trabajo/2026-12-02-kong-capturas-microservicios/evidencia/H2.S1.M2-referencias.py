@@ -38,7 +38,7 @@ PATRONES = [
     ("carga/", P + r"carga/"),
     ("tools/", P + r"tools/"),
     # Rutas armadas sin barra: RAIZ / "sql", resolve("sql"), Path("seeders").
-    ("nombre suelto en construccion de ruta", r"""(resolve\(|Path\(|/ *)["'](planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)["']"""),
+    ("nombre suelto en construccion de ruta", r"""(resolve\(|Path\(|Path\.of\(|Paths\.get\(|/ *)["'](planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)["']"""),
     # Ruta armada desde una variable de raiz: "$RAIZ/sql", "${REPO}/despliegue", "$(pwd)/carga".
     ("ruta desde variable de raiz", r"(\$[{]?[[:alnum:]_]+[}]?|[{][[:alnum:]_]+[}]|\))/(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)([^[:alnum:]_-]|$)"),
     # Ruta relativa que sube niveles: '../../sql/...'. Incluye falsos positivos
@@ -49,6 +49,12 @@ PATRONES = [
     ("ruta anclada /x/", r"(^|[[:space:]\"'`(])/(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)(/|[[:space:]]|$)"),
     # COPY/ADD de Dockerfile con el nombre suelto: `COPY bd bd`, `COPY sql /sql`.
     ("COPY/ADD de Dockerfile con nombre suelto", r"(COPY|ADD)[[:space:]](.*[[:space:]])?(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)([[:space:]]|$)"),
+    # Ronda 2 (F1 de REV-E1): el comando entra a la carpeta sin barra: `cd sql && psql -f aplicar.sql`.
+    ("cd/working-directory/-f con nombre suelto", r"""(cd|pushd|working-directory:|-f|--file|-C)[[:space:]]+["']?(\./)?(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)([[:space:]"'&;)]|$)"""),
+    # Ronda 2 (F2 de REV-E1): DENTRO de una carpeta que se mueve, la raiz se calcula subiendo
+    # niveles. No nombra la carpeta: se rompe al cambiar la profundidad (infra/despliegue/...).
+    ("raiz por profundidad dentro de carpeta que se mueve", r"(\.\./\.\.|parent\.parent|parents\[[0-9]\])",
+     ["despliegue", "bd", "sql", "seeders", "carga", "tools", ":!*.md"]),
     # Lineas que son solo el nombre (.dockerignore, .gitignore, listas).
     ("nombre suelto en linea propia", r"^!?/?(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)/?$"),
 ]
@@ -83,6 +89,11 @@ def tipo(ruta: str) -> str:
         return "codigo"
     return "doc-vivo"
 
+# Los archivos del propio lote E no se cuentan: citan las rutas que miden.
+_T = "docs/trabajo/2026-12-02-kong-capturas-microservicios/"
+PROPIOS = [f":!{_T}inventario/mapa-carpetas.md", f":!{_T}evidencia/H2.S1.M*", f":!{_T}evidencia/H2.S2.M4*",
+           f":!{_T}sesiones/entregas/E.md", f":!{_T}sesiones/veredictos/E.md"]
+
 DOCS = {"doc-historico", "doc-vivo", "trabajo-activo"}
 # Heurística: una línea que empieza con marca de comentario cita la ruta en prosa.
 COMENTARIO = ("//", "#", "*", "/*", "<!--", "--", "rem ", ";")
@@ -90,8 +101,9 @@ COMENTARIO = ("//", "#", "*", "/*", "<!--", "--", "rem ", ";")
 def main() -> None:
     lista = "--lista" in sys.argv
     total_global = 0
-    for etiqueta, regex in PATRONES:
-        out = subprocess.run(["git", "grep", "-n", "-I", "-E", regex],
+    for etiqueta, regex, *alcance in PATRONES:
+        pathspec = ["--", *(alcance[0] if alcance else ["."]), *PROPIOS]
+        out = subprocess.run(["git", "grep", "-n", "-I", "-E", regex, *pathspec],
                              capture_output=True, text=True).stdout.splitlines()
         por_tipo = collections.Counter()
         archivos = collections.defaultdict(collections.Counter)

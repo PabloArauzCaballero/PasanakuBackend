@@ -1,11 +1,13 @@
 # Mapa de carpetas de la raíz (H2.S1 — lote E)
 
-- Fecha: 2026-12-03 · Autor: EJEC-E1 · Rama: `claude/kong-e-mapa`
+- Fecha: 2026-12-03 · Autor: EJEC-E1 (ronda 1), EJEC-E2 (ronda 2: F1, F2, NB1 a NB3 y kill-test del veredicto `sesiones/veredictos/E.md`) · Rama: `claude/kong-e-mapa`
 - Base medida: `origin/dev` = `f9d5a5977` (merge de #592). **Nada se movió**: es el insumo de H2.S2.
 - Evidencia literal: [`../evidencia/H2.S1.M1.txt`](../evidencia/H2.S1.M1.txt) (mapa, generado por [`H2.S1.M1-mapa.sh`](../evidencia/H2.S1.M1-mapa.sh)) ·
   [`../evidencia/H2.S1.M2.txt`](../evidencia/H2.S1.M2.txt) (conteos) ·
   [`../evidencia/H2.S1.M2-lista.txt`](../evidencia/H2.S1.M2-lista.txt) (archivos) ·
-  script [`../evidencia/H2.S1.M2-referencias.py`](../evidencia/H2.S1.M2-referencias.py).
+  script [`../evidencia/H2.S1.M2-referencias.py`](../evidencia/H2.S1.M2-referencias.py) ·
+  kill-test ampliado [`../evidencia/H2.S2.M4-kill-test.py`](../evidencia/H2.S2.M4-kill-test.py) con su corrida de hoy
+  [`../evidencia/H2.S2.M4-kill-test.txt`](../evidencia/H2.S2.M4-kill-test.txt) (§2.5).
 - Peldaño: `DISCOVERED` (regla 30). Es un análisis: no hay nada que compile ni que se ejecute.
 
 > El PLAN (H2.S1, DoD) nombra el archivo `inventario/carpetas.md`; la orden del orquestador para
@@ -60,7 +62,7 @@ de nombres: `infra/`, `docs/planes`, `docs/entregables`, `docs/evidencia`, `docs
 
 | ID | Pregunta | Supuesto que se tomó para contar | A quién confirmar |
 |---|---|---|---|
-| **AMB-E1** | Para `despliegue/ → infra/`: ¿se conserva la subcarpeta (`infra/despliegue/…`) o se aplana el contenido en `infra/`? Si se aplana, queda un `infra/infra.yml` (hoy `despliegue/infra.yml`) y las subcarpetas `compose/`, `host/`, `kong/` y `ensayos/` se mezclan con `bd/`, `sql/` y `seeders/` | Se conserva la subcarpeta: `git mv X infra/X` para los cinco orígenes | Pablo / orquestador |
+| **AMB-E1** | Para `despliegue/ → infra/`: ¿se conserva la subcarpeta (`infra/despliegue/…`) o se aplana el contenido en `infra/`? Si se aplana, queda un `infra/infra.yml` (hoy `despliegue/infra.yml`) y las subcarpetas `compose/`, `host/`, `kong/` y `ensayos/` se mezclan con `bd/`, `sql/` y `seeders/` **Consecuencia del supuesto (F2, ronda 2):** con subcarpeta, todo archivo de `despliegue/` queda un nivel más hondo, y las **13 líneas en 12 archivos** que calculan la raíz subiendo niveles (`../..`, `.parent.parent…`) pasan a resolver `infra/` en vez de la raíz. Hay que reescribirlas sumando un nivel. Están listadas en §2.3 (fila F2) y las comprueba la parte B del kill-test, que con `--simular-infra` da 13 de 13 `MAL`. Si se aplanara, la profundidad no cambiaría para `despliegue/*`, pero sí cambiarían todas las rutas internas | Se conserva la subcarpeta: `git mv X infra/X` para los cinco orígenes, y se reescriben las 13 líneas de F2 | Pablo / orquestador |
 | **AMB-E2** | `bd/` es el proyecto Gradle `:bd`. `settings.gradle.kts:31-34` lo justifica así: «para que `./gradlew bd:reset` sea el mismo comando en las cinco máquinas». Hay dos caminos. (a) `include(":infra:bd")` cambia el nombre de las tareas, y hay 139 líneas que nombran `:bd` o `bd:<tarea>`. (b) Conservar `:bd` y reapuntar su directorio. `despliegue/Dockerfile:35` hace `COPY bd bd`. El mismo `settings.gradle.kts` se declara «el único archivo que nadie vuelve a editar», y #574 también lo edita | (b), conservar el nombre `:bd`. La API exacta para reapuntar el directorio **no se verificó**: se verifica contra la documentación de la versión de Gradle instalada en H2.S2.M2 (regla 00 §1.3) | Pablo |
 | **AMB-E3** | Mover `sql/` rompe una convención documentada. `docs/Arquitectura/Estructura del repositorio.md` dibuja `sql/` y `despliegue/` en la raíz. `docs/Arquitectura/repository-boundaries.md` declara «`servicios/`, `plataforma/`, `bd/`, `sql/`, `seeders/`» del Backend. ADR-025 y ADR-032 fijan el mecanismo como `psql -f sql/aplicar.sql`. ¿Se actualizan esos documentos en el mismo PR? ¿Un ADR se edita o necesita un ADR nuevo que lo reemplace? | Actualizarlos en el mismo PR como docs vivos, sin ADR nuevo. **Sin confirmar** | Pablo |
 | **AMB-E4** | `evidencia/` de la raíz es evidencia de trabajos cerrados. La regla 20 §1 manda la evidencia a `docs/trabajo/<trabajo>/evidencia/`. ¿El destino es `docs/evidencia/`, como propone el PLAN, o la carpeta de evidencia de cada trabajo de origen? Además, `apps/backoffice/e2e/caso-de-cumplimiento.e2e.ts` y `restaurar-sesion-visual.e2e.ts` **escriben** capturas en `../../evidencia/` (la raíz), y `despliegue/ensayos/arranque/lib.sh:16` escribe en `$RAIZ/evidencia/carril-D3`. Después de mover, esas rutas recrean `evidencia/` en la raíz | `docs/evidencia/`, según el PLAN. Las rutas de escritura se reescriben en H2.S2.M4 | Pablo / orquestador |
@@ -86,7 +88,7 @@ de nombres: `infra/`, `docs/planes`, `docs/entregables`, `docs/evidencia`, `docs
 
 ### 2.1 Cómo se contó
 
-Comando exacto, desde la raíz del repo y sobre `f9d5a5977`:
+Comando exacto, desde la raíz del repo. La ronda 1 midió `f9d5a5977`; la ronda 2 midió el mismo árbol más el commit del veredicto, `60323a3c6`, que solo agrega `sesiones/veredictos/E.md`:
 
 ```bash
 python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S1.M2-referencias.py          # conteos
@@ -111,10 +113,20 @@ binarios) y clasifica cada línea por la ruta del archivo. Gana el primer tipo q
 
 El prefijo `(^|[^/[:alnum:]_.-])` exige que la ruta empiece en la raíz: `servicios/x/src/main/resources/sql/`
 o `docs/trabajo/y/evidencia/` no cuentan, igual que el kill-test de H2.S2.M4. Como ese prefijo
-deja afuera las rutas armadas de otra forma, se agregaron **seis patrones transversales**:
-nombre suelto (`RAIZ / "sql"`, `resolve("sql")`), ruta desde una variable (`$RAIZ/evidencia`, `$REPO/sql`),
-ruta relativa `../../sql/`, ruta anclada `/sql/` (CODEOWNERS), `COPY bd bd` y nombre en línea
-propia (`.dockerignore`).
+deja afuera las rutas armadas de otra forma, se agregaron **ocho patrones transversales**:
+nombre suelto (`RAIZ / "sql"`, `resolve("sql")` y, desde la ronda 2, `Path.of("seeders")` y `Paths.get(`), ruta desde una variable (`$RAIZ/evidencia`, `$REPO/sql`),
+ruta relativa `../../sql/`, ruta anclada `/sql/` (CODEOWNERS), `COPY bd bd`, nombre en línea
+propia (`.dockerignore`) y, en la ronda 2:
+
+- **`cd`/`working-directory`/`-f` con nombre suelto** (F1): `cd sql && psql … -f aplicar.sql`. Regex
+  `(cd|pushd|working-directory:|-f|--file|-C)[[:space:]]+["']?(\./)?<carpeta>([[:space:]"'&;)]|$)`.
+- **Raíz por profundidad dentro de una carpeta que se mueve** (F2): `(\.\./\.\.|parent\.parent|parents\[[0-9]\])`
+  con pathspec `despliegue bd sql seeders carga tools ':!*.md'`. No nombra la carpeta: se rompe porque
+  cambia la profundidad.
+
+Desde la ronda 2, el script excluye del conteo los archivos del propio lote E (`mapa-carpetas.md`,
+`evidencia/H2.S1.M*`, `evidencia/H2.S2.M4*`, `sesiones/entregas/E.md` y `sesiones/veredictos/E.md`), porque
+citan las rutas que miden.
 
 «Fuera de comentario» es una heurística: cuenta las líneas de archivos que no son `.md` ni docs y que no
 empiezan con `//`, `#`, `*`, `/*`, `<!--`, `--` o `;`. Son las que, con alta probabilidad, **se rompen**
@@ -136,19 +148,21 @@ si no se reescriben. Las demás citan la ruta en prosa, como `planes/01 §0.7` e
 | `seeders/` | 463 | 247 | 1 | 2 | 16 | 16 | 29 | 0 | 34 | 192 | 15 | 158 | **25** (CI 1, Gradle 2, código 10, script 12) |
 | `carga/` | 67 | 44 | 0 | 0 | 0 | 0 | 1 | 0 | 24 | 21 | 1 | 20 | **0** |
 | `tools/` | 30 | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 2 | 24 | **0** |
-| Nombre suelto (`RAIZ / "sql"`, `resolve("sql")`) | 27 | 18 | 0 | 0 | 1 | 18 | 6 | 0 | 0 | 1 | 0 | 1 | **25** |
+| Nombre suelto (`RAIZ / "sql"`, `resolve("sql")`, `Path.of(`) | 28 | 18 | 0 | 0 | 1 | 18 | 7 | 0 | 0 | 1 | 0 | 1 | **26** |
 | Desde una variable (`$RAIZ/…`, `$REPO/…`) | 35 | 18 | 0 | 0 | 16 | 3 | 0 | 0 | 2 | 3 | 1 | 10 | **19** |
 | Relativa `../` | 76 | 27 | 0 | 0 | 0 | 0 | 7 | 0 | 0 | 42 | 10 | 17 | **7** |
 | Anclada `/x/` | 38 | 17 | 2 | 0 | 4 | 1 | 3 | 0 | 6 | 2 | 0 | 20 | **10** |
 | `COPY`/`ADD` con nombre suelto | 15 | 14 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0 | 0 | 13 | **2** |
 | Nombre en línea propia | 6 | 5 | 0 | 0 | 2 | 0 | 0 | 0 | 2 | 2 | 0 | 0 | **2** |
-| **Total** | **11 417** | — | **30** | **40** | **167** | **157** | **289** | **3** | **200** | **1530** | **233** | **8768** | **320** |
+| `cd`/`working-directory`/`-f` con nombre suelto (F1, ronda 2) | 15 | 9 | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 5 | 5 | **5** (CI 5) |
+| Raíz por profundidad dentro de una carpeta que se mueve (F2, ronda 2) | 13 | 12 | 0 | 0 | 13 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | **13** (compose 13) |
+| **Total** | **11 446** | — | **35** | **40** | **180** | **157** | **290** | **3** | **200** | **1530** | **238** | **8773** | **339** |
 
-- **Históricos contra vivos.** De las 11 417 líneas, 8 768 son de docs históricos (`docs/trabajo/*`
-  y `evidencia/` de la raíz, 76,8 %). Esos **no se reescriben**: el kill-test de H2.S2.M4 los excluye.
-  Quedan 2 649 líneas en archivos vivos: 233 del trabajo activo, 1 530 de docs vivos, 200 de config de
-  agentes y 686 de CI, Gradle, compose, scripts, código y config-repo. De estas 686, **320 están fuera
-  de comentario**.
+- **Históricos contra vivos.** De las 11 446 líneas, 8 773 son de docs históricos (`docs/trabajo/*`
+  y `evidencia/` de la raíz, 76,6 %). Esos **no se reescriben**: el kill-test de H2.S2.M4 los excluye.
+  Quedan 2 673 líneas en archivos vivos: 238 del trabajo activo, 1 530 de docs vivos, 200 de config de
+  agentes y 705 de CI, Gradle, compose, scripts, código y config-repo. De estas 705, **339 están fuera
+  de comentario**. En la ronda 1 eran 11 417 y 320: la diferencia son F1 (+5), F2 (+13) y `Path.of(` (+1).
 - **Solapamiento.** Los patrones casi no se solapan, porque el prefijo excluye `/` y los patrones
   transversales cubren justo esos casos. Aun así, la suma es una cota superior, no un conteo de
   líneas únicas.
@@ -162,7 +176,7 @@ si no se reescriben. Las demás citan la ruta en prosa, como `planes/01 §0.7` e
   como claves de JSON y de mapas. `planes/` y `entregables/` en `codigo` son casi todos comentarios
   que citan el plan.
 
-### 2.3 Referencias que rompen algo si no se reescriben (lectura manual de las 320)
+### 2.3 Referencias que rompen algo si no se reescriben (lectura manual de las 339)
 
 | Ruta | Dónde | Qué rompe |
 |---|---|---|
@@ -177,6 +191,42 @@ si no se reescriben. Las demás citan la ruta en prosa, como `planes/01 §0.7` e
 | `planes`, `seeders` | `.dockerignore:8,10` | Vuelven a entrar al contexto de Docker (no rompe, pero engorda la imagen y va contra ADR-025) |
 | `sql/`, `evidencia/` | `apps/backoffice/src/app/nucleo/matriz-de-roles*.spec.ts` (`../../sql/60_semillas/…`) y `apps/backoffice/e2e/*.e2e.ts` (`../../evidencia/`) | Las pruebas del backoffice que leen el catálogo de roles, y las capturas que recrean `evidencia/` en la raíz |
 | `despliegue/host/…` | `despliegue/host/reconstruir-si-cambio.sh:38` (`/opt/aportaya/repo/despliegue/host/…`) | La autoactualización del script del host. Ver AMB-E6 |
+| **F1** `sql` sin barra | `.github/workflows/ci.yml:114`, `:235`, `:846`, `:916` y `:1031` (`cd sql && psql … -f aplicar.sql`) | La aplicación del esquema en los cuatro jobs de CI que levantan PostgreSQL. Ningún patrón con barra la ve |
+| **F2** raíz por profundidad | `despliegue/compose/base.yml:56` (`../..:/repo:ro`) y `:266` (`context: ../..`); `alertas/evaluar_alarmas.py:35`; `diagnosticos/definer_estatico.py:13`; `diagnosticos/diagnostico_definer.sh:9`; `ensayos/alarmas/ensayo_alarmas.sh:15`; `ensayos/arranque/lib.sh:13`; `ensayos/barrido_de_logs.py:62`; `ensayos/ciclo_central_stack.sh:23`; `ensayos/integracion/correr.sh:15`; `ensayos/restauracion/ensayo_restauracion.sh:18`; `ensayos/rotacion/ensayo_rotacion.py:45`; `host/crear-topicos.sh:21` (13 líneas, 12 archivos, todos en `despliegue/`) | Con `infra/despliegue/` (AMB-E1), `RAIZ`/`REPO` resuelve a `infra/`. Rompe los ensayos, `crear-topicos.sh` del host, el `context:` de build y el volumen `/repo` del compose base |
+| **NB1** raíz por carpeta | `BaseDePrueba.java:125` (`sql`), `servicios/identidad/.../SegregacionDeFuncionesTest.java:152` (`seeders`; además `:29` `Path.of("seeders", …)`), `servicios/nucleo-financiero/.../LibroBenchmarkTest.java:231` (`sql`) y `servicios/transparencia/.../EtapaCatalogoRepositorioTest.java:96` (`sql`) | **Rotura.** Los cuatro tests encuentran la raíz del repo subiendo hasta un directorio que tenga `sql/` o `seeders/`. Sin esas carpetas en la raíz, suben hasta `/` y fallan |
+| **NB2** `evidencia/` | `.github/workflows/ci.yml:433` (`path: evidencia/**/*.png` del artifact `f6b`) | No rompe el build: el patrón queda obsoleto y deja de subir lo que se escriba en `docs/evidencia/` |
+| **NB3** `planes` | `scripts/verificar_seguridad.py:88` (`EXCLUIDOS = {…, "planes", …}`) | La exclusión por nombre deja de apuntar a algo. `docs` ya está excluido, así que no cambia el resultado, pero queda código muerto |
+
+### 2.5 Kill-test ampliado de H2.S2.M4
+
+El kill-test del PLAN (`grep -rnE '(^|[^/])(despliegue|seeders|planes|entregables)/'`) no ve F1, F2,
+`resolve("sql")`, `COPY bd bd`, CODEOWNERS ni `$RAIZ/`. El reemplazo es
+[`evidencia/H2.S2.M4-kill-test.py`](../evidencia/H2.S2.M4-kill-test.py), que se corre así:
+
+```bash
+python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py                  # hoy: exit 1
+python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py --simular-infra  # F2 tras mover
+```
+
+- **Parte A.** Une los patrones de §2.1 que nombran una carpeta, F1 incluido, y cuenta líneas únicas. Excluye
+  los docs históricos (`docs/trabajo/`, `evidencia/`, `docs/evidencia/`) y el trabajo activo. Excluye también
+  las líneas cuya única ruta es de **contenedor** (`-f /sql/…`, `COPY … /sql`, `:/repo/sql`, el JSON Pointer
+  `"/carga`), siempre que, quitado ese fragmento, no quede una ruta del repo. Por eso
+  `-v "$REPO/sql:/repo/sql:ro"` sigue contando por `$REPO/sql`.
+- **Parte B (F2).** Por cada línea de una carpeta que se mueve, o de su destino, que sube niveles, compara cuántos
+  niveles sube con la profundidad del directorio del archivo. Si no coinciden, la línea no llega a la raíz.
+- **Testigos.** Exige que hoy aparezcan F1, F2 (`compose/base.yml` y `host/crear-topicos.sh`),
+  `resolve("sql")`, `Path.of("seeders")`, `COPY bd bd`, CODEOWNERS `/sql/` y `$RAIZ/evidencia`.
+  Si alguno no aparece, el kill-test está ciego.
+- **Criterio de H2.S2.M4:** exit 0, es decir parte A = 0 y parte B sin `MAL`. Hoy da
+  `RESULTADO: parteA=2653 parteB_mal=0 testigos_ciegos=0` y exit 1, como corresponde antes de mover. Con
+  `--simular-infra`, la parte B da 13 de 13 `MAL`. Salida literal en
+  [`evidencia/H2.S2.M4-kill-test.txt`](../evidencia/H2.S2.M4-kill-test.txt).
+- **Límites declarados.** La parte A también cuenta la prosa de docs vivos (`planes/00 §6` en un `.md`
+  o en un comentario). Con el criterio del PLAN («0 fuera de docs históricos»), H2.S2 tiene que reescribir
+  también esa prosa o declarar la excepción. En la parte B, la base de las rutas `../` es el directorio del
+  archivo (`$AQUI`, `$LIB_DIR`, `dirname BASH_SOURCE`, compose relativo a su archivo): así es en las 13 líneas de hoy.
+  Una línea nueva con otra base necesita revisión manual.
 
 ### 2.4 Archivos por ruta (sin docs; los docs están en `evidencia/H2.S1.M2-lista.txt`)
 
@@ -241,7 +291,7 @@ Formato: `archivo` (líneas). Incluye las líneas de comentario. Los `doc-histor
 
 **nombre suelto en construccion de ruta**
 
-- codigo (5 archivos): `plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/BaseDePrueba.java` (2), `plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/AlarmasContratoTest.java` (1), `servicios/identidad/src/test/java/bo/aportaya/identidad/SegregacionDeFuncionesTest.java` (1), `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/LibroBenchmarkTest.java` (1), `servicios/transparencia/src/test/java/bo/aportaya/transparencia/EtapaCatalogoRepositorioTest.java` (1)
+- codigo (5 archivos): `plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/BaseDePrueba.java` (2), `plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/AlarmasContratoTest.java` (1), `servicios/identidad/src/test/java/bo/aportaya/identidad/SegregacionDeFuncionesTest.java` (2), `servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/LibroBenchmarkTest.java` (1), `servicios/transparencia/src/test/java/bo/aportaya/transparencia/EtapaCatalogoRepositorioTest.java` (1)
 - compose-coolify-docker (1 archivos): `despliegue/diagnosticos/definer_estatico.py` (1)
 - script (10 archivos): `scripts/catalogo_de_datos.py` (1), `scripts/generar_ddl.py` (1), `scripts/generar_k8s.py` (2), `scripts/generar_semillas.py` (1), `scripts/generar_volumen_dev.py` (1), `scripts/inyectar_metadata.py` (2), `scripts/verificar_boveda.py` (1), `scripts/verificar_carriles.py` (3), `scripts/verificar_maqueta.py` (1), `scripts/verificar_seguridad.py` (5)
 
@@ -264,6 +314,14 @@ Formato: `archivo` (líneas). Incluye las líneas de comentario. Los `doc-histor
 **COPY/ADD de Dockerfile con nombre suelto**
 
 - compose-coolify-docker (2 archivos): `despliegue/Dockerfile` (1), `despliegue/Dockerfile.esquema` (1)
+
+**cd/working-directory/-f con nombre suelto**
+
+- CI (1 archivos): `.github/workflows/ci.yml` (5)
+
+**raiz por profundidad dentro de carpeta que se mueve**
+
+- compose-coolify-docker (12 archivos): `despliegue/alertas/evaluar_alarmas.py` (1), `despliegue/compose/base.yml` (2), `despliegue/diagnosticos/definer_estatico.py` (1), `despliegue/diagnosticos/diagnostico_definer.sh` (1), `despliegue/ensayos/alarmas/ensayo_alarmas.sh` (1), `despliegue/ensayos/arranque/lib.sh` (1), `despliegue/ensayos/barrido_de_logs.py` (1), `despliegue/ensayos/ciclo_central_stack.sh` (1), `despliegue/ensayos/integracion/correr.sh` (1), `despliegue/ensayos/restauracion/ensayo_restauracion.sh` (1), `despliegue/ensayos/rotacion/ensayo_rotacion.py` (1), `despliegue/host/crear-topicos.sh` (1)
 
 **nombre suelto en linea propia**
 
