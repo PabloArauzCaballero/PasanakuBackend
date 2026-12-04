@@ -1,0 +1,47 @@
+$ flutter test test/capturas/escritorio/rev_d_tmp_capturas_test.dart --update-goldens   (42 PNG fuera del repo, en el scratchpad de la revisora; no se versionan)
+00:08 +41: inicio 1023
+00:08 +42: (tearDownAll)
+00:08 +42: All tests passed!
+exit=0
+aportar__datos__1280__claro.png
+aportar__datos__1280__oscuro.png
+aportar__datos__1440__claro.png
+aportar__datos__1440__oscuro.png
+bandeja__datos__1280__claro.png
+cobrar__datos__1280__claro.png
+cobrar__datos__1280__oscuro.png
+cobrar__datos__1440__claro.png
+cobrar__datos__1440__oscuro.png
+extracto__datos__1280__claro.png
+extracto__datos__1280__oscuro.png
+extracto__datos__1440__claro.png
+extracto__datos__1440__oscuro.png
+extracto__error__1280__claro.png
+extracto__peorCaso__1280__claro.png
+extracto__vacio__1280__claro.png
+grupo__datos__1280__claro.png
+grupo__datos__1280__oscuro.png
+grupo__datos__1440__claro.png
+grupo__datos__1440__oscuro.png
+grupo__error__1280__claro.png
+grupo__peorCaso__1280__claro.png
+grupo__vacio__1280__claro.png
+inicio__datos__1023__claro.png
+inicio__datos__1280__claro.png
+inicio__datos__1280__oscuro.png
+inicio__datos__1440__claro.png
+inicio__datos__1440__oscuro.png
+inicio__error__1280__claro.png
+inicio__peorCaso__1280__claro.png
+inicio__vacio__1280__claro.png
+mis-grupos__datos__1280__claro.png
+mis-grupos__datos__1280__oscuro.png
+mis-grupos__datos__1440__claro.png
+mis-grupos__datos__1440__oscuro.png
+mis-grupos__error__1280__claro.png
+mis-grupos__peorCaso__1280__claro.png
+mis-grupos__vacio__1280__claro.png
+perfil__datos__1280__claro.png
+perfil__datos__1280__oscuro.png
+perfil__datos__1440__claro.png
+perfil__datos__1440__oscuro.png

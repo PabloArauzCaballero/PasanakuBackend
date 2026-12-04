@@ -1,0 +1,128 @@
+# Revisión REV-D — PR #589 (CORR-D, web de escritorio del ciclo central)
+
+> **VEREDICTO: FAIL — 1 Bloqueante, 3 Altas, 4 Medias, 6 Bajas.**
+
+- Fecha: 2026-12-03 · Revisora: REV-D (no escribió este código) · Rama revisada: `claude/corr-d-web-escritorio` @ `a424c8913` contra `origin/dev` (al día).
+- Rama de la revisión: `claude/rev-d-web`. Evidencia: [`evidencia-rev/`](./evidencia-rev/) (solo texto; los 42 PNG quedaron fuera del repo).
+- Peldaño que alcanza el PR según esta revisión: **TESTED** en lo funcional (85 tests dirigidos en verde, reproducidos) y **no** `VERIFIED` en accesibilidad: el menú de escritorio no existe para un lector de pantalla (R-D-01).
+- Sin navegador real (pedido de la orquestación): todo lo de abajo sale de tests de widget con la app real, el enrutador real y la app envuelta como en `app_real.dart`.
+
+## Lo que sí está bien (verificado, no leído)
+
+| Qué | Cómo | Resultado |
+|---|---|---|
+| Los 85 tests dirigidos del PR | `flutter test` con los 9 blancos de `evidencia/gates.txt` | `00:06 +85: All tests passed!` (`setstate-y-tests-del-pr.txt`) |
+| El test del `setState` detecta la regresión | Anulé el arreglo (`if (false && fase == persistentCallbacks)`) y corrí `escritorio_marco_test.dart` | Falla con `setState() or markNeedsBuild() called during build` → el test sirve. Restaurado con `git checkout`. |
+| iPad nativo (y cualquier iOS/Android) | R1: app envuelta como `app_real.dart` con `kIsWeb=false`, sin `EscritorioHabilitado`, a 1366×1024 y 1024×1366 | `barra=1 menu=0` en los dos: no hay fuga de escritorio a la app nativa |
+| Web por debajo de 1024 | Captura `inicio__datos__1023__claro`: marco de teléfono y barra inferior de siempre | Igual que hoy |
+| El celular no cambia | Lectura del diff: toda bifurcación es `if (esEscritorio(context))`, que es `false` en nativo y en web < 1024; en `seccion_del_grupo.dart` la lista `[...principal, ...lateral]` conserva el orden exacto de antes | Mismo árbol de widgets. **No cubierto:** goldens de Linux (Docker colgado; el job «Frontend — Flutter y Angular» del PR estaba `pending` al revisar) |
+| Redimensionar en caliente cruzando 1024 | R2: `/billetera/recargar` a 1280 → 800 → 1280 | La pantalla conserva su elemento (estado) en los dos cruces; barra a 800, menú a 1280; sin excepción |
+| Deep link | R6: arranque directo en `/pasanaku/grupos/g1` a 1280 | Menú presente y «Mis grupos» encendida |
+| Tabla de movimientos | Capturas `inicio__*__1280/1440` | Moneda en cada importe (`−Bs 4,44`), importe alineado a la derecha con cifras tabulares, sentido con palabra e ícono |
+| Estados en escritorio | Capturas `inicio__{vacio,error}`, `grupo__error`, `mis-grupos__vacio` | Existen y orientan (vacío con acción, error con «Volver a intentar» y código de seguimiento) |
+| Sin librerías nuevas | `git diff origin/dev --stat -- '*pubspec*' '*package.json'` | vacío |
+| Contraste del menú | Medido sobre `tokens.json` | `text3/surface` 5,32 claro · 5,54 oscuro; `brandTexto/brandBg` 7,11 · 4,72; anillo de foco `brand/surface` 8,16 · 7,67 |
+
+## Hallazgos
+
+### R-D-01 — Bloqueante — El menú lateral no existe para el lector de pantalla
+- **Reproducción:** `evidencia-rev/rev_d_tmp_test.dart.txt`, test R4: con `ensureSemantics()` a 1280 se recorre el árbol semántico entero. A 1280 aparecen «Tu billetera», «Ayuda», «Avisos…» y el contenido, pero **ningún** nodo de «Menú principal», del logo ni de una sola entrada. A 412 (R4b) la barra inferior sí está («Inicio», «Grupos», «Escanear invitación», «Movimientos», «Perfil»). Salidas en `widget-rev.txt`.
+- **Causa demostrada:** la ruta de la rama pinta un `ModalBarrier` (con `BlockSemantics`) **después** del menú dentro de la misma frontera semántica del `Row`; `BlockSemantics` descarta lo pintado antes. En el celular la barra se pinta después del cuerpo y no le pasa.
+- **Arreglo verificado:** envolver el hijo del `Expanded` del contenido en `Semantics(container: true, …)`. Lo apliqué temporalmente y R4 lista las 13 entradas con `tap=true`, `boton=true` y `sel` correcto (revertido después).
+- **Dónde:** `apps/movil/lib/navegacion/escritorio/shell_de_escritorio.dart:37`. Falta además un test que recorra la semántica **dentro del shell** (`menu_lateral_test.dart` prueba el menú suelto y por eso no lo vio).
+
+### R-D-02 — Alta — El logo se anuncia como botón pero no se puede activar con el lector
+- **Reproducción:** R4 con el arreglo de R-D-01 aplicado: `"AportaYa, volver a la billetera" tap=false boton=true`.
+- **Causa:** `Semantics(button: true, label: …)` sobre `ExcludeSemantics(child: InkWell(…))`: el `ExcludeSemantics` se lleva la acción `tap` del `InkWell` y el `Semantics` de afuera no tiene `onTap`.
+- **Dónde:** `apps/movil/lib/navegacion/escritorio/menu_lateral.dart:94-99`. Arreglo: `Semantics(button: true, label: …, onTap: alTocar, …)` o sacar el `ExcludeSemantics` y poner `excludeSemantics: true` + `onTap`.
+
+### R-D-03 — Alta — No hay `REPORTE.md` aunque el plan dice 12/12 HECHO
+- **Reproducción:** `git ls-tree -r --name-only a424c8913 docs/trabajo/2026-12-04-corr-d-web-escritorio` lista `PLAN.md` y `evidencia/*`, sin `REPORTE.md`. El commit `a424c8913` se titula «reporte, avance 12/12» pero solo toca `PLAN.md` y `evidencia/pr.json`.
+- **Regla:** 40 §1 y §6, y 00 §5.2. **Dónde:** `docs/trabajo/2026-12-04-corr-d-web-escritorio/`.
+
+### R-D-04 — Alta — El orden de Tab arranca en el contenido y deja el menú para después
+- **Reproducción:** R5 a 1280 en `/billetera/inicio`: las tres primeras pulsaciones de Tab van a `Rect(1152,8,1200,56)` (Ayuda), `Rect(1200,8,1248,56)` (Avisos) y `Rect(615,467,928,515)` (botón del contenido); recién en la cuarta llega al logo y después a las entradas. Enter sobre «Mis grupos» navega bien.
+- **Por qué es Alta:** WCAG 2.4.3 (orden del foco). La navegación principal, a la izquierda y primera en la lectura, queda detrás de todo el contenido, y el docstring afirma lo contrario («recorre sus entradas con Tab en orden»). Con una pantalla de muchos campos (cobrar, perfil) hay que recorrer el formulario entero para llegar al menú.
+- **Dónde:** `apps/movil/lib/navegacion/escritorio/menu_lateral.dart:14` y `:46` (`FocusTraversalGroup` sin orden respecto del contenido) y `shell_de_escritorio.dart:31-52`. Arreglo: `FocusTraversalGroup(policy: OrderedTraversalPolicy())` en el `Row` con `FocusTraversalOrder` 1 para el menú y 2 para el contenido, y un test de orden.
+
+### R-D-05 — Media — Cada `push` o `pop` dentro de una rama hace saltar el ancho de la pantalla de abajo
+- **Reproducción:** R3 a 1280: el inicio mide 984; al apilar `/billetera/recargar`, **durante la transición** el inicio pasa a 720; al volver, recargar pasa de 720 a 984 mientras sale. Es el salto que la ejecutora reconoce en el plan («aceptado y declarado»).
+- **Por qué es Media y no Baja:** ocurre en el camino principal: Aportar, Recargar, Retirar y «Ver extracto» desde el inicio, y cobrar desde un grupo. La página de abajo se reacomoda a la vista en cada navegación.
+- **Dónde:** `shell_de_escritorio.dart:44` y `:59` (`anchoParaRuta(ubicacion)` se aplica al navegador entero según la ruta de arriba). Arreglo: que cada página lleve su propio ancho máximo, no el shell.
+
+### R-D-06 — Media — La campana, y cualquier ruta de arriba, devuelven toda la web al marco de teléfono
+- **Reproducción:** R8 y la captura `bandeja__datos__1280__claro`: a 1280, `push('/notificaciones/bandeja')` desde cualquier pantalla del ciclo central quita el menú (`menu=0`) y muestra un teléfono de 430 en el centro de la ventana. Lo mismo pasa con `alianzas`, `identidad requerida` e invitación (`shell_a_la_vista.dart:12-15`). `escritorio_marco_test.dart` lo fija como esperado.
+- **Por qué importa:** la campana está en la cabecera de cada pantalla principal. Es justo el «es el celular metido en la web» que Pablo pidió sacar, ahora alternando con el escritorio.
+- **Dónde:** `apps/movil/lib/app_real.dart:50`, `navegacion/escritorio/shell_a_la_vista.dart:12`. Mínimo: la bandeja en la columna de lectura, o declararlo como ambigüedad AD5 para que Pablo decida antes de mergear.
+
+### R-D-07 — Media — Quedan patrones del celular estirados en escritorio
+- **Reproducción, capturas:**
+  - `aportar__datos__1280__claro`: «Pagar mi cuota» queda pegado al borde inferior de la ventana (y≈733) con unos 600 px vacíos encima. Es la barra de acción del celular. El título queda a y≈19, sin aire ni «volver».
+  - `grupo__datos__1440__oscuro`: cinco botones píldora de ancho completo apilados en la columna izquierda (firmar, orden, invitar, solicitudes, cobrar).
+  - `mis-grupos__datos__1440__claro`: «Organizar» y «Unirse» como píldoras de 590 px apiladas.
+- **Dónde:** `pantallas/pasanaku/seccion_del_grupo.dart:58-125` (lista `principal`), `pantallas/pasanaku/pantalla_mis_grupos.dart:57-61` y la pantalla de aporte (fuera del diff: es la composición que hereda). En la rúbrica, dimensión 1 (jerarquía) = 1.
+
+### R-D-08 — Media — Conflicto con #588 y tope de líneas roto al mergear
+- **Reproducción:** `evidencia-rev/conflictos.txt`.
+  1. **Conflicto de contenido** en `pantallas/pasanaku/seccion_del_grupo.dart`: #588 agrega `AccesoAlTraspaso(detalle: d)` entre el orden de cobro y los integrantes, y #589 partió esa lista en `principal` y `lateral`. Hay que decidir la columna; propongo `principal`, porque es una acción.
+  2. `navegacion/shell.dart` se mergea solo y queda en **208 líneas**, por encima del gate de 200. #589 lo dejó en 199 sin margen.
+  3. La entrada **Tienda** que #588 agrega a la barra no está en `navegacion/escritorio/destinos_de_escritorio.dart:19-67`: tras los dos merges, a ≥1024 la tienda no tiene entrada y `destinoActivo('/alianzas/tienda')` da `null`, así que ninguna entrada se enciende. Además `/alianzas/tienda` cae en `anchoParaRuta` como lectura (720), y si la rama no es del shell, al marco (ver R-D-06).
+- **#591** (CORR-A, recarga y cuenta de cobro; no es «billetera» como dice el pedido): sin conflicto textual (`merge-tree` limpio). Toca `pantalla_perfil.dart`, que en escritorio queda en la columna de 720 sin cambios.
+
+### R-D-09 — Baja — Al cruzar 1024 se recrean el vigilante y el aviso de verificación
+- **Reproducción:** R2: `vigilante mismo=false` (las pantallas sí conservan su elemento). `VigilanteDeAprobacion`, `AvisoDeVerificacion` y `_RamaConTransicion` cambian de lugar en el árbol (`navegacion/shell.dart:74-92`) y pierden su estado; el vigilante vuelve a arrancar su consulta. Arreglo: `GlobalKey` en `cuerpo` o mantenerlo a la misma profundidad.
+
+### R-D-10 — Baja — Literales y duplicados (regla 95.1.5)
+- `pantallas/escritorio/grilla_de_tarjetas.dart:12` `anchoMinimo = 380` suelto. `packages/diseno_flutter/lib/moviles/como_en_un_telefono.dart:29` `anchoSinMarco = 1024` duplica `anchoDeEscritorio`. `navegacion/escritorio/menu_lateral.dart:107` `Espacio.s7 * 2.5` usa un token de espacio como ancho de logo. Los cortes de `corte.dart` tienen nombre y motivo: aceptables.
+
+### R-D-11 — Baja — El estado activo del menú se distingue poco
+- `brandBg` sobre `surface` mide 1,13:1 y el hover (`surface2`) 1,09:1. Cumple 1.4.1 porque la entrada activa va en negrita y anunciada como seleccionada, pero a la vista apenas se nota. Sugiero una barra o indicador de 3:1 (`entrada_del_menu.dart:38-40`).
+
+### R-D-12 — Baja — La tabla no tiene estructura de tabla para el lector
+- `pantallas/escritorio/tabla_de_movimientos.dart:38-64`: un `Table` de Flutter sin rol de tabla. Solo los encabezados llevan `header: true`, así que el lector lee celda por celda sin relación fila-columna (1.3.1). Mínimo: una etiqueta por fila que junte fecha, concepto, sentido e importe.
+
+### R-D-13 — Baja (preexistente, ahora expuesto) — Desborde con texto al 200 %
+- R7 a 1024×600 con escala 2,0: `RenderFlex overflowed by 120 pixels` en `pantallas/billetera/pantalla_de_saldo.dart:37` (Column, estado de error). No viene del diff, pero antes ese ancho quedaba dentro del marco.
+
+### R-D-14 — Baja — Pantallas interiores sin «volver» en escritorio
+- `aportar` y `extracto`, abiertas por el menú o por deep link (`canPop=false`, R6), solo salen por el menú. La ejecutora lo reconoce; queda anotado.
+
+## Rúbrica `ui-quality-review` (capturas propias, 1280 y 1440 × claro y oscuro)
+
+| # | Dimensión | Puntaje | Nota |
+|---|---|---|---|
+| 1 | Jerarquía | 1 | Inicio bien (cifra y tabla). Grupo y mis grupos: pilas de píldoras del celular (R-D-07) |
+| 2 | Alineación y grilla | 2 | Columnas 5/6 y 6/5 coherentes |
+| 3 | Espaciado | 1 | Aportar con un vacío de unos 600 px y el botón al pie (R-D-07); títulos interiores pegados arriba |
+| 4 | Consistencia con el sistema | 2 | Tokens y piezas existentes; literales menores (R-D-10) |
+| 5 | Contraste / accesibilidad | **0** | Menú invisible para el lector (R-D-01), logo sin acción (R-D-02), orden de Tab (R-D-04) |
+| 6 | Densidad | 1 | Con los datos del contrato sobra vacío |
+| 7 | Estados | 2 | Vacío y error existen en escritorio. Carga: no capturada (el adaptador por contrato responde al instante) |
+| 8 | Pulido | 1 | Hover y activo apenas visibles (R-D-11) |
+
+**Puntaje 10/16: bloqueantes 1, 4, 5, 7 = 1/2/0/2 → RECHAZADA.** ¿Sigue pareciendo una copia del celular estirada? El inicio no. El detalle del grupo, mis grupos y aportar todavía sí, y la campana vuelve a meter la web en el teléfono.
+
+## Qué corregir para pasar
+1. R-D-01: `Semantics(container: true)` alrededor del contenido del shell, más un test semántico **en el shell**.
+2. R-D-02: `onTap` en la semántica del logo.
+3. R-D-03: escribir `REPORTE.md` (regla 40).
+4. R-D-04: orden de foco menú → contenido, con test.
+5. R-D-05: ancho máximo por página, no por shell.
+6. R-D-06: bandeja (y alianzas) sin marco en escritorio, o decisión de Pablo registrada.
+7. R-D-07: acciones del grupo y de mis grupos en fila o con ancho de acción; aporte sin la barra pegada al pie.
+8. R-D-08: coordinar con #588: columna de `AccesoAlTraspaso`, entrada «Tienda» en `destinos_de_escritorio.dart` y bajar `shell.dart` del tope (sacar `_destinos` o el bloque de escritorio a otro archivo).
+
+## No cubierto
+- Navegador real (Chrome/Safari): rueda, hover real, zoom del navegador, `Escape` (el código nuevo no tiene diálogos que cerrar) y redimensionar arrastrando la ventana.
+- Goldens del celular en Linux (Docker colgado, no lo reinicié) y el job de CI «Frontend — Flutter y Angular», que estaba `pending`.
+- Estado «cargando» en escritorio y el peor caso de la tabla (el ejemplo `adverso` del contrato de movimientos trae una sola fila corta).
+- Lector de pantalla real (VoiceOver o NVDA sobre la web): lo de R-D-01 y R-D-02 sale del árbol semántico de Flutter, que es lo que la web expone.
+
+## Desvíos de la revisión
+- **Candado de Flutter:** `/tmp/pasanaku-flutter.lock` lo tenía otra sesión (CORR-C, `corrc_v3.sh`, PID 629 → `flutter test` PID 1059), colgada en `hooks_runner/objective_c` con 0 % de CPU y 2,65 s de CPU en más de 34 minutos. Esperé unos 35 minutos con otras tres sesiones en cola. No maté el proceso ajeno: corrí mis comandos **sin el candado**, de a uno y con ese proceso ocioso. Ese proceso sigue colgado: lo tiene que bajar quien lo lanzó, o Pablo.
+- Los clientes Dart generados (`clientes/dart/*/lib/src`, no versionados) los copié del worktree de CORR-C. Antes comprobé con `cmp` que los 14 contratos OpenAPI son idénticos byte a byte (0 diferencias). `tokens.dart` lo generé con `packages/tokens/scripts/a-dart.mjs`.
+- Los dos archivos de test de la revisión eran temporales: los borré del árbol y quedan como `.txt` en `evidencia-rev/` para poder reproducir.
+
+## Decisiones y ambigüedades
+- La severidad de R-D-06 depende de AD2/OUT del plan (las notificaciones quedaron fuera del ciclo central). La puse en Media porque la campana está **dentro** del ciclo central. Confirmar con Pablo.
+- Pablo tiene que confirmar AD1 (que «Billetera» sea en la práctica el «Inicio» con otro nombre) y AD3 (el iPad fuera).

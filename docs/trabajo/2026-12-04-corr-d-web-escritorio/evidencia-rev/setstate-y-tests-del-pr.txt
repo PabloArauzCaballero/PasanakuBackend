@@ -1,0 +1,11 @@
+$ (arreglo del setState anulado TEMPORALMENTE: `if (false && fase == SchedulerPhase.persistentCallbacks)`) flutter test test/widget/escritorio_marco_test.dart
+  Actual: FlutterError:<setState() or markNeedsBuild() called during build.
+          The widget on which setState() or markNeedsBuild() was called was:
+00:01 +6 -1: con el enrutador real: el marco entra y sale al apilar los avisos, sin romper el cuadro [E]
+exit=1
+$ git checkout -- packages/diseno_flutter/lib/moviles/como_en_un_telefono.dart   (restaurado)
+
+$ flutter test <los 9 blancos dirigidos del PR, según gates.txt>   (código restaurado)
+API rechazo GET /grupos/{ruta} HTTP 500 codigo=AP-SIS-500 traza=t
+00:06 +85: All tests passed!
+exit=0
