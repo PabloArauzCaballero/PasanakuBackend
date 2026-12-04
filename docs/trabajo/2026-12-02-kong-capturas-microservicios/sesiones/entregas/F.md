@@ -17,7 +17,7 @@
 | H4.S3.M1 | Límite exacto: qué pasa a `kyc` y qué se queda en `identidad` | HECHO | `inventario/limite-kyc.md` + `git grep -n -w -E "(class\|record\|enum) (…)"` de las 21 clases que pasan o se parten (21/21 encontradas) y de las 40 de identidad (40/40), más tablas, FK, endpoints, consumidores, MinIO y eventos | `evidencia/H4.S3.M1.txt` (§1–§12) | DISCOVERED |
 | H4.S3.M2 | Esqueleto `servicios/kyc` (EJEC-F2, rama `claude/kong-f-esqueleto`, PR #596) | HECHO | `./gradlew :servicios:kyc:build -x test` → exit 0 · `ArranqueTest` 3/3 en CI (integrationTest) · deriva 97.2 → 0 diferencias · CI de #596 verde en `7f35e0059` (Release iOS = BR-22, ajeno) | `evidencia/H4.S3.M2.txt` §2–§11 | TESTED |
 | H4.S3.M3 | Las 3 tablas pasan a `kyc` (expand → migrate; contract declarado) — EJEC-F3-X2, rama `claude/kong-f-separacion`, PR #601 | HECHO | deriva 97.2 = 0 problemas (367 tablas) · conteos origen = destino (8/8/1) · 2.ª corrida copia 0 · humo 166 OK / 0 FALLA · contract probado en 3 niveles · CI #601 run 47373024529: «Esquema, semillas y prueba de humo sobre PostgreSQL real» success | `evidencia/H4.S3.M3.txt` | TESTED (esquema); el código que lo usa, ver M4 |
-| H4.S3.M4 | Contrato `kyc`→`identidad` + API del backoffice + corte de código — EJEC-F3-X2/X3 y EJEC-F4, PR #601 | HECHO (pendiente REV) | identidad `check`+test 206/0, webTest 179/0, integrationTest 317/0, contractTest 17/0 · kyc `check`+test 23/0, webTest 92/0, integrationTest 43/0, contractTest 9/0 · 4 pactos kyc↔identidad con prueba de los dos lados · `generar_gateway.py --verificar` exit 0 · 21 gates locales exit 0 · deriva 0/367 · semillas x2 sin inserciones · humo 0 FALLA | `evidencia/H4.S3.M4.txt` + `evidencia/H4.S3.M4-corte.txt` | TESTED (la integración real vía Kong es M6) |
+| H4.S3.M4 | Contrato `kyc`→`identidad` + API del backoffice + corte de código — EJEC-F3-X2/X3 y EJEC-F4, PR #601 | HECHO (pendiente REV) | identidad `check`+test 206/0, webTest 179/0, integrationTest 317/0, contractTest 17/0 · kyc `check`+test 23/0, webTest 92/0, integrationTest 43/0, contractTest 9/0 · 4 pactos kyc↔identidad con prueba de los dos lados · `generar_gateway.py --verificar` exit 0 · 21 gates locales exit 0 · deriva 0/367 · semillas x2 sin inserciones · humo 0 FALLA | `evidencia/H4.S3.M4.txt` + `evidencia/H4.S3.M4-corte.txt` + `evidencia/H4.S3.M4-revf1.txt` (corrección de REV-F FAIL-1, EJEC-F5: identidad integrationTest 320/0) | TESTED (la integración real vía Kong es M6) |
 | H4.S3.M5 | Autorización negativa + auditoría de lectura | TODO (no se llegó: M4 no cerró) | tests + consulta a la bitácora | — | UNKNOWN |
 | H4.S3.M6 | Alta CU-01 de punta a punta vía Kong | TODO | colección Postman o e2e | — | UNKNOWN |
 | H4.S3.M7 | Caída de `kyc` | TODO (no se llegó: M4 no cerró) | salidas con el contenedor apagado | — | UNKNOWN |
@@ -366,6 +366,60 @@ Nada en rojo.
   los pactos anteriores.
 - Los textos de ayuda del backoffice (`textos-como-funciona.ts`) siguen citando `identidad.yaml` como fuente de
   `listarVerificaciones` y `resolverVerificacion`. Es cosmético y queda fuera del lote; se anota.
+
+## H4.S3.M4 — corrección de REV-F FAIL-1 (EJEC-F5, 2026-12-04) — HECHO, pendiente de revisión 2
+
+Evidencia literal: `evidencia/H4.S3.M4-revf1.txt`. Peldaño: `TESTED`.
+
+### Qué se restituyó
+
+| Pérdida | Dónde estaba en dev | Qué se hizo |
+|---|---|---|
+| `CU02NivelKycTest` borrado sin reemplazo (3 pruebas) | `servicios/identidad/.../CU02NivelKycTest.java` | Vuelve a identidad, donde sigue `ConsultarNivelKyc`, con los mismos nombres y las mismas aserciones: propio → `BASICO`; ajeno con `PARTICIPANTE` y con `ORGANIZADOR` → `AccessDeniedException`; inexistente → `ErrorDeNegocio`. `cadaPersonaLeeSuPropioNivel` además prueba la fuente nueva: aplica una `kyc.verificacion_resuelta` APROBADA/INTERMEDIO con `ActivacionPorVerificacionKyc` sobre una cuenta `PENDIENTE_VERIFICACION` y lee `INTERMEDIO`. |
+| `verificada()==true` y `borrador()!=null` en `conBorradorDevuelveOnboardingIncompleto` | `BorradorOnboardingRepositorioTest` (identidad) | Se agregan las dos aserciones a la prueba de identidad. |
+| `202` de `POST /usuarios` con `tokenDeAlta` y `tokenDeAltaVenceEn` | `UsuariosSubirDocumentoWebTest.elTokenDelAltaPermiteSubirLoPropio` (identidad) | La emisión sigue en identidad (`UsuariosController.java:185-192`). La versión de kyc solo prueba la subida, así que las dos aserciones pasan a `UsuariosControllerWebTest.altaAceptada`. |
+
+Mutante: con el chequeo de propiedad de `ConsultarNivelKyc` anulado, `unParticipanteNoLeeElNivelDeOtraPersona` falla («Expecting code to raise a throwable», exit 1). Después se restauró el archivo y `git diff --stat` quedó vacío.
+
+### Barrido de tests (`git diff -M --name-status origin/dev...HEAD -- '*Test*.java'`)
+
+Por cada `@Test` o `@ParameterizedTest` de identidad en dev, se buscó un método con el mismo nombre en identidad o en kyc de la rama y se compararon las aserciones. El script y su salida están en la evidencia, §1.
+
+- **D sin equivalente:** antes, solo `CU02NivelKycTest`; ahora, ninguno.
+- **Los tres D+A que señaló REV-F:** son los mismos métodos en kyc, con el mismo número de aserciones. `BorradorOnboardingGuardadoRepositorioTest` pasa de 4 a 6 y `CUVerificarTitularidadTest` de 2 a 4: se suman los casos de identidad caída y de correo en blanco. `UsuariosFechaExpiracionWebTest` queda en 3 y 3.
+- **Las R:** ninguna pierde métodos.
+- **Diferencias de aserciones que quedan, justificadas:**
+  - `CU01AltaSinDocumentoTest.altaSinDocumento`: los dos conteos sobre `identidad.documento_identidad` y `identidad.verificacion_kyc` pasan a ser `kyc.tieneDocumentoDe(...)==false`, porque esas tablas ya son de kyc (M3).
+  - `borradorExpiradoNoSeDevuelve` (kyc): verifica `borrador().isEmpty()`. Que un borrador vacío dé `onboardingIncompleto=false` y `borrador=null` lo verifica identidad en `sinBorradorNiUsuarioIncompletoDevuelveResultadoLimpio`.
+  - `elTokenDelAltaPermiteSubirLoPropio`: se restituyó arriba.
+
+### Conteo de `@Test` y `@ParameterizedTest` (métodos)
+
+| | identidad | kyc | total |
+|---|---|---|---|
+| `origin/dev` | 689 | 0 | 689 |
+| `701771bc3` (REV-F) | 648 | 139 | 787 |
+| esta corrección | 651 | 139 | 790 |
+
+Diferencia contra dev: +101. Por nombre, los 619 métodos distintos de dev se reparten así: 550 siguen en identidad, 69 están solo en kyc y 0 faltan. Hay 37 nuevos en identidad (consumidores, pactos, el cliente HTTP de kyc y `RutasParaKyc`) y 48 nuevos en kyc (pactos, el cliente de identidad, los tokens de alta, `Arranque`, `Arquitectura`, `Barrido` y los dobles de identidad caída).
+
+### Verificación
+
+- Corrí `./gradlew :servicios:identidad:test :servicios:identidad:integrationTest :servicios:kyc:test :servicios:kyc:integrationTest --rerun` y terminó con exit 0. Resultados:
+  - identidad: test 206/0, integrationTest 320/0 (antes 317; suma 3 de `CU02NivelKycTest`).
+  - kyc: test 23/0, integrationTest 43/0.
+  - PostgreSQL real con Testcontainers.
+- Corrí `./gradlew :servicios:identidad:webTest :servicios:kyc:webTest --rerun` y terminó con exit 0. Resultados: identidad 179/0 y kyc 92/0.
+
+### No cubierto (esta corrección)
+
+- El barrido compara por nombre de método y cuenta aserciones con una heurística sintáctica (`assert*`, `andExpect`, `is*`, `has*`, `contains*`, `doesNot*`, `verify*`). Si dos clases tienen un método con el mismo nombre, una pérdida puede quedar enmascarada. Los tres D+A de REV-F se compararon clase contra clase.
+- Barrido solo de identidad y kyc, como pidió REV-F. Los `M` de `plataforma/comun-pruebas`, `auditoria` y `notificaciones` no se compararon.
+- No se corrió `contractTest` ni el modo barrido con `-Paportaya.pruebas.rol=svc_identidad`.
+
+### Procesos (EJEC-F5)
+
+Los Gradle corrieron de a uno y el daemon de siempre sigue vivo. Testcontainers no dejó contenedores: `docker ps -a` da 0.
 
 ## No cubierto
 
