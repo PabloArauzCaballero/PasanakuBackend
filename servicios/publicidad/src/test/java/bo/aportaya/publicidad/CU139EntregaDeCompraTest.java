@@ -1,0 +1,189 @@
+package bo.aportaya.publicidad;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponible;
+import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.CompraNoEncontrada;
+import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
+import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * CU-139 · despues de retener (CORR-C H5.S1.M3): el aliado confirma (BOLA), la carrera contra el vencimiento, el evento
+ * {@code retencion_liberada} repetido y la cancelacion, contra PostgreSQL real y el doble declarado de nucleo.
+ */
+class CU139EntregaDeCompraTest extends BaseDeCompras {
+
+    // ------------------------------------------------------------------ confirmar entrega
+
+    @Test
+    @DisplayName(
+            "Dada una compra RETENIDA · Cuando el aliado dueño confirma la entrega (dos veces, misma clave) · Entonces PAGADA, marca antes que pago, un solo pago")
+    void confirmarEntrega() {
+        Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+        String clave = UUID.randomUUID().toString();
+        Vista pagada = cu139.confirmarEntrega(compra.compraId(), clave, contextoDe(representante));
+        Vista otra = cu139.confirmarEntrega(compra.compraId(), clave, contextoDe(representante));
+
+        assertThat(pagada.estado()).isEqualTo("PAGADA");
+        assertThat(otra.estado()).isEqualTo("PAGADA");
+        assertThat(nucleo.orden).containsExactly("retener", "marcar", "pagar");
+        assertThat(nucleo.pagos).hasSize(1);
+        assertThat(stockReservado(oferta)).as("vendida: la unidad no vuelve").isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "autorización: el comprador, otro participante y el representante de OTRO socio reciben 404; nada cambia")
+    void soloElAliadoDuenoConfirma() {
+        Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+        UUID otroSocio = fixtura.socio("ACTIVO");
+        UUID deOtroSocio = fixtura.usuario();
+        dslFixtura.execute(
+                "INSERT INTO publicidad.representante_socio_comercial"
+                        + " (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en)"
+                        + " VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', ?, now())",
+                otroSocio,
+                deOtroSocio,
+                deOtroSocio);
+        UUID revocado = fixtura.usuario();
+        dslFixtura.execute(
+                "INSERT INTO publicidad.representante_socio_comercial"
+                        + " (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en)"
+                        + " VALUES (gen_random_uuid(), ?, ?, 'REVOCADO', ?, now())",
+                socio,
+                revocado,
+                revocado);
+        for (UUID ajeno : List.of(comprador, fixtura.usuario(), deOtroSocio, revocado)) {
+            assertThatThrownBy(() -> cu139.confirmarEntrega(
+                            compra.compraId(), UUID.randomUUID().toString(), contextoDe(ajeno)))
+                    .isInstanceOf(CompraNoEncontrada.class);
+        }
+        assertThatThrownBy(() ->
+                        cu139.cancelar(compra.compraId(), UUID.randomUUID().toString(), contextoDe(representante)))
+                .isInstanceOf(CompraNoEncontrada.class);
+        assertThat(estado(compra.compraId())).isEqualTo("RETENIDA");
+        assertThat(nucleo.pagos).isEmpty();
+    }
+
+    @Test
+    @DisplayName(
+            "carrera (límite): el vencimiento liberó la retención antes del pago → AP-CU139-07, compra LIBERADA, stock devuelto una vez")
+    void venceAntesDelPago() {
+        Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+        nucleo.alMarcar = BilleteraDeCompras.Resultado.YA_CERRADA;
+        nucleo.alPagar = BilleteraDeCompras.Resultado.YA_CERRADA;
+        assertThatThrownBy(() -> cu139.confirmarEntrega(
+                        compra.compraId(), UUID.randomUUID().toString(), contextoDe(representante)))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU139-07"));
+        assertThat(estado(compra.compraId())).isEqualTo("LIBERADA");
+        assertThat(stockReservado(oferta)).isZero();
+
+        // Y el evento de liberacion que llega despues no devuelve el stock otra vez.
+        boolean cerro = consumidor.procesar(UUID.randomUUID(), UUID.randomUUID(), evento(compra));
+        assertThat(cerro).isFalse();
+        assertThat(stockReservado(oferta)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "inválido: núcleo caído al pagar → 503, la compra queda ENTREGA_CONFIRMADA; repetir termina el pago con la misma clave")
+    void caidaAlPagar() {
+        Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+        nucleo.alPagar = BilleteraDeCompras.Resultado.NO_DISPONIBLE;
+        String clave = UUID.randomUUID().toString();
+        assertThatThrownBy(() -> cu139.confirmarEntrega(compra.compraId(), clave, contextoDe(representante)))
+                .isInstanceOf(BilleteraNoDisponible.class);
+        assertThat(estado(compra.compraId())).isEqualTo("ENTREGA_CONFIRMADA");
+
+        nucleo.alPagar = BilleteraDeCompras.Resultado.HECHO;
+        assertThat(cu139.confirmarEntrega(compra.compraId(), clave, contextoDe(representante))
+                        .estado())
+                .isEqualTo("PAGADA");
+        assertThat(nucleo.clavesDePago).hasSize(2).containsOnly(nucleo.clavesDePago.get(0));
+    }
+
+    // ------------------------------------------------------------------ liberacion (evento) y cancelacion
+
+    @Test
+    @DisplayName(
+            "evento repetido: retencion_liberada llega dos veces (mismo id) y una tercera con otro id → LIBERADA y el stock vuelve UNA vez")
+    void eventoRepetido() {
+        Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+        UUID eventoId = UUID.randomUUID();
+        boolean primera = consumidor.procesar(eventoId, UUID.randomUUID(), evento(compra));
+        boolean segunda = consumidor.procesar(eventoId, UUID.randomUUID(), evento(compra));
+        boolean otroId = consumidor.procesar(UUID.randomUUID(), UUID.randomUUID(), evento(compra));
+
+        assertThat(primera).isTrue();
+        assertThat(segunda).isFalse();
+        assertThat(otroId).isFalse();
+        assertThat(estado(compra.compraId())).isEqualTo("LIBERADA");
+        assertThat(stockReservado(oferta)).isZero();
+        System.out.println("EVENTO | retencion_liberada x3 (2 con el mismo id) -> cerro=" + primera + "/" + segunda
+                + "/" + otroId + " stock_reservado=" + stockReservado(oferta));
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia: confirmar la entrega y procesar la liberación a la vez → estado final coherente y stock devuelto como mucho una vez")
+    void confirmarContraLiberacion() throws Exception {
+        for (int vuelta = 0; vuelta < 5; vuelta++) {
+            Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+            int antes = stockReservado(oferta);
+            var listo = new CountDownLatch(1);
+            var hilos = Executors.newFixedThreadPool(2);
+            Future<String> confirma = hilos.submit(() -> {
+                listo.await();
+                try {
+                    return cu139.confirmarEntrega(
+                                    compra.compraId(), UUID.randomUUID().toString(), contextoDe(representante))
+                            .estado();
+                } catch (ErrorDeNegocio e) {
+                    return e.codigo().valor();
+                }
+            });
+            Future<Boolean> libera = hilos.submit(() -> {
+                listo.await();
+                return consumidor.procesar(UUID.randomUUID(), UUID.randomUUID(), evento(compra));
+            });
+            listo.countDown();
+            String c = confirma.get();
+            boolean l = libera.get();
+            hilos.shutdown();
+            String fin = estado(compra.compraId());
+            int devuelto = antes - stockReservado(oferta);
+            assertThat(devuelto).isBetween(0, 1);
+            assertThat(fin.equals("LIBERADA")).isEqualTo(devuelto == 1);
+            System.out.println("CARRERA | vuelta " + vuelta + " confirmar=" + c + " liberacion=" + l + " final=" + fin
+                    + " stock devuelto=" + devuelto);
+        }
+    }
+
+    @Test
+    @DisplayName(
+            "cancelación: el comprador cancela una compra RETENIDA → LIBERADA y el stock vuelve; otra persona recibe 404")
+    void cancelar() {
+        Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
+        assertThatThrownBy(() ->
+                        cu139.cancelar(compra.compraId(), UUID.randomUUID().toString(), contextoDe(fixtura.usuario())))
+                .isInstanceOf(CompraNoEncontrada.class);
+        String clave = UUID.randomUUID().toString();
+        assertThat(cu139.cancelar(compra.compraId(), clave, contextoDe(comprador))
+                        .estado())
+                .isEqualTo("LIBERADA");
+        assertThat(cu139.cancelar(compra.compraId(), clave, contextoDe(comprador))
+                        .estado())
+                .isEqualTo("LIBERADA");
+        assertThat(stockReservado(oferta)).isZero();
+        assertThat(nucleo.liberaciones).hasSize(1);
+    }
+}

@@ -79,6 +79,7 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
                 new CuentasDeSistemaRepositorio(),
                 retencionCU,
                 new LibroDeBilletera(),
+                new bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio(),
                 TARIFAS_DOBLE,
                 new Outbox("nucleo_financiero"),
                 reloj);
@@ -95,7 +96,8 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
                                 Optional.empty(),
                                 Optional.of("COMPRA_A_ALIADO"),
                                 Optional.of(compraId),
-                                Optional.of(expira.orElse(OffsetDateTime.now(ZoneOffset.UTC).plusDays(7)))),
+                                Optional.of(expira.orElse(
+                                        OffsetDateTime.now(ZoneOffset.UTC).plusDays(7)))),
                         "ret-" + compraId,
                         contextoDe(usuario)))
                 .retencionId();
@@ -135,7 +137,8 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
                 .isEqualTo(2);
         // Cuadre desde el mayor (regla 91.1.5): saldo de la persona, de la obligacion y de los ingresos.
         assertThat(sistemaFx.saldoDelLibro(cuenta)).isEqualByComparingTo("380.00");
-        assertThat(sistemaFx.saldoDelLibro(obligacion).subtract(obligacionAntes)).isEqualByComparingTo("120.00");
+        assertThat(sistemaFx.saldoDelLibro(obligacion).subtract(obligacionAntes))
+                .isEqualByComparingTo("120.00");
         assertThat(sistemaFx.saldoDelLibro(ingresos).subtract(ingresosAntes)).isEqualByComparingTo("0.00");
         assertThat(contar(
                         "SELECT count(*)::int FROM nucleo_financiero.retencion_saldo WHERE id=? AND estado='EJECUTADA'",
@@ -149,7 +152,8 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
     }
 
     @Test
-    @DisplayName("límite: comisión de Bs 3,33 (un porcentaje que tarifas ya redondeó) → el aliado recibe 116,67 y el asiento cuadra en 120")
+    @DisplayName(
+            "límite: comisión de Bs 3,33 (un porcentaje que tarifas ya redondeó) → el aliado recibe 116,67 y el asiento cuadra en 120")
     void comisionQueNoDivideExacto() {
         TARIFA.set(Optional.of(Dinero.de("3.33", Moneda.BOB)));
         BigDecimal ingresosAntes = sistemaFx.saldoDelLibro(ingresos);
@@ -165,13 +169,15 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
     }
 
     @Test
-    @DisplayName("inválido: tarifas informa una comisión con más de 2 decimales → Dinero la rechaza al construirla; no hay residuo que absorber")
+    @DisplayName(
+            "inválido: tarifas informa una comisión con más de 2 decimales → Dinero la rechaza al construirla; no hay residuo que absorber")
     void comisionConTresDecimales() {
         assertThatThrownBy(() -> Dinero.de(new BigDecimal("3.335"), Moneda.BOB)).isInstanceOf(RuntimeException.class);
     }
 
     @Test
-    @DisplayName("límite: comisión igual al precio → el aliado recibe 0 y la línea de obligación no puede ser 0: se rechaza antes de asentar")
+    @DisplayName(
+            "límite: comisión igual al precio → el aliado recibe 0 y la línea de obligación no puede ser 0: se rechaza antes de asentar")
     void comisionIgualAlPrecio() {
         TARIFA.set(Optional.of(Dinero.de("120.00", Moneda.BOB)));
         assertThatThrownBy(() -> pagar("pago-l", retencion, publicidad)).isInstanceOf(RuntimeException.class);
@@ -196,7 +202,8 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
     }
 
     @Test
-    @DisplayName("idempotencia: la misma clave dos veces y otra clave sobre la misma retención → la misma transacción, un solo asiento")
+    @DisplayName(
+            "idempotencia: la misma clave dos veces y otra clave sobre la misma retención → la misma transacción, un solo asiento")
     void idempotencia() {
         SalidaPago una = pagar("pago-2", retencion, publicidad);
         SalidaPago otra = pagar("pago-2", retencion, publicidad);
@@ -213,10 +220,11 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
     }
 
     @Test
-    @DisplayName("autorización: un usuario final (aunque sea el titular) y otro servicio reciben AP-CU13-09; nada se mueve")
+    @DisplayName(
+            "autorización: un usuario final (aunque sea el titular) y otro servicio reciben AP-CU13-09; nada se mueve")
     void soloServicioDePublicidad() {
-        for (ContextoSesion ajeno : List.of(
-                contextoDe(usuario), contextoDe(fixtura.usuario()), comoServicio("SERVICIO_INVERSIONES"))) {
+        for (ContextoSesion ajeno :
+                List.of(contextoDe(usuario), contextoDe(fixtura.usuario()), comoServicio("SERVICIO_INVERSIONES"))) {
             assertThatThrownBy(() -> pagar("pago-x", retencion, ajeno))
                     .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-09"));
             assertThatThrownBy(() -> transaccion.execute(t -> {
@@ -237,7 +245,8 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
     }
 
     @Test
-    @DisplayName("reloj: una retención vencida SIN marca se libera y publica retencion_liberada con la compra; CON marca no vence y se paga")
+    @DisplayName(
+            "reloj: una retención vencida SIN marca se libera y publica retencion_liberada con la compra; CON marca no vence y se paga")
     void vencimientoRespetaLaMarca() {
         UUID compraVencida = UUID.randomUUID();
         UUID vencida = retenerCompraAAliado("50.00", compraVencida, Optional.empty());
@@ -252,7 +261,8 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
         Reloj adelantado = () -> Instant.now().plus(java.time.Duration.ofDays(8));
         CU13RetenerSaldo vencimiento = retencionConReloj(adelantado);
         int liberadas = transaccion.execute(t -> vencimiento.vencerCaducadas(ContextoSesion.deSistema(
-                UUID.randomUUID(), new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()))));
+                UUID.randomUUID(),
+                new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()))));
 
         assertThat(liberadas).isGreaterThanOrEqualTo(1);
         assertThat(estadoDe(vencida)).isEqualTo("LIBERADA");
@@ -271,7 +281,8 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
     }
 
     @Test
-    @DisplayName("carrera: confirmar (marca + pago) contra el vencimiento en dos hilos → gana uno solo; nunca liberada Y pagada")
+    @DisplayName(
+            "carrera: confirmar (marca + pago) contra el vencimiento en dos hilos → gana uno solo; nunca liberada Y pagada")
     void carreraPagoContraVencimiento() throws Exception {
         for (int vuelta = 0; vuelta < 5; vuelta++) {
             UUID r = retenerCompraAAliado("10.00", UUID.randomUUID(), Optional.empty());
@@ -296,7 +307,9 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
             tareas.add(() -> {
                 listo.await();
                 transaccion.execute(t -> vencimiento.vencerCaducadas(ContextoSesion.deSistema(
-                        UUID.randomUUID(), new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()))));
+                        UUID.randomUUID(),
+                        new bo.aportaya.plataforma.dominio.Traza(
+                                UUID.randomUUID().toString()))));
                 return "VENCIO";
             });
             var futuros = tareas.stream().map(hilos::submit).toList();
@@ -315,8 +328,8 @@ class CU13PagoAlAliadoTest extends BaseDeInversiones {
                 assertThat(estado).isEqualTo("LIBERADA");
                 assertThat(asientos).isZero();
             }
-            System.out.println("CARRERA | vuelta " + vuelta + " pago=" + pago + " retencion=" + estado + " asientos="
-                    + asientos);
+            System.out.println(
+                    "CARRERA | vuelta " + vuelta + " pago=" + pago + " retencion=" + estado + " asientos=" + asientos);
         }
     }
 
