@@ -5,6 +5,8 @@ import 'package:aportaya_diseno/moviles/alcance_haptica.dart';
 
 import 'dominio/cierre_de_sesion.dart';
 import 'localizacion.dart';
+import 'navegacion/escritorio/corte.dart';
+import 'navegacion/escritorio/shell_a_la_vista.dart';
 import 'pantallas/identidad/capa_de_bloqueo.dart';
 import 'pantallas/soporte/capa_de_apertura.dart';
 import 'pantallas/soporte/capa_de_aviso_de_contrato.dart';
@@ -44,6 +46,10 @@ class AppAportaYaReal extends StatelessWidget {
         // tutorial apagado, las dos piezas no dibujan ni escuchan nada.
         builder: (context, child) => CapaDeBloqueo(
           hijo: ComoEnUnTelefono(
+            // H7: las pestañas tienen versión de escritorio; lo demás sigue en el marco.
+            sinMarco: () => shellALaVista(enrutador),
+            cambios: enrutador.routerDelegate,
+            anchoSinMarco: anchoDeEscritorio,
             child: ProveedorDeAnclas(
               hijo: CapaDeTutorial(
                 enrutador: enrutador,

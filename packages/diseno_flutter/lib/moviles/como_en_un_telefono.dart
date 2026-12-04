@@ -26,10 +26,35 @@ import '../tokens/tokens.dart';
 /// el estado de la app y lo creaba de nuevo: se repetía la apertura de marca y se perdía
 /// lo que la persona estaba escribiendo. Con la llave, la app se MUEVE de lugar y
 /// conserva su estado.
+///
+/// **Pantallas con versión de escritorio (H7, 2026-12-04).** Desde [anchoSinMarco], si
+/// [sinMarco] dice que lo que está a la vista ya sabe maquetarse a lo ancho, el marco se
+/// retira y la app usa la ventana entera. [cambios] avisa cuándo volver a preguntar (la
+/// app le pasa su enrutador). Sin [sinMarco], todo queda como antes: siempre el marco.
 class ComoEnUnTelefono extends StatefulWidget {
-  const ComoEnUnTelefono({super.key, required this.child});
+  const ComoEnUnTelefono({
+    super.key,
+    required this.child,
+    this.sinMarco,
+    this.cambios,
+    this.anchoSinMarco = 1024,
+    this.esWeb = kIsWeb,
+  });
 
   final Widget child;
+
+  /// ¿Lo que está a la vista tiene versión de escritorio? Se pregunta en cada cuadro en
+  /// que [cambios] avisa.
+  final bool Function()? sinMarco;
+
+  /// Avisa cuando la respuesta de [sinMarco] puede haber cambiado.
+  final Listenable? cambios;
+
+  /// Desde este ancho de ventana se puede soltar el marco.
+  final double anchoSinMarco;
+
+  /// En la app compilada nunca hay marco. Las pruebas lo fuerzan para ver la web.
+  final bool esWeb;
 
   /// Un telefono grande (un iPhone Pro Max mide 430 puntos de ancho).
   static const double _anchoDeTelefono = 430;
@@ -64,11 +89,26 @@ class _ComoEnUnTelefonoState extends State<ComoEnUnTelefono> {
 
   @override
   Widget build(BuildContext context) {
+    final cambios = widget.cambios;
+    if (cambios == null) return _construir(context);
+    return ListenableBuilder(
+      listenable: cambios,
+      builder: (c, _) => _construir(c),
+    );
+  }
+
+  Widget _construir(BuildContext context) {
     final child = KeyedSubtree(key: _llave, child: widget.child);
-    if (!kIsWeb) return child;
+    if (!widget.esWeb) return child;
 
     final medios = MediaQuery.of(context);
     if (medios.size.width < _desdeAca) return child;
+    final sinMarco = widget.sinMarco;
+    if (sinMarco != null &&
+        medios.size.width >= widget.anchoSinMarco &&
+        sinMarco()) {
+      return child;
+    }
 
     final tokens = Tokens.of(context);
     final alto = matematica.min(medios.size.height - _margen, _altoDeTelefono);
