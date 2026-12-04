@@ -33,3 +33,11 @@ $ dart analyze clientes/dart/publicidad
 1 issue found.
 NOTA: el warning unused_import es del código generado por openapi-generator (no versionado), igual que en los demás clientes.
 NO CUBIERTO: goldens de Linux (test/capturas/tienda_capturas_test.dart) → los juzga el job de CI «App — goldens (Linux)»; capturas en 3 viewports y 2 temas de la hoja nueva no se tomaron en esta sesión.
+
+# Corrida tras dividir el catálogo de errores (lint de CI: errores.dart > 200 líneas)
+$ python3 scripts/verificar_frontend.py movil
+TODO OK
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 797 files (0 changed) in 1.34 seconds.
+$ dart analyze --fatal-infos lib test
+No issues found!
