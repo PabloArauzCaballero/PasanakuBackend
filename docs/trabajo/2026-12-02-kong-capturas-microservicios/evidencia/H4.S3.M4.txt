@@ -1,0 +1,49 @@
+# H4.S3.M4 — contrato kyc -> identidad (kyc.verificacion_resuelta): productor, consumidor y duplicado
+# EJEC-F3-X2 · 2026-12-04 · rama claude/kong-f-separacion · Gradle de a uno (pgrep -fl GradleWrapperMain vacio antes de cada uno)
+# PostgreSQL real por Testcontainers (BaseDePrueba: sql/aplicar.sql de ESTA rama). Datos sinteticos (UUID al azar).
+
+## 0. Disco
+/dev/disk3s1s1   460Gi    16Gi   9.0Gi    64%    459k   95M    0%   /
+
+## 1. Productor (kyc) — ./gradlew :servicios:kyc:contractTest --tests '*VerificacionResueltaPactoContratoTest'
+BUILD SUCCESSFUL in 5s
+bo.aportaya.kyc.VerificacionResueltaPactoContratoTest: tests=3 failures=0 errors=0 skipped=0 time=3.871s
+  PASS  limite: el rechazo no otorga nivel (NINGUNO) y decision y nivel caen dentro de los enumerados del pacto
+  PASS  correcto: la aprobacion deja en el outbox EXACTAMENTE los campos del pacto, con su tipo, topico y agregado
+  PASS  invalido: un expediente ya resuelto no se vuelve a decidir y no deja un segundo aviso
+(primera corrida: 3/3 en rojo por un defecto propio — 'column resuelta_en is of type timestamp with time zone but
+ expression is of type character varying' — corregido con ?::timestamptz en ResolucionRepositorio; clase PRODUCT_BUG del codigo nuevo)
+
+## 2. Consumidor (identidad) — pacto + caso de uso con duplicado
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55433/m3antes ./gradlew :servicios:identidad:contractTest --tests '*VerificacionResueltaPactoContratoTest' \
+      :servicios:identidad:integrationTest --tests '*CUActivacionPorKycTest'
+BUILD SUCCESSFUL in 7s
+bo.aportaya.identidad.consumo.VerificacionResueltaPactoContratoTest: tests=3 failures=0 errors=0 skipped=0 time=0.158s
+  PASS  correcto: el ejemplo del pacto se lee entero, con las cabeceras del outbox
+  PASS  limite: una RECHAZADA con nivel NINGUNO (los bordes de los enumerados del pacto) se lee
+  PASS  invalido: falta un campo que el consumidor exige, o la decision esta fuera del pacto -> se rechaza
+bo.aportaya.identidad.CUActivacionPorKycTest: tests=4 failures=0 errors=0 skipped=0 time=4.069s
+  PASS  limite: una RECHAZADA no cambia la cuenta ni asigna rol, pero queda consumida
+  PASS  correcto: una APROBADA activa la cuenta pendiente, fija el nivel que decidio kyc y asigna PARTICIPANTE
+  PASS  limite: un evento DISTINTO sobre una cuenta que ya no esta pendiente no la toca (precondicion en el UPDATE)
+  PASS  duplicado: el mismo evento dos veces activa una sola vez y deja una sola marca de consumo
+(dos rojos previos, ambos TEST_BUG de la fixtura nueva: faltaba sembrar el rol PARTICIPANTE como hace CU02RevisionTest,
+ y el revisor tiene que ser un usuario de identidad por fk_asignacion_rol_otorgada_por. Ninguna asercion se cambio.)
+
+## 3. ADVERTENCIA sobre como compila identidad en esta corrida
+jOOQ genera las clases de identidad por introspeccion de una base viva (BD_URL_ADMIN). Con el esquema de ESTA rama
+identidad NO compila: su codigo de expediente todavia usa DOCUMENTO_IDENTIDAD/VERIFICACION_KYC, que ya no estan en
+el esquema identidad (corte de codigo pendiente, ver entregas/F.md). Salida contra la base nueva (m3nueva):
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55433/m3nueva ./gradlew :servicios:identidad:compileJava
+BUILD FAILED in 4s
+lineas 'error:' en la salida: 200 (FechaDeExpiracionRepositorio, RevisionRepositorio, ExpedienteRepositorio, ...)
+Para correr SOLO las pruebas dirigidas del consumidor se genero jOOQ contra m3antes (esquema anterior, que todavia
+tiene identidad.documento_identidad); las pruebas en si corren contra el esquema NUEVO (Testcontainers + sql/aplicar.sql).
+Esto NO es la CI del modulo identidad: esa queda en rojo hasta el corte de codigo.
+
+## 4. Arquitectura y formato
+$ ./gradlew :servicios:identidad:test --tests '*ArquitecturaTest' :servicios:kyc:test :servicios:kyc:spotlessCheck :servicios:identidad:spotlessCheck
+BUILD SUCCESSFUL in 4s
+
+## 5. Esquema del evento extraido del codigo (scripts/registrar_esquemas.py extraer)
+contratos/esquemas-eventos/kyc.verificacion_resuelta.json: required = decision, nivelKyc, resueltaEn, revisadaPor, usuarioId, verificacionId; additionalProperties=false
