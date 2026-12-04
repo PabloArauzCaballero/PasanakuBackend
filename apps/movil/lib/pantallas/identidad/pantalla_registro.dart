@@ -103,69 +103,86 @@ class _PantallaDeRegistroState extends ConsumerState<PantallaDeRegistro>
             ? BackButton(onPressed: notifier.atras)
             : null,
       ),
+      // H6 (CORR-B): en tablet y escritorio el formulario no se estira a 1280 px.
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  CabeceraDeFase(
-                    numero: estado.numeroDeFase,
-                    total: estado.totalDeFases,
-                    titulo: estado.paso.fase.titulo,
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: anchoDelAlta),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CabeceraDeFase(
+                        numero: estado.numeroDeFase,
+                        total: estado.totalDeFases,
+                        titulo: estado.paso.fase.titulo,
+                      ),
+                    ],
                   ),
-                  // La advertencia va en el primer paso y no en todos: es sobre estos
-                  // campos, y repetirla ocho veces la vuelve ruido.
-                  // Al retomar no: ahí la contraseña va al final y lo dice el aviso.
-                  if (estado.paso == PasoAlta.cuenta && !retomando)
-                    Padding(
-                      padding: const EdgeInsets.only(top: Espacio.s3),
-                      child: Text(
-                        TextosIdentidad.registroIntro,
-                        style: Tipo.cuerpoChico.copyWith(color: t.text2),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (errorArriba != null)
-                      Padding(
-                        key: alertaErrorKey,
-                        padding: const EdgeInsets.fromLTRB(
-                          Espacio.s4,
-                          Espacio.s4,
-                          Espacio.s4,
-                          0,
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Alerta(tono: Tono.error, titulo: errorArriba),
-                            ReferenciaDeError(trazaId: estado.trazaId),
-                          ],
-                        ),
-                      ),
-                    TransicionDePasoAlta(
-                      child: KeyedSubtree(
-                        key: ValueKey(estado.paso),
-                        child: cuerpo(),
-                      ),
-                    ),
-                  ],
                 ),
-              ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // La advertencia va en el primer paso y no en todos: es sobre
+                        // estos campos. Al retomar no: ahí la contraseña va al final.
+                        // H6 (CORR-B): se desplaza con el formulario; fija arriba le
+                        // quitaba a un teléfono chico un cuarto del alto útil.
+                        if (estado.paso == PasoAlta.cuenta && !retomando)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              Espacio.s4,
+                              Espacio.s3,
+                              Espacio.s4,
+                              0,
+                            ),
+                            child: Text(
+                              TextosIdentidad.registroIntro,
+                              style: Tipo.cuerpoChico.copyWith(color: t.text2),
+                            ),
+                          ),
+                        if (errorArriba != null)
+                          Padding(
+                            key: alertaErrorKey,
+                            padding: const EdgeInsets.fromLTRB(
+                              Espacio.s4,
+                              Espacio.s4,
+                              Espacio.s4,
+                              0,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Alerta(tono: Tono.error, titulo: errorArriba),
+                                ReferenciaDeError(trazaId: estado.trazaId),
+                              ],
+                            ),
+                          ),
+                        TransicionDePasoAlta(
+                          child: KeyedSubtree(
+                            key: ValueKey(estado.paso),
+                            child: cuerpo(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
+
+/// Ancho máximo del alta en pantallas anchas: un formulario de una columna se lee
+/// mejor a 560 dp que estirado al ancho de un monitor.
+const double anchoDelAlta = 560;

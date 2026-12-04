@@ -1,0 +1,507 @@
+$ flutter test --reporter expanded test/unidad/cliente_refresco_test.dart test/unidad test/identidad/refresco_sin_respuesta_test.dart
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.4 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+57 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_refresco_test.dart
+00:00 +0: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_refresco_test.dart: diez 401 concurrentes con token vencido comparten un único refresco
+00:00 +1: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_refresco_test.dart: si el servidor rechaza el refresco, la sesión se cierra una vez y las N fallan con su error original
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=fba9ef3ba6136e688e211364af44b4d6
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=2d1fd1a7ccb3f237d3015f7839c13204
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=596e31ab8740204b63beec01c621add2
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=dd46c00093d3070807478678185137a0
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=a93b0321a60252b8a70c5da38d5d436d
+00:00 +2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta una foto grande con la proporción de un carnet ID-1
+00:00 +3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet rechaza una foto más chica que el lado mínimo
+00:00 +4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta el lado mínimo de 1400 píxeles en orientación vertical
+00:00 +5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet rechaza una proporción que no es la de un carnet
+00:00 +6: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta ambos bordes exactos de la tolerancia (±12 %)
+00:00 +7: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta el carnet ID-1 vertical
+00:00 +8: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet rechaza apenas fuera de la tolerancia
+00:00 +9: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — selfie solo mira el tamaño: una proporción cuadrada pasa
+00:00 +10: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — selfie igual rechaza una selfie demasiado chica
+00:00 +11: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos host propio con TLS en release
+00:00 +12: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos el simulado (Prism) en debug, vía 10.0.2.2 (alias del emulador)
+00:00 +13: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos 10.0.2.2 en debug no necesita HOSTS_PERMITIDOS (defines-por-plataforma)
+00:00 +14: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos 10.0.2.2 en debug, sin necesidad de lista (emulador de Android)
+00:00 +15: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos 10.0.2.2 en release se rechaza, igual que localhost
+00:00 +16: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos válidos localhost en debug, sin necesidad de lista
+00:00 +17: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos límite con puerto explícito
+00:00 +18: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos límite con barra final
+00:00 +19: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos límite normaliza mayúsculas en el host
+00:00 +20: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos límite normaliza espacios en la lista de hosts permitidos
+00:00 +21: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto vacía
+00:00 +22: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto la lista de hosts vacía en release: inválido (nada puede ser "propio")
+00:00 +23: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto esquema no soportado
+00:00 +24: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto esquema de script
+00:00 +25: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto sin TLS en release
+00:00 +26: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto host ajeno, fuera de la lista compilada
+00:00 +27: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto sin la ruta versionada
+00:00 +28: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto la forma "//otro-host/..." nunca se acepta
+00:00 +29: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto localhost nunca se acepta en release
+00:00 +30: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto 10.0.2.2 nunca se acepta en release, ni estando en la lista
+00:00 +31: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto 127.0.0.1 nunca se acepta en release
+00:00 +32: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/configuracion_test.dart: validarGateway · casos inválidos, cada uno con un motivo distinto nunca lanza, incluso con basura
+00:01 +33: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/privacidad_capturas_test.dart: reemplazar una cara borra solo el archivo anterior
+00:01 +34: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/privacidad_capturas_test.dart: abandonar el alta borra capturas locales y vacía el formulario
+00:01 +35: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/privacidad_capturas_test.dart: limpiar seguimiento tras subir borra temporales y elimina rutas
+00:01 +36: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/privacidad_capturas_test.dart: mismo archivo al reemplazar se conserva
+00:01 +37: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/privacidad_capturas_test.dart: la representación de Captura para diagnóstico no revela la ruta
+00:01 +38: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/diagnostico_api_test.dart: canoniza el ID de cuenta y conserva el contexto de soporte
+00:01 +39: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/diagnostico_api_test.dart: canoniza rutas de grupo y omite por completo las desconocidas
+00:01 +40: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/diagnostico_api_test.dart: avisa de un refresh ausente sin incluir datos de la sesión
+00:02 +41: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/textos_en_espanol_test.dart: el copy del alta y del ingreso no expone palabras en inglés
+00:02 +42: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enlaces_profundos_test.dart: aportaya://unirse/ABC123 abre la ruta de unirse a un pasanaku
+00:02 +43: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enlaces_profundos_test.dart: aportaya://billetera sin resto va al inicio de billetera
+00:02 +44: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enlaces_profundos_test.dart: un esquema distinto de aportaya no se traduce
+00:02 +45: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enlaces_profundos_test.dart: un host sin traducción conocida no se traduce
+00:03 +46: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/lector_de_rostro_vision_test.dart: correcto: manda la cara más ancha, centro y ancho tal cual, yaw invertido
+00:03 +47: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/purga_de_sesion_test.dart: el saldo de una sesión anterior se vuelve a pedir tras cerrar y entrar otra
+00:03 +48: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/purga_de_sesion_test.dart: el saldo de una sesión anterior se vuelve a pedir tras cerrar y entrar otra
+00:03 +49: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/purga_de_sesion_test.dart: el saldo de una sesión anterior se vuelve a pedir tras cerrar y entrar otra
+00:03 +50: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/refresco_movil_test.dart: el ingreso guarda tokenRefresco y nunca usa sesionId como reemplazo
+00:03 +51: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/refresco_movil_test.dart: si falta tokenRefresco no inventa uno y conserva solo la sesión de acceso
+El servidor no entregó tokenRefresco para la sesión móvil.
+00:04 +52: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/catalogo_test.dart: el catálogo de la app no tiene ningún problema de configuración
+00:04 +53: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/catalogo_test.dart: las rutas declaradas como conocidas son las que la app monta de verdad
+00:04 +54: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/catalogo_test.dart: cada ancla de cada paso está marcada con MarcaDeTutorial en alguna pantalla
+00:04 +55: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/catalogo_test.dart: hay al menos un tutorial importante y todos declaran cuánto duran
+00:04 +56: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/catalogo_test.dart: ningún paso pide una acción que escriba en el servidor
+00:04 +57: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/avance_test.dart: arranca en el primer paso, en progreso y sin terminar
+00:04 +58: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/avance_test.dart: completar suma una repetición; omitir no
+00:04 +59: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/avance_test.dart: la fracción sale del paso, y completado es siempre 1
+00:04 +60: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/avance_test.dart: sin progreso, el tutorial está pendiente y en cero
+00:04 +61: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/avance_test.dart: cambiar la versión invalida lo hecho: vuelve a ofrecerse
+00:04 +62: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/avance_test.dart: lo abandonado a mitad de camino también se puede retomar
+00:04 +63: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/avance_test.dart: se continúa solo lo que quedó a medias en la versión vigente
+00:04 +64: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/avance_test.dart: el avance general no cuenta lo omitido como hecho
+00:04 +65: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/avance_test.dart: los requisitos pendientes son los que todavía no se completaron
+00:04 +66: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/almacen_test.dart: guarda y devuelve lo guardado
+00:04 +67: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/almacen_test.dart: guardar dos veces el mismo tutorial deja una sola fila, la última
+00:04 +68: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/almacen_test.dart: reiniciar borra la fila de ese tutorial y deja el resto
+00:04 +69: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/almacen_test.dart: las fechas y las repeticiones sobreviven la ida y vuelta
+00:04 +70: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/almacen_test.dart: un contenido ilegible no rompe la app: se empieza de cero
+00:04 +71: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/almacen_test.dart: descarta filas que no tienen forma de progreso y conserva las buenas
+00:04 +72: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/validacion_test.dart: un catálogo sano no tiene nada que decir
+00:05 +73: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta ids duplicados: uno pisa al otro
+00:05 +74: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta un tutorial sin pasos
+00:05 +75: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta un paso que no resalta nada ni navega
+00:05 +76: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/validacion_test.dart: un paso sin ancla pero que pide navegar es válido: el objetivo es la ruta
+00:05 +77: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta una ruta que la app no sabe abrir, y acepta una subruta
+00:05 +78: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta requisitos y siguientes que no existen
+00:05 +79: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta una dependencia circular entre requisitos
+00:05 +80: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/validacion_test.dart: detecta pasos duplicados dentro de un tutorial
+00:05 +81: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/validacion_test.dart: devuelve TODOS los problemas, no el primero
+00:05 +82: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar correcto: nunca se hizo, se lanza
+00:05 +83: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar límite: versión nueva del tutorial, se ofrece de nuevo
+00:05 +84: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar límite: ya EstadoDeProgreso.enProgreso en esta versión, no insiste
+00:05 +85: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar límite: ya EstadoDeProgreso.omitido en esta versión, no insiste
+00:05 +86: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar límite: ya EstadoDeProgreso.completado en esta versión, no insiste
+00:05 +87: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar inválido: sin tutorial en el catálogo no lanza nada
+00:05 +88: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/autolanzamiento_test.dart: debeAutolanzar inválido: tutorial sin pasos no lanza nada
+00:06 +89: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/autolanzamiento_sesion_test.dart: las capacidades de tutorial siguen los cambios de sesión
+00:06 +90: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/autolanzamiento_sesion_test.dart: no ofrece la guía mientras la sesión no está activa
+00:06 +91: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/autolanzamiento_sesion_test.dart: cerrar sesión cancela la guía sin registrarla como omitida
+00:06 +92: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: RegistroDeTutoriales sin capacidades solo se ve lo que no pide ninguna
+00:06 +93: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: RegistroDeTutoriales con sesión aparece lo suyo, y lo de organizador sigue oculto
+00:06 +94: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: RegistroDeTutoriales el tutorial de una pantalla es el de la ruta más específica
+00:06 +95: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: RegistroDeTutoriales una pantalla sin tutorial no inventa uno
+00:06 +96: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: RegistroDeTutoriales las categorías salen de lo disponible, no del catálogo entero
+00:06 +97: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: componerLista ordena: importante, a medias, pendiente, omitido y al final lo hecho
+00:06 +98: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: componerLista busca por título, descripción y categoría, sin importar mayúsculas
+00:06 +99: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: componerLista el filtro de pendientes incluye los omitidos: dejarlo a medias no es hacerlo
+00:06 +100: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: componerLista marca como continuable lo que quedó a mitad de camino
+00:06 +101: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/tutoriales/registro_y_vista_test.dart: componerLista el recomendado es el primero sin requisitos pendientes; sin nada que hacer, no hay
+00:06 +102: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/carnet_de_prueba_test.dart: lee lo que la persona escribió: el cotejo coincide
+00:06 +103: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/carnet_de_prueba_test.dart: sin nada escrito, un número sintético de 7 dígitos y SC
+00:06 +104: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/carnet_de_prueba_test.dart: nunca el mismo número fijo: dos altas de prueba no chocan
+00:07 +105: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/seguimiento_del_alta_test.dart: las cinco capturas siguen disponibles después de reiniciar el alta
+00:07 +106: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/seguimiento_del_alta_test.dart: repetir una foto reemplaza solo esa cara
+00:07 +107: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/seguimiento_del_alta_test.dart: sin seguimiento, reemplazar no inventa uno
+00:07 +108: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/acceso_a_rutas_test.dart: todas las rutas inventariadas tienen acceso predeterminado explícito
+00:07 +109: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/acceso_a_rutas_test.dart: cada ruta conserva el acceso previsto con sesión anónima y activa
+00:07 +110: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/acceso_a_rutas_test.dart: estado desconocido no deja pasar rutas privadas
+00:07 +111: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/acceso_a_rutas_test.dart: UX-M-26: un enlace directo sobrevive a restaurar la sesión
+00:07 +112: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/acceso_a_rutas_test.dart: UX-M-26: `volver` no abre rutas externas ni públicas
+00:07 +113: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/acceso_a_rutas_test.dart: sesión con la identidad en revisión entra a la app y puede abrir el estado de su verificación
+00:07 +114: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/acceso_a_rutas_test.dart: sin la identidad verificada, mover dinero o entrar a un grupo pide la verificación correcto: cada operación lleva a «Verificá tu identidad» y recuerda adónde iba
+00:07 +115: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/acceso_a_rutas_test.dart: sin la identidad verificada, mover dinero o entrar a un grupo pide la verificación límite: mirar no exige identidad (inicio, extracto, mis grupos, una invitación, el estado de la verificación)
+00:07 +116: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/acceso_a_rutas_test.dart: sin la identidad verificada, mover dinero o entrar a un grupo pide la verificación inválido para la regla: con la identidad verificada las operaciones abren directo
+00:07 +117: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/acceso_a_rutas_test.dart: volver rechaza redirecciones externas y conserva destinos privados
+00:07 +118: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre admite tildes, ñ y ü
+00:08 +119: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre admite apóstrofos y guiones en nombres
+00:08 +120: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre rechaza números y puntuación ajena al nombre
+00:08 +121: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre cada parte admite hasta 30 caracteres
+00:08 +122: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre el primer nombre es obligatorio y usa el texto Atlas
+00:08 +123: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre el nombre combinado supera el límite de 60 si llega a 61
+00:08 +124: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre al menos uno de los apellidos debe estar escrito
+00:08 +125: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/validaciones_test.dart: validación de partes del nombre los apellidos juntos tampoco superan 60 caracteres
+00:08 +126: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: no bloquea antes de cinco minutos sin interacción
+00:08 +127: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: bloquea por inactividad al cumplir cinco minutos
+00:08 +128: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: reinicia el límite con una interacción y bloquea al cumplirlo
+00:08 +129: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: volver antes de 60 segundos no bloquea
+00:08 +130: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: volver después de 60 segundos bloquea por segundo plano
+00:08 +131: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: inactive y resumed no cuenta como salida pero sí revisa inactividad
+00:08 +132: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: dos paused seguidos conservan la primera hora de salida
+00:08 +133: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: un reloj hacia atrás al revisar bloquea por seguridad
+00:08 +134: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: un reloj hacia atrás al volver bloquea por segundo plano
+00:08 +135: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: no vuelve a solicitar bloqueo cuando ya está bloqueada
+00:08 +136: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: no revisa inactividad mientras la app está fuera
+00:08 +137: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: desbloqueado reinicia el reloj de inactividad
+00:08 +138: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: hidden se trata como salida a segundo plano
+00:08 +139: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: detached no cuenta como salida
+00:08 +140: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: sin sesión (alta, portada, login) no hay candado volver tras más de 60 s no bloquea
+00:08 +141: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: sin sesión (alta, portada, login) no hay candado cinco minutos sin tocar no bloquean
+00:08 +142: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/vigilante_test.dart: sin sesión (alta, portada, login) no hay candado al abrir sesión el candado vuelve a regir
+00:09 +143: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +144: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +145: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +146: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +147: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +148: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +149: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +150: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +151: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +152: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +153: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +154: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +155: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +156: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +157: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +158: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +159: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +160: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +161: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:09 +162: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +163: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +164: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +165: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +166: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +167: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +168: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +169: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +170: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +171: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +172: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +173: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +174: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +175: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +176: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +177: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +178: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +179: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +180: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +181: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +182: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +183: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +184: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +185: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +186: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +187: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +188: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +189: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +190: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +191: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +192: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +193: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +194: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:10 +195: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:10 +196: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:10 +197: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:10 +198: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:10 +199: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:10 +200: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:10 +201: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:10 +202: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:10 +203: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:10 +204: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:10 +205: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: límite: al volver, la URL vuelve a la pantalla de abajo
+00:11 +206: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:11 +207: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:11 +208: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:11 +209: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:11 +210: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:11 +211: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:11 +212: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:11 +213: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:11 +214: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:11 +215: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:11 +216: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/url_refleja_push_test.dart: con sesión, la URL empujada abre la misma pantalla como enlace
+00:11 +217: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_grupos_test.dart: mensajeDe · grupos correcto: cada rechazo de crear grupo (CU-20) tiene texto propio y distinto
+00:11 +218: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_grupos_test.dart: mensajeDe · grupos correcto: los rechazos de invitar y unirse (CU-69) tienen texto propio
+00:11 +219: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_grupos_test.dart: mensajeDe · grupos límite: el enlace inválido explica las tres causas posibles sin acusar al servidor
+00:11 +220: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_grupos_test.dart: mensajeDe · grupos inválido: un código de CU-69 que la app no conoce sigue cayendo en el genérico
+00:11 +221: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_grupos_test.dart: mensajeDe · grupos correcto: AP-CU13-01 dice que la billetera todavía no está activa, no una falla
+00:11 +222: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/capturas_del_expediente_test.dart: vacío: nada completo, falta el anverso primero
+00:12 +223: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/capturas_del_expediente_test.dart: nombra la primera que falta, en el orden de Atlas
+00:12 +224: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/capturas_del_expediente_test.dart: completo cuando están las cinco, y no antes
+00:12 +225: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/capturas_del_expediente_test.dart: quitar una captura la vuelve a dejar pendiente
+00:12 +226: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/capturas_del_expediente_test.dart: valorApi usa guion, no la convención name.toUpperCase()
+00:12 +227: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/capturas_del_expediente_test.dart: solo el carnet exige proporción; las tres pruebas de vida no
+00:12 +228: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enchufe_de_rutas_test.dart: el enchufe del shell importa las rutas de cada dominio, y nada más las conoce
+00:12 +229: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enchufe_de_rutas_test.dart: agregar una pantalla vacía en un dominio no cambia ningún archivo fuera de él
+00:12 +230: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enchufe_de_rutas_test.dart: agregar una pantalla vacía en un dominio no cambia ningún archivo fuera de él
+00:12 +231: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enchufe_de_rutas_test.dart: agregar una pantalla vacía en un dominio no cambia ningún archivo fuera de él
+00:12 +232: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enchufe_de_rutas_test.dart: agregar una pantalla vacía en un dominio no cambia ningún archivo fuera de él
+00:12 +233: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enchufe_de_rutas_test.dart: agregar una pantalla vacía en un dominio no cambia ningún archivo fuera de él
+00:12 +234: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enchufe_de_rutas_test.dart: agregar una pantalla vacía en un dominio no cambia ningún archivo fuera de él
+00:12 +235: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/enchufe_de_rutas_test.dart: agregar una pantalla vacía en un dominio no cambia ningún archivo fuera de él
+00:12 +236: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/ciclo_de_pose_test.dart: 6. al recuperar la pose, reinicia la cuenta desde tres
+00:12 +237: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/ciclo_de_pose_test.dart: 7. detector activo sin pose correcta nunca dispara automáticamente
+00:12 +238: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/ciclo_de_pose_test.dart: 8. sin detector empieza la cuenta tras el respiro y dispara a los 4600 ms
+00:12 +239: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/ciclo_de_pose_test.dart: 9. detector silencioso dos segundos tras el último veredicto pasa a modo sin detector
+00:12 +240: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/ciclo_de_pose_test.dart: 10. tomar ahora dispara manualmente desde respiro, búsqueda y cuenta
+00:12 +241: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/ciclo_de_pose_test.dart: 11. foto tomada permanece 1100 ms y luego termina
+00:12 +242: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/ciclo_de_pose_test.dart: 12. reloj que retrocede reinicia la cuenta y no dispara antes de tiempo
+00:13 +243: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/control_de_bloqueo_test.dart: bloquear publica el motivo y notifica a quienes observan el estado
+00:13 +244: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/control_de_bloqueo_test.dart: bloquear de nuevo no repite notificaciones ni cambia el primer motivo
+00:13 +245: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/control_de_bloqueo_test.dart: desbloquear limpia el motivo y notifica el cambio
+00:13 +246: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/control_de_bloqueo_test.dart: al arrancar bloquea con motivo arranque fuera de web
+00:13 +247: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/control_de_bloqueo_test.dart: al arrancar no bloquea en web
+00:13 +248: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/control_de_bloqueo_test.dart: olvidar borra el bloqueo al cerrar la sesión
+00:13 +249: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/control_de_bloqueo_test.dart: olvidar sin bloqueo no notifica un cambio inexistente
+00:13 +250: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/control_de_bloqueo_test.dart: un regreso al frente señala un nuevo episodio sin retirar el candado
+00:13 +251: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/control_de_bloqueo_test.dart: el provider publica los cambios del control
+00:13 +252: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: recién creada queda desconocida
+00:13 +253: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: hidratar almacén vacío la deja anónima y notifica una vez
+00:13 +254: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: hidrata tokens con inicio vigente como activa
+00:13 +255: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: un acceso sin refresco conserva sesión activa mientras el JWT siga vigente
+00:13 +256: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: tokens sin inicio conocido se invalidan con motivo de caducidad
+00:13 +257: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: abrir persiste tokens e inicio y notifica la transición
+00:13 +258: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: solo trata permisos explícitos del token como señal de navegación
+00:13 +259: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: si faltan permisos pero hay sub, permite consultar el estado propio
+00:13 +260: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: la sesión mantiene id y puerta UX según el permiso explícito
+00:13 +261: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: renovar rota tokens sin cambiar inicio ni notificar estado
+00:13 +262: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: cerrar borra credenciales, conserva huella y entrega motivo una vez
+00:13 +263: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: si falla la lectura del almacén hidratar falla de forma segura
+00:13 +264: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/sesion_observable_test.dart: la generación aumenta al abrir y al cerrar
+00:13 +265: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/idempotencia_por_intento_test.dart: correcto el éxito cierra la clave: la próxima recarga es otra operación
+00:13 +266: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/idempotencia_por_intento_test.dart: correcto el éxito cierra la clave: la próxima recarga es otra operación
+00:13 +267: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/idempotencia_por_intento_test.dart: correcto el éxito cierra la clave: la próxima recarga es otra operación
+00:13 +268: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/idempotencia_por_intento_test.dart: correcto el éxito cierra la clave: la próxima recarga es otra operación
+00:14 +269: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/idempotencia_por_intento_test.dart: límite: resultado desconocido conserva la clave timeout y reintento del mismo importe → misma clave, una sola orden
+00:14 +270: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/idempotencia_por_intento_test.dart: límite: resultado desconocido conserva la clave un 503 también conserva la clave
+00:14 +271: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/idempotencia_por_intento_test.dart: límite: resultado desconocido conserva la clave un 429 («probá de nuevo») conserva la clave
+00:14 +272: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/idempotencia_por_intento_test.dart: inválido: el rechazo definitivo libera la clave 422 por importe, corrección y reenvío → se procesa con otra clave
+00:14 +273: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/idempotencia_por_intento_test.dart: inválido: el rechazo definitivo libera la clave 422 y reenvío del MISMO contenido → clave nueva (la vieja se liberó)
+00:14 +274: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/idempotencia_por_intento_test.dart: esRechazoDefinitivo: 4xx sí; 408, 425, 429, 5xx y sin respuesta, no
+00:14 +275: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/gate_del_shell_test.dart: el paquete shared_preferences no se usa (ni se importa) en lib/
+00:14 +276: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/gate_del_shell_test.dart: Platform.is solo aparece dentro de infraestructura/
+00:14 +277: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cierre_borra_progreso_test.dart: correcto: al cerrar sesión se borra el progreso de tutoriales
+00:14 +278: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cierre_borra_progreso_test.dart: límite: la huella de la instalación sobrevive al cierre
+00:14 +279: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cierre_borra_progreso_test.dart: inválido: cerrar una sesión que ya estaba cerrada no falla
+00:15 +280: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/subida_del_expediente_test.dart: sube las cinco en orden y termina con todas «subida»
+00:15 +281: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/subida_del_expediente_test.dart: sube las cinco en orden y termina con todas «subida»
+00:15 +282: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/subida_del_expediente_test.dart: sube las cinco en orden y termina con todas «subida»
+00:15 +283: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/subida_del_expediente_test.dart: sube las cinco en orden y termina con todas «subida»
+00:15 +284: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/subida_del_expediente_test.dart: sube las cinco en orden y termina con todas «subida»
+00:15 +285: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:15 +286: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:15 +287: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:15 +288: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:15 +289: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:15 +290: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:15 +291: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:15 +292: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:15 +293: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:15 +294: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:15 +295: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/subida_del_expediente_test.dart: a los 10 s sin respuesta pasa a «lenta», y no antes
+00:15 +295: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_test.dart: un 403 llega traducido, con traza y sin el mensaje del backend
+API rechazo GET <ruta-omitida> HTTP 403 codigo=AP-SEG-03 traza=t-1
+00:15 +296: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/subida_del_expediente_test.dart: a los 10 s sin respuesta pasa a «lenta», y no antes
+00:15 +297: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/subida_del_expediente_test.dart: a los 10 s sin respuesta pasa a «lenta», y no antes
+00:15 +298: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_test.dart: 403 al crear grupo explica que hace falta ser organizador
+API rechazo POST /grupos/{ruta} HTTP 403 codigo=AP-SEG-03 traza=t-2
+00:15 +299: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/subida_del_expediente_test.dart: fake_async: el estado lento aparece exactamente a los 10 s
+00:15 +300: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_test.dart: 403 al consultar el expediente dice que la cuenta está en verificación
+API rechazo GET <ruta-omitida> HTTP 403 codigo=AP-SEG-03 traza=t-2
+00:15 +301: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_test.dart: el 403 de otra ruta no hereda esos textos
+API rechazo GET /grupos/{ruta} HTTP 403 codigo=AP-SEG-03 traza=t-2
+00:15 +302: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_test.dart: un 422 de cuenta repetida dice cuál dato ya tiene cuenta (detalle.campo)
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-2
+00:15 +303: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_test.dart: cada AP-BD-0n tiene su texto y ninguno culpa al servidor
+00:15 +304: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_test.dart: sin red llega como ErrorDeRed
+00:15 +305: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_test.dart: traduce códigos de correo con su significado contextual
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=t-correo
+00:15 +306: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_test.dart: traduce el requisito de confirmar correo al registrar
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-11 traza=t-alta
+00:15 +307: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/cliente_test.dart: el código de documento vencido mantiene su significado en el alta
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-07 traza=t-documento
+00:15 +308: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_de_aprobacion_humana_test.dart: correcto · mientras el servidor los emite, el cliente los explica
+00:15 +309: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_de_aprobacion_humana_test.dart: límite · el contrato de grupos todavía documenta ambos códigos
+00:15 +310: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_de_aprobacion_humana_test.dart: inválido · un código de aprobación que el servidor no emite no tiene texto propio
+00:16 +311: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_identidad_test.dart: mensajeDe · identidad correcto: cada rechazo de CU-04 tiene su texto y ninguno es el genérico
+00:16 +312: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_identidad_test.dart: mensajeDe · identidad límite: credencial inválida habla de celular y contraseña, no de «código»
+00:16 +313: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_identidad_test.dart: mensajeDe · identidad límite: demasiados intentos es AP-CU04-05, no el 04 (que es el código del factor)
+00:16 +314: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_identidad_test.dart: mensajeDe · identidad correcto: los cinco rechazos de documento y revisión son distintos y accionables
+00:16 +315: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_identidad_test.dart: mensajeDe · identidad inválido: un código AP-CU01 desconocido sigue cayendo en el mensaje por estado
+00:16 +316: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: solo APROBADA y RECHAZADA son finales
+00:16 +317: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: sondea cada 2 s y se detiene apenas llega APROBADA
+00:17 +318: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: sondea cada 2 s y se detiene apenas llega APROBADA
+00:17 +319: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: sondea cada 2 s y se detiene apenas llega APROBADA
+00:17 +320: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: sondea cada 2 s y se detiene apenas llega APROBADA
+00:17 +321: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: sondea cada 2 s y se detiene apenas llega APROBADA
+00:17 +322: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: RECHAZADA también corta el sondeo
+00:17 +323: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: no sondea para siempre: tope de 20 consultas
+00:17 +324: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: «Actualizar estado» a mano consulta de nuevo
+00:17 +325: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: cada consulta lleva el Token-De-Alta de ESE alta; sin seguimiento no lleva ninguno
+00:17 +326: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: contra el cliente real: el Token-De-Alta viaja como cabecera
+00:17 +327: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:17 +327: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/estado_de_verificacion_test.dart: contra el cliente real: sin token no hay cabecera y el 403 llega como error
+API rechazo GET <ruta-omitida> HTTP 403 codigo=AP-SEG-01 traza=t-1
+00:17 +328: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:17 +329: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +330: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +331: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +332: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +333: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +334: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +335: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +336: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +337: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +338: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +339: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +340: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +341: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +342: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +343: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +344: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +345: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +346: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +347: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +348: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +349: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:18 +350: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: sin sesión, abrir la billetera muestra el ingreso
+00:19 +351: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +352: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +353: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +354: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +355: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=de12d03dd98fe0730de3c9aa91312b55
+API rechazo GET /billetera/cuentas/propia HTTP 401 codigo=AP-DESCONOCIDO traza=102689f3038e9fc8d8636429517563d6
+API rechazo GET /billetera/cuentas/propia HTTP 401 codigo=AP-DESCONOCIDO traza=6fea7f61ff15bb4748a5326e6b2a937d
+00:19 +356: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +357: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +358: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +359: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +360: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +361: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +362: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +363: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +364: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/guardian_de_sesion_test.dart: un 401 cierra la sesión y lleva al ingreso
+00:19 +365: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_qr_test.dart: mensajeDe · QR interno vs interoperable (CU-12) correcto: cada rechazo del QR tiene su propio texto, ninguno es el genérico
+00:19 +366: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_qr_test.dart: mensajeDe · QR interno vs interoperable (CU-12) límite: el QR interoperable no habilitado no se llama «inválido» ni promete que se puede pagar
+00:19 +367: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/errores_qr_test.dart: mensajeDe · QR interno vs interoperable (CU-12) inválido: un código de QR que no existe cae en el mensaje por estado, sin inventar interoperabilidad
+00:20 +368: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +369: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +370: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +371: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +372: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +373: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +374: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +375: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +376: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +377: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +378: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +379: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +380: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +381: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +382: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +383: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +384: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +385: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +386: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +387: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +388: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +389: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +390: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +391: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +392: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +393: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +394: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +395: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +396: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +397: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: correcto: una pantalla protegida activa y al salir desactiva
+00:20 +398: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/refresco_sin_respuesta_test.dart: correcto: el acceso vencido se renueva y la subida se reintenta
+00:20 +399: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: límite: al cerrar la protegida de arriba, la de abajo sigue protegida
+00:20 +400: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: límite: al cerrar la protegida de arriba, la de abajo sigue protegida
+00:20 +400: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/refresco_sin_respuesta_test.dart: inválido: si el servidor rechaza el refresco, la sesión se cierra con motivo cerrada, como siempre
+API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-AUTH-01 traza=t
+00:20 +401: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: límite: al cerrar la protegida de arriba, la de abajo sigue protegida
+00:20 +402: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: límite: al cerrar la protegida de arriba, la de abajo sigue protegida
+00:20 +403: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: límite: al cerrar la protegida de arriba, la de abajo sigue protegida
+00:20 +404: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: límite: al cerrar la protegida de arriba, la de abajo sigue protegida
+00:20 +405: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/refresco_sin_respuesta_test.dart: límite: el refresco responde 503 → la sesión NO se cierra
+00:20 +406: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: inválido: una protegida que se desmonta antes de activarse no apaga a otra
+00:20 +407: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: inválido: una protegida que se desmonta antes de activarse no apaga a otra
+00:20 +407: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/refresco_sin_respuesta_test.dart: inválido: el refresco responde 401 AP-SES-01 → la sesión se cierra
+API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-AUTH-01 traza=t
+00:20 +408: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: inválido: una protegida que se desmonta antes de activarse no apaga a otra
+00:20 +408: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/refresco_sin_respuesta_test.dart: inválido: el refresco responde 403 AP-SES-02 → la sesión se cierra
+API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-AUTH-01 traza=t
+00:20 +409: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: inválido: una protegida que se desmonta antes de activarse no apaga a otra
+00:20 +409: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/refresco_sin_respuesta_test.dart: inválido: el refresco responde 422 AP-CU04-08 → la sesión se cierra
+API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-AUTH-01 traza=t
+00:20 +410: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/unidad/proteccion_apilada_test.dart: inválido: una protegida que se desmonta antes de activarse no apaga a otra
+00:20 +411: All tests passed!
+EXIT 0

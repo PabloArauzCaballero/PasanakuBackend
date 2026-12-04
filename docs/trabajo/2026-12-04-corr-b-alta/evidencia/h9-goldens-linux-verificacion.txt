@@ -1,0 +1,1018 @@
+$ docker run … pasanaku-flutter-linux:3.44.8 flutter test test/goldens test/widget test/identidad --timeout 120s
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.6 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+59 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /repo/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart
+00:00 +0: /repo/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart: (setUpAll)
+00:00 +0: /repo/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart: pose frontal oscura · 360 px · texto 130 %
+00:03 +1: /repo/apps/movil/test/goldens/h8_subida_oscura_test.dart: subida del expediente · oscuro · 360 px · texto 130 %
+00:04 +2: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:06 +3: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:06 +4: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:06 +5: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:06 +6: /repo/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 360 dp · texto 130 %
+00:07 +7: /repo/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 360 dp · texto 130 %
+00:08 +8: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:08 +9: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:09 +10: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:09 +11: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:09 +12: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:10 +13: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:10 +14: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:10 +15: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:10 +16: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:11 +17: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:11 +18: /repo/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:11 +19: /repo/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:12 +20: /repo/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:12 +21: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:13 +21: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:13 +22: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:13 +23: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 360 dp · texto 130 %
+00:13 +24: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:13 +25: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:13 +26: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:13 +27: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:14 +28: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:14 +29: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:14 +30: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:14 +30: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:14 +31: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:14 +32: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:15 +33: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:15 +34: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:15 +34: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:15 +34: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:15 +35: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:16 +36: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:16 +37: /repo/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:16 +38: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:16 +39: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:16 +40: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:16 +40: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:17 +41: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:17 +41: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:17 +42: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 412 dp · texto 130 %
+00:17 +43: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 412 dp · texto 130 %
+00:17 +44: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 360 dp · texto 130 %
+00:17 +45: /repo/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 360 dp · texto 130 %
+00:18 +46: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 600 dp · texto 130 %
+00:18 +47: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 600 dp · texto 130 %
+00:18 +48: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 600 dp · texto 130 %
+00:18 +48: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:18 +49: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 600 dp · texto 130 %
+00:18 +50: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 600 dp · texto 130 %
+00:18 +51: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: (setUpAll)
+00:18 +52: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: (setUpAll)
+00:18 +52: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · oscuro · 412 dp · texto 130 %
+00:18 +53: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · claro · 600 dp · texto 130 %
+00:18 +54: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · claro · 600 dp · texto 130 %
+00:19 +55: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:19 +56: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:19 +56: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:19 +57: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:19 +57: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:19 +58: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:19 +59: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:19 +60: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:20 +60: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:20 +61: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:20 +62: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:20 +63: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:20 +64: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:20 +65: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:20 +65: /repo/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:21 +65: /repo/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:21 +66: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:21 +67: /repo/apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 %
+00:24 +68: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:26 +69: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:26 +70: /repo/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:26 +71: /repo/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:26 +72: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:27 +73: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:27 +74: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:27 +75: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:28 +76: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:28 +77: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:28 +78: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:29 +78: /repo/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:29 +79: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:32 +80: /repo/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:32 +81: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: (setUpAll)
+00:32 +81: /repo/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-al-dia · claro · 360 dp · texto 130 %
+00:32 +82: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:32 +83: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:33 +84: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:33 +85: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:33 +86: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:33 +87: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:34 +88: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:34 +89: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:34 +90: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:34 +91: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:35 +92: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:35 +93: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:35 +94: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:35 +95: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:36 +96: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:36 +97: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:36 +98: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:36 +99: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:36 +100: /repo/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:37 +101: /repo/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · claro · 360 dp · texto 130 %
+00:37 +102: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:38 +103: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:38 +104: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:38 +105: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:38 +106: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:38 +107: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:38 +108: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:39 +109: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:39 +110: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:39 +111: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:39 +112: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:40 +113: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:41 +114: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:41 +115: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:41 +116: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:41 +117: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:41 +118: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +119: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +120: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +121: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +122: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +123: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:42 +124: /repo/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:44 +125: /repo/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:45 +126: /repo/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 360 dp · texto 130 %
+00:45 +127: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:45 +128: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:46 +129: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:46 +130: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:46 +131: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:46 +132: /repo/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:47 +133: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:48 +134: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:49 +135: /repo/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:49 +136: /repo/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: portada oscura · 360 px · texto 130 %
+00:49 +137: /repo/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: portada oscura · 360 px · texto 130 %
+00:49 +138: /repo/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: portada oscura · 360 px · texto 130 %
+00:49 +139: /repo/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: portada oscura · 360 px · texto 130 %
+00:50 +140: /repo/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: portada oscura · 360 px · texto 130 %
+00:50 +141: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+00:50 +142: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+00:50 +143: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+00:50 +144: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+00:50 +145: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+00:50 +146: /repo/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+00:51 +147: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:51 +148: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:51 +149: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:51 +150: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:51 +151: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:51 +151: /repo/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: MFA código rechazado · oscuro · 360 px · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:52 +152: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:52 +153: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:52 +154: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:52 +155: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:52 +156: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:52 +157: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:53 +158: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:53 +159: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:53 +160: /repo/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:53 +161: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:53 +162: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:53 +163: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +164: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +165: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +166: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +167: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +168: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +169: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +170: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +171: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:54 +172: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:55 +173: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:55 +174: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:55 +175: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:55 +176: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:55 +177: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:55 +178: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:55 +179: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:56 +180: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:56 +181: /repo/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:57 +182: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+00:58 +183: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+00:58 +184: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+00:58 +185: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:58 +186: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:59 +187: /repo/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:59 +188: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+00:59 +189: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+00:59 +190: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+00:59 +191: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+00:59 +192: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+00:59 +193: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+00:59 +194: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:00 +195: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:00 +196: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:00 +197: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:00 +198: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:00 +199: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:00 +200: /repo/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 360 dp · texto 130 %
+01:00 +201: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:01 +202: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:01 +203: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:01 +204: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:01 +205: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:01 +206: /repo/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+01:01 +207: /repo/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · claro
+01:02 +208: /repo/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · claro
+01:02 +209: /repo/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · claro
+01:03 +210: /repo/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · claro
+01:05 +211: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:06 +212: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:06 +213: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:06 +214: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:06 +215: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:07 +216: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+01:09 +217: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:09 +218: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:10 +219: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:10 +219: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 360 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:10 +220: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:10 +221: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:11 +222: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:11 +223: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:11 +224: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:12 +224: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 360 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:12 +225: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:12 +226: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:12 +227: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:12 +228: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:13 +229: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:13 +230: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:13 +230: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 412 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:13 +231: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:13 +232: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:14 +233: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:14 +234: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:14 +235: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:15 +236: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:15 +237: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:15 +237: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 412 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:15 +238: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:15 +239: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:15 +240: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:15 +241: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:15 +242: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:16 +243: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:16 +244: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:16 +245: /repo/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+01:16 +246: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+01:16 +247: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+01:16 +248: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+01:16 +249: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+01:16 +249: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 600 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:16 +250: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+01:16 +251: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+01:17 +252: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · oscuro · 600 dp · texto 130 %
+01:17 +253: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · oscuro · 600 dp · texto 130 %
+01:17 +254: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro
+01:17 +255: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro
+01:17 +256: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro
+01:17 +257: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro
+01:17 +257: /repo/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 600 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+01:17 +258: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro
+01:17 +259: /repo/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro
+01:17 +260: /repo/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · claro · 412 dp · texto 130 %
+01:18 +261: /repo/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · oscuro · 412 dp · texto 130 %
+01:18 +262: /repo/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · oscuro · 412 dp · texto 130 %
+01:18 +263: /repo/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 3 · oscuro · 412 dp · texto 130 %
+01:19 +264: /repo/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · oscuro · 412 dp · texto 130 %
+01:19 +265: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: (setUpAll)
+01:20 +266: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: (setUpAll)
+01:20 +266: /repo/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · claro · 600 dp · texto 130 %
+01:20 +267: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:21 +268: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:21 +269: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:22 +270: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:22 +271: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:22 +272: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:23 +273: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:24 +274: /repo/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+01:24 +275: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:24 +276: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:24 +277: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:25 +278: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:25 +279: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:26 +280: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:27 +281: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:27 +282: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:29 +283: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+01:30 +284: /repo/apps/movil/test/widget/lista_del_extracto_test.dart: agrupa por día, deja afuera lo de otro período y filtra
+01:30 +285: /repo/apps/movil/test/widget/hoja_antes_de_escanear_test.dart: solo abre el escáner después de cerrar la hoja y muestra la pauta de iOS
+01:30 +286: /repo/apps/movil/test/widget/hoja_antes_de_escanear_test.dart: solo abre el escáner después de cerrar la hoja y muestra la pauta de iOS
+01:31 +287: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:31 +288: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:31 +289: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:31 +290: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:31 +291: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:31 +292: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:31 +293: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:32 +294: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:32 +295: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: correcto: rótulo + botón; avisa sin cuerpo y muestra lo releído
+01:32 +296: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: con detector el respaldo manual también queda visible
+01:33 +296: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: límite: 404 (producción, pago ajeno o sin orden simulada) ⇒ nada
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=1eba5f779e6e42bd16a31d8d440be296
+01:33 +297: /repo/apps/movil/test/widget/prueba_de_vida_test.dart: con detector el respaldo manual también queda visible
+01:33 +298: /repo/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+01:33 +299: /repo/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+01:33 +300: /repo/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+01:33 +300: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: inválido: aviso rechazado ⇒ mensaje propio y el botón sigue
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU100-12 traza=t
+01:33 +301: /repo/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+01:33 +302: /repo/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+01:33 +302: /repo/apps/movil/test/widget/panel_de_pago_simulado_test.dart: inválido: no se pudo leer ⇒ error accionable que relee
+API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-GW-500 traza=f91ac9cf479b271c39d57242e197d1ca
+01:33 +303: /repo/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+01:34 +304: /repo/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+01:35 +305: /repo/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+01:35 +306: /repo/apps/movil/test/widget/capa_de_bloqueo_fallo_test.dart: inválido: el sistema no abre el diálogo → el candado lo dice
+01:36 +307: /repo/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lista solo lo que le sirve a quien mira
+01:36 +308: /repo/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lista solo lo que le sirve a quien mira
+01:36 +309: /repo/apps/movil/test/widget/tutoriales/centro_de_ayuda_test.dart: lista solo lo que le sirve a quien mira
+01:37 +310: /repo/apps/movil/test/widget/tutoriales/autolanzamiento_inicio_test.dart: correcto: primera vez, arranca la guía y deja su avance
+01:38 +311: /repo/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:38 +312: /repo/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:38 +313: /repo/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:38 +314: /repo/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:38 +315: /repo/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:38 +316: /repo/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:38 +317: /repo/apps/movil/test/widget/tutoriales/motor_test.dart: iniciar muestra el primer paso, su cuenta y resalta el ancla
+01:38 +318: /repo/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:39 +319: /repo/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:40 +320: /repo/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:40 +321: /repo/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:40 +322: /repo/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:40 +323: /repo/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:41 +324: /repo/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:41 +325: /repo/apps/movil/test/widget/tutoriales/ver_guia_otra_vez_test.dart: correcto: tras completarla, Perfil la vuelve a lanzar de cero
+01:41 +326: /repo/apps/movil/test/widget/pantalla_aportar_test.dart: sin canal, sin referencia y sin monto editable
+01:41 +327: /repo/apps/movil/test/widget/pantalla_aportar_test.dart: sin canal, sin referencia y sin monto editable
+01:41 +328: /repo/apps/movil/test/widget/pantalla_aportar_test.dart: sin canal, sin referencia y sin monto editable
+01:41 +329: /repo/apps/movil/test/widget/pantalla_aportar_test.dart: sin canal, sin referencia y sin monto editable
+01:41 +330: /repo/apps/movil/test/widget/pantalla_aportar_test.dart: sin canal, sin referencia y sin monto editable
+01:41 +331: /repo/apps/movil/test/widget/pantalla_aportar_test.dart: sin canal, sin referencia y sin monto editable
+01:42 +332: /repo/apps/movil/test/widget/pantalla_aportar_test.dart: sin canal, sin referencia y sin monto editable
+01:43 +333: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+01:44 +334: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+01:44 +335: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+01:45 +335: /repo/apps/movil/test/widget/pantalla_aportar_test.dart: inválido: saldo insuficiente muestra el texto de la app, no el del servidor
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU21-03 traza=t
+01:45 +336: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+01:45 +337: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+01:45 +337: /repo/apps/movil/test/widget/pantalla_aportar_test.dart: inválido (doble del gateway): sin la ruta (AP-VAL-05) no deja pagar a ciegas
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-VAL-05 traza=t
+01:45 +337: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=57e8d46d264bb6f7b3c21a9589d7cc12
+01:45 +338: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: límite: sin foto (404) se ven las iniciales y «Agregar foto»
+01:45 +339: /repo/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+01:46 +339: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: correcto: elige una foto, la sube con PUT y la muestra
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=c274117bee18cdf3b67e40efbb3ab009
+01:49 +340: /repo/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+01:49 +340: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=88e6e11100da562d154b275d3c06a61b
+01:49 +341: /repo/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+01:50 +342: /repo/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+01:50 +343: /repo/apps/movil/test/widget/paso_datos_test.dart: identidad valida nombres y fecha, sin mezclar contacto ni CI
+01:50 +344: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: inválido: si el servidor la rechaza (422) se dice y no se muestra una foto que no quedó
+API rechazo PUT <ruta-omitida> HTTP 422 codigo=AP-DOM-01 traza=traza-de-prueba
+01:50 +345: /repo/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: Tomar foto entrega el carnet capturado
+01:50 +345: /repo/apps/movil/test/widget/pantalla_perfil_foto_test.dart: cancelar la cámara no sube nada ni muestra error
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=08d6231bc4095a8036147c2837a5cf07
+01:51 +346: /repo/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: Tomar foto entrega el carnet capturado
+01:51 +347: /repo/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: Tomar foto entrega el carnet capturado
+01:51 +348: /repo/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: Tomar foto entrega el carnet capturado
+01:51 +349: /repo/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: muestra el cierre en curso y no duplica el cierre
+01:51 +350: /repo/apps/movil/test/widget/paso_datos_test.dart: al completar identidad avanza a actividad y conserva los datos
+01:51 +351: /repo/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: foto rechazada en cámara de respaldo puede usarse sin repetirla
+01:52 +352: /repo/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el flujo de captura envuelve la foto aceptada en el mapa del alta
+01:54 +353: /repo/apps/movil/test/widget/tarjeta_de_capturas_test.dart: permiso denegado (reintentable) ofrece galería sin captura manual
+01:55 +354: /repo/apps/movil/test/widget/tarjeta_de_capturas_test.dart: permiso denegado (reintentable) ofrece galería sin captura manual
+01:57 +355: /repo/apps/movil/test/widget/paso_capturas_responsive_test.dart: el peek oculta títulos vecinos y conserva los rótulos
+01:57 +356: /repo/apps/movil/test/widget/portada_test.dart: la app abre en la bienvenida, no adentro de la billetera
+01:57 +357: /repo/apps/movil/test/widget/portada_test.dart: la app abre en la bienvenida, no adentro de la billetera
+02:00 +358: /repo/apps/movil/test/widget/tarjeta_de_captura_ampliada_test.dart: imagen local tiene cache/gapless y abre el visor con zoom
+02:00 +359: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+02:01 +360: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+02:01 +361: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+02:01 +362: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+02:01 +363: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+02:02 +364: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en inglés: el selector de fecha sale en español
+02:02 +365: /repo/apps/movil/test/widget/pantalla_subida_del_expediente_test.dart: la fila lenta comunica el retraso y permite cancelar
+02:02 +366: /repo/apps/movil/test/widget/silueta_de_cara_test.dart: golden de las tres poses en tema claro y oscuro
+02:03 +367: /repo/apps/movil/test/widget/portada_test.dart: «Ya tengo cuenta» lleva al ingreso, sin barra de pestañas
+02:03 +368: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en español de Bolivia: sigue en es_BO
+02:03 +369: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en español de Bolivia: sigue en es_BO
+02:03 +370: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en español de Bolivia: sigue en es_BO
+02:04 +371: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en español de Bolivia: sigue en es_BO
+02:04 +372: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en español de Bolivia: sigue en es_BO
+02:04 +373: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en español de Bolivia: sigue en es_BO
+02:04 +374: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en español de Bolivia: sigue en es_BO
+02:04 +375: /repo/apps/movil/test/widget/idioma_test.dart: teléfono en español de Bolivia: sigue en es_BO
+02:04 +376: /repo/apps/movil/test/widget/iniciar_grupo_test.dart: antes del 75 % el botón está bloqueado y dice cuánto falta
+02:04 +377: /repo/apps/movil/test/widget/iniciar_grupo_test.dart: antes del 75 % el botón está bloqueado y dice cuánto falta
+02:04 +378: /repo/apps/movil/test/widget/iniciar_grupo_test.dart: antes del 75 % el botón está bloqueado y dice cuánto falta
+02:05 +379: /repo/apps/movil/test/widget/iniciar_grupo_test.dart: antes del 75 % el botón está bloqueado y dice cuánto falta
+02:05 +380: /repo/apps/movil/test/widget/iniciar_grupo_test.dart: antes del 75 % el botón está bloqueado y dice cuánto falta
+02:06 +381: /repo/apps/movil/test/widget/iniciar_grupo_test.dart: antes del 75 % el botón está bloqueado y dice cuánto falta
+02:07 +382: /repo/apps/movil/test/widget/aviso_permiso_prueba_de_vida_test.dart: prueba de vida explica el permiso (denegado)
+02:07 +383: /repo/apps/movil/test/widget/aviso_permiso_prueba_de_vida_test.dart: prueba de vida explica el permiso (denegado)
+02:07 +384: /repo/apps/movil/test/widget/aviso_permiso_prueba_de_vida_test.dart: prueba de vida explica el permiso (denegado)
+02:08 +385: /repo/apps/movil/test/widget/configuracion_invalida_test.dart: con configuración inválida: se ve la pantalla de bloqueo y no se crea el cliente HTTP
+02:08 +386: /repo/apps/movil/test/widget/configuracion_invalida_test.dart: con configuración inválida: se ve la pantalla de bloqueo y no se crea el cliente HTTP
+02:08 +387: /repo/apps/movil/test/widget/configuracion_invalida_test.dart: con configuración inválida: se ve la pantalla de bloqueo y no se crea el cliente HTTP
+02:08 +388: /repo/apps/movil/test/widget/configuracion_invalida_test.dart: con configuración inválida: se ve la pantalla de bloqueo y no se crea el cliente HTTP
+02:09 +389: /repo/apps/movil/test/widget/paso_perfil_transaccional_test.dart: la actividad muestra bloque y tarjeta de confianza
+02:09 +390: /repo/apps/movil/test/widget/paso_perfil_transaccional_test.dart: la actividad muestra bloque y tarjeta de confianza
+02:09 +391: /repo/apps/movil/test/widget/paso_perfil_transaccional_test.dart: la actividad muestra bloque y tarjeta de confianza
+02:10 +392: /repo/apps/movil/test/widget/paso_perfil_transaccional_test.dart: la actividad muestra bloque y tarjeta de confianza
+02:10 +393: /repo/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+02:11 +394: /repo/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+02:12 +394: /repo/apps/movil/test/widget/iniciar_grupo_test.dart: el 422 AP-CU69-16 del servidor se traduce y no se muestra crudo
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-16 traza=traza-inicio-de-prueba
+02:12 +395: /repo/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+02:12 +396: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+02:12 +396: /repo/apps/movil/test/widget/iniciar_grupo_test.dart: el 422 AP-CU69-17 del servidor se traduce y no se muestra crudo
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-17 traza=traza-inicio-de-prueba
+02:12 +397: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+02:12 +398: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+02:13 +399: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+02:13 +399: /repo/apps/movil/test/widget/iniciar_grupo_test.dart: un rechazo definitivo (AP-CU69-17) no ofrece reintentar
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-17 traza=traza-inicio-de-prueba
+02:13 +400: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+02:13 +401: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+02:13 +401: /repo/apps/movil/test/widget/cobro_de_recarga_test.dart: si el pago falla, lo dice con su texto, el saldo no cambia y el reintento usa la misma clave
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-05 traza=traza-pago-de-prueba
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-05 traza=traza-pago-de-prueba
+02:14 +402: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+02:14 +403: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+02:14 +404: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+02:14 +405: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante correcto: insignia y «Etapa N · Nombre», nunca el puntaje
+02:15 +406: /repo/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+02:15 +407: /repo/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+02:15 +408: /repo/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+02:15 +408: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: etapa en la tarjeta de integrante límite: sin catálogo se ve el nombre, sin número ni insignia
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GEN-503 traza=t
+02:15 +409: /repo/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+02:16 +410: /repo/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+02:16 +411: /repo/apps/movil/test/widget/acceso_escanear_test.dart: correcto: el botón del medio de la barra abre el escáner de invitaciones (ADR-053, A6: escanear dejó la cabecera del inicio)
+02:16 +412: /repo/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+02:18 +413: /repo/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+02:18 +413: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento inválido: si la versión cambió, se dice, se trae la vigente y se firma esa
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=traza-refirma
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=traza-refirma
+02:18 +414: /repo/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+02:18 +414: /repo/apps/movil/test/widget/etapa_y_refirma_del_grupo_test.dart: versión nueva del reglamento inválido: AP-CU69-13 dice que no hay nada que firmar, sin texto ajeno
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-13 traza=t-13
+02:18 +415: /repo/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+02:19 +416: /repo/apps/movil/test/widget/camino_de_etapas_test.dart: puntaje 575 → Etapa 2 · En marcha, 50 % hacia Constante (dark)
+02:19 +417: /repo/apps/movil/test/widget/pantalla_extracto_test.dart: sin período pide elegirlo, con una acción primaria
+02:19 +418: /repo/apps/movil/test/widget/pantalla_extracto_test.dart: sin período pide elegirlo, con una acción primaria
+02:19 +419: /repo/apps/movil/test/widget/pantalla_extracto_test.dart: sin período pide elegirlo, con una acción primaria
+02:19 +420: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:19 +421: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:20 +421: /repo/apps/movil/test/widget/deep_link_test.dart: app cerrada: aportaya://billetera abre /billetera/inicio
+Enlace recibido por el enrutador: aportaya://billetera
+02:20 +422: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:20 +423: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:20 +424: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:20 +425: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:20 +426: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:20 +427: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:20 +428: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:20 +429: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:20 +430: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:21 +431: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:23 +432: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:23 +432: /repo/apps/movil/test/widget/deep_link_test.dart: app abierta: navegar a un deep link también redirige
+Enlace recibido por el enrutador: aportaya://billetera
+02:23 +433: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:23 +433: /repo/apps/movil/test/widget/deep_link_test.dart: una invitación externa abre su destino sin sesión ni pestañas
+Enlace recibido por el enrutador: aportaya://unirse
+02:24 +434: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: por omisión muestra la etapa propia y no ofrece ninguna más alta
+02:24 +435: /repo/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+02:24 +436: /repo/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+02:26 +437: /repo/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+02:26 +438: /repo/apps/movil/test/widget/capa_de_bloqueo_test.dart: sesión activa queda bajo candado al hidratar antes de operar
+02:26 +439: /repo/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: un QR de invitación abre unirse y reemplaza el visor
+02:27 +440: /repo/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: un QR de invitación abre unirse y reemplaza el visor
+02:27 +441: /repo/apps/movil/test/widget/pantalla_escanear_test.dart: correcto: un QR de invitación abre unirse y reemplaza el visor
+02:27 +442: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:27 +443: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:28 +444: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:28 +445: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:28 +446: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:28 +447: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:28 +448: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:29 +449: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:29 +450: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:29 +451: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:30 +452: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:30 +453: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:30 +454: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:30 +455: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:30 +456: /repo/apps/movil/test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables
+02:30 +457: /repo/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+02:30 +458: /repo/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+02:30 +458: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: si el catálogo falla, lo dice, ofrece reintentar y deja crear igual
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GEN-503 traza=traza-etapas
+02:31 +459: /repo/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+02:31 +460: /repo/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+02:31 +460: /repo/apps/movil/test/widget/crear_grupo_etapa_test.dart: el 422 AP-CU20-08 se traduce a qué cambiar
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU20-08 traza=traza-crear-de-prueba
+02:32 +461: /repo/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+02:32 +462: /repo/apps/movil/test/widget/pantalla_camara_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre con el visor
+02:32 +463: /repo/apps/movil/test/widget/bloqueo_plataforma_test.dart: release + seguridad crítica no soportada: pantalla de bloqueo, y el builder NUNCA se llama
+02:33 +464: /repo/apps/movil/test/widget/bloqueo_plataforma_test.dart: release + seguridad crítica no soportada: pantalla de bloqueo, y el builder NUNCA se llama
+02:33 +465: /repo/apps/movil/test/widget/bloqueo_plataforma_test.dart: release + seguridad crítica no soportada: pantalla de bloqueo, y el builder NUNCA se llama
+02:33 +466: /repo/apps/movil/test/widget/bloqueo_plataforma_test.dart: release + seguridad crítica no soportada: pantalla de bloqueo, y el builder NUNCA se llama
+02:34 +467: /repo/apps/movil/test/widget/bloqueo_plataforma_test.dart: release + seguridad crítica no soportada: pantalla de bloqueo, y el builder NUNCA se llama
+02:34 +468: /repo/apps/movil/test/widget/bloqueo_plataforma_test.dart: release + seguridad crítica no soportada: pantalla de bloqueo, y el builder NUNCA se llama
+02:35 +469: /repo/apps/movil/test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp
+02:35 +470: /repo/apps/movil/test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp
+02:35 +471: /repo/apps/movil/test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp
+02:35 +472: /repo/apps/movil/test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp
+02:37 +473: /repo/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro cargando: dice qué espera, no queda en blanco
+02:39 +474: /repo/apps/movil/test/widget/tour_test.dart: la última lámina ofrece solo «Empezar»
+02:40 +475: /repo/apps/movil/test/widget/tour_test.dart: la última lámina ofrece solo «Empezar»
+02:40 +476: /repo/apps/movil/test/widget/tour_test.dart: la última lámina ofrece solo «Empezar»
+02:41 +477: /repo/apps/movil/test/widget/tour_test.dart: la última lámina ofrece solo «Empezar»
+02:41 +478: /repo/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+02:41 +479: /repo/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+02:41 +480: /repo/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+02:41 +480: /repo/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro AP-CU13-01: «tu billetera todavía no está activa», no una falla genérica; revisar de nuevo la encuentra
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+02:42 +481: /repo/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+02:42 +482: /repo/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+02:42 +483: /repo/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+02:42 +483: /repo/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro detalle de la invitación recibida · error del servidor
+API rechazo POST /grupos/{ruta} HTTP 409 codigo=AP-CU69-03 traza=120d6138cd4b9f555bc9476baa704c69
+02:42 +484: /repo/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+02:42 +484: /repo/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro error: otro rechazo sí es falla, con reintento y traza
+API rechazo GET /billetera/cuentas/propia HTTP 503 codigo=AP-GW-503 traza=traza-503
+02:42 +485: /repo/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+02:42 +486: /repo/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+02:42 +487: /repo/apps/movil/test/widget/alta_no_se_bloquea_test.dart: sin sesión, volver tras más de 60 s no bloquea el alta ni pierde lo cargado
+02:43 +487: /repo/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema claro pantallas interiores (recargar…): sin billetera activa lo dicen, con su título
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+02:43 +488: /repo/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro ingreso (login)
+02:43 +489: /repo/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro ingreso (login)
+02:43 +490: /repo/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro ingreso (login)
+02:43 +491: /repo/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro ingreso (login)
+02:43 +492: /repo/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro ingreso (login)
+02:43 +493: /repo/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro ingreso (login)
+02:43 +494: /repo/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro AP-CU13-01: «tu billetera todavía no está activa», no una falla genérica; revisar de nuevo la encuentra
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+02:44 +495: /repo/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitar a un contacto · formulario
+02:44 +495: /repo/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro error: otro rechazo sí es falla, con reintento y traza
+API rechazo GET /billetera/cuentas/propia HTTP 503 codigo=AP-GW-503 traza=traza-503
+02:44 +496: /repo/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema claro invitar a un contacto · formulario
+02:44 +497: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:44 +498: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:44 +498: /repo/apps/movil/test/widget/inicio_de_billetera_test.dart: 360 px · texto 130 % · tema oscuro pantallas interiores (recargar…): sin billetera activa lo dicen, con su título
+API rechazo GET /billetera/cuentas/propia HTTP 422 codigo=AP-CU13-01 traza=traza-sin-billetera
+02:44 +499: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:45 +500: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:45 +501: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:46 +502: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:46 +503: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:47 +504: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:47 +505: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:47 +505: /repo/apps/movil/test/widget/pantallas_de_h_tema_y_desborde_test.dart: 360 px · texto 130 % · tema oscuro detalle de la invitación recibida · error del servidor
+API rechazo POST /grupos/{ruta} HTTP 409 codigo=AP-CU69-03 traza=892c9595e3943325858ce1b874cbec60
+02:47 +506: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:47 +507: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:47 +508: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:47 +509: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:47 +510: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:47 +511: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:47 +512: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:47 +513: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +514: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +515: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +516: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +517: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +518: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +519: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +520: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +521: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +522: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +523: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +524: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: cargando: lo dice mientras espera, sin pantalla en blanco
+02:48 +525: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: éxito: muestra el saldo que respondió el contrato, sin recalcular nada
+02:49 +526: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: vacío: una cuenta en cero muestra su saldo, cómo recargar y por qué no hay movimientos
+02:49 +527: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: error: mensaje humano, reintento a la vista y traza para soporte
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 401 codigo=AP-CU04-01 traza=traza-401
+02:49 +528: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: sin red: no se queda cargando para siempre, y dice que no hay conexión
+02:50 +529: /repo/apps/movil/test/widget/paso_contrato_de_alta_test.dart: no inventa una referencia cuando no hay traza
+02:50 +529: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: un 403 no dice más que «no tenés acceso»
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 403 codigo=AP-SEG-03 traza=t
+02:50 +530: /repo/apps/movil/test/widget/paso_contrato_de_alta_test.dart: no inventa una referencia cuando no hay traza
+02:50 +530: /repo/apps/movil/test/widget/pantalla_de_saldo_test.dart: reintentar vuelve a pedir el saldo al servidor: nunca se ajusta en memoria
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=t
+02:51 +531: /repo/apps/movil/test/widget/paso_contrato_de_alta_test.dart: no inventa una referencia cuando no hay traza
+02:52 +532: /repo/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: arranque en frío: la huella se pide recién cuando la app queda al frente
+02:52 +533: /repo/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: arranque en frío: la huella se pide recién cuando la app queda al frente
+02:52 +534: /repo/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: arranque en frío: la huella se pide recién cuando la app queda al frente
+02:52 +535: /repo/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: arranque en frío: la huella se pide recién cuando la app queda al frente
+02:53 +536: /repo/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: arranque en frío: la huella se pide recién cuando la app queda al frente
+02:53 +537: /repo/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+02:54 +538: /repo/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+02:54 +539: /repo/apps/movil/test/widget/pantalla_mi_puntaje_test.dart: con historial muestra el número y el nivel en claro (dark)
+02:54 +540: /repo/apps/movil/test/widget/capa_de_bloqueo_interaccion_test.dart: el botón biométrico permite reintentar tras una cancelación
+02:55 +541: /repo/apps/movil/test/widget/pestanas_test.dart: «Perfil» abre el perfil, nunca la pantalla de iniciar sesión
+02:55 +542: /repo/apps/movil/test/widget/pestanas_test.dart: «Perfil» abre el perfil, nunca la pantalla de iniciar sesión
+02:55 +543: /repo/apps/movil/test/widget/pestanas_test.dart: «Perfil» abre el perfil, nunca la pantalla de iniciar sesión
+02:55 +544: /repo/apps/movil/test/widget/pestanas_test.dart: «Perfil» abre el perfil, nunca la pantalla de iniciar sesión
+02:55 +545: /repo/apps/movil/test/widget/pestanas_test.dart: «Perfil» abre el perfil, nunca la pantalla de iniciar sesión
+02:57 +546: /repo/apps/movil/test/widget/pestanas_test.dart: «Perfil» abre el perfil, nunca la pantalla de iniciar sesión
+02:59 +547: /repo/apps/movil/test/widget/pestanas_test.dart: «Perfil» abre el perfil, nunca la pantalla de iniciar sesión
+03:00 +548: /repo/apps/movil/test/widget/pautas_publicas_test.dart: la ruta pública muestra las cuatro parejas de documento
+03:01 +549: /repo/apps/movil/test/widget/pautas_publicas_test.dart: la ruta pública muestra las cuatro parejas de documento
+03:01 +550: /repo/apps/movil/test/widget/pantalla_perfil_correo_test.dart: correcto: el campo Correo trae el correo de la cuenta
+03:02 +551: /repo/apps/movil/test/widget/pantalla_perfil_correo_test.dart: correcto: el campo Correo trae el correo de la cuenta
+03:02 +552: /repo/apps/movil/test/widget/pantalla_perfil_correo_test.dart: correcto: el campo Correo trae el correo de la cuenta
+03:02 +553: /repo/apps/movil/test/widget/pantalla_perfil_correo_test.dart: correcto: el campo Correo trae el correo de la cuenta
+03:02 +554: /repo/apps/movil/test/widget/roles_color_acento_test.dart: notificación de marca no comunica estado verde: Brightness.dark
+03:03 +555: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:03 +556: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:03 +557: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:03 +558: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:03 +559: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:03 +559: /repo/apps/movil/test/widget/pantalla_perfil_correo_test.dart: inválido: si la consulta falla el perfil sigue usable y el campo queda para escribir
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GW-503 traza=t-perfil
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-GW-503 traza=t-perfil
+03:03 +560: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:03 +561: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:04 +562: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:04 +563: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:04 +564: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:04 +565: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:04 +566: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:04 +567: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:04 +568: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:05 +569: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:05 +570: /repo/apps/movil/test/widget/escaner_del_carnet_test.dart: un carnet escaneado queda como captura del anverso
+03:05 +571: /repo/apps/movil/test/widget/datos_entre_pantallas_test.dart: avatar del integrante soy yo y tengo foto: se ve la foto
+03:05 +572: /repo/apps/movil/test/widget/datos_entre_pantallas_test.dart: avatar del integrante soy yo y tengo foto: se ve la foto
+03:06 +573: /repo/apps/movil/test/widget/datos_entre_pantallas_test.dart: avatar del integrante soy yo y tengo foto: se ve la foto
+03:06 +574: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:06 +575: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:07 +576: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:07 +576: /repo/apps/movil/test/identidad/refresco_sin_respuesta_test.dart: inválido: si el servidor rechaza el refresco, la sesión se cierra con motivo cerrada, como siempre
+API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-AUTH-01 traza=t
+03:07 +577: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:07 +578: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:07 +579: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:08 +580: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:08 +581: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:09 +582: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:09 +583: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:09 +584: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:09 +585: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:09 +586: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:09 +587: /repo/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+03:10 +588: /repo/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+03:10 +589: /repo/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+03:10 +590: /repo/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+03:11 +591: /repo/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+03:11 +592: /repo/apps/movil/test/identidad/cu02_actualizar_fecha_expiracion_test.dart: envía fecha civil yyyy-MM-dd, sin hora ni desplazamiento de zona
+03:11 +593: /repo/apps/movil/test/identidad/cu02_actualizar_fecha_expiracion_test.dart: envía fecha civil yyyy-MM-dd, sin hora ni desplazamiento de zona
+03:11 +594: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:11 +595: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +596: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +597: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +598: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +599: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +600: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +601: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +602: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +603: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +604: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +605: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +606: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +607: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +608: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +609: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +610: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +611: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +612: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +613: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:12 +614: /repo/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+03:14 +615: /repo/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+03:15 +616: /repo/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+03:16 +617: /repo/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+03:16 +618: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:16 +619: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:16 +620: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:16 +621: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:16 +622: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:16 +623: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:16 +624: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:16 +625: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:17 +626: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:17 +627: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:17 +628: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:17 +629: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:17 +630: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:17 +631: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:17 +632: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:18 +633: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:18 +634: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:18 +635: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:18 +636: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:18 +637: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:19 +638: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:19 +639: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+03:19 +640: /repo/apps/movil/test/identidad/estado_sin_parpadeo_test.dart: correcto: el sondeo no vuelve a poner el círculo de carga
+03:20 +641: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:20 +642: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:20 +642: /repo/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo correcto: correo con cuenta → cuentaExistente
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-cuenta
+03:20 +643: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:20 +644: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:20 +645: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:20 +646: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:21 +647: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:21 +647: /repo/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo límite: el mismo código sobre otro campo no es «cuenta con ese correo»
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-tel
+03:21 +648: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:21 +648: /repo/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo inválido: tope de códigos (AP-CU01-08) no se confunde
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-08 traza=t-tope
+03:21 +649: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:21 +650: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:22 +651: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:22 +652: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:22 +653: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:22 +653: /repo/apps/movil/test/identidad/autenticar_test.dart: el servicio real pide el segundo factor con 422 AP-CU04-03: la app pasa al paso del código
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-03 traza=traza-1
+03:22 +654: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:22 +654: /repo/apps/movil/test/identidad/autenticar_test.dart: confirma por separado cuando el correo de segundo factor fue aceptado
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-10 traza=traza-correo-mfa
+03:22 +655: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:23 +656: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:23 +657: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:23 +658: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:23 +658: /repo/apps/movil/test/identidad/autenticar_test.dart: un rechazo del servidor no abre sesión y se cuenta en voz de marca
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=t
+03:23 +659: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:23 +660: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:23 +661: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+03:23 +661: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido correo con cuenta terminada: no retoma, ofrece iniciar sesión
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-cuenta
+03:23 +662: /repo/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+03:23 +663: /repo/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+03:24 +663: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido código incorrecto: error, sin datos de nadie y se puede reintentar
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=t-codigo
+03:24 +663: /repo/apps/movil/test/identidad/pantalla_contrato_test.dart: si el servidor no publica los contratos, no hay nada que aceptar y se dice
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-INFRA-01 traza=873b6eabd2d32fe7e95738377be65325
+03:24 +664: /repo/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+03:24 +665: /repo/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+03:24 +665: /repo/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido verificación inexistente o vencida: error y nada restaurado
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=t-inexistente
+03:24 +666: /repo/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+03:25 +667: /repo/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+03:25 +668: /repo/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+03:25 +669: /repo/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+03:26 +670: /repo/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+03:26 +671: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:26 +672: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:26 +672: /repo/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: inválido con sesión activa el token se sigue mandando; si vence y el refresco está revocado, la sesión se cierra como siempre
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-AUTH-01 traza=t-2
+03:26 +673: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:26 +674: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:26 +675: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:26 +676: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:26 +677: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:26 +678: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:28 +679: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:28 +680: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:28 +681: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:28 +682: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:28 +683: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:28 +684: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:28 +685: /repo/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+03:28 +686: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:28 +687: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:28 +688: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:28 +688: /repo/apps/movil/test/identidad/estado_alta_test.dart: el rechazo de contraseña devuelve el alta al campo corregible
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-06 traza=traza-prueba
+03:28 +689: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:28 +689: /repo/apps/movil/test/identidad/estado_alta_test.dart: el rechazo de vencimiento devuelve el alta a documento
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-07 traza=traza-vencimiento
+03:28 +690: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:28 +691: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:28 +692: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:29 +693: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:29 +693: /repo/apps/movil/test/identidad/alta_sin_verificacion_test.dart: enviar el carnet desde la app límite: si la verificación ya estaba abierta (reintento), sigue sin error para subir las fotos
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-12 traza=t-1
+03:29 +694: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:29 +695: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:29 +695: /repo/apps/movil/test/identidad/alta_sin_verificacion_test.dart: enviar el carnet desde la app inválido: un carnet de otra cuenta se informa como error
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-2
+03:29 +696: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:29 +697: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:29 +698: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:29 +699: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:29 +700: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:29 +701: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:30 +702: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:30 +703: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:30 +704: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:30 +705: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:30 +706: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:30 +707: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:31 +708: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:31 +709: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:31 +710: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:31 +711: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:31 +712: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:31 +713: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:31 +714: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:32 +715: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:32 +716: /repo/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+03:32 +717: /repo/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+03:33 +718: /repo/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+03:33 +719: /repo/apps/movil/test/identidad/date_picker_es_bolivia_test.dart: DatePicker muestra los meses en español boliviano
+03:33 +720: /repo/apps/movil/test/identidad/date_picker_es_bolivia_test.dart: DatePicker muestra los meses en español boliviano
+03:33 +721: /repo/apps/movil/test/identidad/date_picker_es_bolivia_test.dart: DatePicker muestra los meses en español boliviano
+03:33 +721: /repo/apps/movil/test/identidad/continuar_alta_test.dart: inválido: código rechazado deja el error y no inventa datos
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=traza-continuar
+03:33 +722: /repo/apps/movil/test/identidad/date_picker_es_bolivia_test.dart: DatePicker muestra los meses en español boliviano
+03:33 +723: /repo/apps/movil/test/identidad/date_picker_es_bolivia_test.dart: DatePicker muestra los meses en español boliviano
+03:33 +724: /repo/apps/movil/test/identidad/date_picker_es_bolivia_test.dart: DatePicker muestra los meses en español boliviano
+03:33 +725: /repo/apps/movil/test/identidad/date_picker_es_bolivia_test.dart: DatePicker muestra los meses en español boliviano
+03:34 +726: /repo/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+03:34 +727: /repo/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+03:34 +728: /repo/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+03:34 +729: /repo/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+03:34 +730: /repo/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+03:34 +731: /repo/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+03:34 +732: /repo/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+03:34 +733: /repo/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+03:35 +734: /repo/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+03:37 +735: /repo/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+03:38 +736: /repo/apps/movil/test/identidad/identidad_requerida_test.dart: el paso del carnet ofrece «Saltar por ahora» y lleva a los datos
+03:38 +736: /repo/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro rechazo (AP-CU04-04): lo dice, el botón queda para reintentar el mismo código
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+03:39 +737: /repo/apps/movil/test/identidad/identidad_requerida_test.dart: el paso del carnet ofrece «Saltar por ahora» y lleva a los datos
+03:39 +737: /repo/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro rechazo (AP-CU04-04): lo dice, el botón queda para reintentar el mismo código
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+03:39 +738: /repo/apps/movil/test/identidad/identidad_requerida_test.dart: el paso del carnet ofrece «Saltar por ahora» y lleva a los datos
+03:39 +739: /repo/apps/movil/test/identidad/identidad_requerida_test.dart: el paso del carnet ofrece «Saltar por ahora» y lleva a los datos
+03:39 +739: /repo/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro permite solicitar otro codigo al correo verificado
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-10 traza=traza-mfa
+03:39 +740: /repo/apps/movil/test/identidad/identidad_requerida_test.dart: el paso del carnet ofrece «Saltar por ahora» y lleva a los datos
+03:40 +740: /repo/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro no afirma que envio el correo si el servidor solo pide MFA
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-03 traza=traza-mfa
+03:40 +741: /repo/apps/movil/test/identidad/identidad_requerida_test.dart: el paso del carnet ofrece «Saltar por ahora» y lleva a los datos
+03:40 +742: /repo/apps/movil/test/identidad/identidad_requerida_test.dart: el paso del carnet ofrece «Saltar por ahora» y lleva a los datos
+03:40 +743: /repo/apps/movil/test/identidad/identidad_requerida_test.dart: el paso del carnet ofrece «Saltar por ahora» y lleva a los datos
+03:40 +744: /repo/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+03:40 +745: /repo/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+03:40 +746: /repo/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro rechazo (AP-CU04-04): lo dice, el botón queda para reintentar el mismo código
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+03:41 +747: /repo/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro rechazo (AP-CU04-04): lo dice, el botón queda para reintentar el mismo código
+03:41 +748: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:41 +749: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:41 +750: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:41 +751: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:41 +752: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:41 +752: /repo/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro permite solicitar otro codigo al correo verificado
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-10 traza=traza-mfa
+03:41 +753: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:41 +754: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:42 +755: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:42 +755: /repo/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro no afirma que envio el correo si el servidor solo pide MFA
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-03 traza=traza-mfa
+03:42 +756: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:42 +757: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:42 +758: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:42 +758: /repo/apps/movil/test/identidad/identidad_requerida_test.dart: inválido: si el perfil no responde, deja reintentar
+API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-X traza=t
+03:42 +759: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:42 +760: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:42 +761: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:42 +762: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:42 +763: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:44 +764: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:44 +765: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:44 +766: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:44 +767: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:44 +768: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:44 +769: /repo/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+03:45 +770: /repo/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+03:45 +771: /repo/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+03:47 +772: /repo/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+03:47 +773: /repo/apps/movil/test/identidad/login_validacion_test.dart: la pantalla: con ocho espacios «Ingresar» no se habilita y el campo lo dice
+03:47 +774: /repo/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: con menos de ocho dígitos sigue apagado
+03:47 +775: /repo/apps/movil/test/identidad/paso_contrasena_test.dart: una clave corta no avanza y dice por qué
+03:47 +776: /repo/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: con «Entrar con mi correo» el celular se cambia por el correo y entra con él
+03:48 +777: /repo/apps/movil/test/identidad/paso_contrasena_test.dart: con espacios avisa al instante, sugiere una válida y no avanza
+03:48 +777: /repo/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=credencial-test
+03:48 +778: /repo/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+03:48 +779: /repo/apps/movil/test/identidad/paso_contrasena_test.dart: la contraseña se pide dos veces y cada una se puede ver
+03:48 +780: /repo/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=credencial-quieta
+03:48 +781: /repo/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+03:48 +782: /repo/apps/movil/test/identidad/paso_contrasena_test.dart: una clave que lleva el celular adentro se rechaza acá, no en el servidor
+03:49 +783: All tests passed!
+EXIT 0
