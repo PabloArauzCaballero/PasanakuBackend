@@ -11,3 +11,10 @@ esta cuenta (D4).
 | P3 | Días de espera después de cambiar la cuenta de cobro. | Lo pide la regla 91.3.3; no se puede inventar. | Valor configurable; se usa el que ya exista en el repo, si existe. |
 | P4 | ¿Qué saldo usa la tienda: tu billetera personal o tu parte del pozo del grupo antes de cobrarla? | Gastar la parte del pozo antes de que te toque es otro producto (es un adelanto). | Billetera personal. |
 | P5 | ¿Los aliados de TEST pueden ser de demostración (sintéticos y declarados como tales), o tenés aliados reales para cargar? | La regla 97.4 prohíbe presentar comercios inventados como reales. | Sintéticos, con la etiqueta de demostración. |
+
+## Respuestas de Pablo (2026-12-04, AskUserQuestion)
+
+- P1: **contra entrega**: el saldo queda retenido al comprar, se le paga al aliado cuando confirma la entrega, y si no entrega se libera. Comisión: **definirla después**: sin comisión ahora, con el cálculo preparado para agregarla.
+- P2: **código de correo fijo solo en TEST**; en producción sigue aleatorio. Asignado a CORR-B.
+- P4: **billetera personal**, nunca la parte del pozo.
+- P3 (días de espera de la cuenta de cobro) y P5 (aliados reales o de demostración): sin respuesta todavía. Rigen los supuestos de la tabla.
