@@ -35,7 +35,7 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
     }
 
     @Override
-    @Permiso(SERVICIO)
+    @Permiso("SERVICIO_PUBLICIDAD")
     public ResponseEntity<Void> marcarEjecucionPendiente(UUID retencionId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-13", retencionId.toString());
         pagoAlAliado
@@ -45,7 +45,7 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
     }
 
     @Override
-    @Permiso(SERVICIO)
+    @Permiso("SERVICIO_PUBLICIDAD")
     public ResponseEntity<SalidaPagoAlAliado> pagarAlAliado(UUID retencionId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-13", retencionId.toString());
         var salida = pagoAlAliado
