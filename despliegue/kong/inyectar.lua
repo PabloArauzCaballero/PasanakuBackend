@@ -203,11 +203,192 @@ local function ajena(caminos)
   return true
 end
 
+-- (d) LISTA BLANCA del camino al upstream (H3.S2.M7, ronda 3; decision del orquestador sobre el punto abierto 1 de
+--     EJEC-B11). Los chequeos (a)-(c) miran QUE request llega a cada route; este mira QUE CAMINO le manda Kong al
+--     upstream. En Kong 3.9.1 el camino al upstream lo arma el router con service.path (o service.url), strip_path y
+--     path_handling (kong/router/traditional.lua y kong/router/utils.lua, get_upstream_uri_v0), y despues lo pueden
+--     reescribir los plugins: request-transformer con replace.uri (kong/plugins/request-transformer/access.lua,
+--     set_path), pre-/post-function (codigo arbitrario), grpc-gateway y grpc-web (ngx.req.set_uri) y los ai-* (set_path
+--     de kong/llm/drivers). Fuentes del tag, iguales byte a byte a las de la imagen kong:3.9.1:
+--       https://github.com/Kong/kong/blob/3.9.1/kong/router/traditional.lua
+--       https://github.com/Kong/kong/blob/3.9.1/kong/router/utils.lua
+--       https://github.com/Kong/kong/blob/3.9.1/kong/runloop/handler.lua
+--       https://github.com/Kong/kong/blob/3.9.1/kong/plugins/request-transformer/access.lua
+--       https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/services.lua
+--       https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/routes.lua
+--     Doc: https://developer.konghq.com/gateway/entities/route/ (strip_path, path_handling).
+--     Por eso, fuera de local/test, solo se admite EXACTAMENTE lo que emite scripts/generar_gateway.py:
+--       * entidades de primer nivel: services, upstreams, routes, consumers y plugins (nada de filter_chains, vaults...);
+--       * service: los campos del schema de 3.9.1 MENOS path y url (sin camino propio);
+--       * route: los campos del schema MENOS path_handling, expression y priority; si reenvia (cuelga de un service o
+--         nombra uno) lleva strip_path: false y paths `~/api/v1(?<camino>B)$` con B cerrada (camino_es_el_sufijo);
+--       * plugins: los que no tocan el camino (PLUGINS_SIN_CAMINO, verificados en la imagen: ninguno llama set_path,
+--         set_raw_path, ngx.req.set_uri ni escribe upstream_uri); request-transformer SOLO global con
+--         replace.uri = $(uri_captures.camino), o vacio en una terminadora del borde; pre-function SOLO global con el
+--         codigo del generador (huella md5). Todo lo demas (post-function, otro request-transformer, grpc-*, ai-*,
+--         uno desconocido) no arranca.
+local CLAVES_CONFIG = { _format_version = true, _transform = true, services = true, upstreams = true, routes = true,
+  consumers = true, plugins = true }
+local CLAVES_SERVICE = { id = true, created_at = true, updated_at = true, name = true, retries = true, protocol = true,
+  host = true, port = true, connect_timeout = true, write_timeout = true, read_timeout = true, tags = true,
+  client_certificate = true, tls_verify = true, tls_verify_depth = true, ca_certificates = true, enabled = true,
+  routes = true, plugins = true }
+local CLAVES_ROUTE = { id = true, created_at = true, updated_at = true, name = true, protocols = true, methods = true,
+  hosts = true, paths = true, headers = true, https_redirect_status_code = true, regex_priority = true,
+  strip_path = true, preserve_host = true, request_buffering = true, response_buffering = true, tags = true,
+  service = true, snis = true, sources = true, destinations = true, plugins = true }
+local PLUGINS_SIN_CAMINO = { jwt = true, ["rate-limiting"] = true, cors = true, ["correlation-id"] = true,
+  ["response-transformer"] = true, opentelemetry = true, ["request-termination"] = true }
+-- Las dos formas que el generador emite; scripts/test_generar_gateway.py comprueba que siguen siendo esas.
+local URI_GLOBAL = "$(uri_captures.camino)"
+local HUELLA_PRE_FUNCTION = "2e8cead5bf3a73851d9f8405d875985f" -- md5 de generar_gateway.VALIDAR_X_REQUEST_ID
+
+local function clave_ajena(t, permitidas) -- la primera clave con valor que no esta en `permitidas`
+  if type(t) ~= "table" then return "(no es un objeto)" end
+  for k, v in pairs(t) do
+    if not permitidas[k] and presente(v) then return tostring(k) end
+  end
+  return nil
+end
+
+-- `~/api/v1(?<camino>B)$` con B CERRADA: parentesis balanceados, sin grupos con nombre, sin branch reset, sin flags,
+-- sin verbos y sin escapes con letra fuera de \d \D \w \W \s \S. Asi `camino` encierra todo lo que sigue a /api/v1 y
+-- el request-transformer global le manda al upstream exactamente el camino del request sin /api/v1: la terminadora del
+-- borde, que mira el request, es la que corresponde (chequeos (b) y (c)).
+local INICIO, FIN = "~/api/v1(?<camino>", ")$"
+local function escape_admitido(x)
+  return x ~= "" and (not x:match("%w") or x:match("^[dDwWsS]$") ~= nil)
+end
+local function camino_es_el_sufijo(p)
+  if type(p) ~= "string" or #p <= #INICIO + #FIN or p:sub(1, #INICIO) ~= INICIO or p:sub(-#FIN) ~= FIN then
+    return false
+  end
+  local b = p:sub(#INICIO + 1, -#FIN - 1)
+  local i, nivel = 1, 0
+  while i <= #b do
+    local ch = b:sub(i, i)
+    if ch == "\\" then
+      if not escape_admitido(b:sub(i + 1, i + 1)) then return false end
+      i = i + 2
+    elseif ch == "[" then
+      local j = i + 1
+      if b:sub(j, j) == "^" then j = j + 1 end
+      if b:sub(j, j) == "]" then j = j + 1 end
+      while true do
+        local x = b:sub(j, j)
+        if x == "" or x == "[" then return false end -- sin cerrar, o clase POSIX: no se admite
+        if x == "]" then break end
+        if x == "\\" then
+          if not escape_admitido(b:sub(j + 1, j + 1)) then return false end
+          j = j + 1
+        end
+        j = j + 1
+      end
+      i = j + 1
+    elseif ch == "(" then
+      local resto = b:sub(i + 1, i + 3)
+      if resto:sub(1, 1) == "?" then
+        local t = resto:sub(2, 2)
+        if t == ":" or t == "=" or t == "!" or t == ">" then i = i + 3
+        elseif resto:sub(2, 3) == "<=" or resto:sub(2, 3) == "<!" then i = i + 4
+        else return false end -- (?<nombre>, (?P, (?', (?|, (?i), (?#, (?(, (?R...
+      elseif resto:sub(1, 1) == "*" then return false -- verbos (*...)
+      else i = i + 1 end
+      nivel = nivel + 1
+    elseif ch == ")" then
+      nivel = nivel - 1
+      if nivel < 0 then return false end
+      i = i + 1
+    else
+      i = i + 1
+    end
+  end
+  return nivel == 0
+end
+
+local function plugin_admitido(pl, global, en_terminadora)
+  if type(pl) ~= "table" or type(pl.name) ~= "string" then return false end
+  if PLUGINS_SIN_CAMINO[pl.name] then return true end
+  local SOLO = { name = true, config = true }
+  if pl.name == "request-transformer" then
+    if clave_ajena(pl, SOLO) then return false end
+    if global then
+      local cf = pl.config
+      return type(cf) == "table" and not clave_ajena(cf, { replace = true }) and type(cf.replace) == "table"
+        and not clave_ajena(cf.replace, { uri = true }) and cf.replace.uri == URI_GLOBAL
+    end
+    return en_terminadora and not presente(pl.config)
+  end
+  if pl.name == "pre-function" then
+    if not global or clave_ajena(pl, SOLO) or type(pl.config) ~= "table" or clave_ajena(pl.config, { access = true }) then
+      return false
+    end
+    local a = pl.config.access
+    if type(a) ~= "table" or clave_ajena(a, { [1] = true }) or type(a[1]) ~= "string" then return false end
+    return ngx.md5(a[1]) == HUELLA_PRE_FUNCTION
+  end
+  return false
+end
+
+local function fuera_de_la_lista_blanca(c, del_borde)
+  local k = clave_ajena(c, CLAVES_CONFIG)
+  if k then return "config", "declara '" .. k .. "' (fuera de la lista blanca de entidades)" end
+  local function plugins_de(t, donde, global, en_terminadora)
+    if type(t) ~= "table" then return donde, "con forma desconocida" end
+    if presente(t.plugins) and type(t.plugins) ~= "table" then return donde, "plugins con forma desconocida" end
+    for _, pl in ipairs(type(t.plugins) == "table" and t.plugins or {}) do
+      if not plugin_admitido(pl, global, en_terminadora) then
+        return donde, "lleva el plugin '" .. tostring(type(pl) == "table" and pl.name)
+          .. "' en una forma que el generador no emite (puede fijar el camino al upstream)"
+      end
+    end
+    return nil
+  end
+  local function route(r, en_service)
+    local nombre = tostring(type(r) == "table" and r.name or "sin nombre")
+    local clave = clave_ajena(r, CLAVES_ROUTE)
+    if clave then return nombre, "declara '" .. clave .. "' (fuera de la lista blanca de la route)" end
+    if en_service or presente(r.service) then
+      if r.strip_path ~= false then return nombre, "reenvia sin strip_path: false" end
+      if type(r.paths) ~= "table" or #r.paths == 0 then return nombre, "reenvia sin paths" end
+      for _, p in ipairs(r.paths) do
+        if not camino_es_el_sufijo(p) then
+          return nombre, "reenvia con un path que no es ~/api/v1(?<camino>...)$ cerrado: " .. tostring(p)
+        end
+      end
+    end
+    return plugins_de(r, nombre, false, del_borde[r] == true)
+  end
+  for _, s in ipairs(type(c.services) == "table" and c.services or {}) do
+    local nombre = tostring(type(s) == "table" and s.name or "sin nombre")
+    local clave = clave_ajena(s, CLAVES_SERVICE)
+    if clave then return nombre, "declara '" .. clave .. "' (fuera de la lista blanca del service: fija el camino)" end
+    local donde, motivo = plugins_de(s, nombre, false, false)
+    if donde then return donde, motivo end
+    for _, r in ipairs(type(s.routes) == "table" and s.routes or {}) do
+      donde, motivo = route(r, true)
+      if donde then return donde, motivo end
+    end
+  end
+  for _, r in ipairs(type(c.routes) == "table" and c.routes or {}) do
+    local donde, motivo = route(r, false)
+    if donde then return donde, motivo end
+  end
+  for _, u in ipairs(type(c.consumers) == "table" and c.consumers or {}) do
+    local donde, motivo = plugins_de(u, tostring(type(u) == "table" and u.username or "consumer"), false, false)
+    if donde then return donde, motivo end
+  end
+  return plugins_de(c, "config (plugins globales)", true, false)
+end
+
 local function alcanza_ruta_de_test(c)
   local del_borde = {}
   for _, r in ipairs(type(c.routes) == "table" and c.routes or {}) do
     if terminadora(r) then del_borde[r] = true end
   end
+
+  local fuera, por_que = fuera_de_la_lista_blanca(c, del_borde)
+  if fuera then return fuera, por_que end
 
   -- (a) Texto: fuera de las routes del borde que cortan, ninguna cadena (clave o valor) lleva la
   --     marca de una ruta solo-TEST. Cubre un service con `path: /qr/simulador`, un

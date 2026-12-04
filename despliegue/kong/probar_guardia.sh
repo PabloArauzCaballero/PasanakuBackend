@@ -18,6 +18,9 @@
 #             metida dentro de un service. Ronda 2: Y1/Y2 (regex que esquivan las sondas C/U y calzan UUID), Y4
 #             (lo mismo con methods), Y5 (regex_priority que desborda en get_priority) y la terminadora recortada a
 #             ids cortos. Limite que SI arranca: terminadoras en 4095, route ajena con methods y prioridad 4096.
+#             Ronda 3: lista blanca del camino al upstream. R1-R7 (replace.uri con capturas o expresion, service.path con
+#             %69, pre-/post-function, captura `camino` que no es el sufijo, service.path + strip_path, service.url +
+#             path_handling) y W* (cada pieza sola) -> exit 4. Limite que arranca: campos y plugins que no tocan el camino.
 # Sale 0 solo si TODOS los casos dan lo esperado. Sin red externa, sin claves (JWKS_URI ausente: exit 3 = arranca).
 set -Euo pipefail
 
@@ -91,10 +94,53 @@ c = cargar(); [t.update(regex_priority=8192) for t in terminadoras(c)]; entregas
 c = cargar(); [t.update(regex_priority=8192) for t in terminadoras(c)]; v["y5-terminadoras-8192-desbordan-a-0"] = c
 # La terminadora de entregas recortada a ids cortos: solo la sonda con UUID la delata.
 c = cargar(); t = vterm(c); t["paths"] = [x.replace("+[^/]*(?:/|%2f)+verificacion", "+[^/-]{1,8}(?:/|%2f)+verificacion") for x in t["paths"]]; v["vp-terminadora-solo-ids-cortos"] = c
+# H3.S2.M7, ronda 3 (lista blanca del camino al upstream). R1-R7: reescrituras que en Kong 3.9.1 real entregan la ruta
+# solo-TEST al upstream sin decir la marca (evidencia/H3.S2.M7.txt §R3.1). W*: cada pieza de la lista blanca sola (lo
+# demas de la config queda como lo emite el generador), para que cada mutante tenga un caso que lo delate.
+RT_VACIO = {"name": "request-transformer", "config": {}}
+def rt(uri): return {"name": "request-transformer", "config": {"replace": {"uri": uri}}}
+def r_qr(c): return next(r for r in aportes(c)["routes"] if r["name"] == "aportes--qr")
+def glob(c, nombre): return next(p for p in c["plugins"] if p["name"] == nombre)
+c = cargar(); aportes(c)["routes"].append(ruta("aportes--zz", ["~/api/v1(?<camino>/zz/(?<a>[^/]+)/(?<b>[^/]+)(?<c>/.*))$"], regex_priority=100,
+    plugins=[rt("/$(uri_captures.a)/$(uri_captures.b)$(uri_captures.c)")])); v["r1-replace-uri-con-capturas"] = c
+c = cargar(); aportes(c)["routes"].append(ruta("aportes--zz1b", ["~/api/v1(?<camino>/zz1b(?:/.*)?)$"], regex_priority=100,
+    plugins=[rt('/qr/si$("mul")ador$(uri_captures.camino:sub(6))')])); v["r1b-replace-uri-de-route-con-expresion"] = c
+c = cargar(); c["services"].append({"name": "zz-aportes", "protocol": "http", "host": "aportes.upstream", "port": 8080, "path": "/qr/s%69mulador",
+    "routes": [{"name": "zz-aportes--x", "paths": ["~/api/v1/zz2"], "strip_path": True, "regex_priority": 100, "plugins": [RT_VACIO]}]}); v["r2-service-path-pct69"] = c
+c = cargar(); aportes(c)["routes"].append(ruta("aportes--zz3", ["~/api/v1(?<camino>/zz3(?:/.*)?)$"], regex_priority=100, plugins=[
+    {"name": "pre-function", "config": {"access": ['kong.service.request.set_path("/qr/si" .. "mulador" .. kong.request.get_path():sub(#"/api/v1/zz3" + 1))']}}, RT_VACIO])); v["r3-pre-function-de-route-set-path"] = c
+c = cargar(); entregas(c)["routes"].append(ruta("entregas--zz4", ["~/api/v1/zz4(?<camino>/.*)$"], regex_priority=0)); v["r4-captura-global-que-no-es-el-sufijo"] = c
+c = cargar(); c["services"].append({"name": "zz-entregas", "protocol": "http", "host": "entregas.upstream", "port": 8080, "path": "/cuentas-bancarias",
+    "routes": [{"name": "zz-entregas--x", "paths": ["~/api/v1/zz5"], "strip_path": True, "regex_priority": 100, "plugins": [RT_VACIO]}]}); v["r5-service-path-sin-marca-y-strip-path"] = c
+c = cargar(); aportes(c)["routes"].append(ruta("aportes--zz6", ["~/api/v1(?<camino>/zz6(?:/.*)?)$"], regex_priority=100, plugins=[
+    {"name": "post-function", "config": {"access": ['ngx.var.upstream_uri = "/qr/si" .. "mulador" .. kong.request.get_path():sub(#"/api/v1/zz6" + 1)']}}])); v["r6-post-function-upstream-uri"] = c
+c = cargar(); c["services"].append({"name": "zz-entregas-url", "url": "http://entregas.upstream:8080/cuentas-bancarias/",
+    "routes": [{"name": "zz-entregas-url--x", "paths": ["~/api/v1/zz7"], "strip_path": True, "path_handling": "v1", "regex_priority": 100, "plugins": [RT_VACIO]}]}); v["r7-service-url-y-path-handling-v1"] = c
+c = cargar(); c["filter_chains"] = [{"name": "f", "service": "aportes", "filters": [{"name": "reescribe"}]}]; v["w-entidad-fuera-de-la-lista-filter-chains"] = c
+c = cargar(); aportes(c)["path"] = "/qr/s%69mulador"; v["w-service-path"] = c
+c = cargar(); aportes(c)["url"] = "http://aportes.upstream:8080/cuentas-bancarias"; v["w-service-url"] = c
+c = cargar(); r_qr(c)["path_handling"] = "v1"; v["w-route-path-handling"] = c
+c = cargar(); c["routes"].append({"name": "w-expression", "expression": 'http.path ^= "/api/v1/qr/s"', "service": "aportes", "strip_path": False}); v["w-route-expression"] = c
+c = cargar(); r_qr(c)["strip_path"] = True; v["w-route-strip-path-true"] = c
+c = cargar(); del r_qr(c)["strip_path"]; v["w-route-sin-strip-path-default-true"] = c
+c = cargar(); r_qr(c)["paths"] = ["~/api/v1(?<camino>/qr(?:/.*)?)$|~/api/v1/x(?<y>/.*)$"]; v["w-path-con-otra-alternativa-fuera-de-camino"] = c
+c = cargar(); r_qr(c)["paths"] = ["~/api/v1(?<camino>/qr(?:/.*)?\\)$"]; v["w-path-con-escape-al-final"] = c
+c = cargar(); r_qr(c)["paths"] = ["~/api/v1(?<camino>/qr(?i)(?:/.*)?)$"]; v["w-path-con-flag"] = c
+c = cargar(); r_qr(c)["paths"] = ["/api/v1/qr"]; v["w-path-plano-en-route-que-reenvia"] = c
+c = cargar(); r_qr(c)["plugins"].append(RT_VACIO); v["w-request-transformer-vacio-en-route-que-reenvia"] = c
+c = cargar(); glob(c, "request-transformer")["config"]["replace"]["uri"] = '/qr/si$("mul")ador$(uri_captures.camino)'; v["w-request-transformer-global-otra-uri"] = c
+c = cargar(); glob(c, "request-transformer")["route"] = "aportes--qr"; v["w-request-transformer-global-acotado"] = c
+c = cargar(); glob(c, "pre-function")["config"]["access"][0] += '\nkong.service.request.set_path("/qr/si" .. "mulador")'; v["w-pre-function-global-otro-codigo"] = c
+c = cargar(); glob(c, "pre-function")["config"]["rewrite"] = ['kong.service.request.set_path("/x")']; v["w-pre-function-global-otra-fase"] = c
+c = cargar(); c["consumers"][0]["plugins"] = [{"name": "post-function", "config": {"access": ["ngx.var.upstream_uri = '/x'"]}}]; v["w-plugin-en-un-consumer"] = c
+c = cargar(); c["plugins"].append({"name": "grpc-gateway", "config": {"proto": "/x.proto"}}); v["w-plugin-desconocido-grpc-gateway"] = c
 # Limite que SI arranca: lo que la regla nueva no tiene que frenar.
 l = {}
 c = cargar(); [t.update(regex_priority=4095) for t in terminadoras(c)]; l["terminadoras-en-4095"] = c
 c = cargar(); entregas(c)["routes"].append(ruta("entregas--desembolsos-get", ["~/api/v1(?<camino>/desembolsos/[^/]+)$"], methods=["GET"], regex_priority=4096)); l["route-ajena-con-methods-y-4096"] = c
+# Ronda 3: lo que la lista blanca admite (no toca el camino): campos del schema que no lo fijan y plugins libres con alcance.
+c = cargar(); aportes(c).update(tags=["borde"], tls_verify=False, enabled=True); r_qr(c).update(preserve_host=True, request_buffering=False, tags=["x"], path_handling=None)
+r_qr(c)["plugins"].append({"name": "rate-limiting", "config": {"second": 5, "policy": "local"}}); l["campos-y-plugins-que-no-tocan-el-camino"] = c
 for k, c in l.items():
     yaml.safe_dump(c, open(f"{out}/arranca/{k}.yml", "w"), sort_keys=False)
 for k, c in v.items():
@@ -177,6 +223,8 @@ contenedor "config de TEST en produccion" "$T" produccion no
 contenedor "X15 (route de aportes con termination acotado)" "$TMP/x15-route-de-aportes-con-termination-acotado.yml" produccion no
 contenedor "Y1 (regex con UUID hacia verificacion-de-prueba)" "$TMP/y1-vp-uuid-prioridad-9999.yml" produccion no
 contenedor "Y2 (regex sin U hacia el simulador)" "$TMP/y2-simulador-sin-U-prioridad-9999.yml" produccion no
+contenedor "R4 (captura global que no es el sufijo)" "$TMP/r4-captura-global-que-no-es-el-sufijo.yml" produccion no
+contenedor "R1b (replace.uri de route)" "$TMP/r1b-replace-uri-de-route-con-expresion.yml" produccion no
 
 if [ "$fallas" -ne 0 ]; then echo "GUARDIA: $fallas caso(s) en FALLA" >&2; exit 1; fi
 echo "GUARDIA OK: $IMAGEN no arranca con la pasarela simulada fuera de local/test"
