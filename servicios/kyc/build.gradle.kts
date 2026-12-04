@@ -3,14 +3,11 @@
 // nueva es un micro-PR al troncal, nunca un cambio en una rama de carril.
 plugins {
     id("aportaya.servicio")          // convencion: toolchain 21, spotless, test, docker
-    // Sin `aportaya.jooq` ni `aportaya.openapi` en el esqueleto, a proposito:
-    //  - jOOQ introspecciona el esquema `kyc` de la base viva, y hoy ese esquema solo
-    //    tiene la infraestructura de mensajeria (ADR-027), que el servicio usa por
-    //    comun-mensajeria y no por clases generadas. Las tablas del expediente llegan en
-    //    H4.S3.M3, y con ellas el plugin.
-    //  - El contrato `openapi/kyc.yaml` llega con H4.S3.M4 (la API del backoffice y el
-    //    expediente). El esqueleto no expone ruta de negocio: solo health y readiness.
-    // Los dos se agregan en la microtarea que trae su insumo, igual que en los otros catorce.
+    id("aportaya.openapi")           // interfaz de servidor + clientes
+    // Sin `aportaya.jooq` en el esqueleto, a proposito: el esquema `kyc` solo tiene la
+    // infraestructura de mensajeria (ADR-027), que el servicio usa por comun-mensajeria y no
+    // por clases generadas. Las tablas del expediente llegan en H4.S3.M3, y con ellas el plugin.
+    // El contrato `openapi/kyc.yaml` esta vacio (`paths: {}`): el plugin no genera nada hasta M4.
 }
 
 aportaya {

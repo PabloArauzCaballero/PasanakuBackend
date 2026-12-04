@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "Humo · kyc",
+    "description": "# Humo · kyc\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**0 operaciones × tres preguntas.**\n\n| Caso | Que pregunta |\n| --- | --- |\n| `1 · valido` | Hace lo que promete cuando todo esta bien, y devuelve los campos obligatorios |\n| `2 · limite` | Que hace en el borde exacto: el umbral, el largo maximo, el minimo del rango |\n| `3 · error · sin sesion` | Deniega por omision: sin token no se pasa, y el 401 no cuenta de mas |\n| `4 · error · cuerpo invalido` | Rechaza lo que no valida, sin filtrar la traza |\n\nSe corre con `newman`:\n\n```\nnewman run postman/humo/kyc.humo.postman_collection.json \\\n  -e postman/entornos/ensayo-local.postman_environment.json\n```\n",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 · sesion",
+      "description": "Consigue el token. Se ejecuta primero y **una sola vez por corrida**.\n\nSi tu entorno no tiene credenciales sembradas, carga `token` a mano en el entorno: esta carpeta lo detecta y sigue en vez de tirar cincuenta 401.",
+      "item": [
+        {
+          "name": "autenticar · conseguir el token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_identidad}}{{prefijo_api}}/sesiones",
+              "host": [
+                "{{base_identidad}}{{prefijo_api}}"
+              ],
+              "path": [
+                "sesiones"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefonoE164\": \"+59178123456\",\n  \"credencial\": \"credencial-de-prueba\",\n  \"plataforma\": \"ANDROID\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "CU-04. Ruta **publica**: es el momento en que todavia no hay sesion.\n\nEl token que devuelve es un JWT RS256 firmado por `identidad`, y los otros trece servicios lo validan contra su JWKS sin preguntarle a nadie (ADR-024)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Consigue el token con el que corre todo lo demas.",
+                  "//",
+                  "// Si no lo consigue, **lo dice una vez aca** en vez de dejar que las cincuenta",
+                  "// pruebas siguientes fallen con un 401 que no explica nada. Un tablero rojo por el",
+                  "// motivo equivocado es peor que uno rojo por el motivo correcto.",
+                  "pm.test(\"hay sesion para correr el humo\", () => {",
+                  "    if (pm.response.code >= 200 && pm.response.code < 300) {",
+                  "        const cuerpo = pm.response.json();",
+                  "        const token = cuerpo.tokenAcceso || cuerpo.token;",
+                  "        pm.expect(token, \"el ingreso no devolvio token: revisa si pide segundo factor\").to.be.a(\"string\");",
+                  "        pm.collectionVariables.set(\"token\", token);",
+                  "        return;",
+                  "    }",
+                  "    // Sin credenciales sembradas no se puede iniciar sesion sola. Se avisa y se sigue",
+                  "    // con el token que haya en el entorno, si alguien lo puso a mano.",
+                  "    const yaHay = pm.environment.get(\"token\") || pm.collectionVariables.get(\"token\");",
+                  "    pm.expect(yaHay,",
+                  "        \"no se pudo iniciar sesion (\" + pm.response.code + \") y el entorno no trae `token`. \"",
+                  "        + \"Carga uno a mano en el entorno, o siembra credenciales de prueba.\"",
+                  "    ).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Fechas y momentos, calculados al vuelo: una fecha fija en el archivo caduca y",
+          "// entonces la coleccion falla por algo que no es el sistema.",
+          "const ahora = new Date();",
+          "pm.collectionVariables.set(\"fecha_hoy\", ahora.toISOString().slice(0, 10));",
+          "pm.collectionVariables.set(\"momento_ahora\", ahora.toISOString());",
+          "pm.collectionVariables.set(\"fecha_manana\", new Date(ahora.getTime() + 86400000).toISOString().slice(0, 10));",
+          "",
+          "// Una sola clave para el par acreditar/reacreditar del recorrido: se fija una vez por",
+          "// corrida, porque probar el reintento con dos claves distintas no prueba nada.",
+          "if (!pm.collectionVariables.get(\"claveDeLaAcreditacion\")) {",
+          "    pm.collectionVariables.set(\"claveDeLaAcreditacion\", pm.variables.replaceIn(\"{{$guid}}\"));",
+          "}",
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_identidad",
+      "value": ""
+    },
+    {
+      "key": "prefijo_api",
+      "value": ""
+    }
+  ]
+}

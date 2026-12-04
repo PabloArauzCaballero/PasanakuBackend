@@ -237,3 +237,22 @@ $ psql -f deriva.sql ; psql -f deriva2.sql
 -----------------------------------------------------------------------------------------
  estado, intentos, proximo_intento_en, publicado_en, tomado_en, tomado_por, ultimo_error
 
+
+## 9. CI del commit 565ad6787: «Contratos y clientes generados» en rojo, paso 12 (generateOpenApiClients)
+Causa (build.gradle.kts:44-47 de la raiz): `generateOpenApiClients` depende de `:<servicio>:generarClientes` en TODO
+servicio, y esa tarea la registra `aportaya.openapi`, que el esqueleto no aplicaba. El patron (nuevo_servicio.py y los 15)
+aplica el plugin con el contrato vacio de la plantilla (`paths: {}` = «Fase 0», aportaya.openapi.gradle.kts:29-34).
+Arreglo: `id("aportaya.openapi")` + `openapi/kyc.yaml` renderizado con nuevo_servicio.openapi("kyc","kyc"); el comentario de
+prefijos dice que todavia no hay ninguno en PREFIJOS (llegan con M4).
+$ ./gradlew :servicios:kyc:dependencies --write-locks -q      exit=0  → gradle.lockfile SIN cambios
+$ ./gradlew :servicios:kyc:spotlessApply :servicios:kyc:build -x test :servicios:kyc:generarClientes
+> Task :servicios:kyc:generarServidorOpenApi SKIPPED
+> Task :servicios:kyc:build
+> Task :servicios:kyc:generarClienteAngular SKIPPED
+> Task :servicios:kyc:generarClienteDart SKIPPED
+> Task :servicios:kyc:generarClientes UP-TO-DATE
+BUILD SUCCESSFUL in 1s
+exit=0
+$ python3 scripts/generar_postman.py   → crea postman/coleccion/kyc.postman_collection.json y postman/humo/kyc.humo.postman_collection.json
+  (misma plantilla que los demas: solo la carpeta «00 · sesion»; el CI exige `git diff --exit-code -- postman/`) → se versionan.
+Gates de §5 y §7 repetidos sobre este estado: todos exit=0.
