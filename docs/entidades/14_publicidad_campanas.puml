@@ -251,6 +251,15 @@ package "Creatividad y moderacion" {
     + liberar(motivo)
   }
 
+  class RepresentanteSocioComercial {
+    - id: UUID
+    - socioComercialId: UUID
+    - usuarioId: UUID
+    - estado: String <<ACTIVO | REVOCADO>>
+    - registradoPor: UUID
+    - creadoEn: DateTime
+  }
+
   class CompraAAliadoOperacion {
     - id: UUID
     - compraAAliadoId: UUID
@@ -546,6 +555,16 @@ entity "compra_a_aliado" as compali {
   actualizada_en : TIMESTAMPTZ
 }
 
+entity "representante_socio_comercial" as repsoc {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  # usuario_id : UUID <<FK, IDX>>
+  estado : VARCHAR(10) <<CK>>
+  # registrado_por : UUID <<FK>>
+  creado_en : TIMESTAMPTZ
+}
+
 entity "compra_a_aliado_operacion" as compaliop {
   * id : UUID <<PK>>
   --
@@ -637,6 +656,7 @@ piezacre ||--o{ pubcom : "la presenta"
 pubcom ||--o{ compali : "se compra en"
 sociocom ||--o{ compali : "cobra"
 compali ||--o{ compaliop : "se opera con"
+sociocom ||--o{ repsoc : "lo representa"
 
 note bottom of pubcom
   Catalogo de aliados (M16 sobre M14, planes/21 §1.1):
@@ -659,6 +679,14 @@ note bottom of compali
   un UPDATE con la precondicion en el WHERE (R-PUB-08).
   clave_idempotencia UNIQUE: el doble envio devuelve la
   misma compra. El organizador no aparece (RN-18).
+end note
+
+note bottom of repsoc
+  CORR-C H5: que usuario actua por el socio comercial
+  (confirma la entrega de una compra). Sin esta fila nadie
+  confirma: el control a nivel de objeto (BOLA) compara el
+  socio de la compra con el del representante ACTIVO.
+  UNIQUE (socio_comercial_id, usuario_id) (R-PUB-08).
 end note
 
 note top of anunc

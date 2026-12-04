@@ -1,0 +1,160 @@
+package bo.aportaya.publicidad.infraestructura;
+
+import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.function.Function;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
+
+/**
+ * {@link BilleteraDeCompras} por el contrato de {@code nucleo-financiero} 1.9.0 (CORR-C H5), con tiempo maximo y
+ * circuit breaker ({@link ClienteConCircuito}, regla 98.2.1 y 98.2.3). Sin reintento automatico: el reintento es del
+ * caso de uso, con la MISMA clave de idempotencia (regla 98.2.2).
+ *
+ * <p>Identidad: retener y liberar van con el token de la PERSONA (nucleo verifica que la billetera y la retencion sean
+ * suyas, BOLA en el dueno del dato); marcar y pagar van con la identidad de SERVICIO de publicidad
+ * ({@code SERVICIO_PUBLICIDAD}, regla 98.6), nunca con el token del aliado que confirma.
+ *
+ * <p>FALLBACK declarado (falla cerrado): red caida, timeout, circuito abierto, 5xx, sin credencial o cuerpo ilegible →
+ * {@code NO_DISPONIBLE}; 422 AP-CU13-01 → {@code SALDO_INSUFICIENTE}; 422 AP-CU13-03 → {@code YA_CERRADA}; cualquier
+ * otro 4xx → {@code RECHAZADA}. Solo identificadores en la bitacora (regla 90.2.1).
+ */
+@Component
+public class BilleteraPorHttp implements BilleteraDeCompras {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    private final ClienteConCircuito cliente;
+    private final CredencialDeServicio servicio;
+
+    public BilleteraPorHttp(
+            RestClient.Builder constructor,
+            @Value("${aportaya.servicios.nucleo-financiero}") String urlDeNucleo,
+            ConfiguracionDeCircuito circuito,
+            CredencialDeServicio servicio) {
+        this.cliente = new ClienteConCircuito(constructor, urlDeNucleo, "nucleo-financiero", circuito);
+        this.servicio = servicio;
+    }
+
+    @Override
+    public Respuesta retener(
+            UUID cuentaBilleteraId,
+            BigDecimal monto,
+            String moneda,
+            UUID compraId,
+            OffsetDateTime expiraEn,
+            String clave) {
+        Map<String, Object> cuerpo = Map.of(
+                "cuentaBilleteraId", cuentaBilleteraId.toString(),
+                "monto", Map.of("monto", monto.toPlainString(), "moneda", moneda),
+                "motivo", "COMPRA_A_ALIADO",
+                "referenciaTipo", "COMPRA_A_ALIADO",
+                "referenciaId", compraId.toString(),
+                "expiraEn", expiraEn.toString());
+        return llamar(
+                rest -> rest.post()
+                        .uri("/billetera/retenciones")
+                        .headers(ClienteDeServicio::propagarElToken)
+                        .header("Idempotency-Key", clave)
+                        .body(cuerpo)
+                        .retrieve()
+                        .body(JsonNode.class),
+                r -> Respuesta.hecho(
+                        UUID.fromString(r.path("retencionId").asText()),
+                        OffsetDateTime.parse(r.path("expiraEn").asText())));
+    }
+
+    @Override
+    public Respuesta marcarEjecucionPendiente(UUID retencionId, String clave) {
+        Optional<String> token = servicio.vigente();
+        if (token.isEmpty()) {
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
+        }
+        return llamar(
+                rest -> {
+                    rest.post()
+                            .uri("/billetera/retenciones/{id}/ejecucion-pendiente", retencionId)
+                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
+                            .header("Idempotency-Key", clave)
+                            .retrieve()
+                            .toBodilessEntity();
+                    return JSON.createObjectNode();
+                },
+                r -> Respuesta.hecho(retencionId, null));
+    }
+
+    @Override
+    public Respuesta pagar(UUID retencionId, String clave) {
+        Optional<String> token = servicio.vigente();
+        if (token.isEmpty()) {
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
+        }
+        return llamar(
+                rest -> rest.post()
+                        .uri("/billetera/retenciones/{id}/pago-a-aliado", retencionId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
+                        .header("Idempotency-Key", clave)
+                        .retrieve()
+                        .body(JsonNode.class),
+                r -> Respuesta.hecho(UUID.fromString(r.path("transaccionId").asText()), null));
+    }
+
+    @Override
+    public Respuesta liberar(UUID retencionId, String clave) {
+        return llamar(
+                rest -> rest.post()
+                        .uri("/billetera/retenciones/{id}/cierre", retencionId)
+                        .headers(ClienteDeServicio::propagarElToken)
+                        .header("Idempotency-Key", clave)
+                        .body(Map.of("desenlace", "LIBERADA"))
+                        .retrieve()
+                        .body(JsonNode.class),
+                r -> Respuesta.hecho(retencionId, null));
+    }
+
+    private Respuesta llamar(Function<RestClient, JsonNode> llamada, Function<JsonNode, Respuesta> leer) {
+        JsonNode cuerpo;
+        try {
+            cuerpo = cliente.ejecutar(llamada);
+        } catch (RestClientResponseException respondio) {
+            if (respondio.getStatusCode().is4xxClientError()) {
+                return Respuesta.de(clasificar(respondio));
+            }
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
+        } catch (RuntimeException noSePudo) {
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
+        }
+        try {
+            return leer.apply(cuerpo == null ? JSON.createObjectNode() : cuerpo);
+        } catch (RuntimeException ilegible) {
+            // Una respuesta 2xx que no se entiende no es un exito: no se sabe que paso.
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
+        }
+    }
+
+    /** El codigo del contrato de errores de nucleo (AP-CU13-NN) decide; el texto nunca. */
+    static Resultado clasificar(RestClientResponseException respondio) {
+        String codigo = "";
+        try {
+            codigo = JSON.readTree(respondio.getResponseBodyAsString()).path("codigo").asText("");
+        } catch (Exception ilegible) {
+            return Resultado.RECHAZADA;
+        }
+        return switch (codigo) {
+            case "AP-CU13-01" -> Resultado.SALDO_INSUFICIENTE;
+            case "AP-CU13-03" -> Resultado.YA_CERRADA;
+            default -> Resultado.RECHAZADA;
+        };
+    }
+}
