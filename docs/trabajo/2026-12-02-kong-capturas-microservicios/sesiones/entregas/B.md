@@ -286,3 +286,9 @@ Mutantes (todos rojo, `probar_guardia exit=1`; restaurado: 49 PASS, exit 0): M1 
 - `scripts/test_generar_gateway.py::_ganadora` modela el router con `regex_priority` crudo; con la config generada coincide, pero no modela el peso de match ni el desborde. No lo toque (fuera del FAIL).
 - Hallazgo de Kong 3.9.1: `match_weight << 61` tambien se hace con `bit.lshift` sobre un numero (queda en el bit 29, dentro del campo de `regex_priority`). La guardia lo hereda porque llama a la misma funcion.
 - CI `Los cinco corredores` del PR #602: ver el comentario del PR.
+
+### Ronda 3 de H3.S2.M7 (EJEC-B12, 2026-12-04): lista blanca del camino al upstream
+
+| ID | Microtarea | Estado | Comando del DoD | Evidencia | Peldaño |
+|---|---|---|---|---|---|
+| H3.S2.M7 r3 | Decision del orquestador (punto abierto 1 de B11): en produccion la guardia rechaza todo lo que fija o altera el camino al upstream fuera de las formas exactas del generador · punto 4 de B11 (`_ganadora`) | EN CURSO | variantes antes/despues con Kong real · `construir_produccion.sh` → `probar_guardia.sh` · mutantes · `generar_gateway.py --verificar` + tests | `evidencia/H3.S2.M7.txt` §R3 | — |
