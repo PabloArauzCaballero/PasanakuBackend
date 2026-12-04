@@ -30,9 +30,14 @@ class RecargarSaldo extends AsyncNotifier<SalidaRecarga?> {
     if (state.isLoading) return; // el botón ya está bloqueado; refuerzo
     state = const AsyncLoading<SalidaRecarga?>();
     final dio = ref.read(dioProvider);
-    final clave = ref
-        .read(idempotenciaProvider.notifier)
-        .claveDe(formularioId(cuentaId), contenido: '$monto|$medio');
+    // REV-A R-A-03: el notifier de la recarga se libera al salir de la pantalla, aunque el
+    // pedido siga en vuelo. La clave vive en un proveedor global: se toma ANTES del await y
+    // se cierra igual; el estado de esta pantalla solo se toca si sigue montada.
+    final idempotencia = ref.read(idempotenciaProvider.notifier);
+    final clave = idempotencia.claveDe(
+      formularioId(cuentaId),
+      contenido: '$monto|$medio',
+    );
     try {
       final r = await DefaultApi(dio).solicitarRecarga(
         idempotencyKey: clave,
@@ -42,14 +47,14 @@ class RecargarSaldo extends AsyncNotifier<SalidaRecarga?> {
           medio: medio,
         ),
       );
-      ref.read(idempotenciaProvider.notifier).cerrar(formularioId(cuentaId));
+      idempotencia.cerrar(formularioId(cuentaId));
+      if (!ref.mounted) return;
       state = AsyncData(r.data);
     } catch (e) {
       // F1.L6.M12: un 4xx libera la clave (corregir y reenviar es otro intento);
       // un timeout o un 5xx la conserva (el reintento no duplica).
-      ref
-          .read(idempotenciaProvider.notifier)
-          .trasElFallo(formularioId(cuentaId), e);
+      idempotencia.trasElFallo(formularioId(cuentaId), e);
+      if (!ref.mounted) return;
       state = AsyncError(errorDeDominio(e), StackTrace.current);
     }
   }

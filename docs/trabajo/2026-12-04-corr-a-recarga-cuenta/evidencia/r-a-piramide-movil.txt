@@ -1,0 +1,13 @@
+$ dart format lib test   (aplicar)
+Formatted test/unidad/recarga_salir_en_vuelo_test.dart
+Formatted 749 files (2 changed) in 1.27 seconds.
+$ dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+exit=0
+$ flutter test <dirigidos H1 + H2>
+00:05 +74: apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:05 +75: apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:05 +76: apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: muestra el cierre en curso y no duplica el cierre
+00:05 +77: All tests passed!
+exit=0
