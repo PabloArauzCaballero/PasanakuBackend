@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
@@ -35,17 +36,21 @@ Map<String, dynamic> _integrante(
   'soyYo': yo,
 };
 
-Map<String, dynamic> _detalle(List<Map<String, dynamic>> integrantes) => {
+Map<String, dynamic> _detalle(
+  List<Map<String, dynamic>> integrantes, {
+  String estado = 'CONFORMADO',
+  bool debeFirmar = false,
+}) => {
   'grupoId': _grupo,
   'nombre': 'Pasanaku del barrio',
-  'estado': 'CONFORMADO',
+  'estado': estado,
   'montoAporte': '500.00',
   'moneda': 'BOB',
   'periodicidad': 'MENSUAL',
   'cuposTotales': 2,
   'cuposOcupados': 2,
   'soyOrganizador': false,
-  'debeFirmar': false,
+  'debeFirmar': debeFirmar,
   'integrantes': integrantes,
 };
 
@@ -147,6 +152,74 @@ void main() {
     final (:dio, :adaptador) = dioSimulado();
     adaptador.onGet('/grupos/$_grupo/detalle', (s) => s.reply(500, {}));
     await _montar(tester, dio);
+    // R-C-07: el error se muestra con su acción (reintentar), no una pantalla vacía.
+    expect(find.byType(EstadoError), findsOneWidget);
     expect(find.byKey(const ValueKey('traspasar-mi-cupo')), findsNothing);
   });
+
+  // R-C-01: CU-64 solo traspasa un cupo OCUPADO (TraspasoAdmisible.java:27). Un caso por
+  // estado donde la puerta llevaría a un AP-CU64-01 seguro.
+  testWidgets('mi cupo RESERVADO (falta firmar): la puerta no aparece', (
+    tester,
+  ) async {
+    final (:dio, :adaptador) = dioSimulado();
+    adaptador.onGet(
+      '/grupos/$_grupo/detalle',
+      (s) => s.reply(
+        200,
+        _detalle([
+          _integrante(1, _otroCupo, 'FIRMADO'),
+          _integrante(2, _miCupo, 'PENDIENTE_FIRMA', yo: true),
+        ], debeFirmar: true),
+      ),
+    );
+    await _montar(tester, dio);
+    expect(find.text('Rosa Quispe'), findsOneWidget);
+    expect(find.byKey(const ValueKey('traspasar-mi-cupo')), findsNothing);
+  });
+
+  for (final estado in [
+    'FINALIZADO',
+    'CANCELADO',
+    'DISUELTO_ANTICIPADAMENTE',
+  ]) {
+    testWidgets('grupo $estado: la puerta no aparece aunque el cupo sea mío', (
+      tester,
+    ) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/grupos/$_grupo/detalle',
+        (s) => s.reply(
+          200,
+          _detalle([
+            _integrante(1, _otroCupo, 'FIRMADO'),
+            _integrante(2, _miCupo, 'FIRMADO', yo: true),
+          ], estado: estado),
+        ),
+      );
+      await _montar(tester, dio);
+      expect(find.text('Rosa Quispe'), findsOneWidget);
+      expect(find.byKey(const ValueKey('traspasar-mi-cupo')), findsNothing);
+    });
+  }
+
+  for (final estado in ['EN_CURSO', 'SUSPENDIDO']) {
+    testWidgets('grupo $estado con mi cupo firmado: la puerta sí aparece', (
+      tester,
+    ) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/grupos/$_grupo/detalle',
+        (s) => s.reply(
+          200,
+          _detalle([
+            _integrante(1, _otroCupo, 'FIRMADO'),
+            _integrante(2, _miCupo, 'FIRMADO', yo: true),
+          ], estado: estado),
+        ),
+      );
+      await _montar(tester, dio);
+      expect(find.byKey(const ValueKey('traspasar-mi-cupo')), findsOneWidget);
+    });
+  }
 }

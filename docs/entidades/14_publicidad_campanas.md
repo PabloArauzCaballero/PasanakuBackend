@@ -115,6 +115,30 @@ puede volver a revisión si el anunciante la reemplaza. Fusionarla con
 `anuncio` obligaría a re-moderar y a duplicar el archivo cada vez que se
 reutiliza.
 
+## Catálogo de aliados
+
+| Tabla | Qué es |
+| --- | --- |
+| `publicacion_comercial` | Lo que un socio comercial ACTIVO ofrece en la tienda de la app, con precio en bolivianos. |
+
+**Para qué sirve**: es la tienda de aliados de la app (decisión de Pablo D1-b,
+2026-12-04): la persona ve qué ofrece cada aliado y cuánto cuesta. El título, el
+texto y la imagen son los de una `pieza_creativa` **APROBADA** (la moderación
+previa de M14 vale también acá); lo único nuevo es lo comercial: precio y
+moneda, plazo de entrega estimado, vigencia y estado de la publicación.
+
+**Por qué debe existir**: `pieza_creativa` describe qué se muestra, no qué se
+vende ni a cuánto. Ponerle precio a la pieza mezclaría la moderación de un
+anuncio con una oferta comercial que tiene su propio ciclo (se pausa, vence o
+se retira sin volver a moderar). Es la primera tabla de `CommercialPublication`
+(M16, `planes/21 …` §1.1), apoyada en M14 como pide ese plan.
+
+**A nivel de sistema**: lectura para participantes con sesión
+(`listarCatalogoDeAliados`, `verPublicacionDeAliado`). Todavía **no** hay
+compra: el precio se muestra, pero ningún flujo mueve saldo con él (la compra
+con retención de 7 días es el trabajo siguiente). Los aliados de TEST son
+**sintéticos de demostración** (`seeders/dev/`), nunca comercios reales.
+
 ## Entrega y facturación
 
 | Tabla | Qué es |

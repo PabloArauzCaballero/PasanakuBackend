@@ -55,5 +55,6 @@ END $$;
 \ir 17-usuarios-e2e-sinteticos.sql
 \ir 18-licencia-sandbox-test.sql
 \ir 19-proveedor-qr-interop-activo-test.sql
+\ir 20-catalogo-aliados-demo.sql
 
 COMMIT;

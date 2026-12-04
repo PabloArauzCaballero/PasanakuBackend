@@ -3,7 +3,7 @@
 # generados y están gitignored: sin este paso, ningún carril de pantallas compila.
 set -euo pipefail
 cd "$(dirname "$0")/../../../clientes/dart"
-for servicio in identidad nucleo-financiero tarifas grupos aportes transparencia entregas garantia organizador notificaciones cumplimiento; do
+for servicio in identidad nucleo-financiero tarifas grupos aportes transparencia entregas garantia organizador notificaciones cumplimiento publicidad; do
   echo "== $servicio =="
   # Los pubspec.yaml son generados (OpenAPI) y no tienen lockfile: el 2026-10-19 salió
   # source_helper 1.4.0, que json_serializable no compila («createSortedFieldSet is

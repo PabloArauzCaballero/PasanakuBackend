@@ -1,0 +1,77 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarCatalogoDeAliados",
+  "metodo": "get",
+  "ruta": "/publicidad/catalogo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacionId": "5f172002-0593-47ee-8a84-e7ec64aae7f0",
+            "aliado": {
+              "socioId": "372800a0-e48e-4082-83a6-90221bb69122",
+              "nombre": "nombre"
+            },
+            "titulo": "titulo",
+            "descripcion": "descripcion",
+            "imagenUrl": "imagenUrl",
+            "precio": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 1,
+            "publicadaDesde": "2026-01-15T10:30:00Z",
+            "vigenteHasta": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "902e6883-62b0-45e9-829e-ad6af2df2e6c"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "902e6883-62b0-45e9-829e-ad6af2df2e6c"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacionId": "5f172002-0593-47ee-8a84-e7ec64aae7f0",
+            "aliado": {
+              "socioId": "372800a0-e48e-4082-83a6-90221bb69122",
+              "nombre": "nombre"
+            },
+            "titulo": "titulo",
+            "descripcion": "descripcion",
+            "imagenUrl": "imagenUrl",
+            "precio": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 1,
+            "publicadaDesde": "2026-01-15T10:30:00Z",
+            "vigenteHasta": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "902e6883-62b0-45e9-829e-ad6af2df2e6c"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU110-01",
+        "mensaje": "Organizador no habilitado",
+        "detalle": {},
+        "trazaId": "traza-listarCatalogoDeAliados-rechazo"
+      }
+    }
+  }
+}
