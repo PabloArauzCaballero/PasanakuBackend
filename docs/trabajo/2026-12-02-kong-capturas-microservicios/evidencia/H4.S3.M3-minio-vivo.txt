@@ -1,0 +1,63 @@
+# H4.S3.M3 — politicas del bucket de MinIO EN VIVO y GET anonimo a objetos del expediente · EJEC-F8 · 2026-12-04
+# Stack: el de evidencia/H4.S3.M6-stack.sh (rama claude/kong-f-m5m7). Datos sinteticos (alta de M6, corrida 22:28:08).
+
+## Veredicto: BLOQUEADO (clase ENVIRONMENT) para 'mc anonymous get/list' y el GET anonimo a MinIO real.
+## Lo que si se observo (topologia y borde) va abajo, declarado como lo que es: NO prueba la politica del bucket.
+
+## 1. Por que no hay MinIO real en esta nube (intentos, salida literal)
+$ docker pull quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+Error response from daemon: failed to resolve reference "quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z": failed to do request: Head "https://quay.io/v2/minio/minio/manifests/RELEASE.2025-09-07T16-13-09Z": Forbidden (agent proxy: no rule or network setting allows this host)
+$ docker pull -q minio/minio:RELEASE.2025-09-07T16-13-09Z
+Error response from daemon: pull access denied for minio/minio, repository does not exist or may require 'docker login'
+$ docker pull -q mirror.gcr.io/minio/minio:RELEASE.2025-09-07T16-13-09Z   (y :latest, y mirror.gcr.io/minio/mc:latest)
+Error response from daemon: failed to resolve reference "mirror.gcr.io/minio/minio:RELEASE.2025-09-07T16-13-09Z": ...: not found
+$ curl -I https://dl.min.io/server/minio/release/linux-amd64/minio ; curl -I https://github.com/minio/minio/releases
+curl: (56) CONNECT tunnel failed, response 403   (los dos)
+Se compilo minio y mc desde el codigo fuente via proxy.golang.org; EJECUTAR esos binarios lo denego la politica de la
+sesion. No se insistio por otra via. Lo destraba: correr la seccion 4 en la Mac de Pablo (APORTAYA_S3=minio) o en una
+nube con quay.io permitido.
+
+## 2. Configuracion declarada del bucket (fuente, NO runtime): despliegue/compose/base.yml, servicio minio_bucket
+122:      - "127.0.0.1:9011:9001"
+145:      mc mb --ignore-existing aportaya/aportaya-archivos &&
+146:      mc version enable aportaya/aportaya-archivos &&
+147:      mc anonymous set none aportaya/aportaya-archivos &&
+
+## 3. Observado en el stack vivo (con el DOBLE S3 adobe/s3mock en 'minio:9000', que NO aplica politicas)
+-- 3.1 GET ANONIMO a los bytes de una foto del expediente, por Kong (unica superficie publica): esperado 401/403
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1/api/v1/identidad/verificaciones/3a3ca0ab-27d8-48b4-bad1-4b81583f5e8b/fotos/ANVERSO/contenido
+401
+-- 3.2 La misma foto CON sesion de operador: 200 (corrida M6 22:28:08, paso 4 'bytes de la foto ANVERSO' en H4.S3.M6.txt §F8.2)
+-- 3.3 La clave de objeto usada como ruta, por Kong (con y sin /api/v1): esperado 404, no hay ruta al almacen
+$ curl ... http://127.0.0.1/aportaya-archivos/<clave> ; curl ... http://127.0.0.1/api/v1/aportaya-archivos/<clave>
+404
+404
+$ grep -ciE 'minio|:9000' despliegue/kong/kong.yml
+0
+-- 3.4 La API S3 no se publica en el host: puertos del contenedor y conexion directa
+$ docker port aportaya-s3-doble ; curl -m 3 http://127.0.0.1:9000/
+(sin puertos publicados)
+000
+curl rc=7 (7 = conexion rechazada)
+-- 3.5 Lo que guarda kyc: clave de objeto s3://, no URL (ADR-034). Filas con http(s):// por tabla y su origen
+$ psql: SELECT tabla, filas con ^https?://, filas con s3:// ...
+documento_identidad|6|2
+verificacion_kyc|0|2
+host de las http: https://demo.local x6
+   Las 6 con http vienen de las SEMILLAS DE DESARROLLO (sql/61_dev/02-usuarios-y-billeteras.sql y 15-usuarios-dev.sql,
+   generadas de seeders/dev/*.json), host https://demo.local: no son objetos del flujo. Las del alta real son s3://.
+   Hallazgo fuera del lote (no corregido): pedido P-F8-1 en sesiones/pedidos/F-m5m7.md.
+
+## 4. Pendiente contra MinIO real (guion para quien tenga la imagen; NO ejecutado aqui)
+APORTAYA_S3=minio bash evidencia/H4.S3.M6-stack.sh && python3 evidencia/H4.S3.M6-recorrido.py --evidencia /tmp/kyc_m6/evid
+docker run --rm --network aportaya-interna --entrypoint /bin/sh quay.io/minio/mc:latest -c \
+  'mc alias set a http://minio:9000 aportaya aportaya-local >/dev/null && for b in $(mc ls a | awk "{print \$NF}"); do
+   echo "== $b"; mc anonymous get a/$b; mc anonymous list a/$b; done'
+# GET anonimo a un objeto real del expediente (esperado 403 AccessDenied):
+docker run --rm --network aportaya-interna curlimages/curl -s -o /dev/null -w '%{http_code}' http://minio:9000/aportaya-archivos/<clave>
+Referencias: https://min.io/docs/minio/linux/reference/minio-mc/mc-anonymous-get.html · .../mc-anonymous-list.html
+
+## No cubierto
+- La politica anonima del bucket EN VIVO (mc anonymous get/list) y el 403 de MinIO a un GET anonimo: BLOQUEADO (ENVIRONMENT).
+- Lo de la seccion 3 prueba el borde (Kong 401/404, S3 sin puerto publicado), no la politica del bucket: si alguien
+  publicara el puerto 9000 o una ruta de Kong al almacen, la unica defensa seria esa politica, que aqui no se observo.

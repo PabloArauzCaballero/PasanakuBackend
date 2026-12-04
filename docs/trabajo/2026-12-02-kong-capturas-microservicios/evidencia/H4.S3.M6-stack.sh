@@ -72,7 +72,7 @@ done
 log "semillas: filas antes de la vuelta 2 = $antes · despues = $(filas)"
 
 # 4 · imagenes de identidad y kyc desde esta rama
-./gradlew --no-daemon -q :servicios:identidad:bootJar :servicios:kyc:bootJar >"$TMP/gradle.log" 2>&1 \
+./gradlew --no-daemon -q :servicios:identidad:bootJar :servicios:kyc:bootJar :servicios:entregas:bootJar >"$TMP/gradle.log" 2>&1 \
   || { tail -30 "$TMP/gradle.log"; exit 7; }
 cat >"$TMP/wget" <<'SH'
 #!/bin/bash
@@ -102,11 +102,11 @@ EXPOSE 8080
 ENV JAVA_TOOL_OPTIONS="-Xmx300m -Xss512k -XX:MaxMetaspaceSize=200m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
 ENTRYPOINT ["java","-Djava.security.egd=file:/dev/urandom","-Djna.boot.library.path=/app/nativo","-Djna.library.path=/app/nativo","-Djna.nounpack=true","org.springframework.boot.loader.launch.JarLauncher"]
 DF
-for s in identidad kyc; do
+for s in identidad kyc entregas; do
   cp "servicios/$s/build/libs/$s-1.0.0.jar" "$TMP/app.jar" || { log "ERROR: falta el jar de $s"; exit 8; }
   docker build -q -t "aportaya/$s:local" "$TMP" >/dev/null 2>"$TMP/img-$s.log" || { cat "$TMP/img-$s.log"; exit 8; }
 done
-log "imagenes: aportaya/identidad:local aportaya/kyc:local"
+log "imagenes: aportaya/identidad:local aportaya/kyc:local aportaya/entregas:local"
 
 esperar_sano() { for _ in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' "aportaya-$1" 2>/dev/null)" = healthy ] && return 0; sleep 5; done; return 1; }
 
@@ -115,7 +115,7 @@ esperar_sano() { for _ in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Healt
 # comillas, el YAML de compose lo lee como timestamp y le llega a identidad «2026-12-15 00:00:00 +0000 UTC»: no arranca.
 # Este override lo vuelve a poner como texto, con el mismo valor.
 OVR_ID="$TMP/override-identidad.yml"
-printf 'services:\n  identidad:\n    environment:\n      IDENTIDAD_STEP_UP_V1_HASTA: "2026-12-15T00:00:00Z"\n' >"$OVR_ID"
+printf 'services:\n  identidad:\n    environment:\n      IDENTIDAD_STEP_UP_V1_HASTA: "2026-12-15T00:00:00Z"\n  entregas:\n    environment:\n      ENTREGAS_STEP_UP_EXIGIDO_DESDE: "2026-12-15T00:00:00Z"\n' >"$OVR_ID"
 docker compose -f "$BASE" -f "$SERV" -f "$OVR_ID" --profile todo up -d --no-build --no-deps identidad >"$TMP/up.log" 2>&1 \
   || { tail -20 "$TMP/up.log"; exit 9; }
 esperar_sano identidad || { log "ERROR: identidad no quedo sana"; docker logs --tail 40 aportaya-identidad; exit 9; }
@@ -126,14 +126,18 @@ rc=$?; grep -E 'creadas|ERROR' "$TMP/cuentas.log"
 [ $rc -eq 0 ] && [ -s "$TMP/secretos/kyc-cuenta-servicio-test.env" ] || { log "ERROR: cuentas de servicio rc=$rc"; tail -20 "$TMP/cuentas.log"; exit 9; }
 OVR="$TMP/secretos/override.yml"; umask 077
 { echo "services:"; echo "  kyc:"; echo "    environment:"
-  sed -E 's/^([A-Z_]+)=(.*)$/      \1: "\2"/' "$TMP/secretos/kyc-cuenta-servicio-test.env" | grep -E '^      [A-Z_]+:'; } >"$OVR"
+  sed -E 's/^([A-Z_]+)=(.*)$/      \1: "\2"/' "$TMP/secretos/kyc-cuenta-servicio-test.env" | grep -E '^      [A-Z_]+:'
+  # EJEC-F8: entregas con su credencial de servicio, para el cotejo de titularidad de la cuenta de cobro (CU-18 -> kyc).
+  echo "  entregas:"; echo "    environment:"
+  sed -E 's/^([A-Z_]+)=(.*)$/      \1: "\2"/' "$TMP/secretos/entregas-cuenta-servicio-test.env" | grep -E '^      [A-Z_]+:'; } >"$OVR"
 umask 022
 
 # 6 · kyc y Kong (la imagen de Kong se construye del compose: despliegue/kong, FROM kong:3.9.1, CONFIG=kong.yml)
 dc --profile base build gateway >"$TMP/kong-build.log" 2>&1 || { tail -20 "$TMP/kong-build.log"; exit 9; }
-docker compose -f "$BASE" -f "$SERV" -f "$OVR_ID" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps kyc gateway >"$TMP/up.log" 2>&1 \
+docker compose -f "$BASE" -f "$SERV" -f "$OVR_ID" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps kyc entregas gateway >"$TMP/up.log" 2>&1 \
   || { tail -20 "$TMP/up.log"; exit 9; }
 esperar_sano kyc || { log "ERROR: kyc no quedo sano"; docker logs --tail 60 aportaya-kyc; exit 10; }
+esperar_sano entregas || { log "ERROR: entregas no quedo sano"; docker logs --tail 60 aportaya-entregas; exit 10; }
 esperar_sano gateway || { log "ERROR: Kong no quedo sano"; docker logs --tail 40 aportaya-gateway; exit 10; }
 docker ps --format '{{.Names}}\t{{.Image}}\t{{.Status}}' | sort
 log "listo: Kong en http://127.0.0.1/api/v1"
