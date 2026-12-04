@@ -1,0 +1,17 @@
+$ flutter test test/identidad/revb_tmp_p3_test.dart test/identidad/revb_tmp_dispose_test.dart test/identidad/verificar_identidad_desmontaje_test.dart test/identidad/fotos_de_identidad_test.dart test/identidad/refresco_sin_respuesta_test.dart test/unidad/cliente_refresco_test.dart   (HEAD 60e2d7165; revb_tmp_* temporales)
+# La ruta del registro es la de un directorio temporal sintetico de la prueba, sin datos de nadie.
+REVB refresco 401 AP-SES-01 -> activa=false
+REVB refresco 403 X -> activa=false
+REVB refresco 422 AP-CU04-08 -> activa=false
+REVB refresco 429 X -> activa=true
+REVB refresco 500 X -> activa=true
+REVB refresco 502 X -> activa=true
+REVB refresco 503 X -> activa=true
+REVB refresco 504 X -> activa=true
+REVB registro en el almacen: ["/var/folders/_4/mj0h_c794ks4jkk4vmh8n4g00000gn/T/revb-fotosypLXqk/anverso.jpg"]
+REVB tras cerrar sin leer el alta: existe=true
+REVB tras volver a entrar y leer el alta: existe=true
+00:00 +8 -1: test/identidad/revb_tmp_p3_test.dart: cierre voluntario SIN que nadie lea el alta: ¿se borra la foto? [E]
+REVB excepcion al desmontar: null
+00:01 +29 -1: Some tests failed.
+EXIT=1

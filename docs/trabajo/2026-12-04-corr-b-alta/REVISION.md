@@ -316,3 +316,102 @@ silueta. Salida: `evidencia-rev/p2-regresion-merge-dev.txt`.
    prueba.
 3. R-B-10: borrar las fotos en el cierre voluntario, y limpiar en la purga o al arrancar.
 4. Bajas R-B-12 y R-B-13: lista blanca de perfiles, prueba del no-envío y CI de la cabeza final en verde.
+
+---
+
+# Pasada 3 — cabeza `60e2d7165`
+
+> **VEREDICTO PASADA 3: FAIL — 0 Bloqueantes · 0 Altas · 1 Media (R-B-14) · 3 Bajas.**
+
+- Fecha: 2026-12-04. Revisado: `eed44b0bc..60e2d7165` (3 commits).
+- **Merge con `dev` `f590d2e29`** (Kong #574, web #589, recarga #591): **limpio**. `git merge-tree`
+  → `c213658e3` sin conflictos. `app.dart` se mezcla solo: el PR agrega una línea en
+  `_hidratarSesion`.
+- CI de `60e2d7165`: 16 en verde (Frontend, App — goldens (Linux), App — navegación en simulador iOS,
+  Dependencias/secretos y los cinco corredores, entre otros). Release iOS (macOS) en `failure`,
+  que la orquestadora atribuye a BR-22. No lo verifiqué.
+
+## Estado
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| R-B-09 | Cerrado | `_sesion` se guarda en `initState`. La prueba temporal de desmontaje no lanza (`REVB excepcion al desmontar: null`). `verificar_identidad_desmontaje_test` (con sesión: no lanza, vacía el alta y **borra la foto del disco**; con la sesión caída: no lanza y conserva los datos) en verde. `p3-dirigidos.txt`. |
+| R-B-10 | **A medias → R-B-14** | Registro de rutas en el almacén seguro: guarda **solo rutas** del directorio temporal de la app (`["…/T/…/anverso.jpg"]`), sin contenido, sin nombre ni número de documento, y nada se loguea. El arranque borra todo (`app.dart`, `_hidratarSesion`). El borrado **en el cierre** no es inmediato: ver R-B-14. |
+| R-B-11 | Cerrado (ver R-B-15) | Barrido: 401, 403 y 422 `AP-CU04-08` → sesión cerrada. 429, 500, 502, 503 y 504 → sigue activa y la pantalla recibe un error de red. `refresco_sin_respuesta_test` y `cliente_refresco_test` (ahora con 401) en verde. |
+| R-B-12 | Cerrado | Lista blanca `local`/`test`, sin distinguir mayúsculas, y todos los perfiles activos tienen que estar en ella (`soloPerfilesDePrueba`). `SolicitarVerificacionCorreoTest` 2/2: con el aleatorio llama a `enviarCodigo`, con el fijo `never()`. `CodigoDeCorreoPorPerfilTest` 6/6 sobre el árbol con `dev` mergeado (`p3-backend.txt`). |
+
+## Hallazgos nuevos
+
+### R-B-14 — Media — En el cierre de sesión las fotos se borran «a la próxima lectura», no al cerrar
+
+- El borrado en el cierre vive en `inicioDelAlta` (`resguardo_de_verificacion.dart`, dentro de
+  `AltaNotifier.build`): `if (!sesion.activa) unawaited(fotos.borrarTodas())`. `altaProvider` mira
+  la generación de sesión, pero Riverpod lo reconstruye **solo si alguien lo lee o lo escucha**. Ni
+  `Sesion.cerrar`/`_borrarTokens` ni `CierreDeSesion` llaman a `FotosDeIdentidad.borrarTodas()`. La
+  prueba del ejecutor fuerza la lectura después de cerrar (`fotos_de_identidad_test.dart:67`,
+  «la generación nueva reconstruye el alta»), y por eso no lo ve.
+- **Reproducción** (prueba temporal `evidencia-rev/p3-prueba-temporal.dart.txt`, salida en
+  `p3-dirigidos.txt`):
+  ```text
+  REVB tras cerrar sin leer el alta: existe=true
+  REVB tras volver a entrar y leer el alta: existe=true
+  ```
+  Si la misma persona vuelve a entrar y abre la verificación, `build` corre con la sesión **activa**
+  y tampoco borra. El resguardo ya quitó las capturas del estado, así que la foto queda huérfana
+  hasta el próximo arranque de la app.
+- **Corregir.** Borrar desde el cierre mismo: un oyente de `Sesion` que llame a
+  `fotosDeIdentidadProvider.borrarTodas()` al pasar a anónima (como `_alCambiarSesion` en
+  `app.dart`, que ya olvida el candado), o desde `CierreDeSesion.ejecutar`/`Sesion._cerrar`. Agregar
+  una prueba **sin** leer `altaProvider` después del cierre.
+
+### R-B-15 — Baja — `AP-CU04-08` en el refresco no es «sesión inválida»
+
+- Según el contrato (`servicios/identidad/src/main/resources/openapi/identidad.yaml`, `/sesion/refrescar`),
+  `AP-CU04-08` es un 422 **POLITICA_FALTANTE**: falta configuración en el servidor
+  (`RenovarSesion.java:214`). Un refresh vencido, revocado o reusado responde 401 `AP-SES-01`.
+  Cerrar por `AP-CU04-08` desloguea a todos por un error de configuración. Lo pidió la orquestadora,
+  así que lo dejo como decisión a confirmar, no como defecto.
+- Un 400 (no está en el contrato) se trata como transitorio: la sesión no se cierra nunca por esa vía
+  hasta el tope de 8 h. Es aceptable, pero queda dicho.
+
+### R-B-16 — Baja — Un borrado fallido se olvida
+
+- `eliminarRutaLocal` se traga la `FileSystemException` y después `borrarTodas` borra el registro
+  completo (`fotos_de_identidad.dart`, `borrarTodas`): una foto que no se pudo borrar ya no se
+  reintenta en el próximo arranque. Además, si falla la escritura del registro (`anotar`), el error se
+  traga en `_encolar` sin rastro. Conviene volver a anotar las rutas que siguen existiendo después
+  del borrado.
+
+### R-B-17 — Baja — Release iOS en rojo en la cabeza
+
+- `Release iOS (macOS)` está en `failure` en `60e2d7165`. La orquestadora lo atribuye a BR-22
+  (intermitente y anterior). Mergear solo con esa atribución confirmada.
+
+## Regresión con `dev` mergeado (local, sin push)
+
+```text
+$ git merge origin/dev (f590d2e29) && flutter test test/identidad test/widget test/unidad test/navegacion --timeout 60s
+01:00 +977 -15: Some tests failed.
+```
+
+15 rojos = **14 goldens de Linux comparados en la Mac** (el mismo conjunto de las pasadas 1 y 2) + **1
+prueba temporal de la revisora** (R-B-14). Sin regresiones fuera de eso: sesión real, candado
+(`capa_de_bloqueo_*`), MFA (`pantalla_mfa`), tope de 8 h (`tope_de_sesion`), `guardian_de_sesion`,
+`purga_de_sesion`, `cierre_de_sesion`, la web de escritorio (`escritorio_*`, `shell_por_ancho`) y la
+recarga en verde. `p3-regresion-merge-dev.txt`.
+
+## No cubierto (pasada 3)
+
+- Nada en teléfono ni en simulador, ni contra TEST. No demostré en la app real con qué frecuencia
+  queda `altaProvider` sin oyentes al cerrar la sesión: R-B-14 está probado en el contenedor de
+  Riverpod.
+- Para compilar con `dev` mergeado copié los clientes Dart generados del worktree de
+  `claude/corr-a-recarga-cuenta` (#591, ya en `dev`). Una regeneración local con Gradle dejó los
+  clientes inconsistentes y la descarté.
+
+## Qué corregir para pasar
+
+1. R-B-14: borrar las fotos desde el propio cierre de sesión y probarlo sin leer el alta.
+2. Bajas (pueden quedar como deuda declarada): confirmar con Pablo y la orquestadora si
+   `AP-CU04-08` cierra la sesión (R-B-15), reintentar los borrados fallidos (R-B-16) y confirmar
+   BR-22 (R-B-17).

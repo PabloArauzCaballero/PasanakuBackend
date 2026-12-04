@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:identidad:test -x generateJooq --tests *CodigoDeCorreoPorPerfilTest --tests *SolicitarVerificacionCorreoTest --offline   (arbol con dev mergeado)
+EXIT=0
+testsuite name="bo.aportaya.identidad.aplicacion.SolicitarVerificacionCorreoTest" tests="2" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.identidad.infraestructura.CodigoDeCorreoPorPerfilTest" tests="6" skipped="0" failures="0" errors="0"
