@@ -79,6 +79,8 @@ pendientes al cerrar la sesión: App — navegación en simulador iOS (macOS) y 
 - Rondas de CI del PR: trazabilidad bóveda↔pruebas (`verificar_criterios.py`: nombres de prueba = criterios del CU o prefijos admitidos, códigos AP-CU139 completos en el contrato), fichas de negocio de las tablas nuevas (`verificar_narrativas.py`), `errores.dart` de la app volvió a 200 líneas (mensajes de CU-139 en `errores_de_la_tienda.dart`), y `@Permiso` con literal para la matriz de autorización (`MatrizDeAutorizacionContratoTest`).
 - Los tests y clases que pasaron de 300 líneas se dividieron (barrido): `EntregaDeCompra`, `CuerpoDelCierre`, `BaseDeCompras`, `BaseDePagoAlAliado`.
 
+- Al cerrar, el candado `blocker_gate.py` (regla 65) señaló **H9.S1.M5 [BLOQUEADO]** de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md`: es de otro trabajo (CORR-B), ya está en `dev`, y su fila declara la simulación en tres niveles (`refresco_sin_respuesta_test.dart`) con una redacción que el candado no reconoce. No se tocó (fuera de alcance, regla 00 §3). A confirmar por la sesión dueña de CORR-B.
+
 ## Riesgos residuales
 - **Compra `PENDIENTE_RETENCION` abandonada**: si núcleo cae y la persona no reintenta, la unidad de stock queda reservada (sin plata apartada). Falta un trabajo de barrido.
 - **Pago con núcleo caído**: la compra queda `ENTREGA_CONFIRMADA`; si la marca no llegó a ponerse, la retención puede vencer y el aliado ve `COMPRA_VENCIDA` aunque entregó. Falta el trabajo de reintento automático (diseño §3 paso 5).
