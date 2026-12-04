@@ -12,7 +12,7 @@ No se tocaron: están fuera del lote. Cada uno con su evidencia y el rodeo decla
   fechas, `true/false`, números con ceros a la izquierda). Origen: `scripts/generar_compose.py:63`.
 - **Rodeo usado:** override con el mismo valor entre comillas en `evidencia/H4.S3.M6-stack.sh` (paso 5).
 
-## P-F6-2 · `identidad` `ConsultarTitulares` escribe la bitácora de lectura con `app.rol=sistema` y la política la rechaza
+## P-F6-2 · RESUELTO por Pablo (`785ab9401`, `1d044f1c7`; M6 6/6 el 2026-12-04 22:29) · `identidad` `ConsultarTitulares` escribe la bitácora de lectura con `app.rol=sistema` y la política la rechaza
 
 - **Qué pasa:** `ConsultarTitulares` (H4.S3.M4) inserta en `comun.registro_acceso_datos` dentro de `Datos.comoSistema`
   (`app.rol='sistema'`). La política `pol_registro_acceso_datos_reservado` sólo admite `BACKOFFICE`, `CUMPLIMIENTO` y
@@ -32,3 +32,11 @@ No se tocaron: están fuera del lote. Cada uno con su evidencia y el rodeo decla
   punto 1; regla 00 §3).
 - El candado (regla 65) pide que su plan declare la simulación del contrato en tres niveles. Hay que pasárselo al dueño
   de `corr-b-alta`. Las microtareas de EJEC-F6 no están en BLOQUEADO ni en EN CURSO (ver `entregas/F-m5m7.md`).
+
+## P-F6-5 · Dueño de la base `claude/kong-f-separacion`: CI «Bóveda, seguridad…» en rojo
+
+- `scripts/verificar_seguridad.py` (prohibición 2, SQL concatenado) marca
+  `servicios/identidad/src/test/java/bo/aportaya/identidad/CUConsultarTitularesConRolRealTest.java:157` y `:164`
+  (entró con `5af676d0f`). Rojo también en la base `0c2858ed7`. Arreglo probado en local (text block en vez de
+  `"…" + "…"`: el gate pasa de exit 1 a exit 0), publicado como diff en el comentario del PR #605. No se aplica desde esta
+  rama: el archivo es de otro ejecutor.

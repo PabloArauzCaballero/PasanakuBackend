@@ -1,9 +1,10 @@
 # Entregas — Lote F, H4.S3.M5–M7 (EJEC-F6, nube)
 
-> **AVANCE: 1 / 3 — 33,3 %** de este tramo (H4.S3.M5, M6, M7). M5 HECHO (TESTED). **M6 y M7 A MEDIAS, con dos rojos que
-> NO son de kyc:** (1) identidad `ConsultarTitulares` choca con la RLS de la bitácora → la cola del backoffice y la
-> respuesta de la decisión dan `AP-CU01-13` (P-F6-2; con ese INSERT fuera de `comoSistema`, M6 pasa entero, probado);
-> (2) con kyc caído Kong responde 503 con SU cuerpo, sin `codigo` (falta decidir el contrato de error del borde).
+> **AVANCE: 2 / 3 — 66,7 %** de este tramo (H4.S3.M5, M6, M7). M5 HECHO (TESTED); **M6 HECHO** (re-verificado el
+> 2026-12-04 22:29 sobre el head `63e71c3ef`, con el arreglo de P-F6-2 que hizo Pablo: 6/6 PASS contra el stack real).
+> **M7 A MEDIAS:** todo pasa salvo el cuerpo del 503 de Kong con kyc caído, que no trae `{codigo,…}`
+> (`DECISION_REQUIRED`: contrato de error del borde, ADR-060). CI del PR: «Bóveda, seguridad…» en rojo por un archivo
+> de la base (`CUConsultarTitularesConRolRealTest.java`), igual de rojo en la base; arreglo propuesto en el PR.
 
 - Fecha: 2026-12-04 · Sesión: EJEC-F6 (nube, contenedor efímero) · Rama: `claude/kong-f-m5m7` desde
   `origin/claude/kong-f-separacion` · PR draft con base `claude/kong-f-separacion`.
@@ -12,7 +13,7 @@
 | ID | Microtarea | Estado | DoD (comando) | Evidencia | Peldaño |
 |---|---|---|---|---|---|
 | H4.S3.M5 | Autorización negativa + auditoría de lectura (90.2.7) | HECHO | `./gradlew :servicios:kyc:integrationTest --tests '*AutorizacionNegativaTest'` → 9/9 PASS, exit 0; regresión kyc check+integration+contract exit 0 (23/92/52/9/2, 0 fallas) | `evidencia/H4.S3.M5.txt` | TESTED |
-| H4.S3.M6 | Alta CU-01 de punta a punta vía Kong | A MEDIAS | `bash evidencia/H4.S3.M6-stack.sh` exit 0 · `python3 evidencia/H4.S3.M6-recorrido.py` exit 1 (4/6 PASS: cola y decisión 422 por P-F6-2); con el experimento de identidad exit 0 (6/6) | `evidencia/H4.S3.M6.txt` | VERIFIED_FUNCTIONAL_ONLY del camino alta→Kafka→cuenta ACTIVO; backoffice en rojo |
+| H4.S3.M6 | Alta CU-01 de punta a punta vía Kong | HECHO | `bash evidencia/H4.S3.M6-stack.sh` exit 0 · `python3 evidencia/H4.S3.M6-recorrido.py` exit 0 (6/6) sobre `63e71c3ef`; regresión kyc exit 0 (25/93/52/13/2) | `evidencia/H4.S3.M6.txt` §4 | VERIFIED (sin superficie visual: SKIP de prueba visual) |
 | H4.S3.M7 | Caída de `kyc` | A MEDIAS | `python3 evidencia/H4.S3.M7-caida.py` exit 1 (8/9 PASS: falta el cuerpo `{codigo,…}` del 503 de Kong) | `evidencia/H4.S3.M7.txt` | VERIFIED (login, step-up, alta, no-500); cuerpo del error sin decidir |
 
 ## Plan de esta sesión (microtareas)
@@ -53,7 +54,16 @@
   `POST /usuarios/titulares/consulta` de kyc fallaría → la cola del backoffice y la respuesta de la decisión darían
   `AP-CU01-13`. Lo ejercita M6 contra el stack real.
 
-## H4.S3.M6 — A MEDIAS
+## H4.S3.M6 — HECHO (re-verificación del 2026-12-04, 22:29)
+
+- Pablo resolvió P-F6-2 en la base (`785ab9401` identidad: el rastro va a nombre del operador; `1d044f1c7` kyc reenvía
+  el token del operador en `Token-Del-Operador`; pacto kyc-identidad-titulares). Con el head `63e71c3ef` y las imágenes
+  reconstruidas, el recorrido da 6/6 sin experimento: cola 200, foto 200, aprobación 200 `APROBADA`, Kafka → cuenta
+  `ACTIVO/BASICO`, login 200. Bitácora: lecturas propias, `BUSQUEDA`/`LECTURA` del operador en kyc y la
+  `FICHA_PARTICIPANTE` de identidad a nombre del OPERADOR (antes de la cuenta de servicio).
+- **No cubierto** (sigue): duplicado del evento reinyectado a mano en Kafka; MinIO real (doble S3); colección Postman.
+
+### Historia: primera corrida (A MEDIAS, se conserva)
 
 - **Qué anda (stack real, por Kong, Kafka real):** sesión del operador (TOTP) → OTP del alta → `POST /usuarios` 202 →
   identidad registró el documento en kyc en sincrónico (AMB-F11: `kyc.documento_identidad` = 1) → 5 fotos 201 (kyc) →

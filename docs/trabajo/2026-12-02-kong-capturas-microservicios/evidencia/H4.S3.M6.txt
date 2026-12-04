@@ -221,3 +221,119 @@ kyc:       [traza=e7d9dc65-…] WARN IdentidadPorHttp - identidad no disponible 
 evidencia: /tmp/claude-0/ev/m6-experimento/H4.S3.M6-recorrido-20261204-201308.txt
 
 Después: se reconstruyó identidad desde la rama sin cambios (strings 'EXPERIMENTO' en el .class = 0) y se recreó el contenedor.
+
+## 4. RE-VERIFICACIÓN 2026-12-04 22:2x sobre el head 63e71c3ef (rama con los arreglos de Pablo para P-F6-2: 785ab9401, 1d044f1c7)
+Regresión kyc antes del stack: ./gradlew :servicios:kyc:check :servicios:kyc:integrationTest :servicios:kyc:contractTest → exit=0
+test             tests=  25 fallas=0
+webTest          tests=  93 fallas=0
+integrationTest  tests=  52 fallas=0
+contractTest     tests=  13 fallas=0
+testBarrido      tests=   2 fallas=0
+(primer intento exit=1: dockerd había muerto en el contenedor tras 2 h sin uso → ENVIRONMENT, se relanzó dockerd)
+
+$ bash evidencia/H4.S3.M6-stack.sh → exit=0
+[m6 22:28:00] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[m6 22:28:00] semillas: filas antes de la vuelta 2 = 2128 · despues = 2128
+[m6 22:28:32] imagenes: aportaya/identidad:local aportaya/kyc:local
+[cuentas] creadas: 0 · completadas: 0
+aportaya-gateway	b88d3c1ccdaf	Up 20 seconds (healthy)
+aportaya-identidad	aportaya/identidad:local	Up 52 seconds (healthy)
+aportaya-kafka	confluentinc/cp-kafka:7.7.1	Up 4 minutes (healthy)
+aportaya-kyc	aportaya/kyc:local	Up 20 seconds (healthy)
+aportaya-pgbouncer	edoburu/pgbouncer:latest	Up 4 minutes (healthy)
+aportaya-postgres	postgres:16	Up 4 minutes (healthy)
+aportaya-redis	redis:7.4.2-alpine	Up 4 minutes (healthy)
+aportaya-s3-doble	adobe/s3mock:4.7.0	Up About a minute
+pg-jooq	postgres:16	Up 6 minutes
+[m6 22:29:25] listo: Kong en http://127.0.0.1/api/v1
+
+$ python3 evidencia/H4.S3.M6-recorrido.py → exit=0 (código de la RAMA, sin experimento)
+# H4.S3.M6 · alta CU-01 de punta a punta via Kong · 20261204-222928 · http://127.0.0.1/api/v1
+## preparacion (clave_dev.py + operadores sinteticos con TOTP)
+  clave_dev.py rc=0: Dispositivo 055bb401… marcado como de confianza.
+  operadores sinteticos listos: OPCICLOCUM, OPCICLOADM, OPCICLORIE, OPCICLOTES, OPCICLORI2
+
+## 1 · sesion del operador del portal de riesgo (identidad, via Kong)
+  sesion OFICIAL_CUMPLIMIENTO POST /sesiones X-Request-Id=089273bb-047e-4c88-9363-ec46bc3dc5cb
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "2e7ec50c-b984-4dd4-8cca-e2c9fe3c7b81", "expiraEn": "2026-12-05T06:29:31.469891Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+
+## 2 · alta CU-01 (identidad; el documento lo registra kyc en sincronico, AMB-F11)
+  CU-01 pedir OTP (M6) POST /usuarios/verificaciones/correo X-Request-Id=16961dfc-e38c-46ab-a1ca-9da38dd7fcce Idempotency-Key=ba4a4faf-5cd3-4302-b3ad-6d1041754d41
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "815211fc-8664-4e2a-b8ef-706ebecdf357", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-04T22:39:31.978806Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  INVALIDO OTP equivocado (doble del buzon) POST /usuarios/verificaciones/correo/815211fc-8664-4e2a-b8ef-706ebecdf357/confirmacion X-Request-Id=c325e2b0-f384-48d8-b6d6-bbcdcdb91cf5
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "El codigo no es correcto.", "detalle": {}, "trazaId": "c325e2b0-f384-48d8-b6d6-bbcdcdb91cf5"}
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/815211fc-8664-4e2a-b8ef-706ebecdf357/confirmacion X-Request-Id=65c48870-15b6-4946-9eef-405c2e6e00ce
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  LIMITE OTP ya consumido (doble del buzon) POST /usuarios/verificaciones/correo/815211fc-8664-4e2a-b8ef-706ebecdf357/confirmacion X-Request-Id=71b9fe2e-bf40-4951-be13-2cfeae7df256
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (M6) POST /usuarios X-Request-Id=a03e5a03-2d02-40d2-9c78-2e2bba73da39 Idempotency-Key=b4f10e8d-46c6-49a8-8d17-0570f78960d2
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-03"}, "aceptaContratos": ["ceea67c0-e6f2-4c1f-9691-a9acc77f7dc2"]}
+    -> 202 {"usuarioId": "06ba5206-4320-4df0-a12f-770d3b5e0d9e", "estado": "PENDIENTE_VERIFICACION", "cuentaBilleteraId": null, "nivelDiligencia": null, "limites": [], "tokenDeAlta": "<enmascarado>", "tokenDeAltaVenceEn": "<enmascarado>"}
+  estado KYC GET /usuarios/06ba5206-4320-4df0-a12f-770d3b5e0d9e/verificacion X-Request-Id=97920efe-9b78-4de9-b8dc-f61c59a9dda3
+    -> 200 {"verificacionId": "f4df63b1-a320-4d8b-993e-5c65ef2cfa36", "estado": "EN_REVISION", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "fotos": []}
+  base: usuario(estado/nivel_kyc)=PENDIENTE_VERIFICACION/NINGUNO
+  base: kyc.documento_identidad del alta = 1 · kyc.verificacion_kyc(estado) = EN_REVISION
+
+## 3 · fotos del expediente (kyc, token de alta)
+  foto ANVERSO POST /usuarios/06ba5206-4320-4df0-a12f-770d3b5e0d9e/documentos X-Request-Id=2a9c1d20-7371-4f8b-a39f-3d6303373620 Idempotency-Key=71f19c84-3872-43b8-8bfb-cd74267ab362
+    pedido: "<multipart>"
+    -> 201 {"cara": "ANVERSO", "claveObjeto": "s3://identidad/06ba5206-4320-4df0-a12f-770d3b5e0d9e/anverso-6e325b92-eafe-4981-bbc0-f1a46df764d2.png", "hashArchivo": "cf71c2e1b47a510c1687faf1311a6e3cac0f289867b10ca595753448bb2c72fb", "tipoMime": "image/png", "bytes": 8822}
+  foto REVERSO POST /usuarios/06ba5206-4320-4df0-a12f-770d3b5e0d9e/documentos X-Request-Id=95a56523-2ef8-4177-ba54-e6c8c26f6a7f Idempotency-Key=efb4ef0f-e923-41d1-973f-09d040b12808
+    pedido: "<multipart>"
+    -> 201 {"cara": "REVERSO", "claveObjeto": "s3://identidad/06ba5206-4320-4df0-a12f-770d3b5e0d9e/reverso-67c2a5fd-94d5-42f1-a56b-bf68a90fe314.png", "hashArchivo": "d45bdf47e81902df8259b0da125fd0a307f89f620167a6b06ad9fe37e9614655", "tipoMime": "image/png", "bytes": 8822}
+  foto SELFIE POST /usuarios/06ba5206-4320-4df0-a12f-770d3b5e0d9e/documentos X-Request-Id=c327a3ea-c3c0-44eb-9bde-801f740fa843 Idempotency-Key=7d565df2-71a3-457b-8f58-8048381b0281
+    pedido: "<multipart>"
+    -> 201 {"cara": "SELFIE", "claveObjeto": "s3://identidad/06ba5206-4320-4df0-a12f-770d3b5e0d9e/selfie-210e9edc-d7ce-447a-ac95-4149c021aeb0.png", "hashArchivo": "0d5c9b4d4ad430ca38385a74b8d119da264e2b8da5f1a93333eaaec6b44dfdb3", "tipoMime": "image/png", "bytes": 8822}
+  foto PERFIL_IZQUIERDO POST /usuarios/06ba5206-4320-4df0-a12f-770d3b5e0d9e/documentos X-Request-Id=a5fa96ea-b559-4d55-8096-c05b6b9b33d4 Idempotency-Key=48a1f487-d18a-4109-b616-d0be11f29189
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_IZQUIERDO", "claveObjeto": "s3://identidad/06ba5206-4320-4df0-a12f-770d3b5e0d9e/perfil-izquierdo-11e63c75-0051-440e-bc86-819a9e72a0d1.png", "hashArchivo": "e7fefe3bc6070a5303659ceb950fa7dbf5d8bcbc49864eabbc14751a2c089d63", "tipoMime": "image/png", "bytes": 7848}
+  foto PERFIL_DERECHO POST /usuarios/06ba5206-4320-4df0-a12f-770d3b5e0d9e/documentos X-Request-Id=135aec48-d6ea-4a4f-b8f2-e5583fcf95d3 Idempotency-Key=caf32524-42e2-45f8-bba1-2c40a28e45d5
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_DERECHO", "claveObjeto": "s3://identidad/06ba5206-4320-4df0-a12f-770d3b5e0d9e/perfil-derecho-22c02f8e-ff4c-4fee-a792-cdc4656a0c37.png", "hashArchivo": "100cec8fc716f6ee7981eb33a6772502b5d4496ec95cae06d6f44c58ade83b45", "tipoMime": "image/png", "bytes": 8822}
+  estado KYC con el token de alta GET /usuarios/06ba5206-4320-4df0-a12f-770d3b5e0d9e/verificacion X-Request-Id=0c26ab4c-14b7-402c-aca0-368787041f74
+    -> 200 {"verificacionId": "f4df63b1-a320-4d8b-993e-5c65ef2cfa36", "estado": "EN_REVISION", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECHO"]}
+
+## 4 · backoffice: cola, foto y aprobacion (kyc)
+  cola del portal de riesgo GET /identidad/verificaciones?estado=EN_REVISION X-Request-Id=2f2f4f1b-6094-42d9-93ef-df2ab77f62d9
+    -> 200 [{"verificacionId": "b3898f50-9413-40b7-ba2e-1a36c67e2c33", "usuarioId": "d40ebc29-94be-4de3-8b18-626f9da73059", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "documento": "<enmascarado>", "estado": "EN_REVISION", "iniciadaEn": "2026-12-04T20:11:24.624756Z", "resueltaEn": null, "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "documentoVigente": true, "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECHO"]}, {"verificacionId": "f4df63b1-a320-4d8b-993e-5c65ef2cfa36", "usuarioId": "06ba5206-4320-4df0-a12f-770d3b5e0d9e", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "documento": "<enmascarado>", "estado": "EN_REVISION", "iniciadaEn": "2026-12-04T22:29:33.183818Z", "resueltaEn": null, "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "document
+  bytes de la foto ANVERSO GET /identidad/verificaciones/f4df63b1-a320-4d8b-993e-5c65ef2cfa36/fotos/ANVERSO/contenido X-Request-Id=559e823e-e4ba-4485-9212-68593786ce53
+    -> 200 <bytes de la foto PNG sintetica, omitidos>
+  CU-02 aprobar POST /identidad/verificaciones/f4df63b1-a320-4d8b-993e-5c65ef2cfa36/decision X-Request-Id=794672e1-65e5-48e7-82e3-3b2066044d73 Idempotency-Key=8c544003-f0f9-452f-b30b-96c47e20db9f
+    pedido: {"decision": "APROBAR"}
+    -> 200 {"verificacionId": "f4df63b1-a320-4d8b-993e-5c65ef2cfa36", "usuarioId": "06ba5206-4320-4df0-a12f-770d3b5e0d9e", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "documento": "<enmascarado>", "estado": "APROBADA", "iniciadaEn": "2026-12-04T22:29:33.183818Z", "resueltaEn": "2026-12-04T22:29:35.089198Z", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "documentoVigente": true, "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECHO"]}
+  base: kyc.verificacion_kyc(estado, revisada_por) = [['APROBADA', 't']]
+  base: outbox kyc.evento_dominio(tipo:estado:publicado) = kyc.verificacion_iniciada:PUBLICADO:true,kyc.verificacion_resuelta:PUBLICADO:true
+
+## 5 · Kafka: identidad consume kyc.verificacion_resuelta y habilita la cuenta (espera por condicion)
+  base: usuario(estado/nivel_kyc) = ACTIVO/BASICO
+  base: identidad.evento_consumido del aviso (consumidor, veces) = [['identidad.verificaciones-iniciadas', '1'], ['identidad.verificaciones-resueltas', '1']]
+
+## 6 · la persona entra con su cuenta habilitada (identidad, via Kong)
+  sesion de la persona dada de alta POST /sesiones X-Request-Id=705ca243-fe07-4162-a15c-7b8eee3c5b0d
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "33f40ec6-ba38-4dbf-a258-583a8a9a6889", "expiraEn": "2026-12-05T06:29:35.531179Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  200 sub=06ba5206…
+
+## 7 · rastro de lectura (90.2.7) del expediente de la persona
+  la persona | DOCUMENTO_IDENTIDAD | LECTURA | CU-02: la persona consulta el estado de su propia verificacion
+  la persona | DOCUMENTO_IDENTIDAD | LECTURA | CU-02: la persona consulta el estado de su propia verificacion
+  el operador | FICHA_PARTICIPANTE | LECTURA | H4.S3.M4: kyc (cola de verificacion o cotejo de titularidad)
+  el operador | DOCUMENTO_IDENTIDAD | BUSQUEDA | CU-02: cola de verificacion del portal de riesgo
+  el operador | DOCUMENTO_IDENTIDAD | LECTURA | CU-02: foto del expediente en el portal de riesgo, cara ANVERSO
+  el operador | FICHA_PARTICIPANTE | LECTURA | H4.S3.M4: kyc (cola de verificacion o cotejo de titularidad)
+  el operador | DOCUMENTO_IDENTIDAD | LECTURA | CU-02: expediente devuelto al decidir la verificacion
+  [PASS] alta con usuarioId y verificacion
+  [PASS] estado EN_REVISION
+  [PASS] cola 200 con el expediente
+  [PASS] foto 200
+  [PASS] aprobar 200 APROBADA
+  [PASS] cuenta ACTIVO por Kafka
+==> M6: PASS — cola=200 foto=200 aprobar=200 APROBADA cuenta=ACTIVO/BASICO login=200 sub=06ba5206…
+
+evidencia: /tmp/claude-0/ev/m6b/H4.S3.M6-recorrido-20261204-222928.txt
