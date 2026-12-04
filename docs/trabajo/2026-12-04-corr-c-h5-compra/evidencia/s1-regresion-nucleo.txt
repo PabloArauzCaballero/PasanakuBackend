@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --tests '*CU13*' --tests '*Arranque*' --tests '*AutorizacionNegativa*' --tests '*Arquitectura*' --tests '*Barrido*' --tests '*Web*' --continue  → exit 0
+test: 25 clases · 112 tests · 0 failures · 0 errors · 0 skipped
+webTest: 22 clases · 130 tests · 0 failures · 0 errors · 0 skipped
+integrationTest: 17 clases · 68 tests · 0 failures · 0 errors · 0 skipped

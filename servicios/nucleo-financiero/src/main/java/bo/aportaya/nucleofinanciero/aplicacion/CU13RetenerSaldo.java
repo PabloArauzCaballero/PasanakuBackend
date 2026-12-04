@@ -245,9 +245,13 @@ public class CU13RetenerSaldo {
                             evento,
                             "retencion_saldo",
                             retencionId,
-                            Map.of(
-                                    "cuentaBilleteraId", retencion.cuentaId().toString(),
-                                    "monto", retencion.monto().toString()),
+                            cuerpoDelCierre(
+                                    retencion.cuentaId(),
+                                    retencion.monto().toString(),
+                                    retencion.motivo(),
+                                    retencion.referenciaTipo(),
+                                    retencion.referenciaId(),
+                                    ahora),
                             UUID.fromString(ctx.traza().id())));
 
             var despues = cuentas.ver(dsl, retencion.cuentaId()).orElseThrow();
@@ -255,11 +259,52 @@ public class CU13RetenerSaldo {
         }
     }
 
-    /** Trabajo programado: lo que vencio deja de retener plata ajena. */
+    /**
+     * Trabajo programado: lo que vencio deja de retener plata ajena. Cada liberacion publica
+     * {@code nucleo_financiero.retencion_liberada} por outbox en la MISMA transaccion que el UPDATE (REV-C R-C-04b):
+     * quien motivo la retencion (la compra a un aliado, CORR-C H5) se entera y cierra lo suyo.
+     */
     @Transactional
     public int vencerCaducadas(ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> retenciones.vencerLasCaducadas(dsl, ahora));
+        return datos.conContexto(ctx, dsl -> {
+            var liberadas = retenciones.vencerLasCaducadasDevolviendo(dsl, ahora);
+            for (var r : liberadas) {
+                outbox.emitir(
+                        dsl,
+                        new EventoDominio(
+                                "nucleo_financiero.retencion_liberada",
+                                "retencion_saldo",
+                                r.id(),
+                                cuerpoDelCierre(
+                                        r.cuentaId(),
+                                        r.monto().toPlainString(),
+                                        r.motivo(),
+                                        r.referenciaTipo(),
+                                        r.referenciaId(),
+                                        ahora),
+                                UUID.fromString(ctx.traza().id())));
+            }
+            return liberadas.size();
+        });
+    }
+
+    /** El cuerpo del cierre: identificadores y el importe, nunca datos de la persona (regla 90.2.1). */
+    private static Map<String, Object> cuerpoDelCierre(
+            UUID cuentaId,
+            String monto,
+            String motivo,
+            Optional<String> referenciaTipo,
+            Optional<UUID> referenciaId,
+            OffsetDateTime cuando) {
+        var cuerpo = new java.util.LinkedHashMap<String, Object>();
+        cuerpo.put("cuentaBilleteraId", cuentaId.toString());
+        cuerpo.put("monto", monto);
+        cuerpo.put("motivo", motivo);
+        referenciaTipo.ifPresent(t -> cuerpo.put("referenciaTipo", t));
+        referenciaId.ifPresent(i -> cuerpo.put("referenciaId", i.toString()));
+        cuerpo.put("cerradaEn", cuando.toString());
+        return cuerpo;
     }
 
     public record EntradaRetencion(

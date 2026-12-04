@@ -1,0 +1,31 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU13PagoAlAliadoTest*'  → exit 0 (Postgres 16 real, Testcontainers)
+10 tests · 0 failures · 0 errors · 0 skipped
+ - PASS autorización: un usuario final (aunque sea el titular) y otro servicio reciben AP-CU13-09; nada se mueve
+ - PASS inválido: tarifas no responde → AP-CU13-11, no se paga y la retención sigue VIGENTE (falla cerrado)
+ - PASS límite: comisión igual al precio → el aliado recibe 0 y la línea de obligación no puede ser 0: se rechaza antes de asentar
+ - PASS Dada una retención COMPRA_A_ALIADO de Bs 120 · Cuando publicidad paga al aliado con comisión 0 · Entonces un solo asiento cuadrado: debe la persona 120, haber la obligación con aliados 120
+ - PASS idempotencia: la misma clave dos veces y otra clave sobre la misma retención → la misma transacción, un solo asiento
+ - PASS reloj: una retención vencida SIN marca se libera y publica retencion_liberada con la compra; CON marca no vence y se paga
+ - PASS inválido: tarifas informa una comisión con más de 2 decimales → Dinero la rechaza al construirla; no hay residuo que absorber
+ - PASS límite: comisión de Bs 3,33 (un porcentaje que tarifas ya redondeó) → el aliado recibe 116,67 y el asiento cuadra en 120
+ - PASS motivo incompatible: una retención de inversión no se paga a un aliado (AP-CU13-05)
+ - PASS carrera: confirmar (marca + pago) contra el vencimiento en dos hilos → gana uno solo; nunca liberada Y pagada
+
+# Salida de la corrida (evidencia 91.6)
+ASIENTO | pagarAlAliado 120.00 BOB comision 0 | tx=6e620a2d-b981-4c79-ab25-03c24b6bf251
+ASIENTO |   1 DEBITO USUARIO 120.00 BOB
+ASIENTO |   2 CREDITO OBLIGACION_ALIADOS 120.00 BOB
+ASIENTO |   SUMA debitos=120.00 creditos=120.00
+CUADRE | persona=380.00 (esperado 380.00: 500 - 120) obligacion+=120.00 (esperado 120.00) | consulta: SUM(CASE sentido WHEN 'CREDITO' THEN monto ELSE -monto END) FROM movimiento_billetera WHERE cuenta_billetera_id = ?
+IDEMPOTENCIA | pagarAlAliado x3 (2 claves) -> mismo transaccionId=4fccaa66-b8fd-4667-8a57-202de247e220 asientos=1
+EVENTO | retencion_liberada por vencimiento -> {"monto": "50.00", "motivo": "COMPRA_A_ALIADO", "cerradaEn": "2026-12-12T19:47:36.668311346Z", "referenciaId": "479c1dc4-be20-4153-a32e-e6a880b840bf", "referenciaTipo": "COMPRA_A_ALIADO", "cuentaBilleteraId": "bb8d1158-176a-4b4b-9bd3-8536e2d073ed"}
+ASIENTO | pagarAlAliado 120.00 BOB comision 3.33 | tx=b52f4a5d-22bb-4050-8440-275bb9e4fac3
+ASIENTO |   1 DEBITO USUARIO 120.00 BOB
+ASIENTO |   2 CREDITO OBLIGACION_ALIADOS 116.67 BOB
+ASIENTO |   3 CREDITO PLATAFORMA_INGRESOS 3.33 BOB
+ASIENTO |   SUMA debitos=120.00 creditos=120.00
+CARRERA | vuelta 0 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+CARRERA | vuelta 1 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+CARRERA | vuelta 2 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+CARRERA | vuelta 3 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+CARRERA | vuelta 4 pago=AP-CU13-03 retencion=LIBERADA asientos=0

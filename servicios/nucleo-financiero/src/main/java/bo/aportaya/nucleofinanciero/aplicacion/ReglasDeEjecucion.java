@@ -30,6 +30,7 @@ final class ReglasDeEjecucion {
 
     static final String SERVICIO_ENTREGAS = "SERVICIO_ENTREGAS";
     static final String SERVICIO_INVERSIONES = "SERVICIO_INVERSIONES";
+    static final String SERVICIO_PUBLICIDAD = "SERVICIO_PUBLICIDAD";
 
     private ReglasDeEjecucion() {}
 

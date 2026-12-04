@@ -25,8 +25,8 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H5.S0.M1 | Modelo: motivo `COMPRA_A_ALIADO` + `ejecucion_pendiente` en `retencion_saldo`; tablas `compra_a_aliado`, `compra_a_aliado_operacion`, stock en `publicacion_comercial`; tipo de transacción `COMPRA_A_ALIADO`; cuenta de sistema obligación con aliados | el DDL generado aplica en base limpia | `python3 scripts/generar_ddl.py` + `ArranqueTest`/deriva de ambos servicios en verde → `evidencia/s0-modelo.txt` | TODO |
-| H5.S0.M2 | Contrato OpenAPI: núcleo 1.9.0 (`pagarAlAliado`, `marcarEjecucionPendiente`), publicidad 1.2.0 (`comprarAAliado`, `confirmarEntregaDeCompra`, `cancelarCompra`) | compila el código generado | `./gradlew :servicios:nucleo-financiero:compileJava :servicios:publicidad:compileJava` exit 0 | TODO |
+| H5.S0.M1 | Modelo: motivo `COMPRA_A_ALIADO` + `ejecucion_pendiente` en `retencion_saldo`; tablas `compra_a_aliado`, `compra_a_aliado_operacion`, stock en `publicacion_comercial`; tipo de transacción `COMPRA_A_ALIADO`; cuenta de sistema obligación con aliados | el DDL generado aplica en base limpia | `python3 scripts/generar_ddl.py` + `ArranqueTest`/deriva de ambos servicios en verde → `evidencia/s0-modelo.txt` | HECHO (`evidencia/s0-modelo.txt`) |
+| H5.S0.M2 | Contrato OpenAPI: núcleo 1.9.0 (`pagarAlAliado`, `marcarEjecucionPendiente`), publicidad 1.2.0 (`comprarAAliado`, `confirmarEntregaDeCompra`, `cancelarCompra`) | compila el código generado | `./gradlew :servicios:nucleo-financiero:compileJava :servicios:publicidad:compileJava` exit 0 | EN CURSO (núcleo 1.9.0 hecho y compilado; falta publicidad 1.2.0) |
 
 ### H5.S1 — Compra (microtareas del plan original, tal cual)
 **CA:** la compra retiene, paga una sola vez y libera una sola vez.
@@ -36,7 +36,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H5.S1.M1 | `comprarAAliado` (retención CU-13 `COMPRA_A_ALIADO`, 7 días) | doble envío → mismo `compraId` | test de idempotencia con base real: `./gradlew :servicios:publicidad:test --tests '*CompraAAliado*'` | TODO |
-| H5.S1.M2 | `pagarAlAliado` solo servicio (núcleo 1.9.0), comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor: `./gradlew :servicios:nucleo-financiero:test --tests '*PagoAlAliado*'` | TODO |
+| H5.S1.M2 | `pagarAlAliado` solo servicio (núcleo 1.9.0), comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor: `./gradlew :servicios:nucleo-financiero:test --tests '*PagoAlAliado*'` | HECHO (`evidencia/s1-m2-nucleo-pago-al-aliado.txt`, regresión `evidencia/s1-regresion-nucleo.txt`) |
 | H5.S1.M3 | Confirmación de entrega (BOLA) con marca `ejecucion_pendiente` + evento `retencion_liberada` | carrera resuelta, stock devuelto una vez | test de concurrencia + reloj + evento repetido (publicidad y núcleo) | TODO |
 | H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación (reemplaza el botón apagado) | doble envío bloqueado | test de widget `flutter test test/alianzas/` (goldens Linux: job de CI «App — goldens (Linux)») | TODO |
 
@@ -61,6 +61,13 @@
 - `tarifas` (comisión): contrato `POST /comisiones/cotizaciones` → `CotizadorDeComision.costoDe`. Doble en tests de núcleo en tres niveles: **correcto** (0 por `AP-CU30-01` gratuita), **límite** (comisión que no divide exacto → HALF_EVEN, residuo al aliado; comisión = precio), **inválido** (tarifas caído → vacío → no se paga, falla cerrado).
 - `nucleo-financiero` desde `publicidad`: contrato `retenerSaldo`/`pagarAlAliado`/`marcarEjecucionPendiente`. Doble HTTP en tests de publicidad: **correcto** (201/200), **límite** (repetida con la misma clave → misma retención; `RETENCION_YA_EJECUTADA` en la carrera), **inválido** (422 saldo insuficiente, 5xx/red caída → la compra no queda a medias).
 - Pendiente contra lo real: ensayo de integración con los dos servicios levantados (98.8.4 «apagar el contenedor») — se declara en el reporte si no se corre.
+
+## Desvíos registrados
+- `pagarAlAliado` no le pregunta a `publicidad` el socio y el precio (el diseño lo sugería): el precio es exactamente lo retenido (lo fijó publicidad del lado del servidor al comprar) y el reparto por aliado vive en la compra; preguntarle de vuelta sería una cadena de tres saltos (regla 98.2.5). El libro acredita UNA cuenta `OBLIGACION_ALIADOS` por moneda (tipo nuevo, R-BIL-25).
+- Redondeo: `Dinero` rechaza más de 2 decimales; la comisión llega de `tarifas` ya redondeada (CU-30). No hay residuo en núcleo: `alAliado = precio − comisión` es exacto. Comisión ≥ precio se rechaza.
+- `generar_ddl.py` admite ahora columnas obligatorias agregadas con DEFAULT constante (`COLUMNAS_AGREGADAS_CON_DEFECTO`): `ejecucion_pendiente` y `stock_reservado` sobre bases existentes (PG ≥ 11 no reescribe la tabla). Probado: aplicar `sql/` de `origin/dev` y luego el nuevo → exit 0.
+- Docker Hub devolvió 429: la imagen `postgres:16` se bajó de `mirror.gcr.io` y se re-etiquetó; Testcontainers con `TESTCONTAINERS_RYUK_DISABLED=true`.
+- Se actualizaron las cifras citadas en `docs/planes/*` y `README.md` (118 CU, 369 tablas…) porque `verificar_boveda.py` las exige; las notas regeneradas de `docs/Modelos` ajenas al cambio se descartaron (igual que en 301a00cfc).
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
