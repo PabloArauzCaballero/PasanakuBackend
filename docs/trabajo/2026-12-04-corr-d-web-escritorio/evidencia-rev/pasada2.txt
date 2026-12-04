@@ -1,0 +1,47 @@
+# Pasada 2 sobre 7e1407b1a. Todo bajo flock.py /tmp/pasanaku-flutter.lock
+$ flutter test test/widget/rev_d2_tmp_test.dart   (1.ª corrida; P7 "/" y "/ruta-que-no-existe" fallaron en MI print: router.state con lista vacía)
+P1 Menú principal | AportaYa, volver a la billetera[tap] | Tu plata | Billetera[tap] | Movimientos[tap] | Recargar[tap] | Retirar[tap] | Tus grupos | Mis grupos[tap] | Escanear invitación[tap] | Tu cuenta | Perfil[tap] | Ayuda[tap] | Tu billetera | Ayuda[tap] | Avisos, ninguno sin leer[tap] | Algo salió mal de nuestro lado. Probá de nuevo en un momento. | Volver a intentar[tap]
+P2 menu:menu-lateral.logo | Billetera | Movimientos | Recargar | Retirar | Mis grupos | Escanear invitación | Perfil | Ayuda | fuera:null@Rect.fromLTRB(1152.0, 24.0, 1200.0, 72.0) | fuera:null@Rect.fromLTRB(1200.0, 24.0, 1248.0, 72.0) | fuera:null@Rect.fromLTRB(615.5, 475.0, 928.5, 523.0) | menu:menu-lateral.logo | Billetera
+P3 saldo antes=984.0 durante push=984.0 · recargar=720.0 durante pop=720.0 saldo después=984.0
+P4 dialogo semántica-menú=[Mis grupos[tap]] · tab=menu:menu-lateral.logo | Billetera | Movimientos | Recargar | Retirar | Mis grupos · tras clic en menú ruta=/pasanaku/mi-estado modal-sigue=true excepcion=null
+P4 hoja semántica-menú=[Mis grupos[tap]] · tab=menu:menu-lateral.logo | Billetera | Movimientos | Recargar | Retirar | Mis grupos · tras clic en menú ruta=/pasanaku/mi-estado modal-sigue=true excepcion=null
+P5 menu=1 ancho=720.0 activas=[] canPop=true ex=null
+P6 sin sesión /billetera/inicio → /ingreso?volver=%2Fbilletera%2Finicio menu=0 ex=null
+P6 sin sesión / → /ingreso?volver=%2F menu=0 ex=null
+P6 sin sesión /portada → /portada menu=0 ex=null
+P6 sin sesión /notificaciones/bandeja → /ingreso?volver=%2Fnotificaciones%2Fbandeja menu=0 ex=null
+P6 sin sesión /alianzas/tienda → /ingreso?volver=%2Falianzas%2Ftienda menu=0 ex=null
+P7 /notificaciones/bandeja → /notificaciones/bandeja menu=1 activas=[] ex=null
+P7 /pasanaku/grupos/g1 → /pasanaku/grupos/g1 menu=1 activas=[Mis grupos] ex=null
+P8 iPad nativo apaisado barra=1 menu=0
+P8 iPad nativo vertical barra=1 menu=0
+P8 celular web 412 barra=1 menu=0
+P8 web 1023 barra=1 menu=0
+P9 pantalla misma=true/true vigilante mismo=true barra@800=1 ruta=/billetera/recargar ex=null
+P10 errores=[]
+00:06 +19 -2: Some tests failed.
+
+$ flutter test test/widget/rev_d2_tmp_test.dart   (2.ª corrida, print de P7 corregido)
+P7 / → / menu=0 activas=[] ex=null
+P7 /notificaciones/bandeja → /notificaciones/bandeja menu=1 activas=[] ex=null
+P7 /pasanaku/grupos/g1 → /pasanaku/grupos/g1 menu=1 activas=[Mis grupos] ex=null
+P7 /ruta-que-no-existe → /ruta-que-no-existe menu=0 activas=[] ex=null
+00:13 +21: All tests passed!
+exit=0
+
+$ flutter test <13 blancos de evidencia/gates-rev-d.txt>
+01:03 +120: All tests passed!
+exit=0
+
+$ dart analyze --fatal-infos lib test   (apps/movil)
+No issues found!
+exit=0
+
+$ flutter test test/capturas/escritorio/rev_d2_tmp_capturas_test.dart --update-goldens   (42 PNG fuera del repo)
+00:25 +42: (tearDownAll)
+00:26 +42: All tests passed!
+exit=0
+
+$ git merge-tree --write-tree --name-only HEAD origin/claude/corr-c-marketplace   (#588)
+CONFLICT (content): Merge conflict in apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+shell.dart tras el merge automático: 142 líneas (antes 208)

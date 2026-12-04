@@ -1,0 +1,94 @@
+// Archivo TEMPORAL de la revisión REV-D: no se commitea. PNG fuera del repo.
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../escritorio_comun.dart';
+import '../ayudas_de_captura.dart';
+import '../rediseno/adaptador_por_contrato.dart';
+import '../rediseno/inventario.dart';
+import '../rediseno/matriz.dart';
+
+const _salida = '/private/tmp/claude-501/s/840359617497/scratchpad/revd/capturas2';
+const _grupo = 'ed65a0cc-a1e4-425c-8c81-b2908f49b328';
+const _participante = '55555555-5555-4555-8555-555555555555';
+
+PantallaDeCaptura _del(String nombre) =>
+    pantallasDeCaptura.firstWhere((p) => p.nombre == nombre);
+
+final _central = <PantallaDeCaptura>[
+  _del('inicio'),
+  _del('extracto'),
+  const PantallaDeCaptura('grupos', 'mis-grupos', '/pasanaku/mi-estado'),
+  const PantallaDeCaptura(
+    'grupos',
+    'grupo',
+    '/pasanaku/grupos/$_grupo?participante=$_participante'
+        '&usuario=$usuarioDeCaptura&nombre=Grupo%20de%20ejemplo',
+  ),
+  _del('aportar'),
+  const PantallaDeCaptura('grupos', 'cobrar', '/pasanaku/grupos/$_grupo/cobrar'),
+  _del('perfil'),
+];
+
+void main() {
+  setUpAll(cargarFuentesReales);
+
+  Future<void> captura(
+    WidgetTester t,
+    PantallaDeCaptura p,
+    EstadoDeCaptura e,
+    Size tam,
+    Brightness brillo,
+    String nombre,
+  ) async {
+    final (_, salir) = await montarRuta(
+      t,
+      p,
+      e,
+      tam,
+      brillo,
+      envolver: comoEnLaWeb,
+    );
+    final ex = t.takeException();
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('$_salida/$nombre.png'),
+    );
+    await salir();
+    expect(ex, isNull);
+  }
+
+  for (final p in _central) {
+    for (final (vp, tam) in const [
+      ('1280', Size(1280, 800)),
+      ('1440', Size(1440, 900)),
+    ]) {
+      for (final MapEntry(key: tema, value: brillo) in temasDeCaptura.entries) {
+        testWidgets('${p.nombre} $vp $tema', (t) async {
+          await captura(t, p, EstadoDeCaptura.datos, tam, brillo,
+              '${p.nombre}__datos__${vp}__$tema');
+        });
+      }
+    }
+  }
+  for (final p in _central.take(4)) {
+    for (final e in const [
+      EstadoDeCaptura.vacio,
+      EstadoDeCaptura.error,
+      EstadoDeCaptura.peorCaso,
+    ]) {
+      testWidgets('${p.nombre} ${e.name} 1280', (t) async {
+        await captura(t, p, e, const Size(1280, 800), Brightness.light,
+            '${p.nombre}__${e.name}__1280__claro');
+      });
+    }
+  }
+  testWidgets('bandeja 1280', (t) async {
+    await captura(t, _del('notificaciones'), EstadoDeCaptura.datos,
+        const Size(1280, 800), Brightness.light, 'bandeja__datos__1280__claro');
+  });
+  testWidgets('inicio 1023', (t) async {
+    await captura(t, _del('inicio'), EstadoDeCaptura.datos,
+        const Size(1023, 800), Brightness.light, 'inicio__datos__1023__claro');
+  });
+}

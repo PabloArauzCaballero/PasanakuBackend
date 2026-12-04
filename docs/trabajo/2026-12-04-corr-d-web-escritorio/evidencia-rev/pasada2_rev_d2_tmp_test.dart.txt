@@ -1,0 +1,288 @@
+// Archivo TEMPORAL de la revisión REV-D, pasada 2: no se commitea.
+// ignore_for_file: avoid_print
+import 'dart:ui' show SemanticsAction;
+
+import 'package:aportaya_diseno/moviles/barra_pestanas.dart';
+import 'package:aportaya_diseno/tema.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/navegacion/escritorio/entrada_del_menu.dart';
+import 'package:aportaya_movil/navegacion/escritorio/menu_lateral.dart';
+import 'package:aportaya_movil/navegacion/rutas.dart';
+import 'package:aportaya_movil/navegacion/vigilante_de_aprobacion.dart';
+import 'package:aportaya_movil/pantallas/billetera/pantalla_de_saldo.dart';
+import 'package:aportaya_movil/pantallas/billetera/resolver_cuenta.dart';
+import 'package:aportaya_movil/pantallas/notificaciones/pantalla_de_bandeja.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SemanticsNode;
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../comun.dart';
+import '../escritorio_comun.dart';
+
+void main() {
+  Future<GoRouter> montar(
+    WidgetTester t,
+    Size ventana, {
+    String inicial = '/billetera/inicio',
+    bool web = true,
+    bool conSesion = true,
+    double escalaTexto = 1,
+  }) async {
+    t.view.physicalSize = ventana;
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final router = crearEnrutador(
+      inicial: inicial,
+      sesion: conSesion
+          ? await sesionActivaDePrueba()
+          : await sesionAnonimaDePrueba(),
+    );
+    await t.pumpWidget(
+      ProviderScope(
+        child: MaterialApp.router(
+          theme: temaDesde(Tokens.claro, Brightness.light),
+          routerConfig: router,
+          builder: (c, app) => MediaQuery(
+            data: MediaQuery.of(
+              c,
+            ).copyWith(textScaler: TextScaler.linear(escalaTexto)),
+            child: comoEnLaWeb(router, app!, web: web),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    return router;
+  }
+
+  List<String> nodos(WidgetTester t) {
+    final out = <String>[];
+    void recorrer(SemanticsNode n) {
+      final d = n.getSemanticsData();
+      if (d.label.isNotEmpty) {
+        out.add(
+          '${d.label.replaceAll('\n', ' / ')}'
+          '${d.hasAction(SemanticsAction.tap) ? '[tap]' : ''}',
+        );
+      }
+      n.visitChildren((c) {
+        recorrer(c);
+        return true;
+      });
+    }
+
+    for (final v in t.binding.renderViews) {
+      final r = v.owner?.semanticsOwner?.rootSemanticsNode;
+      if (r != null) recorrer(r);
+    }
+    return out;
+  }
+
+  String foco() {
+    final f = FocusManager.instance.primaryFocus;
+    final ctx = f?.context;
+    final e = ctx?.findAncestorWidgetOfExactType<EntradaDelMenu>();
+    if (e != null) return e.texto;
+    if (ctx?.findAncestorWidgetOfExactType<MenuLateral>() != null) {
+      return 'menu:${f?.debugLabel}';
+    }
+    return 'fuera:${f?.debugLabel}@${f?.rect}';
+  }
+
+  testWidgets('P1 semántica del menú a 1280 sobre la app completa', (t) async {
+    final h = t.ensureSemantics();
+    await montar(t, const Size(1280, 800));
+    print('P1 ${nodos(t).join(' | ')}');
+    h.dispose();
+  });
+
+  testWidgets('P2 orden de Tab desde cero', (t) async {
+    await montar(t, const Size(1280, 800));
+    final orden = <String>[];
+    for (var i = 0; i < 14; i++) {
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pumpAndSettle();
+      orden.add(foco());
+    }
+    print('P2 ${orden.join(' | ')}');
+  });
+
+  testWidgets('P3 ancho por página al apilar y desapilar', (t) async {
+    final router = await montar(t, const Size(1280, 800));
+    final w0 = t.getSize(find.byType(PantallaDeSaldo)).width;
+    router.push('/billetera/recargar');
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 60));
+    final w1 = t
+        .getSize(find.byType(PantallaDeSaldo, skipOffstage: false))
+        .width;
+    await t.pumpAndSettle();
+    final wr0 = t.getSize(find.byType(PantallaConCuenta)).width;
+    router.pop();
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 60));
+    final wr = t
+        .getSize(find.byType(PantallaConCuenta, skipOffstage: false))
+        .width;
+    await t.pumpAndSettle();
+    print(
+      'P3 saldo antes=$w0 durante push=$w1 · recargar=$wr0 durante pop=$wr '
+      'saldo después=${t.getSize(find.byType(PantallaDeSaldo)).width}',
+    );
+  });
+
+  for (final tipo in ['dialogo', 'hoja']) {
+    testWidgets('P4 $tipo abierto: ¿el menú sigue vivo debajo?', (t) async {
+      final h = t.ensureSemantics();
+      final router = await montar(t, const Size(1280, 800));
+      final ctx = router.routerDelegate.navigatorKey.currentContext!;
+      if (tipo == 'dialogo') {
+        showDialog<void>(
+          context: ctx,
+          builder: (_) => AlertDialog(
+            title: const Text('Confirmar pago'),
+            actions: [TextButton(onPressed: () {}, child: const Text('OK'))],
+          ),
+        );
+      } else {
+        showModalBottomSheet<void>(
+          context: ctx,
+          builder: (_) => SizedBox(
+            height: 200,
+            child: TextButton(onPressed: () {}, child: const Text('OK')),
+          ),
+        );
+      }
+      await t.pumpAndSettle();
+      final conMenu = nodos(t).where((n) => n.startsWith('Mis grupos')).toList();
+      // Foco: dentro del modal, después Tab varias veces.
+      final orden = <String>[];
+      for (var i = 0; i < 6; i++) {
+        await t.sendKeyEvent(LogicalKeyboardKey.tab);
+        await t.pumpAndSettle();
+        orden.add(foco());
+      }
+      await t.tap(find.text('Mis grupos'), warnIfMissed: false);
+      await t.pumpAndSettle();
+      final sigue = find.text('OK').evaluate().isNotEmpty;
+      print(
+        'P4 $tipo semántica-menú=$conMenu · tab=${orden.join(' | ')} · '
+        'tras clic en menú ruta=${router.state.uri} modal-sigue=$sigue '
+        'excepcion=${t.takeException()}',
+      );
+      h.dispose();
+    });
+  }
+
+  testWidgets('P5 campana a 1280: bandeja con menú', (t) async {
+    final router = await montar(t, const Size(1280, 800));
+    router.push('/notificaciones/bandeja');
+    await t.pumpAndSettle();
+    final menu = find.byType(MenuLateral).evaluate().length;
+    final w = t.getSize(find.byType(PantallaDeBandeja)).width;
+    final activas = t
+        .widgetList<EntradaDelMenu>(find.byType(EntradaDelMenu))
+        .where((e) => e.activa)
+        .map((e) => e.texto)
+        .toList();
+    print(
+      'P5 menu=$menu ancho=$w activas=$activas canPop=${router.canPop()} '
+      'ex=${t.takeException()}',
+    );
+  });
+
+  for (final inicial in [
+    '/billetera/inicio',
+    '/',
+    '/portada',
+    '/notificaciones/bandeja',
+    '/alianzas/tienda',
+  ]) {
+    testWidgets('P6 sin sesión a 1280 en $inicial', (t) async {
+      final router = await montar(
+        t,
+        const Size(1280, 800),
+        inicial: inicial,
+        conSesion: false,
+      );
+      print(
+        'P6 sin sesión $inicial → ${router.state.uri} '
+        'menu=${find.byType(MenuLateral).evaluate().length} '
+        'ex=${t.takeException()}',
+      );
+    });
+  }
+
+  for (final inicial in [
+    '/',
+    '/notificaciones/bandeja',
+    '/pasanaku/grupos/g1',
+    '/ruta-que-no-existe',
+  ]) {
+    testWidgets('P7 con sesión, deep link a 1280: $inicial', (t) async {
+      final router = await montar(t, const Size(1280, 800), inicial: inicial);
+      final activas = t
+          .widgetList<EntradaDelMenu>(find.byType(EntradaDelMenu))
+          .where((e) => e.activa)
+          .map((e) => e.texto)
+          .toList();
+      print(
+        'P7 $inicial → ${router.routeInformationProvider.value.uri} '
+        'menu=${find.byType(MenuLateral).evaluate().length} activas=$activas '
+        'ex=${t.takeException()}',
+      );
+    });
+  }
+
+  for (final (nombre, v, web) in const [
+    ('iPad nativo apaisado', Size(1366, 1024), false),
+    ('iPad nativo vertical', Size(1024, 1366), false),
+    ('celular web 412', Size(412, 915), true),
+    ('web 1023', Size(1023, 800), true),
+  ]) {
+    testWidgets('P8 $nombre', (t) async {
+      await montar(t, v, web: web);
+      print(
+        'P8 $nombre barra=${find.byType(BarraPestanas).evaluate().length} '
+        'menu=${find.byType(MenuLateral).evaluate().length}',
+      );
+    });
+  }
+
+  testWidgets('P9 redimensionar 1280→800→1280 en recargar', (t) async {
+    final router = await montar(t, const Size(1280, 800));
+    router.push('/billetera/recargar');
+    await t.pumpAndSettle();
+    final a = find.byType(PantallaConCuenta).evaluate().single;
+    final va = find.byType(VigilanteDeAprobacion).evaluate().single;
+    t.view.physicalSize = const Size(800, 800);
+    await t.pumpAndSettle();
+    final barra = find.byType(BarraPestanas).evaluate().length;
+    final m = find.byType(PantallaConCuenta).evaluate().single;
+    t.view.physicalSize = const Size(1280, 800);
+    await t.pumpAndSettle();
+    final d = find.byType(PantallaConCuenta).evaluate().single;
+    final vd = find.byType(VigilanteDeAprobacion).evaluate().single;
+    print(
+      'P9 pantalla misma=${identical(a, m)}/${identical(a, d)} '
+      'vigilante mismo=${identical(va, vd)} barra@800=$barra '
+      'ruta=${router.state.uri} ex=${t.takeException()}',
+    );
+  });
+
+  testWidgets('P10 texto 2,0 a 1024x600', (t) async {
+    final previo = FlutterError.onError;
+    final origenes = <String>{};
+    FlutterError.onError = (d) {
+      final s = d.toString();
+      final i = s.indexOf('file:///');
+      origenes.add(i < 0 ? s.split('\n').first : s.substring(i, i + 160));
+    };
+    await montar(t, const Size(1024, 600), escalaTexto: 2);
+    FlutterError.onError = previo;
+    print('P10 errores=${origenes.toList()}');
+  });
+}
