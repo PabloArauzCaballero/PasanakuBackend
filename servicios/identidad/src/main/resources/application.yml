@@ -100,6 +100,11 @@ aportaya:
       client-secret: ${GMAIL_CLIENT_SECRET:}
       refresh-token: ${GMAIL_REFRESH_TOKEN:}
       from-email: ${GMAIL_FROM_EMAIL:}
+  verificacion-correo:
+    # Decision P2 (2026-12-04): codigo de correo FIJO solo en TEST, para probar el alta con cualquier correo.
+    # Solo lo leen los perfiles local/test (ConfiguracionDeCodigoDeCorreo); con production no tiene efecto.
+    # Vacio = codigo aleatorio, como siempre. Uso: despliegue/TEST.md, «Codigo de correo fijo en TEST».
+    codigo-fijo: ${CODIGO_CORREO_FIJO:}
 
 management:
   endpoint:
