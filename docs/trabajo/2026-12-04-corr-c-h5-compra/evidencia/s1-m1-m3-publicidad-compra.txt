@@ -1,0 +1,28 @@
+$ ./gradlew :servicios:publicidad:integrationTest --tests '*CU139CompraAAliadoTest*'  → exit 0 (Postgres 16 real; nucleo = DOBLE DECLARADO del contrato BilleteraDeCompras, regla 65)
+15 tests · 0 failures · 0 errors · 0 skipped
+ - PASS inválido: núcleo dice saldo insuficiente → AP-CU139-04, la compra queda RECHAZADA y el stock vuelve
+ - PASS inválido: núcleo caído → 503 y la compra queda PENDIENTE; al volver, el reintento con la misma clave la retiene con la MISMA clave hacia núcleo
+ - PASS inválido: la misma clave con otra oferta → AP-CU139-08
+ - PASS carrera (límite): el vencimiento liberó la retención antes del pago → AP-CU139-07, compra LIBERADA, stock devuelto una vez
+ - PASS Dado un participante con saldo · Cuando confirma la compra dos veces con la misma clave · Entonces una sola compra RETENIDA y una sola retención
+ - PASS concurrencia: confirmar la entrega y procesar la liberación a la vez → estado final coherente y stock devuelto como mucho una vez
+ - PASS autorización: el comprador, otro participante y el representante de OTRO socio reciben 404; nada cambia
+ - PASS evento repetido: retencion_liberada llega dos veces (mismo id) y una tercera con otro id → LIBERADA y el stock vuelve UNA vez
+ - PASS cancelación: el comprador cancela una compra RETENIDA → LIBERADA y el stock vuelve; otra persona recibe 404
+ - PASS inválido: núcleo caído al pagar → 503, la compra queda ENTREGA_CONFIRMADA; repetir termina el pago con la misma clave
+ - PASS límite: entrega estimada de 7 días con retención de 7 → AP-CU139-05 (A-H5-1), nada se reserva
+ - PASS límite: stock de 1 → la primera compra lo reserva y la segunda recibe AP-CU139-03
+ - PASS Dada una compra RETENIDA · Cuando el aliado dueño confirma la entrega (dos veces, misma clave) · Entonces PAGADA, marca antes que pago, un solo pago
+ - PASS límite: dos envíos SIMULTÁNEOS con la misma clave → una sola fila y una sola reserva de stock (la UNIQUE decide)
+ - PASS inválido: el precio cambió → AP-CU139-01 y no se reserva nada
+
+# Salida de la corrida
+CAIDA | nucleo NO_DISPONIBLE -> compra PENDIENTE_RETENCION, stock reservado 1; reintento misma clave -> RETENIDA, clave hacia nucleo identica en los 2 intentos: [d78b6069-24e5-355b-a7a6-6a2f62572c7b, d78b6069-24e5-355b-a7a6-6a2f62572c7b]
+IDEMPOTENCIA | comprarAAliado x2 misma clave -> compraId=c41f638f-595f-4b03-9e96-0bbb3fbba7be / c41f638f-595f-4b03-9e96-0bbb3fbba7be retenciones en nucleo=1
+CARRERA | vuelta 0 confirmar=LIBERADA liberacion=true final=LIBERADA stock devuelto=1
+CARRERA | vuelta 1 confirmar=LIBERADA liberacion=true final=LIBERADA stock devuelto=1
+CARRERA | vuelta 2 confirmar=LIBERADA liberacion=true final=LIBERADA stock devuelto=1
+CARRERA | vuelta 3 confirmar=LIBERADA liberacion=true final=LIBERADA stock devuelto=1
+CARRERA | vuelta 4 confirmar=PAGADA liberacion=false final=PAGADA stock devuelto=0
+EVENTO | retencion_liberada x3 (2 con el mismo id) -> cerro=true/false/false stock_reservado=0
+CONCURRENCIA | comprarAAliado x2 simultaneo -> [org.jooq.exception.IntegrityConstraintViolationException: SQL [INSERT INTO publicidad.compra_a_aliado

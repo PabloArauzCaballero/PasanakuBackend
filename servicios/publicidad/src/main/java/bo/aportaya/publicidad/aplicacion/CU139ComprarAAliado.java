@@ -49,8 +49,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class CU139ComprarAAliado {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(CU139ComprarAAliado.class);
-    static final String ENTREGA = "ENTREGA";
-    static final String CANCELACION = "CANCELACION";
 
     private final Datos datos;
     private final CompraAAliadoRepositorio compras;
@@ -58,6 +56,7 @@ public class CU139ComprarAAliado {
     private final TransactionTemplate transaccion;
     private final Reloj reloj;
     private final int diasDeRetencion;
+    private final EntregaDeCompra entrega;
 
     public CU139ComprarAAliado(
             Datos datos,
@@ -75,6 +74,7 @@ public class CU139ComprarAAliado {
         this.transaccion = new TransactionTemplate(transacciones);
         this.reloj = reloj;
         this.diasDeRetencion = diasDeRetencion;
+        this.entrega = new EntregaDeCompra(this, compras, billetera);
     }
 
     // ------------------------------------------------------------------ comprar
@@ -99,18 +99,31 @@ public class CU139ComprarAAliado {
         switch (r.resultado()) {
             case HECHO -> {
                 return enTransaccion(ctx, dsl -> {
-                    compras.retenida(dsl, compra.id(), r.referenciaId().orElseThrow(), r.expiraEn().orElse(vence), ahora());
+                    compras.retenida(
+                            dsl,
+                            compra.id(),
+                            r.referenciaId().orElseThrow(),
+                            r.expiraEn().orElse(vence),
+                            ahora());
                     return compras.ver(dsl, compra.id()).orElseThrow();
                 });
             }
             case NO_DISPONIBLE -> throw noDisponible();
             default -> {
-                enTransaccion(ctx, dsl -> compras.cerrar(
-                        dsl, compra.id(), List.of("PENDIENTE_RETENCION"), "RECHAZADA",
-                        Optional.of(r.resultado().name()), true, ahora()));
+                enTransaccion(
+                        ctx,
+                        dsl -> compras.cerrar(
+                                dsl,
+                                compra.id(),
+                                List.of("PENDIENTE_RETENCION"),
+                                "RECHAZADA",
+                                Optional.of(r.resultado().name()),
+                                true,
+                                ahora()));
                 BITACORA.info("compra {} rechazada por la billetera: {}", compra.id(), r.resultado());
                 if (r.resultado() == Resultado.SALDO_INSUFICIENTE) {
-                    throw new ErrorDeNegocio(CodigoError.de(139, 4), "No te alcanza el saldo disponible para esta compra.");
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(139, 4), "No te alcanza el saldo disponible para esta compra.");
                 }
                 throw new ErrorDeNegocio(CodigoError.de(139, 10), "Tu billetera no permitio esta compra.");
             }
@@ -166,164 +179,48 @@ public class CU139ComprarAAliado {
     // ------------------------------------------------------------------ confirmar la entrega
 
     public Vista confirmarEntrega(UUID compraId, String clave, ContextoSesion ctx) {
-        return vista(confirmarEntregaCompra(compraId, clave, ctx));
+        return vista(entrega.confirmar(compraId, clave, ctx));
     }
-
-    private Compra confirmarEntregaCompra(UUID compraId, String clave, ContextoSesion ctx) {
-        Compra compra = enTransaccion(ctx, dsl -> {
-            Compra c = visibleParaElAliado(dsl, compraId, ctx);
-            exigirOperacion(dsl, c, ENTREGA, clave);
-            if ("RETENIDA".equals(c.estado())) {
-                compras.cerrar(dsl, c.id(), List.of("RETENIDA"), "ENTREGA_CONFIRMADA", Optional.empty(), false, ahora());
-            }
-            return compras.ver(dsl, c.id()).orElseThrow();
-        });
-        return pagarSiCorresponde(compra, ctx);
-    }
-
-    /**
-     * El paso que puede reintentarse: con la compra ENTREGA_CONFIRMADA (o PAGO_FALLIDO), marca y paga con claves
-     * derivadas de la compra, asi que repetirlo no paga dos veces (nucleo deduplica por clave y por retencion).
-     */
-    Compra pagarSiCorresponde(Compra compra, ContextoSesion ctx) {
-        switch (compra.estado()) {
-            case "PAGADA" -> {
-                return compra;
-            }
-            case "LIBERADA" -> throw vencida();
-            case "ENTREGA_CONFIRMADA", "PAGO_FALLIDO" -> {
-                // sigue abajo
-            }
-            default -> throw new ErrorDeNegocio(CodigoError.de(139, 6), "Esta compra ya esta " + compra.estado() + ".");
-        }
-        UUID retencion = compra.retencionId().orElseThrow();
-        Respuesta marca = billetera.marcarEjecucionPendiente(retencion, derivada("marcar", compra.id()));
-        if (marca.resultado() == Resultado.NO_DISPONIBLE) {
-            throw noDisponible();
-        }
-        // Con la marca puesta, o con la retencion ya cerrada: si la cerro un pago anterior, pagar devuelve la misma
-        // transaccion; si la libero el vencimiento, responde YA_CERRADA. Pagar es lo que distingue los dos casos.
-        Respuesta pago = billetera.pagar(retencion, derivada("pagar", compra.id()));
-        return switch (pago.resultado()) {
-            case HECHO -> enTransaccion(ctx, dsl -> {
-                compras.pagada(dsl, compra.id(), pago.referenciaId().orElseThrow(), ahora());
-                return compras.ver(dsl, compra.id()).orElseThrow();
-            });
-            case YA_CERRADA -> {
-                enTransaccion(ctx, dsl -> compras.cerrar(
-                        dsl, compra.id(), List.of("ENTREGA_CONFIRMADA", "PAGO_FALLIDO"), "LIBERADA",
-                        Optional.of("VENCIDA"), true, ahora()));
-                throw vencida();
-            }
-            case NO_DISPONIBLE -> throw noDisponible();
-            default -> {
-                // Rechazo definitivo (p. ej. sin cuenta de obligacion): la retencion SIGUE retenida porque el producto
-                // ya se entrego; se resuelve por expediente, nunca automatico (diseño §3, paso 5).
-                enTransaccion(ctx, dsl -> compras.cerrar(
-                        dsl, compra.id(), List.of("ENTREGA_CONFIRMADA"), "PAGO_FALLIDO",
-                        Optional.of(pago.resultado().name()), false, ahora()));
-                BITACORA.warn("compra {} PAGO_FALLIDO: {} — requiere Operaciones", compra.id(), pago.resultado());
-                throw new ErrorDeNegocio(CodigoError.de(139, 10), "No se pudo completar el pago al aliado.");
-            }
-        };
-    }
-
-    // ------------------------------------------------------------------ cancelar
 
     public Vista cancelar(UUID compraId, String clave, ContextoSesion ctx) {
-        return vista(cancelarCompra(compraId, clave, ctx));
+        return vista(entrega.cancelar(compraId, clave, ctx));
     }
-
-    private Compra cancelarCompra(UUID compraId, String clave, ContextoSesion ctx) {
-        Compra compra = enTransaccion(ctx, dsl -> {
-            Compra c = compras.ver(dsl, compraId)
-                    .filter(x -> x.compradaPor().equals(ctx.usuarioId()))
-                    .orElseThrow(CU139ComprarAAliado::noEncontrada);
-            exigirOperacion(dsl, c, CANCELACION, clave);
-            return c;
-        });
-        if ("LIBERADA".equals(compra.estado())) {
-            return compra;
-        }
-        if (!"RETENIDA".equals(compra.estado())) {
-            throw new ErrorDeNegocio(CodigoError.de(139, 6), "Esta compra ya esta " + compra.estado() + ".");
-        }
-        Respuesta r = billetera.liberar(compra.retencionId().orElseThrow(), derivada("liberar", compra.id()));
-        if (r.resultado() == Resultado.NO_DISPONIBLE) {
-            throw noDisponible();
-        }
-        if (r.resultado() != Resultado.HECHO && r.resultado() != Resultado.YA_CERRADA) {
-            throw new ErrorDeNegocio(CodigoError.de(139, 10), "Tu billetera no permitio cancelar la compra.");
-        }
-        return enTransaccion(ctx, dsl -> {
-            compras.cerrar(dsl, compra.id(), List.of("RETENIDA"), "LIBERADA", Optional.of("CANCELADA"), true, ahora());
-            Compra despues = compras.ver(dsl, compra.id()).orElseThrow();
-            if (!"LIBERADA".equals(despues.estado())) {
-                throw new ErrorDeNegocio(CodigoError.de(139, 6), "Esta compra ya esta " + despues.estado() + ".");
-            }
-            return despues;
-        });
-    }
-
-    // ------------------------------------------------------------------ evento de nucleo
 
     /**
-     * {@code nucleo_financiero.retencion_liberada} de una compra (vencio o se cancelo): la compra RETENIDA queda LIBERADA
-     * y devuelve su stock UNA vez. Si la compra ya estaba cerrada (por la cancelacion o porque el aliado confirmo y la
-     * marca llego antes), el UPDATE no toca nada. La deduplicacion por evento la hace el consumidor.
+     * {@code nucleo_financiero.retencion_liberada} de una compra (vencio o se cancelo): la compra queda LIBERADA y
+     * devuelve su stock UNA vez (ver {@link EntregaDeCompra}). La deduplicacion por evento la hace el consumidor.
      */
     public boolean alLiberarseLaRetencion(DSLContext dsl, UUID compraId, UUID retencionId) {
-        return compras.ver(dsl, compraId)
-                .filter(c -> c.retencionId().map(retencionId::equals).orElse(false))
-                .map(c -> compras.cerrar(
-                        dsl, c.id(), List.of("RETENIDA", "ENTREGA_CONFIRMADA"), "LIBERADA", Optional.of("VENCIDA"), true,
-                        ahora()))
-                .orElse(false);
+        return entrega.alLiberarseLaRetencion(dsl, compraId, retencionId);
     }
 
     // ------------------------------------------------------------------ compartido
 
-    private Compra visibleParaElAliado(DSLContext dsl, UUID compraId, ContextoSesion ctx) {
-        // BOLA: si no la representa, 404 igual que si no existiera (no se cuenta que existe).
-        return compras.ver(dsl, compraId)
-                .filter(c -> compras.representa(dsl, ctx.usuarioId(), c.socioId()))
-                .orElseThrow(CU139ComprarAAliado::noEncontrada);
-    }
-
-    private void exigirOperacion(DSLContext dsl, Compra c, String tipo, String clave) {
-        if (compras.registrarOperacion(dsl, c.id(), tipo, clave, ahora())) {
-            return;
-        }
-        var previa = compras.operacion(dsl, clave).orElseThrow();
-        if (!previa.compraId().equals(c.id()) || !previa.tipo().equals(tipo)) {
-            throw otraOperacion();
-        }
-    }
-
-    private <T> T enTransaccion(ContextoSesion ctx, Function<DSLContext, T> trabajo) {
+    <T> T enTransaccion(ContextoSesion ctx, Function<DSLContext, T> trabajo) {
         return transaccion.execute(t -> datos.conContexto(ctx, trabajo));
     }
 
     /** La clave hacia nucleo nace de la compra: cada reintento manda la MISMA (regla 91.1.4). */
     static String derivada(String paso, UUID compraId) {
-        return UUID.nameUUIDFromBytes((paso + ":" + compraId).getBytes(StandardCharsets.UTF_8)).toString();
+        return UUID.nameUUIDFromBytes((paso + ":" + compraId).getBytes(StandardCharsets.UTF_8))
+                .toString();
     }
 
-    private OffsetDateTime ahora() {
+    OffsetDateTime ahora() {
         return OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
     }
 
-    private static ErrorDeNegocio otraOperacion() {
+    static ErrorDeNegocio otraOperacion() {
         return new ErrorDeNegocio(CodigoError.de(139, 8), "Esa clave ya identifica otra operacion.");
     }
 
-    private static ErrorDeNegocio vencida() {
+    static ErrorDeNegocio vencida() {
         return new ErrorDeNegocio(
                 CodigoError.de(139, 7),
                 "La compra vencio antes de confirmarse la entrega: el saldo ya volvio a la persona.");
     }
 
-    private static ErrorDeNegocio noDisponible() {
+    static ErrorDeNegocio noDisponible() {
         return new BilleteraNoDisponible();
     }
 
@@ -333,14 +230,14 @@ public class CU139ComprarAAliado {
 
     /** 404 sin contar por que (BOLA). */
     public static final class CompraNoEncontrada extends RuntimeException {
-        CompraNoEncontrada() {
+        public CompraNoEncontrada() {
             super("compra no encontrada");
         }
     }
 
     /** 503: nucleo no respondio; reintentar con la misma clave retoma. */
     public static final class BilleteraNoDisponible extends ErrorDeNegocio {
-        BilleteraNoDisponible() {
+        public BilleteraNoDisponible() {
             super(CodigoError.de(139, 9), "No pudimos hablar con tu billetera. Volve a intentar en un momento.");
         }
     }

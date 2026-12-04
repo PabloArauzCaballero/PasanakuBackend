@@ -16,8 +16,13 @@ import java.util.UUID;
 public interface BilleteraDeCompras {
 
     /** Con el token de la persona: nucleo verifica que la billetera sea suya y personal. */
-    Respuesta retener(UUID cuentaBilleteraId, BigDecimal monto, String moneda, UUID compraId,
-            OffsetDateTime expiraEn, String clave);
+    Respuesta retener(
+            UUID cuentaBilleteraId,
+            BigDecimal monto,
+            String moneda,
+            UUID compraId,
+            OffsetDateTime expiraEn,
+            String clave);
 
     /** Con la identidad de servicio: desde aca el vencimiento ya no libera la retencion. */
     Respuesta marcarEjecucionPendiente(UUID retencionId, String clave);
