@@ -31,25 +31,25 @@
 ## H5 — Cámara cómoda
 **CA:** Dada la prueba de vida o la cámara del carnet, cuando se abre el visor, entonces la imagen conserva su proporción (no se estira para llenar la pantalla) y la guía no exige acercar el teléfono más de lo que el juez pide.
 **DoD:** test de widget del visor; tests de cámara y prueba de vida en verde.
-**Estado:** TODO
+**Estado:** A MEDIAS (código y tests dirigidos en verde; goldens de Linux sin regenerar y sin teléfono)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Causa del «zoom» contra el plugin instalado (`camera 0.12.1`, `camera_avfoundation 0.10.3+1`, `camera_android_camerax 0.7.5+1`) | causa con archivo y línea | `evidencia/h5-causa.md` | TODO |
-| H5.S1.M2 | Visor con la proporción del sensor (contener, sin estirar) | el visor no ocupa una caja de otra proporción | `flutter test test/widget/visor_sin_aumento_test.dart` | TODO |
-| H5.S1.M3 | Guías del tamaño que pide el juez (óvalo y carnet más chicos) | óvalo ≤ 62 % del ancho; carnet ≤ 76 % | mismo test + `test/widget/prueba_de_vida_test.dart test/widget/pantalla_camara_de_respaldo_test.dart` | TODO |
+| H5.S1.M1 | Causa del «zoom» contra el plugin instalado (`camera 0.12.1`, `camera_avfoundation 0.10.3+1`, `camera_android_camerax 0.7.5+1`) | causa con archivo y línea | `evidencia/h5-causa.md` | HECHO (`evidencia/h5-causa.md`) |
+| H5.S1.M2 | Visor con la proporción del sensor (contener, sin estirar) | el visor no ocupa una caja de otra proporción | `flutter test test/widget/visor_sin_aumento_test.dart` | HECHO (`evidencia/h5-h6-dirigidos-2.txt` +24) |
+| H5.S1.M3 | Guías del tamaño que pide el juez (óvalo y carnet más chicos) | óvalo ≤ 62 % del ancho; carnet ≤ 76 % | mismo test + `test/widget/prueba_de_vida_test.dart test/widget/pantalla_camara_de_respaldo_test.dart` | HECHO (`evidencia/regresion-identidad-widget-unidad.txt`: pantalla_camara_de_respaldo y prueba_de_vida en verde; golden de silueta cambia a propósito, ver H7.S1.M2) |
 
 ## H6 — Contraseña repetida y alta más linda
 **CA:** Dado el paso 1 o la clave al final, cuando la persona escribe la contraseña, entonces tiene que repetirla, puede mostrar u ocultar cada una, y si no coinciden no avanza y el error aparece en el campo «Repetí la contraseña».
 **DoD:** test de widget; matriz de capturas 3 anchos × 2 temas mirada; `ui-quality-review` sin hallazgos Altos (bloqueantes).
-**Estado:** TODO
+**Estado:** A MEDIAS (H6.S1 hecho; goldens de Linux sin regenerar)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | «Repetí la contraseña» en el paso 1 y en `PasoClaveAlFinal` | no avanza si no coinciden; error en el campo | `flutter test test/identidad/repetir_contrasena_test.dart` | TODO |
-| H6.S1.M2 | Pasada visual del alta con tokens existentes | cambios aplicados, sin literales | `dart analyze --fatal-infos` + `python3 ../../scripts/verificar_frontend.py movil` | TODO |
-| H6.S1.M3 | Matriz de capturas 3 × 2 mirada | 6 capturas por estado, miradas | `flutter test test/capturas/corr_b_alta_capturas_test.dart --update-goldens` | TODO |
-| H6.S1.M4 | Autorrevisión `ui-quality-review` | sin bloqueantes | `evidencia/h6-revision-ui.md` | TODO |
+| H6.S1.M1 | «Repetí la contraseña» en el paso 1 y en `PasoClaveAlFinal` | no avanza si no coinciden; error en el campo | `flutter test test/identidad/repetir_contrasena_test.dart` | HECHO (`evidencia/h5-h6-dirigidos-2.txt` +24) |
+| H6.S1.M2 | Pasada visual del alta con tokens existentes | cambios aplicados, sin literales | `dart analyze --fatal-infos` + `python3 ../../scripts/verificar_frontend.py movil` | HECHO (`evidencia/analisis-4.txt` No issues; `lint-movil.txt` TODO OK) |
+| H6.S1.M3 | Matriz de capturas 3 × 2 mirada | 6 capturas por estado, miradas | `flutter test test/capturas/corr_b_alta_capturas_test.dart --update-goldens` | HECHO (`evidencia/capturas-2.txt` +24; PNG en `evidencia/capturas/`, miradas) |
+| H6.S1.M4 | Autorrevisión `ui-quality-review` | sin bloqueantes | `evidencia/h6-revision-ui.md` | HECHO (`evidencia/h6-revision-ui.md`, 15/16 sin bloqueantes) |
 
 ## H8 — Código de correo fijo solo en TEST (agregado 2026-12-04, decisión P2 de Pablo vía la orquestadora)
 **CA:** Dado identidad con el perfil `local`/`test` (TEST) y `CODIGO_CORREO_FIJO` cargada, cuando se pide el código del correo, entonces es ese valor; con `production`/`staging` es aleatorio aunque la variable esté cargada; el valor nunca está en el código, ni en logs, ni en respuestas.
@@ -65,8 +65,8 @@
 ## H7 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H7.S1.M1 | Lint, análisis y regresión dirigida de identidad | todo en verde | `dart analyze --fatal-infos`, `yarn lint` (movil), `flutter test test/identidad test/widget` | TODO |
-| H7.S1.M2 | Goldens tocados regenerados en Linux | `+N: All tests passed` en Linux | `docker run … pasanaku-flutter-linux:3.44.8 flutter test --update-goldens …` | TODO |
+| H7.S1.M1 | Lint, análisis y regresión dirigida de identidad | todo en verde | `dart analyze --fatal-infos`, `yarn lint` (movil), `flutter test test/identidad test/widget` | HECHO (`lint-movil.txt`, `analisis-4.txt`, `regresion-identidad-widget-unidad.txt` +901 −15: las 15 son comparaciones golden de Linux corridas en Mac) |
+| H7.S1.M2 | Goldens tocados regenerados en Linux | `+N: All tests passed` en Linux | `docker run … pasanaku-flutter-linux:3.44.8 flutter test --update-goldens …` | BLOQUEADO — ENVIRONMENT: Docker Desktop de la Mac responde 500 / se cuelga (`docker info`); sin la imagen Linux no se regeneran. Destraba: Docker sano (o la orquestadora) y correr el comando de goldens de la lista del REPORTE. No hay contrato que simular: es regenerar imágenes |
 | H7.S1.M3 | PR a `dev` (sin merge) | PR abierto | `gh pr view` | TODO |
 
 ## Riesgos y bloqueos previstos
