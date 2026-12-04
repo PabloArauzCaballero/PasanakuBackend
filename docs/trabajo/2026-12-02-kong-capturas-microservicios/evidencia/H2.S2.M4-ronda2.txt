@@ -60,3 +60,22 @@ AUTOTEST: 16/16 PASS
 exit=0
 
 ## 5. docs/evidencia/carril-R/ESTADO.md:1 queda como esta: evidencia historica (regla: no se reescribe), anotado en E.md
+
+## 6. Merge de origin/dev (5e4cca6d7: #588 y #590) en la rama — la CI del PR no corria (GitHub: mergeable=CONFLICTING)
+$ git merge --no-ff origin/dev   -> sin conflictos (cce1080d7)
+$ python3 evidencia/H2.S2.M4-reescribir.py   (en seco, tras el merge)
+TOTAL: 5 reemplazos en 5 archivos   <- texto nuevo de #588 con planes/21: 2 fuentes del modelo (14_publicidad_campanas.puml/.md),
+                                       docs/Modelos/.../publicacion_comercial.md y los 2 catalogos generados
+$ python3 evidencia/H2.S2.M4-reescribir.py --aplicar
+$ python3 scripts/generar_ddl.py && python3 scripts/generar_semillas.py && python3 -I scripts/catalogo_de_datos.py --escribir
+  -> regenera lo mismo que la reescritura en los catalogos, y ademas sql/60_semillas/24-metadata-comentarios.sql (1 linea,
+     COMMENT generado desde el modelo: es regeneracion, no edicion a mano de sql/)
+$ python3 scripts/generar_compose.py --coolify && python3 scripts/generar_catalogo_operaciones.py  -> sin deriva
+$ python3 evidencia/H2.S2.M4-kill-test-e4.py   (resumen, tras el merge)
+== Parte A: referencias vivas a rutas viejas = 0 (historicas excluidas: 3873; solo-contenedor excluidas: 348)
+== Parte B: 26 lineas suben niveles; 12 a la raiz, 14 internas, 0 MAL
+== Parte C: enlaces relativos dentro de archivos movidos (base 5e4cca6d70f64db980d36d43648c7d3416ce9e63): 31 revisados; 30 OK, 0 ya rotos en la base, 0 MAL vivos, 1 MAL en historicos (no se reescriben)
+   MAL docs/evidencia/carril-R/ESTADO.md:1  ](../../docs/trabajo/2026-10-08-endurecimiento-integral/REPORTE.md)
+RESULTADO: parteA=0 parteB_mal=0 parteC_mal=0 testigos_ciegos=7
+exit=0
+$ python3 scripts/verificar_{boveda,carriles,maqueta,seguridad,frontend}.py -> exit 0 los cinco

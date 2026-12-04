@@ -133,7 +133,7 @@ todavía no modela un nombre comercial aparte.
 vende ni a cuánto. Ponerle precio a la pieza mezclaría la moderación de un
 anuncio con una oferta comercial que tiene su propio ciclo (se pausa, vence o
 se retira sin volver a moderar). Es la primera tabla de `CommercialPublication`
-(M16, `planes/21 …` §1.1), apoyada en M14 como pide ese plan.
+(M16, `docs/planes/21 …` §1.1), apoyada en M14 como pide ese plan.
 
 **A nivel de sistema**: lectura para participantes con sesión
 (`listarCatalogoDeAliados`, `verPublicacionDeAliado`, [[CU-138 Consultar el catálogo de aliados]]). Todavía **no** hay
