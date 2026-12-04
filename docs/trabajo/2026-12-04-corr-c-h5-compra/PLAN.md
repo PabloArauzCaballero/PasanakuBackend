@@ -40,6 +40,7 @@
 | H5.S1.M2 | `pagarAlAliado` solo servicio (núcleo 1.9.0), comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor: `./gradlew :servicios:nucleo-financiero:test --tests '*PagoAlAliado*'` | HECHO (`evidencia/s1-m2-nucleo-pago-al-aliado.txt`, regresión `evidencia/s1-regresion-nucleo.txt`) |
 | H5.S1.M3 | Confirmación de entrega (BOLA) con marca `ejecucion_pendiente` + evento `retencion_liberada` | carrera resuelta, stock devuelto una vez | test de concurrencia + reloj + evento repetido (publicidad y núcleo) | HECHO (núcleo: `evidencia/s1-m2-nucleo-pago-al-aliado.txt` reloj + carrera; publicidad: concurrencia y evento repetido en `evidencia/s1-m1-m3-publicidad-compra.txt`) |
 | H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación (reemplaza el botón apagado) | doble envío bloqueado | test de widget `flutter test test/alianzas/` (goldens Linux: job de CI «App — goldens (Linux)») | HECHO (`evidencia/s1-m4-app.txt`: 18/18 widget, doble envío → 1 POST; peldaño VERIFIED_FUNCTIONAL_ONLY: goldens Linux y capturas por viewport/tema los juzga la CI) |
+| H5.S1.M5 | F1 de la revisión independiente (`evidencia/REVISION.md`): una retención con `ejecucion_pendiente` no se puede LIBERAR por ninguna ruta (precondición en el `UPDATE`), solo ejecutar | dado un titular que libera una retención marcada → rechazo AP-CU13-03 y el pago al aliado sigue asentando | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*PagoAlAliado*'` con el caso nuevo en verde | HECHO (rojo sin el arreglo y verde con él, regresión de núcleo completa: `evidencia/s1-m5-f1-liberacion-marcada.txt`) |
 
 ### H5.S2 — Cliente, autorización negativa y evidencia
 **CA:** la app consume el contrato generado; nadie fuera del titular/aliado/servicio puede operar una compra.
@@ -57,6 +58,7 @@
 |---|---|---|---|---|
 | H5.S3.M1 | Regresión de módulos tocados + `yarn lint` | verde | salidas en `evidencia/regresion.txt` | HECHO (regresión Java y app local en verde; `yarn lint` y `flutter test` PASS en la CI del PR, job 145357889497: `evidencia/lint.txt`) |
 | H5.S3.M2 | PR draft a `dev` con avance y evidencia; comentario final | abierto, sin merge | `gh api repos/PabloArauzCaballero/PasanakuBackend/pulls?head=...` | HECHO (PR draft #604 a `dev`, sin merge) |
+| H5.S3.M3 | O2 de la revisión: la CI corre `test/alianzas` (el DoD de H5.S1.M4) dentro de `test:front` de la app | `compra_test.dart` lo ejecuta el job Frontend | `yarn workspace @aportaya/movil test:front` en CI (log del job) + `flutter test test/alianzas` local | EN CURSO (`test/alianzas` agregado a `test:front`; `flutter test test/alianzas --timeout 60s` local 13/13; falta ver el job Frontend de la CI) |
 
 ## Simulación de dependencias (regla 65)
 - `tarifas` (comisión): contrato `POST /comisiones/cotizaciones` → `CotizadorDeComision.costoDe`. Doble en tests de núcleo en tres niveles: **correcto** (0 por `AP-CU30-01` gratuita), **límite** (comisión que no divide exacto → HALF_EVEN, residuo al aliado; comisión = precio), **inválido** (tarifas caído → vacío → no se paga, falla cerrado).

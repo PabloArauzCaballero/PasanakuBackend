@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU13PagarAlAliado.SalidaPago;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
@@ -111,5 +112,37 @@ class CU13PagoAlAliadoCarreraTest extends BaseDePagoAlAliado {
             System.out.println(
                     "CARRERA | vuelta " + vuelta + " pago=" + pago + " retencion=" + estado + " asientos=" + asientos);
         }
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza que el titular libere por /cierre una retención con la entrega ya confirmada (revisión F1): AP-CU13-03 y el pago al aliado sigue asentando")
+    void titularNoLiberaUnaRetencionMarcada() {
+        transaccion.execute(t -> {
+            pagoCU.marcarEjecucionPendiente(retencion, publicidad);
+            return null;
+        });
+
+        assertThatThrownBy(() -> transaccion.execute(t -> retencionCU.liberar(retencion, contextoDe(usuario))))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-03"))
+                .hasMessageContaining("ya se confirmo");
+        assertThat(estadoDe(retencion)).isEqualTo("VIGENTE");
+
+        SalidaPago pago = pagar("pago-f1", retencion, publicidad);
+        assertThat(estadoDe(retencion)).isEqualTo("EJECUTADA");
+        assertThat(sistemaFx.sumas(pago.transaccionId())[0]).isEqualByComparingTo("120.00");
+        System.out.println("F1 | titular libera retencion marcada -> AP-CU13-03, retencion VIGENTE; pago -> "
+                + pago.transaccionId() + " EJECUTADA");
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia: sin la marca, el titular sí puede liberar (cancelar antes de la entrega) y el pago posterior responde AP-CU13-03")
+    void titularLiberaSinMarca() {
+        transaccion.execute(t -> retencionCU.liberar(retencion, contextoDe(usuario)));
+        assertThat(estadoDe(retencion)).isEqualTo("LIBERADA");
+        assertThatThrownBy(() -> pagar("pago-f1b", retencion, publicidad))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-03"));
     }
 }
