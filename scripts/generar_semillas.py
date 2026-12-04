@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Convierte los seeders JSON de seeders/ en SQL aplicable.
+Convierte los seeders JSON de infra/seeders/ en SQL aplicable.
 
     python3 scripts/generar_semillas.py
 
 Lee
-    seeders/minimos/*.json   catálogos que también van a producción
-    seeders/dev/*.json       datos de desarrollo y QA — NUNCA a producción
+    infra/seeders/minimos/*.json   catálogos que también van a producción
+    infra/seeders/dev/*.json       datos de desarrollo y QA — NUNCA a producción
 Escribe
     sql/60_semillas/         SQL de los seeders mínimos + sembrar.sql
     sql/61_dev/              SQL de los datos de dev + sembrar_dev.sql
@@ -79,7 +79,7 @@ def nombre_sql(tabla):
     """
     return f"{ESQUEMA['12']}.{tabla}" if tabla in MUDANZA_H4S5M6 else tabla
 
-ORIGEN = pathlib.Path("seeders")
+ORIGEN = pathlib.Path("infra/seeders")
 DESTINOS = {
     "minimos": (pathlib.Path("sql/60_semillas"), "sembrar.sql",
                 "Catálogos mínimos — también se aplican en producción"),
@@ -442,7 +442,7 @@ def procesar(entorno):
         datos = json.loads((carpeta / nombre).read_text(encoding="utf-8"))
         salida = nombre.replace(".json", ".sql")
         L = [f"-- {datos.get('descripcion', nombre)}",
-             f"-- GENERADO desde seeders/{entorno}/{nombre} — no editar a mano.", ""]
+             f"-- GENERADO desde infra/seeders/{entorno}/{nombre} — no editar a mano.", ""]
         for b in datos["bloques"]:
             L.append(bloque_sql(b, dev=(entorno in ("dev", "volumen"))))
             filas_totales += len(b.get("filas", []))
@@ -454,7 +454,7 @@ def procesar(entorno):
     # archivo rebota en cada merge entre el Mac y las Windows.
     L = [f"-- {titulo}",
          f"--   psql -d pasanaku -v ON_ERROR_STOP=1 -f {destino.as_posix()}/{orquestador}",
-         "-- GENERADO desde seeders/ — no editar a mano.", "",
+         "-- GENERADO desde infra/seeders/ — no editar a mano.", "",
          "--",
          "-- El search_path va ACA y no se hereda: este archivo corre en su propia sesion",
          "-- de psql y nombra las tablas sin su esquema. Sin esta linea depende de que la",
@@ -466,7 +466,7 @@ def procesar(entorno):
     if entorno in ("dev", "volumen"):
         if "marca" not in manifiesto:
             raise SystemExit(
-                f"seeders/{entorno}/manifiesto.json no declara `marca`: sin ella las "
+                f"infra/seeders/{entorno}/manifiesto.json no declara `marca`: sin ella las "
                 "semillas de desarrollo se duplican al sembrar dos veces. Es una tabla "
                 "y una condición que identifican una fila de la propia demo.")
         L += [guarda_dev(manifiesto["marca"])]
@@ -476,7 +476,7 @@ def procesar(entorno):
     return len(archivos), filas_totales
 
 
-# La siembra de las cuentas sinteticas de TEST (seeders/dev/17-…) tambien viaja DENTRO de un guion
+# La siembra de las cuentas sinteticas de TEST (infra/seeders/dev/17-…) tambien viaja DENTRO de un guion
 # autocontenido que se ejecuta por ssh en el servidor: ahi no hay repositorio. El SQL que lleva
 # no se escribe a mano —seria una segunda fuente de verdad—: este generador lo reescribe entre
 # dos marcas cada vez que corre, y un diff despues de generar delata que quedo viejo.
@@ -505,7 +505,7 @@ def sincronizar_script_test(semilla, script, fin_de_heredoc, entorno="dev"):
     if fin_de_heredoc in cuerpo:
         raise SystemExit(f"{fuente}: contiene la palabra de cierre {fin_de_heredoc}; cambiala en el generador")
     bloque = "\n".join([
-        f"{MARCA_INICIO} · no editar: lo escribe scripts/generar_semillas.py desde seeders/{entorno}/{semilla}.json",
+        f"{MARCA_INICIO} · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/{entorno}/{semilla}.json",
         "# search_path como el de los orquestadores: este guion corre en su propia sesion de psql.",
         "IFS= read -r -d '' SEMILLA_SQL <<'" + fin_de_heredoc + "' || true",
         SEARCH_PATH_SQL,

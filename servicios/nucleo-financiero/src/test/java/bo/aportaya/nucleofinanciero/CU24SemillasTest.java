@@ -23,7 +23,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Las cuentas de sistema que siembra {@code seeders/minimos/22-cuentas-de-sistema.json} (entorno TEST y produccion):
+ * Las cuentas de sistema que siembra {@code infra/seeders/minimos/22-cuentas-de-sistema.json} (entorno TEST y produccion):
  * custodia de inversion, ingresos de la plataforma, puente de custodia y el mapeo SINTETICO de las cuentas logicas de
  * garantia. Se aplica el SQL generado de verdad sobre PostgreSQL, dentro de una transaccion que se revierte.
  */

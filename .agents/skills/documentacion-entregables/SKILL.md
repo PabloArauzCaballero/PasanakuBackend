@@ -18,7 +18,7 @@ Regla que evita el 90 % del problema:
 | Cómo se ejecuta el flujo | `docs/CasosDeUso/CU-NN` | Pruebas, códigos de error |
 | Qué impide la violación | `docs/Restricciones.md` | `sql/40_reglas/` |
 | Dónde vive cada dato | `docs/entidades/*.puml` | `docs/Modelos/`, `sql/`, tipos de jOOQ |
-| Qué catálogos existen | `seeders/*.json` | `sql/60_semillas/` |
+| Qué catálogos existen | `infra/seeders/*.json` | `sql/60_semillas/` |
 | Con qué se implementa y por qué | `docs/Arquitectura/` | — |
 | Qué acepta y devuelve la API | `openapi/<servicio>.yaml` | OpenAPI, cliente tipado |
 | Cómo se trabaja | `.claude/skills/` | — |
@@ -88,7 +88,7 @@ que se responde una inspección o un reclamo.
 Cuando el alcance es un producto entregable:
 
 - [ ] Código y `sql/` regenerado.
-- [ ] `seeders/` con los catálogos y su estado (lo provisional, marcado como tal).
+- [ ] `infra/seeders/` con los catálogos y su estado (lo provisional, marcado como tal).
 - [ ] OpenAPI y `docs/endpoints.md` coherentes entre sí.
 - [ ] Los ADR de las decisiones tomadas.
 - [ ] Informe de progreso y matriz de `definicion-de-terminado`.

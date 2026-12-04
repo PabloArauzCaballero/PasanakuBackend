@@ -86,8 +86,8 @@ no tiene está **equivocado**: gana el `.puml`, y reportás el error del flujo.
   ([[ADR-035 Canales por defecto]]).
 - **No poner una URL pública en una columna de archivo.** Va la **clave de objeto**
   (`local://…`), y el binario lo sirve el servicio dueño ([[ADR-034 Almacenamiento de archivos]]).
-- **No mezclar semillas.** Un dato de personas jamás va a `seeders/minimos/`; un catálogo
-  que producción necesita jamás va a `seeders/dev/`. El generador rechaza las dos cosas.
+- **No mezclar semillas.** Un dato de personas jamás va a `infra/seeders/minimos/`; un catálogo
+  que producción necesita jamás va a `infra/seeders/dev/`. El generador rechaza las dos cosas.
 - **No escribir código de iOS antes que el de Android.** El orden es Android, ficha de
   paridad, pase de iOS ([[ADR-036 Android primero]]). Y `Platform.OS` no entra en una vista.
 - **No editar `despliegue/k8s/generado/`.** Son derivados de `descriptor.yml` e
@@ -162,8 +162,8 @@ implementación:
 | Archivos | Adaptador **local** en disco, clave `local://…` | S3 / MinIO |
 | Pagos y facturación | Simulador de dev | Pasarelas y servicio de impuestos reales |
 | Móvil | **Android**, después pase de iOS | — |
-| Datos de arranque | `seeders/minimos/` (producción) + `seeders/dev/` (con guarda) | — |
-| Cuentas de desarrollo | Las dos de `seeders/dev/15-usuarios-dev.json` | — |
+| Datos de arranque | `infra/seeders/minimos/` (producción) + `infra/seeders/dev/` (con guarda) | — |
+| Cuentas de desarrollo | Las dos de `infra/seeders/dev/15-usuarios-dev.json` | — |
 | Disponibilidad | Nivel **N1/N2/N3** en `descriptor.yml`; **nunca 1 réplica** | Escalado por encima del tope del nivel |
 
 ## Ver también

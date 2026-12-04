@@ -1,5 +1,5 @@
 -- Los controles que rodean a la salida de dinero: cuenta bancaria verificada, desembolso que el banco rechazó, retiro retenido en ventana de enfriamiento, evaluación antifraude, bloqueo por orden de autoridad y una transferencia entre billeteras.
--- GENERADO desde seeders/dev/12-retiro-y-controles.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/12-retiro-y-controles.json — no editar a mano.
 
 -- Cuentas de destino verificadas por microdepósito (datos de demostración SINTÉTICOS; `verificacion_ref` es una referencia ficticia del verificador, R10-14: sin ella la base no acepta VERIFICADA). `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.
 DO $siembra$

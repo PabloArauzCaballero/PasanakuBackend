@@ -183,7 +183,7 @@ def bloque_2():
 
     # Las semillas tienen que cumplir la misma regla que el CHECK, en la fuente.
     import json
-    roles = RAIZ / "seeders" / "minimos" / "10-roles-y-permisos.json"
+    roles = RAIZ / "infra" / "seeders" / "minimos" / "10-roles-y-permisos.json"
     if roles.exists():
         d = json.loads(roles.read_text(encoding="utf-8"))
         permisos = [f for b in d["bloques"] if b.get("tabla") == "permiso" for f in b["filas"]]
@@ -200,7 +200,7 @@ def bloque_2():
 
     # Un operador de dev sin TOTP no puede entrar (R-SEG-10). Eso es correcto en
     # produccion y deja el entorno de desarrollo inservible si nadie lo previó.
-    dev = RAIZ / "seeders" / "dev"
+    dev = RAIZ / "infra" / "seeders" / "dev"
     if dev.exists() and roles.exists():
         globales = {r["codigo"] for b in json.loads(roles.read_text(encoding="utf-8"))["bloques"]
                     if b.get("tabla") == "rol" for r in b["filas"] if r["ambito"] == "GLOBAL"}
@@ -411,7 +411,7 @@ def bloque_5():
 def bloque_6():
     print("\n=== 6 · CATÁLOGO COHERENTE CON LA ESPECIFICACIÓN ===")
     import json
-    roles_json = RAIZ / "seeders" / "minimos" / "10-roles-y-permisos.json"
+    roles_json = RAIZ / "infra" / "seeders" / "minimos" / "10-roles-y-permisos.json"
     cu_dir = RAIZ / "docs" / "CasosDeUso"
     if not roles_json.exists() or not cu_dir.exists():
         return
@@ -441,7 +441,7 @@ def bloque_6():
 
     # ADR-035: los únicos canales con adaptador encendido por defecto.
     activos = {"CORREO", "PUSH_APP", "APP_AUTENTICADORA"}
-    tokens = RAIZ / "seeders" / "minimos" / "13-politicas-de-token.json"
+    tokens = RAIZ / "infra" / "seeders" / "minimos" / "13-politicas-de-token.json"
     if tokens.exists():
         dt = json.loads(tokens.read_text(encoding="utf-8"))
         sin_canal = [f["proposito"] for b in dt["bloques"] for f in b["filas"]

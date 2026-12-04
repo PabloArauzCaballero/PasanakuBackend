@@ -1,5 +1,5 @@
 -- Parámetros de emisión y validación de tokens, uno por propósito. Sin la fila, el propósito no puede emitir token: el vencimiento, el largo del código y el tope de intentos son dato, no constante en el código.
--- GENERADO desde seeders/minimos/13-politicas-de-token.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/13-politicas-de-token.json — no editar a mano.
 
 -- OTP de seis digitos para confirmar el correo durante el alta mediante Gmail API.
 INSERT INTO politica_token (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora, cooldown_reenvio_segundos, max_emisiones_por_dia, canales_permitidos, exige_dispositivo_conocido, invalida_anteriores, vigente_desde) VALUES
