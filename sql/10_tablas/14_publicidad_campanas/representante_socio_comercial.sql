@@ -13,7 +13,9 @@ CREATE TABLE IF NOT EXISTS publicidad.representante_socio_comercial (
   CONSTRAINT ck_representante_socio_comercial_estado CHECK (estado IN ('ACTIVO', 'REVOCADO'))
 );
 
-COMMENT ON TABLE publicidad.representante_socio_comercial IS 'Módulo 14 — Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro';
+COMMENT ON TABLE publicidad.representante_socio_comercial IS 'Módulo 14 — Publicidad y Campañas. el vínculo entre un usuario y el socio comercial al que representa, ACTIVO o REVOCADO, con quién lo registró.
+
+Para qué sirve: es el control a nivel de objeto (BOLA) de la confirmación de entrega: solo un representante activo del socio dueño de la compra la confirma; cualquier otra persona recibe 404.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.socio_comercial_id IS 'FK, IDX';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.usuario_id IS 'FK, IDX';

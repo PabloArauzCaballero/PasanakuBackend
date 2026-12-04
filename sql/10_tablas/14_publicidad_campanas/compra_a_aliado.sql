@@ -23,7 +23,9 @@ CREATE TABLE IF NOT EXISTS publicidad.compra_a_aliado (
   CONSTRAINT ck_compra_a_aliado_estado CHECK (estado IN ('ENTREGA_CONFIRMADA', 'LIBERADA', 'PAGADA', 'PAGO_FALLIDO', 'PENDIENTE_RETENCION', 'RECHAZADA', 'RETENIDA'))
 );
 
-COMMENT ON TABLE publicidad.compra_a_aliado IS 'Módulo 14 — Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro';
+COMMENT ON TABLE publicidad.compra_a_aliado IS 'Módulo 14 — Publicidad y Campañas. la compra de una oferta de la tienda por una persona, con su estado (PENDIENTE_RETENCION → RETENIDA → ENTREGA_CONFIRMADA → PAGADA, o LIBERADA / RECHAZADA / PAGO_FALLIDO), el precio fijado por el servidor y su moneda.
+
+Para qué sirve: orquesta la saga de CU-139 desde publicidad y atribuye cada pago al aliado que corresponde, cosa que el libro no hace (núcleo acredita una sola obligación con aliados por moneda). La plata no pasa por acá: cuenta_billetera_id, retencion_id y transaccion_pago_id son referencias lógicas a nucleo_financiero, sin clave foránea (regla 98.1.1).';
 COMMENT ON COLUMN publicidad.compra_a_aliado.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN publicidad.compra_a_aliado.publicacion_comercial_id IS 'FK, IDX';
 COMMENT ON COLUMN publicidad.compra_a_aliado.socio_comercial_id IS 'FK, IDX';

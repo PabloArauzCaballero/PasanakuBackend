@@ -12,7 +12,9 @@ CREATE TABLE IF NOT EXISTS publicidad.compra_a_aliado_operacion (
   CONSTRAINT ck_compra_a_aliado_operacion_tipo CHECK (tipo IN ('CANCELACION', 'ENTREGA'))
 );
 
-COMMENT ON TABLE publicidad.compra_a_aliado_operacion IS 'Módulo 14 — Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro';
+COMMENT ON TABLE publicidad.compra_a_aliado_operacion IS 'Módulo 14 — Publicidad y Campañas. una fila por cada confirmación de entrega o cancelación pedida con su Idempotency-Key.
+
+Para qué sirve: que repetir la misma operación con la misma clave devuelva lo mismo, y que la misma clave usada para otra compra se rechace (AP-CU139-08).';
 COMMENT ON COLUMN publicidad.compra_a_aliado_operacion.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN publicidad.compra_a_aliado_operacion.compra_a_aliado_id IS 'FK, IDX';
 COMMENT ON COLUMN publicidad.compra_a_aliado_operacion.tipo IS 'CK';
