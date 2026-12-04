@@ -1,77 +1,127 @@
-> **AVANCE: 15 / 19 — 78,9 %.**
+> **AVANCE: 30 / 30 — 100 %.** Las 30 microtareas del plan están en HECHO. **Nada está verificado en TEST real** (ver Pendiente): el plan no tiene una microtarea para eso porque la ejecuta la orquestadora después del merge.
 
-# Reporte — CORR-A: recarga con «Simular pago» (H1) y cuenta de cobro en el perfil (H2)
+# Reporte — CORR-A: recarga con «Simular pago» (H1) y cuenta de cobro en el perfil (H2), con las correcciones de REV-A (H4)
 
-- Fecha: 2026-12-04 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-a-recarga-cuenta` (desde `origin/dev` c18e6901f) · PR: #591 a `dev` (sin mergear)
-- Peldaño (regla 30): H1 datos de TEST `TESTED` contra PostgreSQL 16 real armado como TEST (rojo, control y verde; no aplicado en TEST). H1 app `TESTED`. H2 backend `TESTED` (web + guardia); persistencia Java `WRITTEN` (integración escrita, no corrida) con las mismas sentencias verificadas en SQL real con el rol del servicio. H2 app `TESTED`. Trabajo: `TESTED` con la persistencia Java de H2 en `WRITTEN`. Nada `VERIFIED` en TEST.
+- Fecha: 2026-12-04 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-a-recarga-cuenta` · PR: #591 a `dev`, sin mergear. Título: «CORR-A: Simular pago (causa R-UIF-04 demostrada en réplica de TEST) y cuenta de cobro en el perfil».
+- Revisión: REV-A dio FAIL (2 Altas, 4 Medias, 6 Bajas; `REVISION.md` en `origin/claude/rev-a-recarga-cuenta`). Se corrigió todo salvo R-A-12, que queda declarado como riesgo residual (H4).
+
+## Peldaño de evidencia (regla 30)
+
+| Área | Peldaño | Respaldo |
+|---|---|---|
+| H1 · datos de TEST | `TESTED` en una réplica de TEST (PostgreSQL 16 real armado como TEST: rojo, control y verde) | En TEST real se observó la condición: `fila_sintetica=0 bob_usd_total=0 convierte_hoy=no` (`evidencia/r-a-06-estado-en-test.txt`). El guion todavía no se aplicó allá. |
+| H1 · app | `TESTED` | Widget y unidad, cada uno con su rojo antes de corregir. |
+| H2 · backend | `TESTED` | Web 111, unidad 68, integración contra PostgreSQL real con Testcontainers: `CU18VerificacionDePruebaTest` 8/8. |
+| H2 · app | `TESTED` + prueba visual | Goldens en Linux, 3 anchos × 2 temas, mirados; `meetsGuideline` en 6 estados × 2 temas. |
+| **Trabajo** | **`TESTED`** | No llega a `VERIFIED`: falta el recorrido en TEST y en el teléfono. |
 
 ## Completado
+
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Rutas de recarga existen en TEST (401 sin token) | `bash sondear.sh …` | PASS · evidencia/h1-repro-publico.txt |
-| H1.S1.M2 | Rojo: volver a «Recargar» mostraba la orden anterior | `flutter test test/widget/pantalla_recargar_test.dart` contra origin/dev | FAIL esperado · evidencia/h1-rojo-widget.txt |
-| H1.S1.M3 | Rojo: sin tipo de cambio el COMMIT falla con R-UIF-04; control pasa | `psql -f evidencia/h1-repro-uif.sql` / `h1-control-uif.sql` | evidencia/h1-rojo-uif.txt |
-| H1.S2.M1 | Volver a «Recargar» empieza una nueva | `flutter test` recarga + idempotencia | PASS 17/17 · evidencia/h1-verde-widget.txt |
-| H1.S2.M2 | Semilla dev/20 + guion TEST idempotente | `tipo_cambio_test.sh` ×2 | PASS «cambios: 0» · evidencia/h1-semilla-tc.txt |
-| H1.S2.M3 | Con la semilla, COMMIT | `psql -f evidencia/h1-verde-uif.sql` | PASS · evidencia/h1-verde-uif.txt |
-| H2.S1.M1 | Descubrimiento | — | evidencia/h2-descubrimiento.md |
-| H2.S1.M2 | entregas 2.13.0 aditivo | `:servicios:entregas:compileJava` | PASS |
-| H2.S1.M5 | Matriz negativa 401/403/404/422 | `:servicios:entregas:webTest` | PASS 111/111 · evidencia/h2-entregas-tests.txt |
-| H2.S2.M1 | Adaptador real (5 casos) | `flutter test test/pasanaku/cobro_adaptador_test.dart` | PASS · evidencia/h2-movil-piramide.txt |
-| H2.S2.M2 | «Mi cuenta de cobro» (7 casos) | `flutter test test/pasanaku/mi_cuenta_de_cobro_test.dart` | PASS |
-| H2.S2.M3 | Fila del perfil + perfil + navegación | widget + `test/navegacion` | PASS · evidencia/h3-piramide.txt |
-| H2.S2.M4 | Cobrar mi turno no vuelve a pedir la cuenta | `flutter test test/pasanaku/cobrar_mi_turno_test.dart` | PASS |
-| H3.S1.M1 | Pirámide dirigida | ver archivo | PASS · evidencia/h3-piramide.txt |
-| H3.S1.M2 | PR a dev | `gh pr create` | #591 |
+| H1.S1.M1 | Las rutas existen en TEST (401 sin token) | `bash sondear.sh …` | PASS · `evidencia/h1-repro-publico.txt` |
+| H1.S1.M2 | Rojo: al volver a «Recargar» aparecía la orden anterior | `flutter test …pantalla_recargar_test.dart` contra origin/dev | FAIL esperado · `evidencia/h1-rojo-widget.txt` |
+| H1.S1.M3 | Rojo en la réplica: sin tipo de cambio, el COMMIT falla con R-UIF-04; el control pasa | `psql -f evidencia/h1-repro-uif.sql` / `h1-control-uif.sql` | `evidencia/h1-rojo-uif.txt` |
+| H1.S2.M1 | Volver a «Recargar» empieza una recarga nueva | `flutter test` de la recarga | PASS · `evidencia/h1-verde-widget.txt` |
+| H1.S2.M2 | Semilla dev/20 y guion de TEST idempotente | `tipo_cambio_test.sh` ×2 | PASS, «cambios: 0» · `evidencia/h1-semilla-tc.txt` |
+| H1.S2.M3 | Con la semilla, el COMMIT pasa (réplica) | `psql -f evidencia/h1-verde-uif.sql` | PASS · `evidencia/h1-verde-uif.txt` |
+| H1.S2.M4 | Doble toque: un solo pedido en la app y una sola acreditación en el servidor | widget + `CU10QrDinamicoTest` (Testcontainers) | PASS 6/6 · `evidencia/r-a-01-integracion.txt` |
+| H2.S1.M1 | Descubrimiento | — | `evidencia/h2-descubrimiento.md` |
+| H2.S1.M2 | entregas 2.13.0, aditivo | `compileJava` | PASS |
+| H2.S1.M3 | Lectura enmascarada con rastro | web + integración | PASS · `evidencia/r-a-01-integracion.txt` |
+| H2.S1.M4 | Verificador de prueba y guardia de producción | Guardia 6/6 + integración 8/8 | PASS · `evidencia/r-a-01-integracion.txt` |
+| H2.S1.M5 | Matriz negativa 401/403/404/422 | `webTest` | PASS 111/111 |
+| H2.S2.M1 | Adaptador real | `cobro_adaptador_test.dart` | PASS |
+| H2.S2.M2 | «Mi cuenta de cobro» | `mi_cuenta_de_cobro_test.dart` | PASS |
+| H2.S2.M3 | Fila del perfil | widget + navegación | PASS |
+| H2.S2.M4 | «Cobrar mi turno» no vuelve a pedir la cuenta | `cobrar_mi_turno_test.dart` | PASS |
+| H2.S2.M5 | Goldens en Linux | `docker run … pasanaku-flutter-linux:3.44.8 flutter test --update-goldens` (2.ª corrida sin update: verde) | PASS · `evidencia/r-a-02-04-goldens-linux.txt` |
+| H3.S1.M1 | Pirámide | ver los archivos | PASS · `evidencia/h3-piramide.txt` + `evidencia/r-a-piramide-movil.txt` (77 verdes, `dart analyze --fatal-infos` sin hallazgos) |
+| H3.S1.M2 | PR | `gh pr create` | #591 |
+| H4.M1 · R-A-01 | Integración corrida | `integrationTest` de entregas y nucleo | PASS 8 + 6 · `evidencia/r-a-01-integracion.txt` |
+| H4.M2 · R-A-02 | Goldens del perfil regenerados en Linux y mirados (cambian los de 600 dp claro y oscuro: aparece la sección «Tu cobro») | Docker sobre una copia del worktree | PASS |
+| H4.M3 · R-A-03 | La clave se cierra aunque se salga con el pedido en vuelo | `flutter test test/unidad/recarga_salir_en_vuelo_test.dart` | Rojo `UnmountedRefException` → verde · `evidencia/r-a-03-en-vuelo.txt` |
+| H4.M4 · R-A-04 | Goldens de «Mi cuenta de cobro» en 360/768/1280 × claro/oscuro, más «sin cuenta» en los dos temas, mirados; `meetsGuideline` (contraste, área táctil, etiqueta) en carga, vacío, pendiente, en espera, lista y error | Linux | PASS · `evidencia/mi-cuenta-visual/` |
+| H4.M5 · R-A-05 | Este reporte: lo no corrido ya no figura como PASS | — | — |
+| H4.M6 · R-A-06 | Estado real de TEST registrado; título del PR al peldaño real | — | `evidencia/r-a-06-estado-en-test.txt` |
+| H4.M7 · R-A-07 | Guardas con `/bin/bash` 3.2 y UTF-8: exit 5 con el motivo, para perfil `production` y para la base marcada `production` | ensayo con un contenedor alpine de perfil y la base desechable | PASS · `evidencia/r-a-07-08-guardas.txt` |
+| H4.M8 · R-A-08 | `ON CONFLICT` sobre la clave natural: con otra cotización de la misma fecha, «cambios: 0» y exit 0 | mismo ensayo | PASS |
+| H4.M9 · R-A-09 | EN_REVISION se muestra «En revisión» y sin «Validar» | widget | PASS |
+| H4.M10 · R-A-10 | Dos validaciones simultáneas del mismo titular: sin error, una sola principal (se bloquean las cuentas del titular) | `CU18VerificacionDePruebaTest.concurrencia` | PASS |
+| H4.M11 · R-A-11 | Barril Dart de entregas regenerado y versionado | — | commit 1743f5b47 |
 
 ## A medias
-### H1.S2.M4 — Doble toque, una sola acreditación
-- Qué anda: la app manda un solo pedido ante doble toque (widget verde).
-- Qué no anda/no se verificó: la mitad del servidor (`CU10QrDinamicoTest.simularElPagoAcreditaUnaSolaVez…`, existente) no corrió: Docker caído.
-- Qué falta: `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10QrDinamico*'` con Docker sano.
-- Dónde quedó: sin cambios de servidor; rama compila.
-### H2.S1.M3 — Lectura «mi cuenta» con rastro
-- Qué anda: HTTP solo enmascarado (web verde); SQL real con svc_entregas+RLS: 1 lectura registrada, 0 ajenas visibles (evidencia/h2-sql-entregas.txt).
-- Qué no: `CU18VerificacionDePruebaTest.lecturaEnmascaradaConRastro` no corrió.
-- Qué falta: `./gradlew :servicios:entregas:integrationTest --tests '*CU18VerificacionDePrueba*'`.
-- Dónde: ConsultarMiCuentaDeCobro.java, LecturaDelBeneficiarioRepositorio.
-### H2.S1.M4 — Verificador de prueba y guardia
-- Qué anda: GuardiaDeVerificacionDePruebaTest 6/6; SQL real: UPDATE con precondición (2.ª vez UPDATE 0), principal única, bitácora, CHECK y grants OK.
-- Qué no: CU18VerificacionDePruebaTest (6 casos) y ArranqueTest de entregas sin correr.
-- Qué falta: el integrationTest de arriba.
-- Dónde: VerificacionDeCuentaDePrueba, VerificadorDeCuentaLocal, GuardiaDeVerificacionDePrueba, application-local.yml de entregas.
-### H2.S2.M5 — Goldens
-- Qué anda: widget tests del perfil y la pantalla.
-- Qué no: goldens del perfil (h10_perfil_visual, h8_perfil_oscuro, h8_break_ui) desactualizados en CI; sin golden de la pantalla nueva.
-- Qué falta: `flock /tmp/pasanaku-docker.lock docker run --rm -v "$PWD":/repo -w /repo/apps/movil pasanaku-flutter-linux:3.44.8 flutter test --update-goldens test/goldens/h10_perfil_visual_test.dart test/goldens/h8_perfil_oscuro_test.dart test/goldens/h8_break_ui_test.dart`. No se pudo comprobar si la imagen existe.
-- Dónde: nada regenerado en la Mac.
+Ninguna.
 
 ## Pendiente
+
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Prueba contra TEST real | no hecha | Pablo: `ssh root@161.97.85.216 'bash -s -- --estado' < despliegue/ensayos/tipo_cambio_test.sh`, luego sin `--estado`; desplegar entregas y app; probar en el teléfono |
+| Recorrido en TEST real (H1 y H2) | **BLOCKED**: espera el merge y el despliegue | La orquestadora aplica `tipo_cambio_test.sh` en el VPS (el `--estado` ya dio `convierte_hoy=no`), despliega entregas (que trae `application-local.yml` nuevo) y Pablo prueba en el teléfono con un build que lleve `--dart-define=PAGOS_DE_PRUEBA=true`. |
 
 ## Evidencia
-(índice de evidencia/: h1-repro-publico, h1-repro-uif/control/rojo, h1-rojo-widget, h1-verde-widget, h1-semilla-tc, h1-verde-uif, h2-descubrimiento, h2-entregas-tests, h2-sql-entregas, h2-movil-piramide, h3-piramide)
+Índice de `evidencia/`:
+- H1: `h1-repro-publico`, `h1-rojo-uif`, `h1-control-uif`, `h1-verde-uif`, `h1-rojo-widget`, `h1-verde-widget`, `h1-semilla-tc`.
+- H2: `h2-descubrimiento`, `h2-entregas-tests`, `h2-sql-entregas`, `h2-movil-piramide`, `h3-piramide`.
+- REV-A: `r-a-01-integracion`, `r-a-02-04-goldens-linux`, `mi-cuenta-visual/*.png`, `r-a-03-en-vuelo`, `r-a-06-estado-en-test`, `r-a-07-08-guardas`, `r-a-piramide-movil`.
+
 ```text
-$ psql -f evidencia/h1-repro-uif.sql   → ERROR: R-UIF-04: no hay tipo de cambio BOB -> USD · exit=3
-$ psql -f evidencia/h1-verde-uif.sql   → filas_tipo_cambio_con_la_semilla=1 · COMMIT
-$ tipo_cambio_test.sh (2.ª corrida)    → [tc] cambios: 0 (idempotente)
+$ gradle integrationTest  → CU18VerificacionDePruebaTest 8/8 · CU10QrDinamicoTest 6/6 · BUILD SUCCESSFUL
+$ flutter test recarga_salir_en_vuelo (sin corrección) → UnmountedRefException; (con corrección) → All tests passed
+$ /bin/bash 3.2 tipo_cambio_test.sh, perfil production → «ERROR: nucleo-financiero corre con el perfil «production»…» exit=5
+$ TEST real --estado → fila_sintetica=0 bob_usd_total=0 convierte_hoy=no
 ```
-Dinero (91.6): no cambia cómo se acredita; asientos/cuadre en TEST no ejercitados; idempotencia del servidor sin correr; reversa y redondeo no aplican.
-Seguridad (90.6): simulada en producción → profile+propiedad+guardia+404 (GuardiaDeVerificacionDePruebaTest, sinDobleNoExiste) PASS; cuenta ajena → AP-CU18-01 + RLS (web 422, SQL UPDATE 0) PASS; sin token/permiso 401/403 PASS; número completo → solo enmascarado (soloEnmascarada, widget) PASS; cambio+desembolso → enfriamiento PT24H guardado PASS (Java sin correr). Residual: en TEST cualquiera se auto-valida (pedido); TC sintético → UIF de TEST no reportable.
+
+### Dinero (regla 91.6)
+
+| Punto | Estado | Respaldo |
+|---|---|---|
+| 1. Asientos | PASS en integración | `CU10QrDinamicoTest.simularElPagoAcreditaUnaSolaVezYElAsientoCuadra`: débitos = créditos. En TEST: BLOCKED (sin desplegar). |
+| 2. Idempotencia | PASS | Servidor: el mismo test, una transacción. App: un pedido ante doble toque, y la clave se cierra con el pedido en vuelo. |
+| 3. Cuadre | PASS en integración | Mismo test. En TEST: BLOCKED. |
+| 4. Reversa | No aplica | No hay operación nueva de dinero. |
+| 5. Redondeo | No aplica | El tipo de cambio sintético solo alimenta el umbral UIF. |
+
+### Seguridad (regla 90.6)
+
+| Riesgo | Estado | Respaldo |
+|---|---|---|
+| La validación simulada en producción | PASS | `GuardiaDeVerificacionDePruebaTest`; 404 sin el doble (web y unidad). |
+| Una cuenta ajena | PASS | 422 en web; en integración la cuenta sigue PENDIENTE. |
+| Sin token o sin permiso | PASS | 401 / 403. |
+| Número completo a la vista | PASS | Solo se muestra el enmascarado (web e integración). |
+| Cambio de cuenta + desembolso inmediato | PASS | En integración, `bloqueada_hasta` > ahora + 23 h y la nueva queda como principal. El desembolso a una cuenta en espera lo bloquea la base (`fn_des_cuenta_no_apta`); este trabajo no lo modificó. |
+
+**Riesgo residual (R-A-12):** un despliegue real con el perfil `local` expondría la autovalidación. Es el mismo patrón que `RecargasProveedorLocal`; la guardia solo cubre `production`.
 
 ## No cubierto
-Integración Java (Docker); goldens (Docker); TEST real; capturas 3 anchos × 2 temas de la pantalla nueva; defines de TestFlight (`PAGOS_DE_PRUEBA=true` obligatorio); ejemplos de Prism de las dos operaciones nuevas.
+- TEST real y el teléfono (BLOCKED, ver Pendiente).
+- `ArranqueTest` de entregas no se corrió.
+- Los ejemplos de Prism para las dos operaciones nuevas no existen.
+- En 1280 dp la pantalla ocupa todo el ancho: el ancho máximo de escritorio es del shell (CORR-D).
+- Los goldens se generaron sobre una copia del worktree: `docker run` sobre el árbol real reescribe `.dart_tool` con rutas de Linux.
 
 ## Desvíos del plan
-DoD de H1.S1.M3/H1.S2.M3 con psql contra PostgreSQL 16 local (puerto 55433, apagado) en vez de Gradle; evidencia SQL sustituta parcial en H2.S1; `cobrar_mi_turno_test` describe la build de producción; `seccion_de_cuenta.dart` partido (tope 200); fila del perfil debajo de seguridad; cambios mínimos en `pantalla_perfil.dart` (CORR-B) y `acceso_a_rutas.dart`.
+- Con Docker caído, la primera vuelta reprodujo H1 con `psql` (réplica). Cuando Docker volvió (la orquestadora liberó el disco), se corrió la integración Java.
+- Goldens generados sobre una copia del worktree, como indicó la orquestadora.
+- `cobrar_mi_turno_test` describe el build de producción.
+- `seccion_de_cuenta.dart` se partió para respetar el tope de 200 líneas.
+- Cambios mínimos en `pantalla_perfil.dart` (CORR-B) y en `acceso_a_rutas.dart`.
 
 ## Riesgos residuales
-CI en rojo por goldens del perfil; si TEST ya tuviera tipo de cambio, la causa 1 no aplica allá (el `--estado` lo dice); barriles `clientes/dart` versionados sin regenerar (como en dev).
+- R-A-12 (arriba).
+- Si se carga una cotización real con una fecha posterior a 2026-01-01, gana esa: es lo correcto.
+- Los barriles de `nucleo-financiero` y `organizador` siguen desfasados desde antes; no los tocó este PR.
 
 ## Decisiones y ambigüedades
-A-CA1 «subir QR» = Recargar→Simular pago (confirmar con Pablo). A-CA2 enfriamiento ya definido PT24H. A-CA3 la cuenta de cobro es la principal; tope 3 sin cambios (confirmar). A-CA4 en TEST verifica el doble, sin fila de operador; terminación 0000 → RECHAZADA sintética (confirmar). Tipo de cambio de TEST: valor sintético de dev/01, no BCB (confirmar). La validación simulada se apaga con `PAGOS_DE_PRUEBA`.
+Las cinco que hay que confirmar con Pablo:
+- A-CA1: «Subir QR» se refiere a Recargar → Simular pago.
+- A-CA2: el enfriamiento de 24 h ya estaba definido en el repo; no se inventó.
+- A-CA3: la cuenta de cobro es la principal; el tope de 3 cuentas no cambia.
+- A-CA4: en TEST la valida el doble y no queda fila de operador. La terminación `0000` → RECHAZADA es sintética.
+- El tipo de cambio de TEST es sintético (valor de dev/01, no del BCB).
 
 ## Procesos al cerrar
-PostgreSQL desechable 55433 detenido; nada en background; Docker sin tocar.
+- PostgreSQL desechable en :55433: detenido.
+- Contenedor alpine del ensayo: borrado.
+- Nada en background.
