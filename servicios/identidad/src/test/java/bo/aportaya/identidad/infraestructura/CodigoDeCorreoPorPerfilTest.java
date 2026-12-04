@@ -6,12 +6,16 @@ import java.util.HashSet;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 
 /**
  * Decision P2 de Pablo (2026-12-04): codigo de correo fijo SOLO en TEST. TEST corre con el perfil {@code local}
  * (despliegue/TEST.md). Sin base ni red: solo que bean de codigo existe en cada perfil.
  */
+@ExtendWith(OutputCaptureExtension.class)
 class CodigoDeCorreoPorPerfilTest {
 
     private static final String FIJO = ConfiguracionDeCodigoDeCorreo.PROPIEDAD + "=246810";
@@ -35,7 +39,7 @@ class CodigoDeCorreoPorPerfilTest {
     @Test
     @DisplayName("invalido: con production o staging el codigo es aleatorio y la propiedad no tiene efecto")
     void aleatorioEnProduccion() {
-        for (String perfil : new String[] {"production", "staging"}) {
+        for (String perfil : new String[] {"production", "prod", "staging"}) {
             runner.withPropertyValues("spring.profiles.active=" + perfil, FIJO).run(ctx -> {
                 GeneradorDeCodigoDeCorreo codigos = ctx.getBean(GeneradorDeCodigoDeCorreo.class);
                 assertThat(codigos).isInstanceOf(CodigoDeCorreoAleatorio.class);
@@ -72,5 +76,36 @@ class CodigoDeCorreoPorPerfilTest {
                     assertThat(ctx).hasFailed();
                     assertThat(ctx.getStartupFailure()).rootCause().hasMessageNotContaining("12ab");
                 });
+    }
+
+    @Test
+    @DisplayName("invalido: con un perfil productivo combinado con local o test el codigo fijo no se activa")
+    void perfilesCombinados() {
+        for (String perfiles : new String[] {
+            "production,local", "local,production", "prod,local", "staging,local", "test,staging", "local,test,prod"
+        }) {
+            runner.withPropertyValues("spring.profiles.active=" + perfiles, FIJO)
+                    .run(ctx -> assertThat(ctx.getBean(GeneradorDeCodigoDeCorreo.class))
+                            .as(perfiles)
+                            .isInstanceOf(CodigoDeCorreoAleatorio.class));
+        }
+    }
+
+    @Test
+    @DisplayName("limite: con el codigo fijo activo queda un WARN al arrancar sin el valor, y no se manda correo")
+    void avisoSinValor(CapturedOutput salida) {
+        runner.withPropertyValues("spring.profiles.active=local", FIJO).run(ctx -> {
+            assertThat(ctx.getBean(GeneradorDeCodigoDeCorreo.class).seEnviaPorCorreo())
+                    .isFalse();
+        });
+        assertThat(salida.getOut() + salida.getErr())
+                .contains("Codigo de correo FIJO activo")
+                .doesNotContain("246810");
+        runner.withPropertyValues("spring.profiles.active=production,local", FIJO)
+                .run(ctx -> {
+                    assertThat(ctx.getBean(GeneradorDeCodigoDeCorreo.class).seEnviaPorCorreo())
+                            .isTrue();
+                });
+        assertThat(salida.getOut() + salida.getErr()).contains("se IGNORA").doesNotContain("246810");
     }
 }

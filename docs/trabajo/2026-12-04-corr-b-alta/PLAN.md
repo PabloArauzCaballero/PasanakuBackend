@@ -62,6 +62,23 @@
 |---|---|---|---|---|
 | H8.S1.M1 | Generador de código por perfil + variable `CODIGO_CORREO_FIJO` + TEST.md | production aleatorio; local con variable = fijo; valor inválido no arranca | `./gradlew :servicios:identidad:test --tests '*CodigoDeCorreoPorPerfilTest'` → 4/4 PASS (`evidencia/h8-identidad-codigo-fijo.txt`); testBarrido + spotlessCheck PASS | HECHO |
 
+## H9 — Correcciones de REV-B (FAIL del #590, `REVISION.md` en `origin/claude/rev-b-alta`)
+**CA:** Los hallazgos R-B-01 a R-B-07 quedan corregidos o declarados con evidencia; el PR vuelve a verde.
+**DoD:** tests dirigidos y goldens de Linux en verde; `gh pr checks 590`.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H9.S1.M1 | R-B-04: sacar el JWT literal de `h4-causa.md` (gitleaks) | sin `Bearer ey…` en la rama | `grep -rn "Bearer ey" docs/trabajo/2026-12-04-corr-b-alta` → nada | TODO |
+| H9.S1.M2 | R-B-03: el código fijo no se activa con ningún perfil productivo combinado; WARN sin valor | `production,local` → aleatorio | `CodigoDeCorreoPorPerfilTest` (perfiles combinados + WARN) | TODO |
+| H9.S1.M3 | R-B-07: con código fijo no se manda el correo | `seEnviaPorCorreo()` falso en el fijo | mismo test | TODO |
+| H9.S1.M4 | R-B-01: con sesión ACTIVA, un refresco que no llega al servidor (red caída, app suspendida, sin plazo) cerraba la sesión con «Tu sesión se cerró» | rojo antes; después la sesión sigue y el error es de red | `flutter test test/identidad/refresco_sin_respuesta_test.dart` | TODO |
+| H9.S1.M5 | R-B-01: ciclo real de tokens contra TEST | refresco válido rota; inválido 401 | `curl` sin tokens en la evidencia | TODO |
+| H9.S1.M6 | R-B-05: cada ojo con su nombre accesible | dos nombres distintos | `repetir_contrasena_test.dart` | TODO |
+| H9.S1.M7 | R-B-06: visor según la orientación aplicada | apaisado → caja apaisada | `visor_sin_aumento_test.dart` | TODO |
+| H9.S1.M8 | R-B-02: goldens regenerados en Linux y mirados | 0 fallas sin `--update-goldens` | `docker run … pasanaku-flutter-linux:3.44.8 flutter test <goldens>` | TODO |
+| H9.S1.M9 | REPORTE actualizado y `gh pr checks 590` | checks revisados | `gh pr checks 590` | TODO |
+
 ## H7 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
