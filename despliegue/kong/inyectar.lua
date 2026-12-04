@@ -6,7 +6,7 @@
 --
 -- Salida: 0 = con al menos una clave · 3 = sin claves (Kong arranca igual y TODA route
 -- protegida responde 401: fail closed) · 2 = configuracion invalida (no se arranca) ·
--- 4 = la config alcanza la pasarela simulada fuera de `local`/`test` (no se arranca: guardia de abajo).
+-- 4 = la config alcanza una ruta solo-TEST (rutas-solo-test.yml) fuera de `local`/`test` (no se arranca: guardia de abajo).
 -- Con `recargar`, si hay claves, entrega el resultado al Admin API LOCAL (POST /config
 -- solo si cambio la huella de las claves (y con check_hash=1).
 --
@@ -36,17 +36,42 @@ local cfg = lyaml.load(archivo:read("*a"))
 archivo:close()
 if type(cfg) ~= "table" then morir("configuracion vacia o ilegible: ", base) end
 
--- Guardia de la pasarela simulada (H3.S2.M6, ronda 8) ------------------------------------
+-- Guardia de las rutas solo-TEST (H3.S2.M6, ronda 8; H3.S2.M7) ------------------------------
 -- No depende de COMO se construyo la imagen (Makefile, compose, bake, `-f -`, una variable...):
 -- mira la config que este Kong va a servir. Fuera de `local` y `test`, si alguna route que
--- reenvia a un service alcanza /qr/simulador, el contenedor NO arranca (exit 4). La falta de
--- APORTAYA_ENTORNO (o vacia) cuenta como PRODUCCION: un despliegue que la olvida falla cerrado.
+-- reenvia a un service alcanza una ruta solo-TEST (/qr/simulador, la verificacion de cuenta de
+-- prueba de entregas...), el contenedor NO arranca (exit 4). La falta de APORTAYA_ENTORNO (o
+-- vacia) cuenta como PRODUCCION: un despliegue que la olvida falla cerrado.
+-- La lista de rutas vive en UN lugar, rutas-solo-test.yml (al lado de este archivo en la imagen);
+-- de ahi la lee tambien scripts/generar_gateway.py. Sin la lista no se arranca en ningun entorno.
 local entorno = os.getenv("APORTAYA_ENTORNO")
 if entorno == nil or entorno == "" then entorno = "produccion" end
-local ENTORNOS_CON_SIMULADOR = { ["local"] = true, test = true }
+local ENTORNOS_CON_RUTAS_DE_TEST = { ["local"] = true, test = true }
 
--- Route que solo corta: request-termination activo, sin `trigger`, con estado >= 400, y nada
--- mas que paths regex (sin methods/hosts/headers/snis, que le ganarian en prioridad a otra).
+local LISTA = (arg[0]:match("^(.*)/[^/]*$") or ".") .. "/rutas-solo-test.yml"
+local RUTAS_SOLO_TEST = {}
+do
+  local f = io.open(LISTA, "r") or morir("no existe la lista de rutas solo-TEST ", LISTA)
+  local lista = lyaml.load(f:read("*a"))
+  f:close()
+  if type(lista) ~= "table" or type(lista.rutas) ~= "table" or #lista.rutas == 0 then
+    morir("lista de rutas solo-TEST vacia o ilegible: ", LISTA)
+  end
+  for _, r in ipairs(lista.rutas) do
+    if type(r) ~= "table" or type(r.nombre) ~= "string" or type(r.marca) ~= "string" or r.marca == ""
+        or type(r.sondas) ~= "table" or #r.sondas == 0 then
+      morir("ruta solo-TEST sin nombre, marca o sondas en ", LISTA)
+    end
+    for _, sonda in ipairs(r.sondas) do
+      if type(sonda) ~= "string" then morir("sonda que no es texto en ", LISTA, " (", r.nombre, ")") end
+    end
+    RUTAS_SOLO_TEST[#RUTAS_SOLO_TEST + 1] = r
+  end
+end
+
+-- Route que solo corta: del borde (sin service), con request-termination activo PARA TODOS, sin
+-- `trigger`, con estado >= 400, y nada mas que paths regex (sin methods/hosts/headers/snis, que le
+-- ganarian en prioridad a otra).
 local ATRIBUTOS = { "methods", "hosts", "headers", "snis", "sources", "destinations" }
 local function presente(v)
   if v == nil or v == lyaml.null then return false end
@@ -59,37 +84,49 @@ local function con_atributos(r)
   return false
 end
 
-local function terminadora(r)
-  if type(r) ~= "table" or con_atributos(r) then return false end
-  if presente(r.protocols) then
-    if type(r.protocols) ~= "table" then return false end
-    local p = {}
-    for _, x in ipairs(r.protocols) do p[x] = true end
-    if not (p.http and p.https) then return false end
+-- Con http Y https: si no, para alguno de los dos no corre (X16). Ausente = el default de Kong.
+local function http_y_https(protocolos)
+  if not presente(protocolos) then return true end
+  if type(protocolos) ~= "table" then return false end
+  local p = {}
+  for _, x in ipairs(protocolos) do p[x] = true end
+  return p.http == true and p.https == true
+end
+
+-- H3.S2.M7 (X15): campos de un plugin que NO le dan alcance (schema `plugins` de Kong 3.9.1:
+-- kong/db/schema/entities/plugins.lua). Cualquier otro con valor -- `consumer`, `consumer_group`,
+-- `route`, `service`, `ordering` o uno desconocido -- lo acota: ese request-termination no corta
+-- para todos, y la route que lo lleva NO es terminadora.
+local CAMPOS_SIN_ALCANCE = {
+  name = true, config = true, enabled = true, protocols = true, instance_name = true, tags = true,
+  id = true, created_at = true, updated_at = true,
+}
+local function corta_para_todos(pl)
+  if type(pl) ~= "table" or pl.name ~= "request-termination" or pl.enabled == false then return false end
+  for k, v in pairs(pl) do
+    if not CAMPOS_SIN_ALCANCE[k] and presente(v) then return false end
   end
+  if not http_y_https(pl.protocols) then return false end
+  local c = type(pl.config) == "table" and pl.config or {}
+  return not presente(c.trigger) and c.echo ~= true
+    and (c.status_code == nil or (tonumber(c.status_code) or 0) >= 400)
+end
+
+-- `de_borde`: la route esta en la lista `routes` de primer nivel. Una route que cuelga de un
+-- service (o que nombra uno) no es terminadora aunque corte: en produccion las rutas solo-TEST
+-- se cortan SOLO en el borde (H3.S2.M7, recomendacion de REV-B8).
+local function terminadora(r, de_borde)
+  if not de_borde or type(r) ~= "table" or con_atributos(r) or presente(r.service) then return false end
+  if not http_y_https(r.protocols) then return false end
   if type(r.paths) ~= "table" or #r.paths == 0 then return false end
   for _, camino in ipairs(r.paths) do
     if type(camino) ~= "string" or camino:sub(1, 1) ~= "~" then return false end
   end
   for _, pl in ipairs(r.plugins or {}) do
-    local c = type(pl) == "table" and type(pl.config) == "table" and pl.config or {}
-    if type(pl) == "table" and pl.name == "request-termination" and pl.enabled ~= false
-        and not presente(c.trigger) and c.echo ~= true
-        and (c.status_code == nil or (tonumber(c.status_code) or 0) >= 400) then
-      return true
-    end
+    if corta_para_todos(pl) then return true end
   end
   return false
 end
-
--- Sondas: caminos ya normalizados como los ve el router de Kong.
-local SONDAS = {
-  "/api/v1/qr/simulador", "/api/v1/qr/simulador/",
-  "/api/v1/qr/simulador/pagos/U", "/api/v1/qr/simulador/pagos/U/aviso",
-  "/api/v1/qr/simulador/avisos-de-pago",
-  "/api/v1/qr/simulador/grupos/G/pagos", "/api/v1/qr/simulador/grupos/G/avisos-de-pago",
-  "/api/v1/QR/Simulador/pagos/U", "/api/v1/qr//simulador/pagos/U", "/api/v1/qr%2Fsimulador/pagos/U",
-}
 
 local function calza(camino, sonda)
   if type(camino) ~= "string" then return true end -- forma desconocida: se asume que calza
@@ -105,68 +142,79 @@ local function rutas_de(r)
   return r.paths
 end
 
-local function alcanza_simulador(c)
-  -- (a) Texto: fuera de las routes terminadoras, ninguna cadena (clave o valor) nombra el simulador.
-  --     Cubre un service con `path: /qr/simulador`, un request-transformer que reescribe ahi, etc.
+local function alcanza_ruta_de_test(c)
+  local del_borde = {}
+  for _, r in ipairs(type(c.routes) == "table" and c.routes or {}) do
+    if terminadora(r, true) then del_borde[r] = true end
+  end
+
+  -- (a) Texto: fuera de las routes del borde que cortan, ninguna cadena (clave o valor) lleva la
+  --     marca de una ruta solo-TEST. Cubre un service con `path: /qr/simulador`, un
+  --     request-transformer que reescribe ahi, etc.
   local function recorrer(t, donde, visto)
     if visto[t] then return nil end
     visto[t] = true
-    if terminadora(t) then return nil end
+    if del_borde[t] then return nil end
     for k, v in pairs(t) do
       for _, x in ipairs({ k, v }) do
-        if type(x) == "string" and x:lower():find("simul", 1, true) then
-          return donde
+        if type(x) == "string" then
+          local minusculas = x:lower()
+          for _, ruta in ipairs(RUTAS_SOLO_TEST) do
+            if minusculas:find(ruta.marca, 1, true) then return donde, ruta.nombre end
+          end
         end
       end
       if type(v) == "table" then
-        local hallado = recorrer(v, (type(v.name) == "string" and v.name) or donde, visto)
-        if hallado then return hallado end
+        local hallado, cual = recorrer(v, (type(v.name) == "string" and v.name) or donde, visto)
+        if hallado then return hallado, cual end
       end
     end
     return nil
   end
-  local hallado = recorrer(c, "config", {})
-  if hallado then return hallado, "nombra el simulador" end
+  local hallado, cual = recorrer(c, "config", {})
+  if hallado then return hallado, "nombra la ruta solo-TEST '" .. cual .. "'" end
 
   -- (b) Router: toda route no terminadora que calce una sonda tiene que quedar tapada por una
   --     terminadora que tambien la calce, con regex_priority ESTRICTAMENTE mayor, y ser ella
   --     misma solo-regex y sin mas atributos (si no, Kong podria preferirla). Si no, alcanza.
   local terminadoras, otras = {}, {}
-  local function clasificar(r)
-    if terminadora(r) then terminadoras[#terminadoras + 1] = r else otras[#otras + 1] = r end
-  end
   for _, s in ipairs(c.services or {}) do
     for _, r in ipairs(s.routes or {}) do
-      if type(r) == "table" then clasificar(r) end
+      if type(r) == "table" then otras[#otras + 1] = r end
     end
   end
   for _, r in ipairs(c.routes or {}) do
-    if type(r) == "table" then clasificar(r) end
-  end
-  for _, sonda in ipairs(SONDAS) do
-    local tapa = nil
-    for _, t in ipairs(terminadoras) do
-      for _, camino in ipairs(t.paths) do
-        if calza(camino, sonda) then
-          local p = tonumber(t.regex_priority) or 0
-          if tapa == nil or p > tapa then tapa = p end
-        end
-      end
+    if type(r) == "table" then
+      if del_borde[r] then terminadoras[#terminadoras + 1] = r else otras[#otras + 1] = r end
     end
-    for _, r in ipairs(otras) do
-      local caminos = rutas_de(r)
-      local calzo = caminos == nil
-      for _, camino in ipairs(caminos or {}) do
-        if calza(camino, sonda) then calzo = true end
-      end
-      if calzo then
-        local solo_regex = caminos ~= nil
-        for _, camino in ipairs(caminos or {}) do
-          if type(camino) ~= "string" or camino:sub(1, 1) ~= "~" then solo_regex = false end
+  end
+  for _, ruta in ipairs(RUTAS_SOLO_TEST) do
+    for _, sonda in ipairs(ruta.sondas) do
+      local tapa = nil
+      for _, t in ipairs(terminadoras) do
+        for _, camino in ipairs(t.paths) do
+          if calza(camino, sonda) then
+            local p = tonumber(t.regex_priority) or 0
+            if tapa == nil or p > tapa then tapa = p end
+          end
         end
-        if con_atributos(r) then solo_regex = false end
-        if not (solo_regex and tapa ~= nil and tapa > (tonumber(r.regex_priority) or 0)) then
-          return tostring(r.name or "sin nombre"), "calza " .. sonda .. " sin una terminadora que la tape"
+      end
+      for _, r in ipairs(otras) do
+        local caminos = rutas_de(r)
+        local calzo = caminos == nil
+        for _, camino in ipairs(caminos or {}) do
+          if calza(camino, sonda) then calzo = true end
+        end
+        if calzo then
+          local solo_regex = caminos ~= nil
+          for _, camino in ipairs(caminos or {}) do
+            if type(camino) ~= "string" or camino:sub(1, 1) ~= "~" then solo_regex = false end
+          end
+          if con_atributos(r) then solo_regex = false end
+          if not (solo_regex and tapa ~= nil and tapa > (tonumber(r.regex_priority) or 0)) then
+            return tostring(r.name or "sin nombre"), "calza " .. sonda .. " (ruta solo-TEST '" .. ruta.nombre
+              .. "') sin una terminadora que la tape"
+          end
         end
       end
     end
@@ -174,12 +222,12 @@ local function alcanza_simulador(c)
   return nil
 end
 
-if not ENTORNOS_CON_SIMULADOR[entorno] then
-  local ruta, motivo = alcanza_simulador(cfg)
+if not ENTORNOS_CON_RUTAS_DE_TEST[entorno] then
+  local ruta, motivo = alcanza_ruta_de_test(cfg)
   if ruta then
-    aviso("NO SE ARRANCA: el entorno '", entorno, "' no admite la pasarela simulada y la config (",
-      base, ") la alcanza: route/service '", ruta, "' ", motivo,
-      ". Solo APORTAYA_ENTORNO=local o test la admiten (sin la variable cuenta como produccion);",
+    aviso("NO SE ARRANCA: el entorno '", entorno, "' no admite rutas solo-TEST y la config (",
+      base, ") alcanza una: route/service '", ruta, "' ", motivo,
+      ". Solo APORTAYA_ENTORNO=local o test las admiten (sin la variable cuenta como produccion);",
       " en produccion va la imagen de despliegue/kong/construir_produccion.sh (kong.desplegado.yml).")
     os.exit(4)
   end

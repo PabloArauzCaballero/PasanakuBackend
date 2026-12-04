@@ -605,7 +605,8 @@ class GenerarGatewayTest(unittest.TestCase):
         # vacio, que reemplaza al global para esa route.
         cortan = [r for r in self.desplegado["routes"] if _plugins(r).get("request-termination", {}).get("status_code") == 404]
         self.assertEqual({r["name"] for r in cortan},
-                         {"gateway--simulador-fuera-de-produccion", "gateway--separadores-codificados-fuera-de-produccion"})
+                         {"gateway--simulador-fuera-de-produccion", "gateway--separadores-codificados-fuera-de-produccion",
+                          "gateway--verificacion-de-prueba-fuera-de-produccion"})
         for r in cortan:
             self.assertIn("request-transformer", _plugins(r), r["name"])
             self.assertEqual(_plugins(r)["request-transformer"], {}, r["name"])
@@ -650,7 +651,7 @@ class GenerarGatewayTest(unittest.TestCase):
                 if destino.rstrip("/") == "/opt/aportaya/kong.yml":
                     escritores.append((instruccion, fuentes))
                 elif destino.rstrip("/").rstrip(".").rstrip("/") in ("/opt/aportaya", "/opt", ""):
-                    self.assertTrue(set(fuentes) <= {"inyectar.lua", "arrancar.sh"}, (instruccion, args))
+                    self.assertTrue(set(fuentes) <= {"inyectar.lua", "arrancar.sh", "rutas-solo-test.yml"}, (instruccion, args))
                 else:
                     self.assertFalse(destino.startswith("/opt/aportaya"), (instruccion, args))
         self.assertEqual(escritores, [("COPY", ["${CONFIG}"])], "un solo COPY ${CONFIG} a /opt/aportaya/kong.yml")
@@ -691,6 +692,46 @@ class GenerarGatewayTest(unittest.TestCase):
                 self.assertIn("--simulador--", r["name"], url)
                 self.assertIn("jwt", _plugins(r), url)
             self.assertTrue(any("--simulador--" in n for n in nombres))
+
+    # --- H3.S2.M7: toda ruta solo-TEST (no solo el simulador) queda fuera del borde de produccion ---------------
+    def test_produccion_corta_cada_ruta_solo_test_y_test_la_reenvia(self):
+        self.assertGreaterEqual({r["nombre"] for r in gg.RUTAS_SOLO_TEST}, {"simulador", "verificacion-de-prueba"})
+        uuid = "00000000-0000-4000-8000-000000000000"
+        for ruta in gg.RUTAS_SOLO_TEST:
+            camino = _camino_ejemplo(ruta["camino"])
+            ultimo = camino.rsplit("/", 1)
+            variantes = [camino, camino + "/", camino + "/x", camino.upper(), camino.replace("/", "//", 1),
+                         camino + ".json", camino + ";x=1", camino.replace("/", "%2F"),
+                         # `%2576` = `v` doblemente codificada en el ultimo segmento (Kong no decodifica `%25`).
+                         ultimo[0] + "/%25" + format(ord(ultimo[1][0]), "x") + ultimo[1][1:]]
+            for v in variantes:
+                servicio, r = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + v)
+                self.assertIsNone(servicio, (v, r["name"]))
+                self.assertEqual(_plugins(r)["request-termination"]["status_code"], 404, v)
+            # Ninguna route que reenvia la nombra en produccion (el chequeo de texto de la guardia).
+            for s in self.desplegado["services"]:
+                for r in s["routes"]:
+                    self.assertNotIn(ruta["marca"], gg.yaml.safe_dump(r).lower(), (ruta["nombre"], r["name"]))
+            # En local y test la ruta llega a su servicio, con jwt.
+            for config in (self.local, self.test):
+                servicio, r = self._ganadora(config, gg.PREFIJO_PUBLICO + camino)
+                self.assertEqual(servicio, ruta["servicio"], (ruta["nombre"], r["name"]))
+                self.assertIn("jwt", _plugins(r), r["name"])
+        # Lo vecino de entregas sigue llegando: el bloqueo no se come /cuentas-bancarias.
+        for camino in ("/cuentas-bancarias", "/cuentas-bancarias/mia", f"/cuentas-bancarias/{uuid}",
+                       f"/cuentas-bancarias/{uuid}/verificacion-de-pruebas", f"/cuentas-bancarias/{uuid}/verificacion"):
+            servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
+            self.assertEqual(servicio, "entregas", camino)
+
+    def test_una_ruta_solo_test_que_el_contrato_no_declara_no_se_genera(self):
+        original = gg.RUTAS_SOLO_TEST
+        try:
+            gg.RUTAS_SOLO_TEST = original + [{"nombre": "x", "servicio": "entregas", "camino": "/no-existe-de-prueba",
+                                              "marca": "no-existe", "sondas": []}]
+            with self.assertRaises(SystemExit):
+                gg.configuracion("produccion")
+        finally:
+            gg.RUTAS_SOLO_TEST = original
 
     def test_el_simulador_sale_del_contrato_de_aportes(self):
         caminos = gg.caminos_del_simulador()
