@@ -122,6 +122,27 @@
 | H1.S3.M4 | Force-push de todas las ramas y tags a los dos remotos | Los remotos coinciden con el local reescrito | `git ls-remote` de ambos = refs locales | TODO |
 | H1.S3.M5 | Guía de re-clonado para las 5 máquinas y pedido a GitHub Support por `refs/pull` (AMB-4) | Guía escrita y ticket abierto | archivo de guía + número de ticket | TODO |
 
+
+## Decisiones de Pablo sobre las ambigüedades de E y F (2026-12-04, por selección explícita)
+
+| ID | Decisión |
+|---|---|
+| AMB-E1 | `infra/` con subcarpetas (`infra/bd/`, `infra/seeders/`, `infra/carga/`…). Hay que reescribir las líneas que suben niveles. |
+| AMB-E2 | El proyecto Gradle conserva el nombre `:bd`; solo cambia `projectDir`. |
+| AMB-E3 | **`sql/` se queda en la raíz** (ADR-025/032 vigentes). Sale del movimiento de H2.S2.M2. |
+| AMB-E4 | `evidencia/` de la raíz → `docs/evidencia/`. |
+| AMB-E5 | `carga/` → `infra/carga/`. |
+| AMB-E6 | **`despliegue/` se queda por ahora**. Pasa a `infra/` en un paso posterior, coordinado con el servidor, cuando haya acceso al VPS (igual que H3.S4.M4). |
+| AMB-F1 | La foto de perfil (`perfil/`) se queda en identidad; a kyc pasan solo las del expediente (`identidad/<usuarioId>/`). |
+| AMB-F2 | kyc valida que el documento no se repita, con un índice `UNIQUE` en su base. |
+| AMB-F3 | `VerificarTitularidad` pasa a kyc; entregas la llama vía Kong. |
+| AMB-F4 | identidad emite el token del alta y kyc lo valida con el JWKS de identidad. |
+| AMB-F5 | `borrador_onboarding` pasa a kyc, después del merge de #590. |
+| AMB-F6 | Solo pasan las 3 tablas (`documento_identidad`, `verificacion_kyc`, `borrador_onboarding`). |
+| AMB-F7 | `nivel_kyc` es de kyc, que publica `kyc.verificacion_resuelta`; identidad guarda una proyección. |
+| AMB-F8 | Bitácora de lecturas del expediente en kyc, salvo que exista otra equivalente (se verifica antes de crearla); se prueba en H4.S3.M5. |
+| B → test | Se promueve después de que Pablo termine la prueba de TestFlight 4. |
+
 ## H2 — Raíz ordenada, código quieto (lote E, después de #562 y de los lotes A, B y D)
 **CA:** Dado un clon, cuando se lista la raíz, entonces solo quedan entradas de código, configuración de build y un `docs/` y un `infra/` agrupadores; todo comando de CI, Gradle y Coolify sigue funcionando.
 **DoD:** `ls` de la raíz contra el mapa; `./gradlew projects` exit 0; `docker compose ... config -q` exit 0 en cada compose; CI verde en el PR; grep de rutas viejas = 0.
