@@ -12,6 +12,7 @@
 | R-B-05 (Baja) | `CampoContrasena.queMuestraElOjo`: los ojos se anuncian como «Mostrar contraseña» y «Mostrar la contraseña repetida». | `repetir_contrasena_test`, `paso_contrasena_test` |
 | R-B-06 (Baja) | El visor calcula la proporción según la orientación aplicada (`VisorDelSensor`, `proporcionSegun`). | `visor_sin_aumento_test` (apaisado 16:9) |
 | R-B-07 (Baja) | Con código fijo **no se manda el correo** (`seEnviaPorCorreo()` falso). La solicitud pasa igual a `ENVIADO`, que es el estado que exige la confirmación. | `CodigoDeCorreoPorPerfilTest` |
+| CI del #590 (`8e7ffdadd`) | Todo en verde: Frontend, App — goldens (Linux), Dependencias, secretos e imagen (gitleaks, con la huella del JWT sintético en `.gitleaksignore` y su justificación), Formato, Los cinco corredores y Trivy. Cuando se escribió esto, «navegación en simulador iOS» y «Release iOS» (macOS) seguían corriendo. | `gh pr checks 590` |
 | Regresión (Mac) | `test/identidad`, `test/widget`, `test/unidad`, `test/navegacion` y `test/pasanaku`: +1131 −15. Las 15 son las mismas comparaciones golden de Linux corridas en la Mac; en Linux pasan. | `h9-regresion.txt` |
 
 **Riesgos y huecos de la ronda 2:**
