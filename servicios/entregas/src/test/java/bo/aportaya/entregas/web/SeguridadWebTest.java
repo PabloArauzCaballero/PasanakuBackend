@@ -52,6 +52,13 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     @MockitoBean
     private TitularDeLaBilletera titularDeLaBilletera;
 
+    /** CORR-A H2: el controlador los inyecta; aca no se ejercitan (ver {@code CuentaDeCobroWebTest}). */
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro consultarMiCuentaDeCobro;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba verificacionDeCuentaDePrueba;
+
     @MockitoBean
     private MedidaDeCuenta medidaDeCuenta;
 
