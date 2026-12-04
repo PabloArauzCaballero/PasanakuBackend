@@ -59,7 +59,7 @@ class UsuariosTitularidadLimiteWebTest {
     @DisplayName(
             "rechaza: pasado el tope por minuto el actor de servicio recibe 429 con Retry-After, sin tocar el expediente, y OTRO actor sigue pudiendo")
     void topeDeVerificacionesPorActor() throws Exception {
-        when(titularidad.coincide(any(), any(), any(), any())).thenReturn(false);
+        when(titularidad.coincide(any(), any(), any(), any(), any())).thenReturn(false);
         // Actores propios de esta prueba: el reloj de las pruebas esta parado y el cupo de un actor compartido no se
         // renueva.
         var abusador = Sesiones.de(UUID.randomUUID(), "SERVICIO_ENTREGAS");
@@ -77,7 +77,7 @@ class UsuariosTitularidadLimiteWebTest {
 
         // El corte no repite lo consultado y el caso de uso no se entera de la cuarta.
         assertThat(corte.getResponse().getContentAsString()).doesNotContain(DOCUMENTO);
-        verify(titularidad, times(3)).coincide(any(), any(), any(), any());
+        verify(titularidad, times(3)).coincide(any(), any(), any(), any(), any());
 
         // Otra persona (o el backoffice), con su propio cupo, no queda bloqueada por lo que hizo la primera.
         verificar(Sesiones.de(UUID.randomUUID(), "SERVICIO_ENTREGAS")).andExpect(status().isOk());

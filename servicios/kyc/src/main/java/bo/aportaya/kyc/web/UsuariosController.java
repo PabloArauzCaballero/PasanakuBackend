@@ -180,12 +180,14 @@ public class UsuariosController implements UsuariosApi {
     @Override
     @Permiso("DATOS_SENSIBLES_LEER")
     @PermisoAlternativo("SERVICIO_ENTREGAS")
-    public ResponseEntity<SalidaTitularidad> verificarTitularidad(UUID usuarioId, EntradaTitularidad cuerpo) {
+    public ResponseEntity<SalidaTitularidad> verificarTitularidad(
+            UUID usuarioId, EntradaTitularidad cuerpo, String tokenDelOperador) {
         Traza.marcarCasoDeUso("CU-01", usuarioId.toString());
         limiteDeTitularidad.registrar(sesion.actual().usuarioId());
         var respuesta = new SalidaTitularidad();
-        respuesta.setCoincide(
-                titularidad.coincide(usuarioId, cuerpo.getNombreCompleto(), cuerpo.getDocumento(), sesion.actual()));
+        // AMB-F15: el token de la persona que reenvia entregas sigue hasta identidad (rastro como lectura propia).
+        respuesta.setCoincide(titularidad.coincide(
+                usuarioId, cuerpo.getNombreCompleto(), cuerpo.getDocumento(), sesion.actual(), tokenDelOperador));
         return ResponseEntity.ok(respuesta);
     }
 
