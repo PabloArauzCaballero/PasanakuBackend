@@ -1,0 +1,50 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins
+> Task :buildSrc:generateScriptPluginAdapters
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:compilePluginsBlocks
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors
+> Task :buildSrc:compileKotlin
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+> Task :plataforma:comun-pruebas:processResources
+> Task :plataforma:comun-pruebas:processTestResources
+> Task :plataforma:comun-dominio:compileJava
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes
+> Task :plataforma:comun-dominio:jar
+> Task :plataforma:comun-pruebas:compileJava
+> Task :plataforma:comun-pruebas:classes
+> Task :plataforma:comun-pruebas:compileTestJava
+> Task :plataforma:comun-pruebas:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :plataforma:comun-pruebas:testBarrido
+
+SpringSinSuperficieVulnerableBarridoTest > barrido: ningun codigo de produccion usa SSE, vistas, XSLT ni errores escapados a HTML (CVE-2026-47890, -47884 y -59281) FAILED
+    java.lang.AssertionError: [usa un mecanismo del que depende una vulnerabilidad de Spring 6.2 sin parche: migrar o revisar la excepcion de OSV] 
+    Expecting empty but was: ["EscapedErrors en plataforma/comun-web/src/main/java/bo/aportaya/plataforma/web/errores/ManejadorGlobalDeErrores.java"]
+        at bo.aportaya.plataforma.pruebas.seguridad.SpringSinSuperficieVulnerableBarridoTest.sinSseNiVistas(SpringSinSuperficieVulnerableBarridoTest.java:53)
+
+3 tests completed, 1 failed
+
+> Task :plataforma:comun-pruebas:testBarrido FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':plataforma:comun-pruebas:testBarrido'.
+> There were failing tests. See the report at: file:///private/tmp/claude-501/osv/plataforma/comun-pruebas/build/reports/tests/testBarrido/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 28s
+16 actionable tasks: 16 executed
+exit=1 (esperado 1)
