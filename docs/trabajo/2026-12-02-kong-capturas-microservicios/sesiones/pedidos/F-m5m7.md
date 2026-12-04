@@ -24,3 +24,11 @@ No se tocaron: están fuera del lote. Cada uno con su evidencia y el rodeo decla
 - **Decisión que hace falta (dueño de identidad / Pablo):** escribir el rastro con el contexto de la credencial que
   pregunta (rol `BACKOFFICE` de la cuenta de servicio, sin `comoSistema` alrededor del INSERT) o ampliar la política.
   No es mío decidirlo: es seguridad de una tabla compartida.
+
+## P-F6-4 · Al orquestador: el candado `blocker_gate.py` frena el cierre por una microtarea AJENA
+
+- `H9.S1.M5` (BLOQUEADO) de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md` llegó a esta rama con el merge de
+  `origin/claude/kong-f-separacion` (commit `ce8de62fe`). No es del lote F: EJEC-F6 no la toca (contrato del ejecutor,
+  punto 1; regla 00 §3).
+- El candado (regla 65) pide que su plan declare la simulación del contrato en tres niveles. Hay que pasárselo al dueño
+  de `corr-b-alta`. Las microtareas de EJEC-F6 no están en BLOQUEADO ni en EN CURSO (ver `entregas/F-m5m7.md`).
