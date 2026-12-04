@@ -147,7 +147,7 @@ l = {}
 c = cargar(); [t.update(regex_priority=4095) for t in terminadoras(c)]; l["terminadoras-en-4095"] = c
 c = cargar(); entregas(c)["routes"].append(ruta("entregas--desembolsos-get", ["~/api/v1(?<camino>/desembolsos/[^/]+)$"], methods=["GET"], regex_priority=4096)); l["route-ajena-con-methods-y-4096"] = c
 # Ronda 3: lo que la lista blanca admite (no toca el camino): campos del schema que no lo fijan y plugins libres con alcance.
-c = cargar(); aportes(c).update(tags=["borde"], tls_verify=False, enabled=True); r_qr(c).update(preserve_host=True, request_buffering=False, tags=["x"], path_handling=None)
+c = cargar(); aportes(c).update(tags=["borde"], tls_verify=True, enabled=True); r_qr(c).update(preserve_host=True, request_buffering=False, tags=["x"], path_handling=None)
 r_qr(c)["plugins"].append({"name": "rate-limiting", "config": {"second": 5, "policy": "local"}}); l["campos-y-plugins-que-no-tocan-el-camino"] = c
 for k, c in l.items():
     yaml.safe_dump(c, open(f"{out}/arranca/{k}.yml", "w"), sort_keys=False)
