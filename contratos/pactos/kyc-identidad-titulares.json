@@ -1,0 +1,70 @@
+{
+  "consumidor": "kyc",
+  "productor": "identidad",
+  "version": 1,
+  "estado": "VIGENTE en la rama del corte (H4.S3.M4, lote F; P-F6-2, decision de Pablo 2026-12-04: «registrar con el operador»). Consumidor: IdentidadPorHttp.de (kyc), llamado por CU02RevisarExpediente (cola y decision del backoffice) y VerificarTitularidad (cotejo de entregas). Productor: consultarTitulares en identidad.yaml (PerfilController, OperadorQueOrigina, ConsultarTitulares). Pruebas: TitularesDeIdentidadPactoContratoTest (kyc, cliente real contra un servidor HTTP del JDK que responde este archivo, y el archivo comparado con el identidad.yaml REAL) y TitularesParaKycPactoContratoTest (identidad, el Token-Del-Operador que el emisor real firma lo acredita OperadorQueOrigina y los otros tokens no). El rastro con el rol real lo prueba CUConsultarTitularesConRolRealTest (identidad, svc_identidad con RLS). NO existe todavia una prueba contra el proceso real de los dos servicios (H4.S3.M6).",
+  "descripcion": "kyc no copia datos personales a su base: cuando la cola del backoffice, la decision o el cotejo de titularidad necesitan nombre y contacto del titular, se los pide a identidad por lote. Cada persona devuelta deja su fila en comun.registro_acceso_datos (90.2.7) A NOMBRE DE QUIEN ORIGINO LA LECTURA en kyc: su token de acceso viaja en Token-Del-Operador. Antes de P-F6-2 el rastro se escribia con app.rol=sistema y la politica pol_registro_acceso_datos_reservado lo rechazaba bajo svc_identidad.",
+  "identidades": {
+    "SERVICIO_KYC": "Authorization: Bearer <credencial de servicio de kyc, firmada por identidad>; cualquier otro rol recibe 403",
+    "OPERADOR": "Token-Del-Operador: <token de acceso de quien esta en la peticion de kyc, firmado por identidad>; identidad lo verifica con su JWKS y su lista de revocacion. Tiene que traer rol y no traer proposito; el rol tiene que ser BACKOFFICE, CUMPLIMIENTO o AUDITOR (los que fn_seg_rol_privilegiado admite)"
+  },
+  "interacciones": [
+    {
+      "id": "dos-titulares",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/titulares/consulta",
+        "identidad": "SERVICIO_KYC",
+        "cabeceras": ["Authorization", "Token-Del-Operador", "X-Request-Id"],
+        "ejemplo": { "usuarioIds": ["f6000000-0000-4000-8000-000000000011", "f6000000-0000-4000-8000-000000000012"] }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": [
+          { "usuarioId": "f6000000-0000-4000-8000-000000000011", "nombres": "Ana", "apellidos": "Sintetica", "telefono": "+59170000011", "correo": "ana@example.test" },
+          { "usuarioId": "f6000000-0000-4000-8000-000000000012", "nombres": "Beto", "apellidos": "Sintetico", "telefono": "+59170000012" }
+        ]
+      }
+    },
+    {
+      "id": "id-sin-cuenta",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/titulares/consulta",
+        "identidad": "SERVICIO_KYC",
+        "cabeceras": ["Authorization", "Token-Del-Operador", "X-Request-Id"],
+        "ejemplo": { "usuarioIds": ["f6000000-0000-4000-8000-000000000099"] }
+      },
+      "respuesta": { "estado": 200, "ejemplo": [] }
+    },
+    {
+      "id": "sin-operador",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/titulares/consulta",
+        "identidad": "SERVICIO_KYC",
+        "cabeceras": ["Authorization", "X-Request-Id"],
+        "ejemplo": { "usuarioIds": ["f6000000-0000-4000-8000-000000000011"] }
+      },
+      "respuesta": { "estado": 400, "ejemplo": { "codigo": "AP-VAL-02", "mensaje": "Revisa el formato de los datos enviados." } }
+    },
+    {
+      "id": "operador-no-acreditado",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/usuarios/titulares/consulta",
+        "identidad": "SERVICIO_KYC",
+        "cabeceras": ["Authorization", "Token-Del-Operador", "X-Request-Id"],
+        "ejemplo": { "usuarioIds": ["f6000000-0000-4000-8000-000000000011"] }
+      },
+      "respuesta": { "estado": 403, "ejemplo": { "codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso." } }
+    }
+  ],
+  "garantias": [
+    "los identificadores viajan en el cuerpo, nunca en la URL (regla 90.2.2); a lo sumo 200 por pedido",
+    "un id sin cuenta no aparece y no deja rastro",
+    "sin Token-Del-Operador: 400 AP-VAL-02; con un token que no acredita a un operador que pueda dejar el rastro: 403 AP-SEG-01; en los dos casos identidad no lee ni escribe nada",
+    "kyc no llama si no hay un JWT en su peticion (falla cerrado) y trata 4xx, 5xx, red caida y timeout como AP-CU01-13: nunca un 500 ni datos a medias",
+    "ni los tokens ni lo que viaja (nombres, telefonos, correos) van al log"
+  ]
+}
