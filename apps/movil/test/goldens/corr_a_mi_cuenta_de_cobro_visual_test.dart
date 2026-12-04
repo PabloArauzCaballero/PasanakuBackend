@@ -77,9 +77,7 @@ void main() {
         expect(tester.takeException(), isNull);
         await expectLater(
           find.byType(PantallaMiCuentaDeCobro),
-          matchesGoldenFile(
-            '${_goldens}en-espera-${_tema(brillo)}-$ancho.png',
-          ),
+          matchesGoldenFile('${_goldens}en-espera-${_tema(brillo)}-$ancho.png'),
         );
       });
     }
