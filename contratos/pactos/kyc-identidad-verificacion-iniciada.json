@@ -2,7 +2,7 @@
   "productor": "kyc",
   "consumidor": "identidad",
   "version": 1,
-  "estado": "EN CONSTRUCCION (H4.S3.M4, lote F, 2026-12-04): kyc lo emite por su outbox en la misma transaccion que abre la verificacion (AvisoDeVerificacionIniciada + AperturaDelExpediente, desde CU02IniciarVerificacion y desde registrarDocumentoDelAlta; prueba de productor VerificacionIniciadaPactoContratoTest de kyc). El consumidor de identidad lo escribe el dueno de identidad en este mismo corte; hasta que exista su prueba de consumidor, este pacto solo esta verificado del lado productor.",
+  "estado": "VIGENTE en la rama del corte (H4.S3.M4, lote F, 2026-12-04): kyc lo emite por su outbox en la misma transaccion que abre la verificacion (AvisoDeVerificacionIniciada + AperturaDelExpediente, desde CU02IniciarVerificacion y desde registrarDocumentoDelAlta; prueba de productor VerificacionIniciadaPactoContratoTest de kyc). identidad lo consume (RevisionPorVerificacionKyc, ConsumidorDeVerificacionesIniciadasKafka; prueba de consumidor VerificacionIniciadaPactoContratoTest de identidad). iniciadaEn viaja pero el consumidor no la exige (como resueltaEn en el pacto hermano).",
   "descripcion": "Aviso de que una persona abrio su expediente KYC: kyc guardo su documento y abrio la verificacion. Reemplaza el UPDATE de identidad.usuario que CU02IniciarVerificacion hacia en la misma transaccion (RegistroRepositorio.pasarARevisionSiFaltabaDocumento) y que el corte de kyc deja imposible. identidad, duena de la cuenta, al recibirlo pasa la cuenta de INCOMPLETO_KYC a PENDIENTE_VERIFICACION (con la precondicion en el UPDATE). Sin datos de personas: solo identificadores, el nivel pedido y el instante.",
   "topico": "aportaya.kyc.verificacion_iniciada",
   "tipo": "kyc.verificacion_iniciada",
@@ -14,7 +14,7 @@
     "nivelSolicitado": "BASICO (el unico nivel que abre hoy el expediente)",
     "iniciadaEn": "ISO-8601 con zona, UTC"
   },
-  "consumidorExige": ["verificacionId", "usuarioId", "nivelSolicitado", "iniciadaEn"],
+  "consumidorExige": ["verificacionId", "usuarioId", "nivelSolicitado"],
   "ejemplo": {
     "verificacionId": "f2000000-0000-4000-8000-000000000001",
     "usuarioId": "f2000000-0000-4000-8000-000000000002",
