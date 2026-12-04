@@ -68,7 +68,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Bs'), findsNothing);
-    expect(find.textContaining(RegExp('[Pp]agar|[Cc]omprar|saldo')), findsNothing);
+    expect(
+      find.textContaining(RegExp('[Pp]agar|[Cc]omprar|saldo')),
+      findsNothing,
+    );
   });
 
   testWidgets('desde la tienda se vuelve a los grupos y a las otras pestañas', (

@@ -128,7 +128,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.state.uri.toString(), '/soporte/ayuda');
       final barra = tester.widget<BarraPestanas>(find.byType(BarraPestanas));
-      expect(barra.actual, 3, reason: 'Perfil, de donde cuelga Ayuda');
+      // Inicio · Grupos · Tienda (CORR-C) · Movimientos · Perfil: Perfil es el quinto.
+      expect(barra.actual, 4, reason: 'Perfil, de donde cuelga Ayuda');
+      expect(barra.destinos[barra.actual].texto, 'Perfil');
     },
   );
 
