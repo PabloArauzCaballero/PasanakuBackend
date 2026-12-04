@@ -254,7 +254,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S3.M1 | Límite exacto: expediente, documento, fotos, verificación y borrador de onboarding pasan; cuentas, sesiones, roles, JWKS y step-up se quedan | Cada pieza con destino | `inventario/limite-kyc.md` + grep de cada clase listada | TODO |
+| H4.S3.M1 | Límite exacto: expediente, documento, fotos, verificación y borrador de onboarding pasan; cuentas, sesiones, roles, JWKS y step-up se quedan | Cada pieza con destino | `inventario/limite-kyc.md` + grep de cada clase listada | HECHO — REV-F1 PASS (#593, `fbabccac3`, `sesiones/veredictos/F.md` ronda 1; ambigüedades AMB-F1…F8 abiertas para Pablo) |
 | H4.S3.M2 | Esqueleto `servicios/kyc` con `descriptor.yml` y nivel | El módulo compila | `./gradlew :servicios:kyc:build -x test` exit 0 | TODO |
 | H4.S3.M3 | Migración expand → migrate → contract de las tablas del expediente; los objetos en MinIO siguen en su carpeta por usuario y cambian de dueño, no de lugar | Sin deriva; conteos iguales; ningún objeto con URL pública | deriva + conteos + listado de políticas del bucket | TODO |
 | H4.S3.M4 | Contrato `kyc`→`identidad` (evento de verificación que habilita la cuenta) + test de contrato, **y la API de aprobación de KYC del backoffice que usa EJEC-3x** sigue igual vía Kong (o versión nueva con convivencia) | Ambos lados en verde; la aprobación del backoffice responde igual que antes | salida del test | TODO |
