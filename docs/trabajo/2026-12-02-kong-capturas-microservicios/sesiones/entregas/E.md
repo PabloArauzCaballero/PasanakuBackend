@@ -87,3 +87,29 @@ Todas se confirman con Pablo o el orquestador. Ninguna se resolvió por convenie
   `.parent / "reglas.yml"`), clasificados `INT`: se mueven con su carpeta y no hay que reescribirlas.
 - No cubierto en la ronda 3: el exit 0 del kill-test sigue sin ejercitarse, porque exige los movimientos de H2.S2,
   que están prohibidos en este lote. Las formas sintéticas se ejercitaron solo en el repo temporal del autotest.
+
+---
+
+# Entrega — Lote E · H2.S2 (Movimientos) y H2.S3 (Verificación) — EJEC-E4
+
+- Rama: `claude/kong-e-movimientos`, desde `origin/dev` = `f590d2e29` (#591). Trae de `claude/kong-e-mapa` (#594)
+  el inventario, el kill-test y este archivo. Corre en la Mac de Pablo, en un worktree aislado.
+- Alcance (decisiones de Pablo, orden del orquestador): grupo docs → `docs/` (AMB-E4: `evidencia/` → `docs/evidencia/`);
+  `bd/` → `infra/bd/` conservando el nombre Gradle `:bd` (AMB-E2); `carga/` → `infra/carga/` (AMB-E5);
+  `tools/` + `herramientas/` → `herramientas/`. **No se mueven** en este PR: `sql/` (AMB-E3), `despliegue/` (AMB-E6) y
+  `seeders/` (lo toca #588; lo mueve un PR posterior).
+
+| ID | Microtarea | Estado | Comando del DoD | Evidencia |
+|---|---|---|---|---|
+| H2.S2.M1 | `git mv` de `planes/`, `entregables/`, `evidencia/`, `PROGRESO.md` y `PENDIENTES.md` a `docs/` (177 renames, R100) | HECHO | `git log --follow --name-status --oneline -3 -- <archivo movido>` (4 archivos, uno por carpeta) → exit 0, cada uno muestra el `R100` y los commits previos con la ruta vieja | `evidencia/H2.S2.M1.txt` |
+| H2.S2.M2 | `bd/` → `infra/bd/`, `carga/` → `infra/carga/`, `projectDir` de `:bd` | TODO | `./gradlew projects` exit 0 | — |
+| H2.S2.M3 | Unificar `tools/` y `herramientas/` | TODO | `ls herramientas` | — |
+| H2.S2.M4 | Reescribir las referencias vivas | TODO | kill-test ajustado → exit 0 | — |
+| H2.S3.M1 | Gradle | TODO | `./gradlew projects` exit 0 | — |
+| H2.S3.M2 | Compose | TODO | `docker compose -f <cada uno> config -q` exit 0 | — |
+| H2.S3.M3 | CI | TODO | `gh pr checks <n>` | — |
+
+## Pendiente fuera de este PR
+
+- **`seeders/` → `infra/seeders/`**: lo mueve un PR posterior, cuando mergee #588 (toca `seeders/dev`).
+- `sql/` y `despliegue/` se quedan (AMB-E3, AMB-E6).
