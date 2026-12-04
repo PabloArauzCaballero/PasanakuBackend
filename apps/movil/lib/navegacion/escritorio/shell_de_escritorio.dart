@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'corte.dart';
@@ -34,11 +35,15 @@ class ShellDeEscritorio extends StatelessWidget {
           hijo: MenuLateral(ubicacion: ubicacion, alElegir: alElegir),
         ),
         Expanded(
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: anchoParaRuta(ubicacion)),
-              child: cuerpo,
+          // Aire a los costados: sin esto el título de la página queda pegado al menú.
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: anchoParaRuta(ubicacion)),
+                child: cuerpo,
+              ),
             ),
           ),
         ),

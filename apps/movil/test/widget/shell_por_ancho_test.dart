@@ -49,7 +49,9 @@ void main() {
     ('tablet 768', const Size(768, 1024)),
     ('justo debajo del corte 1023', const Size(1023, 800)),
   ]) {
-    testWidgets('$nombre: barra inferior de siempre, sin menú lateral', (t) async {
+    testWidgets('$nombre: barra inferior de siempre, sin menú lateral', (
+      t,
+    ) async {
       await montar(t, ventana);
       expect(find.byType(BarraPestanas), findsOneWidget);
       expect(find.byType(MenuLateral), findsNothing);
@@ -78,7 +80,9 @@ void main() {
     expect(find.byType(MenuLateral), findsNothing);
   });
 
-  testWidgets('el menú navega dentro del shell y enciende la entrada', (t) async {
+  testWidgets('el menú navega dentro del shell y enciende la entrada', (
+    t,
+  ) async {
     final router = await montar(t, const Size(1440, 900));
     await t.tap(find.text('Mis grupos'));
     await t.pumpAndSettle();
@@ -89,31 +93,35 @@ void main() {
     expect(find.byType(MenuLateral), findsOneWidget);
   });
 
-  testWidgets('el perfil va en columna de lectura, no estirado a 1440 (H3.S1.M5)', (
-    t,
-  ) async {
-    await montar(t, const Size(1440, 900), inicial: '/identidad/perfil');
-    expect(
-      t.getSize(find.byType(PantallaDePerfil)).width,
-      lessThanOrEqualTo(anchoDeLectura),
-    );
-  });
+  testWidgets(
+    'el perfil va en columna de lectura, no estirado a 1440 (H3.S1.M5)',
+    (t) async {
+      await montar(t, const Size(1440, 900), inicial: '/identidad/perfil');
+      expect(
+        t.getSize(find.byType(PantallaDePerfil)).width,
+        lessThanOrEqualTo(anchoDeLectura),
+      );
+    },
+  );
 
-  test('anchoParaRuta: columnas para billetera, grupos y un grupo; lectura el resto', () {
-    expect(anchoParaRuta('/billetera/inicio'), anchoAmplio);
-    expect(anchoParaRuta('/pasanaku/mi-estado'), anchoAmplio);
-    expect(anchoParaRuta('/pasanaku/grupos/g1'), anchoAmplio);
-    expect(anchoParaRuta('/pasanaku/grupos/nuevo'), anchoDeLectura);
-    expect(anchoParaRuta('/pasanaku/grupos/g1/cobrar'), anchoDeLectura);
-    expect(
-      anchoParaRuta('/pasanaku/obligaciones/o1/aportar'),
-      anchoDeLectura,
-    );
-    expect(
-      anchoParaRuta('/pasanaku/mi-estado?participante=p&usuario=u'),
-      anchoDeLectura,
-    );
-    expect(anchoParaRuta('/identidad/perfil'), anchoDeLectura);
-    expect(anchoParaRuta('/billetera/extracto'), anchoDeLectura);
-  });
+  test(
+    'anchoParaRuta: columnas para billetera, grupos y un grupo; lectura el resto',
+    () {
+      expect(anchoParaRuta('/billetera/inicio'), anchoAmplio);
+      expect(anchoParaRuta('/pasanaku/mi-estado'), anchoAmplio);
+      expect(anchoParaRuta('/pasanaku/grupos/g1'), anchoAmplio);
+      expect(anchoParaRuta('/pasanaku/grupos/nuevo'), anchoDeLectura);
+      expect(anchoParaRuta('/pasanaku/grupos/g1/cobrar'), anchoDeLectura);
+      expect(
+        anchoParaRuta('/pasanaku/obligaciones/o1/aportar'),
+        anchoDeLectura,
+      );
+      expect(
+        anchoParaRuta('/pasanaku/mi-estado?participante=p&usuario=u'),
+        anchoDeLectura,
+      );
+      expect(anchoParaRuta('/identidad/perfil'), anchoDeLectura);
+      expect(anchoParaRuta('/billetera/extracto'), anchoDeLectura);
+    },
+  );
 }

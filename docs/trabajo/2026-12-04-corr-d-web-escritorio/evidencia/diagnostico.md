@@ -36,4 +36,21 @@ Capturas generadas con `flutter test test/capturas/escritorio --update-goldens -
 
 ## Observaciones de las capturas «antes»
 
-(ver abajo, completadas tras mirarlas con la herramienta de lectura de imágenes)
+Miradas con la herramienta de lectura de imágenes (regla 95.7.2). Datos: los ejemplos `ok` de los
+contratos OpenAPI (sintéticos: «nombre», «glosa», «mon 4,44»).
+
+- `inicio__1280__claro.png`: un teléfono de 430 px en el centro de una ventana de 1280; ~850 px de
+  ventana vacía a los costados. Barra inferior con el botón de escanear flotando. La cifra del saldo,
+  las acciones y «Tus pasanakus» apilados; los movimientos quedan fuera de la vista (hay que desplazar).
+- `grupo__1280__claro.png`: el detalle del grupo en una columna de 430: «Pagar mi cuota», resumen,
+  alerta de firma y cinco botones apilados; el orden de cobro y los integrantes quedan debajo del pliegue.
+- `perfil__1280__claro.png`: mismo marco; «Tu identidad» y el correo cortados por la barra inferior.
+- `mis-grupos`, `extracto`, `aportar`, `cobrar`: generadas con el mismo envoltorio; no se abrieron una
+  por una (el marco es el mismo widget para toda la app, `app_real.dart:46`).
+
+## Conclusión
+
+No hay «versión web»: hay un emulador de teléfono. Lo que falta es (1) un corte de escritorio,
+(2) una navegación de escritorio (menú lateral fijo) y (3) composiciones por pantalla. El marco de
+teléfono sí tiene sentido para lo que todavía no se adaptó (alta, portada, invitación), así que se
+conserva para esas pantallas y se retira solo donde hay versión de escritorio.

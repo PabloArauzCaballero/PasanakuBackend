@@ -37,3 +37,22 @@ class ColumnasDelGrupo extends StatelessWidget {
     ],
   );
 }
+
+/// Algo que en escritorio va solo en la columna principal (la izquierda de
+/// [ColumnasDelGrupo]) aunque esté fuera de ella: un botón de ancho completo cruzando las
+/// dos columnas es la columna del celular estirada.
+class SoloColumnaPrincipal extends StatelessWidget {
+  const SoloColumnaPrincipal({super.key, required this.hijo});
+
+  final Widget hijo;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(flex: 6, child: hijo),
+      const SizedBox(width: Espacio.s6),
+      const Spacer(flex: 5),
+    ],
+  );
+}

@@ -37,24 +37,26 @@ final _cicloCentral = <PantallaDeCaptura>[
         '&usuario=$usuarioDeCaptura&nombre=Grupo%20de%20ejemplo',
   ),
   _del('aportar'),
-  const PantallaDeCaptura('grupos', 'cobrar', '/pasanaku/grupos/$_grupo/cobrar'),
+  const PantallaDeCaptura(
+    'grupos',
+    'cobrar',
+    '/pasanaku/grupos/$_grupo/cobrar',
+  ),
   _del('perfil'),
 ];
 
 void main() {
   setUpAll(cargarFuentesReales);
 
-  final despues = fase == 'despues';
-  final anchos = despues
-      ? const {
+  const despues = fase == 'despues';
+  const anchos = despues
+      ? {
           '1280': Size(1280, 800),
           '1440': Size(1440, 900),
           '768': Size(768, 1024),
         }
-      : const {'1280': Size(1280, 800)};
-  final temas = despues
-      ? temasDeCaptura
-      : const {'claro': Brightness.light};
+      : {'1280': Size(1280, 800)};
+  const temas = despues ? temasDeCaptura : {'claro': Brightness.light};
 
   for (final p in _cicloCentral) {
     for (final MapEntry(key: vp, value: tam) in anchos.entries) {

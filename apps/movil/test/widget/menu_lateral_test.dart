@@ -30,29 +30,30 @@ void main() {
     return elegidas;
   }
 
-  testWidgets('todas las entradas a la vista, cada una con ícono, sin «Inicio»', (
-    t,
-  ) async {
-    await montar(t, '/billetera/inicio');
-    final destinos = [for (final s in seccionesDelMenu) ...s.destinos];
-    expect(find.byType(EntradaDelMenu), findsNWidgets(destinos.length));
-    for (final d in destinos) {
-      final entrada = find.widgetWithText(EntradaDelMenu, d.texto);
-      expect(entrada, findsOneWidget, reason: d.texto);
-      expect(
-        find.descendant(of: entrada, matching: find.byIcon(d.icono)),
-        findsOneWidget,
-        reason: '${d.texto} sin ícono',
-      );
-    }
-    for (final s in seccionesDelMenu) {
-      expect(find.text(s.titulo), findsOneWidget);
-    }
-    expect(find.text('Inicio'), findsNothing);
-    // Fijo: ningún control de plegar ni de expandir.
-    expect(find.byType(ExpansionTile), findsNothing);
-    expect(find.byIcon(Icons.expand_more), findsNothing);
-  });
+  testWidgets(
+    'todas las entradas a la vista, cada una con ícono, sin «Inicio»',
+    (t) async {
+      await montar(t, '/billetera/inicio');
+      final destinos = [for (final s in seccionesDelMenu) ...s.destinos];
+      expect(find.byType(EntradaDelMenu), findsNWidgets(destinos.length));
+      for (final d in destinos) {
+        final entrada = find.widgetWithText(EntradaDelMenu, d.texto);
+        expect(entrada, findsOneWidget, reason: d.texto);
+        expect(
+          find.descendant(of: entrada, matching: find.byIcon(d.icono)),
+          findsOneWidget,
+          reason: '${d.texto} sin ícono',
+        );
+      }
+      for (final s in seccionesDelMenu) {
+        expect(find.text(s.titulo), findsOneWidget);
+      }
+      expect(find.text('Inicio'), findsNothing);
+      // Fijo: ningún control de plegar ni de expandir.
+      expect(find.byType(ExpansionTile), findsNothing);
+      expect(find.byIcon(Icons.expand_more), findsNothing);
+    },
+  );
 
   testWidgets('el logo vuelve a la billetera y una entrada navega a su ruta', (
     t,
@@ -63,7 +64,9 @@ void main() {
     expect(elegidas, ['/billetera/inicio', '/pasanaku/mi-estado']);
   });
 
-  testWidgets('con teclado: Tab llega a la entrada y Enter la elige', (t) async {
+  testWidgets('con teclado: Tab llega a la entrada y Enter la elige', (
+    t,
+  ) async {
     final elegidas = await montar(t, '/billetera/inicio');
     // Logo primero, después Billetera, Movimientos.
     for (var i = 0; i < 3; i++) {
@@ -98,7 +101,10 @@ void main() {
 
   test('destinoActivo: hojas de la billetera y dominios enteros', () {
     expect(destinoActivo('/billetera/inicio'), '/billetera/inicio');
-    expect(destinoActivo('/billetera/extracto?cuenta=x'), '/billetera/extracto');
+    expect(
+      destinoActivo('/billetera/extracto?cuenta=x'),
+      '/billetera/extracto',
+    );
     expect(destinoActivo('/billetera/transferir'), '/billetera/inicio');
     expect(destinoActivo('/pasanaku/grupos/g1/cobrar'), '/pasanaku/mi-estado');
     expect(destinoActivo('/pasanaku/escanear'), '/pasanaku/escanear');
