@@ -67,7 +67,7 @@
 |---|---|---|---|---|
 | H7.S1.M1 | Lint, análisis y regresión dirigida de identidad | todo en verde | `dart analyze --fatal-infos`, `yarn lint` (movil), `flutter test test/identidad test/widget` | HECHO (`lint-movil.txt`, `analisis-4.txt`, `regresion-identidad-widget-unidad.txt` +901 −15: las 15 son comparaciones golden de Linux corridas en Mac) |
 | H7.S1.M2 | Goldens tocados regenerados en Linux | `+N: All tests passed` en Linux | `docker run … pasanaku-flutter-linux:3.44.8 flutter test --update-goldens …` | BLOQUEADO — ENVIRONMENT: Docker Desktop de la Mac responde 500 / se cuelga (`docker info`); sin la imagen Linux no se regeneran. Destraba: Docker sano (o la orquestadora) y correr el comando de goldens de la lista del REPORTE. No hay contrato que simular: es regenerar imágenes |
-| H7.S1.M3 | PR a `dev` (sin merge) | PR abierto | `gh pr view` | TODO |
+| H7.S1.M3 | PR a `dev` (sin merge) | PR abierto | `gh pr view` | HECHO (#590) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
