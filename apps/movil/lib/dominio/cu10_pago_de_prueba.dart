@@ -29,17 +29,20 @@ class PagarRecargaDePrueba extends AsyncNotifier<SalidaAcreditacion?> {
     if (state.isLoading) return; // el botón ya está bloqueado; refuerzo
     state = const AsyncLoading<SalidaAcreditacion?>();
     final dio = ref.read(dioProvider);
-    final clave = ref
-        .read(idempotenciaProvider.notifier)
-        .claveDe(formularioId(ordenId));
+    // REV-A R-A-03: igual que la recarga, este notifier se libera al salir; la clave (global)
+    // se cierra aunque ya no haya pantalla, y el estado solo se toca si sigue montado.
+    final idempotencia = ref.read(idempotenciaProvider.notifier);
+    final clave = idempotencia.claveDe(formularioId(ordenId));
     try {
       final r = await DefaultApi(
         dio,
       ).pagarRecargaDePrueba(ordenId: ordenId, idempotencyKey: clave);
-      ref.read(idempotenciaProvider.notifier).cerrar(formularioId(ordenId));
+      idempotencia.cerrar(formularioId(ordenId));
+      if (!ref.mounted) return;
       state = AsyncData(r.data);
       ref.invalidate(saldoProvider(cuentaId));
     } catch (e) {
+      if (!ref.mounted) return;
       state = AsyncError(errorDeDominio(e), StackTrace.current);
     }
   }

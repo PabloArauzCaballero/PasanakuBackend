@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'cobro/pantalla_cobrar_mi_turno.dart';
+import 'cobro/pantalla_mi_cuenta_de_cobro.dart';
 import 'pantalla_aportar.dart';
 import 'pantalla_crear_grupo.dart';
 import 'pantalla_enlace_del_grupo.dart';
@@ -73,6 +74,12 @@ final List<RouteBase> rutasPasanaku = [
     name: 'pasanaku.firmarReglamento',
     builder: (context, state) =>
         PantallaFirmarReglamento(grupoId: state.pathParameters['grupoId']!),
+  ),
+  // CORR-A H2: la cuenta de cobro fijada en el perfil (la misma de «Cobrar mi turno»).
+  GoRoute(
+    path: rutaMiCuentaDeCobro,
+    name: 'pasanaku.miCuentaDeCobro',
+    builder: (context, state) => const PantallaMiCuentaDeCobro(),
   ),
   // M-01 (EJEC-3): dónde cobro y cuánto me llega, línea por línea.
   GoRoute(
