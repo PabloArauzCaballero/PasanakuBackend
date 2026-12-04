@@ -65,7 +65,7 @@ class CU18VerificacionDePruebaTest extends BaseDeEntregas {
 
     @Test
     @DisplayName(
-            "CORR-A H2 · correcto: queda VERIFICADA, principal, con el enfriamiento guardado y sin fila de operador")
+            "Dada una cuenta destino PENDIENTE en un ambiente de prueba · Cuando su titular la valida de forma simulada · Entonces la cuenta queda VERIFICADA y principal con el fin del enfriamiento guardado · Y no se escribe ninguna decisión de operador")
     void verificaConEnfriamiento() {
         UUID usuario = fixtura.usuario();
         var ctx = contextoDe(usuario);
@@ -98,7 +98,8 @@ class CU18VerificacionDePruebaTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("CORR-A H2 · límite: repetir no vuelve a decidir; dos validaciones dejan una sola fila de bitacora")
+    @DisplayName(
+            "Dada una cuenta ya validada de forma simulada · Cuando su titular la vuelve a validar · Entonces se devuelve el estado guardado sin una segunda fila en la bitácora")
     void idempotente() {
         UUID usuario = fixtura.usuario();
         var ctx = contextoDe(usuario);
@@ -116,7 +117,8 @@ class CU18VerificacionDePruebaTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("CORR-A H2 · límite: cambiar de cuenta deja la NUEVA como principal, esperando su propio enfriamiento")
+    @DisplayName(
+            "Dada una cuenta principal verificada · Cuando su titular registra otra y la valida de forma simulada · Entonces la nueva queda como única principal y espera su propio enfriamiento")
     void cambioConEspera() {
         UUID usuario = fixtura.usuario();
         var ctx = contextoDe(usuario);
@@ -137,7 +139,8 @@ class CU18VerificacionDePruebaTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("CORR-A H2 · inválido: un numero con la terminacion rechazada queda RECHAZADA y no es principal")
+    @DisplayName(
+            "Dada una cuenta destino PENDIENTE cuyo número termina en la terminación rechazada del doble · Cuando su titular la valida de forma simulada · Entonces la cuenta queda RECHAZADA sin enfriamiento y no es principal")
     void rechazada() {
         UUID usuario = fixtura.usuario();
         var ctx = contextoDe(usuario);
@@ -157,7 +160,7 @@ class CU18VerificacionDePruebaTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("CORR-A H2 · inválido: otra persona no valida una cuenta ajena; la cuenta sigue PENDIENTE")
+    @DisplayName("rechaza la validación simulada de una cuenta ajena y la cuenta sigue PENDIENTE")
     void otraPersona() {
         UUID duena = fixtura.usuario();
         UUID cuenta = registrar(contextoDe(duena), "4012345682");
@@ -172,7 +175,8 @@ class CU18VerificacionDePruebaTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("CORR-A H2 · la lectura del perfil: solo el enmascarado y deja el rastro de acceso")
+    @DisplayName(
+            "Dado un usuario con una cuenta destino registrada · Cuando consulta su cuenta de cobro desde el perfil · Entonces ve solo el número enmascarado · Y la lectura queda registrada")
     void lecturaEnmascaradaConRastro() {
         UUID usuario = fixtura.usuario();
         var ctx = contextoDe(usuario);
@@ -192,7 +196,7 @@ class CU18VerificacionDePruebaTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("CORR-A H2 · sin el doble (produccion) la operacion no esta disponible")
+    @DisplayName("rechaza la validación simulada donde no existe el doble de prueba")
     void sinDoble() {
         var sinNada = new VerificacionDeCuentaDePrueba(
                 new Datos(dsl),

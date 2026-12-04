@@ -1534,9 +1534,9 @@ components:
     MiCuentaDeCobro:
       type: object
       additionalProperties: false
-      required: [cuenta]
       properties:
         cuenta:
+          description: ausente o nula mientras la persona no registro ninguna
           type: [object, 'null']
           additionalProperties: false
           required: [cuentaId, numeroEnmascarado, estado]

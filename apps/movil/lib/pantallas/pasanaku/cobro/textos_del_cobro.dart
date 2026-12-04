@@ -59,6 +59,25 @@ abstract final class TextosDelCobro {
       'Así, si alguien toma tu cuenta, tenés tiempo de enterarte.';
   static const disponibleDesde = 'Va a poder recibir desde';
 
+  // CORR-A H2 · validación simulada (solo la build de TEST) y cambio de cuenta.
+  static const validarDePrueba = 'Validar mi cuenta';
+  static const validandoDePrueba = 'Validando tu cuenta…';
+  static const validacionDePruebaDetalle =
+      'Versión de prueba: la validación es simulada y no consulta a ningún banco.';
+  static const cambiarCuenta = 'Cambiar de cuenta';
+  static const cambiarCuentaTitulo = 'Vas a cambiar tu cuenta de cobro';
+  static const cambiarCuentaDetalle =
+      'La cuenta nueva también se valida y tiene su propia espera de seguridad antes de recibir.';
+  static const seguirConMiCuenta = 'Seguir con mi cuenta';
+
+  // CORR-A H2 · «Mi cuenta de cobro» en el perfil.
+  static const seccionDelPerfil = 'Tu cobro';
+  static const tituloMiCuenta = 'Mi cuenta de cobro';
+  static const pistaMiCuenta = 'Dónde te depositamos el pozo de tu turno';
+  static const cargandoMiCuenta = 'Buscando tu cuenta de cobro';
+  static const miCuentaExplicacion =
+      'Es la cuenta donde cobrás en todos tus grupos. «Cobrar mi turno» usa esta misma.';
+
   // Formulario.
   static const tipo = 'Tipo de cuenta';
   static String tipoTexto(TipoDeCuenta t) => switch (t) {
