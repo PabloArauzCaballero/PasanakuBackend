@@ -31,7 +31,7 @@ Modulo 10 de la boveda — Billetera, Custodia y Dinero Electrónico.
 | CU-51 | Ejecutar el cierre diario | **Implementado** (carril 3A, mudado desde `aportes`) |
 | CU-57 | Operar un punto de atención | **Obsoleto**, número reservado (ADR-039) |
 
-**CU-40 vive acá y no en `cumplimiento`**, aunque planes/07 lo asigne al carril 1C:
+**CU-40 vive acá y no en `cumplimiento`**, aunque docs/planes/07 lo asigne al carril 1C:
 su tabla central `consumo_limite` está en este esquema, y su propia descomposición
 dice «se ejecuta dentro de la transacción de la operación» — que es esta.
 

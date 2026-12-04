@@ -60,7 +60,7 @@ class ArranqueTest {
         // contrato declara once operaciones sin cuerpo ni esquema de respuesta, porque
         // sus casos de uso reciben hechos ya resueltos de otros servicios —organizador
         // habilitado, tarifario vigente, quien esta al dia— y todavia no esta decidido
-        // quien los resuelve. Esta declarado en planes/informes/carril-T.md.
+        // quien los resuelve. Esta declarado en docs/planes/informes/carril-T.md.
         //
         // Lo que si comprueba esta prueba es lo que importa hoy: que el proceso levanta
         // con su guardia y su cableado, y que el dia que aparezca la primera ruta caiga

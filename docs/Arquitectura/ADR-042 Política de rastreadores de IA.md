@@ -105,4 +105,4 @@ mecanismos independientes.
 
 [[ADR-041 Sitio público · el tercer producto]] · [[ADR-004 Frontend]] ·
 [[CU-75 Emitir un certificado de reputación verificable]] ·
-`planes/10 Plan maestro del frontend.md` · [[Seguridad]]
+`docs/planes/10 Plan maestro del frontend.md` · [[Seguridad]]

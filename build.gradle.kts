@@ -1,5 +1,5 @@
 // La raiz no compila nada: agrega. Todo lo que el CI ejecuta tiene que poder
-// ejecutarse igual en local con una sola tarea (planes/01 §0.1). Un paso de CI que
+// ejecutarse igual en local con una sola tarea (docs/planes/01 §0.1). Un paso de CI que
 // no existe como tarea es un paso que nadie puede reproducir.
 plugins {
     base

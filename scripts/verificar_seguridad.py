@@ -85,7 +85,7 @@ EXT_CODIGO = {".java", ".kt", ".kts", ".ts", ".tsx", ".js", ".jsx", ".py", ".sh"
 # hubiera compilado la app en local — un rojo que en el CI no existia.
 EXCLUIDOS = {".git", "node_modules", "build", "dist", "__pycache__", ".gradle",
              ".dart_tool", ".angular", ".playwright-mcp",
-             "docs", "planes", ".claude", "landing"}
+             "docs", ".claude", "landing"}
 
 
 def archivos(extensiones=None, incluir_todo=False):

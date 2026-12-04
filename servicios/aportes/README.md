@@ -20,7 +20,7 @@ Modulo 03 de la boveda — Aportes, Pagos QR y Conciliación.
 | CU-19 | Reembolsar un pago y atender una disputa | Implementado · 19 pruebas |
 | CU-21 | Cobrar el aporte del periodo | Implementado · 18 pruebas |
 | CU-99 | Dar de alta un proveedor de pago y enrutar el cobro | Implementado · 17 pruebas |
-| CU-51 | Ejecutar el cierre diario | **Vive en `nucleo-financiero`.** Escribe `cierre_diario` y lee `asiento_contable`, las dos de ese esquema; implementarlo aca seria escribir un esquema ajeno (invariante 11). El desvio esta declarado en [`planes/informes/carril-3A.md`](../../planes/informes/carril-3A.md) |
+| CU-51 | Ejecutar el cierre diario | **Vive en `nucleo-financiero`.** Escribe `cierre_diario` y lee `asiento_contable`, las dos de ese esquema; implementarlo aca seria escribir un esquema ajeno (invariante 11). El desvio esta declarado en [`docs/planes/informes/carril-3A.md`](../../docs/planes/informes/carril-3A.md) |
 
 Los demas casos de uso del modulo 03 siguen pendientes; ninguno esta a medias.
 

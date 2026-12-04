@@ -96,7 +96,7 @@ const _capacidadesAndroid = Capacidades(
 /// | Puerto             | Grado       | Por qué |
 /// |---                 |---          |---|
 /// | AlmacenSeguro       | soportado   | `AlmacenSeguroIos` usa Keychain vía `flutter_secure_storage`, ya multiplataforma. |
-/// | Conectividad        | soportado   | `connectivity_plus` es un plugin federado con implementación iOS real (ver `entregables/decision-conectividad.md`); la sonda al gateway es Dart puro. |
+/// | Conectividad        | soportado   | `connectivity_plus` es un plugin federado con implementación iOS real (ver `docs/entregables/decision-conectividad.md`); la sonda al gateway es Dart puro. |
 /// | Biometria           | noSoportado | Sin `local_auth` (ni ningún paquete que resuelva `LocalAuthentication`) en `pubspec.yaml`: agregarlo sin decidirlo es una dependencia nueva sin justificar (regla 90.4.2, H2.S1.M5). Deuda declarada. |
 /// | AvisosPush          | noSoportado | El canal de Android no tiene receptor APNs; sin él, "soportado" sería fingir. `/notificaciones/bandeja` sigue siendo la fuente de verdad (ADR-035), así que la app funciona igual. |
 /// | Camara              | soportado   | `image_picker` es multiplataforma real; no hay ningún `MethodChannel` propio detrás. |

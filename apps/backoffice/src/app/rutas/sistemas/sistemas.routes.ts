@@ -12,7 +12,7 @@ import { soloRolesDeSistemas } from './guardia-rol-sistemas'
  * SEGURIDAD — nunca un rol financiero, aunque por error tuviera el permiso
  * `ver:sistemas`. Ninguna pantalla de acá carga su chunk si cualquiera de las dos
  * barreras corta (delta D-2, doble barrera de interfaz — la de servidor la simula cada
- * pantalla, ver el hueco de contrato en `planes/informes/carril-B5.md`).
+ * pantalla, ver el hueco de contrato en `docs/planes/informes/carril-B5.md`).
  *
  * `providers` en la ruta padre (H2.S2.M1): acá, y no en `app.config.ts`, es donde se
  * resuelve la fuente de las nueve pantallas — este archivo es de este carril,

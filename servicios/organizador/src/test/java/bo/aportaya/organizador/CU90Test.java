@@ -165,7 +165,7 @@ class CU90Test extends BaseDeOrganizador {
         // momento de solicitar. `requisito_habilitacion` **no versiona sus valores**:
         // el minimo de reputacion se sobrescribio y no queda contra que comparar. El
         // postulante que cumplia cuando postulo ahora no cumple, y no hay forma de
-        // reconstruir la vara que le aplicaba. Ver H-2 en planes/informes/carril-2E.md.
+        // reconstruir la vara que le aplicaba. Ver H-2 en docs/planes/informes/carril-2E.md.
         //
         // La prueba deja escrito el comportamiento real en vez de afirmar el que la
         // boveda pide: hoy la solicitud CAE por un cambio posterior a su presentacion.

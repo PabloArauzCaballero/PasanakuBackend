@@ -95,7 +95,7 @@ class CU96Test extends BaseDeOrganizador {
 
         // HUECO DECLARADO: `ck_tarea_automatizada_estado` no admite CADUCADA. El estado
         // equivalente que si existe es CANCELADA. Manda la DDL. Ver H-8 en
-        // planes/informes/carril-2E.md.
+        // docs/planes/informes/carril-2E.md.
         //
         // Lo que importa del criterio se cumple igual, y es lo unico que no se negocia:
         // **no se ejecuta**. Una tarea esperando confirmacion que se ejecuta sola es

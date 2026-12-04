@@ -20,7 +20,7 @@ dependencies:
   connectivity_plus: ^7.0.0
   mobile_scanner: ^7.1.2
   # El sistema de diseño (packages/diseno_flutter) y los clientes GENERADOS desde el OpenAPI
-  # (clientes/dart). No se editan en un carril de pantallas — micro-PR al troncal (planes/16 §6).
+  # (clientes/dart). No se editan en un carril de pantallas — micro-PR al troncal (docs/planes/16 §6).
   # Se declaran los catorce servicios de una vez para no repetir este micro-PR por cada carril
   # de pantallas que llegue a necesitar uno nuevo (M1 pidió identidad, M2 pidió tarifas).
   aportaya_diseno:
@@ -85,7 +85,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   http_mock_adapter: ^0.6.1
   # F12: el andamiaje de integration_test/ (7 recorridos) lo necesita. Micro-PR al
-  # troncal (planes/16 §6) — hueco declarado por el carril F12 en su informe.
+  # troncal (docs/planes/16 §6) — hueco declarado por el carril F12 en su informe.
   integration_test:
     sdk: flutter
   patrol: ^3.15.0

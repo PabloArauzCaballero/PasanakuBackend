@@ -12,7 +12,7 @@ fecha: 2026-08-18
 ## Contexto
 
 Tres documentos vigentes describían tres mecanismos para el mismo paso
-(contradicción C-10, planes/20 §1.6): [[ADR-016 Acceso a datos con jOOQ]] decía
+(contradicción C-10, docs/planes/20 §1.6): [[ADR-016 Acceso a datos con jOOQ]] decía
 "Flyway aplica `sql/` en orden"; [[ADR-025 Empaquetado y despliegue de los servicios]]
 un "`Job` de Flyway"; [[Entornos y despliegue]] el comando real:
 `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql`. Flyway asume archivos inmutables con
@@ -91,4 +91,4 @@ reproducible, aprobado, verificado y con rastro.
 
 ## Ver también
 
-[[ADR-016 Acceso a datos con jOOQ]] · [[ADR-025 Empaquetado y despliegue de los servicios]] · [[ADR-013 Respaldo y continuidad]] · [[Entornos y despliegue]] · `planes/20 · Saneamiento del plan` · [[_Arquitectura]]
+[[ADR-016 Acceso a datos con jOOQ]] · [[ADR-025 Empaquetado y despliegue de los servicios]] · [[ADR-013 Respaldo y continuidad]] · [[Entornos y despliegue]] · `docs/planes/20 · Saneamiento del plan` · [[_Arquitectura]]

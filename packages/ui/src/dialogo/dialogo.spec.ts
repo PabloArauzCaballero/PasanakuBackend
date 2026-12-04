@@ -8,7 +8,7 @@ import { Dialogo } from './dialogo'
  * H3.S2.M2 (kill-test del encargo) + H3.S1.M1/M4.
  *
  * Antes de este archivo, ninguna de las tres rutas de cierre (botón/Escape/fondo) protegía
- * un borrador sucio, y el clic en el fondo no cerraba nada (ver entregables/contrato-dialogo.md
+ * un borrador sucio, y el clic en el fondo no cerraba nada (ver docs/entregables/contrato-dialogo.md
  * §3). Este spec prueba que HOY las tres pasan por `intentarCerrar()` y ninguna la saltea.
  */
 @Component({

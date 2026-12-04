@@ -17,7 +17,7 @@ supera: ADR-011
 ## Contexto
 
 Tres documentos repartían la lectura cruzada de tres maneras
-(contradicción C-3, planes/20 §1.5): [[ADR-017 Propiedad de datos por servicio]]
+(contradicción C-3, docs/planes/20 §1.5): [[ADR-017 Propiedad de datos por servicio]]
 declara a `auditoria` como **única** excepción; [[ADR-021 Sesión, RLS y pooling]]
 abría el `DataSource` con `rol_auditor` a "listados pesados" de cualquier
 servicio; ADR-011 se lo daba también a `cumplimiento`. Y nadie había decidido si
@@ -98,4 +98,4 @@ que la norma exige.
 
 ## Ver también
 
-[[ADR-011 Lecturas y réplica]] (superada) · [[ADR-017 Propiedad de datos por servicio]] · [[ADR-021 Sesión, RLS y pooling]] · `planes/20 · Saneamiento del plan` · [[_Arquitectura]]
+[[ADR-011 Lecturas y réplica]] (superada) · [[ADR-017 Propiedad de datos por servicio]] · [[ADR-021 Sesión, RLS y pooling]] · `docs/planes/20 · Saneamiento del plan` · [[_Arquitectura]]
