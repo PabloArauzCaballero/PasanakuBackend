@@ -47,13 +47,24 @@ class Refrescador {
       await _sesion.renovar(acceso: acceso, refresco: nuevo);
       return ResultadoDeRefresco.renovado;
     } on DioException catch (e) {
-      // Sin respuesta (red cortada, app suspendida, plazo agotado) no se sabe si
-      // el servidor lo consumió: no es un rechazo y no autoriza a cerrar la sesión.
-      return e.response == null
-          ? ResultadoDeRefresco.sinRespuesta
-          : ResultadoDeRefresco.rechazado;
+      return esRechazoDelRefresco(e.response)
+          ? ResultadoDeRefresco.rechazado
+          : ResultadoDeRefresco.sinRespuesta;
     }
   }
 }
 
+/// Solo un rechazo EXPLÍCITO del refresco prueba que la sesión ya no sirve: 401,
+/// 403 o el código `AP-CU04-08` del contrato. Sin respuesta (red cortada, app
+/// suspendida, plazo agotado), un 429 o un 5xx del gateway son transitorios: no se
+/// sabe si el servidor lo consumió y no autorizan a cerrar la sesión (R-B-01, R-B-11).
+bool esRechazoDelRefresco(Response<Object?>? respuesta) {
+  if (respuesta == null) return false;
+  final estado = respuesta.statusCode ?? 0;
+  if (estado == 401 || estado == 403) return true;
+  final cuerpo = respuesta.data;
+  return cuerpo is Map && cuerpo['codigo'] == 'AP-CU04-08';
+}
+
+/// `sinRespuesta` cubre todo lo transitorio: sin respuesta, 429 y 5xx.
 enum ResultadoDeRefresco { renovado, rechazado, sinRespuesta }

@@ -79,6 +79,19 @@
 | H9.S1.M8 | R-B-02: goldens regenerados en Linux y mirados | 0 fallas sin `--update-goldens` | `docker run … pasanaku-flutter-linux:3.44.8 flutter test <goldens>` | HECHO (`h9-goldens-linux-update.txt` +48; `h9-goldens-linux-verificacion.txt` sin update: +783, 0 fallas) |
 | H9.S1.M9 | REPORTE actualizado y `gh pr checks 590` | checks revisados | `gh pr checks 590` | HECHO (run 47256327146 sobre `8e7ffdadd`: todos los checks en verde, incluidos Frontend, App — goldens (Linux) y secretos; los dos de iOS (macOS) seguían corriendo) |
 
+## H10 — Pasada 2 de REV-B (FAIL: R-B-09, R-B-10, R-B-11, R-B-12)
+**CA:** Salir de «Verificar identidad» no lanza; las fotos de identidad se borran en todo cierre de sesión y al arrancar; solo un rechazo explícito del refresco cierra la sesión; el código fijo solo con perfiles `local`/`test`.
+**DoD:** tests dirigidos en verde; `gh pr checks 590` sin rojos propios.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H10.S1.M1 | R-B-09: sin `ref` en `dispose` de `PantallaVerificarIdentidad` | montar y desmontar no lanza; con sesión, `abandonar()` corre | `flutter test test/identidad/verificar_identidad_desmontaje_test.dart` | TODO |
+| H10.S1.M2 | R-B-10: fotos de identidad borradas en todo cierre de sesión y al arrancar (registro persistente de rutas) | cierre voluntario, tope y revocación las borran; las sueltas se borran al arrancar | `flutter test test/identidad/fotos_de_identidad_test.dart` | TODO |
+| H10.S1.M3 | R-B-11: el refresco solo cierra con 401/403 o `AP-CU04-08`; 429 y 5xx son transitorios | un test por código | `flutter test test/identidad/refresco_sin_respuesta_test.dart` | TODO |
+| H10.S1.M4 | R-B-12: perfiles en lista blanca sin distinguir mayúsculas; test de que con el fijo no se manda el correo | `PRODUCTION,local`, `produccion,local` → aleatorio; envío probado | `./gradlew :servicios:identidad:test --tests '*CodigoDeCorreoPorPerfilTest' --tests '*SolicitarVerificacionCorreoTest'` | TODO |
+| H10.S1.M5 | Checks del PR | sin rojos propios | `gh pr checks 590` | TODO |
+
 ## H7 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|

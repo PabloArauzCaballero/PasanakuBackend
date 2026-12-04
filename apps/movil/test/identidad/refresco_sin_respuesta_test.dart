@@ -21,11 +21,13 @@ import '../comun.dart';
 /// correcto (rota y la petición se reintenta), límite (sin respuesta: la sesión NO
 /// se cierra y el error es de red), inválido (el servidor rechaza con 401: se cierra
 /// como siempre).
-enum _Refresco { rota, sinRespuesta, rechaza }
+enum _Refresco { rota, sinRespuesta, rechaza, conEstado }
 
 class _Servidor implements HttpClientAdapter {
-  _Servidor(this.modo);
+  _Servidor(this.modo, [this.estado = 0, this.codigo = 'AP-GW-500']);
   final _Refresco modo;
+  final int estado;
+  final String codigo;
   var refrescos = 0;
 
   @override
@@ -47,6 +49,8 @@ class _Servidor implements HttpClientAdapter {
           );
         case _Refresco.rechaza:
           return _json(401, {'codigo': 'AP-CU04-08', 'trazaId': 't'});
+        case _Refresco.conEstado:
+          return _json(estado, {'codigo': codigo, 'trazaId': 't'});
       }
     }
     final auth = o.headers['Authorization'];
@@ -67,11 +71,15 @@ class _Servidor implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-Future<(Sesion, Dio, _Servidor)> _armar(_Refresco modo) async {
+Future<(Sesion, Dio, _Servidor)> _armar(
+  _Refresco modo, [
+  int estado = 0,
+  String codigo = 'AP-GW-500',
+]) async {
   final sesion = Sesion(AlmacenEnMemoria(), () => DateTime.utc(2026, 12, 4));
   await sesion.abrir(acceso: 'vencido', refresco: 'r1');
   final dio = Dio(BaseOptions(baseUrl: 'https://pruebas.aportaya.bo/api/v1'));
-  final servidor = _Servidor(modo);
+  final servidor = _Servidor(modo, estado, codigo);
   dio.httpClientAdapter = servidor;
   instalarInterceptores(dio, sesion);
   return (sesion, dio, servidor);
@@ -118,4 +126,49 @@ void main() {
     expect(sesion.activa, isFalse);
     expect(sesion.tomarMotivoDeSalida(), MotivoDeSalida.cerrada);
   });
+
+  // R-B-11 (pasada 2 de REV-B): un 429 o un 5xx del gateway (Kong) al refrescar
+  // son transitorios, no un rechazo: la sesión sigue y el error es reintentable.
+  for (final estado in [429, 500, 502, 503, 504]) {
+    test(
+      'límite: el refresco responde $estado → la sesión NO se cierra',
+      () async {
+        final (sesion, dio, _) = await _armar(_Refresco.conEstado, estado);
+
+        final error = await dio
+            .post<Map<String, dynamic>>(subida, data: {})
+            .then<Object?>((_) => null, onError: (Object e) => e);
+
+        expect(sesion.activa, isTrue);
+        expect(sesion.tomarMotivoDeSalida(), isNull);
+        expect(errorDeDominio(error!), isA<ErrorDeRed>());
+      },
+    );
+  }
+
+  // Solo un rechazo explícito cierra: 401, 403 o el código AP-CU04-08.
+  for (final (estado, codigo) in [
+    (401, 'AP-SES-01'),
+    (403, 'AP-SES-02'),
+    (422, 'AP-CU04-08'),
+  ]) {
+    test(
+      'inválido: el refresco responde $estado $codigo → la sesión se cierra',
+      () async {
+        final (sesion, dio, _) = await _armar(
+          _Refresco.conEstado,
+          estado,
+          codigo,
+        );
+
+        await expectLater(
+          dio.post<Map<String, dynamic>>(subida, data: {}),
+          throwsA(isA<DioException>()),
+        );
+
+        expect(sesion.activa, isFalse);
+        expect(sesion.tomarMotivoDeSalida(), MotivoDeSalida.cerrada);
+      },
+    );
+  }
 }
