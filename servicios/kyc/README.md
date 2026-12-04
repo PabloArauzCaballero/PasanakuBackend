@@ -7,18 +7,18 @@ El límite exacto —qué pasa y qué se queda— está en
 > **Este README enlaza, no repite.** La especificacion esta en `docs/CasosDeUso/`;
 > un dato en dos lugares diverge.
 
-> **Estado: esqueleto (H4.S3.M2).** Arranca y expone solo `/actuator/health/liveness` y
-> `/actuator/health/readiness`. No tiene ruta de negocio, ni tablas de negocio, ni contrato todavia:
-> ninguna clase salio de `identidad`. Su esquema tiene solo la infraestructura de mensajeria
-> (`evento_dominio`, `evento_consumido`, `shedlock`; ADR-027). Cada pieza llega con su microtarea:
-> tablas del expediente en H4.S3.M3 (con `aportaya.jooq`), contrato en H4.S3.M4 (con `aportaya.openapi`).
+> **Estado: corte de código (H4.S3.M4).** Tiene el expediente de identidad: las tablas `documento_identidad`,
+> `verificacion_kyc` y `borrador_onboarding` (H4.S3.M3), las rutas del expediente, el borrador del alta y la decisión
+> del backoffice. Las rutas públicas son las mismas que tenía `identidad`: Kong envía a `kyc` las subrutas más
+> específicas. Los datos del titular (nombre y contacto) **no se copian**: se le piden a `identidad` por API, con
+> credencial de servicio, timeout y circuit breaker (AMB-F10).
 
 | | |
 | --- | --- |
-| **Esquema** | `kyc` (solo infraestructura de mensajeria hasta H4.S3.M3) |
+| **Esquema** | `kyc` |
 | **Rol de base** | `svc_kyc` |
-| **Prefijos de ruta** | — (H4.S3.M4) |
-| **Contrato** | — (H4.S3.M4) |
+| **Prefijos de ruta** | `/kyc`, `/identidad/verificaciones`, `/usuarios/{id}/documentos`, `/usuarios/{id}/verificacion`, `/usuarios/{id}/documento/fecha-expiracion`, `/usuarios/{id}/titularidad/verificacion`, `/usuarios/verificaciones/correo/{id}/borrador` (`scripts/modelo.py` `PREFIJOS`) |
+| **Contrato** | [`openapi/kyc.yaml`](src/main/resources/openapi/kyc.yaml) |
 | **Paquete** | `bo.aportaya.kyc` |
 | **Nivel** | N2 ([`descriptor.yml`](descriptor.yml), ADR-037) |
 
@@ -26,13 +26,15 @@ El límite exacto —qué pasa y qué se queda— está en
 
 | CU | Nombre | Estado |
 | --- | --- | --- |
-| | *(los llena `nuevo_cu.py`)* | |
+| CU-01 | Registro y apertura de billetera: la parte del expediente (documento, fotos, verificación, borrador del alta). El alta en sí sigue en `identidad` | **Implementado** (parte del expediente) |
+| CU-02 | Revisar el expediente de identidad (decisión del backoffice) | **Implementado** |
 
 ## Eventos que emite
 
 | Tema | Cuando |
 | --- | --- |
-| | |
+| `kyc.verificacion_iniciada` | Se abrió la verificación de una persona (pacto `contratos/pactos/kyc-identidad-verificacion-iniciada.json`) |
+| `kyc.verificacion_resuelta` | El backoffice aprobó o rechazó un expediente (pacto `contratos/pactos/kyc-identidad-verificacion-resuelta.json`) |
 
 ## Eventos que consume
 

@@ -60,7 +60,7 @@ final class PoliticaDeAcceso {
             Map.entry(
                     "registrarUsuario",
                     new ControlCompensatorio(
-                            "servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU01RegistrarUsuario.java",
+                            "servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/AperturaDelAlta.java",
                             "vincularAlAlta",
                             "el alta ocurre antes de que exista la sesion; exige el correo verificado")),
             Map.entry(
@@ -78,20 +78,22 @@ final class PoliticaDeAcceso {
             Map.entry(
                     "guardarBorradorOnboarding",
                     new ControlCompensatorio(
-                            "servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java",
-                            "SOLO_CORREO_CONFIRMADO\\.equals",
+                            "servicios/kyc/src/main/java/bo/aportaya/kyc/aplicacion/GuardarBorradorOnboarding.java",
+                            "correos\\.comprobar\\(verificacionId, borrador\\.correo\\(\\)\\)",
                             "CU-01: el avance se guarda antes de existir como usuario; solo escribe quien ya confirmo el "
-                                    + "codigo de ESE correo (token CONSUMIDO y huella del correo), no basta el UUID de la ruta")),
+                                    + "codigo de ESE correo (token CONSUMIDO y huella del correo), no basta el UUID de la ruta."
+                                    + " H4.S3.M4: kyc se lo pregunta a identidad (comprobarVerificacionDeCorreo) antes de"
+                                    + " escribir")),
             Map.entry(
                     "subirDocumento",
                     new ControlCompensatorio(
-                            "servicios/identidad/src/main/java/bo/aportaya/identidad/web/TitularDelExpediente.java",
+                            "servicios/kyc/src/main/java/bo/aportaya/kyc/web/TitularDelExpediente.java",
                             "AccessDeniedException",
                             "las fotos se suben durante el alta, sin sesion; exige el token de alta de ESE usuario o su sesion")),
             Map.entry(
                     "actualizarFechaExpiracionDocumento",
                     new ControlCompensatorio(
-                            "servicios/identidad/src/main/java/bo/aportaya/identidad/web/TitularDelExpediente.java",
+                            "servicios/kyc/src/main/java/bo/aportaya/kyc/web/TitularDelExpediente.java",
                             "AccessDeniedException",
                             "@Publico porque quien todavia no tiene rol no tiene permiso que declarar (CU-02); el control es "
                                     + "la sesion del PROPIO titular (TitularDelExpediente.exigir con token nulo): ni el UUID de "
@@ -224,7 +226,7 @@ final class PoliticaDeAcceso {
             Map.entry(
                     "iniciarVerificacion",
                     Ambito.control(
-                            "servicios/identidad/src/main/java/bo/aportaya/identidad/web/ExpedienteController.java",
+                            "servicios/kyc/src/main/java/bo/aportaya/kyc/web/UsuariosController.java",
                             "titular.exigir\\(usuarioId, null\\)",
                             "CU-02 diferido: cada quien envia su propio documento; la sesion de otra persona es 403")),
             Map.entry(
