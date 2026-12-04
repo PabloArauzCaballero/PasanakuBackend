@@ -1,4 +1,4 @@
-> **AVANCE: 55 / 87 — 63,2 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
+> **AVANCE: 56 / 89 — 62,9 %.** (más 14 DESCARTADO con motivo, que no suman; 3 A MEDIAS: H3.S4.M4, H4.S5.M6, H4.S3.M6 y H4.S3.M7 → ver PLAN)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
@@ -135,6 +135,16 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
 - **19:22 UTC — Pablo: «sesiones en la nube si corresponde».** La cuenta actual no tiene el entorno «Pasanaku» (da not_found); se usa `env_016vHrTjDoSky3hVeBg72JTK`, el único de la cuenta, con source PasanakuBackend. Todavía no está verificado que tenga Java, Gradle y Docker. Se lanzó en la nube **EJEC-F6** (`trig_01UKrBdXUPXyUMKxEoiUU9WX`, run_once_at 19:26), que hace H4.S3.M5–M7 en la rama nueva `claude/kong-f-m5m7`, apilada sobre #601. Se le quitaron los conectores (Gmail, Docs y Remote) que el servidor adjunta por defecto. En local siguen EJEC-F5 (#601) y EJEC-B11 (#602). Nota: las horas 20:15 y 20:40 de las entradas anteriores estaban mal y se corrigieron a horas aproximadas.
 - **19:29 UTC:** EJEC-F5 corrigió FAIL-1 (`f37cf2ebc`). Restituyó `CU02NivelKycTest` en identidad (un mutante sin el chequeo de propiedad lo pone en rojo) y 2 aserciones perdidas más que encontró el barrido. Los `@Test` pasan de 689 a 790 sin perder ningún nombre. Se lanzó REV-F2 **en la nube** (`trig_01Vee3S41SMm2BSpBkD2uJ2p`, 19:32), que revisa H4.S3.M2–M4 completos.
 - **~19:45 UTC:** EJEC-B11 entregó la ronda 2 de #602 (`50dace7b0`). Demostró en Kong 3.9.1 real que el arreglo sugerido (comparar `regex_priority` crudo) no alcanza. Con Y4 gana por peso de match con `methods`. Con Y5, el corrimiento de 32 bits de `get_priority` deja 8192 en 0. La guardia pasa a usar la prioridad real del router y suma sondas UUID; las 6 variantes dan exit 4 y los 10 mutantes quedan en rojo. Queda abierta la reescritura del camino al upstream (`replace.uri`, `service.path`, `pre-function`). **Decisión del orquestador:** entra en el CA de M7 («una config que las alcanza no arranca») y se cierra con una lista blanca de lo que fija el camino; se lanzó EJEC-B12. Riesgo residual declarado: la guardia depende de una función interna de Kong 3.9.1 (falla cerrado si cambia la versión).
+- **21:35 UTC:** Resultados de la nube.
+  - REV-F2 dio PASS a H4.S3.M2 → **HECHO**. En M3 pasó todo menos el listado en vivo de MinIO. En M4 el lote quedó en FAIL solo por formato (FAIL-2, spotless).
+  - EJEC-F6 (#605) cerró M5 (pendiente de revisión). Dejó M6 y M7 a medias con dos hallazgos fuera de kyc:
+    - **P-F6-2, PRODUCT_BUG:** `ConsultarTitulares` escribe la bitácora como `sistema` y la RLS lo rechaza. En producción, la cola y la decisión de KYC del backoffice fallarían. Los tests no lo veían porque conectan como dueño de la base.
+    - **El 503 del borde sale con el cuerpo de Kong.**
+  - **Decisiones de Pablo:** registrar con el operador, y el error del borde con el contrato de la casa.
+  - Se agregaron H3.S2.M8 (error del borde) y H3.S2.M9 (comillas en compose, P-F6-1); el total pasa a 89.
+  - EJEC-B12 entregó la ronda 3 de #602: lista blanca del camino al upstream, 8 variantes de reescritura bloqueadas, 80/0 y 37 mutantes en rojo.
+  - Lanzados: EJEC-F7 local (FAIL-2 + P-F6-2), REV-B10 en la nube (`trig_01L9b8Uhmc4UYQDwu9LpEWuk`, #602) y EJEC-B13 en la nube (M8 y M9).
+  - P-F6-4 (el candado de la regla 65 marca H9.S1.M5 de `corr-b-alta`, ajena) queda para la sesión dueña de ese trabajo.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
