@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -117,14 +118,60 @@ public class RetencionRepositorio {
      * ficha nombra evita que dos partes del sistema llamen distinto a lo mismo.
      */
     public int vencerLasCaducadas(DSLContext dsl, OffsetDateTime ahora) {
+        return vencerLasCaducadasDevolviendo(dsl, ahora).size();
+    }
+
+    /**
+     * Las que vencio, con lo que hace falta para avisar a quien las motivo (evento {@code retencion_liberada}).
+     *
+     * <p>CORR-C H5 (REV-C R-C-04a): una retencion con {@code ejecucion_pendiente} NO vence: su entrega ya se confirmo
+     * y el pago esta en curso; liberarla le devolveria a la persona una plata que ya le corresponde al aliado.
+     */
+    public List<Liberada> vencerLasCaducadasDevolviendo(DSLContext dsl, OffsetDateTime ahora) {
         return dsl.update(DSL.table(DSL.name("nucleo_financiero", "retencion_saldo")))
                 .set(DSL.field("estado", String.class), "LIBERADA")
                 .set(DSL.field("liberada_en", OffsetDateTime.class), ahora)
                 .where(DSL.field("estado").eq("VIGENTE"))
                 .and(DSL.field("expira_en").isNotNull())
                 .and(DSL.field("expira_en", OffsetDateTime.class).lt(ahora))
-                .execute();
+                .and(DSL.field("ejecucion_pendiente", Boolean.class).isFalse())
+                .returning(
+                        DSL.field("id", UUID.class),
+                        DSL.field("cuenta_billetera_id", UUID.class),
+                        DSL.field("monto", BigDecimal.class),
+                        DSL.field("motivo", String.class),
+                        DSL.field("referencia_tipo", String.class),
+                        DSL.field("referencia_id", UUID.class))
+                .fetch()
+                .map(f -> new Liberada(
+                        f.get(DSL.field("id", UUID.class)),
+                        f.get(DSL.field("cuenta_billetera_id", UUID.class)),
+                        f.get(DSL.field("monto", BigDecimal.class)),
+                        f.get(DSL.field("motivo", String.class)),
+                        Optional.ofNullable(f.get(DSL.field("referencia_tipo", String.class))),
+                        Optional.ofNullable(f.get(DSL.field("referencia_id", UUID.class)))));
     }
+
+    /**
+     * CORR-C H5: marca que la ejecucion de esta retencion esta en curso, para que el vencimiento no la libere. Solo
+     * sobre una VIGENTE (la precondicion en la escritura); repetirla no cambia nada.
+     */
+    public boolean marcarEjecucionPendiente(DSLContext dsl, UUID retencionId) {
+        return Datos.comoSistema(dsl, () -> dsl.update(DSL.table(DSL.name("nucleo_financiero", "retencion_saldo")))
+                        .set(DSL.field("ejecucion_pendiente", Boolean.class), true)
+                        .where(DSL.field("id", UUID.class).eq(retencionId))
+                        .and(DSL.field("estado").eq("VIGENTE"))
+                        .execute())
+                > 0;
+    }
+
+    public record Liberada(
+            UUID id,
+            UUID cuentaId,
+            BigDecimal monto,
+            String motivo,
+            Optional<String> referenciaTipo,
+            Optional<UUID> referenciaId) {}
 
     /** Los dias de vigencia que fija la politica de la cuenta. */
     public int diasDeVigencia(DSLContext dsl, UUID cuentaId) {
