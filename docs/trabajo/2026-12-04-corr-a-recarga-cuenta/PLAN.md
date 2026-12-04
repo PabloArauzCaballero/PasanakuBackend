@@ -68,10 +68,10 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Puerto del cobro: `miCuenta()` y `verificarDePrueba()` en API y doble | el adaptador usa el cliente generado | `flutter test test/unidad/cobro_*` | TODO |
-| H2.S2.M2 | Pantalla «Mi cuenta de cobro»: alta, validación simulada, vista `•••• NNNN`, cambio con enfriamiento | el número se ve enmascarado y el cambio muestra la espera | `flutter test test/widget/pantalla_mi_cuenta_de_cobro_test.dart` | TODO |
-| H2.S2.M3 | Entrada en el perfil y ruta (cambio mínimo declarado en `pantalla_perfil.dart`, de CORR-B) | la fila abre la pantalla | test de widget de navegación | TODO |
-| H2.S2.M4 | «Cobrar mi turno» usa la cuenta del perfil | con cuenta, no muestra el formulario | `flutter test test/widget/<cobro>` | TODO |
+| H2.S2.M1 | Puerto del cobro: `miCuenta()` y `verificarDePrueba()` en API y doble | el adaptador usa el cliente generado | `flutter test test/pasanaku/cobro_adaptador_test.dart` (5 nuevos: correcto, límite ×2, inválido) → `evidencia/h2-movil-piramide.txt` | HECHO |
+| H2.S2.M2 | Pantalla «Mi cuenta de cobro»: alta, validación simulada, vista `•••• NNNN`, cambio con enfriamiento | el número se ve enmascarado y el cambio muestra la espera | `flutter test test/pasanaku/mi_cuenta_de_cobro_test.dart` (7 tests) → `evidencia/h2-movil-piramide.txt` | HECHO |
+| H2.S2.M3 | Entrada en el perfil y ruta (cambio mínimo declarado en `pantalla_perfil.dart`, de CORR-B) | la fila abre la pantalla | `mi_cuenta_de_cobro_test.dart` «la fila del perfil abre…» + `pantalla_perfil_cerrar_sesion_test.dart` + `test/navegacion` verdes | HECHO |
+| H2.S2.M4 | «Cobrar mi turno» usa la cuenta del perfil | con cuenta, no muestra el formulario | `flutter test test/pasanaku/cobrar_mi_turno_test.dart` («con cuenta registrada no vuelve a pedirla») | HECHO |
 | H2.S2.M5 | Golden de la pantalla nueva (Linux, docker) | golden generado en Linux | `docker run … flutter test --update-goldens <archivo>` o declarado si la imagen/daemon no está | TODO |
 
 ## H3 — Cierre
