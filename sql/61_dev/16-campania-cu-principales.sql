@@ -1,5 +1,5 @@
--- Datos de desarrollo para la campaña E2E de los casos de uso principales (docs/trabajo/2026-10-03-campania-cu-principales). Todo es sintético y solo vive en seeders/dev: nada de esto va a producción.
--- GENERADO desde seeders/dev/16-campania-cu-principales.json — no editar a mano.
+-- Datos de desarrollo para la campaña E2E de los casos de uso principales (docs/trabajo/2026-10-03-campania-cu-principales). Todo es sintético y solo vive en infra/seeders/dev: nada de esto va a producción.
+-- GENERADO desde infra/seeders/dev/16-campania-cu-principales.json — no editar a mano.
 
 DO $siembra$
 BEGIN

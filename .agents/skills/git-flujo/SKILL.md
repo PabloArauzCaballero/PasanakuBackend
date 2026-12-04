@@ -52,7 +52,7 @@ no queda roto:
 | Un `.puml` | La bóveda y el SQL regenerados, y la ficha del módulo actualizada |
 | Un caso de uso | Sus restricciones citadas, si son nuevas |
 | Una restricción | Su prueba de rechazo y su consulta de verificación |
-| Un catálogo | El JSON en `seeders/`, el manifiesto y el README |
+| Un catálogo | El JSON en `infra/seeders/`, el manifiesto y el README |
 | Código de un caso de uso | Su contrato en `openapi/ del servicio/` y sus pruebas |
 | Un cambio de precio o de plazo regulatorio | La fila con vigencia y su cita normativa |
 

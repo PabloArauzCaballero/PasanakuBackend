@@ -6,7 +6,7 @@
 .vscode
 docs
 landing
-seeders
+infra/seeders
 # `scripts/` queda fuera, MENOS lo que la construccion necesita: el catalogo de
 # errores se genera desde `sql/` con generar_errores.py, y sin el la imagen no
 # compila. Entra el generador y su modelo, no las cuarenta herramientas del carril.

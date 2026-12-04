@@ -221,7 +221,7 @@ CU-06, CU-40 y CU-46 **no tienen endpoint**.
 
 ## El detalle que hace fallar todo en local
 
-`seeders/minimos/08-gobierno-y-licencia.json` siembra la licencia **`EN_TRAMITE`** a
+`infra/seeders/minimos/08-gobierno-y-licencia.json` siembra la licencia **`EN_TRAMITE`** a
 propósito: con ese estado `fn_lic_servicio_habilitado()` devuelve `false` y **ningún
 servicio financiero se habilita** (`R-LIC-01`). Es el estado real mientras no haya
 resolución de ASFI.

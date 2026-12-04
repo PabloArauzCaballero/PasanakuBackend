@@ -165,3 +165,31 @@
 
 - `docs/evidencia/carril-R/ESTADO.md:1`: es evidencia histórica.
 - `.github/workflows/ci.yml:437`: el comentario está desactualizado.
+
+---
+
+## Ronda H2.S2.M5 / #600 — seeders → infra/seeders
+
+> **REVISOR: PASS.** H2.S2.M5 queda en PASS por kill-test, alcance y CI. Quedan 2 jobs de macOS en curso. No corrí Gradle: lo prohibió el coordinador porque otra sesión tenía un build en marcha.
+
+- Revisado el head `835199f7b` (merge de `origin/dev` sobre `64cbf8d72`) el 2026-12-04, por REV-E5. Corrí todo yo y no usé las salidas del ejecutor.
+- Fila del plan: está en `PLAN.md` de `origin/pablo/plataforma/kong-capturas-microservicios` (`46d2aa48b`), no en esta rama. CA «sin referencias vivas a `seeders/` en la raíz». DoD «kill-test excluyendo solo `sql/` y `despliegue/` → exit 0; CI en verde».
+
+| ID | veredicto | tu comando | tu salida recortada | motivo |
+|---|---|---|---|---|
+| H2.S2.M5 — kill-test E5 | **PASS** | `python3 …/evidencia/H2.S2.M5-kill-test-e5.py; echo $?` | `Parte A … = 0 (historicas excluidas: 4075; solo-contenedor excluidas: 348)`, `Parte B: 26 …, 0 MAL`, `RESULTADO: parteA=0 parteB_mal=0 testigos_ciegos=7`, exit 0 | Cumple el DoD. |
+| Kill-test no ciego | **PASS** | `git archive 75d92aacf` (antes del `git mv`) en un repo temporal, después `…-kill-test-e5.py --raiz <ese repo>` | `Parte A … = 274` (`con barra: 266`, `linea propia: 1`, `nombre suelto: 7`), `ENCONTRADO [A] Path.of("seeders"): …SegregacionDeFuncionesTest.java:29`, exit 1 | Reproduce el 274 de la entrega: el script detecta la ruta vieja. |
+| Grep independiente | **PASS** | `git grep -nIE '(^\|[^/[:alnum:]_.-])seeders/' -- . ':!docs/trabajo' ':!sql' ':!despliegue' ':!docs/auditoria-recursos/01-comparacion-archivos.md' \| grep -v infra/seeders` | 1 línea: `docs/evidencia/carril-D3/ENTORNO-E2E.md:77`, que es evidencia histórica. En `sql/` y `despliegue/`: 0 | No queda ninguna referencia viva. Tampoco hay `Path.of("seeders"`, `resolve("seeders")` ni `../seeders`. |
+| CI, scripts y build apuntan a la ruta nueva | **PASS** | `git grep -n 'infra/seeders' -- .github '*.gradle*' scripts` | `boveda-y-esquema.yml:85`, `infra/bd/build.gradle.kts:40,46`, `generar_semillas.py:82 ORIGEN = pathlib.Path("infra/seeders")`, `generar_volumen_dev.py:45-46`, `verificar_pruebas_web.py:48` | Ningún workflow, Dockerfile ni `.gradle*` usa la ruta vieja. |
+| `git mv` sin cambio de contenido | **PASS** | `git diff -M --name-status origin/dev...HEAD -- infra/seeders seeders`; `git diff -M -U0 … \| grep -E '^[+-][^+-]' \| grep -vc 'seeders/'` | 62 `R`: 55 `R100` y 7 entre `R074` y `R099`. Líneas cambiadas que no son rutas: `0` | Las 7 que no son R100 solo reescriben rutas internas `seeders/` → `infra/seeders/`. |
+| Alcance | **PASS** | `git diff -M -U0 origin/dev...HEAD -- . ':!docs/trabajo' \| grep '^[+-]' \| grep -v '^(+++\|---)' \| grep -vc seeders` | `0` | Todas las líneas cambiadas fuera de `docs/trabajo` nombran `seeders`. Los 225 archivos son la reescritura de la ruta y el SQL regenerado (solo cambian los comentarios con la ruta). |
+| Tests tocados o debilitados | **PASS** | `git diff -U0 origin/dev...HEAD -- '*Test*' '*test*'` | En Java solo cambian `Path.of("seeders", …)` → `Path.of("infra", "seeders", …)` y `resolve("seeders")` → `resolve("infra/seeders")`. El resto es el script nuevo del kill-test. No hay `@Disabled`, `skip` ni `only` | No se borró ni se debilitó ningún test. |
+| Binarios de captura | **PASS** | `git diff --name-only --diff-filter=A origin/dev...HEAD` | 3 archivos, todos en `evidencia/`: `H2.S2.M5-kill-test-e5.py`, `H2.S2.M5-reescribir.py` y `H2.S2.M5.txt` | No se agregó ninguna imagen ni video. |
+| Secretos y PII | **PASS** | `grep -ciE 'BEGIN (RSA\|EC\|OPENSSH\|PRIVATE)\|ghp_…\|AKIA…\|xox[bp]-\|@gmail\.com\|@hotmail'` sobre las líneas `+` del diff | `0` | — |
+| CI (`gh pr checks 600`) | **PASS** (con 2 en curso) | `gh pr checks 600`; `gh run view 47392546407` / `47392547111 --json headSha,status` | 14 pass, entre ellos «Esquema, semillas y prueba de humo sobre PostgreSQL real», «Base efimera, semillas y permisos», «La boveda y el esquema no divergen», «Formato, reglas propias y compilacion», «bootJar y docker build» y «Los cinco corredores». Hay 3 skipping. `Release iOS (macOS)` y `App — navegación en simulador iOS` siguen pending. Las dos corridas son del head `835199f7b` | Los jobs que siembran desde `infra/seeders` y miden la deriva están en verde. Si Release iOS falla, es BR-22: también falla en `dev` (ronda 2 de #597). |
+| Build Gradle local | **BLOCKED** | — | — | No lo corrí por orden del coordinador: otra sesión tenía Gradle y PostgreSQL en uso. La compilación y el humo quedan cubiertos por la CI de arriba. |
+
+### No bloquea
+
+- `…-kill-test-e5.py --autotest` da `11/16 PASS`. Los 5 FAIL son casos sintéticos de `sql` y `carga` (`COPY sql /sql`, `context: ./sql`, `cd sql &&`, `$REPO/sql`, `--project-dir carga`), que la variante E4/E5 excluye a propósito (AMB-E3, AMB-E6 y falsos positivos de `carga`). Los casos de `seeders` (`cwd: seeders`, `working-directory: seeders`) dan PASS. El autotest no se adaptó a la variante. No es parte del DoD, pero conviene corregirlo para que `--autotest` vuelva a dar exit 0.
+- La cabecera de `evidencia/H2.S2.M5.txt` mide `301a00cfc` «+1 archivo sin commitear». Yo lo re-ejecuté sobre `835199f7b` y el resultado es el mismo.

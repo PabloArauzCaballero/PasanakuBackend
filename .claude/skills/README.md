@@ -32,7 +32,7 @@ La bóveda (`docs/`) dice **qué** hay que construir. Las skills dicen **cómo**
 | `caso-de-uso` | Al escribir o cambiar un caso de uso |
 | `restriccion` | Cuando una regla deba ser imposible de violar |
 | `norma-nueva` | Cuando aparezca una resolución, circular o umbral nuevo |
-| `semillas-catalogos` | Al cambiar un valor de catálogo en `seeders/` |
+| `semillas-catalogos` | Al cambiar un valor de catálogo en `infra/seeders/` |
 
 ## Construcción
 
