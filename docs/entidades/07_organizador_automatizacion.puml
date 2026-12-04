@@ -388,7 +388,7 @@ entity "solicitud_organizador" as solorg {
   # usuario_id : UUID <<FK, IDX>>
   motivacion : TEXT
   experiencia_declarada : TEXT
-  # kyc_reforzado_id : UUID <<FK, NULL, M1>>
+  kyc_reforzado_id : UUID <<NULL, M1, ref. logica a kyc.verificacion_kyc (98.1.1)>>
   puntaje_reputacion_al_solicitar : DECIMAL(6,2)
   estado : VARCHAR(15) <<CK>>
   # revisada_por : UUID <<FK, NULL>>

@@ -33,7 +33,7 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO documento_identidad (usuario_id, tipo, numero_cifrado, hash_numero, pais_emision, url_anverso, hash_archivo, estado, version_llave) VALUES
+    INSERT INTO kyc.documento_identidad (usuario_id, tipo, numero_cifrado, hash_numero, pais_emision, url_anverso, hash_archivo, estado, version_llave) VALUES
       ((SELECT id FROM usuario WHERE codigo_publico = 'USRV02001'), 'CI', 'cifrado-USRV02001', encode(digest('USRV02001','sha256'),'hex'), 'BO', 'https://v02.local/USRV02001-a.jpg', repeat('a', 64), 'APROBADA', 1),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USRV02002'), 'CI', 'cifrado-USRV02002', encode(digest('USRV02002','sha256'),'hex'), 'BO', 'https://v02.local/USRV02002-a.jpg', repeat('a', 64), 'APROBADA', 1),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USRV02003'), 'CI', 'cifrado-USRV02003', encode(digest('USRV02003','sha256'),'hex'), 'BO', 'https://v02.local/USRV02003-a.jpg', repeat('a', 64), 'APROBADA', 1),
@@ -47,7 +47,7 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en) VALUES
+    INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en) VALUES
       ((SELECT id FROM usuario WHERE codigo_publico = 'USRV02001'), 'INTERMEDIO', 'APROBADA', (now() - interval '35 days')),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USRV02002'), 'INTERMEDIO', 'APROBADA', (now() - interval '35 days')),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USRV02003'), 'INTERMEDIO', 'APROBADA', (now() - interval '35 days')),

@@ -40,7 +40,7 @@ class FixturaDeOrganizador {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
-                INSERT INTO identidad.verificacion_kyc
+                INSERT INTO kyc.verificacion_kyc
                     (id, usuario_id, nivel_solicitado, estado, proveedor, iniciada_en, resuelta_en,
                      vigente_hasta)
                 VALUES (?, ?, 'AVANZADO', 'APROBADA', 'simulador', now() - interval '5 days', now(),
@@ -211,7 +211,7 @@ class FixturaDeOrganizador {
             {"grupos", "grupo"},
             {"identidad", "token_verificacion"},
             {"identidad", "politica_token"},
-            {"identidad", "verificacion_kyc"}
+            {"kyc", "verificacion_kyc"}
         }) {
             dsl.deleteFrom(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name(tabla[0], tabla[1])))
                     .execute();

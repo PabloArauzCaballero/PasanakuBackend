@@ -1,8 +1,8 @@
--- documento_identidad · módulo 01 — Identidad, Usuarios y Seguridad
+-- documento_identidad · módulo 16 — KYC y expediente de identidad
 -- clase de dominio: DocumentoIdentidad
 -- Generado por scripts/generar_ddl.py — no editar a mano.
 
-CREATE TABLE IF NOT EXISTS identidad.documento_identidad (
+CREATE TABLE IF NOT EXISTS kyc.documento_identidad (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
   usuario_id                         UUID NOT NULL,
   tipo                               VARCHAR(25) NOT NULL,
@@ -24,16 +24,16 @@ CREATE TABLE IF NOT EXISTS identidad.documento_identidad (
   CONSTRAINT ck_documento_identidad_estado CHECK (estado IN ('APROBADA', 'EN_REVISION', 'NO_INICIADA', 'PENDIENTE', 'RECHAZADA', 'VENCIDA'))
 );
 
-COMMENT ON TABLE identidad.documento_identidad IS 'Módulo 01 — Identidad, Usuarios y Seguridad. La cédula, pasaporte o carnet de extranjería del usuario, con imágenes.';
-COMMENT ON COLUMN identidad.documento_identidad.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
-COMMENT ON COLUMN identidad.documento_identidad.usuario_id IS 'FK, IDX';
-COMMENT ON COLUMN identidad.documento_identidad.tipo IS 'CK';
-COMMENT ON COLUMN identidad.documento_identidad.hash_numero IS 'UQ+lugar_expedicion, busqueda sin descifrar';
-COMMENT ON COLUMN identidad.documento_identidad.lugar_expedicion IS 'NULL, CK';
-COMMENT ON COLUMN identidad.documento_identidad.complemento IS 'NULL';
-COMMENT ON COLUMN identidad.documento_identidad.fecha_emision IS 'NULL';
-COMMENT ON COLUMN identidad.documento_identidad.fecha_expiracion IS 'NULL';
-COMMENT ON COLUMN identidad.documento_identidad.url_anverso IS 'NULL, llega con la foto, no con el alta';
-COMMENT ON COLUMN identidad.documento_identidad.url_reverso IS 'NULL';
-COMMENT ON COLUMN identidad.documento_identidad.hash_archivo IS 'NULL, es el hash del anverso';
-COMMENT ON COLUMN identidad.documento_identidad.estado IS 'CK';
+COMMENT ON TABLE kyc.documento_identidad IS 'Módulo 16 — KYC y expediente de identidad. La cédula, pasaporte o carnet de extranjería del usuario, con imágenes.';
+COMMENT ON COLUMN kyc.documento_identidad.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
+COMMENT ON COLUMN kyc.documento_identidad.usuario_id IS 'IDX, ref. logica a identidad.usuario (98.1.1)';
+COMMENT ON COLUMN kyc.documento_identidad.tipo IS 'CK';
+COMMENT ON COLUMN kyc.documento_identidad.hash_numero IS 'UQ+lugar_expedicion, busqueda sin descifrar';
+COMMENT ON COLUMN kyc.documento_identidad.lugar_expedicion IS 'NULL, CK';
+COMMENT ON COLUMN kyc.documento_identidad.complemento IS 'NULL';
+COMMENT ON COLUMN kyc.documento_identidad.fecha_emision IS 'NULL';
+COMMENT ON COLUMN kyc.documento_identidad.fecha_expiracion IS 'NULL';
+COMMENT ON COLUMN kyc.documento_identidad.url_anverso IS 'NULL, llega con la foto, no con el alta';
+COMMENT ON COLUMN kyc.documento_identidad.url_reverso IS 'NULL';
+COMMENT ON COLUMN kyc.documento_identidad.hash_archivo IS 'NULL, es el hash del anverso';
+COMMENT ON COLUMN kyc.documento_identidad.estado IS 'CK';
