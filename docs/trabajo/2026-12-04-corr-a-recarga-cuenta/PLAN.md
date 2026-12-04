@@ -26,10 +26,10 @@
 ## H1 — Recarga con «Simular pago» funciona
 **CA:** Dado un participante con sesión en TEST, cuando pide una recarga, ve el QR de prueba y toca «Simular pago», entonces el saldo se acredita una sola vez y la pantalla lo muestra; y si vuelve a «Recargar», empieza una recarga nueva.
 **DoD:** tests dirigidos en verde (widget + integración de `nucleo-financiero` si hay Docker) y la semilla de TEST con su guion idempotente; evidencia en `evidencia/`.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 ### H1.S1 — Causa raíz
-**CA:** la causa está demostrada con un test en rojo antes de corregir. **DoD:** salidas en `evidencia/`. **Estado:** TODO
+**CA:** la causa está demostrada con un test en rojo antes de corregir. **DoD:** salidas en `evidencia/`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@
 | H1.S1.M3 | Test de integración en rojo: sin tipo de cambio la acreditación del pago de prueba falla (R-UIF-04) | el test reproduce el error de la base | DESVÍO (Docker caído, sin Testcontainers): `psql -f evidencia/h1-repro-uif.sql` contra PostgreSQL 16 real armado como TEST, más su control → `evidencia/h1-rojo-uif.txt` | HECHO |
 
 ### H1.S2 — Corrección
-**CA:** el test de cada causa pasa. **DoD:** salidas en `evidencia/`. **Estado:** TODO
+**CA:** el test de cada causa pasa. **DoD:** salidas en `evidencia/`. **Estado:** A MEDIAS (H1.S2.M4: la mitad del servidor no corrió)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -50,10 +50,10 @@
 ## H2 — Cuenta de cobro validada, enmascarada y fijada en el perfil
 **CA:** Dado un participante, cuando escribe su cuenta (banco + número), entonces se valida (simulada en TEST), se guarda y desde el perfil se muestra siempre enmascarada; cambiarla espera el enfriamiento; «Cobrar mi turno» la usa sin pedirla de nuevo.
 **DoD:** tests de contrato, web, integración y widget; ningún número completo en lecturas, logs ni URLs (regla 90.2).
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 ### H2.S1 — Backend `entregas`
-**CA:** la lectura y la verificación simulada existen con su contrato; en `production` la simulada no existe. **DoD:** tests dirigidos de `entregas`. **Estado:** TODO
+**CA:** la lectura y la verificación simulada existen con su contrato; en `production` la simulada no existe. **DoD:** tests dirigidos de `entregas`. **Estado:** A MEDIAS (integración Java sin Docker)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -64,7 +64,7 @@
 | H2.S1.M5 | Matriz negativa: sin token, otra persona, cuenta inexistente, número rechazado por el doble | 401 / 422 / 404 / RECHAZADA | `./gradlew :servicios:entregas:webTest` → `evidencia/h2-entregas-tests.txt` | HECHO |
 
 ### H2.S2 — App
-**CA:** el perfil muestra la cuenta enmascarada y permite alta, validación y cambio con enfriamiento; el cobro no la pide de nuevo. **DoD:** tests de widget + golden (Linux). **Estado:** TODO
+**CA:** el perfil muestra la cuenta enmascarada y permite alta, validación y cambio con enfriamiento; el cobro no la pide de nuevo. **DoD:** tests de widget + golden (Linux). **Estado:** A MEDIAS (goldens sin Docker)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -72,13 +72,13 @@
 | H2.S2.M2 | Pantalla «Mi cuenta de cobro»: alta, validación simulada, vista `•••• NNNN`, cambio con enfriamiento | el número se ve enmascarado y el cambio muestra la espera | `flutter test test/pasanaku/mi_cuenta_de_cobro_test.dart` (7 tests) → `evidencia/h2-movil-piramide.txt` | HECHO |
 | H2.S2.M3 | Entrada en el perfil y ruta (cambio mínimo declarado en `pantalla_perfil.dart`, de CORR-B) | la fila abre la pantalla | `mi_cuenta_de_cobro_test.dart` «la fila del perfil abre…» + `pantalla_perfil_cerrar_sesion_test.dart` + `test/navegacion` verdes | HECHO |
 | H2.S2.M4 | «Cobrar mi turno» usa la cuenta del perfil | con cuenta, no muestra el formulario | `flutter test test/pasanaku/cobrar_mi_turno_test.dart` («con cuenta registrada no vuelve a pedirla») | HECHO |
-| H2.S2.M5 | Golden de la pantalla nueva (Linux, docker) | golden generado en Linux | `docker run … flutter test --update-goldens <archivo>` o declarado si la imagen/daemon no está | TODO |
+| H2.S2.M5 | Golden de la pantalla nueva (Linux, docker) | golden generado en Linux | `docker run … flutter test --update-goldens <archivo>` o declarado si la imagen/daemon no está → NO corrido: el daemon de Docker responde 500 toda la sesión | A MEDIAS |
 
 ## H3 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Pirámide de cierre: `yarn lint`, `dart analyze --fatal-infos`, tests dirigidos, `testBarrido`, `verificar_criterios` | todo en verde | salidas en `evidencia/h3-*.txt` | TODO |
-| H3.S1.M2 | PR a `dev` (sin mergear) | PR abierto | `gh pr view` | TODO |
+| H3.S1.M1 | Pirámide de cierre: `yarn lint`, `dart analyze --fatal-infos`, tests dirigidos, `testBarrido`, `verificar_criterios` | todo en verde | `evidencia/h3-piramide.txt` (yarn lint, dart analyze, flutter test dirigidos, gradle test/webTest/testBarrido de entregas, verificadores de la bóveda) | HECHO |
+| H3.S1.M2 | PR a `dev` (sin mergear) | PR abierto | `gh pr view` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
