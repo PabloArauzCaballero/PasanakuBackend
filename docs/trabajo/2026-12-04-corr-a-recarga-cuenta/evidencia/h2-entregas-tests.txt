@@ -1,0 +1,28 @@
+# H2.S1 · entregas · 2026-12-03 20:49:37
+$ BD_URL_ADMIN=<PostgreSQL 16 local desechable> ./gradlew --no-daemon :servicios:entregas:spotlessApply :servicios:entregas:test --tests "*GuardiaDeVerificacionDePrueba*" :servicios:entregas:webTest
+> Task :servicios:entregas:testClasses
+> Task :servicios:entregas:test
+> Task :servicios:entregas:webTest
+BUILD SUCCESSFUL in 36s
+  [test] bo.aportaya.entregas.ArquitecturaTest: tests=5 skipped=0 failures=0 errors=0
+  [test] bo.aportaya.entregas.infraestructura.GuardiaDeVerificacionDePruebaTest: tests=6 skipped=0 failures=0 errors=0
+[test] TOTAL tests=11 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.AnulacionDeOrdenWebTest: tests=5 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.CesionRetiradaWebTest: tests=20 skipped=0 failures=0 errors=0
+  [webTest] GET /cuentas-bancarias/mia: tests=3 skipped=0 failures=0 errors=0
+  [webTest] POST /cuentas-bancarias/{cuentaId}/verificacion-de-prueba: tests=6 skipped=0 failures=0 errors=0
+  [webTest] El enfriamiento y la cuenta principal: tests=5 skipped=0 failures=0 errors=0
+  [webTest] POST /cuentas-bancarias — registrar: tests=8 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.DesembolsosBandejaWebTest: tests=6 skipped=0 failures=0 errors=0
+  [webTest] POST /desembolsos — emitir la orden: tests=11 skipped=0 failures=0 errors=0
+  [webTest] POST /desembolsos/{id}/respuesta — lo que contestó el proveedor: tests=4 skipped=0 failures=0 errors=0
+  [webTest] POST /entregas — liquidar: tests=4 skipped=0 failures=0 errors=0
+  [webTest] R-SEG-04 — quien autoriza no ejecuta: tests=8 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.EstadoDeLasFirmasWebTest: tests=2 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.FondeoDelPozoWebTest: tests=4 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.LecturaDeEntregasWebTest: tests=7 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.MiCobroWebTest: tests=3 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.RefondeoWebTest: tests=3 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.SeguridadWebTest: tests=6 skipped=0 failures=0 errors=0
+  [webTest] bo.aportaya.entregas.web.VerificacionPorOperadorWebTest: tests=6 skipped=0 failures=0 errors=0
+[webTest] TOTAL tests=111 skipped=0 failures=0 errors=0

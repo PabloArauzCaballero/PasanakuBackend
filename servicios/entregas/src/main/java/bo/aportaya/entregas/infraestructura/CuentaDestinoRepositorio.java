@@ -123,6 +123,54 @@ public class CuentaDestinoRepositorio {
                 .execute();
     }
 
+    /**
+     * CORR-A H2 · la decision del verificador de PRUEBA. La precondicion va en la escritura (regla 96.3.2): solo una
+     * cuenta PENDIENTE; dos pedidos a la vez dejan pasar uno. {@code verificacion_ref} lleva el prefijo {@code PRUEBA:}
+     * para que nadie la confunda con la decision de un operador (que es una fila de {@code verificacion_cuenta_destino}).
+     */
+    public boolean decidirDePrueba(
+            DSLContext dsl, UUID id, String decision, OffsetDateTime ahora, OffsetDateTime bloqueadaHasta) {
+        boolean verificada = "VERIFICADA".equals(decision);
+        return dsl.update(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
+                        .set(DSL.field("estado_verificacion", String.class), decision)
+                        .set(DSL.field("metodo_verificacion", String.class), "PRUEBA")
+                        .set(DSL.field("verificacion_ref", String.class), "PRUEBA:" + UUID.randomUUID())
+                        .set(DSL.field("verificada_en", OffsetDateTime.class), verificada ? ahora : null)
+                        .set(DSL.field("bloqueada_hasta", OffsetDateTime.class), verificada ? bloqueadaHasta : null)
+                        .where(DSL.field("id", UUID.class).eq(id))
+                        .and(DSL.field("estado_verificacion", String.class).eq("PENDIENTE"))
+                        .execute()
+                == 1;
+    }
+
+    /** CORR-A H2 · la fila de bitacora de la validacion simulada: quien la pidio, sobre que cuenta, antes y despues. */
+    public void bitacoraDePrueba(
+            DSLContext dsl,
+            UUID cuentaId,
+            UUID titular,
+            String rol,
+            String decision,
+            UUID correlacion,
+            OffsetDateTime cuando) {
+        dsl.insertInto(DSL.table(DSL.name("comun", "bitacora_evento")))
+                .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                .set(DSL.field("entidad", String.class), "cuenta_bancaria_beneficiario")
+                .set(DSL.field("entidad_id", UUID.class), cuentaId)
+                .set(DSL.field("accion", String.class), "CAMBIO_ESTADO")
+                .set(DSL.field("actor_usuario_id", UUID.class), titular)
+                .set(DSL.field("actor_rol", String.class), rol)
+                .set(DSL.field("origen", String.class), "API_PUBLICA")
+                .set(DSL.field("correlation_id", UUID.class), correlacion)
+                .set(DSL.field("valor_anterior", JSONB.class), JSONB.valueOf("{\"estado_verificacion\":\"PENDIENTE\"}"))
+                .set(
+                        DSL.field("valor_nuevo", JSONB.class),
+                        JSONB.valueOf("{\"estado_verificacion\":\"" + decision + "\"}"))
+                .set(DSL.field("campos_modificados", String.class), "estado_verificacion")
+                .set(DSL.field("motivo", String.class), "CORR-A validacion SIMULADA de un ambiente de prueba")
+                .set(DSL.field("fecha_hora", OffsetDateTime.class), cuando)
+                .execute();
+    }
+
     /** Baja la principal anterior. Una sola por usuario (uq_cuenta_benef_principal). */
     public void quitarPrincipal(DSLContext dsl, UUID usuarioId) {
         dsl.update(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))

@@ -1,0 +1,11 @@
+# entregas — perfil local (el que corre TEST, despliegue/TEST.md) — CORR-A H2
+# Unicamente lo que varia por entorno. El resto esta en application.yml (comun).
+aportaya:
+  cuentas:
+    verificacion:
+      # prueba = VerificadorDeCuentaLocal: «Validar mi cuenta» desde la app la decide un DOBLE (no hay verificador real
+      # de titularidad, F3.L2.M03). Solo existe con @Profile({"local","test"}); en production con este valor el proceso
+      # no levanta (GuardiaDeVerificacionDePrueba). Sin la propiedad, la ruta de prueba responde 404.
+      modo: prueba
+      # SINTETICO: un numero que termina asi queda RECHAZADA, para recorrer el camino del rechazo desde la app.
+      terminacion-rechazada: "0000"
