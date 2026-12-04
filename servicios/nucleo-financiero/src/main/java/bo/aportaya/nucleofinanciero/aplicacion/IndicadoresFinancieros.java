@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 /**
  * Tableros · los indicadores de FINANZAS cuyo dueño es el mayor: saldo cargado, saldo retirado, intereses por mora
  * cobrados y comisiones cobradas. Las definiciones (formula, fuente, minimo de casos) viven en
- * {@code seeders/minimos/23-indicadores-tableros.json}; la privacidad por minimo de casos la aplica CU-98 al publicar.
+ * {@code infra/seeders/minimos/23-indicadores-tableros.json}; la privacidad por minimo de casos la aplica CU-98 al publicar.
  *
  * <p>En bolivianos: el plan de cuentas minimo solo tiene cuentas en BOB (ver application.yml, cuentas logicas).
  */

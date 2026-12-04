@@ -1,6 +1,6 @@
 -- Catálogos mínimos — también se aplican en producción
 --   psql -d pasanaku -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql
--- GENERADO desde seeders/ — no editar a mano.
+-- GENERADO desde infra/seeders/ — no editar a mano.
 
 --
 -- El search_path va ACA y no se hereda: este archivo corre en su propia sesion

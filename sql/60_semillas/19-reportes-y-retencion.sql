@@ -1,5 +1,5 @@
 -- Los reportes que la plataforma sabe generar, cada cuánto salen solos, cuánto tiempo se guarda cada cosa y qué dispara una alerta de cumplimiento. Sin la definición de reporte no hay extracción: no se corren consultas sueltas contra producción.
--- GENERADO desde seeders/minimos/19-reportes-y-retencion.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/19-reportes-y-retencion.json — no editar a mano.
 
 -- Un reporte es una definición parametrizada con permiso propio, no una consulta improvisada. `cache_minutos` en 0 significa que siempre se recalcula: lo que va a un regulador nunca sale de caché.
 INSERT INTO definicion_reporte (tipo, nombre, descripcion, consulta_base, parametros_esperados, columnas, permiso_requerido, contiene_datos_sensibles, cache_minutos, activa) VALUES

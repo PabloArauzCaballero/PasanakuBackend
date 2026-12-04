@@ -10743,7 +10743,7 @@ La raíz Merkle permite algo más fino: `pruebaDeInclusion(eventoId)` le da a un
 
 **Qué es.** Lo que desbloquea una etapa (a lo sumo uno por etapa): cuántos cupos totales puede tener como máximo un grupo y cuánto aporte por periodo como máximo, con su moneda, puede crear o integrar quien está en esa etapa. Lleva un `estado`: solo el `VIGENTE` limita.
 
-**Para qué sirve.** El desbloqueo es un **parámetro financiero**: limita cuánto dinero ajeno puede comprometer alguien según su historial, y crece a medida que la persona sube de etapa. Por eso se siembra `PROPUESTO` y solo limita cuando está `VIGENTE` (regla 97.5.4); mientras tanto se muestra, pero no rechaza. Pasar a `VIGENTE` se hace en el seeder (`seeders/minimos/16-reputacion-y-scoring.json`, que actualiza la fila existente por su etapa), nunca con un `UPDATE` a mano sobre la base.
+**Para qué sirve.** El desbloqueo es un **parámetro financiero**: limita cuánto dinero ajeno puede comprometer alguien según su historial, y crece a medida que la persona sube de etapa. Por eso se siembra `PROPUESTO` y solo limita cuando está `VIGENTE` (regla 97.5.4); mientras tanto se muestra, pero no rechaza. Pasar a `VIGENTE` se hace en el seeder (`infra/seeders/minimos/16-reputacion-y-scoring.json`, que actualiza la fila existente por su etapa), nunca con un `UPDATE` a mano sobre la base.
 
 **Por qué existe.** Sin un tope por etapa, quien recién llega podría crear o entrar a un grupo de cuarenta cupos y aportes altos sin historial que lo respalde. Separarlo de `etapa` deja que el tramo exista sin límite (una etapa sin desbloqueo no limita) y que el límite se confirme por separado.
 
