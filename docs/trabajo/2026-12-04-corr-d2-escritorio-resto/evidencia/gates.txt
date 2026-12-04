@@ -1,0 +1,46 @@
+$ (apps/movil) flutter analyze
+Analyzing movil...                                              
+No issues found! (ran in 23.1s)
+
+$ (apps/movil) dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+
+$ (packages/diseno_flutter) flutter analyze
+Analyzing diseno_flutter...                                     
+No issues found! (ran in 6.2s)
+
+$ COREPACK_NPM_REGISTRY=https://registry.npmjs.org yarn lint   (repo.yarnpkg.com bloqueado por el proxy: yarn 4.18.0 se bajó del registro npm)
+@aportaya/diseno-flutter:lint: Formatted 221 files (0 changed) in 1.75 seconds.
+@aportaya/diseno-flutter:lint: TODO OK
+@aportaya/movil:lint: Formatted 796 files (0 changed) in 5.21 seconds.
+@aportaya/movil:lint: TODO OK
+
+ Tasks:    10 successful, 10 total
+Cached:    0 cached, 10 total
+  Time:    17.799s 
+
+EXIT=0
+
+$ (apps/movil) flutter test --timeout 60s   (todo el directorio test/)
+09:32 +1790 ~1 -1779: Some tests failed.
+Clasificación (regla 80.4): TEST/ENVIRONMENT — las 1779 fallas están TODAS en test/capturas/** (0 fuera: grep "[E]" | grep -v test/capturas → 0). Son generadores de evidencia que se corren con --update-goldens; sus PNG no se versionan (scripts/ci/sin_capturas.sh) y fallan con «Could not be compared against non-existent file». La CI no los corre: corre test:front, test:goldens y test:a11y, abajo.
+
+$ (apps/movil) flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion --timeout 60s
+03:16 +1318: All tests passed!
+$ (apps/movil) flutter test test/goldens --timeout 60s
+00:54 +294: All tests passed!
+$ (apps/movil) flutter test test/a11y --timeout 60s
+00:02 +6: All tests passed!
+
+$ (packages/diseno_flutter) flutter test --timeout 60s
+00:43 +231 -16: Some tests failed.
+Clasificación: igual que arriba — las 16 fallas son test/capturas/catalogo_capturas_test.dart (paquete sin cambios en esta rama).
+$ (packages/diseno_flutter) flutter test test/unidad test/widget --timeout 60s
+00:28 +195: All tests passed!
+$ (packages/diseno_flutter) flutter test test/goldens --timeout 60s
+00:04 +20: All tests passed!
+$ (packages/diseno_flutter) flutter test test/a11y --timeout 60s
+00:02 +16: All tests passed!
+
+Goldens versionados: corridos en Linux (este contenedor, sin Docker) en modo comparación, sin regenerar: «+294» app y «+20» diseño en verde. El juez oficial sigue siendo el job «App — goldens (Linux)».
