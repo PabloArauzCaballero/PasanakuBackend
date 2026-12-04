@@ -101,6 +101,12 @@ GoRouter crearEnrutador({
             initialLocation: '/soporte/ayuda',
             routes: rutasSoporte,
           ),
+          // CORR-C: la tienda de aliados (rama 4).
+          StatefulShellBranch(
+            observers: [emergentes.observador()],
+            initialLocation: rutaDeLaTienda,
+            routes: rutasAlianzas,
+          ),
         ],
       ),
       // Portada e ingreso van acá arriba, fuera del shell: son lo que se ve **antes**
@@ -129,7 +135,6 @@ GoRouter crearEnrutador({
         builder: (context, state) => const PantallaVerificarIdentidad(),
       ),
       ...rutasDeInvitacion,
-      ...rutasAlianzas,
       ...rutasNotificaciones,
     ],
     errorBuilder: (context, state) => Scaffold(

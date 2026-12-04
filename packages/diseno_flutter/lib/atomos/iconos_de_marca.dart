@@ -14,6 +14,7 @@ abstract final class IconosDeMarca {
   static const IconData movimientos = LucideIcons.arrowLeftRight;
   static const IconData perfil = LucideIcons.user;
   static const IconData ayuda = LucideIcons.lifeBuoy;
+  static const IconData tienda = LucideIcons.store;
 
   // Acciones de dinero
   static const IconData recargar = LucideIcons.plus;

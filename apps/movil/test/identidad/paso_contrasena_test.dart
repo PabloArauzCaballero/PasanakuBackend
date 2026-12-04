@@ -72,6 +72,8 @@ void main() {
   Future<void> escribir(WidgetTester tester, String clave) async {
     final campos = find.byType(TextField);
     await tester.enterText(campos.at(2), clave);
+    // H6 (2026-12-04): la clave se repite en el campo de abajo.
+    await tester.enterText(campos.at(3), clave);
     await tester.pump();
     await tester.ensureVisible(find.text('Continuar'));
     await tester.pumpAndSettle();
@@ -127,21 +129,35 @@ void main() {
     },
   );
 
-  // 2026-10-30: la contraseña se pide UNA vez, con el botón para verla; la confirmación
-  // reemplazaba la prueba de «si las dos no coinciden, no avanza».
-  testWidgets('la contraseña se pide una vez y se puede ver lo escrito', (
+  // 2026-12-04 (H6, pedido de Pablo): la contraseña se pide DOS veces y cada campo
+  // tiene su ojo. Reemplaza la decisión del 2026-10-30 (una sola vez). Lo de «si no
+  // coinciden no avanza» está en `repetir_contrasena_test.dart`.
+  testWidgets('la contraseña se pide dos veces y cada una se puede ver', (
     tester,
   ) async {
     await montar(tester);
-    expect(find.text('Confirmar contraseña'), findsNothing);
+    expect(find.text('Repetí la contraseña'), findsOneWidget);
     expect(find.byTooltip('Mostrar contraseña'), findsOneWidget);
+    expect(find.byTooltip('Mostrar la contraseña repetida'), findsOneWidget);
 
-    final campo = find.byType(TextField).at(2);
-    await tester.enterText(campo, 'una-clave-larga-2026');
-    expect(tester.widget<TextField>(campo).obscureText, isTrue);
-    await tester.tap(find.byTooltip('Mostrar contraseña'));
+    for (final i in [2, 3]) {
+      final campo = find.byType(TextField).at(i);
+      await tester.enterText(campo, 'una-clave-larga-2026');
+      expect(tester.widget<TextField>(campo).obscureText, isTrue);
+    }
+    final ojo = find.byTooltip('Mostrar la contraseña repetida');
+    await tester.ensureVisible(ojo);
+    await tester.pumpAndSettle();
+    await tester.tap(ojo);
     await tester.pump();
-    expect(tester.widget<TextField>(campo).obscureText, isFalse);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).at(3)).obscureText,
+      isFalse,
+    );
+    expect(
+      tester.widget<TextField>(find.byType(TextField).at(2)).obscureText,
+      isTrue,
+    );
   });
 
   testWidgets('el rechazo del servidor aparece y enfoca el campo de clave', (

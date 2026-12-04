@@ -4043,6 +4043,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-04 | Ninguna pieza creativa se entrega sin revisión aprobada | Moderación previa | [[CU-112 Moderar una pieza creativa]] |
 | R-PUB-05 | Quien sube una pieza creativa no la modera | Segregación de funciones | [[CU-112 Moderar una pieza creativa]] |
 | R-PUB-06 | Un período de facturación por cuenta publicitaria | Trazabilidad del ingreso | [[CU-114 Liquidar y facturar el gasto publicitario]] |
+| R-PUB-07 | Una publicación del catálogo de aliados tiene vigencia coherente, precio en bolivianos (la moneda del contrato del catálogo) y un orden de listado estable | Regla 91.1.2 (importe con moneda) · 96.6.2 (orden determinista) | CORR-C H4 · `CatalogoDeAliadosTest` |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -4130,6 +4131,21 @@ ALTER TABLE factura_publicidad
 
 ALTER TABLE espacio_publicitario
   ADD CONSTRAINT ck_espacio_pub_capacidad CHECK (capacidad_maxima_simultanea > 0);
+
+-- R-PUB-07 · catálogo de aliados (CU-138): vigencia coherente, precio en BOB (la misma
+-- moneda que admite el contrato `PrecioDelCatalogo`; REV-C R-C-10) y
+-- el índice que respalda el orden del listado (vigente_desde DESC, id DESC) solo
+-- sobre lo que se muestra.
+ALTER TABLE publicacion_comercial
+  ADD CONSTRAINT ck_publicacion_comercial_vigencia
+    CHECK (vigente_hasta IS NULL OR vigente_hasta > vigente_desde);
+
+ALTER TABLE publicacion_comercial
+  ADD CONSTRAINT ck_publicacion_comercial_moneda CHECK (moneda = 'BOB');
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_catalogo
+  ON publicacion_comercial (vigente_desde DESC, id DESC)
+  WHERE estado = 'PUBLICADA';
 ```
 
 ---
