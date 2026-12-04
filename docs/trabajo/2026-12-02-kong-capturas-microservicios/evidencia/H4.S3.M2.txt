@@ -281,3 +281,19 @@ Gates de §5 y §7 repetidos sobre este estado: todos exit=0.
     $ git diff --name-only origin/dev...HEAD | grep -c "^apps/\|^packages/"
     0
     $ gh run rerun 47352745282 --failed   (una vez, anotado)
+
+## 11. CI del commit 7f35e0059 (run 47369684861 y la job de boveda 47369684285) — VERDE en todo lo del lote
+pass: Detectar impacto · Formato, reglas propias y compilacion · La boveda y el esquema no divergen · Base efimera, semillas
+y permisos · Contratos y clientes generados · Los cinco corredores (test, webTest, integrationTest con ArranqueTest de kyc,
+contractTest, sagaTest, cobertura) · bootJar y docker build · Trivy · Dependencias, secretos e imagen · OSV-Scanner (x2) ·
+Bóveda, seguridad, carriles y despliegue coherentes · Esquema, semillas y prueba de humo sobre PostgreSQL real ·
+Frontend — Flutter y Angular · App — goldens (Linux)
+skipping: Punta a punta financiero · Punta a punta — solo en main
+iOS, AJENO al lote (git diff --name-only origin/dev...HEAD | grep -c "^apps/\|^packages/" → 0):
+  1a corrida: «App — navegación en simulador iOS» y «Release iOS» cancelled (16:28 → 16:48 / 16:43)
+  $ gh run rerun 47369684861 --failed   (una vez)
+  «App — navegación en simulador iOS (macOS)»  success  17:16:43 → 17:33:56
+  «Release iOS (macOS)»  failure  17:06 paso «release-ios · deep link (simulador)», patrol deep_link_test:
+      patrolServer.start(): failed / nw_endpoint_flow_failed_with_error
+  → flaky conocido BR-22 (docs/trabajo/2026-12-04-correcciones-pre-build/INVENTARIO.md, tambien falla en dev). Por indicacion
+    del orquestador NO cuenta como rojo de este PR.
