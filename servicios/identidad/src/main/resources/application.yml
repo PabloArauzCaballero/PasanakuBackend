@@ -22,6 +22,10 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+    consumer:
+      # H4.S3.M4: primer consumidor de identidad (kyc.verificacion_resuelta). Un grupo nuevo lee desde el principio:
+      # perderse una aprobacion es dejar a una persona aprobada con la cuenta sin activar (igual que nucleo-financiero).
+      auto-offset-reset: earliest
 
 aportaya:
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose.
