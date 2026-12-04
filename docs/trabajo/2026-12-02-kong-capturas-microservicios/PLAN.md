@@ -170,8 +170,7 @@
 | H2.S2.M2 | Mover el grupo infra y actualizar `include(":bd")` | Gradle resuelve el proyecto de base | `./gradlew projects` exit 0 | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
 | H2.S2.M3 | Unificar `tools/` y `herramientas/` | Una sola carpeta | `ls herramientas` | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
 | H2.S2.M4 | Reescribir las referencias | Ninguna ruta vieja | `grep -rnE '(^|[^/])(despliegue|seeders|planes|entregables)/' --exclude-dir=node_modules` → 0 fuera de docs históricos | HECHO — REV-E4 PASS ronda 2 (#597, `11a0f5150`, `sesiones/veredictos/E.md`); #597 mergeado a dev (`dc0bd1dad`) |
-| H2.S2.M5 | Mover `seeders/` → `infra/seeders/` (agregada el 2026-12-04: quedó fuera de H2.S2.M2 porque #588 lo tocaba) | Sin referencias vivas a `seeders/` en la raíz | kill-test excluyendo solo `sql/` y `despliegue/` → exit 0; CI en verde | EN CURSO — EJEC-E5, apilado sobre #597 |
-
+| H2.S2.M5 | Mover `seeders/` → `infra/seeders/` (agregada el 2026-12-04: quedó fuera de H2.S2.M2 porque #588 lo tocaba) | Sin referencias vivas a `seeders/` en la raíz | kill-test excluyendo solo `sql/` y `despliegue/` → exit 0; CI en verde | EN CURSO — escrito y verificado por EJEC-E5 en #600 (270 reemplazos, kill-test exit 0, sin deriva); se integra dev y corre la CI con base dev; falta la revisión |
 ### H2.S3 — Verificación
 **CA:** CI, Gradle y Coolify funcionan con la estructura nueva.
 **DoD:** los tres comandos en verde.
