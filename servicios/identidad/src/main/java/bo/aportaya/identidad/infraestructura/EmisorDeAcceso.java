@@ -157,18 +157,21 @@ public class EmisorDeAcceso {
         if (restringida) {
             constructor.claim(SesionDeLaPeticion.RECLAMO_ALCANCE, SesionDeLaPeticion.ALCANCE_RESTRINGIDO);
         }
-        var reclamos = constructor.build();
+        return firmar(constructor.build(), vence);
+    }
 
+    /**
+     * Firma con la clave vigente lo que arme quien emite. Visible en el paquete para {@link EmisorParaKyc} (H4.S3.M4): el
+     * token de alta y la credencial de servicio hacia kyc se firman con la MISMA clave que publica el JWKS.
+     */
+    Emitido firmar(JWTClaimsSet reclamos, Instant vence) {
         try {
             var jwt = new SignedJWT(
-                    new JWSHeader.Builder(JWSAlgorithm.RS256)
-                            .keyID(clave.getKeyID())
-                            .build(),
-                    reclamos);
+                    new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(clave.getKeyID()).build(), reclamos);
             jwt.sign(new RSASSASigner(clave));
             return new Emitido(jwt.serialize(), vence);
         } catch (JOSEException imposible) {
-            throw new IllegalStateException("No se pudo firmar el token de acceso", imposible);
+            throw new IllegalStateException("No se pudo firmar el token", imposible);
         }
     }
 
@@ -231,17 +234,7 @@ public class EmisorDeAcceso {
                 .claim("acr", "mfa")
                 .claim("amr", List.of(amr))
                 .build();
-        try {
-            var jwt = new SignedJWT(
-                    new JWSHeader.Builder(JWSAlgorithm.RS256)
-                            .keyID(clave.getKeyID())
-                            .build(),
-                    reclamos);
-            jwt.sign(new RSASSASigner(clave));
-            return new Emitido(jwt.serialize(), vence);
-        } catch (JOSEException imposible) {
-            throw new IllegalStateException("No se pudo firmar la evidencia step-up", imposible);
-        }
+        return firmar(reclamos, vence);
     }
 
     /**
