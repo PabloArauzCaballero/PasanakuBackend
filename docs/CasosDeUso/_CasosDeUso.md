@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 117
+total_casos: 118
 fecha: 2026-08-14
 ---
 
@@ -223,6 +223,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-113 Entregar un anuncio y medir su desempeño]] | Solo mientras hay presupuesto y cupo | Sistema · Usuario | Política comercial |
 | [[CU-114 Liquidar y facturar el gasto publicitario]] | Se cobra por el mismo camino de siempre | Sistema · Contabilidad | SIN · Ley 393 |
 | [[CU-138 Consultar el catálogo de aliados]] | Ver qué ofrecen los aliados y a cuánto, sin mover saldo | Participante | Política comercial |
+| [[CU-139 Comprar a un aliado con saldo retenido]] | Comprar con saldo que solo sale cuando el aliado entrega | Participante · Socio comercial · Sistema | Política comercial · Regla 91 |
 
 ### Inversiones voluntarias
 
