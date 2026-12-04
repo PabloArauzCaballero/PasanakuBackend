@@ -11,12 +11,14 @@ import 'entrada_del_menu.dart';
 /// pantalla con su ícono, por secciones; si no entra en el alto, se desplaza. Arriba, el
 /// logo, que vuelve a la billetera (no hay entrada «Inicio»).
 ///
-/// Es un `nav` para el lector de pantalla y recorre sus entradas con Tab en orden.
+/// Para el lector de pantalla es un contenedor «Menú principal» con sus entradas como
+/// botones; con Tab se recorre en orden, antes que el contenido (`EscritorioDeLaApp`).
 class MenuLateral extends StatelessWidget {
   const MenuLateral({
     super.key,
     required this.ubicacion,
     required this.alElegir,
+    this.focoDelLogo,
   });
 
   /// La ruta actual, para encender su entrada.
@@ -24,6 +26,9 @@ class MenuLateral extends StatelessWidget {
 
   /// Navega a la ruta elegida.
   final ValueChanged<String> alElegir;
+
+  /// El foco del logo: el primer Tab va acá si nada tiene el foco.
+  final FocusNode? focoDelLogo;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +52,7 @@ class MenuLateral extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.all(Espacio.s4),
               children: [
-                _Logo(alTocar: () => alElegir(rutaDeCasa)),
+                _Logo(alTocar: () => alElegir(rutaDeCasa), foco: focoDelLogo),
                 const SizedBox(height: Espacio.s5),
                 for (final s in seccionesDelMenu) ...[
                   Padding(
@@ -85,28 +90,34 @@ class MenuLateral extends StatelessWidget {
 }
 
 /// El isotipo y la palabra en fila, como el logo horizontal: en una columna de 264 el
-/// logotipo apilado ocupa medio menú. Es un botón: vuelve a la billetera.
+/// logotipo apilado ocupa medio menú. Es un botón que vuelve a la billetera, también para
+/// el lector de pantalla (R-D-02: la acción va en la semántica, no solo en el `InkWell`).
 class _Logo extends StatelessWidget {
-  const _Logo({required this.alTocar});
+  const _Logo({required this.alTocar, this.foco});
   final VoidCallback alTocar;
+  final FocusNode? foco;
+
+  /// El ancho de «AportaYa» junto al isotipo de 32: entra en el menú con aire.
+  static const _anchoDeLaPalabra = 120.0;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: 'AportaYa, volver a la billetera',
-    child: ExcludeSemantics(
-      child: InkWell(
-        onTap: alTocar,
-        borderRadius: BorderRadius.circular(Radios.md),
-        child: const Padding(
-          padding: EdgeInsets.all(Espacio.s2),
-          child: Row(
-            children: [
-              Marca(tamano: Espacio.s6),
-              SizedBox(width: Espacio.s2),
-              PalabraDeMarca(ancho: Espacio.s7 * 2.5),
-            ],
-          ),
+    onTap: alTocar,
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: alTocar,
+      focusNode: foco,
+      borderRadius: BorderRadius.circular(Radios.md),
+      child: const Padding(
+        padding: EdgeInsets.all(Espacio.s2),
+        child: Row(
+          children: [
+            Marca(tamano: Espacio.s6),
+            SizedBox(width: Espacio.s2),
+            PalabraDeMarca(ancho: _anchoDeLaPalabra),
+          ],
         ),
       ),
     ),

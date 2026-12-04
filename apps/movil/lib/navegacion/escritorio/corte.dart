@@ -18,6 +18,10 @@ const anchoDeLectura = 720.0;
 /// separan tanto que el ojo pierde la fila.
 const anchoAmplio = 1200.0;
 
+/// Una tarjeta en grilla no se angosta por debajo de esto: el título y su estado entran
+/// en una línea a escala de texto 1,3.
+const anchoMinimoDeTarjeta = 380.0;
+
 /// Si la composición de escritorio puede usarse en esta app. Solo en web (AD3 del plan:
 /// la app de iOS declara iPad y ese cambio no se revisó en un iPad). Las pruebas la
 /// encienden envolviendo la app con `EscritorioHabilitado(habilitado: true, …)`.

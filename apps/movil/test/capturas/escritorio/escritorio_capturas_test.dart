@@ -1,9 +1,8 @@
 import 'package:aportaya_diseno/moviles/como_en_un_telefono.dart';
-import 'package:aportaya_movil/navegacion/escritorio/corte.dart';
-import 'package:aportaya_movil/navegacion/escritorio/shell_a_la_vista.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../escritorio_comun.dart';
 import '../ayudas_de_captura.dart';
 import '../rediseno/adaptador_por_contrato.dart';
 import '../rediseno/inventario.dart';
@@ -43,6 +42,7 @@ final _cicloCentral = <PantallaDeCaptura>[
     '/pasanaku/grupos/$_grupo/cobrar',
   ),
   _del('perfil'),
+  const PantallaDeCaptura('avisos', 'bandeja', '/notificaciones/bandeja'),
 ];
 
 void main() {
@@ -68,16 +68,9 @@ void main() {
             EstadoDeCaptura.datos,
             tam,
             brillo,
-            envolver: (enrutador, app) => EscritorioHabilitado(
-              habilitado: despues,
-              child: ComoEnUnTelefono(
-                esWeb: true,
-                sinMarco: despues ? () => shellALaVista(enrutador) : null,
-                cambios: enrutador.routerDelegate,
-                anchoSinMarco: anchoDeEscritorio,
-                child: app,
-              ),
-            ),
+            envolver: (enrutador, app) => despues
+                ? comoEnLaWeb(enrutador, app)
+                : ComoEnUnTelefono(esWeb: true, child: app),
           );
           final excepcion = t.takeException();
           await expectLater(

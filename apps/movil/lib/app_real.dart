@@ -6,7 +6,9 @@ import 'package:aportaya_diseno/moviles/alcance_haptica.dart';
 import 'dominio/cierre_de_sesion.dart';
 import 'localizacion.dart';
 import 'navegacion/escritorio/corte.dart';
+import 'navegacion/escritorio/escritorio_de_la_app.dart';
 import 'navegacion/escritorio/shell_a_la_vista.dart';
+import 'navegacion/refrescar_al_cambiar_de_pestana.dart';
 import 'pantallas/identidad/capa_de_bloqueo.dart';
 import 'pantallas/soporte/capa_de_apertura.dart';
 import 'pantallas/soporte/capa_de_aviso_de_contrato.dart';
@@ -46,8 +48,8 @@ class AppAportaYaReal extends StatelessWidget {
         // tutorial apagado, las dos piezas no dibujan ni escuchan nada.
         builder: (context, child) => CapaDeBloqueo(
           hijo: ComoEnUnTelefono(
-            // H7: las pestañas tienen versión de escritorio; lo demás sigue en el marco.
-            sinMarco: () => shellALaVista(enrutador),
+            // H7: lo que tiene versión de escritorio se ve sin marco y con el menú.
+            sinMarco: () => rutaConEscritorio(enrutador),
             cambios: enrutador.routerDelegate,
             anchoSinMarco: anchoDeEscritorio,
             child: ProveedorDeAnclas(
@@ -55,7 +57,14 @@ class AppAportaYaReal extends StatelessWidget {
                 enrutador: enrutador,
                 hijo: CapaDeApertura(
                   enrutador: enrutador,
-                  child: CapaDeAvisoDeContrato(child: child),
+                  child: EscritorioDeLaApp(
+                    enrutador: enrutador,
+                    alElegir: (ruta) {
+                      refrescarAlCambiarDePestana(ref);
+                      enrutador.go(ruta);
+                    },
+                    child: CapaDeAvisoDeContrato(child: child),
+                  ),
                 ),
               ),
             ),

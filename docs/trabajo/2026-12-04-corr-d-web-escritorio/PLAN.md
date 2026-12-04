@@ -55,6 +55,22 @@
 | H4.S1.M2 | Gates: analyze, tests dirigidos y de regresión del shell, lint | todo en verde | salidas en `evidencia/gates.txt` (desvío: en vez de `yarn lint` —sin `node_modules` en el worktree— el script `lint` de `@aportaya/movil` y `@aportaya/diseno-flutter`, que es lo que `turbo run lint` ejecuta en esos dos workspaces) | HECHO |
 | H4.S1.M3 | PR a `dev` (sin merge) | PR abierto | `gh pr view` → #589 OPEN (`evidencia/pr.json`) | HECHO |
 
+## H5 — Correcciones de la revisión REV-D (FAIL al #589)
+**CA:** Dado el informe `REVISION.md` (rama `claude/rev-d-web`), cuando se corrigen sus hallazgos, entonces el menú de escritorio existe para el lector de pantalla, el foco va del menú al contenido, cada página lleva su ancho, la campana conserva el menú y las acciones van en fila.
+**DoD:** `evidencia/gates-rev-d.txt` (analyze, lint, 120 tests, 48 capturas) + capturas miradas.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | R-D-01: contenido en su propio contenedor semántico; test semántico en la app a 1280 | cada entrada tiene nodo con tap | `flutter test test/widget/shell_por_ancho_test.dart` (R-D-01/02) | HECHO |
+| H5.S1.M2 | R-D-02: el logo con acción tap accesible | nodo del logo con tap | idem | HECHO |
+| H5.S1.M3 | R-D-04: orden de foco menú → contenido | Tab ×(entradas+1) en el menú, la siguiente en el contenido | idem (R-D-04) | HECHO |
+| H5.S1.M4 | R-D-05: ancho por página (transición), no por shell | la de abajo no cambia de ancho al apilar | idem (R-D-05) | HECHO |
+| H5.S1.M5 | R-D-06: avisos, alianzas e identidad requerida con menú, sin marco | bandeja con menú y ≤ 720 | idem (R-D-06) + `escritorio_marco_test.dart` | HECHO |
+| H5.S1.M6 | R-D-07: acciones en fila (grupo, mis grupos) y pagar cerca del contenido | capturas sin píldoras apiladas ni botón al pie | capturas `grupo`, `mis-grupos`, `aportar` miradas | HECHO |
+| H5.S1.M7 | R-D-08: `shell.dart` con margen (133 líneas) y punto de extensión para Tienda | `verificar_frontend.py movil` OK | `evidencia/gates-rev-d.txt` | HECHO |
+| H5.S1.M8 | Bajas R-D-09 a R-D-12 (vigilante, literales, barra de activo, fila de tabla) | — | analyze + tests + capturas | HECHO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

@@ -1,6 +1,7 @@
 import 'package:aportaya_cliente_nucleofinanciero/aportaya_cliente_nucleofinanciero.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
+import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
@@ -78,54 +79,69 @@ class TablaDeMovimientos extends StatelessWidget {
       color: t.text,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
+    final hablado =
+        '${_fecha(m.registradoEn)}, ${m.glosa}, ${entra ? 'entrada' : 'salida'}, '
+        '${entra ? '' : 'menos '}${formatearMonto(monto: absoluto, moneda: m.monto.moneda.value)}';
     return TableRow(
       decoration: separador,
       children: [
+        // R-D-12: el lector lee la fila entera de una vez (fecha, concepto, sentido e
+        // importe); las demás celdas no se anuncian sueltas.
         celda(
-          Text(
-            _fecha(m.registradoEn),
-            style: Tipo.cuerpoChico.copyWith(
-              color: t.text2,
-              fontFeatures: const [FontFeature.tabularFigures()],
+          Semantics(
+            label: hablado,
+            excludeSemantics: true,
+            child: Text(
+              _fecha(m.registradoEn),
+              style: Tipo.cuerpoChico.copyWith(
+                color: t.text2,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ),
         celda(
-          Text(
-            m.glosa,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: Tipo.cuerpo.copyWith(color: t.text),
+          ExcludeSemantics(
+            child: Text(
+              m.glosa,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Tipo.cuerpo.copyWith(color: t.text),
+            ),
           ),
         ),
         celda(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                entra ? IconosDeMarca.entra : IconosDeMarca.sale,
-                size: Espacio.s4,
-                color: entra ? t.okTexto : t.text2,
-              ),
-              const SizedBox(width: Espacio.s1),
-              Text(
-                entra ? 'Entrada' : 'Salida',
-                style: Tipo.cuerpoChico.copyWith(color: t.text2),
-              ),
-            ],
+          ExcludeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  entra ? IconosDeMarca.entra : IconosDeMarca.sale,
+                  size: Espacio.s4,
+                  color: entra ? t.okTexto : t.text2,
+                ),
+                const SizedBox(width: Espacio.s1),
+                Text(
+                  entra ? 'Entrada' : 'Salida',
+                  style: Tipo.cuerpoChico.copyWith(color: t.text2),
+                ),
+              ],
+            ),
           ),
         ),
         celda(
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ExcludeSemantics(child: Text(entra ? '+' : '−', style: cifra)),
-              Monto(
-                monto: absoluto,
-                moneda: m.monto.moneda.value,
-                estilo: cifra,
-              ),
-            ],
+          ExcludeSemantics(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(entra ? '+' : '−', style: cifra),
+                Monto(
+                  monto: absoluto,
+                  moneda: m.monto.moneda.value,
+                  estilo: cifra,
+                ),
+              ],
+            ),
           ),
           derecha: true,
         ),
