@@ -1,6 +1,8 @@
 # Revisión REV-A — PR #591 (CORR-A: recarga con «Simular pago» y cuenta de cobro en el perfil)
 
-> **VEREDICTO: FAIL — 0 Bloqueantes · 2 Altas · 4 Medias · 6 Bajas.**
+> **VEREDICTO PASADA 2 (vigente): FAIL — 0 Bloqueantes · 2 Altas · 0 Medias · 1 Baja.** Ver [«Pasada 2»](#pasada-2) al final.
+>
+> Veredicto de la pasada 1 (histórico): FAIL — 0 Bloqueantes · 2 Altas · 4 Medias · 6 Bajas.
 
 - Fecha: 2026-12-03 (sesión de la revisora; el trabajo revisado está fechado 2026-12-04) · Revisora: REV-A (no escribió el código).
 - Objeto: PR #591, rama `claude/corr-a-recarga-cuenta` (10f4cf034) contra `origin/dev`. Rama de la revisión: `claude/rev-a-recarga-cuenta`.
@@ -126,3 +128,76 @@
 - Borro del árbol los tests temporales de Flutter; las copias quedan en `evidencia-rev/`.
 - Cancelo el `flutter test` que quedó encolado.
 - No toqué Docker.
+
+---
+
+## Pasada 2
+
+> **VEREDICTO: FAIL — 0 Bloqueantes · 2 Altas · 0 Medias · 1 Baja.** Las doce de la pasada 1 quedan cerradas salvo R-A-12, que es un residual Bajo. Hay dos Altas nuevas, R-A-13 y R-A-14, que dejan el PR en rojo en un checkout limpio y en CI.
+
+- Fecha: 2026-12-03 (sesión de la revisora). Objeto: `origin/claude/corr-a-recarga-cuenta` en `c03579426` (commits 1743f5b47, e8e3ac426, 553ba51d3 y c03579426 sobre 10f4cf034). Esta rama de revisión se rebaseó encima.
+- Entorno: Docker responde (29.6.2); la imagen `pasanaku-flutter-linux:3.44.8` existe; el candado de Flutter está libre. Usé los candados de Gradle, Flutter y Docker, y el PostgreSQL 16 desechable en :55491 para jOOQ y el guion.
+- Evidencia: `evidencia-rev/pasada-2/`.
+
+### Qué corrí yo
+
+| Qué | Comando | Resultado | Evidencia |
+|---|---|---|---|
+| Integración con Testcontainers, **ejecutada** (con `--rerun`; la primera corrida vino `FROM-CACHE` y no la cuento) | `./gradlew :servicios:entregas:integrationTest --rerun --tests '*CU18VerificacionDePrueba*' :servicios:nucleo-financiero:integrationTest --rerun --tests '*CU10QrDinamico*'`, más `test` y `webTest` de entregas | BUILD SUCCESSFUL. CU18VerificacionDePrueba 8/8 (incluye concurrencia, idempotencia, cambio con espera, cuenta ajena y lectura con rastro). CU10QrDinamico 6/6 (incluye `simularElPagoAcreditaUnaSolaVezYElAsientoCuadra`). Guardia 6/6, `/mia` 3/3, verificación de prueba 6/6, sábana 6/6. | `pasada-2/p2-integracion.txt` |
+| Flutter en la Mac, dirigidos | `flutter test` sobre mi `rev_a_salir_en_vuelo_test` de la pasada 1, `recarga_salir_en_vuelo_test`, `idempotencia_por_intento_test`, `pantalla_recargar_test`, `cobro_de_recarga_test`, `mi_cuenta_de_cobro_test`, `cobro_adaptador_test` y `cobrar_mi_turno_test` | **57/57 en verde.** Mi test da `errorEnVuelo=null`, `claveSinCerrar=false`, dos claves distintas. | `pasada-2/p2-flutter-mac.txt` |
+| Goldens en Linux **sin `--update-goldens`** sobre una copia limpia de la rama (lo que ve CI tras un checkout) | `docker run --platform linux/amd64 … pasanaku-flutter-linux:3.44.8 flutter test test/goldens/{h10_perfil_visual,h8_perfil_oscuro,h8_break_ui,corr_a_mi_cuenta_de_cobro_visual}_test.dart` | **FAIL: +26 −8.** Los del perfil pasan. Las 12 guías de accesibilidad (`meetsGuideline` en 6 estados × 2 temas) pasan. Las **8 comparaciones de «Mi cuenta de cobro» fallan** con «Could not be compared against non-existent file». | `pasada-2/p2-goldens-linux.txt` |
+| Guion de tipo de cambio | `tipo_cambio_test.sh` en todos sus modos contra la base armada como TEST | La guarda 2 aborta con exit 5 y el mensaje correcto. Es idempotente. Con otra fila de la misma fecha da «cambios: 0» y no aborta. | `pasada-2/p2-guion-tipo-cambio.txt` (su línea «Guarda 1 … BLOCKED» viene de la plantilla vieja; la guarda 1 está en la fila siguiente) |
+| Guarda 1 (perfil), ahora con Docker | contenedor `alpine:3.17` con `SPRING_PROFILES_ACTIVE` = `production`, `local,production`, `staging` y `local` | Los tres primeros abortan con exit 5 y el mensaje correcto; `local` siembra (cambios: 0). | `pasada-2/p2-guarda-1-perfil.txt` |
+| Semillas | `python3 scripts/generar_semillas.py --verificar` | Sale con 0 y no cambia nada en `sql/`, `seeders/`, `despliegue/` ni `scripts/` | — |
+| Colección Postman generada desde el OpenAPI | `python3 scripts/generar_postman.py` y después el diff de `postman/` | **Desfasada**: 2 archivos, +518 −2. Es el mismo fallo del check de CI «Contratos y clientes generados» del PR (job 144765866246). | `pasada-2/p2-postman-desfasado.txt` |
+| CI del PR | `gh pr checks 591` | «Contratos y clientes generados»: **fail**. Los goldens y el Frontend aparecen como `skipping`. | — |
+
+### Estado de los hallazgos de la pasada 1
+
+| ID | Sev. | Estado | Evidencia |
+|---|---|---|---|
+| R-A-01 | Alta | **Cerrado.** Las dos integraciones las ejecuté yo. | `p2-integracion.txt` |
+| R-A-02 | Alta | **Cerrado** en lo suyo: los goldens del perfil (h10 claro y oscuro regenerados; h8) pasan en Linux sin actualizar. | `p2-goldens-linux.txt` |
+| R-A-03 | Media | **Cerrado.** `cu10_recargar_saldo.dart:36-58` toma el notifier de `Idempotencia` antes del `await` y chequea `ref.mounted`; mismo arreglo en `cu10_pago_de_prueba.dart:32-47`. Mi test pasa. | `p2-flutter-mac.txt` |
+| R-A-04 | Media | **Cerrado en accesibilidad**: `meetsGuideline` pasa en los dos temas y en carga, vacío, pendiente, en espera, lista y error. **La parte visual se reabre como R-A-14.** | `p2-goldens-linux.txt` |
+| R-A-05 | Media | **Cerrado.** El REPORTE ya no da PASS a lo que no corrió. | `REPORTE.md` |
+| R-A-06 | Media | **Cerrado** con evidencia de terceros: el `--estado` de TEST lo corrió la orquestadora y da `fila_sintetica=0 bob_usd_total=0 convierte_hoy=no` (`evidencia/r-a-06-estado-en-test.txt`). Yo no tengo acceso al VPS. El título del PR ahora dice «demostrada en réplica de TEST». | — |
+| R-A-07 | Baja | **Cerrado.** Las variables van con llaves y las guardas 1 y 2 dan exit 5 con el mensaje correcto. | `p2-guion-tipo-cambio.txt`, `p2-guarda-1-perfil.txt` |
+| R-A-08 | Baja | **Cerrado.** `ON CONFLICT (moneda_destino, fecha, moneda_origen)`; el choque ya no aborta. | `p2-guion-tipo-cambio.txt` |
+| R-A-09 | Baja | **Cerrado.** `EstadoDeCuenta.enRevision` con una alerta propia y sin el botón «Validar» (`seccion_de_cuenta.dart:144-151`); hay un widget test. | `p2-flutter-mac.txt` |
+| R-A-10 | Baja | **Cerrado.** `bloquearDelTitular` (`SELECT … FOR UPDATE` en orden de id, `CuentaDestinoRepositorio.java:174-182`), y el test de concurrencia pasa. El test arranca dos hilos con un latch, así que demuestra que no hay error, pero no garantiza que la carrera haya ocurrido. | `p2-integracion.txt` |
+| R-A-11 | Baja | **Cerrado.** El barril de entregas está regenerado. | diff de 1743f5b47 |
+| R-A-12 | Baja | **Sigue abierto como residual.** No cambió nada: la barrera en producción sigue siendo el nombre del perfil. Es el mismo patrón que `RecargasProveedorLocal` y es decisión de despliegue, no de este PR. | — |
+
+### Hallazgos nuevos
+
+#### R-A-13 · Alta · La colección Postman no se regeneró: el check de CI «Contratos y clientes generados» está en rojo
+- **Qué:** entregas 2.13.0 agrega `consultarMiCuentaDeCobro` y `verificarCuentaDePrueba`, pero `postman/coleccion/entregas.postman_collection.json` y `postman/humo/entregas.humo.postman_collection.json` siguen en 28 operaciones. El paso «Contrato Postman generado desde OpenAPI sin divergencia» (`.github/workflows/ci.yml:288-292`) falla. Viene del primer commit del PR; en la pasada 1 no lo vi porque los checks estaban `pending`.
+- **Reproducción:** `python3 scripts/generar_postman.py` y después el diff de `postman/` da 2 archivos, +518 −2 (`pasada-2/p2-postman-desfasado.txt`). En CI: job 144765866246, diff de `entregas.postman_collection.json` («28 operaciones» → «30 operaciones»).
+- **Corrección:** regenerar con `python3 scripts/generar_postman.py` y commitear los dos archivos de `postman/`.
+
+#### R-A-14 · Alta · Los goldens nuevos de «Mi cuenta de cobro» no están versionados: test en rojo en un checkout limpio
+- **Qué:** `apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart:19-21` escribe y compara contra `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/*.png`. Esa ruta la ignora `.gitignore:92` (`**/evidencia/**/*.[Pp][Nn][Gg]`), así que los 8 PNG no se commitearon: en la rama no existen. Es una regresión que introdujo la corrección de R-A-02/04.
+- **Consecuencia:** el REPORTE (líneas 38, 44 y 66) declara PASS y lista `mi-cuenta-visual/*.png` como evidencia, pero esa evidencia no está en el repositorio. El PASS de la ejecutora salió de una copia donde los PNG recién escritos sí existían.
+- **Reproducción:** sobre una copia limpia (rsync del worktree sin los ignorados), `flutter test` en `pasanaku-flutter-linux:3.44.8` sin `--update-goldens` da **+26 −8**, las 8 con «Could not be compared against non-existent file» (`pasada-2/p2-goldens-linux.txt`). `git check-ignore -v …/mi-cuenta-visual/x.png` responde con `.gitignore:92`.
+- **Corrección:** commitear los 8 PNG con `git add -f`, como ya se hizo con `h10-visual/`, o mover las referencias a una ruta versionada. Después repetir la corrida sin `--update-goldens` sobre un checkout limpio y corregir el REPORTE.
+
+### Regresiones buscadas en las correcciones
+- **`bloquearDelTitular`:** bloquea filas con `FOR UPDATE` bajo RLS con el rol del servicio, y la integración pasa. No hay otro camino que tome los mismos candados en otro orden; la designación vieja (`CU18RegistrarCuentaDestino.java:233-234`) no bloquea, así que no hay riesgo de deadlock entre los dos.
+- **`ref.mounted`:** si la persona salió, el estado no se toca, pero la clave igual se cierra o se libera según el resultado (`trasElFallo` corre antes del chequeo). No cambia la regla F1.L6.M12.
+- **`ON CONFLICT` por clave natural:** si la fila de id estable ya existe, choca por la misma clave natural y no inserta nada. Probado dos veces.
+- **Ninguna otra regresión observada** en los 57 tests de Flutter ni en los de entregas corridos.
+
+### No cubierto en la pasada 2
+- TEST real y el teléfono.
+- La regresión completa de la app y de los servicios: solo corrí dirigidos.
+- El check «Formato, reglas propias y compilacion» seguía `pending` al cerrar.
+
+### Qué tiene que corregir la ejecutora
+1. **R-A-13:** regenerar la colección Postman y commitearla.
+2. **R-A-14:** versionar los 8 goldens de «Mi cuenta de cobro» (`git add -f` o una ruta no ignorada), verificar sobre un checkout limpio sin `--update-goldens` y corregir el REPORTE.
+
+### Procesos al cerrar la pasada 2
+- Detuve el PostgreSQL desechable de :55491.
+- No queda ningún contenedor `rev-a-*` y no hay procesos míos en segundo plano.
+- Borré del árbol el test temporal.

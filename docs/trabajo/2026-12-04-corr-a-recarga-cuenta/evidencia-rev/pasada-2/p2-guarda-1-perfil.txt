@@ -1,0 +1,17 @@
+$ NUCLEO_CONTENEDOR=<alpine con SPRING_PROFILES_ACTIVE=production> bash tipo_cambio_test.sh
+ERROR: nucleo-financiero corre con el perfil «production», de produccion: aca no se siembra un tipo de cambio sintetico
+exit=5
+
+$ NUCLEO_CONTENEDOR=<alpine con SPRING_PROFILES_ACTIVE=local,production> bash tipo_cambio_test.sh
+ERROR: nucleo-financiero corre con el perfil «local,production», de produccion: aca no se siembra un tipo de cambio sintetico
+exit=5
+
+$ NUCLEO_CONTENEDOR=<alpine con SPRING_PROFILES_ACTIVE=staging> bash tipo_cambio_test.sh
+ERROR: nucleo-financiero corre con el perfil «staging», no con «local»: aca no se siembra
+exit=5
+
+$ NUCLEO_CONTENEDOR=<alpine con SPRING_PROFILES_ACTIVE=local> bash tipo_cambio_test.sh
+[tc] cambios: 0 (idempotente)
+[listo] tipo de cambio BOB->USD SINTETICO en TEST (no es del BCB). Retirar: --retirar.
+exit=0
+

@@ -1,0 +1,142 @@
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.4 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+57 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/unidad/rev_a_salir_en_vuelo_test.dart
+00:00 +0: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/unidad/rev_a_salir_en_vuelo_test.dart: REV-A: salir de «Recargar» con la orden en vuelo y volver con el mismo importe
+REV-A errorEnVuelo=null claveSinCerrar=false claves=[8d06d7ca-39a5-4a95-8848-04411f693497, 89f27441-aa26-42de-a523-2549e6fea520] mismaClave=false
+00:01 +1: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/unidad/recarga_salir_en_vuelo_test.dart: salir con la orden en vuelo cierra la clave igual: volver con el mismo importe es otra operación
+00:03 +2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/unidad/idempotencia_por_intento_test.dart: correcto el éxito cierra la clave: la próxima recarga es otra operación
+00:03 +3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/unidad/idempotencia_por_intento_test.dart: límite: resultado desconocido conserva la clave timeout y reintento del mismo importe → misma clave, una sola orden
+00:03 +4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/unidad/idempotencia_por_intento_test.dart: límite: resultado desconocido conserva la clave un 503 también conserva la clave
+00:03 +5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/unidad/idempotencia_por_intento_test.dart: límite: resultado desconocido conserva la clave un 429 («probá de nuevo») conserva la clave
+00:03 +6: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/unidad/idempotencia_por_intento_test.dart: inválido: el rechazo definitivo libera la clave 422 por importe, corrección y reenvío → se procesa con otra clave
+00:03 +7: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/unidad/idempotencia_por_intento_test.dart: inválido: el rechazo definitivo libera la clave 422 y reenvío del MISMO contenido → clave nueva (la vieja se liberó)
+00:03 +8: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/unidad/idempotencia_por_intento_test.dart: esRechazoDefinitivo: 4xx sí; 408, 425, 429, 5xx y sin respuesta, no
+00:05 +9: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/widget/pantalla_recargar_test.dart: doble toque en la recarga: una sola petición, la misma clave de idempotencia
+00:08 +10: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:08 +11: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:08 +12: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:08 +12: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobro_adaptador_test.dart: GET /entregas/mi-cobro límite: 404 AP-VAL-05 es «lectura no disponible»
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-VAL-05 traza=t-AP-VAL-05
+00:08 +13: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:09 +13: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobro_adaptador_test.dart: GET /entregas/mi-cobro inválido (R3-18): otro 404 NO es «lectura no disponible»
+API rechazo GET <ruta-omitida> HTTP 404 codigo=AP-GEN-404 traza=t-AP-GEN-404
+00:09 +14: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:09 +14: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobro_adaptador_test.dart: GET /entregas/mi-cobro inválido: 403 AP-CU22-19 → solo integrantes (rechazo)
+API rechazo GET <ruta-omitida> HTTP 403 codigo=AP-CU22-19 traza=t-AP-CU22-19
+00:09 +15: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:09 +15: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobro_adaptador_test.dart: GET /entregas/mi-cobro inválido: 503 AP-CU22-18 → pertenencia no confirmada
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-CU22-18 traza=t-AP-CU22-18
+00:09 +16: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:09 +17: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:09 +18: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:09 +19: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:09 +20: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:09 +21: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +21: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobro_adaptador_test.dart: cuenta destino (POST /cuentas-bancarias) inválido: 422 AP-CU18-01 llega como ErrorDeApi con su código
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU18-01 traza=t-AP-CU18-01
+00:10 +22: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +23: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +24: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +25: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +25: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobro_adaptador_test.dart: mi cuenta de cobro límite: sin el doble (404, producción) no hay nada que simular
+API rechazo POST <ruta-omitida> HTTP 404 codigo=AP-VAL-05 traza=t-AP-VAL-05
+00:10 +26: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +26: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobro_adaptador_test.dart: mi cuenta de cobro inválido: 422 AP-CU18-01 (cuenta ajena) llega como ErrorDeApi
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU18-01 traza=t-AP-CU18-01
+00:10 +27: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +28: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +29: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +29: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/widget/cobro_de_recarga_test.dart: si el pago falla, lo dice con su texto, el saldo no cambia y el reintento usa la misma clave
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-05 traza=traza-pago-de-prueba
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-05 traza=traza-pago-de-prueba
+00:10 +30: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +31: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +32: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +33: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +34: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: correcto sin cuenta: la escribe, se valida (simulado) y se ve SOLO enmascarada con su espera
+00:10 +35: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: correcto turno sin número, pozo, cada descuento y el neto
+00:10 +36: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: correcto turno sin número, pozo, cada descuento y el neto
+00:10 +37: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: correcto turno sin número, pozo, cada descuento y el neto
+00:10 +38: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: límite cambiar de cuenta: avisa la espera, se puede desistir, y la nueva espera su turno
+00:10 +39: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: límite cambiar de cuenta: avisa la espera, se puede desistir, y la nueva espera su turno
+00:10 +40: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: límite la lectura dice «sin cuenta»: recién ahí el formulario
+00:11 +41: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: límite la lectura dice «sin cuenta»: recién ahí el formulario
+00:11 +42: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: límite build de producción (sin PAGOS_DE_PRUEBA): queda pendiente y no hay validación simulada
+00:11 +43: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: límite neto cero explica por qué y la cuenta sigue en espera
+00:11 +44: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: límite neto cero explica por qué y la cuenta sigue en espera
+00:11 +45: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: inválido el doble rechaza la cuenta: lo dice y deja registrar otra, sin perder el aviso
+00:11 +46: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: inválido el doble rechaza la cuenta: lo dice y deja registrar otra, sin perder el aviso
+00:11 +47: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/mi_cuenta_de_cobro_test.dart: inválido el doble rechaza la cuenta: lo dice y deja registrar otra, sin perder el aviso
+00:11 +48: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: límite registrar: valida campos, guarda y queda pendiente
+00:11 +49: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: límite registrar: valida campos, guarda y queda pendiente
+00:11 +50: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: límite registrar: valida campos, guarda y queda pendiente
+00:11 +51: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: inválido sinNeto: error de contrato con reintento, sin importes
+00:11 +52: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: inválido monedaMezclada: error de contrato con reintento, sin importes
+00:11 +53: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: inválido sin la lectura (AP-VAL-05): ni «no tenés cuenta» ni formulario, con reintento
+00:11 +54: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: inválido 403 AP-CU22-19: solo integrantes, sin reintento
+00:11 +55: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: inválido 503 AP-CU22-18: pertenencia sin confirmar, con reintento
+00:11 +56: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart: inválido el servicio no responde: reintento
+00:11 +57: All tests passed!
+exit=0

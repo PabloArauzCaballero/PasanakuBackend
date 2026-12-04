@@ -1,0 +1,106 @@
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+> Task :plataforma:comun-datos:processResources UP-TO-DATE
+> Task :plataforma:comun-pruebas:processResources UP-TO-DATE
+> Task :plataforma:comun-mensajeria:processResources UP-TO-DATE
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+> Task :servicios:nucleo-financiero:generarServidorOpenApi UP-TO-DATE
+> Task :plataforma:comun-web:processResources UP-TO-DATE
+> Task :servicios:nucleo-financiero:generateJooq UP-TO-DATE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :servicios:nucleo-financiero:processResources UP-TO-DATE
+> Task :servicios:entregas:generarServidorOpenApi UP-TO-DATE
+> Task :servicios:nucleo-financiero:processTestResources UP-TO-DATE
+> Task :servicios:entregas:generateJooq UP-TO-DATE
+> Task :servicios:entregas:processResources UP-TO-DATE
+> Task :servicios:entregas:processTestResources UP-TO-DATE
+> Task :plataforma:comun-dominio:compileJava UP-TO-DATE
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes UP-TO-DATE
+> Task :plataforma:comun-dominio:jar UP-TO-DATE
+> Task :plataforma:comun-pruebas:compileJava UP-TO-DATE
+> Task :plataforma:comun-pruebas:classes UP-TO-DATE
+> Task :plataforma:comun-pruebas:jar UP-TO-DATE
+> Task :plataforma:comun-datos:compileJava UP-TO-DATE
+> Task :plataforma:comun-datos:classes UP-TO-DATE
+> Task :plataforma:comun-datos:jar UP-TO-DATE
+> Task :plataforma:comun-mensajeria:compileJava UP-TO-DATE
+> Task :plataforma:comun-mensajeria:classes UP-TO-DATE
+> Task :plataforma:comun-mensajeria:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileJava UP-TO-DATE
+> Task :plataforma:comun-web:classes UP-TO-DATE
+> Task :plataforma:comun-web:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:entregas:compileJava UP-TO-DATE
+> Task :servicios:entregas:classes UP-TO-DATE
+> Task :servicios:nucleo-financiero:compileJava UP-TO-DATE
+> Task :servicios:nucleo-financiero:classes UP-TO-DATE
+> Task :servicios:entregas:compileTestJava UP-TO-DATE
+> Task :servicios:entregas:testClasses UP-TO-DATE
+> Task :servicios:nucleo-financiero:compileTestJava UP-TO-DATE
+> Task :servicios:nucleo-financiero:testClasses UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :servicios:entregas:integrationTest
+> Task :servicios:nucleo-financiero:integrationTest
+> Task :servicios:entregas:test UP-TO-DATE
+> Task :servicios:entregas:webTest UP-TO-DATE
+
+BUILD SUCCESSFUL in 2m 1s
+42 actionable tasks: 2 executed, 40 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+<testsuite name="bo.aportaya.entregas.CU18VerificacionDePruebaTest" tests="8" skipped="0" failures="0" errors="0"
+   <testcase name="Dado un usuario con una cuenta destino registrada · Cuando consulta su cuenta de cobro desde el perfil · Entonces ve solo el número enmascarado · Y la lectura queda registrada"
+   <testcase name="concurrencia: dos validaciones simultaneas del mismo titular no terminan en error y dejan una principal"
+   <testcase name="rechaza la validación simulada de una cuenta ajena y la cuenta sigue PENDIENTE"
+   <testcase name="Dada una cuenta destino PENDIENTE en un ambiente de prueba · Cuando su titular la valida de forma simulada · Entonces la cuenta queda VERIFICADA y principal con el fin del enfriamiento guardado · Y no se escribe ninguna decisión de operador"
+   <testcase name="Dada una cuenta principal verificada · Cuando su titular registra otra y la valida de forma simulada · Entonces la nueva queda como única principal y espera su propio enfriamiento"
+   <testcase name="rechaza la validación simulada donde no existe el doble de prueba"
+   <testcase name="Dada una cuenta ya validada de forma simulada · Cuando su titular la vuelve a validar · Entonces se devuelve el estado guardado sin una segunda fila en la bitácora"
+   <testcase name="Dada una cuenta destino PENDIENTE cuyo número termina en la terminación rechazada del doble · Cuando su titular la valida de forma simulada · Entonces la cuenta queda RECHAZADA sin enfriamiento y no es principal"
+<testsuite name="bo.aportaya.entregas.infraestructura.GuardiaDeVerificacionDePruebaTest" tests="6" skipped="0" failures="0" errors="0"
+   <testcase name="CORR-A H2 · correcto: en TEST (perfil local) con modo=prueba el doble existe"
+   <testcase name="CORR-A H2 · límite: en local sin la propiedad el doble no existe (la ruta responde 404)"
+   <testcase name="CORR-A H2 · el doble decide con el enmascarado: la terminacion configurada se rechaza"
+   <testcase name="CORR-A H2 · inválido: una terminacion que no es de cuatro digitos no arranca"
+   <testcase name="CORR-A H2 · límite: en produccion sin la propiedad arranca y el doble NO existe"
+   <testcase name="CORR-A H2 · inválido: rechaza arrancar en produccion con modo=prueba y nombra la propiedad"
+<testsuite name="GET /cuentas-bancarias/mia" tests="3" skipped="0" failures="0" errors="0"
+   <testcase name="CORR-A H2 · sin token 401; un operador sin BILLETERA_OPERAR 403; nada se consulta"
+   <testcase name="CORR-A H2 · la cuenta va SOLO enmascarada: ni numero, ni titular, ni documento"
+   <testcase name="CORR-A H2 · sin cuenta todavia: 200 con cuenta nula, no 404"
+<testsuite name="POST /cuentas-bancarias/{cuentaId}/verificacion-de-prueba" tests="6" skipped="0" failures="0" errors="0"
+   <testcase name="CORR-A H2 · un ambiente sin el doble (produccion) responde 404 como una ruta inexistente"
+   <testcase name="CORR-A H2 · sin token 401; sin BILLETERA_OPERAR 403; nada se valida"
+   <testcase name="CORR-A H2 · una cuenta que no existe: 422 AP-CU18-04"
+   <testcase name="CORR-A H2 · validada: VERIFICADA con el fin del enfriamiento y solo el enmascarado"
+   <testcase name="CORR-A H2 · la cuenta de otra persona: 422 AP-CU18-01"
+   <testcase name="CORR-A H2 · rechazada por el doble: RECHAZADA, sin fecha de disponibilidad"
+<testsuite name="bo.aportaya.entregas.web.SeguridadWebTest" tests="6" skipped="0" failures="0" errors="0"
+   <testcase name="seguridad: 401 y 403 no distinguen entre un recurso que existe y uno que no"
+   <testcase name="seguridad: autenticado sin el permiso, toda ruta con @Permiso responde 403"
+   <testcase name="seguridad: el servicio expone al menos una ruta, y todas se pueden inspeccionar"
+   <testcase name="seguridad: el permiso de UNA operacion no abre las de al lado"
+   <testcase name="seguridad: sin Idempotency-Key, ninguna operacion con efecto se ejecuta"
+   <testcase name="seguridad: sin sesion, toda ruta que no sea @Publico responde 401"
+<testsuite name="bo.aportaya.nucleofinanciero.CU10QrDinamicoTest" tests="6" skipped="0" failures="0" errors="0"
+   <testcase name="simularElPagoAcreditaUnaSolaVezYElAsientoCuadra()"
+   <testcase name="sinElDobleDePruebaLaOperacionNoEstaDisponible()"
+   <testcase name="otraPersonaNoPuedeSimularElPagoDeUnaOrdenAjena()"
+   <testcase name="reintentarConLaMismaClaveDevuelveLaMismaOrdenYElMismoQr()"
+   <testcase name="unaOrdenSinQrDePruebaNoSePuedeDarPorPagada()"
+   <testcase name="laOrdenDevuelveYGuardaElQrDePrueba()"

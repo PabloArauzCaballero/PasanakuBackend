@@ -1,0 +1,388 @@
+$ docker run --rm --platform linux/amd64 -v <copia limpia>:/repo -w /repo/apps/movil pasanaku-flutter-linux:3.44.8 flutter test test/goldens/h10_perfil_visual_test.dart test/goldens/h8_perfil_oscuro_test.dart test/goldens/h8_break_ui_test.dart test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.6 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+59 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /repo/apps/movil/test/goldens/h10_perfil_visual_test.dart
+00:00 +0: /repo/apps/movil/test/goldens/h10_perfil_visual_test.dart: (setUpAll)
+00:00 +0: /repo/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: (setUpAll)
+00:00 +0: /repo/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 360 dp · texto 130 %
+00:12 +1: /repo/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 360 dp · texto 130 %
+00:14 +2: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:17 +3: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:18 +4: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:19 +5: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:19 +6: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:20 +7: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:21 +8: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:21 +9: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 360 dp
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-claro-360.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PantallaMiCuentaDeCobro": [
+            PantallaMiCuentaDeCobro(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#cc721], _UncontrolledProviderScope], state: _ConsumerState#73eff),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-claro-360.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart:79:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  en espera · claro · 360 dp
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:22 +9 -1: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: alta · correo de 150 caracteres · 200 %
+00:22 +9 -1: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 360 dp [E]
+  Test failed. See exception logs above.
+  The test description was: en espera · claro · 360 dp
+  
+00:24 +10 -1: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 768 dp
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-claro-768.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PantallaMiCuentaDeCobro": [
+            PantallaMiCuentaDeCobro(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#e6538], _UncontrolledProviderScope], state: _ConsumerState#4593a),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-claro-768.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart:79:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  en espera · claro · 768 dp
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:26 +10 -2: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · saldo 9.999.999,99 y vacíos · 200 %
+00:26 +10 -2: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 768 dp [E]
+  Test failed. See exception logs above.
+  The test description was: en espera · claro · 768 dp
+  
+00:26 +10 -2: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 1280 dp
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-claro-1280.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PantallaMiCuentaDeCobro": [
+            PantallaMiCuentaDeCobro(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#d5835], _UncontrolledProviderScope], state: _ConsumerState#8dd67),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-claro-1280.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart:79:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  en espera · claro · 1280 dp
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:26 +10 -3: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · saldo 9.999.999,99 y vacíos · 200 %
+00:26 +10 -3: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 1280 dp [E]
+  Test failed. See exception logs above.
+  The test description was: en espera · claro · 1280 dp
+  
+00:29 +11 -3: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: sin cuenta · claro · 412 dp
+00:31 +12 -3: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: sin cuenta · claro · 412 dp
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/sin-cuenta-claro-412.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PantallaMiCuentaDeCobro": [
+            PantallaMiCuentaDeCobro(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#986e7], _UncontrolledProviderScope], state: _ConsumerState#68e99),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/sin-cuenta-claro-412.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart:96:7)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  sin cuenta · claro · 412 dp
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:31 +12 -4: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:31 +12 -4: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: sin cuenta · claro · 412 dp [E]
+  Test failed. See exception logs above.
+  The test description was: sin cuenta · claro · 412 dp
+  
+00:35 +13 -4: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:35 +14 -4: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:35 +15 -4: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:36 +16 -4: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:36 +17 -4: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:36 +18 -4: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:36 +18 -4: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 360 dp
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-oscuro-360.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PantallaMiCuentaDeCobro": [
+            PantallaMiCuentaDeCobro(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#f51b1], _UncontrolledProviderScope], state: _ConsumerState#b1711),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-oscuro-360.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart:79:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  en espera · oscuro · 360 dp
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:36 +18 -5: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:36 +18 -5: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 360 dp [E]
+  Test failed. See exception logs above.
+  The test description was: en espera · oscuro · 360 dp
+  
+00:38 +19 -5: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 768 dp
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-oscuro-768.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PantallaMiCuentaDeCobro": [
+            PantallaMiCuentaDeCobro(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#02123], _UncontrolledProviderScope], state: _ConsumerState#8beab),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-oscuro-768.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart:79:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  en espera · oscuro · 768 dp
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:40 +19 -6: /repo/apps/movil/test/goldens/h8_break_ui_test.dart: perfil · correo de 150 caracteres · 200 %
+00:40 +19 -6: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 768 dp [E]
+  Test failed. See exception logs above.
+  The test description was: en espera · oscuro · 768 dp
+  
+00:41 +20 -6: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 1280 dp
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-oscuro-1280.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PantallaMiCuentaDeCobro": [
+            PantallaMiCuentaDeCobro(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#c7344], _UncontrolledProviderScope], state: _ConsumerState#41962),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/en-espera-oscuro-1280.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart:79:9)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  en espera · oscuro · 1280 dp
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:42 +20 -7: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 1280 dp [E]
+  Test failed. See exception logs above.
+  The test description was: en espera · oscuro · 1280 dp
+  
+00:42 +20 -7: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: sin cuenta · oscuro · 412 dp
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: one widget whose rasterized image matches golden image
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/sin-cuenta-oscuro-412.png"
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "PantallaMiCuentaDeCobro": [
+            PantallaMiCuentaDeCobro(dependencies: [InheritedCupertinoTheme, _InheritedTheme,
+_LocalizationsScope-[GlobalKey#e0f71], _UncontrolledProviderScope], state: _ConsumerState#32eae),
+          ]>
+   Which: Could not be compared against non-existent file:
+"../../../../docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/mi-cuenta-visual/sin-cuenta-oscuro-412.png"
+
+When the exception was thrown, this was the stack:
+#0      fail (package:matcher/src/expect/expect.dart:187:31)
+#1      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:155:13)
+<asynchronous suspension>
+<asynchronous suspension>
+#8      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#9      main.<anonymous closure> (file:///repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart:96:7)
+<asynchronous suspension>
+#10     testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#11     TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 7 frames from dart:async and package:stack_trace)
+
+The test description was:
+  sin cuenta · oscuro · 412 dp
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:46 +20 -8: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: sin cuenta · oscuro · 412 dp [E]
+  Test failed. See exception logs above.
+  The test description was: sin cuenta · oscuro · 412 dp
+  
+00:46 +20 -8: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro vacío (sin cuenta): contraste, área táctil y etiquetas
+00:50 +21 -8: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro pendiente: contraste, área táctil y etiquetas
+00:50 +22 -8: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro en espera: contraste, área táctil y etiquetas
+00:50 +23 -8: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro lista: contraste, área táctil y etiquetas
+00:50 +24 -8: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro error: contraste, área táctil y etiquetas
+00:50 +25 -8: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro carga: contraste y etiquetas
+00:50 +26 -8: /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: (tearDownAll)
+00:51 +26 -8: Some tests failed.
+
+Failing tests:
+  /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 1280 dp
+  /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 360 dp
+  /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · claro · 768 dp
+  /repo/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 1280 dp
+  ... and 4 more
+exit=1
