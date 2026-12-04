@@ -1,0 +1,27 @@
+$ flutter test test/goldens/h10_alta_cuenta_visual_test.dart test/goldens/h10_camara_visual_test.dart  (HEAD de la PR, Mac)
+Pixel test failed, 7.58%, 20200px diff detected.
+00:03 +0 -1: test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 360 dp · texto 130 % [E]
+Pixel test failed, 9.90%, 26377px diff detected.
+00:04 +0 -2: test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 % [E]
+Pixel test failed, 7.55%, 20107px diff detected.
+00:04 +0 -3: test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · oscuro · 360 dp · texto 130 % [E]
+Pixel test failed, 9.90%, 26377px diff detected.
+00:04 +0 -4: test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 360 dp · texto 130 % [E]
+Pixel test failed, 6.87%, 24051px diff detected.
+00:04 +0 -5: test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 412 dp · texto 130 % [E]
+Pixel test failed, 9.07%, 31770px diff detected.
+00:05 +0 -6: test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 412 dp · texto 130 % [E]
+Pixel test failed, 6.84%, 23950px diff detected.
+00:05 +0 -7: test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · oscuro · 412 dp · texto 130 % [E]
+Pixel test failed, 9.07%, 31770px diff detected.
+00:05 +0 -8: test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 412 dp · texto 130 % [E]
+Pixel test failed, 9.84%, 56682px diff detected.
+00:06 +0 -9: test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 600 dp · texto 130 % [E]
+Pixel test failed, 24.66%, 142057px diff detected.
+00:06 +0 -10: test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 600 dp · texto 130 % [E]
+Pixel test failed, 9.84%, 56682px diff detected.
+00:06 +0 -11: test/goldens/h10_camara_visual_test.dart: cámara concedida · oscuro · 600 dp · texto 130 % [E]
+Pixel test failed, 24.64%, 141939px diff detected.
+00:06 +0 -12: test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · oscuro · 600 dp · texto 130 % [E]
+00:06 +0 -12: Some tests failed.
+EXIT=1

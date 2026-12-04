@@ -1,0 +1,17 @@
+$ gh pr checks 590 -R PabloArauzCaballero/PasanakuBackend   (extracto)
+Dependencias, secretos e imagen      fail
+Frontend — Flutter y Angular (ADR-044)  fail
+App — goldens (Linux)                skipping   (depende de Frontend en verde)
+
+$ gh run view 47243095539 -R PabloArauzCaballero/PasanakuBackend --log-failed   (extracto filtrado)
+##[error]1165 tests passed, 1 failed.
+Golden "goldens/silueta_claro_derecha.png": Pixel test failed, 3.03%, 3641px diff detected.
+Golden "goldens/silueta_claro_frente.png": Pixel test failed, 2.56%, 3076px diff detected.
+Golden "goldens/silueta_claro_izquierda.png": Pixel test failed, 3.03%, 3642px diff detected.
+Golden "goldens/silueta_oscuro_derecha.png": Pixel test failed, 3.03%, 3641px diff detected.
+Golden "goldens/silueta_oscuro_frente.png": Pixel test failed, 2.56%, 3076px diff detected.
+Golden "goldens/silueta_oscuro_izquierda.png": Pixel test failed, 3.03%, 3642px diff detected.
+RuleID:      curl-auth-header
+File:        docs/trabajo/2026-12-04-corr-b-alta/evidencia/h4-causa.md
+Line:        15
+WRN leaks found: 1

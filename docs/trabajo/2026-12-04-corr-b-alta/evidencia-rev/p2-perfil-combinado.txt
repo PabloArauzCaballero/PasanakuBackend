@@ -1,0 +1,13 @@
+CodigoDeCorreoPorPerfilTest > invalido: un codigo fijo que no es de seis digitos impide arrancar y no se muestra en el error STANDARD_OUT
+    21:26:03.345 [Test worker] WARN org.springframework.context.annotation.AnnotationConfigApplicationContext -- Exception encountered during context initialization - cancelling refresh attempt: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'codigoDeCorreoDePrueba' defined in bo.aportaya.identidad.infraestructura.ConfiguracionDeCodigoDeCorreo: Failed to instantiate [bo.aportaya.identidad.infraestructura.GeneradorDeCodigoDeCorreo]: Factory method 'codigoDeCorreoDePrueba' threw exception with message: aportaya.verificacion-correo.codigo-fijo tiene que ser de seis digitos (0-9).
+    REVB production,local -> CodigoDeCorreoFijo
+RevBPerfilCombinadoTest > productionMasLocal() FAILED
+    Expecting actual:
+      CodigoDeCorreoFijo[******]
+    to be an instance of:
+      bo.aportaya.identidad.infraestructura.CodigoDeCorreoAleatorio
+    but was instance of:
+      bo.aportaya.identidad.infraestructura.CodigoDeCorreoFijo
+> Task :servicios:identidad:test FAILED
+10 tests completed, 1 failed
+BUILD FAILED in 11s
