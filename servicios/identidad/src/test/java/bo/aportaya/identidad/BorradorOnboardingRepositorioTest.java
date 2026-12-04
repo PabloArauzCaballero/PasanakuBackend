@@ -109,7 +109,9 @@ class BorradorOnboardingRepositorioTest {
 
         ResultadoConfirmacionCorreo resultado = confirmar(correo, kyc);
 
+        assertThat(resultado.verificada()).isTrue();
         assertThat(resultado.onboardingIncompleto()).isTrue();
+        assertThat(resultado.borrador()).isNotNull();
         assertThat(resultado.borrador().nombres()).isEqualTo("Ana");
         assertThat(resultado.borrador().pasoPendiente()).isEqualTo("datos");
     }
