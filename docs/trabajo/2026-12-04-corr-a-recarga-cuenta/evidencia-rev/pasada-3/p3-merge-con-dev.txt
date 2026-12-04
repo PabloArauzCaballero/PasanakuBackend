@@ -1,0 +1,10 @@
+# Pasada 3 · merge de prueba origin/dev (34d195f1c: ya trae Kong #574 y la web #589) + origin/claude/corr-a-recarga-cuenta (16633e598)
+$ git merge-tree --write-tree --name-only origin/dev origin/claude/corr-a-recarga-cuenta
+28d3fe275b0644f5dbc37c986c5e4557956301da   (sin conflictos: no lista archivos en conflicto)
+$ git commit-tree 28d3fe2 -p origin/dev -p origin/claude/corr-a-recarga-cuenta  -> 2c60b0b6f (local, no publicado); checkout --detach
+$ python3 scripts/generar_gateway.py --verificar
+exit=0
+$ python3 scripts/generar_postman.py; python3 scripts/generar_catalogo_operaciones.py; status sin cambios en postman/ ni catalogos
+postman=0 catalogo=0 · sin diferencias
+# Kong de produccion (despliegue/kong/kong.desplegado.yml:250-253) enruta /api/v1/cuentas-bancarias/** a entregas: la verificacion de prueba la corta el servicio (404), igual que recargas-de-prueba (:1091). Ver R-A-12.
+exit=0

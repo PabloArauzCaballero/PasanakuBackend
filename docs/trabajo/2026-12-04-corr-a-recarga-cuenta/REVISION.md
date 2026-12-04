@@ -1,6 +1,8 @@
 # Revisión REV-A — PR #591 (CORR-A: recarga con «Simular pago» y cuenta de cobro en el perfil)
 
-> **VEREDICTO PASADA 2 (vigente): FAIL — 0 Bloqueantes · 2 Altas · 0 Medias · 1 Baja.** Ver [«Pasada 2»](#pasada-2) al final.
+> **VEREDICTO PASADA 3 (vigente): PASS — 0 Bloqueantes · 0 Altas · 0 Medias · 1 Baja (R-A-12, residual).** Ver [«Pasada 3»](#pasada-3) al final.
+>
+> Pasada 2 (histórico): FAIL — 0 Bloqueantes · 2 Altas · 0 Medias · 1 Baja.
 >
 > Veredicto de la pasada 1 (histórico): FAIL — 0 Bloqueantes · 2 Altas · 4 Medias · 6 Bajas.
 
@@ -201,3 +203,50 @@
 - Detuve el PostgreSQL desechable de :55491.
 - No queda ningún contenedor `rev-a-*` y no hay procesos míos en segundo plano.
 - Borré del árbol el test temporal.
+
+---
+
+## Pasada 3
+
+> **VEREDICTO: PASS — 0 Bloqueantes · 0 Altas · 0 Medias · 1 Baja.** R-A-13 y R-A-14 están cerrados. La única Baja abierta es R-A-12, un riesgo residual de despliegue que no se resuelve en este PR. El PR mergea limpio con `dev` y no tiene rojos atribuibles en CI.
+
+- Fecha: 2026-12-04. Objeto: `origin/claude/corr-a-recarga-cuenta` en `16633e598` (commits 92b598055, 7a3be9332, cd4ec2d92, 8d075088b, 6b133815a y 16633e598 sobre c03579426).
+- Esta rama de revisión incorpora el head del PR con un **merge** (d254a253c), sin force push.
+- Evidencia: `evidencia-rev/pasada-3/`.
+
+### Qué corrí yo
+
+| Qué | Comando | Resultado | Evidencia |
+|---|---|---|---|
+| **R-A-14:** goldens sobre un checkout limpio, sin `--update-goldens` | `git archive 16633e598` en un directorio nuevo (más los clientes Dart generados, que CI genera) y, adentro, `docker run --platform linux/amd64 … pasanaku-flutter-linux:3.44.8 flutter test test/goldens/{corr_a_mi_cuenta_de_cobro_visual,h10_perfil_visual,h8_perfil_oscuro,h8_break_ui}_test.dart` | El archivo trae los 8 PNG en `apps/movil/test/goldens/imagenes/corr_a_mi_cuenta_de_cobro/` (ruta versionada; el test apunta ahí en la línea 20). **+34: All tests passed!**, exit 0. | `pasada-3/p3-goldens-linux.txt` |
+| **R-A-13:** Postman | `python3 scripts/generar_postman.py` y después el diff de `postman/` | Sin diferencias. El check «Contratos y clientes generados» pasa en CI. | `pasada-3/p3-gh-pr-checks-16633e598.txt` |
+| Merge con `dev` (34d195f1c, que ya trae Kong #574 y la web #589) | `git merge-tree --write-tree origin/dev origin/claude/corr-a-recarga-cuenta` | Árbol 28d3fe275, **sin conflictos**. | `pasada-3/p3-merge-con-dev.txt` |
+| Gateway sobre ese merge | merge local de prueba (2c60b0b6f, no publicado) y `python3 scripts/generar_gateway.py --verificar` | **exit 0**. Postman y catálogo regenerados sobre el merge: sin diferencias. | `pasada-3/p3-merge-con-dev.txt` |
+| CI del PR | `gh pr checks 591` hasta que terminó todo | **Todos en verde**, incluidos «App — goldens (Linux)», «Frontend — Flutter y Angular», «App — navegación en simulador iOS» y **«Release iOS (macOS)»**. Solo hay `skipping` en los punta a punta, que no corren en PR. | `pasada-3/p3-gh-pr-checks-16633e598.txt` |
+
+### «Release iOS (macOS)» · `deep_link_test 02`: no lo causa ni lo empeora este PR
+- **El rojo:** la corrida de `6b133815a` (job 144802652105) falla en `deep_link_test 02` con «Invitación al grupo no se vio en 10045 ms … ruta: /portada»: el deep link `aportaya://unirse/…` en caliente no navegó.
+- **El mismo síntoma en otra rama:** CORR-D (`396c52150`, job 144791965115) falla igual. Esa rama no contiene ningún commit de CORR-A (`git log origin/claude/corr-d-web-escritorio` no tiene ninguno de `corr-a`).
+- **Intermitente conocido:** el propio workflow lo llama así («intermitente de deep_link_test 02, #465»).
+- **El mismo código pasa:** en `16633e598` el job pasa. Entre `6b133815a` y `16633e598` solo cambió `REPORTE.md` (1 archivo), así que el código de la app es el mismo: falló una vez y pasó la otra.
+- **El PR no toca ese camino:** no cambia nada en `apps/movil/integration_test/`, `apps/movil/ios/` ni `main.dart`. En navegación, solo agrega una regex de identidad para `/pasanaku/mi-cuenta-de-cobro` (`acceso_a_rutas.dart`, +2 líneas), que no coincide con `/unirse/…`.
+- **Conclusión:** es un rojo ajeno e intermitente. Con dos corridas no se puede medir si cambia la tasa de fallo; no hay ningún indicio de que el PR la empeore.
+- Evidencia: `pasada-3/p3-release-ios-fallo.txt`, `pasada-3/p3-release-ios-por-rama.txt`, `pasada-3/p3-gh-pr-checks-16633e598.txt`.
+
+### Estado final
+
+| ID | Sev. | Estado |
+|---|---|---|
+| R-A-01 a R-A-11 | — | Cerrados en la pasada 2; no los volví a tocar. Las correcciones nuevas no cambian código de servidor ni de la app fuera de un test (`dart format`). |
+| R-A-12 | Baja | Sigue abierto como residual. En producción, Kong enruta `/api/v1/cuentas-bancarias/**` a entregas (`despliegue/kong/kong.desplegado.yml:250-253`) y la ruta de prueba la corta el servicio con 404, igual que `recargas-de-prueba` (`:1091`). La barrera sigue siendo el perfil Spring. |
+| R-A-13 | Alta | **Cerrado.** |
+| R-A-14 | Alta | **Cerrado.** |
+
+### No cubierto en la pasada 3
+- TEST real y el teléfono. Que H1 acredite en TEST depende de aplicar `tipo_cambio_test.sh` en el VPS después del merge, como declara el REPORTE.
+- No repetí los tests de integración ni los de Flutter de la pasada 2: ningún código que ejercitan cambió desde entonces.
+
+### Procesos al cerrar la pasada 3
+- El merge de prueba quedó solo como objeto local, sin rama ni push; volví a `claude/rev-a-recarga-cuenta`.
+- No hay contenedores ni procesos míos corriendo.
+- La copia limpia quedó en el scratchpad.
