@@ -1,0 +1,70 @@
+diff --git a/apps/movil/lib/navegacion/escritorio/destinos_de_escritorio.dart b/apps/movil/lib/navegacion/escritorio/destinos_de_escritorio.dart
+index 063908f3c..f7e2f7e1a 100644
+--- a/apps/movil/lib/navegacion/escritorio/destinos_de_escritorio.dart
++++ b/apps/movil/lib/navegacion/escritorio/destinos_de_escritorio.dart
+@@ -44,6 +44,7 @@ const seccionesDelMenu = <SeccionDelMenu>[
+         icono: IconosDeMarca.retirar,
+         ruta: '/billetera/retirar',
+       ),
++      (texto: 'Tienda', icono: IconosDeMarca.tienda, ruta: '/alianzas/tienda'),
+     ],
+   ),
+   (
+diff --git a/apps/movil/lib/navegacion/rutas.dart b/apps/movil/lib/navegacion/rutas.dart
+index 089dd6bc7..432599de3 100644
+--- a/apps/movil/lib/navegacion/rutas.dart
++++ b/apps/movil/lib/navegacion/rutas.dart
+@@ -101,6 +101,12 @@ GoRouter crearEnrutador({
+             initialLocation: '/soporte/ayuda',
+             routes: rutasSoporte,
+           ),
++          // CORR-C: la tienda de aliados (rama 4).
++          StatefulShellBranch(
++            observers: [emergentes.observador()],
++            initialLocation: rutaDeLaTienda,
++            routes: rutasAlianzas,
++          ),
+         ],
+       ),
+       // Portada e ingreso van acá arriba, fuera del shell: son lo que se ve **antes**
+@@ -129,7 +135,6 @@ GoRouter crearEnrutador({
+         builder: (context, state) => const PantallaVerificarIdentidad(),
+       ),
+       ...rutasDeInvitacion,
+-      ...rutasAlianzas,
+       ...rutasNotificaciones,
+     ],
+     errorBuilder: (context, state) => Scaffold(
+diff --git a/apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart b/apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+index de73f83c3..0e3730a51 100644
+--- a/apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
++++ b/apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
+ 
+ import '../../navegacion/escritorio/corte.dart';
+ import '../escritorio/columnas_del_grupo.dart';
++import 'acceso_al_traspaso.dart';
+ import 'aviso_de_refirma.dart';
+ import 'cobro/acceso_al_cobro.dart';
+ import 'detalle_resumen_del_grupo.dart';
+@@ -121,6 +122,7 @@ class VistaDelGrupo extends StatelessWidget {
+         TarjetaMiCalificacion(calificacion: mia),
+         const SizedBox(height: Espacio.s3),
+       ],
++      AccesoAlTraspaso(detalle: d), // CU-64 (CORR-C)
+     ];
+     // El orden de cobro (los turnos) y los integrantes: al costado en escritorio.
+     final lateral = <Widget>[
+diff --git a/planes/00 Plan maestro.md b/planes/00 Plan maestro.md
+index b04d6de2e..ecdbac204 100644
+--- a/planes/00 Plan maestro.md	
++++ b/planes/00 Plan maestro.md	
+@@ -45,7 +45,7 @@ alcance: servicios/* · plataforma/* · despliegue/*
+ 
+ | Artefacto | Estado |
+ | --- | --- |
+-| `docs/` — bóveda | **Completa**: 117 casos de uso, 342 entidades, 665 relaciones, 207 restricciones, 61 ADR |
++| `docs/` — bóveda | **Completa**: 117 casos de uso, 342 entidades, 665 relaciones, 207 restricciones, 62 ADR |
+ | `sql/` — esquema | **Generado y aplicable**: `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` |
+ | `seeders/` — catálogos | **Listos**: **20** catálogos mínimos (van a producción) + **14** de prueba |
+ | `scripts/` — generadores | **Listos**: DDL, bóveda, semillas, verificador. **Falta**: asignación de esquema por servicio (Fase 1) |
