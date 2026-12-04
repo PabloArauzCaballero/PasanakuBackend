@@ -1,6 +1,6 @@
 # Reporte — CORR-C: marketplace visible y usable en el celular
 
-> **AVANCE: 23 / 29 — 79,3 %.** (1 DESCARTADO aparte: H2.S1.M2 «Próximamente», reemplazada por el catálogo real.) CI del PR: 16 pass · 2 skipping · 1 fail **preexistente en `dev`** («Release iOS», deep link sin sesión; `evidencia/rev-r-c-08-ci.txt`).
+> **AVANCE: 25 / 32 — 78,1 %.** (Pasada 3 de REV-C: PASS con condición de merge; el merge con `dev` está resuelto y verificado, y falta ver el CI sobre el merge, H8.S1.M3.) Antes: **23 / 29 — 79,3 %.** (1 DESCARTADO aparte: H2.S1.M2 «Próximamente», reemplazada por el catálogo real.) CI del PR: 16 pass · 2 skipping · 1 fail **preexistente en `dev`** («Release iOS», deep link sin sesión; `evidencia/rev-r-c-08-ci.txt`).
 
 - Fecha: 2026-12-04 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-c-marketplace` · PR #588 a `dev` (sin merge)
 - Peldaño por área:
@@ -38,6 +38,14 @@
 | H7.S1.M5 | R-C-12: «Muy pronto vas a poder comprar con tu saldo» | `tienda_test.dart` | PASS |
 | H7.S1.M6 | R-C-13: plazos de entrega vs retención de 7 días, anotado para decidir antes de H5 | — | `evidencia/propuesta-contrato-tienda.md` §4 |
 | H7.S1.M1 | R-C-08: CU-138 en la bóveda (13 secciones, gherkin ↔ `CU138CatalogoDeAliadosTest`, R-PUB-07), `operationId` con `# CU-138`, cifras (367 tablas, 207 restricciones, 117 casos, 342 entidades), notas de entidad del módulo 14 y catálogo de datos | los 12 guiones de los dos jobs de CI, en local | todos exit 0, sin deriva · `evidencia/rev-r-c-08-boveda.txt` · CI: «La bóveda y el esquema no divergen» y «Bóveda, seguridad…» en **pass** (`evidencia/rev-r-c-08-ci.txt`) |
+
+### Merge con `dev` (pasada 3 de REV-C) y R-C-14
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H8.S1.M1 | `git merge origin/dev` (merge, sin rebase ni force push) con 6 conflictos resueltos según `p3-resolucion-del-merge.diff`. `dev` trajo su propia semilla `dev/20` (tipo de cambio), así que la del catálogo pasó a `seeders/dev/21-catalogo-aliados-demo.json` y conviven las dos. Tienda en «Tu plata» del menú de escritorio | tests de la app, de escritorio y de publicidad; 12 guiones de la bóveda + `generar_gateway.py --verificar` | 106/106 · 20/20 · BUILD SUCCESSFUL · todos exit 0 · `evidencia/h8-merge-*.txt` |
+| H8.S1.M2 | R-C-14: «Ver extracto» se ve en una cuenta sin movimientos. No había defecto: `conMovimientos` marca la columna de escritorio, no si hay movimientos. Quedó cubierto por test | `pantalla_de_saldo_test.dart` («vacío») | PASS (dentro de las 106) |
+
+A-C2 **confirmada por Pablo** (2026-12-04): barra Inicio · Grupos · [QR] · Tienda · Perfil, sin Movimientos.
 
 ## A medias
 ### H4 (hito) — Catálogo real de aliados

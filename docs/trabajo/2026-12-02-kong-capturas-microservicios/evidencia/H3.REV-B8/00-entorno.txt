@@ -1,0 +1,14 @@
+# REV-B8 §0 entorno — 2026-12-04T01:40:52Z
+$ df -h /System/Volumes/Data
+/dev/disk3s5   460Gi   397Gi    23Gi    95%    5.0M  242M    2%   /System/Volumes/Data
+$ docker system df
+Error response from daemon: failed to retrieve container list: rw layer snapshot not found for container cb01ec419ced7a16547a381646a32168fa508ec75f5430404a4d6704356dbde1
+$ docker images (kong)
+IMAGE                                                                                              ID             DISK USAGE   CONTENT SIZE   EXTRA
+alpine:3.17                                                                                        8fc3dacfb6d6       11.4MB         3.36MB        
+apache/kafka:3.8.1                                                                                 22c4bea38875        603MB          208MB        
+$ docker run --rm kong:3.9.1 kong version
+3.9.1
+$ pgrep -fl GradleWrapperMain
+(ninguno)
+$ docker ps

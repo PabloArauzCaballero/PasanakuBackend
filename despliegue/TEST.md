@@ -254,6 +254,24 @@ Los tres de código viajan en el despliegue; falta una acción en el VPS **que n
   el compose de TEST la deja en `false` para conservar «aceptar por enlace»).
 - **Sustitución automática del administrador:** `SUSTITUCION_AUTOMATICA_ADMIN=false` (manual) por omisión.
 
+## Tipo de cambio sintético para que «Simular pago» acredite (CORR-A, 2026-12-04)
+
+**Por qué.** Toda transacción de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo)
+dispara al confirmar `tg_movimiento_umbrales_uif`, que convierte a dólares con `fn_fx_a_usd` y **rechaza el COMMIT** si
+no hay tipo de cambio BOB→USD (R-UIF-04). La base de TEST no trae ninguno: el único del repo vive en `seeders/dev/01`.
+Reproducido contra PostgreSQL real en `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/h1-rojo-uif.txt`.
+
+**Qué se hace.** `despliegue/ensayos/tipo_cambio_test.sh` aplica `seeders/dev/20-tipo-cambio-test.json`: **una** fila
+BOB→USD con fecha 2026-01-01, el mismo valor sintético de las semillas de dev (`MANUAL`, **no es del BCB**). Cubre toda
+operación posterior (`fn_fx_a_usd` toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
+perfil `local` y la base sin marca de producción. **Nunca en producción**, que necesita la carga real con procedencia.
+
+```bash
+ssh root@161.97.85.216 'bash -s -- --estado'  < despliegue/ensayos/tipo_cambio_test.sh   # solo lee
+ssh root@161.97.85.216 'bash -s'              < despliegue/ensayos/tipo_cambio_test.sh   # aplica (idempotente)
+ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/tipo_cambio_test.sh   # borra solo esa fila
+```
+
 ## El corpus de identidad
 
 TEST se usa además para juntar un corpus de verificación de identidad: por cada persona
@@ -540,7 +558,8 @@ VPS y `pg_restore --list` sobre el archivo (un respaldo que no se lee no es resp
 97.3.6). Anotar el sha desplegado hoy: es el destino del revert.
 
 **Etapa 3 · imagen del esquema y del gateway.** Construir `aportaya/esquema:test` y
-`aportaya/gateway:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema`).
+`aportaya/kong:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema` y
+`docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong`).
 Verificar `docker image inspect aportaya/esquema:test`. Correr el trabajo de esquema **solo**, a mano,
 contra la base real y leer su salida: debe terminar `esquema: listo`, con la lista de columnas
 agregadas y `roles svc_* con credencial: 15 de 15`.

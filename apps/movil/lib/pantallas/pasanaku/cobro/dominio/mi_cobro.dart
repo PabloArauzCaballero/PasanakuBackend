@@ -16,11 +16,12 @@ class Importe {
 }
 
 /// Estado de verificación de la cuenta destino (`cuenta_bancaria_beneficiario`).
-enum EstadoDeCuenta { pendiente, verificada, rechazada }
+enum EstadoDeCuenta { pendiente, enRevision, verificada, rechazada }
 
 EstadoDeCuenta estadoDeCuentaDesde(String codigo) => switch (codigo) {
   'VERIFICADA' => EstadoDeCuenta.verificada,
   'RECHAZADA' => EstadoDeCuenta.rechazada,
+  'EN_REVISION' => EstadoDeCuenta.enRevision,
   _ => EstadoDeCuenta.pendiente,
 };
 

@@ -10013,6 +10013,199 @@
     }
   },
   {
+    "id": "src-consultarMiCuentaDeCobro",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/cuentas-bancarias/mia",
+    "operationId": "consultarMiCuentaDeCobro",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Mi cuenta de cobro, enmascarada",
+    "explicacionNegocio": "La cuenta donde cobra QUIEN CONSULTA (sale del token, nunca de un parametro): la principal, o si no hay, la ultima verificada o registrada. Respuesta minima (90.1.8): numero solo enmascarado, sin titular ni documento. «Todavia no registre una» es 200 con `cuenta` nula, no 404. La lectura queda en `comun.registro_acceso_datos` (90.2.7). Exige BILLETERA_OPERAR.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "MiCuentaDeCobro",
+      "campos": [
+        {
+          "nombre": "cuenta",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "ausente o nula mientras la persona no registro ninguna"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "cuenta": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarMiCuentaDeCobro`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verificarCuentaDePrueba",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/cuentas-bancarias/{cuentaId}/verificacion-de-prueba",
+    "operationId": "verificarCuentaDePrueba",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Valida de forma SIMULADA una cuenta propia pendiente (solo TEST)",
+    "explicacionNegocio": "Existe SOLO donde la verificacion de cuentas es el doble de prueba (perfil local/test con `aportaya.cuentas.verificacion.modo=prueba`). En cualquier otro ambiente responde 404, igual que una ruta inexistente, y en `production` con esa propiedad el proceso no arranca. La ruta misma dice que no es una operacion de produccion. Solo el titular y solo una cuenta PENDIENTE: VERIFICADA guarda el fin del enfriamiento (`disponibleDesde`, regla 91.3.3) y la deja como principal (el cambio de cuenta espera); un numero terminado en la terminacion rechazada del doble queda RECHAZADA. Repetirlo devuelve el estado guardado (`esNueva` false). No escribe la decision de un operador (P-25) ni consume evidencia step-up.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verificarCuentaDePrueba",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cuentaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaVerificacionDePrueba",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuentaId de la operación"
+        },
+        {
+          "nombre": "numeroEnmascarado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo numeroEnmascarado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, VERIFICADA, RECHAZADA, EN_REVISION",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "disponibleDesde",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo disponibleDesde de la operación"
+        },
+        {
+          "nombre": "esNueva",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "false si ya estaba decidida y se devuelve lo guardado"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cuentaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "numeroEnmascarado": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "disponibleDesde": "2026-10-20T14:30:00Z",
+      "esNueva": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verificarCuentaDePrueba`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-verificarCuentaDestino",
     "servicio": "src",
     "metodo": "POST",

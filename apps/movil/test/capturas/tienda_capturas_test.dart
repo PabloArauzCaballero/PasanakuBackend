@@ -13,7 +13,7 @@ import 'ayudas_de_captura.dart';
 /// REV-C R-C-03 y CORR-C H4: evidencia visual de la barra con «Tienda» seleccionada y del
 /// catálogo, con las fuentes reales: 320, 360 y 412 px × claro y oscuro × letra 1× y 2×, y
 /// el detalle de una oferta. Catálogo = las 5 ofertas SINTÉTICAS de
-/// seeders/dev/20-catalogo-aliados-demo.json, servidas por un doble del contrato. NO son
+/// seeders/dev/21-catalogo-aliados-demo.json, servidas por un doble del contrato. NO son
 /// goldens de comparación: se escriben con `--update-goldens` para mirarlas.
 const _salida =
     '../../../../docs/trabajo/2026-12-04-corr-c-marketplace/evidencia/capturas';
