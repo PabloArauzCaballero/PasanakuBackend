@@ -246,6 +246,7 @@ public class CU13RetenerSaldo {
                             "retencion_saldo",
                             retencionId,
                             cuerpoDelCierre(
+                                    retencionId,
                                     retencion.cuentaId(),
                                     retencion.monto().toString(),
                                     retencion.motivo(),
@@ -277,6 +278,7 @@ public class CU13RetenerSaldo {
                                 "retencion_saldo",
                                 r.id(),
                                 cuerpoDelCierre(
+                                        r.id(),
                                         r.cuentaId(),
                                         r.monto().toPlainString(),
                                         r.motivo(),
@@ -291,6 +293,7 @@ public class CU13RetenerSaldo {
 
     /** El cuerpo del cierre: identificadores y el importe, nunca datos de la persona (regla 90.2.1). */
     private static Map<String, Object> cuerpoDelCierre(
+            UUID retencionId,
             UUID cuentaId,
             String monto,
             String motivo,
@@ -298,6 +301,7 @@ public class CU13RetenerSaldo {
             Optional<UUID> referenciaId,
             OffsetDateTime cuando) {
         var cuerpo = new java.util.LinkedHashMap<String, Object>();
+        cuerpo.put("retencionId", retencionId.toString());
         cuerpo.put("cuentaBilleteraId", cuentaId.toString());
         cuerpo.put("monto", monto);
         cuerpo.put("motivo", motivo);

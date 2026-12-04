@@ -134,6 +134,21 @@ ALTER TABLE publicidad.publicacion_comercial
   ADD CONSTRAINT fk_publicacion_comercial_socio_comercial_id
   FOREIGN KEY (socio_comercial_id) REFERENCES publicidad.socio_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE publicidad.representante_socio_comercial DROP CONSTRAINT IF EXISTS fk_representante_socio_comercial_registrado_por;
+ALTER TABLE publicidad.representante_socio_comercial
+  ADD CONSTRAINT fk_representante_socio_comercial_registrado_por
+  FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.representante_socio_comercial DROP CONSTRAINT IF EXISTS fk_representante_socio_comercial_socio_comercial_id;
+ALTER TABLE publicidad.representante_socio_comercial
+  ADD CONSTRAINT fk_representante_socio_comercial_socio_comercial_id
+  FOREIGN KEY (socio_comercial_id) REFERENCES publicidad.socio_comercial (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE publicidad.representante_socio_comercial DROP CONSTRAINT IF EXISTS fk_representante_socio_comercial_usuario_id;
+ALTER TABLE publicidad.representante_socio_comercial
+  ADD CONSTRAINT fk_representante_socio_comercial_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE publicidad.revision_creativa DROP CONSTRAINT IF EXISTS fk_revision_creativa_pieza_creativa_id;
 ALTER TABLE publicidad.revision_creativa
   ADD CONSTRAINT fk_revision_creativa_pieza_creativa_id

@@ -60,10 +60,15 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 1.1.0
+  version: 1.2.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.2.0 (2026-12-04) · COMPRA CON RETENCION EN LA TIENDA (CORR-C H5, CU-139), aditivo: `comprarAAliado`,
+    `confirmarEntregaDeCompra` y `cancelarCompra`. La plata no pasa por publicidad: el saldo lo retiene y lo ejecuta
+    nucleo-financiero (1.9.0).
 
 servers:
   - url: /api/v1
@@ -122,6 +127,98 @@ paths:
               schema: { $ref: '#/components/schemas/PublicacionDelCatalogo' }
         '404':
           description: No esta a la venta
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/compras:
+    post:
+      operationId: comprarAAliado               # CU-139 (1.2.0)
+      summary: Compra una oferta de la tienda con el saldo de la billetera personal, retenido hasta la entrega
+      description: >-
+        Rol participante. El saldo queda RETENIDO 7 dias (CU-13, motivo `COMPRA_A_ALIADO`): si el aliado confirma la
+        entrega se le paga; si no, se libera sola. El precio lo fija el servidor desde la publicacion: `montoEsperado`
+        es el que vio la persona y si no coincide responde AP-CU139-01 sin reservar nada. La misma
+        `Idempotency-Key` devuelve la misma compra sin una segunda retencion (R-PUB-08). Si la billetera no responde,
+        503 y la compra queda pendiente: reintentar con la misma clave la retoma.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCompra' }
+      responses:
+        '201':
+          description: Retenida (o la misma compra si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCompra' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU139-01 PRECIO_CAMBIO · 02 PUBLICACION_NO_VIGENTE · 03 SIN_STOCK · 04 SALDO_INSUFICIENTE
+          # AP-CU139-05 PLAZO_DE_ENTREGA_FUERA_DE_RETENCION · 08 CLAVE_DE_OTRA_OPERACION · 10 BILLETERA_RECHAZADA
+        '503':
+          $ref: '#/components/responses/BilleteraNoDisponible'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/compras/{compraId}/entrega:
+    post:
+      operationId: confirmarEntregaDeCompra     # CU-139 (1.2.0)
+      summary: El aliado confirma que entrego; se le paga desde la retencion
+      description: >-
+        Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404,
+        sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la
+        ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no
+        responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago.
+      parameters:
+        - $ref: '#/components/parameters/CompraId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Pagada (o la misma respuesta si se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCompra' }
+        '404':
+          description: No existe o no es de un socio que la persona represente
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU139-06 COMPRA_YA_CERRADA · 07 COMPRA_VENCIDA · 08 CLAVE_DE_OTRA_OPERACION · 10 BILLETERA_RECHAZADA
+        '503':
+          $ref: '#/components/responses/BilleteraNoDisponible'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/compras/{compraId}/cancelacion:
+    post:
+      operationId: cancelarCompra               # CU-139 (1.2.0)
+      summary: La persona cancela su compra mientras sigue retenida; el saldo se libera
+      description: >-
+        Solo quien compro (BOLA: otra persona recibe 404). Mientras la compra esta RETENIDA; despues, AP-CU139-06.
+        La compra se cierra LIBERADA y el stock vuelve una sola vez.
+      parameters:
+        - $ref: '#/components/parameters/CompraId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Liberada (o la misma respuesta si se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCompra' }
+        '404':
+          description: No existe o no es de la persona
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU139-06 COMPRA_YA_CERRADA · 08 CLAVE_DE_OTRA_OPERACION
+        '503':
+          $ref: '#/components/responses/BilleteraNoDisponible'
         '403':
           description: Sin rol de participante
         '401':
@@ -516,6 +613,11 @@ components:
         Toda operacion con efecto la exige. La red duplica; reintentar tiene que ser
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
+    CompraId:
+      name: compraId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     SocioId:
       name: socioId
       in: path
@@ -789,6 +891,29 @@ components:
         moneda: { type: string, enum: [BOB, USD] }
         estado: { type: string, enum: [GENERADA, FACTURADA, COBRADA, ANULADA] }
         cuentaPorCobrarId: { type: [string, 'null'], format: uuid }
+    EntradaCompra:
+      type: object
+      additionalProperties: false
+      required: [publicacionId, cuentaBilleteraId, montoEsperado]
+      properties:
+        publicacionId:     { type: string, format: uuid }
+        cuentaBilleteraId:
+          type: string
+          format: uuid
+          description: La billetera personal de quien compra; nucleo verifica que sea suya (nunca la del pozo).
+        montoEsperado:     { $ref: '#/components/schemas/PrecioDelCatalogo' }
+    SalidaCompra:
+      type: object
+      additionalProperties: false
+      required: [compraId, publicacionId, estado, monto]
+      properties:
+        compraId:      { type: string, format: uuid }
+        publicacionId: { type: string, format: uuid }
+        estado:
+          type: string
+          enum: [PENDIENTE_RETENCION, RETENIDA, RECHAZADA, ENTREGA_CONFIRMADA, PAGADA, LIBERADA, PAGO_FALLIDO]
+        monto:         { $ref: '#/components/schemas/PrecioDelCatalogo' }
+        venceEn:       { type: [string, 'null'], format: date-time }
     PaginaDeCatalogo:
       type: object
       additionalProperties: false
@@ -910,6 +1035,11 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
   responses:
+    BilleteraNoDisponible:
+      description: nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:
