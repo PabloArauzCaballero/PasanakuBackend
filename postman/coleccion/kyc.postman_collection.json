@@ -13,10 +13,6 @@
           {
             "key": "Content-Type",
             "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
           }
         ],
         "url": {
@@ -39,7 +35,7 @@
             }
           ]
         },
-        "description": "## Guardar avance del onboarding incompleto\n\nPermite persistir los datos ingresados en el formulario de alta para que la persona pueda retomar su proceso tras validar nuevamente su correo.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `guardarBorradorOnboarding` |\n| **Ruta** | `PUT /api/v1/usuarios/verificaciones/correo/{verificacionId}/borrador` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Guardar avance del onboarding incompleto\n\nPermite persistir los datos ingresados en el formulario de alta para que la persona pueda retomar su proceso tras validar nuevamente su correo.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `guardarBorradorOnboarding` |\n| **Ruta** | `PUT /api/v1/usuarios/verificaciones/correo/{verificacionId}/borrador` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"correo\": \"correo-de-prueba\",\n  \"telefonoE164\": \"+591a1111111\",\n  \"nombres\": \"nombres-de-prueba\",\n  \"apellidos\": \"apellidos-de-prueba\",\n  \"fechaNacimiento\": \"{{fecha_hoy}}\",\n  \"tipoDocumento\": \"CI\",\n  \"numeroDocumento\": \"numeroDocumento-de-prueba\",\n  \"lugarExpedicion\": \"lugarExpedicion-de-prueba\",\n  \"fechaExpiracion\": \"{{fecha_hoy}}\",\n  \"actividadEconomica\": \"actividadEconomica-de-prueba\",\n  \"detalleActividad\": \"detalleActividad-de-prueba\",\n  \"origenDeFondos\": \"origenDeFondos-de-prueba\",\n  \"detalleOrigen\": \"detalleOrigen-de-prueba\",\n  \"montoMensualEstimado\": \"montoMensualEstimado-de-prueba\",\n  \"pasoPendiente\": \"cuenta\"\n}",
@@ -122,7 +118,7 @@
             }
           ]
         },
-        "description": "## La cola de expedientes esperando una decision humana\n\nEl portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `listarVerificaciones` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## La cola de expedientes esperando una decision humana\n\nEl portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `listarVerificaciones` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -202,7 +198,7 @@
             }
           ]
         },
-        "description": "## Un enlace de vigencia corta para mirar una foto del expediente\n\nDevuelve una URL temporal, no el binario: asi el servidor no proxea megabytes y el enlace muere solo. Cada llamada es una lectura de dato personal y queda registrada.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `verFotoDelExpediente` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones/{verificacionId}/fotos/{cara}` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Un enlace de vigencia corta para mirar una foto del expediente\n\nDevuelve una URL temporal, no el binario: asi el servidor no proxea megabytes y el enlace muere solo. Cada llamada es una lectura de dato personal y queda registrada.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `verFotoDelExpediente` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones/{verificacionId}/fotos/{cara}` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -283,7 +279,7 @@
             }
           ]
         },
-        "description": "## Los bytes de una foto del expediente, servidos por el servicio dueno\n\nEl binario, no un enlace. `verFotoDelExpediente` devuelve una URL prefirmada contra el almacen, y el almacen NO es publico: vive en la red interna, sin puerto publicado ni dominio, que es como lo quiere el ADR-034 —«el binario no se sirve nunca directo»—. Esa URL sirve entre servicios y es inservible en un navegador, que no resuelve `minio:9000`.\nAca lo entrega el servicio dueno de la tabla, que valida sesion y permiso antes de leer un solo byte, y la lectura queda en la bitacora como cualquier otra lectura de dato personal. Son fotos de cedula de a una, no megabytes de video: proxearlas cuesta menos que abrir el almacen al mundo.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `verContenidoDeFoto` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los bytes de una foto del expediente, servidos por el servicio dueno\n\nEl binario, no un enlace. `verFotoDelExpediente` devuelve una URL prefirmada contra el almacen, y el almacen NO es publico: vive en la red interna, sin puerto publicado ni dominio, que es como lo quiere el ADR-034 —«el binario no se sirve nunca directo»—. Esa URL sirve entre servicios y es inservible en un navegador, que no resuelve `minio:9000`.\nAca lo entrega el servicio dueno de la tabla, que valida sesion y permiso antes de leer un solo byte, y la lectura queda en la bitacora como cualquier otra lectura de dato personal. Son fotos de cedula de a una, no megabytes de video: proxearlas cuesta menos que abrir el almacen al mundo.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `verContenidoDeFoto` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -366,7 +362,7 @@
             }
           ]
         },
-        "description": "## Aprobar o rechazar la verificacion, a mano\n\nLa decision es de una persona y queda con su nombre: `revisada_por` guarda quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite — a quien le rechazan la cuenta tiene derecho a saber por que.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `resolverVerificacion` |\n| **Ruta** | `POST /api/v1/identidad/verificaciones/{verificacionId}/decision` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-08` | Expediente ya resuelto |\n| `AP-CU01-09` | Fotos incompletas |\n| `AP-CU01-10` | Documento sin vencimiento |\n| `AP-CU01-11` | Documento vencido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Aprobar o rechazar la verificacion, a mano\n\nLa decision es de una persona y queda con su nombre: `revisada_por` guarda quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite — a quien le rechazan la cuenta tiene derecho a saber por que.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `resolverVerificacion` |\n| **Ruta** | `POST /api/v1/identidad/verificaciones/{verificacionId}/decision` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-08` | Expediente ya resuelto |\n| `AP-CU01-09` | Fotos incompletas |\n| `AP-CU01-10` | Documento sin vencimiento |\n| `AP-CU01-11` | Documento vencido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"decision\": \"APROBAR\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
@@ -429,10 +425,6 @@
             "key": "Idempotency-Key",
             "value": "{{$guid}}",
             "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
           }
         ],
         "url": {
@@ -453,7 +445,7 @@
             }
           ]
         },
-        "description": "## Sube una foto del documento o la prueba de vida\n\nLa foto NO se guarda en el disco del servicio: va al servidor de archivos y en la fila queda una clave de objeto (ADR-034). El tipo se decide leyendo los primeros bytes, no por la extension ni por el Content-Type que manda el cliente. Devuelve la clave y el SHA-256 para que el expediente quede trazable.\nQuien sube tiene que ser la persona: o presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado, ausente, o un UUID que no existe— responde el MISMO 403, sin decir si el usuario existe.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `subirDocumento` |\n| **Ruta** | `POST /api/v1/usuarios/{usuarioId}/documentos` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Sube una foto del documento o la prueba de vida\n\nLa foto NO se guarda en el disco del servicio: va al servidor de archivos y en la fila queda una clave de objeto (ADR-034). El tipo se decide leyendo los primeros bytes, no por la extension ni por el Content-Type que manda el cliente. Devuelve la clave y el SHA-256 para que el expediente quede trazable.\nQuien sube tiene que ser la persona: o presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado, ausente, o un UUID que no existe— responde el MISMO 403, sin decir si el usuario existe.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `subirDocumento` |\n| **Ruta** | `POST /api/v1/usuarios/{usuarioId}/documentos` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -506,10 +498,6 @@
           {
             "key": "Content-Type",
             "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
           }
         ],
         "url": {
@@ -531,7 +519,7 @@
             }
           ]
         },
-        "description": "## Completa la fecha de vencimiento del documento propio\n\nSolo el titular autenticado puede completar o corregir la fecha de su documento. Se admite mientras el expediente siga PENDIENTE o EN_REVISION; la persona revisora valida la fecha contra el documento fotografiado y esta operacion no aprueba el KYC. El usuarioId de la ruta debe coincidir con el sujeto de la sesion.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `actualizarFechaExpiracionDocumento` |\n| **Ruta** | `PUT /api/v1/usuarios/{usuarioId}/documento/fecha-expiracion` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `204`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Completa la fecha de vencimiento del documento propio\n\nSolo el titular autenticado puede completar o corregir la fecha de su documento. Se admite mientras el expediente siga PENDIENTE o EN_REVISION; la persona revisora valida la fecha contra el documento fotografiado y esta operacion no aprueba el KYC. El usuarioId de la ruta debe coincidir con el sujeto de la sesion.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `actualizarFechaExpiracionDocumento` |\n| **Ruta** | `PUT /api/v1/usuarios/{usuarioId}/documento/fecha-expiracion` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `204`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"fechaExpiracionDocumento\": \"{{fecha_hoy}}\"\n}",
@@ -589,12 +577,7 @@
       "name": "consultarEstadoDeVerificacion · El estado de la verificacion de quien acaba de registrarse",
       "request": {
         "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
+        "header": [],
         "url": {
           "raw": "{{base_url}}{{prefijo_api}}/usuarios/:usuarioId/verificacion",
           "host": [
@@ -613,7 +596,7 @@
             }
           ]
         },
-        "description": "## El estado de la verificacion de quien acaba de registrarse\n\nRuta sin sesion obligatoria, igual que `subirDocumento`: el alta no abre sesion, y quien recien se registro necesita saber si su cuenta quedo verificada sin tener que ingresar primero.\nPero el `usuarioId` de la URL NO autoriza nada: lo consulta solo la persona. O presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado, ausente, sesion de otra persona, o un UUID que no existe— responde el MISMO 403, sin decir si el usuario existe, y se decide antes de leer el expediente. La respuesta es minima — ni nombre ni documento — y el motivo del rechazo solo viaja cuando el estado es RECHAZADA (la persona tiene derecho a saber por que).\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `consultarEstadoDeVerificacion` |\n| **Ruta** | `GET /api/v1/usuarios/{usuarioId}/verificacion` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## El estado de la verificacion de quien acaba de registrarse\n\nRuta sin sesion obligatoria, igual que `subirDocumento`: el alta no abre sesion, y quien recien se registro necesita saber si su cuenta quedo verificada sin tener que ingresar primero.\nPero el `usuarioId` de la URL NO autoriza nada: lo consulta solo la persona. O presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado, ausente, sesion de otra persona, o un UUID que no existe— responde el MISMO 403, sin decir si el usuario existe, y se decide antes de leer el expediente. La respuesta es minima — ni nombre ni documento — y el motivo del rechazo solo viaja cuando el estado es RECHAZADA (la persona tiene derecho a saber por que).\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `consultarEstadoDeVerificacion` |\n| **Ruta** | `GET /api/v1/usuarios/{usuarioId}/verificacion` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -690,7 +673,7 @@
             }
           ]
         },
-        "description": "## La persona ya registrada envia su documento y abre su verificacion\n\nPara la cuenta que se abrio sin documento (INCOMPLETO_KYC): la verificacion de identidad se pide recien cuando la persona quiere operar con dinero (crear o unirse a un grupo, mover su billetera), no al crear la cuenta (2026-10-17).\nSolo el titular con su propia sesion; el `usuarioId` de la ruta debe coincidir con el sujeto de la sesion (el mismo 403 en cualquier otro caso). Guarda el documento, abre la verificacion BASICO y pasa la cuenta a PENDIENTE_VERIFICACION en la misma transaccion. Despues, las fotos se suben con `POST /usuarios/{usuarioId}/documentos` y la aprobacion sigue siendo de una persona revisora.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `iniciarVerificacion` |\n| **Ruta** | `POST /api/v1/usuarios/{usuarioId}/verificacion` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `202`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-03` | Cuenta ya existe |\n| `AP-CU01-07` | Documento vencido |\n| `AP-CU01-12` | Verificacion ya iniciada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## La persona ya registrada envia su documento y abre su verificacion\n\nPara la cuenta que se abrio sin documento (INCOMPLETO_KYC): la verificacion de identidad se pide recien cuando la persona quiere operar con dinero (crear o unirse a un grupo, mover su billetera), no al crear la cuenta (2026-10-17).\nSolo el titular con su propia sesion; el `usuarioId` de la ruta debe coincidir con el sujeto de la sesion (el mismo 403 en cualquier otro caso). Guarda el documento, abre la verificacion BASICO y pasa la cuenta a PENDIENTE_VERIFICACION en la misma transaccion. Despues, las fotos se suben con `POST /usuarios/{usuarioId}/documentos` y la aprobacion sigue siendo de una persona revisora.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `iniciarVerificacion` |\n| **Ruta** | `POST /api/v1/usuarios/{usuarioId}/verificacion` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `202`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-03` | Cuenta ya existe |\n| `AP-CU01-07` | Documento vencido |\n| `AP-CU01-12` | Verificacion ya iniciada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"tipo\": \"CI\",\n  \"numero\": \"numero-de-prueba\",\n  \"lugarExpedicion\": \"LP\",\n  \"fechaExpiracion\": \"{{fecha_hoy}}\"\n}",
@@ -777,7 +760,7 @@
             }
           ]
         },
-        "description": "## Si el nombre y el documento declarados son los del titular\n\nContesta si coinciden; NO dice cuales son. Devolver el nombre y el documento guardados convertiria esta ruta en un directorio de clientes para cualquier servicio comprometido. El documento ademas se guarda como hash con pimienta: lo que se comparan son dos hashes, nunca dos numeros.\nLa usa `entregas` antes de registrar una cuenta bancaria — R-SEG-02 exige que la cuenta sea de quien la registra, y ese dato vive aca.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `verificarTitularidad` |\n| **Ruta** | `POST /api/v1/usuarios/{usuarioId}/titularidad/verificacion` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `422`, `429` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Si el nombre y el documento declarados son los del titular\n\nContesta si coinciden; NO dice cuales son. Devolver el nombre y el documento guardados convertiria esta ruta en un directorio de clientes para cualquier servicio comprometido. El documento ademas se guarda como hash con pimienta: lo que se comparan son dos hashes, nunca dos numeros.\nLa usa `entregas` antes de registrar una cuenta bancaria — R-SEG-02 exige que la cuenta sea de quien la registra, y ese dato vive aca.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `verificarTitularidad` |\n| **Ruta** | `POST /api/v1/usuarios/{usuarioId}/titularidad/verificacion` |\n| **Permiso** | `DATOS_SENSIBLES_LEER` |\n| **Respuestas** | `200`, `422`, `429` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"nombreCompleto\": \"nombreCompleto-de-prueba\",\n  \"documento\": \"documento-de-prueba\"\n}",
@@ -857,7 +840,7 @@
           ],
           "variable": []
         },
-        "description": "## [INTERNA · SOLO identidad] Si un documento ya esta registrado por otra persona\n\nLo pregunta identidad durante el alta CU-01, ANTES de crear la cuenta (AMB-F11): un documento repetido devuelve el mismo AP-CU01-03 de siempre sin que se escriba nada. Viaja el hash con pimienta, nunca el numero. Exige la identidad de servicio SERVICIO_IDENTIDAD; cualquier otra sesion recibe 403.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `consultarDisponibilidadDeDocumento` |\n| **Ruta** | `POST /api/v1/kyc/documentos/disponibilidad` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## [INTERNA · SOLO identidad] Si un documento ya esta registrado por otra persona\n\nLo pregunta identidad durante el alta CU-01, ANTES de crear la cuenta (AMB-F11): un documento repetido devuelve el mismo AP-CU01-03 de siempre sin que se escriba nada. Viaja el hash con pimienta, nunca el numero. Exige la identidad de servicio SERVICIO_IDENTIDAD; cualquier otra sesion recibe 403.\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `consultarDisponibilidadDeDocumento` |\n| **Ruta** | `POST /api/v1/kyc/documentos/disponibilidad` |\n| **Permiso** | `SERVICIO_IDENTIDAD` |\n| **Respuestas** | `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"hashNumero\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"lugarExpedicion\": \"LP\",\n  \"exceptoUsuarioId\": \"{{exceptoUsuarioId}}\"\n}",
@@ -949,7 +932,7 @@
             }
           ]
         },
-        "description": "## [INTERNA · SOLO identidad] El documento del alta CU-01, reenviado por identidad\n\nidentidad recibe el alta (la app no cambia, AMB-F11) y, DESPUES de crear la cuenta, reenvia aca el documento ya hasheado y cifrado. kyc lo guarda y abre la verificacion BASICO. Idempotente: la misma persona con el mismo documento devuelve la misma verificacion (200), asi un reintento no duplica. Otro titular con el mismo documento: 422 AP-CU01-03 (el indice UNIQUE de kyc decide, AMB-F2).\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `registrarDocumentoDelAlta` |\n| **Ruta** | `POST /api/v1/kyc/altas/{usuarioId}/documento` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-03` | Cuenta ya existe |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## [INTERNA · SOLO identidad] El documento del alta CU-01, reenviado por identidad\n\nidentidad recibe el alta (la app no cambia, AMB-F11) y, DESPUES de crear la cuenta, reenvia aca el documento ya hasheado y cifrado. kyc lo guarda y abre la verificacion BASICO. Idempotente: la misma persona con el mismo documento devuelve la misma verificacion (200), asi un reintento no duplica. Otro titular con el mismo documento: 422 AP-CU01-03 (el indice UNIQUE de kyc decide, AMB-F2).\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `registrarDocumentoDelAlta` |\n| **Ruta** | `POST /api/v1/kyc/altas/{usuarioId}/documento` |\n| **Permiso** | `SERVICIO_IDENTIDAD` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `200`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-03` | Cuenta ya existe |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"tipo\": \"CI\",\n  \"hashNumero\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"numeroCifrado\": \"numeroCifrado-de-prueba\",\n  \"paisEmision\": \"AA\",\n  \"lugarExpedicion\": \"LP\",\n  \"fechaExpiracion\": \"{{fecha_hoy}}\"\n}",
@@ -1029,7 +1012,7 @@
           ],
           "variable": []
         },
-        "description": "## [INTERNA · SOLO identidad] El borrador del alta y el documento de una cuenta incompleta\n\nLo pide identidad al confirmar el codigo de correo, para seguir devolviendo el borrador mientras conviven las dos versiones (AMB-F5, opcion a). El correo viaja en el cuerpo, nunca en la URL (90.2.2).\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `consultarBorradorDelAlta` |\n| **Ruta** | `POST /api/v1/kyc/borradores/consulta` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## [INTERNA · SOLO identidad] El borrador del alta y el documento de una cuenta incompleta\n\nLo pide identidad al confirmar el codigo de correo, para seguir devolviendo el borrador mientras conviven las dos versiones (AMB-F5, opcion a). El correo viaja en el cuerpo, nunca en la URL (90.2.2).\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `consultarBorradorDelAlta` |\n| **Ruta** | `POST /api/v1/kyc/borradores/consulta` |\n| **Permiso** | `SERVICIO_IDENTIDAD` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"correo\": \"correo-de-prueba\",\n  \"usuarioId\": \"{{usuarioId}}\"\n}",
@@ -1114,7 +1097,7 @@
           ],
           "variable": []
         },
-        "description": "## [INTERNA · SOLO identidad] Borra el borrador de un alta que ya se completo\n\nEl alta lo borraba en su misma transaccion. Separados los servicios, identidad lo pide despues del commit; si falla, el borrador vence solo a los siete dias (no es un paso irreversible ni critico).\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `eliminarBorradorDelAlta` |\n| **Ruta** | `POST /api/v1/kyc/borradores/eliminacion` |\n| **Permiso** | _no declarado en el codigo_ |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## [INTERNA · SOLO identidad] Borra el borrador de un alta que ya se completo\n\nEl alta lo borraba en su misma transaccion. Separados los servicios, identidad lo pide despues del commit; si falla, el borrador vence solo a los siete dias (no es un paso irreversible ni critico).\n\n| | |\n| --- | --- |\n| **Servicio** | `kyc` |\n| **Operacion** | `eliminarBorradorDelAlta` |\n| **Ruta** | `POST /api/v1/kyc/borradores/eliminacion` |\n| **Permiso** | `SERVICIO_IDENTIDAD` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `204`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"correo\": \"correo-de-prueba\",\n  \"usuarioId\": \"{{usuarioId}}\"\n}",

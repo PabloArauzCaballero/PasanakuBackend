@@ -140,6 +140,16 @@ export const ErroresCU01 = {
 | `VERIFICACION_YA_INICIADA` | La cuenta ya tiene su verificación abierta: no se abre una segunda |
 | `DEPENDIENTE_NO_DISPONIBLE` | kyc o identidad no respondieron a tiempo o su circuito está abierto: el alta no se completa y nada queda a medias; se reintenta |
 
+## Contrato · `openapi/kyc.yaml`
+
+Desde H4.S3.M4 (lote F) el expediente de identidad vive en `kyc`: guardar el documento y abrir la verificación
+(`POST /usuarios/{usuarioId}/verificacion`), subir las fotos (`POST /usuarios/{usuarioId}/documentos`), la fecha de
+vencimiento, el borrador del alta y la decisión del backoffice (`/identidad/verificaciones*`). **Las rutas públicas no
+cambian**: Kong envía esas subrutas a `kyc` y el resto de `/usuarios` sigue en `identidad`. Los códigos de error son los
+mismos de `ErroresCU01` (los que corresponden al expediente se declaran en `kyc.yaml`). El alta con documento sigue
+entrando por `identidad`, que se lo reenvía a `kyc` con una llamada sincrónica idempotente (AMB-F11); `kyc` avisa por
+evento (`kyc.verificacion_iniciada`, `kyc.verificacion_resuelta`) y `identidad`, dueña de la cuenta, cambia su estado.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
@@ -243,9 +253,21 @@ Dado un alta sin documento
 Cuando se crea
 Entonces la cuenta queda INCOMPLETO_KYC, con credencial y sin documento ni verificacion
 
+Dado un alta con documento
+Cuando se registra
+Entonces la cuenta queda PENDIENTE_VERIFICACION y el documento queda registrado en kyc
+
+# H4.S3.M4: el envio del carnet cruza dos servicios. kyc abre la verificacion y avisa
+# (kyc.verificacion_iniciada); identidad, al recibir el aviso, pasa la cuenta. Cada criterio
+# de abajo es la mitad de un servicio; juntos dicen lo mismo que antes del corte: sin aviso,
+# la cuenta no se mueve de INCOMPLETO_KYC.
 Dada una cuenta sin documento
 Cuando envia su carnet vigente
-Entonces pasa a PENDIENTE_VERIFICACION con una verificacion EN_REVISION
+Entonces abre una verificacion EN_REVISION y avisa a identidad una vez
+
+Dada una cuenta sin documento
+Cuando kyc avisa que abrio su verificacion
+Entonces pasa a PENDIENTE_VERIFICACION
 
 Dada una verificacion ya iniciada
 Cuando se envia otra vez
@@ -253,11 +275,11 @@ Entonces AP-CU01-12 y sigue habiendo una sola
 
 Dado un carnet que ya tiene otra cuenta
 Cuando se envia
-Entonces AP-CU01-03 campo documento y la cuenta sigue INCOMPLETO_KYC
+Entonces AP-CU01-03 campo documento y no se abre nada
 
 Dado un carnet vencido o sin fecha
 Cuando se envia
-Entonces se rechaza (AP-CU01-07 / AP-CU01-10) sin tocar la cuenta
+Entonces se rechaza (AP-CU01-07 / AP-CU01-10) sin escribir nada
 
 Dado un carnet que vence hoy
 Cuando se envia
