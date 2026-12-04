@@ -168,6 +168,7 @@
 | H2.S2.M2 | Mover el grupo infra y actualizar `include(":bd")` | Gradle resuelve el proyecto de base | `./gradlew projects` exit 0 | TODO |
 | H2.S2.M3 | Unificar `tools/` y `herramientas/` | Una sola carpeta | `ls herramientas` | TODO |
 | H2.S2.M4 | Reescribir las referencias | Ninguna ruta vieja | `grep -rnE '(^|[^/])(despliegue|seeders|planes|entregables)/' --exclude-dir=node_modules` → 0 fuera de docs históricos | TODO |
+| H2.S2.M5 | Mover `seeders/` → `infra/seeders/` (agregada el 2026-12-04: quedó fuera de H2.S2.M2 porque #588 lo tocaba) | Sin referencias vivas a `seeders/` en la raíz | kill-test excluyendo solo `sql/` y `despliegue/` → exit 0; CI en verde | EN CURSO — EJEC-E5, apilado sobre #597 |
 
 ### H2.S3 — Verificación
 **CA:** CI, Gradle y Coolify funcionan con la estructura nueva.
