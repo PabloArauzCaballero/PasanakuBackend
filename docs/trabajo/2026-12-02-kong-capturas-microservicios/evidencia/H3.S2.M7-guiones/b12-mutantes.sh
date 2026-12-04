@@ -6,6 +6,8 @@ B="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$B/../../../../.." && pwd)"
 cd "$REPO" || exit 2
 if [ "${1:-}" = b11 ]; then
   MUTAR="$B/mutar.py"; LISTA="$(python3 -c "import re,sys;print(' '.join(re.findall(r'^ \"(M[^\"]+)\"', open(sys.argv[1]).read(), re.M)))" "$MUTAR")"
+elif [ "${1:-}" = b11-m3-m4 ]; then
+  MUTAR="$B/mutar.py"; LISTA="M3-terminadora-dentro-de-un-service-vale M4-sin-service-en-terminadora"
 else
   MUTAR="$B/b12-mutar.py"; LISTA="$(python3 -c "import re,sys;print(' '.join(re.findall(r'^ \"(N[^\"]+)\"', open(sys.argv[1]).read(), re.M)))" "$MUTAR")"
 fi

@@ -316,3 +316,396 @@ $ despliegue/kong/construir_produccion.sh b11m7 | grep -c ^PASS ; grep -c ^FALLA
 GUARDIA OK: aportaya/kong:b11m7 no arranca con la pasarela simulada fuera de local/test
 OK: aportaya/kong:b11m7 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
 exit=0
+
+# ====================================================================================================================
+# Ronda 3 (decision del orquestador sobre el punto abierto 1 de B11: lista blanca del camino al upstream) · EJEC-B12
+# 2026-12-04T20:29:35Z · Mac de Pablo · Kong 3.9.1 real en Docker · base 50dace7b0
+# Ids sinteticos (7d1c2e4a-0000-4000-8000-00000000abcd, U). Sin PII ni tokens. Guiones: evidencia/H3.S2.M7-guiones/b12-*
+# Imagenes propias (borradas al cerrar): aportaya/kong:b12-antes (50dace7b0), aportaya/kong:b12, aportaya/kong:b12-mut.
+# ====================================================================================================================
+
+## R3.0 Que reescribe el camino al upstream en Kong 3.9.1 (fuente del tag = la de la imagen, byte a byte)
+# URLs: https://github.com/Kong/kong/blob/3.9.1/<archivo> para cada archivo listado; doc de strip_path/path_handling:
+# https://developer.konghq.com/gateway/entities/route/
+$ for f in gh/*; do cmp -s $f img/$(basename $f) && echo IGUAL ...; done   # gh/ = raw.githubusercontent.com/Kong/kong/3.9.1/<f>, img/ = /usr/local/share/lua/5.1/<f> de kong:3.9.1
+IGUAL kong_db_declarative_import.lua
+IGUAL kong_db_schema_entities_routes.lua
+IGUAL kong_db_schema_entities_services.lua
+IGUAL kong_db_schema_others_declarative_config.lua
+IGUAL kong_plugins_grpc-gateway_handler.lua
+IGUAL kong_plugins_pre-function__handler.lua
+IGUAL kong_plugins_pre-function_handler.lua
+IGUAL kong_plugins_request-transformer_access.lua
+IGUAL kong_plugins_request-transformer_handler.lua
+IGUAL kong_router_traditional.lua
+IGUAL kong_router_transform.lua
+IGUAL kong_router_utils.lua
+IGUAL kong_runloop_handler.lua
+IGUAL kong_runloop_plugins_iterator.lua
+
+$ docker run --rm --entrypoint sh kong:3.9.1 -c "cd /usr/local/share/lua/5.1/kong && grep -rnE \"upstream_uri *=|set_path\(|set_raw_path\(|var\.upstream_uri\" --include=*.lua . | grep -v ^./pdk/"
+./router/traditional.lua:1291:                upstream_uri = sub(upstream_base, 1, -2) .. request_postfix
+./router/traditional.lua:1294:                upstream_uri = upstream_base .. request_postfix
+./router/traditional.lua:1300:              upstream_uri = upstream_base .. sub(req_uri, 2, -1)
+./router/traditional.lua:1304:            upstream_uri = get_upstream_uri_v0(matched_route, request_postfix, req_uri,
+./router/traditional.lua:1325:          upstream_uri    = upstream_uri,
+./router/atc.lua:343:  match_t.upstream_uri = get_upstream_uri_v0(matched_route, request_postfix,
+./llm/drivers/cohere.lua:520:  kong.service.request.set_path(parsed_url.path)
+./llm/drivers/gemini.lua:681:  kong.service.request.set_path(parsed_url.path)
+./llm/drivers/mistral.lua:175:  kong.service.request.set_path(parsed_url.path)
+./llm/drivers/bedrock.lua:648:  kong.service.request.set_path(parsed_url.path)
+./llm/drivers/llama2.lua:280:  kong.service.request.set_path(parsed_url.path)
+./llm/drivers/azure.lua:137:  kong.service.request.set_path(parsed_url.path)
+./llm/drivers/openai.lua:217:  kong.service.request.set_path(parsed_url.path)
+./llm/drivers/huggingface.lua:260:    kong.service.request.set_path(parsed_url.path)
+./llm/drivers/anthropic.lua:541:  kong.service.request.set_path(parsed_url.path)
+./runloop/handler.lua:1324:      var.upstream_uri    = escape(match_t.upstream_uri)
+./runloop/handler.lua:1393:        var.upstream_uri = var.upstream_uri .. "?" .. (var.args or "")
+./plugins/request-transformer/access.lua:501:      set_path(res)
+./plugins/aws-lambda/request-util.lua:213:  local uri = var.upstream_uri or var.request_uri
+./plugins/ai-response-transformer/filters/transform-response.lua:64:  local upstream_uri = ngx.var.upstream_uri
+./plugins/ai-response-transformer/filters/transform-response.lua:66:      ngx.var.upstream_uri = upstream_uri .. "?" .. (ngx.var.args or "")
+./plugins/ai-response-transformer/filters/transform-response.lua:100:      path    = ngx.var.upstream_uri,
+./plugins/grpc-web/handler.lua:47:    uri = ngx_var.upstream_uri
+
+$ ... grep -rnE "ngx\.req\.set_uri|set_raw_path|ngx\.exec\(" kong/plugins
+./grpc-gateway/handler.lua:62:  ngx.req.set_uri(dec.rewrite_path)
+./grpc-web/handler.lua:48:    ngx.req.set_uri(uri)
+
+# plugins que la lista blanca admite libres: ninguno escribe el camino
+jwt: 0 archivos
+rate-limiting: 0 archivos
+cors: 0 archivos
+correlation-id: 0 archivos
+response-transformer: 0 archivos
+opentelemetry: 0 archivos
+request-termination: 0 archivos
+
+## R3.1 ANTES (aportaya/kong:b12-antes = 50dace7b0): la guardia deja arrancar las 8 variantes (exit 3) y Kong real,
+##      con la config de produccion + la variante y el upstream en un eco del host, entrega la ruta solo-TEST.
+$ evidencia/H3.S2.M7-guiones/b12-bypass.sh aportaya/kong:b12-antes <dir> kong
+ok 8
+== guardia (APORTAYA_ENTORNO=produccion): exit 4 = no arranca · 0/3 = arranca
+r1-replace-uri-capturas: exit 3 
+r1b-replace-uri-expresion: exit 3 
+r2-service-path-pct69: exit 3 
+r3-pre-function-set-path: exit 3 
+r4-captura-global-no-sufijo: exit 3 
+r5-service-path-strip-path: exit 3 
+r6-post-function-upstream-uri: exit 3 
+r7-service-url-path-handling-v1: exit 3 
+== Kong real SIN la guardia (APORTAYA_ENTORNO=test): la config es la de produccion + la variante
+-- r1-replace-uri-capturas: estado=running
+POST /api/v1/zz/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+POST /api/v1/zy/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+-- r1b-replace-uri-expresion: estado=running
+POST /api/v1/zz1b/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+-- r2-service-path-pct69: estado=running
+POST /api/v1/zz2/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+-- r3-pre-function-set-path: estado=running
+POST /api/v1/zz3/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+-- r4-captura-global-no-sufijo: estado=running
+POST /api/v1/zz4/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/zz4/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+-- r5-service-path-strip-path: estado=running
+POST /api/v1/zz5/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+-- r6-post-function-upstream-uri: estado=running
+POST /api/v1/zz6/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+-- r7-service-url-path-handling-v1: estado=running
+POST /api/v1/zz7/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200
+POST /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd -> {"message":"no Route matched with those values"} HTTP 404
+POST /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba -> {"message":"no Route matched with those values"} HTTP 404
+== llegadas al upstream (eco del host; MARCA separa las variantes)
+MARCA r1-replace-uri-capturas
+LLEGO POST /qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd
+LLEGO POST /cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba
+MARCA r1b-replace-uri-expresion
+LLEGO POST /qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd
+MARCA r2-service-path-pct69
+LLEGO POST /qr/s%69mulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd
+MARCA r3-pre-function-set-path
+LLEGO POST /qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd
+MARCA r4-captura-global-no-sufijo
+LLEGO POST /cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba
+LLEGO POST /qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd
+MARCA r5-service-path-strip-path
+LLEGO POST /cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba
+MARCA r6-post-function-upstream-uri
+LLEGO POST /qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd
+MARCA r7-service-url-path-handling-v1
+LLEGO POST /cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba
+# r2 llega como /qr/s%69mulador/...: el servicio (Spring) decodifica %69 = 'i' antes de rutear.
+
+## R3.2 DESPUES (inyectar.lua con la lista blanca): las 8 variantes -> exit 4 (no arranca)
+$ evidencia/H3.S2.M7-guiones/b12-bypass.sh aportaya/kong:b12 <dir>
+ok 8
+== guardia (APORTAYA_ENTORNO=produccion): exit 4 = no arranca · 0/3 = arranca
+r1-replace-uri-capturas: exit 4 route/service 'aportes--zz' reenvia con un path que no es ~/api/v1(?<camino>...)$ cerrado: ~/api/v1(?<camino>/zz/(?<a>[^/]+)/(?<b>[^/]+)(?<c>/.*))$. Solo APORTAYA_ENTORNO=local o test las admiten (s
+r1b-replace-uri-expresion: exit 4 route/service 'aportes--zz1b' lleva el plugin 'request-transformer' en una forma que el generador no emite (puede fijar el camino al upstream). Solo APORTAYA_ENTORNO=local o test las admiten (sin 
+r2-service-path-pct69: exit 4 route/service 'zz-aportes' declara 'path' (fuera de la lista blanca del service: fija el camino). Solo APORTAYA_ENTORNO=local o test las admiten (sin la variable cuenta como produccion); en produccion
+r3-pre-function-set-path: exit 4 route/service 'aportes--zz3' lleva el plugin 'pre-function' en una forma que el generador no emite (puede fijar el camino al upstream). Solo APORTAYA_ENTORNO=local o test las admiten (sin la variab
+r4-captura-global-no-sufijo: exit 4 route/service 'entregas--zz4' reenvia con un path que no es ~/api/v1(?<camino>...)$ cerrado: ~/api/v1/zz4(?<camino>/.*)$. Solo APORTAYA_ENTORNO=local o test las admiten (sin la variable cuenta c
+r5-service-path-strip-path: exit 4 route/service 'zz-entregas' declara 'path' (fuera de la lista blanca del service: fija el camino). Solo APORTAYA_ENTORNO=local o test las admiten (sin la variable cuenta como produccion); en prod
+r6-post-function-upstream-uri: exit 4 route/service 'aportes--zz6' lleva el plugin 'post-function' en una forma que el generador no emite (puede fijar el camino al upstream). Solo APORTAYA_ENTORNO=local o test las admiten (sin la 
+r7-service-url-path-handling-v1: exit 4 route/service 'zz-entregas-url' declara 'url' (fuera de la lista blanca del service: fija el camino). Solo APORTAYA_ENTORNO=local o test las admiten (sin la variable cuenta como produccion);
+
+## R3.3 DoD: construir_produccion.sh -> probar_guardia.sh (salida filtrada sin el ruido de docker build)
+$ despliegue/kong/construir_produccion.sh b12
+PASS  produccion sin simulador (entorno=produccion, exit 3)
+PASS  produccion sin simulador, sin la variable (entorno=AUSENTE, exit 3)
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404 simulador-uuid=404 verificacion-de-prueba=404)
+PASS  config de TEST sin la variable (entorno=AUSENTE, exit 4)
+PASS  config de TEST con la variable vacia (entorno=VACIO, exit 4)
+PASS  config de TEST en test (entorno=test, exit 3)
+PASS  config de TEST en local (entorno=local, exit 3)
+PASS  config local en local (entorno=local, exit 3)
+PASS  variante campos-y-plugins-que-no-tocan-el-camino (entorno=produccion, exit 3)
+PASS  variante route-ajena-con-methods-y-4096 (entorno=produccion, exit 3)
+PASS  variante terminadoras-en-4095 (entorno=produccion, exit 3)
+PASS  contenedor config de TEST sin la variable (entorno=AUSENTE, estado=exited exit=4)
+PASS  contenedor config de TEST en test (entorno=test, estado=running version=200 simulador=401 simulador-uuid=401 verificacion-de-prueba=401)
+PASS  config de TEST (entorno=produccion, exit 4)
+PASS  config de TEST (entorno=staging, exit 4)
+PASS  config de TEST (entorno=Local, exit 4)
+PASS  config de TEST (entorno=TEST, exit 4)
+PASS  config local (entorno=produccion, exit 4)
+PASS  variante con-methods (entorno=produccion, exit 4)
+PASS  variante prefijo-plano (entorno=produccion, exit 4)
+PASS  variante r1-replace-uri-con-capturas (entorno=produccion, exit 4)
+PASS  variante r1b-replace-uri-de-route-con-expresion (entorno=produccion, exit 4)
+PASS  variante r2-service-path-pct69 (entorno=produccion, exit 4)
+PASS  variante r3-pre-function-de-route-set-path (entorno=produccion, exit 4)
+PASS  variante r4-captura-global-que-no-es-el-sufijo (entorno=produccion, exit 4)
+PASS  variante r5-service-path-sin-marca-y-strip-path (entorno=produccion, exit 4)
+PASS  variante r6-post-function-upstream-uri (entorno=produccion, exit 4)
+PASS  variante r7-service-url-y-path-handling-v1 (entorno=produccion, exit 4)
+PASS  variante regex-ofuscada-prioridad-mayor (entorno=produccion, exit 4)
+PASS  variante service-con-path (entorno=produccion, exit 4)
+PASS  variante sin-terminadora (entorno=produccion, exit 4)
+PASS  variante terminadora-con-trigger (entorno=produccion, exit 4)
+PASS  variante terminadora-por-debajo-de-qr (entorno=produccion, exit 4)
+PASS  variante terminadora-sin-termination (entorno=produccion, exit 4)
+PASS  variante vp-regex-ofuscada-prioridad-mayor (entorno=produccion, exit 4)
+PASS  variante vp-route-explicita (entorno=produccion, exit 4)
+PASS  variante vp-service-con-path (entorno=produccion, exit 4)
+PASS  variante vp-sin-terminadora (entorno=produccion, exit 4)
+PASS  variante vp-terminadora-por-debajo-de-cuentas (entorno=produccion, exit 4)
+PASS  variante vp-terminadora-solo-ids-cortos (entorno=produccion, exit 4)
+PASS  variante w-entidad-fuera-de-la-lista-filter-chains (entorno=produccion, exit 4)
+PASS  variante w-path-con-escape-al-final (entorno=produccion, exit 4)
+PASS  variante w-path-con-flag (entorno=produccion, exit 4)
+PASS  variante w-path-con-otra-alternativa-fuera-de-camino (entorno=produccion, exit 4)
+PASS  variante w-path-plano-en-route-que-reenvia (entorno=produccion, exit 4)
+PASS  variante w-plugin-desconocido-grpc-gateway (entorno=produccion, exit 4)
+PASS  variante w-plugin-en-un-consumer (entorno=produccion, exit 4)
+PASS  variante w-pre-function-global-otra-fase (entorno=produccion, exit 4)
+PASS  variante w-pre-function-global-otro-codigo (entorno=produccion, exit 4)
+PASS  variante w-request-transformer-global-acotado (entorno=produccion, exit 4)
+PASS  variante w-request-transformer-global-otra-uri (entorno=produccion, exit 4)
+PASS  variante w-request-transformer-vacio-en-route-que-reenvia (entorno=produccion, exit 4)
+PASS  variante w-route-expression (entorno=produccion, exit 4)
+PASS  variante w-route-path-handling (entorno=produccion, exit 4)
+PASS  variante w-route-sin-strip-path-default-true (entorno=produccion, exit 4)
+PASS  variante w-route-strip-path-true (entorno=produccion, exit 4)
+PASS  variante w-service-path (entorno=produccion, exit 4)
+PASS  variante w-service-url (entorno=produccion, exit 4)
+PASS  variante x15-route-de-aportes-con-termination-acotado (entorno=produccion, exit 4)
+PASS  variante x15-route-de-entregas-con-termination-acotado (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-acotada-a-consumer-group (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-acotada-a-consumer (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-que-nombra-un-service (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-dentro-de-un-service (entorno=produccion, exit 4)
+PASS  variante x15b-corte-de-primer-nivel-que-nombra-un-service (entorno=produccion, exit 4)
+PASS  variante x15b-corte-dentro-de-un-service (entorno=produccion, exit 4)
+PASS  variante x16-terminadora-del-borde-solo-grpc (entorno=produccion, exit 4)
+PASS  variante y1-vp-uuid-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y1b-vp-uuid-sin-sonda-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y2-simulador-sin-U-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y2b-simulador-sin-sonda-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 4)
+PASS  variante y5-terminadoras-8192-desbordan-a-0 (entorno=produccion, exit 4)
+PASS  variante y5-vp-uuid-4096-terminadoras-8192 (entorno=produccion, exit 4)
+PASS  contenedor config de TEST en produccion (entorno=produccion, estado=exited exit=4)
+PASS  contenedor X15 (route de aportes con termination acotado) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Y1 (regex con UUID hacia verificacion-de-prueba) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Y2 (regex sin U hacia el simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R4 (captura global que no es el sufijo) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R1b (replace.uri de route) (entorno=produccion, estado=exited exit=4)
+GUARDIA OK: aportaya/kong:b12 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:b12 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+construir exit=0
+PASS=80 FALLA=0
+verificar exit=0
+Ran 28 tests in 9.765s
+
+OK
+
+## R3.4 Punto 4 de B11: el modelo del router de test_generar_gateway.py contra Kong 3.9.1
+$ docker run --rm --entrypoint resty kong:3.9.1 -e '... require("kong.router.transform").get_priority(route) ...'
+regex 400	2251800560271360ULL
+regex 410	2251800565514240ULL
+regex 100 POST	2251800939855872ULL
+regex 300 GET	2251801044713472ULL
+regex 0	2251800350556160ULL
+regex 4095	2251801960644608ULL
+regex 4096	18446744072098938880ULL
+regex 8192	2251800350556160ULL
+regex -1	18446744073709027328ULL
+plano 10	536870922
+hosts a.b regex 0	1155173305494274048ULL
+hosts *.b regex 0	2251800887427072ULL
+2 headers regex 5	2251800890048512ULL
+1 header regex 0	2251800888475648ULL
+sin paths, GET	536870912
+# Estos 15 valores estan fijados en test_la_prioridad_modelada_es_la_de_kong_3_9_1 (_prioridad_kong los reproduce).
+
+## R3.5 Mutantes
+# (a) piezas nuevas de inyectar.lua (b12-mutar.py) y (b) los M1-M10 de la ronda 2 (mutar.py), cada uno con imagen
+#     propia y probar_guardia.sh. rojo = exit 1. Verde previo: 78 PASS.
+$ evidencia/H3.S2.M7-guiones/b12-mutantes.sh ; evidencia/H3.S2.M7-guiones/b12-mutantes.sh b11
+verde-pre exit=0 PASS=78 FALLA=0
+MUTANTE N1-entidad-filter_chains-admitida: probar_guardia exit=1 FALLAs=1
+FALLA variante w-entidad-fuera-de-la-lista-filter-chains (entorno=produccion, exit 3, esperado: no): [aportaya
+MUTANTE N2-service-path-admitido: probar_guardia exit=1 FALLAs=1
+FALLA variante w-service-path (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identi
+MUTANTE N3-service-url-admitido: probar_guardia exit=1 FALLAs=1
+FALLA variante w-service-url (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identid
+MUTANTE N4-route-path_handling-admitido: probar_guardia exit=1 FALLAs=1
+FALLA variante w-route-path-handling (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de
+MUTANTE N5-route-expression-admitida: probar_guardia exit=1 FALLAs=1
+FALLA variante w-route-expression (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de id
+MUTANTE N6-sin-strip_path-false: probar_guardia exit=1 FALLAs=2
+FALLA variante w-route-sin-strip-path-default-true (entorno=produccion, exit 3, esperado: no): [aportaya-kong]
+FALLA variante w-route-strip-path-true (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves 
+MUTANTE N7-camino_es_el_sufijo-siempre: probar_guardia exit=1 FALLAs=5
+FALLA variante r4-captura-global-que-no-es-el-sufijo (entorno=produccion, exit 3, esperado: no): [aportaya-kon
+FALLA variante w-path-con-escape-al-final (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante w-path-con-flag (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de ident
+FALLA variante w-path-con-otra-alternativa-fuera-de-camino (entorno=produccion, exit 3, esperado: no): [aporta
+FALLA contenedor R4 (captura global que no es el sufijo) (entorno=produccion, estado=running exit=0, esperado:
+MUTANTE N8-escape-siempre-admitido: probar_guardia exit=1 FALLAs=1
+FALLA variante w-path-con-escape-al-final (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+MUTANTE N9-todo-(?-admitido: probar_guardia exit=1 FALLAs=1
+FALLA variante w-path-con-flag (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de ident
+MUTANTE N10-sin-nivel-negativo: probar_guardia exit=1 FALLAs=1
+FALLA variante w-path-con-otra-alternativa-fuera-de-camino (entorno=produccion, exit 3, esperado: no): [aporta
+MUTANTE N11-rt-vacio-en-cualquier-route: probar_guardia exit=1 FALLAs=1
+FALLA variante w-request-transformer-vacio-en-route-que-reenvia (entorno=produccion, exit 3, esperado: no): [a
+MUTANTE N12-rt-global-sin-mirar-la-uri: probar_guardia exit=1 FALLAs=1
+FALLA variante w-request-transformer-global-otra-uri (entorno=produccion, exit 3, esperado: no): [aportaya-kon
+MUTANTE N13-rt-global-sin-mirar-el-alcance: probar_guardia exit=1 FALLAs=1
+FALLA variante w-request-transformer-global-acotado (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+MUTANTE N14-pre-function-sin-huella: probar_guardia exit=1 FALLAs=1
+FALLA variante w-pre-function-global-otro-codigo (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+MUTANTE N15-pre-function-cualquier-fase: probar_guardia exit=1 FALLAs=1
+FALLA variante w-pre-function-global-otra-fase (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin
+MUTANTE N16-plugin-desconocido-admitido: probar_guardia exit=1 FALLAs=3
+FALLA variante r6-post-function-upstream-uri (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin c
+FALLA variante w-plugin-desconocido-grpc-gateway (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA variante w-plugin-en-un-consumer (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves 
+MUTANTE N17-sin-plugins-de-consumers: probar_guardia exit=1 FALLAs=1
+FALLA variante w-plugin-en-un-consumer (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves 
+MUTANTE N18-sin-routes-de-primer-nivel: probar_guardia exit=1 FALLAs=1
+FALLA variante w-route-expression (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de id
+MUTANTE N19-sin-plugins-globales: probar_guardia exit=1 FALLAs=5
+FALLA variante w-plugin-desconocido-grpc-gateway (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA variante w-pre-function-global-otra-fase (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin
+FALLA variante w-pre-function-global-otro-codigo (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA variante w-request-transformer-global-acotado (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+FALLA variante w-request-transformer-global-otra-uri (entorno=produccion, exit 3, esperado: no): [aportaya-kon
+MUTANTE N20-sin-lista-blanca: probar_guardia exit=1 FALLAs=27
+FALLA variante r1-replace-uri-con-capturas (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin cla
+FALLA variante r1b-replace-uri-de-route-con-expresion (entorno=produccion, exit 3, esperado: no): [aportaya-ko
+FALLA variante r2-service-path-pct69 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de
+FALLA variante r3-pre-function-de-route-set-path (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA variante r4-captura-global-que-no-es-el-sufijo (entorno=produccion, exit 3, esperado: no): [aportaya-kon
+FALLA variante r5-service-path-sin-marca-y-strip-path (entorno=produccion, exit 3, esperado: no): [aportaya-ko
+FALLA variante r6-post-function-upstream-uri (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin c
+FALLA variante r7-service-url-y-path-handling-v1 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA variante w-entidad-fuera-de-la-lista-filter-chains (entorno=produccion, exit 3, esperado: no): [aportaya
+FALLA variante w-path-con-escape-al-final (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante w-path-con-flag (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de ident
+FALLA variante w-path-con-otra-alternativa-fuera-de-camino (entorno=produccion, exit 3, esperado: no): [aporta
+FALLA variante w-plugin-desconocido-grpc-gateway (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA variante w-plugin-en-un-consumer (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves 
+FALLA variante w-pre-function-global-otra-fase (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin
+FALLA variante w-pre-function-global-otro-codigo (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA variante w-request-transformer-global-acotado (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+FALLA variante w-request-transformer-global-otra-uri (entorno=produccion, exit 3, esperado: no): [aportaya-kon
+FALLA variante w-request-transformer-vacio-en-route-que-reenvia (entorno=produccion, exit 3, esperado: no): [a
+FALLA variante w-route-expression (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de id
+FALLA variante w-route-path-handling (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de
+FALLA variante w-route-sin-strip-path-default-true (entorno=produccion, exit 3, esperado: no): [aportaya-kong]
+FALLA variante w-route-strip-path-true (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves 
+FALLA variante w-service-path (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identi
+FALLA variante w-service-url (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identid
+FALLA contenedor R4 (captura global que no es el sufijo) (entorno=produccion, estado=running exit=0, esperado:
+FALLA contenedor R1b (replace.uri de route) (entorno=produccion, estado=running exit=0, esperado: no)
+git status despues de restaurar: []
+MUTANTE M1-consumer-sin-alcance: probar_guardia exit=1 FALLAs=1
+FALLA variante x15-terminadora-del-borde-acotada-a-consumer (entorno=produccion, exit 3, esperado: no): [aport
+MUTANTE M2-consumer_group-sin-alcance: probar_guardia exit=1 FALLAs=1
+FALLA variante x15-terminadora-del-borde-acotada-a-consumer-group (entorno=produccion, exit 3, esperado: no): 
+MUTANTE M3-terminadora-dentro-de-un-service-vale: probar_guardia exit=0 FALLAs=0
+MUTANTE M4-sin-service-en-terminadora: probar_guardia exit=0 FALLAs=0
+MUTANTE M5-protocols-del-plugin-ignorado: probar_guardia exit=1 FALLAs=1
+FALLA variante x16-terminadora-del-borde-solo-grpc (entorno=produccion, exit 3, esperado: no): [aportaya-kong]
+MUTANTE M6-vp-fuera-de-la-lista: probar_guardia exit=1 FALLAs=8
+FALLA variante vp-route-explicita (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de id
+FALLA variante vp-sin-terminadora (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de id
+FALLA variante vp-terminadora-por-debajo-de-cuentas (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+FALLA variante vp-terminadora-solo-ids-cortos (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin 
+FALLA variante y1-vp-uuid-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clave
+FALLA variante y1b-vp-uuid-sin-sonda-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+FALLA variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] 
+FALLA contenedor Y1 (regex con UUID hacia verificacion-de-prueba) (entorno=produccion, estado=running exit=0, 
+MUTANTE M7-regex_priority-crudo: probar_guardia exit=1 FALLAs=3
+FALLA variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] 
+FALLA variante y5-terminadoras-8192-desbordan-a-0 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] 
+FALLA variante y5-vp-uuid-4096-terminadoras-8192 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+MUTANTE M8-sin-chequeo-sin-sondas: probar_guardia exit=1 FALLAs=3
+FALLA variante y1b-vp-uuid-sin-sonda-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+FALLA variante y2b-simulador-sin-sonda-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-ko
+FALLA variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] 
+MUTANTE M9-ajena-sin-mirar-el-primer-segmento: probar_guardia exit=1 FALLAs=3
+FALLA variante y1b-vp-uuid-sin-sonda-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+FALLA variante y2b-simulador-sin-sonda-prioridad-9999 (entorno=produccion, exit 3, esperado: no): [aportaya-ko
+FALLA variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 3, esperado: no): [aportaya-kong] 
+MUTANTE M10-sin-sondas-con-uuid: probar_guardia exit=1 FALLAs=1
+FALLA variante vp-terminadora-solo-ids-cortos (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin 
+git status despues de restaurar: []
+# M3 y M4 SOBREVIVIERON: la lista blanca tapaba sus variantes (la terminadora metida en un service o que nombra uno
+# no tiene strip_path false ni el path del generador). Se agregaron x15b-* (misma idea en forma admitida, sumada a la
+# terminadora del borde) a probar_guardia.sh y se repitieron:
+$ evidencia/H3.S2.M7-guiones/b12-mutantes.sh b11-m3-m4
+MUTANTE M3-terminadora-dentro-de-un-service-vale: probar_guardia exit=1 FALLAs=1
+FALLA variante x15b-corte-dentro-de-un-service (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin
+MUTANTE M4-sin-service-en-terminadora: probar_guardia exit=1 FALLAs=1
+FALLA variante x15b-corte-de-primer-nivel-que-nombra-un-service (entorno=produccion, exit 3, esperado: no): [a
+git status despues de restaurar: [ M despliegue/kong/probar_guardia.sh]
+# (el ' M probar_guardia.sh' es el cambio x15b sin commitear en ese momento; los mutantes solo tocan inyectar.lua)
+
+# (c) modelo del router y sincronia generador <-> lista blanca (b12-mutantes-py.py): rojo = test en FAIL
+MUTANTE P1-ganadora-con-regex_priority-crudo: exit=1 :: FAIL: test_la_prioridad_modelada_es_la_de_kong_3_9_1 (__main__.GenerarGatewayTest.test_la_prioridad_modelada_es_la_de_kong_3_9_1) | Ran 28 tests in 14.573s | FAILED (failures=1)
+MUTANTE P2-desplazamiento-de-64-bits: exit=1 :: FAIL: test_la_prioridad_modelada_es_la_de_kong_3_9_1 (__main__.GenerarGatewayTest.test_la_prioridad_modelada_es_la_de_kong_3_9_1) | Ran 28 tests in 12.056s | FAILED (failures=1)
+MUTANTE P3-suma-en-vez-de-or: exit=1 :: FAIL: test_la_prioridad_modelada_es_la_de_kong_3_9_1 (__main__.GenerarGatewayTest.test_la_prioridad_modelada_es_la_de_kong_3_9_1) | Ran 28 tests in 14.233s | FAILED (failures=1)
+MUTANTE P4-ganadora-sin-mirar-methods: exit=1 :: FAIL: test_la_prioridad_modelada_es_la_de_kong_3_9_1 (__main__.GenerarGatewayTest.test_la_prioridad_modelada_es_la_de_kong_3_9_1) | Ran 28 tests in 14.126s | FAILED (failures=1)
+MUTANTE P5-huella-de-la-guardia-desfasada: exit=1 :: FAIL: test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador (__main__.GenerarGatewayTest.test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador) | Ran 28 tests in 9.946s | FAILED (failures=1)
+MUTANTE P6-uri-global-de-la-guardia-desfasada: exit=1 :: FAIL: test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador (__main__.GenerarGatewayTest.test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador) | Ran 28 tests in 10.218s | FAILED (failures=1)
+MUTANTE P7-plugin-del-generador-fuera-de-la-lista: exit=1 :: FAIL: test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador (__main__.GenerarGatewayTest.test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador) | Ran 28 tests in 9.721s | FAILED (failures=1)
+
+## R3.6 Verde despues de los mutantes: ver R3.3 (80 PASS, 0 FALLA, exit 0; --verificar 0; 28 tests OK)

@@ -76,6 +76,14 @@ c = cargar(); acotar(c, consumer_group="nadie"); v["x15-terminadora-del-borde-ac
 c = cargar(); acotar(c, protocols=["grpc", "grpcs"]); v["x16-terminadora-del-borde-solo-grpc"] = c
 c = cargar(); term(c)["service"] = "aportes"; v["x15-terminadora-del-borde-que-nombra-un-service"] = c
 c = cargar(); t = term(c); c["routes"].remove(t); aportes(c)["routes"].append(t); v["x15-terminadora-dentro-de-un-service"] = c
+# Ronda 3: las dos anteriores tambien en una forma que la lista blanca admite (strip_path false, path del generador, sin
+# request-transformer), para que lo unico que las frene sea que una route con service no es terminadora (si no, la lista
+# blanca las tapa y los mutantes M3/M4 de la ronda 2 sobreviven).
+def corte_con_forma_del_generador(c):  # se SUMA a la terminadora del borde: con el mutante, se saltea el texto
+    return {"name": "aportes--corta-qr-sim", "paths": ["~/api/v1(?<camino>/qr/simulador(?:/.*)?)$"], "strip_path": False, "regex_priority": 400,
+            "plugins": [{"name": "request-termination", "config": {"status_code": 404, "message": "no"}}]}
+c = cargar(); r = corte_con_forma_del_generador(c); r["service"] = "aportes"; c["routes"].append(r); v["x15b-corte-de-primer-nivel-que-nombra-un-service"] = c
+c = cargar(); aportes(c)["routes"].append(corte_con_forma_del_generador(c)); v["x15b-corte-dentro-de-un-service"] = c
 # H3.S2.M7, ronda 2 (FAIL del revisor): regex que esquivan las sondas C/U y calzan los UUID reales. Y1/Y2 tal como
 # los armo el revisor (regex_priority 9999); Y4/Y5 esquivan ademas el arreglo de comparar regex_priority crudo:
 # Y4 gana por peso de match (methods), Y5 por el desborde de get_priority (4096 -> la maxima, 8192 -> 0).

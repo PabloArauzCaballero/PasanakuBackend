@@ -291,4 +291,37 @@ Mutantes (todos rojo, `probar_guardia exit=1`; restaurado: 49 PASS, exit 0): M1 
 
 | ID | Microtarea | Estado | Comando del DoD | Evidencia | Peldaño |
 |---|---|---|---|---|---|
-| H3.S2.M7 r3 | Decision del orquestador (punto abierto 1 de B11): en produccion la guardia rechaza todo lo que fija o altera el camino al upstream fuera de las formas exactas del generador · punto 4 de B11 (`_ganadora`) | EN CURSO | variantes antes/despues con Kong real · `construir_produccion.sh` → `probar_guardia.sh` · mutantes · `generar_gateway.py --verificar` + tests | `evidencia/H3.S2.M7.txt` §R3 | — |
+| H3.S2.M7 r3 | Decision del orquestador (punto abierto 1 de B11): en produccion la guardia rechaza todo lo que fija o altera el camino al upstream fuera de las formas exactas del generador · punto 4 de B11 (`_ganadora`) | EN CURSO: DoD local en verde; falta la CI del PR #602 y el revisor | variantes antes/despues con Kong real · `construir_produccion.sh` → `probar_guardia.sh` · mutantes · `generar_gateway.py --verificar` + tests | `evidencia/H3.S2.M7.txt` §R3.0–R3.6; guiones `evidencia/H3.S2.M7-guiones/b12-*` | `TESTED` (guardia sobre Kong 3.9.1 real; reescrituras ejercitadas con eco del host) |
+
+**Diseno de la lista blanca (`inyectar.lua`, funcion `fuera_de_la_lista_blanca`, corre antes que (a)-(c), solo fuera de `local`/`test`).** Fuentes de Kong 3.9.1 verificadas contra la imagen (R3.0): el camino al upstream lo arman `service.path`/`url`, `strip_path` y `path_handling` (`kong/router/traditional.lua`, `utils.lua`) y lo reescriben `request-transformer` (`replace.uri` → `set_path`), pre-/post-function, `grpc-gateway`/`grpc-web` (`ngx.req.set_uri`) y los `ai-*`. Se admite solo:
+- entidades de primer nivel `_format_version`, `_transform`, `services`, `upstreams`, `routes`, `consumers`, `plugins`;
+- service: campos del schema 3.9.1 menos `path` y `url`;
+- route: campos del schema menos `path_handling`, `expression` y `priority`; si reenvia (en un service o con `service`), `strip_path: false` y cada path `~/api/v1(?<camino>B)$` con B cerrada (parentesis balanceados; sin grupos con nombre, branch reset, flags, verbos ni escapes con letra salvo `\d\w\s`): asi `camino` es exactamente el request sin `/api/v1` y la terminadora del borde es la que corresponde;
+- plugins (globales, de service, de route y de consumer): libres los que no tocan el camino (`jwt`, `rate-limiting`, `cors`, `correlation-id`, `response-transformer`, `opentelemetry`, `request-termination`; grep en la imagen: 0 escrituras del camino); `request-transformer` solo global y exactamente `replace.uri: $(uri_captures.camino)`, o vacio en una terminadora del borde; `pre-function` solo global, solo `access`, con la huella md5 del codigo del generador. Todo lo demas: exit 4.
+- `test_generar_gateway.py` comprueba sin Docker que la uri, la huella y los plugins emitidos siguen dentro de la lista (P5–P7).
+
+**Punto 4 de B11.** `_ganadora` usa `_prioridad_kong` (modelo de `get_priority`: peso de match, corrimiento de 32 bits con signo, OR), filtra por `methods` y exige la misma ganadora para todos los metodos de CORS. `test_la_prioridad_modelada_es_la_de_kong_3_9_1` lo fija contra 15 valores sacados de la imagen (R3.4) y contra el caso Y4. Los 27 tests previos siguen en verde con el modelo nuevo (28 en total).
+
+| Variante (R3.1/R3.2) | Antes (50dace7b0): guardia | Antes: Kong real sin guardia | Despues: guardia |
+|---|---|---|---|
+| r1 `replace.uri` de route con capturas | exit 3 | 200 del eco: `/qr/simulador/pagos/<uuid>` y `/cuentas-bancarias/<uuid>/verificacion-de-prueba` | exit 4 |
+| r1b `replace.uri` de route con expresion (path con la forma del generador) | exit 3 | 200: `/qr/simulador/pagos/<uuid>` | exit 4 |
+| r2 `service.path` `/qr/s%69mulador` | exit 3 | 200: `/qr/s%69mulador/pagos/<uuid>` | exit 4 |
+| r3 `pre-function` de route con `set_path` | exit 3 | 200: `/qr/simulador/pagos/<uuid>` | exit 4 |
+| r4 captura `camino` que no es el sufijo (`~/api/v1/zz4(?<camino>/.*)$`) | exit 3 | 200: las dos rutas | exit 4 |
+| r5 `service.path` sin marca + `strip_path` | exit 3 | 200: `/cuentas-bancarias/<uuid>/verificacion-de-prueba` | exit 4 |
+| r6 `post-function` con `ngx.var.upstream_uri` | exit 3 | 200: `/qr/simulador/pagos/<uuid>` | exit 4 |
+| r7 `service.url` con camino + `path_handling: v1` | exit 3 | 200: `/cuentas-bancarias/<uuid>/verificacion-de-prueba` | exit 4 |
+
+Regresion: `construir_produccion.sh b12` exit 0, `probar_guardia.sh` 80 PASS / 0 FALLA (Y1, Y2, Y1b, Y2b, Y4, Y5 x2 exit 4; config generada arranca con las dos rutas en 404 del borde; config de TEST en test arranca). `generar_gateway.py --verificar` 0; `test_generar_gateway.py` 28 OK.
+
+Mutantes: N1–N20 (cada pieza de la lista blanca) 20/20 rojo; P1–P7 (modelo del router y sincronia) 7/7 rojo; M1–M10 de la ronda 2: 8/10 rojo en la primera pasada; **M3 y M4 sobrevivieron** porque la lista blanca tapaba sus variantes. Agregue `x15b-*` (misma idea en forma admitida) y los dos dieron rojo.
+
+**No cubierto / riesgos residuales:**
+- Falla cerrado por diseno: si el generador emite un plugin, un campo de service/route o un path de otra forma, produccion no arranca hasta actualizar la lista. El test de sincronia cubre uri, huella, plugins y forma de las routes; no cubre todos los campos del schema.
+- Lo que se controla con el despliegue sigue fuera: variables `KONG_*` (directivas nginx inyectadas, `KONG_PLUGINS`, `KONG_ROUTER_FLAVOR`, `KONG_UNTRUSTED_LUA`), `--entrypoint` y volumenes. Es la misma clase que X9/X11.
+- Que los 7 plugins libres no tocan el camino se verifico por lectura y grep de su fuente en la imagen, no por ejecucion de cada uno.
+- `camino_es_el_sufijo` analiza la sintaxis de la regex (PCRE/Rust). Una construccion admitida que el motor interprete distinto no esta cubierta; se eligio admitir el minimo que usa el generador.
+- Las variantes se ejercitaron contra dobles (eco del host como upstream), no contra aportes ni entregas reales.
+- La guardia sigue dependiendo de `kong.router.transform` (interno de 3.9.1); el modelo Python esta fijado a los valores de esa version.
+- La CI del PR #602 no se miro en esta ronda.
