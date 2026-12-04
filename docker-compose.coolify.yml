@@ -278,6 +278,7 @@ services:
       URL_APORTES: http://aportes:8080
       URL_GRUPOS: http://grupos:8080
       URL_IDENTIDAD: http://identidad:8080
+      URL_KYC: http://kyc:8080
       URL_NUCLEO_FINANCIERO: http://nucleo-financiero:8080
       SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
       TRAZAS_HABILITADAS: ${TRAZAS_HABILITADAS:-false}
