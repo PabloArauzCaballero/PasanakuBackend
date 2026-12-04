@@ -21,6 +21,8 @@
 #             Ronda 3: lista blanca del camino al upstream. R1-R7 (replace.uri con capturas o expresion, service.path con
 #             %69, pre-/post-function, captura `camino` que no es el sufijo, service.path + strip_path, service.url +
 #             path_handling) y W* (cada pieza sola) -> exit 4. Limite que arranca: campos y plugins que no tocan el camino.
+#             H3.S2.M8: post-function del error del borde con otro codigo, otra fase, dos funciones, en una route o
+#             acotado -> exit 4 (el del generador, global, es el de kong.desplegado.yml: arranca en `correcto`).
 # Sale 0 solo si TODOS los casos dan lo esperado. Sin red externa, sin claves (JWKS_URI ausente: exit 3 = arranca).
 set -Euo pipefail
 
@@ -142,6 +144,12 @@ c = cargar(); glob(c, "pre-function")["config"]["access"][0] += '\nkong.service.
 c = cargar(); glob(c, "pre-function")["config"]["rewrite"] = ['kong.service.request.set_path("/x")']; v["w-pre-function-global-otra-fase"] = c
 c = cargar(); c["consumers"][0]["plugins"] = [{"name": "post-function", "config": {"access": ["ngx.var.upstream_uri = '/x'"]}}]; v["w-plugin-en-un-consumer"] = c
 c = cargar(); c["plugins"].append({"name": "grpc-gateway", "config": {"proto": "/x.proto"}}); v["w-plugin-desconocido-grpc-gateway"] = c
+# H3.S2.M8: el post-function global del error del borde se admite SOLO con el codigo del generador y en sus dos fases.
+c = cargar(); glob(c, "post-function")["config"]["header_filter"][0] += '\nkong.service.request.set_path("/x")'; v["m8-post-function-global-otro-codigo"] = c
+c = cargar(); glob(c, "post-function")["config"]["access"] = ['ngx.var.upstream_uri = "/qr/si" .. "mulador"']; v["m8-post-function-global-con-access"] = c
+c = cargar(); glob(c, "post-function")["config"]["body_filter"].append("return"); v["m8-post-function-global-dos-funciones"] = c
+c = cargar(); pf = glob(c, "post-function"); r_qr(c)["plugins"].append({"name": pf["name"], "config": pf["config"]}); v["m8-post-function-del-generador-en-una-route"] = c
+c = cargar(); glob(c, "post-function")["service"] = "aportes"; v["m8-post-function-global-acotado"] = c
 # Limite que SI arranca: lo que la regla nueva no tiene que frenar.
 l = {}
 c = cargar(); [t.update(regex_priority=4095) for t in terminadoras(c)]; l["terminadoras-en-4095"] = c

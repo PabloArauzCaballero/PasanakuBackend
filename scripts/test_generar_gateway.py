@@ -585,6 +585,35 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(len(ganadoras), 1, (url, metodo, [r["name"] for _, r in ganadoras]))
         return ganadoras[0]
 
+    def test_error_del_borde_con_el_contrato_de_la_casa(self):
+        # H3.S2.M8: 502, 503 y 504 que genera Kong salen como ErrorApi ({codigo, mensaje, trazaId}) con codigos
+        # estables AP-BOR-0n, en los tres artefactos, y el servicio que responde su propio 5xx no se toca.
+        self.assertEqual({s: c for s, (c, _) in gg.ERRORES_DEL_BORDE.items()},
+                         {502: "AP-BOR-01", 503: "AP-BOR-02", 504: "AP-BOR-03"})
+        for estado, (codigo, mensaje) in gg.ERRORES_DEL_BORDE.items():
+            # se concatenan en un literal Lua y en JSON sin escapar: nada que rompa ninguno de los dos
+            self.assertFalse(set(mensaje) & set('"\\\n\''), (estado, mensaje))
+            self.assertIn(f'[{estado}] = {{"{codigo}", "{mensaje}"}}', gg.ERROR_DEL_BORDE_ENCABEZADO)
+            self.assertNotRegex(mensaje.lower(), r"kong|upstream|peer|balancer|nginx", mensaje)
+        self.assertIn('kong.response.get_source() == "service" then return end', gg.ERROR_DEL_BORDE_ENCABEZADO)
+        self.assertIn('kong.response.get_header("X-Request-Id")', gg.ERROR_DEL_BORDE_ENCABEZADO)
+        for config in (self.local, self.test, self.desplegado):
+            nombres = [p["name"] for p in config["plugins"]]
+            self.assertEqual(nombres.count("post-function"), 1)
+            # despues de correlation-id en el archivo (el orden real lo fija la PRIORITY: -1000 < 100001)
+            self.assertGreater(nombres.index("post-function"), nombres.index("correlation-id"))
+
+    def test_error_del_borde_valida_el_traza_id_como_el_pre_function(self):
+        # El trazaId se concatena en JSON: solo pasa un UUID o 32 hex (los dos patrones Lua del pre-function).
+        patrones = re.findall(r't:match\("(\^[^"]+\$)"\)', gg.ERROR_DEL_BORDE_ENCABEZADO)
+        self.assertEqual(patrones, re.findall(r'v:match\("(\^[^"]+\$)"\)', gg.VALIDAR_X_REQUEST_ID))
+        regex = [re.compile(p.replace("%x", "[0-9a-fA-F]").replace("%-", "-")) for p in patrones]
+        def pasa(v): return any(r.match(v) for r in regex)
+        self.assertTrue(pasa(gg.UUID_DE_PRUEBA))              # correcto
+        self.assertTrue(pasa("0b1c2d3e00004000800000000000beef"))  # limite: 32 hex
+        for malo in ['x"}', gg.UUID_DE_PRUEBA + '"', "", "0" * 33, '<script>alert(1)</script>']:  # invalido
+            self.assertFalse(pasa(malo), malo)
+
     def test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador(self):
         # H3.S2.M7, ronda 3: en produccion inyectar.lua solo admite el request-transformer global con ESTA uri y el
         # pre-function global con ESTE codigo (por huella). Si el generador cambia alguno, la imagen de produccion no
@@ -597,6 +626,13 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(globales["request-transformer"], {"name": "request-transformer", "config": {"replace": {"uri": uri}}})
         self.assertEqual(globales["pre-function"], {"name": "pre-function", "config": {"access": [gg.VALIDAR_X_REQUEST_ID]}})
         self.assertEqual(hashlib.md5(gg.VALIDAR_X_REQUEST_ID.encode("utf-8")).hexdigest(), huella)
+        # H3.S2.M8: el post-function global del error del borde, con ESTE codigo en ESTAS dos fases (por huella).
+        huellas = dict(re.findall(r'^  (header_filter|body_filter) = "([0-9a-f]{32})"', guardia, re.M))
+        self.assertEqual(globales["post-function"], {"name": "post-function", "config": {
+            "header_filter": [gg.ERROR_DEL_BORDE_ENCABEZADO], "body_filter": [gg.ERROR_DEL_BORDE_CUERPO]}})
+        self.assertEqual(huellas, {
+            "header_filter": hashlib.md5(gg.ERROR_DEL_BORDE_ENCABEZADO.encode("utf-8")).hexdigest(),
+            "body_filter": hashlib.md5(gg.ERROR_DEL_BORDE_CUERPO.encode("utf-8")).hexdigest()})
         # Todo plugin que emite el generador (global, de service o de route) esta en la lista blanca de la guardia.
         bloque = re.search(r"^local PLUGINS_SIN_CAMINO = \{(.*?)\}", guardia, re.M | re.S).group(1)
         libres = set(re.findall(r'\["([a-z-]+)"\]|\b([a-z]+) = true', bloque))
@@ -604,7 +640,7 @@ class GenerarGatewayTest(unittest.TestCase):
         emitidos = {p["name"] for p in self.desplegado["plugins"]}
         emitidos |= {p["name"] for s in self.desplegado["services"] for x in [s, *s["routes"]] for p in x.get("plugins", [])}
         emitidos |= {p["name"] for r in self.desplegado["routes"] for p in r.get("plugins", [])}
-        self.assertLessEqual(emitidos, libres | {"request-transformer", "pre-function"}, emitidos - libres)
+        self.assertLessEqual(emitidos, libres | {"request-transformer", "pre-function", "post-function"}, emitidos - libres)
         # Toda route que reenvia: strip_path false, sin path_handling, y paths ~/api/v1(?<camino>...)$.
         for s in self.desplegado["services"]:
             self.assertFalse({"path", "url"} & set(s), s["name"])

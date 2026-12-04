@@ -154,6 +154,43 @@ VALIDAR_X_REQUEST_ID = (
     'kong.service.request.clear_header("X-Request-Id")'
 )
 
+# H3.S2.M8 (decision de Pablo, 2026-12-04: «contrato de la casa»): los errores que GENERA el borde (502, 503 y 504:
+# upstream caido, colgado o sin replicas sanas) salen con la forma de ErrorApi de comun-web
+# ({codigo, mensaje, trazaId}, sin detalle interno), no con el cuerpo de Kong
+# (`{"message":"failure to get a peer from the ring-balancer"}`). Codigos estables, documentados en ADR-060 §13.
+# Por que no `error_template_json` (KONG_ERROR_TEMPLATE_JSON): en 3.9.1 es UNA plantilla para todo error de Kong
+# (400, 404, 500, 502, 503, 504...) con hasta dos `%s`, el mensaje de Kong y SU request ID (kong.conf.default
+# l. 237-244; kong/tools/http.lua get_error_template; kong/error_handlers.lua), no el X-Request-Id que propaga
+# correlation-id: no puede dar un codigo por estado ni el trazaId de la casa.
+# Mecanismo: `post-function` global (OSS, PRIORITY -1000: corre despues de correlation-id, que ya puso X-Request-Id en
+# la respuesta). Actua SOLO si kong.response.get_source() no es "service" (kong/pdk/response.lua l. 347): un 503 que
+# manda el propio servicio (AP-BD-06...) pasa intacto. En header_filter arma el cuerpo y en body_filter lo pone
+# (get_raw_body/set_raw_body). El trazaId se vuelve a validar (UUID o 32 hex, como VALIDAR_X_REQUEST_ID): el sandbox
+# no trae cjson y se concatena en JSON.
+ERRORES_DEL_BORDE = {
+    502: ("AP-BOR-01", "No pudimos completar tu pedido por un problema de comunicación. Volvé a intentar en unos minutos."),
+    503: ("AP-BOR-02", "Este servicio no está disponible en este momento. Volvé a intentar en unos minutos."),
+    504: ("AP-BOR-03", "El servicio tardó demasiado en responder. Antes de repetir la operación, revisá si ya quedó registrada."),
+}
+ERROR_DEL_BORDE_ENCABEZADO = (
+    "local e = ({"
+    + ", ".join(f'[{s}] = {{"{c}", "{m}"}}' for s, (c, m) in sorted(ERRORES_DEL_BORDE.items()))
+    + "})[kong.response.get_status()]\n"
+    'if e == nil or kong.response.get_source() == "service" then return end\n'
+    'local t = kong.response.get_header("X-Request-Id")\n'
+    'if type(t) ~= "string" or not ((#t == 36 and t:match("^' + HEX * 8 + "%-" + HEX * 4 + "%-" + HEX * 4
+    + "%-" + HEX * 4 + "%-" + HEX * 12 + '$")) or (#t == 32 and t:match("^' + HEX * 32 + '$"))) then t = nil end\n'
+    "kong.ctx.plugin.cuerpo = '{\"codigo\":\"' .. e[1] .. '\",\"mensaje\":\"' .. e[2] .. '\"'"
+    " .. (t and (',\"trazaId\":\"' .. t .. '\"') or '') .. '}'\n"
+    'kong.response.clear_header("Content-Length")\n'
+    'kong.response.set_header("Content-Type", "application/json; charset=utf-8")'
+)
+ERROR_DEL_BORDE_CUERPO = (
+    "local c = kong.ctx.plugin.cuerpo\n"
+    "if c == nil then return end\n"
+    "if kong.response.get_raw_body() ~= nil then kong.response.set_raw_body(c) end"
+)
+
 CORS_LOCAL = ["http://localhost:4200"]
 
 
@@ -464,6 +501,8 @@ def configuracion(entorno: str) -> dict:
             {"name": "request-transformer", "config": {"replace": {"uri": "$(uri_captures.camino)"}}},
             {"name": "pre-function", "config": {"access": [VALIDAR_X_REQUEST_ID]}},
             {"name": "correlation-id", "config": {"header_name": "X-Request-Id", "generator": "uuid", "echo_downstream": True}},
+            {"name": "post-function", "config": {"header_filter": [ERROR_DEL_BORDE_ENCABEZADO],
+                                                 "body_filter": [ERROR_DEL_BORDE_CUERPO]}},
             {
                 "name": "cors",
                 "config": {
