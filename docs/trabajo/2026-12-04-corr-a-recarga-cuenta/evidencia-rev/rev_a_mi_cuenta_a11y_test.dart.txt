@@ -1,0 +1,54 @@
+// REV-A (revisora) · verificación temporal de accesibilidad y tema oscuro de «Mi cuenta de cobro».
+// No se commitea en el código: su salida va a evidencia-rev/.
+import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/cobro_simulado.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/proveedores_del_cobro.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/cobro/pantalla_mi_cuenta_de_cobro.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../comun.dart';
+
+final _ahora = DateTime.utc(2026, 12, 1, 15);
+
+void main() {
+  for (final brillo in Brightness.values) {
+    for (final esc in [
+      EscenarioDelCobro.limite,
+      EscenarioDelCobro.cuentaPendiente,
+      EscenarioDelCobro.correcto,
+      EscenarioDelCobro.sinLectura,
+    ]) {
+      for (final ancho in [320.0, 768.0, 1280.0]) {
+        testWidgets('REV-A a11y ${brillo.name} ${esc.name} ${ancho.toInt()}', (
+          tester,
+        ) async {
+          final h = tester.ensureSemantics();
+          tester.view.physicalSize = Size(ancho, 1800);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final (:dio, adaptador: _) = dioSimulado();
+          await tester.pumpWidget(
+            conApp(
+              const PantallaMiCuentaDeCobro(),
+              dio: dio,
+              brillo: brillo,
+              extra: [
+                puertoDelCobroProvider.overrideWithValue(
+                  CobroSimulado(esc, ahora: _ahora),
+                ),
+                relojDeSesionProvider.overrideWithValue(() => _ahora),
+              ],
+            ),
+          );
+          await asentar(tester);
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          h.dispose();
+        });
+      }
+    }
+  }
+}

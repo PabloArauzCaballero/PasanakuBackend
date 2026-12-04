@@ -1,0 +1,5 @@
+# REV-A · sondeo de Docker con tope de 20 s (2026-12-03 21:22 -04, Mac compartida)
+$ docker info --format '{{.ServerVersion}}'   # en segundo plano, se mata a los 20 s
+DOCKER_TIMEOUT_20s
+# Veredicto: BLOCKED por entorno. No se reinicio Docker. No se lanzaron integrationTest
+# (CU18VerificacionDePruebaTest, CU10QrDinamicoTest) para no colgar Gradle contra un daemon que no responde.

@@ -1,0 +1,89 @@
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+> Task :plataforma:comun-pruebas:processResources UP-TO-DATE
+> Task :plataforma:comun-mensajeria:processResources UP-TO-DATE
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+> Task :plataforma:comun-datos:processResources UP-TO-DATE
+> Task :servicios:entregas:generarServidorOpenApi UP-TO-DATE
+> Task :plataforma:comun-web:processResources UP-TO-DATE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-dominio:compileJava UP-TO-DATE
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes UP-TO-DATE
+> Task :plataforma:comun-dominio:jar UP-TO-DATE
+> Task :plataforma:comun-datos:compileJava UP-TO-DATE
+> Task :plataforma:comun-datos:classes UP-TO-DATE
+> Task :plataforma:comun-datos:jar UP-TO-DATE
+> Task :plataforma:comun-mensajeria:compileJava UP-TO-DATE
+> Task :plataforma:comun-mensajeria:classes UP-TO-DATE
+> Task :plataforma:comun-pruebas:compileJava UP-TO-DATE
+> Task :plataforma:comun-pruebas:classes UP-TO-DATE
+> Task :plataforma:comun-mensajeria:jar UP-TO-DATE
+> Task :plataforma:comun-pruebas:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileJava UP-TO-DATE
+> Task :plataforma:comun-web:classes UP-TO-DATE
+> Task :plataforma:comun-web:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+
+> Task :servicios:entregas:generateJooq
+Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.15 (Homebrew). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+Ambiguous key name       : The one-to-many key entregas.fk_verificacion_cuenta_destino_revisa_a_id generates an inbound key method name verificacionCuentaDestino on table entregas.verificacion_cuenta_destino which conflicts with the previously generated key method name for key entregas.fk_verificacion_cuenta_destino_revisa_a_id. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+
+> Task :servicios:entregas:compileJava
+> Task :servicios:entregas:processResources
+> Task :servicios:entregas:classes
+> Task :servicios:entregas:compileTestJava FROM-CACHE
+> Task :servicios:entregas:processTestResources
+> Task :servicios:entregas:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :servicios:entregas:test
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :servicios:entregas:webTest
+
+BUILD SUCCESSFUL in 14s
+34 actionable tasks: 6 executed, 1 from cache, 27 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+
+## Resultados JUnit (build/test-results)
+<testsuite name="bo.aportaya.entregas.infraestructura.GuardiaDeVerificacionDePruebaTest" tests="6" skipped="0" failures="0" errors="0"
+   <testcase name="CORR-A H2 · correcto: en TEST (perfil local) con modo=prueba el doble existe"
+   <testcase name="CORR-A H2 · límite: en local sin la propiedad el doble no existe (la ruta responde 404)"
+   <testcase name="CORR-A H2 · el doble decide con el enmascarado: la terminacion configurada se rechaza"
+   <testcase name="CORR-A H2 · inválido: una terminacion que no es de cuatro digitos no arranca"
+   <testcase name="CORR-A H2 · límite: en produccion sin la propiedad arranca y el doble NO existe"
+   <testcase name="CORR-A H2 · inválido: rechaza arrancar en produccion con modo=prueba y nombra la propiedad"
+<testsuite name="GET /cuentas-bancarias/mia" tests="3" skipped="0" failures="0" errors="0"
+   <testcase name="CORR-A H2 · sin token 401; un operador sin BILLETERA_OPERAR 403; nada se consulta"
+   <testcase name="CORR-A H2 · la cuenta va SOLO enmascarada: ni numero, ni titular, ni documento"
+   <testcase name="CORR-A H2 · sin cuenta todavia: 200 con cuenta nula, no 404"
+<testsuite name="POST /cuentas-bancarias/{cuentaId}/verificacion-de-prueba" tests="6" skipped="0" failures="0" errors="0"
+   <testcase name="CORR-A H2 · un ambiente sin el doble (produccion) responde 404 como una ruta inexistente"
+   <testcase name="CORR-A H2 · sin token 401; sin BILLETERA_OPERAR 403; nada se valida"
+   <testcase name="CORR-A H2 · una cuenta que no existe: 422 AP-CU18-04"
+   <testcase name="CORR-A H2 · validada: VERIFICADA con el fin del enfriamiento y solo el enmascarado"
+   <testcase name="CORR-A H2 · la cuenta de otra persona: 422 AP-CU18-01"
+   <testcase name="CORR-A H2 · rechazada por el doble: RECHAZADA, sin fecha de disponibilidad"
+<testsuite name="bo.aportaya.entregas.web.SeguridadWebTest" tests="6" skipped="0" failures="0" errors="0"
+   <testcase name="seguridad: 401 y 403 no distinguen entre un recurso que existe y uno que no"
+   <testcase name="seguridad: autenticado sin el permiso, toda ruta con @Permiso responde 403"
+   <testcase name="seguridad: el servicio expone al menos una ruta, y todas se pueden inspeccionar"
+   <testcase name="seguridad: el permiso de UNA operacion no abre las de al lado"
+   <testcase name="seguridad: sin Idempotency-Key, ninguna operacion con efecto se ejecuta"
+   <testcase name="seguridad: sin sesion, toda ruta que no sea @Publico responde 401"
