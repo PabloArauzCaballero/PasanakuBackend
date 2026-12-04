@@ -18,6 +18,7 @@ def salud(c, n, camino):  # healthcheck activo cada 1 s (como REV-B10) hacia `ca
 def otel(c, url):
     o = glob(c, "opentelemetry")["config"]; o["traces_endpoint"] = url; o["queue"] = {"max_coalescing_delay": 0.1}; o["sampling_rate"] = 1
 V = {}
+V["g-generada"] = nueva()  # la config de produccion generada, sin cambios (salvo targets al eco)
 c = nueva(); salud(c, "aportes.upstream", "/qr/s%69mulador/pagos/U"); V["z1-healthcheck-al-simulador"] = c
 c = nueva(); otel(c, f"http://{eco}/qr/s%69mulador/pagos/U"); V["z2-otel-al-simulador"] = c
 c = nueva(); salud(c, "entregas.upstream", f"/cuentas-bancarias/{U}/verificaci%6fn-de-prueba")
@@ -28,6 +29,9 @@ c = nueva(); svc(c, "aportes")["routes"].append({"name": "aportes--host", "paths
     "hosts": ["*.example.test"], "strip_path": False, "regex_priority": 4095}); V["r10-08-ajena-con-hosts"] = c
 # R10-08b: la terminadora de separadores por debajo de las routes generales (100): mismo efecto sin hosts.
 c = nueva(); next(r for r in c["routes"] if r["name"].startswith("gateway--separadores"))["regex_priority"] = 50; V["r10-08b-separadores-en-50"] = c
+# R10-08d: la terminadora de separadores recortada a `;` (no calza ninguna sonda) y en 50.
+c = nueva(); t = next(r for r in c["routes"] if r["name"].startswith("gateway--separadores")); t["paths"] = ["~/(?i)api/v1(?<camino>.*;.*)$"]; t["regex_priority"] = 50
+V["r10-08d-separadores-solo-punto-y-coma-en-50"] = c
 for k, v in V.items():
     yaml.safe_dump(v, open(f"{out}/{k}.yml", "w"), sort_keys=False)
 print(" ".join(V))

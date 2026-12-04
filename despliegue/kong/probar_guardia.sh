@@ -190,10 +190,14 @@ c = cargar(); r_qr(c)["regex_priority"] = "4095"; v["e-regex-priority-como-texto
 c = cargar(); r_qr(c)["strip_path"] = "false"; v["e-strip-path-como-texto"] = c
 c = cargar(); r_qr(c)["paths"] = [r_qr(c)["paths"][0], 7]; v["e-path-que-no-es-texto"] = c
 c = cargar(); c["upstreams"].append({"algorithm": "round-robin"}); v["e-upstream-sin-nombre"] = c
+c = cargar(); r_qr(c)["preserve_host"] = "si"; v["e-preserve-host-como-texto"] = c
 # R10-08: route ajena (forma del generador) pero ABIERTA, con hosts o methods: le gana a la terminadora de separadores.
 c = cargar(); aportes(c)["routes"].append(ruta("aportes--host", ["~/api/v1(?<camino>/aportes(?:/.*)?)$"], hosts=["*.example.test"], regex_priority=4095)); v["r10-08-ajena-abierta-con-hosts"] = c
 c = cargar(); aportes(c)["routes"].append(ruta("aportes--post", ["~/api/v1(?<camino>/aportes/)$", "~/api/v1(?<camino>/aportes/x/.*)$"], methods=["POST"], regex_priority=0)); v["r10-08c-ajena-abierta-con-methods"] = c
 c = cargar(); next(r for r in c["routes"] if r["name"].startswith("gateway--separadores"))["regex_priority"] = 50; v["r10-08b-separadores-por-debajo-de-las-generales"] = c
+# R10-08d: la terminadora de separadores recortada a `;` (no calza ninguna sonda) y en 50: solo la cuenta el piso nuevo.
+c = cargar(); t = next(r for r in c["routes"] if r["name"].startswith("gateway--separadores")); t["paths"] = ["~/(?i)api/v1(?<camino>.*;.*)$"]; t["regex_priority"] = 50
+v["r10-08d-separadores-solo-punto-y-coma-en-50"] = c
 # Limite que SI arranca: lo que la regla nueva no tiene que frenar.
 l = {}
 c = cargar(); del up(c, "aportes.upstream")["healthchecks"]; l["upstream-sin-healthchecks"] = c
