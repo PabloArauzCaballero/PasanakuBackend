@@ -38,7 +38,9 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
     @Permiso(SERVICIO)
     public ResponseEntity<Void> marcarEjecucionPendiente(UUID retencionId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-13", retencionId.toString());
-        pagoAlAliado.getObject().marcarEjecucionPendiente(retencionId, IdentidadDeServicio.como(sesionDeCompras, SERVICIO));
+        pagoAlAliado
+                .getObject()
+                .marcarEjecucionPendiente(retencionId, IdentidadDeServicio.como(sesionDeCompras, SERVICIO));
         return ResponseEntity.noContent().build();
     }
 
@@ -46,8 +48,9 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
     @Permiso(SERVICIO)
     public ResponseEntity<SalidaPagoAlAliado> pagarAlAliado(UUID retencionId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-13", retencionId.toString());
-        var salida = pagoAlAliado.getObject().pagar(
-                retencionId, idempotencyKey.toString(), IdentidadDeServicio.como(sesionDeCompras, SERVICIO));
+        var salida = pagoAlAliado
+                .getObject()
+                .pagar(retencionId, idempotencyKey.toString(), IdentidadDeServicio.como(sesionDeCompras, SERVICIO));
         return ResponseEntity.ok(new SalidaPagoAlAliado()
                 .transaccionId(salida.transaccionId())
                 .retencionId(salida.retencionId())

@@ -12,6 +12,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
+import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.Retencion;
 import bo.aportaya.plataforma.datos.Datos;
@@ -67,6 +68,7 @@ public class CU13PagarAlAliado {
     private final CuentasDeSistemaRepositorio sistema;
     private final CU13RetenerSaldo cu13;
     private final LibroDeBilletera libro;
+    private final MovimientoBilleteraRepositorio movimientos;
     private final CotizadorDeComision tarifas;
     private final Outbox outbox;
     private final Reloj reloj;
@@ -78,6 +80,7 @@ public class CU13PagarAlAliado {
             CuentasDeSistemaRepositorio sistema,
             CU13RetenerSaldo cu13,
             LibroDeBilletera libro,
+            MovimientoBilleteraRepositorio movimientos,
             CotizadorDeComision tarifas,
             Outbox outbox,
             Reloj reloj) {
@@ -87,6 +90,7 @@ public class CU13PagarAlAliado {
         this.sistema = sistema;
         this.cu13 = cu13;
         this.libro = libro;
+        this.movimientos = movimientos;
         this.tarifas = tarifas;
         this.outbox = outbox;
         this.reloj = reloj;
@@ -105,7 +109,9 @@ public class CU13PagarAlAliado {
                 throw new ErrorDeNegocio(
                         CodigoError.de(13, 3),
                         "Esa retencion ya no esta vigente: no admite mas operaciones.",
-                        Map.of("estado", retenciones.ver(dsl, retencionId).orElseThrow().estado()));
+                        Map.of(
+                                "estado",
+                                retenciones.ver(dsl, retencionId).orElseThrow().estado()));
             }
             return null;
         });
@@ -173,7 +179,11 @@ public class CU13PagarAlAliado {
                             transaccionId,
                             Map.of(
                                     "retencionId", retencion.id().toString(),
-                                    "compraId", retencion.referenciaId().map(UUID::toString).orElse(""),
+                                    "compraId",
+                                            retencion
+                                                    .referenciaId()
+                                                    .map(UUID::toString)
+                                                    .orElse(""),
                                     "monto", precio.monto().toPlainString(),
                                     "montoAlAliado", alAliado.monto().toPlainString(),
                                     "comision", comisionRedondeada.monto().toPlainString(),
@@ -217,10 +227,11 @@ public class CU13PagarAlAliado {
         if (!ORIGEN.equals(previa.tipo()) || !previa.origenId().equals(retencion.id())) {
             throw new ErrorDeNegocio(CodigoError.de(13, 4), "La clave de idempotencia ya identifica otra operacion.");
         }
-        Dinero alAliado = libro.montoAcreditadoA(
+        Dinero alAliado = movimientos.montoAcreditadoA(
                 dsl,
                 transaccionId,
-                sistema.obligacionConAliados(dsl, retencion.monto().moneda()).orElseThrow());
+                sistema.obligacionConAliados(dsl, retencion.monto().moneda()).orElseThrow(),
+                retencion.monto().moneda());
         return new SalidaPago(
                 transaccionId, retencion.id(), alAliado, retencion.monto().menos(alAliado), true);
     }

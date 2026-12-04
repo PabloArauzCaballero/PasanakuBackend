@@ -147,7 +147,9 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
     static Resultado clasificar(RestClientResponseException respondio) {
         String codigo = "";
         try {
-            codigo = JSON.readTree(respondio.getResponseBodyAsString()).path("codigo").asText("");
+            codigo = JSON.readTree(respondio.getResponseBodyAsString())
+                    .path("codigo")
+                    .asText("");
         } catch (Exception ilegible) {
             return Resultado.RECHAZADA;
         }
