@@ -27,6 +27,8 @@ Las severidades las asignó la orquestadora con los reportes de Pablo y la evide
 | BR-19 | Herramientas | `plan_status.py` cuenta como TODO una fila HECHO que dice «TODO OK» en su DoD | conciliación del 2026-12-04 | Bj | arreglo de `.claude/hooks/plan_status.py` | PENDIENTE |
 | BR-20 | Verificación | Las pantallas del ciclo se aprobaron contra simulado y dobles: falta recorrerlas en un teléfono contra TEST | REV-3; PR #586 | A | prueba de Pablo en TestFlight 4 | PENDIENTE |
 | BR-21 | Orquestación | La cuenta actual de Claude no tiene el entorno de nube «Pasanaku»: las ejecutoras corren en la Mac | `environment_not_found` al crear la tarea | M | crear el entorno en esta cuenta o volver a la anterior | ABIERTA |
+| BR-22 | Pruebas · iOS | «Release iOS (macOS)» falla intermitente en `deep_link_test 02` («Invitación al grupo»): rojo en #580, #586, #589 y #591, verde en #587 | `gh pr checks` de esos PR (2026-12-04) | M | dueño del e2e de iOS; no bloquea los merges, como en #578 y #580 | PENDIENTE |
+| BR-23 | Seguridad · dependencias | GHSA-549f-4rpc-3rw9 (spring-web 6.2.19) ponía en rojo OSV-Scanner en `dev` | aviso nuevo del 2026-12-04 | M | #592: no aplica (API JSON sin vistas); barrido + excepción hasta 2026-12-21 | HECHO (en `dev` `f9d5a5977`) |
 
 ## Cómo se ejecuta
 
