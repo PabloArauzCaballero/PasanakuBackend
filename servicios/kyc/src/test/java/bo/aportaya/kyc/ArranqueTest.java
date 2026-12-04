@@ -42,7 +42,27 @@ class ArranqueTest {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        // H4.S3.M4: el expediente guarda fotos. El almacen no se toca al arrancar, como en identidad.
+        registro.add("ARCHIVOS_URL", () -> "http://archivos-de-prueba:9000");
+        registro.add("ARCHIVOS_USUARIO", () -> "prueba");
+        registro.add("ARCHIVOS_CLAVE", () -> "prueba");
     }
+
+    /** Las rutas de {@code openapi/kyc.yaml}: las diez que se mudaron de identidad y las cuatro internas. */
+    private static final java.util.List<String> RUTAS_DEL_CONTRATO = java.util.List.of(
+            "/usuarios/verificaciones/correo/{verificacionId}/borrador",
+            "/identidad/verificaciones",
+            "/identidad/verificaciones/{verificacionId}/fotos/{cara}",
+            "/identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido",
+            "/identidad/verificaciones/{verificacionId}/decision",
+            "/usuarios/{usuarioId}/documentos",
+            "/usuarios/{usuarioId}/documento/fecha-expiracion",
+            "/usuarios/{usuarioId}/verificacion",
+            "/usuarios/{usuarioId}/titularidad/verificacion",
+            "/kyc/documentos/disponibilidad",
+            "/kyc/altas/{usuarioId}/documento",
+            "/kyc/borradores/consulta",
+            "/kyc/borradores/eliminacion");
 
     @Autowired
     @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
@@ -52,16 +72,19 @@ class ArranqueTest {
     private int puerto;
 
     @Test
-    @DisplayName("arranque: el contexto levanta y el esqueleto no mapea ninguna ruta de negocio")
-    void elContextoLevantaSinRutasDeNegocio() {
+    @DisplayName("arranque: el contexto levanta y mapea exactamente las rutas de negocio de su contrato")
+    void elContextoLevantaConLasRutasDelContrato() {
+        // H4.S3.M4: hasta M3 el esqueleto no mapeaba ninguna ruta y la prueba exigia la lista vacia. Con el corte la
+        // misma pregunta —ninguna ruta de negocio fuera del contrato— se responde contra la lista de kyc.yaml.
         var deNegocio = rutas.getHandlerMethods().keySet().stream()
                 .filter(info -> info.getPathPatternsCondition() != null)
                 .flatMap(info -> info.getPathPatternsCondition().getPatternValues().stream())
                 .filter(ruta ->
                         !ruta.startsWith("/actuator") && !ruta.startsWith("/.well-known") && !ruta.equals("/error"))
+                .distinct()
                 .toList();
 
-        assertThat(deNegocio).isEmpty();
+        assertThat(deNegocio).containsExactlyInAnyOrderElementsOf(RUTAS_DEL_CONTRATO);
     }
 
     @Test
@@ -87,7 +110,10 @@ class ArranqueTest {
             "--spring.datasource.password=no-es-la-clave",
             "--spring.kafka.bootstrap-servers=localhost:9092",
             "--aportaya.jwt.jwks-uri=http://identidad:8080/.well-known/jwks.json",
-            "--SEGURIDAD_PIMIENTA=pimienta-de-prueba"
+            "--SEGURIDAD_PIMIENTA=pimienta-de-prueba",
+            "--ARCHIVOS_URL=http://archivos-de-prueba:9000",
+            "--ARCHIVOS_USUARIO=prueba",
+            "--ARCHIVOS_CLAVE=prueba"
         };
         try (ConfigurableApplicationContext c = new SpringApplicationBuilder(Aplicacion.class).run(argumentos)) {
             int suPuerto = Integer.parseInt(c.getEnvironment().getProperty("local.server.port"));

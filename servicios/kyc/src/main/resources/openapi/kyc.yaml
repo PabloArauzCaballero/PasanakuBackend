@@ -187,7 +187,7 @@ paths:
           in: header
           required: false
           description: El `tokenDeAlta` de la respuesta del alta. Opcional solo si hay sesion propia.
-          schema: { type: string, maxLength: 200 }
+          schema: { type: string, maxLength: 2048 }   # JWT firmado por identidad desde H4.S3.M4 (AMB-F4); antes HMAC de ~80
       requestBody:
         required: true
         content:
@@ -272,7 +272,7 @@ paths:
           in: header
           required: false
           description: El `tokenDeAlta` de la respuesta del alta. Opcional solo si hay sesion propia.
-          schema: { type: string, maxLength: 200 }
+          schema: { type: string, maxLength: 2048 }   # JWT firmado por identidad desde H4.S3.M4 (AMB-F4); antes HMAC de ~80
       responses:
         '200':
           description: El estado del expediente, sin datos personales
