@@ -102,5 +102,37 @@ $ git status --short     (tras regenerar todo)
  M scripts/verificar_carriles.py
 ?? servicios/kyc/
 
-## 6. CI del PR
-(se completa al terminar `gh pr checks --watch`)
+## 6. CI del PR #596 — run 47344623838 (commit del esqueleto)
+$ gh pr checks 596
+Base efimera, semillas y permisos                         pass
+Bóveda, seguridad, carriles y despliegue coherentes       pass
+Dependencias vulnerables (OSV-Scanner) / osv-scan         pass
+Dependencias, secretos e imagen                           pass
+Detectar impacto del cambio                               pass
+Esquema, semillas y prueba de humo sobre PostgreSQL real  pass
+Formato, reglas propias y compilacion                     pass
+La boveda y el esquema no divergen                        pass
+Trivy                                                     pass
+bootJar y docker build, multietapa y sin root             pass
+osv-scanner                                               pass
+Los cinco corredores                                      fail   26m15s   ← paso 15 (contractTest), ver abajo
+(skipping: goldens, iOS x2, contratos y clientes, frontend, punta a punta financiero)
+
+Paso 14 · integrationTest (aca corre servicios/kyc ArranqueTest):
+  2026-12-04T14:00:13Z > Task :servicios:kyc:integrationTest
+  2026-12-04T14:06:40Z BUILD SUCCESSFUL in 13m 48s          ← ArranqueTest de kyc en verde en CI
+
+Paso 15 · contractTest — FALLA real, no flaky (no es ninguno de los tres conocidos):
+  AlarmasContratoTest > la alarma de cola detenida cubre el outbox de los quince servicios, ni uno menos FAILED
+      expected: [aportes, …, inversiones, "kyc", notificaciones, …]   (directorios de servicios/)
+      but was:  [aportes, …, inversiones, notificaciones, …]          (outbox.esquemas de despliegue/alertas/reglas.yml)
+      at bo.aportaya.plataforma.pruebas.seguridad.AlarmasContratoTest.colaDeLosQuinceServicios(AlarmasContratoTest.java:182)
+  > Task :plataforma:comun-pruebas:contractTest FAILED
+  20 tests completed, 1 failed
+
+Causa (AlarmasContratoTest.java:172-185): todo directorio de servicios/ tiene que estar en outbox.esquemas de
+despliegue/alertas/reglas.yml, Y cada uno de ellos tiene que tener la tabla `<esquema>.evento_dominio` en sql/.
+Agregar `kyc` a reglas.yml solo mueve la falla a la segunda asercion ("esquemas sin outbox"): kyc.evento_dominio no
+existe porque el esquema kyc no existe. Hace falta el esquema (modelo.py + generar_ddl.py → sql/) con su outbox, y eso
+es crear tablas, prohibido en este lote. Debilitar el test esta prohibido (regla 00 §4). → BLOQUEADO por decision
+de alcance del orquestador (ver F.md).
