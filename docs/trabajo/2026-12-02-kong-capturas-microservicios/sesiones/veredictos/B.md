@@ -477,3 +477,90 @@ aportes e identidad **reales** detrás de Kong (los dos fueron dobles), el VPS d
 
 ### No cubierto en R10
 Servicios reales detrás de Kong (los upstreams fueron un eco), así que la conducta de Tomcat y Spring Security con `..;/` y `%69` no se verificó en runtime. Solo corrí 8 de los 37 mutantes del ejecutor. No probé https, SNI, gRPC/h2c contra el proxy, `logs_endpoint` de otel ni `rate-limiting` con redis. La CI de `683036fe2` todavía no terminó.
+
+## Ronda M8/M9 — REV-B13 (nube, 2026-12-04) · PR #606 · head `5369e6bd8`
+
+Revisé solo el delta de #606: `git diff origin/claude/kong-b-segunda-defensa...HEAD` (18 archivos). La base #602 sigue en
+corrección y queda fuera de esta ronda. Kong es `mirror.gcr.io/library/kong:3.9.1`, con digest
+`sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c`, el mismo de la evidencia del ejecutor.
+Todos los datos son sintéticos: un eco propio y UUIDs de prueba. No hay PII.
+
+| ID | Veredicto | Mi comando | Mi salida (recortada) | Motivo |
+|---|---|---|---|---|
+| **H3.S2.M8** | **PASS** | ver las filas M8-1 a M8-8 | ver abajo | Los 502, 503 y 504 que genera el borde salen con `{codigo, mensaje, trazaId}`, con los códigos `AP-BOR-01/02/03`. `trazaId` es igual a `X-Request-Id`, no aparece texto de Kong y el `Content-Type` es `application/json; charset=utf-8`. Un 5xx que manda el servicio pasa intacto. Los dos mutantes quedan en rojo. |
+| M8-1 generador | PASS | `python3 scripts/generar_gateway.py --verificar` · `python3 -I scripts/test_generar_gateway.py` | `verificar exit=0` · `Ran 30 tests … OK` | — |
+| M8-2 guardia | PASS | `bash despliegue/kong/construir_produccion.sh rev13` (corre `probar_guardia.sh`) | `exit=0` · 85 líneas `PASS`, 0 `FALLA` · las 5 variantes `m8-*` salen con exit 4 · `GUARDIA OK` | — |
+| M8-3 banco del ejecutor | PASS (reproducido) | `bash evidencia/H3.S2.M8-guiones/banco.sh aportaya/kong:rev13` | 14 PASS · `BANCO OK` · `exit=0` | Coincide con `evidencia/H3.S2.M8.txt` §4 |
+| M8-4 banco PROPIO (independiente) | PASS | eco propio con 9 caminos + chequeador; imagen de producción, `APORTAYA_ENTORNO=produccion` | 14 PASS · `BANCO REV-B13 OK` · `exit=0` | Ver el detalle abajo |
+| M8-5 mutante sin template | PASS (rojo) | generador sin el `post-function`: test, y también imagen real con mi banco | test: `FAILED (failures=2, errors=1)` · banco: 6 FALLA (`claves ['message','request_id']`, `<!doctype html>` con `Accept: text/html`) | Sin el template, el cuerpo de Kong vuelve |
+| M8-6 mutante sin `get_source` | PASS (rojo) | `if e == nil then return end`: test, y también imagen real (`APORTAYA_ENTORNO=test`, porque en producción la huella md5 lo frena) | test: `FAILED (failures=3)` · banco: 4 FALLA (`503/502/504/503 vacío del servicio pisado`) | El chequeo de origen es lo que protege al 5xx del servicio |
+| M8-7 mecanismo en 3.9.1 | PASS | fuente del tag: `curl https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/pdk/response.lua` contra `cmp` del archivo de la imagen; `grep` en la imagen | `response.lua del tag == imagen` · `_RESPONSE.get_source` l. 347 (`KONG_UNEXPECTED`→error, `KONG_EXITED`→exit, `KONG_PROXIED`→service) · `get_raw_body`/`set_raw_body` · `pre-function/_handler.lua` l. 78/119/123 con `header_filter`/`body_filter` · `kong_defaults.lua`: `error_template_json = NONE` | `developer.konghq.com` responde **403 del proxy de egreso** (no lo tomo como FAIL): la fuente del tag reemplaza a la doc, según la regla 00 §7 |
+| M8-8 contrato | PASS con observación | `ErrorApi.java` · ADR-060 §13 · `.claude/skills/errores-api/SKILL.md` | `@JsonInclude(NON_NULL) record ErrorApi(codigo, mensaje, detalle, trazaId)`: un `detalle` null no sale · `AP-BOR-01/02/03` con su tabla en el ADR y una fila en la skill | Ver la observación O1 |
+| **H3.S2.M9** | **PASS** | ver las filas M9-1 a M9-5 | ver abajo | El DoD del PLAN (test del generador, `docker compose config` y gate de compose) queda en verde. El valor llega como texto a un contenedor real. El mutante queda en rojo. |
+| M9-1 test | PASS | `python3 -I scripts/test_generar_compose.py` | `Ran 7 tests in 0.127s` · `OK` | — |
+| M9-2 gate 6h | PASS | `generar_compose.py --coolify && verificar_limites_compose.py && git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/` | `limites exit=0` · `diff exit=0` | — |
+| M9-3 `docker compose config` | PASS | local: `base.yml + servicios.yml --profile '*'` · coolify: con `IDENTIDAD_STEP_UP_V1_HASTA` y `PERFIL_SPRING` | local: 25 servicios, 309 vars, 0 que no sean texto · `IDENTIDAD_STEP_UP_V1_HASTA '2026-12-15T00:00:00Z'` · `APORTAYA_ENTORNO_DESCARTABLE 'true'` · coolify: 306 vars, 0 que no sean texto | — |
+| M9-4 contenedor real (valor de entorno) | PASS | `docker compose … run --rm --no-deps identidad` con un override (`image: python`, `entrypoint: env`) | rama: `IDENTIDAD_STEP_UP_V1_HASTA=2026-12-15T00:00:00Z` · **base**: `IDENTIDAD_STEP_UP_V1_HASTA=2026-12-15 00:00:00 +0000 UTC` | Es el defecto P-F6-1, reproducido y corregido |
+| M9-5 mutante sin comillas | PASS (rojo) | `valor_de_entorno` → `return valor` | `FAILED (failures=69, errors=7)`: fechas, bools, `0123`, `null`, `~`, `IDENTIDAD_STEP_UP_V1_HASTA` | — |
+| M9-6 equivalencia del compose regenerado | PASS | comparo con YAML la base y la rama de `docker-compose.coolify.yml` (bools normalizados a texto) | `servicios 17 diferencias semanticas: []` | Solo cambian las comillas |
+| Rechazo automático (delta) | PASS | `git diff base...HEAD`: tests, binarios, skip/only, secretos | 1 línea quitada en el test (`assertLessEqual(... {"request-transformer","pre-function"})`): se **amplía** con `post-function`, y la huella md5 se exige en otro test · 0 binarios · 0 skip · 0 secretos | Archivos fuera de `lote-B.md` declarados en la entrega (pedidos por el orquestador) |
+| CI de `5369e6bd8` | Parcial | `gh api …/commits/5369e6bd8/check-runs` | 2/2 success. `ci.yml` no corre porque la base no es main/dev/test | 6h y 6k los corrí a mano (M8-2, M9-2) |
+
+### Detalle del banco propio (M8-4), `aportaya/kong:rev13`, ruta pública `GET /api/v1/publico/grupos/<id>/bloques`
+
+```text
+[sin replicas desde el inicio -> 503] HTTP 503 | application/json; charset=utf-8 | X-Request-Id: a9e22a25-…  → {"codigo":"AP-BOR-02",…,"trazaId":"a9e22a25-…"}
+[sano]       HTTP 200 | application/json | X-Request-Id: 11111111-2222-4333-8444-555555555555 → {"eco":"ok"}
+[s503]       HTTP 503 | application/json | Content-Length: 51 → {"codigo":"AP-BD-06","mensaje":"x","trazaId":"svc"}   (intacto)
+[s502]       HTTP 502 | text/html; charset=UTF-8 → <h1>502 propio del servicio</h1>                           (intacto)
+[s504]       HTTP 504 | application/json → {"codigo":"AP-SVC-504","mensaje":"y"}                               (intacto)
+[s503vacio]  HTTP 503 | text/plain | Content-Length: 0 → (vacío)                                                 (no se inyecta cuerpo)
+[colgado]    HTTP 504 | application/json; charset=utf-8 | X-Request-Id: 11111111-… → {"codigo":"AP-BOR-03",…,"trazaId":"11111111-…"}
+[basura, Accept: text/html] HTTP 502 | application/json; charset=utf-8 → {"codigo":"AP-BOR-01",…,"trazaId":"<= X-Request-Id>"}
+[apagado (docker stop)]     HTTP 503 → {"codigo":"AP-BOR-02",…}
+[apagado, X-Request-Id de 32 hex] → trazaId "ABCDEF00ABCDEF00ABCDEF00ABCDEF00" (= X-Request-Id)
+[apagado, X-Request-Id '","codigo":"x'] → descartado; trazaId = UUID de correlation-id (= X-Request-Id): sin inyección en el JSON
+keep-alive: dos 503 en la misma conexión (curl «Re-using» 1) → los dos cuerpos son JSON válidos, sin romper el framing
+log de Kong: 0 errores de lua del post-function
+BANCO REV-B13 OK
+```
+
+El chequeador valida cada cuerpo del borde así: claves exactamente `{codigo,mensaje,trazaId}`, el código esperado,
+`trazaId == X-Request-Id`, `Content-Type: application/json; charset=utf-8`, y que el cuerpo no tenga
+`kong|upstream|peer|balancer|nginx|openresty|lua|stack|traceback|request_id|message`. Si hay `Content-Length`, tiene
+que coincidir con el cuerpo.
+
+**Dos fallas del banco en mis primeras corridas.** Las clasifiqué `TEST_BUG`, son mías y no del producto:
+1. Esperé solo 60 s a que el target volviera después de arrancar sin réplicas. Tarda unos 61 s.
+2. Usé POST y HEAD sobre una ruta pública que solo admite GET, y el `jwt` respondió 401.
+
+Una tercera corrida dio 503 en vez de 504 en el caso colgado. La causa: mis cuatro 5xx del servicio sacaron el target por
+el healthcheck **pasivo** (`http_failures: 3`, estados 500/502/503/504), y Kong ya no tenía peer. Ese 503 salió igual con
+`AP-BOR-02`. Con una espera de recuperación (4 s), el caso colgado da 504.
+
+### Observaciones (no bloquean)
+- **O1 · texto del CA en el `PLAN.md`.** La fila H3.S2.M8 dice `{codigo, mensaje, detalle, trazaId}`, pero el ADR-060 §13
+  y la entrega dicen «sin `detalle`». No es un FAIL: `ErrorApi` tiene `@JsonInclude(NON_NULL)`, y `ErrorApi.de(codigo,
+  mensaje, trazaId)` sale con esas mismas tres claves, así que la forma coincide con la de la casa. El orquestador debería
+  alinear el texto del CA con el ADR.
+- **O2 · interacción con el healthcheck pasivo (anterior a M8).** Tres 5xx propios de un servicio sacan su target. Las
+  peticiones siguientes reciben `503 AP-BOR-02` del borde y no el 5xx del servicio, hasta que el healthcheck activo lo
+  devuelve (unos 4 s en mi corrida). Es coherente con el ADR, pero el cliente ve cambiar el código de `AP-BD-06` a
+  `AP-BOR-02`.
+- **O3 · arranque sin réplicas.** Si el servicio levanta después que Kong, el borde tarda unos 61 s en verlo
+  (`KONG_DNS_NOT_FOUND_TTL` más el healthcheck). Es configuración de #602 o anterior, no de este delta.
+
+### No cubierto en esta ronda
+- **Que identidad arranque con el compose regenerado.** Intenté `./gradlew :servicios:identidad:bootJar` y quedó
+  `BLOCKED`: `generateJooq` exige PostgreSQL en `127.0.0.1:5433` con el esquema aplicado (`PSQLException: Connection to
+  127.0.0.1:5433 refused`). Lo que sí probé es que el valor que llega al contenedor ahora es ISO-8601 (M9-4), y que antes
+  era `2026-12-15 00:00:00 +0000 UTC`, el formato que rompía `EvidenciaDeStepUpJwt`. El DoD del PLAN no exige el arranque.
+  Queda para TEST/VPS o para la máquina de desarrollo.
+- Kong en TEST/VPS con servicios reales, la prueba de F (`H4.S3.M7-caida.py`), HTTP/2/TLS en el borde, y los demás
+  errores de Kong (404, 401, 429, 500 de `rate-limiting`), que la entrega declara fuera del CA.
+- La documentación oficial en `developer.konghq.com`: el proxy de la sesión la bloquea con 403. La reemplacé por la fuente
+  del tag 3.9.1, que es igual byte a byte a la imagen.
+- `ci.yml` (6h y 6k) en la CI del PR: no corre por la base. Lo corrí a mano.
+
+**Resultado de la ronda: H3.S2.M8 PASS · H3.S2.M9 PASS.** Los dos quedan sobre la base #602. Esa base tiene sus propios
+FAIL abiertos en las rondas anteriores de este archivo, y este veredicto no los levanta.
