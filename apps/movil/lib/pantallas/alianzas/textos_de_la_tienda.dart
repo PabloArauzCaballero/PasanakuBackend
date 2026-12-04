@@ -26,8 +26,8 @@ abstract final class TextosDeLaTienda {
   static const imagenDe = 'Imagen de la oferta';
   static const precio = 'Precio';
   static const comprar = 'Comprar con mi saldo';
-  // Texto literal de Pablo (2026-12-04): la compra va en el build siguiente.
-  static const compraProxima = 'Muy pronto podrás comprar con tu saldo';
+  // La compra va en el build siguiente (Pablo, 2026-12-04); en voseo, REV-C R-C-12.
+  static const compraProxima = 'Muy pronto vas a poder comprar con tu saldo';
   static const yaNoEsta = 'Esta oferta ya no está disponible';
   static const yaNoEstaDetalle =
       'El comercio la retiró o venció. Volvé a la tienda para ver las que siguen.';

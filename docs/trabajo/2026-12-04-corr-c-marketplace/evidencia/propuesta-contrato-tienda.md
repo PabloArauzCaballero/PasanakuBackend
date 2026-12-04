@@ -164,5 +164,13 @@ liberación por vencimiento ejercitada (reloj) · reversa con contra-asiento · 
 - ~~Plazo de la retención~~: **resuelto, 7 días** (Pablo, 2026-12-04).
 - ~~Quién responde por una devolución después de pagar~~: **resuelto, el aliado**, descontada de su próxima liquidación (Pablo, 2026-12-04).
 - Plazo de liquidación al aliado (T+N). (Pablo)
+- **REV-C R-C-13 — plazos de entrega que no entran en la retención de 7 días.** Hoy
+  `publicacion_comercial.entrega_estimada_dias` solo tiene `CHECK > 0`, y la semilla de demo trae
+  una oferta de 7 días. Con la retención fija de 7 días, una entrega de 7 días o más termina casi
+  siempre en `COMPRA_VENCIDA` aunque el aliado cumpla. Antes de H5 hay que elegir (Pablo):
+  (a) acotar la oferta (`CHECK (entrega_estimada_dias < 7)`, la publicación con más plazo no se
+  vende con saldo), o (b) atar el vencimiento a la oferta (`expiraEn = retenidaEn +
+  entrega_estimada_dias + margen`, con tope de política). Ninguna se implementa en el PR del
+  catálogo porque todavía no hay compra.
 - Qué hace el aliado ante `COMPRA_VENCIDA` si de verdad entregó (¿expediente? ¿compra nueva?). (Pablo)
 - Si pagarle a comercios exige reporte a la UIF o alta del aliado como sujeto obligado (cumplimiento).

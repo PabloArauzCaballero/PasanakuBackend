@@ -22,13 +22,13 @@ import org.springframework.transaction.annotation.Transactional;
  * (las dos mitades juntas o ninguna).
  */
 @Service
-public class ConsultarCatalogoDeAliados {
+public class CU138ConsultarCatalogoDeAliados {
 
     private final Datos datos;
     private final CatalogoDeAliadosRepositorio catalogo;
     private final Reloj reloj;
 
-    public ConsultarCatalogoDeAliados(Datos datos, CatalogoDeAliadosRepositorio catalogo, Reloj reloj) {
+    public CU138ConsultarCatalogoDeAliados(Datos datos, CatalogoDeAliadosRepositorio catalogo, Reloj reloj) {
         this.datos = datos;
         this.catalogo = catalogo;
         this.reloj = reloj;
@@ -38,7 +38,7 @@ public class ConsultarCatalogoDeAliados {
     public Pagina pagina(Optional<OffsetDateTime> fecha, Optional<UUID> id, int limite, ContextoSesion ctx) {
         var ahora = ahora();
         var items = datos.conContexto(ctx, dsl -> catalogo.pagina(dsl, ahora, fecha, id, limite)).stream()
-                .map(ConsultarCatalogoDeAliados::fila)
+                .map(CU138ConsultarCatalogoDeAliados::fila)
                 .toList();
         // Pagina llena => puede haber mas: el cursor es la ultima fila. Pagina corta => se termino.
         Optional<FilaDelCatalogo> ultima =
@@ -51,7 +51,7 @@ public class ConsultarCatalogoDeAliados {
     public Optional<FilaDelCatalogo> una(UUID publicacionId, ContextoSesion ctx) {
         var ahora = ahora();
         return datos.conContexto(ctx, dsl -> catalogo.una(dsl, publicacionId, ahora))
-                .map(ConsultarCatalogoDeAliados::fila);
+                .map(CU138ConsultarCatalogoDeAliados::fila);
     }
 
     private static FilaDelCatalogo fila(Publicacion p) {

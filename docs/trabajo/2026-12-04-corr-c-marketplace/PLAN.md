@@ -21,7 +21,7 @@
 
 ## Ambigüedades registradas
 - A-C1 (RESUELTA por las decisiones de arriba).
-- A-C2 (confirmar con Pablo y CORR-D): la Tienda como 5.º destino de la barra móvil; con la corrección R-C-02 el QR queda centrado (mitades iguales).
+- A-C2 (DECISIÓN TOMADA, a confirmar con Pablo): la Tienda **reemplaza a «Movimientos»** en la barra móvil (REV-C R-C-09). Con 5 destinos no hay geometría que deje el QR al centro y todo ≥ 48 px a 320 (3×48 + QR + 3×48 = 344 > 296 px). El extracto sigue a un toque desde Inicio («Movimientos · Ver extracto»). Alternativa para Pablo: 5 destinos sin el QR central (el escáner queda en Grupos → «Unirse a un grupo»).
 - A-C3 (confirmar con Pablo): SUSPENDIDO sigue mostrando «Traspasar mi cupo» porque el servidor no mira el estado del grupo para traspasar (REV-C lo dejó «a confirmar»).
 
 ## H1 — Mercado de turnos visible desde el grupo
@@ -58,6 +58,20 @@
 | H6.S1.M4 | R-C-04: diseño corregido (carrera, evento, idempotencia) + 7 días y devolución | escrito | `evidencia/propuesta-contrato-tienda.md` | HECHO |
 | H6.S1.M5 | R-C-05..07: tutorial con Tienda; texto honesto; aserción del error accionable | corregidos | `evidencia/rev-r-c-01-traspaso.txt`, `evidencia/h4-app-tienda-tests.txt` | HECHO |
 | H6.S1.M6 | Coordinación CORR-D: Tienda en `navegacion/escritorio/destinos_de_escritorio.dart` | anotado (el archivo vive en #589, no en `dev`) | sección «Coordinación» del REPORTE | HECHO |
+
+## H7 — Correcciones de la revisión REV-C, pasada 2 (FAIL a `113c263bd`)
+**CA:** CI del PR sin rojos propios; barra con el QR centrado y ningún destino por debajo de 48 px; la moneda de la base igual a la del contrato; las Bajas corregidas o anotadas.
+**DoD:** los guiones de la bóveda de CI en local; tests dirigidos; `gh pr checks 588`.
+**Estado:** A MEDIAS hasta ver `gh pr checks 588`
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | R-C-08: CU-138 en la bóveda (13 secciones, gherkin ↔ `CU138CatalogoDeAliadosTest`, cita R-PUB-07), `operationId` con `# CU-138`, cifras (367 tablas, 207 restricciones, 117 casos, 342 entidades), catálogo de datos regenerado | verificadores en verde | `evidencia/rev-r-c-08-boveda.txt` + `gh pr checks 588` | EN CURSO |
+| H7.S1.M2 | R-C-09: barra de 4 destinos (Inicio · Grupos · [QR] · Tienda · Perfil); `BarraPestanas` vuelve a lo de `dev`; guía de área táctil a 320 | QR centrado y todo ≥ 48 px | `evidencia/rev-r-c-09-barra.txt` (41/41), `evidencia/h4-app-tienda-tests.txt` (77/77), `evidencia/rev-r-c-09-regresion-movimientos.txt` (54/54) | HECHO |
+| H7.S1.M3 | R-C-10: `CHECK (moneda = 'BOB')` + esquema `PrecioDelCatalogo` (`enum [BOB]`); test rechaza USD, EUR y minúsculas | la base rechaza | `evidencia/h4-backend-tests.txt` (CU138 5/5) | HECHO |
+| H7.S1.M4 | R-C-11: el nombre del aliado se documenta como razón social del socio verificado (contrato, repositorio, ficha) | dice lo que es | revisión | HECHO |
+| H7.S1.M5 | R-C-12: «Muy pronto vas a poder comprar con tu saldo» | voseo | `evidencia/h4-app-tienda-tests.txt` | HECHO |
+| H7.S1.M6 | R-C-13: plazos de entrega vs retención de 7 días anotado en la propuesta | anotado | `evidencia/propuesta-contrato-tienda.md` §4 | HECHO |
 
 ## H4 — Catálogo real de aliados (entra en TestFlight 4)
 **CA:** Dado un participante con sesión, cuando abre «Tienda», entonces ve las publicaciones vigentes de aliados ACTIVOS con precio en Bs y su detalle, con cargando, vacío, error y sin permiso; la compra está apagada con su motivo.

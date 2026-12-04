@@ -46942,7 +46942,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Lo que ofrecen los aliados, con precio, del mas nuevo al mas viejo",
-    "explicacionNegocio": "Para la pestana Tienda de la app. Solo publicaciones PUBLICADAS y vigentes de socios comerciales ACTIVOS cuya pieza creativa esta APROBADA (moderacion previa, R-PUB-04). Cursor (publicadaDesde, publicacionId) descendente, R-PUB-07. Trae el nombre comercial del aliado, nunca su documento ni su contacto. Exige sesion de PARTICIPANTE. Todavia no hay compra: el precio se muestra, ningun flujo mueve saldo con el.",
+    "explicacionNegocio": "Para la pestana Tienda de la app. Solo publicaciones PUBLICADAS y vigentes de socios comerciales ACTIVOS cuya pieza creativa esta APROBADA (moderacion previa, R-PUB-04). Cursor (publicadaDesde, publicacionId) descendente, R-PUB-07. Trae la razon social del socio verificado, nunca su documento ni su contacto. Precios siempre en BOB (R-PUB-07). Exige sesion de PARTICIPANTE. Todavia no hay compra: el precio se muestra, ningun flujo mueve saldo con el.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -47123,10 +47123,10 @@
         },
         {
           "nombre": "precio",
-          "tipo": "Dinero",
+          "tipo": "PrecioDelCatalogo",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo precio de la operación"
+          "descripcion": "El precio de una oferta del catalogo. Solo bolivianos, igual que la base (R-PUB-07)."
         },
         {
           "nombre": "entregaEstimadaDias",

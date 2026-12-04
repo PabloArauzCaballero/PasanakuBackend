@@ -125,7 +125,9 @@ reutiliza.
 2026-12-04): la persona ve qué ofrece cada aliado y cuánto cuesta. El título, el
 texto y la imagen son los de una `pieza_creativa` **APROBADA** (la moderación
 previa de M14 vale también acá); lo único nuevo es lo comercial: precio y
-moneda, plazo de entrega estimado, vigencia y estado de la publicación.
+moneda (siempre bolivianos, R-PUB-07), plazo de entrega estimado, vigencia y estado de la
+publicación. El nombre que ve la persona es la razón social del socio verificado: la bóveda
+todavía no modela un nombre comercial aparte.
 
 **Por qué debe existir**: `pieza_creativa` describe qué se muestra, no qué se
 vende ni a cuánto. Ponerle precio a la pieza mezclaría la moderación de un
@@ -134,7 +136,7 @@ se retira sin volver a moderar). Es la primera tabla de `CommercialPublication`
 (M16, `planes/21 …` §1.1), apoyada en M14 como pide ese plan.
 
 **A nivel de sistema**: lectura para participantes con sesión
-(`listarCatalogoDeAliados`, `verPublicacionDeAliado`). Todavía **no** hay
+(`listarCatalogoDeAliados`, `verPublicacionDeAliado`, [[CU-138 Consultar el catálogo de aliados]]). Todavía **no** hay
 compra: el precio se muestra, pero ningún flujo mueve saldo con él (la compra
 con retención de 7 días es el trabajo siguiente). Los aliados de TEST son
 **sintéticos de demostración** (`seeders/dev/`), nunca comercios reales.
