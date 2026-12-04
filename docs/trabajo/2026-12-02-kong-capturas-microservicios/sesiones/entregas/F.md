@@ -1,9 +1,11 @@
 # Entregas — Lote F (servicio `kyc`, sale de `identidad`)
 
-> **AVANCE: 2 / 7 — 28,6 %** de H4.S3. H4.S3.M1 y **H4.S3.M3 HECHO** (esquema, CI del job de esquema en verde).
-> **H4.S3.M4 A MEDIAS:** el contrato kyc → identidad está escrito y probado, incluido el duplicado. **Falta el corte de
-> código:** identidad **no compila** contra el esquema de esta rama, así que el PR #601 **no se puede mergear**. El corte
-> está bloqueado por AMB-F10 y AMB-F11. H4.S3.M2 A MEDIAS (CI de #596). M5, M6 y M7 en TODO.
+> **AVANCE: 3 / 7 — 42,9 %** de H4.S3. H4.S3.M1, H4.S3.M2 y H4.S3.M3 HECHO. **H4.S3.M4 A MEDIAS** (corte de código en curso,
+> EJEC-F4). M5, M6 y M7 en TODO.
+>
+> Historia del encabezado (conservada del merge de `claude/kong-f-esqueleto`):
+> - Rama separación (EJEC-F3-X2): **AVANCE: 2 / 7 — 28,6 %** de H4.S3. H4.S3.M1 y **H4.S3.M3 HECHO** (esquema, CI del job de esquema en verde). **H4.S3.M4 A MEDIAS:** el contrato kyc → identidad está escrito y probado, incluido el duplicado. **Falta el corte de código:** identidad **no compila** contra el esquema de esta rama, así que el PR #601 **no se puede mergear**. El corte está bloqueado por AMB-F10 y AMB-F11. H4.S3.M2 A MEDIAS (CI de #596). M5, M6 y M7 en TODO.
+> - Rama esqueleto (EJEC-F2): **AVANCE: 2 / 7 — 28,6 %** de H4.S3. H4.S3.M1 y H4.S3.M2 HECHO (M2 pendiente de la revisión 1; CI de #596 en verde sobre `7f35e0059`, salvo «Release iOS», flaky ajeno BR-22). M3–M7 en TODO: esperan #574 y #590.
 
 - Fecha: 2026-12-03 · Sesión: EJEC-F1 (Mac, worktree aislado) · Rama: `claude/kong-f-limite-kyc` desde `origin/dev` `c18e6901f`
 - Alcance de esta sesión: **solo H4.S3.M1**, de análisis. No se creó `servicios/kyc` ni se tocó código, migraciones,
@@ -13,7 +15,7 @@
 | ID | Microtarea | Estado | DoD (comando) | Evidencia | Peldaño |
 |---|---|---|---|---|---|
 | H4.S3.M1 | Límite exacto: qué pasa a `kyc` y qué se queda en `identidad` | HECHO | `inventario/limite-kyc.md` + `git grep -n -w -E "(class\|record\|enum) (…)"` de las 21 clases que pasan o se parten (21/21 encontradas) y de las 40 de identidad (40/40), más tablas, FK, endpoints, consumidores, MinIO y eventos | `evidencia/H4.S3.M1.txt` (§1–§12) | DISCOVERED |
-| H4.S3.M2 | Esqueleto `servicios/kyc` (EJEC-F2, rama `claude/kong-f-esqueleto`) | A MEDIAS | `./gradlew :servicios:kyc:build -x test` → exit 0 · `:servicios:kyc:test` → ArquitecturaTest 5/5, BarridoTest 2/2 · deriva 97.2 sobre base efímera → 0 diferencias · CI del PR #596 → pendiente sobre el último commit | `evidencia/H4.S3.M2.txt` §6–§8 | TESTED (falta CI verde) |
+| H4.S3.M2 | Esqueleto `servicios/kyc` (EJEC-F2, rama `claude/kong-f-esqueleto`, PR #596) | HECHO | `./gradlew :servicios:kyc:build -x test` → exit 0 · `ArranqueTest` 3/3 en CI (integrationTest) · deriva 97.2 → 0 diferencias · CI de #596 verde en `7f35e0059` (Release iOS = BR-22, ajeno) | `evidencia/H4.S3.M2.txt` §2–§11 | TESTED |
 | H4.S3.M3 | Las 3 tablas pasan a `kyc` (expand → migrate; contract declarado) — EJEC-F3-X2, rama `claude/kong-f-separacion`, PR #601 | HECHO | deriva 97.2 = 0 problemas (367 tablas) · conteos origen = destino (8/8/1) · 2.ª corrida copia 0 · humo 166 OK / 0 FALLA · contract probado en 3 niveles · CI #601 run 47373024529: «Esquema, semillas y prueba de humo sobre PostgreSQL real» success | `evidencia/H4.S3.M3.txt` | TESTED (esquema); el código que lo usa, ver M4 |
 | H4.S3.M4 | Contrato `kyc`→`identidad` + API del backoffice + corte de código — EJEC-F3-X2, PR #601 | A MEDIAS | productor `:servicios:kyc:contractTest` 3/3 · consumidor `:servicios:identidad:contractTest` 3/3 · caso de uso con duplicado `:servicios:identidad:integrationTest` 4/4 (el mismo evento dos veces → una activación) · **falta el corte de código** (identidad no compila contra el esquema de M3) y la convivencia de la API vía Kong | `evidencia/H4.S3.M4.txt` | TESTED (solo el contrato); el resto WRITTEN/UNKNOWN |
 | H4.S3.M5 | Autorización negativa + auditoría de lectura | TODO (no se llegó: M4 no cerró) | tests + consulta a la bitácora | — | UNKNOWN |
@@ -72,6 +74,9 @@
   4. Outbox **encendido** (`habilitado: true`), como en el patrón (`nuevo_servicio.py` y los 15), ahora que la tabla existe.
   5. Los archivos se generaron con las funciones de plantilla de `scripts/nuevo_servicio.py`, no con `crear()`. Para
      no tocar más, no se agregó `kyc` a `NIVEL` ni a `PREFIJOS`.
+  7. `PREFIJOS["kyc"] = ["/kyc"]` en `modelo.py` (lo exige `RutaEnPrefijoContratoTest` para todo contrato) y su cuenta
+     `hasSize(15)` → `hasSize(16)`, como se hizo con `inversiones` (76cd567d4). `generar_gateway.py` suma a los tres
+     `kong*.yml` el service y el upstream de `kyc`, sin rutas de negocio.
   6. Rama con merge de `origin/claude/kong-f-limite-kyc` (#593) para que este `F.md` no choque add/add.
 - **Decisiones y ambigüedades:**
   - **AMB-F9 — nivel N2** (ADR-037 §1: lo impone el peor dependiente sincrónico). `entregas` (N2) le pide la titularidad
