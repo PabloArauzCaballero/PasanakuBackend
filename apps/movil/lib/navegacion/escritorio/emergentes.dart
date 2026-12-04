@@ -10,7 +10,22 @@ import 'package:go_router/go_router.dart';
 class Emergentes extends ChangeNotifier {
   final _abiertas = <Route<dynamic>>{};
 
-  bool get hayAbierta => _abiertas.isNotEmpty;
+  /// R-D-19: cuenta solo una emergente **viva** (`isActive`) y **a la vista**: su
+  /// navegador no está en una rama de fondo ni debajo de una página opaca. Si la ruta
+  /// cambió con la hoja abierta (URL, atrás del navegador, sesión vencida, otra rama) o
+  /// su navegador se descartó al salir del shell, no apaga el menú. Las que ya no viven
+  /// se olvidan acá: hay casos (un navegador descartado) en que ningún observador avisa.
+  bool get hayAbierta {
+    _abiertas.removeWhere((r) => !r.isActive);
+    return _abiertas.any(_aLaVista);
+  }
+
+  /// Las ramas de fondo del shell y las páginas tapadas van con `TickerMode` apagado.
+  static bool _aLaVista(Route<dynamic> r) {
+    final contexto = r.navigator?.context;
+    if (contexto == null || !contexto.mounted) return false;
+    return TickerMode.getValuesNotifier(contexto).value.enabled;
+  }
 
   /// Un observador nuevo para un navegador (uno por navegador: Flutter no comparte).
   NavigatorObserver observador() => ObservadorDeEmergentes._(this);

@@ -1,4 +1,4 @@
-> **AVANCE: 22 / 22 — 100 %.**
+> **AVANCE: 23 / 23 — 100 %.**
 
 # Reporte — CORR-D: la web del participante adaptada a escritorio (H7, alcance D2)
 
@@ -28,6 +28,7 @@
 | H5.S1.M8 | Bajas: R-D-09 (cuerpo del shell en el mismo lugar), R-D-10 (380 → `anchoMinimoDeTarjeta`, ancho del logo con nombre), R-D-11 (barra de marca en la entrada activa), R-D-12 (cada fila de la tabla se lee entera) | analyze + 120 tests + 48 capturas | PASS |
 | H5.S1.M9 | R-D-15 (REV-D pasada 2, Alta): con un diálogo o una hoja modal abiertos, el menú queda detrás de la barrera: no navega con clic, Tab no sale del modal, el lector no lo ve. Cada navegador (raíz y 4 ramas) lleva un observador de rutas emergentes (`navegacion/escritorio/emergentes.dart`) | `flutter test test/widget/escritorio_modal_test.dart` (hoja y diálogo) | PASS · evidencia/gates-rev-d-pasada2.txt («+123: All tests passed!») |
 | H5.S1.M10 | R-D-16: sobre la bandeja sigue encendida la entrada de la pantalla de abajo | idem | PASS |
+| H5.S1.M11 | R-D-19 (REV-D pasada 3, Alta): una hoja que quedó en un navegador descartado o en una rama de fondo ya no apaga el menú (`isActive` + `TickerMode` del navegador; se vuelve a mirar después de cada cambio de ruta). Rama A→B→A: en B el menú anda; al volver a A la hoja sigue abierta (la rama conserva su pila) y el menú vuelve a quedar detrás. Los 3 tests fallan con la lógica anterior (comprobado) | `flutter test test/widget/escritorio_modal_test.dart` | PASS · evidencia/gates-rev-d-pasada3.txt («+126: All tests passed!») |
 
 ## A medias
 ninguna
