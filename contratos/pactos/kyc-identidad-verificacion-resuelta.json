@@ -1,0 +1,34 @@
+{
+  "productor": "kyc",
+  "consumidor": "identidad",
+  "version": 1,
+  "estado": "EN CONSTRUCCION (H4.S3.M4, lote F, 2026-12-04): kyc lo emite por su outbox en la misma transaccion que escribe la decision (AvisoDeVerificacionResuelta + ResolucionRepositorio; prueba de productor VerificacionResueltaPactoContratoTest de kyc). identidad lo consume (ActivacionPorVerificacionKyc, ConsumidorDeVerificacionesResueltasKafka; prueba de consumidor VerificacionResueltaPactoContratoTest de identidad). Mientras el caso de uso de la decision (CU-02, API del backoffice /identidad/verificaciones*) no pase a kyc, la decision sigue activando la cuenta dentro de identidad (RevisionRepositorio.resolver): este pacto todavia no tiene emisor en produccion.",
+  "descripcion": "Aviso de que una persona de cumplimiento resolvio un expediente de identidad (CU-02, revision humana). Reemplaza la activacion de la cuenta dentro de la misma transaccion de identidad (RevisionRepositorio.java:195-235) que el corte de kyc deja imposible (inventario/limite-kyc.md §4.1). identidad, duena de la cuenta, al recibir una APROBADA pasa la cuenta de PENDIENTE_VERIFICACION a ACTIVO, guarda nivelKyc como proyeccion (AMB-F7: el nivel es de kyc) y asigna el rol PARTICIPANTE con revisadaPor como otorgante. Una RECHAZADA no cambia la cuenta. Sin datos de personas: solo identificadores, la decision y el nivel.",
+  "topico": "aportaya.kyc.verificacion_resuelta",
+  "tipo": "kyc.verificacion_resuelta",
+  "agregado": "verificacion_kyc",
+  "cabeceras": ["event_id", "correlation_id"],
+  "campos": {
+    "verificacionId": "uuid de kyc.verificacion_kyc (clave del mensaje)",
+    "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
+    "decision": "APROBADA | RECHAZADA",
+    "nivelKyc": "BASICO | INTERMEDIO | COMPLETO | NINGUNO (NINGUNO cuando la decision es RECHAZADA)",
+    "revisadaPor": "uuid del usuario interno que decidio",
+    "resueltaEn": "ISO-8601 con zona, UTC"
+  },
+  "consumidorExige": ["verificacionId", "usuarioId", "decision", "nivelKyc", "revisadaPor"],
+  "ejemplo": {
+    "verificacionId": "f1000000-0000-4000-8000-000000000001",
+    "usuarioId": "f1000000-0000-4000-8000-000000000002",
+    "decision": "APROBADA",
+    "nivelKyc": "INTERMEDIO",
+    "revisadaPor": "f1000000-0000-4000-8000-000000000003",
+    "resueltaEn": "2026-12-04T12:00:00Z"
+  },
+  "garantias": [
+    "kyc publica el evento en la misma transaccion que escribe la decision (outbox): si la decision no se confirma, el evento no existe",
+    "una verificacion se resuelve una sola vez (la precondicion va en el UPDATE), pero el mismo evento puede llegar mas de una vez: identidad activa una sola vez (evento_consumido por event_id)",
+    "la activacion solo pasa de PENDIENTE_VERIFICACION a ACTIVO: un evento tardio no reactiva una cuenta bloqueada o dada de baja",
+    "el evento nunca trae datos de personas (regla 90.2.1)"
+  ]
+}
