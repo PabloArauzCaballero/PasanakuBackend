@@ -64,7 +64,9 @@
   2. No lleva `aportaya.jooq`: el esquema sólo tiene la infraestructura que usa `comun-mensajeria`, así que no hay
      clases que generar. Además, el DoD local `build -x test` no puede exigir una base viva. El plugin llega con
      las tablas en M3.
-  3. No lleva `aportaya.openapi`: el contrato llega en M4.
+  3. Lleva `aportaya.openapi` con el contrato vacío de la plantilla (`paths: {}`), porque `generateOpenApiClients` exige
+     `generarClientes` en todo servicio (lo mostró la CI de 565ad6787). Por eso `generar_postman.py` crea las dos colecciones
+     vacías de `kyc`. Las rutas llegan en M4.
   4. Outbox **encendido** (`habilitado: true`), como en el patrón (`nuevo_servicio.py` y los 15), ahora que la tabla existe.
   5. Los archivos se generaron con las funciones de plantilla de `scripts/nuevo_servicio.py`, no con `crear()`. Para
      no tocar más, no se agregó `kyc` a `NIVEL` ni a `PREFIJOS`.
