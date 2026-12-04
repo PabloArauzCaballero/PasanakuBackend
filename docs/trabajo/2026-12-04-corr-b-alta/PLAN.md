@@ -82,7 +82,7 @@
 ## H10 — Pasada 2 de REV-B (FAIL: R-B-09, R-B-10, R-B-11, R-B-12)
 **CA:** Salir de «Verificar identidad» no lanza; las fotos de identidad se borran en todo cierre de sesión y al arrancar; solo un rechazo explícito del refresco cierra la sesión; el código fijo solo con perfiles `local`/`test`.
 **DoD:** tests dirigidos en verde; `gh pr checks 590` sin rojos propios.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -90,7 +90,19 @@
 | H10.S1.M2 | R-B-10: fotos de identidad borradas en todo cierre de sesión y al arrancar (registro persistente de rutas) | cierre voluntario, tope y revocación las borran; las sueltas se borran al arrancar | `flutter test test/identidad/fotos_de_identidad_test.dart` | HECHO (`fotos_de_identidad_test` en `h10-dirigidos-2.txt`) |
 | H10.S1.M3 | R-B-11: el refresco solo cierra con 401/403 o `AP-CU04-08`; 429 y 5xx son transitorios | un test por código | `flutter test test/identidad/refresco_sin_respuesta_test.dart` | HECHO (`refresco_sin_respuesta_test` y `cliente_refresco_test`: `h10-dirigidos-2.txt`, `h10-cliente-refresco.txt` +411) |
 | H10.S1.M4 | R-B-12: perfiles en lista blanca sin distinguir mayúsculas; test de que con el fijo no se manda el correo | `PRODUCTION,local`, `produccion,local` → aleatorio; envío probado | `./gradlew :servicios:identidad:test --tests '*CodigoDeCorreoPorPerfilTest' --tests '*SolicitarVerificacionCorreoTest'` | HECHO (`h10-identidad.txt`: CodigoDeCorreoPorPerfilTest 6/6, SolicitarVerificacionCorreoTest 2/2; `h10-identidad-barrido.txt`) |
-| H10.S1.M5 | Checks del PR | sin rojos propios | `gh pr checks 590` | TODO |
+| H10.S1.M5 | Checks del PR | sin rojos propios | `gh pr checks 590` | HECHO (run 47266668491: sin rojos propios; Release iOS rojo también en `dev`, run 47259803579) |
+
+## H11 — Pasada 3 de REV-B (R-B-14, R-B-15, R-B-16)
+**CA:** Las fotos de identidad se borran en el mismo cierre de sesión (cualquier motivo), sin depender de que algo lea el alta; `AP-CU04-08` no cierra la sesión; una foto que no se pudo borrar queda anotada para reintentar.
+**DoD:** tests dirigidos en verde; `gh pr checks 590`.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H11.S1.M1 | R-B-14: el cierre de sesión dispara el borrado (oyente de `Sesion` en `fotosDeIdentidadProvider`) | cerrar → el archivo no existe, sin leer `altaProvider` | `flutter test test/identidad/fotos_de_identidad_test.dart` | HECHO (`fotos_de_identidad_test` sin leer el alta tras el cierre: `h11-dirigidos.txt` +23) |
+| H11.S1.M2 | R-B-15: `AP-CU04-08` es transitorio | 422 `AP-CU04-08` no cierra | `flutter test test/identidad/refresco_sin_respuesta_test.dart` | HECHO (`refresco_sin_respuesta_test`: 422 AP-CU04-08 no cierra; `h11-dirigidos.txt`) |
+| H11.S1.M3 | R-B-16: un borrado fallido queda en el registro | la ruta sigue anotada y el arranque siguiente la borra | `fotos_de_identidad_test.dart` | HECHO (`fotos_de_identidad_test` R-B-16; `h11-dirigidos.txt`) |
+| H11.S1.M4 | Checks del PR | sin rojos propios | `gh pr checks 590` | TODO |
 
 ## H7 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |

@@ -54,16 +54,14 @@ class Refrescador {
   }
 }
 
-/// Solo un rechazo EXPLÍCITO del refresco prueba que la sesión ya no sirve: 401,
-/// 403 o el código `AP-CU04-08` del contrato. Sin respuesta (red cortada, app
-/// suspendida, plazo agotado), un 429 o un 5xx del gateway son transitorios: no se
-/// sabe si el servidor lo consumió y no autorizan a cerrar la sesión (R-B-01, R-B-11).
+/// Solo un rechazo EXPLÍCITO del refresco prueba que la sesión ya no sirve: 401 o
+/// 403 (un refresh vencido, revocado o reusado responde 401 `AP-SES-01`). Sin
+/// respuesta (red cortada, app suspendida, plazo agotado), un 429, un 5xx del
+/// gateway o un 422 `AP-CU04-08` (política faltante en el servidor, según el
+/// contrato: R-B-15) son transitorios y no autorizan a cerrar la sesión.
 bool esRechazoDelRefresco(Response<Object?>? respuesta) {
-  if (respuesta == null) return false;
-  final estado = respuesta.statusCode ?? 0;
-  if (estado == 401 || estado == 403) return true;
-  final cuerpo = respuesta.data;
-  return cuerpo is Map && cuerpo['codigo'] == 'AP-CU04-08';
+  final estado = respuesta?.statusCode ?? 0;
+  return estado == 401 || estado == 403;
 }
 
 /// `sinRespuesta` cubre todo lo transitorio: sin respuesta, 429 y 5xx.
