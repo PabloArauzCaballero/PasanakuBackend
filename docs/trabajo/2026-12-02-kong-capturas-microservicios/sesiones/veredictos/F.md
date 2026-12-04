@@ -74,3 +74,83 @@
 - Los mutantes y el análisis de AMB-F12 a F14.
 
 Docker ocupa 50 GB: 30,5 GB son volúmenes recuperables y 7,7 GB imágenes recuperables. Ninguno es del revisor, así que no se borró nada. Para destrabar, Pablo o el dueño de esos volúmenes tiene que liberar espacio, y después hay que volver a lanzar REV-F.
+
+## Ronda 2 — REV-F2 (PR #596 head `a083c4c42`, PR #601 head `f37cf2ebc`) — 2026-12-04
+
+**Veredicto del lote: FAIL. Hay un solo motivo, FAIL-2: `:servicios:identidad:check` está en rojo por `spotlessJavaCheck` en los dos archivos de test que restituyó EJEC-F5.** Todo lo demás se re-ejecutó y dio PASS: las ocho suites, los gates, la deriva, la migración, las semillas, el contract y 4 mutantes.
+
+- Revisor: REV-F2, sesión de nube independiente. No escribió nada del código del lote. Corrió en Linux con Docker, PostgreSQL 16 (`postgres:16` de `mirror.gcr.io`) y Testcontainers, con 60 GB libres. Todo corrió en serie.
+- **FAIL-1 de la ronda 1: corregido.** `CU02NivelKycTest` volvió a identidad y pasa (está dentro de integrationTest 320/0). El barrido propio por método da 0 faltantes (ver «Tests»).
+- `generateJooq` necesita una base viva en `127.0.0.1:5433`, que no está en el clon. La primera corrida falló por eso (`Connection to 127.0.0.1:5433 refused`). Es un tema de ENTORNO, no del producto. Se levantó `postgres:16` en `:5433` con `sql/aplicar.sql` de la rama, igual que hace `ci.yml` en su paso 0, y se volvió a correr.
+
+### Tabla
+
+| ID | veredicto | comando del revisor | salida (recortada) | motivo |
+|---|---|---|---|---|
+| H4.S3.M2 | **PASS** | worktree en `a083c4c42`: `./gradlew :servicios:kyc:build -x test` · `./gradlew :servicios:kyc:integrationTest --rerun` | `> Task :servicios:kyc:spotlessCheck` · `> Task :servicios:kyc:check` · `BUILD SUCCESSFUL in 16s` `EXIT=0` · `ArranqueTest tests="3" failures="0" errors="0"` | El módulo compila y pasa `check`. ArranqueTest da 3/3. |
+| H4.S3.M3 · migrate | **PASS** | Base con el esquema de `origin/dev`, semillas mínimas y dev, más 1 borrador sintético (`…@ejemplo.test`). Después, `aplicar.sql` de la rama dos veces. | 1.ª: `documento_identidad: origen=8 … copiadas=8 … faltan=0`; `verificacion_kyc: origen=8 … copiadas=8`; `borrador_onboarding: origen=1 … copiadas=1`; `aplicar(head) exit=0` · 2.ª: `copiadas=0` ×3, `exit=0` | Los conteos son iguales (8/8/1). `EXCEPT` en los dos sentidos da 0 filas en las 3 tablas, así que el contenido es idéntico y no solo los conteos. Hay 0 huérfanas `verificacion→documento` y 0 duplicados en (`lugar_expedicion`,`hash_numero`). |
+| H4.S3.M3 · deriva 97.2 | **PASS** | Script propio: `modelo.cargar()` (los `.puml`) contra `information_schema` y contra las clases jOOQ generadas, sobre una base nueva y sobre la migrada · `generar_ddl.py` y `generar_semillas.py` dos veces y después `git diff` | `tablas del modelo 367 problemas 0` (en las dos bases) · `jooq kyc tablas 6 base 6 diferencias 0` · `jooq identidad tablas 37 base 37 diferencias 0` · el expediente aparece en el jOOQ de identidad: `[]` · `diff lineas: 0` | No falta ninguna tabla ni columna, ninguna columna obligatoria queda sin mapear y la nulabilidad coincide. identidad ya no genera clases para las 3 tablas. Observación O-R2-6 (anterior al lote). |
+| H4.S3.M3 · semillas | **PASS** | Base nueva: `sembrar.sql` ×2 y `sembrar_dev.sql` ×2, con un conteo de las 471 tablas después de cada corrida | `diff minimas 1a vs 2a:` (vacío) · `diff dev 1a vs 2a:` (vacío) · `kyc.documento_identidad=8 kyc.verificacion_kyc=8` | La segunda corrida no inserta ninguna fila. |
+| H4.S3.M3 · humo | **PASS** | `verificaciones.sql` · `prueba_humo.sql` | `verif exit=0` · `OK=166 FALLA=0` | El único `ERROR` es el rechazo esperado de R-BIL-01, seguido de su `OK`. |
+| H4.S3.M3 · `CONTRAER_H4S3M3` | **PASS** | En una copia aparte (`CONTRAER_H4S3M3 = True` y `generar_ddl.py`), contra copias de la base migrada | **inválido** (borrador sin copia): `ERROR: … 1 filas de identidad.borrador_onboarding no estan en kyc…; no se borra nada` `exit=3`, las 6 tablas intactas · **inválido 2** (verificación sin copia): `exit=3`, intactas · **correcto**: `eliminada (0 faltantes)` ×3, `exit=0`, quedan solo `kyc.*` (8/8/1) · **límite** (2.ª corrida): `ya no existe` ×3 `exit=0` | En la rama la bandera queda en `False`, y `aplicar.sql` no incluye el contract. Observación O-R2-5. |
+| H4.S3.M3 · MinIO | **PASS** (configuración) | `grep 'mc anonymous' despliegue/compose/*.yml` · diff de `despliegue/compose` | `base.yml:147: mc anonymous set none …` · el diff no toca minio | Igual que en la ronda 1: no se listaron las políticas en vivo. |
+| H4.S3.M4 · suites | **PASS** | `./gradlew --continue :servicios:identidad:check :servicios:kyc:check :servicios:{identidad,kyc}:{test,webTest,integrationTest,contractTest} --rerun` (conteo leído de los XML de JUnit) | identidad: test 206/0, webTest 179/0, integrationTest 320/0, contractTest 17/0 · kyc: test 23/0, webTest 92/0, integrationTest 43/0, contractTest 9/0 · `> Task :servicios:kyc:check` | Coinciden con lo que declara la entrega. |
+| H4.S3.M4 · `identidad:check` | **FAIL** | ídem | `> Task :servicios:identidad:spotlessJavaCheck FAILED` · `The following files had format violations: src/test/java/bo/aportaya/identidad/CU02NivelKycTest.java · src/test/java/bo/aportaya/identidad/web/UsuariosControllerWebTest.java` · `BUILD FAILED` `EXIT=1` | **FAIL-2.** Ver abajo. |
+| H4.S3.M4 · gateway | **PASS** | `python3 scripts/generar_gateway.py --verificar` | `EXIT=0` | — |
+| H4.S3.M4 · backoffice / OpenAPI | **PASS** | Script propio: cada operación de `identidad.yaml` de `origin/dev`, con los `$ref` resueltos y sin `description` ni `example`, comparada con `kyc.yaml` y con `identidad.yaml` de la rama | `dev ops 75 kyc ops 14 head-id ops 67 movidas 10 desaparecidas []` · las 10 con `MISMA` ruta y método y los mismos códigos · única diferencia: `DIF ('/parameters[*]/schema/maxLength', 200, 2048)` en `subirDocumento` y `consultarEstadoDeVerificacion` (`Token-De-Alta`) · las 65 que se quedan en identidad: sin diferencias | La API del backoffice (`/identidad/verificaciones*`) queda igual. Las nuevas son 4 internas de kyc y 2 de identidad. |
+| H4.S3.M4 · Kong | **PASS** | Rutas de `identidad` y `kyc` en `despliegue/kong/kong.yml`, `origin/dev` contra la rama | Las 4 `identidad--publico--*` que se mudan aparecen como `kyc--publico--*` con la misma regex, el mismo método, `regex_priority 300` y `rate-limiting` sin `jwt` · `kyc--identidad-verificaciones` (250) le gana a `identidad--identidad` (100) | La ruta vía Kong queda igual. Observación O-R2-3. |
+| H4.S3.M4 · matriz negativa | **PASS** con observación | `grep isUnauthorized/isForbidden` por endpoint en los webTest de kyc y de `RutasParaKycWebTest` | Las 4 internas de kyc: 401 sin token y 403 para cinco sesiones ajenas, incluidas `SERVICIO_KYC`, `SERVICIO_ENTREGAS` y BACKOFFICE con `VERIFICACION_RESOLVER` · las 2 internas de identidad: 401 y 403 · cola del backoffice: 401 y 403 | O-R2-1. |
+| H4.S3.M4 · idempotencia | **PASS** | Mutantes M-2 y M-4 (abajo) | `duplicado: el mismo evento dos veces activa una sola vez… FAILED` · `limite: el reintento con el mismo documento devuelve la misma verificacion… FAILED` | La deduplicación por `event_id` (marca en `identidad.evento_consumido` en la misma transacción) y el reintento del alta (AMB-F11) tienen test que los defiende. |
+| H4.S3.M4 · timeout + circuit breaker | **PASS** con observación | lectura de `ClienteConCircuito` (kyc, identidad, entregas) y `ConfiguracionDeClientes` (comun-web) · `./gradlew :servicios:entregas:{test,webTest,contractTest} --rerun` | Circuito resilience4j por destino. Timeout: global en `RestClientCustomizer`, más `aportaya.kyc.identidad.timeout: PT3S` (kyc→identidad, `IdentidadPorHttpTest` con un servidor lento). entregas: `kyc: ${URL_KYC:http://kyc:8080}` · test 68/0, webTest 111/0, contractTest 4/0 | O-R2-2. |
+| H4.S3.M4 · 98.1 | **PASS** | `grep 'identidad\.<tabla>'` en `servicios/kyc/src/main`, y `'kyc\.<tabla>'` en los `main` de los otros servicios · jOOQ | 0 lecturas SQL de esquema ajeno · el jOOQ de kyc tiene solo `kyc` (6 tablas), el de identidad solo `identidad` (37) | — |
+| H4.S3.M4 · PII | **PASS** | grep en las líneas `+` del diff (correos, `+591…`, JWT, claves privadas y `password/secret/clave=`) sobre `docs/trabajo`, `despliegue` y `seeders` · los `BITACORA.*` de kyc | Hay 1 coincidencia, `SVCKYC +59100009005`: es la cuenta de servicio sintética, de la misma serie que `+5910000900{1..4}` · los logs registran solo el motivo o la clase de la excepción | No se copiaron datos personales nuevos a kyc. `borrador_onboarding` ya tenía esas columnas en dev y se mudó entera (AMB-F5). O-R2-4. |
+
+### FAIL-2 — `:servicios:identidad:check` en rojo (spotless)
+
+- Lo introdujo `85e413e3f` (EJEC-F5, «restituye CU02NivelKycTest…»). Hay dos comentarios de más de 120 columnas:
+  - `CU02NivelKycTest.java:66`: `// La fuente del nivel es la proyeccion de kyc.verificacion_resuelta: …`;
+  - `UsuariosControllerWebTest.java:151`: `// REV-F: la emision del token de alta sigue en identidad (…)`.
+- En CI, `ci.yml:125` (`./gradlew spotlessCheck`) y `:131` (`./gradlew check …`) lo dejan en rojo. Hoy no se ve porque #601 apunta a `claude/kong-f-esqueleto` y `ci.yml` no corre.
+- No hay ninguna otra dependencia de `check` en rojo: con `--continue`, `sinJpa`, `testBarrido` y las cuatro suites de identidad terminan.
+- **Qué lo destraba:** `./gradlew :servicios:identidad:spotlessApply`, y volver a correr `:servicios:identidad:check`. Es solo formato: no cambia ninguna aserción.
+
+### Tests (rechazo automático)
+
+| Criterio | Comando | Resultado |
+|---|---|---|
+| Borrados sin equivalente | Barrido propio: cada `@Test`/`@ParameterizedTest` de `servicios/identidad` en `origin/dev`, buscado por (clase, método) y, si no aparece, por nombre de método en identidad y kyc de la rama, con un conteo de aserciones | `dev 689 head 780` · `FALTAN 0` · `DISABLED []` |
+| Aserciones de menos | ídem | Son 3, y las 3 están justificadas: `borradorExpiradoNoSeDevuelve` 4→2 (la mitad de identidad está en `sinBorradorNiUsuarioIncompletoDevuelveResultadoLimpio`); `elTokenDelAltaPermiteSubirLoPropio` 8→3 (la emisión pasó a `UsuariosControllerWebTest.altaAceptada`, revisado); `documentoDeOtraCuenta` 8→7 (se cambió `estadoDe(usuario)==INCOMPLETO_KYC` por `avisosDe(usuario)==0`: sin aviso no hay transición, y el estado de la cuenta vive en identidad). |
+| skip, only, plazos o reintentos | `git diff -M origin/dev...HEAD -- '*Test*' '*test*' \| grep -iE '@Disabled\|@Timeout\|timeout\|Duration\|assume\|retry\|sleep'` | Solo aparecen timeouts de Kong (`timeout: 1000` es redis), duraciones de tokens y de clientes, y `Thread.sleep(demora)` dentro del servidor lento de `IdentidadPorHttpTest`. No se subió ningún plazo de test. |
+| Binarios de captura | `git diff --name-only --diff-filter=A origin/dev...HEAD \| grep -iE '\.(png\|jpe?g\|webp\|gif\|webm\|mp4)$'` | 0 |
+
+### Mutantes (cada uno restaurado con `git checkout --`; después, `git status` limpio)
+
+| # | Control | Mutación | Test que la mata |
+|---|---|---|---|
+| M-1 | Precondición del UPDATE (`kyc/infraestructura/ResolucionRepositorio`) | `WHERE id = ? AND estado IN ('PENDIENTE','EN_REVISION')` → `WHERE id = ?` | `VerificacionResueltaPactoContratoTest > invalido: un expediente ya resuelto no se vuelve a decidir y no deja un segundo aviso FAILED` (contractTest, `3 tests completed, 1 failed`). `CU02RevisionTest` **sobrevive** (5/0, `--rerun`): lo frena el chequeo previo `esperaDecision()` del caso de uso, igual que en dev. |
+| M-2 | Deduplicación por `event_id` (`identidad/aplicacion/ActivacionPorVerificacionKyc`) | `if (!consumidos.registrar(…))` → `if (!consumidos.registrar(…) && false)` | `CUActivacionPorKycTest > duplicado: el mismo evento dos veces activa una sola vez y deja una sola marca de consumo FAILED` |
+| M-3 | Permiso (`kyc/web/KycController.registrarDocumentoDelAlta`) | `@Permiso("SERVICIO_IDENTIDAD")` → `@Permiso("PARTICIPANTE")` | `KycControllerWebTest > otraSesionEs403 (operacion 1) FAILED` y `alta: 201 … FAILED` (`14 tests completed, 2 failed`) |
+| M-4 | Idempotencia de la llamada sincrónica del alta, AMB-F11 (`kyc/aplicacion/DocumentosDelAlta`) | `if (previa.isPresent())` → `if (false && previa.isPresent())` | `CUDocumentosDelAltaTest > limite: el reintento con el mismo documento devuelve la misma verificacion y no escribe nada nuevo FAILED` |
+
+### Observaciones (no bloquean)
+
+- **O-R2-1, matriz negativa incompleta.** `verFotoDelExpediente`, `verContenidoDeFoto` y `resolverVerificacion` tienen la prueba de 403, pero no la de 401 sin sesión. Lo mismo pasa con `consultarEstadoDeVerificacion` y `guardarBorradorOnboarding`, que son `@Publico` con token de alta. El archivo es casi idéntico al de dev (R097), así que el hueco ya estaba. Le corresponde a H4.S3.M5.
+- **O-R2-2, timeout sin ejercitar en dos sentidos.** identidad→kyc (`KycPorHttp`) y entregas→kyc (`TitularPorHttp`) tienen timeout global y circuito, y hay pruebas con el dependido caído, con 500 y con cuerpo ilegible. Ninguna prueba los ejercita con una respuesta **lenta**, y ningún test confirma que entregas apunte a `aportaya.servicios.kyc`; esa era la causa del PRODUCT_BUG que se corrigió. Además, los nombres de `TitularPorHttpTest` todavía dicen «identidad». Le corresponde a M6 y M7.
+- **O-R2-3, internas expuestas en Kong.** `kyc--kyc` (`/kyc/*`, solo `jwt`) publica las 4 operaciones internas de kyc hacia afuera. Las protege `@Permiso("SERVICIO_IDENTIDAD")`, y el mutante M-3 muestra que el control tiene test. Hay un precedente (`identidad--usuarios-internos`), pero la regla 98.6.4 pide exponer solo lo necesario. Se propone confirmarlo con Pablo, junto con AMB-F12.
+- **O-R2-4, lectura de datos personales sin bitácora.** `consultarTitulares` (identidad, `SERVICIO_KYC`) le devuelve a kyc nombres, teléfono y correo, como se decidió en AMB-F10. No se verificó la auditoría de esa lectura (regla 90.2.7). Le corresponde a M5 (AMB-F8).
+- **O-R2-5, contract por clave.** El contract compara solo por clave primaria. Con la misma clave y contenido distinto en identidad (`UPDATE … SET nombres='CambiadoDespues'`), borra igual: `eliminada (0 faltantes)`, `exit=0`. Hoy no hay riesgo porque identidad ya no escribe en esas tablas (M4). Antes de encender la bandera en TEST, conviene sumar a la condición (3) de M3 una comparación por contenido (`EXCEPT`).
+- **O-R2-6, deriva anterior al lote.** Hay 4 columnas que el modelo marca como calculadas y la base crea comunes y nulables: `erp.activo_fijo.valor_en_libros`, `erp.factura_proveedor.saldo_pendiente`, `erp.cierre_periodo_contable.diferencia` y `erp.cuenta_por_cobrar.saldo_pendiente` (`is_generated=NEVER`). El lote no toca el módulo `erp`. Se anota y no se atribuye al lote.
+- **O-R2-7, ambigüedades fuera del plan.** AMB-F1 a F14 están en `inventario/limite-kyc.md` y en `sesiones/entregas/F.md`, no en `PLAN.md`. Las filas H4.S3.M2 a M4 del `PLAN.md` de esta rama siguen en `TODO`. El revisor no toca el plan.
+
+### No cubierto por REV-F2
+
+- Kafka real: el consumidor se ejercitó llamando al caso de uso. Tampoco se cubrió Kong vivo (es M6) ni kyc apagado (es M7).
+- Las políticas del bucket en vivo.
+- Una base de TEST con datos reales.
+- El modo barrido con `-Paportaya.pruebas.rol=svc_identidad`.
+- `:plataforma:comun-pruebas` y los servicios que no son identidad, kyc ni entregas.
+- La CI de #601 (`ci.yml` no corre sobre esta base).
+
+### Procesos
+
+El contenedor `revf2pg` y el worktree de #596 se borraron. `docker ps -a` da 0 contenedores. Queda vivo el daemon de Gradle, como siempre.
