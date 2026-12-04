@@ -1,6 +1,6 @@
 # Reporte — CORR-C H5: compra con retención en la tienda de aliados
 
-> **AVANCE: 10 / 11 — 90,9 %.** `yarn lint` no pudo correr en el entorno (BLOCKED(ENVIRONMENT): sin acceso a repo.yarnpkg.com para Corepack/yarn 4); lo corre la CI del PR #604.
+> **AVANCE: 11 / 11 — 100 %.** Peldaño del trabajo: **TESTED** (no «listo»): falta el ensayo con núcleo, publicidad y Kafka levantados juntos, que queda fuera del plan y se declara abajo.
 
 - Fecha: 2026-12-04 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-c-h5-compra` (desde `origin/dev`) · PR draft: #604 a `dev` (sin merge)
 - Peldaño de evidencia alcanzado:
@@ -21,14 +21,11 @@
 | H5.S2.M1 | Cliente Dart de publicidad 1.2.0 | `./gradlew generateOpenApiClients` + `dart analyze` | PASS (0 errores) — `evidencia/s1-m4-app.txt` |
 | H5.S2.M2 | Matriz de autorización negativa (80.2.3) en las dos puntas | webTests `CompraAAliadoWebTest` 9/9, `PagoAlAliadoWebTest` 4/4, `soloElAliadoDuenoConfirma` | PASS |
 | H5.S2.M3 | Evidencia 91.6 y 98.8 | — | [`evidencia/91-6.md`](./evidencia/91-6.md), [`evidencia/98-8.md`](./evidencia/98-8.md) |
+| H5.S3.M1 | Regresión de los módulos tocados + `yarn lint` | local: secuencia de CI de núcleo y publicidad, `flutter analyze`/`test`; CI del PR: job Frontend 145357889497 | PASS — `evidencia/s1-regresion-*.txt`, [`evidencia/lint.txt`](./evidencia/lint.txt) |
 | H5.S3.M2 | PR draft a `dev` | `gh api …/pulls/604` | abierto, sin merge |
 
 ## A medias
-### H5.S3.M1 — Regresión de módulos tocados + `yarn lint`
-- Qué anda: regresión completa de `nucleo-financiero` (test 112, webTest 134, integrationTest 569+, contractTest 12, barrido, spotless, cobertura: exit 0) y de `publicidad` (test 16, webTest 36, integrationTest 81, barrido, spotless, cobertura: exit 0); `flutter analyze` y tests de la tienda en verde.
-- Qué no anda: `yarn lint` no corrió.
-- Qué falta exactamente: que el job «f1 · lint y tipos» de la CI del PR #604 lo corra en verde.
-- Dónde quedó: rama `claude/corr-c-h5-compra`, compila; salida del bloqueo en [`evidencia/lint.txt`](./evidencia/lint.txt).
+Ninguna. (H5.S3.M1 estuvo A MEDIAS mientras `yarn lint` no podía correr en el contenedor —sin acceso a repo.yarnpkg.com para yarn 4—; la CI del PR lo corrió en verde.)
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -56,7 +53,7 @@ CARRERA | vuelta 1 pago=AP-CU13-03 retencion=LIBERADA asientos=0
 - **Prueba visual** de la hoja (3 viewports × 2 temas) y goldens Linux: no tomadas; las juzga el job «App — goldens (Linux)».
 - **Pacto consumer-driven** automatizado entre publicidad y núcleo.
 - Descuento de la devolución «en la próxima liquidación del aliado»: la liquidación por lote no existe aún.
-- `yarn lint` (ver A medias).
+- `yarn lint` no corrió localmente (sin yarn 4 en el contenedor); corrió en verde en la CI.
 
 ## Desvíos del plan
 - `pagarAlAliado` no consulta a `publicidad` socio/precio (el diseño lo sugería): el importe es exactamente lo retenido y el reparto por aliado vive en la compra; evitar la cadena de tres saltos (98.2.5). Núcleo acredita una cuenta `OBLIGACION_ALIADOS` por moneda.
@@ -67,6 +64,7 @@ CARRERA | vuelta 1 pago=AP-CU13-03 retencion=LIBERADA asientos=0
 - Se actualizaron cifras citadas en `docs/planes/*` y `README.md` porque `verificar_boveda.py` las exige.
 - Entorno: Docker Hub 429 → `postgres:16` desde `mirror.gcr.io`; Flutter 3.44.8 instalado por git en el scratchpad; tokens de diseño generados con `node packages/tokens/scripts/*.mjs` (sin yarn 4).
 - La CI del PR marcó: SQL concatenado (regla propia «prohibición 2» de `verificar_seguridad.py`), cifra en `docs/Seguridad.md`, y Postman/catálogo de operaciones sin regenerar. Corregido: SQL en text blocks y los estados como parámetro `= ANY (?::varchar[])`; `generar_postman.py` y `generar_catalogo_operaciones.py` regenerados; regresión de publicidad repetida en verde.
+- Rondas de CI del PR: trazabilidad bóveda↔pruebas (`verificar_criterios.py`: nombres de prueba = criterios del CU o prefijos admitidos, códigos AP-CU139 completos en el contrato), fichas de negocio de las tablas nuevas (`verificar_narrativas.py`), `errores.dart` de la app volvió a 200 líneas (mensajes de CU-139 en `errores_de_la_tienda.dart`), y `@Permiso` con literal para la matriz de autorización (`MatrizDeAutorizacionContratoTest`).
 - Los tests y clases que pasaron de 300 líneas se dividieron (barrido): `EntregaDeCompra`, `CuerpoDelCierre`, `BaseDeCompras`, `BaseDePagoAlAliado`.
 
 ## Riesgos residuales

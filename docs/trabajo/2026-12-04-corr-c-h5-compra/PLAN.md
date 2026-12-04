@@ -17,7 +17,7 @@
 ## H5 — Compra con retención (build siguiente)
 **CA:** Dado un participante con saldo, cuando compra una publicación, entonces su saldo queda retenido 7 días; si el aliado confirma la entrega se le paga, y si no, la retención se libera sola.
 **DoD:** evidencia completa de las reglas 91.6 y 98.8 en `evidencia/`; regresión de `nucleo-financiero`, `publicidad` y app; `yarn lint`; PR draft a `dev` sin merge.
-**Estado:** A MEDIAS (falta `yarn lint` en CI y el ensayo con los servicios levantados)
+**Estado:** HECHO a nivel de plan (11/11); peldaño TESTED — el ensayo con los servicios levantados queda pendiente fuera del plan (ver REPORTE)
 
 ### H5.S0 — Modelo y contrato (lo que faltaba en el plan original)
 **CA:** el esquema y los contratos admiten la compra sin romper a ningún consumidor (cambios aditivos).
@@ -55,7 +55,7 @@
 ### H5.S3 — Gates y entrega
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H5.S3.M1 | Regresión de módulos tocados + `yarn lint` | verde | salidas en `evidencia/regresion.txt` | A MEDIAS (regresión Java y app en verde: `evidencia/s1-regresion-*.txt`, `s1-m4-app.txt`; `yarn lint` BLOCKED(ENVIRONMENT): `evidencia/lint.txt`, lo corre la CI del PR) |
+| H5.S3.M1 | Regresión de módulos tocados + `yarn lint` | verde | salidas en `evidencia/regresion.txt` | HECHO (regresión Java y app local en verde; `yarn lint` y `flutter test` PASS en la CI del PR, job 145357889497: `evidencia/lint.txt`) |
 | H5.S3.M2 | PR draft a `dev` con avance y evidencia; comentario final | abierto, sin merge | `gh api repos/PabloArauzCaballero/PasanakuBackend/pulls?head=...` | HECHO (PR draft #604 a `dev`, sin merge) |
 
 ## Simulación de dependencias (regla 65)

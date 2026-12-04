@@ -7,3 +7,15 @@ $ corepack enable && yarn install --immutable
     [cause]: Error: getaddrinfo ENOTFOUND repo.yarnpkg.com
 
 Veredicto: BLOCKED(ENVIRONMENT). El repo fija yarn@4.18.0 por Corepack y el contenedor no resuelve repo.yarnpkg.com (DNS), así que no hay node_modules ni yarn 4. Lo destraba: la CI del PR (job f1 «lint y tipos»), que corre yarn lint con Corepack. Lo que sí corrió localmente como sustituto parcial: spotlessCheck + barrido (Java), flutter analyze (Dart) — ver s1-regresion-*.txt y s1-m4-app.txt.
+
+## Actualización: corrió en la CI del PR #604
+Job «Frontend — Flutter y Angular (ADR-044)» id 145357889497 sobre 3f4ba3a99 → completed / success.
+(HEAD posterior 81e3e93bb solo cambia una anotación @Permiso en Java.)
+```text
+ Tasks:    10 successful, 10 total
+🎉 195 tests passed.
+🎉 1261 tests passed.
+🎉 16 tests passed.
+🎉 6 tests passed.
+```
+Veredicto: PASS en CI (yarn lint: 10/10 tareas; test:front y pruebas de la app en verde, totales arriba tal cual los imprime el job).
