@@ -87,8 +87,9 @@ class CUDocumentosDelAltaTest {
     }
 
     private static long filas(String tabla, UUID usuario) {
-        return dsl.fetchOne("SELECT count(*) FROM kyc." + tabla + " WHERE usuario_id = ?", usuario)
-                .get(0, Long.class);
+        return dsl.fetchCount(
+                DSL.table(DSL.name("kyc", tabla)),
+                DSL.field(DSL.name("usuario_id"), UUID.class).eq(usuario));
     }
 
     @Test

@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * la verificacion se inicia despues, cuando la persona quiere operar con dinero.
  *
  * <p>H4.S3.M4: enviar el documento es de {@code kyc} (sus casos —vigencia, AP-CU01-12, AP-CU01-03— viven en
- * {@code servicios/kyc/.../CU02IniciarVerificacionTest}). kyc publica {@code kyc.verificacion_iniciada} y aca se prueba
+ * {@code servicios/kyc/.../CU01IniciarVerificacionTest}). kyc publica {@code kyc.verificacion_iniciada} y aca se prueba
  * lo que identidad hace con ese hecho: pasar la cuenta a {@code PENDIENTE_VERIFICACION}, una sola vez.
  */
 class CU01AltaSinDocumentoTest extends BaseDeCU01 {
@@ -81,7 +81,7 @@ class CU01AltaSinDocumentoTest extends BaseDeCU01 {
 
     @Test
     @DisplayName(
-            "correcto · Dada una cuenta sin documento · Cuando kyc avisa que abrio su verificacion · Entonces pasa a PENDIENTE_VERIFICACION")
+            "Dada una cuenta sin documento · Cuando kyc avisa que abrio su verificacion · Entonces pasa a PENDIENTE_VERIFICACION")
     void kycAvisaQueInicioLaVerificacion() {
         UUID usuario = abrirSinDocumento("+59177090002");
 
@@ -91,7 +91,7 @@ class CU01AltaSinDocumentoTest extends BaseDeCU01 {
     }
 
     @Test
-    @DisplayName("duplicado · el mismo aviso dos veces pasa la cuenta una sola vez y el segundo es DUPLICADO")
+    @DisplayName("evento duplicado · el mismo aviso dos veces pasa la cuenta una sola vez y el segundo es DUPLICADO")
     void elMismoAvisoDosVeces() {
         UUID usuario = abrirSinDocumento("+59177090003");
         UUID evento = UUID.randomUUID();
@@ -102,7 +102,7 @@ class CU01AltaSinDocumentoTest extends BaseDeCU01 {
     }
 
     @Test
-    @DisplayName("limite · un aviso sobre una cuenta que no esta INCOMPLETO_KYC no la toca (precondicion en el UPDATE)")
+    @DisplayName("fuera de orden · un aviso sobre una cuenta que no esta INCOMPLETO_KYC no la toca (precondicion en el UPDATE)")
     void cuentaQueNoEstaIncompleta() {
         var salida = registrar("+59177090004", "9090904");
         assertThat(estadoDe(salida.usuarioId())).isEqualTo("PENDIENTE_VERIFICACION");
@@ -114,7 +114,7 @@ class CU01AltaSinDocumentoTest extends BaseDeCU01 {
     }
 
     @Test
-    @DisplayName("invalido · un aviso con un nivel fuera del pacto se rechaza antes de tocar nada")
+    @DisplayName("rechaza: un aviso con un nivel fuera del pacto, antes de tocar nada")
     void nivelFueraDelPacto() {
         UUID usuario = abrirSinDocumento("+59177090005");
 

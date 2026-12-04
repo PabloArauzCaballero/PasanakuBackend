@@ -32,7 +32,7 @@ class CU01DocumentoEnKycTest extends BaseDeCU01 {
 
     @Test
     @DisplayName(
-            "correcto · el alta con documento deja la cuenta PENDIENTE_VERIFICACION y el documento registrado en kyc")
+            "Dado un alta con documento · Cuando se registra · Entonces la cuenta queda PENDIENTE_VERIFICACION y el documento queda registrado en kyc")
     void altaConDocumentoRegistraEnKyc() {
         var salida = registrar("+59177130001", "1300001");
 
@@ -45,7 +45,7 @@ class CU01DocumentoEnKycTest extends BaseDeCU01 {
 
     @Test
     @DisplayName(
-            "limite · un documento que ya tiene otra cuenta: el MISMO AP-CU01-03 campo documento y no se crea nada")
+            "rechaza: un documento que ya tiene otra cuenta: el MISMO AP-CU01-03 campo documento y no se crea nada")
     void documentoRepetidoMismoErrorQueAntes() {
         registrar("+59177130002", "1300002");
         long usuariosAntes = usuariosTotales();
@@ -61,7 +61,7 @@ class CU01DocumentoEnKycTest extends BaseDeCU01 {
     }
 
     @Test
-    @DisplayName("invalido · kyc no responde antes de escribir: AP-CU01-13 y no queda ni cuenta ni evento")
+    @DisplayName("rechaza: kyc no responde antes de escribir: AP-CU01-13 y no queda ni cuenta ni evento")
     void kycCaidoAntesDeEscribir() {
         kyc.caerse();
         long usuariosAntes = usuariosTotales();

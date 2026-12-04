@@ -39,7 +39,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * en el outbox de kyc —exactamente uno cuando abre, ninguno cuando rechaza—, que es lo que identidad consume para hacer
  * esa transicion. Las cuentas son UUID al azar: kyc no ve {@code identidad.usuario}.
  */
-class CU02IniciarVerificacionTest {
+class CU01IniciarVerificacionTest {
 
     private static final Reloj RELOJ = Reloj.delSistema();
     private static final String PIMIENTA = "pimienta-de-prueba";
@@ -188,7 +188,7 @@ class CU02IniciarVerificacionTest {
      * verificaciones. El segundo espera el candado del titular y despues ve la primera (AP-CU01-12).
      */
     @Test
-    @DisplayName("Dados dos envios simultaneos de la misma persona · Entonces se abre UNA verificacion y un solo aviso")
+    @DisplayName("concurrencia · dos envios simultaneos de la misma persona abren UNA verificacion y un solo aviso")
     void dosEnviosSimultaneosAbrenUna() throws Exception {
         UUID usuario = UUID.randomUUID();
         ExecutorService hilos = Executors.newFixedThreadPool(2);
