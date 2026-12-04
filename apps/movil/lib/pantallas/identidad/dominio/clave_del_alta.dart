@@ -29,3 +29,11 @@ String? errorDeClaveDelAlta(
   }
   return null;
 }
+
+/// La repetición de la clave (H6, 2026-12-04): vacía o distinta de [clave] no deja
+/// avanzar. El error va en el campo «Repetí la contraseña», no en el de arriba.
+String? errorDeClaveRepetida(String clave, String repetida) {
+  if (repetida.isEmpty) return TextosDelAlta.claveRepetidaFalta;
+  if (repetida != clave) return TextosDelAlta.claveNoCoincide;
+  return null;
+}

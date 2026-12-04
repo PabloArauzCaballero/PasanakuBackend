@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../navegacion/escritorio/corte.dart';
 import '../escritorio/columnas_del_grupo.dart';
+import 'acceso_al_traspaso.dart';
 import 'aviso_de_refirma.dart';
 import 'cobro/acceso_al_cobro.dart';
 import 'detalle_resumen_del_grupo.dart';
@@ -121,6 +122,7 @@ class VistaDelGrupo extends StatelessWidget {
         TarjetaMiCalificacion(calificacion: mia),
         const SizedBox(height: Espacio.s3),
       ],
+      AccesoAlTraspaso(detalle: d), // CU-64; decide solo si se muestra (CORR-C)
     ];
     // El orden de cobro (los turnos) y los integrantes: al costado en escritorio.
     final lateral = <Widget>[

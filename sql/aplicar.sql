@@ -379,6 +379,7 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/14_publicidad_campanas/espacio_publicitario.sql
 \ir 10_tablas/14_publicidad_campanas/conjunto_anuncios.sql
 \ir 10_tablas/14_publicidad_campanas/pieza_creativa.sql
+\ir 10_tablas/14_publicidad_campanas/publicacion_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/revision_creativa.sql
 \ir 10_tablas/14_publicidad_campanas/anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/impresion_anuncio.sql

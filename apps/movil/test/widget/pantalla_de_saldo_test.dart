@@ -170,6 +170,14 @@ void main() {
           find.textContaining('Todavía no tenés movimientos'),
           findsOneWidget,
         );
+        // REV-C R-C-14: «Movimientos» dejó la barra (CORR-C); la puerta al extracto es
+        // «Ver extracto», y tiene que estar también en una cuenta sin movimientos.
+        await tester.dragUntilVisible(
+          find.text('Ver extracto'),
+          find.byType(ListView).first,
+          const Offset(0, -200),
+        );
+        expect(find.text('Ver extracto'), findsOneWidget);
       });
     },
   );

@@ -46,6 +46,8 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
   var _intentoContacto = false;
   late final TextEditingController _clave;
   final _focoClave = FocusNode();
+  late final TextEditingController _repetida;
+  final _focoRepetida = FocusNode();
   var _intentado = false;
 
   final _sugerencia =
@@ -56,6 +58,8 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
     super.initState();
     final estado = ref.read(altaProvider);
     _clave = TextEditingController(text: estado.contrasena);
+    // Al volver al paso 1 con la clave ya elegida, ya se había repetido.
+    _repetida = TextEditingController(text: estado.contrasena);
     if (estado.campoError == CampoDeErrorApi.contrasena) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _focoClave.requestFocus();
@@ -71,6 +75,8 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
     _focoCorreo.dispose();
     _clave.dispose();
     _focoClave.dispose();
+    _repetida.dispose();
+    _focoRepetida.dispose();
     super.dispose();
   }
 
@@ -124,7 +130,14 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
       return;
     }
     setState(() => _intentado = true);
-    if (_errorClave != null) return;
+    if (_errorClave != null) {
+      _focoClave.requestFocus();
+      return;
+    }
+    if (errorDeClaveRepetida(_clave.text, _repetida.text) != null) {
+      _focoRepetida.requestFocus();
+      return;
+    }
     final notifier = ref.read(altaProvider.notifier);
     notifier.elegirContrasena(_clave.text);
     final enviado = await notifier.solicitarCodigoCorreo();
@@ -157,6 +170,12 @@ class _PasoCuentaState extends ConsumerState<PasoCuenta> {
           BloqueClaveDeCuenta(
             clave: _clave,
             focoClave: _focoClave,
+            repetida: _repetida,
+            focoRepetida: _focoRepetida,
+            errorRepetida: _visible(
+              errorDeClaveRepetida(_clave.text, _repetida.text),
+            ),
+            onCambioRepetida: (_) => setState(() {}),
             // Los espacios se avisan al instante, sin esperar a «Continuar».
             errorClave: tieneEspacios(_clave.text)
                 ? _errorClave

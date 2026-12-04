@@ -131,6 +131,12 @@ void main() {
       matching: find.byType(TextField),
     );
 
+    // H6 (2026-12-04): la clave al final también se repite.
+    Finder campoRepetida() => find.descendant(
+      of: find.bySemanticsLabel(RegExp('^${TextosDelAlta.claveRepetida}')),
+      matching: find.byType(TextField),
+    );
+
     Future<void> continuar(WidgetTester tester) async {
       final boton = find.text(TextosIdentidad.continuar);
       await tester.ensureVisible(boton);
@@ -146,6 +152,7 @@ void main() {
       expect(find.textContaining('Último paso:'), findsNothing);
 
       await tester.enterText(campoClave(), 'Mar-de-nubes-27');
+      await tester.enterText(campoRepetida(), 'Mar-de-nubes-27');
       await continuar(tester);
 
       expect(c.read(altaProvider).contrasena, 'Mar-de-nubes-27');
