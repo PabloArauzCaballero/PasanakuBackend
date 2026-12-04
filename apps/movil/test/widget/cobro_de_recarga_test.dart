@@ -202,6 +202,26 @@ void main() {
     },
   );
 
+  testWidgets(
+    'CORR-A H1.S2.M4 · doble toque en «Simular pago»: un solo pedido y una sola acreditación',
+    (tester) async {
+      final m = await _montar(tester);
+
+      await tester.ensureVisible(find.text('Simular pago'));
+      await tester.tap(find.text('Simular pago'));
+      await tester.pump(); // primer toque: sale el pedido y el botón queda cargando
+      // Segundo toque inmediato, sobre el mismo botón (ahora cargando).
+      await tester.tap(find.byType(FilledButton).last, warnIfMissed: false);
+      await tester.pump();
+      await tester.pumpAndSettle();
+
+      expect(m.claves, hasLength(1), reason: 'el doble toque no repite el pago');
+      expect(find.text('Tu recarga se acreditó.'), findsOneWidget);
+      expect(find.text('Bs 650,00'), findsOneWidget);
+      expect(m.haptica.exitos, 1);
+    },
+  );
+
   testWidgets('un QR del banco no ofrece simular el pago ni lleva sello', (
     tester,
   ) async {

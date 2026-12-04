@@ -34,7 +34,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Reproducción pública contra TEST (rutas y gateway) | la ruta existe (401, no 404) | `bash sondear.sh …` → `evidencia/h1-repro-publico.txt` | HECHO |
-| H1.S1.M2 | Test de widget en rojo: volver a «Recargar» muestra la orden vieja | el test falla en `origin/dev` | `flutter test test/widget/pantalla_recargar_test.dart` rojo → `evidencia/h1-rojo-widget.txt` | TODO |
+| H1.S1.M2 | Test de widget en rojo: volver a «Recargar» muestra la orden vieja | el test falla en `origin/dev` | `flutter test test/widget/pantalla_recargar_test.dart` rojo → `evidencia/h1-rojo-widget.txt` | HECHO |
 | H1.S1.M3 | Test de integración en rojo: sin tipo de cambio la acreditación del pago de prueba falla (R-UIF-04) | el test reproduce el error de la base | DESVÍO (Docker caído, sin Testcontainers): `psql -f evidencia/h1-repro-uif.sql` contra PostgreSQL 16 real armado como TEST, más su control → `evidencia/h1-rojo-uif.txt` | HECHO |
 
 ### H1.S2 — Corrección
@@ -42,10 +42,10 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | La orden de recarga se libera al salir de la pantalla | volver a entrar muestra el formulario | `flutter test test/widget/pantalla_recargar_test.dart test/unidad/idempotencia_por_intento_test.dart` verde | TODO |
+| H1.S2.M1 | La orden de recarga se libera al salir de la pantalla | volver a entrar muestra el formulario | `flutter test test/widget/pantalla_recargar_test.dart test/unidad/idempotencia_por_intento_test.dart` verde → `evidencia/h1-verde-widget.txt` | HECHO |
 | H1.S2.M2 | Semilla SINTÉTICA de tipo de cambio para TEST + guion idempotente con guardas (patrón `proveedor_qr_test.sh`) | el guion es válido y la segunda corrida no cambia nada | `python3 scripts/generar_semillas.py --verificar` + `bash -n` + corrida doble contra PostgreSQL desechable → `evidencia/h1-semilla-tc.txt` | HECHO |
 | H1.S2.M3 | Verde con el tipo de cambio sembrado | el COMMIT de las acreditaciones pasa | DESVÍO (sin Docker): `psql -f evidencia/h1-verde-uif.sql` → `evidencia/h1-verde-uif.txt` COMMIT; el Gradle `CU10QrDinamicoTest` queda pendiente de Docker | HECHO |
-| H1.S2.M4 | Doble toque de «Simular pago»: una sola petición y una sola acreditación | un solo POST en la app; una sola transacción en el servidor | `flutter test test/widget/cobro_de_recarga_test.dart` + test de servidor `simularElPagoAcreditaUnaSolaVez…` | TODO |
+| H1.S2.M4 | Doble toque de «Simular pago»: una sola petición y una sola acreditación | un solo POST en la app; una sola transacción en el servidor | `flutter test test/widget/cobro_de_recarga_test.dart` (verde, `evidencia/h1-verde-widget.txt`) + test de servidor `CU10QrDinamicoTest.simularElPagoAcreditaUnaSolaVez…` (existente; NO corrido: Docker caído) | A MEDIAS |
 
 ## H2 — Cuenta de cobro validada, enmascarada y fijada en el perfil
 **CA:** Dado un participante, cuando escribe su cuenta (banco + número), entonces se valida (simulada en TEST), se guarda y desde el perfil se muestra siempre enmascarada; cambiarla espera el enfriamiento; «Cobrar mi turno» la usa sin pedirla de nuevo.
