@@ -43,6 +43,9 @@ abstract final class TextosDelCobro {
   static const pendiente = 'Pendiente de verificación';
   static const pendienteDetalle =
       'La verifica AportaYa con tu banco; después hay una espera de seguridad.';
+  static const enRevision = 'En revisión';
+  static const enRevisionDetalle =
+      'Pediste revisar esta cuenta. La revisa otra persona de AportaYa y te avisamos.';
   static const rechazada = 'No pudimos validar esa cuenta';
   static const rechazadaDetalle =
       'Registrá otra cuenta a tu nombre para poder cobrar.';

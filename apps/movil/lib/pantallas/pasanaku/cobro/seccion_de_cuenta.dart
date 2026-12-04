@@ -141,7 +141,15 @@ class _SeccionDeCuentaState extends ConsumerState<SeccionDeCuenta> {
             banco: c.entidadFinanciera,
           ),
           const SizedBox(height: Espacio.s3),
-          if (c.estado == EstadoDeCuenta.pendiente) ...[
+          // REV-A R-A-09: en revisión la decide un segundo operador; la validación simulada no
+          // actúa sobre ella, así que no se ofrece el botón.
+          if (c.estado == EstadoDeCuenta.enRevision)
+            const Alerta(
+              titulo: TextosDelCobro.enRevision,
+              detalle: TextosDelCobro.enRevisionDetalle,
+              tono: Tono.aviso,
+            )
+          else if (c.estado == EstadoDeCuenta.pendiente) ...[
             Alerta(
               titulo: TextosDelCobro.pendiente,
               detalle: validar == null

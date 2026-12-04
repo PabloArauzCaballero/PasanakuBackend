@@ -1,7 +1,9 @@
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/cobro_simulado.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/mi_cobro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/proveedores_del_cobro.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/puerto_del_cobro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/fila_mi_cuenta_de_cobro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/pantalla_mi_cuenta_de_cobro.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
@@ -17,6 +19,19 @@ import '../comun.dart';
 /// servidor (`VerificadorDeCuentaLocal`): termina en 0000 → rechazada; si no, verificada con
 /// 24 h de espera. Datos SINTÉTICOS: ningún número ni nombre es de una persona.
 final _ahora = DateTime.utc(2026, 12, 1, 15);
+
+/// REV-A R-A-09: una cuenta EN_REVISION (rechazada y vuelta a registrar). SINTÉTICA.
+class _EnRevision implements PuertoDelCobro {
+  @override
+  Future<CuentaDestino?> miCuenta() async => const CuentaDestino(
+    cuentaId: '00000000-0000-4000-8000-0000000000c7',
+    numeroEnmascarado: '****7777',
+    estado: EstadoDeCuenta.enRevision,
+    entidadFinanciera: 'Banco de prueba',
+  );
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
 
 Future<CobroSimulado> _montar(
   WidgetTester tester,
@@ -149,6 +164,30 @@ void main() {
       },
     );
   });
+
+  testWidgets(
+    'REV-A R-A-09 · en revisión: lo dice y no ofrece «Validar mi cuenta»',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 1800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final (:dio, adaptador: _) = dioSimulado();
+      await tester.pumpWidget(
+        conApp(
+          const PantallaMiCuentaDeCobro(),
+          dio: dio,
+          extra: [
+            puertoDelCobroProvider.overrideWithValue(_EnRevision()),
+            relojDeSesionProvider.overrideWithValue(() => _ahora),
+          ],
+        ),
+      );
+      await asentar(tester);
+      expect(find.text('En revisión'), findsOneWidget);
+      expect(find.text('Validar mi cuenta'), findsNothing);
+      expect(find.textContaining('•••• 7777'), findsOneWidget);
+    },
+  );
 
   group('inválido', () {
     testWidgets(

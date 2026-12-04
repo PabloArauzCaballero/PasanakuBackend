@@ -26,7 +26,7 @@
 ## H1 — Recarga con «Simular pago» funciona
 **CA:** Dado un participante con sesión en TEST, cuando pide una recarga, ve el QR de prueba y toca «Simular pago», entonces el saldo se acredita una sola vez y la pantalla lo muestra; y si vuelve a «Recargar», empieza una recarga nueva.
 **DoD:** tests dirigidos en verde (widget + integración de `nucleo-financiero` si hay Docker) y la semilla de TEST con su guion idempotente; evidencia en `evidencia/`.
-**Estado:** A MEDIAS
+**Estado:** HECHO (en réplica de TEST; en TEST real falta aplicar el guion)
 
 ### H1.S1 — Causa raíz
 **CA:** la causa está demostrada con un test en rojo antes de corregir. **DoD:** salidas en `evidencia/`. **Estado:** HECHO
@@ -38,33 +38,33 @@
 | H1.S1.M3 | Test de integración en rojo: sin tipo de cambio la acreditación del pago de prueba falla (R-UIF-04) | el test reproduce el error de la base | DESVÍO (Docker caído, sin Testcontainers): `psql -f evidencia/h1-repro-uif.sql` contra PostgreSQL 16 real armado como TEST, más su control → `evidencia/h1-rojo-uif.txt` | HECHO |
 
 ### H1.S2 — Corrección
-**CA:** el test de cada causa pasa. **DoD:** salidas en `evidencia/`. **Estado:** A MEDIAS (H1.S2.M4: la mitad del servidor no corrió)
+**CA:** el test de cada causa pasa. **DoD:** salidas en `evidencia/`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | La orden de recarga se libera al salir de la pantalla | volver a entrar muestra el formulario | `flutter test test/widget/pantalla_recargar_test.dart test/unidad/idempotencia_por_intento_test.dart` verde → `evidencia/h1-verde-widget.txt` | HECHO |
 | H1.S2.M2 | Semilla SINTÉTICA de tipo de cambio para TEST + guion idempotente con guardas (patrón `proveedor_qr_test.sh`) | el guion es válido y la segunda corrida no cambia nada | `python3 scripts/generar_semillas.py --verificar` + `bash -n` + corrida doble contra PostgreSQL desechable → `evidencia/h1-semilla-tc.txt` | HECHO |
 | H1.S2.M3 | Verde con el tipo de cambio sembrado | el COMMIT de las acreditaciones pasa | DESVÍO (sin Docker): `psql -f evidencia/h1-verde-uif.sql` → `evidencia/h1-verde-uif.txt` COMMIT; el Gradle `CU10QrDinamicoTest` queda pendiente de Docker | HECHO |
-| H1.S2.M4 | Doble toque de «Simular pago»: una sola petición y una sola acreditación | un solo POST en la app; una sola transacción en el servidor | `flutter test test/widget/cobro_de_recarga_test.dart` (verde, `evidencia/h1-verde-widget.txt`) + test de servidor `CU10QrDinamicoTest.simularElPagoAcreditaUnaSolaVez…` (existente; NO corrido: Docker caído) | A MEDIAS |
+| H1.S2.M4 | Doble toque de «Simular pago»: una sola petición y una sola acreditación | un solo POST en la app; una sola transacción en el servidor | widget doble toque (verde) + `CU10QrDinamicoTest` 6/6 con Testcontainers → `evidencia/r-a-01-integracion.txt` | HECHO |
 
 ## H2 — Cuenta de cobro validada, enmascarada y fijada en el perfil
 **CA:** Dado un participante, cuando escribe su cuenta (banco + número), entonces se valida (simulada en TEST), se guarda y desde el perfil se muestra siempre enmascarada; cambiarla espera el enfriamiento; «Cobrar mi turno» la usa sin pedirla de nuevo.
 **DoD:** tests de contrato, web, integración y widget; ningún número completo en lecturas, logs ni URLs (regla 90.2).
-**Estado:** A MEDIAS
+**Estado:** HECHO (en TEST real falta desplegar)
 
 ### H2.S1 — Backend `entregas`
-**CA:** la lectura y la verificación simulada existen con su contrato; en `production` la simulada no existe. **DoD:** tests dirigidos de `entregas`. **Estado:** A MEDIAS (integración Java sin Docker)
+**CA:** la lectura y la verificación simulada existen con su contrato; en `production` la simulada no existe. **DoD:** tests dirigidos de `entregas`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Descubrimiento del contrato de cuenta destino | rutas y líneas documentadas | `evidencia/h2-descubrimiento.md` | HECHO |
 | H2.S1.M2 | Contrato OpenAPI `entregas` 2.13.0 (aditivo): `GET /cuentas-bancarias/mia` y `POST /cuentas-bancarias/{cuentaId}/verificacion-de-prueba` | el contrato valida y solo agrega | `./gradlew :servicios:entregas:compileJava` + diff sin cambios incompatibles (solo agrega) | HECHO |
-| H2.S1.M3 | Lectura «mi cuenta de cobro» enmascarada, con rastro de acceso | nunca devuelve el número completo | `CuentaDeCobroWebTest` (webTest, HECHO) + `CU18VerificacionDePruebaTest.lecturaEnmascaradaConRastro` (integrationTest: escrito, NO corrido, Docker caído) | A MEDIAS |
-| H2.S1.M4 | Verificador de PRUEBA (`local`/`test` + `aportaya.cuentas.verificacion.modo=prueba`) y guardia en `production` | en TEST valida y fija el enfriamiento; en producción no existe y el arranque falla con la propiedad | `GuardiaDeVerificacionDePruebaTest` (test, verde) + `CU18VerificacionDePruebaTest` (integrationTest: escrito, NO corrido, Docker caído) | A MEDIAS |
+| H2.S1.M3 | Lectura «mi cuenta de cobro» enmascarada, con rastro de acceso | nunca devuelve el número completo | `CuentaDeCobroWebTest` + `CU18VerificacionDePruebaTest` (integración, verde) → `evidencia/r-a-01-integracion.txt` | HECHO |
+| H2.S1.M4 | Verificador de PRUEBA (`local`/`test` + `aportaya.cuentas.verificacion.modo=prueba`) y guardia en `production` | en TEST valida y fija el enfriamiento; en producción no existe y el arranque falla con la propiedad | `GuardiaDeVerificacionDePruebaTest` 6/6 + `CU18VerificacionDePruebaTest` 8/8 → `evidencia/r-a-01-integracion.txt` | HECHO |
 | H2.S1.M5 | Matriz negativa: sin token, otra persona, cuenta inexistente, número rechazado por el doble | 401 / 422 / 404 / RECHAZADA | `./gradlew :servicios:entregas:webTest` → `evidencia/h2-entregas-tests.txt` | HECHO |
 
 ### H2.S2 — App
-**CA:** el perfil muestra la cuenta enmascarada y permite alta, validación y cambio con enfriamiento; el cobro no la pide de nuevo. **DoD:** tests de widget + golden (Linux). **Estado:** A MEDIAS (goldens sin Docker)
+**CA:** el perfil muestra la cuenta enmascarada y permite alta, validación y cambio con enfriamiento; el cobro no la pide de nuevo. **DoD:** tests de widget + golden (Linux). **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -72,13 +72,32 @@
 | H2.S2.M2 | Pantalla «Mi cuenta de cobro»: alta, validación simulada, vista `•••• NNNN`, cambio con enfriamiento | el número se ve enmascarado y el cambio muestra la espera | `flutter test test/pasanaku/mi_cuenta_de_cobro_test.dart` (7 tests) → `evidencia/h2-movil-piramide.txt` | HECHO |
 | H2.S2.M3 | Entrada en el perfil y ruta (cambio mínimo declarado en `pantalla_perfil.dart`, de CORR-B) | la fila abre la pantalla | `mi_cuenta_de_cobro_test.dart` «la fila del perfil abre…» + `pantalla_perfil_cerrar_sesion_test.dart` + `test/navegacion` verdes | HECHO |
 | H2.S2.M4 | «Cobrar mi turno» usa la cuenta del perfil | con cuenta, no muestra el formulario | `flutter test test/pasanaku/cobrar_mi_turno_test.dart` («con cuenta registrada no vuelve a pedirla») | HECHO |
-| H2.S2.M5 | Golden de la pantalla nueva (Linux, docker) | golden generado en Linux | `docker run … flutter test --update-goldens <archivo>` o declarado si la imagen/daemon no está → NO corrido: el daemon de Docker responde 500 toda la sesión | A MEDIAS |
+| H2.S2.M5 | Golden de la pantalla nueva (Linux, docker) | golden generado en Linux | goldens en `pasanaku-flutter-linux:3.44.8` (amd64) sobre copia del worktree; 2.ª corrida sin `--update-goldens` verde → `evidencia/r-a-02-04-goldens-linux.txt` | HECHO |
 
 ## H3 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Pirámide de cierre: `yarn lint`, `dart analyze --fatal-infos`, tests dirigidos, `testBarrido`, `verificar_criterios` | todo en verde | `evidencia/h3-piramide.txt` (yarn lint, dart analyze, flutter test dirigidos, gradle test/webTest/testBarrido de entregas, verificadores de la bóveda) | HECHO |
 | H3.S1.M2 | PR a `dev` (sin mergear) | PR abierto | `gh pr view` | HECHO |
+
+## H4 — Correcciones de la revisión REV-A (FAIL al #591, `REVISION.md` en `origin/claude/rev-a-recarga-cuenta`)
+**CA:** cada hallazgo Alta, Media y Baja corregido o declarado con su evidencia. **DoD:** las salidas de abajo. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.M1 (R-A-01) | Integración de entregas y nucleo con Docker | los dos `integrationTest` en verde | `./gradlew … integrationTest --tests '*CU18VerificacionDePrueba*' / '*CU10QrDinamico*'` → `evidencia/r-a-01-integracion.txt` | HECHO |
+| H4.M2 (R-A-02) | Goldens del perfil regenerados en Linux y mirados | 2.ª corrida verde | `evidencia/r-a-02-04-goldens-linux.txt` | HECHO |
+| H4.M3 (R-A-03) | La clave se cierra aunque se salga con el pedido en vuelo | test en rojo antes y verde después | `flutter test test/unidad/recarga_salir_en_vuelo_test.dart` → `evidencia/r-a-03-en-vuelo.txt` | HECHO |
+| H4.M4 (R-A-04) | «Mi cuenta de cobro»: goldens 3 anchos × 2 temas + `meetsGuideline` en 6 estados × 2 temas | verde en Linux; capturas miradas | `evidencia/mi-cuenta-visual/*.png` + `evidencia/r-a-02-04-goldens-linux.txt` | HECHO |
+| H4.M5 (R-A-05) | El reporte no da PASS a lo no corrido | reporte corregido | REPORTE (borrador en el scratchpad de la orquestadora) | HECHO |
+| H4.M6 (R-A-06) | Estado real de TEST registrado; título del PR al peldaño real | `convierte_hoy=no` en evidencia; título cambiado | `evidencia/r-a-06-estado-en-test.txt` + `gh pr view 591` | HECHO |
+| H4.M7 (R-A-07) | Guardas del guion con bash 3.2 y UTF-8 muestran el motivo | exit 5 con mensaje | `/bin/bash` 3.2 → `evidencia/r-a-07-08-guardas.txt` | HECHO |
+| H4.M8 (R-A-08) | La semilla no aborta si ya hay cotización de la fecha | «cambios: 0», exit 0 | `evidencia/r-a-07-08-guardas.txt` | HECHO |
+| H4.M9 (R-A-09) | EN_REVISION sin «Validar mi cuenta» | test de widget | `mi_cuenta_de_cobro_test.dart` → `evidencia/r-a-piramide-movil.txt` | HECHO |
+| H4.M10 (R-A-10) | Dos validaciones simultáneas no dan 500 | test de concurrencia verde | `CU18VerificacionDePruebaTest.concurrencia` → `evidencia/r-a-01-integracion.txt` | HECHO |
+| H4.M11 (R-A-11) | Barril Dart de entregas regenerado | exporta los 3 modelos nuevos | `git show HEAD:clientes/dart/entregas/lib/aportaya_cliente_entregas.dart` | HECHO |
+
+R-A-12 (en producción la única barrera es el nombre del perfil) es riesgo residual del patrón existente; queda declarado, sin cambio.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
