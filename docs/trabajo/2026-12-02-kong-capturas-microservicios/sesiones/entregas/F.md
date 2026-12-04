@@ -12,7 +12,7 @@
 |---|---|---|---|---|---|
 | H4.S3.M1 | Límite exacto: qué pasa a `kyc` y qué se queda en `identidad` | HECHO | `inventario/limite-kyc.md` + `git grep -n -w -E "(class\|record\|enum) (…)"` de las 21 clases que pasan o se parten (21/21 encontradas) y de las 40 de identidad (40/40), más tablas, FK, endpoints, consumidores, MinIO y eventos | `evidencia/H4.S3.M1.txt` (§1–§12) | DISCOVERED |
 | H4.S3.M2 | Esqueleto `servicios/kyc` (EJEC-F2, rama `claude/kong-f-esqueleto`) | A MEDIAS | `./gradlew :servicios:kyc:build -x test` → exit 0 · `:servicios:kyc:test` → ArquitecturaTest 5/5, BarridoTest 2/2 · deriva 97.2 sobre base efímera → 0 diferencias · CI del PR #596 → pendiente sobre el último commit | `evidencia/H4.S3.M2.txt` §6–§8 | TESTED (falta CI verde) |
-| H4.S3.M3 | Migración expand → migrate → contract | TODO | deriva + conteos + políticas del bucket | — | UNKNOWN |
+| H4.S3.M3 | Las 3 tablas pasan a `kyc` (expand → migrate; contract declarado) — EJEC-F3-X2, rama `claude/kong-f-separacion` | EN CURSO | deriva 97.2 (0) + conteos origen=destino + 2.ª corrida 0 copiadas + humo 0 FALLA + contract en 3 niveles; falta el job «Esquema, semillas y prueba de humo» en CI | `evidencia/H4.S3.M3.txt` | TESTED (local; CI pendiente) |
 | H4.S3.M4 | Contrato `kyc`→`identidad` + API del backoffice | TODO | salida del test de contrato | — | UNKNOWN |
 | H4.S3.M5 | Autorización negativa + auditoría de lectura | TODO | tests + consulta a la bitácora | — | UNKNOWN |
 | H4.S3.M6 | Alta CU-01 de punta a punta vía Kong | TODO | colección Postman o e2e | — | UNKNOWN |

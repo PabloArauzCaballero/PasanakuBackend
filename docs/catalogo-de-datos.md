@@ -1852,13 +1852,13 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-02 Elevar nivel de debida diligencia (`consultarEstadoDeVerificacion`, `iniciarVerificacion`) · CU-06 Revisión periódica de conocimiento del cliente · CU-18 Registrar y verificar una cuenta bancaria de destino (`registrarCuentaDestino`, `consultarDisponibilidad`, `designarCuentaPrincipal`, `verificarCuentaDestino`) · CU-68 Postular a un grupo y ser emparejado (`contarMorosos`, `consultarRestriccion`, `solicitarIngresoPorEnlace`, `generarEnlaceDelGrupo`, `postularAlGrupo`, `consultarEtapasDePersonas`) · CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `calificacion_riesgo_cliente`, `identidad.usuario`, `identidad.verificacion_kyc`. Reglas nombradas: `ix_ddd_por_vencer`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `calificacion_riesgo_cliente`, `identidad.usuario`. Reglas nombradas: `ix_ddd_por_vencer`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
 | `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
 | `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
-| `verificacion_kyc_id` | UUID | Referencia por clave foránea a la entidad `verificacion_kyc`. | UUID, opcional, referencia a `verificacion_kyc`. | NINGUNA |
+| `verificacion_kyc_id` | UUID | Identificador de referencia para el concepto de verificacion kyc en `debida_diligencia`. | UUID, opcional. | NINGUNA |
 | `calificacion_riesgo_id` | UUID | Referencia por clave foránea a la entidad `calificacion_riesgo_cliente`. | UUID, opcional, referencia a `calificacion_riesgo_cliente`. | NINGUNA |
 | `aprobada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `segunda_revision_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
@@ -6140,34 +6140,6 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `liberada_en` | TIMESTAMPTZ | Marca temporal o fecha de liberada en `bloqueo_cuenta`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `liberada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 
-### `borrador_onboarding`
-
-**Qué es.** Datos de un alta a medio llenar para retomarla; se borra al completar el alta.
-
-**Para qué sirve.** Permite retomar un alta interrumpida sin volver a cargar todo: guarda lo que la persona llenó después de confirmar su correo, vence a los siete días y se borra al completar el alta. Guarda datos personales en claro mientras el alta no termina.
-
-**Sistema.** Tabla propia del servicio `identidad` fuera del modelo de entidades: la genera `generar_ddl.py` y la usa `BorradorOnboardingRepositorio`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `correo` | VARCHAR(150) | Correo ya confirmado de quien está dándose de alta; identifica el borrador. | VARCHAR(150), obligatoria, clave primaria. | PERSONAL |
-| `telefono_e164` | VARCHAR(20) | Teléfono en formato E.164 que la persona cargó. | VARCHAR(20), opcional. | PERSONAL |
-| `nombres` | VARCHAR(80) | Nombres tal como los escribió la persona. | VARCHAR(80), opcional. | NINGUNA |
-| `apellidos` | VARCHAR(80) | Apellidos tal como los escribió la persona. | VARCHAR(80), opcional. | PERSONAL |
-| `fecha_nacimiento` | DATE | Fecha de nacimiento declarada. | DATE, opcional. | PERSONAL |
-| `tipo_documento` | VARCHAR(25) | Tipo de documento elegido. | VARCHAR(25), opcional. | PERSONAL |
-| `numero_documento` | VARCHAR(30) | Número de documento que la persona cargó. | VARCHAR(30), opcional. | PERSONAL |
-| `lugar_expedicion` | VARCHAR(5) | Lugar de expedición del documento. | VARCHAR(5), opcional. | NINGUNA |
-| `fecha_expiracion` | DATE | Vencimiento del documento. | DATE, opcional. | NINGUNA |
-| `actividad_economica` | VARCHAR(10) | Código de actividad económica elegido. | VARCHAR(10), opcional. | NINGUNA |
-| `detalle_actividad` | VARCHAR(100) | Detalle libre de la actividad. | VARCHAR(100), opcional. | NINGUNA |
-| `origen_de_fondos` | VARCHAR(20) | Origen de fondos elegido. | VARCHAR(20), opcional. | NINGUNA |
-| `detalle_del_origen` | VARCHAR(100) | Detalle libre del origen de fondos. | VARCHAR(100), opcional. | NINGUNA |
-| `monto_mensual_estimado` | TEXT | Monto mensual estimado tal como llegó en el contrato (texto, sin tope declarado). | TEXT, opcional. | FINANCIERO |
-| `paso_pendiente` | VARCHAR(10) | Paso del alta donde la persona retoma. | VARCHAR(10), obligatoria. | NINGUNA |
-| `actualizado_en` | TIMESTAMPTZ | Último guardado del borrador. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `expira_en` | TIMESTAMPTZ | Desde aquí el borrador ya no se ofrece para retomar (siete días desde el último guardado). | TIMESTAMPTZ, obligatoria. | NINGUNA |
-
 ### `consentimiento`
 
 **Qué es.** El registro de que el usuario aceptó un documento: términos, privacidad, tratamiento de datos, marketing, reglamento del grupo — con la **versión y el hash** del texto exacto que aceptó.
@@ -6293,36 +6265,6 @@ Los tres motivos (`VENTA`, `REEMPLAZO_POR_MORA`, `RETIRO`) tienen consecuencias 
 | `autorizado_en` | TIMESTAMPTZ | Marca temporal o fecha de autorizado en `dispositivo`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `ultimo_uso_en` | TIMESTAMPTZ | Marca temporal o fecha de ultimo uso en `dispositivo`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `revocado_en` | TIMESTAMPTZ | Marca temporal o fecha de revocado en `dispositivo`. | TIMESTAMPTZ, opcional. | NINGUNA |
-
-### `documento_identidad`
-
-**Qué es.** La cédula, pasaporte o carnet de extranjería del usuario, con imágenes.
-
-**Para qué sirve.** Es lo que permite subir de nivel operativo. Un grupo de Bs 200 mensuales entre compañeros de trabajo no necesita documento; un grupo de USD 1.000 con desconocidos sí, y la normativa lo exige. Es también la única forma de perseguir una deuda: sin documento, un moroso es un número de teléfono que se descarta.
-
-**Por qué existe.** `hash_numero` es la pieza clave: permite detectar que la misma cédula está abriendo dos cuentas **sin necesidad de descifrar el número**. Ese es el patrón de quien quiere volver a entrar después de haber sido restringido por deuda, y es el que hace que la restricción del punto anterior no sea trivial de esquivar.
-
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`)
-
-**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `usuario`. La referencian `verificacion_kyc`. Reglas nombradas: `ck_documento_hash_completo`, `ck_documento_version_llave`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
-| `tipo` | VARCHAR(25) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(25), obligatoria. | NINGUNA |
-| `numero_cifrado` | VARCHAR(255) | Numeración secuencial o identificador numérico de cifrado. | VARCHAR(255), obligatoria. | NINGUNA |
-| `version_llave` | SMALLINT | Atributo que representa version llave en el modelo de `documento_identidad`. | SMALLINT, obligatoria. | NINGUNA |
-| `hash_numero` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de numero. | VARCHAR(64), obligatoria, restricción única, sensibilidad derivado. | DERIVADO |
-| `lugar_expedicion` | VARCHAR(2) | Atributo que representa lugar expedicion en el modelo de `documento_identidad`. | VARCHAR(2), opcional. | NINGUNA |
-| `complemento` | VARCHAR(10) | Atributo que representa complemento en el modelo de `documento_identidad`. | VARCHAR(10), opcional. | NINGUNA |
-| `pais_emision` | CHAR(2) | Atributo que representa pais emision en el modelo de `documento_identidad`. | CHAR(2), obligatoria. | NINGUNA |
-| `fecha_emision` | DATE | Marca temporal o fecha de emision en `documento_identidad`. | DATE, opcional. | NINGUNA |
-| `fecha_expiracion` | DATE | Marca temporal o fecha de expiracion en `documento_identidad`. | DATE, opcional. | NINGUNA |
-| `url_anverso` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a anverso. | VARCHAR(255), opcional, sensibilidad personal. | PERSONAL |
-| `url_reverso` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a reverso. | VARCHAR(255), opcional, sensibilidad personal. | PERSONAL |
-| `hash_archivo` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de archivo. | VARCHAR(64), opcional, sensibilidad derivado. | DERIVADO |
-| `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria. | NINGUNA |
 
 ### `evento_consumido`
 
@@ -7025,7 +6967,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-08 Asignar y revocar roles de operador (`asignarRolesUsuarioInterno`)
 
-**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `apelacion_medida_cuenta`, `aportes.comprobante_manual`, `aportes.conciliacion`, `aportes.excepcion_conciliacion`, `aportes.extracto_bancario`, `aportes.historial_estado_reembolso`, `aportes.pago`, `aportes.plan_regularizacion`, `aportes.reembolso`, `asignacion_rol`, `auditoria.ejecucion_reporte`, `auditoria.proceso_anonimizacion`, `auditoria.solicitud_datos_personales`, `auditoria.ticket_soporte`, `bloqueo_cuenta`, `catalogo.licencia_regulatoria`, `catalogo.tarifario`, `comun.bitacora_evento`, `comun.registro_acceso_datos`, `consentimiento`, `credencial_acceso`, `cuenta_servicio`, `cumplimiento.aceptacion_contrato`, `cumplimiento.acta_comite`, `cumplimiento.activo_informacion`, `cumplimiento.alerta_cumplimiento`, `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.beneficiario_final`, `cumplimiento.calificacion_riesgo_cliente`, `cumplimiento.capacitacion_cumplimiento`, `cumplimiento.caso_investigacion_lft`, `cumplimiento.coincidencia_lista`, `cumplimiento.contrato_adhesion`, `cumplimiento.contrato_tercero`, `cumplimiento.control_interno`, `cumplimiento.debida_diligencia`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.declaracion_pep`, `cumplimiento.designacion_regulatoria`, `cumplimiento.desvio_perfil`, `cumplimiento.documento_publicado`, `cumplimiento.envio_regulatorio`, `cumplimiento.evaluacion_riesgo_producto`, `cumplimiento.evaluacion_tercero`, `cumplimiento.evento_riesgo_operativo`, `cumplimiento.expediente_cliente`, `cumplimiento.factor_riesgo_evaluado`, `cumplimiento.hallazgo_auditoria`, `cumplimiento.incidente_seguridad`, `cumplimiento.matriz_riesgo_lft`, `cumplimiento.observacion_regulatoria`, `cumplimiento.oficial_cumplimiento`, `cumplimiento.perfil_transaccional`, `cumplimiento.plan_accion_riesgo`, `cumplimiento.plan_continuidad`, `cumplimiento.politica_interna`, `cumplimiento.prueba_continuidad`, `cumplimiento.prueba_control`, `cumplimiento.punto_reclamo`, `cumplimiento.reclamo_cliente`, `cumplimiento.registro_operacion_relevante`, `cumplimiento.regla_monitoreo_lft`, `cumplimiento.reporte_operacion_sospechosa`, `cumplimiento.reporte_regulatorio`, `cumplimiento.requerimiento_autoridad`, `cumplimiento.revision_periodica_kyc`, `direccion_usuario`, `dispositivo`, `documento_identidad`, `entregas.cuenta_bancaria_beneficiario`, `entregas.entrega_fondo`, `entregas.evidencia_step_up_entrega`, `entregas.fondeo_entrega`, `entregas.historial_estado_entrega`, `entregas.incidencia_entrega`, `entregas.pedido_refondeo`, `entregas.validacion_pre_entrega`, `entregas.verificacion_cuenta_destino`, `erp.asiento_plantilla`, `erp.cierre_periodo_contable`, `erp.ejercicio_fiscal`, `erp.estado_financiero_generado`, `erp.factura_proveedor`, `erp.orden_compra`, `erp.pago_a_proveedor`, `erp.presupuesto`, `evidencia_medida_cuenta`, `evidencia_step_up_consumida`, `expediente_medida_cuenta`, `factor_mfa`, `garantia.abono_recuperacion`, `garantia.accion_cobranza`, `garantia.acuerdo_quita`, `garantia.alerta_temprana`, `garantia.apelacion_sancion`, `garantia.aval_participante`, `garantia.candidato_reemplazo`, `garantia.capacidad_respaldo`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.cobertura_respaldo`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.evidencia_incumplimiento`, `garantia.gestion_cobranza`, `garantia.historial_estado_incumplimiento`, `garantia.historial_incumplimiento_usuario`, `garantia.lista_restriccion_interna`, `garantia.movimiento_fondo`, `garantia.movimiento_reserva`, `garantia.promesa_pago`, `garantia.registro_incumplimiento`, `garantia.reserva_respaldo`, `garantia.sancion`, `garantia.score_riesgo_incumplimiento`, `grupos.acuerdo`, `grupos.enlace_grupo`, `grupos.historial_estado_grupo`, `grupos.invitacion`, `grupos.participante`, `grupos.postulacion_emparejamiento`, `grupos.reglamento_grupo`, `grupos.solicitud_ingreso`, `grupos.sorteo_turnos`, `historial_credencial`, `historial_estado_medida_cuenta`, `intento_autenticacion`, `notificaciones.aviso_interno`, `notificaciones.bandeja_entrada`, `notificaciones.canal_vinculado`, `notificaciones.notificacion`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.bloqueo_saldo`, `nucleo_financiero.certificado_saldo`, `nucleo_financiero.cierre_diario`, `nucleo_financiero.conciliacion_custodia`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.descuadre_custodia`, `nucleo_financiero.evaluacion_antifraude`, `nucleo_financiero.evidencia_mfa_consumida`, `nucleo_financiero.instrumento_fondeo`, `nucleo_financiero.orden_retiro`, `nucleo_financiero.politica_billetera`, `nucleo_financiero.regla_antifraude`, `nucleo_financiero.respuesta_idempotente`, `nucleo_financiero.retencion_saldo`, `nucleo_financiero.reverso_transaccion`, `nucleo_financiero.solicitud_cierre_billetera`, `nucleo_financiero.solicitud_reverso`, `nucleo_financiero.transaccion_billetera`, `organizador.apelacion_sancion_org`, `organizador.organizador`, `organizador.sancion_organizador`, `organizador.solicitud_organizador`, `perfil_financiero`, `politica_medida_cuenta`, `preferencia_notificacion`, `publicidad.campana_publicitaria`, `publicidad.clic_anuncio`, `publicidad.impresion_anuncio`, `publicidad.revision_creativa`, `publicidad.segmento_audiencia`, `publicidad.socio_comercial`, `referencia_personal`, `reputacion_usuario`, `restriccion_usuario`, `rol`, `sesion`, `solicitud_baja`, `solicitud_cambio_rol`, `solicitud_recuperacion_acceso`, `tarifas.asignacion_tarifario`, `tarifas.cambio_tarifario`, `tarifas.campana_promocional`, `tarifas.cuenta_por_cobrar_comision`, `tarifas.datos_facturacion`, `tarifas.devengo_comision`, `tarifas.devolucion_comision`, `tarifas.evento_significativo_sin`, `tarifas.exencion_comision`, `tarifas.factura_electronica`, `tarifas.liquidacion_ingresos`, `tarifas.simulacion_tarifa`, `token_verificacion`, `transparencia.certificado_reputacion`, `transparencia.evento_reputacion`, `transparencia.insignia_otorgada`, `transparencia.puntaje_reputacion`, `transparencia.resena_participante`, `transparencia.snapshot_reputacion`, `usuario_interno`, `verificacion_kyc`.
+**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `apelacion_medida_cuenta`, `aportes.comprobante_manual`, `aportes.conciliacion`, `aportes.excepcion_conciliacion`, `aportes.extracto_bancario`, `aportes.historial_estado_reembolso`, `aportes.pago`, `aportes.plan_regularizacion`, `aportes.reembolso`, `asignacion_rol`, `auditoria.ejecucion_reporte`, `auditoria.proceso_anonimizacion`, `auditoria.solicitud_datos_personales`, `auditoria.ticket_soporte`, `bloqueo_cuenta`, `catalogo.licencia_regulatoria`, `catalogo.tarifario`, `comun.bitacora_evento`, `comun.registro_acceso_datos`, `consentimiento`, `credencial_acceso`, `cuenta_servicio`, `cumplimiento.aceptacion_contrato`, `cumplimiento.acta_comite`, `cumplimiento.activo_informacion`, `cumplimiento.alerta_cumplimiento`, `cumplimiento.alerta_monitoreo_lft`, `cumplimiento.beneficiario_final`, `cumplimiento.calificacion_riesgo_cliente`, `cumplimiento.capacitacion_cumplimiento`, `cumplimiento.caso_investigacion_lft`, `cumplimiento.coincidencia_lista`, `cumplimiento.contrato_adhesion`, `cumplimiento.contrato_tercero`, `cumplimiento.control_interno`, `cumplimiento.debida_diligencia`, `cumplimiento.declaracion_origen_fondos`, `cumplimiento.declaracion_pep`, `cumplimiento.designacion_regulatoria`, `cumplimiento.desvio_perfil`, `cumplimiento.documento_publicado`, `cumplimiento.envio_regulatorio`, `cumplimiento.evaluacion_riesgo_producto`, `cumplimiento.evaluacion_tercero`, `cumplimiento.evento_riesgo_operativo`, `cumplimiento.expediente_cliente`, `cumplimiento.factor_riesgo_evaluado`, `cumplimiento.hallazgo_auditoria`, `cumplimiento.incidente_seguridad`, `cumplimiento.matriz_riesgo_lft`, `cumplimiento.observacion_regulatoria`, `cumplimiento.oficial_cumplimiento`, `cumplimiento.perfil_transaccional`, `cumplimiento.plan_accion_riesgo`, `cumplimiento.plan_continuidad`, `cumplimiento.politica_interna`, `cumplimiento.prueba_continuidad`, `cumplimiento.prueba_control`, `cumplimiento.punto_reclamo`, `cumplimiento.reclamo_cliente`, `cumplimiento.registro_operacion_relevante`, `cumplimiento.regla_monitoreo_lft`, `cumplimiento.reporte_operacion_sospechosa`, `cumplimiento.reporte_regulatorio`, `cumplimiento.requerimiento_autoridad`, `cumplimiento.revision_periodica_kyc`, `direccion_usuario`, `dispositivo`, `entregas.cuenta_bancaria_beneficiario`, `entregas.entrega_fondo`, `entregas.evidencia_step_up_entrega`, `entregas.fondeo_entrega`, `entregas.historial_estado_entrega`, `entregas.incidencia_entrega`, `entregas.pedido_refondeo`, `entregas.validacion_pre_entrega`, `entregas.verificacion_cuenta_destino`, `erp.asiento_plantilla`, `erp.cierre_periodo_contable`, `erp.ejercicio_fiscal`, `erp.estado_financiero_generado`, `erp.factura_proveedor`, `erp.orden_compra`, `erp.pago_a_proveedor`, `erp.presupuesto`, `evidencia_medida_cuenta`, `evidencia_step_up_consumida`, `expediente_medida_cuenta`, `factor_mfa`, `garantia.abono_recuperacion`, `garantia.accion_cobranza`, `garantia.acuerdo_quita`, `garantia.alerta_temprana`, `garantia.apelacion_sancion`, `garantia.aval_participante`, `garantia.candidato_reemplazo`, `garantia.capacidad_respaldo`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.cobertura_respaldo`, `garantia.descargo_participante`, `garantia.deuda_participante`, `garantia.evidencia_incumplimiento`, `garantia.gestion_cobranza`, `garantia.historial_estado_incumplimiento`, `garantia.historial_incumplimiento_usuario`, `garantia.lista_restriccion_interna`, `garantia.movimiento_fondo`, `garantia.movimiento_reserva`, `garantia.promesa_pago`, `garantia.registro_incumplimiento`, `garantia.reserva_respaldo`, `garantia.sancion`, `garantia.score_riesgo_incumplimiento`, `grupos.acuerdo`, `grupos.enlace_grupo`, `grupos.historial_estado_grupo`, `grupos.invitacion`, `grupos.participante`, `grupos.postulacion_emparejamiento`, `grupos.reglamento_grupo`, `grupos.solicitud_ingreso`, `grupos.sorteo_turnos`, `historial_credencial`, `historial_estado_medida_cuenta`, `intento_autenticacion`, `notificaciones.aviso_interno`, `notificaciones.bandeja_entrada`, `notificaciones.canal_vinculado`, `notificaciones.notificacion`, `nucleo_financiero.asiento_contable`, `nucleo_financiero.bloqueo_saldo`, `nucleo_financiero.certificado_saldo`, `nucleo_financiero.cierre_diario`, `nucleo_financiero.conciliacion_custodia`, `nucleo_financiero.cuenta_billetera`, `nucleo_financiero.descuadre_custodia`, `nucleo_financiero.evaluacion_antifraude`, `nucleo_financiero.evidencia_mfa_consumida`, `nucleo_financiero.instrumento_fondeo`, `nucleo_financiero.orden_retiro`, `nucleo_financiero.politica_billetera`, `nucleo_financiero.regla_antifraude`, `nucleo_financiero.respuesta_idempotente`, `nucleo_financiero.retencion_saldo`, `nucleo_financiero.reverso_transaccion`, `nucleo_financiero.solicitud_cierre_billetera`, `nucleo_financiero.solicitud_reverso`, `nucleo_financiero.transaccion_billetera`, `organizador.apelacion_sancion_org`, `organizador.organizador`, `organizador.sancion_organizador`, `organizador.solicitud_organizador`, `perfil_financiero`, `politica_medida_cuenta`, `preferencia_notificacion`, `publicidad.campana_publicitaria`, `publicidad.clic_anuncio`, `publicidad.impresion_anuncio`, `publicidad.revision_creativa`, `publicidad.segmento_audiencia`, `publicidad.socio_comercial`, `referencia_personal`, `reputacion_usuario`, `restriccion_usuario`, `rol`, `sesion`, `solicitud_baja`, `solicitud_cambio_rol`, `solicitud_recuperacion_acceso`, `tarifas.asignacion_tarifario`, `tarifas.cambio_tarifario`, `tarifas.campana_promocional`, `tarifas.cuenta_por_cobrar_comision`, `tarifas.datos_facturacion`, `tarifas.devengo_comision`, `tarifas.devolucion_comision`, `tarifas.evento_significativo_sin`, `tarifas.exencion_comision`, `tarifas.factura_electronica`, `tarifas.liquidacion_ingresos`, `tarifas.simulacion_tarifa`, `token_verificacion`, `transparencia.certificado_reputacion`, `transparencia.evento_reputacion`, `transparencia.insignia_otorgada`, `transparencia.puntaje_reputacion`, `transparencia.resena_participante`, `transparencia.snapshot_reputacion`, `usuario_interno`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -7069,37 +7011,6 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `debe_cambiar_contrasena` | BOOLEAN | Atributo que representa debe cambiar contrasena en el modelo de `usuario_interno`. | BOOLEAN, obligatoria, sensibilidad secreto. | SECRETO |
 | `bloqueado_hasta` | TIMESTAMPTZ | Atributo que representa bloqueado hasta en el modelo de `usuario_interno`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `motivo_bloqueo` | VARCHAR(160) | Atributo que representa motivo bloqueo en el modelo de `usuario_interno`. | VARCHAR(160), opcional. | NINGUNA |
-
-### `verificacion_kyc`
-
-**Qué es.** El proceso de validar ese documento: envío al proveedor, comparación biométrica con selfie, resultado, y revisión manual si hace falta.
-
-**Para qué sirve.** Un documento cargado no es un documento verificado. Esta entidad separa el *dato* del *proceso*: guarda quién lo validó (proveedor externo o revisor humano), con qué puntaje biométrico, cuándo, y hasta cuándo vale esa verificación (`vigenteHasta` — los documentos vencen). Cuando un participante reclama que le rechazaron el KYC, `motivoRechazo` y `revisadaPor` son la respuesta.
-
-**Por qué existe.** Sin historial de verificaciones no se puede reintentar sin perder el rastro del rechazo anterior, ni auditar la tasa de aprobación del proveedor, ni detectar a un revisor que aprueba todo sin mirar.
-
-**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
-
-**Sistema.** Vive en el esquema `identidad`; la escribe y la lee solo el servicio `identidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `documento_identidad`, `usuario`. La referencian `cumplimiento.debida_diligencia`, `organizador.solicitud_organizador`.
-
-| Columna | Tipo | Negocio | Sistema | Sensibilidad |
-|---|---|---|---|---|
-| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
-| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
-| `documento_id` | UUID | Referencia por clave foránea a la entidad `documento_identidad`. | UUID, opcional, referencia a `documento_identidad`, sensibilidad personal. | PERSONAL |
-| `nivel_solicitado` | VARCHAR(15) | Atributo que representa nivel solicitado en el modelo de `verificacion_kyc`. | VARCHAR(15), obligatoria. | NINGUNA |
-| `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria. | NINGUNA |
-| `proveedor` | VARCHAR(40) | Atributo que representa proveedor en el modelo de `verificacion_kyc`. | VARCHAR(40), opcional. | NINGUNA |
-| `referencia_proveedor` | VARCHAR(80) | Atributo que representa referencia proveedor en el modelo de `verificacion_kyc`. | VARCHAR(80), opcional. | NINGUNA |
-| `puntaje_biometrico` | DECIMAL(5,2) | Atributo que representa puntaje biometrico en el modelo de `verificacion_kyc`. | DECIMAL(5,2), opcional. | NINGUNA |
-| `url_selfie` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a selfie. | VARCHAR(255), opcional, sensibilidad personal. | PERSONAL |
-| `url_perfil_izquierdo` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a perfil izquierdo. | VARCHAR(255), opcional. | NINGUNA |
-| `url_perfil_derecho` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a perfil derecho. | VARCHAR(255), opcional. | NINGUNA |
-| `motivo_rechazo` | VARCHAR(160) | Atributo que representa motivo rechazo en el modelo de `verificacion_kyc`. | VARCHAR(160), opcional. | NINGUNA |
-| `revisada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
-| `iniciada_en` | TIMESTAMPTZ | Marca temporal o fecha de iniciada en `verificacion_kyc`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
-| `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `verificacion_kyc`. | TIMESTAMPTZ, opcional. | NINGUNA |
-| `vigente_hasta` | DATE | Hasta cuándo rigió esta versión; vacía mientras sigue vigente. | DATE, opcional. | NINGUNA |
 
 ## Esquema `inversiones`
 
@@ -7531,6 +7442,64 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 ## Esquema `kyc`
 
+### `borrador_onboarding`
+
+**Qué es.** Datos de un alta a medio llenar para retomarla; se borra al completar el alta.
+
+**Para qué sirve.** Permite retomar un alta interrumpida sin volver a cargar todo: guarda lo que la persona llenó después de confirmar su correo, vence a los siete días y se borra al completar el alta. Guarda datos personales en claro mientras el alta no termina.
+
+**Sistema.** Tabla propia del servicio `kyc` fuera del modelo de entidades: la genera `generar_ddl.py` y la usa `BorradorOnboardingRepositorio`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `correo` | VARCHAR(150) | Correo ya confirmado de quien está dándose de alta; identifica el borrador. | VARCHAR(150), obligatoria, clave primaria. | PERSONAL |
+| `telefono_e164` | VARCHAR(20) | Teléfono en formato E.164 que la persona cargó. | VARCHAR(20), opcional. | PERSONAL |
+| `nombres` | VARCHAR(80) | Nombres tal como los escribió la persona. | VARCHAR(80), opcional. | NINGUNA |
+| `apellidos` | VARCHAR(80) | Apellidos tal como los escribió la persona. | VARCHAR(80), opcional. | PERSONAL |
+| `fecha_nacimiento` | DATE | Fecha de nacimiento declarada. | DATE, opcional. | PERSONAL |
+| `tipo_documento` | VARCHAR(25) | Tipo de documento elegido. | VARCHAR(25), opcional. | PERSONAL |
+| `numero_documento` | VARCHAR(30) | Número de documento que la persona cargó. | VARCHAR(30), opcional. | PERSONAL |
+| `lugar_expedicion` | VARCHAR(5) | Lugar de expedición del documento. | VARCHAR(5), opcional. | NINGUNA |
+| `fecha_expiracion` | DATE | Vencimiento del documento. | DATE, opcional. | NINGUNA |
+| `actividad_economica` | VARCHAR(10) | Código de actividad económica elegido. | VARCHAR(10), opcional. | NINGUNA |
+| `detalle_actividad` | VARCHAR(100) | Detalle libre de la actividad. | VARCHAR(100), opcional. | NINGUNA |
+| `origen_de_fondos` | VARCHAR(20) | Origen de fondos elegido. | VARCHAR(20), opcional. | NINGUNA |
+| `detalle_del_origen` | VARCHAR(100) | Detalle libre del origen de fondos. | VARCHAR(100), opcional. | NINGUNA |
+| `monto_mensual_estimado` | TEXT | Monto mensual estimado tal como llegó en el contrato (texto, sin tope declarado). | TEXT, opcional. | FINANCIERO |
+| `paso_pendiente` | VARCHAR(10) | Paso del alta donde la persona retoma. | VARCHAR(10), obligatoria. | NINGUNA |
+| `actualizado_en` | TIMESTAMPTZ | Último guardado del borrador. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `expira_en` | TIMESTAMPTZ | Desde aquí el borrador ya no se ofrece para retomar (siete días desde el último guardado). | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `documento_identidad`
+
+**Qué es.** La cédula, pasaporte o carnet de extranjería del usuario, con imágenes.
+
+**Para qué sirve.** Es lo que permite subir de nivel operativo. Un grupo de Bs 200 mensuales entre compañeros de trabajo no necesita documento; un grupo de USD 1.000 con desconocidos sí, y la normativa lo exige. Es también la única forma de perseguir una deuda: sin documento, un moroso es un número de teléfono que se descarta.
+
+**Por qué existe.** `hash_numero` es la pieza clave: permite detectar que la misma cédula está abriendo dos cuentas **sin necesidad de descifrar el número**. Ese es el patrón de quien quiere volver a entrar después de haber sido restringido por deuda, y es el que hace que la restricción del punto anterior no sea trivial de esquivar.
+
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`)
+
+**Sistema.** Vive en el esquema `kyc`; la escribe y la lee solo el servicio `kyc` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `verificacion_kyc`. Reglas nombradas: `ck_documento_hash_completo`, `ck_documento_version_llave`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `tipo` | VARCHAR(25) | Subtipo o modalidad específica que determina las reglas operativas aplicables al registro. | VARCHAR(25), obligatoria. | NINGUNA |
+| `numero_cifrado` | VARCHAR(255) | Numeración secuencial o identificador numérico de cifrado. | VARCHAR(255), obligatoria. | NINGUNA |
+| `version_llave` | SMALLINT | Atributo que representa version llave en el modelo de `documento_identidad`. | SMALLINT, obligatoria. | NINGUNA |
+| `hash_numero` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de numero. | VARCHAR(64), obligatoria, restricción única, sensibilidad derivado. | DERIVADO |
+| `lugar_expedicion` | VARCHAR(2) | Atributo que representa lugar expedicion en el modelo de `documento_identidad`. | VARCHAR(2), opcional. | NINGUNA |
+| `complemento` | VARCHAR(10) | Atributo que representa complemento en el modelo de `documento_identidad`. | VARCHAR(10), opcional. | NINGUNA |
+| `pais_emision` | CHAR(2) | Atributo que representa pais emision en el modelo de `documento_identidad`. | CHAR(2), obligatoria. | NINGUNA |
+| `fecha_emision` | DATE | Marca temporal o fecha de emision en `documento_identidad`. | DATE, opcional. | NINGUNA |
+| `fecha_expiracion` | DATE | Marca temporal o fecha de expiracion en `documento_identidad`. | DATE, opcional. | NINGUNA |
+| `url_anverso` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a anverso. | VARCHAR(255), opcional, sensibilidad personal. | PERSONAL |
+| `url_reverso` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a reverso. | VARCHAR(255), opcional, sensibilidad personal. | PERSONAL |
+| `hash_archivo` | VARCHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de archivo. | VARCHAR(64), opcional, sensibilidad derivado. | DERIVADO |
+| `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria. | NINGUNA |
+
 ### `evento_consumido`
 
 **Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
@@ -7587,6 +7556,37 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `lock_until` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_at` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `locked_by` | VARCHAR(255) | — | VARCHAR(255), obligatoria. | NINGUNA |
+
+### `verificacion_kyc`
+
+**Qué es.** El proceso de validar ese documento: envío al proveedor, comparación biométrica con selfie, resultado, y revisión manual si hace falta.
+
+**Para qué sirve.** Un documento cargado no es un documento verificado. Esta entidad separa el *dato* del *proceso*: guarda quién lo validó (proveedor externo o revisor humano), con qué puntaje biométrico, cuándo, y hasta cuándo vale esa verificación (`vigenteHasta` — los documentos vencen). Cuando un participante reclama que le rechazaron el KYC, `motivoRechazo` y `revisadaPor` son la respuesta.
+
+**Por qué existe.** Sin historial de verificaciones no se puede reintentar sin perder el rastro del rechazo anterior, ni auditar la tasa de aprobación del proveedor, ni detectar a un revisor que aprueba todo sin mirar.
+
+**Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `guardarBorradorOnboarding`, `confirmarVerificacionCorreo`, `verificarTitularidad`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso
+
+**Sistema.** Vive en el esquema `kyc`; la escribe y la lee solo el servicio `kyc` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `documento_identidad`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `documento_id` | UUID | Referencia por clave foránea a la entidad `documento_identidad`. | UUID, opcional, referencia a `documento_identidad`, sensibilidad personal. | PERSONAL |
+| `nivel_solicitado` | VARCHAR(15) | Atributo que representa nivel solicitado en el modelo de `verificacion_kyc`. | VARCHAR(15), obligatoria. | NINGUNA |
+| `estado` | VARCHAR(20) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(20), obligatoria. | NINGUNA |
+| `proveedor` | VARCHAR(40) | Atributo que representa proveedor en el modelo de `verificacion_kyc`. | VARCHAR(40), opcional. | NINGUNA |
+| `referencia_proveedor` | VARCHAR(80) | Atributo que representa referencia proveedor en el modelo de `verificacion_kyc`. | VARCHAR(80), opcional. | NINGUNA |
+| `puntaje_biometrico` | DECIMAL(5,2) | Atributo que representa puntaje biometrico en el modelo de `verificacion_kyc`. | DECIMAL(5,2), opcional. | NINGUNA |
+| `url_selfie` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a selfie. | VARCHAR(255), opcional, sensibilidad personal. | PERSONAL |
+| `url_perfil_izquierdo` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a perfil izquierdo. | VARCHAR(255), opcional. | NINGUNA |
+| `url_perfil_derecho` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a perfil derecho. | VARCHAR(255), opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(160) | Atributo que representa motivo rechazo en el modelo de `verificacion_kyc`. | VARCHAR(160), opcional. | NINGUNA |
+| `revisada_por` | UUID | Atributo que representa revisada por en el modelo de `verificacion_kyc`. | UUID, opcional. | NINGUNA |
+| `iniciada_en` | TIMESTAMPTZ | Marca temporal o fecha de iniciada en `verificacion_kyc`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `resuelta_en` | TIMESTAMPTZ | Marca temporal o fecha de resuelta en `verificacion_kyc`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `vigente_hasta` | DATE | Hasta cuándo rigió esta versión; vacía mientras sigue vigente. | DATE, opcional. | NINGUNA |
 
 ## Esquema `notificaciones`
 
@@ -9412,7 +9412,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
 
-**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `identidad.verificacion_kyc`. Reglas nombradas: `uq_solicitud_organizador_pendiente`, `ck_solicitud_org_resuelta`, `ck_solicitud_org_rechazo_motivado`.
+**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `uq_solicitud_organizador_pendiente`, `ck_solicitud_org_resuelta`, `ck_solicitud_org_rechazo_motivado`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9420,7 +9420,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 | `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
 | `motivacion` | TEXT | Atributo que representa motivacion en el modelo de `solicitud_organizador`. | TEXT, obligatoria. | NINGUNA |
 | `experiencia_declarada` | TEXT | Atributo que representa experiencia declarada en el modelo de `solicitud_organizador`. | TEXT, obligatoria. | NINGUNA |
-| `kyc_reforzado_id` | UUID | Referencia por clave foránea a la entidad `verificacion_kyc`. | UUID, opcional, referencia a `verificacion_kyc`. | NINGUNA |
+| `kyc_reforzado_id` | UUID | Identificador de referencia para el concepto de kyc reforzado en `solicitud_organizador`. | UUID, opcional. | NINGUNA |
 | `puntaje_reputacion_al_solicitar` | DECIMAL(6,2) | Atributo que representa puntaje reputacion al solicitar en el modelo de `solicitud_organizador`. | DECIMAL(6,2), obligatoria. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
 | `revisada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |

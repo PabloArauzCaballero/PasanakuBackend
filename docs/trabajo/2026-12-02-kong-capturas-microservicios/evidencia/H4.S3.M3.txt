@@ -1,0 +1,149 @@
+# H4.S3.M3 — Las 3 tablas del expediente pasan de identidad a kyc (expand -> migrate -> contract)
+# EJEC-F3-X2 · 2026-12-04 · rama claude/kong-f-separacion · PostgreSQL 16 (Homebrew) efimero en :55433,
+# socket en /private/tmp/kycm3, bajado al final. Datos: semillas minimas + dev del repo (sinteticas) + 1 borrador
+# sintetico (correo de dominio reservado .test). Sin PII real.
+
+## 0. Disco antes de las corridas
+/dev/disk3s1s1   460Gi    16Gi   9.1Gi    64%    459k   95M    0%   /
+
+## 1. Generadores (fuente de verdad: docs/entidades/*.puml + scripts/modelo.py + scripts/generar_ddl.py)
+$ python3 scripts/generar_ddl.py ; python3 scripts/generar_semillas.py ; git diff --name-only -- sql | wc -l   (segunda corrida sobre lo ya indexado)
+sql/ generado: 367 tablas · 731 claves foráneas · 845 índices · 583 CHECK
+Sin pendientes a nivel de datos.
+generar_semillas exit=0
+archivos de sql/ que cambian en la segunda corrida: 0
+
+## 2. Base EXISTENTE (esquema anterior) -> esquema nuevo, y base NUEVA  (/private/tmp/kycm3/correr.sh)
+== A. Base EXISTENTE con el esquema anterior (HEAD de la rama antes de M3)
+aplicar (anterior) exit=0
+sembrar (anterior) exit=0
+sembrar_dev (anterior) exit=0
+-- conteos ANTES (origen identidad):
+identidad.documento_identidad=8 identidad.verificacion_kyc=8 identidad.borrador_onboarding=1
+-- FK que cruzan el corte, ANTES:
+== A.1 aplicar.sql NUEVO sobre la base existente (expand + migrate)
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 documento_identidad: origen=8 destino_antes=0 copiadas=8 destino_despues=8 faltan=0
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 verificacion_kyc: origen=8 destino_antes=0 copiadas=8 destino_despues=8 faltan=0
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 borrador_onboarding: origen=1 destino_antes=0 copiadas=1 destino_despues=1 faltan=0
+aplicar (nuevo, 1.a) exit=0
+-- conteos DESPUES: origen y destino
+identidad.documento_identidad=8 identidad.verificacion_kyc=8 identidad.borrador_onboarding=1
+kyc.documento_identidad=8 kyc.verificacion_kyc=8 kyc.borrador_onboarding=1
+-- EXCEPT bidireccional por tabla (esperado 0/0):
+documento_identidad: solo_origen=0 solo_destino=0
+verificacion_kyc: solo_origen=0 solo_destino=0
+borrador_onboarding: solo_origen=0 solo_destino=0
+== A.2 segunda corrida (idempotencia: 0 copiadas)
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 documento_identidad: origen=8 destino_antes=8 copiadas=0 destino_despues=8 faltan=0
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 verificacion_kyc: origen=8 destino_antes=8 copiadas=0 destino_despues=8 faltan=0
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 borrador_onboarding: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+aplicar (nuevo, 2.a) exit=0
+-- FK hacia el expediente que quedan (esperado: solo la interna kyc.verificacion_kyc -> kyc.documento_identidad y las de la copia vieja de identidad):
+kyc.verificacion_kyc fk_verificacion_kyc_documento_id -> kyc.documento_identidad
+verificacion_kyc fk_verificacion_kyc_documento_id -> documento_identidad
+-- semillas nuevas x2 y dev sobre la base migrada
+sembrar 1 exit=0
+sembrar 2 exit=0
+sembrar_dev exit=0
+kyc.documento_identidad=8 kyc.verificacion_kyc=8 kyc.borrador_onboarding=1
+== B. Base NUEVA con el esquema nuevo
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 documento_identidad: no existe identidad.documento_identidad (base nueva o ya contraida); nada que copiar
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 verificacion_kyc: no existe identidad.verificacion_kyc (base nueva o ya contraida); nada que copiar
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 borrador_onboarding: no existe identidad.borrador_onboarding (base nueva o ya contraida); nada que copiar
+aplicar 1 exit=0
+aplicar 2 exit=0
+verificaciones exit=0
+sembrar 1 exit=0
+sembrar 2 exit=0
+sembrar_dev exit=0
+prueba de humo: 166 OK, 0 FALLA
+-- identidad ya no tiene las tablas en una base nueva:
+kyc.borrador_onboarding, kyc.documento_identidad, kyc.verificacion_kyc
+kyc.documento_identidad=8 kyc.verificacion_kyc=8 kyc.borrador_onboarding=0
+
+## 3. Las 5 FK que cruzaban el corte + la interna (m3antes = esquema anterior; m3exist = migrada; m3nueva = nueva)
+-- m3antes:
+cumplimiento.debida_diligencia fk_debida_diligencia_verificacion_kyc_id -> identidad.verificacion_kyc
+identidad.documento_identidad fk_documento_identidad_usuario_id -> identidad.usuario
+identidad.verificacion_kyc fk_verificacion_kyc_documento_id -> identidad.documento_identidad
+identidad.verificacion_kyc fk_verificacion_kyc_revisada_por -> identidad.usuario
+identidad.verificacion_kyc fk_verificacion_kyc_usuario_id -> identidad.usuario
+organizador.solicitud_organizador fk_solicitud_organizador_kyc_reforzado_id -> identidad.verificacion_kyc
+-- m3exist:
+identidad.documento_identidad fk_documento_identidad_usuario_id -> identidad.usuario
+identidad.verificacion_kyc fk_verificacion_kyc_documento_id -> identidad.documento_identidad
+identidad.verificacion_kyc fk_verificacion_kyc_revisada_por -> identidad.usuario
+identidad.verificacion_kyc fk_verificacion_kyc_usuario_id -> identidad.usuario
+kyc.verificacion_kyc fk_verificacion_kyc_documento_id -> kyc.documento_identidad
+-- m3nueva:
+kyc.verificacion_kyc fk_verificacion_kyc_documento_id -> kyc.documento_identidad
+(en m3exist quedan 3 FK sobre la COPIA VIEJA de identidad, que se van con el contract; las 2 entrantes de
+ organizador y cumplimiento ya no estan: referencia logica + contrato, 98.1.1)
+
+## 4. Regla 97.2 — deriva modelo vs base: tabla ausente, columna ausente, columna no mapeada, nulabilidad
+$ python3 /private/tmp/kycm3/deriva.py m3nueva
+tablas del modelo revisadas: 367
+tablas del corte presentes en la base: kyc.borrador_onboarding, kyc.documento_identidad, kyc.verificacion_kyc
+problemas: 0
+$ python3 /private/tmp/kycm3/deriva.py m3exist
+tablas del modelo revisadas: 367
+tablas del corte presentes en la base: identidad.borrador_onboarding, identidad.documento_identidad, identidad.verificacion_kyc, kyc.borrador_onboarding, kyc.documento_identidad, kyc.verificacion_kyc
+problemas: 0
+(las columnas GENERATED se excluyen de la nulabilidad: PostgreSQL las informa nullable siempre)
+ORM: jOOQ se genera por introspeccion de la base viva (buildSrc/.../aportaya.jooq.gradle.kts): no hay entidades
+escritas a mano que puedan divergir. La compilacion de identidad/kyc contra este esquema es H4.S3.M4.
+
+## 5. Indices, RLS y privilegios en kyc (base nueva)
+indice kyc.borrador_onboarding_pkey: CREATE UNIQUE INDEX borrador_onboarding_pkey ON kyc.borrador_onboarding USING btree (correo)
+indice kyc.ix_documento_identidad_usuario_id: CREATE INDEX ix_documento_identidad_usuario_id ON kyc.documento_identidad USING btree (usuario_id)
+indice kyc.ix_kyc_borrador_expira: CREATE INDEX ix_kyc_borrador_expira ON kyc.borrador_onboarding USING btree (expira_en)
+indice kyc.ix_verificacion_kyc_usuario_id: CREATE INDEX ix_verificacion_kyc_usuario_id ON kyc.verificacion_kyc USING btree (usuario_id)
+indice kyc.pk_documento_identidad: CREATE UNIQUE INDEX pk_documento_identidad ON kyc.documento_identidad USING btree (id)
+indice kyc.pk_verificacion_kyc: CREATE UNIQUE INDEX pk_verificacion_kyc ON kyc.verificacion_kyc USING btree (id)
+indice kyc.uq_documento_identidad_lugar_expedicion_hash_numero: CREATE UNIQUE INDEX uq_documento_identidad_lugar_expedicion_hash_numero ON kyc.documento_identidad USING btree (lugar_expedicion, hash_numero) NULLS NOT DISTINCT
+rls kyc.borrador_onboarding enable=false force=false
+rls kyc.documento_identidad enable=true force=true
+rls kyc.verificacion_kyc enable=true force=true
+privilegio svc_kyc kyc.borrador_onboarding: DELETE,INSERT,SELECT,UPDATE
+privilegio svc_kyc kyc.documento_identidad: INSERT,SELECT,UPDATE
+privilegio svc_kyc kyc.verificacion_kyc: INSERT,SELECT,UPDATE
+columnas con URL http(s) en kyc (dev sintetico): 6
+columnas con URL http(s) en kyc.verificacion_kyc: 0
+(las 6 URL http(s) son las semillas SINTETICAS de seeders/dev (https://demo.local/...), anteriores a este cambio;
+ ninguna columna de verificacion_kyc tiene URL. El codigo guarda claves s3:// (ClaveObjeto, ADR-034).)
+
+## 6. MinIO: cambia de dueno, no de lugar (AMB-F1)
+$ grep -n "mc anonymous" despliegue/compose/base.yml
+147:      mc anonymous set none aportaya/aportaya-archivos &&
+Este cambio no toca la configuracion de MinIO ni el prefijo identidad/<usuarioId>/ de las claves guardadas.
+No se pudo levantar el MinIO fijado para listar la politica en vivo: quay.io respondio 401 al pull de
+quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z (salida: 'unexpected status from HEAD request ... 401 Unauthorized').
+
+## 7. CONTRACT (CONTRAER_H4S3M3=True generado aparte en /private/tmp/kycm3/contract; en la rama queda en False)
+== INVALIDO: una fila de identidad sin copia en kyc -> aborta y no borra nada
+NOTICE:  database "m3c1" does not exist, skipping
+psql:/private/tmp/kycm3/contract/sql/15_infra/contract_h4s3m3_expediente_identidad.sql:37: ERROR:  H4.S3.M3 contract borrador_onboarding: 1 filas de identidad.borrador_onboarding no estan en kyc.borrador_onboarding; no se borra nada
+exit=3
+tablas que quedan: identidad.borrador_onboarding, identidad.documento_identidad, identidad.verificacion_kyc, kyc.borrador_onboarding, kyc.documento_identidad, kyc.verificacion_kyc
+== CORRECTO: 0 faltantes -> borra las tres de identidad, hijas antes que padres
+NOTICE:  database "m3c2" does not exist, skipping
+psql:/private/tmp/kycm3/contract/sql/15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 contract borrador_onboarding: identidad.borrador_onboarding eliminada (0 faltantes)
+psql:/private/tmp/kycm3/contract/sql/15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 contract verificacion_kyc: identidad.verificacion_kyc eliminada (0 faltantes)
+psql:/private/tmp/kycm3/contract/sql/15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 contract documento_identidad: identidad.documento_identidad eliminada (0 faltantes)
+exit=0
+tablas que quedan: kyc.borrador_onboarding, kyc.documento_identidad, kyc.verificacion_kyc
+== LIMITE: segunda corrida sobre la base ya contraida -> no hace nada
+psql:/private/tmp/kycm3/contract/sql/15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 contract borrador_onboarding: identidad.borrador_onboarding ya no existe
+psql:/private/tmp/kycm3/contract/sql/15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 contract verificacion_kyc: identidad.verificacion_kyc ya no existe
+psql:/private/tmp/kycm3/contract/sql/15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 contract documento_identidad: identidad.documento_identidad ya no existe
+exit=0
+== aplicar.sql completo (con el contract) sobre otra copia: idempotente
+NOTICE:  database "m3c3" does not exist, skipping
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 documento_identidad: origen=8 destino_antes=8 copiadas=0 destino_despues=8 faltan=0
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 verificacion_kyc: origen=8 destino_antes=8 copiadas=0 destino_despues=8 faltan=0
+psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 borrador_onboarding: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+psql:15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 contract borrador_onboarding: identidad.borrador_onboarding eliminada (0 faltantes)
+psql:15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 contract verificacion_kyc: identidad.verificacion_kyc eliminada (0 faltantes)
+psql:15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 contract documento_identidad: identidad.documento_identidad eliminada (0 faltantes)
+aplicar exit=0
+tablas que quedan: kyc.borrador_onboarding, kyc.documento_identidad, kyc.verificacion_kyc

@@ -34,8 +34,6 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/01_identidad_usuarios/intento_autenticacion.sql
 \ir 10_tablas/01_identidad_usuarios/bloqueo_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/restriccion_usuario.sql
-\ir 10_tablas/01_identidad_usuarios/documento_identidad.sql
-\ir 10_tablas/01_identidad_usuarios/verificacion_kyc.sql
 \ir 10_tablas/01_identidad_usuarios/alcance_invitacion.sql
 \ir 10_tablas/01_identidad_usuarios/referencia_personal.sql
 \ir 10_tablas/01_identidad_usuarios/rol.sql
@@ -402,6 +400,8 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/15_inversiones/distribucion_interes.sql
 \ir 10_tablas/15_inversiones/corrida_trabajo.sql
 --    módulo 16 — KYC y expediente de identidad
+\ir 10_tablas/16_kyc/documento_identidad.sql
+\ir 10_tablas/16_kyc/verificacion_kyc.sql
 
 -- 2b) Infraestructura de mensajería por esquema (ADR-027)
 \ir 15_infra/mensajeria.sql
@@ -425,6 +425,9 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 
 -- 2d) Borradores de onboarding incompleto.
 \ir 15_infra/borradores.sql
+
+-- 2d') H4.S3.M3: expediente de identidad a kyc (copia idempotente, antes de las FK).
+\ir 15_infra/migracion_h4s3m3_expediente_a_kyc.sql
 
 -- 3) Claves foráneas (después de todas las tablas)
 \ir 20_claves/01_identidad_usuarios.sql

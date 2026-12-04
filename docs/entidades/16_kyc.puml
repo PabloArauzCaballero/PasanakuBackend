@@ -25,7 +25,11 @@ title Modulo 16 - KYC y expediente de identidad (clases)
 ' ============================================================
 '  MODULO 16: KYC y expediente de identidad
 '  Modelo RELACIONAL (entidad-relacion, listo para DDL)
-'  Sin entidades hasta H4.S3.M3 (ver el encabezado del diagrama de clases).
+'  H4.S3.M3: documento_identidad y verificacion_kyc vienen del modulo 01
+'  (expand -> migrate -> contract; MUDANZA_H4S3M3 en scripts/modelo.py).
+'  usuario_id y revisada_por son referencias LOGICAS a identidad.usuario:
+'  sin FK entre esquemas (regla 98.1.1); el contrato es el evento
+'  identidad.usuario_registrado y la API de identidad.
 ' ============================================================
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
@@ -34,5 +38,53 @@ skinparam DefaultFontSize 12
 hide circle
 
 title Modulo 16 - KYC y expediente de identidad (modelo relacional)
+
+entity "documento_identidad" as docid {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<IDX, ref. logica a identidad.usuario (98.1.1)>>
+  tipo : VARCHAR(25) <<CK>>
+  numero_cifrado : VARCHAR(255)
+  version_llave : SMALLINT
+  hash_numero : VARCHAR(64) <<UQ+lugar_expedicion, busqueda sin descifrar>>
+  lugar_expedicion : VARCHAR(2) <<NULL, CK>>
+  complemento : VARCHAR(10) <<NULL>>
+  pais_emision : CHAR(2)
+  fecha_emision : DATE <<NULL>>
+  fecha_expiracion : DATE <<NULL>>
+  url_anverso : VARCHAR(255) <<NULL, llega con la foto, no con el alta>>
+  url_reverso : VARCHAR(255) <<NULL>>
+  hash_archivo : VARCHAR(64) <<NULL, es el hash del anverso>>
+  estado : VARCHAR(20) <<CK>>
+}
+
+entity "verificacion_kyc" as kyc {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<IDX, ref. logica a identidad.usuario (98.1.1)>>
+  # documento_id : UUID <<FK, NULL>>
+  nivel_solicitado : VARCHAR(15) <<CK>>
+  estado : VARCHAR(20) <<CK>>
+  proveedor : VARCHAR(40) <<NULL>>
+  referencia_proveedor : VARCHAR(80) <<NULL>>
+  puntaje_biometrico : DECIMAL(5,2) <<NULL>>
+  url_selfie : VARCHAR(255) <<NULL>>
+  url_perfil_izquierdo : VARCHAR(255) <<NULL, perfil izquierdo de la prueba de vida>>
+  url_perfil_derecho : VARCHAR(255) <<NULL, perfil derecho de la prueba de vida>>
+  motivo_rechazo : VARCHAR(160) <<NULL>>
+  revisada_por : UUID <<NULL, ref. logica a identidad.usuario (98.1.1)>>
+  iniciada_en : TIMESTAMPTZ
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  vigente_hasta : DATE <<NULL>>
+}
+
+docid ||--o{ kyc : "sustenta"
+
+note bottom of docid
+  numero_cifrado usa cifrado a nivel de columna
+  (pgcrypto / KMS). hash_numero permite buscar
+  duplicados sin descifrar: evita que la misma
+  cedula abra dos cuentas.
+end note
 
 @enduml
