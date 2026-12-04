@@ -614,6 +614,57 @@ class GenerarGatewayTest(unittest.TestCase):
                 for p in r["paths"]:
                     self.assertTrue(p.startswith("~" + gg.PREFIJO_PUBLICO + "(?<camino>") and p.endswith(")$"), (r["name"], p))
 
+    def test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador(self):
+        # H3.S2.M7, ronda 4 (Z1, Z2 de REV-B10): en produccion inyectar.lua solo admite los plugins globales que emite el
+        # generador (por huella canonica, sin cors.config.origins), el healthcheck activo a ESTE camino y redis con ESTE
+        # destino. Si el generador cambia alguno, la imagen de produccion no arranca: este test lo avisa sin Docker.
+        import hashlib
+
+        def canonico(v):  # la misma serializacion que `canonico` de inyectar.lua
+            if v is None:
+                return "n"
+            if isinstance(v, bool):
+                return "T" if v else "F"
+            if isinstance(v, (int, float)):
+                return "d" + format(float(v), ".17g")
+            if isinstance(v, str):
+                return f"s{len(v.encode('utf-8'))}:" + v
+            if isinstance(v, list) or (isinstance(v, dict) and not v):
+                return "[" + ",".join(canonico(x) for x in v) + "]"
+            return "{" + ",".join(canonico(k) + "=" + canonico(v[k]) for k in sorted(v, key=lambda k: k.encode("utf-8"))) + "}"
+
+        def huella(v):
+            return hashlib.md5(canonico(v).encode("utf-8")).hexdigest()
+
+        guardia = (RAIZ / "despliegue/kong/inyectar.lua").read_text(encoding="utf-8")
+        bloque = re.search(r"^local HUELLAS_GLOBALES = \{(.*?)^\}", guardia, re.M | re.S).group(1)
+        esperadas = dict(re.findall(r'^\s*\["([a-z-]+)"\] = "([0-9a-f]{32})",', bloque, re.M))
+        emitidas = {}
+        for p in self.desplegado["plugins"]:
+            if p["name"] == "cors":
+                p = {**p, "config": {k: v for k, v in p["config"].items() if k != "origins"}}
+            self.assertNotIn(p["name"], emitidas, "plugin global repetido")
+            emitidas[p["name"]] = huella(p)
+        self.assertEqual(emitidas, esperadas)
+        self.assertEqual(re.search(r'^local HUELLA_REDIS = "([0-9a-f]{32})"', guardia, re.M).group(1), huella(gg.REDIS))
+        camino = re.search(r'^local HTTP_PATH_SALUD = "([^"]*)"', guardia, re.M).group(1)
+        for u in self.desplegado["upstreams"]:
+            self.assertEqual(u["healthchecks"]["active"]["http_path"], camino, u["name"])
+            for t in u["targets"]:
+                self.assertRegex(t["target"], r"^[\w.\-\[\]:]+$", u["name"])
+        # Fuera de global, el generador no emite opentelemetry, y todo rate-limiting con redis usa gg.REDIS.
+        for s in self.desplegado["services"]:
+            for x in [s, *s["routes"]]:
+                for p in x.get("plugins", []):
+                    self.assertNotEqual(p["name"], "opentelemetry", x["name"])
+                    if p["name"] == "rate-limiting":
+                        self.assertFalse([k for k in p["config"] if k.startswith("redis_")], x["name"])
+                        self.assertEqual(p["config"].get("redis", gg.REDIS), gg.REDIS, x["name"])
+        # El caso que tiene que fallar: una huella de otel con otro traces_endpoint no es la esperada.
+        otel = next(p for p in self.desplegado["plugins"] if p["name"] == "opentelemetry")
+        cambiado = {**otel, "config": {**otel["config"], "traces_endpoint": "http://aportes.upstream:8080/qr/s%69mulador"}}
+        self.assertNotEqual(huella(cambiado), esperadas["opentelemetry"])
+
     def test_la_prioridad_modelada_es_la_de_kong_3_9_1(self):
         # Valores de `require("kong.router.transform").get_priority(route)` en la imagen kong:3.9.1 (evidencia
         # H3.S2.M7.txt §R3.4). Fijan el modelo: el peso de match (methods, hosts, headers...) va por encima de
