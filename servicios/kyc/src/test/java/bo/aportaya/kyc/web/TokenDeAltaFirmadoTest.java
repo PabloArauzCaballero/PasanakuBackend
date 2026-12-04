@@ -36,13 +36,11 @@ class TokenDeAltaFirmadoTest {
     private static final UUID TITULAR = UUID.fromString("f3000000-0000-4000-8000-000000000001");
 
     private static RSAKey clave;
-    private static RSAKey otraClave;
     private static TokenDeAltaFirmado validador;
 
     @BeforeAll
     static void armar() throws Exception {
         clave = new RSAKeyGenerator(2048).keyID("identidad-1").generate();
-        otraClave = new RSAKeyGenerator(2048).keyID("forjada").generate();
         // Sin validadores de tiempo del decodificador: la vigencia la decide el validador con su propio reloj.
         var decodificador =
                 NimbusJwtDecoder.withPublicKey(clave.toRSAPublicKey()).build();
@@ -108,6 +106,9 @@ class TokenDeAltaFirmadoTest {
     @Test
     @DisplayName("invalido: firmado con otra clave (forjado), mal formado, en blanco o ausente no valen")
     void forjadoOMalFormado() throws Exception {
+        // La clave del falsificador se genera aca y no en armar(): dos claves RSA de 2048 bits en el mismo
+        // @BeforeAll se comian casi todo el limite de 5s del corredor con la maquina cargada.
+        RSAKey otraClave = new RSAKeyGenerator(2048).keyID("forjada").generate();
         assertThat(validador.valido(token(otraClave, c -> {}), TITULAR)).isFalse();
         assertThat(validador.valido("no.es.un-jwt", TITULAR)).isFalse();
         assertThat(validador.valido("1767225600.abcdef", TITULAR)).isFalse();
