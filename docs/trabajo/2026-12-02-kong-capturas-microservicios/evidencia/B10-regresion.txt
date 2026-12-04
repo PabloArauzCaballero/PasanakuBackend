@@ -1,0 +1,112 @@
+# B10 — regresion con Kong REAL sobre 67c9a0e15 (guardia de arranque incluida) · 2026-12-03T20:28:15Z
+# Banco de REV-B6 sin cambios: GRUPOS_REAL=1 CLAVES=/tmp/claude-0/r6/claves bash banco-r6/banco.sh arriba
+#   :8000 kong.yml APORTAYA_ENTORNO=local · :8001 kong.test.yml test · :8002 docker build SIN --build-arg, produccion · :8003 produccion de 137e34591 (control SIN guardia)
+#   Los 4 arrancaron (local y test con la guardia nueva):
+#   kong :8000/:8001/:8002/:8003 /api/v1/version -> 200 x4
+# REALES: Kong 3.9.1 x4, Redis 7, Postgres 16 (init de compose/base.yml + sql/aplicar.sql exit 0 + sembrar.sql exit 0, 466 tablas), Kafka 3.8.1 (KRaft),
+#   grupos = ./gradlew :servicios:grupos:bootJar -x test (exit 0) en eclipse-temurin:21-jre, readiness {"status":"UP"}; docker stop/start.
+# DOBLES (regla 65): identidad (JWKS de clave sintetica), aportes x2 y el resto de upstreams (eco.py). Tokens sinteticos, no se imprimen.
+
+## 1. Ataque: 113 variantes (58 casos-r5 + 14 punto1 + 41 punto2), sin y con token, por socket crudo
+### ataque.py casos-r5.tsv :8002
+resumen: 5xx=0 llegan_a_un_upstream=0
+### ataque.py casos-punto1.tsv :8002
+resumen: 5xx=0 llegan_a_un_upstream=0
+### ataque.py casos-punto2.tsv :8002
+resumen: 5xx=0 llegan_a_un_upstream=0
+### control :8003 (sin guardia, config vieja): casos-r5 -> resumen: 5xx=2 llegan_a_un_upstream=12 · casos-punto1 -> resumen: 5xx=8 llegan_a_un_upstream=6 (la prueba discrimina)
+
+## 2. Las 6 bajas (12 metodo+camino) contra grupos REAL x3 artefactos: TOKEN=... bash banco-r6/bajas_grupos.sh -> exit 0
+con=404 AP-VAL-05: 36/36 · sin=401: 39/39 · 'no Route matched': 0
+### :8000
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000001"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000002"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000003"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000004"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000005"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000006"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000009"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000010"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf0
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf0
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"e65bdf06-0000-4000-8000-000
+### :8001
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000014"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000015"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000016"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000017"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000018"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000019"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000022"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000023"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf0
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf0
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"e65bdf06-0000-4000-8000-000
+### :8002
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000027"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000028"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000029"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000030"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000031"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000032"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000035"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf06-0000-4000-8000-000000000036"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf0
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e65bdf0
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"e65bdf06-0000-4000-8000-000
+
+## 3. Las 8 altas: python3 -I banco-b7/altas_bajas.py <raiz> -> exit 0 · PASS ALTA x24 · PASS BAJA x18 · fallas=0
+$ legitimas.py <raiz> 1392747851 + compara.py (:8002 vs :8003)
+ALTA     POST  /cuentas-bancarias/00000000-0000-4000-8000-0000000000e6/verificaci sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /entregas/mi-cobro                                                 sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /entregas/00000000-0000-4000-8000-0000000000e6                     sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /desembolsos/estado-de-las-firmas                                  sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     POST  /desembolsos/00000000-0000-4000-8000-0000000000e6/anulacion        sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     POST  /entregas/00000000-0000-4000-8000-0000000000e6/refondeo            sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /billetera/retiros/00000000-0000-4000-8000-0000000000e6            sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /reputacion/calificaciones/de-personas                             sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+EXTRA    GET   /qr/ordenes                                                        sin=401 con=200 upstream=aportes intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==aho
+EXTRA    GET   /qr/simuladores                                                    sin=401 con=200 upstream=aportes intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==aho
+CONTRATO GET   /indicadores/catalogo-de-datos/resumen                             sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: True
+resumen: rutas=25 distintas_de_antes=0 no_ok=4
+(las 4 'NO OK' son operaciones de grupos respondidas por grupos REAL -200/400/403 de negocio, sin cabecera de eco-, igual que en REV-B7)
+CONTRATO GET   /grupos/mis-limites                                                sin=401 con=200 upstream=None intacto=None preflight=200 a
+CONTRATO POST  /grupos/00000000-0000-4000-8000-0000000000e6/retiros               sin=401 con=400 upstream=None intacto=None preflight=200 a
+CONTRATO POST  /grupos/solicitudes/00000000-0000-4000-8000-0000000000e6/resolucio sin=401 con=403 upstream=None intacto=None preflight=200 a
+CONTRATO GET   /grupos/obligaciones/admisibilidad                                 sin=401 con=400 upstream=None intacto=None preflight=200 a
+
+## 4. 401 y X-Request-Id: bash banco-r6/regresion401_rid.sh -> exit 0
+:8000 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+:8001 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+:8002 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+## X-Request-Id (:8002 produccion): valor enviado -> respuesta | upstream
+6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f     -> resp=6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f | upstream=6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f | igual=si
+6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F     -> resp=6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F | upstream=6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F | igual=si
+0123456789abcdef0123456789abcdef         -> resp=0123456789abcdef0123456789abcdef | upstream=0123456789abcdef0123456789abcdef | igual=si
+../../etc/passwd                         -> resp=8d528be5-397e-4ea8-879e-973be3be89ab | upstream=8d528be5-397e-4ea8-879e-973be3be89ab | igual=si
+${jndi:ldap://x/a}                       -> resp=8dbbf6f5-a877-41ce-b581-0172a84138e8 | upstream=8dbbf6f5-a877-41ce-b581-0172a84138e8 | igual=si
+6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5      -> resp=87155875-bc7c-4f0f-8984-40e562c0b3c1 | upstream=87155875-bc7c-4f0f-8984-40e562c0b3c1 | igual=si
+<b>r6</b>                                -> resp=733ab7ae-eeec-47bb-b4f1-50386cebf99c | upstream=733ab7ae-eeec-47bb-b4f1-50386cebf99c | igual=si
+SIN                                      -> resp=eb181538-7f18-466c-88d5-2faedc8b6a66 | upstream=eb181538-7f18-466c-88d5-2faedc8b6a66 | igual=si
+
+## 5. Failover con docker stop real: bash banco-r6/failover.sh (:8000, 2 replicas de aportes = dobles; admin: algorithm round-robin) -> exit 0
+### corrida 1
+docker stop r6-aportes-2 -> exit 0
+{200: 1278} {'aportes-2': 326, 'aportes': 952} latmax=6.00s 5xx=0
+50 GET con aportes-2 caida:      50 200 
+salud: [('aportes:8080', 'HEALTHY'), ('aportes-2:8080', 'DNS_ERROR')]
+HEALTHY de nuevo a t+49 s
+log de Kong en la corrida: 5xx=0 binaryheap=0
+### corrida 2
+docker stop r6-aportes-2 -> exit 0
+{200: 1352} {'aportes-2': 326, 'aportes': 1026} latmax=3.05s 5xx=0
+50 GET con aportes-2 caida:      50 200 
+salud: [('aportes:8080', 'HEALTHY'), ('aportes-2:8080', 'DNS_ERROR')]
+HEALTHY de nuevo a t+45 s
+log de Kong en la corrida: 5xx=0 binaryheap=0

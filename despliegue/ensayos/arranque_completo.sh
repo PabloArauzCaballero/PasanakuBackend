@@ -57,7 +57,8 @@ reales="$(app config --services 2>/dev/null | sort)"
 if [ "$cubiertos" != "$reales" ]; then
   log "ERROR: servicios.override.yml no coincide con docker-compose.coolify.yml"; diff <(echo "$cubiertos") <(echo "$reales"); exit 10
 fi
-for s in esquema gateway "${SERVICIOS_NEGOCIO[@]}"; do
+# El servicio `gateway` del compose desplegado corre la imagen aportaya/kong:test (ADR-060).
+for s in esquema kong "${SERVICIOS_NEGOCIO[@]}"; do
   docker image inspect "aportaya/$s:test" >/dev/null 2>&1 || { log "ERROR: falta la imagen aportaya/$s:test (bash despliegue/ensayos/arranque/construir_imagenes.sh)"; exit 11; }
 done
 

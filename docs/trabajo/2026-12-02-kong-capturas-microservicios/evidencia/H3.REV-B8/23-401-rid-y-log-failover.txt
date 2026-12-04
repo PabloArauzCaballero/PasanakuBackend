@@ -1,0 +1,28 @@
+# REV-B8 §5d — 2026-12-04T01:53:54Z
+$ diff banco-r6/regresion401_rid.sh copia-bash3 (solo la forma del arreglo asociativo)
+12
+$ bash regresion401_rid.bash3.sh
+:8000 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+:8001 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+:8002 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+## X-Request-Id (:8002 produccion): valor enviado -> respuesta | upstream
+6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f     -> resp=6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f | upstream=6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f | igual=si
+6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F     -> resp=6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F | upstream=6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F | igual=si
+0123456789abcdef0123456789abcdef         -> resp=0123456789abcdef0123456789abcdef | upstream=0123456789abcdef0123456789abcdef | igual=si
+../../etc/passwd                         -> resp=ed6cd297-81a5-415f-9a50-782092a2da33 | upstream=ed6cd297-81a5-415f-9a50-782092a2da33 | igual=si
+${jndi:ldap://x/a}                       -> resp=ac274cde-f04f-481c-967e-5d7c713303e9 | upstream=ac274cde-f04f-481c-967e-5d7c713303e9 | igual=si
+6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5      -> resp=1916fe4f-2065-435d-8332-90a2158d0077 | upstream=1916fe4f-2065-435d-8332-90a2158d0077 | igual=si
+<b>r6</b>                                -> resp=8e3cb78c-2b29-41b8-a45f-6d80496e2b83 | upstream=8e3cb78c-2b29-41b8-a45f-6d80496e2b83 | igual=si
+SIN                                      -> resp=29fbaf40-c59c-4dd7-9ccc-85238bba7962 | upstream=29fbaf40-c59c-4dd7-9ccc-85238bba7962 | igual=si
+$ log COMPLETO de r6-kong-local (incluye las 2 corridas de failover): 5xx y binaryheap
+lineas=5458 5xx=4 binaryheap=0
+# nota §5d: los 4 x 503 del log de :8000 son la espera por condicion de bajas_grupos.sh (GET /grupos/.../detalle mientras el target de grupos estaba en DNS_ERROR, 01:49:24-27), antes de la carga; las 2 corridas de failover (desde ~01:50) no tienen 5xx ni del lado del cliente (5xx=0) ni en el log.
+
+# REV-B8 §3b compose: valor interpolado de APORTAYA_ENTORNO del gateway
+$ PERFIL_SPRING=local docker compose -f docker-compose.coolify.yml config gateway | grep -E "APORTAYA_ENTORNO|image:"
+      APORTAYA_ENTORNO: local
+    image: aportaya/kong:test
+$ docker compose -f despliegue/compose/base.yml config gateway | grep -E "APORTAYA_ENTORNO|image:|CONFIG"
+        CONFIG: kong.yml
+      APORTAYA_ENTORNO: local
+    image: aportaya/kong:local
