@@ -57,3 +57,13 @@
   por Pablo / dueño de ADR-060 junto con los textos de `mensaje`.
 - El 504 dice «revisá si ya quedó registrada» porque un POST colgado pudo aplicarse (los reintentos siguen siendo
   responsabilidad de la `clave_idempotencia`, regla 91.1.4).
+
+## Al orquestador: `blocker_gate.py` frena el cierre por una microtarea AJENA (mismo caso que P-F6-4)
+
+- El candado `Stop` señala `H9.S1.M5 [BLOQUEADO]` de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md`. Ese archivo llegó con la
+  base (`origin/claude/kong-b-segunda-defensa`); esta rama no lo toca (`git diff` vacío contra la base).
+- La fila ya dice «El contrato está simulado en tres niveles (`refresco_sin_respuesta_test.dart`)», pero en un formato que el
+  candado no reconoce. No es de este lote: no se editó ese plan ni se usó `PASANAKU_BLOCKER_GATE_OFF`. H3.S2.M8 y H3.S2.M9
+  no tienen nada en `BLOQUEADO` ni en `EN CURSO`.
+- Destraba: el dueño de `2026-12-04-corr-b-alta` declara la simulación con el formato que el candado reconoce, o el candado
+  se limita a los planes que tocó la sesión.
