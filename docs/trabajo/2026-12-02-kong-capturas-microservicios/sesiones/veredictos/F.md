@@ -39,3 +39,38 @@
 | Binario de captura | PASS: 0. |
 | PII, secretos o tokens | PASS: 0 coincidencias. |
 | Palabra de estado más fuerte que la evidencia | PASS: declara `DISCOVERED` y `HECHO` con el DoD «inventario + grep». El revisor volvió a correr el grep y obtuvo el mismo resultado. |
+
+## REV-F — H4.S3.M2 a M4 (PR #596 head `a083c4c42`, PR #601 head `91b6f931a`) — 2026-12-04
+
+**Veredicto del lote: FAIL (rechazo automático por test borrado). Re-ejecución en runtime: BLOCKED por disco.**
+
+| ID | veredicto | tu comando | tu salida (recortada) | motivo |
+|---|---|---|---|---|
+| H4.S3.M2 | BLOCKED | `df -h /` tras `git worktree add` | `4.9Gi` libres | El contrato del revisor manda parar si el disco baja de 5 GB. No se corrió Gradle ni PostgreSQL. |
+| H4.S3.M3 | BLOCKED | ídem | ídem | No se corrieron integrationTest, deriva, conteos del migrate, semillas ni `CONTRAER_H4S3M3`. |
+| H4.S3.M4 | FAIL | `git diff -M --name-status origin/dev...origin/claude/kong-f-separacion \| grep -i NivelKyc` | `D servicios/identidad/src/test/java/bo/aportaya/identidad/CU02NivelKycTest.java` | Se borró un test que no tiene reemplazo. `ConsultarNivelKyc.java` sigue en identidad, sin test. |
+
+### FAIL-1 — Se borró `CU02NivelKycTest` y no se movió
+
+- Ese archivo tenía 3 tests: `cadaPersonaLeeSuPropioNivel`, `unParticipanteNoLeeElNivelDeOtraPersona` (la matriz de autorización negativa con PARTICIPANTE y ORGANIZADOR) y `personaInexistenteNoDevuelveUnNivelInventado`.
+- `git grep -niE 'nivelDeOtra|PropioNivel|nivelInventado' origin/claude/kong-f-separacion -- 'servicios/*/src/test'` no devuelve nada.
+- `git grep -n CU02NivelKyc origin/claude/kong-f-separacion` solo encuentra un log viejo de 2026-10-08. Ni `F.md` ni la evidencia justifican el borrado.
+- El caso de uso `servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/ConsultarNivelKyc.java` sigue en el código, así que el test protegía un control que todavía existe. Viola la regla 00 §4.1 y la regla 80.5.5.
+- Hay otros 3 tests borrados de identidad, pero tienen su equivalente con el mismo nombre en `servicios/kyc/src/test`: `BorradorOnboardingGuardadoRepositorioTest`, `CUVerificarTitularidadTest` y `UsuariosFechaExpiracionWebTest`. Aparecen como D+A porque git no los detectó como renombre. No se comparó si sus aserciones cambiaron.
+
+### Controles estáticos sin runtime
+
+| Criterio | Resultado |
+|---|---|
+| `@Disabled`, `skip` u `only` en el diff de tests | PASS. El grep solo encontró timeouts de Kong (`connect_timeout`/`read_timeout`), que no son plazos de test. Se agrega `timeout: 1000`. |
+| Lecturas de esquema ajeno (98.1) | PASS. `git grep 'identidad\.<tabla>'` en `servicios/kyc` da 0 coincidencias, y `kyc\.<tabla>` en `servicios/identidad` también da 0. |
+| Binario de captura | PASS: 0. |
+
+### Sin ejercitar (BLOCKED por disco)
+
+- Compilación, test, webTest, integrationTest y contractTest de `identidad` y `kyc`.
+- `generar_gateway.py --verificar`, la deriva, los conteos del migrate, la idempotencia de las semillas y `CONTRAER_H4S3M3` en tres niveles.
+- La matriz negativa por endpoint, la comparación del OpenAPI de dev contra la rama, la búsqueda de datos personales en evidencia y logs, la idempotencia del consumidor y de AMB-F11, y el timeout y circuit breaker de `URL_KYC` y de kyc→identidad.
+- Los mutantes y el análisis de AMB-F12 a F14.
+
+Docker ocupa 50 GB: 30,5 GB son volúmenes recuperables y 7,7 GB imágenes recuperables. Ninguno es del revisor, así que no se borró nada. Para destrabar, Pablo o el dueño de esos volúmenes tiene que liberar espacio, y después hay que volver a lanzar REV-F.
