@@ -1,0 +1,38 @@
+{
+  "descripcion": "Tipo de cambio BOB -> USD SINTETICO para DEV y TEST: sin una fila, toda acreditacion de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo) falla al confirmar con R-UIF-04 y la app solo ve un error.",
+  "entorno": "dev",
+  "sintetico": true,
+  "apto_produccion": false,
+  "procedencia": {
+    "fuente": "El valor ya presente en el repositorio: seeders/dev/01-entorno-tecnico.json (0.143678, fuente MANUAL, el que usan las semillas de desarrollo). NO es una cotizacion oficial del BCB ni se presenta como tal.",
+    "obtenido": "2026-12-04",
+    "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
+    "autor": "trabajo docs/trabajo/2026-12-04-corr-a-recarga-cuenta (H1.S2.M2)"
+  },
+  "nota": "fn_fx_a_usd() toma la ultima fila con fecha <= la de la operacion, asi que UNA fila con fecha 2026-01-01 alcanza para toda operacion posterior: no hace falta una serie diaria ni que alguien la renueve. Si mas adelante se cargan cotizaciones reales, las de fecha mas reciente ganan solas. Id estable + ON CONFLICT DO NOTHING: la segunda corrida no inserta nada.",
+  "advertencia": "SOLO DEV Y TEST. Lo que SIMULA, sin que haya pasado de verdad: que exista una cotizacion BOB -> USD cargada. Con este valor, el umbral UIF de TEST se evalua contra un tipo de cambio sintetico; los formularios PCC-01 que genere TEST no son reportables. Produccion necesita la carga real del BCB con procedencia (regla 97.5.4), que esta semilla NO hace.",
+  "reglas_que_permite_probar": [
+    "CU-10 — «Simular pago» de una recarga de prueba acredita (el COMMIT deja de fallar por R-UIF-04)",
+    "CU-41 — el registro por umbral usa un tipo de cambio reproducible (R-UIF-04)"
+  ],
+  "bloques": [
+    {
+      "tabla": "tipo_cambio",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · apto_produccion=false. Una sola fila con id estable: la segunda corrida no inserta nada.",
+      "filas": [
+        {
+          "id": "7c3e0f2a-5d1b-4b8e-9a64-20261204c0a1",
+          "moneda_origen": "BOB",
+          "moneda_destino": "USD",
+          "fecha": "2026-01-01",
+          "tipo_cambio": 0.143678,
+          "fuente": "MANUAL",
+          "cargado_en": "2026-12-04T00:00:00Z"
+        }
+      ]
+    }
+  ]
+}

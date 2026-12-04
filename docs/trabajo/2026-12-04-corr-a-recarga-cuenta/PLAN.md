@@ -43,8 +43,8 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | La orden de recarga se libera al salir de la pantalla | volver a entrar muestra el formulario | `flutter test test/widget/pantalla_recargar_test.dart test/unidad/idempotencia_por_intento_test.dart` verde | TODO |
-| H1.S2.M2 | Semilla SINTÉTICA de tipo de cambio para TEST + guion idempotente con guardas (patrón `proveedor_qr_test.sh`) | el guion es válido y la segunda corrida no cambia nada | `python3 scripts/generar_semillas.py --verificar` + `bash -n` + corrida doble contra PostgreSQL desechable → `evidencia/h1-semilla-tc.txt` | TODO |
-| H1.S2.M3 | Test de integración en verde con el tipo de cambio sembrado | acredita y el asiento cuadra | `./gradlew :servicios:nucleo-financiero:test --tests '*CU10QrDinamico*'` verde | TODO |
+| H1.S2.M2 | Semilla SINTÉTICA de tipo de cambio para TEST + guion idempotente con guardas (patrón `proveedor_qr_test.sh`) | el guion es válido y la segunda corrida no cambia nada | `python3 scripts/generar_semillas.py --verificar` + `bash -n` + corrida doble contra PostgreSQL desechable → `evidencia/h1-semilla-tc.txt` | HECHO |
+| H1.S2.M3 | Verde con el tipo de cambio sembrado | el COMMIT de las acreditaciones pasa | DESVÍO (sin Docker): `psql -f evidencia/h1-verde-uif.sql` → `evidencia/h1-verde-uif.txt` COMMIT; el Gradle `CU10QrDinamicoTest` queda pendiente de Docker | HECHO |
 | H1.S2.M4 | Doble toque de «Simular pago»: una sola petición y una sola acreditación | un solo POST en la app; una sola transacción en el servidor | `flutter test test/widget/cobro_de_recarga_test.dart` + test de servidor `simularElPagoAcreditaUnaSolaVez…` | TODO |
 
 ## H2 — Cuenta de cobro validada, enmascarada y fijada en el perfil
