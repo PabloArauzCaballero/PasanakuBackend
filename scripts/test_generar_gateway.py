@@ -597,6 +597,14 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(globales["request-transformer"], {"name": "request-transformer", "config": {"replace": {"uri": uri}}})
         self.assertEqual(globales["pre-function"], {"name": "pre-function", "config": {"access": [gg.VALIDAR_X_REQUEST_ID]}})
         self.assertEqual(hashlib.md5(gg.VALIDAR_X_REQUEST_ID.encode("utf-8")).hexdigest(), huella)
+        # Todo plugin que emite el generador (global, de service o de route) esta en la lista blanca de la guardia.
+        bloque = re.search(r"^local PLUGINS_SIN_CAMINO = \{(.*?)\}", guardia, re.M | re.S).group(1)
+        libres = set(re.findall(r'\["([a-z-]+)"\]|\b([a-z]+) = true', bloque))
+        libres = {a or b for a, b in libres}
+        emitidos = {p["name"] for p in self.desplegado["plugins"]}
+        emitidos |= {p["name"] for s in self.desplegado["services"] for x in [s, *s["routes"]] for p in x.get("plugins", [])}
+        emitidos |= {p["name"] for r in self.desplegado["routes"] for p in r.get("plugins", [])}
+        self.assertLessEqual(emitidos, libres | {"request-transformer", "pre-function"}, emitidos - libres)
         # Toda route que reenvia: strip_path false, sin path_handling, y paths ~/api/v1(?<camino>...)$.
         for s in self.desplegado["services"]:
             self.assertFalse({"path", "url"} & set(s), s["name"])

@@ -9,6 +9,7 @@ M = {
  "P3-suma-en-vez-de-or": [(T, "            | _desplazar_32(min(cabeceras, 255), 52) | _desplazar_32(", "            + _desplazar_32(min(cabeceras, 255), 52) + _desplazar_32(")],
  "P4-ganadora-sin-mirar-methods": [(T, " and (not r.get(\"methods\") or metodo in r[\"methods\"])]", "]")],
  "P5-huella-de-la-guardia-desfasada": [(L, 'local HUELLA_PRE_FUNCTION = "2e8cead5', 'local HUELLA_PRE_FUNCTION = "3e8cead5')],
+ "P7-plugin-del-generador-fuera-de-la-lista": [(L, "local PLUGINS_SIN_CAMINO = { jwt = true, ", "local PLUGINS_SIN_CAMINO = { ")],
  "P6-uri-global-de-la-guardia-desfasada": [(L, 'local URI_GLOBAL = "$(uri_captures.camino)"', 'local URI_GLOBAL = "$(uri_captures.otro)"')],
 }
 for m in (sys.argv[2:] or M):
