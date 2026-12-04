@@ -30,12 +30,20 @@ import org.junit.jupiter.api.Test;
 class SpringSinSuperficieVulnerableBarridoTest {
 
     private static final List<String> MECANISMOS_PROHIBIDOS = List.of(
-            "XsltView", "FragmentsRendering", "SseEmitter", "TEXT_EVENT_STREAM", "text/event-stream", "ViewResolver",
+            "XsltView",
+            "FragmentsRendering",
+            "SseEmitter",
+            "TEXT_EVENT_STREAM",
+            "text/event-stream",
+            "ViewResolver",
             // GHSA-549f-4rpc-3rw9 (CVE-2026-59281): XSS al renderizar errores de binding escapados a HTML.
-            "EscapedErrors", "setDefaultHtmlEscape", "defaultHtmlEscape");
+            "EscapedErrors",
+            "setDefaultHtmlEscape",
+            "defaultHtmlEscape");
 
     @Test
-    @DisplayName("barrido: ningun codigo de produccion usa SSE, vistas, XSLT ni errores escapados a HTML (CVE-2026-47890, -47884 y -59281)")
+    @DisplayName(
+            "barrido: ningun codigo de produccion usa SSE, vistas, XSLT ni errores escapados a HTML (CVE-2026-47890, -47884 y -59281)")
     void sinSseNiVistas() {
         List<String> usos = new ArrayList<>();
         for (Path fuente : fuentesDeProduccion(raiz())) {
