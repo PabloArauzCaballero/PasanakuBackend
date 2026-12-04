@@ -536,8 +536,10 @@ paths:
         otra sesion recibe 403. Cada lectura queda en comun.registro_acceso_datos (90.2.7) A NOMBRE DEL OPERADOR que
         la origino en kyc (P-F6-2): su token de acceso, firmado por identidad, viaja en Token-Del-Operador y se
         verifica con el mismo JWKS y la misma lista de revocacion que el Authorization. Sin esa cabecera, 400
-        AP-VAL-02; con un token invalido, vencido, revocado, que no es de acceso o de un rol que no deja rastro
-        (solo BACKOFFICE, CUMPLIMIENTO y AUDITOR), 403 AP-SEG-01. En ningun caso se lee ni se escribe nada. Los
+        AP-VAL-02; con un token invalido, vencido, revocado o que no es de acceso, 403 AP-SEG-01. BACKOFFICE,
+        CUMPLIMIENTO y AUDITOR leen a cualquier titular; cualquier otro rol (la persona que registra su cuenta de
+        cobro, cuyo token reenvian entregas y kyc) solo a si mismo, como lectura propia: si pregunta por otra persona,
+        403 AP-SEG-01. En ningun caso de rechazo se lee ni se escribe nada. Los
         identificadores viajan en el cuerpo, nunca en la URL; a lo sumo 200 por pedido. Un id sin cuenta no aparece.
       parameters:
         - name: Token-Del-Operador
@@ -545,7 +547,7 @@ paths:
           required: true
           description: >-
             El token de acceso (JWT RS256 de identidad) de quien origino la lectura en kyc: el operador del backoffice,
-            o la cuenta de servicio que pidio el cotejo. No reemplaza al Authorization (que sigue siendo SERVICIO_KYC):
+            o la persona que registra su cuenta de cobro en el cotejo de titularidad. No reemplaza al Authorization (que sigue siendo SERVICIO_KYC):
             dice A NOMBRE DE QUIEN queda el rastro. Nunca va al log.
           schema: { type: string, maxLength: 4096 }
       requestBody:
@@ -569,8 +571,8 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403':
           description: >-
-            No es la identidad de servicio de kyc, o el Token-Del-Operador no acredita a un operador que pueda dejar el
-            rastro (AP-SEG-01)
+            No es la identidad de servicio de kyc, el Token-Del-Operador no acredita a nadie, o una persona sin rol
+            privilegiado pregunta por otra (AP-SEG-01)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

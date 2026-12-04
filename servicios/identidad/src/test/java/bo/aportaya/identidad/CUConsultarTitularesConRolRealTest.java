@@ -34,9 +34,10 @@ import org.springframework.transaction.support.TransactionTemplate;
  * {@code AP-CU01-13}. Ahora el rastro se escribe con el contexto del operador que origino la lectura, y la politica no
  * cambia.
  *
- * <p>Tres niveles: correcto (un operador de BACKOFFICE lee dos titulares y quedan dos filas a su nombre); limite (un
- * id sin cuenta no aparece ni deja rastro; AUDITOR, el otro borde del conjunto privilegiado, tambien escribe); invalido
- * (sin operador, o con un operador que no es de un rol privilegiado: 403 del contrato, nada leido y nada escrito).
+ * <p>Tres niveles: correcto (la PERSONA que registra su cuenta de cobro se lee a si misma: lectura propia, consultor =
+ * afectado, AMB-F15; y un operador de BACKOFFICE lee dos titulares); limite (BACKOFFICE y AUDITOR sobre otra persona;
+ * un id sin cuenta no aparece ni deja rastro); invalido (sin operador, o una persona que pregunta por otra, aunque sea
+ * junto con ella misma: 403 del contrato, nada leido y nada escrito).
  * Datos sinteticos.
  */
 class CUConsultarTitularesConRolRealTest {
@@ -76,6 +77,19 @@ class CUConsultarTitularesConRolRealTest {
     }
 
     @Test
+    @DisplayName(
+            "rls · correcto (AMB-F15): la persona se lee a si misma con su token de PARTICIPANTE y el rastro es una"
+                    + " lectura propia, consultor = afectado")
+    void lecturaPropia() {
+        UUID persona = persona();
+
+        var leidos = comoServicio(() -> consulta.ejecutar(List.of(persona), "10.0.0.7", como(persona, "PARTICIPANTE")));
+
+        assertThat(leidos).extracting(ConsultarTitulares.Titular::usuarioId).containsExactly(persona);
+        assertThat(rastroDe(persona, persona)).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("rls · limite: un id sin cuenta no aparece ni deja rastro, y AUDITOR (el otro borde de los roles"
             + " privilegiados) tambien deja su fila")
     void desconocidoYAuditor() {
@@ -91,8 +105,8 @@ class CUConsultarTitularesConRolRealTest {
     }
 
     @Test
-    @DisplayName("rls · invalido: sin operador, o con uno que no es BACKOFFICE, CUMPLIMIENTO ni AUDITOR, se rechaza con"
-            + " 403 del contrato y no se escribe nada")
+    @DisplayName("rls · invalido: sin operador, o un PARTICIPANTE que pregunta por otra persona (sola o junto con el),"
+            + " se rechaza con 403 del contrato y no se escribe nada")
     void sinOperadorNoHayLectura() {
         UUID ana = persona();
         UUID participante = persona();
@@ -105,6 +119,9 @@ class CUConsultarTitularesConRolRealTest {
                 .isInstanceOf(AccessDeniedException.class);
         assertThatThrownBy(() -> comoServicio(() -> consulta.ejecutar(
                         List.of(ana), "10.0.0.7", ContextoSesion.deSistema(UUID.randomUUID(), nuevaTraza()))))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> comoServicio(() ->
+                        consulta.ejecutar(List.of(participante, ana), "10.0.0.7", como(participante, "PARTICIPANTE"))))
                 .isInstanceOf(AccessDeniedException.class);
 
         assertThat(rastroTotal()).isEqualTo(antes);

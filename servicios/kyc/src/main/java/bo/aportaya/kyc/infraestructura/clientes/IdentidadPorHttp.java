@@ -84,13 +84,19 @@ public class IdentidadPorHttp implements TitularesDeIdentidad, CorreoConfirmado 
 
     @Override
     public Map<UUID, Titular> de(Collection<UUID> usuarioIds) {
+        return aNombreDe(usuarioIds, null);
+    }
+
+    /** AMB-F15: con el token reenviado (la persona del cotejo) si vino; si no, el de la peticion en curso. */
+    @Override
+    public Map<UUID, Titular> aNombreDe(Collection<UUID> usuarioIds, String reenviado) {
         List<UUID> pedidos = usuarioIds.stream().distinct().toList();
         Map<UUID, Titular> titulares = new LinkedHashMap<>();
         if (pedidos.isEmpty()) {
             return titulares;
         }
         String token = credencial();
-        String operador = tokenDelOperador();
+        String operador = reenviado != null && !reenviado.isBlank() ? reenviado : tokenDelOperador();
         for (int desde = 0; desde < pedidos.size(); desde += LOTE) {
             List<UUID> lote = new ArrayList<>(pedidos.subList(desde, Math.min(desde + LOTE, pedidos.size())));
             Titular[] respuesta = llamar(rest -> rest.post()

@@ -158,6 +158,19 @@ class IdentidadPorHttpTest {
     }
 
     @Test
+    @DisplayName("correcto (AMB-F15): con un token reenviado (la persona del cotejo) viaja ESE en Token-Del-Operador y"
+            + " no el de la peticion; en blanco, el de la peticion")
+    void tokenReenviado() {
+        UUID uno = UUID.randomUUID();
+
+        cliente().aNombreDe(List.of(uno, UUID.randomUUID()), "token-de-la-persona-sintetico");
+        cliente().aNombreDe(List.of(uno, UUID.randomUUID()), " ");
+
+        assertThat(operadores).containsExactly("token-de-la-persona-sintetico", TOKEN_DEL_OPERADOR);
+        assertThat(autorizaciones).containsOnly("Bearer token-de-servicio-sintetico");
+    }
+
+    @Test
     @DisplayName("limite: 201 identificadores van en dos pedidos (200 + 1); una lista vacia no llama")
     void loteDeDoscientos() {
         var ids = IntStream.range(0, 201).mapToObj(i -> UUID.randomUUID()).toList();

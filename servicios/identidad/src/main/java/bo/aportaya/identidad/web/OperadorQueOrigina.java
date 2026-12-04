@@ -20,7 +20,8 @@ import org.springframework.stereotype.Component;
  * lectura que kyc le pide a identidad ({@code POST /usuarios/titulares/consulta}).
  *
  * <p><b>Patron seguido.</b> El token del usuario reenviado ({@code ClienteDeServicio.propagarElToken}, comun-web):
- * kyc reenvia el token de acceso de quien esta en SU peticion. Como el {@code Authorization} ya lo ocupa la credencial
+ * kyc reenvia el token de acceso de quien esta en SU peticion (en el cotejo de titularidad, el de la persona que entregas
+ * le reenvio). Como el {@code Authorization} ya lo ocupa la credencial
  * de servicio {@code SERVICIO_KYC} (que es la que autoriza la ruta), el token del operador viaja en una cabecera propia,
  * {@code Token-Del-Operador}, y se verifica igual que {@code Token-De-Alta} ({@code TokenDeAltaFirmado} de kyc) y la
  * evidencia step-up ({@code EvidenciaDeStepUpJwt}): con el {@link JwtDecoder} comun (firma contra el JWKS de identidad,
