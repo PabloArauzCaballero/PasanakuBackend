@@ -72,13 +72,12 @@ cache y la corrida muere a los cuatro minutos.
 
 ### Perfiles (H3.S2)
 
-El gateway (y, cuando cada servicio los adopte, el resto) usa
-`spring.profiles.active` para decidir su configuración: `local` (default en
-`despliegue/compose/base.yml`), `test` (espejo de `dev`), `staging` y
-`production`. Los dos últimos son **fail closed**: arrancan sin CORS
-configurado (`APORTAYA_CORS_ORIGENES` sin setear) y el proceso se niega a
-levantar — ver `plataforma/gateway/src/main/java/bo/aportaya/gateway/ConfiguracionCors.java`
-y [[ADR-050]].
+Los servicios usan `spring.profiles.active` para decidir su configuración:
+`local` (default en `despliegue/compose/base.yml`), `test` (espejo de `dev`),
+`staging` y `production`. La entrada pública es Kong ([[ADR-060]]): recibe el
+entorno en `APORTAYA_ENTORNO` y es **fail closed** con CORS en todos los
+entornos: sin `APORTAYA_CORS_ORIGENES` (o con `*`) se niega a levantar — ver
+`despliegue/kong/inyectar.lua` (sección CORS).
 
 ```bash
 # local (lo que trae el compose de desarrollo por omisión)

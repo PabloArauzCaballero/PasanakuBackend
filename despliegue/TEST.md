@@ -540,7 +540,8 @@ VPS y `pg_restore --list` sobre el archivo (un respaldo que no se lee no es resp
 97.3.6). Anotar el sha desplegado hoy: es el destino del revert.
 
 **Etapa 3 · imagen del esquema y del gateway.** Construir `aportaya/esquema:test` y
-`aportaya/gateway:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema`).
+`aportaya/kong:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema` y
+`docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong`).
 Verificar `docker image inspect aportaya/esquema:test`. Correr el trabajo de esquema **solo**, a mano,
 contra la base real y leer su salida: debe terminar `esquema: listo`, con la lista de columnas
 agregadas y `roles svc_* con credencial: 15 de 15`.

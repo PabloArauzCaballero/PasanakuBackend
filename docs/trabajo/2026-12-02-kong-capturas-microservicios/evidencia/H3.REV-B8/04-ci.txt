@@ -1,0 +1,41 @@
+# REV-B8 §4 CI del head — 2026-12-04T01:30:40Z
+$ gh run view 47199768962 --json headSha,event,status,conclusion,name
+{"conclusion":"success","event":"pull_request","headSha":"3d86207d5c61ef296576f780b579e34cd0258045","name":"CI","status":"completed"}
+
+$ gh run view 47199768551 --json headSha,event,status,conclusion,name
+{"conclusion":"success","event":"pull_request","headSha":"3d86207d5c61ef296576f780b579e34cd0258045","name":"Bóveda, esquema, semillas y despliegue","status":"completed"}
+
+$ gh run view 47199768551 --log | grep paso 6k (GUARDIA / OK: / Ran)
+Esquema, semillas y prueba de humo sobre PostgreSQL real	UNKNOWN STEP	2026-12-03T20:48:45.0181805Z ^[[36;1mfallas=$(grep -c 'FALLA' /tmp/humo.txt || true)^[[0m
+Esquema, semillas y prueba de humo sobre PostgreSQL real	UNKNOWN STEP	2026-12-03T20:48:45.0183117Z ^[[36;1mecho "prueba de humo: $oks OK, $fallas FALLA"^[[0m
+Esquema, semillas y prueba de humo sobre PostgreSQL real	UNKNOWN STEP	2026-12-03T20:48:45.0184048Z ^[[36;1m  grep 'FALLA' /tmp/humo.txt^[[0m
+Esquema, semillas y prueba de humo sobre PostgreSQL real	UNKNOWN STEP	2026-12-03T20:48:45.1345555Z prueba de humo: 166 OK, 0 FALLA
+$ gh run view 47199768962 --log | grep paso 6k
+Ran 13 tests in 0.214s
+Ran 24 tests in 30.154s
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404)
+PASS  contenedor config de TEST sin la variable (entorno=AUSENTE, estado=exited exit=4)
+PASS  contenedor config de TEST en test (entorno=test, estado=running version=200 simulador=401)
+PASS  contenedor config de TEST en produccion (entorno=produccion, estado=exited exit=4)
+GUARDIA OK: aportaya/kong:ci no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:ci trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+$ gh pr checks 574
+Base efimera, semillas y permisos	pass	29s
+Bóveda, seguridad, carriles y despliegue coherentes	pass	25s
+Contratos y clientes generados	pass	2m24s
+Dependencias vulnerables (OSV-Scanner) / osv-scan	pass	34s
+Dependencias, secretos e imagen	pass	3m49s
+Detectar impacto del cambio	pass	33s
+Esquema, semillas y prueba de humo sobre PostgreSQL real	pass	49s
+Formato, reglas propias y compilacion	pass	10m18s
+Frontend — Flutter y Angular (ADR-044)	pass	28m48s
+osv-scanner	pass	6s
+Punta a punta financiero — nucleo-financiero y outbox	skipping	0
+Punta a punta — solo en main	skipping	0
+La boveda y el esquema no divergen	pass	1m39s
+Los cinco corredores	pass	21m5s
+Trivy	pass	4s
+bootJar y docker build, multietapa y sin root	pass	7m40s
+App — goldens (Linux)	skipping	0
+App — navegación en simulador iOS (macOS)	skipping	0
+Release iOS (macOS)	skipping	0

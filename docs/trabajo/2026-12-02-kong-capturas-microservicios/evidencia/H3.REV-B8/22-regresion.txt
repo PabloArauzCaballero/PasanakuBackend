@@ -1,0 +1,56 @@
+# REV-B8 §5c regresion con Kong 3.9.1 real — 2026-12-04T01:49:19Z — HEAD 3d86207d5
+# :8000 kong.yml local · :8001 kong.test.yml test · :8002 produccion SIN args · :8003 produccion de 137e34591 (control)
+# REALES: Kong x4, Redis 7, Postgres 16 (466 tablas), Kafka 3.8.1, grupos (bootJar de esta rama, readiness UP). DOBLES: identidad (JWKS sintetico), aportes x2 y resto (eco.py)
+## 1. Ataque: 113 variantes por socket crudo, sin y con token
+### casos-r5.tsv :8002 -> resumen: 5xx=0 llegan_a_un_upstream=0
+### casos-r5.tsv :8003 -> resumen: 5xx=2 llegan_a_un_upstream=12
+### casos-punto1.tsv :8002 -> resumen: 5xx=0 llegan_a_un_upstream=0
+### casos-punto1.tsv :8003 -> resumen: 5xx=8 llegan_a_un_upstream=6
+### casos-punto2.tsv :8002 -> resumen: 5xx=0 llegan_a_un_upstream=0
+### casos-punto2.tsv :8003 -> resumen: 5xx=0 llegan_a_un_upstream=0
+## 2. Bajas contra grupos REAL x3 artefactos
+bajas_grupos.sh exit=0
+con=404 AP-VAL-05: 36/36 · sin=401: 39/39 · 'no Route matched': 0 · control /detalle con=422: 3/3
+## 3. Altas: altas_bajas.py (3 artefactos) + legitimas/compara :8002 vs :8003
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta        contrato=NO ESTA route=grupos--grupos paths=['~/api/v1(?<camino>/grupos(?:/.*)?)$'] rutas_explicitas=[]
+fallas=0
+ALTA     POST  /cuentas-bancarias/00000000-0000-4000-8000-0000000000e6/verificaci sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /entregas/mi-cobro                                                 sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /entregas/00000000-0000-4000-8000-0000000000e6                     sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /desembolsos/estado-de-las-firmas                                  sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     POST  /desembolsos/00000000-0000-4000-8000-0000000000e6/anulacion        sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     POST  /entregas/00000000-0000-4000-8000-0000000000e6/refondeo            sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /billetera/retiros/00000000-0000-4000-8000-0000000000e6            sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /reputacion/calificaciones/de-personas                             sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+EXTRA    GET   /qr/simuladores                                                    sin=401 con=200 upstream=aportes intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==aho
+
+resumen: rutas=25 distintas_de_antes=0 no_ok=4
+## 4. 401 y X-Request-Id (regresion401_rid.sh, copia bash 3.2)
+/private/tmp/claude-501/-Users-pablo-Documents-GitHub-Pasanaku/6df8fb4e-1293-450f-b0df-737dcd3cd1d8/scratchpad/revb8/regresion401_rid.bash3.sh: line 11: basura: unbound variable
+## 5. Failover: docker stop REAL de r6-aportes-2, 2 corridas (failover.sh)
+### corrida 1
+docker stop r6-aportes-2 -> exit 0
+{200: 1449} {'aportes': 1135, 'aportes-2': 314} latmax=0.09s 5xx=0
+50 GET con aportes-2 caida:   50 200 
+salud: [('aportes:8080', 'HEALTHY'), ('aportes-2:8080', 'DNS_ERROR')]
+HEALTHY de nuevo a t+49 s
+tail: illegal offset -- +: Invalid argument
+tail: illegal offset -- +: Invalid argument
+log de Kong en la corrida: 5xx=0 binaryheap=0
+### corrida 2
+docker stop r6-aportes-2 -> exit 0
+{200: 1442} {'aportes': 1130, 'aportes-2': 312} latmax=0.22s 5xx=0
+50 GET con aportes-2 caida:   50 200 
+salud: [('aportes:8080', 'HEALTHY'), ('aportes-2:8080', 'DNS_ERROR')]
+HEALTHY de nuevo a t+46 s
+tail: illegal offset -- +: Invalid argument
+tail: illegal offset -- +: Invalid argument
+log de Kong en la corrida: 5xx=0 binaryheap=0
+## 6. Paso 6k literal (banco-r7/paso6k.sh)
+OK
+parse successful
+parse successful
+parse successful
+GUARDIA OK: aportaya/kong:ci no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:ci trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+6k exit=0
