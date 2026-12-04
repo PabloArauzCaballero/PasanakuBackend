@@ -15,6 +15,7 @@ class CampoContrasena extends StatefulWidget {
     this.error,
     this.fortaleza,
     this.onChanged,
+    this.queMuestraElOjo = 'contraseña',
   });
 
   final String etiqueta;
@@ -30,6 +31,11 @@ class CampoContrasena extends StatefulWidget {
   /// 0..1; `null` no muestra medidor.
   final double? fortaleza;
   final ValueChanged<String>? onChanged;
+
+  /// Completa el nombre accesible del ojo («Mostrar …» / «Ocultar …»). Con dos
+  /// campos de contraseña en la misma pantalla cada ojo necesita el suyo, o el
+  /// lector de pantalla anuncia dos botones idénticos (REV-B, R-B-05).
+  final String queMuestraElOjo;
 
   @override
   State<CampoContrasena> createState() => _CampoContrasenaState();
@@ -54,7 +60,9 @@ class _CampoContrasenaState extends State<CampoContrasena> {
           oculto: !_visible,
           onChanged: widget.onChanged,
           sufijo: IconButton(
-            tooltip: _visible ? 'Ocultar contraseña' : 'Mostrar contraseña',
+            tooltip: _visible
+                ? 'Ocultar ${widget.queMuestraElOjo}'
+                : 'Mostrar ${widget.queMuestraElOjo}',
             icon: Icon(_visible ? Icons.visibility_off : Icons.visibility),
             color: t.text3,
             onPressed: () => setState(() => _visible = !_visible),
