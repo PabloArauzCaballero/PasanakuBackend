@@ -96,6 +96,8 @@
 | H4.M9 (R-A-09) | EN_REVISION sin «Validar mi cuenta» | test de widget | `mi_cuenta_de_cobro_test.dart` → `evidencia/r-a-piramide-movil.txt` | HECHO |
 | H4.M10 (R-A-10) | Dos validaciones simultáneas no dan 500 | test de concurrencia verde | `CU18VerificacionDePruebaTest.concurrencia` → `evidencia/r-a-01-integracion.txt` | HECHO |
 | H4.M11 (R-A-11) | Barril Dart de entregas regenerado | exporta los 3 modelos nuevos | `git show HEAD:clientes/dart/entregas/lib/aportaya_cliente_entregas.dart` | HECHO |
+| H4.M12 (R-A-13, pasada 2) | Postman de entregas regenerado | `git diff --exit-code -- postman/` limpio | `python3 scripts/generar_postman.py && git diff --exit-code -- postman/` | HECHO |
+| H4.M13 (R-A-14, pasada 2) | Goldens de «Mi cuenta de cobro» en la carpeta versionada | verdes sin `--update-goldens` en checkout limpio | `evidencia/r-a-14-goldens-checkout-limpio.txt` (+20, 0 fallas) | HECHO |
 
 R-A-12 (en producción la única barrera es el nombre del perfil) es riesgo residual del patrón existente; queda declarado, sin cambio.
 
