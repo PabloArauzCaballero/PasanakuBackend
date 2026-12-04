@@ -2,10 +2,21 @@ import 'dart:convert';
 
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/navegacion/escritorio/columna_de_entrada.dart';
+import 'package:aportaya_movil/navegacion/escritorio/corte.dart';
 import 'package:aportaya_movil/navegacion/escritorio/menu_lateral.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:aportaya_movil/navegacion/escritorio/shell_a_la_vista.dart';
 import 'package:aportaya_movil/navegacion/rutas.dart';
+import 'package:aportaya_movil/pantallas/identidad/pantalla_bienvenida.dart';
+import 'package:aportaya_movil/pantallas/identidad/pantalla_contrato.dart';
+import 'package:aportaya_movil/pantallas/identidad/pantalla_mfa.dart';
+import 'package:aportaya_movil/pantallas/identidad/pantalla_pautas_de_fotos.dart';
+import 'package:aportaya_movil/pantallas/identidad/pantalla_portada.dart';
+import 'package:aportaya_movil/pantallas/identidad/pantalla_registro.dart';
+import 'package:aportaya_movil/pantallas/identidad/pantalla_sesion.dart';
+import 'package:aportaya_movil/pantallas/identidad/pantalla_tour.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/pantalla_unirse.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_estado_de_verificacion.dart';
 import 'package:aportaya_movil/pantallas/identidad/pantalla_verificar_identidad.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_escanear.dart';
@@ -130,5 +141,66 @@ void main() {
         expect(t.getSize(find.byType(tipo)).width, 412);
       });
     }
+  });
+
+  group('entrada', () {
+    final pantallas = <String, Type>{
+      '/portada': PantallaDePortada,
+      '/tour': PantallaDeTour,
+      '/ingreso': PantallaDeSesion,
+      '/registro': PantallaDeRegistro,
+      '/registro/pautas': PantallaDePautasDeFotos,
+      '/identidad/mfa': PantallaDeMfa,
+      '/identidad/contrato': PantallaDeContrato,
+      '/identidad/bienvenida': PantallaDeBienvenida,
+      '/pasanaku/unirse/ABC123': PantallaUnirse,
+    };
+    for (final MapEntry(key: ruta, value: tipo) in pantallas.entries) {
+      testWidgets('$ruta a 1280: columna de entrada, sin menú ni marco', (
+        t,
+      ) async {
+        final router = await abrirEnLaWeb(t, ruta, 1280, conSesion: false);
+        expect(router.state.uri.path, ruta);
+        expect(find.byType(MenuLateral), findsNothing);
+        expect(find.byType(ColumnaDeEntrada), findsOneWidget);
+        expect(t.getSize(find.byType(tipo)).width, anchoDeEntrada);
+        expect(t.getSize(find.byType(tipo)).height, 900);
+      });
+      testWidgets('$ruta a 412: igual que hoy', (t) async {
+        await abrirEnLaWeb(t, ruta, 412, conSesion: false);
+        expect(find.byType(ColumnaDeEntrada), findsNothing);
+        expect(t.getSize(find.byType(tipo)).width, 412);
+      });
+    }
+    testWidgets('/ingreso a 768 (tablet, AD2): sigue el marco de 430', (
+      t,
+    ) async {
+      await abrirEnLaWeb(t, '/ingreso', 768, conSesion: false);
+      expect(find.byType(ColumnaDeEntrada), findsNothing);
+      expect(t.getSize(find.byType(PantallaDeSesion)).width, 430);
+    });
+    testWidgets('/ingreso a 1280 en la app compilada (AD3): sin cambios', (
+      t,
+    ) async {
+      t.view.physicalSize = const Size(1280, 900);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final router = crearEnrutador(
+        inicial: '/ingreso',
+        sesion: await sesionAnonimaDePrueba(),
+      );
+      await t.pumpWidget(
+        ProviderScope(
+          child: MaterialApp.router(
+            theme: temaDesde(Tokens.claro, Brightness.light),
+            routerConfig: router,
+            builder: (c, app) => comoEnLaWeb(router, app!, web: false),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.byType(ColumnaDeEntrada), findsNothing);
+      expect(t.getSize(find.byType(PantallaDeSesion)).width, 1280);
+    });
   });
 }
