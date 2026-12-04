@@ -74,7 +74,10 @@ class CU02IniciarVerificacionTest {
 
     static UUID enviar(UUID usuario, DocumentoDeIdentidad documento) {
         return transaccion.execute(e -> iniciar.ejecutar(
-                usuario, documento, "cifrado:" + documento.hashNumero(), UUID.randomUUID().toString()));
+                usuario,
+                documento,
+                "cifrado:" + documento.hashNumero(),
+                UUID.randomUUID().toString()));
     }
 
     private static long filas(String tabla, UUID usuario) {
@@ -125,7 +128,8 @@ class CU02IniciarVerificacionTest {
 
         assertThatThrownBy(() -> enviar(usuario, carnet(numero(), RELOJ.hoy().plusYears(3))))
                 .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-12"));
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-12"));
         assertThat(filas("verificacion_kyc", usuario)).isEqualTo(1);
         assertThat(filas("documento_identidad", usuario)).isEqualTo(1);
         assertThat(avisosDe(usuario)).isEqualTo(1);
@@ -157,10 +161,12 @@ class CU02IniciarVerificacionTest {
 
         assertThatThrownBy(() -> enviar(usuario, carnet(numero, RELOJ.hoy().minusDays(1))))
                 .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-07"));
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-07"));
         assertThatThrownBy(() -> enviar(usuario, carnet(numero, null)))
                 .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-10"));
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-10"));
         assertThat(filas("documento_identidad", usuario)).isZero();
         assertThat(avisosDe(usuario)).isZero();
     }

@@ -90,7 +90,10 @@ class VerificacionIniciadaPactoContratoTest {
 
     private static UUID abrir(UUID usuario, DocumentoDeIdentidad documento) {
         return transaccion.execute(t -> iniciar.ejecutar(
-                usuario, documento, "cifrado:" + documento.hashNumero(), UUID.randomUUID().toString()));
+                usuario,
+                documento,
+                "cifrado:" + documento.hashNumero(),
+                UUID.randomUUID().toString()));
     }
 
     private static Record aviso(UUID verificacionId) {
@@ -104,7 +107,8 @@ class VerificacionIniciadaPactoContratoTest {
     }
 
     @Test
-    @DisplayName("correcto: abrir la verificacion deja en el outbox EXACTAMENTE los campos del pacto, con su tipo y topico")
+    @DisplayName(
+            "correcto: abrir la verificacion deja en el outbox EXACTAMENTE los campos del pacto, con su tipo y topico")
     void productorCumpleElPacto() throws IOException {
         JsonNode pacto = pacto();
         UUID usuario = UUID.randomUUID();
@@ -126,8 +130,7 @@ class VerificacionIniciadaPactoContratoTest {
         assertThat(UUID.fromString(cuerpo.get("verificacionId").asText())).isEqualTo(verificacion);
         assertThat(UUID.fromString(cuerpo.get("usuarioId").asText())).isEqualTo(usuario);
         assertThat(cuerpo.get("nivelSolicitado").asText()).isEqualTo("BASICO");
-        assertThat(OffsetDateTime.parse(cuerpo.get("iniciadaEn").asText()))
-                .isEqualTo(AHORA.atOffset(ZoneOffset.UTC));
+        assertThat(OffsetDateTime.parse(cuerpo.get("iniciadaEn").asText())).isEqualTo(AHORA.atOffset(ZoneOffset.UTC));
         assertThat(OffsetDateTime.parse(cuerpo.get("iniciadaEn").asText()).getOffset())
                 .isEqualTo(ZoneOffset.UTC);
         assertThat(fila.get("id", UUID.class)).isNotNull();

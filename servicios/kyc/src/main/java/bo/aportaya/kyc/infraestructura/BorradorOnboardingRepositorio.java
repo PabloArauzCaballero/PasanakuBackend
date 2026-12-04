@@ -43,7 +43,8 @@ public class BorradorOnboardingRepositorio {
         dsl.execute("DELETE FROM kyc.borrador_onboarding WHERE correo = ?", correo);
     }
 
-    public BorradorOnboardingDatos guardar(DSLContext dsl, BorradorOnboardingDatos datosBorrador, OffsetDateTime ahora) {
+    public BorradorOnboardingDatos guardar(
+            DSLContext dsl, BorradorOnboardingDatos datosBorrador, OffsetDateTime ahora) {
         OffsetDateTime expira = ahora.plusDays(DIAS_DE_VIGENCIA);
         dsl.execute(
                 """

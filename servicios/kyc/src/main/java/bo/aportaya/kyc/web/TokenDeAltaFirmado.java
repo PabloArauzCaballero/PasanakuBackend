@@ -58,7 +58,9 @@ public class TokenDeAltaFirmado {
             jwt = decodificador.decode(token);
         } catch (JwtException firmaOVigenciaInvalida) {
             // Solo el motivo: el token es una credencial y no se registra.
-            BITACORA.info("token de alta rechazado: {}", firmaOVigenciaInvalida.getClass().getSimpleName());
+            BITACORA.info(
+                    "token de alta rechazado: {}",
+                    firmaOVigenciaInvalida.getClass().getSimpleName());
             return false;
         }
         Instant ahora = reloj.instant();

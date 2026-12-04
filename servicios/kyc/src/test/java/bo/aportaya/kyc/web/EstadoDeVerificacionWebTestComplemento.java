@@ -1,7 +1,7 @@
 package bo.aportaya.kyc.web;
 
-import static bo.aportaya.kyc.web.ConDoblesDeUsuariosApi.aceptarTokensDe;
-import static bo.aportaya.kyc.web.ConDoblesDeUsuariosApi.tokenDeAltaDe;
+import static bo.aportaya.kyc.web.TokensDeAltaDePrueba.aceptarTokensDe;
+import static bo.aportaya.kyc.web.TokensDeAltaDePrueba.tokenDeAltaDe;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;

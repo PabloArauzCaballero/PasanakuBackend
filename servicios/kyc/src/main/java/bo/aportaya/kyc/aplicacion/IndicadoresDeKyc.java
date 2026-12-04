@@ -29,10 +29,13 @@ public class IndicadoresDeKyc implements CalculadorDeIndicadores {
 
     @Override
     public List<Calculado> calcular(DSLContext dsl, PeriodoDeTablero periodo) {
-        long aprobados = repositorio.kycAprobados(dsl, periodo.rango().inicio(), periodo.rango().fin());
+        long aprobados = repositorio.kycAprobados(
+                dsl, periodo.rango().inicio(), periodo.rango().fin());
         return List.of(new Calculado(
                 Indicador.publicar(
-                        new Definicion("EMBUDO_KYC_APROBADO", Unidad.CONTEO, 0, false), Medicion.conteo(aprobados), null),
+                        new Definicion("EMBUDO_KYC_APROBADO", Unidad.CONTEO, 0, false),
+                        Medicion.conteo(aprobados),
+                        null),
                 "KYC aprobados"));
     }
 }

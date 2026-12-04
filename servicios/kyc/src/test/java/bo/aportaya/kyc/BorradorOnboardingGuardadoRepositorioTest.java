@@ -61,7 +61,10 @@ class BorradorOnboardingGuardadoRepositorioTest {
         caso = new GuardarBorradorOnboarding(
                 identidad,
                 new BorradoresDelAlta(
-                        new BorradorOnboardingRepositorio(), new RegistroRepositorio(), new Datos(dsl), Reloj.fijo(AHORA)));
+                        new BorradorOnboardingRepositorio(),
+                        new RegistroRepositorio(),
+                        new Datos(dsl),
+                        Reloj.fijo(AHORA)));
     }
 
     private static BorradorOnboardingDatos borrador(String correo) {
@@ -141,7 +144,8 @@ class BorradorOnboardingGuardadoRepositorioTest {
 
         assertThatThrownBy(() -> guardar(UUID.randomUUID(), borrador(" ")))
                 .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-07"));
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-07"));
     }
 
     @Test
@@ -153,7 +157,8 @@ class BorradorOnboardingGuardadoRepositorioTest {
 
         assertThatThrownBy(() -> guardar(id, borrador(correo)))
                 .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
         assertThat(borradoresDe(correo)).isZero();
     }
 }

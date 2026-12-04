@@ -152,7 +152,8 @@ class CU02RevisionTest {
         titulares.caer();
         assertThatThrownBy(() -> transaccion.execute(e -> caso.cola("EN_REVISION", revisor)))
                 .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
     }
 
     @Test
@@ -187,7 +188,8 @@ class CU02RevisionTest {
         UUID verificacion = expediente(titular, "PENDIENTE", false);
         UUID revisor = usuario();
         ContextoSesion contexto = contexto(revisor);
-        var caso = caso(dsl, titulares, mock(AlmacenDeArchivos.class), Reloj.fijo(Instant.parse("2026-09-24T12:00:00Z")));
+        var caso =
+                caso(dsl, titulares, mock(AlmacenDeArchivos.class), Reloj.fijo(Instant.parse("2026-09-24T12:00:00Z")));
 
         assertThatThrownBy(() -> caso.resolver(verificacion, "RECHAZAR", null, contexto))
                 .isInstanceOf(ErrorDeDominio.class)

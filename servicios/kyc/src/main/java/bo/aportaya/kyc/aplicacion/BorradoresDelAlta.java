@@ -44,14 +44,17 @@ public class BorradoresDelAlta {
     @Transactional
     public BorradorOnboardingDatos guardar(BorradorOnboardingDatos borrador, String trazaId) {
         return datos.conContexto(
-                contexto(trazaId), dsl -> borradores.guardar(dsl, borrador, reloj.ahora().atOffset(ZoneOffset.UTC)));
+                contexto(trazaId),
+                dsl -> borradores.guardar(dsl, borrador, reloj.ahora().atOffset(ZoneOffset.UTC)));
     }
 
     @Transactional(readOnly = true)
     public LoDelAlta consultar(String correo, UUID usuarioId, String trazaId) {
-        return datos.conContexto(contexto(trazaId), dsl -> new LoDelAlta(
-                borradores.vigente(dsl, correo, reloj.ahora().atOffset(ZoneOffset.UTC)),
-                usuarioId == null ? Optional.empty() : registros.resumenDelDocumento(dsl, usuarioId)));
+        return datos.conContexto(
+                contexto(trazaId),
+                dsl -> new LoDelAlta(
+                        borradores.vigente(dsl, correo, reloj.ahora().atOffset(ZoneOffset.UTC)),
+                        usuarioId == null ? Optional.empty() : registros.resumenDelDocumento(dsl, usuarioId)));
     }
 
     @Transactional

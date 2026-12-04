@@ -56,7 +56,8 @@ public class IdentidadPorHttp implements TitularesDeIdentidad, CorreoConfirmado 
             @Value("${aportaya.kyc.identidad.timeout:PT3S}") Duration tiempoMaximo,
             ConfiguracionDeCircuito circuito,
             CredencialDeServicio servicio) {
-        this.identidad = new ClienteConCircuito(conTiempoMaximo(constructor, tiempoMaximo), urlDeIdentidad, "identidad", circuito);
+        this.identidad = new ClienteConCircuito(
+                conTiempoMaximo(constructor, tiempoMaximo), urlDeIdentidad, "identidad", circuito);
         this.servicio = servicio;
     }
 

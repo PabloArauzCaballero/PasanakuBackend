@@ -103,7 +103,10 @@ final class ExpedientesDePrueba {
     static int avisos(String tipo, UUID verificacion) {
         return dsl.fetchCount(
                 org.jooq.impl.DSL.table(org.jooq.impl.DSL.name("kyc", "evento_dominio")),
-                org.jooq.impl.DSL.field("tipo")
+                org.jooq
+                        .impl
+                        .DSL
+                        .field("tipo")
                         .eq(tipo)
                         .and(org.jooq.impl.DSL.field("agregado_id").eq(verificacion)));
     }

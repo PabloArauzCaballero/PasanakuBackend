@@ -116,9 +116,9 @@ class IdentidadPorHttpTest {
     }
 
     private static void esNoDisponible(ThrowingCallable llamada) {
-        assertThatThrownBy(llamada)
-                .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
+        assertThatThrownBy(llamada).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                        e.codigo().valor())
+                .isEqualTo("AP-CU01-13"));
     }
 
     @Test
@@ -157,13 +157,13 @@ class IdentidadPorHttpTest {
 
         estado = 200;
         demora = 600;
-        esNoDisponible(() -> cliente(CredencialDeServicio.fija("t"), Duration.ofMillis(200))
-                .de(List.of(UUID.randomUUID())));
+        esNoDisponible(() ->
+                cliente(CredencialDeServicio.fija("t"), Duration.ofMillis(200)).de(List.of(UUID.randomUUID())));
         demora = 0;
 
         int pedidosAntes = cuerpos.size();
-        esNoDisponible(() -> cliente(CredencialDeServicio.ninguna(), Duration.ofSeconds(2))
-                .de(List.of(UUID.randomUUID())));
+        esNoDisponible(() ->
+                cliente(CredencialDeServicio.ninguna(), Duration.ofSeconds(2)).de(List.of(UUID.randomUUID())));
         assertThat(cuerpos).as("sin credencial no sale ninguna peticion").hasSize(pedidosAntes);
 
         servidor.stop(0);
@@ -180,7 +180,8 @@ class IdentidadPorHttpTest {
         estado = 422;
         assertThatThrownBy(() -> cliente().comprobar(verificacion, "otra@example.test"))
                 .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-09"));
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-09"));
 
         estado = 500;
         esNoDisponible(() -> cliente().comprobar(verificacion, "persona@example.test"));
