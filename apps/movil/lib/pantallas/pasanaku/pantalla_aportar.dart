@@ -12,6 +12,7 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../navegacion/escritorio/corte.dart';
 import '../../proveedores/haptica.dart';
 import '../../dominio/cu13_consultar_saldo.dart';
 import '../../dominio/errores.dart';
@@ -80,7 +81,10 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const CabeceraDeSeccion(titulo: TextosPasanaku.tituloAportar),
-              Expanded(
+              // H7 (R-D-07): en escritorio el botón va debajo del contenido, no al pie
+              // de la ventana; en el celular sigue al pie (tight = `Expanded`).
+              Flexible(
+                fit: esEscritorio(context) ? FlexFit.loose : FlexFit.tight,
                 child: resultado != null
                     ? Center(
                         child: SingleChildScrollView(
