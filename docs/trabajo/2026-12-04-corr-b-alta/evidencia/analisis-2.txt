@@ -1,0 +1,7 @@
+$ dart analyze --fatal-infos
+Analyzing movil...
+
+warning - test/identidad/repetir_contrasena_test.dart:6:8 - Unused import: 'package:aportaya_movil/pantallas/identidad/dominio/validaciones.dart'. Try removing the import directive. - unused_import
+
+1 issue found.
+EXIT 2

@@ -1,0 +1,8 @@
+$ dart format lib test
+Formatted test/capturas/corr_b_alta_capturas_test.dart
+Formatted test/identidad/alta_sin_credencial_sobrante_test.dart
+Formatted test/identidad/paso_contrasena_test.dart
+Formatted test/identidad/repetir_contrasena_test.dart
+Formatted test/widget/visor_sin_aumento_test.dart
+Formatted 748 files (5 changed) in 1.25 seconds.
+EXIT 0
