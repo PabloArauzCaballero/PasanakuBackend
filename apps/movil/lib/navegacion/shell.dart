@@ -12,7 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// La tab bar de la app: Inicio · Grupos · [QR] · Movimientos · Perfil (ADR-053, A6).
+/// La tab bar de la app: Inicio · Grupos · Tienda · [QR] · Movimientos · Perfil (ADR-053,
+/// A6; «Tienda» desde CORR-C).
 ///
 /// **El shell no dibuja cabecera.** Antes ponía una barra con «AportaYa» y la campana,
 /// y encima cada pantalla ponía su propio título: dos cabeceras apiladas para una sola
@@ -44,6 +45,13 @@ class ShellPrincipal extends ConsumerWidget {
       icono: IconosDeMarca.grupos,
       rama: 1,
       ruta: '/pasanaku/mi-estado',
+    ),
+    // CORR-C (D1-b): la tienda de aliados, rama propia (índice 4).
+    (
+      texto: 'Tienda',
+      icono: IconosDeMarca.tienda,
+      rama: 4,
+      ruta: '/alianzas/tienda',
     ),
     (
       texto: 'Movimientos',
@@ -120,9 +128,10 @@ class ShellPrincipal extends ConsumerWidget {
   /// marca el que coincide con la ubicación actual, no siempre el primero.
   int _indiceVisibleDesde(int rama, String ubicacion) => switch (rama) {
     1 => 1,
+    4 => 2,
     // Ayuda (rama 3) cuelga del perfil desde que dejó la barra.
-    2 || 3 => 3,
-    _ => ubicacion.startsWith('/billetera/extracto') ? 2 : 0,
+    2 || 3 => 4,
+    _ => ubicacion.startsWith('/billetera/extracto') ? 3 : 0,
   };
 }
 

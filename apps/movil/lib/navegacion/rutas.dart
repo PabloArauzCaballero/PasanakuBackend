@@ -23,9 +23,8 @@ import 'shell.dart';
 /// cambia. La prueba `enchufe_de_rutas_test.dart` lo verifica agregando una pantalla.
 ///
 /// La tab bar (`ShellPrincipal`) envuelve solo las tres ramas con pila propia
-/// (billetera, pasanaku, identidad — la maqueta §2.2). `alianzas`, `soporte` y
-/// `notificaciones` se navegan por encima, con `push`, como el resto de la app: no
-/// son destinos de la barra.
+/// (billetera, pasanaku, identidad — la maqueta §2.2), más `alianzas` desde CORR-C
+/// (pestaña «Tienda», D1-b). `soporte` y `notificaciones` se navegan por encima.
 /// [inicial] por defecto es la **portada**: quien abre la app por primera vez tiene
 /// que encontrarse con qué es AportaYa y cómo entrar, no con el tablero de una cuenta
 /// que todavía no es suya. Las pruebas que van directo a una pantalla de adentro pasan
@@ -91,6 +90,12 @@ GoRouter crearEnrutador({
           initialLocation: '/soporte/ayuda',
           routes: rutasSoporte,
         ),
+        // CORR-C: la tienda de aliados es la quinta pestaña (índice 4, después de
+        // soporte para no correr los índices que ya usa el shell).
+        StatefulShellBranch(
+          initialLocation: rutaDeLaTienda,
+          routes: rutasAlianzas,
+        ),
       ],
     ),
     // Portada e ingreso van acá arriba, fuera del shell: son lo que se ve **antes**
@@ -119,7 +124,6 @@ GoRouter crearEnrutador({
       builder: (context, state) => const PantallaVerificarIdentidad(),
     ),
     ...rutasDeInvitacion,
-    ...rutasAlianzas,
     ...rutasNotificaciones,
   ],
   errorBuilder: (context, state) => Scaffold(
