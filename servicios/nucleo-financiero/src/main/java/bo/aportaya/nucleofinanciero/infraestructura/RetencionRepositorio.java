@@ -105,8 +105,22 @@ public class RetencionRepositorio {
                         .set(DSL.field("liberada_en", OffsetDateTime.class), ahora)
                         .where(DSL.field("id", UUID.class).eq(retencionId))
                         .and(DSL.field("estado").eq("VIGENTE"))
+                        // CORR-C H5 (revision F1): una retencion con la entrega ya confirmada solo se EJECUTA. Ni el
+                        // titular por /cierre ni ninguna otra ruta la libera: la precondicion va en la escritura.
+                        .and(
+                                "LIBERADA".equals(nuevoEstado)
+                                        ? DSL.field("ejecucion_pendiente", Boolean.class)
+                                                .isFalse()
+                                        : DSL.noCondition())
                         .execute())
                 > 0;
+    }
+
+    /** Por que {@link #cerrar} no toco la fila: otra operacion gano, o la entrega ya se confirmo (F1). */
+    public String motivoDeNoCierre(DSLContext dsl, UUID retencionId) {
+        return ver(dsl, retencionId).filter(r -> "VIGENTE".equals(r.estado())).isPresent()
+                ? "La entrega de esa compra ya se confirmo: la retencion solo se puede pagar."
+                : "Otra operacion cerro esa retencion primero.";
     }
 
     /**
