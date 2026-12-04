@@ -1,4 +1,4 @@
-> **AVANCE: 56 / 89 — 62,9 %.** (más 14 DESCARTADO con motivo, que no suman; 3 A MEDIAS: H3.S4.M4, H4.S5.M6, H4.S3.M6 y H4.S3.M7 → ver PLAN)
+> **AVANCE: 56 / 89 — 62,9 %.** (más 14 DESCARTADO con motivo, que no suman; 4 A MEDIAS: H3.S4.M4, H4.S5.M6, H4.S3.M6 y H4.S3.M7)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
