@@ -77,12 +77,51 @@ def main() -> int:
     B.linea(f"  base: identidad.evento_consumido del aviso (consumidor, veces) = {consumidos}")
 
     B.linea("\n## 6 · la persona entra con su cuenta habilitada (identidad, via Kong)")
+    tok_p = None
     try:
-        _, sub = R.ingresar(n["tel"], prep["clave"], prep["huella"], etiqueta="sesion de la persona dada de alta")
+        tok_p, sub = R.ingresar(n["tel"], prep["clave"], prep["huella"], etiqueta="sesion de la persona dada de alta")
         login = f"200 sub={sub[:8]}…"
     except RuntimeError as e:
         login = f"sin sesion: {str(e)[:160]}"
     B.linea(f"  {login}")
+
+    # EJEC-F8 · cotejo de titularidad desde entregas (CU-18 -> kyc -> identidad, AMB-F15): la persona registra SU cuenta
+    # de cobro. entregas llama a kyc con su credencial de servicio y el token de la persona en Token-Del-Operador; kyc
+    # se lo reenvia a identidad, que deja el rastro como lectura PROPIA. Tres niveles (regla 65 sobre datos sinteticos):
+    # correcto (su nombre y documento), limite (la misma cuenta otra vez: se devuelve la que ya tiene, AP-CU18-02) e
+    # invalido (a nombre de otra persona: 422 AP-CU18-01, R-SEG-02).
+    B.linea("\n## 6b · cuenta de cobro propia: entregas coteja la titularidad con kyc (via Kong)")
+    antes_propias = R.uno(f"SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_afectado_id = '{uid}' "
+                          f"AND usuario_consultor_id = '{uid}'") or "0"
+    marca_cotejo = R.uno("SELECT now()")
+    cuenta = {"tipoCuenta": "AHORRO", "entidadFinanciera": "BANCO SINTETICO", "numeroCuenta": "10" + n["doc"] + "99",
+              "titularNombre": n["nombre"], "titularDocumento": n["doc"], "moneda": "BOB"}
+    vacio = R.Respuesta(0, {}, "")
+    reg = R.http("POST", "/cuentas-bancarias", token=tok_p, cuerpo=cuenta, etiqueta="CORRECTO registrar la cuenta propia") \
+        if tok_p else vacio
+    rep = R.http("POST", "/cuentas-bancarias", token=tok_p, cuerpo=cuenta, etiqueta="LIMITE la misma cuenta otra vez") \
+        if tok_p else vacio
+    ajena = R.http("POST", "/cuentas-bancarias", token=tok_p,
+                   cuerpo={**cuenta, "titularNombre": "Otra Persona Sintetica", "numeroCuenta": "10" + n["doc"] + "98"},
+                   etiqueta="INVALIDO cuenta a nombre de otra persona (R-SEG-02)") if tok_p else vacio
+    # Las filas que deja identidad al contestarle a kyc (justificacion de ConsultarTitulares) DESPUES de la marca: son
+    # las del cotejo. Tienen que estar a nombre de la persona (lectura propia), ninguna de la credencial de entregas.
+    ID_JUST = "H4.S3.M4: kyc (cola de verificacion o cotejo de titularidad)"
+    cotejo = R.sql(f"""SELECT CASE WHEN r.usuario_consultor_id = '{uid}' THEN 'la persona' ELSE 'consultor=' || u.codigo_publico END,
+                              r.tipo_dato, r.operacion, r.justificacion
+                         FROM comun.registro_acceso_datos r JOIN identidad.usuario u ON u.id = r.usuario_consultor_id
+                        WHERE r.usuario_afectado_id = '{uid}' AND r.fecha_hora >= '{marca_cotejo}'
+                        ORDER BY r.fecha_hora""")
+    despues_propias = R.uno(f"SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_afectado_id = '{uid}' "
+                            f"AND usuario_consultor_id = '{uid}'") or "0"
+    B.linea(f"  base: filas de lectura propia (consultor = afectado) antes={antes_propias} despues={despues_propias}")
+    B.linea("  base: rastro escrito desde la marca del cotejo (quien | tipo_dato | operacion | justificacion):")
+    for fila in cotejo:
+        B.linea(f"    {' | '.join(fila)}")
+    de_identidad = [f for f in cotejo if f[3] == ID_JUST]
+    cotejo_propio = [f for f in de_identidad if f[0] == "la persona"]
+    ajenas_cotejo = str(len(de_identidad) - len(cotejo_propio))
+    B.linea(f"  identidad: filas del cotejo={len(de_identidad)} · como lectura propia={len(cotejo_propio)} · a nombre de otro={ajenas_cotejo}")
 
     B.linea("\n## 7 · rastro de lectura (90.2.7) del expediente de la persona")
     for fila in R.sql(f"""SELECT CASE WHEN usuario_consultor_id = '{uid}' THEN 'la persona'
@@ -98,13 +137,17 @@ def main() -> int:
         "foto 200": foto.estado == 200,
         "aprobar 200 APROBADA": ok.estado == 200 and ok.get("estado") == "APROBADA",
         "cuenta ACTIVO por Kafka": bool(activo and activo.startswith("ACTIVO")),
+        "cuenta de cobro propia registrada (cotejo kyc)": reg.estado in (200, 201) and bool(reg.get("cuentaId")),
+        "misma cuenta otra vez: la misma cuentaId": rep.estado in (200, 201) and rep.get("cuentaId") == reg.get("cuentaId"),
+        "cuenta ajena: 422 AP-CU18-01": ajena.estado == 422 and ajena.get("codigo") == "AP-CU18-01",
+        "rastro del cotejo en identidad como lectura propia": len(cotejo_propio) >= 2 and ajenas_cotejo == "0",
     }
     for c, v in criterios.items():
         B.linea(f"  [{'PASS' if v else 'FAIL'}] {c}")
     todo = all(criterios.values())
     B.veredicto("M6", "PASS" if todo else "FAIL",
                 f"cola={cola.estado} foto={foto.estado} aprobar={ok.estado} {ok.get('estado') if ok.estado == 200 else ok.cuerpo} "
-                f"cuenta={activo} login={login}")
+                f"cuenta={activo} login={login} cobro={reg.estado}/{rep.estado}/{ajena.estado} rastro_propio={len(cotejo_propio)}")
     B.linea(f"\nevidencia: {B.ruta}")
     return 0 if todo else 1
 
