@@ -37,13 +37,13 @@ val aplicar = psql("aplicar", "16 esquemas, 14 roles, las tablas, las reglas y l
 
 val generarSemillas = tasks.register<Exec>("generarSemillas") {
     group = "base de datos"
-    description = "Genera el SQL de semillas desde seeders/ (valida la frontera dev / minimos)"
+    description = "Genera el SQL de semillas desde infra/seeders/ (valida la frontera dev / minimos)"
     workingDir = raiz
     commandLine("python3", "scripts/generar_semillas.py")
 }
 
 val semillas = psql("semillas", "Los 20 catalogos minimos — los mismos que van a produccion", "sql/60_semillas/sembrar.sql")
-val dev = psql("dev", "Datos de desarrollo — NUNCA en produccion (seeders/dev)", "sql/61_dev/sembrar_dev.sql")
+val dev = psql("dev", "Datos de desarrollo — NUNCA en produccion (infra/seeders/dev)", "sql/61_dev/sembrar_dev.sql")
 val verificaciones = psql("verificaciones", "sql/50_verificacion/verificaciones.sql", "sql/50_verificacion/verificaciones.sql")
 // El humo NO corre sobre `pasanaku`, y esa es la diferencia con el resto.
 // `prueba_humo.sql` siembra filas propias con identificadores fijos y no las

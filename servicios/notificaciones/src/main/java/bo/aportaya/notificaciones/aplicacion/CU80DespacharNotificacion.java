@@ -44,7 +44,7 @@ public class CU80DespacharNotificacion {
             new com.fasterxml.jackson.databind.ObjectMapper();
     // B-06 (EJEC-2) + B-42 (EJEC-12), fusion 2026-12-02: el idioma de la plantilla ya no se elige aca. Lo pide
     // DespachoDeAviso con el idioma BASE ("es") y PlantillaRepositorio acepta la variante regional sembrada ("es-BO",
-    // seeders/minimos/15-eventos-y-plantillas.json); la exacta gana. Cubre lo que B-06 resolvia con "es-BO" aca.
+    // infra/seeders/minimos/15-eventos-y-plantillas.json); la exacta gana. Cubre lo que B-06 resolvia con "es-BO" aca.
 
     private final Datos datos;
     private final NotificacionRepositorio notificaciones;

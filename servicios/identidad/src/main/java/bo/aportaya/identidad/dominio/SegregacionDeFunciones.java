@@ -10,7 +10,7 @@ import java.util.Set;
  * <p>Los pares van escritos y no deducidos de una convencion de nombres: una regla de
  * control interno que depende de como alguien bautizo un permiso se rompe el dia que
  * alguien lo bautiza distinto, y nadie se entera hasta la auditoria. Por la misma razon
- * los codigos son los del catalogo real ({@code seeders/minimos/10-roles-y-permisos.json}):
+ * los codigos son los del catalogo real ({@code infra/seeders/minimos/10-roles-y-permisos.json}):
  * una prueba falla si alguno deja de existir.
  *
  * <p>La lista es la cerrada de P-3 (decision de Pablo, 2026-11-24, corregida el mismo dia para el par contable):

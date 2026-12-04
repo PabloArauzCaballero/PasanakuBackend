@@ -3,7 +3,7 @@
 # muestre publicaciones contra el backend real (CORR-C H4).
 #
 # QUE HACE (y solo eso)
-#   · Aplica seeders/dev/21-catalogo-aliados-demo.json (el SQL de abajo lo genera scripts/generar_semillas.py;
+#   · Aplica infra/seeders/dev/21-catalogo-aliados-demo.json (el SQL de abajo lo genera scripts/generar_semillas.py;
 #     no se edita): tres socios comerciales, sus anunciantes, cinco piezas APROBADAS y cinco publicaciones.
 #   · TODO es SINTETICO: «Aliado de demostracion N», documentos DEMO-ALIADO-, correos @ejemplo.invalid. Ningun
 #     comercio, producto ni precio existe. No hay compra: ningun flujo mueve saldo con estos precios.
@@ -51,12 +51,12 @@ main() {
   psql_pg() { PGPASSWORD="$pgp" docker exec -i -e PGPASSWORD "$PG" psql -X -q -v ON_ERROR_STOP=1 -U "$pgu" -d "$BASE" "$@"; }
   psql_pg -tA -c 'SELECT 1' </dev/null >/dev/null 2>&1 || { echo "ERROR: no pude conectarme a la base «$BASE»" >&2; return 3; }
 
-# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde seeders/dev/21-catalogo-aliados-demo.json
+# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/dev/21-catalogo-aliados-demo.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_CATALOGO' || true
 SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Catálogo de aliados de DEMOSTRACIÓN para la pestaña Tienda de la app (CORR-C H4): tres socios comerciales, sus anunciantes, cinco piezas APROBADAS y cinco publicaciones PUBLICADAS. Todo es SINTÉTICO: ningún comercio, producto ni precio existe.
--- GENERADO desde seeders/dev/21-catalogo-aliados-demo.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/21-catalogo-aliados-demo.json — no editar a mano.
 
 -- SINTETICO · tres aliados de demostración, ACTIVOS (como si Operaciones los hubiera verificado, CU-110).
 DO $siembra$

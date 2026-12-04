@@ -1,5 +1,5 @@
 -- Políticas operativas: billetera, redondeo y mora.
--- GENERADO desde seeders/minimos/02-politicas.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/02-politicas.json — no editar a mano.
 
 INSERT INTO politica_billetera (codigo, moneda, dias_inactividad_para_limitar, permite_transferencia_p2p, requiere_mfa_desde, ventana_enfriamiento_retiro_horas, dias_vigencia_retencion, permite_saldo_negativo, vigente_desde) VALUES
   ('GENERAL_BOB', 'BOB', 365, TRUE, 500.0, 24, 30, FALSE, now())
