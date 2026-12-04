@@ -1,0 +1,29 @@
+$ git merge-tree --write-tree --name-only HEAD origin/claude/corr-c-marketplace     # #588, HEAD = a424c8913, #588 = 315454052
+313c8eb2eb2468e833bd41b4e9bb9d0136661dc3
+apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+
+Auto-merging apps/movil/lib/navegacion/shell.dart
+Auto-merging apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+CONFLICT (content): Merge conflict in apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
+
+$ git show 313c8eb2e:apps/movil/lib/navegacion/shell.dart | wc -l     # shell.dart tras el merge automático
+208            # tope del gate: 200 (verificar_frontend.py movil)
+
+$ git show 313c8eb2e:apps/movil/lib/navegacion/shell.dart | grep -n "Tienda\|/alianzas/tienda"
+17:/// La tab bar de la app: Inicio · Grupos · Tienda · [QR] · Movimientos · Perfil (ADR-053,
+53:      texto: 'Tienda',
+56:      ruta: '/alianzas/tienda',
+# destinos_de_escritorio.dart (de #589) no tiene ninguna entrada /alianzas/...: tras mergear los dos,
+# a >= 1024 la Tienda no aparece en el menú lateral y destinoActivo('/alianzas/tienda') = null.
+
+$ git diff origin/dev origin/claude/corr-c-marketplace -- apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart
++import 'acceso_al_traspaso.dart';
+@@ -126,6 +127,9 @@  (justo después de OrdenDeCobroDelGrupo, antes de «Integrantes»)
++        AccesoAlTraspaso(detalle: d),
+# #589 partió esa lista en `principal` y `lateral`: hay que decidir en qué columna va el traspaso.
+
+$ git merge-tree --write-tree --name-only HEAD origin/claude/corr-a-recarga-cuenta   # #591 = 1743f5b47
+4300924518df4f960e08e7fc89acbd0f95ea3566
+# sin conflicto textual. Ojo: #591 es «CORR-A: Simular pago acredita en TEST y cuenta de cobro en el
+# perfil», no un cambio de billetera; toca pantalla_perfil.dart, que en escritorio queda en la columna
+# de lectura de 720 sin cambios de #589.

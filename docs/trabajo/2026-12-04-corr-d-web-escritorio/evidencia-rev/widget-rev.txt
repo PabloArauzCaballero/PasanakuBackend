@@ -1,0 +1,57 @@
+$ flutter test test/widget/rev_d_tmp_test.dart   (corrida completa; R4 se reescribió después para volcar el árbol semántico)
+R1 Size(1366.0, 1024.0) barra=1 menu=0
+R1 Size(1024.0, 1366.0) barra=1 menu=0
+R2 pantalla misma 800=true 1280=true vigilante mismo=false ruta=/billetera/recargar barra@800=1 excepcion=null
+R3 saldo antes=984.0 durante push=720.0 · recargar asentada=720.0 durante pop=984.0
+R5 fuera:null@Rect.fromLTRB(1152.0, 8.0, 1200.0, 56.0) | fuera:null@Rect.fromLTRB(1200.0, 8.0, 1248.0, 56.0) | fuera:null@Rect.fromLTRB(615.5, 467.0, 928.5, 515.0) | menu:Focus | Billetera | Movimientos | Recargar | Retirar | Mis grupos | ENTER→/pasanaku/mi-estado
+R6 ruta=/pasanaku/grupos/g1 menu=1 activas=[Mis grupos] canPop=false
+R7 detalle 
+R7 excepcion=A RenderFlex overflowed by 120 pixels on the bottom. menu=Size(264.0, 600.0)
+R8 shellALaVista=false menu=0
+00:01 +7 -1: Some tests failed.
+
+$ flutter test test/widget/rev_d_tmp_test.dart --plain-name "R4"   (1280, código del PR: nodos con texto)
+R4 vista raiz=true
+R4 nodo d=5 "Tu billetera" tap=false boton=false sel=Tristate.none foco=false
+R4 nodo d=5 "Ayuda" tap=true boton=true sel=Tristate.none foco=true
+R4 nodo d=5 "Avisos, ninguno sin leer" tap=true boton=true sel=Tristate.none foco=true
+R4 nodo d=6 "Algo salió mal de nuestro lado. Probá de nuevo en un momento." tap=false boton=false sel=Tristate.none foco=false
+R4 nodo d=6 "Volver a intentar" tap=true boton=true sel=Tristate.none foco=true
+
+$ flutter test test/widget/rev_d_tmp_test.dart --plain-name "R4b"  (412, celular)
+R4b vista raiz=true
+R4b nodo d=5 "Tu billetera" tap=false boton=false sel=Tristate.none foco=false
+R4b nodo d=5 "Ayuda" tap=true boton=true sel=Tristate.none foco=true
+R4b nodo d=5 "Avisos, ninguno sin leer" tap=true boton=true sel=Tristate.none foco=true
+R4b nodo d=6 "Algo salió mal de nuestro lado. Probá de nuevo en un momento." tap=false boton=false sel=Tristate.none foco=false
+R4b nodo d=6 "Volver a intentar" tap=true boton=true sel=Tristate.none foco=true
+R4b nodo d=3 "Inicio" tap=true boton=true sel=Tristate.isTrue foco=false
+R4b nodo d=3 "Grupos" tap=true boton=true sel=Tristate.isFalse foco=false
+R4b nodo d=3 "Escanear invitación" tap=true boton=true sel=Tristate.none foco=false
+R4b nodo d=3 "Movimientos" tap=true boton=true sel=Tristate.isFalse foco=false
+R4b nodo d=3 "Perfil" tap=true boton=true sel=Tristate.isFalse foco=false
+
+$ R4 con el arreglo propuesto aplicado TEMPORALMENTE: Semantics(container: true) envolviendo el hijo del Expanded del contenido (shell_de_escritorio.dart:37). Revertido con git checkout.
+R4 vista raiz=true
+R4 nodo d=3 "Menú principal" tap=false boton=false sel=Tristate.none foco=false
+R4 nodo d=6 "AportaYa, volver a la billetera" tap=false boton=true sel=Tristate.none foco=false
+R4 nodo d=6 "Tu plata" tap=false boton=false sel=Tristate.none foco=false
+R4 nodo d=6 "Billetera" tap=true boton=true sel=Tristate.isTrue foco=true
+R4 nodo d=6 "Movimientos" tap=true boton=true sel=Tristate.isFalse foco=true
+R4 nodo d=6 "Recargar" tap=true boton=true sel=Tristate.isFalse foco=true
+R4 nodo d=6 "Retirar" tap=true boton=true sel=Tristate.isFalse foco=true
+R4 nodo d=6 "Tus grupos" tap=false boton=false sel=Tristate.none foco=false
+R4 nodo d=6 "Mis grupos" tap=true boton=true sel=Tristate.isFalse foco=true
+R4 nodo d=6 "Escanear invitación" tap=true boton=true sel=Tristate.isFalse foco=true
+R4 nodo d=6 "Tu cuenta" tap=false boton=false sel=Tristate.none foco=false
+R4 nodo d=6 "Perfil" tap=true boton=true sel=Tristate.isFalse foco=true
+R4 nodo d=6 "Ayuda" tap=true boton=true sel=Tristate.isFalse foco=true
+R4 nodo d=5 "Tu billetera" tap=false boton=false sel=Tristate.none foco=false
+R4 nodo d=5 "Ayuda" tap=true boton=true sel=Tristate.none foco=true
+R4 nodo d=5 "Avisos, ninguno sin leer" tap=true boton=true sel=Tristate.none foco=true
+R4 nodo d=6 "Algo salió mal de nuestro lado. Probá de nuevo en un momento." tap=false boton=false sel=Tristate.none foco=false
+R4 nodo d=6 "Volver a intentar" tap=true boton=true sel=Tristate.none foco=true
+
+$ flutter test test/widget/rev_d_tmp_test.dart --plain-name "R7"  (1024x600, escala de texto 2,0)
+R7 origen relevant error-causing widget was:   Column   Column:file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6a26cddf06590d46/apps/movil/lib/pantallas/billetera/pantalla_de_saldo.dart:37:20  The overflowing RenderFlex has an orientatio
+R7 excepcion=null menu=Size(264.0, 600.0)
