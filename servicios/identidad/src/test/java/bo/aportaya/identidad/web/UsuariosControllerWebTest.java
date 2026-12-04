@@ -148,7 +148,8 @@ class UsuariosControllerWebTest {
                     .andExpect(status().isAccepted())
                     .andExpect(jsonPath("$.usuarioId").value(USUARIO.toString()))
                     .andExpect(jsonPath("$.estado").value("PENDIENTE_VERIFICACION"))
-                    // REV-F: la emision del token de alta sigue en identidad (dev lo probaba en UsuariosSubirDocumentoWebTest).
+                    // REV-F: la emision del token de alta sigue en identidad (dev lo probaba en
+                    // UsuariosSubirDocumentoWebTest).
                     .andExpect(jsonPath("$.tokenDeAlta").value("token-de-alta-sintetico"))
                     .andExpect(jsonPath("$.tokenDeAltaVenceEn").isNotEmpty());
         }
