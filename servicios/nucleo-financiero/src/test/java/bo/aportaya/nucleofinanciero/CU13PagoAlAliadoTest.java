@@ -144,4 +144,35 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
         assertThatThrownBy(() -> pagar("pago-m", deInversion, publicidad))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-05"));
     }
+
+    @Test
+    @DisplayName(
+            "reversa (91.6.4): la devolución después de pagar es un CONTRA-ASIENTO (CU-14): debe la obligación con aliados, haber la persona; el original queda intacto")
+    void reversaConContraAsiento() {
+        SalidaPago pago = pagar("pago-rev", retencion, publicidad);
+        BigDecimal obligacionPagada = sistemaFx.saldoDelLibro(obligacion);
+
+        var reverso = Reversos.pedirYAutorizar(
+                transaccion,
+                reversoCU,
+                new bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso(
+                        "rev-" + pago.transaccionId(),
+                        pago.transaccionId(),
+                        "ERROR_OPERATIVO",
+                        "Devolucion acordada de una compra a un aliado: la paga el aliado"),
+                contextoDe(usuario),
+                fixtura.usuario());
+
+        BigDecimal[] sumas = sistemaFx.sumas(reverso.transaccionReversoId());
+        assertThat(sumas[0]).isEqualByComparingTo(sumas[1]).isEqualByComparingTo("120.00");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.movimiento_billetera WHERE transaccion_id=?",
+                        pago.transaccionId()))
+                .as("el pago original conserva sus dos movimientos")
+                .isEqualTo(2);
+        assertThat(sistemaFx.saldoDelLibro(cuenta)).isEqualByComparingTo("500.00");
+        assertThat(obligacionPagada.subtract(sistemaFx.saldoDelLibro(obligacion)))
+                .isEqualByComparingTo("120.00");
+        sistemaFx.imprimir("contra-asiento de pagarAlAliado (CU-14)", reverso.transaccionReversoId());
+    }
 }
