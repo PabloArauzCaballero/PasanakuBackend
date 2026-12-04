@@ -1,0 +1,106 @@
+# H4.S3.M2 — Esqueleto de servicios/kyc — EJEC-F2 — 2026-12-04 (Mac, worktree aislado)
+# Rama claude/kong-f-esqueleto desde origin/dev @ f590d2e29 + merge de origin/claude/kong-f-limite-kyc @ fbabccac3
+# (PR #593, para que sesiones/entregas/F.md no choque add/add). Gradle 9.7.1, toolchain 21 (foojay).
+# Salidas literales, recortadas solo en las tareas de :plataforma y :buildSrc (todas UP-TO-DATE).
+# Sin datos de personas en ninguna salida.
+
+## 0. Antes de cada ./gradlew
+$ pgrep -fl GradleWrapperMain
+(sin salida, rc=1: ningun build ajeno activo — se repitio antes de cada corrida)
+
+## 1. Lockfile del modulo nuevo — mecanismo del repo (comentario de buildSrc/src/main/kotlin/aportaya.servicio.gradle.kts:15-19)
+$ ./gradlew :servicios:kyc:dependencies --write-locks -q
+exit=0
+$ wc -l servicios/kyc/gradle.lockfile servicios/transparencia/gradle.lockfile
+     206 servicios/kyc/gradle.lockfile
+     206 servicios/transparencia/gradle.lockfile
+$ diff servicios/transparencia/gradle.lockfile servicios/kyc/gradle.lockfile
+4c4   (la linea "To regenerate this file, run: ./gradlew :servicios:<s>:dependencies --write-locks")
+39c39 / 162c162 / 191c191   HikariCP, spring-boot-starter-jdbc, spring-jdbc sin testCompileClasspath
+      (kyc no declara testImplementation(libs.spring.boot.jdbc): no tiene pruebas de CU que cableen la transaccion)
+$ git status --short -- '*gradle.lockfile' settings-gradle.lockfile
+?? servicios/kyc/gradle.lockfile        ← ningun lockfile ajeno cambio
+
+## 2. DoD — ./gradlew :servicios:kyc:build -x test   (corrida final, sobre el codigo final)
+> Task :servicios:kyc:processResources UP-TO-DATE
+> Task :servicios:kyc:processTestResources UP-TO-DATE
+> Task :servicios:kyc:sinJpa
+> Task :servicios:kyc:spotlessJava
+> Task :servicios:kyc:spotlessJavaCheck
+> Task :servicios:kyc:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:kyc:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:kyc:compileJava UP-TO-DATE
+> Task :servicios:kyc:classes UP-TO-DATE
+> Task :servicios:kyc:resolveMainClassName UP-TO-DATE
+> Task :servicios:kyc:bootJar UP-TO-DATE
+> Task :servicios:kyc:jar UP-TO-DATE
+> Task :servicios:kyc:assemble UP-TO-DATE
+> Task :servicios:kyc:compileTestJava
+> Task :servicios:kyc:testClasses
+> Task :servicios:kyc:webTest NO-SOURCE
+> Task :servicios:kyc:jacocoTestCoverageVerification SKIPPED
+> Task :servicios:kyc:cobertura UP-TO-DATE
+> Task :servicios:kyc:spotlessCheck
+> Task :servicios:kyc:testBarrido
+> Task :servicios:kyc:check
+> Task :servicios:kyc:build
+BUILD SUCCESSFUL in 2s
+exit=0
+
+## 3. Corredor `test` (sin contenedor): ArquitecturaTest; testBarrido (en check)
+$ ./gradlew :servicios:kyc:test --rerun-tasks
+BUILD SUCCESSFUL in 36s
+exit=0
+build/test-results/test/TEST-bo.aportaya.kyc.ArquitecturaTest.xml:
+  <testsuite name="bo.aportaya.kyc.ArquitecturaTest" tests="5" skipped="0" failures="0" errors="0" ...
+  elDominioEsPuro · laTransaccionVivEnElOrganismo · ningunImportCruzado · jpaProhibido · laWebNoTieneReglas
+build/test-results/testBarrido/TEST-bo.aportaya.kyc.BarridoTest.xml:
+  <testsuite name="bo.aportaya.kyc.BarridoTest" tests="2" skipped="0" failures="0" errors="0" ...
+  sin-umbral-literal · tamano-archivo
+
+## 4. Test de arranque (ArranqueTest, corredor integrationTest = Testcontainers)
+Localmente NO se corrio: el lote prohibe Docker en esta maquina y BaseDePrueba.contenedor() levanta PostgreSQL con
+Testcontainers. Corre en CI, job «Los cinco corredores», paso «14 · integrationTest». Resultado: seccion 6.
+Tres casos: (a) contexto levanta y no mapea ninguna ruta fuera de /actuator, /.well-known y /error; (b) liveness y
+readiness 200 UP sin sesion; (c) con usuario `svc_kyc` y clave equivocada (el rol no existe hasta H4.S3.M3) el proceso
+arranca igual y readiness sigue UP — es lo que pasa en TEST, donde organizador, publicidad, tarifas y transparencia
+esperan `kyc: service_healthy` en docker-compose.coolify.yml.
+
+## 5. Generadores y gates de CI que barren servicios/ (los de la job «boveda», sin docker)
+$ python3 scripts/generar_compose.py --coolify
+compose desplegado (Coolify): 16 servicios -> docker-compose.coolify.yml
+  → registra `kyc` (aportaya/kyc:test, 0.5 CPU, 512m, readiness como healthcheck, Hikari TEST 5) y reparte los
+    depends_on escalonados: cambia docker-compose.coolify.yml (unico archivo generado y versionado que cambia).
+$ python3 scripts/auditoria/verificar_limites_compose.py
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.   exit=0
+$ python3 scripts/generar_k8s.py
+qa    → despliegue/k8s/generado/qa: 16 servicios · 32 procesos en reposo · 88 en el pico
+prod  → despliegue/k8s/generado/prod: 16 servicios · 46 procesos en reposo · 88 en el pico
+conexiones en el pico: 748 de 1000 que acepta PgBouncer
+total: 38 archivos generados · reglas de ADR-037 verificadas                              exit=0  (salida gitignorada)
+$ python3 scripts/verificar_carriles.py         (ANTES de registrar kyc)
+  FALLA · sin carril dueño: kyc
+1 FALLAS                                                                                  exit=1
+$ python3 scripts/verificar_carriles.py         (DESPUES: kyc en SERVICIO_SIN_FICHA, mismo mecanismo que inversiones)
+AVISO · servicio sin ficha de carril: kyc — sale de identidad (carril 1A) por H4.S3 de docs/trabajo/2026-12-02-kong-capturas-microservicios; no tiene ficha en planes/18; dueno del codigo: el de identidad, @PabloArauzCaballero
+TODO OK (con avisos)                                                                      exit=0
+$ python3 scripts/test_generar_gateway.py                OK                                exit=0
+$ python3 scripts/generar_gateway.py --verificar                                           exit=0  (kyc sin prefijo en modelo.py: sin route)
+$ python3 scripts/verificar_pruebas_web.py               La capa web esta cubierta segun ADR-043.   exit=0
+$ python3 scripts/validar_flujos.py                      Sin fallas.                       exit=0
+$ python3 scripts/verificar_boveda.py                    TODO OK                           exit=0
+$ python3 scripts/verificar_seguridad.py                 TODO OK · 11 aviso(s)             exit=0
+$ python3 scripts/verificar_criterios.py                 Sin divergencias entre la boveda y el codigo.   exit=0
+$ python3 scripts/verificar_narrativas.py                Sin fallas.                       exit=0
+$ python3 scripts/inventario_endpoints.py --check        endpoints relevados: 412 · hallazgos: 0        exit=0
+$ python3 scripts/verificar_contratos_limites.py                                           exit=0
+$ python3 scripts/generar_postman.py                                                       exit=0
+$ python3 scripts/generar_catalogo_operaciones.py                                          exit=0
+$ python3 -I scripts/catalogo_de_datos.py --escribir     416 tablas → ...                  exit=0
+$ git status --short     (tras regenerar todo)
+ M docker-compose.coolify.yml
+ M scripts/verificar_carriles.py
+?? servicios/kyc/
+
+## 6. CI del PR
+(se completa al terminar `gh pr checks --watch`)
