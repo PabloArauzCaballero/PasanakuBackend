@@ -1,10 +1,10 @@
-$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*PagoAlAliado*' && ./gradlew :servicios:nucleo-financiero:webTest --tests '*PagoAlAliado*'  → exit 0 (Postgres 16 real, Testcontainers; tarifas = DOBLE del contrato CotizadorDeComision.costoDe, regla 65)
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*PagoAlAliado*' → exit 0 (Postgres 16 real; tarifas = DOBLE del contrato CotizadorDeComision.costoDe, regla 65). webTest PagoAlAliadoWebTest 4/4: ver s1-regresion-nucleo.txt
 
 ## bo.aportaya.nucleofinanciero.CU13PagoAlAliadoCarreraTest — 2 tests · 0 failures · 0 errors
- - PASS reloj: una retención vencida SIN marca se libera y publica retencion_liberada con la compra; CON marca no vence y se paga
- - PASS carrera: confirmar (marca + pago) contra el vencimiento en dos hilos → gana uno solo; nunca liberada Y pagada
+ - PASS concurrencia con el reloj: la retención vencida SIN marca se libera y publica retencion_liberada; CON marca no vence y se paga
+ - PASS concurrencia: confirmar (marca + pago) contra el vencimiento en dos hilos — gana uno solo, nunca liberada y pagada
 # salida
-EVENTO | retencion_liberada por vencimiento -> {"monto": "50.00", "motivo": "COMPRA_A_ALIADO", "cerradaEn": "2026-12-12T20:22:42.319061426Z", "retencionId": "30a44a5d-72e2-4e73-bf9b-c2c8a003962a", "referenciaId": "15d334c5-d838-4f81-a4e5-42a2934d1a44", "referenciaTipo": "COMPRA_A_ALIADO", "cuentaBilleteraId": "51b67bb8-dbec-44e7-b631-e93d10437ed6"}
+EVENTO | retencion_liberada por vencimiento -> {"monto": "50.00", "motivo": "COMPRA_A_ALIADO", "cerradaEn": "2026-12-12T20:39:25.566532399Z", "retencionId": "a9da1538-10e5-4e71-a062-85b3d9bcc56a", "referenciaId": "1dfb4995-0361-451f-8eea-70c11c09d373", "referenciaTipo": "COMPRA_A_ALIADO", "cuentaBilleteraId": "af8c92eb-d7d9-485a-9c27-3f621280f0fa"}
 CARRERA | vuelta 0 pago=PAGADA retencion=EJECUTADA asientos=1
 CARRERA | vuelta 1 pago=AP-CU13-03 retencion=LIBERADA asientos=0
 CARRERA | vuelta 2 pago=AP-CU13-03 retencion=LIBERADA asientos=0
@@ -12,34 +12,28 @@ CARRERA | vuelta 3 pago=AP-CU13-03 retencion=LIBERADA asientos=0
 CARRERA | vuelta 4 pago=AP-CU13-03 retencion=LIBERADA asientos=0
 
 ## bo.aportaya.nucleofinanciero.CU13PagoAlAliadoTest — 9 tests · 0 failures · 0 errors
- - PASS autorización: un usuario final (aunque sea el titular) y otro servicio reciben AP-CU13-09; nada se mueve
- - PASS inválido: tarifas no responde → AP-CU13-11, no se paga y la retención sigue VIGENTE (falla cerrado)
- - PASS límite: comisión igual al precio → el aliado recibe 0 y la línea de obligación no puede ser 0: se rechaza antes de asentar
- - PASS reversa (91.6.4): la devolución después de pagar es un CONTRA-ASIENTO (CU-14): debe la obligación con aliados, haber la persona; el original queda intacto
- - PASS Dada una retención COMPRA_A_ALIADO de Bs 120 · Cuando publicidad paga al aliado con comisión 0 · Entonces un solo asiento cuadrado: debe la persona 120, haber la obligación con aliados 120
- - PASS idempotencia: la misma clave dos veces y otra clave sobre la misma retención → la misma transacción, un solo asiento
- - PASS inválido: tarifas informa una comisión con más de 2 decimales → Dinero la rechaza al construirla; no hay residuo que absorber
- - PASS límite: comisión de Bs 3,33 (un porcentaje que tarifas ya redondeó) → el aliado recibe 116,67 y el asiento cuadra en 120
- - PASS motivo incompatible: una retención de inversión no se paga a un aliado (AP-CU13-05)
+ - PASS rechaza a un usuario final (aunque sea el titular) y a otro servicio (AP-CU13-09): nada se mueve
+ - PASS rechaza pagar si tarifas no responde (AP-CU13-11): la retención sigue VIGENTE, falla cerrado
+ - PASS rechaza una comisión igual al precio: no se asienta y la retención sigue VIGENTE
+ - PASS compensa la devolución después de pagar con un contra-asiento (CU-14): debe la obligación con aliados, haber la persona; el original queda intacto
+ - PASS cuadre: pagar al aliado Bs 120 con comisión 0 deja un solo asiento cuadrado — debe la persona 120, haber la obligación con aliados 120
+ - PASS reintento: la misma clave dos veces y otra clave sobre la misma retención devuelven la misma transacción, un solo asiento
+ - PASS rechaza una comisión con más de 2 decimales: Dinero no la construye y no hay residuo que absorber
+ - PASS cuadre: con comisión de Bs 3,33 (redondeada por tarifas) el aliado recibe 116,67 y el asiento cuadra en 120
+ - PASS rechaza pagar a un aliado una retención de inversión (AP-CU13-05)
 # salida
-ASIENTO | contra-asiento de pagarAlAliado (CU-14) | tx=bf48acb3-afee-43dc-95c2-6a3ab3bccf0a
+ASIENTO | contra-asiento de pagarAlAliado (CU-14) | tx=e59c1b0d-fce9-49c5-9dcc-f049829b3c2c
 ASIENTO |   1 CREDITO USUARIO 120.00 BOB
 ASIENTO |   2 DEBITO OBLIGACION_ALIADOS 120.00 BOB
 ASIENTO |   SUMA debitos=120.00 creditos=120.00
-ASIENTO | pagarAlAliado 120.00 BOB comision 0 | tx=abe12441-1432-4d54-aa59-704dab2b5c5d
+ASIENTO | pagarAlAliado 120.00 BOB comision 0 | tx=cfe21eef-276d-439f-8179-ecb03d3bbe78
 ASIENTO |   1 DEBITO USUARIO 120.00 BOB
 ASIENTO |   2 CREDITO OBLIGACION_ALIADOS 120.00 BOB
 ASIENTO |   SUMA debitos=120.00 creditos=120.00
 CUADRE | persona=380.00 (esperado 380.00: 500 - 120) obligacion+=120.00 (esperado 120.00) | consulta: SUM(CASE sentido WHEN 'CREDITO' THEN monto ELSE -monto END) FROM movimiento_billetera WHERE cuenta_billetera_id = ?
-IDEMPOTENCIA | pagarAlAliado x3 (2 claves) -> mismo transaccionId=8ad5f938-3302-4885-a048-4ed2cd009293 asientos=1
-ASIENTO | pagarAlAliado 120.00 BOB comision 3.33 | tx=539fb637-fad3-4479-b34b-04e5a4a81f53
+IDEMPOTENCIA | pagarAlAliado x3 (2 claves) -> mismo transaccionId=748d1ee2-d2a3-4f46-9cba-335d5186ca4b asientos=1
+ASIENTO | pagarAlAliado 120.00 BOB comision 3.33 | tx=b2be8795-44cf-4d4a-af72-250879a440ad
 ASIENTO |   1 DEBITO USUARIO 120.00 BOB
 ASIENTO |   2 CREDITO OBLIGACION_ALIADOS 116.67 BOB
 ASIENTO |   3 CREDITO PLATAFORMA_INGRESOS 3.33 BOB
 ASIENTO |   SUMA debitos=120.00 creditos=120.00
-
-## bo.aportaya.nucleofinanciero.web.PagoAlAliadoWebTest — 4 tests · 0 failures · 0 errors
- - PASS 403: participante con BILLETERA_OPERAR, tesorería y otro servicio no pagan ni marcan; el caso de uso no se invoca
- - PASS 401: sin token no se paga ni se marca
- - PASS 204: SERVICIO_PUBLICIDAD marca la ejecución pendiente
- - PASS 200: SERVICIO_PUBLICIDAD paga; la respuesta trae lo del aliado y la comisión como cadena, sin saldos de la persona

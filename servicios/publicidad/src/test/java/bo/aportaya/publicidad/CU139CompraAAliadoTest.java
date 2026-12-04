@@ -25,7 +25,7 @@ class CU139CompraAAliadoTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
-            "Dado un participante con saldo · Cuando confirma la compra dos veces con la misma clave · Entonces una sola compra RETENIDA y una sola retención")
+            "Dado un participante con saldo y una oferta a la venta · Cuando confirma la compra dos veces con la misma clave · Entonces queda una sola compra RETENIDA y una sola retención")
     void dobleEnvioMismaCompra() {
         String clave = UUID.randomUUID().toString();
         Vista una = comprar(clave, oferta, "120.00");
@@ -44,7 +44,7 @@ class CU139CompraAAliadoTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
-            "límite: dos envíos SIMULTÁNEOS con la misma clave → una sola fila y una sola reserva de stock (la UNIQUE decide)")
+            "concurrencia: dos envíos simultáneos con la misma clave dejan una sola fila y una sola reserva de stock (la UNIQUE de R-PUB-08 decide)")
     void dobleEnvioConcurrente() throws Exception {
         String clave = UUID.randomUUID().toString();
         var listo = new CountDownLatch(1);
@@ -76,7 +76,7 @@ class CU139CompraAAliadoTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("inválido: el precio cambió → AP-CU139-01 y no se reserva nada")
+    @DisplayName("rechaza la compra si el precio cambió (AP-CU139-01) y no reserva nada")
     void precioCambio() {
         assertThatThrownBy(() -> comprar(UUID.randomUUID().toString(), oferta, "100.00"))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU139-01"));
@@ -85,7 +85,7 @@ class CU139CompraAAliadoTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("límite: stock de 1 → la primera compra lo reserva y la segunda recibe AP-CU139-03")
+    @DisplayName("rechaza la segunda compra con stock de 1 (AP-CU139-03, R-PUB-08): la reserva no pasa del total")
     void sinStock() {
         dslFixtura.execute("UPDATE publicidad.publicacion_comercial SET stock_total = 1 WHERE id = ?", oferta);
         comprar(UUID.randomUUID().toString(), oferta, "120.00");
@@ -95,7 +95,7 @@ class CU139CompraAAliadoTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("límite: entrega estimada de 7 días con retención de 7 → AP-CU139-05 (A-H5-1), nada se reserva")
+    @DisplayName("rechaza la oferta con entrega de 7 días y retención de 7 (AP-CU139-05, A-H5-1): nada se reserva")
     void plazoFueraDeLaRetencion() {
         UUID larga = publicacion(socio, fixtura.piezaAprobada(anuncianteDe(socio)), "50.00", 7, null);
         assertThatThrownBy(() -> comprar(UUID.randomUUID().toString(), larga, "50.00"))
@@ -104,7 +104,7 @@ class CU139CompraAAliadoTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("inválido: núcleo dice saldo insuficiente → AP-CU139-04, la compra queda RECHAZADA y el stock vuelve")
+    @DisplayName("rechaza por saldo insuficiente en núcleo (AP-CU139-04): la compra queda RECHAZADA y el stock vuelve")
     void saldoInsuficiente() {
         nucleo.alRetener = BilleteraDeCompras.Resultado.SALDO_INSUFICIENTE;
         String clave = UUID.randomUUID().toString();
@@ -116,7 +116,7 @@ class CU139CompraAAliadoTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
-            "inválido: núcleo caído → 503 y la compra queda PENDIENTE; al volver, el reintento con la misma clave la retiene con la MISMA clave hacia núcleo")
+            "reintento: con núcleo caído la compra queda PENDIENTE (503) y el reintento con la misma clave la retiene con la MISMA clave hacia núcleo")
     void nucleoCaidoYReintento() {
         nucleo.alRetener = BilleteraDeCompras.Resultado.NO_DISPONIBLE;
         String clave = UUID.randomUUID().toString();
@@ -135,7 +135,7 @@ class CU139CompraAAliadoTest extends BaseDeCompras {
     }
 
     @Test
-    @DisplayName("inválido: la misma clave con otra oferta → AP-CU139-08")
+    @DisplayName("rechaza la misma clave con otra oferta (AP-CU139-08)")
     void claveDeOtraCompra() {
         String clave = UUID.randomUUID().toString();
         comprar(clave, oferta, "120.00");

@@ -129,7 +129,7 @@ export const ErroresCU139 = {
 
 ## Restricciones aplicables
 
-`R-PUB-08` (idempotencia, stock y precondición en la escritura) · `R-BIL-24` · `R-BIL-25` · `R-BIL-26`.
+`R-PUB-08` (idempotencia, stock y precondición en la escritura). Del lado de núcleo valen las de [[CU-13 Retener y liberar saldo]]: un pago por retención, una obligación con aliados por moneda y la retención que nombra la compra.
 
 ## Evidencia que deja
 
