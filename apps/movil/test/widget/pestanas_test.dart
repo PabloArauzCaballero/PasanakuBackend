@@ -61,19 +61,26 @@ void main() {
     },
   );
 
+  // REV-C R-C-09: «Movimientos» cedió su pestaña a «Tienda» (el QR no entraba en el medio con
+  // cinco destinos de 48 px a 320). El extracto sigue en la rama de la billetera y se llega
+  // desde Inicio («Movimientos · Ver extracto»); estando ahí, la barra enciende Inicio.
   testWidgets(
-    '«Inicio» y «Movimientos» comparten rama y cada uno va a lo suyo',
+    'el extracto comparte rama con Inicio: lo enciende y desde ahí se vuelve a Inicio',
     (tester) async {
       final router = crearEnrutador(
-        inicial: '/billetera/inicio',
+        inicial: '/billetera/extracto',
         sesion: await sesionActivaDePrueba(),
       );
       await tester.pumpWidget(appCon(router));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Movimientos'));
-      await tester.pumpAndSettle();
-      expect(router.state.uri.toString(), startsWith('/billetera/extracto'));
+      final barra = tester.widget<BarraPestanas>(find.byType(BarraPestanas));
+      expect(barra.destinos[barra.actual].texto, 'Inicio');
+      expect(
+        find.text('Movimientos'),
+        findsNothing,
+        reason: 'ya no es pestaña',
+      );
 
       await tester.tap(find.text('Inicio'));
       await tester.pumpAndSettle();
@@ -82,7 +89,7 @@ void main() {
   );
 
   testWidgets(
-    '«Movimientos» desde otra pestaña abre el extracto, no Inicio (H6.S4.M8)',
+    '«Tienda» desde otra pestaña abre la tienda, no la casa de otra rama (H6.S4.M8)',
     (tester) async {
       final router = crearEnrutador(
         inicial: '/billetera/inicio',
@@ -93,9 +100,9 @@ void main() {
 
       await tester.tap(find.text('Grupos'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Movimientos'));
+      await tester.tap(find.text('Tienda'));
       await tester.pumpAndSettle();
-      expect(router.state.uri.toString(), startsWith('/billetera/extracto'));
+      expect(router.state.uri.toString(), '/alianzas/tienda');
     },
   );
 
@@ -128,7 +135,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(router.state.uri.toString(), '/soporte/ayuda');
       final barra = tester.widget<BarraPestanas>(find.byType(BarraPestanas));
+      // Inicio · Grupos · [QR] · Tienda · Perfil (REV-C R-C-09): Perfil es el cuarto destino.
       expect(barra.actual, 3, reason: 'Perfil, de donde cuelga Ayuda');
+      expect(barra.destinos[barra.actual].texto, 'Perfil');
     },
   );
 

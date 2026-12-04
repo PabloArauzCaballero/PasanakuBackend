@@ -44,6 +44,7 @@ const seccionesDelMenu = <SeccionDelMenu>[
         icono: IconosDeMarca.retirar,
         ruta: '/billetera/retirar',
       ),
+      (texto: 'Tienda', icono: IconosDeMarca.tienda, ruta: '/alianzas/tienda'),
     ],
   ),
   (

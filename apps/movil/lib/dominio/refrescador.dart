@@ -15,9 +15,15 @@ class Refrescador {
   Refrescador(this._sesion, this._dioSinInterceptores);
   final Sesion _sesion;
   final Dio _dioSinInterceptores;
-  static final Expando<Future<bool>> _enVueloPorSesion = Expando();
+  static final Expando<Future<ResultadoDeRefresco>> _enVueloPorSesion =
+      Expando();
 
-  Future<bool> refrescar() {
+  Future<bool> refrescar() async =>
+      await intentar() == ResultadoDeRefresco.renovado;
+
+  /// Como [refrescar], pero distingue «el servidor lo rechazó» de «no hubo
+  /// respuesta» (R-B-01): solo lo primero prueba que la sesión ya no sirve.
+  Future<ResultadoDeRefresco> intentar() {
     final enVuelo = _enVueloPorSesion[_sesion];
     if (enVuelo != null) return enVuelo;
     final nuevo = _hacerRefresco().whenComplete(() {
@@ -27,9 +33,9 @@ class Refrescador {
     return nuevo;
   }
 
-  Future<bool> _hacerRefresco() async {
+  Future<ResultadoDeRefresco> _hacerRefresco() async {
     final refresco = await _sesion.tokenDeRefresco();
-    if (refresco == null) return false;
+    if (refresco == null) return ResultadoDeRefresco.rechazado;
     try {
       final r = await _dioSinInterceptores.post<Map<String, dynamic>>(
         '/sesion/refrescar',
@@ -37,11 +43,26 @@ class Refrescador {
       );
       final acceso = r.data?['acceso'] as String?;
       final nuevo = r.data?['refresco'] as String?;
-      if (acceso == null || nuevo == null) return false;
+      if (acceso == null || nuevo == null) return ResultadoDeRefresco.rechazado;
       await _sesion.renovar(acceso: acceso, refresco: nuevo);
-      return true;
-    } on DioException {
-      return false;
+      return ResultadoDeRefresco.renovado;
+    } on DioException catch (e) {
+      return esRechazoDelRefresco(e.response)
+          ? ResultadoDeRefresco.rechazado
+          : ResultadoDeRefresco.sinRespuesta;
     }
   }
 }
+
+/// Solo un rechazo EXPLÍCITO del refresco prueba que la sesión ya no sirve: 401 o
+/// 403 (un refresh vencido, revocado o reusado responde 401 `AP-SES-01`). Sin
+/// respuesta (red cortada, app suspendida, plazo agotado), un 429, un 5xx del
+/// gateway o un 422 `AP-CU04-08` (política faltante en el servidor, según el
+/// contrato: R-B-15) son transitorios y no autorizan a cerrar la sesión.
+bool esRechazoDelRefresco(Response<Object?>? respuesta) {
+  final estado = respuesta?.statusCode ?? 0;
+  return estado == 401 || estado == 403;
+}
+
+/// `sinRespuesta` cubre todo lo transitorio: sin respuesta, 429 y 5xx.
+enum ResultadoDeRefresco { renovado, rechazado, sinRespuesta }
