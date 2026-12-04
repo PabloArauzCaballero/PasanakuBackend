@@ -1,6 +1,6 @@
 # Reporte — CORR-C H5: compra con retención en la tienda de aliados
 
-> **AVANCE: 12 / 13 — 92,3 %.** La revisión independiente (`evidencia/REVISION.md`) dio FAIL por F1; F1 está corregido (H5.S1.M5) y falta ver en CI que `test/alianzas` corre (H5.S3.M3). Peldaño: **TESTED**.
+> **AVANCE: 13 / 13 — 100 %.** F1 de la revisión independiente corregido y la CI ya corre `test/alianzas`. Peldaño del trabajo: **TESTED** (no «listo»): falta el ensayo con los servicios levantados juntos.
 
 - Fecha: 2026-12-04 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-c-h5-compra` (desde `origin/dev`) · PR draft: #604 a `dev` (sin merge)
 - Peldaño de evidencia alcanzado:
@@ -22,15 +22,12 @@
 | H5.S2.M2 | Matriz de autorización negativa (80.2.3) en las dos puntas | webTests `CompraAAliadoWebTest` 9/9, `PagoAlAliadoWebTest` 4/4, `soloElAliadoDuenoConfirma` | PASS |
 | H5.S2.M3 | Evidencia 91.6 y 98.8 | — | [`evidencia/91-6.md`](./evidencia/91-6.md), [`evidencia/98-8.md`](./evidencia/98-8.md) |
 | H5.S1.M5 | F1: una retención con la entrega confirmada ya no se puede liberar por `/cierre` (precondición en el `UPDATE`); el pago al aliado sigue asentando | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU13PagoAlAliadoCarreraTest*'` (rojo sin arreglo, verde con él) + regresión completa | PASS — [`evidencia/s1-m5-f1-liberacion-marcada.txt`](./evidencia/s1-m5-f1-liberacion-marcada.txt) |
+| H5.S3.M3 | La CI corre `test/alianzas` (O2 de la revisión) | job Frontend 145428364843 | PASS — [`evidencia/s3-m3-ci-alianzas.txt`](./evidencia/s3-m3-ci-alianzas.txt) |
 | H5.S3.M1 | Regresión de los módulos tocados + `yarn lint` | local: secuencia de CI de núcleo y publicidad, `flutter analyze`/`test`; CI del PR: job Frontend 145357889497 | PASS — `evidencia/s1-regresion-*.txt`, [`evidencia/lint.txt`](./evidencia/lint.txt) |
 | H5.S3.M2 | PR draft a `dev` | `gh api …/pulls/604` | abierto, sin merge |
 
 ## A medias
-### H5.S3.M3 — La CI corre `test/alianzas` (O2 de la revisión)
-- Qué anda: `apps/movil/package.json` → `test:front` incluye `test/alianzas`; local `flutter test test/alianzas --timeout 60s` → 13/13.
-- Qué no anda: todavía no lo vi correr en el job «Frontend — Flutter y Angular» de la CI.
-- Qué falta exactamente: que el job Frontend del último push pase y su log muestre `test/alianzas`.
-- Dónde quedó: rama `claude/corr-c-h5-compra`; compila.
+Ninguna.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |

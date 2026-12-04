@@ -58,7 +58,7 @@
 |---|---|---|---|---|
 | H5.S3.M1 | Regresión de módulos tocados + `yarn lint` | verde | salidas en `evidencia/regresion.txt` | HECHO (regresión Java y app local en verde; `yarn lint` y `flutter test` PASS en la CI del PR, job 145357889497: `evidencia/lint.txt`) |
 | H5.S3.M2 | PR draft a `dev` con avance y evidencia; comentario final | abierto, sin merge | `gh api repos/PabloArauzCaballero/PasanakuBackend/pulls?head=...` | HECHO (PR draft #604 a `dev`, sin merge) |
-| H5.S3.M3 | O2 de la revisión: la CI corre `test/alianzas` (el DoD de H5.S1.M4) dentro de `test:front` de la app | `compra_test.dart` lo ejecuta el job Frontend | `yarn workspace @aportaya/movil test:front` en CI (log del job) + `flutter test test/alianzas` local | EN CURSO (`test/alianzas` agregado a `test:front`; `flutter test test/alianzas --timeout 60s` local 13/13; falta ver el job Frontend de la CI) |
+| H5.S3.M3 | O2 de la revisión: la CI corre `test/alianzas` (el DoD de H5.S1.M4) dentro de `test:front` de la app | `compra_test.dart` lo ejecuta el job Frontend | `yarn workspace @aportaya/movil test:front` en CI (log del job) + `flutter test test/alianzas` local | HECHO (job Frontend 145428364843 en verde corre `compra_test.dart` y `tienda_test.dart`: `evidencia/s3-m3-ci-alianzas.txt`) |
 
 ## Simulación de dependencias (regla 65)
 - `tarifas` (comisión): contrato `POST /comisiones/cotizaciones` → `CotizadorDeComision.costoDe`. Doble en tests de núcleo en tres niveles: **correcto** (0 por `AP-CU30-01` gratuita), **límite** (comisión que no divide exacto → HALF_EVEN, residuo al aliado; comisión = precio), **inválido** (tarifas caído → vacío → no se paga, falla cerrado).
