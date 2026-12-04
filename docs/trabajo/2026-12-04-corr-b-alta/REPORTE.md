@@ -1,4 +1,30 @@
-> **AVANCE: 12 / 13 — 92,3 %.** Una microtarea BLOQUEADA (ENVIRONMENT): los goldens de Linux no se regeneraron porque Docker de la Mac no responde. El check de goldens del PR va a dar rojo hasta regenerarlos.
+> **AVANCE: 21 / 22 — 95,5 %.** Una microtarea en BLOQUEADO: no se pudo recorrer el ciclo completo de tokens contra TEST (H9.S1.M5), porque no hay ninguna cuenta de TEST con clave y segundo factor al alcance. Después de REV-B (FAIL) se corrigieron R-B-01 a R-B-07; los goldens de Linux ya están regenerados y en verde.
+
+## Ronda 2 — correcciones de REV-B (2026-12-04)
+
+| Hallazgo | Qué se hizo | Evidencia |
+|---|---|---|
+| R-B-01 (Alta) | Causa con sesión **activa**. Antes, un refresco **sin respuesta** (red cortada, app suspendida, o el `Dio` del refresco sin plazo) cerraba la sesión con `cerrada`, que es el aviso «Tu sesión se cerró». Ahora `Refrescador.intentar()` distingue tres casos: renovado, rechazado y sin respuesta. Solo un **rechazo del servidor** cierra la sesión; sin respuesta, la pantalla recibe un error de red y puede reintentar. El refresco usa ahora los mismos plazos que la app. Si la sesión se cae igual en medio de la verificación desde adentro, **se retoma**: la misma persona vuelve a entrar y sigue donde estaba, con las fotos (`ResguardoDeVerificacion`); si entra otra persona, se descarta y se borran las fotos. Hipótesis (a) y (d) descartadas con ruta; (b) no muestra «se cerró»; (c) parcial. Detalle en `h9-rb01-causa.md`. | rojo `h9-rb01-rojo.txt` (`Expected: true Actual: <false>`); verde `h9-dirigidos.txt` (+38) y `h9-rb01-retomar.txt` (+6) |
+| R-B-01, contra TEST | `POST /sesion/refrescar` con un refresco inválido y sin cuerpo: `401 AP-SES-01`. El ciclo completo (ingreso, rotación, reuso) queda **BLOQUEADO**: falta una cuenta con clave y segundo factor. | `h9-rb01-causa.md` |
+| R-B-02 (Alta) | 25 goldens regenerados en `pasanaku-flutter-linux:3.44.8`, sobre una copia con `tokens.dart`, los clientes, `docs/` y `packages/simulado`. Los miré. Corrida **sin** `--update-goldens` de `test/goldens`, `test/widget` y `test/identidad` en Linux: **+783, 0 fallas**. | `h9-goldens-linux-update.txt`, `h9-goldens-linux-verificacion.txt` |
+| R-B-03 (Media) | Un solo bean. El código fijo exige perfil `local` o `test` **y ningún** perfil `production`, `prod` o `staging`, en cualquier combinación. Al arrancar deja un WARN, sin el valor, tanto si el fijo queda activo como si se ignora. Se agregó un test de perfiles combinados. | `h9-rb03-identidad.txt` (6/6), `h9-rb03-barrido.txt` |
+| R-B-04 (Media) | `h4-causa.md` usa `$TOKEN_INVALIDO` en lugar del token. El que estaba era **sintético**: un JWT armado a mano, con firma `invalida`, que nunca fue emitido por el servidor. No hay nada que rotar. Igual queda en el historial. | `git show` del commit `e2e43930e` |
+| R-B-05 (Baja) | `CampoContrasena.queMuestraElOjo`: los ojos se anuncian como «Mostrar contraseña» y «Mostrar la contraseña repetida». | `repetir_contrasena_test`, `paso_contrasena_test` |
+| R-B-06 (Baja) | El visor calcula la proporción según la orientación aplicada (`VisorDelSensor`, `proporcionSegun`). | `visor_sin_aumento_test` (apaisado 16:9) |
+| R-B-07 (Baja) | Con código fijo **no se manda el correo** (`seEnviaPorCorreo()` falso). La solicitud pasa igual a `ENVIADO`, que es el estado que exige la confirmación. | `CodigoDeCorreoPorPerfilTest` |
+| Regresión (Mac) | `test/identidad`, `test/widget`, `test/unidad`, `test/navegacion` y `test/pasanaku`: +1131 −15. Las 15 son las mismas comparaciones golden de Linux corridas en la Mac; en Linux pasan. | `h9-regresion.txt` |
+
+**Riesgos y huecos de la ronda 2:**
+- `verificacion_retomada_test` se escribió **después** del cambio. No tiene corrida en rojo; el comportamiento previo (`build()` devolvía el alta vacía) está descrito en `h9-rb01-causa.md`.
+- Las fotos que se guardan para retomar viven en memoria y en archivos temporales hasta que la misma persona vuelve a entrar, entra otra persona o se mata la app.
+- Dos `dart format` de un solo archivo corrieron sin el candado; después se re-verificaron con el candado.
+- `SolicitarVerificacionCorreo`, en la rama sin envío de correo, no tiene un test propio: está cubierto por `seEnviaPorCorreo()` y por la lectura del código.
+
+---
+
+### Ronda 1 (texto original)
+
+> AVANCE ronda 1: 12 / 13. Goldens bloqueados por Docker, ya resuelto en la ronda 2.
 
 # Reporte — CORR-B: el alta no se traba, cámara cómoda, contraseña repetida y código de correo fijo en TEST
 

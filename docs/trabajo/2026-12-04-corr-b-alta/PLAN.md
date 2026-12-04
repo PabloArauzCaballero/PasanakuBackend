@@ -65,25 +65,25 @@
 ## H9 — Correcciones de REV-B (FAIL del #590, `REVISION.md` en `origin/claude/rev-b-alta`)
 **CA:** Los hallazgos R-B-01 a R-B-07 quedan corregidos o declarados con evidencia; el PR vuelve a verde.
 **DoD:** tests dirigidos y goldens de Linux en verde; `gh pr checks 590`.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS (todo salvo el ciclo completo de tokens contra TEST, BLOQUEADO)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H9.S1.M1 | R-B-04: sacar el JWT literal de `h4-causa.md` (gitleaks) | sin `Bearer ey…` en la rama | `grep -rn "Bearer ey" docs/trabajo/2026-12-04-corr-b-alta` → nada | TODO |
-| H9.S1.M2 | R-B-03: el código fijo no se activa con ningún perfil productivo combinado; WARN sin valor | `production,local` → aleatorio | `CodigoDeCorreoPorPerfilTest` (perfiles combinados + WARN) | TODO |
-| H9.S1.M3 | R-B-07: con código fijo no se manda el correo | `seEnviaPorCorreo()` falso en el fijo | mismo test | TODO |
-| H9.S1.M4 | R-B-01: con sesión ACTIVA, un refresco que no llega al servidor (red caída, app suspendida, sin plazo) cerraba la sesión con «Tu sesión se cerró» | rojo antes; después la sesión sigue y el error es de red | `flutter test test/identidad/refresco_sin_respuesta_test.dart` | TODO |
-| H9.S1.M5 | R-B-01: ciclo real de tokens contra TEST | refresco válido rota; inválido 401 | `curl` sin tokens en la evidencia | TODO |
-| H9.S1.M6 | R-B-05: cada ojo con su nombre accesible | dos nombres distintos | `repetir_contrasena_test.dart` | TODO |
-| H9.S1.M7 | R-B-06: visor según la orientación aplicada | apaisado → caja apaisada | `visor_sin_aumento_test.dart` | TODO |
-| H9.S1.M8 | R-B-02: goldens regenerados en Linux y mirados | 0 fallas sin `--update-goldens` | `docker run … pasanaku-flutter-linux:3.44.8 flutter test <goldens>` | TODO |
+| H9.S1.M1 | R-B-04: sacar el JWT literal de `h4-causa.md` (gitleaks) | sin `Bearer ey…` en la rama | `grep -rn "Bearer ey" docs/trabajo/2026-12-04-corr-b-alta` → nada | HECHO (`h4-causa.md` con `$TOKEN_INVALIDO`) |
+| H9.S1.M2 | R-B-03: el código fijo no se activa con ningún perfil productivo combinado; WARN sin valor | `production,local` → aleatorio | `CodigoDeCorreoPorPerfilTest` (perfiles combinados + WARN) | HECHO (`h9-rb03-identidad.txt`: 6 tests, 0 fallas; `h9-rb03-barrido.txt`) |
+| H9.S1.M3 | R-B-07: con código fijo no se manda el correo | `seEnviaPorCorreo()` falso en el fijo | mismo test | HECHO (mismo test: `seEnviaPorCorreo()` falso con el fijo) |
+| H9.S1.M4 | R-B-01: con sesión ACTIVA, un refresco que no llega al servidor (red caída, app suspendida, sin plazo) cerraba la sesión con «Tu sesión se cerró» | rojo antes; después la sesión sigue y el error es de red | `flutter test test/identidad/refresco_sin_respuesta_test.dart` | HECHO (rojo `h9-rb01-rojo.txt`; verde `h9-dirigidos.txt` +38; retomar `h9-rb01-retomar.txt` +6) |
+| H9.S1.M5 | R-B-01: ciclo real de tokens contra TEST | refresco válido rota; inválido 401 | `curl` sin tokens en la evidencia | BLOQUEADO — sin cuenta de TEST con clave y segundo factor (las sintéticas tienen la clave fuera del repo); solo se midió el rechazo (`h9-rb01-causa.md`). Destraba: Pablo u operador con una cuenta, o `CODIGO_CORREO_FIJO` cargada para hacer un alta. El contrato está simulado en tres niveles (`refresco_sin_respuesta_test.dart`) |
+| H9.S1.M6 | R-B-05: cada ojo con su nombre accesible | dos nombres distintos | `repetir_contrasena_test.dart` | HECHO (`h9-dirigidos.txt`) |
+| H9.S1.M7 | R-B-06: visor según la orientación aplicada | apaisado → caja apaisada | `visor_sin_aumento_test.dart` | HECHO (`h9-dirigidos.txt`) |
+| H9.S1.M8 | R-B-02: goldens regenerados en Linux y mirados | 0 fallas sin `--update-goldens` | `docker run … pasanaku-flutter-linux:3.44.8 flutter test <goldens>` | HECHO (`h9-goldens-linux-update.txt` +48; `h9-goldens-linux-verificacion.txt` sin update: +783, 0 fallas) |
 | H9.S1.M9 | REPORTE actualizado y `gh pr checks 590` | checks revisados | `gh pr checks 590` | TODO |
 
 ## H7 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H7.S1.M1 | Lint, análisis y regresión dirigida de identidad | todo en verde | `dart analyze --fatal-infos`, `yarn lint` (movil), `flutter test test/identidad test/widget` | HECHO (`lint-movil.txt`, `analisis-4.txt`, `regresion-identidad-widget-unidad.txt` +901 −15: las 15 son comparaciones golden de Linux corridas en Mac) |
-| H7.S1.M2 | Goldens tocados regenerados en Linux | `+N: All tests passed` en Linux | `docker run … pasanaku-flutter-linux:3.44.8 flutter test --update-goldens …` | BLOQUEADO — ENVIRONMENT: Docker Desktop de la Mac responde 500 / se cuelga (`docker info`); sin la imagen Linux no se regeneran. Destraba: Docker sano (o la orquestadora) y correr el comando de goldens de la lista del REPORTE. No hay contrato que simular: es regenerar imágenes |
+| H7.S1.M2 | Goldens tocados regenerados en Linux | `+N: All tests passed` en Linux | `docker run … pasanaku-flutter-linux:3.44.8 flutter test --update-goldens …` | HECHO (vía H9.S1.M8) |
 | H7.S1.M3 | PR a `dev` (sin merge) | PR abierto | `gh pr view` | HECHO (#590) |
 
 ## Riesgos y bloqueos previstos
