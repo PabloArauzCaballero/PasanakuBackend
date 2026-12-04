@@ -4,7 +4,7 @@
 > `TODO` a propósito: esperan que entren #574 y #588 a #591.
 
 - Rama: `claude/kong-e-mapa`, desde `origin/dev`. Se fast-forwardeó a `f9d5a5977` (#592) antes de medir.
-- Rol: `sesiones/EJECUTOR.md`. Ejecutores: EJEC-E1 (ronda 1) y EJEC-E2 (ronda 2, sobre el veredicto `60323a3c6`). El alcance vino de la orden del orquestador; no hay `lote-E.md`.
+- Rol: `sesiones/EJECUTOR.md`. Ejecutores: EJEC-E1 (ronda 1), EJEC-E2 (ronda 2, sobre el veredicto `60323a3c6`) y EJEC-E3 (ronda 3, sobre `cf3d7950c`). El alcance vino de la orden del orquestador; no hay `lote-E.md`.
 - Peldaño: `DISCOVERED` (regla 30). El trabajo es de análisis: no se movió ni se modificó ningún archivo
   fuera de `docs/trabajo/2026-12-02-kong-capturas-microservicios/`.
 
@@ -74,3 +74,16 @@ Todas se confirman con Pablo o el orquestador. Ninguna se resolvió por convenie
 - No cubierto en la ronda 2: el kill-test se corrió solo sobre el árbol de hoy, que tiene que dar FAIL. No se pudo
   ejercitar su exit 0, porque eso exige hacer los movimientos de H2.S2, que están prohibidos en este lote. La parte B se
   ejercitó contra la simulación `--simular-infra`.
+
+## Ronda 3 (EJEC-E3), respuesta al veredicto de REV-E2 (`cf3d7950c`)
+
+| Punto del revisor | Qué se hizo | Evidencia |
+|---|---|---|
+| **Bloqueante:** `COPY sql /sql` (`despliegue/Dockerfile.esquema:19`) excluido como «contenedor» | Se quitó la excepción `COPY \S+ /sql` de `CONTENEDOR`. En `COPY`/`ADD` solo se descarta el último argumento (el destino) y los orígenes se evalúan como rutas del repo. Una línea se descarta solo si, quitados destino y fragmentos de contenedor, no queda ninguna ruta del repo. La línea ya estaba en el mapa (§2.3, fila `Dockerfile.esquema:19,20`). Ahora además es testigo | `H2.S2.M4-kill-test.txt`: `ENCONTRADO [A] COPY sql /sql (origen del repo): despliegue/Dockerfile.esquema:19`. La parte A pasa de 2653 a 2654 |
+| Formas no detectadas: `context: ./sql`, `cwd: seeders`, `--project-dir carga` y `$(dirname "$0")/..` de un nivel | El patrón de directorio de trabajo suma `context`, `cwd`, `working_dir`, `workdir` (con `:` o `=`), `chdir(`, `--project-dir` y `--directory`, con `./` opcional. La parte B ve cualquier `..` y clasifica por dónde aterriza (`INT`/`OK`/`MAL`), así que el ascenso de un nivel queda cubierto | `--autotest`: 16/16 PASS, en un repo git temporal, sin tocar este repo (`git status --short` solo muestra el script modificado) |
+| Correr de nuevo y pegar la salida | Autotest, kill-test y `--simular-infra` | `H2.S2.M4-kill-test.txt`: `AUTOTEST: 16/16 PASS`; `RESULTADO: parteA=2654 parteB_mal=0 testigos_ciegos=0` (exit 1, esperado antes de mover); simulando `infra/`, `parteB_mal=13` |
+
+- Hoy la parte B ve 20 líneas y no 13. Las 7 nuevas son ascensos internos (`../observabilidad`, `../nginx`,
+  `.parent / "reglas.yml"`), clasificados `INT`: se mueven con su carpeta y no hay que reescribirlas.
+- No cubierto en la ronda 3: el exit 0 del kill-test sigue sin ejercitarse, porque exige los movimientos de H2.S2,
+  que están prohibidos en este lote. Las formas sintéticas se ejercitaron solo en el repo temporal del autotest.
