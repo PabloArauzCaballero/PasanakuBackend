@@ -81,6 +81,7 @@ class BloqueClaveDeCuenta extends StatelessWidget {
             controlador: repetida,
             foco: focoRepetida,
             ayuda: TextosDelAlta.claveRepetidaAyuda,
+            queMuestraElOjo: TextosDelAlta.claveRepetidaOjo,
             error: errorRepetida,
             onChanged: onCambioRepetida,
           ),

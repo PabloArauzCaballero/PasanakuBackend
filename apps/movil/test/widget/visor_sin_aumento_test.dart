@@ -112,4 +112,41 @@ void main() {
       expect(fraccion, greaterThan(JuezDePose.anchoMinimoDeFrente));
     });
   });
+
+  group('orientación (R-B-06)', () {
+    test('en vertical 9:16, en apaisado 16:9', () {
+      const sensor = Size(1920, 1080);
+      expect(
+        proporcionSegun(sensor, Orientation.portrait),
+        closeTo(9 / 16, 1e-9),
+      );
+      expect(
+        proporcionSegun(sensor, Orientation.landscape),
+        closeTo(16 / 9, 1e-9),
+      );
+    });
+
+    testWidgets('con la pantalla apaisada el visor es apaisado y entero', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(844, 390);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        const MediaQuery(
+          data: MediaQueryData(size: Size(844, 390)),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: VisorDelSensor(
+              tamano: Size(1920, 1080),
+              child: ColoredBox(key: _clave, color: Color(0xFF000000)),
+            ),
+          ),
+        ),
+      );
+      final t = tester.getSize(find.byKey(_clave));
+      expect(t.width / t.height, closeTo(16 / 9, 0.001));
+      expect(t.height, 390);
+    });
+  });
 }

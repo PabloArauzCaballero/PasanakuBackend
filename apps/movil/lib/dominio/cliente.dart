@@ -85,8 +85,15 @@ void instalarInterceptores(Dio dio, Sesion sesion) {
   // Mismo transporte (adaptador) que `dio` — así las pruebas que instalan un
   // adaptador simulado en `dio` también cubren el refresco — pero SIN sus
   // interceptores: `_TrazaYSesion` no debe reentrar sobre su propio refresco.
-  final dioDeRefresco = Dio(BaseOptions(baseUrl: dio.options.baseUrl))
-    ..httpClientAdapter = dio.httpClientAdapter;
+  // R-B-01: con los mismos plazos que `dio`; sin plazo, un refresco que se colgaba
+  // al volver de segundo plano dejaba la pantalla esperando para siempre.
+  final dioDeRefresco = Dio(
+    BaseOptions(
+      baseUrl: dio.options.baseUrl,
+      connectTimeout: dio.options.connectTimeout,
+      receiveTimeout: dio.options.receiveTimeout,
+    ),
+  )..httpClientAdapter = dio.httpClientAdapter;
   final refrescador = Refrescador(sesion, dioDeRefresco);
   dio.interceptors.add(_TrazaYSesion(sesion, dio, refrescador));
   dio.interceptors.add(_TraduccionDeErrores());
@@ -134,8 +141,19 @@ class _TrazaYSesion extends Interceptor {
     // Sin sesión no hay nada que refrescar: refrescar con un token sobrante podría
     // incluso guardar credenciales nuevas sin que nadie haya ingresado.
     if (_sesion.estado == EstadoDeSesion.anonima) return handler.next(err);
-    final refrescada = await _refrescador.refrescar();
-    if (!refrescada) {
+    final refresco = await _refrescador.intentar();
+    if (refresco == ResultadoDeRefresco.sinRespuesta) {
+      // R-B-01: sin respuesta del refresco la sesión no se cierra. Era la salida
+      // «Tu sesión se cerró» en medio de la verificación, con la red del celular
+      // cortada: la pantalla recibe un error de red y puede reintentar.
+      return handler.next(
+        DioException(
+          requestOptions: err.requestOptions,
+          type: DioExceptionType.connectionError,
+        ),
+      );
+    }
+    if (refresco == ResultadoDeRefresco.rechazado) {
       await _sesion.cerrar(motivo: MotivoDeSalida.cerrada);
       return handler.next(err);
     }

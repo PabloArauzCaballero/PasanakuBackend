@@ -124,7 +124,12 @@ void main() {
         await montar(tester, paso);
         expect(_campo(TextosDelAlta.claveNueva), findsOneWidget);
         expect(_campo(TextosDelAlta.claveRepetida), findsOneWidget);
-        expect(find.byTooltip('Mostrar contraseña'), findsNWidgets(2));
+        // R-B-05: cada ojo con su propio nombre accesible.
+        expect(find.byTooltip('Mostrar contraseña'), findsOneWidget);
+        expect(
+          find.byTooltip('Mostrar ${TextosDelAlta.claveRepetidaOjo}'),
+          findsOneWidget,
+        );
       });
 
       testWidgets('si no coinciden no avanza y el error va en «Repetí la '
