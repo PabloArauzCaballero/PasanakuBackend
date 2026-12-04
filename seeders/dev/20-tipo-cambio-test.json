@@ -19,9 +19,11 @@
     {
       "tabla": "tipo_cambio",
       "conflicto": [
-        "id"
+        "moneda_destino",
+        "fecha",
+        "moneda_origen"
       ],
-      "comentario": "SINTETICO · apto_produccion=false. Una sola fila con id estable: la segunda corrida no inserta nada.",
+      "comentario": "SINTETICO · apto_produccion=false. Una sola fila con id estable; el conflicto es la clave natural (uq_tipo_cambio_moneda_destino_fecha_moneda_origen, REV-A R-A-08): si ya hay una cotizacion BOB->USD de esa fecha, no se inserta nada y la siembra no aborta.",
       "filas": [
         {
           "id": "7c3e0f2a-5d1b-4b8e-9a64-20261204c0a1",

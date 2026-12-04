@@ -196,6 +196,39 @@ class CU18VerificacionDePruebaTest extends BaseDeEntregas {
     }
 
     @Test
+    @DisplayName(
+            "concurrencia: dos validaciones simultaneas del mismo titular no terminan en error y dejan una principal")
+    void concurrencia() throws Exception {
+        UUID usuario = fixtura.usuario();
+        var ctx = contextoDe(usuario);
+        UUID una = registrar(ctx, "4012345690");
+        UUID otra = registrar(ctx, "4012345691");
+        var arranque = new java.util.concurrent.CountDownLatch(1);
+        var hilos = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var a = hilos.submit(() -> {
+                arranque.await();
+                return transaccion.execute(t -> prueba.verificar(una, ctx));
+            });
+            var b = hilos.submit(() -> {
+                arranque.await();
+                return transaccion.execute(t -> prueba.verificar(otra, ctx));
+            });
+            arranque.countDown();
+            assertThat(a.get(60, java.util.concurrent.TimeUnit.SECONDS).estado())
+                    .isEqualTo("VERIFICADA");
+            assertThat(b.get(60, java.util.concurrent.TimeUnit.SECONDS).estado())
+                    .isEqualTo("VERIFICADA");
+        } finally {
+            hilos.shutdownNow();
+        }
+        assertThat(contar(
+                        "SELECT count(*)::int FROM entregas.cuenta_bancaria_beneficiario WHERE usuario_id = ? AND es_principal",
+                        usuario))
+                .isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("rechaza la validación simulada donde no existe el doble de prueba")
     void sinDoble() {
         var sinNada = new VerificacionDeCuentaDePrueba(
