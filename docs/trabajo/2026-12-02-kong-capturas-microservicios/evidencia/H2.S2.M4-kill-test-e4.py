@@ -11,6 +11,12 @@ VARIANTE EJEC-E4 (rama claude/kong-e-movimientos). Copia de H2.S2.M4-kill-test.p
   5. Historicos: ademas de los de la original, toda `*/evidencia/*` (salidas literales) y la foto con SHA-256
      `docs/auditoria-recursos/01-comparacion-archivos.md`.
   6. `--raiz DIR`: corre contra otro arbol git (p. ej. un export de origin/dev) para probar que no esta ciego.
+  7. Ronda 2 (veredicto REV-E4): Parte C. Revisa los enlaces Markdown relativos `](x)` DENTRO de cada archivo
+     movido (`git diff -M --name-status <base>`, base = merge-base con origin/dev o `--base REF`). Clasifica cada uno:
+     MAL (resolvia desde la carpeta vieja en la base y ya no resuelve desde la nueva), OK (resuelve ahora) o
+     PREVIO (ya estaba roto en la base: no lo rompio la mudanza). Los MAL de archivos historicos (`docs/evidencia/`)
+     se listan aparte y no se reescriben. Los MAL vivos hacen fallar el kill-test.
+     `--autotest` de esta variante ejercita la Parte C (el de las partes A y B es el del original, que no cambio).
 
 Uso (desde la raíz del repo):
     python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py
@@ -197,6 +203,48 @@ def parte_b(prefijo):
     return filas
 
 
+ENLACE = re.compile(r"\]\(\s*(?:<([^>]+)>|([^)\s]+))")
+
+
+def base_por_defecto():
+    r = subprocess.run(["git", "merge-base", "origin/dev", "HEAD"], capture_output=True, text=True, cwd=RAIZ_GIT)
+    return r.stdout.strip() or None
+
+
+def parte_c(base):
+    """Enlaces relativos dentro de los archivos movidos: (estado, ruta_nueva, nro, destino)."""
+    from urllib.parse import unquote
+    filas = []
+    if not base:
+        return filas
+    en_base = set()
+    for f in git("ls-tree", "-r", "--name-only", base):
+        partes = f.split("/")
+        for i in range(1, len(partes) + 1):
+            en_base.add("/".join(partes[:i]))
+    for linea in git("diff", "-M", "--name-status", "--diff-filter=R", base):
+        _, vieja, nueva = linea.split("\t")
+        p = os.path.join(RAIZ_GIT or ".", nueva)
+        if not nueva.endswith(".md") or not os.path.isfile(p):
+            continue
+        with open(p, encoding="utf-8", errors="replace") as fh:
+            for nro, texto in enumerate(fh, 1):
+                for m in ENLACE.finditer(texto):
+                    destino = unquote((m.group(1) or m.group(2)).split("#")[0])
+                    if not destino or re.match(r"^[a-z][a-z0-9+.-]*:", destino) or destino.startswith("/"):
+                        continue
+                    ahora = os.path.normpath(os.path.join(os.path.dirname(nueva), destino))
+                    antes = os.path.normpath(os.path.join(os.path.dirname(vieja), destino))
+                    if os.path.exists(os.path.join(RAIZ_GIT or ".", ahora)):
+                        estado = "OK "
+                    elif antes in en_base:
+                        estado = "MAL"
+                    else:
+                        estado = "PREVIO"
+                    filas.append((estado, nueva, nro, destino))
+    return filas
+
+
 def correr(prefijo, imprimir=True):
     vivas, historicas, contenedor = parte_a()
     filas = parte_b(prefijo)
@@ -230,6 +278,40 @@ def testigos(vivas, filas, lista):
 
 
 def autotest():
+    """Testigos sinteticos de la Parte C en un repo git temporal. No crea nada en este repo."""
+    global RAIZ_GIT
+    with tempfile.TemporaryDirectory() as d:
+        archivos = {
+            "PROGRESO.md": "[a](docs/trabajo/x/R.md)\n[c](trabajo/x/R.md)\n[d](noexiste.md)\n[e](https://x.y/z.md)\n",
+            "docs/trabajo/x/R.md": "x\n",
+        }
+        for ruta, contenido in archivos.items():
+            os.makedirs(os.path.join(d, os.path.dirname(ruta) or "."), exist_ok=True)
+            with open(os.path.join(d, ruta), "w") as f:
+                f.write(contenido)
+        g = ["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run(["git", "init", "-q", d], check=True)
+        subprocess.run(g + ["add", "-A"], check=True)
+        subprocess.run(g + ["commit", "-q", "-m", "base"], check=True)
+        subprocess.run(g + ["mv", "PROGRESO.md", "docs/PROGRESO.md"], check=True)
+        RAIZ_GIT = d
+        est = {(r, str(n)): e for e, r, n, _ in parte_c("HEAD")}
+        casos = [
+            ("C: ](docs/trabajo/...) movido a docs/ es MAL (testigo docs/PROGRESO.md)", est.get(("docs/PROGRESO.md", "1")) == "MAL"),
+            ("C: ](trabajo/...) desde docs/ resuelve (OK)", est.get(("docs/PROGRESO.md", "2")) == "OK "),
+            ("C: un enlace ya roto en la base es PREVIO, no MAL", est.get(("docs/PROGRESO.md", "3")) == "PREVIO"),
+            ("C: una URL https no se revisa", ("docs/PROGRESO.md", "4") not in est),
+        ]
+    RAIZ_GIT = None
+    fallas = 0
+    for nombre, ok in casos:
+        fallas += not ok
+        print(f"   {'PASS' if ok else 'FAIL'} {nombre}")
+    print(f"AUTOTEST (Parte C): {len(casos) - fallas}/{len(casos)} PASS")
+    return fallas
+
+
+def autotest_ab():
     """Testigos sinteticos en un repo git temporal. No crea nada en este repo."""
     global RAIZ_GIT
     archivos = {
@@ -293,8 +375,17 @@ def main():
     vivas, filas, malas = correr(prefijo)
     print("\n== Casos testigo (tienen que aparecer hoy)")
     ciegos = testigos(vivas, filas, TESTIGOS)
-    print(f"\nRESULTADO: parteA={len(vivas)} parteB_mal={len(malas)} testigos_ciegos={ciegos}")
-    sys.exit(0 if not vivas and not malas else 1)
+    base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else base_por_defecto()
+    filas_c = parte_c(base)
+    hist = [f for f in filas_c if f[0] == "MAL" and f[1].startswith(HISTORICO)]
+    mal_c = [f for f in filas_c if f[0] == "MAL" and not f[1].startswith(HISTORICO)]
+    print(f"\n== Parte C: enlaces relativos dentro de archivos movidos (base {base}): {len(filas_c)} revisados; "
+          f"{sum(f[0] == 'OK ' for f in filas_c)} OK, {sum(f[0] == 'PREVIO' for f in filas_c)} ya rotos en la base, "
+          f"{len(mal_c)} MAL vivos, {len(hist)} MAL en historicos (no se reescriben)")
+    for estado, ruta, nro, destino in mal_c + hist:
+        print(f"   {estado} {ruta}:{nro}  ]({destino})")
+    print(f"\nRESULTADO: parteA={len(vivas)} parteB_mal={len(malas)} parteC_mal={len(mal_c)} testigos_ciegos={ciegos}")
+    sys.exit(0 if not vivas and not malas and not mal_c else 1)
 
 
 if __name__ == "__main__":
