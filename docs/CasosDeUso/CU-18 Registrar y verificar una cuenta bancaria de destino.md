@@ -218,6 +218,28 @@ Dada una cuenta EN_REVISION que rechazó un operador
 Cuando otro operador la verifica con su segundo factor
 Entonces la cuenta queda VERIFICADA con enfriamiento
 Y la decisión anterior sigue intacta en otra fila
+
+Dada una cuenta destino PENDIENTE en un ambiente de prueba
+Cuando su titular la valida de forma simulada
+Entonces la cuenta queda VERIFICADA y principal con el fin del enfriamiento guardado
+Y no se escribe ninguna decisión de operador
+
+Dada una cuenta ya validada de forma simulada
+Cuando su titular la vuelve a validar
+Entonces se devuelve el estado guardado sin una segunda fila en la bitácora
+
+Dada una cuenta principal verificada
+Cuando su titular registra otra y la valida de forma simulada
+Entonces la nueva queda como única principal y espera su propio enfriamiento
+
+Dada una cuenta destino PENDIENTE cuyo número termina en la terminación rechazada del doble
+Cuando su titular la valida de forma simulada
+Entonces la cuenta queda RECHAZADA sin enfriamiento y no es principal
+
+Dado un usuario con una cuenta destino registrada
+Cuando consulta su cuenta de cobro desde el perfil
+Entonces ve solo el número enmascarado
+Y la lectura queda registrada
 ```
 
 ## Ver también

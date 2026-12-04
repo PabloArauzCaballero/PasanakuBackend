@@ -15,10 +15,14 @@ import '../comun.dart';
 const _grupo = 'c6900000-0000-4000-8000-0000000000f1';
 final _ahora = DateTime.utc(2026, 12, 1, 15);
 
+// CORR-A H2: estas pruebas describen la build de PRODUCCIÓN (sin `PAGOS_DE_PRUEBA`): la
+// cuenta la verifica AportaYa y no hay validación simulada. La build de TEST, con la
+// validación simulada, se prueba en `mi_cuenta_de_cobro_test.dart`.
 Future<void> _montar(
   WidgetTester tester,
   PuertoDelCobro puerto, {
   Size tamano = const Size(390, 1600),
+  bool pagosDePrueba = false,
 }) async {
   tester.view.physicalSize = tamano;
   tester.view.devicePixelRatio = 1;
@@ -31,6 +35,7 @@ Future<void> _montar(
         nombre: 'Pasanaku del barrio',
       ),
       dio: dio,
+      pagosDePrueba: pagosDePrueba,
       extra: [
         puertoDelCobroProvider.overrideWithValue(puerto),
         relojDeSesionProvider.overrideWithValue(() => _ahora),
@@ -61,6 +66,23 @@ void main() {
       expect(find.text('Autorizada'), findsWidgets);
       expect(find.text('Programada para el 5 dic 2026'), findsOneWidget);
     });
+
+    // CORR-A H2.S2.M4: con la cuenta ya registrada (la del perfil), el cobro la muestra
+    // enmascarada y NO vuelve a pedirla.
+    testWidgets(
+      'con cuenta registrada no vuelve a pedirla: solo la enmascarada',
+      (tester) async {
+        await _montar(
+          tester,
+          CobroSimulado(EscenarioDelCobro.correcto, ahora: _ahora),
+          pagosDePrueba: true,
+        );
+        expect(find.text('Guardar cuenta'), findsNothing);
+        expect(find.text('Número de cuenta'), findsNothing);
+        expect(find.textContaining('•••• '), findsOneWidget);
+        expect(find.text('Cambiar de cuenta'), findsNothing);
+      },
+    );
   });
 
   group('límite', () {
