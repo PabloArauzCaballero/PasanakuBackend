@@ -1,0 +1,63 @@
+# H2.S1.M2 — referencias por ruta: salida literal (2026-12-03, EJEC-E1)
+# Base: HEAD = origin/dev = f9d5a5977. Solo lectura. Lista por archivo: H2.S1.M2-lista.txt
+
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S1.M2-referencias.py
+## planes/  regex=(^|[^/[:alnum:]_.-])planes/
+   lineas=840 archivos=373 | CI=1 Gradle=3 codigo=110 config-agentes=34 doc-historico=394 doc-vivo=237 script=29 trabajo-activo=32
+   fuera de comentario (no .md, no docs): codigo=4 script=24
+## entregables/  regex=(^|[^/[:alnum:]_.-])entregables/
+   lineas=90 archivos=43 | CI=3 codigo=22 doc-historico=30 doc-vivo=33 script=1 trabajo-activo=1
+   fuera de comentario (no .md, no docs): CI=1 codigo=2
+## evidencia/ (amplio)  regex=(^|[^/[:alnum:]_.-])evidencia/
+   lineas=3661 archivos=528 | CI=2 codigo=97 compose-coolify-docker=8 config-agentes=19 config-repo=2 doc-historico=3080 doc-vivo=226 script=2 trabajo-activo=225
+   fuera de comentario (no .md, no docs): CI=1 codigo=53 compose-coolify-docker=3 script=1
+## evidencia/ (raíz, por nombre)  regex=(^|[^/[:alnum:]_.-])evidencia/(H-build-completo-exit0\.txt|H-e2e-completo-19-pass\.txt|...
+   lineas=61 archivos=16 | compose-coolify-docker=4 doc-historico=11 doc-vivo=32 script=1 trabajo-activo=13
+   fuera de comentario (no .md, no docs): compose-coolify-docker=3 script=1
+## PROGRESO.md  regex=PROGRESO\.md
+   lineas=16 archivos=9 | doc-historico=9 doc-vivo=6 trabajo-activo=1
+   fuera de comentario (no .md, no docs): 0
+## PENDIENTES.md  regex=PENDIENTES\.md
+   lineas=14 archivos=12 | doc-historico=13 trabajo-activo=1
+   fuera de comentario (no .md, no docs): 0
+## despliegue/  regex=(^|[^/[:alnum:]_.-])despliegue/
+   lineas=1320 archivos=413 | CI=3 Gradle=1 codigo=24 compose-coolify-docker=95 config-agentes=6 config-repo=3 doc-historico=914 doc-vivo=147 script=29 trabajo-activo=98
+   fuera de comentario (no .md, no docs): CI=2 Gradle=1 codigo=6 compose-coolify-docker=33 config-repo=3 script=25
+## bd/  regex=(^|[^/[:alnum:]_.-])bd/
+   lineas=16 archivos=14 | Gradle=1 doc-historico=6 doc-vivo=8 trabajo-activo=1
+   fuera de comentario (no .md, no docs): 0
+## bd (proyecto Gradle :bd / bd:tarea)  regex=(:bd([^[:alnum:]_-]|$)|(^|[^[:alnum:]_/.:-])bd:[[:alpha:]])
+   lineas=139 archivos=52 | Gradle=4 compose-coolify-docker=1 config-agentes=4 doc-historico=89 doc-vivo=32 script=7 trabajo-activo=2
+   fuera de comentario (no .md, no docs): Gradle=1 script=7
+## sql/  regex=(^|[^/[:alnum:]_.-])sql/
+   lineas=8164 archivos=871 | CI=20 Gradle=29 codigo=87 compose-coolify-docker=26 config-agentes=84 doc-historico=7039 doc-vivo=772 script=52 trabajo-activo=55
+   fuera de comentario (no .md, no docs): CI=20 Gradle=8 codigo=35 compose-coolify-docker=9 script=45
+## seeders/  regex=(^|[^/[:alnum:]_.-])seeders/
+   lineas=463 archivos=247 | CI=1 Gradle=2 codigo=29 compose-coolify-docker=16 config-agentes=34 doc-historico=158 doc-vivo=192 script=16 trabajo-activo=15
+   fuera de comentario (no .md, no docs): CI=1 Gradle=2 codigo=10 script=12
+## carga/  regex=(^|[^/[:alnum:]_.-])carga/
+   lineas=67 archivos=44 | codigo=1 config-agentes=24 doc-historico=20 doc-vivo=21 trabajo-activo=1
+   fuera de comentario (no .md, no docs): 0
+## tools/  regex=(^|[^/[:alnum:]_.-])tools/
+   lineas=30 archivos=6 | config-agentes=4 doc-historico=24 trabajo-activo=2
+   fuera de comentario (no .md, no docs): 0
+## nombre suelto en construccion de ruta  regex=(resolve\(|Path\(|/ *)["'](planes|entregables|evidencia|despliegue|bd|sql|seeders|carga...
+   lineas=27 archivos=18 | codigo=6 compose-coolify-docker=1 doc-historico=1 doc-vivo=1 script=18
+   fuera de comentario (no .md, no docs): codigo=6 compose-coolify-docker=1 script=18
+## ruta desde variable de raiz  regex=(\$[{]?[[:alnum:]_]+[}]?|[{][[:alnum:]_]+[}]|\))/(planes|entregables|evidencia|desplieg...
+   lineas=35 archivos=18 | compose-coolify-docker=16 config-agentes=2 doc-historico=10 doc-vivo=3 script=3 trabajo-activo=1
+   fuera de comentario (no .md, no docs): compose-coolify-docker=16 script=3
+## ruta relativa ../  regex=\.\./(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)([^[:alnum:]_-...
+   lineas=76 archivos=27 | codigo=7 doc-historico=17 doc-vivo=42 trabajo-activo=10
+   fuera de comentario (no .md, no docs): codigo=7
+## ruta anclada /x/  regex=(^|[[:space:]\"'`(])/(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tool...
+   lineas=38 archivos=17 | CI=2 codigo=3 compose-coolify-docker=4 config-agentes=6 doc-historico=20 doc-vivo=2 script=1
+   fuera de comentario (no .md, no docs): CI=2 codigo=3 compose-coolify-docker=4 script=1
+## COPY/ADD de Dockerfile con nombre suelto  regex=(COPY|ADD)[[:space:]](.*[[:space:]])?(planes|entregables|evidencia|despliegue|bd|sql|se...
+   lineas=15 archivos=14 | compose-coolify-docker=2 doc-historico=13
+   fuera de comentario (no .md, no docs): compose-coolify-docker=2
+## nombre suelto en linea propia  regex=^!?/?(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)/?$
+   lineas=6 archivos=5 | compose-coolify-docker=2 config-agentes=2 doc-vivo=2
+   fuera de comentario (no .md, no docs): compose-coolify-docker=2
+TOTAL lineas (sin 'evidencia/ amplio'): 11417
+exit=0

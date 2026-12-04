@@ -1,0 +1,1281 @@
+## planes/  regex=(^|[^/[:alnum:]_.-])planes/
+   lineas=840 archivos=373 | CI=1 Gradle=3 codigo=110 config-agentes=34 doc-historico=394 doc-vivo=237 script=29 trabajo-activo=32
+   fuera de comentario (no .md, no docs): codigo=4 script=24
+   [CI]    1 .github/workflows/ci.yml
+   [Gradle]    1 build.gradle.kts
+   [Gradle]    1 buildSrc/src/main/kotlin/aportaya.base.gradle.kts
+   [Gradle]    1 gradle/libs.versions.toml
+   [codigo]    1 apps/backoffice/playwright.config.ts
+   [codigo]    1 apps/backoffice/src/app/nucleo/secciones.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/contabilidad/periodo/pantalla-de-periodo.spec.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/cumplimiento/dominio/cu97-alertas.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/publicidad/dominio/cu113-cu114-consumo.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+   [codigo]    1 apps/backoffice/src/app/rutas/sistemas/sistemas.routes.ts
+   [codigo]    1 apps/movil/analysis_options.yaml
+   [codigo]    1 apps/movil/integration_test/doble_envio_test.dart
+   [codigo]    1 apps/movil/integration_test/sin_conexion_test.dart
+   [codigo]    1 apps/movil/lib/dominio/puertos/biometria.dart
+   [codigo]    1 apps/movil/lib/dominio/verificacion_contrato.dart
+   [codigo]    1 apps/movil/lib/main.dart
+   [codigo]    1 apps/movil/lib/pantallas/billetera/textos.dart
+   [codigo]    1 apps/movil/lib/pantallas/identidad/pantalla_verificacion_profunda.dart
+   [codigo]    1 apps/movil/lib/pantallas/pasanaku/dominio/cu20_crear_grupo.dart
+   [codigo]    1 apps/movil/lib/pantallas/pasanaku/pantalla_mi_estado.dart
+   [codigo]    1 apps/movil/lib/pantallas/pasanaku/pantalla_reclamo_pendiente.dart
+   [codigo]    1 apps/movil/lib/pantallas/pasanaku/rutas.dart
+   [codigo]    2 apps/movil/pubspec.yaml
+   [codigo]    1 apps/movil/test/widget/deep_link_test.dart
+   [codigo]    1 apps/web/lighthouserc.cjs
+   [codigo]    2 apps/web/pruebas/e2e/web-verificacion.e2e.ts
+   [codigo]    2 apps/web/src/app/app.routes.server.ts
+   [codigo]    1 apps/web/src/app/app.routes.ts
+   [codigo]    1 apps/web/src/app/paginas/contrato-de-adhesion/contrato-de-adhesion.ts
+   [codigo]    3 apps/web/src/app/paginas/tarifas/tarifas.ts
+   [codigo]    1 apps/web/src/app/paginas/verificar/verificar.ts
+   [codigo]    1 apps/web/src/app/rutas-de-servidor.spec.ts
+   [codigo]    1 apps/web/src/app/seo/json-ld.ts
+   [codigo]    1 apps/web/src/app/seo/servicio-meta.ts
+   [codigo]    1 apps/web/src/app/verificadores/verificador-de-sorteo.ts
+   [codigo]    1 packages/diseno_flutter/analysis_options.yaml
+   [codigo]    1 packages/dominio-cliente/package.json
+   [codigo]    1 packages/dominio-cliente/src/cadena.ts
+   [codigo]    1 packages/simulado/src/muestra.ts
+   [codigo]    1 packages/tokens/dinero/formatear.ts
+   [codigo]    1 packages/ui/src/public-api.ts
+   [codigo]    1 plataforma/comun-mensajeria/src/test/java/bo/aportaya/plataforma/mensajeria/BarridoTest.java
+   [codigo]    1 plataforma/comun-web/src/main/java/bo/aportaya/plataforma/web/seguridad/SesionDeLaPeticion.java
+   [codigo]    1 plataforma/comun-web/src/test/java/bo/aportaya/plataforma/web/BarridoTest.java
+   [codigo]    1 servicios/aportes/src/main/java/bo/aportaya/aportes/Aplicacion.java
+   [codigo]    1 servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU99EnrutarProveedor.java
+   [codigo]    1 servicios/aportes/src/main/java/bo/aportaya/aportes/dominio/MotivoDeReembolso.java
+   [codigo]    3 servicios/aportes/src/main/resources/openapi/aportes.yaml
+   [codigo]    1 servicios/aportes/src/test/java/bo/aportaya/aportes/BarridoTest.java
+   [codigo]    1 servicios/auditoria/src/main/java/bo/aportaya/auditoria/Aplicacion.java
+   [codigo]    1 servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+   [codigo]    1 servicios/auditoria/src/test/java/bo/aportaya/auditoria/BarridoTest.java
+   [codigo]    1 servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/Aplicacion.java
+   [codigo]    1 servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml
+   [codigo]    1 servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/BarridoTest.java
+   [codigo]    1 servicios/entregas/src/main/java/bo/aportaya/entregas/Aplicacion.java
+   [codigo]    1 servicios/entregas/src/test/java/bo/aportaya/entregas/BarridoTest.java
+   [codigo]    1 servicios/erp/src/main/java/bo/aportaya/erp/Aplicacion.java
+   [codigo]    1 servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU100AbrirCerrarPeriodo.java
+   [codigo]    1 servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU103FacturaDeProveedor.java
+   [codigo]    1 servicios/erp/src/main/resources/openapi/erp.yaml
+   [codigo]    1 servicios/erp/src/test/java/bo/aportaya/erp/BarridoTest.java
+   [codigo]    1 servicios/garantia/src/main/java/bo/aportaya/garantia/Aplicacion.java
+   [codigo]    1 servicios/garantia/src/test/java/bo/aportaya/garantia/BarridoTest.java
+   [codigo]    1 servicios/garantia/src/test/java/bo/aportaya/garantia/CU25Test.java
+   [codigo]    1 servicios/grupos/src/main/java/bo/aportaya/grupos/Aplicacion.java
+   [codigo]    1 servicios/grupos/src/test/java/bo/aportaya/grupos/ArranqueTest.java
+   [codigo]    1 servicios/grupos/src/test/java/bo/aportaya/grupos/BarridoTest.java
+   [codigo]    1 servicios/identidad/src/main/java/bo/aportaya/identidad/Aplicacion.java
+   [codigo]    1 servicios/identidad/src/main/resources/openapi/identidad.yaml
+   [codigo]    1 servicios/identidad/src/test/java/bo/aportaya/identidad/BarridoTest.java
+   [codigo]    1 servicios/inversiones/src/main/java/bo/aportaya/inversiones/Aplicacion.java
+   [codigo]    1 servicios/inversiones/src/test/java/bo/aportaya/inversiones/BarridoTest.java
+   [codigo]    1 servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/Aplicacion.java
+   [codigo]    1 servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml
+   [codigo]    1 servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/BarridoTest.java
+   [codigo]    1 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/Aplicacion.java
+   [codigo]    1 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU40EvaluarLimites.java
+   [codigo]    1 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU51EjecutarCierreDiario.java
+   [codigo]    2 servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/BarridoTest.java
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU51Test.java
+   [codigo]    1 servicios/organizador/src/main/java/bo/aportaya/organizador/Aplicacion.java
+   [codigo]    1 servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU93SancionarOrganizador.java
+   [codigo]    1 servicios/organizador/src/test/java/bo/aportaya/organizador/BarridoTest.java
+   [codigo]    1 servicios/organizador/src/test/java/bo/aportaya/organizador/CU90Test.java
+   [codigo]    1 servicios/organizador/src/test/java/bo/aportaya/organizador/CU92Test.java
+   [codigo]    1 servicios/organizador/src/test/java/bo/aportaya/organizador/CU93Test.java
+   [codigo]    2 servicios/organizador/src/test/java/bo/aportaya/organizador/CU95Test.java
+   [codigo]    1 servicios/organizador/src/test/java/bo/aportaya/organizador/CU96Test.java
+   [codigo]    1 servicios/publicidad/src/main/java/bo/aportaya/publicidad/Aplicacion.java
+   [codigo]    1 servicios/publicidad/src/main/resources/openapi/publicidad.yaml
+   [codigo]    1 servicios/publicidad/src/test/java/bo/aportaya/publicidad/BarridoTest.java
+   [codigo]    1 servicios/tarifas/src/main/java/bo/aportaya/tarifas/Aplicacion.java
+   [codigo]    1 servicios/tarifas/src/main/java/bo/aportaya/tarifas/aplicacion/CU30CotizarComision.java
+   [codigo]    1 servicios/tarifas/src/main/java/bo/aportaya/tarifas/dominio/EstadoDelDevengo.java
+   [codigo]    1 servicios/tarifas/src/main/resources/openapi/tarifas.yaml
+   [codigo]    1 servicios/tarifas/src/test/java/bo/aportaya/tarifas/BarridoTest.java
+   [codigo]    1 servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU32RechazosTest.java
+   [codigo]    1 servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU34RechazosTest.java
+   [codigo]    1 servicios/transparencia/src/main/java/bo/aportaya/transparencia/Aplicacion.java
+   [codigo]    1 servicios/transparencia/src/main/java/bo/aportaya/transparencia/dominio/CadenaDeBloques.java
+   [codigo]    1 servicios/transparencia/src/main/resources/openapi/transparencia.yaml
+   [codigo]    1 servicios/transparencia/src/test/java/bo/aportaya/transparencia/BarridoTest.java
+   [config-agentes]   13 .agents/skills/arrancar-carril/SKILL.md
+   [config-agentes]    4 .agents/skills/disenar-frontend/SKILL.md
+   [config-agentes]   13 .claude/skills/arrancar-carril/SKILL.md
+   [config-agentes]    4 .claude/skills/disenar-frontend/SKILL.md
+   [doc-historico] 172 archivos (no se listan)
+   [doc-vivo]    2 "docs/Arquitectura/ADR-027 Infraestructura de mensajer\303\255a en el modelo.md"
+   [doc-vivo]    4 "docs/Arquitectura/ADR-028 Mec\303\241nica de saga.md"
+   [doc-vivo]    2 "docs/Arquitectura/ADR-029 Cat\303\241logo legible por todos los servicios.md"
+   [doc-vivo]    2 "docs/Arquitectura/ADR-030 Revocaci\303\263n de sesi\303\263n y validaci\303\263n de respaldo.md"
+   [doc-vivo]    2 "docs/Arquitectura/ADR-031 Lecturas, r\303\251plica y rol auditor.md"
+   [doc-vivo]    2 "docs/Arquitectura/ADR-032 Aplicaci\303\263n del esquema.md"
+   [doc-vivo]    2 "docs/Arquitectura/ADR-041 Sitio p\303\272blico \302\267 el tercer producto.md"
+   [doc-vivo]    1 "docs/Arquitectura/ADR-042 Pol\303\255tica de rastreadores de IA.md"
+   [doc-vivo]    2 "docs/Contrato de implementaci\303\263n para IA.md"
+   [doc-vivo]    7 "docs/Flujo de pantallas \302\267 app del participante.md"
+   [doc-vivo]    6 "docs/Flujo de pantallas \302\267 backoffice administrador.md"
+   [doc-vivo]    1 "planes/00b Est\303\241ndar de ejecuci\303\263n \302\267 c\303\263digo limpio, pruebas y calidad.md"
+   [doc-vivo]    1 "planes/00c Recetario \302\267 implementar un caso de uso.md"
+   [doc-vivo]    2 "planes/01 Fase 0 \302\267 Cimientos del repositorio.md"
+   [doc-vivo]    2 "planes/03 Fases 3 a 7 \302\267 Identidad, habilitaci\303\263n y n\303\272cleo de dinero.md"
+   [doc-vivo]    2 "planes/06 Fase 17 \302\267 Endurecimiento, E2E y despliegue.md"
+   [doc-vivo]    1 "planes/11 Fases F0 y F1 \302\267 Cimientos y sistema de dise\303\261o.md"
+   [doc-vivo]    1 "planes/14 Fases F9 a F11 \302\267 Sitio p\303\272blico, SEO y GEO.md"
+   [doc-vivo]    6 "planes/17 Plan de acci\303\263n secuencial \302\267 coordinaci\303\263n de cinco m\303\241quinas.md"
+   [doc-vivo]    2 "planes/18 Fichas de carril \302\267 las 38 unidades de trabajo.md"
+   [doc-vivo]    4 "planes/19 Contrato de carril \302\267 conflicto cero, skills y calidad verificada.md"
+   [doc-vivo]    3 "planes/20 Saneamiento del plan \302\267 huecos de la migraci\303\263n a microservicios.md"
+   [doc-vivo]    3 "planes/21 Crecimiento Financiero y Alianzas \342\200\224 deltas de backend, frontend y carriles.md"
+   [doc-vivo]    1 PROGRESO.md
+   [doc-vivo]    1 README.md
+   [doc-vivo]    1 apps/web/contenido/legal/contrato-de-adhesion.md
+   [doc-vivo]    1 apps/web/contenido/legal/estado-regulatorio.md
+   [doc-vivo]    1 apps/web/public/legal/estado-regulatorio.md
+   [doc-vivo]    2 apps/web/src/app/geo/guia-de-redaccion.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-014 Arquitectura de servicios.md
+   [doc-vivo]    6 docs/Arquitectura/ADR-044 Frontend en Angular y Flutter.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md
+   [doc-vivo]    1 docs/Arquitectura/dependency-impact.yaml
+   [doc-vivo]    1 docs/Auditoria-Robustez.md
+   [doc-vivo]    5 docs/Procedimiento de desarrollo.md
+   [doc-vivo]    1 docs/Stack.md
+   [doc-vivo]    4 docs/Views/AportaYa-Maqueta.md
+   [doc-vivo]    2 docs/Views/Maqueta-Crecimiento/README.md
+   [doc-vivo]    1 docs/auditoria-produccion/PLAN.md
+   [doc-vivo]    1 docs/auditoria-produccion/carriles/PR3-plataforma.md
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H2-S6-M4-grep-trampas.txt
+   [doc-vivo]    4 docs/auditoria-produccion/evidencia/H2-verificar-carriles.txt
+   [doc-vivo]   61 docs/auditoria-recursos/01-comparacion-archivos.md
+   [doc-vivo]    1 docs/auditoria-recursos/02-candidatos-remocion-frontend.md
+   [doc-vivo]    2 docs/implementation/plan-de-implementacion.md
+   [doc-vivo]    1 packages/dominio-cliente/vectores/README.md
+   [doc-vivo]    3 planes/07 Carriles de trabajo concurrente.md
+   [doc-vivo]   14 planes/16 Carriles de frontend.md
+   [doc-vivo]    1 planes/informe.md
+   [doc-vivo]    3 planes/informes/_plantilla-frontend.md
+   [doc-vivo]    2 planes/informes/carril-0T.md
+   [doc-vivo]    1 planes/informes/carril-1B.md
+   [doc-vivo]    1 planes/informes/carril-3A.md
+   [doc-vivo]    3 planes/informes/carril-B1.md
+   [doc-vivo]    2 planes/informes/carril-B4.md
+   [doc-vivo]    3 planes/informes/carril-B5.md
+   [doc-vivo]    2 planes/informes/carril-F0-M.md
+   [doc-vivo]    8 planes/informes/carril-F12.md
+   [doc-vivo]    6 planes/informes/carril-M.md
+   [doc-vivo]    2 planes/informes/carril-M1.md
+   [doc-vivo]    5 planes/informes/carril-M2.md
+   [doc-vivo]    2 planes/informes/carril-P3.md
+   [doc-vivo]    1 planes/informes/carril-T.md
+   [doc-vivo]    4 planes/informes/carril-W.md
+   [doc-vivo]    3 planes/informes/carril-W1.md
+   [doc-vivo]    5 planes/informes/carril-W2.md
+   [doc-vivo]    1 servicios/aportes/README.md
+   [doc-vivo]    1 servicios/erp/README.md
+   [doc-vivo]    1 servicios/nucleo-financiero/README.md
+   [doc-vivo]    1 servicios/publicidad/README.md
+   [doc-vivo]    1 servicios/transparencia/README.md
+   [script]    1 packages/simulado/scripts/inyectar-ejemplos.mjs
+   [script]    1 scripts/auditar_backend.py
+   [script]    2 scripts/nuevo_servicio.py
+   [script]   10 scripts/verificar_carriles.py
+   [script]    1 scripts/verificar_frontend.py
+   [script]   14 scripts/verificar_maqueta.py
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/REPORTE.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.auditoria.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.deriva.txt
+   [trabajo-activo]    5 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.ADR-contador.txt
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REVISOR-D.txt
+   [trabajo-activo]    4 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REVISOR-D2.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/D.md
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/G.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-D.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-I.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/D.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/D.md
+   [trabajo-activo]    5 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/G.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/I6.md
+## entregables/  regex=(^|[^/[:alnum:]_.-])entregables/
+   lineas=90 archivos=43 | CI=3 codigo=22 doc-historico=30 doc-vivo=33 script=1 trabajo-activo=1
+   fuera de comentario (no .md, no docs): CI=1 codigo=2
+   [CI]    3 .github/workflows/ci.yml
+   [codigo]    2 apps/backoffice/e2e/config-invalida.e2e.ts
+   [codigo]    2 apps/backoffice/src/app/nucleo/gateway.ts
+   [codigo]    1 apps/backoffice/src/app/nucleo/refresco-de-sesion.ts
+   [codigo]    1 apps/backoffice/src/app/nucleo/registro-de-acceso.interceptor.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/contabilidad/cobros/ficha-de-cobro.spec.ts
+   [codigo]    2 apps/backoffice/src/app/rutas/sistemas/dominio/puertos.ts
+   [codigo]    1 apps/backoffice/src/tipos/clientes-angular.doble.d.ts
+   [codigo]    1 apps/movil/ios/ExportOptions.plist
+   [codigo]    1 apps/movil/lib/dominio/cliente.dart
+   [codigo]    1 apps/movil/lib/dominio/configuracion.dart
+   [codigo]    1 apps/movil/lib/infraestructura/capacidades.dart
+   [codigo]    1 apps/movil/lib/infraestructura/ios/biometria_ios.dart
+   [codigo]    1 apps/movil/lib/infraestructura/plataforma.dart
+   [codigo]    1 apps/web/src/app/nucleo/gateway.ts
+   [codigo]    1 packages/simulado/src/backoffice-sistemas/tipos.ts
+   [codigo]    1 packages/ui/src/dialogo/dialogo.spec.ts
+   [codigo]    1 packages/ui/src/dialogo/politica-de-descarte.ts
+   [codigo]    2 packages/ui/src/estado-de-pantalla/estado-de-pantalla.exhaustividad.spec.ts
+   [doc-historico] 13 archivos (no se listan)
+   [doc-vivo]    1 docs/Arquitectura/dependency-impact.yaml
+   [doc-vivo]    2 docs/auditoria-produccion/FINAL_REPORT.md
+   [doc-vivo]    1 docs/auditoria-produccion/carriles/PR5-ci-operacion.md
+   [doc-vivo]   18 docs/auditoria-recursos/01-comparacion-archivos.md
+   [doc-vivo]    1 entregables/PR13-carril.md
+   [doc-vivo]    5 entregables/PR8-carril.md
+   [doc-vivo]    2 entregables/contrato-formulario.md
+   [doc-vivo]    1 entregables/estado-pantalla-piloto.md
+   [doc-vivo]    2 entregables/hallazgos-sesion.md
+   [script]    1 scripts/humo.mjs
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+## evidencia/ (amplio)  regex=(^|[^/[:alnum:]_.-])evidencia/
+   lineas=3661 archivos=528 | CI=2 codigo=97 compose-coolify-docker=8 config-agentes=19 config-repo=2 doc-historico=3080 doc-vivo=226 script=2 trabajo-activo=225
+   fuera de comentario (no .md, no docs): CI=1 codigo=53 compose-coolify-docker=3 script=1
+   [CI]    2 .github/workflows/ci.yml
+   [codigo]    1 apps/backoffice/e2e/h17-pago-a-proveedor.e2e.ts
+   [codigo]    1 apps/backoffice/src/app/nucleo/entrada-estricta.spec.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/operacion/dominio/cu13-consultar-saldo.ts
+   [codigo]    1 apps/movil/integration_test/h5_s4_m3_camara_test.dart
+   [codigo]    1 apps/movil/test/capturas/alta_retomar_capturas_test.dart
+   [codigo]    1 apps/movil/test/capturas/desbordes_200_test.dart
+   [codigo]    1 apps/movil/test/capturas/h17_capturas_test.dart
+   [codigo]    1 apps/movil/test/capturas/movimiento/barra_de_pestanas_test.dart
+   [codigo]    1 apps/movil/test/capturas/movimiento/cabecera_que_se_compacta_test.dart
+   [codigo]    1 apps/movil/test/capturas/movimiento/saldo_oculto_test.dart
+   [codigo]    1 apps/movil/test/capturas/rediseno/capturas_test.dart
+   [codigo]    2 apps/movil/test/goldens/h10_alta_actividad_visual_test.dart
+   [codigo]    2 apps/movil/test/goldens/h10_alta_contrato_visual_test.dart
+   [codigo]    2 apps/movil/test/goldens/h10_alta_correo_visual_test.dart
+   [codigo]    2 apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart
+   [codigo]    2 apps/movil/test/goldens/h10_alta_datos_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h10_alta_documento_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h10_ayuda_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h10_bienvenida_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h10_billetera_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h10_camara_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h10_candado_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart
+   [codigo]    3 apps/movil/test/goldens/h10_ingreso_visual_test.dart
+   [codigo]    3 apps/movil/test/goldens/h10_mfa_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h10_perfil_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h10_portada_visual_test.dart
+   [codigo]    2 apps/movil/test/goldens/h10_prueba_vida_visual_test.dart
+   [codigo]    2 apps/movil/test/goldens/h10_subida_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h10_texto_200_test.dart
+   [codigo]    2 apps/movil/test/goldens/h10_tour_visual_test.dart
+   [codigo]    2 apps/movil/test/goldens/h10_verificacion_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h1_candado_visual_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_alta_oscura_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_break_ui_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_camara_identidad_permiso_oscuro_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart
+   [codigo]    2 apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart
+   [codigo]    2 apps/movil/test/goldens/h8_ingreso_oscuro_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_perfil_oscuro_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_subida_oscura_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_tour_oscuro_test.dart
+   [codigo]    1 apps/movil/test/goldens/h8_verificacion_oscura_test.dart
+   [codigo]    2 apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart
+   [codigo]    1 contratos/pactos/aportes-nucleo-financiero.json
+   [codigo]    1 packages/dominio-cliente/src/posiciones.ts
+   [codigo]    1 plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/EfectoDeReclamosDeEnsayo.java
+   [codigo]    1 servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/ConfiguracionDeCircuito.java
+   [codigo]    1 servicios/aportes/src/main/resources/application.yml
+   [codigo]    1 servicios/aportes/src/test/java/bo/aportaya/aportes/CU14ReversaConReembolsoSolicitadoTest.java
+   [codigo]    1 servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/ConfiguracionDeCircuito.java
+   [codigo]    1 servicios/cumplimiento/src/main/resources/application.yml
+   [codigo]    1 servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/ConfiguracionDeCircuito.java
+   [codigo]    1 servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/RecaudoPorHttp.java
+   [codigo]    1 servicios/entregas/src/main/resources/application.yml
+   [codigo]    1 servicios/entregas/src/main/resources/openapi/entregas.yaml
+   [codigo]    1 servicios/entregas/src/test/java/bo/aportaya/entregas/MayorDeDoble.java
+   [codigo]    1 servicios/entregas/src/test/java/bo/aportaya/entregas/infraestructura/RecaudoCaidaTest.java
+   [codigo]    1 servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/ConfiguracionDeCircuito.java
+   [codigo]    1 servicios/erp/src/main/resources/application.yml
+   [codigo]    1 servicios/garantia/src/main/java/bo/aportaya/garantia/dominio/puertos/EfectoDeReclamos.java
+   [codigo]    1 servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/ConfiguracionDeCircuito.java
+   [codigo]    1 servicios/garantia/src/main/resources/application.yml
+   [codigo]    1 servicios/garantia/src/test/java/bo/aportaya/garantia/infraestructura/EfectoDeReclamosPorHttpTest.java
+   [codigo]    1 servicios/garantia/src/test/java/bo/aportaya/garantia/infraestructura/RecaudoCaidaTest.java
+   [codigo]    1 servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioDeAportesRepositorio.java
+   [codigo]    1 servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/clientes/ConfiguracionDeCircuito.java
+   [codigo]    1 servicios/grupos/src/main/resources/application.yml
+   [codigo]    1 servicios/inversiones/src/main/java/bo/aportaya/inversiones/dominio/puertos/LibroDelTitular.java
+   [codigo]    1 servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/clientes/LibroPorHttp.java
+   [codigo]    1 servicios/inversiones/src/test/java/bo/aportaya/inversiones/LibroPorHttpContratoTest.java
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/LibroBenchmarkTest.java
+   [codigo]    1 servicios/organizador/src/main/java/bo/aportaya/organizador/dominio/EfectoDeReclamos.java
+   [codigo]    1 servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/ConfiguracionDeCircuito.java
+   [codigo]    1 servicios/organizador/src/main/resources/application.yml
+   [codigo]    1 servicios/organizador/src/test/java/bo/aportaya/organizador/infraestructura/EfectoDeReclamosPorHttpTest.java
+   [codigo]    1 servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/ConfiguracionDeCircuito.java
+   [codigo]    1 servicios/publicidad/src/main/resources/application.yml
+   [compose-coolify-docker]    1 despliegue/aplicar-esquema.sh
+   [compose-coolify-docker]    3 despliegue/ensayos/arranque_completo.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/integracion/correr.sh
+   [compose-coolify-docker]    2 despliegue/ensayos/sembrar_test.sh
+   [compose-coolify-docker]    1 despliegue/observabilidad/compose.yml
+   [config-agentes]    5 .agents/skills/work-report-md/SKILL.md
+   [config-agentes]    3 .claude/rules/10-ciclo-de-trabajo.md
+   [config-agentes]    1 .claude/rules/20-plan-obligatorio.md
+   [config-agentes]    4 .claude/rules/40-reporte-obligatorio.md
+   [config-agentes]    1 .claude/skills/visual-proof/SKILL.md
+   [config-agentes]    5 .claude/skills/work-report-md/SKILL.md
+   [config-repo]    1 .gitignore
+   [config-repo]    1 .gitleaksignore
+   [doc-historico] 349 archivos (no se listan)
+   [doc-vivo]    8 "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md"
+   [doc-vivo]    2 "docs/Arquitectura/ADR-053 Redise\303\261o bancario de la app.md"
+   [doc-vivo]    1 "docs/CasosDeUso/CU-120 Consultar productos de inversi\303\263n y sus condiciones.md"
+   [doc-vivo]    1 "docs/CasosDeUso/CU-121 Aceptar las condiciones y ordenar una inversi\303\263n.md"
+   [doc-vivo]    1 "docs/CasosDeUso/CU-122 Confirmar la posici\303\263n sin duplicar el saldo.md"
+   [doc-vivo]    2 PENDIENTES.md
+   [doc-vivo]   24 PROGRESO.md
+   [doc-vivo]    5 despliegue/TEST.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-054 Grupos sin organizador humano.md
+   [doc-vivo]    2 docs/Arquitectura/ADR-064 Registro de esquemas de eventos.md
+   [doc-vivo]    1 docs/Arquitectura/dependency-impact.yaml
+   [doc-vivo]    1 docs/CasosDeUso/CU-125 Liquidar el rescate y acreditar al titular.md
+   [doc-vivo]    1 docs/CasosDeUso/CU-68 Postular a un grupo y ser emparejado.md
+   [doc-vivo]   10 docs/Restricciones.md
+   [doc-vivo]   15 docs/auditoria-produccion/FINAL_REPORT.md
+   [doc-vivo]   10 docs/auditoria-produccion/PLAN.md
+   [doc-vivo]    1 docs/auditoria-produccion/README.md
+   [doc-vivo]   17 docs/auditoria-produccion/baseline.md
+   [doc-vivo]    3 docs/auditoria-produccion/carriles/PR4-seguridad.md
+   [doc-vivo]   31 docs/auditoria-produccion/carriles/PR5-ci-operacion.md
+   [doc-vivo]    1 docs/auditoria-produccion/dependencias.md
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H2-S2-M3-osv-negativo.txt
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H5-S3-M1-revision-diff.md
+   [doc-vivo]    3 docs/auditoria-produccion/financial-invariants.md
+   [doc-vivo]   14 docs/auditoria-produccion/promotion-gate.md
+   [doc-vivo]   49 docs/auditoria-recursos/01-comparacion-archivos.md
+   [doc-vivo]    1 docs/entidades/15_inversiones.puml
+   [doc-vivo]    2 docs/operacion/backup-recovery.md
+   [doc-vivo]    1 docs/operacion/entrega-simulada.md
+   [doc-vivo]    1 docs/operacion/rotacion-de-secretos-ensayada.md
+   [doc-vivo]    1 docs/operacion/schema-changes.md
+   [doc-vivo]    2 entregables/PR13-carril.md
+   [doc-vivo]    1 entregables/contrato-view-state.md
+   [doc-vivo]    2 entregables/hallazgo-g100-sin-variante-oscura.md
+   [doc-vivo]    1 entregables/hallazgo-input-caso-router.md
+   [doc-vivo]    4 entregables/hallazgos-sesion.md
+   [doc-vivo]    1 seeders/dev/17-usuarios-e2e-sinteticos.json
+   [doc-vivo]    1 servicios/grupos/README.md
+   [doc-vivo]    1 sql/61_dev/17-usuarios-e2e-sinteticos.sql
+   [script]    1 scripts/entrega_simulada.sh
+   [script]    1 scripts/generar_compose.py
+   [trabajo-activo]    6 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+   [trabajo-activo]    6 docs/trabajo/2026-12-02-kong-capturas-microservicios/REPORTE.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H1.S1.M1.txt
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H1.S1.M3.txt
+   [trabajo-activo]    9 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H1.S1.M4.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H1.S1.M5.txt
+   [trabajo-activo]   17 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H1.S1.M6.txt
+   [trabajo-activo]    4 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H1.S2.M1.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H1.S2.M2.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.d-ventana.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-inventariar.py
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-ronda3-verificar.txt
+   [trabajo-activo]    7 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-ronda4-verificar.txt
+   [trabajo-activo]    4 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-ronda5-verificar.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-verificar.txt
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M2.txt
+   [trabajo-activo]    5 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REV-A2.txt
+   [trabajo-activo]    4 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REV-A3.txt
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REVISOR-D.txt
+   [trabajo-activo]   38 docs/trabajo/2026-12-02-kong-capturas-microservicios/inventario/binarios.tsv
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/inventario/kafka.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/EJECUTOR.md
+   [trabajo-activo]   12 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/A.md
+   [trabajo-activo]    8 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/D.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/G.md
+   [trabajo-activo]   15 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/I.md
+   [trabajo-activo]   17 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/I6.md
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-A.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-B.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-C.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-D.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-I.md
+   [trabajo-activo]    5 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/A.md
+   [trabajo-activo]    8 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/D.md
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/G.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/I.md
+   [trabajo-activo]    5 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/A.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/D.md
+   [trabajo-activo]   12 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/G.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/I.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/I6.md
+## evidencia/ (raíz, por nombre)  regex=(^|[^/[:alnum:]_.-])evidencia/(H-build-completo-exit0\.txt|H-e2e-completo-19-pass\.txt|...
+   lineas=61 archivos=16 | compose-coolify-docker=4 doc-historico=11 doc-vivo=32 script=1 trabajo-activo=13
+   fuera de comentario (no .md, no docs): compose-coolify-docker=3 script=1
+   [compose-coolify-docker]    1 despliegue/aplicar-esquema.sh
+   [compose-coolify-docker]    3 despliegue/ensayos/arranque_completo.sh
+   [doc-historico] 8 archivos (no se listan)
+   [doc-vivo]    2 despliegue/TEST.md
+   [doc-vivo]   25 docs/auditoria-recursos/01-comparacion-archivos.md
+   [doc-vivo]    1 entregables/PR13-carril.md
+   [doc-vivo]    4 entregables/hallazgos-sesion.md
+   [script]    1 scripts/generar_compose.py
+   [trabajo-activo]   13 docs/trabajo/2026-12-02-kong-capturas-microservicios/inventario/binarios.tsv
+## PROGRESO.md  regex=PROGRESO\.md
+   lineas=16 archivos=9 | doc-historico=9 doc-vivo=6 trabajo-activo=1
+   fuera de comentario (no .md, no docs): 0
+   [doc-historico] 6 archivos (no se listan)
+   [doc-vivo]    3 PENDIENTES.md
+   [doc-vivo]    3 PROGRESO.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+## PENDIENTES.md  regex=PENDIENTES\.md
+   lineas=14 archivos=12 | doc-historico=13 trabajo-activo=1
+   fuera de comentario (no .md, no docs): 0
+   [doc-historico] 11 archivos (no se listan)
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+## despliegue/  regex=(^|[^/[:alnum:]_.-])despliegue/
+   lineas=1320 archivos=413 | CI=3 Gradle=1 codigo=24 compose-coolify-docker=95 config-agentes=6 config-repo=3 doc-historico=914 doc-vivo=147 script=29 trabajo-activo=98
+   fuera de comentario (no .md, no docs): CI=2 Gradle=1 codigo=6 compose-coolify-docker=33 config-repo=3 script=25
+   [CI]    3 .github/workflows/ci.yml
+   [Gradle]    1 bd/build.gradle.kts
+   [codigo]    4 apps/backoffice/e2e/aceptacion/apoyo/siembra-real.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/sistemas/dominio/base-de-datos.ts
+   [codigo]    2 plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/VerificadorDeColasMuertas.java
+   [codigo]    3 plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/AlarmasContratoTest.java
+   [codigo]    1 plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/RotacionDeSecretosContratoTest.java
+   [codigo]    1 plataforma/gateway/src/main/resources/application-staging.yml
+   [codigo]    1 plataforma/gateway/src/main/resources/application.yml
+   [codigo]    1 plataforma/gateway/src/test/java/bo/aportaya/gateway/ArranqueRateLimitGatewayTest.java
+   [codigo]    1 servicios/entregas/src/test/java/bo/aportaya/entregas/infraestructura/TitularPorHttpTest.java
+   [codigo]    1 servicios/garantia/src/test/java/bo/aportaya/garantia/CU27ReclamoEnCursoTest.java
+   [codigo]    1 servicios/garantia/src/test/java/bo/aportaya/garantia/infraestructura/EfectoDeReclamosPorHttpTest.java
+   [codigo]    1 servicios/grupos/src/test/java/bo/aportaya/grupos/CUCesionDeDerechoTest.java
+   [codigo]    1 servicios/identidad/src/test/java/bo/aportaya/identidad/RotacionDeClavesDeFirmaTest.java
+   [codigo]    1 servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/web/AlarmasOperativasWebTest.java
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24EntregasEventosTest.java
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CUConsumoDeAportesTest.java
+   [codigo]    1 servicios/organizador/src/test/java/bo/aportaya/organizador/CU93ReclamoEnCursoTest.java
+   [codigo]    1 servicios/organizador/src/test/java/bo/aportaya/organizador/infraestructura/EfectoDeReclamosPorHttpTest.java
+   [compose-coolify-docker]    1 apps/backoffice/docker/Dockerfile.backoffice
+   [compose-coolify-docker]    1 apps/movil/docker/Dockerfile.movil-web
+   [compose-coolify-docker]    1 apps/web/docker/Dockerfile.web
+   [compose-coolify-docker]    2 despliegue/Dockerfile
+   [compose-coolify-docker]    2 despliegue/Dockerfile.esquema
+   [compose-coolify-docker]    3 despliegue/alertas/evaluar_alarmas.py
+   [compose-coolify-docker]    2 despliegue/alertas/reglas.yml
+   [compose-coolify-docker]    3 despliegue/compose/base.yml
+   [compose-coolify-docker]    1 despliegue/compose/init/00-arranque.sql
+   [compose-coolify-docker]    1 despliegue/diagnosticos/definer_estatico.py
+   [compose-coolify-docker]    1 despliegue/diagnosticos/diagnostico_definer.sh
+   [compose-coolify-docker]    2 despliegue/ensayos/alarmas/ensayo_alarmas.sh
+   [compose-coolify-docker]    3 despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh
+   [compose-coolify-docker]    3 despliegue/ensayos/arrancar_totp_test.sh
+   [compose-coolify-docker]    7 despliegue/ensayos/arranque/construir_imagenes.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/arranque/infra.yml
+   [compose-coolify-docker]    3 despliegue/ensayos/arranque/lib.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/arranque/sembrar_usuarios.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/arranque/servicios.override.yml
+   [compose-coolify-docker]    5 despliegue/ensayos/arranque_completo.sh
+   [compose-coolify-docker]    3 despliegue/ensayos/bajar_entorno.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/barrido_de_logs.py
+   [compose-coolify-docker]   11 despliegue/ensayos/ciclo_central_stack.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/integracion/carril_i.py
+   [compose-coolify-docker]    3 despliegue/ensayos/integracion/correr.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/integracion/h14.py
+   [compose-coolify-docker]    1 despliegue/ensayos/integracion/lib.py
+   [compose-coolify-docker]    2 despliegue/ensayos/integracion/recorridos.py
+   [compose-coolify-docker]    1 despliegue/ensayos/integracion/sembrar_aceptacion.py
+   [compose-coolify-docker]    2 despliegue/ensayos/politica_invitacion_test.sh
+   [compose-coolify-docker]    3 despliegue/ensayos/proveedor_qr_test.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/restauracion/ensayo_restauracion.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/rotacion/ensayo_rotacion.py
+   [compose-coolify-docker]    4 despliegue/ensayos/sandbox_licencia_test.sh
+   [compose-coolify-docker]    4 despliegue/ensayos/sembrar_test.sh
+   [compose-coolify-docker]    2 despliegue/host/crear-topicos.sh
+   [compose-coolify-docker]    7 despliegue/host/reconstruir-si-cambio.sh
+   [compose-coolify-docker]    1 despliegue/observabilidad/compose.yml
+   [compose-coolify-docker]    1 despliegue/observabilidad/otel-collector.yml
+   [compose-coolify-docker]    1 docker-compose.coolify.yml
+   [config-agentes]    2 .agents/skills/arrancar-carril/SKILL.md
+   [config-agentes]    1 .agents/skills/despliegue-contenedores/SKILL.md
+   [config-agentes]    2 .claude/skills/arrancar-carril/SKILL.md
+   [config-agentes]    1 .claude/skills/despliegue-contenedores/SKILL.md
+   [config-repo]    3 .gitignore
+   [doc-historico] 260 archivos (no se listan)
+   [doc-vivo]    1 "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md"
+   [doc-vivo]    1 "docs/Contrato de implementaci\303\263n para IA.md"
+   [doc-vivo]    2 "planes/01 Fase 0 \302\267 Cimientos del repositorio.md"
+   [doc-vivo]    3 "planes/18 Fichas de carril \302\267 las 38 unidades de trabajo.md"
+   [doc-vivo]    2 "planes/19 Contrato de carril \302\267 conflicto cero, skills y calidad verificada.md"
+   [doc-vivo]    2 "planes/20 Saneamiento del plan \302\267 huecos de la migraci\303\263n a microservicios.md"
+   [doc-vivo]    4 README.md
+   [doc-vivo]   22 despliegue/TEST.md
+   [doc-vivo]    2 despliegue/host/README.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-034 Almacenamiento de archivos.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-062 Vault descartado por ahora.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-063 mTLS y service mesh descartados por ahora.md
+   [doc-vivo]    3 docs/Arquitectura/ADR-064 Registro de esquemas de eventos.md
+   [doc-vivo]    2 docs/Arquitectura/Estructura del repositorio.md
+   [doc-vivo]    1 docs/Arquitectura/dependency-impact.yaml
+   [doc-vivo]    1 docs/CasosDeUso/CU-69 Invitar a un contacto y registrar sus referencias.md
+   [doc-vivo]    2 docs/auditoria-produccion/FINAL_REPORT.md
+   [doc-vivo]   10 docs/auditoria-produccion/PLAN.md
+   [doc-vivo]    4 docs/auditoria-produccion/baseline.md
+   [doc-vivo]    4 docs/auditoria-produccion/carriles/PR5-ci-operacion.md
+   [doc-vivo]    2 docs/auditoria-produccion/evidencia/H5-S3-M3-checkout-limpio.txt
+   [doc-vivo]    5 docs/auditoria-produccion/limites-de-recursos.md
+   [doc-vivo]    1 docs/auditoria-produccion/promotion-gate.md
+   [doc-vivo]    1 docs/auditoria-recursos/00-inventario.md
+   [doc-vivo]   13 docs/auditoria-recursos/01-comparacion-archivos.md
+   [doc-vivo]    1 docs/auditoria-recursos/02-candidatos-remocion-frontend.md
+   [doc-vivo]    1 docs/auditoria-recursos/03-presupuesto-runtime.md
+   [doc-vivo]    1 docs/auditoria-recursos/06-observabilidad-y-limites.md
+   [doc-vivo]    3 docs/operacion/alarmas/ALR-01-brecha-de-caja.md
+   [doc-vivo]    2 docs/operacion/alarmas/ALR-02-atraso-de-aportes.md
+   [doc-vivo]    2 docs/operacion/alarmas/ALR-03-cola-detenida.md
+   [doc-vivo]    2 docs/operacion/alarmas/ALR-04-conciliacion-vencida.md
+   [doc-vivo]    1 docs/operacion/backup-recovery.md
+   [doc-vivo]    2 docs/operacion/ensayo-restauracion-y-reanudacion.md
+   [doc-vivo]    1 docs/operacion/entrega-simulada.md
+   [doc-vivo]    4 docs/operacion/kafka-down.md
+   [doc-vivo]    1 docs/operacion/pasarela-real-como-enchufar.md
+   [doc-vivo]    2 docs/operacion/postgres-down.md
+   [doc-vivo]    2 docs/operacion/reproceso-cola-muerta.md
+   [doc-vivo]    3 docs/operacion/rotacion-de-secretos-ensayada.md
+   [doc-vivo]    1 docs/operacion/schema-changes.md
+   [doc-vivo]    1 docs/operacion/secret-rotation.md
+   [doc-vivo]    4 entregables/brecha-observabilidad.md
+   [doc-vivo]    1 planes/00 Plan maestro.md
+   [doc-vivo]    3 planes/07 Carriles de trabajo concurrente.md
+   [doc-vivo]    3 planes/informes/carril-0T.md
+   [doc-vivo]    5 planes/informes/carril-T.md
+   [doc-vivo]    5 seeders/README.md
+   [doc-vivo]    1 seeders/dev/17-usuarios-e2e-sinteticos.json
+   [doc-vivo]    1 seeders/dev/18-licencia-sandbox-test.json
+   [doc-vivo]    1 servicios/tarifas/README.md
+   [doc-vivo]    1 sql/00_base/02_esquemas.sql
+   [script]    1 scripts/auditar_backend.py
+   [script]    1 scripts/auditoria/detectar_cambios.py
+   [script]    3 scripts/auditoria/verificar_limites_compose.py
+   [script]    1 scripts/ciclo_central_recorrido.py
+   [script]    1 scripts/clave_dev.py
+   [script]    7 scripts/generar_compose.py
+   [script]    1 scripts/generar_ddl.py
+   [script]    3 scripts/generar_k8s.py
+   [script]    7 scripts/generar_semillas.py
+   [script]    3 scripts/listar_topicos.py
+   [script]    1 scripts/probar_humo.py
+   [trabajo-activo]    9 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H1.S1.M3.txt
+   [trabajo-activo]    4 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.compose-6h.txt
+   [trabajo-activo]    4 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1.txt
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M2.txt
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S2.M1.txt
+   [trabajo-activo]    6 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S2.M2.txt
+   [trabajo-activo]    5 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.ADR-contador.txt
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M2.txt
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M3.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/INTEG-K2-I.txt
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REVISOR-D.txt
+   [trabajo-activo]   13 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REVISOR-D2.txt
+   [trabajo-activo]    4 docs/trabajo/2026-12-02-kong-capturas-microservicios/inventario/kafka.md
+   [trabajo-activo]    6 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/D.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/G.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/I.md
+   [trabajo-activo]    5 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-B.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-D.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/D.md
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/G.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/I.md
+   [trabajo-activo]    7 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/D.md
+   [trabajo-activo]    8 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/G.md
+## bd/  regex=(^|[^/[:alnum:]_.-])bd/
+   lineas=16 archivos=14 | Gradle=1 doc-historico=6 doc-vivo=8 trabajo-activo=1
+   fuera de comentario (no .md, no docs): 0
+   [Gradle]    1 settings.gradle.kts
+   [doc-historico] 5 archivos (no se listan)
+   [doc-vivo]    1 docs/Arquitectura/dependency-impact.yaml
+   [doc-vivo]    1 docs/Arquitectura/repository-boundaries.md
+   [doc-vivo]    1 docs/auditoria-produccion/baseline.md
+   [doc-vivo]    1 docs/auditoria-produccion/carriles/PR5-ci-operacion.md
+   [doc-vivo]    1 docs/auditoria-recursos/01-comparacion-archivos.md
+   [doc-vivo]    1 docs/auditoria-recursos/02-candidatos-remocion-frontend.md
+   [doc-vivo]    2 planes/informes/carril-0T.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+## bd (proyecto Gradle :bd / bd:tarea)  regex=(:bd([^[:alnum:]_-]|$)|(^|[^[:alnum:]_/.:-])bd:[[:alpha:]])
+   lineas=139 archivos=52 | Gradle=4 compose-coolify-docker=1 config-agentes=4 doc-historico=89 doc-vivo=32 script=7 trabajo-activo=2
+   fuera de comentario (no .md, no docs): Gradle=1 script=7
+   [Gradle]    2 bd/build.gradle.kts
+   [Gradle]    2 settings.gradle.kts
+   [compose-coolify-docker]    1 despliegue/compose/base.yml
+   [config-agentes]    1 .agents/skills/arrancar-carril/SKILL.md
+   [config-agentes]    1 .agents/skills/datos-jooq/SKILL.md
+   [config-agentes]    1 .claude/skills/arrancar-carril/SKILL.md
+   [config-agentes]    1 .claude/skills/datos-jooq/SKILL.md
+   [doc-historico] 28 archivos (no se listan)
+   [doc-vivo]    8 "planes/01 Fase 0 \302\267 Cimientos del repositorio.md"
+   [doc-vivo]    2 "planes/02 Fases 1 y 2 \302\267 Capa de datos y n\303\272cleo transversal.md"
+   [doc-vivo]    3 README.md
+   [doc-vivo]    3 docs/auditoria-produccion/baseline.md
+   [doc-vivo]    4 docs/auditoria-produccion/carriles/PR5-ci-operacion.md
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H1-bd-aplicar.txt
+   [doc-vivo]    1 docs/operacion/postgres-down.md
+   [doc-vivo]    1 planes/07 Carriles de trabajo concurrente.md
+   [doc-vivo]    6 planes/informes/carril-0T.md
+   [doc-vivo]    1 servicios/transparencia/README.md
+   [doc-vivo]    1 sql/61_dev/sembrar_dev.sql
+   [doc-vivo]    1 sql/62_volumen/sembrar_volumen.sql
+   [script]    3 scripts/generar_semillas.py
+   [script]    2 scripts/idempotencia.py
+   [script]    2 scripts/probar_humo.py
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/INTEG-K2-I.txt
+## sql/  regex=(^|[^/[:alnum:]_.-])sql/
+   lineas=8164 archivos=871 | CI=20 Gradle=29 codigo=87 compose-coolify-docker=26 config-agentes=84 doc-historico=7039 doc-vivo=772 script=52 trabajo-activo=55
+   fuera de comentario (no .md, no docs): CI=20 Gradle=8 codigo=35 compose-coolify-docker=9 script=45
+   [CI]    9 .github/workflows/boveda-y-esquema.yml
+   [CI]   11 .github/workflows/ci.yml
+   [Gradle]    6 bd/build.gradle.kts
+   [Gradle]    1 build.gradle.kts
+   [Gradle]    2 buildSrc/src/main/kotlin/aportaya.base.gradle.kts
+   [Gradle]    1 buildSrc/src/main/kotlin/aportaya.servicio.gradle.kts
+   [Gradle]    4 plataforma/comun-web/build.gradle.kts
+   [Gradle]    1 servicios/aportes/build.gradle.kts
+   [Gradle]    1 servicios/auditoria/build.gradle.kts
+   [Gradle]    1 servicios/cumplimiento/build.gradle.kts
+   [Gradle]    1 servicios/entregas/build.gradle.kts
+   [Gradle]    1 servicios/erp/build.gradle.kts
+   [Gradle]    1 servicios/garantia/build.gradle.kts
+   [Gradle]    1 servicios/grupos/build.gradle.kts
+   [Gradle]    1 servicios/identidad/build.gradle.kts
+   [Gradle]    1 servicios/inversiones/build.gradle.kts
+   [Gradle]    1 servicios/notificaciones/build.gradle.kts
+   [Gradle]    1 servicios/nucleo-financiero/build.gradle.kts
+   [Gradle]    1 servicios/organizador/build.gradle.kts
+   [Gradle]    1 servicios/publicidad/build.gradle.kts
+   [Gradle]    1 servicios/tarifas/build.gradle.kts
+   [Gradle]    1 servicios/transparencia/build.gradle.kts
+   [codigo]    1 apps/backoffice/e2e/aceptacion/apoyo/doble-con-estado.ts
+   [codigo]    2 apps/backoffice/e2e/f2-posiciones-y-roles.e2e.ts
+   [codigo]    1 apps/backoffice/src/app/nucleo/catalogo-de-roles.pruebas.ts
+   [codigo]    1 apps/backoffice/src/app/nucleo/matriz-de-roles.spec.ts
+   [codigo]    1 apps/backoffice/src/app/nucleo/secciones.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/grupos/dominio/consulta-de-grupos.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/sistemas/dominio/base-de-datos.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/sistemas/guardia-rol-sistemas.ts
+   [codigo]    1 apps/movil/lib/pantallas/billetera/textos.dart
+   [codigo]    1 apps/movil/lib/pantallas/identidad/pasos_alta/catalogo_del_perfil.dart
+   [codigo]    1 apps/movil/lib/pantallas/pasanaku/textos_del_orden_de_cobro.dart
+   [codigo]    1 apps/movil/lib/pantallas/reputacion/textos_de_etapas.dart
+   [codigo]    2 apps/web/src/app/paginas/inicio/secciones/cierre.ts
+   [codigo]    1 plataforma/comun-mensajeria/src/main/java/bo/aportaya/plataforma/mensajeria/ConfiguracionMensajeria.java
+   [codigo]    3 plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/BaseDePrueba.java
+   [codigo]    2 plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/AlarmasContratoTest.java
+   [codigo]    1 plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/PoliticaDeAcceso.java
+   [codigo]    1 plataforma/comun-web/src/main/java/bo/aportaya/plataforma/web/CatalogoDeErrores.java
+   [codigo]    1 plataforma/comun-web/src/main/java/bo/aportaya/plataforma/web/errores/FallaDeLaBase.java
+   [codigo]    1 plataforma/comun-web/src/main/java/bo/aportaya/plataforma/web/errores/TraduccionDeRestricciones.java
+   [codigo]    1 plataforma/comun-web/src/test/java/bo/aportaya/plataforma/web/CatalogoDeErroresTest.java
+   [codigo]    1 plataforma/comun-web/src/testFixtures/java/bo/aportaya/plataforma/pruebas/web/ContextoWebDePrueba.java
+   [codigo]    1 servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/AuditoriaRepositorio.java
+   [codigo]    1 servicios/aportes/src/main/resources/application.yml
+   [codigo]    2 servicios/aportes/src/test/java/bo/aportaya/aportes/AislamientoEsquemaTest.java
+   [codigo]    1 servicios/aportes/src/test/java/bo/aportaya/aportes/BaseDeAportes.java
+   [codigo]    3 servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+   [codigo]    1 servicios/auditoria/src/main/resources/openapi/auditoria.yaml
+   [codigo]    3 servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU58SemillasTest.java
+   [codigo]    1 servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/FixturaDeCumplimiento.java
+   [codigo]    4 servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/FixturaDeUif.java
+   [codigo]    3 servicios/entregas/src/test/java/bo/aportaya/entregas/CU28CuentaHeredadaTest.java
+   [codigo]    2 servicios/entregas/src/test/java/bo/aportaya/entregas/CU28OrdenEnVueloTest.java
+   [codigo]    1 servicios/erp/src/main/java/bo/aportaya/erp/web/PermisosDeContabilidad.java
+   [codigo]    4 servicios/grupos/src/test/java/bo/aportaya/grupos/dominio/EstadosContraElModeloTest.java
+   [codigo]    1 servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/PuedeAutenticarse.java
+   [codigo]    1 servicios/identidad/src/test/java/bo/aportaya/identidad/EsquemaAlDiaRepositorioTest.java
+   [codigo]    1 servicios/inversiones/src/test/java/bo/aportaya/inversiones/BaseDeInversiones.java
+   [codigo]    2 servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/BaseDeAvisosDelCiclo.java
+   [codigo]    2 servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/BaseDeAvisosPorKafka.java
+   [codigo]    4 servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU80AvisoDeAccesoTest.java
+   [codigo]    1 servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU80AvisosDelCicloTest.java
+   [codigo]    1 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/dominio/EstadoDeRetiro.java
+   [codigo]    1 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/LibroDeBilletera.java
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/AppendOnlyTest.java
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/BaseDeBilletera.java
+   [codigo]    3 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24SemillasTest.java
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/FixturaDeNucleoFinanciero.java
+   [codigo]    2 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/LibroBenchmarkTest.java
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/LibroRollbackTest.java
+   [codigo]    1 servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU32RechazosTest.java
+   [codigo]    1 servicios/tarifas/src/test/java/bo/aportaya/tarifas/FixturaDeTarifas.java
+   [codigo]    1 servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/SnapshotRepositorio.java
+   [codigo]    1 servicios/transparencia/src/test/java/bo/aportaya/transparencia/CUTransparenciaRolRealTest.java
+   [codigo]    2 servicios/transparencia/src/test/java/bo/aportaya/transparencia/EtapaCatalogoRepositorioTest.java
+   [codigo]    1 servicios/transparencia/src/test/java/bo/aportaya/transparencia/EtapaRepositorioTest.java
+   [codigo]    3 servicios/transparencia/src/test/java/bo/aportaya/transparencia/FixturaDeTransparencia.java
+   [compose-coolify-docker]    1 .dockerignore
+   [compose-coolify-docker]    4 despliegue/Dockerfile
+   [compose-coolify-docker]    2 despliegue/Dockerfile.esquema
+   [compose-coolify-docker]    4 despliegue/aplicar-esquema.sh
+   [compose-coolify-docker]    2 despliegue/compose/init/00-arranque.sql
+   [compose-coolify-docker]    2 despliegue/diagnosticos/definer_estatico.py
+   [compose-coolify-docker]    1 despliegue/diagnosticos/diagnostico_definer.sh
+   [compose-coolify-docker]    1 despliegue/diagnosticos/security_definer.sql
+   [compose-coolify-docker]    1 despliegue/ensayos/alarmas/ensayo_alarmas.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/arranque/sembrar_usuarios.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/arranque_completo.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/ciclo_central_stack.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/integracion/mundo.py
+   [compose-coolify-docker]    4 despliegue/host/reconstruir-si-cambio.sh
+   [config-agentes]    3 .agents/skills/arrancar-carril/SKILL.md
+   [config-agentes]    2 .agents/skills/boveda-modelo/SKILL.md
+   [config-agentes]    3 .agents/skills/ci-calidad/SKILL.md
+   [config-agentes]    4 .agents/skills/datos-jooq/SKILL.md
+   [config-agentes]    1 .agents/skills/despliegue-contenedores/SKILL.md
+   [config-agentes]    4 .agents/skills/documentacion-entregables/SKILL.md
+   [config-agentes]    8 .agents/skills/entorno-monorepo/SKILL.md
+   [config-agentes]    4 .agents/skills/git-flujo/SKILL.md
+   [config-agentes]    1 .agents/skills/plan-por-fases/SKILL.md
+   [config-agentes]    3 .agents/skills/pruebas-cu/SKILL.md
+   [config-agentes]    3 .agents/skills/revision-codigo/SKILL.md
+   [config-agentes]    6 .agents/skills/semillas-catalogos/SKILL.md
+   [config-agentes]    3 .claude/skills/arrancar-carril/SKILL.md
+   [config-agentes]    2 .claude/skills/boveda-modelo/SKILL.md
+   [config-agentes]    3 .claude/skills/ci-calidad/SKILL.md
+   [config-agentes]    4 .claude/skills/datos-jooq/SKILL.md
+   [config-agentes]    1 .claude/skills/despliegue-contenedores/SKILL.md
+   [config-agentes]    4 .claude/skills/documentacion-entregables/SKILL.md
+   [config-agentes]    8 .claude/skills/entorno-monorepo/SKILL.md
+   [config-agentes]    4 .claude/skills/git-flujo/SKILL.md
+   [config-agentes]    1 .claude/skills/plan-por-fases/SKILL.md
+   [config-agentes]    3 .claude/skills/pruebas-cu/SKILL.md
+   [config-agentes]    3 .claude/skills/revision-codigo/SKILL.md
+   [config-agentes]    6 .claude/skills/semillas-catalogos/SKILL.md
+   [doc-historico] 538 archivos (no se listan)
+   [doc-vivo]    1 "docs/Arquitectura/ADR-007 Sesi\303\263n, RLS y pooling.md"
+   [doc-vivo]    1 "docs/Arquitectura/ADR-011 Lecturas y r\303\251plica.md"
+   [doc-vivo]    1 "docs/Arquitectura/ADR-027 Infraestructura de mensajer\303\255a en el modelo.md"
+   [doc-vivo]    1 "docs/Arquitectura/ADR-028 Mec\303\241nica de saga.md"
+   [doc-vivo]    1 "docs/Arquitectura/ADR-029 Cat\303\241logo legible por todos los servicios.md"
+   [doc-vivo]   10 "docs/Arquitectura/ADR-032 Aplicaci\303\263n del esquema.md"
+   [doc-vivo]    2 "docs/Arquitectura/ADR-038 Acceso administrativo \302\267 segundo factor y recuperaci\303\263n asistida.md"
+   [doc-vivo]    1 "docs/Arquitectura/ADR-039 Sin efectivo \302\267 la plataforma no opera dinero f\303\255sico.md"
+   [doc-vivo]    1 "docs/Arquitectura/ADR-040 Fronteras de transparencia, reputaci\303\263n y riesgo.md"
+   [doc-vivo]    1 "docs/Arquitectura/ADR-049 Doble aprobaci\303\263n de retiros.md"
+   [doc-vivo]    1 "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md"
+   [doc-vivo]    1 "docs/Arquitectura/M\303\251todo de arquitectura.md"
+   [doc-vivo]    2 "docs/Contrato de implementaci\303\263n para IA.md"
+   [doc-vivo]    3 "planes/00b Est\303\241ndar de ejecuci\303\263n \302\267 c\303\263digo limpio, pruebas y calidad.md"
+   [doc-vivo]   11 "planes/00c Recetario \302\267 implementar un caso de uso.md"
+   [doc-vivo]    8 "planes/01 Fase 0 \302\267 Cimientos del repositorio.md"
+   [doc-vivo]    1 "planes/02 Fases 1 y 2 \302\267 Capa de datos y n\303\272cleo transversal.md"
+   [doc-vivo]    1 "planes/03 Fases 3 a 7 \302\267 Identidad, habilitaci\303\263n y n\303\272cleo de dinero.md"
+   [doc-vivo]    5 "planes/06 Fase 17 \302\267 Endurecimiento, E2E y despliegue.md"
+   [doc-vivo]    2 "planes/18 Fichas de carril \302\267 las 38 unidades de trabajo.md"
+   [doc-vivo]    7 "planes/20 Saneamiento del plan \302\267 huecos de la migraci\303\263n a microservicios.md"
+   [doc-vivo]    2 README.md
+   [doc-vivo]    1 carga/k6/README.md
+   [doc-vivo]    8 despliegue/TEST.md
+   [doc-vivo]    1 despliegue/host/README.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-001 Lenguaje y runtime.md
+   [doc-vivo]    8 docs/Arquitectura/ADR-002 Acceso a datos.md
+   [doc-vivo]    3 docs/Arquitectura/ADR-008 Pruebas.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-014 Arquitectura de servicios.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-015 Lenguaje, runtime y framework.md
+   [doc-vivo]    7 docs/Arquitectura/ADR-016 Acceso a datos con jOOQ.md
+   [doc-vivo]    5 docs/Arquitectura/ADR-017 Propiedad de datos por servicio.md
+   [doc-vivo]    3 docs/Arquitectura/ADR-025 Empaquetado y despliegue de los servicios.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-026 Pruebas de un sistema distribuido.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-035 Canales por defecto.md
+   [doc-vivo]    3 docs/Arquitectura/ADR-046 Alcance de la idempotencia.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-054 Grupos sin organizador humano.md
+   [doc-vivo]    2 docs/Arquitectura/ADR-061 Debezium descartado.md
+   [doc-vivo]    9 docs/Arquitectura/Entornos y despliegue.md
+   [doc-vivo]    4 docs/Arquitectura/Estructura del repositorio.md
+   [doc-vivo]    3 docs/Arquitectura/Lineamientos adoptados y descartados.md
+   [doc-vivo]    2 docs/Arquitectura/_Arquitectura.md
+   [doc-vivo]    1 docs/Arquitectura/dependency-impact.yaml
+   [doc-vivo]    1 docs/Arquitectura/repository-boundaries.md
+   [doc-vivo]    2 docs/Auditoria-Robustez.md
+   [doc-vivo]    2 docs/Procedimiento de desarrollo.md
+   [doc-vivo]    6 docs/Restricciones.md
+   [doc-vivo]    2 docs/Seguridad.md
+   [doc-vivo]    5 docs/Stack.md
+   [doc-vivo]   22 docs/auditoria-produccion/PLAN.md
+   [doc-vivo]    1 docs/auditoria-produccion/baseline-PR3-plataforma.md
+   [doc-vivo]    4 docs/auditoria-produccion/baseline.md
+   [doc-vivo]    1 docs/auditoria-produccion/carriles/PR2-nucleo-financiero.md
+   [doc-vivo]    6 docs/auditoria-produccion/carriles/PR3-plataforma.md
+   [doc-vivo]    3 docs/auditoria-produccion/carriles/PR4-seguridad.md
+   [doc-vivo]    1 docs/auditoria-produccion/carriles/PR5-ci-operacion.md
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H1-S3-M3-desconocidos.txt
+   [doc-vivo]    2 docs/auditoria-produccion/evidencia/H1-entorno-docker.md
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H2-S1-M2-merge-espejo.txt
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H3-benchmark-hashchain.txt
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H4-esquema-desde-cero.md
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H5-S3-M3-checkout-limpio.txt
+   [doc-vivo]    4 docs/auditoria-produccion/financial-invariants.md
+   [doc-vivo]    2 docs/auditoria-produccion/security-matrix.md
+   [doc-vivo]  385 docs/auditoria-recursos/01-comparacion-archivos.md
+   [doc-vivo]    2 docs/auditoria-recursos/01-duplicacion-repos.md
+   [doc-vivo]    2 docs/auditoria-recursos/02-candidatos-remocion-frontend.md
+   [doc-vivo]    1 docs/auditoria-recursos/FINAL.md
+   [doc-vivo]    3 docs/entidades/04_entregas_fondo.md
+   [doc-vivo]    1 docs/implementation/informe-de-progreso.md
+   [doc-vivo]    1 docs/implementation/plan-de-implementacion.md
+   [doc-vivo]    1 docs/operacion/backup-recovery.md
+   [doc-vivo]    1 docs/operacion/diccionario-variables-de-riesgo.md
+   [doc-vivo]    1 docs/operacion/postgres-down.md
+   [doc-vivo]    5 docs/operacion/schema-changes.md
+   [doc-vivo]    2 docs/proveedores/PX-9-central-de-riesgo-diseno.md
+   [doc-vivo]    1 landing/README.md
+   [doc-vivo]   11 planes/00 Plan maestro.md
+   [doc-vivo]    3 planes/07 Carriles de trabajo concurrente.md
+   [doc-vivo]    6 planes/informes/carril-0T.md
+   [doc-vivo]    1 planes/informes/carril-1B.md
+   [doc-vivo]    4 planes/informes/carril-2B.md
+   [doc-vivo]    6 planes/informes/carril-2E.md
+   [doc-vivo]    1 planes/informes/carril-3A.md
+   [doc-vivo]    4 planes/informes/carril-3B.md
+   [doc-vivo]    2 planes/informes/carril-3C.md
+   [doc-vivo]    1 planes/informes/carril-3D.md
+   [doc-vivo]    2 planes/informes/carril-4B.md
+   [doc-vivo]    2 planes/informes/carril-P3.md
+   [doc-vivo]    2 planes/informes/carril-T.md
+   [doc-vivo]    8 seeders/README.md
+   [doc-vivo]    1 seeders/dev/15-usuarios-dev.json
+   [doc-vivo]    2 servicios/transparencia/README.md
+   [doc-vivo]   15 sql/00_base/02_esquemas.sql
+   [doc-vivo]    1 sql/10_tablas/01_identidad_usuarios/evidencia_medida_cuenta.sql
+   [doc-vivo]    1 sql/10_tablas/01_identidad_usuarios/evidencia_step_up_consumida.sql
+   [doc-vivo]    1 sql/10_tablas/01_identidad_usuarios/historial_estado_medida_cuenta.sql
+   [doc-vivo]    1 sql/10_tablas/02_grupos_turnos/alta_grupo.sql
+   [doc-vivo]    1 sql/10_tablas/02_grupos_turnos/calificacion_turno.sql
+   [doc-vivo]    1 sql/10_tablas/02_grupos_turnos/decision_ingreso.sql
+   [doc-vivo]    1 sql/10_tablas/02_grupos_turnos/snapshot_sorteo.sql
+   [doc-vivo]    1 sql/10_tablas/02_grupos_turnos/sustitucion_administrador.sql
+   [doc-vivo]    1 sql/10_tablas/03_aportes_pagos_qr/asiento_contable.sql
+   [doc-vivo]    1 sql/10_tablas/03_aportes_pagos_qr/historial_estado_pago.sql
+   [doc-vivo]    1 sql/10_tablas/03_aportes_pagos_qr/historial_estado_reembolso.sql
+   [doc-vivo]    1 sql/10_tablas/03_aportes_pagos_qr/movimiento_contable.sql
+   [doc-vivo]    1 sql/10_tablas/03_aportes_pagos_qr/pago.sql
+   [doc-vivo]    1 sql/10_tablas/03_aportes_pagos_qr/reembolso.sql
+   [doc-vivo]    1 sql/10_tablas/04_entregas_fondo/evidencia_step_up_entrega.sql
+   [doc-vivo]    1 sql/10_tablas/04_entregas_fondo/historial_estado_entrega.sql
+   [doc-vivo]    1 sql/10_tablas/04_entregas_fondo/pedido_refondeo.sql
+   [doc-vivo]    1 sql/10_tablas/04_entregas_fondo/verificacion_cuenta_destino.sql
+   [doc-vivo]    1 sql/10_tablas/06_transparencia_reputacion/componente_score.sql
+   [doc-vivo]    1 sql/10_tablas/06_transparencia_reputacion/evento_reputacion.sql
+   [doc-vivo]    1 sql/10_tablas/06_transparencia_reputacion/registro_sellado.sql
+   [doc-vivo]    1 sql/10_tablas/06_transparencia_reputacion/snapshot_reputacion.sql
+   [doc-vivo]    1 sql/10_tablas/07_organizador_automatizacion/decision_habilitacion.sql
+   [doc-vivo]    1 sql/10_tablas/08_garantia_incumplimiento/abono_recuperacion.sql
+   [doc-vivo]    1 sql/10_tablas/08_garantia_incumplimiento/historial_estado_incumplimiento.sql
+   [doc-vivo]    1 sql/10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
+   [doc-vivo]    1 sql/10_tablas/08_garantia_incumplimiento/movimiento_reserva.sql
+   [doc-vivo]    1 sql/10_tablas/08_garantia_incumplimiento/recuperacion_respaldo.sql
+   [doc-vivo]    1 sql/10_tablas/08_garantia_incumplimiento/registro_incumplimiento.sql
+   [doc-vivo]    1 sql/10_tablas/09_auditoria_reportes/bitacora_evento.sql
+   [doc-vivo]    1 sql/10_tablas/09_auditoria_reportes/indicador_kpi.sql
+   [doc-vivo]    1 sql/10_tablas/09_auditoria_reportes/registro_acceso_datos.sql
+   [doc-vivo]    1 sql/10_tablas/10_billetera_custodia/discrepancia_proveedor.sql
+   [doc-vivo]    1 sql/10_tablas/10_billetera_custodia/evidencia_mfa_consumida.sql
+   [doc-vivo]    1 sql/10_tablas/10_billetera_custodia/movimiento_billetera.sql
+   [doc-vivo]    1 sql/10_tablas/10_billetera_custodia/movimiento_custodia.sql
+   [doc-vivo]    1 sql/10_tablas/10_billetera_custodia/saldo_diario_billetera.sql
+   [doc-vivo]    1 sql/10_tablas/10_billetera_custodia/transaccion_billetera.sql
+   [doc-vivo]    1 sql/10_tablas/11_tarifas_comisiones/devengo_comision.sql
+   [doc-vivo]    1 sql/10_tablas/11_tarifas_comisiones/parametro_congelado_grupo.sql
+   [doc-vivo]    1 sql/10_tablas/12_cumplimiento_asfi/acta_comite.sql
+   [doc-vivo]    1 sql/10_tablas/12_cumplimiento_asfi/evento_riesgo_operativo.sql
+   [doc-vivo]    1 sql/10_tablas/12_cumplimiento_asfi/registro_operacion_relevante.sql
+   [doc-vivo]    1 sql/10_tablas/13_contabilidad_erp/cierre_periodo_contable.sql
+   [doc-vivo]    1 sql/10_tablas/13_contabilidad_erp/cobro_cuenta_por_cobrar.sql
+   [doc-vivo]    1 sql/10_tablas/13_contabilidad_erp/cuenta_por_cobrar.sql
+   [doc-vivo]    1 sql/10_tablas/13_contabilidad_erp/depreciacion_activo.sql
+   [doc-vivo]    1 sql/10_tablas/13_contabilidad_erp/estado_financiero_generado.sql
+   [doc-vivo]    1 sql/10_tablas/13_contabilidad_erp/factura_proveedor.sql
+   [doc-vivo]    1 sql/10_tablas/13_contabilidad_erp/pago_a_proveedor.sql
+   [doc-vivo]    1 sql/10_tablas/14_publicidad_campanas/clic_anuncio.sql
+   [doc-vivo]    1 sql/10_tablas/14_publicidad_campanas/conversion_anuncio.sql
+   [doc-vivo]    1 sql/10_tablas/14_publicidad_campanas/factura_publicidad.sql
+   [doc-vivo]    1 sql/10_tablas/14_publicidad_campanas/impresion_anuncio.sql
+   [doc-vivo]    1 sql/10_tablas/15_inversiones/comision_exito.sql
+   [doc-vivo]    1 sql/10_tablas/15_inversiones/comprobante_inversion.sql
+   [doc-vivo]    1 sql/10_tablas/15_inversiones/conciliacion_interes.sql
+   [doc-vivo]    1 sql/10_tablas/15_inversiones/consentimiento_inversion.sql
+   [doc-vivo]    1 sql/10_tablas/15_inversiones/devengo_dpf.sql
+   [doc-vivo]    1 sql/10_tablas/15_inversiones/distribucion_interes.sql
+   [doc-vivo]    1 sql/10_tablas/15_inversiones/valor_cuota.sql
+   [doc-vivo]    1 sql/10_tablas/15_inversiones/version_condiciones.sql
+   [doc-vivo]    1 sql/20_claves/01_identidad_usuarios.sql
+   [doc-vivo]    1 sql/20_claves/02_grupos_turnos.sql
+   [doc-vivo]    1 sql/20_claves/03_aportes_pagos_qr.sql
+   [doc-vivo]    1 sql/20_claves/04_entregas_fondo.sql
+   [doc-vivo]    1 sql/20_claves/05_notificaciones.sql
+   [doc-vivo]    1 sql/20_claves/06_transparencia_reputacion.sql
+   [doc-vivo]    1 sql/20_claves/07_organizador_automatizacion.sql
+   [doc-vivo]    1 sql/20_claves/08_garantia_incumplimiento.sql
+   [doc-vivo]    1 sql/20_claves/09_auditoria_reportes.sql
+   [doc-vivo]    1 sql/20_claves/10_billetera_custodia.sql
+   [doc-vivo]    1 sql/20_claves/11_tarifas_comisiones.sql
+   [doc-vivo]    1 sql/20_claves/12_cumplimiento_asfi.sql
+   [doc-vivo]    1 sql/20_claves/13_contabilidad_erp.sql
+   [doc-vivo]    1 sql/20_claves/14_publicidad_campanas.sql
+   [doc-vivo]    1 sql/20_claves/15_inversiones.sql
+   [doc-vivo]    2 sql/40_reglas/restricciones.sql
+   [doc-vivo]    1 sql/50_verificacion/prueba_concurrencia.sql
+   [doc-vivo]    2 sql/50_verificacion/prueba_humo.sql
+   [doc-vivo]    1 sql/50_verificacion/verificaciones.sql
+   [doc-vivo]    1 sql/60_semillas/sembrar.sql
+   [doc-vivo]    1 sql/61_dev/sembrar_dev.sql
+   [doc-vivo]    1 sql/62_volumen/sembrar_volumen.sql
+   [doc-vivo]    7 sql/README.md
+   [doc-vivo]    3 sql/aplicar.sql
+   [script]    3 scripts/auditar_backend.py
+   [script]    2 scripts/catalogo_de_datos.py
+   [script]    1 scripts/clave_dev.py
+   [script]    5 scripts/extraer_sql.py
+   [script]   14 scripts/generar_ddl.py
+   [script]    4 scripts/generar_errores.py
+   [script]    1 scripts/generar_k8s.py
+   [script]    6 scripts/generar_semillas.py
+   [script]    1 scripts/generar_volumen_dev.py
+   [script]    1 scripts/idempotencia.py
+   [script]    1 scripts/inyectar_metadata.py
+   [script]    1 scripts/nuevo_servicio.py
+   [script]    5 scripts/probar_humo.py
+   [script]    7 scripts/verificar_boveda.py
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M2-antes.txt
+   [trabajo-activo]    7 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.a-inventario.txt
+   [trabajo-activo]    5 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.b-expand.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.c-migrate.txt
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.d-ventana.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.f-pruebas.txt
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.g-contract.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.auditoria.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.contrato-permisos.txt
+   [trabajo-activo]    7 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.deriva.txt
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M1.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M3.txt
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REVISOR-D.txt
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REVISOR-D2.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/I.md
+   [trabajo-activo]    6 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/I6.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-C.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/I.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/D.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/I.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/I6.md
+## seeders/  regex=(^|[^/[:alnum:]_.-])seeders/
+   lineas=463 archivos=247 | CI=1 Gradle=2 codigo=29 compose-coolify-docker=16 config-agentes=34 doc-historico=158 doc-vivo=192 script=16 trabajo-activo=15
+   fuera de comentario (no .md, no docs): CI=1 Gradle=2 codigo=10 script=12
+   [CI]    1 .github/workflows/boveda-y-esquema.yml
+   [Gradle]    2 bd/build.gradle.kts
+   [codigo]    1 apps/backoffice/src/app/nucleo/catalogo-de-roles.pruebas.ts
+   [codigo]    1 apps/backoffice/src/app/rutas/tablero/dominio/catalogo-de-tableros.ts
+   [codigo]    1 apps/movil/lib/pantallas/identidad/texto_del_contrato.dart
+   [codigo]    2 plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/barrido/Barrido.java
+   [codigo]    1 plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/barrido/SinUmbralLiteral.java
+   [codigo]    1 plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/AlarmasContratoTest.java
+   [codigo]    2 plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/MatrizDeAutorizacionContratoTest.java
+   [codigo]    1 servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+   [codigo]    5 servicios/auditoria/src/main/resources/catalogo/catalogos-operativos.json
+   [codigo]    1 servicios/auditoria/src/test/java/bo/aportaya/auditoria/CU58SemillasTest.java
+   [codigo]    1 servicios/identidad/src/main/java/bo/aportaya/identidad/dominio/SegregacionDeFunciones.java
+   [codigo]    1 servicios/identidad/src/test/java/bo/aportaya/identidad/CU04RenovacionTest.java
+   [codigo]    1 servicios/identidad/src/test/java/bo/aportaya/identidad/CU69PoliticaVersionadaTest.java
+   [codigo]    2 servicios/identidad/src/test/java/bo/aportaya/identidad/SegregacionDeFuncionesTest.java
+   [codigo]    1 servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CU80DespacharNotificacion.java
+   [codigo]    1 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/IndicadoresFinancieros.java
+   [codigo]    1 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/GuardiaDeCuentasLogicas.java
+   [codigo]    2 servicios/nucleo-financiero/src/main/resources/application.yml
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU24SemillasTest.java
+   [codigo]    1 servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/EtapaRepositorio.java
+   [codigo]    1 servicios/transparencia/src/test/java/bo/aportaya/transparencia/EtapaCatalogoRepositorioTest.java
+   [compose-coolify-docker]    1 despliegue/compose/init/00-arranque.sql
+   [compose-coolify-docker]    1 despliegue/ensayos/arranque/sembrar_usuarios.sh
+   [compose-coolify-docker]    4 despliegue/ensayos/politica_invitacion_test.sh
+   [compose-coolify-docker]    4 despliegue/ensayos/proveedor_qr_test.sh
+   [compose-coolify-docker]    3 despliegue/ensayos/sandbox_licencia_test.sh
+   [compose-coolify-docker]    3 despliegue/ensayos/sembrar_test.sh
+   [config-agentes]    1 .agents/skills/README.md
+   [config-agentes]    1 .agents/skills/boveda-modelo/SKILL.md
+   [config-agentes]    1 .agents/skills/ci-calidad/SKILL.md
+   [config-agentes]    2 .agents/skills/documentacion-entregables/SKILL.md
+   [config-agentes]    1 .agents/skills/git-flujo/SKILL.md
+   [config-agentes]    1 .agents/skills/norma-nueva/SKILL.md
+   [config-agentes]    1 .agents/skills/respaldos-restauracion/SKILL.md
+   [config-agentes]    1 .agents/skills/restriccion/SKILL.md
+   [config-agentes]    1 .agents/skills/roles-y-accesos/SKILL.md
+   [config-agentes]    7 .agents/skills/semillas-catalogos/SKILL.md
+   [config-agentes]    1 .claude/skills/README.md
+   [config-agentes]    1 .claude/skills/boveda-modelo/SKILL.md
+   [config-agentes]    1 .claude/skills/ci-calidad/SKILL.md
+   [config-agentes]    2 .claude/skills/documentacion-entregables/SKILL.md
+   [config-agentes]    1 .claude/skills/git-flujo/SKILL.md
+   [config-agentes]    1 .claude/skills/norma-nueva/SKILL.md
+   [config-agentes]    1 .claude/skills/respaldos-restauracion/SKILL.md
+   [config-agentes]    1 .claude/skills/restriccion/SKILL.md
+   [config-agentes]    1 .claude/skills/roles-y-accesos/SKILL.md
+   [config-agentes]    7 .claude/skills/semillas-catalogos/SKILL.md
+   [doc-historico] 82 archivos (no se listan)
+   [doc-vivo]    1 "docs/Arquitectura/ADR-029 Cat\303\241logo legible por todos los servicios.md"
+   [doc-vivo]    2 "docs/Arquitectura/ADR-051 Garant\303\255a del pozo, comisi\303\263n y autogesti\303\263n.md"
+   [doc-vivo]    1 "docs/CasosDeUso/CU-59 Mantener el calendario de d\303\255as no h\303\241biles.md"
+   [doc-vivo]    4 "docs/Contrato de implementaci\303\263n para IA.md"
+   [doc-vivo]    1 "docs/Flujo de pantallas \302\267 backoffice administrador.md"
+   [doc-vivo]    1 "planes/00c Recetario \302\267 implementar un caso de uso.md"
+   [doc-vivo]    2 "planes/01 Fase 0 \302\267 Cimientos del repositorio.md"
+   [doc-vivo]    1 "planes/03 Fases 3 a 7 \302\267 Identidad, habilitaci\303\263n y n\303\272cleo de dinero.md"
+   [doc-vivo]    1 "planes/20 Maqueta de referencia \302\267 deltas del frontend.md"
+   [doc-vivo]    1 "planes/20 Saneamiento del plan \302\267 huecos de la migraci\303\263n a microservicios.md"
+   [doc-vivo]    6 despliegue/TEST.md
+   [doc-vivo]    2 docs/Arquitectura/ADR-035 Canales por defecto.md
+   [doc-vivo]    1 docs/Arquitectura/ADR-054 Grupos sin organizador humano.md
+   [doc-vivo]    1 docs/Arquitectura/Entornos y despliegue.md
+   [doc-vivo]    2 docs/Arquitectura/Lineamientos adoptados y descartados.md
+   [doc-vivo]    1 docs/Arquitectura/dependency-impact.yaml
+   [doc-vivo]    1 docs/Arquitectura/repository-boundaries.md
+   [doc-vivo]    1 docs/CasosDeUso/CU-69 Invitar a un contacto y registrar sus referencias.md
+   [doc-vivo]    1 docs/Cumplimiento.md
+   [doc-vivo]    2 docs/Procedimiento de desarrollo.md
+   [doc-vivo]    2 docs/Seguridad.md
+   [doc-vivo]    1 docs/Views/AportaYa-Maqueta.html
+   [doc-vivo]    3 docs/Views/AportaYa-Maqueta.md
+   [doc-vivo]    2 docs/Views/README.md
+   [doc-vivo]    1 docs/Views/index.html
+   [doc-vivo]   39 docs/auditoria-recursos/01-comparacion-archivos.md
+   [doc-vivo]    1 docs/auditoria-recursos/02-candidatos-remocion-frontend.md
+   [doc-vivo]    1 docs/catalogo-de-datos.md
+   [doc-vivo]    1 docs/entidades/06_transparencia_reputacion.md
+   [doc-vivo]    3 docs/implementation/informe-de-progreso.md
+   [doc-vivo]    2 docs/implementation/plan-de-implementacion.md
+   [doc-vivo]    2 docs/operacion/pasarela-real-como-enchufar.md
+   [doc-vivo]   23 docs/textos/2026-11-21-F3.S8.M1-propuesta-de-textos.md
+   [doc-vivo]    3 planes/00 Plan maestro.md
+   [doc-vivo]    1 planes/07 Carriles de trabajo concurrente.md
+   [doc-vivo]    2 seeders/README.md
+   [doc-vivo]    1 seeders/dev/15-usuarios-dev.json
+   [doc-vivo]    2 seeders/dev/16-campania-cu-principales.json
+   [doc-vivo]    1 seeders/dev/17-usuarios-e2e-sinteticos.json
+   [doc-vivo]    2 seeders/dev/18-licencia-sandbox-test.json
+   [doc-vivo]    1 seeders/dev/19-proveedor-qr-interop-activo-test.json
+   [doc-vivo]    1 servicios/inversiones/README.md
+   [doc-vivo]    2 servicios/nucleo-financiero/README.md
+   [doc-vivo]    1 sql/50_verificacion/prueba_humo.sql
+   [doc-vivo]    1 sql/60_semillas/01-plan-de-cuentas.sql
+   [doc-vivo]    1 sql/60_semillas/02-politicas.sql
+   [doc-vivo]    1 sql/60_semillas/03-limites-operativos.sql
+   [doc-vivo]    1 sql/60_semillas/04-tarifario.sql
+   [doc-vivo]    1 sql/60_semillas/05-impuestos.sql
+   [doc-vivo]    1 sql/60_semillas/06-umbrales-uif.sql
+   [doc-vivo]    1 sql/60_semillas/07-reportes-regulatorios.sql
+   [doc-vivo]    1 sql/60_semillas/08-gobierno-y-licencia.sql
+   [doc-vivo]    1 sql/60_semillas/09-reglas-operativas.sql
+   [doc-vivo]    1 sql/60_semillas/10-roles-y-permisos.sql
+   [doc-vivo]    1 sql/60_semillas/11-contratos-de-adhesion.sql
+   [doc-vivo]    1 sql/60_semillas/12-calendario-habil.sql
+   [doc-vivo]    1 sql/60_semillas/13-politicas-de-token.sql
+   [doc-vivo]    1 sql/60_semillas/14-proveedores-externos.sql
+   [doc-vivo]    1 sql/60_semillas/15-eventos-y-plantillas.sql
+   [doc-vivo]    1 sql/60_semillas/16-reputacion-y-scoring.sql
+   [doc-vivo]    1 sql/60_semillas/17-organizador-y-emparejamiento.sql
+   [doc-vivo]    1 sql/60_semillas/18-sanciones-y-cobranza.sql
+   [doc-vivo]    1 sql/60_semillas/19-reportes-y-retencion.sql
+   [doc-vivo]    1 sql/60_semillas/20-control-interno-y-continuidad.sql
+   [doc-vivo]    1 sql/60_semillas/21-contabilidad-y-publicidad.sql
+   [doc-vivo]    1 sql/60_semillas/22-cuentas-de-sistema.sql
+   [doc-vivo]    1 sql/60_semillas/23-indicadores-tableros.sql
+   [doc-vivo]    1 sql/60_semillas/24-metadata-comentarios.sql
+   [doc-vivo]    1 sql/60_semillas/25-parametros-financieros.sql
+   [doc-vivo]    1 sql/60_semillas/26-politica-medida-cuenta.sql
+   [doc-vivo]    1 sql/60_semillas/sembrar.sql
+   [doc-vivo]    1 sql/61_dev/01-entorno-tecnico.sql
+   [doc-vivo]    1 sql/61_dev/02-usuarios-y-billeteras.sql
+   [doc-vivo]    1 sql/61_dev/03-grupo-demo.sql
+   [doc-vivo]    1 sql/61_dev/04-fondo-y-cuenta-del-grupo.sql
+   [doc-vivo]    1 sql/61_dev/05-personal-interno-y-gobierno.sql
+   [doc-vivo]    1 sql/61_dev/06-instrumentos-y-recargas.sql
+   [doc-vivo]    1 sql/61_dev/07-aportes-y-entrega.sql
+   [doc-vivo]    1 sql/61_dev/08-cobros-qr-y-conciliacion.sql
+   [doc-vivo]    1 sql/61_dev/09-mora-cobertura-y-cobranza.sql
+   [doc-vivo]    1 sql/61_dev/10-notificaciones-cierre-y-reclamos.sql
+   [doc-vivo]    1 sql/61_dev/11-contabilidad-y-saldos.sql
+   [doc-vivo]    1 sql/61_dev/12-retiro-y-controles.sql
+   [doc-vivo]    1 sql/61_dev/13-cumplimiento-uif.sql
+   [doc-vivo]    1 sql/61_dev/14-identidad-y-sesiones.sql
+   [doc-vivo]    1 sql/61_dev/15-usuarios-dev.sql
+   [doc-vivo]    2 sql/61_dev/16-campania-cu-principales.sql
+   [doc-vivo]    1 sql/61_dev/17-usuarios-e2e-sinteticos.sql
+   [doc-vivo]    1 sql/61_dev/18-licencia-sandbox-test.sql
+   [doc-vivo]    1 sql/61_dev/19-proveedor-qr-interop-activo-test.sql
+   [doc-vivo]    1 sql/61_dev/sembrar_dev.sql
+   [doc-vivo]    1 sql/62_volumen/sembrar_volumen.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-01.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-02.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-03.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-04.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-05.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-06.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-07.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-08.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-09.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-10.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-11.sql
+   [doc-vivo]    1 sql/62_volumen/volumen-12.sql
+   [script]    2 scripts/generar_compose.py
+   [script]    1 scripts/generar_ddl.py
+   [script]    8 scripts/generar_semillas.py
+   [script]    3 scripts/generar_volumen_dev.py
+   [script]    2 scripts/verificar_pruebas_web.py
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+   [trabajo-activo]    3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.a-inventario.txt
+   [trabajo-activo]    5 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.contrato-permisos.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/I.md
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/I6.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/I.md
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/I.md
+## carga/  regex=(^|[^/[:alnum:]_.-])carga/
+   lineas=67 archivos=44 | codigo=1 config-agentes=24 doc-historico=20 doc-vivo=21 trabajo-activo=1
+   fuera de comentario (no .md, no docs): 0
+   [codigo]    1 packages/ui/src/tabla-de-datos/tabla-de-datos.ts
+   [config-agentes]    2 .agents/skills/angular-testing/SKILL.md
+   [config-agentes]    1 .agents/skills/atomic-design-components/SKILL.md
+   [config-agentes]    1 .agents/skills/disenar-frontend/SKILL.md
+   [config-agentes]    1 .agents/skills/documentacion-entregables/SKILL.md
+   [config-agentes]    3 .agents/skills/flutter-state-architecture/SKILL.md
+   [config-agentes]    1 .agents/skills/flutter-testing/SKILL.md
+   [config-agentes]    1 .agents/skills/frontend-data-tables/SKILL.md
+   [config-agentes]    1 .agents/skills/native-code-patterns/SKILL.md
+   [config-agentes]    1 .agents/skills/smart-dumb-components/SKILL.md
+   [config-agentes]    2 .claude/skills/angular-testing/SKILL.md
+   [config-agentes]    1 .claude/skills/atomic-design-components/SKILL.md
+   [config-agentes]    1 .claude/skills/disenar-frontend/SKILL.md
+   [config-agentes]    1 .claude/skills/documentacion-entregables/SKILL.md
+   [config-agentes]    3 .claude/skills/flutter-state-architecture/SKILL.md
+   [config-agentes]    1 .claude/skills/flutter-testing/SKILL.md
+   [config-agentes]    1 .claude/skills/frontend-data-tables/SKILL.md
+   [config-agentes]    1 .claude/skills/native-code-patterns/SKILL.md
+   [config-agentes]    1 .claude/skills/smart-dumb-components/SKILL.md
+   [doc-historico] 12 archivos (no se listan)
+   [doc-vivo]    1 "planes/23 Refactorizaci\303\263n visual \302\267 de Material de f\303\241brica a AportaYa.md"
+   [doc-vivo]    3 PROGRESO.md
+   [doc-vivo]    1 carga/k6/README.md
+   [doc-vivo]    1 docs/auditoria-produccion/PLAN.md
+   [doc-vivo]    1 docs/auditoria-produccion/limites-de-recursos.md
+   [doc-vivo]    8 docs/auditoria-recursos/01-comparacion-archivos.md
+   [doc-vivo]    1 docs/operacion/kafka-down.md
+   [doc-vivo]    1 docs/operacion/outbox-backlog.md
+   [doc-vivo]    1 docs/operacion/postgres-down.md
+   [doc-vivo]    1 entregables/inventario-estados.md
+   [doc-vivo]    1 planes/informes/carril-B1.md
+   [doc-vivo]    1 planes/informes/carril-M3.md
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+## tools/  regex=(^|[^/[:alnum:]_.-])tools/
+   lineas=30 archivos=6 | config-agentes=4 doc-historico=24 trabajo-activo=2
+   fuera de comentario (no .md, no docs): 0
+   [config-agentes]    1 .agents/skills/customer-research/references/source-guides.md
+   [config-agentes]    1 .agents/skills/referrals/SKILL.md
+   [config-agentes]    1 .claude/skills/customer-research/references/source-guides.md
+   [config-agentes]    1 .claude/skills/referrals/SKILL.md
+   [doc-historico] 1 archivos (no se listan)
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
+## nombre suelto en construccion de ruta  regex=(resolve\(|Path\(|/ *)["'](planes|entregables|evidencia|despliegue|bd|sql|seeders|carga...
+   lineas=27 archivos=18 | codigo=6 compose-coolify-docker=1 doc-historico=1 doc-vivo=1 script=18
+   fuera de comentario (no .md, no docs): codigo=6 compose-coolify-docker=1 script=18
+   [codigo]    2 plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/BaseDePrueba.java
+   [codigo]    1 plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/AlarmasContratoTest.java
+   [codigo]    1 servicios/identidad/src/test/java/bo/aportaya/identidad/SegregacionDeFuncionesTest.java
+   [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/LibroBenchmarkTest.java
+   [codigo]    1 servicios/transparencia/src/test/java/bo/aportaya/transparencia/EtapaCatalogoRepositorioTest.java
+   [compose-coolify-docker]    1 despliegue/diagnosticos/definer_estatico.py
+   [doc-historico] 1 archivos (no se listan)
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H1-entorno-docker.md
+   [script]    1 scripts/catalogo_de_datos.py
+   [script]    1 scripts/generar_ddl.py
+   [script]    2 scripts/generar_k8s.py
+   [script]    1 scripts/generar_semillas.py
+   [script]    1 scripts/generar_volumen_dev.py
+   [script]    2 scripts/inyectar_metadata.py
+   [script]    1 scripts/verificar_boveda.py
+   [script]    3 scripts/verificar_carriles.py
+   [script]    1 scripts/verificar_maqueta.py
+   [script]    5 scripts/verificar_seguridad.py
+## ruta desde variable de raiz  regex=(\$[{]?[[:alnum:]_]+[}]?|[{][[:alnum:]_]+[}]|\))/(planes|entregables|evidencia|desplieg...
+   lineas=35 archivos=18 | compose-coolify-docker=16 config-agentes=2 doc-historico=10 doc-vivo=3 script=3 trabajo-activo=1
+   fuera de comentario (no .md, no docs): compose-coolify-docker=16 script=3
+   [compose-coolify-docker]    1 despliegue/diagnosticos/diagnostico_definer.sh
+   [compose-coolify-docker]    2 despliegue/ensayos/alarmas/ensayo_alarmas.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/arranque/lib.sh
+   [compose-coolify-docker]    9 despliegue/ensayos/arranque_completo.sh
+   [compose-coolify-docker]    2 despliegue/ensayos/integracion/correr.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/restauracion/ensayo_restauracion.sh
+   [config-agentes]    1 .agents/skills/boveda-modelo/SKILL.md
+   [config-agentes]    1 .claude/skills/boveda-modelo/SKILL.md
+   [doc-historico] 6 archivos (no se listan)
+   [doc-vivo]    2 carga/k6/README.md
+   [doc-vivo]    1 sql/README.md
+   [script]    3 scripts/entrega_simulada.sh
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M1-mutantes-verificar.sh
+## ruta relativa ../  regex=\.\./(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)([^[:alnum:]_-...
+   lineas=76 archivos=27 | codigo=7 doc-historico=17 doc-vivo=42 trabajo-activo=10
+   fuera de comentario (no .md, no docs): codigo=7
+   [codigo]    3 apps/backoffice/e2e/caso-de-cumplimiento.e2e.ts
+   [codigo]    2 apps/backoffice/e2e/restaurar-sesion-visual.e2e.ts
+   [codigo]    1 apps/backoffice/src/app/nucleo/matriz-de-roles-personal.spec.ts
+   [codigo]    1 apps/backoffice/src/app/nucleo/matriz-de-roles.spec.ts
+   [doc-historico] 12 archivos (no se listan)
+   [doc-vivo]    1 docs/auditoria-produccion/baseline.md
+   [doc-vivo]   34 docs/auditoria-produccion/carriles/PR5-ci-operacion.md
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H5-S3-M3-checkout-limpio.txt
+   [doc-vivo]    3 docs/operacion/branch-protection.md
+   [doc-vivo]    1 servicios/aportes/README.md
+   [doc-vivo]    1 servicios/erp/README.md
+   [doc-vivo]    1 servicios/publicidad/README.md
+   [trabajo-activo]    5 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H1.S2.M1.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S1.M2-niveles.sh
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/A.md
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/D.md
+## ruta anclada /x/  regex=(^|[[:space:]\"'`(])/(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tool...
+   lineas=38 archivos=17 | CI=2 codigo=3 compose-coolify-docker=4 config-agentes=6 doc-historico=20 doc-vivo=2 script=1
+   fuera de comentario (no .md, no docs): CI=2 codigo=3 compose-coolify-docker=4 script=1
+   [CI]    2 .github/CODEOWNERS
+   [codigo]    3 servicios/auditoria/src/test/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoTest.java
+   [compose-coolify-docker]    1 despliegue/Dockerfile.esquema
+   [compose-coolify-docker]    3 despliegue/aplicar-esquema.sh
+   [config-agentes]    2 .agents/skills/boveda-modelo/SKILL.md
+   [config-agentes]    1 .agents/skills/database-design/SKILL.md
+   [config-agentes]    2 .claude/skills/boveda-modelo/SKILL.md
+   [config-agentes]    1 .claude/skills/database-design/SKILL.md
+   [doc-historico] 6 archivos (no se listan)
+   [doc-vivo]    1 docs/auditoria-produccion/evidencia/H5-S3-M3-checkout-limpio.txt
+   [doc-vivo]    1 sql/README.md
+   [script]    1 scripts/generar_k8s.py
+## COPY/ADD de Dockerfile con nombre suelto  regex=(COPY|ADD)[[:space:]](.*[[:space:]])?(planes|entregables|evidencia|despliegue|bd|sql|se...
+   lineas=15 archivos=14 | compose-coolify-docker=2 doc-historico=13
+   fuera de comentario (no .md, no docs): compose-coolify-docker=2
+   [compose-coolify-docker]    1 despliegue/Dockerfile
+   [compose-coolify-docker]    1 despliegue/Dockerfile.esquema
+   [doc-historico] 12 archivos (no se listan)
+## nombre suelto en linea propia  regex=^!?/?(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)/?$
+   lineas=6 archivos=5 | compose-coolify-docker=2 config-agentes=2 doc-vivo=2
+   fuera de comentario (no .md, no docs): compose-coolify-docker=2
+   [compose-coolify-docker]    2 .dockerignore
+   [config-agentes]    1 .agents/skills/despliegue-contenedores/SKILL.md
+   [config-agentes]    1 .claude/skills/despliegue-contenedores/SKILL.md
+   [doc-vivo]    1 seeders/README.md
+   [doc-vivo]    1 sql/README.md
+TOTAL lineas (sin 'evidencia/ amplio'): 11417
