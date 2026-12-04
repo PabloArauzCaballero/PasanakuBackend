@@ -1,12 +1,13 @@
 # Entrega B-m8m9 — error del borde con el contrato de la casa y comillas en compose
 
 - Ejecutor: EJEC-B13 (nube) · Rama: `claude/kong-b-error-borde` (desde `origin/claude/kong-b-segunda-defensa`, PR #602)
-- PR: draft con base `claude/kong-b-segunda-defensa`
+- PR: #606 (draft) con base `claude/kong-b-segunda-defensa`
+- **AVANCE: 2 / 2 — 100 %** de las microtareas de esta entrega. Peldaño del trabajo: TESTED/VERIFIED por área (ver tabla); no `REGRESSION_VERIFIED`: falta la CI del PR y TEST/VPS.
 
 | ID | Microtarea | Estado | Comando del DoD | Evidencia | Peldaño |
 |---|---|---|---|---|---|
 | H3.S2.M8 | Error del borde (502/503/504) con el contrato `{codigo, mensaje, trazaId}` | HECHO | `bash evidencia/H3.S2.M8-guiones/banco.sh aportaya/kong:m8` → `BANCO OK` (14 PASS); `construir_produccion.sh m8` exit 0 (85 PASS, 0 FALLA); `generar_gateway.py --verificar` exit 0; `test_generar_gateway.py` 30 OK | `evidencia/H3.S2.M8.txt` | VERIFIED (Kong 3.9.1 real + eco; sin TEST/VPS) |
-| H3.S2.M9 | Comillas en los valores de entorno de `generar_compose.py` (P-F6-1) | TODO | — | `evidencia/H3.S2.M9.txt` | UNKNOWN |
+| H3.S2.M9 | Comillas en los valores de entorno de `generar_compose.py` (P-F6-1) | HECHO | `python3 -I scripts/test_generar_compose.py` 7 OK; paso 6h (`generar_compose.py --coolify` + `verificar_limites_compose.py` + `git diff --exit-code`) exit 0; `docker compose config` → `IDENTIDAD_STEP_UP_V1_HASTA = "2026-12-15T00:00:00Z"` (antes `2026-12-15 00:00:00 +0000 UTC`) | `evidencia/H3.S2.M9.txt` | TESTED + `docker compose config` (sin arrancar identidad) |
 
 ## H3.S2.M8 — qué quedó
 
@@ -21,3 +22,36 @@
 - **Archivos**: `scripts/generar_gateway.py`, `scripts/test_generar_gateway.py`, `despliegue/kong/{inyectar.lua,
   probar_guardia.sh,kong.yml,kong.test.yml,kong.desplegado.yml}`, ADR-060, `.claude/skills/errores-api/SKILL.md`,
   `evidencia/H3.S2.M8*`.
+
+## H3.S2.M9 — qué quedó
+
+- `scripts/generar_compose.py`: `valor_de_entorno()` emite todo valor no vacío como escalar YAML con comillas dobles
+  (`json.dumps`). Los **vacíos siguen sin valor** a propósito: `CLAVE:` es «del host o sin definir» para Compose y `""`
+  pisaría el default del `application.yml`. `SOLO_LOCAL` pasa de `"\"true\""` a `"true"` (misma salida).
+- `scripts/test_generar_compose.py` (nuevo): tres niveles + los dos compose generados (todo valor es texto o nulo).
+  Kill-test con el generador de la base: falla (datetime, True/False, números).
+- `docker-compose.coolify.yml` regenerado (247 líneas, solo comillas). `despliegue/coolify/*.yml` sin cambios.
+
+## No cubierto
+
+- M8: Kong en TEST/VPS y la prueba de F (`H4.S3.M7-caida.py`, kyc real) no se corrieron acá; el banco es Kong 3.9.1
+  real con un eco. Los demás errores propios de Kong (404 `no Route matched`, 500 de `rate-limiting` con Redis caído,
+  401 del `jwt`, 429) siguen con el cuerpo de Kong (fuera del CA). Una respuesta del upstream sin línea de estado HTTP
+  la reenvía nginx como HTTP/0.9: es contenido del upstream, no error del borde. La colección de humo no tiene caso 5xx.
+- M9: no se arrancó identidad con el compose regenerado; la prueba es `docker compose config`.
+- La CI del PR no se observó todavía.
+
+## Desvíos
+
+- Archivos fuera de la lista de `lote-B.md`, pedidos por el orquestador para estas dos microtareas:
+  `scripts/generar_compose.py` y su test nuevo, `.claude/skills/errores-api/SKILL.md` (el contrato de errores: una
+  fila), y `.github/workflows/ci.yml` paso 6h (corre `test_generar_compose.py`; dos líneas).
+- El contrato de errores también vive en `ErrorApi`/`ManejadorGlobalDeErrores` (`plataforma/comun-web`, no es de este
+  lote): no se tocó. Los OpenAPI por servicio no declaran los `AP-BOR-*` porque no son de ningún servicio.
+
+## Decisiones y ambigüedades
+
+- Códigos `AP-BOR-01/02/03` (prefijo nuevo «borde»), con el patrón transversal de `AP-SES-01`/`AP-LIM-01`. A confirmar
+  por Pablo / dueño de ADR-060 junto con los textos de `mensaje`.
+- El 504 dice «revisá si ya quedó registrada» porque un POST colgado pudo aplicarse (los reintentos siguen siendo
+  responsabilidad de la `clave_idempotencia`, regla 91.1.4).
