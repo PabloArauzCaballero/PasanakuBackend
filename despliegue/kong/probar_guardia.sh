@@ -120,10 +120,10 @@ c = cargar(); c["filter_chains"] = [{"name": "f", "service": "aportes", "filters
 c = cargar(); aportes(c)["path"] = "/qr/s%69mulador"; v["w-service-path"] = c
 c = cargar(); aportes(c)["url"] = "http://aportes.upstream:8080/cuentas-bancarias"; v["w-service-url"] = c
 c = cargar(); r_qr(c)["path_handling"] = "v1"; v["w-route-path-handling"] = c
-c = cargar(); c["routes"].append({"name": "w-expression", "expression": 'http.path ^= "/api/v1/qr/s"', "service": "aportes", "strip_path": False}); v["w-route-expression"] = c
+c = cargar(); c["routes"].append({"name": "w-expression", "expression": 'http.path ^= "/api/v1/qr/s"', "paths": ["~/api/v1(?<camino>/zz(?:/.*)?)$"], "service": "aportes", "strip_path": False}); v["w-route-expression"] = c
 c = cargar(); r_qr(c)["strip_path"] = True; v["w-route-strip-path-true"] = c
 c = cargar(); del r_qr(c)["strip_path"]; v["w-route-sin-strip-path-default-true"] = c
-c = cargar(); r_qr(c)["paths"] = ["~/api/v1(?<camino>/qr(?:/.*)?)$|~/api/v1/x(?<y>/.*)$"]; v["w-path-con-otra-alternativa-fuera-de-camino"] = c
+c = cargar(); r_qr(c)["paths"] = ["~/api/v1(?<camino>/qr)|/api/v1/zz(/.*)$"]; v["w-path-con-otra-alternativa-fuera-de-camino"] = c
 c = cargar(); r_qr(c)["paths"] = ["~/api/v1(?<camino>/qr(?:/.*)?\\)$"]; v["w-path-con-escape-al-final"] = c
 c = cargar(); r_qr(c)["paths"] = ["~/api/v1(?<camino>/qr(?i)(?:/.*)?)$"]; v["w-path-con-flag"] = c
 c = cargar(); r_qr(c)["paths"] = ["/api/v1/qr"]; v["w-path-plano-en-route-que-reenvia"] = c
