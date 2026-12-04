@@ -161,3 +161,64 @@ Todas se confirman con Pablo o el orquestador. Ninguna se resolvió por convenie
 
 - **`seeders/` → `infra/seeders/`**: lo mueve un PR posterior, cuando mergee #588 (toca `seeders/dev`).
 - `sql/` y `despliegue/` se quedan (AMB-E3, AMB-E6).
+
+---
+
+# Ronda seeders (H2.S2.M5) — EJEC-E5
+
+- Rama: `claude/kong-e-seeders`, desde `origin/claude/kong-e-movimientos` (#597), con merge de `origin/dev` (trae #588).
+  Sin rebase y sin force. Corre en la Mac de Pablo, en un worktree aislado.
+- PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/600 (draft, base `claude/kong-e-movimientos`).
+- Microtarea nueva del orquestador: **H2.S2.M5 — mover `seeders/` a `infra/seeders/`**. Su DoD es el kill-test con exit 0.
+
+| ID | Microtarea | Estado | Comando del DoD | Evidencia |
+|---|---|---|---|---|
+| H2.S2.M5 | `git mv seeders infra/seeders` y reescritura de sus referencias vivas. Son 270 reemplazos en 164 archivos con `evidencia/H2.S2.M5-reescribir.py`, más 4 a mano: `generar_semillas.py` `ORIGEN`, `verificar_seguridad.py` `RAIZ / "infra/seeders"`, `SegregacionDeFuncionesTest` (`Path.of("infra", "seeders", …)` y la raíz buscada por `infra/seeders`) y `.dockerignore`. También se reescriben las 6 líneas `planes/21` → `docs/planes/21` que trajo #588 | HECHO | `python3 evidencia/H2.S2.M5-kill-test-e5.py` → `RESULTADO: parteA=0 parteB_mal=0`, exit 0 · contra el árbol previo al movimiento → `parteA=274`, exit 1 (no está ciego) | `evidencia/H2.S2.M5.txt`, `evidencia/H2.S2.M5-kill-test-e5.py`, `evidencia/H2.S2.M5-reescribir.py` |
+
+## Referencias que trajo #588 a rutas que #597 ya había movido (listadas aparte)
+
+Son 6 líneas, todas `planes/21` → `docs/planes/21`:
+- 3 fuentes: `docs/entidades/14_publicidad_campanas.puml:577`, `docs/entidades/14_publicidad_campanas.md:136` y
+  `docs/Modelos/Entidades/14 - Publicidad y Campañas/publicacion_comercial.md:58`.
+- 3 generadas, que se regeneraron: `docs/catalogo-de-datos.md:9686`, `servicios/auditoria/.../catalogo-datos.json:80076`
+  (con `catalogo_de_datos.py --escribir`) y `sql/60_semillas/24-metadata-comentarios.sql:5020` (con `generar_ddl.py`).
+
+#588 no trajo referencias nuevas a `bd/`, `evidencia/` de la raíz, `entregables/`, `carga/k6` ni `tools/`. El kill-test E4
+después del merge dio exactamente esas 6.
+
+## Resto del DoD
+
+- `./gradlew projects :bd:generarSemillas` → `BUILD SUCCESSFUL`, exit 0, `project ':bd' - /infra/bd`, `total: 7820 filas de semilla`.
+  Antes de lanzar Gradle, `pgrep -fl GradleWrapperMain` salió vacío.
+- `docker compose … config -q`: 10 de 10 dan exit 0. Son los mismos 7 compose y combinaciones que en H2.S3.M2.
+- Generadores sin deriva: `generar_semillas.py`, `generar_ddl.py`, `catalogo_de_datos.py --escribir` y
+  `generar_compose.py --coolify`, más `git diff --exit-code` sobre `sql/`, los catálogos y los compose de Coolify, dan exit 0.
+- `verificar_seguridad`, `verificar_pruebas_web`, `verificar_carriles`, `verificar_maqueta`, `verificar_narrativas` y
+  `verificar_boveda` dan exit 0.
+- Kill-test original de #594: exit 1 a propósito, porque mide `sql/`, `despliegue/` y `:bd`. El testigo `Path.of("seeders")`
+  quedó CIEGO, es decir, reescrito. Las 39 líneas con `seeders/` sin `infra/` están todas en la foto histórica
+  `docs/auditoria-recursos/01-comparacion-archivos.md`.
+- CI: ver «CI (H2.S2.M5)» abajo.
+
+## Desvíos (H2.S2.M5)
+
+- **El PR apilado no dispara `ci.yml`**, que solo corre en `pull_request` a `main`, `dev` y `test`. Se lanzó por
+  `workflow_dispatch` sobre la rama (`gh workflow run ci.yml --ref claude/kong-e-seeders`). En cambio,
+  `boveda-y-esquema.yml` sí corre en el PR.
+- **Variante del kill-test**: `H2.S2.M5-kill-test-e5.py` es la copia de la variante E4 con un solo cambio: `seeders`
+  vuelve a `N` y a las relativas. Su autotest da 11/16, porque los 5 FAIL son casos de `sql/` y de `carga`, excluidos
+  por diseño. La variante E4 da 9/16 y el original 16/16.
+- `verificar_seguridad.py` usa `RAIZ / "infra/seeders" / …` y no `RAIZ / "infra" / "seeders"`, porque esta segunda
+  forma la lee el patrón «nombre suelto» como `seeders` en la raíz. Es la misma forma que usó E4 (`R / "docs/planes"`).
+- **Error propio, corregido**: para regenerar la nota de `publicacion_comercial` se corrió `generar_boveda.py`, y quedaron
+  32 notas nuevas sin seguimiento que entraron en `75d92aacf` con `git add -A`. Subieron el conteo a 353 entidades y la
+  primera corrida de `boveda-y-esquema` (run 47372359669) falló en `verificar_boveda`. Se quitaron en `301a00cfc`, sin
+  force. Ahora `docs/Modelos` es igual a `origin/dev` salvo la línea `planes/21`.
+
+## No cubierto (H2.S2.M5)
+
+- En local no se corrieron los tests Java que leen la semilla (`SegregacionDeFuncionesTest`, `AlarmasContratoTest`,
+  `MatrizDeAutorizacionContratoTest`). `:servicios:identidad:test` necesita PostgreSQL en 5433 para `generateJooq`, y
+  los `*ContratoTest` corren en otra tarea. Los ejercita la CI.
+- No se ejecutó ninguna tarea `bd:*` que necesite base (`bd:semillas`, `bd:dev`).
+- No se construyó ninguna imagen en local. `.dockerignore` ahora excluye `infra/seeders`.
