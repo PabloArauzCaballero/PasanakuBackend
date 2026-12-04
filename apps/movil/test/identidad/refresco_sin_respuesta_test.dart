@@ -80,15 +80,18 @@ Future<(Sesion, Dio, _Servidor)> _armar(_Refresco modo) async {
 void main() {
   const subida = '/usuarios/u-1/documentos';
 
-  test('correcto: el acceso vencido se renueva y la subida se reintenta', () async {
-    final (sesion, dio, servidor) = await _armar(_Refresco.rota);
+  test(
+    'correcto: el acceso vencido se renueva y la subida se reintenta',
+    () async {
+      final (sesion, dio, servidor) = await _armar(_Refresco.rota);
 
-    final r = await dio.post<Map<String, dynamic>>(subida, data: {});
+      final r = await dio.post<Map<String, dynamic>>(subida, data: {});
 
-    expect(r.statusCode, 201);
-    expect(servidor.refrescos, 1);
-    expect(sesion.activa, isTrue);
-  });
+      expect(r.statusCode, 201);
+      expect(servidor.refrescos, 1);
+      expect(sesion.activa, isTrue);
+    },
+  );
 
   test('límite: si el refresco no llega al servidor, la sesión NO se cierra y '
       'la pantalla recibe un error de red (reintentable)', () async {

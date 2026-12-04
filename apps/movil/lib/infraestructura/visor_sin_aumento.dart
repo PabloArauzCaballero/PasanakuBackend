@@ -36,3 +36,25 @@ double proporcionVertical(Size? tamano) {
   final corto = tamano.shortestSide;
   return corto / largo;
 }
+
+/// La proporción del cuadro según la orientación aplicada (REV-B, R-B-06): la app
+/// admite apaisado en iOS y `CameraPreview` usa entonces la proporción apaisada.
+double proporcionSegun(Size? tamano, Orientation orientacion) {
+  final vertical = proporcionVertical(tamano);
+  return orientacion == Orientation.portrait ? vertical : 1 / vertical;
+}
+
+/// [VisorSinAumento] con la proporción del sensor en la orientación actual.
+class VisorDelSensor extends StatelessWidget {
+  const VisorDelSensor({super.key, required this.tamano, required this.child});
+
+  /// El tamaño que informa el plugin (apaisado, p. ej. 1920×1080).
+  final Size? tamano;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => VisorSinAumento(
+    proporcion: proporcionSegun(tamano, MediaQuery.orientationOf(context)),
+    child: child,
+  );
+}

@@ -15,9 +15,15 @@ class Refrescador {
   Refrescador(this._sesion, this._dioSinInterceptores);
   final Sesion _sesion;
   final Dio _dioSinInterceptores;
-  static final Expando<Future<bool>> _enVueloPorSesion = Expando();
+  static final Expando<Future<ResultadoDeRefresco>> _enVueloPorSesion =
+      Expando();
 
-  Future<bool> refrescar() {
+  Future<bool> refrescar() async =>
+      await intentar() == ResultadoDeRefresco.renovado;
+
+  /// Como [refrescar], pero distingue «el servidor lo rechazó» de «no hubo
+  /// respuesta» (R-B-01): solo lo primero prueba que la sesión ya no sirve.
+  Future<ResultadoDeRefresco> intentar() {
     final enVuelo = _enVueloPorSesion[_sesion];
     if (enVuelo != null) return enVuelo;
     final nuevo = _hacerRefresco().whenComplete(() {
@@ -27,9 +33,9 @@ class Refrescador {
     return nuevo;
   }
 
-  Future<bool> _hacerRefresco() async {
+  Future<ResultadoDeRefresco> _hacerRefresco() async {
     final refresco = await _sesion.tokenDeRefresco();
-    if (refresco == null) return false;
+    if (refresco == null) return ResultadoDeRefresco.rechazado;
     try {
       final r = await _dioSinInterceptores.post<Map<String, dynamic>>(
         '/sesion/refrescar',
@@ -37,11 +43,17 @@ class Refrescador {
       );
       final acceso = r.data?['acceso'] as String?;
       final nuevo = r.data?['refresco'] as String?;
-      if (acceso == null || nuevo == null) return false;
+      if (acceso == null || nuevo == null) return ResultadoDeRefresco.rechazado;
       await _sesion.renovar(acceso: acceso, refresco: nuevo);
-      return true;
-    } on DioException {
-      return false;
+      return ResultadoDeRefresco.renovado;
+    } on DioException catch (e) {
+      // Sin respuesta (red cortada, app suspendida, plazo agotado) no se sabe si
+      // el servidor lo consumió: no es un rechazo y no autoriza a cerrar la sesión.
+      return e.response == null
+          ? ResultadoDeRefresco.sinRespuesta
+          : ResultadoDeRefresco.rechazado;
     }
   }
 }
+
+enum ResultadoDeRefresco { renovado, rechazado, sinRespuesta }

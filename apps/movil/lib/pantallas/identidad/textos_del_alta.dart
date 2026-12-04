@@ -24,6 +24,8 @@ class TextosDelAlta {
   // H6 (2026-12-04): Pablo pide repetirla para validar que es la correcta.
   static const claveRepetida = 'Repetí la contraseña';
   static const claveRepetidaAyuda = 'Escribila igual que arriba.';
+  // Nombre accesible del ojo del segundo campo: «Mostrar la contraseña repetida».
+  static const claveRepetidaOjo = 'la contraseña repetida';
   static const claveRepetidaFalta = 'Repetí la contraseña para confirmarla.';
   static const claveNoCoincide =
       'No coincide con la de arriba. Revisá las dos con el ojo.';

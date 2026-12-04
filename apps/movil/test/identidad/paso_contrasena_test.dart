@@ -137,16 +137,18 @@ void main() {
   ) async {
     await montar(tester);
     expect(find.text('Repetí la contraseña'), findsOneWidget);
-    expect(find.byTooltip('Mostrar contraseña'), findsNWidgets(2));
+    expect(find.byTooltip('Mostrar contraseña'), findsOneWidget);
+    expect(find.byTooltip('Mostrar la contraseña repetida'), findsOneWidget);
 
     for (final i in [2, 3]) {
       final campo = find.byType(TextField).at(i);
       await tester.enterText(campo, 'una-clave-larga-2026');
       expect(tester.widget<TextField>(campo).obscureText, isTrue);
     }
-    await tester.ensureVisible(find.byTooltip('Mostrar contraseña').last);
+    final ojo = find.byTooltip('Mostrar la contraseña repetida');
+    await tester.ensureVisible(ojo);
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Mostrar contraseña').last);
+    await tester.tap(ojo);
     await tester.pump();
     expect(
       tester.widget<TextField>(find.byType(TextField).at(3)).obscureText,

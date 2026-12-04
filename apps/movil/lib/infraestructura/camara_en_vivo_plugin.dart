@@ -78,8 +78,9 @@ class CamaraEnVivoPlugin implements CamaraEnVivo {
       throw StateError('La cámara todavía no se inició.');
     }
     // H5: con su proporción y contenido, nunca estirado a la de la pantalla.
-    return VisorSinAumento(
-      proporcion: proporcionVertical(controlador.value.previewSize),
+    // R-B-06: y según la orientación aplicada (la app admite apaisado en iOS).
+    return VisorDelSensor(
+      tamano: controlador.value.previewSize,
       child: CameraPreview(controlador),
     );
   }
