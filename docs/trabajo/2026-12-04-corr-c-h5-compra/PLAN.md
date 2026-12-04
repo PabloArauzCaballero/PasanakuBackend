@@ -1,0 +1,70 @@
+# Plan — CORR-C H5: compra con retención en la tienda de aliados
+
+- Fecha: 2026-12-04 · Repos afectados: monorepo `PasanakuBackend` · Rama: `claude/corr-c-h5-compra` (desde `origin/dev`)
+- Predecesor: `docs/trabajo/2026-12-04-corr-c-marketplace/` (PLAN §H5, filas H5.S1.M1–M4; diseño y decisiones de Pablo del 2026-12-04 en `evidencia/propuesta-contrato-tienda.md`). **No se reabren**: retención 7 días; la devolución después de pagar la paga el aliado (descontada de su próxima liquidación); comisión desde `tarifas` (hoy 0).
+- Resultado observable: un participante con saldo toca «Comprar con mi saldo» en una oferta de la Tienda, confirma en una hoja, y su saldo queda **retenido** 7 días; si el aliado confirma la entrega se genera **un** asiento cuadrado a favor del aliado; si no, la retención se libera sola y la compra se cierra con el stock devuelto una vez.
+- Kill-test: dos `POST /publicidad/compras` con la misma `Idempotency-Key` contra base real devuelven `compraId` distintos, o generan dos retenciones.
+
+## Alcance
+- IN: `servicios/nucleo-financiero` (motivo `COMPRA_A_ALIADO`, `pagarAlAliado`, marca `ejecucion_pendiente`, evento `retencion_liberada` al vencer), `servicios/publicidad` (compra, confirmación de entrega, cancelación, consumidor del evento), modelo (`docs/entidades/10_*.puml`, `14_*.puml` → `sql/` por `scripts/generar_ddl.py`), OpenAPI de ambos, cliente Dart de publicidad, `apps/movil` (botón y hoja), `docs/Restricciones.md`, este directorio.
+- OUT: Kong (`infra/gateway`, `servicios/kyc`, `docs/trabajo/2026-12-02-kong-*`); pantallas de escritorio de CORR-D (rama `claude/corr-d2-escritorio-resto`); liquidación por lote al aliado (T+N, decisión abierta de Pablo); expediente ante `COMPRA_VENCIDA` con entrega real (decisión abierta); UIF/sujeto obligado.
+- Ambigüedades registradas:
+  - **A-H5-1 (REV-C R-C-13)** plazo de entrega ≥ 7 días vs retención fija de 7 días. Supuesto: la retención es **7 días fijos** (decisión de Pablo) y `comprarAAliado` rechaza con 422 `PLAZO_DE_ENTREGA_FUERA_DE_RETENCION` las ofertas con `entrega_estimada_dias >= 7` (opción (a) del diseño, la más conservadora: nadie queda con una compra que vence antes de poder entregarse). Confirmar con Pablo.
+  - **A-H5-2** cuenta de billetera de la compra: el cuerpo trae `cuentaBilleteraId` (el diseño no la nombra); núcleo verifica que sea del titular del token (BOLA en el dueño del dato) y que sea la billetera **personal** (nunca la del pozo, decisión 2026-12-04). Confirmar con Pablo.
+  - **A-H5-3** stock: `publicacion_comercial` no tiene stock hoy; se agregan `stock_total` (NULL = sin tope) y `stock_reservado` con `CHECK 0 ≤ reservado ≤ total` como pide el diseño §2.
+
+## H5 — Compra con retención (build siguiente)
+**CA:** Dado un participante con saldo, cuando compra una publicación, entonces su saldo queda retenido 7 días; si el aliado confirma la entrega se le paga, y si no, la retención se libera sola.
+**DoD:** evidencia completa de las reglas 91.6 y 98.8 en `evidencia/`; regresión de `nucleo-financiero`, `publicidad` y app; `yarn lint`; PR draft a `dev` sin merge.
+**Estado:** EN CURSO
+
+### H5.S0 — Modelo y contrato (lo que faltaba en el plan original)
+**CA:** el esquema y los contratos admiten la compra sin romper a ningún consumidor (cambios aditivos).
+**DoD:** `python3 scripts/generar_ddl.py` → «Sin pendientes a nivel de datos.»; deriva en verde contra base real; OpenAPI versionados (publicidad 1.2.0, núcleo 1.9.0).
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S0.M1 | Modelo: motivo `COMPRA_A_ALIADO` + `ejecucion_pendiente` en `retencion_saldo`; tablas `compra_a_aliado`, `compra_a_aliado_operacion`, stock en `publicacion_comercial`; tipo de transacción `COMPRA_A_ALIADO`; cuenta de sistema obligación con aliados | el DDL generado aplica en base limpia | `python3 scripts/generar_ddl.py` + `ArranqueTest`/deriva de ambos servicios en verde → `evidencia/s0-modelo.txt` | TODO |
+| H5.S0.M2 | Contrato OpenAPI: núcleo 1.9.0 (`pagarAlAliado`, `marcarEjecucionPendiente`), publicidad 1.2.0 (`comprarAAliado`, `confirmarEntregaDeCompra`, `cancelarCompra`) | compila el código generado | `./gradlew :servicios:nucleo-financiero:compileJava :servicios:publicidad:compileJava` exit 0 | TODO |
+
+### H5.S1 — Compra (microtareas del plan original, tal cual)
+**CA:** la compra retiene, paga una sola vez y libera una sola vez.
+**DoD:** los tests de abajo en verde contra base real (Testcontainers).
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | `comprarAAliado` (retención CU-13 `COMPRA_A_ALIADO`, 7 días) | doble envío → mismo `compraId` | test de idempotencia con base real: `./gradlew :servicios:publicidad:test --tests '*CompraAAliado*'` | TODO |
+| H5.S1.M2 | `pagarAlAliado` solo servicio (núcleo 1.9.0), comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor: `./gradlew :servicios:nucleo-financiero:test --tests '*PagoAlAliado*'` | TODO |
+| H5.S1.M3 | Confirmación de entrega (BOLA) con marca `ejecucion_pendiente` + evento `retencion_liberada` | carrera resuelta, stock devuelto una vez | test de concurrencia + reloj + evento repetido (publicidad y núcleo) | TODO |
+| H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación (reemplaza el botón apagado) | doble envío bloqueado | test de widget `flutter test test/alianzas/` (goldens Linux: job de CI «App — goldens (Linux)») | TODO |
+
+### H5.S2 — Cliente, autorización negativa y evidencia
+**CA:** la app consume el contrato generado; nadie fuera del titular/aliado/servicio puede operar una compra.
+**DoD:** ver filas.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S2.M1 | Cliente Dart de publicidad con las operaciones de compra | compila | `dart analyze clientes/dart/publicidad` sin errores | TODO |
+| H5.S2.M2 | Matriz de autorización negativa (80.2.3): sin token, otro participante, otro aliado confirma, rol insuficiente en `pagarAlAliado` | 401/403/404 según contrato | tests web de publicidad y `AutorizacionNegativaTest` de núcleo en verde | TODO |
+| H5.S2.M3 | Evidencia 91.6 (asientos, idempotencia, cuadre, reversa, redondeo) y 98.8 (saltos, contrato, duplicado, caída, traza, inconsistencia) | los 11 puntos tienen salida pegada o BLOQUEADO declarado | `evidencia/91-6.md`, `evidencia/98-8.md` | TODO |
+
+### H5.S3 — Gates y entrega
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S3.M1 | Regresión de módulos tocados + `yarn lint` | verde | salidas en `evidencia/regresion.txt` | TODO |
+| H5.S3.M2 | PR draft a `dev` con avance y evidencia; comentario final | abierto, sin merge | `gh api repos/PabloArauzCaballero/PasanakuBackend/pulls?head=...` | TODO |
+
+## Simulación de dependencias (regla 65)
+- `tarifas` (comisión): contrato `POST /comisiones/cotizaciones` → `CotizadorDeComision.costoDe`. Doble en tests de núcleo en tres niveles: **correcto** (0 por `AP-CU30-01` gratuita), **límite** (comisión que no divide exacto → HALF_EVEN, residuo al aliado; comisión = precio), **inválido** (tarifas caído → vacío → no se paga, falla cerrado).
+- `nucleo-financiero` desde `publicidad`: contrato `retenerSaldo`/`pagarAlAliado`/`marcarEjecucionPendiente`. Doble HTTP en tests de publicidad: **correcto** (201/200), **límite** (repetida con la misma clave → misma retención; `RETENCION_YA_EJECUTADA` en la carrera), **inválido** (422 saldo insuficiente, 5xx/red caída → la compra no queda a medias).
+- Pendiente contra lo real: ensayo de integración con los dos servicios levantados (98.8.4 «apagar el contenedor») — se declara en el reporte si no se corre.
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Flutter no viene en el entorno | M4 sin test local | instalar 3.44.8 por git; si no, la CI del PR lo corre y se declara |
+| Saga compra ↔ núcleo partida por red | compra en `PENDIENTE_RETENCION` | reintento con la misma clave reanuda; clave derivada determinística hacia núcleo |
+| Tamaño del trabajo vs. límite de uso | quedar a medias | commit + push tras cada microtarea |
