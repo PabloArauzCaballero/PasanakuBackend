@@ -78,7 +78,7 @@ class UsuariosTitularidadWebTest {
     @DisplayName("la credencial de SERVICIO de entregas verifica la titularidad y recibe SOLO si/no; el caso de uso la"
             + " recibe como actor del servicio")
     void servicioDeEntregasVerificaSoloSiONo() throws Exception {
-        when(titularidad.coincide(any(), any(), any(), any())).thenReturn(true);
+        when(titularidad.coincide(any(), any(), any(), any(), any())).thenReturn(true);
 
         String cuerpo = mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
                         .with(Sesiones.como("SERVICIO_ENTREGAS"))
@@ -92,7 +92,7 @@ class UsuariosTitularidadWebTest {
 
         // Contesta si/no: ni el nombre ni el documento guardados salen en la respuesta.
         assertThat(cuerpo).isEqualTo("{\"coincide\":true}");
-        verify(titularidad).coincide(any(), any(), any(), any());
+        verify(titularidad).coincide(any(), any(), any(), any(), any());
     }
 
     @Test
@@ -127,7 +127,7 @@ class UsuariosTitularidadWebTest {
     @Test
     @DisplayName("CU-01 · verificar titularidad contesta si coincide, no que hay guardado")
     void verificarTitularidad() throws Exception {
-        when(titularidad.coincide(any(), any(), any(), any())).thenReturn(false);
+        when(titularidad.coincide(any(), any(), any(), any(), any())).thenReturn(false);
 
         String cuerpo = mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
                         .with(Sesiones.como("ANALISTA_CUMPLIMIENTO", "DATOS_SENSIBLES_LEER"))
@@ -158,7 +158,7 @@ class UsuariosTitularidadWebTest {
     @Test
     @DisplayName("H4.S3.M4 · identidad no disponible: 422 AP-CU01-13, nunca un 500, y sin datos de la consulta")
     void identidadNoDisponibleEs422() throws Exception {
-        when(titularidad.coincide(any(), any(), any(), any()))
+        when(titularidad.coincide(any(), any(), any(), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(1, 13), "No pudimos consultar los datos de identidad."));
 
         String cuerpo = mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)

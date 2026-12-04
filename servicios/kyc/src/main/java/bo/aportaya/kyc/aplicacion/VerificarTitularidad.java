@@ -32,6 +32,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class VerificarTitularidad {
 
+    static final String JUSTIFICACION = "CU-01: cotejo de titularidad (solo si o no, nunca el dato)";
+
     private final LecturasDelExpediente lecturas;
     private final TitularesDeIdentidad titulares;
     private final String pimienta;
@@ -45,7 +47,14 @@ public class VerificarTitularidad {
         this.pimienta = pimienta;
     }
 
-    public boolean coincide(UUID usuarioId, String nombreDeclarado, String documentoDeclarado, ContextoSesion ctx) {
+    /**
+     * H4.S3.M5 (90.2.7): cuando el documento coincide y identidad confirma a la persona, se compara su nombre: eso es
+     * leer sus datos aunque la respuesta sea solo si o no, y queda la fila de {@code LECTURA} con quien pregunto (el
+     * operador o la credencial de servicio de entregas). Un hash que no coincide no revela el documento (es de una via
+     * con pimienta) y una persona que identidad no conoce no tiene datos que leer: ninguno de los dos se registra.
+     */
+    public boolean coincide(
+            UUID usuarioId, String nombreDeclarado, String documentoDeclarado, String ip, ContextoSesion ctx) {
         // El hash se calcula sobre el NUMERO, que es lo unico que se declara aca: el
         // cotejo de titularidad compara numeros, no extensiones.
         String hashDeclarado = DocumentoDeIdentidad.hashDeNumero(documentoDeclarado, pimienta);
@@ -59,6 +68,7 @@ public class VerificarTitularidad {
         if (titular == null) {
             return false;
         }
+        lecturas.registrarLectura(ctx.usuarioId(), List.of(usuarioId), "LECTURA", JUSTIFICACION, ip, ctx);
         return normalizar(titular.nombreCompleto()).equals(normalizar(nombreDeclarado));
     }
 
