@@ -251,6 +251,38 @@ Las 15 filas en `HECHO` de la tabla del lote (H3.S4.M5 y H3.S2.M6 rehechas en EJ
 |---|---|---|---|---|---|
 | H3.S2.M7 | (a) `/cuentas-bancarias/{id}/verificacion-de-prueba` fuera de `kong.desplegado.yml` y en la guardia, con una sola lista de rutas solo-TEST · (b) `terminadora()` mira el alcance del plugin (X15) | EN CURSO | `probar_guardia.sh` + mutantes + `--verificar` + CI | `evidencia/H3.S2.M7.txt` | — |
 
-### Ronda 2 de H3.S2.M7 (EJEC-B11, 2026-12-04): FAIL del revisor (Y1, Y2), EN CURSO
-- Y1/Y2 reproducidos en rojo sobre `cb4626b23` (guardia exit 0 en produccion; Kong 3.9.1 real entrega el UUID al upstream, 200).
-- El arreglo sugerido (comparar `regex_priority` crudo) **no alcanza**: Y4 (misma regex + `methods: [POST]`, `regex_priority: 0`: gana por peso de match) e Y5 (terminadoras en 8192 y la route en 4096: `get_priority` corre `regex_priority` 19 bits con aritmetica de 32 bits, 8192 queda en 0 y 4096 en la maxima) tambien llegan al upstream. Diseño en curso: prioridad REAL de Kong (`kong.router.transform.get_priority` de la imagen) + toda route que no quede por debajo de la terminadora debe ser demostrablemente disjunta (primer segmento literal).
+### Ronda 2 de H3.S2.M7 (EJEC-B11, 2026-12-04): FAIL del revisor (Y1, Y2) cerrado en local
+
+| ID | Microtarea | Estado | Comando del DoD | Evidencia | Peldaño |
+|---|---|---|---|---|---|
+| H3.S2.M7 r2 | Y1/Y2 (regex que esquivan las sondas C/U) + el parametro muerto `de_borde` + URL de la doc de Kong | EN CURSO: DoD local en verde; falta `Los cinco corredores` de la CI y el revisor | `construir_produccion.sh` → `probar_guardia.sh`; `mutantes.sh`; `generar_gateway.py --verificar` | `evidencia/H3.S2.M7.txt` §R2.0–R2.6; guiones en `evidencia/H3.S2.M7-guiones/` | `TESTED` (guardia sobre Kong 3.9.1 real; bypass ejercitado con eco del host) |
+
+**Diseño del arreglo (no es el sugerido por el revisor; registro el porqué).** Comparar `regex_priority` crudo no alcanza, y lo reproduje en Kong 3.9.1 real (R2.1):
+- **Y4**: la regex de Y1 con `methods: [POST]` y `regex_priority: 0` llega al upstream (HTTP 200): el peso de match va por encima de `regex_priority`, y la terminadora no tiene `methods`.
+- **Y5**: terminadoras en 8192 y la route en 4096 pasan la regla cruda (8192 > 4096) y llegan al upstream. `get_priority` (kong/router/transform.lua) corre `regex_priority` 19 bits con `bit.lshift` sobre un numero (32 bits): 8192 queda en 0 y 4096 (o -1) se extiende con signo y le gana a todo. Con las terminadoras en 8192, hasta las sondas C/U caen en `aportes--qr`/`entregas--cuentas-bancarias` (401 con jwt).
+- Arreglo en `inyectar.lua`: (1) la prioridad es la REAL del router, `require("kong.router.transform").get_priority` de la imagen (fuente de la etiqueta 3.9.1 igual byte a byte, R2.0), por grupo de paths como el router; (2) chequeo (c) SIN sondas: toda route no terminadora, calce o no una sonda, queda con prioridad real estrictamente menor que la terminadora mas debil que calza alguna sonda de cada ruta solo-TEST, o es demostrablemente ajena: cada path con la forma del generador `~/api/v1(?<camino>/<literal>` + `/`, `)$` o `(?:/.*)?)$`, y el literal distinto del primer segmento de `camino` (`qr`, `cuentas-bancarias`). Las 23 routes con `methods` del generador son ajenas; el resto queda por debajo. (3) (b) por sonda compara tambien con la prioridad real. (4) Sondas con UUID en `rutas-solo-test.yml` (cubren que la regex de la TERMINADORA calce ids reales: variante `vp-terminadora-solo-ids-cortos`).
+- `de_borde` eliminado (era codigo muerto); el mutante que reintroduce lo que protegia (terminadora metida en un service cuenta como tapa) es M3 y da rojo.
+- URLs: `https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/plugins.lua` y `.../kong/router/transform.lua`, verificadas contra la imagen (R2.0).
+
+**Resultados (exit de la guardia en produccion; 4 = no arranca, 3 = arranca sin claves):**
+
+| Caso | Antes (cb4626b23) | Despues (aa4ef35fd) | Kong real sin guardia |
+|---|---|---|---|
+| Y1 (revisor) | exit 3 | exit 4 (por la sonda UUID) | 200 al upstream (config maliciosa) |
+| Y2 (revisor) | exit 3 | exit 4 (por la sonda UUID) | 200 al upstream |
+| Y1b/Y2b (esquivan tambien la sonda UUID) | exit 3 | exit 4 (chequeo (c)) | 200 al upstream |
+| Y4 (methods) | exit 3 | exit 4 | 200 al upstream |
+| Y5 (desborde 4096/8192) | exit 3 | exit 4 | 200 al upstream |
+| `kong.desplegado.yml` (contenedor) | — | arranca; simulador U/UUID y verificacion-de-prueba UUID → 404 del borde | — |
+| `probar_guardia.sh` completo | — | 49 PASS, 0 FALLA, exit 0 (dos veces: R2.3 y R2.6) | — |
+| Limite que arranca | — | terminadoras en 4095; route ajena con methods y 4096 → exit 3 | — |
+
+Mutantes (todos rojo, `probar_guardia exit=1`; restaurado: 49 PASS, exit 0): M1 consumer (1), M2 consumer_group (1), M3 terminadora en un service (1), M4 sin `service` (1), M5 protocols (1), M6 vp fuera de la lista (9), M7 `regex_priority` crudo (3: y4, y5×2), M8 sin el chequeo (c) (3: y1b, y2b, y4), M9 `ajena` sin mirar el primer segmento (3), M10 sin sondas UUID (1).
+
+**No cubierto / abierto:**
+- **Reescritura del camino al upstream (familia distinta, no la cierra este arreglo).** El chequeo de texto (a) busca la marca literal: no ve un `request-transformer` de route con `replace.uri` armado con capturas (`/qr/sim$(uri_captures.x)`), un `service.path` con `%69`, ni codigo de `pre-function`. Una route ajena por su primer segmento podria reenviar a una ruta solo-TEST asi. No lo reproduje en Kong; propuesta: en produccion, lista blanca de lo que fija el camino al upstream (solo el `request-transformer` global con `uri: $(uri_captures.camino)`, sin `service.path`, `pre-function` fijada por huella desde el generador). Pide decision del orquestador.
+- La guardia usa una funcion interna de Kong (`kong.router.transform.get_priority`): atada a 3.9.1. Si se cambia la version de la imagen, re-verificar (si el modulo no carga, la guardia no arranca en ningun entorno: falla cerrado).
+- (c) falla cerrado: una route futura con `methods`/`hosts`/`headers` que no tenga la forma del generador impide arrancar produccion aunque sea legitima.
+- `scripts/test_generar_gateway.py::_ganadora` modela el router con `regex_priority` crudo; con la config generada coincide, pero no modela el peso de match ni el desborde. No lo toque (fuera del FAIL).
+- Hallazgo de Kong 3.9.1: `match_weight << 61` tambien se hace con `bit.lshift` sobre un numero (queda en el bit 29, dentro del campo de `regex_priority`). La guardia lo hereda porque llama a la misma funcion.
+- CI `Los cinco corredores` del PR #602: ver el comentario del PR.
