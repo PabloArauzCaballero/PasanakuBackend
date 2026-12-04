@@ -41,7 +41,10 @@ public class ConfirmarVerificacionCorreo {
         ExpedienteEnKyc.BorradorDelAlta deKyc;
         try {
             deKyc = kyc.borradorDelAlta(
-                    correo, incompleto.map(BorradorOnboardingRepositorio.UsuarioIncompleto::id).orElse(null));
+                    correo,
+                    incompleto
+                            .map(BorradorOnboardingRepositorio.UsuarioIncompleto::id)
+                            .orElse(null));
         } catch (ErrorDeNegocio kycNoRespondio) {
             // Ni el correo ni el codigo en el log: solo que se degrado.
             BITACORA.warn("confirmacion de correo sin borrador de kyc: {}", kycNoRespondio.codigo());

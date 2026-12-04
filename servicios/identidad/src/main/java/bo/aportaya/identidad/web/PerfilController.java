@@ -1,10 +1,10 @@
 package bo.aportaya.identidad.web;
 
 import bo.aportaya.identidad.aplicacion.CU07FotoDePerfil;
+import bo.aportaya.identidad.aplicacion.ComprobarVerificacionDeCorreo;
 import bo.aportaya.identidad.aplicacion.ConsultarMiPerfil;
 import bo.aportaya.identidad.aplicacion.ConsultarTitulares;
 import bo.aportaya.identidad.aplicacion.ConsumirInvitacion;
-import bo.aportaya.identidad.aplicacion.ComprobarVerificacionDeCorreo;
 import bo.aportaya.identidad.aplicacion.EmitirTokenDeAlta;
 import bo.aportaya.identidad.web.generado.modelo.ConsultaDeTitulares;
 import bo.aportaya.identidad.web.generado.modelo.CorreoAComprobar;

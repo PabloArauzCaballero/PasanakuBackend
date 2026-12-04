@@ -188,7 +188,8 @@ public class VerificacionCorreoRepositorio {
                             token.get("firma_hmac", String.class).getBytes(java.nio.charset.StandardCharsets.US_ASCII),
                             proteccion.huellaDestino(correo).getBytes(java.nio.charset.StandardCharsets.US_ASCII));
             if (!confirmado) {
-                throw new ErrorDeNegocio(CodigoError.de(1, 9), "La verificacion no corresponde a un correo confirmado.");
+                throw new ErrorDeNegocio(
+                        CodigoError.de(1, 9), "La verificacion no corresponde a un correo confirmado.");
             }
             return null;
         });

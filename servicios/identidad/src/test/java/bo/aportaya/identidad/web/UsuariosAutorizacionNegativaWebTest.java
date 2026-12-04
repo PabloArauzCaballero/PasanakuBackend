@@ -11,16 +11,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.identidad.aplicacion.BuscarPorTelefono;
 import bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario;
-import bo.aportaya.identidad.aplicacion.CU02ActualizarFechaExpiracion;
-import bo.aportaya.identidad.aplicacion.CU02ConsultarEstadoDeVerificacion;
-import bo.aportaya.identidad.aplicacion.CU02GuardarFotoDelExpediente;
 import bo.aportaya.identidad.aplicacion.ConfirmarVerificacionCorreo;
 import bo.aportaya.identidad.aplicacion.ConsultarNivelKyc;
 import bo.aportaya.identidad.aplicacion.ConsumirInvitacion;
 import bo.aportaya.identidad.aplicacion.EmitirTokenDeInvitacion;
 import bo.aportaya.identidad.aplicacion.SolicitarVerificacionCorreo;
 import bo.aportaya.identidad.aplicacion.ValidarTokenDeInvitacion;
-import bo.aportaya.identidad.aplicacion.VerificarTitularidad;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.Optional;
@@ -58,15 +54,6 @@ class UsuariosAutorizacionNegativaWebTest {
     private ConsumirInvitacion consumirInvitacion;
 
     @MockitoBean
-    private CU02GuardarFotoDelExpediente guardarFoto;
-
-    @MockitoBean
-    private CU02ConsultarEstadoDeVerificacion estadoDeVerificacion;
-
-    @MockitoBean
-    private CU02ActualizarFechaExpiracion actualizarFechaExpiracion;
-
-    @MockitoBean
     private CU01RegistrarUsuario cu01;
 
     @MockitoBean
@@ -79,9 +66,6 @@ class UsuariosAutorizacionNegativaWebTest {
     private ValidarTokenDeInvitacion validacionDeInvitacion;
 
     @MockitoBean
-    private VerificarTitularidad titularidad;
-
-    @MockitoBean
     private SolicitarVerificacionCorreo solicitarCorreo;
 
     @MockitoBean
@@ -91,16 +75,21 @@ class UsuariosAutorizacionNegativaWebTest {
     private bo.aportaya.identidad.aplicacion.ActivarRolOrganizador activarRolOrganizador;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.GuardarBorradorOnboarding guardarBorrador;
+    private bo.aportaya.identidad.aplicacion.ConsultarMiPerfil consultarMiPerfil;
+
+    // H4.S3.M4: el alta firma el token de las fotos (AMB-F4) y kyc le pide a identidad titulares y la comprobacion del
+    // correo. Sin doblarlos el contexto no levanta.
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.EmitirTokenDeAlta tokenDeAlta;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.ConsultarMiPerfil consultarMiPerfil;
+    private bo.aportaya.identidad.aplicacion.ConsultarTitulares consultarTitulares;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ComprobarVerificacionDeCorreo comprobarCorreo;
 
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU07FotoDePerfil fotoDePerfil;
-
-    @MockitoBean
-    private bo.aportaya.identidad.aplicacion.CU02IniciarVerificacion iniciarVerificacion;
 
     @MockitoBean
     private ConsultarNivelKyc nivelesKyc;
@@ -164,78 +153,6 @@ class UsuariosAutorizacionNegativaWebTest {
         buscar(admin, "{\"telefono\":\"70000002\"}").andExpect(status().isBadRequest());
         buscar(admin, "{}").andExpect(status().isBadRequest());
         verifyNoInteractions(busqueda);
-    }
-
-    @Test
-    @DisplayName("rechaza: verificar la titularidad (nombre y documento) exige DATOS_SENSIBLES_LEER")
-    void titularidadSoloParaQuienLeeDatosSensibles() throws Exception {
-        String cuerpo = "{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}";
-        mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(cuerpo))
-                .andExpect(status().isUnauthorized());
-        for (RequestPostProcessor sesion : new RequestPostProcessor[] {
-            Sesiones.como("PARTICIPANTE", "BILLETERA_VER"),
-            Sesiones.comoOtro("PARTICIPANTE", "BILLETERA_VER"),
-            Sesiones.como("SERVICIO_INVERSIONES", "ENTREGA_EJECUTAR"),
-            Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")
-        }) {
-            mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
-                            .with(sesion)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(cuerpo))
-                    .andExpect(status().isForbidden());
-        }
-        verifyNoInteractions(titularidad);
-    }
-
-    @Test
-    @DisplayName("la credencial de SERVICIO de entregas verifica la titularidad y recibe SOLO si/no; el caso de uso la"
-            + " recibe como actor del servicio")
-    void servicioDeEntregasVerificaSoloSiONo() throws Exception {
-        when(titularidad.coincide(any(), any(), any(), any())).thenReturn(true);
-
-        String cuerpo = mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
-                        .with(Sesiones.como("SERVICIO_ENTREGAS"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.coincide").value(true))
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
-
-        // Contesta si/no: ni el nombre ni el documento guardados salen en la respuesta.
-        assertThat(cuerpo).isEqualTo("{\"coincide\":true}");
-        verify(titularidad).coincide(any(), any(), any(), any());
-    }
-
-    @Test
-    @DisplayName(
-            "rechaza: la puerta del servicio de entregas es SOLO suya; otros servicios y personas (con o sin permisos"
-                    + " de otras areas) siguen en 403")
-    void rechazaATodoLoQueNoSeaEntregas() throws Exception {
-        String cuerpo = "{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}";
-        for (RequestPostProcessor sesion : new RequestPostProcessor[] {
-            Sesiones.como("SERVICIO_INVERSIONES"),
-            Sesiones.como("SERVICIO_INVERSIONES", "BILLETERA_OPERAR"),
-            Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"),
-            Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR", "BILLETERA_OPERAR"),
-            Sesiones.como("TESORERIA", "ENTREGA_EJECUTAR"),
-            Sesiones.como("RESPONSABLE_RIESGOS", "ENTREGA_AUTORIZAR"),
-            Sesiones.sinPermisos()
-        }) {
-            mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
-                            .with(sesion)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(cuerpo))
-                    .andExpect(status().isForbidden());
-        }
-        mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(cuerpo))
-                .andExpect(status().isUnauthorized());
-        verifyNoInteractions(titularidad);
     }
 
     @Test

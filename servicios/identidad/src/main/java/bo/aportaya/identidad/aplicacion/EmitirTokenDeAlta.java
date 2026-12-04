@@ -23,8 +23,7 @@ public class EmitirTokenDeAlta {
     private final EmisorParaKyc emisor;
     private final Duration vigencia;
 
-    public EmitirTokenDeAlta(
-            EmisorParaKyc emisor, @Value("${identidad.alta.vigencia-token:PT30M}") Duration vigencia) {
+    public EmitirTokenDeAlta(EmisorParaKyc emisor, @Value("${identidad.alta.vigencia-token:PT30M}") Duration vigencia) {
         this.emisor = emisor;
         this.vigencia = vigencia;
     }

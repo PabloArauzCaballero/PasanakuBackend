@@ -163,7 +163,8 @@ public class CU01RegistrarUsuario {
                 kyc.registrarDocumentoDelAlta(usuarioId, entrada.documento(), entrada.numeroCifrado());
                 return true;
             } catch (ErrorDeNegocio fallo) {
-                BITACORA.warn("alta {}: kyc no registro el documento (intento {}, {})", usuarioId, intento, fallo.codigo());
+                BITACORA.warn(
+                        "alta {}: kyc no registro el documento (intento {}, {})", usuarioId, intento, fallo.codigo());
                 if (!"AP-CU01-13".equals(fallo.codigo().valor())) {
                     // Un rechazo del negocio (el documento lo gano otra alta en el medio) no mejora reintentando.
                     return false;

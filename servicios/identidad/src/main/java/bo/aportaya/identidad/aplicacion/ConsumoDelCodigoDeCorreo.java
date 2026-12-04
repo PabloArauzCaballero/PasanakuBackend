@@ -34,6 +34,7 @@ public class ConsumoDelCodigoDeCorreo {
     @Transactional(noRollbackFor = ErrorDeNegocio.class)
     public Optional<UsuarioIncompleto> ejecutar(
             UUID id, String correo, String codigo, String ip, String agente, ContextoSesion ctx) {
-        return repositorio.confirmar(id, correo, codigo, ip, agente, reloj.ahora().atOffset(ZoneOffset.UTC), ctx);
+        return repositorio.confirmar(
+                id, correo, codigo, ip, agente, reloj.ahora().atOffset(ZoneOffset.UTC), ctx);
     }
 }

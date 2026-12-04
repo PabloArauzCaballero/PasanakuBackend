@@ -38,17 +38,6 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
         return fixtura.usuario("+59177" + String.format("%06d", TELEFONO.incrementAndGet() % 1_000_000));
     }
 
-    private void kyc(UUID usuario, String estado, String resueltaEn) {
-        dsl.execute(
-                """
-                INSERT INTO identidad.verificacion_kyc (id, usuario_id, nivel_solicitado, estado, iniciada_en, resuelta_en)
-                VALUES (gen_random_uuid(), ?, 'BASICO', ?, now(), CAST(? AS timestamptz))
-                """,
-                usuario,
-                estado,
-                resueltaEn);
-    }
-
     @Test
     @DisplayName("cuadre: registrar una persona hoy suma uno a los usuarios nuevos del día")
     void nuevo() {
@@ -60,37 +49,15 @@ class CUIndicadoresDeIdentidadTest extends BaseDeCU08 {
     }
 
     @Test
-    @DisplayName("cuadre: un KYC aprobado se cuenta el día en que se resolvió, no el día en que empezó")
-    void kycPorResolucion() {
-        LocalDate d = LocalDate.of(2160, 3, 3);
-        long antes = leer(x -> repositorio.kycAprobados(x, d, d));
-
-        kyc(usuarioNuevo(), "APROBADA", d + " 10:00:00-04");
-
-        assertThat(leer(x -> repositorio.kycAprobados(x, d, d)) - antes).isEqualTo(1);
-    }
-
-    @Test
     @DisplayName("límite: un período sin altas no tiene valor (SIN_DATOS)")
     void sinDatos() {
         var c = leer(d -> new IndicadoresDeIdentidad(repositorio).calcular(d, PeriodoDeTablero.de("1980-01-01")));
 
         assertThat(c)
                 .extracting(x -> x.indicador().codigo())
-                .containsExactly("USUARIOS_NUEVOS", "EMBUDO_KYC_APROBADO", "USUARIOS_ACTIVOS_HOY");
+                // H4.S3.M4: EMBUDO_KYC_APROBADO lo calcula kyc (su tabla); sus casos viven en kyc.
+                .containsExactly("USUARIOS_NUEVOS", "USUARIOS_ACTIVOS_HOY");
         assertThat(c).allSatisfy(x -> assertThat(x.indicador().valor()).isNull());
-    }
-
-    @Test
-    @DisplayName("rechaza contar como aprobado un KYC RECHAZADO")
-    void rechazadoNoCuenta() {
-        LocalDate d = LocalDate.of(2160, 4, 4);
-        long antes = leer(x -> repositorio.kycAprobados(x, d, d));
-
-        kyc(usuarioNuevo(), "RECHAZADA", d + " 10:00:00-04");
-
-        long despues = leer(x -> repositorio.kycAprobados(x, d, d));
-        assertThat(despues).isEqualTo(antes);
     }
 
     private void sesion(UUID usuario, String inicio, String ultima) {

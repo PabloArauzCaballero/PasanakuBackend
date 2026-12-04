@@ -64,14 +64,12 @@ public class KycPorHttp implements ExpedienteEnKyc {
         cuerpo.put("hashNumero", hashNumero);
         if (lugarExpedicion != null) cuerpo.put("lugarExpedicion", lugarExpedicion);
         if (exceptoUsuarioId != null) cuerpo.put("exceptoUsuarioId", exceptoUsuarioId);
-        var respuesta = llamar(
-                "consultar disponibilidad del documento",
-                rest -> rest.post()
-                        .uri("/kyc/documentos/disponibilidad")
-                        .headers(this::firmado)
-                        .body(cuerpo)
-                        .retrieve()
-                        .body(Disponibilidad.class));
+        var respuesta = llamar("consultar disponibilidad del documento", rest -> rest.post()
+                .uri("/kyc/documentos/disponibilidad")
+                .headers(this::firmado)
+                .body(cuerpo)
+                .retrieve()
+                .body(Disponibilidad.class));
         return respuesta != null && Boolean.TRUE.equals(respuesta.disponible());
     }
 
@@ -83,17 +81,16 @@ public class KycPorHttp implements ExpedienteEnKyc {
         cuerpo.put("numeroCifrado", numeroCifrado);
         cuerpo.put("paisEmision", documento.paisEmision());
         if (documento.lugarExpedicion() != null) cuerpo.put("lugarExpedicion", documento.lugarExpedicion());
-        if (documento.fechaExpiracion() != null) cuerpo.put("fechaExpiracion", documento.fechaExpiracion().toString());
-        var abierta = llamar(
-                "registrar el documento del alta",
-                rest -> rest.post()
-                        .uri("/kyc/altas/{usuarioId}/documento", usuarioId)
-                        .headers(this::firmado)
-                        // Clave estable por persona: el reintento de ESTA alta es la misma operacion para kyc.
-                        .header("Idempotency-Key", usuarioId.toString())
-                        .body(cuerpo)
-                        .retrieve()
-                        .body(Abierta.class));
+        if (documento.fechaExpiracion() != null)
+            cuerpo.put("fechaExpiracion", documento.fechaExpiracion().toString());
+        var abierta = llamar("registrar el documento del alta", rest -> rest.post()
+                .uri("/kyc/altas/{usuarioId}/documento", usuarioId)
+                .headers(this::firmado)
+                // Clave estable por persona: el reintento de ESTA alta es la misma operacion para kyc.
+                .header("Idempotency-Key", usuarioId.toString())
+                .body(cuerpo)
+                .retrieve()
+                .body(Abierta.class));
         if (abierta == null || abierta.verificacionId() == null) {
             throw noDisponible();
         }
@@ -105,14 +102,12 @@ public class KycPorHttp implements ExpedienteEnKyc {
         Map<String, Object> cuerpo = new HashMap<>();
         cuerpo.put("correo", correo);
         if (usuarioIncompleto != null) cuerpo.put("usuarioId", usuarioIncompleto);
-        var deKyc = llamar(
-                "consultar el borrador del alta",
-                rest -> rest.post()
-                        .uri("/kyc/borradores/consulta")
-                        .headers(this::firmado)
-                        .body(cuerpo)
-                        .retrieve()
-                        .body(RespuestaDeBorrador.class));
+        var deKyc = llamar("consultar el borrador del alta", rest -> rest.post()
+                .uri("/kyc/borradores/consulta")
+                .headers(this::firmado)
+                .body(cuerpo)
+                .retrieve()
+                .body(RespuestaDeBorrador.class));
         if (deKyc == null) {
             return BorradorDelAlta.vacio();
         }
@@ -124,20 +119,19 @@ public class KycPorHttp implements ExpedienteEnKyc {
 
     @Override
     public void eliminarBorrador(String correo) {
-        llamar(
-                "eliminar el borrador del alta",
-                rest -> rest.post()
-                        .uri("/kyc/borradores/eliminacion")
-                        .headers(this::firmado)
-                        .header("Idempotency-Key", UUID.randomUUID().toString())
-                        .body(Map.of("correo", correo))
-                        .retrieve()
-                        .toBodilessEntity());
+        llamar("eliminar el borrador del alta", rest -> rest.post()
+                .uri("/kyc/borradores/eliminacion")
+                .headers(this::firmado)
+                .header("Idempotency-Key", UUID.randomUUID().toString())
+                .body(Map.of("correo", correo))
+                .retrieve()
+                .toBodilessEntity());
     }
 
     private void firmado(HttpHeaders cabeceras) {
         ClienteDeServicio.propagarElToken(cabeceras);
-        cabeceras.setBearerAuth(emisor.deServicio(PROCESO_DE_ALTA, VIGENCIA_DEL_TOKEN).token());
+        cabeceras.setBearerAuth(
+                emisor.deServicio(PROCESO_DE_ALTA, VIGENCIA_DEL_TOKEN).token());
     }
 
     private <T> T llamar(String que, java.util.function.Function<RestClient, T> llamada) {
@@ -150,7 +144,8 @@ public class KycPorHttp implements ExpedienteEnKyc {
             BITACORA.warn("kyc respondio {} al {}", respondio.getStatusCode().value(), que);
             throw noDisponible();
         } catch (RuntimeException noRespondio) {
-            BITACORA.warn("kyc no respondio al {}: {}", que, noRespondio.getClass().getSimpleName());
+            BITACORA.warn(
+                    "kyc no respondio al {}: {}", que, noRespondio.getClass().getSimpleName());
             throw noDisponible();
         }
     }
