@@ -7,9 +7,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Ids;
-import java.security.SecureRandom;
 import java.time.OffsetDateTime;
-import java.util.Locale;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -26,19 +24,21 @@ public class VerificacionCorreoRepositorio {
     private final ProteccionDeVerificacionCorreo proteccion;
     private final RegistroRepositorio registros;
     private final BorradorOnboardingRepositorio borradores;
-    private final SecureRandom azar = new SecureRandom();
+    private final GeneradorDeCodigoDeCorreo codigos;
 
     public VerificacionCorreoRepositorio(
             Datos datos,
             Ids ids,
             ProteccionDeVerificacionCorreo proteccion,
             RegistroRepositorio registros,
-            BorradorOnboardingRepositorio borradores) {
+            BorradorOnboardingRepositorio borradores,
+            GeneradorDeCodigoDeCorreo codigos) {
         this.datos = datos;
         this.ids = ids;
         this.proteccion = proteccion;
         this.registros = registros;
         this.borradores = borradores;
+        this.codigos = codigos;
     }
 
     /** La misma pregunta que CU-01 hace al final del alta, en su propia transaccion corta. */
@@ -88,7 +88,7 @@ public class VerificacionCorreoRepositorio {
                     ahora,
                     PROPOSITO,
                     huella);
-            String codigo = String.format(Locale.ROOT, "%06d", azar.nextInt(1_000_000));
+            String codigo = codigos.nuevo();
             UUID id = ids.nuevo();
             OffsetDateTime expira = ahora.plusSeconds(pol.get("ttl_segundos", Integer.class));
             dsl.execute(
