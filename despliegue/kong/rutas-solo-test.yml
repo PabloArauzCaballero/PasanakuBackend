@@ -13,6 +13,9 @@
 #             cortan (chequeo de TEXTO de la guardia, en minusculas).
 #   sondas    caminos ya normalizados como los ve el router de Kong (chequeo de ROUTER de la guardia): cada uno
 #             tiene que caer en una route del borde que corta, con prioridad mayor que cualquier otra que lo calce.
+#             Son EJEMPLOS, no la frontera: van con ids cortos (C, U, G) y con un UUID como los reales (ronda 2 de
+#             H3.S2.M7), y la guardia ademas exige, sin mirar sondas, que toda otra route quede por debajo de la
+#             terminadora o sea demostrablemente ajena (primer segmento literal distinto de el de `camino`).
 rutas:
   - nombre: simulador
     servicio: aportes
@@ -22,6 +25,7 @@ rutas:
       - /api/v1/qr/simulador
       - /api/v1/qr/simulador/
       - /api/v1/qr/simulador/pagos/U
+      - /api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd
       - /api/v1/qr/simulador/pagos/U/aviso
       - /api/v1/qr/simulador/avisos-de-pago
       - /api/v1/qr/simulador/grupos/G/pagos
@@ -37,6 +41,7 @@ rutas:
     marca: verificacion-de-prueba
     sondas:
       - /api/v1/cuentas-bancarias/C/verificacion-de-prueba
+      - /api/v1/cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000abcd/verificacion-de-prueba
       - /api/v1/cuentas-bancarias/C/verificacion-de-prueba/
       - /api/v1/cuentas-bancarias/C/verificacion-de-prueba/x
       - /api/v1/Cuentas-Bancarias/C/Verificacion-De-Prueba

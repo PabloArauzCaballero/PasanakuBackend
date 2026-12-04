@@ -59,8 +59,8 @@ do
   end
   for _, r in ipairs(lista.rutas) do
     if type(r) ~= "table" or type(r.nombre) ~= "string" or type(r.marca) ~= "string" or r.marca == ""
-        or type(r.sondas) ~= "table" or #r.sondas == 0 then
-      morir("ruta solo-TEST sin nombre, marca o sondas en ", LISTA)
+        or type(r.camino) ~= "string" or not r.camino:match("^/[^/]") or type(r.sondas) ~= "table" or #r.sondas == 0 then
+      morir("ruta solo-TEST sin nombre, camino, marca o sondas en ", LISTA)
     end
     for _, sonda in ipairs(r.sondas) do
       if type(sonda) ~= "string" then morir("sonda que no es texto en ", LISTA, " (", r.nombre, ")") end
@@ -93,8 +93,9 @@ local function http_y_https(protocolos)
   return p.http == true and p.https == true
 end
 
--- H3.S2.M7 (X15): campos de un plugin que NO le dan alcance (schema `plugins` de Kong 3.9.1:
--- kong/db/schema/entities/plugins.lua). Cualquier otro con valor -- `consumer`, `consumer_group`,
+-- H3.S2.M7 (X15): campos de un plugin que NO le dan alcance (schema `plugins` de Kong 3.9.1,
+-- https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/plugins.lua, igual byte a byte al de la imagen
+-- kong:3.9.1 en /usr/local/share/lua/5.1/kong/db/schema/entities/plugins.lua). Cualquier otro con valor -- `consumer`, `consumer_group`,
 -- `route`, `service`, `ordering` o uno desconocido -- lo acota: ese request-termination no corta
 -- para todos, y la route que lo lleva NO es terminadora.
 local CAMPOS_SIN_ALCANCE = {
@@ -112,11 +113,11 @@ local function corta_para_todos(pl)
     and (c.status_code == nil or (tonumber(c.status_code) or 0) >= 400)
 end
 
--- `de_borde`: la route esta en la lista `routes` de primer nivel. Una route que cuelga de un
--- service (o que nombra uno) no es terminadora aunque corte: en produccion las rutas solo-TEST
--- se cortan SOLO en el borde (H3.S2.M7, recomendacion de REV-B8).
-local function terminadora(r, de_borde)
-  if not de_borde or type(r) ~= "table" or con_atributos(r) or presente(r.service) then return false end
+-- Solo se le pregunta a las routes de la lista `routes` de primer nivel (alcanza_ruta_de_test): una route que
+-- cuelga de un service (o que nombra uno) no es terminadora aunque corte; en produccion las rutas solo-TEST se
+-- cortan SOLO en el borde (H3.S2.M7, recomendacion de REV-B8).
+local function terminadora(r)
+  if type(r) ~= "table" or con_atributos(r) or presente(r.service) then return false end
   if not http_y_https(r.protocols) then return false end
   if type(r.paths) ~= "table" or #r.paths == 0 then return false end
   for _, camino in ipairs(r.paths) do
@@ -142,10 +143,70 @@ local function rutas_de(r)
   return r.paths
 end
 
+-- Prioridad REAL del router (H3.S2.M7, ronda 2: Y4 e Y5). Es la funcion de Kong 3.9.1 que usa el router
+-- `traditional_compatible` (el default, kong/templates/kong_defaults.lua): `get_priority` de
+-- https://github.com/Kong/kong/blob/3.9.1/kong/router/transform.lua (igual byte a byte al de la imagen). No se
+-- compara `regex_priority` crudo, por dos razones observadas en esta imagen:
+--   * el peso de match (methods, hosts, headers, snis, sources, destinations) va por ENCIMA de regex_priority: una
+--     route con `methods` le gana a la terminadora (solo paths) aunque tenga regex_priority 0 (Y4);
+--   * `regex_priority` se corre 19 bits con aritmetica de 32 bits (bit.lshift sobre un numero): 8192 queda en 0 y
+--     4096 (o -1) se extiende con signo y le gana a todo (Y5).
+-- Como el router, una route con paths regex y planos de distinto largo se parte en grupos (group_by_regex_or_length
+-- del mismo archivo), y cada grupo tiene su prioridad.
+local transformar = require "kong.router.transform"
+local CAMPOS_DE_PRIORIDAD = { "sources", "destinations", "methods", "hosts", "headers", "snis", "protocols",
+  "regex_priority", "expression", "priority" }
+local function prioridades(r)
+  local grupos = {}
+  if type(r.paths) == "table" and #r.paths > 0 then
+    local indice = {}
+    for _, camino in ipairs(r.paths) do
+      local k = (type(camino) == "string" and camino:sub(1, 1) == "~") and 0 or (type(camino) == "string" and #camino or -1)
+      if not indice[k] then grupos[#grupos + 1] = {}; indice[k] = #grupos end
+      local g = grupos[indice[k]]
+      g[#g + 1] = camino
+    end
+  else
+    grupos[1] = false -- sin paths
+  end
+  local salida = {}
+  for i, caminos in ipairs(grupos) do
+    local copia = { paths = caminos or nil } -- null de YAML = ausente, como en el DB-less de Kong
+    for _, k in ipairs(CAMPOS_DE_PRIORIDAD) do
+      if presente(r[k]) then copia[k] = r[k] end
+    end
+    local ok, p = pcall(transformar.get_priority, copia)
+    salida[i] = { caminos = caminos or nil, prioridad = ok and p or nil } -- nil = no se pudo calcular
+  end
+  return salida
+end
+
+-- Primer segmento (en minusculas) de cada ruta solo-TEST; `{x}` = cualquiera.
+local PRIMEROS, PRIMERO_VARIABLE = {}, false
+for _, ruta in ipairs(RUTAS_SOLO_TEST) do
+  local primero = ruta.camino:match("^/([^/]+)"):lower()
+  if primero:find("{", 1, true) then PRIMERO_VARIABLE = true else PRIMEROS[primero] = true end
+end
+
+-- Un grupo de paths es DEMOSTRABLEMENTE ajeno a toda ruta solo-TEST si cada path tiene la forma que emite el
+-- generador, `~/api/v1(?<camino>/<literal>` seguido de `/`, `)$` o `(?:/.*)?)$`, y el literal (minusculas, digitos
+-- y `\-`, sin `%` ni separadores) no es el primer segmento de ninguna ruta solo-TEST. Sin (?i) delante del literal,
+-- todo request que calce tiene ese primer segmento exacto. Cualquier otra forma no se puede decidir: no es ajena.
+local function ajena(caminos)
+  if PRIMERO_VARIABLE or type(caminos) ~= "table" or #caminos == 0 then return false end
+  for _, camino in ipairs(caminos) do
+    if type(camino) ~= "string" then return false end
+    local m = ngx.re.match(camino, [[^~/api/v1\(\?<camino>/((?:[a-z0-9]|\\-)+)(?:/|\)\$$|\(\?:/\.\*\)\?\)\$$)]], "jo")
+    if not m then return false end
+    if PRIMEROS[(m[1]:gsub("\\%-", "-"))] then return false end
+  end
+  return true
+end
+
 local function alcanza_ruta_de_test(c)
   local del_borde = {}
   for _, r in ipairs(type(c.routes) == "table" and c.routes or {}) do
-    if terminadora(r, true) then del_borde[r] = true end
+    if terminadora(r) then del_borde[r] = true end
   end
 
   -- (a) Texto: fuera de las routes del borde que cortan, ninguna cadena (clave o valor) lleva la
@@ -174,9 +235,9 @@ local function alcanza_ruta_de_test(c)
   local hallado, cual = recorrer(c, "config", {})
   if hallado then return hallado, "nombra la ruta solo-TEST '" .. cual .. "'" end
 
-  -- (b) Router: toda route no terminadora que calce una sonda tiene que quedar tapada por una
-  --     terminadora que tambien la calce, con regex_priority ESTRICTAMENTE mayor, y ser ella
-  --     misma solo-regex y sin mas atributos (si no, Kong podria preferirla). Si no, alcanza.
+  -- (b) Router, por sonda: cada sonda cae en alguna terminadora, y toda route no terminadora que la calce es
+  --     solo-regex, sin mas atributos y con prioridad REAL estrictamente menor que la de la terminadora mas fuerte
+  --     que la calza. Si no, alcanza.
   local terminadoras, otras = {}, {}
   for _, s in ipairs(c.services or {}) do
     for _, r in ipairs(s.routes or {}) do
@@ -188,14 +249,22 @@ local function alcanza_ruta_de_test(c)
       if del_borde[r] then terminadoras[#terminadoras + 1] = r else otras[#otras + 1] = r end
     end
   end
+  local function prioridad_de(r) -- la de una terminadora: un solo grupo regex; sin calcular = la minima
+    return prioridades(r)[1].prioridad or 0ULL
+  end
+  local function nombre(r) return tostring(r.name or "sin nombre") end
+  -- tapa_minima[ruta]: la terminadora MAS DEBIL que calza alguna sonda de la ruta. No se sabe cual de ellas calza un
+  -- request real dado (un UUID, por ejemplo), asi que se compara contra la peor.
+  local tapa_minima = {}
   for _, ruta in ipairs(RUTAS_SOLO_TEST) do
     for _, sonda in ipairs(ruta.sondas) do
       local tapa = nil
       for _, t in ipairs(terminadoras) do
         for _, camino in ipairs(t.paths) do
           if calza(camino, sonda) then
-            local p = tonumber(t.regex_priority) or 0
+            local p = prioridad_de(t)
             if tapa == nil or p > tapa then tapa = p end
+            if tapa_minima[ruta] == nil or p < tapa_minima[ruta] then tapa_minima[ruta] = p end
           end
         end
       end
@@ -206,16 +275,38 @@ local function alcanza_ruta_de_test(c)
           if calza(camino, sonda) then calzo = true end
         end
         if calzo then
-          local solo_regex = caminos ~= nil
+          local solo_regex = caminos ~= nil and not con_atributos(r)
           for _, camino in ipairs(caminos or {}) do
             if type(camino) ~= "string" or camino:sub(1, 1) ~= "~" then solo_regex = false end
           end
-          if con_atributos(r) then solo_regex = false end
-          if not (solo_regex and tapa ~= nil and tapa > (tonumber(r.regex_priority) or 0)) then
-            return tostring(r.name or "sin nombre"), "calza " .. sonda .. " (ruta solo-TEST '" .. ruta.nombre
+          local debajo = tapa ~= nil
+          for _, g in ipairs(prioridades(r)) do
+            if g.prioridad == nil or not debajo or g.prioridad >= tapa then debajo = false end
+          end
+          if not (solo_regex and debajo) then
+            return nombre(r), "calza " .. sonda .. " (ruta solo-TEST '" .. ruta.nombre
               .. "') sin una terminadora que la tape"
           end
         end
+      end
+    end
+  end
+
+  -- (c) Router, SIN sondas (H3.S2.M7, ronda 2: Y1, Y2, Y4, Y5). Las sondas son ejemplos: una regex puede esquivarlas
+  --     (ids C/U, y los reales son UUID). Por eso toda route no terminadora, calce o no una sonda, queda con
+  --     prioridad REAL estrictamente menor que la terminadora mas debil de cada ruta solo-TEST, o es demostrablemente
+  --     ajena a todas (ajena()). Asi la terminadora gana siempre que su regex calce, que es lo que prueban las sondas.
+  local piso = nil -- la menor tapa entre las rutas solo-TEST; sin terminadora que calce alguna sonda: 0 (todo)
+  for _, ruta in ipairs(RUTAS_SOLO_TEST) do
+    local p = tapa_minima[ruta] or 0ULL
+    if piso == nil or p < piso then piso = p end
+  end
+  for _, r in ipairs(otras) do
+    for _, g in ipairs(prioridades(r)) do
+      if (g.prioridad == nil or g.prioridad >= piso) and not ajena(g.caminos) then
+        return nombre(r), "no queda por debajo de la terminadora del borde (prioridad real del router "
+          .. (g.prioridad and tostring(g.prioridad):gsub("ULL$", "") or "incalculable") .. " >= "
+          .. tostring(piso):gsub("ULL$", "") .. ") y no es demostrablemente ajena a las rutas solo-TEST"
       end
     end
   end

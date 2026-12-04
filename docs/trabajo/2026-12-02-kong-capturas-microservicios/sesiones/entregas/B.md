@@ -250,3 +250,7 @@ Las 15 filas en `HECHO` de la tabla del lote (H3.S4.M5 y H3.S2.M6 rehechas en EJ
 | ID | Microtarea | Estado | Comando del DoD | Evidencia | Peldaño |
 |---|---|---|---|---|---|
 | H3.S2.M7 | (a) `/cuentas-bancarias/{id}/verificacion-de-prueba` fuera de `kong.desplegado.yml` y en la guardia, con una sola lista de rutas solo-TEST · (b) `terminadora()` mira el alcance del plugin (X15) | EN CURSO | `probar_guardia.sh` + mutantes + `--verificar` + CI | `evidencia/H3.S2.M7.txt` | — |
+
+### Ronda 2 de H3.S2.M7 (EJEC-B11, 2026-12-04): FAIL del revisor (Y1, Y2), EN CURSO
+- Y1/Y2 reproducidos en rojo sobre `cb4626b23` (guardia exit 0 en produccion; Kong 3.9.1 real entrega el UUID al upstream, 200).
+- El arreglo sugerido (comparar `regex_priority` crudo) **no alcanza**: Y4 (misma regex + `methods: [POST]`, `regex_priority: 0`: gana por peso de match) e Y5 (terminadoras en 8192 y la route en 4096: `get_priority` corre `regex_priority` 19 bits con aritmetica de 32 bits, 8192 queda en 0 y 4096 en la maxima) tambien llegan al upstream. Diseño en curso: prioridad REAL de Kong (`kong.router.transform.get_priority` de la imagen) + toda route que no quede por debajo de la terminadora debe ser demostrablemente disjunta (primer segmento literal).
