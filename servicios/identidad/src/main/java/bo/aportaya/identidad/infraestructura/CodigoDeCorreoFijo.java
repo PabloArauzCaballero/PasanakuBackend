@@ -23,6 +23,12 @@ final class CodigoDeCorreoFijo implements GeneradorDeCodigoDeCorreo {
         return codigo;
     }
 
+    /** En TEST con codigo fijo no se manda correo: quien prueba ya conoce el codigo. */
+    @Override
+    public boolean seEnviaPorCorreo() {
+        return false;
+    }
+
     @Override
     public String toString() {
         return "CodigoDeCorreoFijo[******]";

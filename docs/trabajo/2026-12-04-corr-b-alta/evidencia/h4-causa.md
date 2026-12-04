@@ -14,9 +14,9 @@
    ```text
    $ curl -s -o /dev/null -w "vigentes sin token %{http_code}\n" https://api.aportaya.161.97.85.216.sslip.io/api/v1/cumplimiento/contratos/vigentes
    vigentes sin token 200
-   $ curl … -H "Authorization: Bearer eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ4In0.invalida" …/cumplimiento/contratos/vigentes
+   $ curl … -H "Authorization: Bearer $TOKEN_INVALIDO" …/cumplimiento/contratos/vigentes
    vigentes con bearer invalido 401
-   $ curl … -X POST -H "Authorization: Bearer …invalida" -d '{}' …/usuarios/verificaciones/correo
+   $ curl … -X POST -H "Authorization: Bearer $TOKEN_INVALIDO" -d '{}' …/usuarios/verificaciones/correo
    POST verificaciones/correo cuerpo vacio, bearer invalido 401
    $ curl … -X POST -d '{}' …/usuarios/verificaciones/correo
    POST verificaciones/correo cuerpo vacio, sin bearer 400

@@ -12,4 +12,12 @@ public interface GeneradorDeCodigoDeCorreo {
 
     /** Un codigo nuevo de seis digitos. Nunca se loguea ni se devuelve en una respuesta: solo viaja por correo. */
     String nuevo();
+
+    /**
+     * Si el codigo viaja por correo. El fijo de TEST no se manda (REV-B, R-B-07): sin esto TEST escribia a casillas
+     * de terceros, y quien recibiera ese correo conocia el codigo que confirma CUALQUIER correo en TEST.
+     */
+    default boolean seEnviaPorCorreo() {
+        return true;
+    }
 }
