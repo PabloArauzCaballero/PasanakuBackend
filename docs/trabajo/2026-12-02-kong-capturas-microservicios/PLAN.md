@@ -164,10 +164,10 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Mover el grupo docs | Las rutas nuevas existen | `git log --follow` de un archivo movido muestra su historia | TODO |
-| H2.S2.M2 | Mover el grupo infra y actualizar `include(":bd")` | Gradle resuelve el proyecto de base | `./gradlew projects` exit 0 | TODO |
-| H2.S2.M3 | Unificar `tools/` y `herramientas/` | Una sola carpeta | `ls herramientas` | TODO |
-| H2.S2.M4 | Reescribir las referencias | Ninguna ruta vieja | `grep -rnE '(^|[^/])(despliegue|seeders|planes|entregables)/' --exclude-dir=node_modules` → 0 fuera de docs históricos | TODO |
+| H2.S2.M1 | Mover el grupo docs | Las rutas nuevas existen | `git log --follow` de un archivo movido muestra su historia | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
+| H2.S2.M2 | Mover el grupo infra y actualizar `include(":bd")` | Gradle resuelve el proyecto de base | `./gradlew projects` exit 0 | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
+| H2.S2.M3 | Unificar `tools/` y `herramientas/` | Una sola carpeta | `ls herramientas` | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
+| H2.S2.M4 | Reescribir las referencias | Ninguna ruta vieja | `grep -rnE '(^|[^/])(despliegue|seeders|planes|entregables)/' --exclude-dir=node_modules` → 0 fuera de docs históricos | EN CURSO — REV-E4 FAIL ronda 1: 30 enlaces `](docs/trabajo/…)` rotos en `docs/PROGRESO.md` que ningún kill-test ve; EJEC-E4 ronda 2 |
 | H2.S2.M5 | Mover `seeders/` → `infra/seeders/` (agregada el 2026-12-04: quedó fuera de H2.S2.M2 porque #588 lo tocaba) | Sin referencias vivas a `seeders/` en la raíz | kill-test excluyendo solo `sql/` y `despliegue/` → exit 0; CI en verde | EN CURSO — EJEC-E5, apilado sobre #597 |
 
 ### H2.S3 — Verificación
@@ -177,10 +177,9 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S3.M1 | Gradle | Configura sin error | `./gradlew projects` exit 0 | TODO |
-| H2.S3.M2 | Compose | Todos validan | `docker compose -f <cada uno> config -q` exit 0 | TODO |
-| H2.S3.M3 | CI | PR verde | `gh pr checks <n>` todo pass | TODO |
-
+| H2.S3.M1 | Gradle | Configura sin error | `./gradlew projects` exit 0 | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
+| H2.S3.M2 | Compose | Todos validan | `docker compose -f <cada uno> config -q` exit 0 | HECHO — REV-E4 PASS (#597, `beebf4075`, `sesiones/veredictos/E.md` «Ronda 1 — movimientos») |
+| H2.S3.M3 | CI | PR verde | `gh pr checks <n>` todo pass | EN CURSO — CI verde sobre `12e8ce60c`; se re-verifica después del arreglo de M4 |
 ## H3 — Kong como gateway, con balanceo (lote B)
 **CA:** Dado el stack levantado, cuando un cliente llama a `/api/v1/...`, entonces Kong enruta al servicio correcto, aplica el rate limit en las rutas sensibles, rechaza sin JWT válido, propaga `correlationId`, reparte entre réplicas, y al caer una réplica deja de mandarle tráfico sin que el cliente vea 5xx después del healthcheck.
 **DoD:** `kong config parse` / `deck file validate` exit 0; matriz 401/429/200 pegada; distribución de 20 requests entre 2 réplicas; failover y recuperación ejercitados apagando un contenedor (98.8.4); traza con span de Kong; smoke en TEST.
