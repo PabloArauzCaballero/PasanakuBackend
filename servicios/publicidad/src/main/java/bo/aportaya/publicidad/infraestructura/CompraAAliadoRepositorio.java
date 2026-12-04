@@ -58,13 +58,14 @@ public class CompraAAliadoRepositorio {
     }
 
     public Optional<Compra> porClave(DSLContext dsl, String clave) {
-        return Optional.ofNullable(dsl.fetchOne(
-                        "SELECT * FROM publicidad.compra_a_aliado WHERE clave_idempotencia = ?", clave))
+        return Optional.ofNullable(
+                        dsl.fetchOne("SELECT * FROM publicidad.compra_a_aliado WHERE clave_idempotencia = ?", clave))
                 .map(CompraAAliadoRepositorio::compra);
     }
 
     public Optional<Compra> ver(DSLContext dsl, UUID compraId) {
-        return Optional.ofNullable(dsl.fetchOne("SELECT * FROM publicidad.compra_a_aliado WHERE id = ?::uuid", compraId))
+        return Optional.ofNullable(
+                        dsl.fetchOne("SELECT * FROM publicidad.compra_a_aliado WHERE id = ?::uuid", compraId))
                 .map(CompraAAliadoRepositorio::compra);
     }
 
@@ -75,7 +76,7 @@ public class CompraAAliadoRepositorio {
                 INSERT INTO publicidad.compra_a_aliado
                     (id, publicacion_comercial_id, socio_comercial_id, comprada_por, cuenta_billetera_id, monto,
                      moneda, estado, clave_idempotencia, creada_en, actualizada_en)
-                VALUES (?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?, ?, 'PENDIENTE_RETENCION', ?, ?, ?)
+                VALUES (?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::uuid, ?::numeric, ?, 'PENDIENTE_RETENCION', ?, ?::timestamptz, ?::timestamptz)
                 """,
                 c.id(),
                 c.publicacionId(),
@@ -90,11 +91,12 @@ public class CompraAAliadoRepositorio {
     }
 
     /** PENDIENTE_RETENCION → RETENIDA, con la retencion y su vencimiento. */
-    public boolean retenida(DSLContext dsl, UUID compraId, UUID retencionId, OffsetDateTime expiraEn, OffsetDateTime ahora) {
+    public boolean retenida(
+            DSLContext dsl, UUID compraId, UUID retencionId, OffsetDateTime expiraEn, OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         UPDATE publicidad.compra_a_aliado
-                           SET estado = 'RETENIDA', retencion_id = ?::uuid, expira_en = ?, actualizada_en = ?
+                           SET estado = 'RETENIDA', retencion_id = ?::uuid, expira_en = ?::timestamptz, actualizada_en = ?::timestamptz
                          WHERE id = ?::uuid AND estado = 'PENDIENTE_RETENCION'
                         """,
                         retencionId,
@@ -116,11 +118,13 @@ public class CompraAAliadoRepositorio {
             Optional<String> motivo,
             boolean devolverStock,
             OffsetDateTime ahora) {
-        String estados = String.join(",", desde.stream().map(e -> "'" + soloLetras(e) + "'").toList());
+        String estados = String.join(
+                ",", desde.stream().map(e -> "'" + soloLetras(e) + "'").toList());
         if (!devolverStock) {
             return dsl.execute(
-                            "UPDATE publicidad.compra_a_aliado SET estado = ?, motivo_cierre = COALESCE(?, motivo_cierre),"
-                                    + " actualizada_en = ? WHERE id = ?::uuid AND estado IN (" + estados + ")",
+                            "UPDATE publicidad.compra_a_aliado SET estado = ?, motivo_cierre = COALESCE(?::varchar, motivo_cierre),"
+                                    + " actualizada_en = ?::timestamptz WHERE id = ?::uuid AND estado IN (" + estados
+                                    + ")",
                             hacia,
                             motivo.orElse(null),
                             ahora,
@@ -129,7 +133,7 @@ public class CompraAAliadoRepositorio {
         }
         return dsl.execute(
                         "WITH cerrada AS (UPDATE publicidad.compra_a_aliado SET estado = ?,"
-                                + " motivo_cierre = COALESCE(?, motivo_cierre), actualizada_en = ?"
+                                + " motivo_cierre = COALESCE(?::varchar, motivo_cierre), actualizada_en = ?::timestamptz"
                                 + " WHERE id = ?::uuid AND estado IN (" + estados + ")"
                                 + " RETURNING publicacion_comercial_id)"
                                 + " UPDATE publicidad.publicacion_comercial p SET stock_reservado = p.stock_reservado - 1"
@@ -146,7 +150,7 @@ public class CompraAAliadoRepositorio {
         return dsl.execute(
                         """
                         UPDATE publicidad.compra_a_aliado
-                           SET estado = 'PAGADA', transaccion_pago_id = ?::uuid, actualizada_en = ?
+                           SET estado = 'PAGADA', transaccion_pago_id = ?::uuid, actualizada_en = ?::timestamptz
                          WHERE id = ?::uuid AND estado IN ('ENTREGA_CONFIRMADA', 'PAGO_FALLIDO')
                         """,
                         transaccionId,
@@ -185,7 +189,7 @@ public class CompraAAliadoRepositorio {
         return dsl.execute(
                         "INSERT INTO publicidad.compra_a_aliado_operacion"
                                 + " (id, compra_a_aliado_id, tipo, clave_idempotencia, creada_en)"
-                                + " VALUES (gen_random_uuid(), ?::uuid, ?, ?, ?)"
+                                + " VALUES (gen_random_uuid(), ?::uuid, ?, ?, ?::timestamptz)"
                                 + " ON CONFLICT (clave_idempotencia) DO NOTHING",
                         compraId,
                         tipo,
