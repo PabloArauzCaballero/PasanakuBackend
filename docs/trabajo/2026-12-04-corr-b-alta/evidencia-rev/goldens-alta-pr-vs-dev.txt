@@ -1,0 +1,13 @@
+test                                                                                             PR  dev-lib
+h10_alta_cuenta_visual_test.dart :: alta cuenta vacía · claro · 360 dp · texto 130 %           7.58     7.58
+h10_alta_cuenta_visual_test.dart :: alta cuenta vacía · claro · 412 dp · texto 130 %           6.87     6.87
+h10_alta_cuenta_visual_test.dart :: alta cuenta vacía · claro · 600 dp · texto 130 %          24.66     5.35
+h10_alta_cuenta_visual_test.dart :: alta cuenta vacía · oscuro · 360 dp · texto 130 %          7.55     7.55
+h10_alta_cuenta_visual_test.dart :: alta cuenta vacía · oscuro · 412 dp · texto 130 %          6.84     6.84
+h10_alta_cuenta_visual_test.dart :: alta cuenta vacía · oscuro · 600 dp · texto 130 %         24.64     5.33
+h10_camara_visual_test.dart :: cámara concedida · claro · 360 dp · texto 130 %                 9.90     2.51
+h10_camara_visual_test.dart :: cámara concedida · claro · 412 dp · texto 130 %                 9.07     1.91
+h10_camara_visual_test.dart :: cámara concedida · claro · 600 dp · texto 130 %                 9.84     1.17
+h10_camara_visual_test.dart :: cámara concedida · oscuro · 360 dp · texto 130 %                9.90     2.51
+h10_camara_visual_test.dart :: cámara concedida · oscuro · 412 dp · texto 130 %                9.07     1.91
+h10_camara_visual_test.dart :: cámara concedida · oscuro · 600 dp · texto 130 %                9.84     1.17

@@ -1,0 +1,32 @@
+$ git checkout origin/dev -- apps/movil/lib && flutter test <los 8 archivos con goldens rojos> -r expanded  (lib de dev, tests de la PR, Mac)
+Pixel test failed, 4.39%, 15367px diff detected.
+00:08 +6 -1: test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas [E]
+Golden "goldens/capturas_peek_360.png": Pixel test failed, 3.42%, 9012px diff detected.
+00:08 +6 -2: test/widget/paso_capturas_test.dart: cinco láminas, avance tras guardar y puntos tocables [E]
+Golden "goldens/cabecera_fase_2_360.png": Pixel test failed, 0.97%, 2785px diff detected.
+00:09 +6 -3: test/identidad/componentes_de_fase_test.dart: captura la cabecera integrada de fase 2 a 360 por 800 [E]
+Golden "goldens/capturas_marco_claro_360.png": Pixel test failed, 1.03%, 2967px diff detected.
+Golden "goldens/capturas_marco_oscuro_360.png": Pixel test failed, 1.02%, 2942px diff detected.
+00:10 +8 -4: test/widget/paso_capturas_test.dart: el marco conserva las dos elevaciones tokenizadas [E]
+Pixel test failed, 4.19%, 14678px diff detected.
+00:10 +8 -5: test/identidad/motivo_de_salida_en_ingreso_test.dart: informa una vez cuando la sesión se cerró por otra razón [E]
+  Actual: FlutterError:<Golden "goldens/anverso-360.png": Pixel test failed, 4.47%, 12870px diff
+00:11 +9 -6: test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago [E]
+Pixel test failed, 7.36%, 21195px diff detected.
+00:13 +12 -7: test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+Pixel test failed, 2.70%, 21224px diff detected.
+00:15 +14 -8: test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 dark texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+Pixel test failed, 1.84%, 21223px diff detected.
+00:17 +16 -9: test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 dark texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+Golden "goldens/pautas_publicas_360.png": Pixel test failed, 4.32%, 12456px diff detected.
+00:18 +16 -10: test/widget/pautas_publicas_golden_test.dart: captura pautas públicas en 360 dp [E]
+Golden "goldens/ilustracion_de_pauta_escenas.png": Pixel test failed, 1.01%, 3988px diff detected.
+00:19 +18 -11: test/widget/ilustracion_de_pauta_golden_test.dart: golden de las nueve escenas de ejemplo [E]
+Pixel test failed, 7.39%, 21275px diff detected.
+00:19 +18 -12: test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 light texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+Pixel test failed, 2.71%, 21289px diff detected.
+00:20 +20 -13: test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 light texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+Pixel test failed, 1.85%, 21290px diff detected.
+00:21 +22 -14: test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 light texto 130.0%: la nota de custodia no queda tapada por el pie [E]
+00:21 +23 -14: Some tests failed.
+EXIT=1

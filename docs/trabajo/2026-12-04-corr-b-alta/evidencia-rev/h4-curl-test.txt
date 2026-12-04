@@ -1,0 +1,11 @@
+# REV-B, 2026-12-03 (hora local de la Mac). Contra TEST, sin datos de nadie.
+# $TOKEN_INVALIDO = JWT sintetico con firma basura (cabecera RS256, sub "x"); no se pega literal
+# para no disparar gitleaks (ver R-B-04).
+$ curl -s -o /dev/null -w "vigentes sin token %{http_code}\n" $B/cumplimiento/contratos/vigentes
+vigentes sin token 200
+$ curl ... -H "Authorization: Bearer $TOKEN_INVALIDO" $B/cumplimiento/contratos/vigentes
+vigentes bearer invalido 401
+$ curl ... -X POST -H "Authorization: Bearer $TOKEN_INVALIDO" -d '{}' $B/usuarios/verificaciones/correo
+POST correo bearer invalido 401
+$ curl ... -X POST -d '{}' $B/usuarios/verificaciones/correo
+POST correo sin token 400
