@@ -31,8 +31,13 @@ class AltaNotifier extends Notifier<EstadoAlta> {
 
   void confirmarCelular() => state = state.copiarCon(codigoConfirmado: true);
 
+  /// El último pedido rebotó porque el correo ya tiene cuenta: iniciar sesión.
+  bool get correoConCuenta => _correoConCuenta;
+  var _correoConCuenta = false;
+
   Future<bool> solicitarCodigoCorreo({bool nuevo = false}) async {
     if (state.enviandoCodigo) return false;
+    _correoConCuenta = false;
     if (!nuevo && state.verificacionCorreoId != null) return true;
     state = state.copiarCon(enviandoCodigo: true);
     try {
@@ -46,6 +51,7 @@ class AltaNotifier extends Notifier<EstadoAlta> {
       );
       return true;
     } on VerificacionCorreoException catch (e) {
+      _correoConCuenta = e.cuentaExistente;
       state = state.copiarCon(errorCodigo: e.mensaje, trazaId: e.trazaId);
       return false;
     } on Object {
@@ -68,7 +74,9 @@ class AltaNotifier extends Notifier<EstadoAlta> {
           confirmacion.borrador != null) {
         state = state.restaurarDesdeBorrador(confirmacion.borrador!);
       } else {
-        state = state.copiarCon(codigoConfirmado: true);
+        // Sin borrador ni clave es «continuar» sin nada guardado: al paso 1.
+        final paso = state.contrasena.isEmpty ? PasoAlta.cuenta : null;
+        state = state.copiarCon(codigoConfirmado: true, paso: paso);
       }
     } on VerificacionCorreoException catch (e) {
       state = state.copiarCon(errorCodigo: e.mensaje, trazaId: e.trazaId);
@@ -91,6 +99,7 @@ class AltaNotifier extends Notifier<EstadoAlta> {
   /// Se llama cuando se abandona la pantalla de alta, no al transferir las fotos
   /// al seguimiento después de crear la cuenta.
   Future<void> abandonar() async {
+    if (!ref.mounted) return; // se cerró todo: no queda alta que vaciar
     final capturas = state.capturas;
     state = const EstadoAlta();
     await capturas.eliminarArchivosLocales();

@@ -1,0 +1,92 @@
+# H4.S5.M6.h — CI del PR #581 sobre 0ca9df559 (último commit con código; los posteriores son solo docs/trabajo)
+$ gh api repos/pabloarauzcaballero/pasanakubackend/commits/0ca9df559/check-runs --jq ...
+| Job | Conclusión |
+|---|---|
+| App — goldens (Linux) | skipped |
+| App — navegación en simulador iOS (macOS) | skipped |
+| Contratos y clientes generados | skipped |
+| Dependencias vulnerables (OSV-Scanner) | skipped |
+| Frontend — Flutter y Angular (ADR-044) | skipped |
+| Punta a punta financiero — nucleo-financiero y outbox | skipped |
+| Punta a punta — solo en main | skipped |
+| Release iOS (macOS) | skipped |
+| Base efimera, semillas y permisos | success |
+| Bóveda, seguridad, carriles y despliegue coherentes | success |
+| Dependencias, secretos e imagen | success |
+| Detectar impacto del cambio | success |
+| Esquema, semillas y prueba de humo sobre PostgreSQL real | success |
+| Formato, reglas propias y compilacion | success |
+| La boveda y el esquema no divergen | success |
+| Los cinco corredores | success |
+| Trivy | success |
+| bootJar y docker build, multietapa y sin root | success |
+
+18 jobs: 10 success, 8 skipped (frontend/app/iOS/contratos/OSV/punta a punta: el mapa de impacto no los activa para este diff), 0 failure.
+Corrida previa 1421b5c2f: «Formato, reglas propias y compilacion» FALLÓ en «2 · formato» (CU130Test.java, línea larga); corregido en a4797c58a.
+
+# Corrida sobre c9c140beb (solo docs/trabajo respecto de 0ca9df559: git diff --stat 0ca9df559 c9c140beb → 2 archivos .md/.txt)
+| Job | Conclusión |
+|---|---|
+| Los cinco corredores | failure |
+| App — goldens (Linux) | skipped |
+| App — navegación en simulador iOS (macOS) | skipped |
+| Contratos y clientes generados | skipped |
+| Dependencias vulnerables (OSV-Scanner) | skipped |
+| Frontend — Flutter y Angular (ADR-044) | skipped |
+| Punta a punta financiero — nucleo-financiero y outbox | skipped |
+| Punta a punta — solo en main | skipped |
+| Release iOS (macOS) | skipped |
+| Base efimera, semillas y permisos | success |
+| Bóveda, seguridad, carriles y despliegue coherentes | success |
+| Dependencias, secretos e imagen | success |
+| Detectar impacto del cambio | success |
+| Esquema, semillas y prueba de humo sobre PostgreSQL real | success |
+| Formato, reglas propias y compilacion | success |
+| La boveda y el esquema no divergen | success |
+| Trivy | success |
+| bootJar y docker build, multietapa y sin root | success |
+
+Falla (job 144423027232, «Los cinco corredores» → :servicios:grupos:integrationTest, 366 tests, 1 failed):
+CU64TraspasoConcurrenteTest > concurrencia sin titular que comprobar (CU-66): el perdedor recibe AP-CU64-01 y el cupo queda con el ganador FAILED
+    java.lang.AssertionError: 
+    Expecting actual:
+      ["TRASPASADO", "TRASPASADO"]
+    to contain exactly in any order:
+      ["TRASPASADO", "AP-CU64-01"]
+    elements not found:
+      ["AP-CU64-01"]
+    and elements not expected:
+      ["TRASPASADO"]
+        at bo.aportaya.grupos.CU64TraspasoConcurrenteTest.sinTitularQueComprobar(CU64TraspasoConcurrenteTest.java:141)
+
+Clasificación (regla 80.4): PRODUCT_BUG probable en grupos, AJENO a esta rama (git diff --stat origin/dev -- servicios/grupos → vacío).
+No es el TEST_BUG conocido (doesNotContain de número corto). Es la carrera R11H9-02 que EJEC-11 cerró
+(docs/trabajo/2026-12-01-ejec11-orden-por-calificacion/REPORTE.md: «sin el arreglo 6/7 fallan con [TRASPASADO,TRASPASADO]»),
+reapareciendo en la rama CU-66 «sin titular que comprobar». Intermitente: el MISMO código pasó en 0ca9df559.
+No se re-corrió el job: re-correr un rojo intermitente para verlo verde está prohibido (regla 80.5.3).
+
+# Corrida sobre 03e1f9c8b (solo docs respecto de c9c140beb): TODO verde
+| App — goldens (Linux) | skipped |
+| App — navegación en simulador iOS (macOS) | skipped |
+| Base efimera, semillas y permisos | success |
+| Bóveda, seguridad, carriles y despliegue coherentes | success |
+| Contratos y clientes generados | success |
+| Dependencias vulnerables (OSV-Scanner) | skipped |
+| Dependencias, secretos e imagen | success |
+| Detectar impacto del cambio | success |
+| Esquema, semillas y prueba de humo sobre PostgreSQL real | success |
+| Formato, reglas propias y compilacion | success |
+| Frontend — Flutter y Angular (ADR-044) | success |
+| La boveda y el esquema no divergen | success |
+| Los cinco corredores | success |
+| Punta a punta financiero — nucleo-financiero y outbox | skipped |
+| Punta a punta — solo en main | skipped |
+| Release iOS (macOS) | skipped |
+| Trivy | success |
+| bootJar y docker build, multietapa y sin root | success |
+
+«Los cinco corredores» (incluye grupos CU64) en verde con el mismo código: el rojo de c9c140beb fue intermitente.
+Queda registrado como riesgo AJENO de grupos (carrera R11H9-02 en la rama CU-66), no de esta rama.
+
+# Merge de origin/dev (3f6d9028c) → d6ffd51e1: conflicto solo en docs/Modelos/Relaciones/_Relaciones.md (contadores).
+Resuelto 667 FK / 347 cruzadas (= filas de la tabla). generar_ddl + generar_semillas + catalogo_de_datos sin diff; verificar_boveda TODO OK; 0 referencias auditoria.<tabla mudada>.

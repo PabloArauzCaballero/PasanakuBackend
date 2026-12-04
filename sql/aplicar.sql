@@ -232,11 +232,6 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/09_auditoria_reportes/programacion_reporte.sql
 \ir 10_tablas/09_auditoria_reportes/definicion_indicador.sql
 \ir 10_tablas/09_auditoria_reportes/indicador_kpi.sql
-\ir 10_tablas/09_auditoria_reportes/regla_cumplimiento.sql
-\ir 10_tablas/09_auditoria_reportes/alerta_cumplimiento.sql
-\ir 10_tablas/09_auditoria_reportes/reporte_operacion_sospechosa.sql
-\ir 10_tablas/09_auditoria_reportes/lista_restrictiva_externa.sql
-\ir 10_tablas/09_auditoria_reportes/coincidencia_lista.sql
 \ir 10_tablas/09_auditoria_reportes/umbral_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/solicitud_datos_personales.sql
 \ir 10_tablas/09_auditoria_reportes/proceso_anonimizacion.sql
@@ -351,6 +346,11 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/12_cumplimiento_asfi/prueba_continuidad.sql
 \ir 10_tablas/12_cumplimiento_asfi/contrato_tercero.sql
 \ir 10_tablas/12_cumplimiento_asfi/evaluacion_tercero.sql
+\ir 10_tablas/12_cumplimiento_asfi/regla_cumplimiento.sql
+\ir 10_tablas/12_cumplimiento_asfi/alerta_cumplimiento.sql
+\ir 10_tablas/12_cumplimiento_asfi/reporte_operacion_sospechosa.sql
+\ir 10_tablas/12_cumplimiento_asfi/lista_restrictiva_externa.sql
+\ir 10_tablas/12_cumplimiento_asfi/coincidencia_lista.sql
 --    módulo 13 — Contabilidad Financiera y ERP
 \ir 10_tablas/13_contabilidad_erp/ejercicio_fiscal.sql
 \ir 10_tablas/13_contabilidad_erp/periodo_contable.sql
@@ -417,6 +417,9 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 
 -- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).
 \ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql
+
+-- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
+\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql
 
 -- 2d) Borradores de onboarding incompleto.
 \ir 15_infra/borradores.sql

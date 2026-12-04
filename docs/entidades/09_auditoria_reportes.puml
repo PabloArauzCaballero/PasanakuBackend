@@ -325,84 +325,9 @@ package "Reportes y Explotacion" {
 }
 
 ' ============================================================
+' H4.S5.M6 (2026-12-03): regla, alerta, ROS, lista restrictiva y coincidencia se mudaron al
+' modulo 12 (esquema `cumplimiento`). Aca queda solo el umbral, que vive en `catalogo` (ADR-029).
 package "Cumplimiento y Prevencion (AML)" {
-
-  class ReglaCumplimiento <<Pol>> {
-    - id: UUID
-    - codigo: String
-    - descripcion: String
-    - categoria: String <<UMBRAL_MONTO | FRACCIONAMIENTO | VELOCIDAD | RED_SOSPECHOSA | LISTA_RESTRICTIVA>>
-    - expresion: String
-    - umbral: Decimal
-    - ventanaHoras: Integer
-    - severidad: String
-    - accionAutomatica: String <<ALERTAR | RETENER_OPERACION | BLOQUEAR_USUARIO>>
-    - activa: Boolean
-    --
-    + evaluar(operacion): Boolean
-  }
-
-  class AlertaCumplimiento {
-    - id: UUID
-    - reglaId: UUID
-    - usuarioId: UUID
-    - grupoId: UUID
-    - operacionTipo: String
-    - operacionId: UUID
-    - montoInvolucrado: Decimal
-    - detalleDeteccion: JSON
-    - severidad: String
-    - estado: String <<ABIERTA | EN_ANALISIS | DESCARTADA | ESCALADA | REPORTADA>>
-    - analistaId: UUID
-    - conclusion: String
-    - detectadaEn: DateTime
-    - resueltaEn: DateTime
-    --
-    + asignar(analistaId)
-    + descartar(justificacion)
-    + escalar(): ReporteOperacionSospechosa
-  }
-
-  class ReporteOperacionSospechosa {
-    - id: UUID
-    - alertaIds: List<UUID>
-    - usuarioId: UUID
-    - tipologia: String
-    - montoTotal: Decimal
-    - periodoAnalizado: String
-    - narrativa: String
-    - estado: String <<BORRADOR | APROBADO | ENVIADO | ARCHIVADO>>
-    - numeroRadicado: String
-    - aprobadoPor: UUID
-    - enviadoEn: DateTime
-    --
-    + generarNarrativa(): String
-    + aprobar(oficialCumplimientoId)
-    + marcarEnviado(radicado)
-  }
-
-  class ListaRestrictivaExterna {
-    - id: UUID
-    - nombreLista: String <<PEP | OFAC | ONU | LOCAL>>
-    - version: String
-    - fechaActualizacion: Date
-    - registros: Integer
-    --
-    + buscarCoincidencias(usuario): List<CoincidenciaLista>
-  }
-
-  class CoincidenciaLista {
-    - id: UUID
-    - listaId: UUID
-    - usuarioId: UUID
-    - nombreCoincidente: String
-    - puntajeSimilitud: Decimal
-    - estado: String <<PENDIENTE | FALSO_POSITIVO | CONFIRMADA>>
-    - revisadaPor: UUID
-    - revisadaEn: DateTime
-    --
-    + revisar(decision, nota)
-  }
 
   class UmbralOperativo <<Pol>> {
     - id: UUID
@@ -512,11 +437,7 @@ DefinicionReporte "1" *-- "0..*" ProgramacionReporte
 EjecucionReporte "1" *-- "0..*" ExportacionReporte
 ExportacionReporte ..> RegistroAccesoDatos : deja rastro en >
 
-ReglaCumplimiento "1" *-- "0..*" AlertaCumplimiento
-AlertaCumplimiento "0..*" --> "0..1" ReporteOperacionSospechosa
-ListaRestrictivaExterna "1" *-- "0..*" CoincidenciaLista
-CoincidenciaLista ..> AlertaCumplimiento : puede generar >
-UmbralOperativo ..> AlertaCumplimiento : dispara >
+' UmbralOperativo dispara AlertaCumplimiento: la alerta vive en el modulo 12 (H4.S5.M6).
 
 SolicitudDatosPersonales "1" *-- "0..1" ProcesoAnonimizacion
 SolicitudDatosPersonales ..> ExportacionReporte : entrega via >
@@ -552,15 +473,6 @@ note right of EventoDominio
   causationId permite reconstruir la cadena:
   un aporte vencido -> incumplimiento detectado
   -> cobertura aplicada -> sancion notificada.
-end note
-
-note bottom of AlertaCumplimiento
-  Tipologias relevantes en un pasanaku digital:
-  fraccionamiento de aportes para evitar
-  umbrales, grupos con participantes ficticios,
-  una misma cuenta destino para varios usuarios
-  (detectado en M4) y retiro inmediato tras
-  cobrar el turno.
 end note
 
 note bottom of SolicitudDatosPersonales
@@ -812,74 +724,6 @@ note bottom of kpi
   modulo, y la FK habria resuelto silenciosamente a la tabla equivocada.
 end note
 
-entity "regla_cumplimiento" as reglacump {
-  * id : UUID <<PK>>
-  --
-  codigo : VARCHAR(40) <<UQ>>
-  descripcion : VARCHAR(300)
-  categoria : VARCHAR(25) <<CK>>
-  expresion : VARCHAR(400)
-  umbral : DECIMAL(16,2) <<NULL>>
-  ventana_horas : SMALLINT <<NULL>>
-  severidad : VARCHAR(10) <<CK>>
-  accion_automatica : VARCHAR(20) <<CK>>
-  activa : BOOLEAN
-}
-
-entity "alerta_cumplimiento" as alertcump {
-  * id : UUID <<PK>>
-  --
-  # regla_id : UUID <<FK, IDX>>
-  # usuario_id : UUID <<FK, IDX>>
-  # grupo_id : UUID <<FK, NULL>>
-  # analista_id : UUID <<FK, NULL>>
-  # reporte_sospechoso_id : UUID <<FK, NULL>>
-  operacion_tipo : VARCHAR(30)
-  operacion_id : UUID <<IDX>>
-  monto_involucrado : DECIMAL(16,2)
-  detalle_deteccion : JSONB
-  severidad : VARCHAR(10) <<CK>>
-  estado : VARCHAR(15) <<CK, IDX>>
-  conclusion : VARCHAR(500) <<NULL>>
-  detectada_en : TIMESTAMPTZ <<IDX>>
-  resuelta_en : TIMESTAMPTZ <<NULL>>
-}
-
-entity "reporte_operacion_sospechosa" as ros {
-  * id : UUID <<PK>>
-  --
-  # usuario_id : UUID <<FK, IDX>>
-  # aprobado_por : UUID <<FK, NULL>>
-  tipologia : VARCHAR(60)
-  monto_total : DECIMAL(16,2)
-  periodo_analizado : VARCHAR(20)
-  narrativa : TEXT
-  estado : VARCHAR(15) <<CK>>
-  numero_radicado : VARCHAR(40) <<UQ, NULL>>
-  enviado_en : TIMESTAMPTZ <<NULL>>
-}
-
-entity "lista_restrictiva_externa" as listaext {
-  * id : UUID <<PK>>
-  --
-  nombre_lista : VARCHAR(30) <<UQ+version>>
-  version : VARCHAR(20)
-  fecha_actualizacion : DATE
-  registros : INTEGER
-}
-
-entity "coincidencia_lista" as coinc {
-  * id : UUID <<PK>>
-  --
-  # lista_id : UUID <<FK, IDX>>
-  # usuario_id : UUID <<FK, IDX>>
-  # revisada_por : UUID <<FK, NULL>>
-  nombre_coincidente : VARCHAR(150)
-  puntaje_similitud : DECIMAL(5,4)
-  estado : VARCHAR(20) <<CK, IDX>>
-  revisada_en : TIMESTAMPTZ <<NULL>>
-}
-
 entity "umbral_operativo" as umbral {
   * id : UUID <<PK>>
   --
@@ -964,9 +808,6 @@ entity "disponibilidad_servicio_dia" as dispdia {
 defrep ||--o{ ejerep : "se ejecuta como"
 defrep ||--o{ progrep : "se programa en"
 ejerep ||--o{ exprep : "exporta"
-reglacump ||--o{ alertcump : "detecta"
-ros ||--o{ alertcump : "consolida"
-listaext ||--o{ coinc : "coincide en"
 soldatos ||--o| anonim : "ejecuta"
 polret ||--o{ bit : "retiene"
 polret ||--o{ fichagob : "fija la retencion de"
@@ -991,14 +832,6 @@ note bottom of accdatos
   justificacion". Consultas masivas por un
   mismo consultor disparan alerta_cumplimiento
   (categoria RED_SOSPECHOSA).
-end note
-
-note bottom of alertcump
-  operacion_id es polimorfica: pago.id (M3),
-  entrega_fondo.id (M4), cobertura.id (M8).
-  Varias alertas se agrupan en un unico
-  reporte_operacion_sospechosa antes de
-  remitirse a la autoridad competente.
 end note
 
 @enduml

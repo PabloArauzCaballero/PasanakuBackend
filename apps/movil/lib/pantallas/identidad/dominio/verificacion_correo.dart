@@ -6,12 +6,14 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
+import '../../../dominio/errores.dart' show ErrorDeApi;
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart' show almacenSeguroProvider;
 import 'estado_sesion.dart' show mensajeDeError;
 import 'verificacion_correo_guardada.dart';
 
-export 'verificacion_correo_guardada.dart' show VerificacionSolicitada;
+export 'verificacion_correo_guardada.dart'
+    show VerificacionCorreoException, VerificacionSolicitada;
 
 /// Cliente del codigo de correo previo al alta. El codigo nunca se valida en la app.
 class VerificacionCorreo {
@@ -84,11 +86,7 @@ class VerificacionCorreo {
       return guardada.comoSolicitada();
     } on DioException catch (e) {
       if (e.response != null) idempotencia.cerrar(_formulario);
-      final problema = errorDeDominio(e);
-      throw VerificacionCorreoException(
-        mensajeDeError(problema),
-        problema is ErrorPresentable ? problema.trazaId : null,
-      );
+      throw _excepcion(e);
     }
   }
 
@@ -166,11 +164,7 @@ class VerificacionCorreo {
       }
       return cuerpo;
     } on DioException catch (e) {
-      final problema = errorDeDominio(e);
-      throw VerificacionCorreoException(
-        mensajeDeError(problema),
-        problema is ErrorPresentable ? problema.trazaId : null,
-      );
+      throw _excepcion(e);
     }
   }
 
@@ -189,10 +183,14 @@ class VerificacionCorreo {
   }
 }
 
-class VerificacionCorreoException implements Exception {
-  const VerificacionCorreoException(this.mensaje, [this.trazaId]);
-  final String mensaje;
-  final String? trazaId;
+VerificacionCorreoException _excepcion(DioException e) {
+  final problema = errorDeDominio(e);
+  return VerificacionCorreoException(
+    mensajeDeError(problema),
+    problema is ErrorPresentable ? problema.trazaId : null,
+    problema is ErrorDeApi ? problema.codigo : null,
+    problema is ErrorDeApi ? problema.campoDelServidor : null,
+  );
 }
 
 final verificacionCorreoProvider = Provider<VerificacionCorreo>(
