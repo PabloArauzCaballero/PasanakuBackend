@@ -47127,6 +47127,278 @@
     }
   },
   {
+    "id": "src-listarCatalogoDeAliados",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/catalogo",
+    "operationId": "listarCatalogoDeAliados",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Lo que ofrecen los aliados, con precio, del mas nuevo al mas viejo",
+    "explicacionNegocio": "Para la pestana Tienda de la app. Solo publicaciones PUBLICADAS y vigentes de socios comerciales ACTIVOS cuya pieza creativa esta APROBADA (moderacion previa, R-PUB-04). Cursor (publicadaDesde, publicacionId) descendente, R-PUB-07. Trae la razon social del socio verificado, nunca su documento ni su contacto. Precios siempre en BOB (R-PUB-07). Exige sesion de PARTICIPANTE. Todavia no hay compra: el precio se muestra, ningun flujo mueve saldo con el.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCatalogoDeAliados",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDeFecha",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeFecha"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCatalogo",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoFecha",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoFecha de la operación"
+        },
+        {
+          "nombre": "proximoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDeFecha": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoFecha": "2026-10-20T14:30:00Z",
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarCatalogoDeAliados`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verPublicacionDeAliado",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/catalogo/{publicacionId}",
+    "operationId": "verPublicacionDeAliado",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El detalle de una publicacion del catalogo",
+    "explicacionNegocio": "Mismas condiciones que el listado. Una publicacion que no existe, no esta publicada, vencio, o cuyo aliado o pieza dejaron de estar habilitados responde 404 igual: no se cuenta por que (no revela que existio).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_verPublicacionDeAliado",
+      "campos": [
+        {
+          "nombre": "publicacionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro publicacionId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PublicacionDelCatalogo",
+      "campos": [
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicacionId de la operación"
+        },
+        {
+          "nombre": "aliado",
+          "tipo": "AliadoDelCatalogo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo aliado de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "imagenUrl",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo imagenUrl de la operación"
+        },
+        {
+          "nombre": "precio",
+          "tipo": "PrecioDelCatalogo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El precio de una oferta del catalogo. Solo bolivianos, igual que la base (R-PUB-07)."
+        },
+        {
+          "nombre": "entregaEstimadaDias",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo entregaEstimadaDias de la operación"
+        },
+        {
+          "nombre": "publicadaDesde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicadaDesde de la operación"
+        },
+        {
+          "nombre": "vigenteHasta",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo vigenteHasta de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "publicacionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "aliado": {
+        "socioId": {},
+        "nombre": {}
+      },
+      "titulo": "Ejemplo de texto",
+      "descripcion": "valor",
+      "imagenUrl": "valor",
+      "precio": {
+        "monto": {},
+        "moneda": {}
+      },
+      "entregaEstimadaDias": 1,
+      "publicadaDesde": "2026-10-20T14:30:00Z",
+      "vigenteHasta": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verPublicacionDeAliado`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-postularSocioComercial",
     "servicio": "src",
     "metodo": "POST",

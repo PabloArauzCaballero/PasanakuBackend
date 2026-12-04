@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 9
 fk_salientes: 1
-fk_entrantes: 1
+fk_entrantes: 2
 append_only: false
 ---
 
@@ -42,10 +42,11 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[anunciante]] | `socio_comercial_id` | 14 | [[anunciante.socio_comercial_id → socio_comercial]] |
+| [[publicacion_comercial]] | `socio_comercial_id` | 14 | [[publicacion_comercial.socio_comercial_id → socio_comercial]] |
 
 ## Entidades vecinas
 
-[[anunciante]] · [[usuario]]
+[[anunciante]] · [[publicacion_comercial]] · [[usuario]]
 
 ## Ver también
 

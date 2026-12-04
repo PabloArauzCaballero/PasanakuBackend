@@ -56,5 +56,6 @@ END $$;
 \ir 18-licencia-sandbox-test.sql
 \ir 19-proveedor-qr-interop-activo-test.sql
 \ir 20-tipo-cambio-test.sql
+\ir 21-catalogo-aliados-demo.sql
 
 COMMIT;
