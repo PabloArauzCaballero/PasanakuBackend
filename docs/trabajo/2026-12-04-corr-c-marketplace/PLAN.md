@@ -79,7 +79,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Gates estáticos | sin hallazgos | `dart analyze --fatal-infos` + `yarn lint` → `evidencia/gates.txt` | HECHO (`evidencia/gates-dart.txt`) |
-| H3.S1.M2 | PR a `dev` sin merge | PR abierto | `gh pr view <n>` | TODO |
+| H3.S1.M2 | PR a `dev` sin merge | PR abierto | `gh pr view <n>` | HECHO (#588 OPEN, `evidencia/pr.txt`) |
 
 ## Desvíos registrados
 - 2026-12-04: la ruta es `/alianzas/tienda` y no `/tienda`: el dominio `alianzas` ya tenía su enchufe vacío (`pantallas/alianzas/rutas.dart`, importado por `navegacion/rutas.dart`). Se sigue ese patrón; el único cambio al router es pasar `rutasAlianzas` del nivel superior a una rama propia del shell.

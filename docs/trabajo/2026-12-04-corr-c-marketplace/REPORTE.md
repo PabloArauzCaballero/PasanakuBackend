@@ -18,7 +18,7 @@
 | H2.S1.M2 | La tienda muestra «Próximamente» con un vacío que orienta, sin precios, sin «pagar» ni «saldo»; claro y oscuro; sin sesión no entra | ídem | PASS · `evidencia/h2-tienda-tests.txt` |
 | H2.S1.M3 | Diseño del contrato de catálogo y compra con la decisión de Pablo, reusando la retención CU-13 | revisión del documento | `evidencia/propuesta-contrato-tienda.md` |
 | H3.S1.M1 | Gates estáticos | `dart analyze --fatal-infos` (movil y diseno_flutter), `dart format --set-exit-if-changed`, `verificar_frontend.py movil` | PASS · `evidencia/gates-dart.txt`, `evidencia/gate-frontend.txt` |
-| H3.S1.M2 | PR a `dev` abierto, sin merge | `gh pr view` | ver Evidencia |
+| H3.S1.M2 | PR a `dev` abierto, sin merge | `gh pr view 588` | PASS · #588 OPEN base=dev · `evidencia/pr.txt` |
 
 ## A medias
 ninguna
