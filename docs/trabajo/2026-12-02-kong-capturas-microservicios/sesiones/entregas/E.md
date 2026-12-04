@@ -102,7 +102,7 @@ Todas se confirman con Pablo o el orquestador. Ninguna se resolvió por convenie
 | ID | Microtarea | Estado | Comando del DoD | Evidencia |
 |---|---|---|---|---|
 | H2.S2.M1 | `git mv` de `planes/`, `entregables/`, `evidencia/`, `PROGRESO.md` y `PENDIENTES.md` a `docs/` (177 renames, R100) | HECHO | `git log --follow --name-status --oneline -3 -- <archivo movido>` (4 archivos, uno por carpeta) → exit 0, cada uno muestra el `R100` y los commits previos con la ruta vieja | `evidencia/H2.S2.M1.txt` |
-| H2.S2.M2 | `bd/` → `infra/bd/`, `carga/` → `infra/carga/`, `projectDir` de `:bd` | TODO | `./gradlew projects` exit 0 | — |
+| H2.S2.M2 | `git mv bd infra/bd` y `git mv carga infra/carga`; `settings.gradle.kts` conserva `include(":bd")` y agrega `project(":bd").projectDir = file("infra/bd")` (API `ProjectDescriptor.setProjectDir(File)`, verificada en https://docs.gradle.org/current/javadoc/org/gradle/api/initialization/ProjectDescriptor.html; wrapper 9.7.1) | HECHO | `./gradlew projects` → `BUILD SUCCESSFUL`, exit 0, `project ':bd' - /infra/bd` | `evidencia/H2.S2.M2.txt` |
 | H2.S2.M3 | Unificar `tools/` y `herramientas/` | TODO | `ls herramientas` | — |
 | H2.S2.M4 | Reescribir las referencias vivas | TODO | kill-test ajustado → exit 0 | — |
 | H2.S3.M1 | Gradle | TODO | `./gradlew projects` exit 0 | — |
