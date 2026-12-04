@@ -21,6 +21,12 @@ class TextosDelAlta {
       'recordar y que no uses en otro lado.';
   static const claveNueva = 'Contraseña';
   static const claveAyuda = 'Ocho caracteres o más.';
+  // H6 (2026-12-04): Pablo pide repetirla para validar que es la correcta.
+  static const claveRepetida = 'Repetí la contraseña';
+  static const claveRepetidaAyuda = 'Escribila igual que arriba.';
+  static const claveRepetidaFalta = 'Repetí la contraseña para confirmarla.';
+  static const claveNoCoincide =
+      'No coincide con la de arriba. Revisá las dos con el ojo.';
   static const ejemploPrimerNombre = 'Ej.: María';
   static const ejemploSegundoNombre = 'Ej.: Fernanda';
   static const ejemploApellidoPaterno = 'Ej.: Mendoza';

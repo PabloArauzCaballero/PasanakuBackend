@@ -8,6 +8,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../dominio/puertos/camara_en_vivo.dart';
 import 'lector_de_rostro_mlkit.dart';
 import 'lector_de_rostro_vision.dart';
+import 'visor_sin_aumento.dart';
 
 /// El formato del VIDEO (la foto sale en JPEG igual): el detector de rostro lee
 /// NV21 en Android y BGRA en iOS; sin detector, JPEG. En la web no hay detector
@@ -76,7 +77,11 @@ class CamaraEnVivoPlugin implements CamaraEnVivo {
     if (controlador == null || !controlador.value.isInitialized) {
       throw StateError('La cámara todavía no se inició.');
     }
-    return CameraPreview(controlador);
+    // H5: con su proporción y contenido, nunca estirado a la de la pantalla.
+    return VisorSinAumento(
+      proporcion: proporcionVertical(controlador.value.previewSize),
+      child: CameraPreview(controlador),
+    );
   }
 
   @override

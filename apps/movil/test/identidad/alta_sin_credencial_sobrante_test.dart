@@ -123,16 +123,19 @@ Future<(Sesion, _AlmacenQueFallaAlArrancar)> _anonimaConSobrante() async {
 
 void main() {
   group('correcto', () {
-    test('sin nada guardado, el pedido del código sale sin credencial', () async {
-      final sesion = Sesion(AlmacenEnMemoria(), () => _ahora);
-      await sesion.hidratar();
-      final (:dio, :servidor) = _dio(sesion);
+    test(
+      'sin nada guardado, el pedido del código sale sin credencial',
+      () async {
+        final sesion = Sesion(AlmacenEnMemoria(), () => _ahora);
+        await sesion.hidratar();
+        final (:dio, :servidor) = _dio(sesion);
 
-      final r = await dio.post<Map<String, dynamic>>(_pedir, data: {});
+        final r = await dio.post<Map<String, dynamic>>(_pedir, data: {});
 
-      expect(r.statusCode, 202);
-      expect(servidor.autorizaciones, [null]);
-    });
+        expect(r.statusCode, 202);
+        expect(servidor.autorizaciones, [null]);
+      },
+    );
   });
 
   group('límite', () {
