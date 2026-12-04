@@ -1,0 +1,255 @@
+{
+  "descripcion": "Catálogo de aliados de DEMOSTRACIÓN para la pestaña Tienda de la app (CORR-C H4): tres socios comerciales, sus anunciantes, cinco piezas APROBADAS y cinco publicaciones PUBLICADAS. Todo es SINTÉTICO: ningún comercio, producto ni precio existe.",
+  "entorno": "dev",
+  "sintetico": true,
+  "apto_produccion": false,
+  "procedencia": {
+    "fuente": "Inventado para este repositorio como dato de demostración (reglas 97.4 y 97.6). No corresponde a ningún comercio, marca, NIT ni producto real.",
+    "obtenido": "2026-12-04",
+    "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
+    "autor": "CORR-C (H4); pedido de Pablo 2026-12-04: «las semillas de aliados son sintéticas y declaradas como demostración»"
+  },
+  "advertencia": "SOLO DEV Y TEST. Los nombres dicen «de demostración» y los documentos llevan el prefijo DEMO-ALIADO- para que nadie los confunda con un aliado real. Los precios son de forma (dos decimales, BOB), no un parámetro comercial. Las imágenes apuntan a un dominio .invalid (RFC 2606): la app muestra su ícono de respaldo. No hay compra: ningún flujo mueve saldo con estos precios.",
+  "nota": "Identificadores estables (prefijo c47a0000-) y ON CONFLICT (id) DO NOTHING: la segunda corrida no inserta nada.",
+  "bloques": [
+    {
+      "tabla": "socio_comercial",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · tres aliados de demostración, ACTIVOS (como si Operaciones los hubiera verificado, CU-110).",
+      "filas": [
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000a1",
+          "razon_social": "Aliado de demostración 1 · Almacén",
+          "numero_documento": "DEMO-ALIADO-0001",
+          "rubro": "Almacén",
+          "email_contacto": "demo-aliado-1@ejemplo.invalid",
+          "estado": "ACTIVO",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000a2",
+          "razon_social": "Aliado de demostración 2 · Tecnología",
+          "numero_documento": "DEMO-ALIADO-0002",
+          "rubro": "Tecnología",
+          "email_contacto": "demo-aliado-2@ejemplo.invalid",
+          "estado": "ACTIVO",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000a3",
+          "razon_social": "Aliado de demostración 3 · Hogar",
+          "numero_documento": "DEMO-ALIADO-0003",
+          "rubro": "Hogar",
+          "email_contacto": "demo-aliado-3@ejemplo.invalid",
+          "estado": "ACTIVO",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "anunciante",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · el anunciante de cada aliado (tipo SOCIO_COMERCIAL, R-PUB-01).",
+      "filas": [
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000b1",
+          "tipo": "SOCIO_COMERCIAL",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a1",
+          "razon_social_facturacion": "Aliado de demostración 1 · Almacén",
+          "estado": "ACTIVO",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000b2",
+          "tipo": "SOCIO_COMERCIAL",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a2",
+          "razon_social_facturacion": "Aliado de demostración 2 · Tecnología",
+          "estado": "ACTIVO",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000b3",
+          "tipo": "SOCIO_COMERCIAL",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a3",
+          "razon_social_facturacion": "Aliado de demostración 3 · Hogar",
+          "estado": "ACTIVO",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "pieza_creativa",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · piezas ya APROBADAS (moderación previa, R-PUB-04), sin pasar por CU-112.",
+      "filas": [
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000c1",
+          "anunciante_id": "c47a0000-0000-4000-8000-0000000000b1",
+          "titulo": "Canasta familiar de demostración",
+          "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
+          "url_recurso": "https://imagenes.ejemplo.invalid/demo/c1.png",
+          "tipo_recurso": "IMAGEN",
+          "estado_moderacion": "APROBADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000c2",
+          "anunciante_id": "c47a0000-0000-4000-8000-0000000000b1",
+          "titulo": "Bolsa de verduras de demostración",
+          "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
+          "url_recurso": "https://imagenes.ejemplo.invalid/demo/c2.png",
+          "tipo_recurso": "IMAGEN",
+          "estado_moderacion": "APROBADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000c3",
+          "anunciante_id": "c47a0000-0000-4000-8000-0000000000b2",
+          "titulo": "Auriculares de demostración",
+          "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
+          "url_recurso": "https://imagenes.ejemplo.invalid/demo/c3.png",
+          "tipo_recurso": "IMAGEN",
+          "estado_moderacion": "APROBADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000c4",
+          "anunciante_id": "c47a0000-0000-4000-8000-0000000000b2",
+          "titulo": "Teléfono de demostración",
+          "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
+          "url_recurso": "https://imagenes.ejemplo.invalid/demo/c4.png",
+          "tipo_recurso": "IMAGEN",
+          "estado_moderacion": "APROBADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000c5",
+          "anunciante_id": "c47a0000-0000-4000-8000-0000000000b3",
+          "titulo": "Juego de ollas de demostración",
+          "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
+          "url_recurso": "https://imagenes.ejemplo.invalid/demo/c5.png",
+          "tipo_recurso": "IMAGEN",
+          "estado_moderacion": "APROBADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "publicacion_comercial",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · lo que se ve en la Tienda: PUBLICADAS desde ayer, sin fin de vigencia. Precios de forma, no comerciales.",
+      "filas": [
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000d1",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a1",
+          "pieza_creativa_id": "c47a0000-0000-4000-8000-0000000000c1",
+          "precio": "85.00",
+          "moneda": "BOB",
+          "entrega_estimada_dias": 2,
+          "vigente_desde": {
+            "$sql": "now() - interval '1 day'"
+          },
+          "vigente_hasta": null,
+          "estado": "PUBLICADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000d2",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a1",
+          "pieza_creativa_id": "c47a0000-0000-4000-8000-0000000000c2",
+          "precio": "40.00",
+          "moneda": "BOB",
+          "entrega_estimada_dias": 1,
+          "vigente_desde": {
+            "$sql": "now() - interval '1 day'"
+          },
+          "vigente_hasta": null,
+          "estado": "PUBLICADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000d3",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a2",
+          "pieza_creativa_id": "c47a0000-0000-4000-8000-0000000000c3",
+          "precio": "320.00",
+          "moneda": "BOB",
+          "entrega_estimada_dias": 5,
+          "vigente_desde": {
+            "$sql": "now() - interval '1 day'"
+          },
+          "vigente_hasta": null,
+          "estado": "PUBLICADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000d4",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a2",
+          "pieza_creativa_id": "c47a0000-0000-4000-8000-0000000000c4",
+          "precio": "1250.00",
+          "moneda": "BOB",
+          "entrega_estimada_dias": 7,
+          "vigente_desde": {
+            "$sql": "now() - interval '1 day'"
+          },
+          "vigente_hasta": null,
+          "estado": "PUBLICADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "c47a0000-0000-4000-8000-0000000000d5",
+          "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a3",
+          "pieza_creativa_id": "c47a0000-0000-4000-8000-0000000000c5",
+          "precio": "460.50",
+          "moneda": "BOB",
+          "entrega_estimada_dias": 4,
+          "vigente_desde": {
+            "$sql": "now() - interval '1 day'"
+          },
+          "vigente_hasta": null,
+          "estado": "PUBLICADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    }
+  ]
+}
