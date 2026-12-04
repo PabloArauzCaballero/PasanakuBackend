@@ -197,36 +197,53 @@ si no se reescriben. Las demás citan la ruta en prosa, como `planes/01 §0.7` e
 | **NB2** `evidencia/` | `.github/workflows/ci.yml:433` (`path: evidencia/**/*.png` del artifact `f6b`) | No rompe el build: el patrón queda obsoleto y deja de subir lo que se escriba en `docs/evidencia/` |
 | **NB3** `planes` | `scripts/verificar_seguridad.py:88` (`EXCLUIDOS = {…, "planes", …}`) | La exclusión por nombre deja de apuntar a algo. `docs` ya está excluido, así que no cambia el resultado, pero queda código muerto |
 
-### 2.5 Kill-test ampliado de H2.S2.M4
+### 2.5 Kill-test ampliado de H2.S2.M4 (ronda 3)
 
 El kill-test del PLAN (`grep -rnE '(^|[^/])(despliegue|seeders|planes|entregables)/'`) no ve F1, F2,
-`resolve("sql")`, `COPY bd bd`, CODEOWNERS ni `$RAIZ/`. El reemplazo es
-[`evidencia/H2.S2.M4-kill-test.py`](../evidencia/H2.S2.M4-kill-test.py), que se corre así:
+`resolve("sql")`, `COPY bd bd`, `COPY sql /sql`, CODEOWNERS ni `$RAIZ/`. El reemplazo es
+[`evidencia/H2.S2.M4-kill-test.py`](../evidencia/H2.S2.M4-kill-test.py):
 
 ```bash
+python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py --autotest       # testigos sintéticos
 python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py                  # hoy: exit 1
-python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py --simular-infra  # F2 tras mover
+python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py --simular-infra  # parte B tras mover
 ```
 
-- **Parte A.** Une los patrones de §2.1 que nombran una carpeta, F1 incluido, y cuenta líneas únicas. Excluye
-  los docs históricos (`docs/trabajo/`, `evidencia/`, `docs/evidencia/`) y el trabajo activo. Excluye también
-  las líneas cuya única ruta es de **contenedor** (`-f /sql/…`, `COPY … /sql`, `:/repo/sql`, el JSON Pointer
-  `"/carga`), siempre que, quitado ese fragmento, no quede una ruta del repo. Por eso
-  `-v "$REPO/sql:/repo/sql:ro"` sigue contando por `$REPO/sql`.
-- **Parte B (F2).** Por cada línea de una carpeta que se mueve, o de su destino, que sube niveles, compara cuántos
-  niveles sube con la profundidad del directorio del archivo. Si no coinciden, la línea no llega a la raíz.
-- **Testigos.** Exige que hoy aparezcan F1, F2 (`compose/base.yml` y `host/crear-topicos.sh`),
-  `resolve("sql")`, `Path.of("seeders")`, `COPY bd bd`, CODEOWNERS `/sql/` y `$RAIZ/evidencia`.
-  Si alguno no aparece, el kill-test está ciego.
-- **Criterio de H2.S2.M4:** exit 0, es decir parte A = 0 y parte B sin `MAL`. Hoy da
-  `RESULTADO: parteA=2653 parteB_mal=0 testigos_ciegos=0` y exit 1, como corresponde antes de mover. Con
-  `--simular-infra`, la parte B da 13 de 13 `MAL`. Salida literal en
+- **Parte A.** Une los patrones de §2.1 que nombran una carpeta y cuenta líneas únicas. Excluye los docs
+  históricos (`docs/trabajo/`, `evidencia/`, `docs/evidencia/`) y el trabajo activo.
+  - El patrón de directorio de trabajo cubre `cd`, `pushd`, `working-directory:`, `working_dir:`, `workdir`,
+    `context:`, `cwd:`, `chdir(`, `-f`, `--file`, `-C`, `--project-dir` y `--directory`, con `./` opcional y
+    también con `=`. Lo de `context:`, `cwd:` y los flags largos se sumó en la ronda 3.
+  - **Ronda 3:** en un `COPY`/`ADD` solo se descarta el **último** argumento, que es el destino dentro de la
+    imagen. Los orígenes se evalúan como rutas del repo. Así `despliegue/Dockerfile.esquema:19` (`COPY sql /sql`)
+    vuelve a contar como referencia viva; en la ronda 2 era un falso negativo.
+  - Una línea se descarta como «solo contenedor» únicamente si, quitados el destino del `COPY` y los fragmentos
+    de contenedor (`-f /sql/…`, `"/sql/aplicar`, `:/repo/sql`, `"/carga`), ya no queda ninguna ruta del repo.
+- **Parte B.** Busca toda línea que sube niveles (`..`, `.parent`/`parents[k]` con `__file__`) dentro de una
+  carpeta que se mueve o de su destino. Deja afuera `.md`, `.sql`, `.json` y los comentarios. La línea se clasifica
+  según dónde aterriza desde el directorio del archivo:
+  - `INT` si queda dentro de su carpeta tope, porque se mueve con ella;
+  - `OK` si llega a la raíz;
+  - `MAL` en cualquier otro caso.
+
+  Ahora ve también el ascenso de **un solo nivel**: `$(dirname "$0")/..` en `bd/`, `carga/` o `tools/`.
+  Hoy da 20 líneas: 13 `OK` (las de F2) y 7 `INT` (`../observabilidad`, `../nginx` y `.parent / "reglas.yml"`).
+- **Testigos reales (9).** F1; F2 en `compose/base.yml` y en `host/crear-topicos.sh`; `resolve("sql")`;
+  `Path.of("seeders")`; `COPY bd bd`; **`COPY sql /sql`** (agregado en la ronda 3); CODEOWNERS `/sql/`; `$RAIZ/evidencia`.
+- **Testigos sintéticos (`--autotest`, 16 casos).** Se arman en un repo git temporal y no tocan este repo.
+  - Casos que tiene que ver: `COPY sql /sql`, `context: ./sql`, `cwd: seeders`, `--project-dir carga`,
+    `cd sql &&`, `working-directory: seeders` y `$REPO/sql` en una línea con `:/repo/sql`.
+  - Casos que no tiene que contar: `psql -f /sql/` (contenedor), `working_dir: /app` y `servicios/x/…/sql/`.
+  - Parte B: `$(dirname "$0")/..` en `bd/`, que hoy da `OK` y simulando `infra/` da `MAL`; `../..` en `bd/`, que da
+    `MAL`; `__file__.parent.parent` en `tools/`, que da `OK`; y `../observabilidad`, que da `INT` en los dos modos.
+- **Resultado de hoy:** autotest `16/16 PASS`. El kill-test da
+  `RESULTADO: parteA=2654 parteB_mal=0 testigos_ciegos=0` y exit 1, como corresponde antes de mover. Con
+  `--simular-infra` da `parteB_mal=13`. Salida literal en
   [`evidencia/H2.S2.M4-kill-test.txt`](../evidencia/H2.S2.M4-kill-test.txt).
-- **Límites declarados.** La parte A también cuenta la prosa de docs vivos (`planes/00 §6` en un `.md`
-  o en un comentario). Con el criterio del PLAN («0 fuera de docs históricos»), H2.S2 tiene que reescribir
-  también esa prosa o declarar la excepción. En la parte B, la base de las rutas `../` es el directorio del
-  archivo (`$AQUI`, `$LIB_DIR`, `dirname BASH_SOURCE`, compose relativo a su archivo): así es en las 13 líneas de hoy.
-  Una línea nueva con otra base necesita revisión manual.
+- **Criterio de H2.S2.M4:** exit 0 (parte A = 0 y ningún `MAL`) y `--autotest` en verde.
+- **Límites declarados.** La parte A también cuenta la prosa de docs vivos. Con el criterio del PLAN, H2.S2 la
+  reescribe o declara la excepción. En la parte B, la base de un `..` es el directorio del archivo, como pasa
+  en las 20 líneas de hoy. Si aparece una línea nueva con otra base, hay que revisarla a mano.
 
 ### 2.4 Archivos por ruta (sin docs; los docs están en `evidencia/H2.S1.M2-lista.txt`)
 
