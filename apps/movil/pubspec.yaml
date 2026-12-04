@@ -49,6 +49,9 @@ dependencies:
   # contratos vigentes solo se pueden preguntar (`GET /cumplimiento/contratos/vigentes`).
   aportaya_cliente_cumplimiento:
     path: ../../clientes/dart/cumplimiento
+  # Tienda de aliados (CORR-C H4): catálogo de solo lectura.
+  aportaya_cliente_publicidad:
+    path: ../../clientes/dart/publicidad
   image_picker: ^1.2.3
   path_provider: ^2.1.6
   app_settings: ^9.0.0
