@@ -1,4 +1,24 @@
-> **AVANCE: 21 / 22 — 95,5 %.** Una microtarea en BLOQUEADO: no se pudo recorrer el ciclo completo de tokens contra TEST (H9.S1.M5), porque no hay ninguna cuenta de TEST con clave y segundo factor al alcance. Después de REV-B (FAIL) se corrigieron R-B-01 a R-B-07; los goldens de Linux ya están regenerados y en verde.
+> **AVANCE: 26 / 27 — 96,3 %.** Una microtarea en BLOQUEADO: el ciclo completo de tokens contra TEST (H9.S1.M5), por falta de una cuenta de TEST con clave y segundo factor. La pasada 2 de REV-B (FAIL) está corregida: R-B-09, R-B-10, R-B-11 y R-B-12.
+
+## Ronda 3 — pasada 2 de REV-B (2026-12-04)
+
+| Hallazgo | Qué se hizo | Evidencia |
+|---|---|---|
+| R-B-09 (Alta) | `PantallaVerificarIdentidad` guarda la `Sesion` en `initState`, así `dispose` ya no usa `ref`. Un test monta y desmonta la pantalla: no lanza, `abandonar()` corre y la foto se borra. Con la sesión caída tampoco lanza, y los datos quedan para retomar. | `verificar_identidad_desmontaje_test` en `h10-dirigidos-2.txt` (+21). El rojo es el de REV-B (`p2-r09-dispose-head.txt`): no lo re-corrí. |
+| R-B-10 (Media) | `FotosDeIdentidad` anota en el almacén seguro las rutas de cada foto del alta (las rutas, nunca el contenido). Las borra en **todo** cierre de sesión: el voluntario, el tope de 8 h y la revocación, porque el alta se reconstruye sin sesión y llama a `borrarTodas()`. También borra al arrancar (`app.dart`) las fotos sueltas de una ejecución anterior. El resguardo para retomar ya no guarda fotos: al retomar, se conservan los datos y las fotos se sacan de nuevo. | `fotos_de_identidad_test`: los tres cierres; el arranque después de matar la app; registro corrupto |
+| R-B-11 (Alta) | Solo cierran la sesión un 401, un 403 o el código `AP-CU04-08` del refresco (`esRechazoDelRefresco`). Un 429 o un 500/502/503/504 son transitorios: la sesión sigue y la pantalla recibe un error de red. Hay un test por código. `cliente_refresco_test` probaba que un **500** cerraba la sesión; lo pasé a 401, porque el requisito cambió. | `refresco_sin_respuesta_test` (8 casos nuevos) · `h10-cliente-refresco.txt` (+411) |
+| R-B-12 (Baja) | El código fijo usa una **lista blanca** de perfiles: todos los activos tienen que ser `local` o `test`, sin distinguir mayúsculas. `PRODUCTION,local`, `Production,local`, `produccion,local`, `Prod,test` y `local,cualquiera` dan el código aleatorio. `SolicitarVerificacionCorreoTest`: con el código aleatorio se llama a `enviarCodigo`; con el fijo, nunca. | `h10-identidad.txt` (6/6 y 2/2), `h10-identidad-barrido.txt` |
+| Regresión (Mac) | +1146 −15. Las 14 rojas que quedan son las comparaciones golden de Linux de siempre; la decimoquinta era `cliente_refresco_test` y ya pasa (ver R-B-11). `test/contrato` y `test/billetera`: +28. | `h10-regresion.txt`, `h10-regresion-2.txt` |
+
+**Riesgos y huecos de la ronda 3:**
+- `app.dart` es del shell. Le agregué una sola línea en el arranque (`fotosDeIdentidadProvider.borrarTodas()`); si choca con CORR-D, la línea va igual.
+- Con un 5xx en el refresco la pantalla dice «error de red», no «servicio no disponible».
+- Sin teléfono: no está probado contra un llavero ni un directorio temporal reales de iOS.
+- La regla que borra las fotos en todo cierre también alcanza a las que esperan la subida después del alta (`seguimiento`) si la sesión se cierra en medio de esa subida: hay que repetirlas.
+
+---
+
+> AVANCE ronda 2: 21 / 22 — 95,5 %. Una microtarea en BLOQUEADO: no se pudo recorrer el ciclo completo de tokens contra TEST (H9.S1.M5), porque no hay ninguna cuenta de TEST con clave y segundo factor al alcance. Después de REV-B (FAIL) se corrigieron R-B-01 a R-B-07; los goldens de Linux ya están regenerados y en verde.
 
 ## Ronda 2 — correcciones de REV-B (2026-12-04)
 
