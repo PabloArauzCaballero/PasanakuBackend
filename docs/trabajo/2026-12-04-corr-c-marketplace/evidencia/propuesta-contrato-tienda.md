@@ -13,13 +13,16 @@
   lo decidió Pablo, y eso se registra como la fuente.
 - **Sale de la billetera personal**, nunca de la parte del pozo.
 - Consecuencia: el modelo de «vale de descuento» de la maqueta queda **fuera** de este alcance.
+- **(2026-12-04, segunda tanda) Retención de 7 días**: si el aliado no confirma la entrega en ese plazo, se libera sola (`expiraEn = retenidaEn + 7 días`, parámetro de política, no constante en código).
+- **(2026-12-04) Devolución después de pagar: la paga el aliado**, descontada de su próxima liquidación.
+- **(2026-12-04) El catálogo entra en TestFlight 4; la compra, en el build siguiente.**
 
 ## 1. Lo que se reusa (buscado antes de diseñar)
 
 | Pieza | Dónde | Uso |
 |---|---|---|
 | Retención de saldo CU-13 | `nucleo-financiero.yaml` `POST /billetera/retenciones` (`retenerSaldo`), `EntradaRetencion{cuentaBilleteraId, monto, motivo, referenciaTipo, referenciaId, expiraEn}` | la compra **retiene**; motivo nuevo `COMPRA_A_ALIADO`, `referenciaId = compraId` |
-| Liberación al vencer | `RetencionRepositorio.vencerLasCaducadas` (trabajo programado → `LIBERADA`) | «si no entrega, se libera sola» sin código nuevo |
+| Liberación al vencer | `RetencionRepositorio.vencerLasCaducadas` (trabajo programado → `LIBERADA`) | «si no entrega, se libera sola». **No alcanza solo** (REV-C R-C-04): `publicidad` tiene que enterarse para devolver el stock y cerrar la compra → evento `nucleo_financiero.retencion_liberada` (§3, outbox + consumidor idempotente) |
 | Cierre único | `cerrarRetencion` / R-BIL-24 (`RETENCION_YA_EJECUTADA`) | la carrera «confirma entrega» vs «vence» la gana uno solo |
 | Patrón de pago a tercero | `pagarAlTercero` (retirado 410 en 1.1.0, D-L2-1): solo servicio, beneficiario derivado en el servidor, idempotente, una línea por destino | molde de la ejecución a favor del aliado |
 | Aliado | `publicidad.socio_comercial` (ACTIVO = verificado, CU-110) | dueño del catálogo y beneficiario |
@@ -87,8 +90,37 @@ Saltos (regla 98.8): app → `publicidad` (orquesta) → `nucleo-financiero` (re
     # de Pablo 2026-12-04). Si alguno no responde, NO se paga (falla cerrado).
 ```
 
-Estados de la compra: `RETENIDA → PAGADA` (entrega confirmada) · `RETENIDA → LIBERADA` (venció o
-canceló). Stock: se reserva con la compra y se devuelve al liberar.
+Estados de la compra: `RETENIDA → ENTREGA_CONFIRMADA → PAGADA` · `RETENIDA → LIBERADA` (venció
+o canceló) · `ENTREGA_CONFIRMADA → PAGO_FALLIDO` (reintenta, ver abajo). Stock: se reserva con la
+compra y se devuelve al liberar.
+
+**Carrera confirmar entrega vs vencimiento (REV-C R-C-04a).** La confirmación **no** responde
+`PAGADA` hasta haber cerrado la retención. Orden, dentro de `confirmarEntregaDeCompra`:
+1. `publicidad` marca la compra `ENTREGA_CONFIRMADA` con `UPDATE … WHERE estado = 'RETENIDA'`.
+2. Llama a `pagarAlAliado(retencionId)` en núcleo, que **ejecuta** la retención con
+   `UPDATE retencion_saldo … WHERE estado = 'VIGENTE'` y genera el asiento en la misma transacción.
+3. Si núcleo responde `RETENCION_YA_EJECUTADA` porque el trabajo programado la **liberó** antes
+   (el vencimiento ganó por milisegundos), la compra pasa a `LIBERADA` y la confirmación responde
+   **422 `COMPRA_VENCIDA`**: el aliado no entregó dentro de los 7 días según el sistema, la plata
+   ya volvió a la persona y no se le cobra de nuevo sin una compra nueva. El aliado ve el motivo.
+   No queda dinero sin dueño: o lo tiene la persona (liberada) o la obligación con el aliado (ejecutada).
+4. Para que una entrega confirmada a tiempo no pierda contra el reloj, el trabajo programado no
+   libera retenciones cuya compra esté en `ENTREGA_CONFIRMADA`: núcleo consulta la marca
+   `ejecucion_pendiente` que `publicidad` pone en la retención **antes** del paso 2
+   (`POST /billetera/retenciones/{id}/ejecucion-pendiente`, solo servicio, idempotente). Con la
+   marca puesta, `vencerLasCaducadas` agrega `AND NOT ejecucion_pendiente`.
+5. Si `pagarAlAliado` falla por red o núcleo caído (saga, regla 98.3.2): la compra queda
+   `ENTREGA_CONFIRMADA` con la marca puesta; un trabajo de `publicidad` reintenta con la **misma**
+   clave hasta `PAGADA` (idempotente por `retencionId` + `UNIQUE` en el asiento). Compensación si
+   núcleo rechaza de forma definitiva (cuenta del aliado no verificada, `AP-CU13-08`): la compra
+   pasa a `PAGO_FALLIDO`, alerta a Operaciones, y la retención **sigue** retenida (no se libera a la
+   persona porque el producto ya se entregó); se resuelve por expediente, nunca automático.
+
+**Evento de liberación (REV-C R-C-04b).** Toda liberación (por vencimiento o por cancelación)
+publica `nucleo_financiero.retencion_liberada {retencionId, referenciaTipo, referenciaId, motivo,
+liberadaEn}` por outbox en la misma transacción que el `UPDATE`. `publicidad` lo consume
+deduplicando por `message_id`: compra → `LIBERADA` y `stock_reservado − 1`, ambos con
+`WHERE estado = 'RETENIDA'` (repetir el evento no devuelve stock dos veces).
 
 ### Asientos (desde el mayor, regla 91.1.5)
 
@@ -110,20 +142,27 @@ enfriamiento tras cambiarla (91.3.3). El organizador no aparece en ningún flujo
 
 - `comprarAAliado`: clave por intento (mismo patrón que `cu64_traspasar_cupo.dart`); repetida →
   mismo `compraId`, sin segunda retención (la retención usa la misma clave hacia núcleo).
-- `confirmarEntregaDeCompra` y `pagarAlAliado`: repetidas → mismo resultado, un solo asiento.
+- `confirmarEntregaDeCompra` y `cancelarCompra` llevan **`Idempotency-Key` obligatoria** (REV-C
+  R-C-04c), guardada en `compra_a_aliado_operacion(clave_idempotencia UNIQUE, compra_id, tipo,
+  respuesta)`: la repetida con la misma clave devuelve la misma respuesta; la misma clave con otra
+  compra → 422 `CLAVE_DE_OTRA_OPERACION`.
+- `pagarAlAliado`: idempotente por `retencionId` con `UNIQUE(retencion_id)` en la tabla de
+  ejecuciones; repetida → mismo resultado, un solo asiento.
 - Vence y confirma a la vez: gana el primer `UPDATE` sobre `VIGENTE`; el otro recibe
   `RETENCION_YA_EJECUTADA` / `COMPRA_YA_CERRADA`.
 - Eventos `compra_a_aliado.*` por outbox; consumidores deduplican por `message_id`.
 
 ### Evidencia exigida para cerrar el PR de compra (91.6 y 98.8)
 
-Asientos pegados con su suma · misma compra dos veces → mismo `compraId` · cuadre desde el mayor ·
+Carrera confirmar/vencer ejercitada con dos hilos y reloj · evento de liberación repetido sin doble devolución de stock · Asientos pegados con su suma · misma compra dos veces → mismo `compraId` · cuadre desde el mayor ·
 liberación por vencimiento ejercitada (reloj) · reversa con contra-asiento · redondeo declarado ·
 `publicidad` con `nucleo-financiero` apagado (la compra no queda a medias) · matriz negativa
 (otro participante, otro aliado confirma, sin token, rol insuficiente) · traza con `correlationId`.
 
 ## 4. Lo que queda abierto (no bloquea el catálogo)
 
-- Plazo de la retención: `entregaEstimadaDias` + margen. ¿Cuánto margen? (Pablo)
-- Plazo de liquidación al aliado (T+N) y quién responde por una devolución después de pagar. (Pablo)
+- ~~Plazo de la retención~~: **resuelto, 7 días** (Pablo, 2026-12-04).
+- ~~Quién responde por una devolución después de pagar~~: **resuelto, el aliado**, descontada de su próxima liquidación (Pablo, 2026-12-04).
+- Plazo de liquidación al aliado (T+N). (Pablo)
+- Qué hace el aliado ante `COMPRA_VENCIDA` si de verdad entregó (¿expediente? ¿compra nueva?). (Pablo)
 - Si pagarle a comercios exige reporte a la UIF o alta del aliado como sujeto obligado (cumplimiento).

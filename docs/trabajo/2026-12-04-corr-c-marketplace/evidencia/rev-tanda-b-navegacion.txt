@@ -1,0 +1,19 @@
+$ flutter test test/widget/tienda_en_la_barra_test.dart test/widget/pestanas_test.dart test/unidad/enchufe_de_rutas_test.dart test/unidad/destinos_de_enlaces_test.dart test/widget/deep_link_test.dart test/capturas/movimiento/barra_de_pestanas_test.dart   (plazo 420 s)
+Expected: one widget whose rasterized image matches golden image
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "MaterialApp": [
+   Which: Could not be compared against non-existent file:
+00:02 +24 -1: test/capturas/movimiento/barra_de_pestanas_test.dart: píldora de la barra · claro [E]
+Expected: one widget whose rasterized image matches golden image
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "MaterialApp": [
+   Which: Could not be compared against non-existent file:
+00:03 +25 -2: test/capturas/movimiento/barra_de_pestanas_test.dart: píldora de la barra · claro · reducido [E]
+Expected: one widget whose rasterized image matches golden image
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "MaterialApp": [
+   Which: Could not be compared against non-existent file:
+00:03 +26 -3: test/capturas/movimiento/barra_de_pestanas_test.dart: píldora de la barra · oscuro [E]
+Expected: one widget whose rasterized image matches golden image
+  Actual: _TypeWidgetFinder:<Found 1 widget with type "MaterialApp": [
+   Which: Could not be compared against non-existent file:
+00:03 +28 -4: test/capturas/movimiento/barra_de_pestanas_test.dart: píldora de la barra · oscuro · reducido [E]
+00:03 +28 -4: Some tests failed.
+exit=1

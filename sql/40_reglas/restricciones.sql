@@ -4159,6 +4159,22 @@ ALTER TABLE espacio_publicitario DROP CONSTRAINT IF EXISTS ck_espacio_pub_capaci
 ALTER TABLE espacio_publicitario
   ADD CONSTRAINT ck_espacio_pub_capacidad CHECK (capacidad_maxima_simultanea > 0);
 
+-- R-PUB-07 · catálogo de aliados (CORR-C H4): vigencia coherente, moneda ISO-4217 y
+-- el índice que respalda el orden del listado (vigente_desde DESC, id DESC) solo
+-- sobre lo que se muestra.
+ALTER TABLE publicacion_comercial DROP CONSTRAINT IF EXISTS ck_publicacion_comercial_vigencia;
+ALTER TABLE publicacion_comercial
+  ADD CONSTRAINT ck_publicacion_comercial_vigencia
+    CHECK (vigente_hasta IS NULL OR vigente_hasta > vigente_desde);
+
+ALTER TABLE publicacion_comercial DROP CONSTRAINT IF EXISTS ck_publicacion_comercial_moneda;
+ALTER TABLE publicacion_comercial
+  ADD CONSTRAINT ck_publicacion_comercial_moneda CHECK (moneda ~ '^[A-Z]{3}$');
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_catalogo
+  ON publicacion_comercial (vigente_desde DESC, id DESC)
+  WHERE estado = 'PUBLICADA';
+
 
 -- ---------------------------------------------------------------------
 -- R-INV — Inversiones voluntarias
