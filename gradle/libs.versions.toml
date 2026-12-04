@@ -1,7 +1,7 @@
 # Catalogo de versiones — MICRO-PR, nunca una rama de carril.
 #
 # Una version nueva en la rama de un carril produce conflicto con las otras cuatro
-# maquinas del parque (planes/07 §6). Por eso se declara ACA todo lo que las 21
+# maquinas del parque (docs/planes/07 §6). Por eso se declara ACA todo lo que las 21
 # fases van a necesitar, de una vez, en la Fase 0.
 #
 # Lo que no lleva `version.ref` lo maneja el BOM de Spring Boot: es la forma de que

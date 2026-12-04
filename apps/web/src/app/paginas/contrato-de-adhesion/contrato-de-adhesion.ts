@@ -5,7 +5,7 @@ import { CabeceraDePagina } from '../../layout/cabecera-de-pagina'
 /**
  * Contenido estático hoy — ver la nota técnica dentro del Markdown sobre por qué
  * todavía no es `RenderMode.Server` contra `servicios/cumplimiento` (hueco de
- * contrato, documentado también en `planes/informes/carril-W.md`).
+ * contrato, documentado también en `docs/planes/informes/carril-W.md`).
  */
 @Component({
   selector: 'ap-contrato-de-adhesion',

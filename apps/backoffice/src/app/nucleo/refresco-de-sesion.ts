@@ -14,7 +14,7 @@ export interface RespuestaRefresco {
  * el mismo `Observable` en vez de disparar un `POST /sesion/refrescar` cada uno (el defecto
  * que caracteriza `sesion.interceptor.spec.ts`). El `POST` sale por un `HttpClient` armado
  * sobre `HttpBackend`, sin pasar por la cadena de interceptores — ver
- * `entregables/decision-httpbackend.md`.
+ * `docs/entregables/decision-httpbackend.md`.
  *
  * A propósito NO toca `Sesion`: lo usan `sesionInterceptor` (H2, cierra sesión ante
  * cualquier fallo) y `AuthBootstrap` (H3, distingue `401` de un error de `identidad`) con

@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-51 · Ejecutar el cierre diario.
  *
- * <p>**Vive en nucleo-financiero y no en aportes**, aunque planes/07 lo asigne al
+ * <p>**Vive en nucleo-financiero y no en aportes**, aunque docs/planes/07 lo asigne al
  * carril 3A: escribe {@code cierre_diario} y lee {@code asiento_contable}, y las dos
  * tablas estan en este esquema. Implementarlo en aportes exigiria escribir un esquema
  * ajeno, que es el invariante 11. Es la misma mudanza que CU-40, por la misma razon, y

@@ -1,0 +1,81 @@
+# H2.S2.M4 ronda 2 (veredicto REV-E4 en beebf4075) — EJEC-E4 — 2026-12-04T16:01Z
+
+## 1. Autotest de la Parte C (testigo docs/PROGRESO.md)
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test-e4.py --autotest
+   PASS C: ](docs/trabajo/...) movido a docs/ es MAL (testigo docs/PROGRESO.md)
+   PASS C: ](trabajo/...) desde docs/ resuelve (OK)
+   PASS C: un enlace ya roto en la base es PREVIO, no MAL
+   PASS C: una URL https no se revisa
+AUTOTEST (Parte C): 4/4 PASS
+exit=0
+
+## 2. ANTES de arreglar (beebf4075 + kill-test con Parte C): la Parte C ve los 30 enlaces
+== Parte C: enlaces relativos dentro de archivos movidos (base f590d2e2981f4a28b901e8e47f2bdb1856567b1c): 31 revisados; 0 OK, 0 ya rotos en la base, 30 MAL vivos, 1 MAL en historicos (no se reescriben)
+   MAL docs/PROGRESO.md:11  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h6-s3-m8-profile-android-2026-10-14.md)
+   MAL docs/PROGRESO.md:15  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h2-capturas-no-acceso-telefono-real-2026-10-15.md)
+   MAL docs/PROGRESO.md:17  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h2-capturas-no-acceso-telefono-real-2026-10-15.md)
+   MAL docs/PROGRESO.md:19  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h2-capturas-no-acceso-telefono-real-2026-10-15.md)
+   MAL docs/PROGRESO.md:21  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h2-capturas-no-acceso-telefono-real-2026-10-15.md)
+   MAL docs/PROGRESO.md:23  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h2-capturas-no-acceso-telefono-real-2026-10-15.md)
+   MAL docs/PROGRESO.md:25  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h2-reproduccion-cuenta-existente-avd-2026-10-15.md)
+   MAL docs/PROGRESO.md:27  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h3-s3-m3-intento-emulador-2026-10-15.md)
+   MAL docs/PROGRESO.md:35  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h2-capturas-no-acceso-telefono-real-2026-10-15.md)
+   MAL docs/PROGRESO.md:37  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h1-s6-m8-http-parcial-2026-10-14.md)
+   MAL docs/PROGRESO.md:41  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h2-reproduccion.md)
+   MAL docs/PROGRESO.md:53  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-s1-m6-full-goldens-windows-flutter-3448-2026-10-14.md)
+   MAL docs/PROGRESO.md:55  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-s1-m7-full-goldens-windows-flutter-3448-2026-10-14.md)
+   MAL docs/PROGRESO.md:57  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h6-s3-m8-profile-android-2026-10-14.md)
+   MAL docs/PROGRESO.md:63  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h1-s6-pruebas-postgresql-aislado-2026-10-13.md)
+   MAL docs/PROGRESO.md:63  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h3-s1-m3-android-keyboard.md)
+   MAL docs/PROGRESO.md:63  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h4-s2-m4-android.md)
+   MAL docs/PROGRESO.md:63  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-s1-m6-full-goldens-windows-flutter-3448-2026-10-14.md)
+   MAL docs/PROGRESO.md:63  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-s1-m7-full-goldens-windows-flutter-3448-2026-10-14.md)
+   MAL docs/PROGRESO.md:81  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-s4-m3-m4-android-2026-10-14.md)
+   MAL docs/PROGRESO.md:83  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h5-s4-m3.txt)
+   MAL docs/PROGRESO.md:84  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h3-s1-m3-android-keyboard.md)
+   MAL docs/PROGRESO.md:85  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h4-s2-m4-android.md)
+   MAL docs/PROGRESO.md:86  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-s4-m1-alta-android-2026-10-14.md)
+   MAL docs/PROGRESO.md:89  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-diseno-suite-2026-10-13.md)
+   MAL docs/PROGRESO.md:92  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h4-s5-m1-verificacion-2026-10-13.md)
+   MAL docs/PROGRESO.md:93  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h4-s1-m3-verificacion-2026-10-13.md)
+   MAL docs/PROGRESO.md:96  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h8-s4-m3-auditoria-roles-2026-10-13.md)
+   MAL docs/PROGRESO.md:97  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h6-s2-m3-dispositivo-no-disponible-2026-10-13.md)
+   MAL docs/PROGRESO.md:346  ](docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h2-capturas-no-acceso-telefono-real-2026-10-15.md)
+   MAL docs/evidencia/carril-R/ESTADO.md:1  ](../../docs/trabajo/2026-10-08-endurecimiento-integral/REPORTE.md)
+
+RESULTADO: parteA=0 parteB_mal=0 parteC_mal=30 testigos_ciegos=7
+exit=1
+
+## 3. DESPUES de ](docs/trabajo/ -> ](trabajo/ en docs/PROGRESO.md
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test-e4.py   (resumen)
+== Parte A: referencias vivas a rutas viejas = 0 (historicas excluidas: 3808; solo-contenedor excluidas: 347)
+== Parte B: 26 lineas suben niveles; 12 a la raiz, 14 internas, 0 MAL
+== Parte C: enlaces relativos dentro de archivos movidos (base f590d2e2981f4a28b901e8e47f2bdb1856567b1c): 31 revisados; 30 OK, 0 ya rotos en la base, 0 MAL vivos, 1 MAL en historicos (no se reescriben)
+   MAL docs/evidencia/carril-R/ESTADO.md:1  ](../../docs/trabajo/2026-10-08-endurecimiento-integral/REPORTE.md)
+RESULTADO: parteA=0 parteB_mal=0 parteC_mal=0 testigos_ciegos=7
+exit=0
+
+## 4. Autotest del kill-test original (sin tocar)
+AUTOTEST: 16/16 PASS
+exit=0
+
+## 5. docs/evidencia/carril-R/ESTADO.md:1 queda como esta: evidencia historica (regla: no se reescribe), anotado en E.md
+
+## 6. Merge de origin/dev (5e4cca6d7: #588 y #590) en la rama — la CI del PR no corria (GitHub: mergeable=CONFLICTING)
+$ git merge --no-ff origin/dev   -> sin conflictos (cce1080d7)
+$ python3 evidencia/H2.S2.M4-reescribir.py   (en seco, tras el merge)
+TOTAL: 5 reemplazos en 5 archivos   <- texto nuevo de #588 con planes/21: 2 fuentes del modelo (14_publicidad_campanas.puml/.md),
+                                       docs/Modelos/.../publicacion_comercial.md y los 2 catalogos generados
+$ python3 evidencia/H2.S2.M4-reescribir.py --aplicar
+$ python3 scripts/generar_ddl.py && python3 scripts/generar_semillas.py && python3 -I scripts/catalogo_de_datos.py --escribir
+  -> regenera lo mismo que la reescritura en los catalogos, y ademas sql/60_semillas/24-metadata-comentarios.sql (1 linea,
+     COMMENT generado desde el modelo: es regeneracion, no edicion a mano de sql/)
+$ python3 scripts/generar_compose.py --coolify && python3 scripts/generar_catalogo_operaciones.py  -> sin deriva
+$ python3 evidencia/H2.S2.M4-kill-test-e4.py   (resumen, tras el merge)
+== Parte A: referencias vivas a rutas viejas = 0 (historicas excluidas: 3873; solo-contenedor excluidas: 348)
+== Parte B: 26 lineas suben niveles; 12 a la raiz, 14 internas, 0 MAL
+== Parte C: enlaces relativos dentro de archivos movidos (base 5e4cca6d70f64db980d36d43648c7d3416ce9e63): 31 revisados; 30 OK, 0 ya rotos en la base, 0 MAL vivos, 1 MAL en historicos (no se reescriben)
+   MAL docs/evidencia/carril-R/ESTADO.md:1  ](../../docs/trabajo/2026-10-08-endurecimiento-integral/REPORTE.md)
+RESULTADO: parteA=0 parteB_mal=0 parteC_mal=0 testigos_ciegos=7
+exit=0
+$ python3 scripts/verificar_{boveda,carriles,maqueta,seguridad,frontend}.py -> exit 0 los cinco

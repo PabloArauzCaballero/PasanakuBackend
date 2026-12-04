@@ -16,7 +16,7 @@ export type Modo = 'representativo' | 'minimo'
  * Construye un valor que **cumple** el esquema de salida del contrato.
  *
  * Un mock escrito a mano diverge del contrato en la segunda semana y deja la
- * pantalla verde mientras ya esta rota (planes/11 F0.3). Por eso la respuesta
+ * pantalla verde mientras ya esta rota (docs/planes/11 F0.3). Por eso la respuesta
  * simulada no se escribe: se deriva del esquema, y `CU01.contrato.spec.ts`
  * comprueba que lo cumple — tambien en el modo `minimo`.
  *

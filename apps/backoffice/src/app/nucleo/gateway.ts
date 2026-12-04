@@ -9,7 +9,7 @@ export const GW = 'http://gw/api/v1'
 
 /**
  * El resultado completo de validar la configuración — no solo la URL, sino también si
- * es válida. `ConfiguracionInvalida` (y quien la cablee, ver `entregables/cableado-
+ * es válida. `ConfiguracionInvalida` (y quien la cablee, ver `docs/entregables/cableado-
  * app-config.md`) lo inyecta para decidir si arranca el shell o el aviso de bloqueo.
  */
 export const CONFIGURACION_GATEWAY = new InjectionToken<ResultadoValidacionGateway>('aportaya.configuracionGateway')
@@ -56,7 +56,7 @@ export function gatewayPorDefecto(): string {
 /**
  * El par de providers que entrega este carril (H3.S2.M4): probado con `TestBed`, pero
  * **no** cableado en `app.config.ts` — eso es de Richard. Ver la línea exacta en
- * `entregables/cableado-app-config.md`.
+ * `docs/entregables/cableado-app-config.md`.
  *
  * Da tanto `GATEWAY` (la URL, o `''` si es inválida — nunca localhost) como
  * `CONFIGURACION_GATEWAY` (el resultado completo) para que el shell pueda mostrar

@@ -1,5 +1,5 @@
 /// Los textos del dominio billetera, en voz de marca. Un archivo por dominio: no hay
-/// archivo global de textos (conflicto nº 3 de planes/16).
+/// archivo global de textos (conflicto nº 3 de docs/planes/16).
 abstract final class TextosBilletera {
   static const titulo = 'Tu billetera';
   static const disponible = 'Disponible';

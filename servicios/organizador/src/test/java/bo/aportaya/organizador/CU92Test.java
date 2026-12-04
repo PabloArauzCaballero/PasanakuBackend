@@ -134,7 +134,7 @@ class CU92Test extends BaseDeOrganizador {
         // HUECO DECLARADO: `evaluacion_desempeno` no tiene columna de representatividad
         // y no se inventa una. La representatividad se lee de la CANTIDAD de metricas
         // desglosadas, que si esta guardada: una evaluacion con una sola metrica se
-        // distingue de una con cinco. Ver H-3 en planes/informes/carril-2E.md.
+        // distingue de una con cinco. Ver H-3 en docs/planes/informes/carril-2E.md.
         assertThat(contar(
                         "SELECT count(*)::int FROM organizador.metrica_organizador WHERE evaluacion_id = ?",
                         salida.evaluacionId()))

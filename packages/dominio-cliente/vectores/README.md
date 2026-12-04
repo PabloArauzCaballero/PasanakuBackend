@@ -16,7 +16,7 @@ preimagen del compromiso separada por `\n`), y se versionan acá para que
 
 **Hueco declarado:** `plataforma/comun-dominio` debería exponer una tarea que
 genere `sorteo.vectores.json` directamente desde `SorteoVerificableTest.java`
-(mismo patrón que ya pide `planes/14`), para que la garantía sea "el backend generó
+(mismo patrón que ya pide `docs/planes/14`), para que la garantía sea "el backend generó
 esto" y no "otra implementación en Python coincidió". Pedido al carril de backend
 dueño de `plataforma/comun-dominio`.
 
