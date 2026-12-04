@@ -36,6 +36,8 @@ class PantallaVerificarIdentidad extends ConsumerStatefulWidget {
 class _PantallaVerificarIdentidadState
     extends ConsumerState<PantallaVerificarIdentidad> {
   late final AltaNotifier _alta;
+  // R-B-09: en `dispose` no se puede usar `ref` (Riverpod 3 lanza StateError).
+  late final Sesion _sesion;
   var _capturasTransferidas = false;
   var _enviando = false;
   String? _error;
@@ -45,6 +47,7 @@ class _PantallaVerificarIdentidadState
   void initState() {
     super.initState();
     _alta = ref.read(altaProvider.notifier);
+    _sesion = ref.read(sesionProvider);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _alta.empezarSoloVerificacion(),
     );
@@ -52,8 +55,11 @@ class _PantallaVerificarIdentidadState
 
   @override
   void dispose() {
-    // Si se va sin enviar, las fotos sacadas no quedan en el teléfono.
-    if (!_capturasTransferidas) unawaited(_alta.abandonar());
+    // Si se va sin enviar, las fotos sacadas no quedan en el teléfono. Si se fue
+    // porque se cerró la sesión, las fotos ya las borró el cierre (R-B-10) y los
+    // datos quedan para retomar (R-B-01): no se vacía el alta.
+    final sesionCaida = !_sesion.activa;
+    if (!_capturasTransferidas && !sesionCaida) unawaited(_alta.abandonar());
     super.dispose();
   }
 

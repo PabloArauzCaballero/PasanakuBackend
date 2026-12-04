@@ -51,8 +51,11 @@ class _AdaptadorDeCarrera implements HttpClientAdapter {
   void close({bool force = false}) {}
 }
 
-/// Variante donde el refresco siempre falla (500): cada `/recurso-i` responde 401
-/// siempre (nunca hay token válido que probar).
+/// Variante donde el servidor RECHAZA el refresco (401): cada `/recurso-i` responde
+/// 401 siempre (nunca hay token válido que probar). R-B-11 (REV-B): antes era un
+/// 500; un 5xx ahora es transitorio y no cierra la sesión
+/// (`test/identidad/refresco_sin_respuesta_test.dart`), así que el rechazo que
+/// cierra se prueba con 401.
 class _AdaptadorDeCarreraConFalloDeRefresco implements HttpClientAdapter {
   int refrescos = 0;
 
@@ -64,7 +67,7 @@ class _AdaptadorDeCarreraConFalloDeRefresco implements HttpClientAdapter {
   ) async {
     if (options.path == '/sesion/refrescar') {
       refrescos++;
-      return _json(500, {});
+      return _json(401, {'codigo': 'AP-SES-01'});
     }
     return _json(401, {});
   }
@@ -119,7 +122,7 @@ void main() {
   );
 
   test(
-    'si el refresco falla, la sesión se cierra una vez y las N fallan con su error original',
+    'si el servidor rechaza el refresco, la sesión se cierra una vez y las N fallan con su error original',
     () async {
       final sesion = Sesion(AlmacenEnMemoria());
       await sesion.abrir(acceso: 'viejo', refresco: 'r1');
@@ -147,7 +150,7 @@ void main() {
         expect(
           (r as DioException).response?.statusCode,
           401,
-          reason: 'error original, no el 500 del refresco',
+          reason: 'error original, no el del refresco',
         );
       }
       expect(await sesion.tokenDeAcceso(), isNull, reason: 'sesión cerrada');
