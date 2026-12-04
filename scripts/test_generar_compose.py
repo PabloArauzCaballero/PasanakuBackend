@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Test de scripts/generar_compose.py: los valores de entorno llegan como TEXTO (H3.S2.M9, P-F6-1).
+
+    python3 -I scripts/test_generar_compose.py
+
+Sin comillas, YAML tipa el valor antes de que Compose lo vea: `IDENTIDAD_STEP_UP_V1_HASTA: 2026-12-15T00:00:00Z`
+llegaba a identidad como `2026-12-15 00:00:00 +0000 UTC` y el servicio no arrancaba (EvidenciaDeStepUpJwt.java:85).
+"""
+
+import datetime
+import pathlib
+import subprocess
+import sys
+import unittest
+
+import yaml
+
+RAIZ = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / "scripts"))
+
+import generar_compose as gc  # noqa: E402
+
+# Lo que YAML 1.1 (PyYAML) o 1.2 (Compose) tiparian si el valor saliera sin comillas.
+TIPADOS = [
+    "2026-12-15T00:00:00Z", "2026-12-15", "2026-12-15 00:00:00",  # fechas
+    "true", "false", "True", "FALSE", "yes", "no", "on", "off", "y", "n",  # booleanos (1.1 y 1.2)
+    "0123", "007", "0x1F", "0o17", "1e3", "99.5", "13", "-1", ".inf", ".NaN",  # numeros
+    "null", "Null", "NULL", "~",  # nulo
+]
+TEXTOS_RAROS = ['con "comillas"', "con \\ barra", "con # numeral", "clave: valor", "- guion", "{llaves}",
+                "[corchetes]", "*ancla", "&ref", "!etiqueta", "%porcentaje", "@arroba", "`tilde`", "ñandú áéí",
+                " espacio al borde ", "${PERFIL_SPRING}", "${TRAZAS_HABILITADAS:-false}", "a:b,c=d"]
+
+
+def como_yaml(valor):
+    return yaml.safe_load(f"      CLAVE: {gc.valor_de_entorno(valor)}\n")["CLAVE"]
+
+
+class ValorDeEntornoTest(unittest.TestCase):
+    def test_correcto_los_valores_tipables_llegan_como_texto_identico(self):
+        for valor in TIPADOS:
+            with self.subTest(valor=valor):
+                self.assertEqual(como_yaml(valor), valor)
+                self.assertIsInstance(como_yaml(valor), str)
+
+    def test_limite_textos_con_caracteres_de_yaml_y_no_ascii(self):
+        for valor in TEXTOS_RAROS:
+            with self.subTest(valor=valor):
+                self.assertEqual(como_yaml(valor), valor)
+
+    def test_limite_el_vacio_sigue_siendo_nulo_para_compose(self):
+        # `CLAVE:` sin valor = «del entorno del host o sin definir»; `""` pisaria el default del application.yml.
+        self.assertEqual(gc.valor_de_entorno(""), "")
+        self.assertIsNone(como_yaml(""))
+
+    def test_invalido_sin_comillas_yaml_los_tipa(self):
+        # El defecto que corrige: esto es lo que pasaba antes. Si deja de tiparlos, el test de arriba no prueba nada.
+        crudo = {v: yaml.safe_load(f"CLAVE: {v}\n")["CLAVE"] for v in ("2026-12-15T00:00:00Z", "true", "0123", "null", "~")}
+        self.assertIsInstance(crudo["2026-12-15T00:00:00Z"], datetime.datetime)
+        self.assertIs(crudo["true"], True)
+        self.assertEqual(crudo["0123"], 83)  # octal en YAML 1.1
+        self.assertIsNone(crudo["null"])
+        self.assertIsNone(crudo["~"])
+
+
+class ComposeGeneradoTest(unittest.TestCase):
+    """Los compose que escribe el generador: todo valor de entorno de un servicio es texto (o nulo si es vacio)."""
+
+    @classmethod
+    def setUpClass(cls):
+        for argumentos in ([], ["--coolify"]):
+            subprocess.run([sys.executable, str(RAIZ / "scripts/generar_compose.py"), *argumentos],
+                           check=True, capture_output=True)
+        cls.compose = {
+            "local": yaml.safe_load(gc.SALIDA.read_text(encoding="utf-8")),
+            "coolify": yaml.safe_load(gc.SALIDA_DESPLEGADO.read_text(encoding="utf-8")),
+        }
+
+    def _entornos(self, nombre):
+        servicios = self.compose[nombre]["services"]
+        self.assertTrue(servicios, nombre)
+        for servicio, definicion in servicios.items():
+            for variable, valor in (definicion.get("environment") or {}).items():
+                yield servicio, variable, valor
+
+    def test_todo_valor_de_entorno_es_texto_o_nulo(self):
+        for nombre in self.compose:
+            for servicio, variable, valor in self._entornos(nombre):
+                with self.subTest(compose=nombre, servicio=servicio, variable=variable):
+                    self.assertTrue(valor is None or isinstance(valor, str), repr(valor))
+
+    def test_step_up_v1_hasta_llega_como_fecha_iso_en_texto(self):
+        local = dict(((s, v), x) for s, v, x in self._entornos("local"))
+        self.assertEqual(local[("identidad", "IDENTIDAD_STEP_UP_V1_HASTA")], "2026-12-15T00:00:00Z")
+        coolify = dict(((s, v), x) for s, v, x in self._entornos("coolify"))
+        self.assertEqual(coolify[("identidad", "IDENTIDAD_STEP_UP_V1_HASTA")], "${IDENTIDAD_STEP_UP_V1_HASTA}")
+
+    def test_los_vacios_siguen_sin_valor(self):
+        local = dict(((s, v), x) for s, v, x in self._entornos("local"))
+        self.assertIsNone(local[("identidad", "JWT_CLAVE_FIRMA")])
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
