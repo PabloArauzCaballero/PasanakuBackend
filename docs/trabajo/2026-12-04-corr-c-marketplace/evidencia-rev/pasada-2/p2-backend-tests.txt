@@ -1,0 +1,10 @@
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55491/pasanaku ./gradlew --no-daemon :servicios:publicidad:webTest :servicios:publicidad:integrationTest --tests '*Catalogo*' --tests '*SeguridadWebTest*' --tests '*PublicidadControllerWebTest*' --tests '*PublicidadListadosWebTest*'
+BUILD SUCCESSFUL in 18s
+exit=0
+testsuite name="CatalogoDeAliadosRepositorioTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="web.CatalogoDeAliadosWebTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="CU-113 · entregar un anuncio y cobrarlo" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="CU-114 · consumo y liquidación del período" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="Quien gestiona no aprueba, y quien sube no modera" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="web.PublicidadListadosWebTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="web.SeguridadWebTest" tests="6" skipped="0" failures="0" errors="0"

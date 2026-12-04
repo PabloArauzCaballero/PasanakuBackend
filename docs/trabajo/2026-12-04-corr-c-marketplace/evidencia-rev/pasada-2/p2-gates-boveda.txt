@@ -1,0 +1,82 @@
+$ python3 scripts/generar_ddl.py
+total: 7819 filas de semilla · validadas contra el modelo
+Generado: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-aaf19c25c54b35cb7/sql/60_semillas/24-metadata-comentarios.sql (4467 líneas, 367 tablas, 4011 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-aaf19c25c54b35cb7/scripts/metadata_enriquecida.json
+sql/ generado: 367 tablas · 736 claves foráneas · 845 índices · 583 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+$ git diff --stat -- sql/
+exit=0
+$ python3 scripts/verificar_boveda.py
+
+=== CIFRAS CITADAS ===
+  FALLA · ninguna cifra desfasada en los planes ['README.md: dice 366 tablas, son 367', 'planes/00 Plan maestro.md: dice 206 restricciones, son 207', 'planes/01 Fase 0 · Cimientos del repositorio.md: dice 366 tablas, son 367', 'planes/02 Fases 1 y 2 · Capa de datos y núcleo transversal.md: dice 366 tablas, son 367', 'planes/05 Fases 12 a 16 · Plataforma, reputación y cumplimiento.md: dice 206 restricciones, son 207', 'planes/05 Fases 12 a 16 · Plataforma, reputación y cumplimiento.md: dice 366 tablas, son 367']
+          cifras vigentes: 116 casos de uso · 367 tablas · 341 entidades · 207 restricciones · 61 ADR
+
+2 FALLAS
+exit=1
+$ python3 scripts/verificar_seguridad.py
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/ReversoRepositorio.java:107 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:48 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:62 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1285 archivos revisados; 0 bloquean, 10 son aviso)
+
+1 FALLAS
+exit=1
+$ python3 scripts/verificar_carriles.py
+=== SERVICIOS Y SUS DUEÑOS ===
+  OK    · los 15 servicios tienen descriptor, nivel y carril dueño
+
+AVISO · tramos con un puesto cargando 4x o más que otro: T5 4x, T7 4x. Se corrige moviendo una deuda declarada, no partiendo un carril (planes/19 §11)
+AVISO · servicio sin ficha de carril: inversiones — M18 Inversion no tiene ficha en planes/18 ni en planes/21; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+TODO OK (con avisos)
+exit=0
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 109
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+$ python3 -I scripts/verificar_narrativas.py
+  OK    · tablas con ficha: 417/417
+  OK    · columnas con explicación de negocio: 4047/4420 (piso 3734)
+
+Sin fallas.
+exit=0
+$ python3 -I scripts/catalogo_de_datos.py --escribir
+417 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+exit=0
+$ git diff --stat -- docs/catalogo-de-datos.md catalogo-datos.json
+ docs/catalogo-de-datos.md                          |  25 ++-
+ .../main/resources/catalogo/catalogo-datos.json    | 190 ++++++++++++++++++++-
+ 2 files changed, 207 insertions(+), 8 deletions(-)
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 44 · con matriz propia: 44 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 15
+La capa web esta cubierta segun ADR-043.
+exit=0
+$ python3 scripts/validar_flujos.py
+  OK    · aporte-mora-cobertura.yaml: 7 pasos, 2 validos, 1 limite, 2 invalidos
+  OK    · entrega-del-turno.yaml: 5 pasos, 1 validos, 2 limite, 5 invalidos
+  OK    · recarga-y-retiro.yaml: 6 pasos, 3 validos, 5 limite, 6 invalidos
+  AVISO · recarga-y-retiro.yaml: paso `instruir-pago` SIN CABLEAR — H8-01 · Ningún trabajo, endpoint ni consumidor llama a RetirosConProveedor.despachar ni a CU11RetirarSaldo.instruirPago en producción; el evento nucleo_financiero.retiro_autorizado se publica y nadie lo consume. Una orden AUTORIZADA queda retenida sin instruirse. Decisión tomada (P-09, ADR-055 E9): instrucción automática con controles; falta el código (F3.S5.M2).
+
+Sin fallas.
+exit=0
+$ python3 scripts/generar_gateway.py --verificar
+plataforma/gateway/src/main/resources/rutas.yml — 15 servicios, 5 rutas sensibles
+exit=0
+$ python3 scripts/generar_semillas.py --verificar
+         → despliegue/ensayos/proveedor_qr_test.sh: bloque SQL-GENERADO al dia (5 lineas)
+         → despliegue/ensayos/catalogo_aliados_test.sh: bloque SQL-GENERADO al dia (54 lineas)
+total: 7819 filas de semilla · validadas contra el modelo
+Generado: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-aaf19c25c54b35cb7/sql/60_semillas/24-metadata-comentarios.sql (4467 líneas, 367 tablas, 4011 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-aaf19c25c54b35cb7/scripts/metadata_enriquecida.json
+exit=0
+
+$ python3 scripts/verificar_boveda.py | grep FALLA
+  FALLA · toda restricción está citada por un caso ['R-PUB-07']
+  FALLA · ninguna cifra desfasada en los planes ['README.md: dice 366 tablas, son 367', 'planes/00 Plan maestro.md: dice 206 restricciones, son 207', 'planes/01 Fase 0 · Cimientos del repositorio.md: dice 366 tablas, son 367', 'planes/02 Fases 1 y 2 · Capa de datos y núcleo transversal.md: dice 366 tablas, son 367', 'planes/05 Fases 12 a 16 · Plataforma, reputación y cumplimiento.md: dice 206 restricciones, son 207', 'planes/05 Fases 12 a 16 · Plataforma, reputación y cumplimiento.md: dice 366 tablas, son 367']
+2 FALLAS

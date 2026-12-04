@@ -1,6 +1,8 @@
 # Revisión REV-C — PR #588 (CORR-C: mercado de turnos + pestaña Tienda)
 
-> **VEREDICTO: FAIL** — 0 Bloqueantes · 0 Altas · **4 Medias** · 3 Bajas.
+> **VEREDICTO VIGENTE (pasada 2, `113c263bd`): FAIL** — 0 Bloqueantes · **1 Alta** · **2 Medias** · 3 Bajas. Ver [Pasada 2](#pasada-2--113c263bd-correcciones--catálogo-de-aliados).
+>
+> Pasada 1 (`315454052`): FAIL — 0 Bloqueantes · 0 Altas · 4 Medias · 3 Bajas.
 
 - Fecha: 2026-12-03 (Mac) · Revisora: REV-C (no escribió el código) · Objeto: `origin/claude/corr-c-marketplace` @ `315454052` contra `origin/dev`
 - Insumos: `PLAN.md` / `INVENTARIO.md` (BR-04, BR-05, BR-06) / `PREGUNTAS.md` de `origin/claude/correcciones-pre-build`; `PLAN.md`, `REPORTE.md` y `evidencia/` de la ejecutora.
@@ -73,3 +75,83 @@
 - Lector de pantalla real (VoiceOver/TalkBack): solo el árbol semántico de `flutter test`.
 - Goldens de Linux (`transiciones_golden_test`, `pautas_publicas_golden_test`): no se corren en Mac.
 - El flujo de traspaso contra el servidor real de `grupos` (TEST) no se ejercitó.
+
+---
+
+## Pasada 2 — `113c263bd` (correcciones + catálogo de aliados)
+
+> **VEREDICTO: FAIL** — 0 Bloqueantes · **1 Alta** (R-C-08) · **2 Medias** (R-C-09, R-C-10) · 3 Bajas (R-C-11..13).
+
+- Fecha: 2026-12-03 (Mac) · Objeto: `origin/claude/corr-c-marketplace` @ `113c263bd`, mergeado a esta rama sin tocar el código.
+- Entorno: Postgres efímero propio (`postgres:16`, `revc-pg`, puerto 55491) bajo `/tmp/pasanaku-docker.lock`, borrado al terminar; Flutter y Dart bajo `flock.py`; clientes con `generateOpenApiClients` + `generar-clientes.sh`, sin commitear. Se revirtieron la deriva previa de `clientes/dart/{nucleo-financiero,organizador}` y el catálogo de datos que regeneró el gate. Evidencia en `evidencia-rev/pasada-2/`.
+
+### Re-verificación de R-C-01..07
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| R-C-01 | **CERRADO**. `acceso_al_traspaso.dart` exige `FIRMADO` y excluye FINALIZADO, CANCELADO y DISUELTO_ANTICIPADAMENTE. Mis 5 pruebas R1 ya no fallan, y la ejecutora sumó 3 casos propios | `p2-app.txt` (rev_c R1 sin rojos) |
+| R-C-02 | **CERRADO**. QR centrado: desvío 0,0 px a 320, 360 y 412 (`pesosDeCasilleros`). **Pero abre R-C-09** | `p2-app.txt` (MEDIDA) |
+| R-C-03 | **CERRADO**. Saqué yo las 16 capturas con fuentes reales y miré 4: tienda 320 claro ×2, tienda 320 oscuro ×1, detalle 360 oscuro ×2 y detalle 360 claro ×1. Son legibles, no hay desbordes y el botón apagado muestra su motivo | `p2-app.txt` |
+| R-C-04 | **CERRADO** en el diseño: la carrera se resuelve con la marca `ejecucion_pendiente` y `COMPRA_VENCIDA`, la liberación publica `retencion_liberada` por outbox, y confirmar y cancelar llevan `Idempotency-Key`. Queda la Baja R-C-13 | `evidencia/propuesta-contrato-tienda.md` |
+| R-C-05 | CERRADO. `primeros_pasos.dart:41` ya nombra la Tienda | diff |
+| R-C-06 | CERRADO. El texto ya no afirma que no haya aliados | `textos_de_la_tienda.dart` |
+| R-C-07 | CERRADO. `traspaso_desde_el_grupo_test.dart:156` ahora afirma `EstadoError` | diff |
+
+### Lo nuevo que se reprodujo y está bien
+
+- **Esquema (97.1–97.3).** `python3 scripts/generar_ddl.py` y después `git diff -- sql/`: vacío, así que el DDL sale de la bóveda (`docs/entidades/14_publicidad_campanas.puml` + `docs/Restricciones.md`). `aplicar.sql` aplica sobre la base vacía (exit 0). Todos los índices y restricciones tienen nombre (`ix_publicacion_comercial_{catalogo,estado,pieza_creativa_id,socio_comercial_id}`, `ck_*`, `fk_*`). `precio NUMERIC(14,2) NOT NULL CHECK > 0` y `moneda CHAR(3) NOT NULL`. El plan de consulta del listado usa `ix_publicacion_comercial_catalogo`. jOOQ se regeneró contra esa base y los tests compilaron y corrieron: no hay deriva base ↔ ORM.
+- **Semilla (97.4/97.6).** Corrí `sembrar_dev.sql` dos veces: 3 socios, 5 piezas y 5 publicaciones, y el `xmin` máximo no cambia en la segunda corrida (no escribió nada). Es sintética y declarada (`"sintetico": true`, `apto_produccion: false`, procedencia con fuente, fecha y licencia, prefijo `DEMO-ALIADO-`, dominio `.invalid`) y solo corre en dev (exige `app.entorno='dev'`).
+- **Consultas.** 0 huérfanas, 0 ids duplicados, 5 publicadas en BOB. Grants: `svc_publicidad` I/S/U, `rol_auditor` solo S; ningún otro servicio tiene acceso.
+- **API (96).** Paginación con cursor `(vigente_desde, id)` descendente, desempate por id y `limite` de 1 a 50. Cursor a medias → 400; sin sesión → 401; otro rol → 403; lo que no está a la venta → 404 sin decir por qué. No expone documento ni contacto del socio. El contrato 1.1.0 es aditivo, y el servidor implementa la interfaz generada desde el OpenAPI (el patrón del repo). webTest + integrationTest de publicidad: **29/29** en verde (Catalogo 5+6, Seguridad 6, Listados 5, CU-113/114 y segregación 10). El gateway enruta `/api/v1/publicidad/**` → `publicidad` (`rutas.yml:148-151`) y `generar_gateway.py --verificar` da exit 0.
+- **App.** `test/alianzas/tienda_test.dart` cubre los cuatro estados más sin permiso, inválido, paginación con fallo parcial, el detalle y el 404. La regresión de navegación y tienda da 134 en verde. `dart analyze --fatal-infos` (movil y diseno_flutter) y `verificar_frontend.py` pasan, y las pruebas de la barra en diseno_flutter dan 21/21.
+- **Dinero escondido: ninguno.** El diff no agrega operaciones `post|put|patch|delete` a `publicidad.yaml` ni llamadas a billetera, retención o núcleo. El botón `tienda-comprar` tiene `onPressed: null` (`pantalla_publicacion.dart:114`).
+
+### Hallazgos de la pasada 2
+
+#### R-C-08 — Alta — El CI del PR está en rojo por gates de la bóveda que rompe el propio PR
+- `gh pr checks 588` marca **fail** en «La boveda y el esquema no divergen» y en «Bóveda, seguridad, carriles y despliegue coherentes». Lo reproduje local (`p2-gates-boveda.txt`):
+  - `verificar_boveda.py` → **2 FALLAS**: (a) ningún caso de uso cita `R-PUB-07`; (b) cifras desfasadas: README.md y `planes/00`, `01`, `02` y `05` todavía dicen 366 tablas y 206 restricciones, y ahora son 367 y 207.
+  - `verificar_seguridad.py` → 1 FALLA: `docs/Seguridad.md` dice 206 restricciones y son 207 (log del CI, job 144780733503).
+  - `catalogo_de_datos.py --escribir` deja diff en `docs/catalogo-de-datos.md` y en `catalogo-datos.json`, porque no se regeneraron con la tabla nueva. Eso hace fallar el paso 6i del CI.
+- Causa raíz común: el catálogo no tiene caso de uso en la bóveda. Las dos operaciones nuevas (`publicidad.yaml:74,106`) no llevan código CU, y el propio contrato dice «un caso de uso = una operacion, con el codigo CU en el operationId».
+- **Corrección**: crear el CU del catálogo en la bóveda (o citar R-PUB-07 desde uno existente) y poner su código en los dos `operationId`; actualizar las cifras; regenerar el catálogo de datos; `gh pr checks 588` en verde.
+
+#### R-C-09 — Media — El arreglo del QR dejó los tres destinos de la izquierda por debajo del área táctil mínima
+- `barra_pestanas_pildora.dart:11-19` reparte el ancho con pesos 10·10·10 | 12 | 15·15 (sobre 72). Cada destino de la izquierda (Inicio, Grupos, Tienda) mide **41,1 px** a 320 px. Por cálculo da 46,7 a 360 y 53,9 a 412. El token de la casa es `Tactil.minimo = 48` (`tokens.dart:244`).
+- **Reproducción**: R3 sobre el shell real a 320 px (`p2-app.txt`): `androidTapTargetGuideline` da FAIL `label: "Inicio" … found Size(41.1, 72.0)`, y también falla el mínimo de 44 de iOS. En la pasada 1, con columnas iguales de 49,3 px, las dos guías daban PASS: **es una regresión que mete este PR**.
+- **Corrección**: centrar el QR sin achicar ningún destino por debajo de 48 px: columnas iguales con el QR superpuesto en el centro, 3+QR+3, o 4 destinos. Sumar `androidTapTargetGuideline` a 320 px en `barra_pestanas_centro_test.dart`.
+
+#### R-C-10 — Media — La base acepta monedas que el contrato no puede serializar: una sola fila tira la página entera
+- `sql/40_reglas/restricciones.sql:4172` deja pasar cualquier `^[A-Z]{3}$`, pero el contrato `Dinero.moneda` es `enum [BOB, USD]` (`publicidad.yaml:576`) y `CatalogoDeAliadosWeb.java:57` hace `Dinero.MonedaEnum.fromValue(...)`, que lanza con cualquier otra moneda.
+- **Reproducción**: la base aceptó `INSERT … moneda 'EUR'` en `publicacion_comercial` (`p2-esquema-semilla-consultas.txt`, «la_base_acepta_moneda_fuera_del_enum_del_contrato = EUR»). Con esa fila PUBLICADA, `listarCatalogoDeAliados` le da 500 a todos (regla 96.2.4) en vez de dejar afuera solo esa oferta. Además la tabla, la ficha y la app dicen «precio en bolivianos» (`textos_de_la_tienda.dart`, `intro`) mientras el contrato admite USD.
+- **Corrección**: que la base y la bóveda tengan la misma invariante que el contrato (`CHECK (moneda IN ('BOB','USD'))`, o solo `'BOB'` si el catálogo es en bolivianos), con un test que intente insertar `EUR`, y que el texto de la app diga lo mismo que el contrato.
+
+#### R-C-11 — Baja — El «nombre comercial» es en realidad la razón social
+- `CatalogoDeAliadosRepositorio.java:26` devuelve `s.razon_social` como `aliado.nombre`, y el contrato lo describe como «nombre comercial». En un comercio unipersonal la razón social suele ser el nombre de una persona (respuesta mínima, 96.5.3). Corregir la descripción del contrato o modelar `nombre_comercial` en la bóveda.
+
+#### R-C-12 — Baja — El texto de la compra futura
+- `textos_de_la_tienda.dart` `compraProxima`: «Muy pronto podrás comprar con tu saldo». Es el texto literal de Pablo y no rompe nada, pero promete una función sin fecha y no está en voseo («vas a poder», como el resto de la app). Confirmarlo con Pablo.
+
+#### R-C-13 — Baja (diseño) — Plazos de entrega que no entran en la retención de 7 días
+- La retención dura 7 días fijos (propuesta §0), pero `entrega_estimada_dias` solo tiene `CHECK > 0`, y la semilla ya trae una oferta de 7 días (`seeders/dev/20-catalogo-aliados-demo.json`). Una oferta con plazo ≥ 7 días termina casi siempre en `COMPRA_VENCIDA`. Antes de H5: acotar el plazo (`< 7`) o atar el vencimiento a la oferta, y decidirlo con Pablo.
+
+### CI del PR al cierre de esta pasada
+
+| Check | Estado | ¿Del PR? |
+|---|---|---|
+| La boveda y el esquema no divergen | **fail** | **Sí** (R-C-08, reproducido local) |
+| Bóveda, seguridad, carriles y despliegue coherentes | **fail** | **Sí** (`Seguridad.md` 206 vs 207) |
+| Formato, reglas propias y compilación · Frontend Flutter y Angular | pending | sin resultado todavía |
+| Base efímera · Esquema/semillas/humo · Contratos y clientes · Dependencias · OSV | pass | — |
+
+### Qué tiene que corregir la ejecutora para el PASS
+1. R-C-08: CU del catálogo en la bóveda, cifras y catálogo de datos regenerados, CI en verde.
+2. R-C-09: QR centrado sin destinos por debajo de 48 px, con test de área táctil a 320.
+3. R-C-10: la moneda en la base igual que en el contrato, con test.
+4. Las Bajas: corregir o anotar.
+
+### No cubierto (pasada 2)
+- Los checks pendientes del CI («Formato, reglas propias y compilación» y «Frontend»).
+- Sin prueba contra TEST: el catálogo solo se ejercitó contra mi base efímera y con dobles en la app.
+- No corrieron `spotlessCheck`, `testBarrido` ni la suite completa de publicidad: solo los tests dirigidos.
+- Lector de pantalla real: solo el árbol semántico.

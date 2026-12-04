@@ -1,0 +1,61 @@
+$ (apps/movil) flutter test test/rev_c/rev_c_test.dart (temporal) + alianzas/, tienda_en_la_barra, pestanas, deep_link, tour, enchufe, destinos, enlaces, acceso_a_rutas, url_refleja_push, navegacion/, traspaso_desde_el_grupo, acceso_al_traspaso, detalle_del_grupo, detalle_ux_del_grupo
+MEDIDA destinos=4 ancho=320.0 escala=1.0 centroBarra=160.0 centroQR=160.0 desvioQR=0.0 altoMovimientos=6.36 altoInicio=11.66 anchoMovimientos=59.2 excepcion=null
+MEDIDA destinos=5 ancho=320.0 escala=1.0 centroBarra=160.0 centroQR=160.0 desvioQR=-0.0 altoMovimientos=6.63 altoInicio=8.10 anchoMovimientos=61.7 excepcion=null
+MEDIDA destinos=4 ancho=320.0 escala=2.0 centroBarra=160.0 centroQR=160.0 desvioQR=0.0 altoMovimientos=6.36 altoInicio=11.66 anchoMovimientos=59.2 excepcion=null
+MEDIDA destinos=5 ancho=320.0 escala=2.0 centroBarra=160.0 centroQR=160.0 desvioQR=-0.0 altoMovimientos=6.63 altoInicio=8.10 anchoMovimientos=61.7 excepcion=null
+MEDIDA destinos=4 ancho=360.0 escala=1.0 centroBarra=180.0 centroQR=180.0 desvioQR=0.0 altoMovimientos=7.22 altoInicio=13.00 anchoMovimientos=67.2 excepcion=null
+MEDIDA destinos=5 ancho=360.0 escala=1.0 centroBarra=180.0 centroQR=180.0 desvioQR=0.0 altoMovimientos=7.52 altoInicio=9.19 anchoMovimientos=70.0 excepcion=null
+MEDIDA destinos=4 ancho=360.0 escala=2.0 centroBarra=180.0 centroQR=180.0 desvioQR=0.0 altoMovimientos=7.22 altoInicio=13.00 anchoMovimientos=67.2 excepcion=null
+MEDIDA destinos=5 ancho=360.0 escala=2.0 centroBarra=180.0 centroQR=180.0 desvioQR=0.0 altoMovimientos=7.52 altoInicio=9.19 anchoMovimientos=70.0 excepcion=null
+MEDIDA destinos=4 ancho=412.0 escala=1.0 centroBarra=206.0 centroQR=206.0 desvioQR=0.0 altoMovimientos=8.34 altoInicio=13.00 anchoMovimientos=77.6 excepcion=null
+MEDIDA destinos=5 ancho=412.0 escala=1.0 centroBarra=206.0 centroQR=206.0 desvioQR=0.0 altoMovimientos=8.68 altoInicio=10.61 anchoMovimientos=80.8 excepcion=null
+MEDIDA destinos=4 ancho=412.0 escala=2.0 centroBarra=206.0 centroQR=206.0 desvioQR=0.0 altoMovimientos=8.34 altoInicio=13.00 anchoMovimientos=77.6 excepcion=null
+MEDIDA destinos=5 ancho=412.0 escala=2.0 centroBarra=206.0 centroQR=206.0 desvioQR=0.0 altoMovimientos=8.68 altoInicio=10.61 anchoMovimientos=80.8 excepcion=null
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "La tienda de aliados está en camino": []>
+00:00 +17 -1: test/rev_c/rev_c_test.dart: R3 tienda real en el shell: 320 px, letra x2, claro/oscuro, a11y tienda 320 x2 Brightness.dark [E]
+Expected: exactly one matching candidate
+  Actual: _TextWidgetFinder:<Found 0 widgets with text "La tienda de aliados está en camino": []>
+00:00 +17 -2: test/rev_c/rev_c_test.dart: R3 tienda real en el shell: 320 px, letra x2, claro/oscuro, a11y tienda 320 x2 Brightness.light [E]
+IDX /identidad/perfil -> /identidad/perfil actual=4 (Perfil)
+IDX /soporte/ayuda -> /soporte/ayuda actual=4 (Perfil)
+IDX /billetera/extracto -> /billetera/extracto actual=3 (Movimientos)
+IDX /alianzas/tienda -> /alianzas/tienda actual=2 (Tienda)
+IDX /pasanaku/mi-estado -> /pasanaku/mi-estado actual=1 (Grupos)
+00:08 +134 -2: Some tests failed.
+exit=1
+# Los 2 rojos de R3 son de la prueba de la revisora (esperaba el texto viejo «está en camino»); R3 corregida abajo.
+
+$ flutter test test/rev_c/rev_c_test.dart --plain-name R3   # tienda en el shell real, 320 px, letra x2, claro/oscuro
+SEM tienda-tab Brightness.dark: SemanticsData(Rect.fromLTRB(0.0, 0.0, 41.1, 72.0), [1.0,0.0,0.0,94.2; 0.0,1.0,0.0,586.7; 0.0,0.0,1.0,0.0; 0.0,0.0,0.0,1.0], actions: [tap], flags: [isSelected, isButton, hasSelectedState], label: "Tienda", textDirection: ltr)
+GUIDE Brightness.dark Text contrast should follow WCAG guidelines: PASS
+GUIDE Brightness.dark Tappable objects should be at least Size(48.0, 48.0): FAIL SemanticsNode#13(Rect.fromLTRB(12.0, 586.7, 53.1, 658.7), actions: [tap], flags: [isButton, hasSelectedState], label: "Inicio", textDirection: ltr): expected tap target size of at least Size(48.0, 48.0), but found Size(41.1, 72.0)
+GUIDE Brightness.dark Tappable objects should be at least Size(44.0, 44.0): FAIL SemanticsNode#13(Rect.fromLTRB(12.0, 586.7, 53.1, 658.7), actions: [tap], flags: [isButton, hasSelectedState], label: "Inicio", textDirection: ltr): expected tap target size of at least Size(44.0, 44.0), but found Size(41.1, 72.0)
+GUIDE Brightness.dark Tappable widgets should have a semantic label: PASS
+SEM tienda-tab Brightness.light: SemanticsData(Rect.fromLTRB(0.0, 0.0, 41.1, 72.0), [1.0,0.0,0.0,94.2; 0.0,1.0,0.0,586.7; 0.0,0.0,1.0,0.0; 0.0,0.0,0.0,1.0], actions: [tap], flags: [isSelected, isButton, hasSelectedState], label: "Tienda", textDirection: ltr)
+GUIDE Brightness.light Text contrast should follow WCAG guidelines: PASS
+GUIDE Brightness.light Tappable objects should be at least Size(48.0, 48.0): FAIL SemanticsNode#13(Rect.fromLTRB(12.0, 586.7, 53.1, 658.7), actions: [tap], flags: [isButton, hasSelectedState], label: "Inicio", textDirection: ltr): expected tap target size of at least Size(48.0, 48.0), but found Size(41.1, 72.0)
+GUIDE Brightness.light Tappable objects should be at least Size(44.0, 44.0): FAIL SemanticsNode#13(Rect.fromLTRB(12.0, 586.7, 53.1, 658.7), actions: [tap], flags: [isButton, hasSelectedState], label: "Inicio", textDirection: ltr): expected tap target size of at least Size(44.0, 44.0), but found Size(41.1, 72.0)
+GUIDE Brightness.light Tappable widgets should have a semantic label: PASS
+00:00 +2: All tests passed!
+exit=0
+
+$ (packages/diseno_flutter) flutter test test/widget/barra_pestanas_centro_test.dart test/widget/barra_pestanas_test.dart test/widget/barra_pestanas_resorte_test.dart test/widget/barra_pestanas_texto_grande_test.dart
+00:00 +21: All tests passed!
+exit=0
+$ (packages/diseno_flutter) dart analyze --fatal-infos
+Analyzing diseno_flutter...
+No issues found!
+exit=0
+$ (apps/movil) dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+exit=0
+$ (apps/movil) python3 ../../scripts/verificar_frontend.py movil
+
+TODO OK
+exit=0
+
+$ flutter test test/capturas/tienda_capturas_test.dart --update-goldens   # 16 capturas con fuentes reales, PNG ignorados por .gitignore:92; inspeccionadas: tienda 320 claro x2, tienda 320 oscuro x1, detalle 360 oscuro x2, detalle 360 claro x1
+00:01 +16: All tests passed!
+exit=0
