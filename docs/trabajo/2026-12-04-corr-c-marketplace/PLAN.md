@@ -15,8 +15,14 @@
 - `planes/21 …` §1.1 y §3: `CommercialPublication`, `Voucher*` y `Partnership` son M16, **no modelado**, y su carril «no puede abrir antes de que M14 esté cerrado». La maqueta (`docs/Views/Maqueta-Crecimiento/app/mis-vales.html`, `README.md`) describe **vales de descuento** canjeados en el comercio (el comercio asume el beneficio), no compras pagadas con saldo.
 - Docker no responde en la Mac (`docker images` → 500 del daemon): si un golden cambiara no se podría regenerar. Ningún golden dibuja la barra del shell con sesión (`transiciones_golden_test` usa sesión anónima).
 
+## Decisión de Pablo (2026-12-04, vía orquestadora) — resuelve A5 y A-C1
+- Pago contra entrega: al comprar, el saldo queda RETENIDO; se le paga al aliado cuando confirma la entrega; si no entrega, la retención se libera sola.
+- Sin comisión por ahora; el cálculo queda preparado como parámetro con fuente (`concepto_tarifa`), nunca un valor inventado.
+- Sale de la billetera personal, nunca de la parte del pozo.
+- Corte autorizado por la orquestadora: este PR lleva la visibilidad; catálogo real (H4) y compra (H5) en PRs siguientes, sin presentar nada a medias como hecho.
+
 ## Ambigüedades registradas
-- **A-C1 (DECISION_REQUIRED, Pablo):** D1 dice «productos con precio pagados con el saldo digital»; la maqueta dice «vales de descuento canjeados en la tienda física». Son modelos de dinero distintos. Sin esa decisión no se puede nombrar el contrato del catálogo ni el del pago: es una decisión de negocio (regla 65, excepción), no un bloqueo de ejecución. Supuesto tomado: la tienda se muestra con un estado «Próximamente» honesto; propuesta de contrato en el REPORTE.
+- **A-C1 (RESUELTA 2026-12-04, ver arriba):** D1 dice «productos con precio pagados con el saldo digital»; la maqueta dice «vales de descuento canjeados en la tienda física». Son modelos de dinero distintos. Sin esa decisión no se puede nombrar el contrato del catálogo ni el del pago: es una decisión de negocio (regla 65, excepción), no un bloqueo de ejecución. Supuesto tomado: la tienda se muestra con un estado «Próximamente» honesto; propuesta de contrato en el REPORTE.
 - **A-C2 (confirmar con Pablo y CORR-D):** la barra pasa de 4 a 5 destinos (3 a la izquierda del QR, 2 a la derecha; `BarraPestanas` admite 3–5). Supuesto: aceptable como cambio mínimo; CORR-D lo integra en el shell de escritorio.
 
 ## H1 — Mercado de turnos visible desde el grupo
@@ -27,7 +33,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Inventario del marketplace (app y backend) | lista con rutas y causa | `evidencia/h3-inventario.md` | HECHO |
-| H1.S1.M2 | Reponer `AccesoAlTraspaso` en `VistaDelGrupo` + test de visibilidad | se ve con cupo propio; no sin cupo | `flutter test test/pasanaku/traspaso_desde_el_grupo_test.dart test/pasanaku/acceso_al_traspaso_test.dart test/pasanaku/detalle_del_grupo_test.dart` en verde | EN CURSO |
+| H1.S1.M2 | Reponer `AccesoAlTraspaso` en `VistaDelGrupo` + test de visibilidad | se ve con cupo propio; no sin cupo | `flutter test test/pasanaku/traspaso_desde_el_grupo_test.dart test/pasanaku/acceso_al_traspaso_test.dart test/pasanaku/detalle_del_grupo_test.dart` en verde → `evidencia/h1-traspaso-rojo-verde.txt` (rojo con dev, 34 verdes con el cambio) | HECHO |
 
 ## H2 — Tienda de aliados alcanzable desde la navegación principal
 **CA:** Dado un participante con sesión, cuando toca «Tienda» en la barra, entonces ve la tienda de aliados con un estado honesto («Próximamente», sin precios ni botón de pago inventados) y puede volver a las otras pestañas.
@@ -38,7 +44,32 @@
 |---|---|---|---|---|
 | H2.S1.M1 | Ruta `/alianzas/tienda` (rama propia, enchufe `pantallas/alianzas/rutas.dart`) + destino «Tienda» en la barra + ícono | la barra muestra «Tienda» y navega a `/alianzas/tienda` | `flutter test test/widget/tienda_en_la_barra_test.dart test/widget/pestanas_test.dart test/unidad/enchufe_de_rutas_test.dart test/unidad/destinos_de_enlaces_test.dart` | TODO |
 | H2.S1.M2 | Pantalla de la tienda con estado «Próximamente» que orienta | sin precios ni pago; ofrece volver a Grupos; claro y oscuro | `flutter test test/widget/tienda_en_la_barra_test.dart` (casos de pantalla) | TODO |
-| H2.S1.M3 | Propuesta de contrato de catálogo y pago (A5 / A-C1) | asiento, idempotencia, reversa y liquidación al aliado escritos | sección en `REPORTE.md` | TODO |
+| H2.S1.M3 | Diseño del contrato de catálogo y compra con la decisión de Pablo | asientos, idempotencia, reversa, liberación y liquidación al aliado escritos, reusando CU-13 | `evidencia/propuesta-contrato-tienda.md` | TODO |
+
+## H4 — Catálogo real de aliados (PR siguiente)
+**CA:** Dado un participante con sesión, cuando abre «Tienda», entonces ve las publicaciones vigentes de aliados ACTIVOS (sintéticos y declarados en TEST) con precio en Bs, y su detalle, con cargando, vacío, error y sin permiso.
+**DoD:** esquema aplicado con deriva en verde; seeder idempotente (segunda corrida pegada); tests del servicio con matriz negativa; cliente Dart regenerado; tests de widget de los cuatro estados; prueba contra TEST.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Ficha M16 + tabla `publicidad.publicacion_comercial` en la fuente de verdad | deriva en verde | verificación de deriva pegada | TODO |
+| H4.S1.M2 | Semilla de aliados sintéticos de TEST, separada de la base | segunda corrida no inserta | salida de las dos corridas | TODO |
+| H4.S1.M3 | `listarCatalogoDeAliados` y `verPublicacionDeAliado` en `publicidad.yaml` 1.1.0 + implementación | 200 paginado; 401/403/422 | `./gradlew --no-daemon :servicios:publicidad:test --tests '*Catalogo*'` | TODO |
+| H4.S1.M4 | Cliente Dart de publicidad (generación + `generar-clientes.sh`) | compila | `dart analyze --fatal-infos` | TODO |
+| H4.S1.M5 | Catálogo y detalle en la app con cuatro estados | estados probados | `flutter test test/alianzas/` | TODO |
+
+## H5 — Compra con retención (PR posterior)
+**CA:** Dado un participante con saldo, cuando compra una publicación, entonces su saldo queda retenido; si el aliado confirma la entrega se le paga, y si no, la retención se libera sola.
+**DoD:** evidencia completa de las reglas 91.6 y 98.8 (ver `evidencia/propuesta-contrato-tienda.md` §3).
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | `comprarAAliado` (retención CU-13 motivo `COMPRA_A_ALIADO`) | doble envío → mismo `compraId` | test de idempotencia con base real | TODO |
+| H5.S1.M2 | `pagarAlAliado` solo servicio en núcleo 1.9.0, con comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor | TODO |
+| H5.S1.M3 | Confirmación de entrega por el aliado (BOLA) y liberación por vencimiento | carrera resuelta por un solo `UPDATE` | test de concurrencia + reloj | TODO |
+| H5.S1.M4 | Botón «Pagar con mi saldo» con hoja de confirmación | doble envío bloqueado | test de widget | TODO |
 
 ## H3 — Gates y entrega
 **CA:** el cambio pasa los gates estáticos y queda en un PR a `dev` sin mergear.
