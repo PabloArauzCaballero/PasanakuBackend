@@ -1,17 +1,21 @@
 #!/usr/bin/env bash
-# Prueba de la guardia de arranque de aportaya/kong (H3.S2.M6, ronda 8): fuera de `local`/`test` (y SIN
-# APORTAYA_ENTORNO, que cuenta como produccion) el contenedor no arranca si su config alcanza /qr/simulador.
+# Prueba de la guardia de arranque de aportaya/kong (H3.S2.M6, ronda 8; H3.S2.M7): fuera de `local`/`test` (y SIN
+# APORTAYA_ENTORNO, que cuenta como produccion) el contenedor no arranca si su config alcanza una ruta solo-TEST de
+# rutas-solo-test.yml (/qr/simulador y /cuentas-bancarias/{id}/verificacion-de-prueba).
 # La guardia vive en inyectar.lua y no depende de como se construyo la imagen; por eso se prueba montando
 # configs distintas sobre /opt/aportaya/kong.yml de la imagen que se recibe.
 #
 #   despliegue/kong/probar_guardia.sh <imagen>      (lo corre construir_produccion.sh -> CI, paso 6k)
 #
 # Tres niveles (regla 65):
-#   correcto: kong.desplegado.yml + produccion -> arranca y sirve (version 200, /qr/simulador 404 del borde)
+#   correcto: kong.desplegado.yml + produccion -> arranca y sirve (version 200, las dos rutas solo-TEST 404 del borde)
 #   limite:   kong.test.yml SIN la variable -> no arranca · kong.test.yml + test -> arranca · + local -> pasa
 #   invalido: kong.test.yml y kong.yml con produccion/staging/vacia, y variantes que esquivan el texto
 #             (regex ofuscada, terminadora de menor prioridad, sin terminadora, prefijo plano, con methods,
-#             service con path) -> exit 4 y Kong no responde.
+#             service con path) -> exit 4 y Kong no responde. H3.S2.M7: lo mismo para verificacion-de-prueba, y X15
+#             (route de un service con request-termination acotado a un consumer) con sus primos: termination
+#             acotado a consumer, consumer_group o solo grpc, route del borde que nombra un service, y terminadora
+#             metida dentro de un service.
 # Sale 0 solo si TODOS los casos dan lo esperado. Sin red externa, sin claves (JWKS_URI ausente: exit 3 = arranca).
 set -Euo pipefail
 
@@ -43,6 +47,30 @@ c = cargar(); aportes(c)["routes"].append(ruta("aportes--con-metodo", ["~/api/v1
 c = cargar(); t = term(c); t["plugins"] = [p for p in t["plugins"] if p["name"] != "request-termination"]; v["terminadora-sin-termination"] = c
 c = cargar(); t = term(c); [p.setdefault("config", {}).update({"trigger": "x-cortar"}) for p in t["plugins"] if p["name"] == "request-termination"]; v["terminadora-con-trigger"] = c
 c = cargar(); aportes(c)["path"] = "/qr/simulador"; v["service-con-path"] = c
+# H3.S2.M7 (a): la verificacion de cuenta de prueba de entregas, igual que el simulador.
+def vterm(c): return next(r for r in c["routes"] if r["name"] == "gateway--verificacion-de-prueba-fuera-de-produccion")
+def entregas(c): return next(s for s in c["services"] if s["name"] == "entregas")
+c = cargar(); c["routes"] = [r for r in c["routes"] if r is not vterm(c)]; v["vp-sin-terminadora"] = c
+c = cargar(); vterm(c)["regex_priority"] = 50; v["vp-terminadora-por-debajo-de-cuentas"] = c
+c = cargar(); entregas(c)["routes"].append(ruta("entregas--vp", ["~/api/v1(?<camino>/cuentas-bancarias/[^/]+/verificacion-de-prueba)$"], regex_priority=300)); v["vp-route-explicita"] = c
+c = cargar(); entregas(c)["routes"].append(ruta("entregas--vp-ofuscada", ["~/api/v1(?<camino>/cuentas-bancarias/[^/]+/verificaci.n-de-prueb[a])$"], regex_priority=500)); v["vp-regex-ofuscada-prioridad-mayor"] = c
+c = cargar(); entregas(c)["path"] = "/cuentas-bancarias/x/verificacion-de-prueba"; v["vp-service-con-path"] = c
+# H3.S2.M7 (b): X15 tal cual lo armo REV-B8 (banco/s5.sh) y sus primos. Ninguno dice `simul` fuera de una route que
+# la guardia vieja tomaba por terminadora: solo el alcance del plugin (o de la route) los delata.
+def acotar(c, **campos):
+    for p in term(c)["plugins"]:
+        if p["name"] == "request-termination": p.update(campos)
+c = cargar(); c["consumers"].append({"username": "nadie"})
+aportes(c)["routes"].append({"name": "aportes--qr-sim", "paths": ["~/api/v1(?<camino>/qr/simulador(?:/.*)?)$"], "regex_priority": 500, "strip_path": False,
+                             "plugins": [{"name": "request-termination", "consumer": "nadie", "config": {"status_code": 404, "message": "no"}}]}); v["x15-route-de-aportes-con-termination-acotado"] = c
+c = cargar(); c["consumers"].append({"username": "nadie"})
+entregas(c)["routes"].append({"name": "entregas--vp", "paths": ["~/api/v1(?<camino>/cuentas-bancarias/[^/]+/verificacion-de-prueba)$"], "regex_priority": 500, "strip_path": False,
+                              "plugins": [{"name": "request-termination", "consumer": "nadie", "config": {"status_code": 404, "message": "no"}}]}); v["x15-route-de-entregas-con-termination-acotado"] = c
+c = cargar(); c["consumers"].append({"username": "nadie"}); acotar(c, consumer="nadie"); v["x15-terminadora-del-borde-acotada-a-consumer"] = c
+c = cargar(); acotar(c, consumer_group="nadie"); v["x15-terminadora-del-borde-acotada-a-consumer-group"] = c
+c = cargar(); acotar(c, protocols=["grpc", "grpcs"]); v["x16-terminadora-del-borde-solo-grpc"] = c
+c = cargar(); term(c)["service"] = "aportes"; v["x15-terminadora-del-borde-que-nombra-un-service"] = c
+c = cargar(); t = term(c); c["routes"].remove(t); aportes(c)["routes"].append(t); v["x15-terminadora-dentro-de-un-service"] = c
 for k, c in v.items():
     yaml.safe_dump(c, open(f"{out}/{k}.yml", "w"), sort_keys=False)
 PY
@@ -86,7 +114,9 @@ contenedor() {
     detalle="estado=$estado version=$v simulador=$s"
     [ "$estado" = running ] && [ "$v" = 200 ] && ok=1
     # con la config de produccion el borde corta /qr/simulador (404); con la de test lo protege el jwt (401)
-    case "$2" in *desplegado*) [ "$s" = 404 ] || ok=0 ;; *) [ "$s" = 401 ] || ok=0 ;; esac
+    p="$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' -X POST "$url/api/v1/cuentas-bancarias/00000000-0000-4000-8000-000000000000/verificacion-de-prueba")"
+    detalle="$detalle verificacion-de-prueba=$p"
+    case "$2" in *desplegado*) [ "$s" = 404 ] && [ "$p" = 404 ] || ok=0 ;; *) [ "$s" = 401 ] && [ "$p" = 401 ] || ok=0 ;; esac
   else
     local codigo
     codigo="$(docker inspect -f '{{.State.ExitCode}}' "$NOMBRE")"
@@ -116,6 +146,7 @@ for ent in produccion staging Local TEST; do caso "config de TEST" "$T" "$ent" n
 caso "config local" "$L" produccion no
 for v in "$TMP"/*.yml; do caso "variante $(basename "$v" .yml)" "$v" produccion no; done
 contenedor "config de TEST en produccion" "$T" produccion no
+contenedor "X15 (route de aportes con termination acotado)" "$TMP/x15-route-de-aportes-con-termination-acotado.yml" produccion no
 
 if [ "$fallas" -ne 0 ]; then echo "GUARDIA: $fallas caso(s) en FALLA" >&2; exit 1; fi
 echo "GUARDIA OK: $IMAGEN no arranca con la pasarela simulada fuera de local/test"

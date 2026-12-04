@@ -244,3 +244,9 @@ Las 15 filas en `HECHO` de la tabla del lote (H3.S4.M5 y H3.S2.M6 rehechas en EJ
 
 ## Pedidos a otros dueños
 `sesiones/pedidos/B.md` (P-B1 … P-B7), con parches en `pedidos/P-B1-generar_compose.patch` y `pedidos/P-B7-retiro-gateway.patch`.
+
+## H3.S2.M7 — Segunda defensa en el borde (EJEC-B11, 2026-12-04)
+
+| ID | Microtarea | Estado | Comando del DoD | Evidencia | Peldaño |
+|---|---|---|---|---|---|
+| H3.S2.M7 | (a) `/cuentas-bancarias/{id}/verificacion-de-prueba` fuera de `kong.desplegado.yml` y en la guardia, con una sola lista de rutas solo-TEST · (b) `terminadora()` mira el alcance del plugin (X15) | EN CURSO | `probar_guardia.sh` + mutantes + `--verificar` + CI | `evidencia/H3.S2.M7.txt` | — |
