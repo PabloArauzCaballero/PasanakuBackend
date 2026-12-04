@@ -709,3 +709,12 @@ MUTANTE P6-uri-global-de-la-guardia-desfasada: exit=1 :: FAIL: test_la_lista_bla
 MUTANTE P7-plugin-del-generador-fuera-de-la-lista: exit=1 :: FAIL: test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador (__main__.GenerarGatewayTest.test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador) | Ran 28 tests in 9.721s | FAILED (failures=1)
 
 ## R3.6 Verde despues de los mutantes: ver R3.3 (80 PASS, 0 FALLA, exit 0; --verificar 0; 28 tests OK)
+
+## R3.7 CI de b288ade41: «Bóveda, seguridad...» FALLA por scripts/verificar_seguridad.py: "despliegue/kong/probar_guardia.sh:150
+##      verificación de TLS desactivada (§3.4)" (el caso limite usaba tls_verify=False). Corregido a tls_verify=True (el caso
+##      sigue probando un campo admitido que no toca el camino). Re-corrido en local:
+$ python3 scripts/verificar_seguridad.py ; python3 scripts/verificar_boveda.py
+TODO OK · 11 aviso(s)   (seguridad exit 0)
+TODO OK                 (boveda exit 0)
+$ despliegue/kong/construir_produccion.sh b12
+exit=0 · PASS=80 FALLA=0 · PASS  variante campos-y-plugins-que-no-tocan-el-camino (entorno=produccion, exit 3) · GUARDIA OK
