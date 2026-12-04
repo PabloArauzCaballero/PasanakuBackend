@@ -117,6 +117,10 @@ export const ErroresCU01 = {
   FOTOS_INCOMPLETAS: 'AP-CU01-09',
   DOCUMENTO_SIN_VENCIMIENTO: 'AP-CU01-10',
   DOCUMENTO_VENCIDO_AL_APROBAR: 'AP-CU01-11',
+  // Alta sin documento · al enviar el documento (POST /usuarios/{usuarioId}/verificacion); ya lo usaba el contrato
+  VERIFICACION_YA_INICIADA: 'AP-CU01-12',
+  // H4.S3.M4 · el alta cruza identidad y kyc: si el otro no responde, 422 controlado y no un 500
+  DEPENDIENTE_NO_DISPONIBLE: 'AP-CU01-13',
 } as const
 ```
 
@@ -133,6 +137,8 @@ export const ErroresCU01 = {
 | `FOTOS_INCOMPLETAS` | Se intentó aprobar sin las cinco capturas |
 | `DOCUMENTO_SIN_VENCIMIENTO` | Se intentó aprobar sin fecha de vencimiento: no se puede comprobar la vigencia |
 | `DOCUMENTO_VENCIDO_AL_APROBAR` | Se intentó aprobar con el documento vencido a la fecha de la decisión |
+| `VERIFICACION_YA_INICIADA` | La cuenta ya tiene su verificación abierta: no se abre una segunda |
+| `DEPENDIENTE_NO_DISPONIBLE` | kyc o identidad no respondieron a tiempo o su circuito está abierto: el alta no se completa y nada queda a medias; se reintenta |
 
 ## Descomposición atómica
 

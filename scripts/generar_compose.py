@@ -136,6 +136,14 @@ DE_DESARROLLO = {
     "PUBLICIDAD_SERVICIO_TELEFONO": "",
     "PUBLICIDAD_SERVICIO_CLAVE": "",
     "PUBLICIDAD_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de kyc en identidad (rol SERVICIO_KYC, H4.S3.M4): con ella kyc le pide a identidad el titular de
+    # un expediente y comprueba la verificacion de correo del alta. Vacias en el repo: las pone quien opera el entorno;
+    # sin cuenta, la llamada a identidad falla cerrada. kyc lee ademas SEGURIDAD_PIMIENTA (la MISMA de identidad: los
+    # hashes de documento anteriores a la mudanza se calcularon con ella) y ARCHIVOS_* (las fotos del expediente).
+    "KYC_CREDENCIAL_SERVICIO": "",
+    "KYC_SERVICIO_TELEFONO": "",
+    "KYC_SERVICIO_CLAVE": "",
+    "KYC_SERVICIO_TOTP_SEMILLA": "",
     "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
     # El mismo literal que application-local.yml (en local el perfil lo ignora).
     "APORTAYA_CORS_ORIGENES": "http://localhost:4200",
@@ -313,6 +321,13 @@ DE_ENTORNO = {
     "PUBLICIDAD_SERVICIO_TELEFONO": "${PUBLICIDAD_SERVICIO_TELEFONO:-}",
     "PUBLICIDAD_SERVICIO_CLAVE": "${PUBLICIDAD_SERVICIO_CLAVE:-}",
     "PUBLICIDAD_SERVICIO_TOTP_SEMILLA": "${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de kyc en identidad (rol SERVICIO_KYC, H4.S3.M4): se carga en Coolify, mismo patron que
+    # garantia (`${X:-}`). Vacias = sin cuenta, falla cerrado. SEGURIDAD_PIMIENTA de kyc es la misma variable que la
+    # de identidad, a proposito: los hashes de documento anteriores a la mudanza se calcularon con ella.
+    "KYC_CREDENCIAL_SERVICIO": "${KYC_CREDENCIAL_SERVICIO:-}",
+    "KYC_SERVICIO_TELEFONO": "${KYC_SERVICIO_TELEFONO:-}",
+    "KYC_SERVICIO_CLAVE": "${KYC_SERVICIO_CLAVE:-}",
+    "KYC_SERVICIO_TOTP_SEMILLA": "${KYC_SERVICIO_TOTP_SEMILLA:-}",
     "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
     # Solo la leen staging/production (application-<perfil>.yml): sin valor por omision y nunca
     # `*`; el servicio no arranca si falta. Con el perfil `local` no tiene efecto. No es un secreto.

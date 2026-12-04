@@ -269,9 +269,14 @@ PREFIJOS = {
     "erp":               ["/erp"],
     "publicidad":        ["/publicidad", "/campanas", "/anunciantes"],
     "inversiones":       ["/inversiones"],
-    # H4.S3.M2: el esqueleto de kyc no tiene rutas todavia. Las del expediente y la revision del backoffice
-    # llegan con H4.S3.M4 sin romper las de identidad (98.1.3); si conviven bajo /usuarios o /identidad, se decide ahi.
-    "kyc":               ["/kyc"],
+    # H4.S3.M4: el expediente y su revision del backoffice salen de identidad con las MISMAS rutas publicas
+    # (98.1.3: ningun cliente cambia). Por eso kyc es dueno de sub-rutas que viven debajo de `/identidad` y de
+    # `/usuarios`; los nombres de parametro son los de kyc.yaml. En Kong gana la mas especifica
+    # (generar_gateway.py, PRIORIDAD_ANIDADA). `/kyc` son sus rutas internas (identidad -> kyc durante el alta).
+    "kyc":               ["/kyc", "/identidad/verificaciones", "/usuarios/{usuarioId}/documentos",
+                          "/usuarios/{usuarioId}/documento/fecha-expiracion", "/usuarios/{usuarioId}/verificacion",
+                          "/usuarios/{usuarioId}/titularidad/verificacion",
+                          "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
 }
 
 # Las UNICAS rutas sin sesion de todo el sistema. Que tengan un solo dueno es lo
@@ -295,6 +300,11 @@ RUTAS_PUBLICAS = ["/publico", "/verificar"]
 RUTAS_SENSIBLES = {
     "identidad":         ["/sesiones", "/usuarios", "/cuenta"],  # login, registro, invitacion y recuperacion de acceso (GU-C)
     "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias"],
+    # H4.S3.M4: las rutas de kyc que estaban bajo `/usuarios` de identidad (sensible) conservan el mismo corte
+    # por tasa; las de `/identidad/verificaciones` (backoffice) y `/kyc` (internas) no lo tenian y no lo ganan.
+    "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
+                          "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
+                          "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
 }
 
 # H3.S3 (ADR-060): cuantas replicas de cada servicio ve Kong como `targets` de su
