@@ -140,3 +140,28 @@
 - Reescribir los 30 enlaces de `docs/PROGRESO.md` (`](docs/trabajo/` → `](trabajo/`) y sumar al kill-test e4 un chequeo de
   **enlaces relativos dentro de archivos movidos** (incluidos `*.md`), con `docs/PROGRESO.md` como testigo.
 - Volver a correr la CI sobre el head nuevo.
+
+---
+
+## Ronda 2 — movimientos (#597)
+
+> **REVISOR: PASS** — 7 de 7 microtareas PASS. Queda cerrado el FAIL de la ronda 1 (H2.S2.M4).
+
+- Revisado: `23f1965d9`, 2026-12-04, por REV-E4. Re-ejecuté todo con mis propios scripts. No usé las salidas del ejecutor.
+
+| ID | veredicto | comando | salida recortada | motivo |
+|---|---|---|---|---|
+| H2.S2.M4 — `docs/PROGRESO.md` | **PASS** | `python3 -c` sobre los `](x)` no-URL de `docs/PROGRESO.md`, resueltos desde `docs/` | `30 30` (30 enlaces, 30 resuelven) | Se cerró el FAIL de la ronda 1. |
+| H2.S2.M4 — otros `.md` movidos | **PASS** | Script propio (c) de la ronda 1, `movidos-rel.py`: `../x`, `./x` y `](x)` en los 187 renombres, comparando dev (ruta vieja) con head (ruta nueva) | `tokens relativos revisados: 259 roturas: 1` → `docs/evidencia/carril-R/ESTADO.md:1` | Esa línea es evidencia histórica y ya estaba anotada como «no bloquea». Mi chequeo cubre más formas (259) que la Parte C (31, solo `](x)`). |
+| H2.S2.M4 — diferencial | **PASS** | Script propio (b), `diferencial.py`, sobre el head nuevo (con #588 y #590) | Fuera de históricos y de la `evidencia/` genérica quedan 3 líneas: `├── carga/` (×2, skill) y `"carga"` (clave JSON). `git grep 'planes/2[0-9]'` vivo = 0 | Ninguna referencia viva rota, tampoco en lo que trajo el merge. |
+| Parte C del kill-test | **PASS** | Mutante: `sed '11s#](trabajo/#](docs/trabajo/#' docs/PROGRESO.md`, después el kill-test e4, después `git checkout -- docs/PROGRESO.md` | `1 MAL vivos` → `MAL docs/PROGRESO.md:11 …`, `RESULTADO: … parteC_mal=1`, exit 1. Sin el mutante: `parteC_mal=0`, exit 0. Restaurado: `git status` limpio | La Parte C detecta el caso. |
+| `24-metadata-comentarios.sql` | **PASS** | `generar_ddl.py`, `generar_semillas.py`, `catalogo_de_datos.py --escribir`, después `git diff --stat`. Mutante: volví la línea a `planes/21` y corrí `generar_semillas.py` | Diff vacío. El mutante quedó revertido por el generador (`generar_semillas.py:553` llama a `inyectar_metadata.generar()`) y el diff volvió a vacío | El `COMMENT` sale del modelo (`docs/entidades/14_publicidad_campanas.*` y la ficha), no de una edición a mano de `sql/`. |
+| H2.S3.M1 | **PASS** | `pgrep -fl GradleWrapperMain` (vacío), después `./gradlew projects` y `./gradlew :bd:tasks`, de a uno | `project ':bd' - /infra/bd`, `BUILD SUCCESSFUL`, exit 0. Lista `aplicar`, `humo` y `reset`, exit 0 | Sigue igual que en la ronda 1. |
+| H2.S3.M2 | **PASS** | `docker compose … config -q`, solo config | 10 de 10 exit 0: 6 solos y 4 combinaciones | Sigue igual. `servicios.yml` se generó y después se borró. |
+| H2.S3.M3 | **PASS** | `gh api …/commits/e3689444c/check-runs`; `gh pr checks 597`; `check-runs` de `origin/dev` | `e3689444c`: 16 success, 2 skipped («Punta a punta»), `Release iOS (macOS)` cancelled. En `dev`, `Release iOS (macOS)` = failure | El único no-verde es Release iOS (BR-22, ajeno; también falla en dev). La CI del head `23f1965d9` estaba en curso al revisar. Contra `e3689444c` solo cambian `evidencia/H2.S3.M3-ronda2.txt` y `entregas/E.md`. |
+| Alcance | **PASS** | `git diff --stat origin/dev...HEAD -- '*lockfile*' '*.lock' yarn.lock`; `--name-status -M … -- sql seeders despliegue`; `docs/trabajo` tocados; `verificar_boveda.py` | Vacío. En `sql/`, `seeders/` y `despliegue/` no hay ni `R` ni `D`: son 5 `M` de rutas reescritas más el SQL regenerado. Solo `docs/trabajo/2026-12-02-kong-capturas-microservicios`. Bóveda: exit 0 | — |
+
+### No bloquea (sigue de la ronda 1)
+
+- `docs/evidencia/carril-R/ESTADO.md:1`: es evidencia histórica.
+- `.github/workflows/ci.yml:437`: el comentario está desactualizado.
