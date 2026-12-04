@@ -1,0 +1,100 @@
+# Kill-test ampliado de H2.S2.M4 (ronda 3, EJEC-E3, 2026-12-03). Base: cf3d7950c.
+# Corrido HOY, antes de mover: tiene que FALLAR (exit 1) y encontrar cada testigo.
+
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py --autotest   # testigos sinteticos en un repo git temporal; no toca este repo
+   PASS A ve COPY sql /sql (origen)
+   PASS A NO cuenta psql -f /sql/ (contenedor)
+   PASS A ve context: ./sql
+   PASS A NO cuenta working_dir: /app
+   PASS A ve cwd: seeders
+   PASS A ve --project-dir carga
+   PASS A ve cd sql &&
+   PASS A ve working-directory: seeders
+   PASS A ve $REPO/sql aunque la linea tenga :/repo/sql
+   PASS A NO cuenta servicios/x/.../sql/
+   PASS B: $(dirname $0)/.. en bd/ llega a la raiz hoy
+   PASS B: $(dirname $0)/.. en bd/ es MAL simulando infra/
+   PASS B: ../.. en bd/ (profundidad 1) es MAL hoy
+   PASS B: __file__.parent.parent en tools/ llega a la raiz
+   PASS B: ../observabilidad dentro de despliegue/ es interna
+   PASS B: ../observabilidad sigue interna simulando infra/
+AUTOTEST: 16/16 PASS
+exit=0
+
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py
+== Parte A: referencias vivas a rutas viejas = 2654 (historicas excluidas: 11673; solo-contenedor excluidas: 12)
+   COPY/ADD: 1
+   Gradle :bd: 40
+   PROGRESO/PENDIENTES: 4
+   anclada /x/: 5
+   con barra: 2530
+   desde variable: 24
+   directorio de trabajo (cd, context:, cwd:, --project-dir, -f…): 5
+   linea propia: 2
+   nombre suelto: 27
+   relativa ../: 16
+   solo-contenedor (no se reescriben): .agents/skills/boveda-modelo/SKILL.md:112, .agents/skills/boveda-modelo/SKILL.md:113, .claude/skills/boveda-modelo/SKILL.md:112, .claude/skills/boveda-modelo/SKILL.md:113, despliegue/aplicar-esquema.sh:45, despliegue/aplicar-esquema.sh:108, despliegue/aplicar-esquema.sh:111, scripts/generar_k8s.py:400, servicios/auditoria/src/test/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoTest.java:70, servicios/auditoria/src/test/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoTest.java:96, servicios/auditoria/src/test/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoTest.java:121, sql/README.md:47
+
+== Parte B: 20 lineas suben niveles; 13 a la raiz, 7 internas, 0 MAL
+   OK  despliegue/alertas/evaluar_alarmas.py:35 sube=2 profundidad=2  RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent
+   INT despliegue/alertas/evaluar_alarmas.py:36 sube=0 profundidad=2  REGLAS = pathlib.Path(__file__).resolve().parent / "reglas.yml"
+   OK  despliegue/compose/base.yml:56 sube=2 profundidad=2  - ../..:/repo:ro
+   INT despliegue/compose/base.yml:240 sube=1 profundidad=2  - ../observabilidad/otel-collector.yml:/etc/otelcol/config.yml:ro
+   INT despliegue/compose/base.yml:252 sube=1 profundidad=2  - ../observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+   OK  despliegue/compose/base.yml:266 sube=2 profundidad=2  context: ../..
+   INT despliegue/compose/base.yml:299 sube=1 profundidad=2  - ../nginx/aportaya.conf:/etc/nginx/conf.d/default.conf:ro
+   OK  despliegue/diagnosticos/definer_estatico.py:13 sube=2 profundidad=2  RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent / "sql"
+   OK  despliegue/diagnosticos/diagnostico_definer.sh:9 sube=2 profundidad=2  REPO="$(cd "$AQUI/../.." && pwd)"
+   OK  despliegue/ensayos/alarmas/ensayo_alarmas.sh:15 sube=3 profundidad=3  REPO="$(cd "$AQUI/../../.." && pwd)"
+   OK  despliegue/ensayos/arranque/lib.sh:13 sube=3 profundidad=3  RAIZ="$(cd "$LIB_DIR/../../.." && pwd)"
+   OK  despliegue/ensayos/barrido_de_logs.py:62 sube=2 profundidad=2  ap.add_argument("--raiz", default=str(pathlib.Path(__file__).resolve().parent.parent.paren
+   OK  despliegue/ensayos/ciclo_central_stack.sh:23 sube=2 profundidad=2  RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+   OK  despliegue/ensayos/integracion/correr.sh:15 sube=3 profundidad=3  RAIZ="$(cd "$AQUI/../../.." && pwd)"
+   OK  despliegue/ensayos/restauracion/ensayo_restauracion.sh:18 sube=3 profundidad=3  REPO="$(cd "$AQUI/../../.." && pwd)"
+   OK  despliegue/ensayos/rotacion/ensayo_rotacion.py:45 sube=3 profundidad=3  RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent.parent
+   OK  despliegue/host/crear-topicos.sh:21 sube=2 profundidad=2  RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+   INT despliegue/observabilidad/compose.yml:46 sube=1 profundidad=2  - ../observabilidad/tempo.yml:/etc/tempo/tempo.yml:ro
+   INT despliegue/observabilidad/compose.yml:64 sube=1 profundidad=2  - ../observabilidad/loki.yml:/etc/loki/loki.yml:ro
+   INT despliegue/observabilidad/compose.yml:85 sube=1 profundidad=2  - ../observabilidad/grafana/aprovisionamiento:/etc/grafana/provisioning:ro
+
+== Casos testigo (tienen que aparecer hoy)
+   ENCONTRADO [A] F1 cd sql en ci.yml: .github/workflows/ci.yml:114, .github/workflows/ci.yml:235, .github/workflows/ci.yml:846, .github/workflows/ci.yml:916, .github/workflows/ci.yml:1031
+   ENCONTRADO [B] F2 compose ../..: despliegue/compose/base.yml:56, despliegue/compose/base.yml:266
+   ENCONTRADO [B] F2 crear-topicos ../..: despliegue/host/crear-topicos.sh:21
+   ENCONTRADO [A] resolve("sql") raiz por carpeta: plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/BaseDePrueba.java:87, plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/BaseDePrueba.java:125
+   ENCONTRADO [A] Path.of("seeders"): servicios/identidad/src/test/java/bo/aportaya/identidad/SegregacionDeFuncionesTest.java:29
+   ENCONTRADO [A] COPY bd bd: despliegue/Dockerfile:35
+   ENCONTRADO [A] COPY sql /sql (origen del repo): despliegue/Dockerfile.esquema:19
+   ENCONTRADO [A] CODEOWNERS /sql/: .github/CODEOWNERS:31
+   ENCONTRADO [A] $RAIZ/evidencia: despliegue/ensayos/arranque/lib.sh:16
+
+RESULTADO: parteA=2654 parteB_mal=0 testigos_ciegos=0
+exit=1
+
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py --simular-infra | sed -n '/Parte B/,/^$/p;/RESULTADO/p'   # parte B si se mueve a infra/ sin reescribir
+== Parte B simulando infra/: 20 lineas suben niveles; 0 a la raiz, 7 internas, 13 MAL
+   MAL despliegue/alertas/evaluar_alarmas.py:35 sube=2 profundidad=3  RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent
+   INT despliegue/alertas/evaluar_alarmas.py:36 sube=0 profundidad=3  REGLAS = pathlib.Path(__file__).resolve().parent / "reglas.yml"
+   MAL despliegue/compose/base.yml:56 sube=2 profundidad=3  - ../..:/repo:ro
+   INT despliegue/compose/base.yml:240 sube=1 profundidad=3  - ../observabilidad/otel-collector.yml:/etc/otelcol/config.yml:ro
+   INT despliegue/compose/base.yml:252 sube=1 profundidad=3  - ../observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+   MAL despliegue/compose/base.yml:266 sube=2 profundidad=3  context: ../..
+   INT despliegue/compose/base.yml:299 sube=1 profundidad=3  - ../nginx/aportaya.conf:/etc/nginx/conf.d/default.conf:ro
+   MAL despliegue/diagnosticos/definer_estatico.py:13 sube=2 profundidad=3  RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent / "sql"
+   MAL despliegue/diagnosticos/diagnostico_definer.sh:9 sube=2 profundidad=3  REPO="$(cd "$AQUI/../.." && pwd)"
+   MAL despliegue/ensayos/alarmas/ensayo_alarmas.sh:15 sube=3 profundidad=4  REPO="$(cd "$AQUI/../../.." && pwd)"
+   MAL despliegue/ensayos/arranque/lib.sh:13 sube=3 profundidad=4  RAIZ="$(cd "$LIB_DIR/../../.." && pwd)"
+   MAL despliegue/ensayos/barrido_de_logs.py:62 sube=2 profundidad=3  ap.add_argument("--raiz", default=str(pathlib.Path(__file__).resolve().parent.parent.paren
+   MAL despliegue/ensayos/ciclo_central_stack.sh:23 sube=2 profundidad=3  RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+   MAL despliegue/ensayos/integracion/correr.sh:15 sube=3 profundidad=4  RAIZ="$(cd "$AQUI/../../.." && pwd)"
+   MAL despliegue/ensayos/restauracion/ensayo_restauracion.sh:18 sube=3 profundidad=4  REPO="$(cd "$AQUI/../../.." && pwd)"
+   MAL despliegue/ensayos/rotacion/ensayo_rotacion.py:45 sube=3 profundidad=4  RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent.parent
+   MAL despliegue/host/crear-topicos.sh:21 sube=2 profundidad=3  RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+   INT despliegue/observabilidad/compose.yml:46 sube=1 profundidad=3  - ../observabilidad/tempo.yml:/etc/tempo/tempo.yml:ro
+   INT despliegue/observabilidad/compose.yml:64 sube=1 profundidad=3  - ../observabilidad/loki.yml:/etc/loki/loki.yml:ro
+   INT despliegue/observabilidad/compose.yml:85 sube=1 profundidad=3  - ../observabilidad/grafana/aprovisionamiento:/etc/grafana/provisioning:ro
+
+RESULTADO: parteA=2654 parteB_mal=13 testigos_ciegos=0
+
+$ git status --short   # el autotest no deja nada en el repo
+ M docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py
