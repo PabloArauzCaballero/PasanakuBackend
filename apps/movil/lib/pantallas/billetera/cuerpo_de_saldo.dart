@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../navegacion/escritorio/corte.dart';
+import '../escritorio/inicio_en_columnas.dart';
 import 'acciones_de_saldo.dart';
 import 'explicacion_del_retenido.dart';
 import 'lista_de_movimientos.dart';
@@ -20,14 +22,34 @@ class CuerpoDeSaldo extends StatelessWidget {
     required this.saldo,
     required this.movimientos,
     required this.reintentarMovimientos,
+    this.conMovimientos = true,
   });
 
   final SaldoBilletera saldo;
   final AsyncValue<ListaMovimientosBilletera> movimientos;
   final VoidCallback reintentarMovimientos;
 
+  /// `false` en la columna izquierda del escritorio: los movimientos van a la derecha.
+  final bool conMovimientos;
+
   @override
   Widget build(BuildContext context) {
+    // H7: en la web de escritorio, saldo y pasanakus a la izquierda, movimientos al lado.
+    if (conMovimientos && esEscritorio(context)) {
+      return InicioEnColumnas(
+        resumen: CuerpoDeSaldo(
+          saldo: saldo,
+          movimientos: movimientos,
+          reintentarMovimientos: reintentarMovimientos,
+          conMovimientos: false,
+        ),
+        cuentaId: saldo.cuentaId,
+        movimientos: ListaDeMovimientos(
+          valor: movimientos,
+          reintentar: reintentarMovimientos,
+        ),
+      );
+    }
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(top: Espacio.s4, bottom: Espacio.s6),
@@ -56,19 +78,21 @@ class CuerpoDeSaldo extends StatelessWidget {
         const SizedBox(height: Espacio.s5),
         const TituloDeSeccion(titulo: TextosBilletera.tusPasanakus),
         const ResumenDePasanakus(),
-        const SizedBox(height: Espacio.s5),
-        TituloDeSeccion(
-          titulo: TextosBilletera.movimientos,
-          accion: TextosBilletera.todos,
-          alTocarAccion: () => context.pushNamed(
-            'billetera.extracto',
-            queryParameters: {'cuenta': saldo.cuentaId},
+        if (conMovimientos) ...[
+          const SizedBox(height: Espacio.s5),
+          TituloDeSeccion(
+            titulo: TextosBilletera.movimientos,
+            accion: TextosBilletera.todos,
+            alTocarAccion: () => context.pushNamed(
+              'billetera.extracto',
+              queryParameters: {'cuenta': saldo.cuentaId},
+            ),
           ),
-        ),
-        ListaDeMovimientos(
-          valor: movimientos,
-          reintentar: reintentarMovimientos,
-        ),
+          ListaDeMovimientos(
+            valor: movimientos,
+            reintentar: reintentarMovimientos,
+          ),
+        ],
       ],
     );
   }
