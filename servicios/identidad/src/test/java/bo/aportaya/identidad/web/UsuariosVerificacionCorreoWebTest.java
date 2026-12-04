@@ -71,6 +71,9 @@ class UsuariosVerificacionCorreoWebTest {
     private bo.aportaya.identidad.aplicacion.ConsultarTitulares consultarTitulares;
 
     @MockitoBean
+    private OperadorQueOrigina operadorQueOrigina;
+
+    @MockitoBean
     private bo.aportaya.identidad.aplicacion.ComprobarVerificacionDeCorreo comprobarCorreo;
 
     @MockitoBean

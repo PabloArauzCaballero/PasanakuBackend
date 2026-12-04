@@ -52,9 +52,17 @@ public class VerificarTitularidad {
      * leer sus datos aunque la respuesta sea solo si o no, y queda la fila de {@code LECTURA} con quien pregunto (el
      * operador o la credencial de servicio de entregas). Un hash que no coincide no revela el documento (es de una via
      * con pimienta) y una persona que identidad no conoce no tiene datos que leer: ninguno de los dos se registra.
+     *
+     * @param tokenDelOperador el token de la persona que origino el cotejo (lo reenvia entregas, AMB-F15) o
+     *     {@code null}: identidad deja el rastro a nombre de ese token, o del de la peticion si no vino.
      */
     public boolean coincide(
-            UUID usuarioId, String nombreDeclarado, String documentoDeclarado, String ip, ContextoSesion ctx) {
+            UUID usuarioId,
+            String nombreDeclarado,
+            String documentoDeclarado,
+            String ip,
+            ContextoSesion ctx,
+            String tokenDelOperador) {
         // El hash se calcula sobre el NUMERO, que es lo unico que se declara aca: el
         // cotejo de titularidad compara numeros, no extensiones.
         String hashDeclarado = DocumentoDeIdentidad.hashDeNumero(documentoDeclarado, pimienta);
@@ -64,7 +72,8 @@ public class VerificarTitularidad {
             // omision (invariante 9): quien no completo su KYC no registra cuentas.
             return false;
         }
-        Titular titular = titulares.de(List.of(usuarioId)).get(usuarioId);
+        Titular titular =
+                titulares.aNombreDe(List.of(usuarioId), tokenDelOperador).get(usuarioId);
         if (titular == null) {
             return false;
         }

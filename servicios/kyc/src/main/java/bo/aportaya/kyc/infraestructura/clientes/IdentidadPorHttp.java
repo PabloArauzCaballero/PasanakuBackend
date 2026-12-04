@@ -19,6 +19,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -31,6 +34,13 @@ import org.springframework.web.client.RestClientResponseException;
  * sola), nunca el token de quien esta en la peticion: el operador del backoffice no tiene por que poder leer titulares
  * de identidad, y el alta ni siquiera tiene sesion. La traza de la peticion viaja igual ({@link ClienteDeServicio}).
  *
+ * <p><b>A nombre de quien se lee (P-F6-2, decision de Pablo 2026-12-04: «registrar con el operador»).</b> En la
+ * consulta de titulares viaja ADEMAS el token de acceso de quien esta en la peticion de kyc (el operador del backoffice,
+ * o la cuenta de servicio de entregas en el cotejo), en {@code Token-Del-Operador}: es el patron del token del usuario
+ * reenviado ({@link ClienteDeServicio#propagarElToken}), en otra cabecera porque el {@code Authorization} es de la
+ * credencial de servicio. identidad lo verifica con el JWKS y deja el rastro de la lectura a SU nombre. Sin ese token
+ * (no hay sesion con un JWT) no sale ninguna peticion: {@code AP-CU01-13}, igual que sin credencial de servicio.
+ *
  * <p><b>Cuando identidad no esta.</b> Tiempo maximo explicito y circuit breaker ({@link ClienteConCircuito}). Red
  * caida, timeout, 5xx, circuito abierto, una respuesta que no se puede leer o la falta de credencial terminan en el
  * MISMO {@code AP-CU01-13} (422): un error del contrato que el cliente sabe reintentar, nunca un 500 ni una respuesta
@@ -41,6 +51,9 @@ public class IdentidadPorHttp implements TitularesDeIdentidad, CorreoConfirmado 
 
     /** El tope de identificadores por pedido que acepta {@code /usuarios/titulares/consulta}. */
     static final int LOTE = 200;
+
+    /** Donde viaja el token de quien origino la lectura (contrato {@code consultarTitulares} de identidad). */
+    static final String CABECERA_DEL_OPERADOR = "Token-Del-Operador";
 
     static final CodigoError IDENTIDAD_NO_DISPONIBLE = CodigoError.de(1, 13);
 
@@ -71,17 +84,25 @@ public class IdentidadPorHttp implements TitularesDeIdentidad, CorreoConfirmado 
 
     @Override
     public Map<UUID, Titular> de(Collection<UUID> usuarioIds) {
+        return aNombreDe(usuarioIds, null);
+    }
+
+    /** AMB-F15: con el token reenviado (la persona del cotejo) si vino; si no, el de la peticion en curso. */
+    @Override
+    public Map<UUID, Titular> aNombreDe(Collection<UUID> usuarioIds, String reenviado) {
         List<UUID> pedidos = usuarioIds.stream().distinct().toList();
         Map<UUID, Titular> titulares = new LinkedHashMap<>();
         if (pedidos.isEmpty()) {
             return titulares;
         }
         String token = credencial();
+        String operador = reenviado != null && !reenviado.isBlank() ? reenviado : tokenDelOperador();
         for (int desde = 0; desde < pedidos.size(); desde += LOTE) {
             List<UUID> lote = new ArrayList<>(pedidos.subList(desde, Math.min(desde + LOTE, pedidos.size())));
             Titular[] respuesta = llamar(rest -> rest.post()
                     .uri("/usuarios/titulares/consulta")
                     .headers(cabeceras -> firmar(cabeceras, token))
+                    .header(CABECERA_DEL_OPERADOR, operador)
                     .body(Map.of("usuarioIds", lote))
                     .retrieve()
                     .body(Titular[].class));
@@ -127,6 +148,15 @@ public class IdentidadPorHttp implements TitularesDeIdentidad, CorreoConfirmado 
         } catch (RuntimeException otra) {
             throw noDisponible(otra.getClass().getSimpleName());
         }
+    }
+
+    /** El token de acceso verificado de la peticion en curso; sin el, no se pregunta (falla cerrado). */
+    private static String tokenDelOperador() {
+        Authentication autenticacion = SecurityContextHolder.getContext().getAuthentication();
+        if (autenticacion != null && autenticacion.getPrincipal() instanceof Jwt jwt) {
+            return jwt.getTokenValue();
+        }
+        throw noDisponible("sin operador en la peticion");
     }
 
     private String credencial() {
