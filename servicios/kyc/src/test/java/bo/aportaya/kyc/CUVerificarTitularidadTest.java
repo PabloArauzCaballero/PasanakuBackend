@@ -6,11 +6,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
 import bo.aportaya.kyc.aplicacion.VerificarTitularidad;
 import bo.aportaya.kyc.dominio.DocumentoDeIdentidad;
+import bo.aportaya.kyc.infraestructura.RegistroDeAccesoRepositorio;
 import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.kyc.infraestructura.RevisionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.util.UUID;
@@ -40,11 +42,20 @@ class CUVerificarTitularidadTest {
     private static final String PIMIENTA = "pimienta-de-prueba-no-es-la-de-produccion";
 
     private static DSLContext dsl;
+
+    /** La cuenta que porta la credencial de servicio de entregas: quien pregunta queda en la bitacora (H4.S3.M5). */
+    private static UUID cuentaDeServicio;
+
     private static TransactionTemplate transaccion;
 
     private final TitularesEnMemoria titulares = new TitularesEnMemoria();
     private final VerificarTitularidad verificar = new VerificarTitularidad(
-            new LecturasDelExpediente(new RevisionRepositorio(), new RegistroRepositorio(), new Datos(dsl)),
+            new LecturasDelExpediente(
+                    new RevisionRepositorio(),
+                    new RegistroRepositorio(),
+                    new RegistroDeAccesoRepositorio(),
+                    new Datos(dsl),
+                    Reloj.delSistema()),
             titulares,
             PIMIENTA);
 
@@ -55,10 +66,12 @@ class CUVerificarTitularidadTest {
                 contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        ExpedientesDePrueba.usar(dsl);
+        cuentaDeServicio = ExpedientesDePrueba.persona();
     }
 
     private UUID titularConDocumento(String documento) {
-        UUID usuario = titulares.conocido(UUID.randomUUID(), "Ana", "Quispe");
+        UUID usuario = titulares.conocido(ExpedientesDePrueba.persona(), "Ana", "Quispe");
         dsl.execute(
                 """
                 INSERT INTO kyc.documento_identidad
@@ -73,14 +86,19 @@ class CUVerificarTitularidadTest {
     /** Quien pregunta es un servicio, no el titular ni backoffice: la politica de fila NO le abre la fila. */
     private boolean comoServicio(UUID usuario, String nombre, String documento) {
         var ctx = ContextoSesion.de(
-                UUID.randomUUID(),
-                "SERVICIO_ENTREGAS",
+                cuentaDeServicio,
+                // H4.S3.M5: el reclamo `rol` REAL de la credencial de servicio de entregas. La cuenta de servicio entra
+                // por /sesiones y su rol SERVICIO_ENTREGAS es de ambito GLOBAL, asi que identidad la emite como
+                // operador: rol=BACKOFFICE (SesionesController#ROL_DE_OPERADOR); SERVICIO_ENTREGAS viaja en los
+                // permisos, que es lo que mira la guardia. Con un `rol` que identidad no emite, la politica de fila
+                // de la bitacora de lectura (comun.registro_acceso_datos) rechazaria el rastro que la lectura exige.
+                "BACKOFFICE",
                 new Traza(UUID.randomUUID().toString()));
         // En produccion la lectura del hash es su propia transaccion; aca la abre la prueba para fijar el rol REAL
         // del servicio antes de leer (el doble de identidad no toca la base).
         return Boolean.TRUE.equals(transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_kyc");
-            return verificar.coincide(usuario, nombre, documento, ctx);
+            return verificar.coincide(usuario, nombre, documento, "192.0.2.20", ctx);
         }));
     }
 
