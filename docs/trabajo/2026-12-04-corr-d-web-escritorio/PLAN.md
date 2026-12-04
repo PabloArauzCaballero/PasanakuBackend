@@ -70,6 +70,8 @@
 | H5.S1.M6 | R-D-07: acciones en fila (grupo, mis grupos) y pagar cerca del contenido | capturas sin píldoras apiladas ni botón al pie | capturas `grupo`, `mis-grupos`, `aportar` miradas | HECHO |
 | H5.S1.M7 | R-D-08: `shell.dart` con margen (133 líneas) y punto de extensión para Tienda | `verificar_frontend.py movil` OK | `evidencia/gates-rev-d.txt` | HECHO |
 | H5.S1.M8 | Bajas R-D-09 a R-D-12 (vigilante, literales, barra de activo, fila de tabla) | — | analyze + tests + capturas | HECHO |
+| H5.S1.M9 | R-D-15 (pasada 2): con diálogo u hoja abiertos el menú no recibe puntero, sale del foco y de la semántica (`emergentes.dart`, observador en cada navegador) | no navega, Tab no sale, el lector no lo ve | `flutter test test/widget/escritorio_modal_test.dart` | HECHO |
+| H5.S1.M10 | R-D-16: en la bandeja queda encendida la entrada de abajo | «Mis grupos» activa sobre la bandeja | idem | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

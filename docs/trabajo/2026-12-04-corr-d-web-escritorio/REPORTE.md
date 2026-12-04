@@ -1,4 +1,4 @@
-> **AVANCE: 20 / 20 — 100 %.**
+> **AVANCE: 22 / 22 — 100 %.**
 
 # Reporte — CORR-D: la web del participante adaptada a escritorio (H7, alcance D2)
 
@@ -26,6 +26,8 @@
 | H5.S1.M6 | R-D-07: botones del grupo en fila y a su ancho; organizar/unirse en fila con su aviso; «Pagar mi cuota» debajo del contenido | capturas `grupo`, `mis-grupos`, `aportar` (1280/1440) miradas | PASS |
 | H5.S1.M7 | R-D-08: `shell.dart` 199 → 133 líneas (transición de rama a `rama_con_transicion.dart`); Tienda: `/alianzas/tienda` no está en `dev`, punto de extensión documentado en `destinos_de_escritorio.dart` | `verificar_frontend.py movil` | TODO OK |
 | H5.S1.M8 | Bajas: R-D-09 (cuerpo del shell en el mismo lugar), R-D-10 (380 → `anchoMinimoDeTarjeta`, ancho del logo con nombre), R-D-11 (barra de marca en la entrada activa), R-D-12 (cada fila de la tabla se lee entera) | analyze + 120 tests + 48 capturas | PASS |
+| H5.S1.M9 | R-D-15 (REV-D pasada 2, Alta): con un diálogo o una hoja modal abiertos, el menú queda detrás de la barrera: no navega con clic, Tab no sale del modal, el lector no lo ve. Cada navegador (raíz y 4 ramas) lleva un observador de rutas emergentes (`navegacion/escritorio/emergentes.dart`) | `flutter test test/widget/escritorio_modal_test.dart` (hoja y diálogo) | PASS · evidencia/gates-rev-d-pasada2.txt («+123: All tests passed!») |
+| H5.S1.M10 | R-D-16: sobre la bandeja sigue encendida la entrada de la pantalla de abajo | idem | PASS |
 
 ## A medias
 ninguna
@@ -42,7 +44,7 @@ ninguna
 evidencia/gates-rev-d.txt (tras REV-D: analyze «No issues found!», lint OK ×2, «+120: All tests passed!», capturas «+48: All tests passed!») · evidencia/diagnostico.md · evidencia/gates.txt (analyze «No issues found!», lint «TODO OK» ×2, «+85: All tests passed!», capturas «+42: All tests passed!») · evidencia/tests-primera-corrida.txt · evidencia/revision-visual.md · evidencia/pr.json · capturas PNG no versionadas.
 
 ## No cubierto
-Navegador real (hover, rueda, redimensionar en vivo cruzando 1024, zoom al 200 %); estados de vacío, error y carga en escritorio; pantallas del shell fuera del ciclo central sin captura; goldens versionados sin tocar (no hizo falta Linux); `yarn lint` completo. Tras REV-D: R-D-13 (desborde con texto al 200 % en el error de `pantalla_de_saldo.dart`, preexistente) y R-D-14 (sin «volver» en interiores abiertas por el menú o enlace) quedan anotadas, sin corregir. Lector de pantalla real (VoiceOver/NVDA): no probado; lo verificado es el árbol semántico de Flutter.
+Navegador real (hover, rueda, redimensionar en vivo cruzando 1024, zoom al 200 %); estados de vacío, error y carga en escritorio; pantallas del shell fuera del ciclo central sin captura; goldens versionados sin tocar (no hizo falta Linux); `yarn lint` completo. Tras REV-D: R-D-13 (desborde con texto al 200 % en el error de `pantalla_de_saldo.dart`, preexistente) y R-D-14 (sin «volver» en interiores abiertas por el menú o enlace) quedan anotadas, sin corregir. R-D-17 (`/` con sesión da «Ruta no encontrada», preexistente) y R-D-18 («Revisar mi verificación» es parte del aviso de la segunda acción y queda bajo su columna) quedan anotadas. El menú bajo un modal no se oscurece (no hay token de velo); solo se apaga. Las hojas reales `HojaDeConfirmacion` y `CampoDeSeleccion` no se probaron dentro de su pantalla: el test usa `showModalBottomSheet` y `showDialog`, el mismo mecanismo. Lector de pantalla real (VoiceOver/NVDA): no probado; lo verificado es el árbol semántico de Flutter.
 
 ## Desvíos del plan
 Lint por workspace en vez de `yarn lint` (el worktree no tenía node_modules). El test de tabla quedó dentro de escritorio_pantallas_test. Ajustes tras la revisión visual: aire lateral, pagar y las acciones de grupos en la columna principal, grilla con mínimo de 380 (tests y capturas vueltos a correr). Sustituto de flock sobre el mismo candado. Corregido un bug de setState durante la construcción, con su test. Tras REV-D: el menú pasó del shell al `builder` de la app (por encima del navegador) y `ShellDeEscritorio` se eliminó.
