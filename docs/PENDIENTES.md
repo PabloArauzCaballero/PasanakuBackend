@@ -59,7 +59,7 @@ Actualizado: 2026-10-14. Rama de trabajo: `codex/alta-atlas-sesion-premium-2026-
    Get-CimInstance Win32_OperatingSystem | Select-Object @{N='LibreGB';E={[math]::Round($_.FreePhysicalMemory/1MB,2)}}, @{N='TotalGB';E={[math]::Round($_.TotalVisibleMemorySize/1MB,2)}}
    ```
 
-2. Confirmar que la rama es `codex/alta-atlas-sesion-premium-2026-10-11`, revisar `PROGRESO.md` y `git status`; preservar cambios existentes. No ejecutar `clean`, `reset`, `checkout --`, ni borrar datos/volúmenes.
+2. Confirmar que la rama es `codex/alta-atlas-sesion-premium-2026-10-11`, revisar `docs/PROGRESO.md` y `git status`; preservar cambios existentes. No ejecutar `clean`, `reset`, `checkout --`, ni borrar datos/volúmenes.
 3. Consultar el plan vigente:
 
    ```powershell
@@ -67,11 +67,11 @@ Actualizado: 2026-10-14. Rama de trabajo: `codex/alta-atlas-sesion-premium-2026-
    ```
 
 4. Antes de pruebas de backend, verificar RAM y estado de Docker. Usar un solo runner Flutter/Dart a la vez, AVD en lugar de teléfono, y apagar emulador/ADB/servicios temporales al acabar.
-5. Atacar primero los `A MEDIAS` que no dependen de participantes reales ni definición de producto; documentar cada bloqueo sin inventar resultados. Al final volver a ejecutar el contador y actualizar `PROGRESO.md`/evidencias.
+5. Atacar primero los `A MEDIAS` que no dependen de participantes reales ni definición de producto; documentar cada bloqueo sin inventar resultados. Al final volver a ejecutar el contador y actualizar `docs/PROGRESO.md`/evidencias.
 6. Revisar PR #61 contra `dev` y el PR que se abra hacia `test`; corregir conflictos de forma normal y esperar CI. No marcar el trabajo terminado hasta que CI y los pendientes restantes estén resueltos o aceptados explícitamente.
 
 ## Enlaces locales
 
-- Progreso de reanudación: `PROGRESO.md`.
+- Progreso de reanudación: `docs/PROGRESO.md`.
 - Plan detallado: `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/PLAN.md`.
 - Evidencias: `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/`.

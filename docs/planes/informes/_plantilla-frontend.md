@@ -18,11 +18,11 @@ estado: en curso
 **Fase** \<N\> · **Mundo** \<Flutter | Angular\> · **Casos de uso** \<lista\> · **Puesto** \<P\> · \<máquina\>
 
 > Este archivo lo escribe **solo este carril**. Ningún otro lo toca. La ficha del carril
-> está en `planes/18`; el bloque de pantallas, en `planes/22` §2 o §3.
+> está en `docs/planes/18`; el bloque de pantallas, en `docs/planes/22` §2 o §3.
 
 ## Pantallas
 
-Una fila por pantalla del bloque de `planes/22`. **Ninguna pantalla se agrega acá sin
+Una fila por pantalla del bloque de `docs/planes/22`. **Ninguna pantalla se agrega acá sin
 estar antes en el mapa**; si la maqueta la tiene y el mapa no, primero se agrega al mapa.
 
 | Pantalla | Ruta | CU | Delta | Organismos | Estados | Maqueta | Golden/captura | Gate |
@@ -34,7 +34,7 @@ estar antes en el mapa**; si la maqueta la tiene y el mapa no, primero se agrega
 
 ## Piezas declaradas por nivel
 
-Antes de crear cada pieza se declara acá su nivel. Las de `planes/22` §6 **se consumen del
+Antes de crear cada pieza se declara acá su nivel. Las de `docs/planes/22` §6 **se consumen del
 paquete de diseño**, no se declaran acá: si falta una, es micro-PR.
 
 | Pieza | Nivel | Dónde vive | CU | Estado |

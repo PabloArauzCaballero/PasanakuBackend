@@ -260,7 +260,7 @@ El CI suma un job `frontend` con **cuatro pasos**: `yarn install --immutable` +
 | **Escala de bordes en los tokens** (`borde-fino 1`, `borde-foco 3`, `borde-desfase 2`) | Sin ella, todo `1px solid` y todo `outline: 3px` era un literal que el barrido tenía que perdonar |
 | **Las reglas propias corren como barrido de texto** (`scripts/verificar_frontend.py`) en el `lint` de cada app | `custom_lint` (Flutter) y las reglas de `angular-eslint` propias entran con F1-M y F1-W; el barrido ya bloquea hoy |
 | **`@aportaya/ui` se consume por alias de `tsconfig`** (`@aportaya/ui/*` → `packages/ui/src/*`), no compilada con `ng-packagr` | Una entrada por componente sin barril, como pide el conflicto nº 2; el empaquetado como biblioteca entra en F1-W |
-| **Los presupuestos de `angular.json` se miden en bytes crudos** (backoffice 400 kB, sitio 550 kB) | Angular mide crudo; el gate de 150 KB de planes/19 §6 es comprimido y lo mide Lighthouse. Hoy: backoffice 73 KB, sitio 85 KB comprimidos |
+| **Los presupuestos de `angular.json` se miden en bytes crudos** (backoffice 400 kB, sitio 550 kB) | Angular mide crudo; el gate de 150 KB de docs/planes/19 §6 es comprimido y lo mide Lighthouse. Hoy: backoffice 73 KB, sitio 85 KB comprimidos |
 
 ## F0.1 · Los tres andamiajes
 

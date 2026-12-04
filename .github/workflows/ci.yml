@@ -1,4 +1,4 @@
-# Los 19 pasos de planes/00 §6, en ese orden y todos bloqueantes.
+# Los 19 pasos de docs/planes/00 §6, en ese orden y todos bloqueantes.
 #
 # En la Fase 0 varios corren sobre lo que existe (poco), pero TIENEN que existir en
 # el archivo desde ahora: un paso que se agrega "despues" nunca se agrega.
@@ -445,7 +445,7 @@ jobs:
         with:
           name: backoffice-capturas-${{ github.sha }}
           path: |
-            evidencia/**/*.png
+            docs/evidencia/**/*.png
             docs/trabajo/**/evidencia/**/*.png
             .playwright/backoffice/visual/**/*.png
             !docs/trabajo/2026-10-11-alta-atlas-sesion-premium/**
@@ -633,7 +633,7 @@ jobs:
   # H3 completo (madre H6.S3, decision D-A5). Gate de capabilities ANTES de
   # compilar; simulador con las pruebas de enlace profundo y doble envio;
   # build de IPA con el numero de corrida; firma y subida CONDICIONADAS a que
-  # existan los cinco secretos (entregables/secretos-ios.md) -- sin ellos, paso
+  # existan los cinco secretos (docs/entregables/secretos-ios.md) -- sin ellos, paso
   # salteado con mensaje explicito, nunca fingiendo que subio (Q-L2).
   release-ios:
     name: Release iOS (macOS)
@@ -763,7 +763,7 @@ jobs:
           path: apps/movil/build/ios/archive/Runner.xcarchive
           if-no-files-found: error
 
-      # Firma y subida CONDICIONADAS a los cinco secretos (entregables/secretos-ios.md).
+      # Firma y subida CONDICIONADAS a los cinco secretos (docs/entregables/secretos-ios.md).
       # `secrets.IOS_CERTIFICADO_DISTRIBUCION_P12` es el primero de los cinco: si
       # falta ese, faltan todos (se cargan juntos) -- gatear por uno solo evita
       # repetir la misma condicion cinco veces.
@@ -824,7 +824,7 @@ jobs:
         env:
           IOS_TIENE_SECRETOS: ${{ secrets.IOS_CERTIFICADO_DISTRIBUCION_P12 != '' }}
         run: |
-          echo "Sin los cinco secretos de firma de iOS cargados (ver entregables/secretos-ios.md)."
+          echo "Sin los cinco secretos de firma de iOS cargados (ver docs/entregables/secretos-ios.md)."
           echo "El IPA de esta corrida quedo SIN FIRMAR, publicado como artefacto para inspeccionar."
           echo "Paso de firma/subida SALTEADO explicitamente -- NUNCA se finge que se subio (Q-L2)."
 

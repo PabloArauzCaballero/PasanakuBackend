@@ -18,8 +18,8 @@ estado: en curso
 **Fase** F2 · **Mundo** Flutter · **Casos de uso** ninguno de negocio (este carril
 construye el shell) · **Puesto** P3 · Legion
 
-> Ficha del carril: `planes/18` → `F2 · Shell móvil`. Bloque de la maqueta:
-> `planes/22` §2.2. Este informe es nuevo, para F2; el informe `carril-F0-M.md`
+> Ficha del carril: `docs/planes/18` → `F2 · Shell móvil`. Bloque de la maqueta:
+> `docs/planes/22` §2.2. Este informe es nuevo, para F2; el informe `carril-F0-M.md`
 > (andamiaje) sigue siendo válido para lo que entregó antes.
 
 ## Qué está hecho, con la evidencia que lo prueba
@@ -103,7 +103,7 @@ apps/movil/lib/proveedores/sesion.dart:14:/// ... nunca en `SharedPreferences`.
 Regla cero: ninguno silencioso.
 
 1. **Tab bar: «Inicio» y «Movimientos» comparten la misma rama de `StatefulShellRoute`.**
-   La maqueta (`planes/22` §2.2) fija 4 destinos — Inicio · Grupos · Movimientos ·
+   La maqueta (`docs/planes/22` §2.2) fija 4 destinos — Inicio · Grupos · Movimientos ·
    Perfil — pero los dos primeros son ambos del dominio `billetera`
    (`/billetera/inicio` y `/billetera/extracto`), y ese dominio tiene **un solo**
    `rutas.dart` que no edito. `StatefulShellRoute.indexedStack` da una pila propia
@@ -142,7 +142,7 @@ Regla cero: ninguno silencioso.
    (ADR-036, «Android primero, iOS por pase»). Es un hueco de F2 para el pase, no
    para este cierre.
 6. **`dominio.dart` de notificaciones vive en `pantallas/notificaciones/`, no en
-   `dominio/notificaciones.dart`.** `planes/22` §2.2 nombra `dominio/notificaciones.dart`
+   `dominio/notificaciones.dart`.** `docs/planes/22` §2.2 nombra `dominio/notificaciones.dart`
    de pasada, pero la lista de "poseés en exclusiva" de este carril dice
    `lib/pantallas/notificaciones/` como directorio completo — sin mencionar
    `dominio/notificaciones.dart` en la lista de `dominio/{cliente,errores,validacion}`.
@@ -209,6 +209,6 @@ huecos declarados por escrito (Shorebird, FCM) en vez de fabricados.**
 
 ## Ver también
 
-`planes/12 Fases F2 a F5 · App móvil` · `planes/18 Fichas de carril` (ficha `F2`) ·
-`planes/22 Mapa de la maqueta` §2.2 · `planes/informes/carril-F0-M.md` (andamiaje
+`docs/planes/12 Fases F2 a F5 · App móvil` · `docs/planes/18 Fichas de carril` (ficha `F2`) ·
+`docs/planes/22 Mapa de la maqueta` §2.2 · `docs/planes/informes/carril-F0-M.md` (andamiaje
 previo, sigue vigente) · skill `movil-flutter`

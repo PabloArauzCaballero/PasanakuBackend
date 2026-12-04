@@ -404,7 +404,7 @@ Sin esto, cinco máquinas son cinco proyectos.
 
 ### Apertura de tramo
 
-1. El guardián publica en `planes/informe.md` la fila del tramo: puesto → carril.
+1. El guardián publica en `docs/planes/informe.md` la fila del tramo: puesto → carril.
 2. Cada puesto: `git fetch && git rebase origin/dev`. **Nadie regenera nada.**
 3. Cada puesto abre su rama `<usuario>/feature/carril-<id>` desde `dev`.
 4. Cada puesto pega en su chat el prompt de arranque (§9 de
@@ -419,7 +419,7 @@ Sin esto, cinco máquinas son cinco proyectos.
 git fetch && git rebase origin/dev     # primero: absorber los micro-PR de ayer
 ./gradlew build --offline              # por si un micro-PR tocó el catálogo de versiones
 ./gradlew spotlessCheck check test
-# al terminar el día: una línea en planes/informes/carril-<id>.md
+# al terminar el día: una línea en docs/planes/informes/carril-<id>.md
 ```
 
 Una línea de informe por día: qué CU tocó, qué prueba corrió, con qué resultado, y
@@ -433,7 +433,7 @@ qué lo bloquea. **Nunca «avancé en el backend».**
 - [ ] Los micro-PR pendientes están fusionados
 - [ ] **P2 corrió la suite completa contra `dev` integrado**
 - [ ] La **deuda del tramo** está anotada con el tramo donde se paga
-- [ ] `planes/informe.md` actualizado: olas, carriles, CU implementados, hitos, riesgos
+- [ ] `docs/planes/informe.md` actualizado: olas, carriles, CU implementados, hitos, riesgos
 - [ ] `dev → main` solo si el tramo cierra entero y en verde
 
 ### Micro-PR
@@ -525,8 +525,8 @@ PUESTO
   Presupuesto de esta máquina: <la fila propia de §7>
 
   Leo, además de lo que pida la skill:
-    planes/17 §5 — solo mi fila del tramo
-    planes/17 §6 — el ritual de coordinación
+    docs/planes/17 §5 — solo mi fila del tramo
+    docs/planes/17 §6 — el ritual de coordinación
 
 CIERRO EL TRAMO CUANDO
   Mi gate de fase está ejecutado, con la salida del comando pegada en mi informe,
@@ -606,7 +606,7 @@ Dos o tres veces por día, **en orden fijo P1 → P5**, cuatro pasos por puesto:
 
 ```bash
 ssh P<N>                          # o: tmux attach -t P<N>
-# 1. leer la última línea de planes/informes/carril-P<N>.md
+# 1. leer la última línea de docs/planes/informes/carril-P<N>.md
 # 2. desbloquear lo que pida decisión, o anotarlo para el bloque de primer plano
 # 3. relanzar lo que quedó parado
 # 4. escribir una línea de informe

@@ -65,5 +65,5 @@ prohibido y devuelve el mensaje con que Postgres lo frena.
 
 ## Huecos declarados
 
-Estan en [`planes/informes/carril-3D-erp.md`](../../planes/informes/carril-3D-erp.md).
+Estan en [`docs/planes/informes/carril-3D-erp.md`](../../docs/planes/informes/carril-3D-erp.md).
 Ninguno se relleno con una suposicion.

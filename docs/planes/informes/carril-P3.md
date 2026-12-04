@@ -40,7 +40,7 @@ la primera línea. Este archivo lo escribe solo este puesto.
 > [[17 Plan de acción secuencial · coordinación de cinco máquinas]] §5 T0 decía que P3
 > prepara «los CU de **grupos** y transparencia», mientras
 > [[18 Fichas de carril · las 38 unidades de trabajo]] asigna `2C` grupos a **P1** (T3)
-> y le da a P3 `3B` y `4B`. **Corregido en `planes/17`**, que ahora dice lo mismo que
+> y le da a P3 `3B` y `4B`. **Corregido en `docs/planes/17`**, que ahora dice lo mismo que
 > la ficha: grupos lo prepara P1.
 
 ---
@@ -438,7 +438,7 @@ disponibilidad de una ruta pública a la de cuatro servicios internos.
 | **H-5** | CU-97 estaba asignado solo a `3B`, pero `alerta_temprana` y `score_riesgo_incumplimiento` son de `garantia` | **Decidido · ADR-040 §5:** se parte en dos mitades, una por servicio. `3B` calcula métricas y alerta de cartera; `4B` calcula el score y la alerta temprana al consumir `metricas.calculadas`. **El modelo no cambia** | ✅ |
 | **H-6** | CU-27 escribe la lista en `garantia` pero la restricción efectiva es de `identidad` | **Decidido · ADR-040 §6:** el expediente queda en `garantia`, lo efectivo en `identidad`, y se sincroniza por evento. **La ventana de segundos se acepta por escrito** y no toca dinero | ✅ |
 | **H-7** | CU-97 dice que la alerta **nunca** produce por sí sola una restricción, y CU-27 exige causa consumada | No era un conflicto: es la regla que evita castigar por pronóstico. Queda anotada para que nadie la «simplifique» al implementar | vigente |
-| **H-8** | La discrepancia de §0 sobre quién prepara `grupos` | **Resuelto:** corregido en `planes/17`. Grupos lo prepara P1 | ✅ |
+| **H-8** | La discrepancia de §0 sobre quién prepara `grupos` | **Resuelto:** corregido en `docs/planes/17`. Grupos lo prepara P1 | ✅ |
 
 ---
 

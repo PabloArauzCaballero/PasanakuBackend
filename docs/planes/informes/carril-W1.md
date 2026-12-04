@@ -18,14 +18,14 @@ estado: en curso
 **Fase** F10 · **Mundo** Angular · **Casos de uso** ninguno propio (capa de metadatos sobre F9) ·
 **Puesto** P5 · Dell B · T6
 
-> Este archivo lo escribe solo este carril. La ficha está en `planes/18` (`F10 · SEO`); la
-> fase, en `planes/14 Fases F9 a F11`.
+> Este archivo lo escribe solo este carril. La ficha está en `docs/planes/18` (`F10 · SEO`); la
+> fase, en `docs/planes/14 Fases F9 a F11`.
 
 ## Punto de partida real, y la reconciliación de mitad de carril
 
 **Primera pasada:** el worktree se había creado desde una versión vieja de `dev`, anterior
 a que `F9` (carril W, sitio público) fusionara su trabajo. Con eso a la vista solo había 3
-rutas (`/`, `/plazos`, `/catalogo`) y 1 verificador, y `planes/informes/carril-W.md` no
+rutas (`/`, `/plazos`, `/catalogo`) y 1 verificador, y `docs/planes/informes/carril-W.md` no
 existía. `ServicioMeta`, el JSON-LD y el sitemap se construyeron igual sobre esa base
 porque son piezas genéricas — no dependían de cuántas páginas hubiera.
 

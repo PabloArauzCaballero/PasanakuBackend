@@ -4,7 +4,7 @@
 
 **Evidencia:** `sesion.interceptor.spec.ts` — caracterización con 10 peticiones concurrentes
 contra `sesion.interceptor.ts` (versión de `dev@a23bcb1`): `expected 1 to be 1, actual: 10`
-(`evidencia/H2-S1-M2.txt`).
+(`docs/evidencia/H2-S1-M2.txt`).
 
 **Causa raíz:** `sesionInterceptor` llamaba `http.post('/sesion/refrescar', ...)` directo,
 una vez por cada petición que recibía `401`. No había ningún mecanismo que compartiera un
@@ -12,10 +12,10 @@ refresco en vuelo.
 
 **Corrección:** `refresco-de-sesion.ts` (`RefrescoDeSesion`) — single-flight con
 `shareReplay(1)` sobre un `HttpClient` sin interceptores (`HttpBackend`, ver
-`entregables/decision-httpbackend.md`). `sesionInterceptor` pasa a consumirlo.
+`docs/entregables/decision-httpbackend.md`). `sesionInterceptor` pasa a consumirlo.
 
 **Pruebas:** `sesion.interceptor.spec.ts`, 6 casos (único, 10 concurrentes, límite con 5
-tardías, error, rotación, protección de bucle) — todos PASS, `evidencia/H2-S2-completo.txt`.
+tardías, error, rotación, protección de bucle) — todos PASS, `docs/evidencia/H2-S2-completo.txt`.
 
 ## F-2 — `F5` sobre una ruta protegida siempre caía a `/ingreso` (kill-test #2)
 
@@ -40,7 +40,7 @@ interpretaba como "sin sesión".
 **Pruebas:** `sesion.spec.ts` (8, máquina de estados), `auth-bootstrap.spec.ts` (5, éxito /
 401 / error / timeout / concurrencia), `permisos.spec.ts` (4 nuevos, `requiereSesion`),
 `restaurando-sesion.spec.ts` (3) y `restaurando-sesion.a11y.spec.ts` (2, sin violaciones)
-— todos PASS, `evidencia/H3-completo-38-pass.txt`.
+— todos PASS, `docs/evidencia/H3-completo-38-pass.txt`.
 
 ## F-3 — La auditoría de acceso se registraba DOS veces por cada lectura (hallazgo nuevo, no estaba en el plan original)
 
@@ -59,10 +59,10 @@ cada entrada de auditoría.
 
 **Pruebas:** `registro-de-acceso.interceptor.spec.ts`, 5 casos (bandera apagada, correcto,
 límite sin marca, límite dos lecturas seguidas, inválido con `Avisos`/consola) — todos PASS,
-`evidencia/H4-y-final-43-pass.txt`.
+`docs/evidencia/H4-y-final-43-pass.txt`.
 
 ## No corregido en este carril (declarado, no arreglado — regla 00 §3)
 
-Ver `entregables/decision-doble-clientes-angular.md`: siete errores de tipos preexistentes
+Ver `docs/entregables/decision-doble-clientes-angular.md`: siete errores de tipos preexistentes
 en publicidad/contabilidad/cumplimiento bloquean el `build`/`test:front` **sin acotar** de
 `apps/backoffice`. No son de este carril; quedan como hallazgo de baseline.

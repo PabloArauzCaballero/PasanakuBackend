@@ -29,7 +29,7 @@ part 'traduccion_de_errores.dart';
 /// El simulado (Prism) sigue disponible para pruebas de contrato en debug/profile:
 /// `--dart-define=API=http://localhost:4010/api/v1`. Desde el emulador de Android la
 /// máquina anfitriona es `10.0.2.2`; desde un teléfono real, la IP de la red local —
-/// ver `entregables/defines-por-plataforma.md`.
+/// ver `docs/entregables/defines-por-plataforma.md`.
 const String _apiCruda = String.fromEnvironment('API');
 
 /// Los hosts propios compilados (D-A6, Q-J4): infra los carga en el despliegue con

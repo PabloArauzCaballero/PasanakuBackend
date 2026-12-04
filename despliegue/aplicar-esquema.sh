@@ -23,7 +23,7 @@ done
 #
 # Los CREATE TABLE son `IF NOT EXISTS`: sobre una base que ya tiene la tabla NO agregan las
 # columnas que el modelo sumo despues, y el primer `COMMENT ON COLUMN` / indice / restriccion que
-# las nombra aborta TODA la transaccion de aplicar.sql. Medido (evidencia/carril-D3/FASE1.md):
+# las nombra aborta TODA la transaccion de aplicar.sql. Medido (docs/evidencia/carril-D3/FASE1.md):
 #   grupos.invitacion.consumidor_id does not exist -> esquema sale con 3 -> ningun servicio arranca.
 #
 # Sin tocar el generador: se aplica aplicar.sql en una base de REFERENCIA descartable (la misma

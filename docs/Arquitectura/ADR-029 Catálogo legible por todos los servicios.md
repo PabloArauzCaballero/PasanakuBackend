@@ -18,7 +18,7 @@ un esquema `catalogo` con "tarifario vigente y umbrales regulatorios"; la
 implementación (`scripts/modelo.py`) solo puso `tipo_cambio` y `dia_no_habil`. El
 resto quedó en los esquemas de `tarifas` y `cumplimiento` — ilegible para los otros
 roles — y [[ADR-016 Acceso a datos con jOOQ]] ni siquiera permite generar las
-clases de `catalogo`. El resultado (planes/20 §1.3, contradicción C-9): cada
+clases de `catalogo`. El resultado (docs/planes/20 §1.3, contradicción C-9): cada
 operación de dinero necesitaría una llamada HTTP dentro de la transacción, que
 [[ADR-022 Comunicación entre servicios]] prohíbe.
 
@@ -91,4 +91,4 @@ responden eso sin reconstrucción forense.
 
 ## Ver también
 
-[[ADR-017 Propiedad de datos por servicio]] · [[ADR-016 Acceso a datos con jOOQ]] · [[ADR-022 Comunicación entre servicios]] · `planes/20 · Saneamiento del plan` · [[_Arquitectura]]
+[[ADR-017 Propiedad de datos por servicio]] · [[ADR-016 Acceso a datos con jOOQ]] · [[ADR-022 Comunicación entre servicios]] · `docs/planes/20 · Saneamiento del plan` · [[_Arquitectura]]

@@ -35,7 +35,7 @@ frontend) · **Máquina** Legion
 | **La prueba del gate**: agregar una pantalla vacía no toca ningún registro compartido | `enrutamiento-por-archivos.spec.ts`, 3 pruebas | ✅ |
 | `yarn --cwd apps/movil start` levanta Metro y **sirve la app** | `packager-status:running` y el paquete de desarrollo servido: **8,27 MB** desde `.expo/.virtual-metro-entry.bundle` | ✅ |
 | La app **abierta en Expo Go** sobre un dispositivo | **no ejecutado**: esta máquina no tiene emulador Android acelerado ni dispositivo conectado | 🟡 |
-| ADR-037 y ADR-038 | **no son de este carril**: los escribe `F0-W` (planes/11 F0.5) | — |
+| ADR-037 y ADR-038 | **no son de este carril**: los escribe `F0-W` (docs/planes/11 F0.5) | — |
 
 ### Evidencia, con el comando y su resultado
 
@@ -122,7 +122,7 @@ Regla cero: ninguno silencioso.
 | Hueco | Dónde | Por qué importa |
 | --- | --- | --- |
 | ~~`verificar_seguridad.py` rechazaba al propio troncal~~ | — | **Resuelto el 2026-08-26.** El verificador gana una marca declarada: un `permitAll()` con `SEGURIDAD-DECLARADO:` y un motivo de al menos 15 caracteres **en el comentario pegado a la sentencia** deja de ser falla y pasa a aviso contado. Sin marca sigue siendo falla, y las excepciones se listan siempre: una excepción invisible es un agujero con permiso |
-| ~~`verificar_boveda.py` en rojo por un wikilink hacia `planes/`~~ | — | **Resuelto el 2026-08-26.** La bóveda tiene su raíz en `docs/`: un `[[...]]` hacia `planes/` no resuelve ni en Obsidian ni en el verificador. Pasa a referencia literal |
+| ~~`verificar_boveda.py` en rojo por un wikilink hacia `docs/planes/`~~ | — | **Resuelto el 2026-08-26.** La bóveda tiene su raíz en `docs/`: un `[[...]]` hacia `docs/planes/` no resuelve ni en Obsidian ni en el verificador. Pasa a referencia literal |
 | La validación de respuesta contra el esquema **no corre en el dispositivo** | `src/dominio/` | **Sigue abierto.** El motor de JavaScript de la app no tiene `eval` y el validador compila con `new Function`. Corre en Jest sobre las mismas respuestas que ve la app. Resolverlo de verdad pide validadores precompilados, y eso es trabajo de F12 |
 | ~~El simulado quedaba dentro del paquete exportado~~ | — | **Resuelto el 2026-08-26.** El `require` va literalmente dentro de `if (__DEV__)`: Metro pliega la constante y descarta la dependencia antes de armar el grafo. **Producción: 1.027 módulos, 2,71 MB, cero rastros de `msw`. Desarrollo: 1.406 módulos, con el simulado adentro.** Detrás de una variable no funcionaba —el pliegue no puede probar nada— y por eso el primer intento no cambió un byte |
 | ~~Jest avisaba «a worker process has failed to exit gracefully»~~ | — | **Resuelto el 2026-08-26, y era un defecto de verdad.** Cada `QueryClient` de prueba dejaba vivo su temporizador de recolección de cinco minutos. `gcTime: 0` en consultas y mutaciones, y `clear()` + `unmount()` en el `afterEach`. No aparecía con detección de handles porque esa opción fuerza ejecución en serie |

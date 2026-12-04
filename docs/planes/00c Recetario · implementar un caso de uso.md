@@ -446,7 +446,7 @@ con §4 y §8.
 
 | Regla | Cómo se ve |
 | --- | --- |
-| **El orquestador es el servicio donde nace el hecho** | CU-21 lo orquesta `aportes`; el inventario de planes/20 §2 dice quién orquesta cada saga |
+| **El orquestador es el servicio donde nace el hecho** | CU-21 lo orquesta `aportes`; el inventario de docs/planes/20 §2 dice quién orquesta cada saga |
 | El organismo de saga **persiste el estado** | `CU21CobrarAporteSaga.java` escribe en `estado_saga` el paso actual **en la misma transacción** que el efecto local de ese paso |
 | Pasos remotos: **HTTP idempotente** | La `Idempotency-Key` se **deriva**: `id_saga + numero_de_paso`. El reintento no puede duplicar |
 | Recuperación: **el barredor** | Un `@Scheduled` + ShedLock por servicio orquestador toma las sagas con `edad > timeout_de_paso` (30 s por omisión) y decide: reintentar el paso o **compensar** |

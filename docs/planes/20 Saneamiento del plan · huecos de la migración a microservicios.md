@@ -5,7 +5,7 @@ tags:
   - microservicios
 titulo: "Saneamiento del plan — huecos de la migración a microservicios"
 fecha: 2026-08-18
-alcance: docs/Arquitectura/* · planes/* · scripts/modelo.py · el orden de los tramos
+alcance: docs/Arquitectura/* · docs/planes/* · scripts/modelo.py · el orden de los tramos
 ---
 
 # Saneamiento del plan · huecos de la migración a microservicios
@@ -416,7 +416,7 @@ gana este**.
 | "15 catálogos" en 06 §17.7 | **20** |
 | gateway entregado en F0 §0.7 **y** F2 §2.3 | se entrega en **F0**; F2 §2.3 pasa a referencia |
 | `cumplimiento` y `auditoria` con dos tramos sin la protección de `nucleo-financiero` | se agregan a la lista de `07 §12`: "los dos tramos de un mismo servicio nunca corren a la vez" — vale para los tres |
-| tres docs mandan escribir en `planes/informe.md` compartido (03 §F7, 06 §17.2, §17.8) | → `planes/informes/carril-P<N>.md`; `informe.md` lo escribe solo el guardián |
+| tres docs mandan escribir en `docs/planes/informe.md` compartido (03 §F7, 06 §17.2, §17.8) | → `docs/planes/informes/carril-P<N>.md`; `informe.md` lo escribe solo el guardián |
 | casilla "grep en CI" para `cuenta_billetera.saldo` | se reemplaza por **regla de ArchUnit**: nadie salvo el módulo de saldo de `nucleo-financiero` referencia la columna generada |
 | casilla "las 307 tablas tienen código que las escribe" | verificable recién con fases 18/19; el verificador es un script sobre las clases jOOQ usadas (se encarga a `verificar_criterios.py`) |
 | `README.md` (119 reglas, 69 humo, 12 módulos) · `docs/Index.md` (36 CU en el árbol) · `Auditoria-Robustez` (cifras pre-M13/M14) | 138 · 151 · 14 · 99; y la auditoría de robustez se anota como **pendiente de extender a las 33 tablas de M13/M14** (sus políticas RLS no fueron contadas ni escritas) |
@@ -483,7 +483,7 @@ carriles.
 | # | Paso | Produce | Gate |
 | :-: | --- | --- | --- |
 | S1 | Escribir **ADR-027 a 032** (§1) — 031 supera a 011 | 6 ADR en `docs/Arquitectura/` | `verificar_boveda.py` pasa; `_Arquitectura.md` actualizado |
-| S2 | Aplicar los **deltas mecánicos** (§7) a 00b, 00c, 03–06, 10, 11, 14, 16, 18, 19, plantilla, README, Index | docs sin restos del monolito | `grep -riE 'worker|pino|multer|zod|\.ts\b|eslint|it\(' planes/ docs/Arquitectura/` limpio (salvo expediente marcado) |
+| S2 | Aplicar los **deltas mecánicos** (§7) a 00b, 00c, 03–06, 10, 11, 14, 16, 18, 19, plantilla, README, Index | docs sin restos del monolito | `grep -riE 'worker|pino|multer|zod|\.ts\b|eslint|it\(' docs/planes/ docs/Arquitectura/` limpio (salvo expediente marcado) |
 | S3 | Reescribir las **fronteras transaccionales** de los 9 CU de §2 y restaurar la sexta pregunta | tablas de saga en 03/04/05 · receta de saga en 00c | cada saga de §2 tiene su `*SagaTest` nombrado en su fase |
 | S4 | **Modelo**: tablas de §1.1 vía `modelo.py` + catálogo de §1.3 + enumerar FK cruzadas · regenerar bóveda y `sql/` | `sql/` regenerado, 16 esquemas documentados | `aplicar.sql` en limpio · humo pasa · FK cruzadas listadas y cruzadas contra §2 |
 | S5 | Escribir los **4 documentos de fase** (18, 19, F13, F14) absorbiendo `docs/implementation/` (§9) | 4 docs con el formato de los demás | fichas 5A/5B/F13/F14 de `18` dejan de decir "no existe todavía" |

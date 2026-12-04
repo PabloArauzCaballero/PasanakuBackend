@@ -235,7 +235,7 @@ Lo que hay que tener presente al escribir cada archivo, por tecnología.
   secretos en la imagen.
 - `HEALTHCHECK` a `/salud`; `dumb-init` como PID 1; apagado controlado con `SIGTERM`.
 - La API **no publica puerto**: la única entrada pública es NGINX.
-- `.dockerignore` excluye `docs/`, `planes/`, pruebas y `.git`.
+- `.dockerignore` excluye `docs/`, `docs/planes/`, pruebas y `.git`.
 
 ---
 

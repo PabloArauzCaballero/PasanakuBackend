@@ -44,7 +44,7 @@ estado: en curso
 | `e2eTest` y el perfil `todo` de compose | Ola 5 | Fase 17. Hoy no hay servicio con código que levantar |
 | Una prueba de humo de `sagaTest` | este carril, más adelante | Fase 2, cuando exista la primera saga. Escribir una saga falsa para marcar una casilla es bajar el gate |
 | `apps/backoffice` compilando el cliente TypeScript | **P4 Dell A** | Ola F0 · Delta 2. No es de este carril |
-| `verificar_boveda.py` en verde | **no es de este carril** | Falla por un wikilink roto en `docs/Views/AportaYa-Maqueta.md` (cambio de maqueta sin commitear): apunta a `planes/20`, y `planes/` no es parte de la bóveda |
+| `verificar_boveda.py` en verde | **no es de este carril** | Falla por un wikilink roto en `docs/Views/AportaYa-Maqueta.md` (cambio de maqueta sin commitear): apunta a `docs/planes/20`, y `docs/planes/` no es parte de la bóveda |
 
 ## Fase 1 · `comun-dominio` — los diez átomos
 
@@ -292,8 +292,8 @@ bóveda, sin divergencias.
 
 | Decisión | Por qué | Dónde |
 | --- | --- | --- |
-| Proyecto `bd/` en la raíz | `planes/01` §0.1 exige el comando `./gradlew bd:reset`; con esa sintaxis tiene que ser un subproyecto. No tiene código | `bd/build.gradle.kts` |
-| `psql` corre **dentro** del contenedor, con el repo montado en `/repo:ro` | Tres de las cinco máquinas del parque no tienen `psql` instalado, y este Mac tampoco | `bd/build.gradle.kts` |
+| Proyecto `infra/bd/` en la raíz | `docs/planes/01` §0.1 exige el comando `./gradlew bd:reset`; con esa sintaxis tiene que ser un subproyecto. No tiene código | `infra/bd/build.gradle.kts` |
+| `psql` corre **dentro** del contenedor, con el repo montado en `/repo:ro` | Tres de las cinco máquinas del parque no tienen `psql` instalado, y este Mac tampoco | `infra/bd/build.gradle.kts` |
 | La base se llama `pasanaku` | Es el nombre que ya usan todas las cabeceras generadas por `generar_semillas.py` y la guarda de `sembrar_dev.sql` | `despliegue/compose/base.yml` |
 | PostgreSQL publica `127.0.0.1:5433` | `generateJooq` introspecciona la base **viva** desde el build, que corre fuera de Docker. Loopback y puerto no estándar. **Los servicios de aplicación siguen sin publicar puerto**: la única entrada pública es NGINX | `despliegue/compose/base.yml` |
 | El `gateway` va en el perfil `base` | NGINX sin gateway no lleva a ningún lado, y un carril que prueba su servicio a través de la entrada pública necesita los dos | `despliegue/compose/base.yml` |

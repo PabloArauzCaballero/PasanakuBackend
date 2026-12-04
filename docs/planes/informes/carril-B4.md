@@ -17,8 +17,8 @@ estado: en curso
 
 **Fase** F14 · **Mundo** Angular · **Casos de uso** CU-110–114 · **Puesto** P4 · Dell A
 
-> Este archivo lo escribe solo este carril. Ficha en `planes/18` (F14). Bloque de
-> pantallas en `docs/Flujo de pantallas · backoffice administrador.md` §6 (el `planes/22`
+> Este archivo lo escribe solo este carril. Ficha en `docs/planes/18` (F14). Bloque de
+> pantallas en `docs/Flujo de pantallas · backoffice administrador.md` §6 (el `docs/planes/22`
 > §3.5 remite ahí para B3/B4, no repite la tabla).
 
 ## Pantallas

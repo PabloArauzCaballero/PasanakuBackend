@@ -131,7 +131,7 @@ test.describe('pantalla de caso — disposición', () => {
     const desplegar = page.getByText('Ver las 6 etapas del debido proceso')
     await desplegar.click()
     await expect(page.getByRole('list', { name: 'Etapa 1 de 6: Causal' })).toBeVisible()
-    await page.screenshot({ path: '../../evidencia/visual-caso-movil-claro-etapas-desplegadas.png', fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: '../../docs/evidencia/visual-caso-movil-claro-etapas-desplegadas.png', fullPage: true, animations: 'disabled' })
   })
 
   test('escritorio: la escalera es un riel lateral junto al formulario', async ({ page }) => {
@@ -154,7 +154,7 @@ test.describe('pantalla de caso — comparación visual (3 viewports × 2 temas)
         await page.emulateMedia({ colorScheme: tema === 'oscuro' ? 'dark' : 'light' })
         await entrarConPermiso(page)
         await expect(page.locator('h1')).toBeVisible()
-        await page.screenshot({ path: `../../evidencia/visual-caso-${vp.nombre}-${tema}-inicial.png` })
+        await page.screenshot({ path: `../../docs/evidencia/visual-caso-${vp.nombre}-${tema}-inicial.png` })
       })
 
       test(`${vp.nombre} · ${tema} · con causal elegida`, async ({ page }) => {
@@ -163,7 +163,7 @@ test.describe('pantalla de caso — comparación visual (3 viewports × 2 temas)
         await entrarConPermiso(page)
         await page.getByRole('radio').first().check()
         await expect(page.getByRole('button', { name: 'Confirmar decisión' })).toBeEnabled()
-        await page.screenshot({ path: `../../evidencia/visual-caso-${vp.nombre}-${tema}-con-causal.png`, fullPage: true, animations: 'disabled' })
+        await page.screenshot({ path: `../../docs/evidencia/visual-caso-${vp.nombre}-${tema}-con-causal.png`, fullPage: true, animations: 'disabled' })
       })
     }
   }

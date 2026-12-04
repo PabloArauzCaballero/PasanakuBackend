@@ -429,7 +429,7 @@ que sirve Prism, y los enchufes de ruta de los shells.
 | 17 | **Un CU, un archivo de ejemplos** | En `packages/simulado/ejemplos/`, **ningún CU tiene dos archivos**, y cada ejemplo **valida contra el esquema** de su operación (lo consumen Vitest y `flutter_test` por igual) | conflicto · corrección |
 | 18 | **El shell no se toca** | Ningún commit de un carril de pantallas modifica `navegacion/rutas.dart`, `app.routes.ts`, `nucleo/`, `layout/` ni `proveedores/`; las rutas nuevas aparecen solo en el `rutas.dart` / `<dominio>.routes.ts` del directorio del carril | conflicto |
 | 19 | **Sin restos del stack anterior** | `apps/`, `packages/` y `package.json` no contienen `expo`, `react`, `vite`, `astro`, `msw` ni `maestro` (desde el tramo TF) | corrección |
-| 20 | **El plan coincide con la maqueta** | `scripts/verificar_maqueta.py`: toda ruta de [[AportaYa-Maqueta]] tiene su fila en [[22 Mapa de la maqueta · pantalla, carril y mundo]], toda pieza de planes/20 §2 está en planes/22 §6 y en el alcance F1.9 de planes/11, y cada pieza tiene mundo | corrección |
+| 20 | **El plan coincide con la maqueta** | `scripts/verificar_maqueta.py`: toda ruta de [[AportaYa-Maqueta]] tiene su fila en [[22 Mapa de la maqueta · pantalla, carril y mundo]], toda pieza de docs/planes/20 §2 está en docs/planes/22 §6 y en el alcance F1.9 de docs/planes/11, y cada pieza tiene mundo | corrección |
 
 > **El barrido 13 es el que reemplaza a una garantía que se perdió.** Con un solo
 > proceso, dos rutas iguales rompían el arranque y alguien lo veía en el acto. Con
@@ -580,7 +580,7 @@ Y los pasos de **frontend**, que corren en los carriles `F*`, todos **bloqueante
 
 ```
  f0  ./gradlew generateOpenApiClients          clientes/angular y clientes/dart sin diff
- f0b python3 scripts/verificar_maqueta.py      toda pantalla de la maqueta tiene fila en planes/22 · toda pieza está en F1 · sin restos del stack anterior
+ f0b python3 scripts/verificar_maqueta.py      toda pantalla de la maqueta tiene fila en docs/planes/22 · toda pieza está en F1 · sin restos del stack anterior
  f1  yarn lint && yarn typecheck               angular-eslint + flutter analyze + custom_lint: capas, tokens, tipos del contrato
  f2  yarn test:front                           vitest (unidad, componente, contrato) + flutter test (unidad, widget, contrato, goldens) · barridos 17, 18 y 19
  f3  yarn test:a11y                            vitest-axe + meetsGuideline: cero violaciones serias
@@ -635,7 +635,7 @@ unificarlos significa tocar los cinco.
 
 ## 10 · Checklist de cierre de carril
 
-Se pega en `planes/informes/carril-P<N>.md` al cerrar. **Cada casilla se marca con la
+Se pega en `docs/planes/informes/carril-P<N>.md` al cerrar. **Cada casilla se marca con la
 salida del comando pegada abajo, no con una afirmación.** Hay **dos variantes**: la de
 carril de **backend** (abajo) y la de carril de **frontend** (al final de la sección);
 cada carril pega la que le corresponde.
@@ -749,7 +749,7 @@ sostener en la cabeza a la vez.
 2. **Un tramo desparejo se corrige moviendo una deuda declarada**, que es trabajo ya
    identificado y sin dueño de tramo — nunca partiendo un carril.
 3. **El que cierra temprano toma la deuda declarada de su tramo.** Es el único
-   mecanismo de balanceo que funciona con la ocupación llena: `planes/17` ya lleva la
+   mecanismo de balanceo que funciona con la ocupación llena: `docs/planes/17` ya lleva la
    lista de deudas por tramo, y esa lista es la cola de trabajo del que se libera.
 
 ### Por qué el acumulado NO se rebalancea

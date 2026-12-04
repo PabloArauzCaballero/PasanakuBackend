@@ -6,7 +6,7 @@ tags:
   - crecimiento-financiero
 titulo: "Crecimiento Financiero y Alianzas — deltas de backend, frontend y carriles"
 fecha: 2026-08-25
-alcance: docs/Views/Maqueta-Crecimiento/* · módulos M15–M18 (aún no creados) · planes/18 · planes/informe.md
+alcance: docs/Views/Maqueta-Crecimiento/* · módulos M15–M18 (aún no creados) · docs/planes/18 · docs/planes/informe.md
 depende_de: [M06, M14]
 ---
 
@@ -127,7 +127,7 @@ verificó además que no hay una segunda confusión escondida:
 sí tienen sus carriles reservados (`5A`/`F13` contabilidad ERP, `5B`/`F14`
 publicidad — [[17 Plan de acción secuencial · coordinación de cinco máquinas]]
 defecto 5, aplicado en [[18 Fichas de carril · las 38 unidades de trabajo]] y
-`planes/informe.md`). Este documento **no** reserva carriles nuevos: hacerlo
+`docs/planes/informe.md`). Este documento **no** reserva carriles nuevos: hacerlo
 ahora sería planificar trabajo sobre un módulo que todavía no tiene ni una
 `.puml`, y el propio alcance de la maqueta dice explícitamente que eso es "el
 paso siguiente", no este.
@@ -135,7 +135,7 @@ paso siguiente", no este.
 Lo que sí deja escrito, para cuando llegue ese paso siguiente:
 
 1. **Dependencia dura con el carril de M06.** El carril `B` (ola 3, T4 —
-   "06 transparencia", puesto P3 · Legion en `planes/informe.md`) tiene que
+   "06 transparencia", puesto P3 · Legion en `docs/planes/informe.md`) tiene que
    estar **cerrado con gate ejecutado** antes de que un carril de M15 pueda
    consumir `insignia_logro`, `insignia_otorgada` o `puntaje_reputacion`. No es
    una dependencia de fase de papel: es una dependencia de tabla — sin

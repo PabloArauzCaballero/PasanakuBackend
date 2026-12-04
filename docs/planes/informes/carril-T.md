@@ -167,7 +167,7 @@ docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.ym
 | Entregable de la Fase 17 | Que falta |
 | --- | --- |
 | 17.1 · los seis recorridos E2E | El compose `todo` ya levanta. Los recorridos necesitan un modulo propio (`settings.gradle.kts` solo descubre `servicios/`) y las catorce imagenes construidas. La primera imagen ya se verifico; construir las catorce es la siguiente corrida larga |
-| 17.2 · rendimiento | Falta `scripts/generar_carga.py` y una corrida de k6 contra el compose. **Ningun numero medido todavia**: los objetivos de `planes/06` siguen siendo punto de partida, no compromiso |
+| 17.2 · rendimiento | Falta `scripts/generar_carga.py` y una corrida de k6 contra el compose. **Ningun numero medido todavia**: los objetivos de `docs/planes/06` siguen siendo punto de partida, no compromiso |
 | 17.3 · resiliencia | Las cuatro pruebas de caos exigen el stack completo arriba |
 | 17.4 · respaldos | El ensayo de restauracion **no se ejecuto**. «Hay backup» no es una afirmacion valida sin una restauracion ejecutada, asi que no se afirma |
 | 17.5 · seguridad | `verificar_seguridad.py` en TODO OK con dos avisos. Falta el informe con los doce controles y la correspondencia ISO |

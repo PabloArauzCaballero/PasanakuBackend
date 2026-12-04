@@ -51,7 +51,7 @@ los cuatro servicios que el coordinador señaló como "contrato ya verificado", 
 | Cola de solicitudes escaladas | `/operacion/solicitudes-escaladas` | — (D-15, sin CU numerado) | D-15 | `TablaDeDatosVirtualizada`, `RelojDePlazo`, `Boton`, `Dialogo`, `Campo` | ⬜ 4/4 (ídem) | ⬜ | ⬜ | ✅ lint/typecheck/build/test:front/test:a11y |
 | Las 24 restantes (conciliación, descuadres, reversos, incidencias de desembolso, arqueos, políticas de resolución, roles, tarifario, reportes, fondeo QR, mensajería) | — | varios | — | — | — | — | — | ⬜ no iniciadas |
 
-No se cargó `planes/22` §3 (el mapa de la maqueta) columna por columna para las 24
+No se cargó `docs/planes/22` §3 (el mapa de la maqueta) columna por columna para las 24
 pantallas restantes: dado que no se iba a construir nada contra ellas en esta sesión,
 leerlo entero habría sido gastar contexto sin producir código, en contra de la regla de
 economía de tokens de `arrancar-carril` §9. Queda para la próxima sesión, antes de tocar
@@ -169,7 +169,7 @@ contrato.
 2. **D-15** (`dominio/d15-solicitudes-escaladas.ts`): se asume `GET
    {gateway}/grupos/solicitudes-escaladas`, con la forma que combina `solicitud_ingreso`
    (CU-68) y lo que el delta agrega (`escaladaEn`, `fechaLimiteOrganizador`). No hay CU
-   numerado para este delta específico — el propio `planes/20` lo dice: "F7 suma la
+   numerado para este delta específico — el propio `docs/planes/20` lo dice: "F7 suma la
    vista de solicitudes escaladas" sin más detalle de contrato. **No crítico**, mismo
    argumento. Pedido al backend: publicar la operación de bandeja y la de resolución
    (`POST /grupos/solicitudes-escaladas/{id}/resolucion`) en
@@ -222,7 +222,7 @@ compartido.
 
 | Área | Gate | Evidencia | Estado |
 | --- | --- | --- | --- |
-| Especificación | Cada pantalla sale de la sección Interfaz de su CU | CU-52 §Interfaz citado; D-15 sin CU, tomado de `planes/20` | ✅ (2/2 construidas) |
+| Especificación | Cada pantalla sale de la sección Interfaz de su CU | CU-52 §Interfaz citado; D-15 sin CU, tomado de `docs/planes/20` | ✅ (2/2 construidas) |
 | No duplicar átomos | La tabla y los filtros son los del shell, no una reconstrucción propia | `BandejaDeReclamos` y `ColaDeSolicitudesEscaladas` importan `TablaDeDatosVirtualizada` y (la primera) `BarraDeFiltros` de `nucleo/`; la lista `<ul>` propia que existía antes de la reconciliación se borró | ✅ (nuevo, tras el merge) |
 | Segregación de funciones | La guarda de ruta y la guarda de acción montan solo el lado que el rol permite | `operacion.routes.ts` usa `requierePermiso` real (`nucleo/permisos.ts`), no una copia propia; `bandeja-de-reclamos.spec.ts`: "sin RECLAMO_ATENDER la guarda... da false" (pasa); `cola-de-solicitudes-escaladas.spec.ts`: "sin SOLICITUD_INGRESO_RESOLVER la guarda... da false" (pasa); ambos con dos roles simulados vía `Sesion.abrir(...)` | ✅ |
 | Confirmación con dato concreto | Nunca un "¿estás seguro?" genérico | Prueba: el diálogo de reclamos contiene el código (`REC-2026-08-0157`); el de solicitudes contiene nombre y grupo (`Marcelo Rojas`, `PSK-0042`) | ✅ |

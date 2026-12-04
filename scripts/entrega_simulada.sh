@@ -7,7 +7,7 @@
 #   bash scripts/entrega_simulada.sh todo         # frontend + backend
 #
 # Variables (todas opcionales):
-#   ENTREGA_SALIDA=<dir>     dónde queda la evidencia (defecto: evidencia/entrega-simulada/<fecha-hora>, dentro del clon)
+#   ENTREGA_SALIDA=<dir>     dónde queda la evidencia (defecto: docs/evidencia/entrega-simulada/<fecha-hora>, dentro del clon)
 #   ENTREGA_INSTALAR=0       no corre `yarn install --immutable` (ya está instalado)
 #   HEAVY_SH=<ruta>          guardián de RAM (defecto: el de la máquina del equipo). Sin él, los pasos corren directo y avisa.
 #   PUERTO_BASE=5447         puertos de la aceptación (base+1 doble de API, base+2 backoffice, base+3 sitio)
@@ -18,7 +18,7 @@ set -u
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 QUE="${1:-frontend}"
 SELLO="$(date +%Y%m%d-%H%M%S)"
-SALIDA="${ENTREGA_SALIDA:-$RAIZ/evidencia/entrega-simulada/$SELLO}"
+SALIDA="${ENTREGA_SALIDA:-$RAIZ/docs/evidencia/entrega-simulada/$SELLO}"
 HEAVY="${HEAVY_SH:-C:/Users/Usuario/.claude/ram-guard/heavy.sh}"
 PUERTO_BASE="${PUERTO_BASE:-5447}"
 PY="$(command -v python3 || command -v python)"

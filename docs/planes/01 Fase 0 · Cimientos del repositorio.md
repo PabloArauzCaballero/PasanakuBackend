@@ -81,7 +81,7 @@ Pasanaku/
 │   ├── compose/base.yml         postgres, pgbouncer, kafka
 │   ├── compose/<servicio>.yml   uno por servicio, propiedad del carril
 │   └── k8s/                     GENERADO desde descriptor.yml
-├── planes/                      este plan
+├── docs/planes/                      este plan
 │   └── informes/                un informe por carril
 ├── sql/ · seeders/ · scripts/ · docs/     (ya existen — no se tocan)
 └── .github/workflows/ci.yml
@@ -197,7 +197,7 @@ FROM eclipse-temurin:21-jre-alpine           → USER app (no root), capas de Sp
 
 **Reglas de [[ADR-025 Empaquetado y despliegue de los servicios]]:** sin root, sin
 `latest`, sin secretos en la imagen, **capas de Spring Boot** separadas para que un
-cambio de código no empuje 200 MB, y `.dockerignore` que excluye `docs/`, `planes/`,
+cambio de código no empuje 200 MB, y `.dockerignore` que excluye `docs/`, `docs/planes/`,
 pruebas y `.git`.
 
 > **Un `Dockerfile` y no catorce.** Es la única excepción a «el servicio posee todos

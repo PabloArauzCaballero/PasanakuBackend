@@ -6,7 +6,7 @@ Excluidas por alcance (PR6 §3 OUT): toda pantalla que consume el organismo tabl
 `bandeja-de-reclamos.ts`, `cola-de-solicitudes-escaladas.ts`, `pantalla-de-estado.ts`
 (grep `nucleo/tabla` → 3 archivos, son de Justin/PR7) — y `pantalla-de-expedientes.ts` /
 `tira-de-fotos.ts`, que además traen un hallazgo de tipos preexistente ajeno a este carril
-(`entregables/decision-doble-clientes-angular.md` del carril hermano PR11, mismo repo,
+(`docs/entregables/decision-doble-clientes-angular.md` del carril hermano PR11, mismo repo,
 mismos errores: `TS2538`/`TS2749` en `ExpedienteEnRevisionFotosEnum`).
 
 | Pantalla | LOC | Estado mutable propio | Regla repetida en el propio archivo | Dependencia de negocio inyectada en el componente que también dibuja |

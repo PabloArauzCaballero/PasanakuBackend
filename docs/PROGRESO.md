@@ -144,7 +144,7 @@ Avances de la sesión del 14 de octubre:
 - IN: test golden del estado principal estático de `PantallaDeBienvenida`, seis celdas; inspección por celda; update + repetición sin update; reporte y `LEIDO.md`.
 - OUT: cambiar la pantalla o el monto del bono, inventar fixtures de carga/vacío/error, backend o validación física.
 - Kill-test: probar primero H8 de 360 dp oscuro. La comparación histórica ya da 190 px (0,07 %) de diferencia, concentrados en el borde del panel; por tanto, no se reutiliza ni se actualiza H8, y la cobertura nueva usará seis referencias H10.
-- Archivos previstos: `apps/movil/test/goldens/h10_bienvenida_visual_test.dart`, seis PNG H10, `evidencia/h10-visual/{INDICE,LEIDO}.md`, `REPORTE.md`, `PROGRESO.md`.
+- Archivos previstos: `apps/movil/test/goldens/h10_bienvenida_visual_test.dart`, seis PNG H10, `evidencia/h10-visual/{INDICE,LEIDO}.md`, `REPORTE.md`, `docs/PROGRESO.md`.
 - Estado: suite actualizada y repetida 6/6; `dart analyze --fatal-infos` limpio; gate móvil `TODO OK` (11/11). Las seis capturas se inspeccionaron, sin recortes ni solapamientos. La reutilización H8 se descartó tras la discrepancia reproducida. Sin cambios en código de producto.
 - Skills leídas: `skills-router`, `outcome-first`, `vertical-slicing`, `scope-discipline`, `factual-discovery`, `flutter-testing`, `visual-regression-testing`, `visual-proof`, `progress-reporting`.
 
@@ -154,7 +154,7 @@ Avances de la sesión del 14 de octubre:
 - IN: matriz golden de cuatro estados sintéticos × tres anchos × dos temas; reutilizar H8 solo para las celdas oscuras de 360 dp si la comparación H10 coincide; inspección por captura y registro de comandos.
 - OUT: backend real, fotos/documentos reales, modificar estados/contratos, generar dinero/bonos y validación en dispositivo.
 - Kill-test: regresión H8 actual sin update (cuatro estados en oscuro 360); su corrida acaba de pasar. El test H10 debe repetirse también sin update y comparar exactas las cuatro celdas H8 elegidas.
-- Archivos: `apps/movil/test/goldens/h10_verificacion_visual_test.dart`, 20 PNG H10, cuatro PNG H8 reutilizados, `evidencia/h10-visual/{INDICE,LEIDO}.md`, `REPORTE.md`, `PROGRESO.md`.
+- Archivos: `apps/movil/test/goldens/h10_verificacion_visual_test.dart`, 20 PNG H10, cuatro PNG H8 reutilizados, `evidencia/h10-visual/{INDICE,LEIDO}.md`, `REPORTE.md`, `docs/PROGRESO.md`.
 - Estado: H8 focalizado pasó 1/1 testWidgets (4 estados); cuatro casos H10 con referencias H8 4/4; se generaron 20 PNG H10 (12 claros + 4 oscuros 412 dp + 4 oscuros 600 dp); repetición sin actualización 24/24; análisis Dart limpio; gate móvil `TODO OK` 11/11. Inspeccioné las 20 nuevas y revisé las 4 H8; sin clipping ni solapamiento. Sin cambios en código de producto.
 
 ### Slice completado — Subida del expediente H10.S3.M1/M2
@@ -271,7 +271,7 @@ El contador oficial verificado en esta continuación informa **197/213 (92,5 %)*
 
 ## Continuación de integración y conflictos (2026-10-14)
 
-- GitHub fusionó PR #61 en `dev` mediante `2689fe45` a las 21:50 UTC con checks rojos en `6f88a950`; luego PR #64 (`37fae597`) a las 21:57 UTC y PR #65 (`21cae5a8`) a las 22:00 UTC. PR #65 completó la asignación de las 18 skills en `planes/19`; el workflow de bóveda/carriles pasó después y `verificar_carriles.py` local pasa con avisos existentes de balance y ficha M18. Los PR #61/#64 se integraron antes de completar todos sus checks; no los revertí.
+- GitHub fusionó PR #61 en `dev` mediante `2689fe45` a las 21:50 UTC con checks rojos en `6f88a950`; luego PR #64 (`37fae597`) a las 21:57 UTC y PR #65 (`21cae5a8`) a las 22:00 UTC. PR #65 completó la asignación de las 18 skills en `docs/planes/19`; el workflow de bóveda/carriles pasó después y `verificar_carriles.py` local pasa con avisos existentes de balance y ficha M18. Los PR #61/#64 se integraron antes de completar todos sus checks; no los revertí.
 - CI previo de #61 detectó faltas corregibles: índice de skills incompleto, cuatro colecciones Postman desfasadas y falsos positivos del gate de seguridad en fixtures. Se corrigieron sin relajar controles: índice completo, colecciones regeneradas desde OpenAPI, SQL de prueba en text block con los mismos parámetros, clave del fixture `placeholder-demo` y excepción Gitleaks de fingerprint exacto para identificador de ejemplo `payment_history_score` (no se ignora el archivo ni la regla).
 - Validaciones locales: `flutter test --no-pub --concurrency=1 test/identidad/paso_contrasena_test.dart` 5/5 PASS; `scripts/verificar_boveda.py`, `scripts/verificar_seguridad.py` y `scripts/verificar_carriles.py` PASS (avisos no bloqueantes existentes); `git diff --check` PASS. Postman requiere PyYAML, instalado solo en el entorno de usuario vía `py -3 -m pip install --user pyyaml`. No se inició Docker/emulador. Gradle `:servicios:identidad:compileTestJava` sin validar porque `generateJooq` no logró conectar a PostgreSQL `127.0.0.1:5433`.
 - Backend PR #60 sigue abierto y `CONFLICTING`: simulación actualizada desde `origin/test` (`aa272849`) hasta dev `21cae5a8` confirma **113 rutas** con conflicto (67 content, 45 add/add, 1 modify/delete): apps 30, servicios 46, docs 8, paquetes 4, Postman 4, deploy 3, scripts 3, seeders 3, planes 3, plataforma de pruebas 3, SQL 3, pact 1, docker-compose 1 y ruta raíz 1. Siete conflictos son markdown de CU/restricciones/seguridad y uno es ADR/evidencia; aun los documentales pueden desalinear contratos y no se cherry-pickearon aparte. Checks actuales: bóveda/despliegue y PostgreSQL real PASS, detector de impacto PASS; 14 jobs CI restantes están SKIPPED, incluidos compilación, contratos, tests y Docker. PR #63 sigue abierto y `DIRTY` contra `test`. Frontend PR #20 fue fusionado en `test` a las 21:49 UTC, pero su facturación falló antes de ejecutar la suite; el merge no acredita pruebas.
@@ -314,7 +314,7 @@ El contador oficial verificado en esta continuación informa **197/213 (92,5 %)*
 
    ```powershell
    Set-Location 'C:\Users\leonardo\Repositories\pasanaku\PasanakuBackend'
-   Get-Content -Encoding utf8 .\PROGRESO.md
+   Get-Content -Encoding utf8 .\docs\PROGRESO.md
    Get-Content -Encoding utf8 .\AGENTS.md
    git branch --show-current
    git status --short

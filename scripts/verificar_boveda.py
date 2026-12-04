@@ -240,7 +240,10 @@ def enlaces_de(texto):
     return [m.strip().rstrip('\\') for m in re.findall(r'\[\[([^\]|#]+)', sin_codigo)]
 
 rotos = []
-for p in sorted((R / 'docs').rglob('*.md')):
+# docs/planes/ estaba fuera de la boveda (antes vivia en la raiz) hasta H2.S2 del trabajo
+# 2026-12-02-kong-capturas-microservicios: sus wikilinks nunca se revisaron y 7 estan rotos.
+# Se conserva el alcance que tenia este gate; arreglarlos es una microtarea aparte.
+for p in sorted(q for q in (R / 'docs').rglob('*.md') if not q.is_relative_to(R / 'docs/planes')):
     for enlace in enlaces_de(p.read_text(encoding="utf-8")):
         if enlace in notas:
             continue
@@ -284,7 +287,7 @@ TERMINOS = {
 # El plan 20 (saneamiento) queda fuera: es un meta-documento que CITA a proposito
 # las cifras viejas como ejemplo de lo que hay que corregir (su §7.2). Escanearlo
 # marcaria como desfasado justo el texto que documenta el desfase.
-docs_prosa = ([p for p in sorted((R / 'planes').glob('*.md')) if not p.name.startswith('20 ')]
+docs_prosa = ([p for p in sorted((R / 'docs/planes').glob('*.md')) if not p.name.startswith('20 ')]
               + [R / 'README.md', R / 'docs/Index.md'])
 desfasadas = []
 for p in docs_prosa:

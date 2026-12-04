@@ -12,7 +12,7 @@ propio persistente entre aperturas — el contenedor los posee con sus propias s
 Esto **ya era así** antes de este carril (arquitectura confirmada leyendo el código, no asumida):
 este repo no usa Reactive Forms (`FormGroup`) — usa señales (`model()`) por campo, dueñas del
 contenedor. El contrato no cambia esa arquitectura; la hace explícita y le agrega la única pieza
-que faltaba: **la política de descarte** (`entregables/contrato-dialogo.md` §3).
+que faltaba: **la política de descarte** (`docs/entregables/contrato-dialogo.md` §3).
 
 No confundir con `apps/backoffice/src/app/nucleo/borrador.ts` (`ServicioBorrador`, propiedad de
 Richard — no se toca en este carril): esa es persistencia en `IndexedDB` para formularios **largos**
@@ -45,4 +45,4 @@ diálogo está abierto y el borrador está sucio, **no se sobrescribe el borrado
 mantiene lo que el usuario escribió hasta que decida, y el envío final valida contra el identificador
 de la entidad original, no contra la nueva versión (para no guardar contra la entidad equivocada).
 Esto queda **sin caso de prueba** en este carril porque no hay una pantalla real que lo ejercite
-todavía — sección "No cubierto" de `entregables/PR8-carril.md`.
+todavía — sección "No cubierto" de `docs/entregables/PR8-carril.md`.

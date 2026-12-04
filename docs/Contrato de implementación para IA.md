@@ -119,7 +119,7 @@ que lo saltee, y tampoco hace falta que la recuerdes — la base la rechaza.
 ## 4 · Cuando falta algo (hueco)
 
 Los huecos **ya declarados** viven en la sección "Notas de modelo" de cada flujo y en
-`planes/20`. Si encontrás uno **nuevo**: parás, lo escribís como hueco (qué falta, en qué
+`docs/planes/20`. Si encontrás uno **nuevo**: parás, lo escribís como hueco (qué falta, en qué
 `.puml`/CU, y por qué), y **no lo completás con una suposición**. Un hueco declarado es correcto;
 una suposición silenciosa es un defecto.
 
@@ -171,5 +171,5 @@ implementación:
 [[Flujo funcional · recorrido del usuario]] · [[Flujo de pantallas · app del participante]] ·
 [[Flujo funcional · usuario administrador]] · [[Flujo de pantallas · backoffice administrador]] ·
 [[Seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] ·
-`planes/20 · Saneamiento del plan` · `errores-api` · `dinero-decimal` ·
+`docs/planes/20 · Saneamiento del plan` · `errores-api` · `dinero-decimal` ·
 `seguridad-aplicacion` · `definicion-de-terminado`

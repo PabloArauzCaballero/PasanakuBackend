@@ -460,7 +460,7 @@ se hace la evaluación explícita:
 > incluida la de rechazo de cada restricción citada, sostiene el resto del sistema.
 > Si no, **se detiene el avance** y se revisa ADR-014 antes de la Fase 8.
 
-Esa evaluación se escribe en `planes/informes/carril-P<N>.md` del carril que cierra
+Esa evaluación se escribe en `docs/planes/informes/carril-P<N>.md` del carril que cierra
 la fase, con evidencia, no como opinión.
 
 ## Gate de entrada
@@ -549,7 +549,7 @@ sigue cotizando al precio congelado.
 - [ ] Gate común
 - [ ] **CU-31 de punta a punta con todos sus criterios de aceptación en verde** ← hito de validación
 - [ ] **`CU31DevengoSagaTest` en verde**: devengo idempotente al consumir el evento duplicado; compensación del cargo probada (reverso + nota de crédito)
-- [ ] Evaluación del stack escrita en `planes/informes/carril-P<N>.md` con evidencia
+- [ ] Evaluación del stack escrita en `docs/planes/informes/carril-P<N>.md` con evidencia
 - [ ] Tarifario nuevo **no** altera el precio congelado de un grupo existente (probado)
 - [ ] Preaviso: un cambio sin los días de preaviso es rechazado (`R-TAR-08`)
 - [ ] Devengo duplicado por la misma clave ⇒ un solo devengo (`R-TAR-04`)
