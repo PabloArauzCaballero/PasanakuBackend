@@ -22,6 +22,7 @@ Ningun servicio publica puerto: la unica entrada publica sigue siendo NGINX
 (ADR-025). Y ninguno arranca antes de que la base este lista y migrada.
 """
 
+import json
 import pathlib
 import re
 import sys
@@ -743,8 +744,23 @@ def dependencias_de(servicio, servicios):
 
 # Variables que solo existen en el compose local, por servicio. Nunca llegan al desplegado.
 SOLO_LOCAL = {
-    "identidad": {"APORTAYA_ENTORNO_DESCARTABLE": "\"true\""},
+    "identidad": {"APORTAYA_ENTORNO_DESCARTABLE": "true"},
 }
+
+
+def valor_de_entorno(valor):
+    """El valor de una variable de entorno como TEXTO de YAML, entre comillas dobles (H3.S2.M9, P-F6-1).
+
+    Sin comillas, YAML tipa el valor antes de que Compose lo vea: `2026-12-15T00:00:00Z` llega al contenedor como
+    `2026-12-15 00:00:00 +0000 UTC` (identidad no arranca, EvidenciaDeStepUpJwt.java:85), `true`/`off` como booleano,
+    `0123` como numero sin el cero, `null`/`~` como nulo. Con comillas dobles llega el texto tal cual; `${VAR}` se
+    interpola igual (la interpolacion de Compose no mira las comillas). Un string JSON es un escalar YAML con comillas
+    dobles valido, con los escapes que hagan falta.
+
+    El vacio NO se toca: `CLAVE:` sin valor es nulo para YAML, y Compose lo lee como «pasala desde el entorno del host
+    o dejala sin definir»; `""` la fijaria vacia y pisaria el default del application.yml.
+    """
+    return "" if valor == "" else json.dumps(valor, ensure_ascii=False)
 
 
 def variables_de(servicio):
@@ -809,16 +825,16 @@ def main():
             if valor is None:
                 sin_valor.append(f"{servicio}: {variable}")
                 continue
-            lineas.append(f"      {variable}: {valor}")
+            lineas.append(f"      {variable}: {valor_de_entorno(valor)}")
         if desplegado:
             # Cual perfil corre lo decide el entorno y no este archivo: `local`
             # trae el segundo factor de desarrollo —codigo fijo— y esa es
             # exactamente la clase de decision que no se hornea en el repositorio.
-            lineas.append("      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}")
+            lineas.append(f"      SPRING_PROFILES_ACTIVE: {valor_de_entorno('${PERFIL_SPRING}')}")
             # Tableros (D4): OTLP apagado en TEST hasta que el host levante el Collector (perfil `observabilidad` de
             # base.yml); encenderlo es una variable del entorno, no un cambio de este archivo.
-            lineas.append("      TRAZAS_HABILITADAS: ${TRAZAS_HABILITADAS:-false}")
-            lineas.append("      METRICAS_OTLP_HABILITADAS: ${METRICAS_OTLP_HABILITADAS:-false}")
+            lineas.append(f"      TRAZAS_HABILITADAS: {valor_de_entorno('${TRAZAS_HABILITADAS:-false}')}")
+            lineas.append(f"      METRICAS_OTLP_HABILITADAS: {valor_de_entorno('${METRICAS_OTLP_HABILITADAS:-false}')}")
             # TEST mantiene una réplica y un pool pequeño por servicio. Las réplicas
             # de producción y sus pools siguen definidos por descriptor.yml/Kubernetes.
             lineas.append("      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: \"5\"")
@@ -830,7 +846,7 @@ def main():
         else:
             # El perfil `local` enciende el simulador de pagos y la mensajeria
             # simulada, que son los defaults del contrato de implementacion.
-            lineas.append("      SPRING_PROFILES_ACTIVE: local")
+            lineas.append(f"      SPRING_PROFILES_ACTIVE: {valor_de_entorno('local')}")
             # El perfil `todo` levanta el Collector: en local las trazas y metricas viajan por OTLP.
             lineas.append("      TRAZAS_HABILITADAS: \"true\"")
             lineas.append("      METRICAS_OTLP_HABILITADAS: \"true\"")
@@ -838,7 +854,7 @@ def main():
             # DECLARADO. Este compose es una maquina de desarrollo; el desplegado (--coolify) nunca
             # lo declara, y su application.yml tampoco, para que no se pueda heredar por omision.
             for variable, valor in SOLO_LOCAL.get(servicio, {}).items():
-                lineas.append(f"      {variable}: {valor}")
+                lineas.append(f"      {variable}: {valor_de_entorno(valor)}")
             bloques.append(BLOQUE.format(nombre=servicio, ambiente="\n".join(lineas)))
 
     if sin_valor:
