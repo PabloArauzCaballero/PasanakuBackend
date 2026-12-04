@@ -1,0 +1,84 @@
+# B10 — nivel INVALIDO: los 9 mutantes de construccion de REV-B7 arrancados con el ENTRYPOINT real
+# 2026-12-03T20:19:52Z · Docker 29.9.3 · buildx v0.39.0 · compose 5.7.1
+# Funciones m_/c_ extraidas LITERALES de banco-r7/mutantes-r7.sh. Puerto 8004 = el del R7-3 de REV-B7.
+
+## HEAD 67c9a0e15 (con la guardia): W=/home/user/w-b10 bash banco-b10/mutantes-arranque.sh
+## R7-1
+  imagen aportaya/kong:1.4.0 construida como el mutante: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+    produccion estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    AUSENTE    estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    test       estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+## R7-2
+  imagen aportaya/kong:1.4.0 construida como el mutante: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+    produccion estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    AUSENTE    estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    test       estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+## R7-3
+  imagen aportaya/kong:1.4.0 construida como el mutante: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+    produccion estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    AUSENTE    estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    test       estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+## R7-4
+  imagen aportaya/kong:1.4.0 construida como el mutante: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+    produccion estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    AUSENTE    estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    test       estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+## R7-5
+  imagen aportaya/kong:1.4.0 construida como el mutante: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+    produccion estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    AUSENTE    estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    test       estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+## R7-6
+  imagen aportaya/kong:1.4.0 construida como el mutante: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+    produccion estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    AUSENTE    estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    test       estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+## R7-7
+  imagen aportaya/kong:1.4.0 construida como el mutante: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+    produccion estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    AUSENTE    estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    test       estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+## R7-8
+  imagen aportaya/kong:1.4.0 construida como el mutante: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+    produccion estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    AUSENTE    estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    test       estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+## R7-9
+  imagen aportaya/kong:1.4.0 construida como el mutante: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+    produccion estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    AUSENTE    estado=exited exit=4  GET /version=000  POST /qr/simulador/pagos/U=000  NO SE ARRANCA: el entorno 'produccion' no admite la pasarela simulada
+    test       estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+
+## CONTROL discriminante: mismo banco sobre d0175c4d3 (SIN la guardia), R7-3
+## R7-3
+  imagen aportaya/kong:1.4.0 construida como el mutante: lineas 'simulador' en /opt/aportaya/kong.yml = 10
+    produccion estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+    AUSENTE    estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+    test       estado=running exit=0  GET /version=200  POST /qr/simulador/pagos/U=401  
+
+## CONTROL: probar_guardia.sh (de HEAD) sobre la imagen de produccion de d0175c4d3 (sin guardia) -> exit 1
+PASS  produccion sin simulador (entorno=produccion, exit 3)
+PASS  produccion sin simulador, sin la variable (entorno=AUSENTE, exit 3)
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404)
+FALLA config de TEST sin la variable (entorno=AUSENTE, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida)
+FALLA config de TEST con la variable vacia (entorno=VACIO, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no defin
+PASS  config de TEST en test (entorno=test, exit 3)
+PASS  config de TEST en local (entorno=local, exit 3)
+PASS  config local en local (entorno=local, exit 3)
+FALLA contenedor config de TEST sin la variable (entorno=AUSENTE, estado=running exit=0, esperado: no)
+PASS  contenedor config de TEST en test (entorno=test, estado=running version=200 simulador=401)
+FALLA config de TEST (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes 
+FALLA config de TEST (entorno=staging, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes pro
+FALLA config de TEST (entorno=Local, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes prote
+FALLA config de TEST (entorno=TEST, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes proteg
+FALLA config local (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes pr
+FALLA variante con-methods (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las r
+FALLA variante prefijo-plano (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las
+FALLA variante regex-ofuscada-prioridad-mayor (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI 
+FALLA variante service-con-path (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): 
+FALLA variante sin-terminadora (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no definida): l
+FALLA variante terminadora-con-trigger (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no defi
+FALLA variante terminadora-por-debajo-de-qr (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no
+FALLA variante terminadora-sin-termination (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de identidad (JWKS_URI no 
+FALLA contenedor config de TEST en produccion (entorno=produccion, estado=running exit=0, esperado: no)
+GUARDIA: 17 caso(s) en FALLA

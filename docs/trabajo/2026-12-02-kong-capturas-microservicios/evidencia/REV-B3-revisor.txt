@@ -1,0 +1,160 @@
+# REV-B3 — evidencia del revisor independiente, ronda 3 del lote B (PR #574)
+# Rama claude/kong-b-gateway @ da766829 (worktree local; el revisor no escribió código). 2026-12-03 ~10:15–11:10 UTC.
+# dockerd 29.9.3 en la sesión. kong:3.9.1 sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c (mismo que REV-B2).
+# DOBLES DECLARADOS (regla 65): identidad = python:3.12-alpine que sirve un JWKS de una clave RSA SINTÉTICA (openssl, scratchpad,
+# no versionada); aportes y aportes-2 = python:3.12-alpine con un HTTP que responde 200 {"replica":<nombre>} (PID 1 sin handler
+# de SIGTERM → docker stop termina con SIGKILL a los 10 s). REALES: Kong (imagen construida desde la config versionada),
+# Redis 7 (aportaya-redis), docker stop/kill/network disconnect/start. Tokens RS256 sintéticos: no se pegan. Sin PII.
+
+## 1. Config versionada: generador y diff
+$ python3 scripts/generar_gateway.py → gen=0 · git status --porcelain vacío · git diff --exit-code → 0
+$ python3 scripts/generar_gateway.py --verificar → 0
+$ python3 -I scripts/test_generar_gateway.py → Ran 16 tests in 18.356s · OK
+$ grep -c 'algorithm: round-robin' kong.yml kong.desplegado.yml → 15 / 15 · least-connections → 0 / 0
+  scripts/generar_gateway.py:74 ALGORITMO = "round-robin" · test :135 assertEqual(u["algorithm"], "round-robin")
+  (diff de test 8157201b..HEAD: la aserción cambia de "least-connections" a "round-robin": sigue la decisión, no se debilita)
+
+## 2. Banco
+$ docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.yml -t aportaya/kong:rev3 despliegue/kong → 0
+  Kong con el environment de despliegue/compose/base.yml (yaml.safe_load, $$ des-escapado), --read-only --tmpfs /tmp --init,
+  red de usuario "banco" (KONG_DNS_RESOLVER=127.0.0.11, KONG_DNS_VALID_TTL=5).
+admin (wget desde un contenedor con --network container:kong; la imagen no trae curl):
+  /upstreams/aportes.upstream → "algorithm":"round-robin" · /upstreams?size=100 → 15 × "round-robin"
+  /upstreams/aportes.upstream/health → aportes:8080 HEALTHY · aportes-2:8080 HEALTHY
+JWT (H3.S2.M3, regresión): sin token 401 · basura 401 · vencido 401 · firma ajena 401 · kid ajeno 401 · token en query 401 ·
+  válido 200 {"replica": "aportes-2", "path": "/pagos/proveedores"}
+Balanceo: 20 GET autenticados → 10 aportes / 10 aportes-2
+
+## 3. Failover H3.S3.M3 — docker stop / docker kill REALES de aportes-2 (config versionada, round-robin)
+Carga (carga.py, scratchpad): 4 clientes, 1 GET /api/v1/pagos/proveedores con token cada ~80 ms, timeout de cliente 60 s,
+SIN reintentos en el cliente. ronda.sh: 3 s de carga → docker stop|kill aportes-2 → 25 s más (28 s) → /health → errores del
+log de Kong agrupados (sin otel: no hay Collector en el banco) → 50 GET DESPUÉS del healthcheck → docker start y espera por
+condición a 2 × HEALTHY.
+  ronda 1 (stop, 10.2s): 1400 × 200 · max_lat=0.055s · replicas: {'aportes': 1077, 'aportes-2': 323}
+      /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+      log:       2 connect() failed (111: Connection refused) while connecting to upstream
+      binaryheap en log: 0 · 5xx en access log: 0
+      50 GET despues:      50 200
+      HEALTHY de nuevo tras 48s
+  ronda 2 (kill, 0.2s): 1252 × 200 · max_lat=3.045s · replicas: {'aportes': 1176, 'aportes-2': 76}
+      /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+      log:       4 upstream timed out (110: Connection timed out) while connecting to upstream
+      binaryheap en log: 0 · 5xx en access log: 0
+      50 GET despues:      50 200 
+      HEALTHY de nuevo tras 38s
+  ronda 3 (stop, 10.2s): 1400 × 200 · max_lat=0.058s · replicas: {'aportes': 1078, 'aportes-2': 322}
+      /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+      log:       1 upstream prematurely closed connection while reading response header from upstream
+      binaryheap en log: 0 · 5xx en access log: 0
+      50 GET despues:      50 200 
+      HEALTHY de nuevo tras 48s
+  ronda 4 (kill, 0.2s): 1399 × 200 · max_lat=0.068s · replicas: {'aportes': 1324, 'aportes-2': 75}
+      /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+      log:       1 connect() failed (111: Connection refused) while connecting to upstream
+      binaryheap en log: 0 · 5xx en access log: 0
+      50 GET despues:      50 200 
+      HEALTHY de nuevo tras 37s
+  ronda 5 (stop, 10.2s): 1400 × 200 · max_lat=0.052s · replicas: {'aportes-2': 325, 'aportes': 1075}
+      /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+      log:       2 connect() failed (111: Connection refused) while connecting to upstream
+      binaryheap en log: 0 · 5xx en access log: 0
+      50 GET despues:      50 200 
+      HEALTHY de nuevo tras 48s
+  ronda 6 (kill, 0.2s): 1252 × 200 · max_lat=3.044s · replicas: {'aportes': 1188, 'aportes-2': 64}
+      /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+      log:       4 upstream timed out (110: Connection timed out) while connecting to upstream
+      binaryheap en log: 0 · 5xx en access log: 0
+      50 GET despues:      50 200 
+      HEALTHY de nuevo tras 38s
+  ronda 7 (stop, 10.2s): 1252 × 200 · max_lat=3.046s · replicas: {'aportes': 928, 'aportes-2': 324}
+      /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+      log:       4 upstream timed out (110: Connection timed out) while connecting to upstream
+      binaryheap en log: 0 · 5xx en access log: 0
+      50 GET despues:      50 200 
+      HEALTHY de nuevo tras 47s
+  ronda 8 (kill, 0.2s): 1141 × 200 · max_lat=6.046s · replicas: {'aportes': 1077, 'aportes-2': 64}
+      /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+      log:       7 upstream timed out (110: Connection timed out) while connecting to upstream
+      binaryheap en log: 0 · 5xx en access log: 0
+      50 GET despues:      50 200 
+      HEALTHY de nuevo tras 38s
+  ronda 9 (stop, 10.2s): 1399 × 200 · max_lat=0.054s · replicas: {'aportes': 1075, 'aportes-2': 324}
+      /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+      log:       1 connect() failed (111: Connection refused) while connecting to upstream
+      binaryheap en log: 0 · 5xx en access log: 0
+      50 GET despues:      50 200 
+      HEALTHY de nuevo tras 47s
+  ronda 10 (kill, 0.1s): 1252 × 200 · max_lat=3.047s · replicas: {'aportes': 1177, 'aportes-2': 75}
+      /health tras la carga: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+      log:       4 upstream timed out (110: Connection timed out) while connecting to upstream
+      binaryheap en log: 0 · 5xx en access log: 0
+      50 GET despues:      50 200 
+      HEALTHY de nuevo tras 37s
+TOTAL (10 rondas: 5 stop + 5 kill): 13 147 respuestas, 13 147 × 200, 0 × 5xx, 0 errores de cliente; 500 GET después del
+healthcheck: 500 × 200. binaryheap en el log: 0. Latencia máxima 6.046 s (connect timeout 3 s + reintento).
+
+## 4. Extra (no pedido): docker network disconnect (camino del connect timeout, el que disparaba binaryheap en REV-B2/B3 control)
+  (las 3 rondas d1–d3 con la misma carga y la config versionada)
+  ronda d1: 916 × 200 · 1 × ERR:IncompleteRead · max_lat=15.003s · log: 3 connect timed out, 1 timed out reading response
+            header, 1 timed out "while reading upstream" · binaryheap 0 · 5xx 0 · 50 GET después: 50 × 200 · HEALTHY tras 37 s
+  ronda d2: 804 × 200 · max_lat=15.044s · log: 1 connect timed out, 3 reading response header · binaryheap 0 · 5xx 0 · 50/50
+  ronda d3: 803 × 200 · 1 × ERR:IncompleteRead · max_lat=15.048s · log: 1 connect, 2 reading response header, 1 "while
+            reading upstream" · binaryheap 0 · 5xx 0 · 50/50 · HEALTHY tras 37 s
+  → 0 × 5xx y 0 binaryheap. OBSERVACIÓN: 2 respuestas truncadas (Kong ya había enviado 200 y la cabecera cuando la red de la
+    réplica se cortó a mitad del cuerpo: "upstream timed out … while reading upstream"; Kong las registra como 200). Una
+    respuesta ya iniciada no se puede reintentar: es propio de una partición de red con petición en vuelo, no de stop/kill
+    (en stop/kill el socket se cierra o es rechazado). La evidencia del ejecutor (§C, 5 rondas) no registró truncadas.
+Access log de Kong en toda la sesión del banco: 16 345 × 200, 0 × 5xx. `docker logs kong | grep -c binaryheap` → 0.
+
+## 5. ADR-059 §9 (fidelidad y citas)
+- "5 de 8 corridas" y "round-robin 0 × 5xx (§6.4)" coinciden con REV-B2 §6.3/§6.4. "re-verificó con la configuración
+  versionada (H3.S3.M3 ronda 3)" coincide con la evidencia del ejecutor y con §3 de este archivo.
+- El ADR NO cita issue ni entrada de CHANGELOG: dice que no se encontró. Comprobación del revisor:
+  $ curl https://raw.githubusercontent.com/Kong/kong/master/CHANGELOG.md → 200, 3422 líneas; índice con 3.9.5, 3.9.4, 3.9.3,
+    3.9.2, 3.9.1, 3.9.0 (las secciones que nombra el ADR existen); grep -i 'least.conn|binaryheap|binary heap' → 0 aciertos.
+  $ curl https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/runloop/balancer/least_connections.lua → 200, 198 líneas:
+    l.43 `bh:update(addr, …)` sobre el heap de direcciones.
+  $ docker run --rm kong:3.9.1 sed -n 110,122p /usr/local/share/lua/5.1/binaryheap.lua → la l.119 es
+    `assert(pos >= 1 and pos <= #self.values, "illegal position")`: con un payload que ya no está en el heap, pos = nil →
+    "attempt to compare nil with number", el error exacto de REV-B2. El mecanismo que describe el ADR es fiel al código.
+  docs.konghq.com y developer.konghq.com → 000 (no resuelven desde la sesión; ver No cubierto).
+- Observación: §9 no dice que en la ronda 3 el stop/kill del banco ya no discriminaba (el control least-connections dio 0 × 5xx
+  con stop/kill y solo falló con network disconnect). No es infiel, porque la discriminación está en la evidencia que cita.
+
+## 6. P-B11
+$ git diff 8157201b..HEAD --numstat -- planes/ → 1/1 planes/01 · 2/2 planes/07 · 1/1 planes/19 · 1/1 planes/20 (5+/5−)
+$ git diff -U0 … → hunks en 01:322, 07:193, 07:204, 19:419, 20:261 = exactamente las líneas de pedidos/B.md P-B11; cada
+  cambio agrega una marca "[histórico: REEMPLAZADO por Kong — ADR-059 …]" sin borrar el texto anterior.
+$ git grep -nE 'plataforma/gateway|MODULO=plataforma|aportaya/gateway|spring-cloud-gateway' -- . ':!docs/trabajo' ':!evidencia'
+  planes/ (5, todas marcadas histórico) · ADR-050 (5, estado "superada por ADR-059") · ADR-059 (5, describe el retiro) ·
+  docs/auditoria-produccion/** (31; PLAN y carriles fechados 2026-09-21, evidencia H2/H3/H5 de esa auditoría; baseline 2026-09-21;
+  limites-de-recursos.md es la evidencia H4.S1.M3 de esa auditoría, commit del 2026-09-22) · docs/auditoria-recursos/01 (13;
+  inventario de hashes, commit 2026-10-07, fechas 2026-09-22/30 en el cuerpo). 0 en código, guiones, compose, CI o catálogo.
+
+## 7. Regresión
+$ docker compose -f despliegue/compose/base.yml config -q → 0
+$ docker compose --env-file <entorno sintético de generar_entorno, scratchpad> -f docker-compose.coolify.yml config -q → 0
+$ … -f docker-compose.coolify.yml -f despliegue/ensayos/arranque/servicios.override.yml config -q → 0 (gateway: aportaya/kong:test,
+  sin JAVA_TOOL_OPTIONS)
+$ … -f despliegue/ensayos/arranque/infra.yml config -q → 0
+$ python3 scripts/generar_compose.py --coolify ; git diff --exit-code → 0 · 0
+$ ./gradlew -q projects → 0 · 24 proyectos · 0 "gateway"
+postgres:16 efímero en 127.0.0.1:5433 + psql -f sql/aplicar.sql → 0 · 463 tablas
+$ ./gradlew build -x test --continue → 1 · BUILD FAILED in 5m 30s · 320 actionable tasks · FAILED: 15 × jacocoTestCoverageVerification,
+  0 de otra clase (el mismo rojo preexistente de REV-B2 §5; la ronda 3 no toca servicios/, buildSrc/, comun-web/ ni gradle.properties)
+$ ./gradlew build -x test -x jacocoTestCoverageVerification → 0 · BUILD SUCCESSFUL · 305 actionable tasks
+Limpieza: contenedores del banco y Postgres borrados (docker ps -q → 0).
+
+## 8. BLOCKED con comando para la Mac
+- D3 completo: evidencia/P-B8.txt §11 trae los 3 comandos exactos (git fetch/checkout/pull --ff-only; construir_imagenes.sh sin
+  args; arranque_completo.sh) y el criterio. Los dos guiones existen y pasan `bash -n`; D3_DIR tiene default (${TEMP:-/tmp}/aportaya-d3).
+- H3.S4.M4 (VPS): evidencia/H3.S4.M4.txt pasos 1–4, con el rollback actualizado (l.49–52: verificar aportaya/gateway:test en el host).
+
+## 9. Rechazo automático (8157201b..da766829)
+Archivos: despliegue/kong/kong{,.desplegado}.yml (generados), scripts/generar_gateway.py + test, ADR-059, evidencia, entregas, las
+5 líneas de planes/ (P-B11). Sin binarios. Tests: 1 aserción cambiada con la decisión, ninguna borrada ni en skip. Sin PII ni secretos.
+
+## No cubierto
+Servicios Spring reales detrás de Kong (apagado ordenado real), OTel Collector, D3 con los 15 servicios (PKIX en la nube), VPS de TEST,
+CI en GitHub, contenido de docs.konghq.com (no resuelve), búsqueda en los issues de GitHub de Kong (el acceso a GitHub de la sesión
+está limitado a este repositorio; se verificó el CHANGELOG y el código fuente por raw.githubusercontent.com).

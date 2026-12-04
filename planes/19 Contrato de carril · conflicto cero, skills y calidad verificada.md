@@ -416,7 +416,7 @@ puede evaluar dentro de un servicio.** Corren en el CI de integración y en la O
 | 13 | **Prefijo sin dos dueños** | Juntando los catorce `openapi/`, ningún prefijo de ruta aparece en dos servicios | Un servicio no ve las rutas de los otros. Con un solo proceso chocaban al arrancar; ahora **nadie se entera** hasta que el gateway enruta mal |
 | 14 | **Outbox sin huérfanos** | Todo tema emitido por alguien tiene al menos un consumidor registrado, y todo consumidor escucha un tema que alguien emite | El emisor y el consumidor son procesos distintos |
 | 15 | **Aislamiento de esquema** | Por cada par de servicios, el rol de uno **no puede leer** el esquema del otro | Es una propiedad de los `GRANT`, no del código |
-| 16 | **Rutas del gateway** | Juntando los archivos `plataforma/gateway/**/rutas/<servicio>.yml`, ningún prefijo se repite y **todo** prefijo está en la lista reservada de §3.1 | La tabla de rutas del gateway se compone desde un archivo por servicio ([[20 Saneamiento del plan · huecos de la migración a microservicios]] §3.1); el choque solo se ve al juntarlos |
+| 16 | **Rutas del gateway** [histórico: REEMPLAZADO por Kong — ADR-060; el control vigente es `python3 scripts/generar_gateway.py --verificar` + `test_generar_gateway.py` (paso `6k` de CI)] | Juntando los archivos `plataforma/gateway/**/rutas/<servicio>.yml`, ningún prefijo se repite y **todo** prefijo está en la lista reservada de §3.1 | La tabla de rutas del gateway se compone desde un archivo por servicio ([[20 Saneamiento del plan · huecos de la migración a microservicios]] §3.1); el choque solo se ve al juntarlos |
 
 ### El que corre sobre el **frontend**
 
