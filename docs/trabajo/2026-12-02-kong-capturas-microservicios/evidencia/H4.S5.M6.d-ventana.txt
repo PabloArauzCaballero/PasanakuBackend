@@ -1,0 +1,47 @@
+# H4.S5.M6.d — ventana expand→contract: semillas y RLS apuntan a cumplimiento.* con las dos copias vivas
+# PostgreSQL 16.15 local efímero. Base «migra» = esquema de origin/dev + datos (ver M6.c), ya migrada.
+
+## Defecto (reproducido antes del arreglo, ver también evidencia/H4.S5.M6.c-migrate.txt al final)
+search_path de aplicar/semillas: SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+- restricciones.sql: FOREACH ... 'lista_restrictiva_externa' sin esquema → la política cae en auditoria.*; cumplimiento.* quedaba forzada=false, 0 políticas.
+- semillas: INSERT INTO lista_restrictiva_externa sin esquema → escribe en auditoria.*:
+  semilla SIN calificar (árbol de origin/dev): auditoria=1 cumplimiento=0
+
+## Arreglo
+- docs/Restricciones.md (fuente de sql/40_reglas/restricciones.sql): 'cumplimiento.lista_restrictiva_externa' calificada; cada nombre se resuelve a regclass una vez.
+- scripts/generar_semillas.py: nombre_sql() califica SOLO las tablas de MUDANZA_H4S5M6 (modelo.py).
+$ git diff -U0 origin/dev -- sql/60_semillas sql/61_dev | grep "^[+]INSERT\|^[+].*SELECT id FROM cumplimiento"
++INSERT INTO cumplimiento.regla_cumplimiento (codigo, descripcion, categoria, expresion, umbral, ventana_horas, severidad, accion_automatica, activa) 
++INSERT INTO cumplimiento.lista_restrictiva_externa (nombre_lista, version, fecha_actualizacion, registros) VALUES
++    INSERT INTO cumplimiento.coincidencia_lista (lista_id, usuario_id, revisada_por, nombre_coincidente, puntaje_similitud, estado, revisada_en) VALU
++      ((SELECT id FROM cumplimiento.lista_restrictiva_externa WHERE nombre_lista = 'OFAC_SDN' AND version = 'pendiente-carga'), (SELECT id FROM usuar
++    INSERT INTO cumplimiento.reporte_operacion_sospechosa (usuario_id, aprobado_por, tipologia, monto_total, periodo_analizado, narrativa, estado, nu
+
+## Después del arreglo, misma base con las dos copias
+$ cd sql && psql -f aplicar.sql  → exit=0 (3.ª corrida; migración copia 0):
+  H4.S5.M6 regla_cumplimiento: origen=11 destino_antes=11 copiadas=0 destino_despues=11 faltan=0
+  H4.S5.M6 lista_restrictiva_externa: origen=5 destino_antes=5 copiadas=0 destino_despues=5 faltan=0
+  H4.S5.M6 reporte_operacion_sospechosa: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+  H4.S5.M6 alerta_cumplimiento: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+  H4.S5.M6 coincidencia_lista: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+RLS auditoria.lista_restrictiva_externa forzada=true politicas=pol_lista_restrictiva_externa_reservado
+RLS cumplimiento.lista_restrictiva_externa forzada=true politicas=pol_lista_restrictiva_externa_reservado
+antes de sembrar: auditoria=1 cumplimiento=0
+semilla calificada (esta rama): auditoria=1 cumplimiento=1
+(las dos pruebas de semilla corren dentro de BEGIN … ROLLBACK)
+
+Semillas dos veces sobre la base con las dos copias (conteos auditoria/cumplimiento tras cada corrida):
+  sembrar.sql ×2 → exit 0, 0 ; sembrar_dev.sql ×2 → exit 0, 0 ; conteos 11/11 regla · 5/5 lista · 1/1 ros · 1/1 coinc en las 4 corridas
+
+## Base vacía (lo que corre el job «base» del CI)
+7 · aplicar.sql base vacía exit=0
+  H4.S5.M6 regla_cumplimiento: no existe auditoria.regla_cumplimiento (base nueva o ya contraida); nada que copiar
+  H4.S5.M6 lista_restrictiva_externa: no existe auditoria.lista_restrictiva_externa (base nueva o ya contraida); nada que copiar
+  H4.S5.M6 reporte_operacion_sospechosa: no existe auditoria.reporte_operacion_sospechosa (base nueva o ya contraida); nada que copiar
+  H4.S5.M6 alerta_cumplimiento: no existe auditoria.alerta_cumplimiento (base nueva o ya contraida); nada que copiar
+  H4.S5.M6 coincidencia_lista: no existe auditoria.coincidencia_lista (base nueva o ya contraida); nada que copiar
+verificaciones.sql exit=0 · prueba_humo.sql exit=0, líneas FALLA=0
+8 · sembrar.sql ×2 exit=0,0 · 9 · sembrar_dev.sql ×2 exit=0,0 (app.entorno=dev)
+auditoria.<5 tablas> existentes: 0
+cumplimiento tras 2 siembras: regla=11 lista=5 ros=1 coinc=1
+RLS cumplimiento.lista_restrictiva_externa forzada=true politicas=pol_lista_restrictiva_externa_reservado

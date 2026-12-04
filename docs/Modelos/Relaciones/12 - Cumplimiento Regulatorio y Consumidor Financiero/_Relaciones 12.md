@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
-relaciones_fk: 102
+relaciones_fk: 112
 ---
 
 # 12 — Cumplimiento Regulatorio y Consumidor Financiero · relaciones
 
-Las **102 claves foráneas** que salen de las tablas de este módulo.
+Las **112 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -23,6 +23,11 @@ Las **102 claves foráneas** que salen de las tablas de este módulo.
 | [[activo_informacion.contrato_tercero_id → contrato_tercero]] | [[contrato_tercero]] | — | sí |
 | [[activo_informacion.custodio_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[activo_informacion.propietario_id → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[alerta_cumplimiento.analista_id → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[alerta_cumplimiento.grupo_id → grupo]] | [[grupo]] | ↗ 02 | sí |
+| [[alerta_cumplimiento.regla_id → regla_cumplimiento]] | [[regla_cumplimiento]] | — | no |
+| [[alerta_cumplimiento.reporte_sospechoso_id → reporte_operacion_sospechosa]] | [[reporte_operacion_sospechosa]] | — | sí |
+| [[alerta_cumplimiento.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[alerta_monitoreo_lft.asignada_a → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[alerta_monitoreo_lft.caso_id → caso_investigacion_lft]] | [[caso_investigacion_lft]] | — | sí |
 | [[alerta_monitoreo_lft.cuenta_billetera_id → cuenta_billetera]] | [[cuenta_billetera]] | ↗ 10 | sí |
@@ -35,9 +40,12 @@ Las **102 claves foráneas** que salen de las tablas de este módulo.
 | [[calificacion_riesgo_cliente.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[capacitacion_cumplimiento.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[caso_investigacion_lft.analista_id → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[caso_investigacion_lft.reporte_operacion_sospechosa_id → reporte_operacion_sospechosa]] | [[reporte_operacion_sospechosa]] | ↗ 09 | sí |
+| [[caso_investigacion_lft.reporte_operacion_sospechosa_id → reporte_operacion_sospechosa]] | [[reporte_operacion_sospechosa]] | — | sí |
 | [[caso_investigacion_lft.revisado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[caso_investigacion_lft.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
+| [[coincidencia_lista.lista_id → lista_restrictiva_externa]] | [[lista_restrictiva_externa]] | — | no |
+| [[coincidencia_lista.revisada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[coincidencia_lista.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[contrato_adhesion.aprobado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[contrato_tercero.responsable_id → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[control_interno.responsable_id → usuario]] | [[usuario]] | ↗ 01 | sí |
@@ -106,6 +114,8 @@ Las **102 claves foráneas** que salen de las tablas de este módulo.
 | [[registro_operacion_relevante.umbral_reporte_id → umbral_reporte_uif]] | [[umbral_reporte_uif]] | — | no |
 | [[registro_operacion_relevante.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[regla_monitoreo_lft.aprobada_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[reporte_operacion_sospechosa.aprobado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
+| [[reporte_operacion_sospechosa.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[reporte_regulatorio.aprobado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[reporte_regulatorio.catalogo_reporte_id → catalogo_reporte_regulatorio]] | [[catalogo_reporte_regulatorio]] | — | no |
 | [[reporte_regulatorio.generado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
