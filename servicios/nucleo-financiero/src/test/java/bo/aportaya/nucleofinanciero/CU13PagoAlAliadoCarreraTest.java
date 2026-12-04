@@ -26,7 +26,7 @@ class CU13PagoAlAliadoCarreraTest extends BaseDePagoAlAliado {
 
     @Test
     @DisplayName(
-            "reloj: una retención vencida SIN marca se libera y publica retencion_liberada con la compra; CON marca no vence y se paga")
+            "concurrencia con el reloj: la retención vencida SIN marca se libera y publica retencion_liberada; CON marca no vence y se paga")
     void vencimientoRespetaLaMarca() {
         UUID compraVencida = UUID.randomUUID();
         UUID vencida = retenerCompraAAliado("50.00", compraVencida, Optional.empty());
@@ -62,7 +62,7 @@ class CU13PagoAlAliadoCarreraTest extends BaseDePagoAlAliado {
 
     @Test
     @DisplayName(
-            "carrera: confirmar (marca + pago) contra el vencimiento en dos hilos → gana uno solo; nunca liberada Y pagada")
+            "concurrencia: confirmar (marca + pago) contra el vencimiento en dos hilos — gana uno solo, nunca liberada y pagada")
     void carreraPagoContraVencimiento() throws Exception {
         for (int vuelta = 0; vuelta < 5; vuelta++) {
             UUID r = retenerCompraAAliado("10.00", UUID.randomUUID(), Optional.empty());
