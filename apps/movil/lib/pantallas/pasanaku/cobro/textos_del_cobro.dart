@@ -43,6 +43,9 @@ abstract final class TextosDelCobro {
   static const pendiente = 'Pendiente de verificación';
   static const pendienteDetalle =
       'La verifica AportaYa con tu banco; después hay una espera de seguridad.';
+  static const enRevision = 'En revisión';
+  static const enRevisionDetalle =
+      'Pediste revisar esta cuenta. La revisa otra persona de AportaYa y te avisamos.';
   static const rechazada = 'No pudimos validar esa cuenta';
   static const rechazadaDetalle =
       'Registrá otra cuenta a tu nombre para poder cobrar.';
@@ -58,6 +61,25 @@ abstract final class TextosDelCobro {
       'Cuando una cuenta se registra o se cambia, esperamos antes de depositar. '
       'Así, si alguien toma tu cuenta, tenés tiempo de enterarte.';
   static const disponibleDesde = 'Va a poder recibir desde';
+
+  // CORR-A H2 · validación simulada (solo la build de TEST) y cambio de cuenta.
+  static const validarDePrueba = 'Validar mi cuenta';
+  static const validandoDePrueba = 'Validando tu cuenta…';
+  static const validacionDePruebaDetalle =
+      'Versión de prueba: la validación es simulada y no consulta a ningún banco.';
+  static const cambiarCuenta = 'Cambiar de cuenta';
+  static const cambiarCuentaTitulo = 'Vas a cambiar tu cuenta de cobro';
+  static const cambiarCuentaDetalle =
+      'La cuenta nueva también se valida y tiene su propia espera de seguridad antes de recibir.';
+  static const seguirConMiCuenta = 'Seguir con mi cuenta';
+
+  // CORR-A H2 · «Mi cuenta de cobro» en el perfil.
+  static const seccionDelPerfil = 'Tu cobro';
+  static const tituloMiCuenta = 'Mi cuenta de cobro';
+  static const pistaMiCuenta = 'Dónde te depositamos el pozo de tu turno';
+  static const cargandoMiCuenta = 'Buscando tu cuenta de cobro';
+  static const miCuentaExplicacion =
+      'Es la cuenta donde cobrás en todos tus grupos. «Cobrar mi turno» usa esta misma.';
 
   // Formulario.
   static const tipo = 'Tipo de cuenta';

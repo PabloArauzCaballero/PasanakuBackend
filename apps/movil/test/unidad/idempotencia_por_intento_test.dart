@@ -67,6 +67,9 @@ void main() {
     final dio = Dio(BaseOptions(baseUrl: 'http://api.invalid'))
       ..httpClientAdapter = servidor;
     c = ProviderContainer(overrides: [dioProvider.overrideWithValue(dio)]);
+    // El proveedor se libera sin quien lo escuche (CORR-A H1): acá lo escucha la prueba,
+    // como lo escucha la pantalla mientras está abierta.
+    c.listen(recargarSaldoProvider, (_, _) {});
     // El notifier construye en asíncrono; mientras tanto `enviar` se niega (isLoading).
     await c.read(recargarSaldoProvider.future);
   });

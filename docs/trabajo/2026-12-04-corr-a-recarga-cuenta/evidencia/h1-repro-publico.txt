@@ -1,0 +1,12 @@
+== POST /billetera/recargas
+HTTP/2 401 
+www-authenticate: Bearer
+== POST /recargas-de-prueba/00000000-0000-0000-0000-000000000000/pago
+HTTP/2 401 
+www-authenticate: Bearer
+== GET /cuentas-bancarias/mia
+HTTP/2 401 
+www-authenticate: Bearer
+== GET /ruta-que-no-existe
+HTTP/2 404 
+{"timestamp":"2026-12-04T00:29:24.975+00:00","path":"/api/v1/ruta-que-no-existe","status":404,"error":"Not Found","requestId":"5a79b85d-580"}

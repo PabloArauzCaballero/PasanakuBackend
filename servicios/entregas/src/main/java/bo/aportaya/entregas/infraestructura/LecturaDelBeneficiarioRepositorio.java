@@ -61,6 +61,22 @@ public class LecturaDelBeneficiarioRepositorio {
                         r.get("bloqueada_hasta", OffsetDateTime.class)));
     }
 
+    /** CORR-A H2 · quien leyo su propia cuenta de cobro desde el perfil, cuando y desde donde. Nunca el dato en si. */
+    public void registrarLecturaDeCuenta(DSLContext dsl, UUID usuarioId, String ip, OffsetDateTime ahora) {
+        dsl.insertInto(DSL.table(DSL.name("comun", "registro_acceso_datos")))
+                .set(DSL.field(DSL.name("usuario_consultor_id"), UUID.class), usuarioId)
+                .set(DSL.field(DSL.name("usuario_afectado_id"), UUID.class), usuarioId)
+                .set(DSL.field(DSL.name("tipo_dato"), String.class), "CUENTA_BANCARIA")
+                .set(DSL.field(DSL.name("operacion"), String.class), "LECTURA")
+                .set(DSL.field(DSL.name("justificacion"), String.class), "Mi cuenta de cobro en el perfil (CORR-A H2)")
+                .set(DSL.field(DSL.name("cantidad_registros"), Integer.class), 1)
+                .set(
+                        DSL.field(DSL.name("ip_origen"), String.class),
+                        DSL.field("cast({0} as inet)", String.class, DSL.val(ip)))
+                .set(DSL.field(DSL.name("fecha_hora"), OffsetDateTime.class), ahora)
+                .execute();
+    }
+
     /** Quien leyo su propio cobro, cuando y desde donde. Nunca el dato en si. */
     public void registrarLectura(DSLContext dsl, UUID usuarioId, UUID grupoId, String ip, OffsetDateTime ahora) {
         dsl.insertInto(DSL.table(DSL.name("comun", "registro_acceso_datos")))

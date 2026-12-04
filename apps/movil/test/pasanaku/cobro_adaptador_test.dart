@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:aportaya_movil/dominio/errores.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/cobro_por_api.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/errores_del_cobro.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/mi_cobro.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/cobro/dominio/puerto_del_cobro.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -226,6 +227,86 @@ void main() {
             isA<ErrorDeApi>()
                 .having((e) => e.codigo, 'codigo', 'AP-CU18-01')
                 .having((e) => e.mensaje, 'mensaje', contains('a tu nombre')),
+          ),
+        );
+      },
+    );
+  });
+
+  // CORR-A H2 · la cuenta del perfil y su validación simulada (entregas.yaml 2.13.0).
+  group('mi cuenta de cobro', () {
+    const cuenta = '00000000-0000-4000-8000-0000000000c1';
+
+    test('correcto: la lectura trae solo el enmascarado', () async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/cuentas-bancarias/mia',
+        (s) => s.reply(200, {
+          'cuenta': {
+            'cuentaId': cuenta,
+            'numeroEnmascarado': '****4821',
+            'entidadFinanciera': 'Banco de prueba',
+            'estado': 'VERIFICADA',
+            'disponibleDesde': '2026-12-02T15:00:00Z',
+          },
+        }),
+      );
+      final c = await CobroPorApi(dio).miCuenta();
+      expect(c!.numeroEnmascarado, '****4821');
+      expect(c.estado, EstadoDeCuenta.verificada);
+      expect(c.disponibleDesde, DateTime.utc(2026, 12, 2, 15));
+    });
+
+    test('límite: sin cuenta todavía es null, no un error', () async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet('/cuentas-bancarias/mia', (s) => s.reply(200, {}));
+      expect(await CobroPorApi(dio).miCuenta(), isNull);
+    });
+
+    test(
+      'correcto: la validación simulada devuelve la cuenta verificada',
+      () async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onPost(
+          '/cuentas-bancarias/$cuenta/verificacion-de-prueba',
+          (s) => s.reply(200, {
+            'cuentaId': cuenta,
+            'numeroEnmascarado': '****4821',
+            'estado': 'VERIFICADA',
+            'disponibleDesde': '2026-12-02T15:00:00Z',
+            'esNueva': true,
+          }),
+        );
+        final c = await CobroPorApi(dio).validarDePrueba(cuenta);
+        expect(c!.estado, EstadoDeCuenta.verificada);
+        expect(c.disponibleDesde, isNotNull);
+      },
+    );
+
+    test(
+      'límite: sin el doble (404, producción) no hay nada que simular',
+      () async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onPost(
+          '/cuentas-bancarias/$cuenta/verificacion-de-prueba',
+          (s) => s.reply(404, _error('AP-VAL-05')),
+        );
+        expect(await CobroPorApi(dio).validarDePrueba(cuenta), isNull);
+      },
+    );
+
+    test(
+      'inválido: 422 AP-CU18-01 (cuenta ajena) llega como ErrorDeApi',
+      () async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onPost(
+          '/cuentas-bancarias/$cuenta/verificacion-de-prueba',
+          (s) => s.reply(422, _error('AP-CU18-01')),
+        );
+        await expectLater(
+          CobroPorApi(dio).validarDePrueba(cuenta),
+          throwsA(
+            isA<ErrorDeApi>().having((e) => e.codigo, 'codigo', 'AP-CU18-01'),
           ),
         );
       },

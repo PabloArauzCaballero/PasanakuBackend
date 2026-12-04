@@ -165,6 +165,8 @@ DE_DESARROLLO = {
     "GMAIL_CLIENT_SECRET": "",
     "GMAIL_REFRESH_TOKEN": "",
     "GMAIL_FROM_EMAIL": "",
+    # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
+    "CODIGO_CORREO_FIJO": "",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
     "SUSTITUCION_AUTOMATICA_ADMIN": "false",
@@ -259,6 +261,8 @@ DE_ENTORNO = {
     "GMAIL_CLIENT_SECRET": "${GMAIL_CLIENT_SECRET}",
     "GMAIL_REFRESH_TOKEN": "${GMAIL_REFRESH_TOKEN}",
     "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
+    # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
+    "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
     # Con una sola replica la clave generada en memoria alcanza, pero aca se deja
     # inyectable: el dia que haya dos, cada una firmaria distinto y los tokens de
     # una los rechazaria la otra (ADR-037).

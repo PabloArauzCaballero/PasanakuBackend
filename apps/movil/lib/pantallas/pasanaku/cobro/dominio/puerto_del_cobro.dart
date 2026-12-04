@@ -44,4 +44,13 @@ abstract interface class PuertoDelCobro {
   Future<MiCobro> miCobro(String grupoId);
   Future<CuentaDestino> registrarCuenta(DatosDeCuenta datos);
   Future<DisponibilidadDeCuenta> disponibilidad(String cuentaId);
+
+  /// CORR-A H2 · la cuenta de cobro de la persona, sin pasar por un grupo
+  /// (`consultarMiCuentaDeCobro`, entregas 2.13.0): la del perfil. Nula si no registró ninguna.
+  Future<CuentaDestino?> miCuenta();
+
+  /// CORR-A H2 · la validación SIMULADA de una cuenta propia pendiente
+  /// (`verificarCuentaDePrueba`). Solo existe en TEST: donde el servidor no tiene el doble
+  /// responde 404 y acá eso es `null` (la cuenta sigue pendiente; la verifica AportaYa).
+  Future<CuentaDestino?> validarDePrueba(String cuentaId);
 }
