@@ -129,4 +129,4 @@ Entonces la base la rechaza
 
 ## Ver también
 
-[[CU-110 Dar de alta un anunciante y su cuenta publicitaria]] · [[CU-112 Moderar una pieza creativa]]
+[[CU-110 Dar de alta un anunciante y su cuenta publicitaria]] · [[CU-112 Moderar una pieza creativa]] · [[CU-139 Comprar a un aliado con saldo retenido]]

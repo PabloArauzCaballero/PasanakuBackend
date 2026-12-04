@@ -222,9 +222,41 @@ package "Creatividad y moderacion" {
     - vigenteDesde: DateTime
     - vigenteHasta: DateTime
     - estado: String <<BORRADOR | PUBLICADA | PAUSADA | RETIRADA>>
+    - stockTotal: Integer <<NULL = sin tope>>
+    - stockReservado: Integer
     - creadaEn: DateTime
     --
     + estaALaVenta(ahora): Boolean
+    + reservarUna(): Boolean
+  }
+
+  class CompraAAliado <<AR>> {
+    - id: UUID
+    - publicacionComercialId: UUID
+    - socioComercialId: UUID
+    - compradaPor: UUID
+    - cuentaBilleteraId: UUID <<M10, referencia logica>>
+    - retencionId: UUID <<M10, referencia logica>>
+    - monto: Decimal
+    - moneda: String
+    - estado: String <<PENDIENTE_RETENCION | RETENIDA | RECHAZADA | ENTREGA_CONFIRMADA | PAGADA | LIBERADA | PAGO_FALLIDO>>
+    - claveIdempotencia: String
+    - expiraEn: DateTime
+    - transaccionPagoId: UUID <<M10, referencia logica>>
+    - motivoCierre: String
+    - creadaEn: DateTime
+    - actualizadaEn: DateTime
+    --
+    + confirmarEntrega()
+    + liberar(motivo)
+  }
+
+  class CompraAAliadoOperacion {
+    - id: UUID
+    - compraAAliadoId: UUID
+    - tipo: String <<ENTREGA | CANCELACION>>
+    - claveIdempotencia: String
+    - creadaEn: DateTime
   }
 
   class RevisionCreativa {
@@ -490,6 +522,36 @@ entity "publicacion_comercial" as pubcom {
   vigente_desde : TIMESTAMPTZ
   vigente_hasta : TIMESTAMPTZ <<NULL>>
   estado : VARCHAR(15) <<CK, IDX>>
+  stock_total : INTEGER <<NULL>>
+  stock_reservado : INTEGER
+  creada_en : TIMESTAMPTZ
+}
+
+entity "compra_a_aliado" as compali {
+  * id : UUID <<PK>>
+  --
+  # publicacion_comercial_id : UUID <<FK, IDX>>
+  # socio_comercial_id : UUID <<FK, IDX>>
+  # comprada_por : UUID <<FK, IDX>>
+  cuenta_billetera_id : UUID <<polimorfica>>
+  retencion_id : UUID <<NULL, UQ>>
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  estado : VARCHAR(20) <<CK, IDX>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  expira_en : TIMESTAMPTZ <<NULL>>
+  transaccion_pago_id : UUID <<NULL>>
+  motivo_cierre : VARCHAR(40) <<NULL>>
+  creada_en : TIMESTAMPTZ
+  actualizada_en : TIMESTAMPTZ
+}
+
+entity "compra_a_aliado_operacion" as compaliop {
+  * id : UUID <<PK>>
+  --
+  # compra_a_aliado_id : UUID <<FK, IDX>>
+  tipo : VARCHAR(15) <<CK>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
   creada_en : TIMESTAMPTZ
 }
 
@@ -572,6 +634,9 @@ cuentapub ||--o{ facpub : "liquida"
 
 sociocom ||--o{ pubcom : "ofrece"
 piezacre ||--o{ pubcom : "la presenta"
+pubcom ||--o{ compali : "se compra en"
+sociocom ||--o{ compali : "cobra"
+compali ||--o{ compaliop : "se opera con"
 
 note bottom of pubcom
   Catalogo de aliados (M16 sobre M14, docs/planes/21 §1.1):
@@ -580,9 +645,20 @@ note bottom of pubcom
   APROBADA: la moderacion previa vale tambien aca.
   Se muestra si estado = PUBLICADA y vigente_desde <=
   ahora < vigente_hasta (NULL = sin fin). CHECK
-  ck_publicacion_comercial_vigencia (R-PUB-07). Sin
-  stock ni compra todavia: la compra con retencion es
-  otro trabajo (CORR-C, H5).
+  ck_publicacion_comercial_vigencia (R-PUB-07). Stock:
+  stock_total NULL = sin tope; 0 <= stock_reservado <=
+  stock_total (R-PUB-08).
+end note
+
+note bottom of compali
+  CORR-C H5: compra con retencion CU-13 COMPRA_A_ALIADO
+  (7 dias). La plata NO pasa por aca: el saldo lo retiene
+  y lo ejecuta nucleo_financiero; cuenta_billetera_id,
+  retencion_id y transaccion_pago_id son referencias
+  logicas sin FK (regla 98.1.1). Cada cambio de estado es
+  un UPDATE con la precondicion en el WHERE (R-PUB-08).
+  clave_idempotencia UNIQUE: el doble envio devuelve la
+  misma compra. El organizador no aparece (RN-18).
 end note
 
 note top of anunc
