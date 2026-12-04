@@ -16,17 +16,17 @@
 ## H4 — El alta no se traba con «Tu sesión se cerró»
 **CA:** Dada una persona sin sesión en medio del alta, aunque el teléfono guarde un token viejo, cuando el alta llama al servidor, entonces la llamada sale sin credencial, el servidor la acepta y el alta sigue.
 **DoD:** test en rojo antes y verde después; regresión de sesión/refresco en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H4.S1 — Causa y corrección
 **CA:** causa demostrada con evidencia (código + respuesta real de TEST) y corregida con test.
 **DoD:** `evidencia/h4-causa.md` + tests.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Reproducir: sesión anónima + token sobrante → 401 en una ruta pública del alta | test en rojo | `flutter test test/identidad/alta_sin_credencial_sobrante_test.dart` → falla; `evidencia/h4-causa.md` | TODO |
-| H4.S1.M2 | Corrección: sin sesión no se manda el token guardado y se descarta el sobrante | test en verde + regresión de sesión | mismo test + `test/unidad/cliente_refresco_test.dart test/unidad/purga_de_sesion_test.dart test/unidad/guardian_de_sesion_test.dart` en verde | TODO |
+| H4.S1.M1 | Reproducir: sesión anónima + token sobrante → 401 en una ruta pública del alta | test en rojo | `flutter test test/identidad/alta_sin_credencial_sobrante_test.dart` → falla; `evidencia/h4-causa.md` | HECHO (rojo: `evidencia/h4-01-rojo.txt`, `Actual: ['Bearer viejo']`) |
+| H4.S1.M2 | Corrección: sin sesión no se manda el token guardado y se descarta el sobrante | test en verde + regresión de sesión | mismo test + `test/unidad/cliente_refresco_test.dart test/unidad/purga_de_sesion_test.dart test/unidad/guardian_de_sesion_test.dart` en verde | HECHO (`evidencia/h4-02-verde.txt` +18 PASS) |
 
 ## H5 — Cámara cómoda
 **CA:** Dada la prueba de vida o la cámara del carnet, cuando se abre el visor, entonces la imagen conserva su proporción (no se estira para llenar la pantalla) y la guía no exige acercar el teléfono más de lo que el juez pide.
