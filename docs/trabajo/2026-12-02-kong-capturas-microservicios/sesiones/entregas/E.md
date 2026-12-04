@@ -110,9 +110,22 @@ Todas se confirman con Pablo o el orquestador. Ninguna se resolvió por convenie
 | H2.S3.M3 | CI del PR #597 en verde | HECHO | `gh pr checks 597` → exit 0: 17 pass, 2 skipping (los dos «punta a punta», que no aplican: no hay impacto financiero y uno corre solo en `main`), 0 fail. Ningún flaky hizo falta re-correr | `evidencia/H2.S3.M3.txt` |
 
 - PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/597 (draft a `dev`).
-- **AVANCE EJEC-E4: 7 / 7 — 100 %** (H2.S2.M1–M4, H2.S3.M1–M3).
+- **AVANCE EJEC-E4: 7 / 7 — 100 %** (H2.S2.M1–M4, H2.S3.M1–M3). La ronda 2 reabrió H2.S2.M4 y volvió a cerrarla (ver abajo). H2.S3.M3 se re-verifica con la CI de la ronda 2.
 - Peldaño (regla 30): `TESTED`. Hay evidencia local (Gradle, compose, gates en Python, kill-test exit 0) y la CI del PR está completa en verde.
   No es `REGRESSION_VERIFIED` hasta que pase la revisión independiente.
+
+## Ronda 2 (veredicto REV-E4 en `beebf4075`: FAIL solo en H2.S2.M4)
+
+| ID | Corrección | Estado | Comando del DoD | Evidencia |
+|---|---|---|---|---|
+| H2.S2.M4 (r2) | Se corrigieron los 30 enlaces `](docs/trabajo/…)` de `docs/PROGRESO.md` (líneas 11–97 y 346) a `](trabajo/…)`: desde `docs/` apuntaban a `docs/docs/trabajo/…`. El kill-test e4 suma la **Parte C**, que revisa los enlaces Markdown relativos dentro de cada archivo movido (`git diff -M` contra la merge-base con `origin/dev`). Cada enlace queda MAL (resolvía desde la carpeta vieja y ya no resuelve), OK o PREVIO (ya roto antes). `--autotest` suma 4 testigos, con `docs/PROGRESO.md` entre ellos. También se corrigió el comentario de `ci.yml:437` (`docs/evidencia/`) | HECHO | Antes del arreglo, kill-test e4 → `parteC_mal=30`, exit 1. Después → `parteA=0 parteB_mal=0 parteC_mal=0`, exit 0 (31 enlaces revisados: 30 OK y 1 MAL en histórico). `--autotest` → `4/4 PASS`. Autotest del original → `16/16 PASS` | `evidencia/H2.S2.M4-ronda2.txt` |
+
+- Se revisaron con el mismo criterio **todos** los archivos movidos (los 68 `.md` renombrados). Solo aparecen los
+  30 de `docs/PROGRESO.md` y `docs/evidencia/carril-R/ESTADO.md:1` (`](../../docs/trabajo/2026-10-08-endurecimiento-integral/REPORTE.md)`).
+  Ese último **queda como está**: es evidencia histórica de un trabajo cerrado y no se reescribe. La Parte C lo lista aparte y
+  no lo cuenta como falla.
+- Límite de la Parte C: solo revisa los enlaces `](…)` de los `.md` movidos. Los enlaces de archivos no movidos que apuntan a
+  rutas movidas los cubre la Parte A (texto anclado y `../X` con resolución). Los wikilinks `[[…]]` los cubre `verificar_boveda.py`.
 
 ## No cubierto (EJEC-E4)
 
