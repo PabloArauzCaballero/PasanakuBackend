@@ -4,9 +4,10 @@
 plugins {
     id("aportaya.servicio")          // convencion: toolchain 21, spotless, test, docker
     // Sin `aportaya.jooq` ni `aportaya.openapi` en el esqueleto, a proposito:
-    //  - jOOQ introspecciona el esquema `kyc` de la base viva, y ese esquema no existe
-    //    hasta H4.S3.M3 (expand de las tablas del expediente). Con el plugin, compilar
-    //    exige una base con un esquema que nadie creo todavia.
+    //  - jOOQ introspecciona el esquema `kyc` de la base viva, y hoy ese esquema solo
+    //    tiene la infraestructura de mensajeria (ADR-027), que el servicio usa por
+    //    comun-mensajeria y no por clases generadas. Las tablas del expediente llegan en
+    //    H4.S3.M3, y con ellas el plugin.
     //  - El contrato `openapi/kyc.yaml` llega con H4.S3.M4 (la API del backoffice y el
     //    expediente). El esqueleto no expone ruta de negocio: solo health y readiness.
     // Los dos se agregan en la microtarea que trae su insumo, igual que en los otros catorce.

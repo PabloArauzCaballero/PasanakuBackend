@@ -8,14 +8,15 @@ El límite exacto —qué pasa y qué se queda— está en
 > un dato en dos lugares diverge.
 
 > **Estado: esqueleto (H4.S3.M2).** Arranca y expone solo `/actuator/health/liveness` y
-> `/actuator/health/readiness`. No tiene ruta de negocio, ni tablas, ni contrato todavia:
-> ninguna clase salio de `identidad`. Cada pieza llega con su microtarea:
-> esquema y tablas en H4.S3.M3 (con `aportaya.jooq`), contrato en H4.S3.M4 (con `aportaya.openapi`).
+> `/actuator/health/readiness`. No tiene ruta de negocio, ni tablas de negocio, ni contrato todavia:
+> ninguna clase salio de `identidad`. Su esquema tiene solo la infraestructura de mensajeria
+> (`evento_dominio`, `evento_consumido`, `shedlock`; ADR-027). Cada pieza llega con su microtarea:
+> tablas del expediente en H4.S3.M3 (con `aportaya.jooq`), contrato en H4.S3.M4 (con `aportaya.openapi`).
 
 | | |
 | --- | --- |
-| **Esquema** | `kyc` (todavia no existe: H4.S3.M3) |
-| **Rol de base** | `svc_kyc` (todavia no existe: H4.S3.M3) |
+| **Esquema** | `kyc` (solo infraestructura de mensajeria hasta H4.S3.M3) |
+| **Rol de base** | `svc_kyc` |
 | **Prefijos de ruta** | — (H4.S3.M4) |
 | **Contrato** | — (H4.S3.M4) |
 | **Paquete** | `bo.aportaya.kyc` |

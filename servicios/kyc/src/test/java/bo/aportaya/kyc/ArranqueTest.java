@@ -71,12 +71,13 @@ class ArranqueTest {
     }
 
     /**
-     * En TEST el compose lo levanta con {@code svc_kyc}, un rol que no existe hasta H4.S3.M3, y
-     * cuatro servicios esperan a que su readiness diga UP para arrancar (generar_compose.py). Si
-     * el esqueleto tocara la base al iniciar, los dejaria colgados a los cuatro.
+     * En TEST el compose lo levanta con {@code svc_kyc}, y la credencial de ese rol la entrega
+     * quien opera el entorno: un servicio nuevo puede desplegarse antes de tenerla. Cuatro
+     * servicios esperan a que su readiness diga UP para arrancar (generar_compose.py). Si el
+     * esqueleto tocara la base al iniciar, los dejaria colgados a los cuatro.
      */
     @Test
-    @DisplayName("sondas: con un rol de base que no existe el esqueleto arranca igual y readiness sigue UP")
+    @DisplayName("sondas: sin credencial valida de base el esqueleto arranca igual y readiness sigue UP")
     void sinRolDeBaseLasSondasSiguenArriba() throws Exception {
         var contenedor = BaseDePrueba.contenedor();
         String[] argumentos = {

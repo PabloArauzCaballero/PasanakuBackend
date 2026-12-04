@@ -136,3 +136,104 @@ Agregar `kyc` a reglas.yml solo mueve la falla a la segunda asercion ("esquemas 
 existe porque el esquema kyc no existe. Hace falta el esquema (modelo.py + generar_ddl.py → sql/) con su outbox, y eso
 es crear tablas, prohibido en este lote. Debilitar el test esta prohibido (regla 00 §4). → BLOQUEADO por decision
 de alcance del orquestador (ver F.md).
+
+## 7. Opcion (a) autorizada por el orquestador (2026-12-04): esquema `kyc` con SOLO su infraestructura de outbox
+Mecanismo (fuente de verdad, nunca DDL a mano — sql/README.md:4-5):
+  scripts/modelo.py   ESQUEMA["16"]="kyc", MODULOS["16"]=("KYC y expediente de identidad","16_kyc"), FOCO["16"]  (aditivo, 6 lineas)
+  docs/entidades/16_kyc.puml   modulo SIN entidades (las del expediente siguen en 01 hasta H4.S3.M3)
+  despliegue/alertas/reglas.yml   `kyc` en outbox.esquemas (lista a mano, AlarmasContratoTest la contrasta)
+$ python3 scripts/generar_ddl.py
+sql/ generado: 366 tablas · 734 claves foráneas · 842 índices · 580 CHECK
+Sin pendientes a nivel de datos.
+  → 15_infra/mensajeria.sql: kyc.evento_dominio, kyc.evento_consumido, kyc.shedlock (INFRA_MENSAJERIA, mismo bloque que los 15)
+  → 00_base/02_esquemas.sql, 03_permisos.sql: CREATE SCHEMA kyc, rol svc_kyc NOLOGIN, GRANTs y search_path
+  → aplicar.sql + 20_claves/16_kyc.sql + 30_indices/16_kyc.sql (vacios: el modulo no tiene entidades)
+  → search_path de los SET de semillas/verificacion/aplicar con `kyc`
+$ python3 scripts/generar_semillas.py      exit=0  → los bloques «SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py»
+  de despliegue/ensayos/{politica_invitacion,proveedor_qr,sandbox_licencia,sembrar,tipo_cambio}_test.sh cambian SOLO su
+  `SET search_path` (sale de ESQUEMA, igual que ya incluye `inversiones`). Son salida del generador: se conservan.
+$ python3 -I scripts/catalogo_de_datos.py --escribir
+419 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json   (+3 de kyc)
+$ python3 scripts/generar_catalogo_operaciones.py
+  ANTES del arreglo: IndexError: list index out of range (procesar(), linea 307: asumia que todo modulo tiene ≥1 entidad)
+  Arreglo minimo: `if not d["entidades"]: continue` (3 lineas). DESPUES: exit=0 y sin diff en los catalogos generados.
+Gates de la job «boveda» y «Contratos» repetidos: todos exit=0 (generar_gateway --verificar, verificar_pruebas_web,
+validar_flujos, verificar_carriles, verificar_boveda «TODO OK», verificar_seguridad, verificar_criterios, verificar_narrativas
+«Sin fallas.», test_catalogo_de_datos «OK», generar_k8s, verificar_limites_compose, inventario_endpoints --check,
+verificar_contratos_limites, generar_postman, generar_catalogo_operaciones).
+Outbox: `aportaya.outbox.habilitado: true` (el patron del repo lo enciende con la tabla presente: nuevo_servicio.py y los 15).
+
+## 8. Regla 97.2 — deriva, sobre base EFIMERA local (PostgreSQL 16.15 de Homebrew en :55432, sin Docker; bajada al final)
+$ (cd sql && psql -v ON_ERROR_STOP=1 -f aplicar.sql)              aplicar exit=0
+$ psql -f sql/50_verificacion/verificaciones.sql                    exit=0  (0 rows)
+$ psql -f sql/50_verificacion/prueba_humo.sql | grep -c FALLA       0
+$ (cd sql && psql -f aplicar.sql)   ← segunda vez, idempotente      exit=0
+$ psql -f sql/60_semillas/sembrar.sql  ×2                           exit=0, exit=0
+$ psql -f deriva.sql ; psql -f deriva2.sql
+== 1. esquema kyc y rol svc_kyc
+ esquema 
+---------
+ kyc
+
+ rolname | rolcanlogin 
+---------+-------------
+ svc_kyc | f
+
+== 2. tablas de kyc (esperado: exactamente las 3 de INFRA_MENSAJERIA, ninguna de negocio)
+    table_name    
+------------------
+ evento_consumido
+ evento_dominio
+ shedlock
+
+== 3. deriva de forma: kyc.<t> vs inversiones.<t> (mismo generador). Columnas que difieren en nombre, tipo, nulabilidad o default (esperado: 0 filas)
+ tabla | columna | tipo_kyc | tipo_ref | nulo_kyc | nulo_ref 
+-------+---------+----------+----------+----------+----------
+
+== 4. privilegios de svc_kyc sobre su esquema
+    table_name    |     privilegios      
+------------------+----------------------
+ evento_consumido | INSERT,SELECT
+ evento_dominio   | INSERT,SELECT
+ shedlock         | INSERT,SELECT,UPDATE
+
+== 5. invariante 11: svc_kyc NO tiene privilegio de tabla en ningun esquema de otro servicio (esperado: 0)
+ privilegios_cruzados 
+----------------------
+                    0
+
+== 6. ningun otro svc_* ve kyc (esperado: 0)
+ ajenos_en_kyc 
+---------------
+             0
+
+== 7. search_path de svc_kyc
+ rolname |              config              
+---------+----------------------------------
+ svc_kyc | search_path=kyc, catalogo, comun
+
+== 8. indices nombrados del outbox de kyc
+       indexname        
+------------------------
+ evento_dominio_pkey
+ ix_kyc_evtdom_despacho
+ ix_kyc_evtdom_tomado
+ pk_kyc_evtcons
+ shedlock_pkey
+
+== 9. filas (esperado: 0 en las tres; no hay datos que mover)
+      tabla       | count 
+------------------+-------
+ evento_dominio   |     0
+ evento_consumido |     0
+ shedlock         |     0
+
+== 10. privilegios de tabla y de columna: svc_kyc sobre kyc vs svc_inversiones sobre inversiones (esperado: 0 filas de diferencia)
+ lado | table_name | columna | privilege_type 
+------+------------+---------+----------------
+
+== 11. columnas con UPDATE de svc_kyc en kyc.evento_dominio (las de estado de publicacion, ADR-027)
+                                     columnas_update                                     
+-----------------------------------------------------------------------------------------
+ estado, intentos, proximo_intento_en, publicado_en, tomado_en, tomado_por, ultimo_error
+

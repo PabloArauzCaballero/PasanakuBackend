@@ -1,0 +1,10 @@
+-- Claves foráneas del módulo 16 — KYC y expediente de identidad
+-- Generado por scripts/generar_ddl.py — no editar a mano.
+-- Se aplican después de crear todas las tablas: el modelo tiene
+-- referencias circulares entre módulos.
+--
+-- Cada una se borra si existe antes de crearse: PostgreSQL no tiene
+-- ADD CONSTRAINT IF NOT EXISTS, y sql/aplicar.sql se aplica también
+-- sobre una base que ya lo tiene. Borrar y volver a crear —en vez de
+-- saltear si ya está— es lo que hace que un ON DELETE cambiado en el
+-- modelo quede corregido al reaplicar.

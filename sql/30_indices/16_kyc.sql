@@ -1,0 +1,2 @@
+-- Índices y restricciones de unicidad del módulo 16 — KYC y expediente de identidad
+-- Generado por scripts/generar_ddl.py — no editar a mano.

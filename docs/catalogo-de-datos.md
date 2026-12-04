@@ -7529,6 +7529,65 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `apto_produccion` | BOOLEAN | Atributo que representa apto produccion en el modelo de `version_condiciones`. | BOOLEAN, obligatoria. | NINGUNA |
 | `vigente_desde` | TIMESTAMPTZ | Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+## Esquema `kyc`
+
+### `evento_consumido`
+
+**Qué es.** Marca de evento ya consumido, por consumidor (ADR-027).
+
+**Para qué sirve.** Hace idempotente el consumo: la entrega es al menos una vez y un mismo evento no puede producir dos efectos (regla 98.3.4).
+
+**Sistema.** Infraestructura del servicio `kyc`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id_evento` | UUID | — | UUID, obligatoria, clave primaria. | NINGUNA |
+| `consumidor` | VARCHAR(60) | — | VARCHAR(60), obligatoria, clave primaria. | NINGUNA |
+| `consumido_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `evento_dominio`
+
+**Qué es.** Outbox transaccional del servicio (ADR-027).
+
+**Para qué sirve.** Garantiza que ningún hecho del servicio se pierda entre la base y la mensajería: el evento se guarda en la misma transacción que el cambio y un relevo lo publica después (regla 98.3.3).
+
+**Sistema.** Infraestructura del servicio `kyc`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `tipo` | VARCHAR(60) | — | VARCHAR(60), obligatoria. | NINGUNA |
+| `version` | VARCHAR(10) | — | VARCHAR(10), obligatoria. | NINGUNA |
+| `agregado` | VARCHAR(40) | — | VARCHAR(40), obligatoria. | NINGUNA |
+| `agregado_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `payload` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `metadatos` | JSONB | — | JSONB, obligatoria. | NINGUNA |
+| `correlation_id` | UUID | — | UUID, obligatoria. | NINGUNA |
+| `causation_id` | UUID | — | UUID, opcional. | NINGUNA |
+| `ocurrido_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `publicado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `estado` | VARCHAR(15) | — | VARCHAR(15), obligatoria. | NINGUNA |
+| `intentos` | SMALLINT | — | SMALLINT, obligatoria. | NINGUNA |
+| `tomado_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+| `tomado_por` | VARCHAR(100) | — | VARCHAR(100), opcional. | NINGUNA |
+| `ultimo_error` | TEXT | — | TEXT, opcional. | NINGUNA |
+| `proximo_intento_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
+
+### `shedlock`
+
+**Qué es.** Bloqueo de trabajos programados entre replicas (ADR-018).
+
+**Para qué sirve.** Evita que dos réplicas del servicio ejecuten el mismo trabajo programado a la vez (ADR-018).
+
+**Sistema.** Infraestructura del servicio `kyc`, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `name` | VARCHAR(64) | — | VARCHAR(64), obligatoria, clave primaria. | NINGUNA |
+| `lock_until` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `locked_at` | TIMESTAMPTZ | — | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `locked_by` | VARCHAR(255) | — | VARCHAR(255), obligatoria. | NINGUNA |
+
 ## Esquema `notificaciones`
 
 ### `aviso_interno`

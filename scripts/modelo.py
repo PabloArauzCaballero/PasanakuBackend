@@ -30,6 +30,7 @@ MODULOS = {
     "13": ("Contabilidad Financiera y ERP", "13_contabilidad_erp"),
     "14": ("Publicidad y Campañas", "14_publicidad_campanas"),
     "15": ("Inversiones voluntarias", "15_inversiones"),
+    "16": ("KYC y expediente de identidad", "16_kyc"),
 }
 
 FOCO = {
@@ -48,6 +49,7 @@ FOCO = {
     "13": "Que cerrar un mes no dependa de un Excel armado a mano",
     "14": "Que un partner se anuncie dentro de la app sin inventar un segundo cobro",
     "15": "Que una inversion voluntaria nunca prometa rentabilidad ni duplique el saldo",
+    "16": "Que el expediente de identidad lo revise una persona y que el login no dependa de el",
 }
 
 # --- esquema de base por servicio (ADR-017) --------------------------------
@@ -69,6 +71,10 @@ ESQUEMA = {
     "13": "erp",
     "14": "publicidad",
     "15": "inversiones",
+    # H4.S3 (docs/trabajo/2026-12-02-kong-capturas-microservicios): `kyc` sale de identidad. Por ahora
+    # el modulo 16 no tiene entidades (docs/entidades/16_kyc.puml): el esquema recibe solo su
+    # infraestructura de mensajeria (ADR-027). Las tablas del expediente llegan con H4.S3.M3.
+    "16": "kyc",
 }
 
 # La UNICA excepcion, y esta enumerada a proposito (ADR-014, ADR-017): el libro

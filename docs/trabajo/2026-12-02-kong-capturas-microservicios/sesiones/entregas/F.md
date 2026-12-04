@@ -1,8 +1,7 @@
 # Entregas — Lote F (servicio `kyc`, sale de `identidad`)
 
-> **AVANCE: 1 / 7 — 14,3 %** de H4.S3. H4.S3.M1 HECHO. **H4.S3.M2 BLOQUEADO (decisión de alcance): CI del PR #596 en
-> rojo** — `AlarmasContratoTest` exige el outbox `kyc.evento_dominio` en `sql/` para todo directorio de `servicios/`, y crear
-> el esquema está prohibido en este lote. M3–M7 en TODO: esperan #574 (lote B, Kong) y #590 (`identidad`).
+> **AVANCE: 1 / 7 — 14,3 %** de H4.S3. H4.S3.M1 HECHO. **H4.S3.M2 A MEDIAS: falta la CI del PR #596 en verde** sobre el
+> commit con el esquema `kyc` (opción (a) autorizada por el orquestador el 2026-12-04). M3–M7 en TODO: esperan #574 y #590.
 
 - Fecha: 2026-12-03 · Sesión: EJEC-F1 (Mac, worktree aislado) · Rama: `claude/kong-f-limite-kyc` desde `origin/dev` `c18e6901f`
 - Alcance de esta sesión: **solo H4.S3.M1**, de análisis. No se creó `servicios/kyc` ni se tocó código, migraciones,
@@ -12,7 +11,7 @@
 | ID | Microtarea | Estado | DoD (comando) | Evidencia | Peldaño |
 |---|---|---|---|---|---|
 | H4.S3.M1 | Límite exacto: qué pasa a `kyc` y qué se queda en `identidad` | HECHO | `inventario/limite-kyc.md` + `git grep -n -w -E "(class\|record\|enum) (…)"` de las 21 clases que pasan o se parten (21/21 encontradas) y de las 40 de identidad (40/40), más tablas, FK, endpoints, consumidores, MinIO y eventos | `evidencia/H4.S3.M1.txt` (§1–§12) | DISCOVERED |
-| H4.S3.M2 | Esqueleto `servicios/kyc` (EJEC-F2, rama `claude/kong-f-esqueleto`) | BLOQUEADO (DECISION_REQUIRED: alcance de esquema) | `./gradlew :servicios:kyc:build -x test` → exit 0 · `:servicios:kyc:test` → ArquitecturaTest 5/5, BarridoTest 2/2 · `ArranqueTest` (3 casos) → `:servicios:kyc:integrationTest` verde en CI (paso 14) · **CI del PR #596 en rojo**: paso 15 `AlarmasContratoTest.colaDeLosQuinceServicios` | `evidencia/H4.S3.M2.txt` §6 | TESTED (falta CI verde) |
+| H4.S3.M2 | Esqueleto `servicios/kyc` (EJEC-F2, rama `claude/kong-f-esqueleto`) | A MEDIAS | `./gradlew :servicios:kyc:build -x test` → exit 0 · `:servicios:kyc:test` → ArquitecturaTest 5/5, BarridoTest 2/2 · deriva 97.2 sobre base efímera → 0 diferencias · CI del PR #596 → pendiente sobre el último commit | `evidencia/H4.S3.M2.txt` §6–§8 | TESTED (falta CI verde) |
 | H4.S3.M3 | Migración expand → migrate → contract | TODO | deriva + conteos + políticas del bucket | — | UNKNOWN |
 | H4.S3.M4 | Contrato `kyc`→`identidad` + API del backoffice | TODO | salida del test de contrato | — | UNKNOWN |
 | H4.S3.M5 | Autorización negativa + auditoría de lectura | TODO | tests + consulta a la bitácora | — | UNKNOWN |
@@ -41,26 +40,35 @@
   `SERVICIO_SIN_FICHA` (precedente: `inversiones`). Los demás gates de la job `boveda` dan exit 0 sin diff.
 - `ArranqueTest` (contexto sin rutas de negocio, liveness/readiness 200 UP, arranque con el rol `svc_kyc` inexistente)
   corrió en la CI del PR: `:servicios:kyc:integrationTest` dentro del paso 14, `BUILD SUCCESSFUL` (evidencia §6).
-- **Qué no anda:** la CI del PR #596 está en rojo, y no es flaky. `plataforma/comun-pruebas/.../AlarmasContratoTest.java:172-185`
+- **Primera CI (sin esquema) en rojo, ya atendida:** no era flaky. `plataforma/comun-pruebas/.../AlarmasContratoTest.java:172-185`
   exige que cada directorio de `servicios/` esté en `outbox.esquemas` de `despliegue/alertas/reglas.yml` **y** tenga
   `<esquema>.evento_dominio` en `sql/`. Agregar `kyc` a `reglas.yml` solo mueve la falla a la segunda aserción, porque el
   esquema `kyc` no existe.
-- **Qué lo destraba (decisión del orquestador, no se puede simular: es un test del propio repo):** una de dos.
-  (a) Autorizar que M2 cree el esquema `kyc` con **solo** su infraestructura (`evento_dominio`/outbox, `shedlock`,
-  consumidos), por `scripts/modelo.py` + `generar_ddl.py`, más `kyc` en `reglas.yml`. Eso toca `modelo.py`, que también
-  cambia el MVP. (b) Fusionar M2 con M3 y que el esqueleto entre con el esquema. Debilitar o saltear el test está
-  prohibido (regla 00 §4), y no se hizo.
+- **Opción (a), autorizada por el orquestador (2026-12-04):** esquema `kyc` con **solo** la infraestructura de outbox,
+  por la fuente de verdad. `scripts/modelo.py` suma, de forma aditiva, `ESQUEMA["16"]`, `MODULOS["16"]` y `FOCO["16"]` (6 líneas).
+  `docs/entidades/16_kyc.puml` es el módulo 16 **sin entidades**. Con eso, `generar_ddl.py` emite `kyc.evento_dominio`,
+  `kyc.evento_consumido` y `kyc.shedlock`, el rol `svc_kyc`, sus GRANTs y su `search_path`. `generar_semillas.py` sólo
+  cambia el `search_path` de sus bloques generados (incluidos los de `despliegue/ensayos/*_test.sh`). Además, `kyc`
+  entra a mano en `outbox.esquemas` de `reglas.yml`, porque esa lista no se genera. Las tablas de negocio siguen en
+  el módulo 01 hasta M3.
+- **Arreglo necesario en un generador:** `generar_catalogo_operaciones.py` asumía que todo módulo tiene ≥1 entidad
+  (`IndexError` en `procesar()`). El arreglo saltea los módulos vacíos (3 líneas) y la salida queda igual: sin diff.
+- **Deriva (97.2):** sobre una base efímera local (PostgreSQL 16 de Homebrew, sin Docker) dio 0 diferencias.
+  Corrió `aplicar.sql` dos veces, verificaciones, la prueba de humo con 0 FALLA y las semillas dos veces, todo con exit 0.
+  `kyc` tiene 3 tablas con la misma forma y los mismos privilegios (de tabla y de columna) que las de `inversiones`.
+  `svc_kyc` tiene 0 privilegios cruzados, y ningún otro `svc_*` ve `kyc` (evidencia §8).
 - **Dónde quedó:** rama `claude/kong-f-esqueleto`, compila.
 - **Desvíos del pedido, con su porqué:**
   1. `settings.gradle.kts` **no** se tocó: descubre los servicios por barrido de `servicios/*/build.gradle.kts`
      (`settings.gradle.kts:49-53`, «el unico archivo … que NADIE vuelve a editar»). Agregar un `include` lo duplicaría.
-  2. Sin `aportaya.jooq` ni `aportaya.openapi`: jOOQ introspecciona el esquema `kyc`, que no existe hasta M3 (crear
-     tablas está fuera de este alcance), y el contrato llega en M4. Se agregan en esas microtareas.
-  3. `aportaya.outbox.habilitado: false` en `application.yml`: sin `kyc.outbox` el relevo leería una tabla inexistente
-     cada segundo. Se enciende en M3.
-  4. Archivos generados con las funciones de plantilla de `scripts/nuevo_servicio.py` (no con `crear()`, que exige el
-     esquema en `scripts/modelo.py`). `modelo.py` **no** se tocó (lo cambia el MVP).
-  5. Rama con merge de `origin/claude/kong-f-limite-kyc` (#593) para que este `F.md` no choque add/add.
+  2. No lleva `aportaya.jooq`: el esquema sólo tiene la infraestructura que usa `comun-mensajeria`, así que no hay
+     clases que generar. Además, el DoD local `build -x test` no puede exigir una base viva. El plugin llega con
+     las tablas en M3.
+  3. No lleva `aportaya.openapi`: el contrato llega en M4.
+  4. Outbox **encendido** (`habilitado: true`), como en el patrón (`nuevo_servicio.py` y los 15), ahora que la tabla existe.
+  5. Los archivos se generaron con las funciones de plantilla de `scripts/nuevo_servicio.py`, no con `crear()`. Para
+     no tocar más, no se agregó `kyc` a `NIVEL` ni a `PREFIJOS`.
+  6. Rama con merge de `origin/claude/kong-f-limite-kyc` (#593) para que este `F.md` no choque add/add.
 - **Decisiones y ambigüedades:**
   - **AMB-F9 — nivel N2** (ADR-037 §1: lo impone el peor dependiente sincrónico). `entregas` (N2) le pide la titularidad
     (AMB-F3); `identidad` (N1) no lo llama en sincrónico (evento de §4.1 y proyección de §4.6 de `limite-kyc.md`), y la
@@ -68,7 +76,11 @@
     Pablo; si se confirma, sumar `kyc` al cuadro de ADR-037 y a `NIVEL` de `nuevo_servicio.py` (no se tocaron).
   - `servicios/auditoria/src/main/resources/application.yml` (lista de readiness de `operacion/estado`) no incluye `kyc`:
     es de `auditoria`, fuera del lote; se anota.
-- **Riesgos:** `docker-compose.coolify.yml` también lo regenera el MVP: si mergea antes, hay que regenerar, no resolver a
+- **Riesgos:** `scripts/modelo.py`, `sql/` y `docker-compose.coolify.yml` también los cambia el MVP: si mergea antes,
+  se regenera (generar_ddl, generar_semillas, catalogo_de_datos, generar_compose), no se resuelve a mano.
+  Las listas de `search_path` escritas a mano (`BaseDePrueba.java:105`, `ensayo_restauracion.sh:217`,
+  `inyectar_metadata.py:241`) no incluyen `kyc`: hoy no hace falta, porque no hay tablas de negocio y la
+  infraestructura se usa calificada; M3 las suma. `docker-compose.coolify.yml`, igual: si mergea antes, hay que regenerar, no resolver a
   mano. En TEST, `organizador`, `publicidad`, `tarifas` y `transparencia` esperan `kyc: service_healthy`; el caso (c) de
   `ArranqueTest` cubre que el esqueleto llega a UP sin rol de base. La imagen `aportaya/kyc:test` la construye
   `despliegue/host/reconstruir-si-cambio.sh` por barrido (`:143-147`).
