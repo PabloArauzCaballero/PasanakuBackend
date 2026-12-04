@@ -47,9 +47,9 @@ abstract class BaseDeCompras extends BaseDePublicidad {
         comprador = fixtura.usuario();
         representante = fixtura.usuario();
         dslFixtura.execute(
-                "INSERT INTO publicidad.representante_socio_comercial"
-                        + " (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en)"
-                        + " VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', ?, now())",
+                """
+                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', ?, now())
+                """,
                 socio,
                 representante,
                 representante);
@@ -94,8 +94,9 @@ abstract class BaseDeCompras extends BaseDePublicidad {
     UUID anuncianteDe(UUID socioId) {
         UUID id = UUID.randomUUID();
         dslFixtura.execute(
-                "INSERT INTO publicidad.anunciante (id, tipo, socio_comercial_id, razon_social_facturacion, estado,"
-                        + " creado_en) VALUES (?, 'SOCIO_COMERCIAL', ?, 'Aliado de prueba', 'ACTIVO', now())",
+                """
+                INSERT INTO publicidad.anunciante (id, tipo, socio_comercial_id, razon_social_facturacion, estado, creado_en) VALUES (?, 'SOCIO_COMERCIAL', ?, 'Aliado de prueba', 'ACTIVO', now())
+                """,
                 id,
                 socioId);
         return id;
@@ -104,9 +105,9 @@ abstract class BaseDeCompras extends BaseDePublicidad {
     UUID publicacion(UUID socioId, UUID piezaId, String precio, int entregaDias, Integer stock) {
         UUID id = UUID.randomUUID();
         dslFixtura.execute(
-                "INSERT INTO publicidad.publicacion_comercial (id, socio_comercial_id, pieza_creativa_id, precio, moneda,"
-                        + " entrega_estimada_dias, vigente_desde, vigente_hasta, estado, stock_total)"
-                        + " VALUES (?, ?, ?, ?::numeric, 'BOB', ?, ?::timestamptz, NULL, 'PUBLICADA', ?)",
+                """
+                INSERT INTO publicidad.publicacion_comercial (id, socio_comercial_id, pieza_creativa_id, precio, moneda, entrega_estimada_dias, vigente_desde, vigente_hasta, estado, stock_total) VALUES (?, ?, ?, ?::numeric, 'BOB', ?, ?::timestamptz, NULL, 'PUBLICADA', ?)
+                """,
                 id,
                 socioId,
                 piezaId,

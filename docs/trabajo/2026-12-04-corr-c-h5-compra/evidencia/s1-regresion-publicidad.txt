@@ -1,4 +1,4 @@
-$ ./gradlew :servicios:publicidad:spotlessCheck :servicios:publicidad:testBarrido :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:contractTest :servicios:publicidad:sagaTest :servicios:publicidad:jacocoTestCoverageVerification --continue  → exit 0 (incluye pisos de cobertura ADR-026)
+$ ./gradlew :servicios:publicidad:{spotlessCheck,testBarrido,test,webTest,integrationTest,contractTest,sagaTest,jacocoTestCoverageVerification} --continue  → exit 0 (tras pasar el SQL a text blocks con parametro de arreglo, regla de seguridad «SQL concatenado»)
 integrationTest: 18 clases · 81 tests · 0 failures · 0 errors · 0 skipped
 test: 3 clases · 16 tests · 0 failures · 0 errors · 0 skipped
 testBarrido: 1 clases · 2 tests · 0 failures · 0 errors · 0 skipped
