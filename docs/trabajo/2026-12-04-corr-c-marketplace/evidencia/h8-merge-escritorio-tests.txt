@@ -1,0 +1,3 @@
+$ flutter test test/widget/escritorio_marco_test.dart test/widget/escritorio_modal_test.dart test/widget/escritorio_pantallas_test.dart   (plazo 420 s)
+00:01 +20: All tests passed!
+exit=0

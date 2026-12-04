@@ -14,6 +14,7 @@ import 'dominio/vigilante_de_sesion.dart';
 import 'dominio/tope_de_sesion.dart';
 import 'navegacion/rutas.dart';
 import 'navegacion/url_en_web.dart';
+import 'pantallas/identidad/dominio/fotos_de_identidad.dart';
 import 'pantallas/soporte/arranque_segun_capacidades.dart';
 import 'proveedores/bloqueo.dart';
 import 'proveedores/sesion.dart';
@@ -81,6 +82,8 @@ class _AppAportaYaState extends ConsumerState<AppAportaYa> {
   }
 
   Future<void> _hidratarSesion() async {
+    // R-B-10: fotos de identidad que quedaron sueltas de una ejecución anterior.
+    unawaited(ref.read(fotosDeIdentidadProvider).borrarTodas());
     await _sesion.hidratar();
     if (!mounted) return;
     if (_sesion.activa) {

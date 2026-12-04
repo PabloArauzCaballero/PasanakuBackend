@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.puertos.CorreoDeVerificacion;
+import bo.aportaya.identidad.infraestructura.GeneradorDeCodigoDeCorreo;
 import bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -22,16 +23,19 @@ public class SolicitarVerificacionCorreo {
     private final CorreoDeVerificacion correo;
     private final Reloj reloj;
     private final TransactionTemplate transaccion;
+    private final GeneradorDeCodigoDeCorreo codigos;
 
     public SolicitarVerificacionCorreo(
             VerificacionCorreoRepositorio repositorio,
             CorreoDeVerificacion correo,
             Reloj reloj,
-            TransactionTemplate transaccion) {
+            TransactionTemplate transaccion,
+            GeneradorDeCodigoDeCorreo codigos) {
         this.repositorio = repositorio;
         this.correo = correo;
         this.reloj = reloj;
         this.transaccion = transaccion;
+        this.codigos = codigos;
     }
 
     public Resultado ejecutar(String destino, UUID idempotencia, String ip, String agente, ContextoSesion ctx) {
@@ -53,7 +57,11 @@ public class SolicitarVerificacionCorreo {
         }
         Duration vigencia = Duration.between(ahora, preparada.salida().expiraEn());
         try {
-            correo.enviarCodigo(destino, preparada.codigo(), vigencia);
+            // Codigo fijo de TEST (P2): no se manda correo (R-B-07). Igual pasa a ENVIADO, que es el estado que
+            // la confirmacion exige: el canal de entrega de ese codigo es la configuracion del entorno.
+            if (codigos.seEnviaPorCorreo()) {
+                correo.enviarCodigo(destino, preparada.codigo(), vigencia);
+            }
             transaccion.executeWithoutResult(
                     s -> repositorio.marcarEnviada(preparada.salida().verificacionId(), ahora, ctx));
             return resultado(preparada.salida());
