@@ -22,7 +22,7 @@ normas: [Política comercial interna, Regla 91 (dinero)]
 ## Actores y disparador
 
 - **Actor principal:** el participante con sesión (compra, cancela).
-- **Actor secundario:** el usuario del socio comercial dueño de la publicación (confirma la entrega).
+- **Actor secundario:** el usuario que representa al socio comercial dueño de la publicación ([[representante_socio_comercial]] `ACTIVO`; confirma la entrega).
 - **Sistema:** el trabajo programado de núcleo que vence retenciones y el consumidor de
   `nucleo_financiero.retencion_liberada` en publicidad.
 
@@ -70,6 +70,40 @@ Operaciones (aditivas): `comprarAAliado` (`POST /publicidad/compras`),
 `Idempotency-Key` obligatoria — y, solo servicio (`SERVICIO_PUBLICIDAD`),
 `marcarEjecucionPendiente` y `pagarAlAliado` en núcleo. Importes como cadena decimal con moneda.
 
+```ts
+export const EntradaCU139 = z.object({
+  publicacionId: z.string().uuid(),
+  cuentaBilleteraId: z.string().uuid(),
+  montoEsperado: z.object({ monto: z.string().regex(/^\d+\.\d{2}$/), moneda: z.literal('BOB') }),
+}).strict()
+
+export const ErroresCU139 = {
+  PRECIO_CAMBIO: 'AP-CU139-01',
+  PUBLICACION_NO_VIGENTE: 'AP-CU139-02',
+  SIN_STOCK: 'AP-CU139-03',
+  SALDO_INSUFICIENTE: 'AP-CU139-04',
+  PLAZO_DE_ENTREGA_FUERA_DE_RETENCION: 'AP-CU139-05',
+  COMPRA_YA_CERRADA: 'AP-CU139-06',
+  COMPRA_VENCIDA: 'AP-CU139-07',
+  CLAVE_DE_OTRA_OPERACION: 'AP-CU139-08',
+  BILLETERA_NO_DISPONIBLE: 'AP-CU139-09',
+  BILLETERA_RECHAZADA: 'AP-CU139-10',
+} as const
+```
+
+| Error | Cuándo se devuelve |
+| --- | --- |
+| `PRECIO_CAMBIO` | El precio que vio la persona no es el vigente: no se reserva nada |
+| `PUBLICACION_NO_VIGENTE` | La oferta no está a la venta (no existe, venció, se retiró) |
+| `SIN_STOCK` | No queda stock para reservar |
+| `SALDO_INSUFICIENTE` | Núcleo no pudo retener: no hay disponible |
+| `PLAZO_DE_ENTREGA_FUERA_DE_RETENCION` | La entrega estimada no entra en los 7 días de la retención (A-H5-1) |
+| `COMPRA_YA_CERRADA` | La compra ya no está en el estado que la operación exige |
+| `COMPRA_VENCIDA` | La retención se liberó por vencimiento antes de pagarse: la plata volvió a la persona |
+| `CLAVE_DE_OTRA_OPERACION` | La clave ya identifica otra compra u otra operación |
+| `BILLETERA_NO_DISPONIBLE` | Núcleo no respondió (503): reintentar con la misma clave retoma |
+| `BILLETERA_RECHAZADA` | Núcleo rechazó la retención o el pago por otra regla (billetera ajena o no personal, cuenta de sistema ausente) |
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
@@ -99,7 +133,7 @@ Operaciones (aditivas): `comprarAAliado` (`POST /publicidad/compras`),
 
 ## Evidencia que deja
 
-[[compra_a_aliado]] · [[compra_a_aliado_operacion]] · [[retencion_saldo]] ·
+[[compra_a_aliado]] · [[compra_a_aliado_operacion]] · [[representante_socio_comercial]] · [[retencion_saldo]] ·
 [[transaccion_billetera]] · [[movimiento_billetera]].
 
 ## Criterios de aceptación
