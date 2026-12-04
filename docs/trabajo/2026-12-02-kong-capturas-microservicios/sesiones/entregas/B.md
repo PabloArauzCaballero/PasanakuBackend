@@ -325,3 +325,9 @@ Mutantes: N1–N20 (cada pieza de la lista blanca) 20/20 rojo; P1–P7 (modelo d
 - Las variantes se ejercitaron contra dobles (eco del host como upstream), no contra aportes ni entregas reales.
 - La guardia sigue dependiendo de `kong.router.transform` (interno de 3.9.1); el modelo Python esta fijado a los valores de esa version.
 - CI de 815ff687e: verde (incluidos «Los cinco corredores» y el gate de seguridad); los jobs de la app (goldens Linux, iOS) seguian corriendo al cerrar.
+
+### Ronda 4 de H3.S2.M7 (EJEC-B14, 2026-12-04): FAIL de REV-B10 (Z1, Z2, R10-16) y riesgos R10-08, R10-03/-04/-05/-11
+
+| ID | Microtarea | Estado | Comando del DoD | Evidencia | Peldaño |
+|---|---|---|---|---|---|
+| H3.S2.M7 r4 | (1) chequeo (a) sobre `%XX` decodificado hasta punto fijo · (2) `upstreams` en la lista blanca (`http_path` del generador, targets sin camino) · (3) plugins globales iguales a los del generador salvo `cors.origins`; URL de salida fuera de global prohibida o igual · (4) Z1, Z2, R10-16 en `probar_guardia.sh` con mutantes · R10-08 en el piso de (c) · secuencias densas y tipos (R10-03/-04/-05/-11) | EN CURSO: reproduciendo Z1/Z2/R10-16 con Kong 3.9.1 antes del arreglo | variantes antes/después con Kong real + eco · `construir_produccion.sh` → `probar_guardia.sh` · mutantes · `generar_gateway.py --verificar` + tests | `evidencia/H3.S2.M7.txt` §R4; guiones `evidencia/H3.S2.M7-guiones/b14-*` | `UNKNOWN` |
