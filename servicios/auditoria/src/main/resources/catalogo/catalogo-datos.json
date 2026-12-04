@@ -11,6 +11,7 @@
   "grupos",
   "identidad",
   "inversiones",
+  "kyc",
   "notificaciones",
   "nucleo_financiero",
   "organizador",
@@ -137,6 +138,17 @@
    "appendOnly": 8,
    "conDatosPersonales": 0,
    "servicio": "inversiones"
+  },
+  {
+   "nombre": "kyc",
+   "descripcion": "KYC y expediente de identidad. Que el expediente de identidad lo revise una persona y que el login no dependa de el.",
+   "tablas": 3,
+   "tablasDeNegocio": 0,
+   "columnas": 24,
+   "relaciones": 0,
+   "appendOnly": 0,
+   "conDatosPersonales": 0,
+   "servicio": "kyc"
   },
   {
    "nombre": "notificaciones",
@@ -62023,6 +62035,284 @@
     "financieros": 1,
     "secretos": 0,
     "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "evento_consumido",
+   "esquema": "kyc",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "kyc",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Marca de evento ya consumido, por consumidor (ADR-027).",
+    "negocio": "Hace idempotente el consumo: la entrega es al menos una vez y un mismo evento no puede producir dos efectos (regla 98.3.4)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id_evento",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "consumidor",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": true,
+     "sistema": "VARCHAR(60), obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "consumido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio kyc, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "evento_dominio",
+   "esquema": "kyc",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "kyc",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Outbox transaccional del servicio (ADR-027).",
+    "negocio": "Garantiza que ningún hecho del servicio se pierda entre la base y la mensajería: el evento se guarda en la misma transacción que el cambio y un relevo lo publica después (regla 98.3.3)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(60), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "agregado",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "agregado_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "payload",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "metadatos",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "correlation_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "causation_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ocurrido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "publicado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "intentos",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tomado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tomado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_error",
+     "tipo": "TEXT",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TEXT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "proximo_intento_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio kyc, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "shedlock",
+   "esquema": "kyc",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "kyc",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Bloqueo de trabajos programados entre replicas (ADR-018).",
+    "negocio": "Evita que dos réplicas del servicio ejecuten el mismo trabajo programado a la vez (ADR-018)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "name",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": true,
+     "sistema": "VARCHAR(64), obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "lock_until",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "locked_at",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "locked_by",
+     "tipo": "VARCHAR(255)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(255), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio kyc, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
    },
    "operaciones": []
   },

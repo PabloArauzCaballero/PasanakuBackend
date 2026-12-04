@@ -1,0 +1,38 @@
+@startuml 16_kyc_clases
+' ============================================================
+'  MODULO 16: KYC y expediente de identidad
+'  Diagrama de CLASES  (modelo detallado)
+'  Servicio dueno: `kyc`, que sale de `identidad` (H4.S3 del trabajo
+'  docs/trabajo/2026-12-02-kong-capturas-microservicios; limite en
+'  inventario/limite-kyc.md).
+'  H4.S3.M2 (esqueleto): el modulo existe SIN entidades de negocio. El
+'  generador le da al esquema solo su infraestructura de mensajeria
+'  (ADR-027: evento_dominio, evento_consumido, shedlock).
+'  documento_identidad, verificacion_kyc y borrador_onboarding siguen en el
+'  modulo 01 hasta H4.S3.M3 (expand -> migrate -> contract).
+' ============================================================
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam DefaultFontName "Helvetica"
+skinparam DefaultFontSize 12
+hide empty members
+
+title Modulo 16 - KYC y expediente de identidad (clases)
+
+@enduml
+
+@startuml 16_kyc_relacional
+' ============================================================
+'  MODULO 16: KYC y expediente de identidad
+'  Modelo RELACIONAL (entidad-relacion, listo para DDL)
+'  Sin entidades hasta H4.S3.M3 (ver el encabezado del diagrama de clases).
+' ============================================================
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam DefaultFontName "Helvetica"
+skinparam DefaultFontSize 12
+hide circle
+
+title Modulo 16 - KYC y expediente de identidad (modelo relacional)
+
+@enduml

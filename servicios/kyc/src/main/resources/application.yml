@@ -24,9 +24,7 @@ spring:
 aportaya:
   esquema: kyc
   outbox:                           # Q-02 (encargo PR3 §5): decidido, no literal en codigo
-    # Esqueleto (H4.S3.M2): la tabla `kyc.outbox` llega con el esquema en H4.S3.M3. Hasta
-    # entonces el relevo leeria una tabla que no existe cada segundo. Se enciende ahi.
-    habilitado: false
+    habilitado: true
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
     intentos-maximos: 10
     backoff-base: PT1S
