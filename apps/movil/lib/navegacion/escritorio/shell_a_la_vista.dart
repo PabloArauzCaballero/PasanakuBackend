@@ -77,6 +77,6 @@ ComposicionDeEscritorio composicionDe(GoRouter enrutador) {
   return composicionDeCamino(Uri.parse(ultima.matchedLocation).path);
 }
 
-/// ¿Lo que está a la vista se dibuja con el menú de escritorio?
+/// ¿Lo que está a la vista tiene versión de escritorio? Todo menos el marco.
 bool rutaConEscritorio(GoRouter enrutador) =>
-    composicionDe(enrutador) == ComposicionDeEscritorio.conMenu;
+    composicionDe(enrutador) != ComposicionDeEscritorio.marco;

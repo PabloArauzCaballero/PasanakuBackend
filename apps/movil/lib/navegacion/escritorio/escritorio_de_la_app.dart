@@ -5,10 +5,12 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'ancho_por_pagina.dart';
+import 'columna_de_entrada.dart';
 import 'corte.dart';
 import 'destinos_de_escritorio.dart';
 import 'emergentes.dart';
 import 'menu_lateral.dart';
+import 'shell_a_la_vista.dart';
 
 /// La web en escritorio (H7): el menú lateral fijo a la izquierda y, al lado, la app.
 /// Vive por encima del navegador (en el `builder` de la app), así que el menú sigue a la
@@ -111,6 +113,10 @@ class _EscritorioDeLaAppState extends State<EscritorioDeLaApp> {
   Widget build(BuildContext context) {
     final app = KeyedSubtree(key: _llave, child: widget.child);
     if (!esEscritorio(context)) return app;
+    // CORR-D2: sin sesión y en el alta, columna de entrada sin menú (AD5).
+    if (composicionDe(widget.enrutador) == ComposicionDeEscritorio.entrada) {
+      return ColumnaDeEntrada(child: app);
+    }
     // R-D-16: en una ruta de arriba sin entrada propia (la bandeja), sigue encendida la
     // de la pantalla de abajo.
     final arriba = widget.enrutador.state.uri.toString();
