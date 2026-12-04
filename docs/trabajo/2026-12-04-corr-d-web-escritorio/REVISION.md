@@ -197,3 +197,44 @@ Rúbrica `ui-quality-review` de la pasada 2: jerarquía 2 · grilla 2 · espacia
 ## No cubierto en la pasada 2
 - Navegador real, lector de pantalla real y goldens del celular en Linux (Docker sigue sin tocarse).
 - La hoja real de `CampoDeSeleccion` y `HojaDeConfirmacion` dentro de su pantalla: P4 usa `showDialog` y `showModalBottomSheet` genéricos sobre el mismo navegador, que es el mecanismo que esas piezas usan.
+
+---
+
+# Pasada 3 — sobre `e4d2271fe` (observador de emergentes)
+
+> **VEREDICTO PASADA 3: FAIL — 0 Bloqueantes, 1 Alta (R-D-19, nueva), 0 Medias.** R-D-15 y R-D-16 quedan cerrados.
+
+- Fecha: 2026-12-03 · `e4d2271fe` mergeado en `claude/rev-d-web` (commit normal, sin force push). Todo corrió bajo `flock.py`.
+- Evidencia: [`evidencia-rev/pasada3.txt`](./evidencia-rev/pasada3.txt). Tests de la revisora en `pasada3_rev_d3_tmp_test.dart.txt`; se borraron del árbol después de correrlos.
+
+## R-D-15, con las hojas reales: cerrado
+
+| Caso | Resultado |
+|---|---|
+| `CampoDeSeleccion` real del formulario de cobro (`/pasanaku/grupos/:id/cobrar`, datos del contrato), con la hoja abierta | `hayAbierta=true`, el menú fuera del árbol semántico, Tab no entra al menú y el clic en «Perfil» no navega (Q1) |
+| Escape sobre esa hoja | Se cierra; `hayAbierta=false` y el menú vuelve a la semántica (Q1) |
+| `HojaDeConfirmacion.mostrar` real desde la billetera | El menú queda tapado: sin semántica, sin Tab y sin clic (Q2) |
+| Hoja con un diálogo apilado encima, cerrados con Escape uno por uno | Tras el primer Escape se cierra el diálogo y sigue tapado, porque la hoja sigue abierta. Tras el segundo se cierra la hoja y el menú vuelve (Q2) |
+| Diálogo reemplazado por otro (`pushReplacement`) y después cerrado | Tapado mientras está el segundo; libre al cerrarlo (Q4) |
+| Diálogo y hoja genéricos (P4 de la pasada 2) | Sin menú en la semántica, Tab queda dentro del modal y el clic en el menú no navega |
+| R-D-16 | P5: la bandeja apilada sobre la billetera enciende «Billetera». Por deep link no hay pantalla de abajo y no se enciende ninguna, que es lo esperable |
+
+## R-D-19 — Alta — Si la ruta cambia con una hoja abierta, el menú queda muerto para el resto de la sesión
+- **Reproducción (Q3 y Q3b):** con `HojaDeConfirmacion` abierta en la rama de la billetera, hago `go()` a otra ruta (`/pasanaku/mi-estado`, `/notificaciones/bandeja` o `/portada`). En la web eso pasa al escribir la URL, con adelante y atrás del navegador, o con un redirect por sesión vencida.
+  1. **Cambio de rama:** la hoja queda en la rama de atrás, fuera de la vista (`hojaVisible=0`), pero `hayAbierta=true`. El menú de la rama nueva está apagado sin ningún modal a la vista.
+  2. **Salir del shell y volver** (bandeja o portada, y después `/billetera/inicio`): el navegador de la rama se descarta sin `didPop` ni `didRemove` y la ruta vieja **queda para siempre** en `_abiertas`. Ya en `/identidad/perfil`, sin ninguna hoja en pantalla (`hojasEnPantalla=0`), el clic en «Movimientos» **no navega** (`→ /identidad/perfil`). El menú no vuelve hasta recargar la página.
+- **Dónde:** `apps/movil/lib/navegacion/escritorio/emergentes.dart:10-28`. `hayAbierta` mira un `Set` que solo se vacía con `didPop`, `didRemove` o `didReplace`. No ve si la ruta sigue activa ni si su navegador está a la vista.
+- **Arreglo sugerido:** que `hayAbierta` cuente solo las rutas vivas y visibles, por ejemplo `r.isActive && r.navigator?.mounted == true && TickerMode.valuesOf(r.navigator!.context).enabled`. Además, limpiar el `Set` cuando el enrutador cambia de ubicación. Agregar un test de cambio de rama y otro de salir y volver al shell con una hoja abierta.
+
+## Regresiones: ninguna
+- iPad nativo apaisado y vertical, web a 412 y web a 1023: `barra=1 menu=0` (P8).
+- Sin sesión, todo va a ingreso o portada sin menú (P6). Deep links al grupo y a la bandeja con menú (P7).
+- P1, P2, P3 y P9 siguen como en la pasada 2.
+- Los tests del PR (`escritorio_modal`, `escritorio_marco`, `menu_lateral`, `shell_por_ancho`, `escritorio_pantallas`, `pestanas`, `deep_link`, `enchufe_de_rutas`, `detalle_ux_del_grupo` y `billetera`) más los míos: `00:11 +112: All tests passed!`.
+
+## No cubierto en la pasada 3
+- Tocar afuera de la hoja de `CampoDeSeleccion`: mi toque en (700, 30) no la cerró (`hojaVisible=2` y `hayAbierta=true`, coherentes entre sí). No sé si esa hoja ocupa casi todo el alto o si no se cierra al tocar afuera. Hay que mirarlo en un navegador real.
+- Navegador real, lector de pantalla real y goldens de Linux.
+
+## Qué falta para PASS
+R-D-19 con sus dos tests. Las Bajas de la pasada 2 (R-D-08 como coordinación con #588, R-D-14, R-D-17 y R-D-18) siguen anotadas y no bloquean.
