@@ -75,6 +75,7 @@ log "semillas: filas antes de la vuelta 2 = $antes · despues = $(filas)"
 ./gradlew --no-daemon -q :servicios:identidad:bootJar :servicios:kyc:bootJar >"$TMP/gradle.log" 2>&1 \
   || { tail -30 "$TMP/gradle.log"; exit 7; }
 cat >"$TMP/wget" <<'SH'
+#!/bin/bash
 url="${*: -1}"; resto="${url#http://}"; hp="${resto%%/*}"; ruta="/${resto#*/}"
 host="${hp%%:*}"; puerto="${hp##*:}"; [ "$puerto" = "$hp" ] && puerto=80
 exec 3<>"/dev/tcp/$host/$puerto" || exit 1
@@ -110,7 +111,13 @@ log "imagenes: aportaya/identidad:local aportaya/kyc:local"
 esperar_sano() { for _ in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' "aportaya-$1" 2>/dev/null)" = healthy ] && return 0; sleep 5; done; return 1; }
 
 # 5 · identidad, y con ella las cuentas de servicio de kyc (y de entregas, para el cotejo de titularidad)
-dc --profile todo up -d --no-build --no-deps identidad >"$TMP/up.log" 2>&1 || { tail -20 "$TMP/up.log"; exit 9; }
+# Rodeo DECLARADO (pedido en sesiones/pedidos/F-m5m7.md): generar_compose.py escribe IDENTIDAD_STEP_UP_V1_HASTA sin
+# comillas, el YAML de compose lo lee como timestamp y le llega a identidad «2026-12-15 00:00:00 +0000 UTC»: no arranca.
+# Este override lo vuelve a poner como texto, con el mismo valor.
+OVR_ID="$TMP/override-identidad.yml"
+printf 'services:\n  identidad:\n    environment:\n      IDENTIDAD_STEP_UP_V1_HASTA: "2026-12-15T00:00:00Z"\n' >"$OVR_ID"
+docker compose -f "$BASE" -f "$SERV" -f "$OVR_ID" --profile todo up -d --no-build --no-deps identidad >"$TMP/up.log" 2>&1 \
+  || { tail -20 "$TMP/up.log"; exit 9; }
 esperar_sano identidad || { log "ERROR: identidad no quedo sana"; docker logs --tail 40 aportaya-identidad; exit 9; }
 [ -d "$TMP/pylib/argon2" ] || python3 -m pip install -q --target "$TMP/pylib" argon2-cffi cryptography >/dev/null 2>&1
 IDENTIDAD_CONTENEDOR=aportaya-identidad SECRETOS_DIR="$TMP/secretos" CRYPTO_PYLIB="$TMP/pylib" PG_ENV=/nonexistent \
@@ -122,8 +129,9 @@ OVR="$TMP/secretos/override.yml"; umask 077
   sed -E 's/^([A-Z_]+)=(.*)$/      \1: "\2"/' "$TMP/secretos/kyc-cuenta-servicio-test.env" | grep -E '^      [A-Z_]+:'; } >"$OVR"
 umask 022
 
-# 6 · kyc y Kong
-docker compose -f "$BASE" -f "$SERV" -f "$OVR" --profile todo --profile base up -d --no-deps kyc gateway >"$TMP/up.log" 2>&1 \
+# 6 · kyc y Kong (la imagen de Kong se construye del compose: despliegue/kong, FROM kong:3.9.1, CONFIG=kong.yml)
+dc --profile base build gateway >"$TMP/kong-build.log" 2>&1 || { tail -20 "$TMP/kong-build.log"; exit 9; }
+docker compose -f "$BASE" -f "$SERV" -f "$OVR_ID" -f "$OVR" --profile todo --profile base up -d --no-build --no-deps kyc gateway >"$TMP/up.log" 2>&1 \
   || { tail -20 "$TMP/up.log"; exit 9; }
 esperar_sano kyc || { log "ERROR: kyc no quedo sano"; docker logs --tail 60 aportaya-kyc; exit 10; }
 esperar_sano gateway || { log "ERROR: Kong no quedo sano"; docker logs --tail 40 aportaya-gateway; exit 10; }

@@ -1,0 +1,26 @@
+# Pedidos de EJEC-F6 (lote F, H4.S3.M5–M7) a otros dueños
+
+No se tocaron: están fuera del lote. Cada uno con su evidencia y el rodeo declarado que usé.
+
+## P-F6-1 · `scripts/generar_compose.py`: `IDENTIDAD_STEP_UP_V1_HASTA` sin comillas → identidad no arranca en compose
+
+- **Qué pasa:** `despliegue/compose/servicios.yml:332` queda `IDENTIDAD_STEP_UP_V1_HASTA: 2026-12-15T00:00:00Z`. El YAML
+  de Compose lo lee como *timestamp* y al contenedor le llega `2026-12-15 00:00:00 +0000 UTC`. identidad muere al
+  arrancar: `IllegalStateException: aportaya.step-up.gobierno.v1-hasta no es una fecha ISO-8601 con zona`
+  (`EvidenciaDeStepUpJwt.java:85`). Reproducido el 2026-12-04 con Docker 29.9.3 / Compose v5.7.1 (`evidencia/H4.S3.M6.txt`).
+- **Arreglo sugerido:** que el generador emita los valores de entorno entre comillas (al menos los que YAML tipa:
+  fechas, `true/false`, números con ceros a la izquierda). Origen: `scripts/generar_compose.py:63`.
+- **Rodeo usado:** override con el mismo valor entre comillas en `evidencia/H4.S3.M6-stack.sh` (paso 5).
+
+## P-F6-2 · `identidad` `ConsultarTitulares` escribe la bitácora de lectura con `app.rol=sistema` y la política la rechaza
+
+- **Qué pasa:** `ConsultarTitulares` (H4.S3.M4) inserta en `comun.registro_acceso_datos` dentro de `Datos.comoSistema`
+  (`app.rol='sistema'`). La política `pol_registro_acceso_datos_reservado` sólo admite `BACKOFFICE`, `CUMPLIMIENTO` y
+  `AUDITOR`, y `pol_registro_acceso_datos_propio` exige consultor = afectado. Bajo `svc_identidad` el INSERT falla:
+  `new row violates row-level security policy` (`evidencia/H4.S3.M5.txt` §2). Las pruebas de identidad no lo ven porque
+  conectan como dueño de la base, que omite la RLS.
+- **Efecto:** `POST /usuarios/titulares/consulta` → 500 → kyc responde `AP-CU01-13` en la cola del backoffice y en la
+  respuesta de la decisión (lo que se ve en M6 está en `evidencia/H4.S3.M6.txt`).
+- **Decisión que hace falta (dueño de identidad / Pablo):** escribir el rastro con el contexto de la credencial que
+  pregunta (rol `BACKOFFICE` de la cuenta de servicio, sin `comoSistema` alrededor del INSERT) o ampliar la política.
+  No es mío decidirlo: es seguridad de una tabla compartida.
