@@ -71,13 +71,13 @@ servers:
 paths:
   /publicidad/catalogo:
     get:
-      operationId: listarCatalogoDeAliados      # tienda de aliados (CORR-C H4, 1.1.0)
+      operationId: listarCatalogoDeAliados      # CU-138 (tienda de aliados, 1.1.0)
       summary: Lo que ofrecen los aliados, con precio, del mas nuevo al mas viejo
       description: >-
         Para la pestana Tienda de la app. Solo publicaciones PUBLICADAS y vigentes de socios
         comerciales ACTIVOS cuya pieza creativa esta APROBADA (moderacion previa, R-PUB-04).
-        Cursor (publicadaDesde, publicacionId) descendente, R-PUB-07. Trae el nombre comercial
-        del aliado, nunca su documento ni su contacto. Exige sesion de PARTICIPANTE. Todavia no
+        Cursor (publicadaDesde, publicacionId) descendente, R-PUB-07. Trae la razon social del
+        socio verificado, nunca su documento ni su contacto. Precios siempre en BOB (R-PUB-07). Exige sesion de PARTICIPANTE. Todavia no
         hay compra: el precio se muestra, ningun flujo mueve saldo con el.
       parameters:
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
@@ -103,7 +103,7 @@ paths:
 
   /publicidad/catalogo/{publicacionId}:
     get:
-      operationId: verPublicacionDeAliado        # tienda de aliados (CORR-C H4, 1.1.0)
+      operationId: verPublicacionDeAliado        # CU-138 (tienda de aliados, 1.1.0)
       summary: El detalle de una publicacion del catalogo
       description: >-
         Mismas condiciones que el listado. Una publicacion que no existe, no esta publicada,
@@ -807,7 +807,7 @@ components:
         titulo: { type: string }
         descripcion: { type: [string, 'null'] }
         imagenUrl: { type: [string, 'null'] }
-        precio: { $ref: '#/components/schemas/Dinero' }
+        precio: { $ref: '#/components/schemas/PrecioDelCatalogo' }
         entregaEstimadaDias: { type: integer, minimum: 1 }
         publicadaDesde: { type: string, format: date-time }
         vigenteHasta: { type: [string, 'null'], format: date-time }
@@ -817,7 +817,19 @@ components:
       required: [socioId, nombre]
       properties:
         socioId: { type: string, format: uuid }
-        nombre: { type: string, description: Nombre comercial del socio; nunca su documento ni su contacto }
+        nombre: { type: string, description: Razon social del socio comercial verificado (CU-110); nunca su documento ni su contacto }
+    PrecioDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [monto, moneda]
+      description: El precio de una oferta del catalogo. Solo bolivianos, igual que la base (R-PUB-07).
+      properties:
+        monto:
+          type: string
+          pattern: '^\d+\.\d{2}$'     # CADENA: un number JSON es un doble
+        moneda:
+          type: string
+          enum: [BOB]
     PaginaDeAnunciantes:
       type: object
       additionalProperties: false

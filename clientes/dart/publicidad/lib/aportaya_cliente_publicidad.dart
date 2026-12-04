@@ -32,6 +32,7 @@ export 'package:aportaya_cliente_publicidad/src/model/pagina_de_campanas.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_catalogo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pagina_de_piezas.dart';
 export 'package:aportaya_cliente_publicidad/src/model/pieza_en_lista.dart';
+export 'package:aportaya_cliente_publicidad/src/model/precio_del_catalogo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/publicacion_del_catalogo.dart';
 export 'package:aportaya_cliente_publicidad/src/model/salida_anunciante.dart';
 export 'package:aportaya_cliente_publicidad/src/model/salida_anuncio.dart';

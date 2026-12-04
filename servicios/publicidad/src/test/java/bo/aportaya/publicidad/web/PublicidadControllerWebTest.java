@@ -71,7 +71,7 @@ class PublicidadControllerWebTest {
     private bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad listados;
 
     @MockitoBean
-    private bo.aportaya.publicidad.aplicacion.ConsultarCatalogoDeAliados catalogo;
+    private bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados catalogo;
 
     @Nested
     @DisplayName("CU-113 · entregar un anuncio y cobrarlo")
