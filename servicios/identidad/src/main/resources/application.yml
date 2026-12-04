@@ -28,6 +28,16 @@ spring:
       auto-offset-reset: earliest
 
 aportaya:
+  # H4.S3.M4: el expediente es de kyc. El alta le pregunta y le reenvia el documento (AMB-F11) y la confirmacion de
+  # correo le pide el borrador (AMB-F5), siempre fuera de una transaccion, con tiempo maximo y circuit breaker.
+  servicios:
+    kyc: ${URL_KYC:http://kyc:8080}
+  resiliencia:
+    circuito:                       # SINTETICOS, los mismos de entregas: los fija el dueno con trafico real
+      ventana: 10
+      umbral-de-fallos: 50
+      espera-abierto: PT30S
+      llamadas-de-prueba: 3
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose.
   indicadores:
     relleno:
