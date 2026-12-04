@@ -205,3 +205,96 @@ El contenedor `revf2pg` y el worktree de #596 se borraron. `docker ps -a` da 0 c
 ### Procesos
 
 Se borraron el contenedor `rev3pg` y el worktree de `536956803`. Quedan vivos `dockerd` y el daemon de Gradle, que se van con el contenedor efímero.
+
+## Ronda 4 (M6/M7) — REV-F4 (PR #605 head `a5ea8c89a`; `3ecdde296` solo agrega docs de M3) — 2026-12-04
+
+**Veredicto: H4.S3.M6 PASS · H4.S3.M7 PASS** (9/9 con #606 mergeada en un worktree aparte). Con la rama de #605 sola,
+el cuerpo del 503 de Kong falla, como se esperaba. En mi corrida hubo además un segundo rojo: un falso positivo del criterio del guion (O-R4-1).
+Lo descarté con una consulta propia a la base. No es un defecto del producto, pero el guion hay que corregirlo.
+
+- Revisor: REV-F4, sesión de nube independiente. No escribió nada del código del lote. Corrió en Linux con `dockerd` 29.9.3.
+  Trajo las imágenes de `mirror.gcr.io` y las retagueó (`postgres:16`, `confluentinc/cp-kafka:7.7.1`, `edoburu/pgbouncer`,
+  `redis:7.4.2-alpine`, `kong:3.9.1`, `adobe/s3mock:4.7.0`, `eclipse-temurin:21-jdk/jre`, y para los tests `apache/kafka:3.8.1`).
+  La base de jOOQ fue `postgres:16` en `:5433`, con `sql/aplicar.sql` de la rama (`EXIT=0`). Todo corrió en serie.
+- Dobles declarados y aceptados: S3 = `adobe/s3mock` y el buzón (OTP recuperado del HMAC con la pimienta local). Kafka, PostgreSQL,
+  Kong, identidad, kyc y entregas son reales.
+
+### H4.S3.M6 — PASS
+
+| Qué | Comando del revisor | Salida (recortada) | Veredicto |
+|---|---|---|---|
+| Stack real | `TMPDIR=/tmp/rev4 bash evidencia/H4.S3.M6-stack.sh` | `generar_gateway.py --verificar rc=0` · `340 de 340` tópicos · `sql vuelta 1/2 … rc=0` · `semillas: filas antes de la vuelta 2 = 1877 · despues = 1877` · `aportaya-{identidad,kyc,entregas,gateway} … (healthy)` · `EXIT=0` | **PASS** |
+| Solo Kong expuesto | `docker ps --format '{{.Names}}\t{{.Ports}}'` | `aportaya-gateway 0.0.0.0:80->8080/tcp` · identidad, kyc y entregas `8080/tcp` sin publicar · la base solo en `127.0.0.1:5434` | **PASS**: el guion no puede llegar directo a un servicio. |
+| Recorrido | `CICLO_SECRETOS=/tmp/rev4/kyc_m6/secretos CICLO_PYLIB=… python3 evidencia/H4.S3.M6-recorrido.py --evidencia /tmp/rev4/ev` | `alta -> 202` · `estado -> 200 EN_REVISION` · 5 fotos `-> 201` · `cola -> 200 [{verificacionId: 3e2edb8d…}]` · `foto ANVERSO -> 200` · `aprobar -> 200 APROBADA` · `outbox … verificacion_resuelta:PUBLICADO:true` · `usuario = ACTIVO/BASICO` · `sesion de la persona -> 200` · cobro `201/200/422 AP-CU18-01` · `==> M6: PASS` `EXIT=0` (10/10) | **PASS** |
+| Todo pasó por Kong | `docker logs aportaya-gateway \| grep ' /api/v1'` agrupado | 20 líneas `arriba=172.18.0.x:8080`: `POST /sesiones 200 ×2` · `POST /usuarios 202` · `POST /usuarios/{id}/documentos 201 ×5` · `GET /identidad/verificaciones 200` · `…/fotos/ANVERSO/contenido 200` · `…/decision 200` · `POST /cuentas-bancarias 201/200/422` · 5xx = **0** | **PASS** |
+| Base, consulta propia | `psql … SELECT estado, nivel_kyc FROM identidad.usuario WHERE id='42fa521b…'` | `ACTIVO \| BASICO` | **PASS** |
+| Exactamente 1 consumo | `SELECT consumidor, count(*) FROM identidad.evento_consumido c JOIN kyc.evento_dominio e … WHERE e.agregado_id='3e2edb8d…'` | `identidad.verificaciones-resueltas \| 1` · `identidad.verificaciones-iniciadas \| 1` | **PASS** |
+| **Evento enviado dos veces más** | Leí el registro real de `aportaya.kyc.verificacion_resuelta` (`event_id:73d36182…`) y lo volví a producir **2 veces** con `kafka-console-producer --property parse.headers=true` (mismos `event_id`, clave y cuerpo; sin `spring_json_header_types`, porque `SobreDeEvento` lee los bytes UTF-8 de la cabecera) | offsets `aportaya.kyc.verificacion_resuelta:0:3` · grupo `identidad-verificaciones-resueltas` `3/3/0` (lag 0) · log de identidad: `(evento 73d36182…) -> ACTIVADA` · `-> DUPLICADO` · `-> DUPLICADO` · `evento_consumido` sigue en **1** · usuario sigue `ACTIVO \| BASICO` · `.DLT:0:0` | **PASS**: hubo una sola activación. |
+| Cotejo de titularidad, tres niveles | Pasos 6b del guion | correcto `201 esNueva=true` · límite `200` con la misma `cuentaId` `esNueva=false` · inválido `422 AP-CU18-01` | **PASS** |
+| Rastro como lectura propia, consulta propia | `SELECT CASE WHEN consultor=afectado THEN 'propia' ELSE 'consultor='\|\|codigo_publico END, tipo_dato, operacion, justificacion, count(*) FROM comun.registro_acceso_datos … GROUP BY …` | `propia \| FICHA_PARTICIPANTE \| LECTURA \| H4.S3.M4: kyc (… cotejo de titularidad) \| 3` · `consultor=SVCENTREGAS \| DOCUMENTO_IDENTIDAD \| LECTURA \| CU-01: cotejo de titularidad … \| 3` · operador: `BUSQUEDA 1`, `LECTURA` ×2 de expediente, `FICHA_PARTICIPANTE 2` · `propia \| DOCUMENTO_IDENTIDAD … su propia verificacion \| 2` | **PASS**: las filas de identidad del cotejo son lectura propia, 3 de 3. Ver O-R4-2 sobre la fila de kyc. |
+| Logs de los servicios | `docker logs aportaya-<s> \| grep ' ERROR \| WARN '` sin otel | identidad, kyc y entregas: 0 `ERROR`. Los `WARN` son de arranque (clave JWT en memoria, versión del dialecto jOOQ). Kong: solo avisos de deprecación de `rate-limiting` | **PASS** |
+
+### H4.S3.M7 — PASS
+
+| Qué | Comando del revisor | Salida (recortada) | Veredicto |
+|---|---|---|---|
+| Rama #605 sola (`a5ea8c89a`) | `python3 evidencia/H4.S3.M7-caida.py --evidencia /tmp/rev4/ev` | `docker stop aportaya-kyc` → `exited` · login participante `200` · login operador TOTP `200` · step-up `201`/`200` · carga y estado del expediente `503 {"message": "failure to get a peer from the ring-balancer"}` · alta `422 AP-CU01-13` · `docker start` → `healthy` · Kong vuelve a rutear a los `34.2 s` · `403 AP-SEG-01` · **7/9** `EXIT=1`: `[FAIL] cuerpo del contrato {codigo}` (esperado, depende de #606) y `[FAIL] alta con kyc apagado: no deja cuenta sin documento` (**falso positivo**, ver la fila siguiente) | Lo esperado, más O-R4-1 |
+| El falso positivo, en la base | `SELECT codigo_publico, estado, fecha_registro FROM identidad.usuario u WHERE NOT EXISTS (… kyc.documento_identidad …)` · `SELECT count(*) FROM identidad.usuario WHERE fecha_registro >= '2026-12-04 23:36:30+00'` | Las 5 «cuentas sin documento» son `OPCICLOCUM/ADM/RIE/TES/RI2`, los operadores sintéticos que `preparar()` sembró en M6 a las 23:35:06Z. Caen en la ventana de 2 min porque corrí M7 enseguida. Usuarios registrados desde el `docker stop` = **0**. Log de identidad de esa alta: `kyc no respondio … ResourceAccessException` → `regla de negocio AP-CU01-13` | **La propiedad se cumple.** El rojo viene del criterio del guion (TEST_BUG), no del producto. |
+| Con #606 en un worktree aparte | `git worktree add --detach /tmp/rev4/wt origin/claude/kong-f-m5m7` + `git merge origin/claude/kong-b-error-borde` (`5369e6bd8`). Conflictos resueltos como F8: `scripts/test_generar_gateway.py` y `docker-compose.coolify.yml` con la versión de B, y regenerado → merge `6202a2f63` · `generar_gateway.py --verificar` `EXIT=0` · `docker build … despliegue/kong` · `compose up --force-recreate gateway` (`healthy`) | 503 → `{"codigo": "AP-BOR-02", "mensaje": "Este servicio no está disponible en este momento. …", "trazaId": "78ff9d7e…"}` (carga y estado) · login `200/200` · step-up `201/200` · alta `422 AP-CU01-13` · `cuentas … SIN documento = 0` · vuelta a los `34.2 s` → `403` · **9/9** `==> M7: PASS` `EXIT=0` | **PASS** |
+| Nada da 500 | `docker logs aportaya-gateway \| grep ' /api/v1'` en las dos corridas | `200 ×5 · 201 · 202 · 403 ×2 · 422 ×2 · 503 ×19` (los sondeos con kyc abajo). **0 respuestas 500** · identidad y entregas: 0 `ERROR` · kyc: 2 `ERROR` de `ClassicKafkaConsumer … Failed to close fetcher`, en el instante del `docker stop`: es el cierre, no un request | **PASS** |
+| Ninguna cuenta queda sin documento, en la base | `SELECT count(*) FROM identidad.usuario WHERE fecha_registro >= '<primer stop>'` después de las dos corridas | `0`. Los únicos participantes sin documento en toda la base son `USR000007..09`, de la semilla de dev `sql/61_dev` | **PASS** |
+
+### ¿Hace trampa el guion? (punto 3)
+
+- **Estados a mano: no.** El estado de la persona (`EN_REVISION`, `APROBADA`, `ACTIVO`) nunca se escribe. Lo único que el guion
+  escribe por SQL (`ciclo_central_recorrido.preparar()`) son los 5 operadores sintéticos con TOTP: usuario, credencial, rol y factor.
+  Está declarado y es solo preparación: no forma parte del flujo bajo prueba. El resto del SQL del guion de M6/M7 es `SELECT`.
+  Los `UPDATE` de `ciclo_central_recorrido.py` (líneas 773, 988 y 1011) están en otros pasos (`entregas` y `grupos`) que M6 y M7 no llaman.
+- **Mocks: no** de servicios propios. Los dobles son los declarados: S3 y buzón.
+- **Kong: real** (imagen `despliegue/kong`, `kong:3.9.1`, `kong.yml` verificado), y es el **único** puerto publicado. Cada llamada
+  aparece en su access log con `arriba=<ip>:8080`.
+- **Upstream directo: no** desde el guion. Entre servicios es directo por la red interna, como declara AMB-F12.
+
+### Datos personales (punto 4)
+
+`grep` sobre `evidencia/H4.S3.M6*`, `H4.S3.M7*` y `sesiones/entregas/F-m5m7.md`, y sobre mis propios logs:
+JWT `eyJ….…` = **0** · correos = **0** · campos `nombres/apellidos/numero/nombreCompleto/telefono/correo/documento/titular*/numeroCuenta`
+sin `<enmascarado>` = **0** en las salidas. Los 2 que aparecen en `M6-recorrido.py` son el código que **arma** el cuerpo con datos sintéticos.
+Los `"codigo"` son códigos de error (`AP-…`), no OTP. Teléfonos: solo `+59171000002`, en `M7-caida.py:64`, que es `USR000002` de la semilla de dev (ver O-R4-4).
+
+### Regresión de los servicios tocados después de la ronda 3 (regla 30.4)
+
+`TESTCONTAINERS_RYUK_DISABLED=true ./gradlew --continue :servicios:{identidad,kyc,entregas}:check :servicios:{identidad,kyc,entregas}:{integrationTest,contractTest} --rerun` → `EXIT=0`. Conteos leídos de los XML de JUnit de esta corrida, todos con skip 0:
+identidad test 210/0 · webTest 180/0 · integrationTest 324/0 · contractTest 21/0 · testBarrido 3/0 · kyc 25/0 · 93/0 · 52/0 · 13/0 · 2/0 ·
+entregas 69/0 · 111/0 · 228/0 · 4/0 · 2/0. El diff de tests `536956803..a5ea8c89a` solo **agrega** aserciones: no hay `@Disabled`, `skip` ni borrados.
+No hay binarios de captura agregados (0).
+
+### Observaciones (no bloquean)
+
+- **O-R4-1, falso positivo en el criterio de M7 (TEST_BUG del guion).** «No deja cuenta sin documento» cuenta los usuarios de los
+  **últimos 2 minutos**. Si M7 corre menos de 2 minutos después de M6, entran los operadores sintéticos de `preparar()` y el criterio
+  da rojo sin que haya defecto. La ventana tampoco está atada al apagado. Hay que medir desde el instante del `docker stop`
+  (`fecha_registro >= <marca>`) o excluir `^(OP|SVC)`. Le toca al ejecutor.
+- **O-R4-2, rastro del cotejo en kyc.** identidad deja la lectura **propia**, que es lo que exige el CA. kyc deja la suya a nombre
+  de `SVCENTREGAS`, la cuenta de servicio que llamó. Es coherente («quién le preguntó a kyc»), pero son dos rastros de la misma
+  lectura con actores distintos. Conviene confirmarlo con Pablo contra 90.2.7, junto con O-R3-1.
+- **O-R4-3, fuera del lote.** El alta (`POST /usuarios`) responde `202` con `aceptaContratos: [<uuid aleatorio>]`. No verifiqué
+  si `cumplimiento.aceptacion_contrato` lo persiste ni si se valida en otro lado. Se anota para el dueño de CU-01 y cumplimiento.
+- **O-R4-4.** `M7-caida.py` entra con `+59171000002` (semilla de dev, sintética). Conviene usar el rango no asignable `+5910…`,
+  como los operadores, para que la evidencia no tenga números que pueden ser de alguien.
+- **O-R4-5.** Kong recién vuelve a rutear a kyc **34.2 s** después de que docker la ve `healthy` (healthcheck activo, ADR-060).
+  Coincide con F8. Durante ese tiempo, con #606, responde `503 AP-BOR-02`: no es un error crudo.
+
+### No cubierto por REV-F4
+
+- MinIO real: S3 corrió con un doble. El SMTP/buzón real tampoco se ejercitó.
+- La colección Postman del DoD de M6: se usó la otra vía del DoD, el e2e contra el stack real.
+- La traza distribuida (98.8.5) en un colector: otel-collector no se levanta en este stack. Solo vi el `trace_id`/`correlation_id`
+  en la cabecera del evento Kafka y en el log de identidad (`traza=a60b5845…`).
+- El merge de #605 con #606 en la rama real: solo lo hice en un worktree descartable.
+- La CI de #605.
+
+### Procesos
+
+Stack bajado con `H4.S3.M6-stack.sh --bajar` (volúmenes incluidos). Se borraron `pg-jooq` y el worktree `/tmp/rev4/wt`.
+`docker ps -a` da 0 contenedores. Quedan `dockerd` y el daemon de Gradle, que se van con el contenedor efímero.
