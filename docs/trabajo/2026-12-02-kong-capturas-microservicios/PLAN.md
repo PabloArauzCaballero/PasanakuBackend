@@ -135,7 +135,7 @@
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Mapa origen→destino (propuesta: `planes/`, `entregables/`, `evidencia/`, `PROGRESO.md` y `PENDIENTES.md` → `docs/`; `despliegue/`, `bd/`, `sql/`, `seeders/` y `carga/` → `infra/`; `tools/` + `herramientas/` → `herramientas/`) | Todas las entradas de la raíz tienen destino o "se queda" | `inventario/carpetas.md` | HECHO — REV-E1 PASS en M1 (#594, `60323a3c6`, `sesiones/veredictos/E.md` ronda 1; 48 entradas, 12 se mueven; AMB-E1…E6 abiertas) |
-| H2.S1.M2 | Referencias por ruta en CI, Gradle, Coolify, scripts y docs | Lista completa | `grep -rn` por cada ruta → conteo en el mapa | EN CURSO — REV-E1 FAIL ronda 1 (faltan `cd sql` en `ci.yml` y 13 líneas que calculan la raíz subiendo niveles); EJEC-E2 corrigiendo |
+| H2.S1.M2 | Referencias por ruta en CI, Gradle, Coolify, scripts y docs | Lista completa | `grep -rn` por cada ruta → conteo en el mapa | HECHO — REV-E3 PASS ronda 3 (#594, `22b2f7ae0`, `sesiones/veredictos/E.md`; kill-test `evidencia/H2.S2.M4-kill-test.py` con --autotest 16/16) |
 ### H2.S2 — Movimientos
 **CA:** Los movimientos preservan el historial (`git mv`) y no queda ninguna referencia vieja.
 **DoD:** grep de rutas viejas = 0.
