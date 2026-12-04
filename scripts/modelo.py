@@ -246,6 +246,9 @@ PREFIJOS = {
     "erp":               ["/erp"],
     "publicidad":        ["/publicidad", "/campanas", "/anunciantes"],
     "inversiones":       ["/inversiones"],
+    # H4.S3.M2: el esqueleto de kyc no tiene rutas todavia. Las del expediente y la revision del backoffice
+    # llegan con H4.S3.M4 sin romper las de identidad (98.1.3); si conviven bajo /usuarios o /identidad, se decide ahi.
+    "kyc":               ["/kyc"],
 }
 
 # Las UNICAS rutas sin sesion de todo el sistema. Que tengan un solo dueno es lo
