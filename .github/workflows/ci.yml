@@ -434,7 +434,7 @@ jobs:
           name: backoffice-e2e-reporte
           path: .playwright/backoffice/**
       # H1.S2.M1 (trabajo 2026-12-02-kong-capturas-microservicios): las capturas no se versionan.
-      # Los E2E del backoffice las escriben en evidencia/, docs/trabajo/**/evidencia/ y
+      # Los E2E del backoffice las escriben en docs/evidencia/, docs/trabajo/**/evidencia/ y
       # .playwright/backoffice/visual/ (oculta: de ahí include-hidden-files) y el REPORTE enlaza este
       # artifact. Se excluye la carpeta cuyas PNG son referencias golden versionadas (pedido P-A1).
       # actions/upload-artifact v7.0.2 verificado en su repo oficial (action.yml: node24; inputs name,
