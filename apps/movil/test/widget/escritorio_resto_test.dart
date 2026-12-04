@@ -21,6 +21,7 @@ import 'package:aportaya_movil/pantallas/identidad/pantalla_estado_de_verificaci
 import 'package:aportaya_movil/pantallas/identidad/pantalla_verificar_identidad.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_escanear.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -202,5 +203,48 @@ void main() {
       expect(find.byType(ColumnaDeEntrada), findsNothing);
       expect(t.getSize(find.byType(PantallaDeSesion)).width, 1280);
     });
+  });
+
+  group('a11y', () {
+    testWidgets(
+      '/ingreso a 1280: Tab lleva el foco a un control de la columna',
+      (t) async {
+        await abrirEnLaWeb(t, '/ingreso', 1280, conSesion: false);
+        await t.sendKeyEvent(LogicalKeyboardKey.tab);
+        await t.pumpAndSettle();
+        final foco = FocusManager.instance.primaryFocus;
+        expect(foco, isNotNull);
+        expect(foco!.context, isNotNull);
+        final enLaColumna = find.ancestor(
+          of: find.byWidgetPredicate((w) => identical(w, foco.context!.widget)),
+          matching: find.byType(ColumnaDeEntrada),
+        );
+        expect(enLaColumna, findsWidgets);
+        expect(foco.rect.width, greaterThan(0));
+        expect(
+          foco.rect.left,
+          greaterThanOrEqualTo((1280 - anchoDeEntrada) / 2),
+        );
+        expect(foco.rect.right, lessThanOrEqualTo((1280 + anchoDeEntrada) / 2));
+      },
+    );
+    for (final brillo in Brightness.values) {
+      for (final ruta in ['/ingreso', '/portada', '/registro']) {
+        testWidgets('$ruta a 1280 en ${brillo.name}: contraste AA', (t) async {
+          final manija = t.ensureSemantics();
+          await abrirEnLaWeb(t, ruta, 1280, conSesion: false, brillo: brillo);
+          await expectLater(t, meetsGuideline(textContrastGuideline));
+          manija.dispose();
+        });
+      }
+    }
+    for (final ruta in ['/pasanaku/escanear', '/identidad/verificar']) {
+      testWidgets('$ruta a 1280 en dark: contraste AA con el menú', (t) async {
+        final manija = t.ensureSemantics();
+        await abrirEnLaWeb(t, ruta, 1280, brillo: Brightness.dark);
+        await expectLater(t, meetsGuideline(textContrastGuideline));
+        manija.dispose();
+      });
+    }
   });
 }

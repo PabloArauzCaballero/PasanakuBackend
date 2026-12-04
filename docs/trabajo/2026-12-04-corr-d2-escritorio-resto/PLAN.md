@@ -42,14 +42,14 @@ Ya tenían escritorio por CORR-D: el shell entero (incluye traspaso, transparenc
 ## H2 — Composición de escritorio para el resto
 **CA:** Dada la web a 1280, cuando se abre cualquier ruta del inventario, entonces se ve con la composición de la tabla; dada la web a 412 (o 768), entonces se ve exactamente como hoy.
 **DoD:** `flutter test test/widget/escritorio_resto_test.dart` en verde + regresión `test/widget/escritorio_*_test.dart test/widget/menu_lateral_test.dart test/widget/shell_por_ancho_test.dart`.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | `composicionDe(enrutador)` → marco / conMenu / entrada (en `shell_a_la_vista.dart`; `rutaConEscritorio` queda como `!= marco`) | dado cada camino del inventario, cuando se clasifica, entonces da la composición de la tabla | `flutter test test/widget/escritorio_resto_test.dart --plain-name "clasificación"` | HECHO (`evidencia/h2s1m1.txt`, «+22: All tests passed!») |
 | H2.S1.M2 | Menú + lectura en `/sesion/verificacion`, `/identidad/verificar`, `/pasanaku/escanear` | dado 1280, cuando se abre `/pasanaku/escanear`, entonces hay `MenuLateral` y el contenido ≤ 720; dado 412, no hay menú y mide 412 | `flutter test test/widget/escritorio_resto_test.dart --plain-name "con menú"` | HECHO (`evidencia/h2s1m2.txt`, «+6: All tests passed!»; con `dev` 3 en rojo) |
 | H2.S1.M3 | Columna de entrada (sin menú, sin marco) en las rutas de entrada | dado 1280, cuando se abre `/ingreso`, entonces mide 480, sin `MenuLateral`; dado 412, mide 412; dado 768, marco de 430 | `flutter test test/widget/escritorio_resto_test.dart --plain-name "entrada"` | HECHO (`evidencia/h2s1m3.txt`, «+31»; regresión de escritorio «+100: All tests passed!») |
-| H2.S1.M4 | Teclado, foco y contraste AA en la columna de entrada, claro y oscuro | dado 1280 en `/ingreso`, cuando se pulsa Tab, entonces el foco cae en un control de la columna; `textContrastGuideline` pasa en claro y oscuro | `flutter test test/widget/escritorio_resto_test.dart --plain-name "a11y"` | TODO |
+| H2.S1.M4 | Teclado, foco y contraste AA en la columna de entrada, claro y oscuro | dado 1280 en `/ingreso`, cuando se pulsa Tab, entonces el foco cae en un control de la columna; `textContrastGuideline` pasa en claro y oscuro | `flutter test test/widget/escritorio_resto_test.dart --plain-name "a11y"` | HECHO (`evidencia/h2s1m4.txt`, «+9: All tests passed!») |
 
 ## H3 — Verificación y entrega
 **CA:** Dado el cambio, cuando se corren gates y se miran capturas, entonces todo en verde y sin hallazgos bloqueantes.
