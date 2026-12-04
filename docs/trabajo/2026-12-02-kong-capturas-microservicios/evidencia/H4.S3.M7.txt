@@ -1,0 +1,94 @@
+# H4.S3.M7 — caída de kyc con docker stop · EJEC-F6 · 2026-12-04 · mismo stack real que M6 (identidad de la rama)
+$ python3 evidencia/H4.S3.M7-caida.py → exit=1 (un criterio en FAIL, ver abajo)
+# H4.S3.M7 · caida de kyc · 20261204-201729 · http://127.0.0.1/api/v1
+  clave_dev.py rc=0: Dispositivo 055bb401… marcado como de confianza.
+  operadores sinteticos listos: OPCICLOCUM, OPCICLOADM, OPCICLORIE, OPCICLOTES, OPCICLORI2
+
+## 0 · se APAGA kyc de verdad
+  $ docker stop aportaya-kyc -> aportaya-kyc
+  $ docker inspect -f '{{.State.Status}}' aportaya-kyc -> exited
+
+## 1 · login (identidad) con kyc apagado
+  login participante sembrada POST /sesiones X-Request-Id=2f9151f9-3044-4301-9746-5de3a7c0c134
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "63729398-cd58-4c18-bc67-bc9f446035dc", "expiraEn": "2026-12-05T04:17:40.405199Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  login operador (TOTP) POST /sesiones X-Request-Id=f080d9d6-a83c-4bbd-8199-b20cd6ee5faf
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "3d641644-7e72-4539-a52c-aaa4e63298a8", "expiraEn": "2026-12-05T04:17:40.618601Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+
+## 2 · step-up (identidad) con kyc apagado: abrir desafio y presentar el TOTP
+  step-up: desafio POST /sesiones/desafios X-Request-Id=415ffebb-ac35-42c5-a528-45b1eb258f6a Idempotency-Key=978cc1fb-f339-4097-bbe6-ceff3ffe0249
+    pedido: {"proposito": "ADMIN"}
+    -> 201 {"desafioId": "059d4d97-35bc-44ef-a912-b27d077a932d", "expiraEn": "2026-12-04T20:22:40.802661582Z"}
+  step-up: verificacion POST /sesiones/desafios/059d4d97-35bc-44ef-a912-b27d077a932d/verificacion X-Request-Id=3a5f2077-11f4-4071-b546-1e1398547a2e
+    pedido: {"factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"evidencia": "<enmascarado>", "expiraEn": "2026-12-04T20:23:00.326157913Z", "jti": "7cc14835-b181-4c6e-a94a-1ef9863d7987"}
+
+## 3 · lo que es de kyc, con kyc apagado (via Kong)
+  carga del expediente (kyc apagado) POST /usuarios/bec1e08d-48e9-4e0c-8fa0-fc916113c733/documentos X-Request-Id=8b1411a3-0b7a-40d7-8eb1-ce7dd49ccd94 Idempotency-Key=7aabcafb-6a5e-4c81-9e0c-ac3c6d340317
+    pedido: "<multipart>"
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "cc5e8c6fa3eb6e0f146120216cab6779"}
+  estado del expediente (kyc apagado) GET /usuarios/bec1e08d-48e9-4e0c-8fa0-fc916113c733/verificacion X-Request-Id=1a8a1c24-27f4-4dba-b127-59f4bdbd9dc3
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "7c76464f0d423106d3205e0df3f7e107"}
+
+## 3b · alta CU-01 con kyc apagado (identidad le registra el documento a kyc en sincronico, AMB-F11)
+  CU-01 pedir OTP (M7 kyc apagado) POST /usuarios/verificaciones/correo X-Request-Id=30a6f609-7127-4d71-9e27-738170c17527 Idempotency-Key=a04292d7-7e32-4f7e-abda-237caf32ad4f
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "50488c19-8a7e-492b-85b6-a85f01c049fa", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-04T20:28:00.38488Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  INVALIDO OTP equivocado (doble del buzon) POST /usuarios/verificaciones/correo/50488c19-8a7e-492b-85b6-a85f01c049fa/confirmacion X-Request-Id=e078b68f-a96a-4166-99d6-d52714fc1229
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "El codigo no es correcto.", "detalle": {}, "trazaId": "e078b68f-a96a-4166-99d6-d52714fc1229"}
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/50488c19-8a7e-492b-85b6-a85f01c049fa/confirmacion X-Request-Id=37de32fc-5f70-45c2-8310-9bf62e51d192
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  LIMITE OTP ya consumido (doble del buzon) POST /usuarios/verificaciones/correo/50488c19-8a7e-492b-85b6-a85f01c049fa/confirmacion X-Request-Id=5cfe9e25-dcbe-4751-a203-a9940be2aa11
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (M7 kyc apagado) POST /usuarios X-Request-Id=3f6032de-2d66-4cc4-9406-08fcf2c7154d Idempotency-Key=066c6c80-7301-4969-841c-c6dfe5520a60
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-03"}, "aceptaContratos": ["c69565fd-16e5-43df-b994-fbc97e9c190b"]}
+    -> 422 {"codigo": "AP-CU01-13", "mensaje": "No pudimos completar tu registro en este momento. Volve a intentar en unos minutos.", "detalle": {}, "trazaId": "3f6032de-2d66-4cc4-9406-08fcf2c7154d"}
+==> P1: FAIL — el alta respondio 422 (X-Request-Id=3f6032de-2d66-4cc4-9406-08fcf2c7154d)
+  alta: rechazada (el guion del recorrido la marca como «P1 FAIL»: es lo esperado con kyc apagado)
+  base: cuentas creadas en los ultimos 2 min SIN documento en kyc = 0
+
+## 4 · se PRENDE kyc otra vez y se mide que vuelve
+  $ docker start aportaya-kyc -> aportaya-kyc
+  salud de kyc (docker): healthy
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "b5589235bd5711135975c116fd8f1667"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "b0997430306743425d29db1ff9772945"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "559c4a5048c943401279a67722fbd63f"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "ecb4b24f26dac6188ea63e39c0139d3d"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "16b69b6cd154f83fe68853316b5c6e5f"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "9b11536c7ec49e6e54bc371b91c74122"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "8dea7b3c6db0a02ab5adb51ab916b14f"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "e692e75bb50a4929f8583f2b9beb7911"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "73625a3c51ce0042997b907823fcce6c"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "82354404f6a46b181c74f831d7d18e54"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "3e6eaf582eed9e29f9cc65142a236228"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "55c765428773a44deb36ff656b7d012f"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "59c89c0dd1bf5217d6d96f0ef4d9ef79"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "4f84f1052b96a72985a1311cdd6e6d42"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "984648543b4fe73696851e127ed92f30"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "f05930608ede5d3d19c5a94163bc8a1c"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "e0ac5e7fb2403a3a87b8590962e2a203"}
+    -> 503 {"message": "failure to get a peer from the ring-balancer", "request_id": "a8e5a552a32c523b39b43158e753552b"}
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "e209ea3e-ad0a-4ef5-a7a5-88e5ca2e1a5d"}
+  Kong vuelve a rutear a kyc 36.2 s despues de que docker la ve sana
+  carga del expediente con kyc de vuelta (token sintetico: 403 de kyc) POST /usuarios/bec1e08d-48e9-4e0c-8fa0-fc916113c733/documentos X-Request-Id=08def394-88a0-48c7-8517-d1f5c69db460 Idempotency-Key=3cb858e6-9e8e-4029-bf3b-8e0f65bb36d0
+    pedido: "<multipart>"
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "08def394-88a0-48c7-8517-d1f5c69db460"}
+  [PASS] login participante 200
+  [PASS] login operador 200
+  [PASS] step-up desafio 201
+  [PASS] step-up verificacion 200
+  [PASS] carga del expediente: error controlado, no 500 ni traza
+  [PASS] estado del expediente: error controlado, no 500 ni traza
+  [FAIL] carga del expediente: cuerpo del contrato de errores {codigo,...}
+  [PASS] alta con kyc apagado: no deja cuenta sin documento
+  [PASS] kyc de vuelta: responde kyc (403)
+==> M7: FAIL — login=200/200 stepup=201/200 carga=503 None estado=503 vuelta=403
+
+evidencia: /tmp/claude-0/ev/m7/H4.S3.M7-caida-20261204-201729.txt
+
+## Corrida previa (misma situación): kyc vuelve 'healthy' en docker pero Kong sigue 503 ~36-44 s (healthcheck activo de ADR-060: 5 s × 2 éxitos, más el arranque de Spring); se cambió el guion para esperar por condición.

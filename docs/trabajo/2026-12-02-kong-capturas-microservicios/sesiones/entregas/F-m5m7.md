@@ -1,6 +1,9 @@
 # Entregas — Lote F, H4.S3.M5–M7 (EJEC-F6, nube)
 
-> **AVANCE: 1 / 3 — 33,3 %** de este tramo (H4.S3.M5, M6, M7). M5 HECHO (TESTED). M6 EN CURSO.
+> **AVANCE: 1 / 3 — 33,3 %** de este tramo (H4.S3.M5, M6, M7). M5 HECHO (TESTED). **M6 y M7 A MEDIAS, con dos rojos que
+> NO son de kyc:** (1) identidad `ConsultarTitulares` choca con la RLS de la bitácora → la cola del backoffice y la
+> respuesta de la decisión dan `AP-CU01-13` (P-F6-2; con ese INSERT fuera de `comoSistema`, M6 pasa entero, probado);
+> (2) con kyc caído Kong responde 503 con SU cuerpo, sin `codigo` (falta decidir el contrato de error del borde).
 
 - Fecha: 2026-12-04 · Sesión: EJEC-F6 (nube, contenedor efímero) · Rama: `claude/kong-f-m5m7` desde
   `origin/claude/kong-f-separacion` · PR draft con base `claude/kong-f-separacion`.
@@ -9,8 +12,8 @@
 | ID | Microtarea | Estado | DoD (comando) | Evidencia | Peldaño |
 |---|---|---|---|---|---|
 | H4.S3.M5 | Autorización negativa + auditoría de lectura (90.2.7) | HECHO | `./gradlew :servicios:kyc:integrationTest --tests '*AutorizacionNegativaTest'` → 9/9 PASS, exit 0; regresión kyc check+integration+contract exit 0 (23/92/52/9/2, 0 fallas) | `evidencia/H4.S3.M5.txt` | TESTED |
-| H4.S3.M6 | Alta CU-01 de punta a punta vía Kong | EN CURSO | colección Postman o e2e contra el stack real | `evidencia/H4.S3.M6.txt` | UNKNOWN |
-| H4.S3.M7 | Caída de `kyc` | TODO | salidas con el contenedor apagado (`docker stop`) | `evidencia/H4.S3.M7.txt` | UNKNOWN |
+| H4.S3.M6 | Alta CU-01 de punta a punta vía Kong | A MEDIAS | `bash evidencia/H4.S3.M6-stack.sh` exit 0 · `python3 evidencia/H4.S3.M6-recorrido.py` exit 1 (4/6 PASS: cola y decisión 422 por P-F6-2); con el experimento de identidad exit 0 (6/6) | `evidencia/H4.S3.M6.txt` | VERIFIED_FUNCTIONAL_ONLY del camino alta→Kafka→cuenta ACTIVO; backoffice en rojo |
+| H4.S3.M7 | Caída de `kyc` | A MEDIAS | `python3 evidencia/H4.S3.M7-caida.py` exit 1 (8/9 PASS: falta el cuerpo `{codigo,…}` del 503 de Kong) | `evidencia/H4.S3.M7.txt` | VERIFIED (login, step-up, alta, no-500); cuerpo del error sin decidir |
 
 ## Plan de esta sesión (microtareas)
 
@@ -49,3 +52,56 @@
   `svc_identidad` (evidencia M5 §2): `new row violates row-level security policy`. En producción, cada
   `POST /usuarios/titulares/consulta` de kyc fallaría → la cola del backoffice y la respuesta de la decisión darían
   `AP-CU01-13`. Lo ejercita M6 contra el stack real.
+
+## H4.S3.M6 — A MEDIAS
+
+- **Qué anda (stack real, por Kong, Kafka real):** sesión del operador (TOTP) → OTP del alta → `POST /usuarios` 202 →
+  identidad registró el documento en kyc en sincrónico (AMB-F11: `kyc.documento_identidad` = 1) → 5 fotos 201 (kyc) →
+  estado `EN_REVISION` con el token de alta → bytes de la foto 200 → la decisión queda `APROBADA` con `revisada_por` →
+  outbox `kyc.verificacion_resuelta` `PUBLICADO` → identidad lo consume una vez (`evento_consumido` = 1) → cuenta
+  `ACTIVO/BASICO` → la persona inicia sesión: 200. El rastro 90.2.7 aparece en la base real (lecturas propias y del operador).
+- **Qué no anda:** `GET /identidad/verificaciones` y la RESPUESTA de `POST …/decision` dan `422 AP-CU01-13`. Causa
+  demostrada con el mismo `X-Request-Id` en los dos logs: identidad `ConsultarTitulares` → SQLSTATE 42501 (RLS de
+  `comun.registro_acceso_datos`, P-F6-2) → 500 → kyc lo traduce al error del contrato. La decisión igual se aplica: el
+  operador ve un error de algo que sí pasó (efecto colateral del mismo defecto).
+- **Qué falta exactamente:** que el dueño de identidad saque el INSERT de la bitácora de `Datos.comoSistema` en
+  `ConsultarTitulares` (o que se amplíe la política) y volver a correr `H4.S3.M6-recorrido.py`. Experimento hecho y
+  **no commiteado**: con ese cambio, 6/6 PASS y la cola, la foto y la decisión dejan su fila (evidencia §3).
+- **Dónde quedó:** rama `claude/kong-f-m5m7`; guiones `evidencia/H4.S3.M6-stack.sh` y `H4.S3.M6-recorrido.py`.
+- **No cubierto:** duplicado del evento por Kafka reinyectado a mano (98.8.3; la idempotencia del consumidor la cubren los
+  tests de M4 y aquí se ve `evento_consumido` = 1); MinIO real (se usó el doble S3); la colección Postman.
+
+## H4.S3.M7 — A MEDIAS
+
+- **Qué anda (con `docker stop aportaya-kyc`, estado `exited`):** login participante 200 y operador 200; step-up `ADMIN`
+  desafío 201 + verificación 200; carga y estado del expediente → 503 sin traza ni 500; alta CU-01 → `422 AP-CU01-13` y
+  **ninguna cuenta queda sin documento**; con kyc de vuelta, Kong vuelve a rutear a los 36,2 s (healthcheck activo).
+- **Qué no anda:** el 503 trae el cuerpo de Kong (`{"message":"failure to get a peer from the ring-balancer"}`), no el
+  contrato de errores `{codigo, mensaje, detalle, trazaId}`.
+- **Qué falta exactamente:** decidir el error del borde cuando un upstream no tiene réplicas sanas (es de todo Kong, no de
+  kyc; ADR-060 no lo define) y aplicarlo en `generar_gateway.py`. `DECISION_REQUIRED` → Pablo / dueño de ADR-060.
+- **Dónde quedó:** `evidencia/H4.S3.M7-caida.py`.
+
+## Guion para la Mac (o para re-correr)
+
+```bash
+git checkout claude/kong-f-m5m7
+docker compose -f despliegue/compose/base.yml --profile base up -d --wait postgres   # base para generar jOOQ (5433)
+APORTAYA_S3=minio APORTAYA_PG_PORT=5434 bash docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S3.M6-stack.sh
+export CICLO_SECRETOS=/tmp/kyc_m6/secretos CICLO_PYLIB=/tmp/kyc_m6/pylib
+python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S3.M6-recorrido.py --evidencia /tmp/kyc_m6/evid; echo exit=$?
+python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S3.M7-caida.py --evidencia /tmp/kyc_m6/evid; echo exit=$?
+bash docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S3.M6-stack.sh --bajar
+```
+
+## Desvíos y decisiones
+
+- Docker no corría en la nube: se levantó `dockerd`; Docker Hub dio 429 y se usó `mirror.gcr.io` como mirror.
+- `scripts/ciclo_central_stack.sh` es anterior a Kong (construye `plataforma/gateway`, que ya no existe) y no lista kyc:
+  no se tocó; se escribió un guion propio y mínimo en `evidencia/`.
+- Se reusan los ayudantes de `scripts/ciclo_central_recorrido.py` importándolos (sin copiarlos ni modificarlos).
+
+## Al cerrar el turno
+
+- Quedan corriendo en el contenedor efímero: el stack de M6 (`aportaya-*`), `pg-jooq` y `dockerd`. Se reclaman con el
+  contenedor; no hay nada fuera de él. `PLAN.md` y `REPORTE.md` sin tocar.
