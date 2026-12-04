@@ -19,7 +19,7 @@ alcance: apps/movil (Flutter) · el recorrido de [[Flujo funcional · recorrido 
 > traducido a **pantallas concretas** de `apps/movil` (Flutter, `go_router` con un enchufe
 > de rutas por dominio). Cada pantalla dice: su ruta, qué organismos de `packages/diseno_flutter` compone, sus
 > cuatro estados, a dónde navega, qué RF/CU sirve, contra qué endpoint habla y **qué carril
-> la construye** (`planes/16 · Carriles de frontend`).
+> la construye** (`docs/planes/16 · Carriles de frontend`).
 >
 > **Stack.** Front = **monorepo yarn workspaces orquestado con Turborepo** (yarn es el único
 > gestor del proyecto; Turborepo corre y cachea `build`/`lint`/`test`, también sobre el
@@ -32,7 +32,7 @@ alcance: apps/movil (Flutter) · el recorrido de [[Flujo funcional · recorrido 
 
 ## 0 · Reglas que valen para toda pantalla
 
-1. **Los cuatro estados, siempre** (`planes/10 · Plan maestro del frontend` §regla 4). Toda pantalla
+1. **Los cuatro estados, siempre** (`docs/planes/10 · Plan maestro del frontend` §regla 4). Toda pantalla
    con datos o dinero implementa y prueba: **cargando · vacío · error · éxito**. No hay
    pantalla de dinero sin sus cuatro estados.
 2. **El dinero no se recalcula en el cliente.** Todo importe se muestra con el átomo `Monto`;
@@ -462,7 +462,7 @@ lo financiero (append-only):
 
 Estos organismos los **construye F1-M** en `packages/diseno_flutter` (los transversales) o los shells de cada
 dominio (los específicos), y los carriles M1/M2/M3 solo los **componen**. Entra al alcance de
-`planes/11 · Fases F0 y F1`.
+`docs/planes/11 · Fases F0 y F1`.
 
 | Organismo | Dominio | Carril que lo consume | Átomos/moléculas clave |
 | --- | --- | --- | --- |
@@ -485,15 +485,15 @@ dominio (los específicos), y los carriles M1/M2/M3 solo los **componen**. Entra
 | `FichaTurno` (quién ocupa el turno, su estado y la bolsa) | pasanaku | M3 (F5) | `Avatar`, `ChipEstado` |
 | `NotificacionEmergente` (push de dinero recibido) | shell | M (F2) | — |
 
-**Regla de subida** (`planes/10 · Plan maestro del frontend` §4): los átomos y las moléculas
+**Regla de subida** (`docs/planes/10 · Plan maestro del frontend` §4): los átomos y las moléculas
 transversales (`Boton`, `Campo*`, `Monto`, `ChipEstado`, `TecladoNumerico`, `CampoOTP`,
 `EstrellasCalificacion`) viven en `packages/diseno_flutter`; lo que depende de una API nativa
 (cámara, biometría) se queda en `apps/movil`, detrás de un puerto. **El mapa pantalla por
 pantalla, con su ruta de `go_router` y el delta de la maqueta que la fija, está en
-`planes/22 Mapa de la maqueta · pantalla, carril y mundo.md` §2.**
+`docs/planes/22 Mapa de la maqueta · pantalla, carril y mundo.md` §2.**
 
 ## Ver también
 
-[[Flujo funcional · recorrido del usuario]] · `planes/16 · Carriles de frontend` ·
-`planes/11 · Fases F0 y F1` · `planes/10 · Plan maestro del frontend` ·
+[[Flujo funcional · recorrido del usuario]] · `docs/planes/16 · Carriles de frontend` ·
+`docs/planes/11 · Fases F0 y F1` · `docs/planes/10 · Plan maestro del frontend` ·
 [[ADR-044 Frontend en Angular y Flutter]] · `disenar-frontend` · `movil-flutter` · `arquitectura-atomica`

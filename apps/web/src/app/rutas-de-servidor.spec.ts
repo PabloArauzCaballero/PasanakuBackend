@@ -6,7 +6,7 @@ import { serverRoutes } from './app.routes.server'
  * **Estático por omisión** (ADR-041): SSR se declara ruta por ruta, y esta prueba
  * enumera cuáles. Crece solo si alguien lo cambia a propósito.
  *
- * `planes/14` F9.3 pide seis rutas `Server`. Acá son cinco: `contrato-de-adhesion` y
+ * `docs/planes/14` F9.3 pide seis rutas `Server`. Acá son cinco: `contrato-de-adhesion` y
  * `legal/estado-regulatorio` no tienen hoy un contrato público de lectura en
  * `servicios/cumplimiento` (ver la nota en `app.routes.server.ts` y el informe del
  * carril W), así que se sirven `Prerender` en vez de inventar una respuesta del

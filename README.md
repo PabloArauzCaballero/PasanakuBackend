@@ -147,7 +147,7 @@ python3 scripts/verificar_seguridad.py   # patrones prohibidos, secretos y rutas
 ```
 
 **Que hay y que falta** esta en
-[`planes/informes/carril-T.md`](planes/informes/carril-T.md): 122 de las 138
+[`docs/planes/informes/carril-T.md`](docs/planes/informes/carril-T.md): 122 de las 138
 operaciones servidas, dieciseis declaradas como huecos de contrato entre carriles, y
 la lista de lo que la Fase 17 todavia debe.
 

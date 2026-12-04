@@ -65,5 +65,5 @@ las dos entregas simultaneas pasaban. Esta ahi para que no vuelva.
 
 ## Huecos declarados
 
-Estan en [`planes/informes/carril-3E-publicidad.md`](../../planes/informes/carril-3E-publicidad.md).
+Estan en [`docs/planes/informes/carril-3E-publicidad.md`](../../docs/planes/informes/carril-3E-publicidad.md).
 Ninguno se relleno con una suposicion.

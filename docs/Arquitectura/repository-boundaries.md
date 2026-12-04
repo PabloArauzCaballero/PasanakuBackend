@@ -4,7 +4,7 @@ Estado objetivo acordado en la auditoría del 2026-10-07.
 
 | Backend | Frontend | Artefactos generados/compartidos |
 |---|---|---|
-| `servicios/`, `plataforma/`, `bd/`, `sql/`, `seeders/` y descriptores | `apps/web`, `apps/backoffice`, `apps/movil`, `packages/`, Yarn y Turborepo | OpenAPI fuente pertenece a Backend; clientes Angular/Dart se generan allí y se publican de forma inmutable por SHA de commit |
+| `servicios/`, `plataforma/`, `infra/bd/`, `sql/`, `seeders/` y descriptores | `apps/web`, `apps/backoffice`, `apps/movil`, `packages/`, Yarn y Turborepo | OpenAPI fuente pertenece a Backend; clientes Angular/Dart se generan allí y se publican de forma inmutable por SHA de commit |
 | Gradle, scripts backend, Dockerfiles de servicios y despliegue de API | Scripts frontend, Dockerfiles web/móvil y despliegue frontend | Frontend descarga el artifact de clientes que corresponda a la versión de Backend validada |
 | Validaciones de dominio, esquema, build y pruebas de servicios | Lint, typecheck, pruebas, accesibilidad, build y E2E de apps | Un workflow de integración valida explícitamente la combinación de ambos SHAs |
 
