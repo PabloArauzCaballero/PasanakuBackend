@@ -59,7 +59,8 @@ public class RevisionPorVerificacionKyc {
 
     @Transactional
     public Resultado aplicar(VerificacionIniciada e) {
-        ContextoSesion sistema = ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
+        ContextoSesion sistema =
+                ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         return datos.conContexto(sistema, dsl -> {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
                 return Resultado.DUPLICADO;

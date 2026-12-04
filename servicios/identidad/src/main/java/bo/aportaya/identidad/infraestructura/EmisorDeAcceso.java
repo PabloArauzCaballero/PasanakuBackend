@@ -167,7 +167,10 @@ public class EmisorDeAcceso {
     Emitido firmar(JWTClaimsSet reclamos, Instant vence) {
         try {
             var jwt = new SignedJWT(
-                    new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(clave.getKeyID()).build(), reclamos);
+                    new JWSHeader.Builder(JWSAlgorithm.RS256)
+                            .keyID(clave.getKeyID())
+                            .build(),
+                    reclamos);
             jwt.sign(new RSASSASigner(clave));
             return new Emitido(jwt.serialize(), vence);
         } catch (JOSEException imposible) {

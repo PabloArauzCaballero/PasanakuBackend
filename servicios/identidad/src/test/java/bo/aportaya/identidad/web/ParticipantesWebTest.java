@@ -33,11 +33,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /** Matriz del contrato HTTP de CU-134 (ADR-043): camino feliz, validacion, 404 y permiso. */
 // Las rutas de CU-134 son parte de IdentidadApi: las sirve IdentidadController (ver RutasDeParticipantes).
 @PruebaWeb(IdentidadController.class)
-@MockitoBean(
-        types = {
-            bo.aportaya.identidad.aplicacion.CU02RevisarExpediente.class,
-            bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class
-        })
+@MockitoBean(types = {bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class})
 class ParticipantesWebTest {
 
     private static final UUID PARTICIPANTE = UUID.fromString("33333333-4444-4555-8666-777777777777");

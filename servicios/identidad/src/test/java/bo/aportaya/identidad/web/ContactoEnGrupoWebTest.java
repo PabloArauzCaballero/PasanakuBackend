@@ -39,9 +39,6 @@ class ContactoEnGrupoWebTest {
     @MockitoBean
     private ConsultarContactoEnGrupo contactos;
 
-    @MockitoBean
-    private bo.aportaya.identidad.aplicacion.CU02RevisarExpediente revision;
-
     @Test
     @DisplayName("contacto · 200: quien comparte el grupo ve el telefono, y nada mas de la cuenta")
     void compartenVenElTelefono() throws Exception {
