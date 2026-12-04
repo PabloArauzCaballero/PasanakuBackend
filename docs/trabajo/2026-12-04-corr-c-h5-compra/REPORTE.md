@@ -47,10 +47,22 @@ CARRERA | vuelta 0 pago=PAGADA retencion=EJECUTADA asientos=1
 CARRERA | vuelta 1 pago=AP-CU13-03 retencion=LIBERADA asientos=0
 ```
 
+### CI del PR #604 sobre `7ae66f069` (última corrida)
+```text
+success · Formato, reglas propias y compilacion        success · La boveda y el esquema no divergen
+success · Contratos y clientes generados             success · Bóveda, seguridad, carriles y despliegue coherentes
+success · Los cinco corredores (test, webTest, integrationTest, contractTest, sagaTest, cobertura de todo el repo)
+success · Frontend — Flutter y Angular (yarn lint, test:front, pruebas de la app)
+success · App — goldens (Linux)                       success · bootJar y docker build · Trivy
+success · Esquema, semillas y prueba de humo sobre PostgreSQL real · Base efimera, semillas y permisos
+pendientes al cerrar la sesión: App — navegación en simulador iOS (macOS) y Release iOS (macOS), en cola
+```
+
 ## No cubierto
 - **Integración real publicidad ↔ núcleo**: publicidad se probó contra un DOBLE declarado del contrato `BilleteraDeCompras` (tres niveles) y el adaptador real contra un servidor HTTP con los cuerpos del contrato; no se levantaron los dos servicios juntos (regla 65: queda pendiente contra lo real).
 - **Kafka**: el consumidor de `retencion_liberada` se probó por su método `procesar` contra base real; no se publicó un evento real por Kafka.
-- **Prueba visual** de la hoja (3 viewports × 2 temas) y goldens Linux: no tomadas; las juzga el job «App — goldens (Linux)».
+- **Prueba visual** de la hoja de compra (3 viewports × 2 temas): no se tomaron capturas nuevas; los goldens existentes de la tienda pasaron en CI («App — goldens (Linux)»), pero no hay golden de la hoja.
+- Jobs de macOS (navegación en simulador iOS y Release iOS): en cola al cerrar; resultado sin ver.
 - **Pacto consumer-driven** automatizado entre publicidad y núcleo.
 - Descuento de la devolución «en la próxima liquidación del aliado»: la liquidación por lote no existe aún.
 - `yarn lint` no corrió localmente (sin yarn 4 en el contenedor); corrió en verde en la CI.
