@@ -10,7 +10,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
  * regla del pasanaku aca, esta mal ubicado — va a aplicacion/.
  *
  * La configuracion se valida al arrancar: si falta una clave, el proceso NO levanta
- * y dice cual (planes/01 §0.7).
+ * y dice cual (docs/planes/01 §0.7).
  *
  * {@code @EnableScheduling}: lo necesitan los trabajos de {@code trabajos/} (devengo, sincronizaciones,
  * reintento de instrucciones). Sin esto, un {@code @Scheduled} no es un error de compilacion ni de

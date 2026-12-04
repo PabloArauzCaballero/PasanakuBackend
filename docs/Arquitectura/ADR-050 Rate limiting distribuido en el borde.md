@@ -34,7 +34,7 @@ límite declarado. Las rutas que esto tiene que cortar de verdad — login,
 registro, retiro, transferencia — son justo las que un límite por réplica no
 protege.
 
-El hallazgo previo H (planes/00 §87) ya marcaba esto: "CI rojo en Spotless"
+El hallazgo previo H (docs/planes/00 §87) ya marcaba esto: "CI rojo en Spotless"
 tapaba todo lo demás, pero el borde nunca tuvo limitador real, solo la
 promesa de uno (AMB-6 del plan madre).
 

@@ -37,7 +37,7 @@ test.describe('RestaurandoSesion — comparación visual (3 viewports × 2 temas
         await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible()
         await page.getByRole('button', { name: 'Reintentar' }).click()
         await expect(page.getByText('Restaurando tu sesión…')).toBeVisible()
-        await page.screenshot({ path: `../../evidencia/visual-restaurando-${vp.nombre}-${tema}.png` })
+        await page.screenshot({ path: `../../docs/evidencia/visual-restaurando-${vp.nombre}-${tema}.png` })
         liberarSegundo?.()
       })
 
@@ -47,7 +47,7 @@ test.describe('RestaurandoSesion — comparación visual (3 viewports × 2 temas
         await page.route('**/sesion/refrescar', (route) => route.fulfill({ status: 500, json: {} }))
         await page.goto('/tablero')
         await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible()
-        await page.screenshot({ path: `../../evidencia/visual-error-restauracion-${vp.nombre}-${tema}.png` })
+        await page.screenshot({ path: `../../docs/evidencia/visual-error-restauracion-${vp.nombre}-${tema}.png` })
       })
     }
   }

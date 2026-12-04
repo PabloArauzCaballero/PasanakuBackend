@@ -417,7 +417,7 @@ tasks.named("check") { dependsOn(cobertura) }
 
 // Barrido: las reglas propias que no son de arquitectura viven en
 // plataforma/comun-pruebas como pruebas, no como convencion de revision — y cada
-// servicio las aplica sobre sus propias fuentes (planes/00 §6).
+// servicio las aplica sobre sus propias fuentes (docs/planes/00 §6).
 corredor("testBarrido", "Las reglas propias sobre las fuentes de este modulo", listOf("**/*BarridoTest.class"), "60s")
 
 tasks.named("check") { dependsOn("testBarrido") }

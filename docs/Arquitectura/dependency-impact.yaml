@@ -9,7 +9,7 @@ categories:
     - gradlew*
     - buildSrc/**
     - gradle/**
-    - bd/**
+    - infra/bd/**
     - plataforma/**
     - scripts/**
     - docs/CasosDeUso/**
@@ -48,9 +48,9 @@ categories:
     - .gitignore
   docs:
     - docs/**
-    - planes/**
-    - entregables/**
-    - evidencia/**
+    - docs/planes/**
+    - docs/entregables/**
+    - docs/evidencia/**
     - README.md
     - README.*.md
   dependencies:

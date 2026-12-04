@@ -22,7 +22,7 @@
 #   AP-CU19-03  APROBACION_REQUERIDA  · sin firma el reembolso no sale
 #   AP-CU19-04  MISMO_SOLICITANTE     · quien aprueba no es quien solicito (R-SEG-04)
 #   AP-CU19-05  PROVEEDOR_SIN_SOPORTE · aca: motivo de reembolso que la DDL no admite.
-#                                       Ver el hueco declarado en planes/informes/carril-3A.md
+#                                       Ver el hueco declarado en docs/planes/informes/carril-3A.md
 #   AP-CU19-06  DISPUTA_DUPLICADA     · el proveedor reenvia; una disputa por pago
 #
 # CU-99 · Dar de alta un proveedor de pago y enrutar el cobro
@@ -1045,7 +1045,7 @@ components:
         motivo:
           type: string
           # Los cuatro que admite ck_reembolso_motivo. El CU-19 nombra otros tres que
-          # la DDL no acepta: el desvio esta en planes/informes/carril-3A.md.
+          # la DDL no acepta: el desvio esta en docs/planes/informes/carril-3A.md.
           enum: [DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO]
     SalidaReembolso:
       type: object
@@ -1165,7 +1165,7 @@ components:
           description: >-
             Salud por codigo de proveedor, de quien la mide. No hay tabla de salud en
             aportes; un proveedor sin medicion se trata como sano porque acaba de
-            pasar contrato y pruebas. Hueco declarado en planes/informes/carril-3A.md.
+            pasar contrato y pruebas. Hueco declarado en docs/planes/informes/carril-3A.md.
     SalidaEnrutamiento:
       type: object
       additionalProperties: false

@@ -1,0 +1,87 @@
+$ ./gradlew projects
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders FROM-CACHE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins FROM-CACHE
+> Task :buildSrc:compilePluginsBlocks FROM-CACHE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors FROM-CACHE
+> Task :buildSrc:generateScriptPluginAdapters FROM-CACHE
+> Task :buildSrc:compileKotlin FROM-CACHE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+
+> Task :projects
+
+Projects:
+
+------------------------------------------------------------
+Root project 'aportaya'
+------------------------------------------------------------
+
+Location: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-aab306e108c1b5fc3
+
+Project hierarchy:
+
+Root project 'aportaya'
++--- Project ':bd'
++--- Project ':plataforma'
+|    +--- Project ':plataforma:comun-archivos'
+|    +--- Project ':plataforma:comun-datos'
+|    +--- Project ':plataforma:comun-dominio'
+|    +--- Project ':plataforma:comun-mensajeria'
+|    +--- Project ':plataforma:comun-pruebas'
+|    \--- Project ':plataforma:comun-web'
+\--- Project ':servicios'
+     +--- Project ':servicios:aportes'
+     +--- Project ':servicios:auditoria'
+     +--- Project ':servicios:cumplimiento'
+     +--- Project ':servicios:entregas'
+     +--- Project ':servicios:erp'
+     +--- Project ':servicios:garantia'
+     +--- Project ':servicios:grupos'
+     +--- Project ':servicios:identidad'
+     +--- Project ':servicios:inversiones'
+     +--- Project ':servicios:notificaciones'
+     +--- Project ':servicios:nucleo-financiero'
+     +--- Project ':servicios:organizador'
+     +--- Project ':servicios:publicidad'
+     +--- Project ':servicios:tarifas'
+     \--- Project ':servicios:transparencia'
+
+Project locations:
+
+project ':bd' - /infra/bd
+project ':plataforma' - /plataforma
+project ':plataforma:comun-archivos' - /plataforma/comun-archivos
+project ':plataforma:comun-datos' - /plataforma/comun-datos
+project ':plataforma:comun-dominio' - /plataforma/comun-dominio
+project ':plataforma:comun-mensajeria' - /plataforma/comun-mensajeria
+project ':plataforma:comun-pruebas' - /plataforma/comun-pruebas
+project ':plataforma:comun-web' - /plataforma/comun-web
+project ':servicios' - /servicios
+project ':servicios:aportes' - /servicios/aportes
+project ':servicios:auditoria' - /servicios/auditoria
+project ':servicios:cumplimiento' - /servicios/cumplimiento
+project ':servicios:entregas' - /servicios/entregas
+project ':servicios:erp' - /servicios/erp
+project ':servicios:garantia' - /servicios/garantia
+project ':servicios:grupos' - /servicios/grupos
+project ':servicios:identidad' - /servicios/identidad
+project ':servicios:inversiones' - /servicios/inversiones
+project ':servicios:notificaciones' - /servicios/notificaciones
+project ':servicios:nucleo-financiero' - /servicios/nucleo-financiero
+project ':servicios:organizador' - /servicios/organizador
+project ':servicios:publicidad' - /servicios/publicidad
+project ':servicios:tarifas' - /servicios/tarifas
+project ':servicios:transparencia' - /servicios/transparencia
+
+To see a list of the tasks of a project, run gradlew <project-path>:tasks
+For example, try running gradlew :bd:tasks
+
+BUILD SUCCESSFUL in 4s
+10 actionable tasks: 4 executed, 6 from cache
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0

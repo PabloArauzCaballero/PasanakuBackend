@@ -13,7 +13,7 @@
 #   AP-CU30-01  SIN_CONCEPTO_APLICABLE · no hay concepto para ese hecho. El CU pide
 #                                        registrar una cotizacion en cero; la DDL no
 #                                        deja (concepto_tarifa_id es NOT NULL). Ver el
-#                                        hueco en planes/informes/carril-2B.md
+#                                        hueco en docs/planes/informes/carril-2B.md
 #   AP-CU30-02  TARIFARIO_NO_RESUELTO  · sin tarifario publicado no se cobra (R-CON-07)
 #   AP-CU30-03  COTIZACION_VENCIDA     · el precio que se acepta tiene que ser el visto
 #   AP-CU30-04  METODO_INCOHERENTE     · metodo de calculo sin sus valores (R-TAR-03).
