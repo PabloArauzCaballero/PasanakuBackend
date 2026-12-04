@@ -10,6 +10,9 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPieza;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaSocio;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaCampana;
+import bo.aportaya.publicidad.web.generado.modelo.SalidaConsumo;
+import bo.aportaya.publicidad.web.generado.modelo.SalidaLiquidacion;
+import bo.aportaya.publicidad.web.generado.modelo.SalidaSocio;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.UUID;
@@ -98,6 +101,31 @@ final class MapeoDePublicidad {
         respuesta.setCampanaPublicitariaId(salida.campanaPublicitariaId());
         respuesta.setEstado(SalidaCampana.EstadoEnum.fromValue(salida.estado()));
         respuesta.setPresupuestoTotal(monto(salida.presupuestoTotal()));
+        return respuesta;
+    }
+
+    static SalidaSocio socio(UUID id, SalidaSocio.EstadoEnum estado) {
+        var respuesta = new SalidaSocio();
+        respuesta.setSocioComercialId(id);
+        respuesta.setEstado(estado);
+        return respuesta;
+    }
+
+    static SalidaLiquidacion liquidada(CU114LiquidarPublicidad.Salida salida) {
+        var respuesta = new SalidaLiquidacion();
+        respuesta.setFacturaPublicidadId(salida.facturaPublicidadId());
+        respuesta.setMontoTotal(monto(salida.montoTotal()));
+        respuesta.setMoneda(SalidaLiquidacion.MonedaEnum.fromValue(salida.moneda()));
+        respuesta.setEstado(SalidaLiquidacion.EstadoEnum.fromValue(salida.estado()));
+        respuesta.setCuentaPorCobrarId(salida.cuentaPorCobrarId());
+        return respuesta;
+    }
+
+    static SalidaConsumo consumo(UUID cuentaId, String periodo, BigDecimal total) {
+        var respuesta = new SalidaConsumo();
+        respuesta.setCuentaPublicitariaId(cuentaId);
+        respuesta.setPeriodo(periodo);
+        respuesta.setTotal(monto(total));
         return respuesta;
     }
 }

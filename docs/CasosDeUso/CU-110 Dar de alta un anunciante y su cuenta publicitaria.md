@@ -144,4 +144,4 @@ Entonces los ve del mas nuevo al mas viejo, con su cuenta y su limite, sin repet
 
 ## Ver también
 
-[[CU-111 Crear y aprobar una campaña publicitaria]]
+[[CU-138 Consultar el catálogo de aliados]] · [[CU-111 Crear y aprobar una campaña publicitaria]]

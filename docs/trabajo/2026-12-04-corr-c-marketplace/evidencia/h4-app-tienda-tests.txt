@@ -1,0 +1,3 @@
+$ flutter test test/alianzas/tienda_test.dart test/widget/tienda_en_la_barra_test.dart test/widget/pestanas_test.dart test/unidad/enchufe_de_rutas_test.dart test/unidad/destinos_de_enlaces_test.dart test/widget/deep_link_test.dart test/pasanaku/traspaso_desde_el_grupo_test.dart test/pasanaku/acceso_al_traspaso_test.dart test/pasanaku/detalle_del_grupo_test.dart test/pasanaku/detalle_ux_del_grupo_test.dart   (plazo 420 s)
+00:08 +77: All tests passed!
+exit=0
