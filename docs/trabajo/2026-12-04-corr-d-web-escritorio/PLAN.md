@@ -53,7 +53,7 @@
 |---|---|---|---|---|
 | H4.S1.M1 | Capturas «después» 1280/1440/768 × claro/oscuro, miradas, con rúbrica `ui-quality-review` | sin hallazgos bloqueantes | `flutter test test/capturas/escritorio --update-goldens --dart-define=FASE=despues` + `evidencia/revision-visual.md` | HECHO |
 | H4.S1.M2 | Gates: analyze, tests dirigidos y de regresión del shell, lint | todo en verde | salidas en `evidencia/gates.txt` (desvío: en vez de `yarn lint` —sin `node_modules` en el worktree— el script `lint` de `@aportaya/movil` y `@aportaya/diseno-flutter`, que es lo que `turbo run lint` ejecuta en esos dos workspaces) | HECHO |
-| H4.S1.M3 | PR a `dev` (sin merge) | PR abierto | `gh pr view` | TODO |
+| H4.S1.M3 | PR a `dev` (sin merge) | PR abierto | `gh pr view` → #589 OPEN (`evidencia/pr.json`) | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
