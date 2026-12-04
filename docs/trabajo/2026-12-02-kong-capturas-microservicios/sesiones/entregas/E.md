@@ -4,18 +4,20 @@
 > `TODO` a propósito: esperan que entren #574 y #588 a #591.
 
 - Rama: `claude/kong-e-mapa`, desde `origin/dev`. Se fast-forwardeó a `f9d5a5977` (#592) antes de medir.
-- Rol: `sesiones/EJECUTOR.md`. Ejecutor: EJEC-E1. El alcance vino de la orden del orquestador; no hay `lote-E.md`.
+- Rol: `sesiones/EJECUTOR.md`. Ejecutores: EJEC-E1 (ronda 1) y EJEC-E2 (ronda 2, sobre el veredicto `60323a3c6`). El alcance vino de la orden del orquestador; no hay `lote-E.md`.
 - Peldaño: `DISCOVERED` (regla 30). El trabajo es de análisis: no se movió ni se modificó ningún archivo
   fuera de `docs/trabajo/2026-12-02-kong-capturas-microservicios/`.
 
 | ID | Microtarea | Estado | Comando del DoD | Evidencia |
 |---|---|---|---|---|
 | H2.S1.M1 | Mapa origen → destino de las 48 entradas versionadas de la raíz: 12 se mueven (11 cambian de ruta y `herramientas/` recibe `tools/`), 36 se quedan con su motivo, 0 choques de destino, 6 ambigüedades (AMB-E1 a E6) | HECHO | `bash docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S1.M1-mapa.sh` → exit 0, que incluye `git ls-files \| cut -d/ -f1 \| sort -u \| wc -l` → 48; `ls -d infra docs/planes … herramientas/extraer_anexos.py` → 7 × `No such file or directory` | `evidencia/H2.S1.M1.txt`, `evidencia/H2.S1.M1-mapa.sh` · `inventario/mapa-carpetas.md` §1 |
-| H2.S1.M2 | Referencias por ruta: 19 patrones: 13 por ruta (incluido `evidencia/` amplio, que no suma) y 6 transversales, clasificadas en 10 tipos, con los históricos separados. Total 11 417 líneas: 8 768 históricas, 233 del trabajo activo y 2 416 en otros archivos vivos. Hay 320 fuera de comentario | HECHO | `python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S1.M2-referencias.py [--lista]` → exit 0 | `evidencia/H2.S1.M2.txt`, `evidencia/H2.S1.M2-lista.txt`, `evidencia/H2.S1.M2-referencias.py` · `inventario/mapa-carpetas.md` §2 |
+| H2.S1.M2 | Referencias por ruta (ronda 2). 21 patrones: 13 por ruta (incluido `evidencia/` amplio, que no suma) y 8 transversales. Los transversales nuevos son F1 (`cd`/`working-directory`/`-f` sin barra) y F2 (raíz por profundidad dentro de `despliegue/`); además, nombre suelto ahora ve `Path.of(`. Total 11 446 líneas: 8 773 históricas, 238 del trabajo activo y 2 435 en otros archivos vivos. Hay 339 fuera de comentario. Las roturas están en §2.3, con F1 (5 líneas de `ci.yml`), F2 (13 líneas en 12 archivos), NB1 (los 4 tests que buscan la raíz por carpeta), NB2 (`ci.yml:433`) y NB3 (`verificar_seguridad.py:88`). AMB-E1 anota la consecuencia F2. El kill-test ampliado de H2.S2.M4 está escrito y hoy ve los 8 testigos | HECHO | `python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S1.M2-referencias.py [--lista]` → exit 0 · `python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py` → `RESULTADO: parteA=2653 parteB_mal=0 testigos_ciegos=0`, exit 1 (esperado antes de mover) · con `--simular-infra` → parte B 13 de 13 `MAL` | `evidencia/H2.S1.M2.txt`, `evidencia/H2.S1.M2-lista.txt`, `evidencia/H2.S1.M2-referencias.py`, `evidencia/H2.S2.M4-kill-test.py`, `evidencia/H2.S2.M4-kill-test.txt` · `inventario/mapa-carpetas.md` §2.2, §2.3 y §2.5 |
 
 ## Ambigüedades (detalle en `inventario/mapa-carpetas.md` §1.3)
 
 - **AMB-E1**: `→ infra/`, ¿con subcarpeta o aplanado? Supuesto: con subcarpeta (`infra/despliegue/`, …).
+  Consecuencia (ronda 2, F2): con ese supuesto hay que reescribir las 13 líneas de `despliegue/` que suben niveles
+  hasta la raíz (`../..`, `.parent.parent…`), porque cada una necesita subir un nivel más.
 - **AMB-E2**: el proyecto Gradle `:bd`, ¿`:infra:bd` o se conserva `:bd` reapuntando el directorio?
   139 líneas nombran `:bd` o `bd:<tarea>`. Supuesto: se conserva `:bd`. La API de Gradle no se verificó todavía.
 - **AMB-E3**: mover `sql/` rompe convenciones documentadas: «Estructura del repositorio.md»,
@@ -57,3 +59,18 @@ Todas se confirman con Pablo o el orquestador. Ninguna se resolvió por convenie
 - `entregables/secretos-ios.md` se cita en `.github/workflows/ci.yml:621`, `:751` y `:812`, pero no existe.
 - `plataforma/comun-pruebas/.../BaseDePrueba.java:125` detecta la raíz del repo por la presencia de `sql/`.
   Al mover `sql/`, todas las pruebas con Testcontainers fallan hasta que se reescriba.
+
+## Ronda 2 (EJEC-E2), respuesta al veredicto `sesiones/veredictos/E.md`
+
+| Punto del revisor | Qué se hizo | Dónde |
+|---|---|---|
+| F1 `cd sql` | Patrón transversal `cd`/`working-directory`/`-f`/`--file`/`-C`/`pushd` sin barra, para las 9 carpetas. Hoy encuentra exactamente `ci.yml:114`, `:235`, `:846`, `:916` y `:1031`, más 10 líneas de docs | mapa §2.1, §2.2 y §2.3 · `H2.S1.M2.txt` |
+| F2 raíz por profundidad | Patrón con pathspec sobre las carpetas que se mueven. Encuentra las 13 líneas en 12 archivos que listó el revisor, y queda anotado en AMB-E1 | mapa §1.3, §2.2 y §2.3 |
+| Kill-test ampliado | `H2.S2.M4-kill-test.py`. Parte A: referencias por nombre. Parte B: profundidad contra niveles. Más 8 testigos. Hoy ve los 8: F1, F2 compose, F2 `crear-topicos`, `resolve("sql")`, `Path.of("seeders")`, `COPY bd bd`, CODEOWNERS `/sql/` y `$RAIZ/evidencia` | mapa §2.5 · `H2.S2.M4-kill-test.txt` |
+| NB1 a NB3 | Los 4 tests que buscan la raíz por carpeta quedan marcados como rotura. Se agregaron `ci.yml:433` y `verificar_seguridad.py:88`. Nombre suelto ahora ve `Path.of(` | mapa §2.3 |
+
+- Desvío de la ronda 2: el script de referencias ahora excluye los archivos del propio lote E, que citan las rutas
+  que miden. Por eso la base de la ronda 2 es `60323a3c6`, que es `f9d5a5977` más el commit del veredicto.
+- No cubierto en la ronda 2: el kill-test se corrió solo sobre el árbol de hoy, que tiene que dar FAIL. No se pudo
+  ejercitar su exit 0, porque eso exige hacer los movimientos de H2.S2, que están prohibidos en este lote. La parte B se
+  ejercitó contra la simulación `--simular-infra`.

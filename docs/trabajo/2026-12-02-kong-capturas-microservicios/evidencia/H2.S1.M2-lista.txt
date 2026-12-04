@@ -1193,12 +1193,12 @@
    [config-agentes]    1 .claude/skills/referrals/SKILL.md
    [doc-historico] 1 archivos (no se listan)
    [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
-## nombre suelto en construccion de ruta  regex=(resolve\(|Path\(|/ *)["'](planes|entregables|evidencia|despliegue|bd|sql|seeders|carga...
-   lineas=27 archivos=18 | codigo=6 compose-coolify-docker=1 doc-historico=1 doc-vivo=1 script=18
-   fuera de comentario (no .md, no docs): codigo=6 compose-coolify-docker=1 script=18
+## nombre suelto en construccion de ruta  regex=(resolve\(|Path\(|Path\.of\(|Paths\.get\(|/ *)["'](planes|entregables|evidencia|desplie...
+   lineas=28 archivos=18 | codigo=7 compose-coolify-docker=1 doc-historico=1 doc-vivo=1 script=18
+   fuera de comentario (no .md, no docs): codigo=7 compose-coolify-docker=1 script=18
    [codigo]    2 plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/BaseDePrueba.java
    [codigo]    1 plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/AlarmasContratoTest.java
-   [codigo]    1 servicios/identidad/src/test/java/bo/aportaya/identidad/SegregacionDeFuncionesTest.java
+   [codigo]    2 servicios/identidad/src/test/java/bo/aportaya/identidad/SegregacionDeFuncionesTest.java
    [codigo]    1 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/LibroBenchmarkTest.java
    [codigo]    1 servicios/transparencia/src/test/java/bo/aportaya/transparencia/EtapaCatalogoRepositorioTest.java
    [compose-coolify-docker]    1 despliegue/diagnosticos/definer_estatico.py
@@ -1270,6 +1270,29 @@
    [compose-coolify-docker]    1 despliegue/Dockerfile
    [compose-coolify-docker]    1 despliegue/Dockerfile.esquema
    [doc-historico] 12 archivos (no se listan)
+## cd/working-directory/-f con nombre suelto  regex=(cd|pushd|working-directory:|-f|--file|-C)[[:space:]]+["']?(\./)?(planes|entregables|ev...
+   lineas=15 archivos=9 | CI=5 doc-historico=5 trabajo-activo=5
+   fuera de comentario (no .md, no docs): CI=5
+   [CI]    5 .github/workflows/ci.yml
+   [doc-historico] 5 archivos (no se listan)
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.c-migrate.txt
+   [trabajo-activo]    1 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.d-ventana.txt
+   [trabajo-activo]    2 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S5.M6.g-contract.txt
+## raiz por profundidad dentro de carpeta que se mueve  regex=(\.\./\.\.|parent\.parent|parents\[[0-9]\])
+   lineas=13 archivos=12 | compose-coolify-docker=13
+   fuera de comentario (no .md, no docs): compose-coolify-docker=13
+   [compose-coolify-docker]    1 despliegue/alertas/evaluar_alarmas.py
+   [compose-coolify-docker]    2 despliegue/compose/base.yml
+   [compose-coolify-docker]    1 despliegue/diagnosticos/definer_estatico.py
+   [compose-coolify-docker]    1 despliegue/diagnosticos/diagnostico_definer.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/alarmas/ensayo_alarmas.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/arranque/lib.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/barrido_de_logs.py
+   [compose-coolify-docker]    1 despliegue/ensayos/ciclo_central_stack.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/integracion/correr.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/restauracion/ensayo_restauracion.sh
+   [compose-coolify-docker]    1 despliegue/ensayos/rotacion/ensayo_rotacion.py
+   [compose-coolify-docker]    1 despliegue/host/crear-topicos.sh
 ## nombre suelto en linea propia  regex=^!?/?(planes|entregables|evidencia|despliegue|bd|sql|seeders|carga|tools)/?$
    lineas=6 archivos=5 | compose-coolify-docker=2 config-agentes=2 doc-vivo=2
    fuera de comentario (no .md, no docs): compose-coolify-docker=2
@@ -1278,4 +1301,4 @@
    [config-agentes]    1 .claude/skills/despliegue-contenedores/SKILL.md
    [doc-vivo]    1 seeders/README.md
    [doc-vivo]    1 sql/README.md
-TOTAL lineas (sin 'evidencia/ amplio'): 11417
+TOTAL lineas (sin 'evidencia/ amplio'): 11446
