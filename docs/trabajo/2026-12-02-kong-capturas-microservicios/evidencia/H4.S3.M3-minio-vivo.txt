@@ -61,3 +61,117 @@ Referencias: https://min.io/docs/minio/linux/reference/minio-mc/mc-anonymous-get
 - La politica anonima del bucket EN VIVO (mc anonymous get/list) y el 403 de MinIO a un GET anonimo: BLOQUEADO (ENVIRONMENT).
 - Lo de la seccion 3 prueba el borde (Kong 401/404, S3 sin puerto publicado), no la politica del bucket: si alguien
   publicara el puerto 9000 o una ruta de Kong al almacen, la unica defensa seria esa politica, que aqui no se observo.
+
+################################################################################################
+# EJEC-F9 (Mac) · 2026-12-04 · MinIO REAL + job minio_bucket de base.yml · datos sinteticos
+################################################################################################
+## Veredicto: PASS. H4.S3.M3 (MinIO en vivo) destrabado.
+##   - aportaya-archivos (unico bucket) -> anonymous `private`, list sin reglas, get-json {}.
+##   - GET anonimo al objeto del expediente -> 403 AccessDenied; listado anonimo -> 403.
+##   - Control: con credenciales (mc cat) y URL prefirmada -> 200 (el 403 es por la politica, no por otra causa).
+##   - Mutante `mc anonymous set download` -> 200 anonimo; restaurado `set none` -> 403 otra vez.
+##
+## Desvio de imagenes (declarado): las del compose no bajan en la Mac:
+$ docker pull -q quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z
+Error response from daemon: unknown: failed to resolve reference "quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z": unexpected status from HEAD request to https://quay.io/v2/minio/minio/manifests/RELEASE.2025-09-07T16-13-09Z: 401 Unauthorized
+$ docker pull -q quay.io/minio/mc:latest
+Error response from daemon: unknown: failed to resolve reference "quay.io/minio/mc:latest": unexpected status from HEAD request to https://quay.io/v2/minio/mc/manifests/latest: 401 Unauthorized
+## Se usaron las presentes en la Mac:
+##   servidor: cgr.dev/chainguard/minio@sha256:709099319add...  -> minio RELEASE.2026-09-22T19-25-18Z (fork chainguard)
+##   cliente : quay.io/minio/aistor/mc@sha256:6c33dc0fbf65...   -> mc RELEASE.2026-03-12T04-18-55Z
+##   curl    : nginx:1.30-alpine (curl 8.23.0), en la misma red, como un servicio interno.
+## Otras diferencias con base.yml: red propia `f9-interna` (alias `minio`), volumen `f9-datos-minio`, sin puertos
+## publicados, y `--user 0:0` en el servidor (la imagen chainguard corre como nonroot y no podia escribir el volumen:
+## primera corrida "FATAL Unable to initialize backend: file access denied"; la oficial corre como root).
+## Mismas credenciales de desarrollo y mismo entrypoint del job minio_bucket, literal.
+## Objeto: clave que guarda kyc segun ClaveObjeto/CU02GuardarFotoDelExpediente: s3://identidad/<usuarioId>/anverso-<uuid>.jpg,
+## con UUIDs sinteticos 00000000-f9f9-… y contenido 'SINTETICO-EJEC-F9-no-es-una-cedula'. Sin datos personales.
+## La firma de la URL prefirmada se recorto en la salida.
+## Guion: corrida 1 (fallo del servidor por permisos, ver arriba) y corrida 2 (abajo). En la corrida 2 el bucle por
+## bucket fallo porque la imagen mc no trae sed ("sed: command not found"); se re-corrio el listado por bucket
+## parseando en el host (§F9.2), contra el mismo MinIO ya restaurado a `none`.
+
+### F9.1 Corrida completa (salida literal)
+$ docker network create f9-interna && docker volume create f9-datos-minio
+ok
+$ docker run -d --name f9-minio --network-alias minio ... server /datos --console-address :9001 --user 0:0 (la imagen chainguard corre como nonroot y no escribe el volumen; la oficial corre como root). MINIO_ROOT_USER=aportaya, sin puertos publicados
+ok
+health/ready: 200
+
+## Job minio_bucket, entrypoint literal de despliegue/compose/base.yml
+Added `aportaya` successfully.
+Bucket created successfully `aportaya/aportaya-archivos`.
+aportaya/aportaya-archivos versioning is enabled
+Access permission for `aportaya/aportaya-archivos` is set to `private`
+bucket listo
+exit=0
+
+## Objeto sintetico con la forma del expediente (s3://identidad/<usuarioId>/anverso-<uuid>.jpg)
+clave en columna: s3://identidad/00000000-f9f9-4000-8000-000000000001/anverso-11111111-f9f9-4000-8000-000000000002.jpg  -> objeto 'identidad/00000000-f9f9-4000-8000-000000000001/anverso-11111111-f9f9-4000-8000-000000000002.jpg' en bucket aportaya-archivos (ClaveObjeto.nombreEnBucket)
+[2026-12-04 23:27:28 UTC]    34B STANDARD identidad/00000000-f9f9-4000-8000-000000000001/anverso-11111111-f9f9-4000-8000-000000000002.jpg
+
+## Politicas en vivo
+$ mc ls aportaya   (buckets)
+[2026-12-04 23:27:28 UTC]     0B aportaya-archivos/
+/bin/sh: line 1: sed: command not found
+$ mc anonymous get-json aportaya/aportaya-archivos
+{}
+
+## GET anonimo directo a la API S3 (esperado 403)
+$ curl http://minio:9000/aportaya-archivos/identidad/00000000-f9f9-4000-8000-000000000001/anverso-11111111-f9f9-4000-8000-000000000002.jpg
+403
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>AccessDenied</Code><Message>Access Denied.</Message><Key>identidad/00000000-f9f9-4000-8000-000000000001/anverso-11111111-f9f9-4000-8000-000000000002
+## Listado anonimo del bucket (esperado 403)
+403
+
+## Control: con credenciales (mc cat) y URL prefirmada (mc share download) -> 200
+SINTETICO-EJEC-F9-no-es-una-cedula
+exit=0
+URL prefirmada obtenida (firma recortada): http://minio:9000/aportaya-archivos/identidad/00000000-f9f9-4000-8000-000000000001/anverso-11111111-f9f9-4000-8000-000000000002.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=aportaya%2F20261204%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261204T232732Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&versionId=61cdf033-3e2a-4b01-af5b-ffe4f9e4777a&X-Amz-Signature=<recortada>
+200
+SINTETICO-EJEC-F9-no-es-una-cedula
+
+## Mutante: mc anonymous set download -> GET anonimo esperado 200
+Access permission for `aportaya/aportaya-archivos` is set to `download`
+Access permission for `aportaya/aportaya-archivos` is `download`
+aportaya/aportaya-archivos/* => readonly
+$ curl (anonimo)
+200
+SINTETICO-EJEC-F9-no-es-una-cedula
+## Restauro: mc anonymous set none -> 403 de nuevo
+Access permission for `aportaya/aportaya-archivos` is set to `private`
+Access permission for `aportaya/aportaya-archivos` is `private`
+(list vacio)
+$ curl (anonimo)
+403
+<?xml version="1.0" encoding="UTF-8"?>
+<Error><Code>AccessDenied</Code><Message>Access Denied.</Message><Key>identidad/00000000-f9f9-4000-8000-000000000001/anverso-11111111-f9f9-4000-8000-000000000002
+
+### F9.2 Politicas por bucket, estado final (salida literal)
+## Politicas en vivo por bucket (lista de buckets parseada en el host: la imagen mc no trae sed/awk)
+$ mc ls aportaya
+[2026-12-04 23:27:28 UTC]     0B aportaya-archivos/
+== $ mc anonymous get aportaya/aportaya-archivos
+Access permission for `aportaya/aportaya-archivos` is `private`
+exit=0
+== $ mc anonymous list aportaya/aportaya-archivos
+exit=0 (sin lineas = ninguna regla anonima)
+== $ mc anonymous get-json aportaya/aportaya-archivos
+{}
+== $ mc anonymous get aportaya/aportaya-archivos/identidad/ (prefijo de la carpeta del expediente)
+Access permission for `aportaya/aportaya-archivos/identidad/` is `private`
+exit=0
+== $ mc version info aportaya/aportaya-archivos
+aportaya/aportaya-archivos versioning is enabled
+== $ mc ls --recursive --versions aportaya/aportaya-archivos
+[2026-12-04 23:27:28 UTC]    34B STANDARD 61cdf033-3e2a-4b01-af5b-ffe4f9e4777a v1 PUT identidad/00000000-f9f9-4000-8000-000000000001/anverso-11111111-f9f9-4000-8000-000000000002.jpg
+
+### F9.3 Limpieza
+$ docker rm -f f9-minio && docker volume rm f9-datos-minio f9-mc && docker network rm f9-interna
+f9-minio / f9-datos-minio / f9-mc / f9-interna   (0 contenedores y 0 volumenes f9-* restantes)
+
+### No cubierto (EJEC-F9)
+- MinIO de chainguard (fork, version 2026-09-22) y mc de aistor, no las imagenes fijadas en base.yml (quay 401).
+- No se levanto el stack completo (kyc subiendo la foto real): el objeto se subio con mc, con la clave de kyc.
+- Solo hay un bucket; si un servicio creara otro bucket en runtime, no esta cubierto por este listado.
