@@ -4,10 +4,10 @@ import { RenderMode, ServerRoute } from '@angular/ssr'
  * **Estático por omisión** (ADR-041). Solo las rutas que dependen de un servicio en
  * vivo van en servidor, y `rutas-de-servidor.spec.ts` enumera cuáles.
  *
- * `planes/14` F9.3 pide seis rutas `Server`: `verificar/:codigo`,
+ * `docs/planes/14` F9.3 pide seis rutas `Server`: `verificar/:codigo`,
  * `publico/grupos/:codigo`, `publico/sorteos/:id`, `tarifas`,
  * `contrato-de-adhesion` y `legal/estado-regulatorio`. **Acá van cinco**, y la
- * diferencia está documentada (también en `planes/informes/carril-W.md`):
+ * diferencia está documentada (también en `docs/planes/informes/carril-W.md`):
  *
  * - `contrato-de-adhesion` y `legal/estado-regulatorio` NO tienen hoy un contrato
  *   público de lectura en `servicios/cumplimiento` (se buscó en

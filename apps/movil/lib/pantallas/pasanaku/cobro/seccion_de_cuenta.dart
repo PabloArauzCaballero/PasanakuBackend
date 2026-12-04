@@ -1,18 +1,19 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/cuenta_enmascarada.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/errores.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
-import 'package:aportaya_diseno/moleculas/reloj_de_plazo.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../proveedores/sesion.dart';
+import '../../../dominio/errores.dart';
 import 'dominio/mi_cobro.dart';
 import 'dominio/proveedores_del_cobro.dart';
+import 'dominio/puerto_del_cobro.dart';
+import 'disponibilidad_de_la_cuenta.dart';
 import 'formulario_de_cuenta.dart';
 import 'textos_del_cobro.dart';
 
@@ -20,9 +21,19 @@ import 'textos_del_cobro.dart';
 /// esa lectura: sin ella no se sabe si ya hay cuenta (R3-05). Sin cuenta o rechazada: el
 /// formulario. Pendiente: quién la verifica (AportaYa con el banco, nunca la persona: R3-04).
 /// Verificada: lo que diga `consultarDisponibilidad` (R3-03).
+///
+/// CORR-A H2: en la build de TEST (`validarCuentaDePruebaProvider`) la cuenta recién
+/// guardada se valida de forma SIMULADA en el mismo paso, y una pendiente ofrece «Validar mi
+/// cuenta». Con [permitirCambio] (el perfil) se puede registrar otra: la nueva pasa por la
+/// misma validación y su propia espera de seguridad (D3, regla 91.3.3).
 class SeccionDeCuenta extends ConsumerStatefulWidget {
-  const SeccionDeCuenta({super.key, required this.cuenta});
+  const SeccionDeCuenta({
+    super.key,
+    required this.cuenta,
+    this.permitirCambio = false,
+  });
   final CuentaDestino? cuenta;
+  final bool permitirCambio;
 
   @override
   ConsumerState<SeccionDeCuenta> createState() => _SeccionDeCuentaState();
@@ -31,6 +42,9 @@ class SeccionDeCuenta extends ConsumerStatefulWidget {
 class _SeccionDeCuentaState extends ConsumerState<SeccionDeCuenta> {
   /// La lectura manda; la recién registrada solo se muestra hasta la próxima lectura.
   late CuentaDestino? _cuenta = widget.cuenta;
+  bool _cambiando = false;
+  bool _validando = false;
+  String? _errorDeValidacion;
 
   @override
   void didUpdateWidget(SeccionDeCuenta anterior) {
@@ -38,31 +52,86 @@ class _SeccionDeCuentaState extends ConsumerState<SeccionDeCuenta> {
     if (widget.cuenta != null) _cuenta = widget.cuenta;
   }
 
+  /// Guardar y, en TEST, validar en el mismo paso: el botón del formulario queda cargando
+  /// durante los dos y un fallo conserva lo escrito. Si la validación falla, la cuenta ya
+  /// quedó registrada: volver a guardar devuelve la MISMA (AP-CU18-02) y la valida.
+  Future<CuentaDestino> _registrarYValidar(DatosDeCuenta datos) async {
+    final nueva = await ref.read(puertoDelCobroProvider).registrarCuenta(datos);
+    final validar = ref.read(validarCuentaDePruebaProvider);
+    if (validar == null || nueva.estado != EstadoDeCuenta.pendiente) {
+      return nueva;
+    }
+    return await validar(nueva.cuentaId) ?? nueva;
+  }
+
+  Future<void> _validar(CuentaDestino c) async {
+    final validar = ref.read(validarCuentaDePruebaProvider);
+    if (validar == null || _validando) return;
+    setState(() {
+      _validando = true;
+      _errorDeValidacion = null;
+    });
+    try {
+      final validada = await validar(c.cuentaId);
+      if (mounted && validada != null) setState(() => _cuenta = validada);
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => _errorDeValidacion = e is ErrorPresentable
+              ? e.mensaje
+              : mensajeDe('', estado: 500),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _validando = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = _cuenta;
-    if (c == null || c.estado == EstadoDeCuenta.rechazada) {
+    if (c == null || c.estado == EstadoDeCuenta.rechazada || _cambiando) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Alerta(
-            titulo: c == null
-                ? TextosDelCobro.sinCuentaTitulo
-                : TextosDelCobro.rechazada,
-            detalle: c == null
-                ? TextosDelCobro.sinCuenta
-                : TextosDelCobro.rechazadaDetalle,
-            tono: c == null ? Tono.info : Tono.error,
-          ),
+          if (_cambiando)
+            const Alerta(
+              titulo: TextosDelCobro.cambiarCuentaTitulo,
+              detalle: TextosDelCobro.cambiarCuentaDetalle,
+              tono: Tono.aviso,
+            )
+          else
+            Alerta(
+              titulo: c == null
+                  ? TextosDelCobro.sinCuentaTitulo
+                  : TextosDelCobro.rechazada,
+              detalle: c == null
+                  ? TextosDelCobro.sinCuenta
+                  : TextosDelCobro.rechazadaDetalle,
+              tono: c == null ? Tono.info : Tono.error,
+            ),
           const SizedBox(height: Espacio.s4),
           FormularioDeCuenta(
-            registrar: ref.read(puertoDelCobroProvider).registrarCuenta,
-            alGuardar: (nueva) => setState(() => _cuenta = nueva),
+            registrar: _registrarYValidar,
+            alGuardar: (nueva) => setState(() {
+              _cuenta = nueva;
+              _cambiando = false;
+            }),
           ),
+          if (_cambiando) ...[
+            const SizedBox(height: Espacio.s3),
+            Boton(
+              texto: TextosDelCobro.seguirConMiCuenta,
+              variante: BotonVariante.secundario,
+              expandido: true,
+              onPressed: () => setState(() => _cambiando = false),
+            ),
+          ],
         ],
       );
     }
-    return Tarjeta(
+    final validar = ref.watch(validarCuentaDePruebaProvider);
+    final tarjeta = Tarjeta(
       etiqueta: TextosDelCobro.tuCuenta,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -72,84 +141,55 @@ class _SeccionDeCuentaState extends ConsumerState<SeccionDeCuenta> {
             banco: c.entidadFinanciera,
           ),
           const SizedBox(height: Espacio.s3),
-          if (c.estado == EstadoDeCuenta.pendiente)
+          // REV-A R-A-09: en revisión la decide un segundo operador; la validación simulada no
+          // actúa sobre ella, así que no se ofrece el botón.
+          if (c.estado == EstadoDeCuenta.enRevision)
             const Alerta(
-              titulo: TextosDelCobro.pendiente,
-              detalle: TextosDelCobro.pendienteDetalle,
+              titulo: TextosDelCobro.enRevision,
+              detalle: TextosDelCobro.enRevisionDetalle,
               tono: Tono.aviso,
             )
-          else
-            _Disponibilidad(cuenta: c),
+          else if (c.estado == EstadoDeCuenta.pendiente) ...[
+            Alerta(
+              titulo: TextosDelCobro.pendiente,
+              detalle: validar == null
+                  ? TextosDelCobro.pendienteDetalle
+                  : TextosDelCobro.validacionDePruebaDetalle,
+              tono: Tono.aviso,
+              accion: validar == null
+                  ? null
+                  : Boton(
+                      key: const ValueKey('validar-cuenta-de-prueba'),
+                      texto: TextosDelCobro.validarDePrueba,
+                      variante: BotonVariante.secundario,
+                      cargando: _validando,
+                      motivoDeBloqueo: _validando
+                          ? TextosDelCobro.validandoDePrueba
+                          : null,
+                      onPressed: _validando ? null : () => _validar(c),
+                    ),
+            ),
+            if (_errorDeValidacion != null) ...[
+              const SizedBox(height: Espacio.s3),
+              Alerta(titulo: _errorDeValidacion!, tono: Tono.error),
+            ],
+          ] else
+            DisponibilidadDeLaCuenta(cuenta: c),
         ],
       ),
     );
-  }
-}
-
-/// Solo `disponible == true` del servidor pinta «Lista para recibir». Mientras se consulta,
-/// o si la consulta falla, no se deduce nada de la fecha local (regla 91.3.3).
-class _Disponibilidad extends ConsumerWidget {
-  const _Disponibilidad({required this.cuenta});
-  final CuentaDestino cuenta;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final proveedor = disponibilidadDeCuentaProvider(cuenta.cuentaId);
-    final d = ref.watch(proveedor);
-    if (d.hasError) {
-      return Alerta(
-        titulo: TextosDelCobro.disponibilidadNoLeida,
-        detalle: TextosDelCobro.disponibilidadNoLeidaDetalle,
-        tono: Tono.aviso,
-        accion: Boton(
-          texto: TextosDelCobro.reintentar,
-          icono: Icons.refresh_rounded,
-          variante: BotonVariante.secundario,
-          cargando: d.isLoading,
-          onPressed: d.isLoading ? null : () => ref.invalidate(proveedor),
-        ),
-      );
-    }
-    final valor = d.value;
-    if (valor == null) {
-      return Semantics(
-        liveRegion: true,
-        child: const Align(
-          alignment: Alignment.centerLeft,
-          child: ChipEstado(
-            texto: TextosDelCobro.comprobandoDisponibilidad,
-            tono: Tono.neutro,
-          ),
-        ),
-      );
-    }
-    if (valor.disponible) {
-      return const Align(
-        alignment: Alignment.centerLeft,
-        child: ChipEstado(texto: TextosDelCobro.disponible, tono: Tono.ok),
-      );
-    }
-    final t = Tokens.of(context);
-    final desde = cuenta.disponibleDesde;
+    if (!widget.permitirCambio) return tarjeta;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Align(
-          alignment: Alignment.centerLeft,
-          child: ChipEstado(texto: TextosDelCobro.enEspera, tono: Tono.aviso),
-        ),
-        if (desde != null) ...[
-          const SizedBox(height: Espacio.s3),
-          RelojDePlazo(
-            etiqueta: TextosDelCobro.disponibleDesde,
-            venceIso: desde.toIso8601String(),
-            ahora: ref.watch(relojDeSesionProvider)(),
-          ),
-        ],
-        const SizedBox(height: Espacio.s2),
-        Text(
-          TextosDelCobro.esperaPorque,
-          style: Tipo.cuerpoChico.copyWith(color: t.text2),
+        tarjeta,
+        const SizedBox(height: Espacio.s4),
+        Boton(
+          key: const ValueKey('cambiar-cuenta-de-cobro'),
+          texto: TextosDelCobro.cambiarCuenta,
+          variante: BotonVariante.secundario,
+          expandido: true,
+          onPressed: () => setState(() => _cambiando = true),
         ),
       ],
     );

@@ -6,7 +6,7 @@
 #   Una ruta fuera de ellos es un rechazo automatico, no una discusion de diseno.
 #   Toda ruta exige sesion: 401 sin token, 403 con rol insuficiente.
 #
-# BORRADOR DE LA FASE 0 (planes/01 §0.8). El carril dueno lo amplia; NO puede
+# BORRADOR DE LA FASE 0 (docs/planes/01 §0.8). El carril dueno lo amplia; NO puede
 # romperlo sin avisar, y la prueba de contrato falla en el CI del que rompe.
 openapi: 3.1.0
 info:

@@ -791,3 +791,7 @@ c179837957411a130c37e923356eac0f0f27bbe1:docs/trabajo/2026-12-01-ejec8-apertura-
 # Lote G (ronda 5, decision del orquestador): 504d5e960 es la copia linealizada de 534da43a3 (git pull --rebase de la
 # ronda 2 en claude/kong-g-schema-registry); misma linea 786, misma fixture sintetica de PatronDeLogTest, sin secreto real.
 504d5e960be4ecf4bb25928a7c9a31f69b853416:.gitleaksignore:generic-api-key:786
+# CORR-B (R-B-04, 2026-12-04): evidencia h4-causa.md, commit e8d828979. El curl usaba un JWT ARMADO A MANO
+# (cabecera alg RS256, sub "x", firma literal "invalida") para mostrar que TEST responde 401 a un bearer invalido.
+# Nunca lo emitio el servidor, no autentica nada y no hay que rotarlo. Ya no figura en el archivo ($TOKEN_INVALIDO).
+e8d8289791182a33ee3bcc041c04dcc9bd368058:docs/trabajo/2026-12-04-corr-b-alta/evidencia/h4-causa.md:curl-auth-header:15

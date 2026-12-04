@@ -1,0 +1,8 @@
+# REV-A R-A-06 · estado REAL de TEST (VPS 161.97.85.216), consultado por la orquestadora el 2026-12-04
+# (la ejecutora no tiene acceso al VPS). Relevado tal como lo informó; sin datos de personas.
+$ ssh root@161.97.85.216 'bash -s -- --estado' < despliegue/ensayos/tipo_cambio_test.sh
+[estado] fila_sintetica=0 bob_usd_total=0 convierte_hoy=no
+
+# Lectura: TEST no tiene ningún tipo de cambio BOB -> USD. Es la condición que en la réplica
+# (evidencia/h1-rojo-uif.txt) hace fallar el COMMIT de toda acreditación con R-UIF-04.
+# El guion lo aplica la orquestadora en TEST después del merge; hasta entonces H1 no está verificado en TEST.

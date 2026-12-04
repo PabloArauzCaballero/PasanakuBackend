@@ -29,7 +29,7 @@ part 'traduccion_de_errores.dart';
 /// El simulado (Prism) sigue disponible para pruebas de contrato en debug/profile:
 /// `--dart-define=API=http://localhost:4010/api/v1`. Desde el emulador de Android la
 /// máquina anfitriona es `10.0.2.2`; desde un teléfono real, la IP de la red local —
-/// ver `entregables/defines-por-plataforma.md`.
+/// ver `docs/entregables/defines-por-plataforma.md`.
 const String _apiCruda = String.fromEnvironment('API');
 
 /// Los hosts propios compilados (D-A6, Q-J4): infra los carga en el despliegue con
@@ -85,8 +85,15 @@ void instalarInterceptores(Dio dio, Sesion sesion) {
   // Mismo transporte (adaptador) que `dio` — así las pruebas que instalan un
   // adaptador simulado en `dio` también cubren el refresco — pero SIN sus
   // interceptores: `_TrazaYSesion` no debe reentrar sobre su propio refresco.
-  final dioDeRefresco = Dio(BaseOptions(baseUrl: dio.options.baseUrl))
-    ..httpClientAdapter = dio.httpClientAdapter;
+  // R-B-01: con los mismos plazos que `dio`; sin plazo, un refresco que se colgaba
+  // al volver de segundo plano dejaba la pantalla esperando para siempre.
+  final dioDeRefresco = Dio(
+    BaseOptions(
+      baseUrl: dio.options.baseUrl,
+      connectTimeout: dio.options.connectTimeout,
+      receiveTimeout: dio.options.receiveTimeout,
+    ),
+  )..httpClientAdapter = dio.httpClientAdapter;
   final refrescador = Refrescador(sesion, dioDeRefresco);
   dio.interceptors.add(_TrazaYSesion(sesion, dio, refrescador));
   dio.interceptors.add(_TraduccionDeErrores());
@@ -107,8 +114,15 @@ class _TrazaYSesion extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     options.headers['x-request-id'] ??= _traza();
-    final token = await _sesion.tokenDeAcceso();
-    if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    // H4 (CORR-B): sin sesión no se habla con el servidor como si hubiera una. Un
+    // token que quedó en el almacén (llavero que no se pudo leer al arrancar, una
+    // instalación anterior) hacía que las rutas públicas del alta respondieran 401
+    // y el alta quedara sin salida. Con la sesión activa, o todavía sin hidratar,
+    // nada cambia.
+    if (_sesion.estado != EstadoDeSesion.anonima) {
+      final token = await _sesion.tokenDeAcceso();
+      if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    }
     handler.next(options);
   }
 
@@ -124,8 +138,22 @@ class _TrazaYSesion extends Interceptor {
     if (err.response?.statusCode != 401 || yaReintentada) {
       return handler.next(err);
     }
-    final refrescada = await _refrescador.refrescar();
-    if (!refrescada) {
+    // Sin sesión no hay nada que refrescar: refrescar con un token sobrante podría
+    // incluso guardar credenciales nuevas sin que nadie haya ingresado.
+    if (_sesion.estado == EstadoDeSesion.anonima) return handler.next(err);
+    final refresco = await _refrescador.intentar();
+    if (refresco == ResultadoDeRefresco.sinRespuesta) {
+      // R-B-01: sin respuesta del refresco la sesión no se cierra. Era la salida
+      // «Tu sesión se cerró» en medio de la verificación, con la red del celular
+      // cortada: la pantalla recibe un error de red y puede reintentar.
+      return handler.next(
+        DioException(
+          requestOptions: err.requestOptions,
+          type: DioExceptionType.connectionError,
+        ),
+      );
+    }
+    if (refresco == ResultadoDeRefresco.rechazado) {
       await _sesion.cerrar(motivo: MotivoDeSalida.cerrada);
       return handler.next(err);
     }

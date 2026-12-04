@@ -1,0 +1,39 @@
+# H3.S2.M2 — rate-limiting (policy redis) en RUTAS_SENSIBLES (2026-12-03T02:21:58Z)
+# Stack: aportaya-gateway (aportaya/kong:local = kong:3.9.1 + kong.yml generado) -> identidad REAL (aportaya/identidad:local), redis 7.4.2
+# Config (kong.yml, route identidad--publico--autenticar y identidad--sesiones):
+  identidad--sesiones  ['~/api/v1(?<camino>/sesiones(?:/.*)?)$'] [{'name': 'rate-limiting', 'config': {'second': 10, 'policy': 'redis', 'limit_by': 'ip', 'fault_tolerant': False, 'hide_client_headers': False, 'redis': {'host': 'aportaya-redis', 'port': 6379, 'timeout': 1000}}}]
+  identidad--publico--autenticar ['POST'] ['~/api/v1(?<camino>/sesiones)$'] [{'name': 'rate-limiting', 'config': {'second': 10, 'policy': 'redis', 'limit_by': 'ip', 'fault_tolerant': False, 'hide_client_headers': False, 'redis': {'host': 'aportaya-redis', 'port': 6379, 'timeout': 1000}}}]
+
+$ bash rl.sh   # alinea al inicio de un segundo y dispara 12 POST /api/v1/sesiones (cuerpo {} -> identidad responde 400 por validación)
+    # alinea al inicio de un segundo y dispara 12 POST seguidos
+    python3 -c "import time;time.sleep(1-time.time()%1+0.02)"
+    for i in $(seq 1 12); do printf "req %2d -> " $i; curl -s -o /dev/null -D - -X POST -H 'Content-Type: application/json' -d '{}' localhost/api/v1/sesiones | grep -iE "^HTTP|^retry-after|^ratelimit-remaining:" | tr -d '\r' | tr '\n' ' '; echo; done
+req  1 -> HTTP/1.1 400  RateLimit-Remaining: 9 
+req  2 -> HTTP/1.1 400  RateLimit-Remaining: 8 
+req  3 -> HTTP/1.1 400  RateLimit-Remaining: 7 
+req  4 -> HTTP/1.1 400  RateLimit-Remaining: 6 
+req  5 -> HTTP/1.1 400  RateLimit-Remaining: 5 
+req  6 -> HTTP/1.1 400  RateLimit-Remaining: 4 
+req  7 -> HTTP/1.1 400  RateLimit-Remaining: 3 
+req  8 -> HTTP/1.1 400  RateLimit-Remaining: 2 
+req  9 -> HTTP/1.1 400  RateLimit-Remaining: 1 
+req 10 -> HTTP/1.1 400  RateLimit-Remaining: 0 
+req 11 -> HTTP/1.1 429 Too Many Requests RateLimit-Remaining: 0 Retry-After: 1 
+req 12 -> HTTP/1.1 429 Too Many Requests RateLimit-Remaining: 0 Retry-After: 1 
+
+$ docker exec aportaya-redis redis-cli --scan --pattern "ratelimit:*" | head -3   # el contador vive en Redis, no en memoria del nodo
+ratelimit:4db2b972-b902-511c-baef-764dc8aac5f3:00000000-0000-0000-0000-000000000000:<ip-enmascarada>:1796264519000:second
+
+# Route no sensible (/api/v1/grupos): sin rate-limiting de 10/s; 12 seguidas sin token -> 401 de jwt, ninguna 429
+401 401 401 401 401 401 401 401 401 401 401 401 
+
+# Fail closed: Redis APAGADO de verdad (docker stop aportaya-redis)
+$ docker stop aportaya-redis
+POST /api/v1/sesiones con Redis caído -> 500
+2026/12/03 02:22:02 [error] 1415#0: *2840 [kong] init.lua:125 [rate-limiting] failed to connect to Redis: timeout, client: 172.19.0.1, server: kong, request: "POST /api/v1/sesiones HTTP/1.1", host: "localhost", request_i
+2026/12/03 02:22:02 [error] 1415#0: *2840 [kong] init.lua:406 [rate-limiting] timeout, client: 172.19.0.1, server: kong, request: "POST /api/v1/sesiones HTTP/1.1", host: "localhost", request_id: "ea5f993b211513202da58e43
+$ docker start aportaya-redis
+POST /api/v1/sesiones con Redis de vuelta -> 400
+
+Fuentes: rate-limiting/schema.lua (second, policy, limit_by, fault_tolerant, redis.*) y handler.lua (Retry-After; fault_tolerant=false -> error) del tag 3.9.1, evidencia/H3.fuentes-kong-3.9.1.txt
+Doc (no alcanzable desde la sesión): https://docs.konghq.com/hub/kong-inc/rate-limiting/configuration/

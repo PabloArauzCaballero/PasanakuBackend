@@ -24,6 +24,8 @@ class PasoClaveAlFinal extends ConsumerStatefulWidget {
 class _PasoClaveAlFinalState extends ConsumerState<PasoClaveAlFinal> {
   final _clave = TextEditingController();
   final _foco = FocusNode();
+  final _repetida = TextEditingController();
+  final _focoRepetida = FocusNode();
   final _sugerencia = sugerirContrasena();
   var _intentado = false;
 
@@ -31,6 +33,8 @@ class _PasoClaveAlFinalState extends ConsumerState<PasoClaveAlFinal> {
   void dispose() {
     _clave.dispose();
     _foco.dispose();
+    _repetida.dispose();
+    _focoRepetida.dispose();
     super.dispose();
   }
 
@@ -44,6 +48,10 @@ class _PasoClaveAlFinalState extends ConsumerState<PasoClaveAlFinal> {
     setState(() => _intentado = true);
     if (_error != null) {
       _foco.requestFocus();
+      return;
+    }
+    if (errorDeClaveRepetida(_clave.text, _repetida.text) != null) {
+      _focoRepetida.requestFocus();
       return;
     }
     // Recién acá se fija: con la clave elegida, la pantalla muestra el contrato.
@@ -67,6 +75,12 @@ class _PasoClaveAlFinalState extends ConsumerState<PasoClaveAlFinal> {
         BloqueClaveDeCuenta(
           clave: _clave,
           focoClave: _foco,
+          repetida: _repetida,
+          focoRepetida: _focoRepetida,
+          errorRepetida: _intentado
+              ? errorDeClaveRepetida(_clave.text, _repetida.text)
+              : null,
+          onCambioRepetida: (_) => setState(() {}),
           errorClave: tieneEspacios(_clave.text) || _intentado ? _error : null,
           errorRemoto: null,
           trazaId: null,

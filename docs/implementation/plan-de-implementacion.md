@@ -1,7 +1,7 @@
 # Plan de implementación — Portal Administrativo, Contabilidad ERP y Publicidad
 
 > [!important] Este documento queda subordinado al plan por fases
-> Auditoría del 2026-08-18 (ver `planes/20 · Saneamiento del plan` §9): este archivo
+> Auditoría del 2026-08-18 (ver `docs/planes/20 · Saneamiento del plan` §9): este archivo
 > **deja de ser una fuente de verdad paralela**. Es
 > **documentación derivada** del descubrimiento y la arquitectura de los módulos 13 y
 > 14; manda el plan maestro por fases.
@@ -10,7 +10,7 @@
 >   en el contenido de las fases **18** (backend contabilidad ERP · carril 5A) y **19**
 >   (backend publicidad · carril 5B) del plan maestro, y de **F13** (backoffice ERP) y
 >   **F14** (backoffice publicidad), en los tramos **T8–T9** de
->   `planes/17 · Plan de acción secuencial` §5.
+>   `docs/planes/17 · Plan de acción secuencial` §5.
 > - El **contrato es OpenAPI 3.1**, no Zod (ADR-020): donde este documento diga
 >   "contrato Zod" se lee el contrato OpenAPI 3.1 del caso de uso.
 > - **`apps/backoffice` no existe todavía**: lo levantan los carriles de frontend

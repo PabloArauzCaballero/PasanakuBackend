@@ -212,6 +212,21 @@ package "Creatividad y moderacion" {
     + enviarARevision(): RevisionCreativa
   }
 
+  class PublicacionComercial <<AR>> {
+    - id: UUID
+    - socioComercialId: UUID
+    - piezaCreativaId: UUID
+    - precio: Decimal
+    - moneda: String
+    - entregaEstimadaDias: Integer
+    - vigenteDesde: DateTime
+    - vigenteHasta: DateTime
+    - estado: String <<BORRADOR | PUBLICADA | PAUSADA | RETIRADA>>
+    - creadaEn: DateTime
+    --
+    + estaALaVenta(ahora): Boolean
+  }
+
   class RevisionCreativa {
     - id: UUID
     - piezaCreativaId: UUID
@@ -464,6 +479,20 @@ entity "pieza_creativa" as piezacre {
   creada_en : TIMESTAMPTZ
 }
 
+entity "publicacion_comercial" as pubcom {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  # pieza_creativa_id : UUID <<FK, IDX>>
+  precio : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3)
+  entrega_estimada_dias : SMALLINT <<CK: > 0>>
+  vigente_desde : TIMESTAMPTZ
+  vigente_hasta : TIMESTAMPTZ <<NULL>>
+  estado : VARCHAR(15) <<CK, IDX>>
+  creada_en : TIMESTAMPTZ
+}
+
 entity "revision_creativa" as revcre {
   * id : UUID <<PK>>
   --
@@ -540,6 +569,21 @@ anunci ||--o{ impanun : "se muestra en"
 impanun ||--o| clicanun : "puede derivar en"
 clicanun ||--o| convanun : "puede derivar en"
 cuentapub ||--o{ facpub : "liquida"
+
+sociocom ||--o{ pubcom : "ofrece"
+piezacre ||--o{ pubcom : "la presenta"
+
+note bottom of pubcom
+  Catalogo de aliados (M16 sobre M14, docs/planes/21 §1.1):
+  lo que un socio comercial ACTIVO ofrece con precio.
+  Titulo, texto e imagen son los de su pieza_creativa
+  APROBADA: la moderacion previa vale tambien aca.
+  Se muestra si estado = PUBLICADA y vigente_desde <=
+  ahora < vigente_hasta (NULL = sin fin). CHECK
+  ck_publicacion_comercial_vigencia (R-PUB-07). Sin
+  stock ni compra todavia: la compra con retencion es
+  otro trabajo (CORR-C, H5).
+end note
 
 note top of anunc
   CHECK ck_anunciante_tipo_exclusivo:

@@ -1,0 +1,26 @@
+# B7 ronda 6 — regresion minima sobre el codigo de la ronda 6 — 2026-12-03T15:49:26Z. Banco B7; DOBLES declarados: identidad (JWKS sintetico), aportes/aportes-2 (eco.py). Tokens sinteticos, no se pegan.
+$ CLAVE=<sintetica> CORRIDAS=3 banco-b7/regresion.sh
+## 401 con token invalido (y el valido como control)
+:8000 1-sin-token=401 2-basura=401 3-vencido=401 4-firma-de-otra-clave=401 5-kid-ajeno=401 6-payload-alterado=401 7-alg-none=401 8-valido=200 9-token-en-query=401
+:8001 1-sin-token=401 2-basura=401 3-vencido=401 4-firma-de-otra-clave=401 5-kid-ajeno=401 6-payload-alterado=401 7-alg-none=401 8-valido=200 9-token-en-query=401
+:8002 1-sin-token=401 2-basura=401 3-vencido=401 4-firma-de-otra-clave=401 5-kid-ajeno=401 6-payload-alterado=401 7-alg-none=401 8-valido=200 9-token-en-query=401
+
+## failover (:8000 kong.yml, 3 corridas): 4 clientes, 1 peticion cada 80 ms, 20 s; docker stop b7-aportes-2 a t+3 s
+algoritmo: round-robin
+### corrida 1 — antes: aportes:8080=HEALTHY aportes-2:8080=HEALTHY
+t+3s docker stop b7-aportes-2 -> exited
+durante: 715 x 200   · latencia max 0.055708 s
+50 GET con aportes-2 caida: 50 x 200  · salud: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+docker start b7-aportes-2 -> aportes:8080=HEALTHY aportes-2:8080=HEALTHY en 56 s
+### corrida 2 — antes: aportes:8080=HEALTHY aportes-2:8080=HEALTHY
+t+3s docker stop b7-aportes-2 -> exited
+durante: 763 x 200   · latencia max 0.053988 s
+50 GET con aportes-2 caida: 50 x 200  · salud: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+docker start b7-aportes-2 -> aportes:8080=HEALTHY aportes-2:8080=HEALTHY en 55 s
+### corrida 3 — antes: aportes:8080=HEALTHY aportes-2:8080=HEALTHY
+t+3s docker stop b7-aportes-2 -> exited
+durante: 694 x 200   · latencia max 0.056203 s
+50 GET con aportes-2 caida: 50 x 200  · salud: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+docker start b7-aportes-2 -> aportes:8080=HEALTHY aportes-2:8080=HEALTHY en 61 s
+
+TOTAL 5xx en 3 corridas: 0

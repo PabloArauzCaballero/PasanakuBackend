@@ -46,7 +46,7 @@ AlmacenSeguro almacenSeguroDeLaPlataforma() =>
 /// **Un solo adaptador para las dos plataformas** (H2.S1.M4): `connectivity_plus`
 /// es un plugin FEDERADO con implementación iOS real (no un canal propio sin
 /// receptor) y la sonda al gateway (`Dio`) es Dart puro, sin nada exclusivo de
-/// Android. Ver `entregables/decision-conectividad.md` para la cita de la versión
+/// Android. Ver `docs/entregables/decision-conectividad.md` para la cita de la versión
 /// instalada. Mantiene el nombre de archivo/clase `ConectividadAndroid` a propósito
 /// -- renombrarlo no es parte de este carril y solo agregaría ruido a un diff que ya
 /// toca bastante -- pero la resolución de acá abajo ya NO depende de la plataforma.

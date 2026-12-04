@@ -165,6 +165,8 @@ DE_DESARROLLO = {
     "GMAIL_CLIENT_SECRET": "",
     "GMAIL_REFRESH_TOKEN": "",
     "GMAIL_FROM_EMAIL": "",
+    # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
+    "CODIGO_CORREO_FIJO": "",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
     "SUSTITUCION_AUTOMATICA_ADMIN": "false",
@@ -259,6 +261,8 @@ DE_ENTORNO = {
     "GMAIL_CLIENT_SECRET": "${GMAIL_CLIENT_SECRET}",
     "GMAIL_REFRESH_TOKEN": "${GMAIL_REFRESH_TOKEN}",
     "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
+    # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
+    "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
     # Con una sola replica la clave generada en memoria alcanza, pero aca se deja
     # inyectable: el dia que haya dos, cada una firmaria distinto y los tokens de
     # una los rechazaria la otra (ADR-037).
@@ -479,11 +483,20 @@ services:
       ROLES_CLAVE: ${BD_CLAVE}
     networks: [interna]
 
-  # El gateway: la unica entrada a la API (ADR-025).
+  # El gateway: la unica entrada a la API (ADR-025). ADR-060: Kong Gateway OSS 3.9.1 DB-less,
+  # imagen construida en el host con
+  #   docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong
+  # Mismo nombre (`gateway`) y puerto (8080): Traefik y los fronts no cambian. La clave publica de
+  # identidad la toma del JWKS al arrancar y la re-sincroniza; sin APORTAYA_CORS_ORIGENES no arranca.
   gateway:
-    image: aportaya/gateway:test
+    image: aportaya/kong:test
     pull_policy: never
     restart: unless-stopped
+    init: true
+    stop_signal: SIGQUIT
+    read_only: true
+    tmpfs:
+      - /tmp
     deploy:
       replicas: 1
       resources:
@@ -493,13 +506,33 @@ services:
     cpus: "0.5"
     mem_limit: 512m
     environment:
-      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
-      SPRING_DATA_REDIS_HOST: aportaya-redis
-      SPRING_DATA_REDIS_PORT: "6379"
-      # Obligatoria fuera de local/test (ConfiguracionCors tumba el arranque si falta o es `*`).
+      APORTAYA_ENTORNO: ${PERFIL_SPRING}
       APORTAYA_CORS_ORIGENES: ${APORTAYA_CORS_ORIGENES}
+      JWKS_URI: http://identidad:8080/.well-known/jwks.json
+      KONG_JWKS_ESPERA: "60"
+      KONG_JWKS_INTERVALO: "30"
+      KONG_PREFIX: /tmp/kong
+      KONG_PROXY_LISTEN: 0.0.0.0:8080
+      KONG_ADMIN_LISTEN: 127.0.0.1:8001
+      KONG_STATUS_LISTEN: 0.0.0.0:8100
+      KONG_HEADERS: "off"
+      KONG_TRUSTED_IPS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      KONG_REAL_IP_HEADER: X-Forwarded-For
+      KONG_REAL_IP_RECURSIVE: "on"
+      KONG_NGINX_HTTP_CLIENT_MAX_BODY_SIZE: 12m
+      KONG_UPSTREAM_KEEPALIVE_IDLE_TIMEOUT: "15"
+      KONG_DNS_RESOLVER: 127.0.0.11
+      KONG_DNS_VALID_TTL: "5"
+      KONG_DNS_NOT_FOUND_TTL: "5"
+      KONG_TRACING_INSTRUMENTATIONS: request
+      KONG_TRACING_SAMPLING_RATE: "0.1"
+      KONG_NGINX_HTTP_LOG_FORMAT: >-
+        aportaya '$$time_iso8601 $$request_method $$uri $$status rid=$$http_x_request_id
+        arriba=$$upstream_addr t=$$request_time'
+      KONG_PROXY_ACCESS_LOG: /dev/stdout aportaya
+      KONG_PROXY_ERROR_LOG: /dev/stderr
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/liveness || exit 1"]
+      test: ["CMD", "kong", "health"]
       interval: 10s
       timeout: 3s
       retries: 12
@@ -720,7 +753,7 @@ def variables_de(servicio):
     Tambien los application-<perfil>.yml: `APORTAYA_CORS_ORIGENES` vive solo en los de
     staging/production y, al no leerlos, el compose desplegado no la declaraba: con
     PERFIL_SPRING=production nucleo-financiero, inversiones y el gateway morian por
-    `aportaya.cors.origenes` (evidencia/carril-D3/log-f2-perfil-production-*.txt).
+    `aportaya.cors.origenes` (docs/evidencia/carril-D3/log-f2-perfil-production-*.txt).
     """
     archivos = sorted((SERVICIOS / servicio / "src/main/resources").glob("application*.yml"))
     if not archivos:

@@ -68,6 +68,43 @@ class CobroPorApi implements PuertoDelCobro {
   }
 
   @override
+  Future<CuentaDestino?> miCuenta() async {
+    try {
+      final c = (await _api.consultarMiCuentaDeCobro()).data?.cuenta;
+      if (c == null) return null;
+      return _cuentaDesde(
+        cuentaId: c.cuentaId,
+        numeroEnmascarado: c.numeroEnmascarado,
+        estado: c.estado.value,
+        entidadFinanciera: c.entidadFinanciera,
+        disponibleDesde: c.disponibleDesde,
+      );
+    } catch (falla) {
+      throw errorDeDominio(falla);
+    }
+  }
+
+  @override
+  Future<CuentaDestino?> validarDePrueba(String cuentaId) async {
+    try {
+      final s = (await _api.verificarCuentaDePrueba(cuentaId: cuentaId)).data!;
+      return _cuentaDesde(
+        cuentaId: s.cuentaId,
+        numeroEnmascarado: s.numeroEnmascarado,
+        estado: s.estado.value,
+        disponibleDesde: s.disponibleDesde,
+      );
+    } on DioException catch (falla) {
+      // Sin el doble (cualquier ambiente que no sea TEST) la ruta no existe: no hay nada
+      // que simular y la cuenta queda como estaba.
+      if (falla.response?.statusCode == 404) return null;
+      throw errorDeDominio(falla);
+    } catch (falla) {
+      throw errorDeDominio(falla);
+    }
+  }
+
+  @override
   Future<DisponibilidadDeCuenta> disponibilidad(String cuentaId) async {
     try {
       final r = await _api.consultarDisponibilidad(cuentaId: cuentaId);
@@ -82,6 +119,22 @@ class CobroPorApi implements PuertoDelCobro {
     }
   }
 }
+
+/// CORR-A H2 · lo que el contrato dice de una cuenta, en el tipo de la vista. Solo el
+/// enmascarado: el número completo nunca vuelve del servidor.
+CuentaDestino _cuentaDesde({
+  required String cuentaId,
+  required String numeroEnmascarado,
+  required String estado,
+  String? entidadFinanciera,
+  DateTime? disponibleDesde,
+}) => CuentaDestino(
+  cuentaId: cuentaId,
+  numeroEnmascarado: numeroEnmascarado,
+  estado: estadoDeCuentaDesde(estado),
+  entidadFinanciera: entidadFinanciera,
+  disponibleDesde: disponibleDesde,
+);
 
 /// La referencia que soporte puede cruzar con el servidor (`x-request-id` de la petición).
 String? _traza(RequestOptions o) => o.headers['x-request-id'] as String?;

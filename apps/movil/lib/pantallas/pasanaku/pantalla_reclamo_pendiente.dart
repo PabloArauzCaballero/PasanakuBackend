@@ -15,7 +15,7 @@ import 'textos_de_verificacion_del_grupo.dart';
 /// correlativo. Programar contra una forma inventada violaría la regla cero (no se
 /// inventa lo que no está en el contrato); por eso esta pantalla es un aviso, no un
 /// formulario que llama a un endpoint que no existe. Pedido de contrato anotado en
-/// `planes/informes/carril-M3.md`, primero en la lista de lo que sigue.
+/// `docs/planes/informes/carril-M3.md`, primero en la lista de lo que sigue.
 class PantallaReclamoPendiente extends StatelessWidget {
   const PantallaReclamoPendiente({super.key});
 

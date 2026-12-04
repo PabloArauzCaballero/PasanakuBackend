@@ -17,7 +17,7 @@ fecha: 2026-08-26
 > regulatorios como contenido versionado— **sigue vigente**. Lo que cambia es el **con
 > qué**: Angular con `@angular/ssr`, `RenderMode.Prerender` por omisión, hidratación
 > incremental para los verificadores y Markdown procesado en el build, en vez de Astro.
-> La tabla de equivalencias está en `planes/14 Fases F9 a F11 · Sitio público, SEO y GEO.md`.
+> La tabla de equivalencias está en `docs/planes/14 Fases F9 a F11 · Sitio público, SEO y GEO.md`.
 
 > Reconoce que AportaYa tiene **tres** superficies y no dos, y elige con qué se
 > construye la tercera. Enmienda [[ADR-004 Frontend]], que descartó Next.js **como
@@ -124,4 +124,4 @@ baja con datos móviles, y sigue respondiendo cuando el resto no.
 [[ADR-042 Política de rastreadores de IA]] ·
 [[CU-61 Verificar públicamente el sorteo]] ·
 [[CU-75 Emitir un certificado de reputación verificable]] ·
-`planes/10 Plan maestro del frontend.md`
+`docs/planes/10 Plan maestro del frontend.md`

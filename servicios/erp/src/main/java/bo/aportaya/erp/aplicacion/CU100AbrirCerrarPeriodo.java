@@ -168,7 +168,7 @@ public class CU100AbrirCerrarPeriodo {
      *
      * <p>Corregir un mes cerrado se hace como se corrige todo en contabilidad: con un
      * asiento en el periodo siguiente. Queda declarado como hueco en
-     * {@code planes/informes/carril-3D-erp.md}.
+     * {@code docs/planes/informes/carril-3D-erp.md}.
      */
     public record EntradaCierre(UUID periodoId, String observaciones) {}
 

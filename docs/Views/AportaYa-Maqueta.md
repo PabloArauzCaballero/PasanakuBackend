@@ -35,9 +35,9 @@ la especificación visual de las pantallas que [[Flujo de pantallas · app del p
 
 Nueve cambios, y todos salieron de la misma pregunta: *«¿y esto qué es?»*. Están
 recogidos como deltas de planificación en
-`planes/20 Maqueta de referencia · deltas del frontend.md`, que es lo que corrige las
+`docs/planes/20 Maqueta de referencia · deltas del frontend.md`, que es lo que corrige las
 fases del frontend para que lo construido coincida con esto. **No va como wikilink**:
-la bóveda tiene su raíz en `docs/` y `planes/` está afuera, así que un `[[...]]` hacia
+la bóveda tiene su raíz en `docs/` y `docs/planes/` está afuera, así que un `[[...]]` hacia
 ahí no resuelve ni en Obsidian ni en `verificar_boveda.py`.
 
 | # | Cambio | Dónde se ve |
@@ -371,7 +371,7 @@ para los dos pasos, y el backoffice también. Por la precedencia de
 ## Qué hace con esto la Fase F0.0
 
 La maqueta **no es un borrador que se tira**: es el criterio de aceptación visual de la
-primera fase del frontend (`planes/11` §F0.0). Cuando se levante el monorepo, cada pantalla
+primera fase del frontend (`docs/planes/11` §F0.0). Cuando se levante el monorepo, cada pantalla
 de `apps/movil` y `apps/backoffice` se compara contra la suya acá, y los manejadores de MSW
 reproducen exactamente estas rutas, estos códigos de error y estos tres escenarios.
 
@@ -380,5 +380,5 @@ reproducen exactamente estas rutas, estos códigos de error y estos tres escenar
 [[Flujo de pantallas · app del participante]] · [[Flujo de pantallas · backoffice administrador]] ·
 [[Flujo funcional · recorrido del usuario]] · [[Flujo funcional · usuario administrador]] ·
 [[ADR-004 Frontend]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] ·
-[[Seguridad]] · `planes/10 · Plan maestro del frontend` · `planes/11 · Fases F0 y F1` ·
+[[Seguridad]] · `docs/planes/10 · Plan maestro del frontend` · `docs/planes/11 · Fases F0 y F1` ·
 `disenar-frontend`

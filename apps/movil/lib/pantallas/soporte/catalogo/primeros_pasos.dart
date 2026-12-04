@@ -38,7 +38,7 @@ const TutorialDefinicion introALaApp = TutorialDefinicion(
       id: 'pestanas',
       titulo: 'Y todo lo demás vive acá abajo',
       descripcion:
-          'Inicio, Grupos, Movimientos, Perfil y Ayuda. Siempre están: no hace falta volver atrás para cambiar de lugar.',
+          'Inicio, Grupos, Tienda y Perfil; tus movimientos, desde Inicio. Siempre están: no hace falta volver atrás para cambiar de lugar.',
       ancla: 'shell.pestanas',
       posicion: PosicionDeGlobo.arriba,
     ),

@@ -131,7 +131,7 @@ public class CU93SancionarOrganizador {
      * <p>Manda la DDL. Lo que si se registra, y es lo que sostiene el debido proceso:
      * la sancion pasa a {@code APELADA} —con lo que no se puede dar por cumplida— y el
      * argumento viaja en el evento. La fila de la apelacion se escribe entera al
-     * resolverla. Ver H-7 en {@code planes/informes/carril-2E.md}.
+     * resolverla. Ver H-7 en {@code docs/planes/informes/carril-2E.md}.
      */
     @Transactional
     public SalidaApelacion apelar(EntradaApelacion entrada, ContextoSesion ctx) {

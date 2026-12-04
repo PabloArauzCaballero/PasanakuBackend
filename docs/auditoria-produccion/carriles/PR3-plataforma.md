@@ -181,7 +181,7 @@ original) — **no es un bloqueo del carril**: sigo con H1.S3 sin esperar.
 
 | ID | Qué se hizo | Resultado |
 |---|---|---|
-| H1.S3.M1 | `ADR-046` enlazado en `docs/Arquitectura/_Arquitectura.md` (micro-PR troncal); `python3 scripts/verificar_boveda.py` encontró 3 FALLAs reales que mi propio ADR había introducido (secciones obligatorias faltantes, wikilink roto a un ADR-047 que todavía no existe, cifra de "46 ADR" desfasada en `planes/00 Plan maestro.md`) — las tres corregidas | **PASS** — `TODO OK` |
+| H1.S3.M1 | `ADR-046` enlazado en `docs/Arquitectura/_Arquitectura.md` (micro-PR troncal); `python3 scripts/verificar_boveda.py` encontró 3 FALLAs reales que mi propio ADR había introducido (secciones obligatorias faltantes, wikilink roto a un ADR-047 que todavía no existe, cifra de "46 ADR" desfasada en `docs/planes/00 Plan maestro.md`) — las tres corregidas | **PASS** — `TODO OK` |
 | H1.S3.M2 | `ClaveIdempotenciaSuelta` en `comun-pruebas/barrido`: detecta `.where(DSL.field("clave_idempotencia")` sin `.and(...)` en la misma sentencia. **Opt-in por módulo** (no en la plantilla de `nuevo_servicio.py`): aplicarla a ciegas en todo el monorepo gritaría sobre columnas `clave_idempotencia` de otros servicios que no usan el helper `Idempotencia` y tienen su propio diseño de unicidad — la maquiné para correr solo donde `Idempotencia.java` vive, vía un `BarridoTest` nuevo en `comun-web` (que no existía: ver hallazgo abajo) | **PASS** — ver evidencia |
 
 ### Evidencia H1.S3.M2 — negativo provocado y revertido

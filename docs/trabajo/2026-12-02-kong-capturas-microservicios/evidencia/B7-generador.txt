@@ -1,0 +1,40 @@
+# B7 — test del generador, --verificar y kong config parse x3 — 2026-12-03T14:45:02Z
+$ python3 -I scripts/test_generar_gateway.py -v
+test_cors_local_y_desplegado_sin_origenes_fijos (__main__.GenerarGatewayTest.test_cors_local_y_desplegado_sin_origenes_fijos) ... ok
+test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas (__main__.GenerarGatewayTest.test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas) ... ok
+test_el_camino_se_reescribe_como_strip_prefix_2 (__main__.GenerarGatewayTest.test_el_camino_se_reescribe_como_strip_prefix_2) ... ok
+test_el_patron_lua_acepta_uuid_y_32_hex_y_nada_mas (__main__.GenerarGatewayTest.test_el_patron_lua_acepta_uuid_y_32_hex_y_nada_mas) ... ok
+test_el_simulador_sale_del_contrato_de_aportes (__main__.GenerarGatewayTest.test_el_simulador_sale_del_contrato_de_aportes) ... ok
+test_el_sub_prefijo_sensible_gana_al_prefijo (__main__.GenerarGatewayTest.test_el_sub_prefijo_sensible_gana_al_prefijo) ... ok
+test_es_deterministico (__main__.GenerarGatewayTest.test_es_deterministico) ... ok
+test_la_clave_publica_no_se_versiona (__main__.GenerarGatewayTest.test_la_clave_publica_no_se_versiona) ... ok
+test_la_coleccion_de_humo_cubre_cada_servicio_y_cada_publica (__main__.GenerarGatewayTest.test_la_coleccion_de_humo_cubre_cada_servicio_y_cada_publica) ... ok
+test_las_publicas_salen_de_publico_y_no_llevan_jwt (__main__.GenerarGatewayTest.test_las_publicas_salen_de_publico_y_no_llevan_jwt) ... ok
+test_las_rutas_protegidas_llevan_jwt_por_kid_sin_query_ni_cookie (__main__.GenerarGatewayTest.test_las_rutas_protegidas_llevan_jwt_por_kid_sin_query_ni_cookie) ... ok
+test_lo_versionado_esta_al_dia (__main__.GenerarGatewayTest.test_lo_versionado_esta_al_dia) ... ok
+test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador (__main__.GenerarGatewayTest.test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador) ... ok
+test_opentelemetry_al_collector_como_kong_con_w3c (__main__.GenerarGatewayTest.test_opentelemetry_al_collector_como_kong_con_w3c) ... ok
+test_produccion_no_tiene_ninguna_ruta_del_simulador (__main__.GenerarGatewayTest.test_produccion_no_tiene_ninguna_ruta_del_simulador) ... ok
+test_rate_limit_en_toda_route_bajo_rutas_sensibles (__main__.GenerarGatewayTest.test_rate_limit_en_toda_route_bajo_rutas_sensibles) ... ok
+test_replicas_solo_en_local (__main__.GenerarGatewayTest.test_replicas_solo_en_local) ... ok
+test_test_y_local_tienen_el_simulador_con_jwt (__main__.GenerarGatewayTest.test_test_y_local_tienen_el_simulador_con_jwt) ... ok
+test_toda_route_captura_camino (__main__.GenerarGatewayTest.test_toda_route_captura_camino) ... ok
+test_un_service_y_un_upstream_por_servicio (__main__.GenerarGatewayTest.test_un_service_y_un_upstream_por_servicio) ... ok
+test_una_route_por_prefijo_real_y_nada_mas (__main__.GenerarGatewayTest.test_una_route_por_prefijo_real_y_nada_mas) ... ok
+test_upstreams_con_salud_activa_y_pasiva (__main__.GenerarGatewayTest.test_upstreams_con_salud_activa_y_pasiva) ... ok
+test_x_request_id_se_valida_antes_de_correlation_id_en_los_tres_perfiles (__main__.GenerarGatewayTest.test_x_request_id_se_valida_antes_de_correlation_id_en_los_tres_perfiles) ... ok
+Ran 23 tests in 19.385s
+OK
+$ python3 scripts/generar_gateway.py --verificar
+exit=0
+$ docker run --rm -v $PWD/despliegue/kong:/k:ro -e KONG_DATABASE=off kong:3.9.1 kong config parse /k/kong.yml
+parse successful
+exit=0
+$ docker run --rm -v $PWD/despliegue/kong:/k:ro -e KONG_DATABASE=off kong:3.9.1 kong config parse /k/kong.test.yml
+parse successful
+exit=0
+$ docker run --rm -v $PWD/despliegue/kong:/k:ro -e KONG_DATABASE=off kong:3.9.1 kong config parse /k/kong.desplegado.yml
+parse successful
+exit=0
+$ python3 scripts/verificar_boveda.py | tail -1
+TODO OK

@@ -5,6 +5,8 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../navegacion/escritorio/corte.dart';
+import '../escritorio/acciones_en_fila.dart';
 import 'dominio/mis_limites.dart';
 import 'limites_aviso.dart';
 import 'textos_invitacion.dart';
@@ -54,6 +56,47 @@ class AccionesDeGrupo extends StatelessWidget {
     final organizarAlTope = l != null && l.organizarAlTope;
     final participarAlTope = l != null && l.participarAlTope;
     final sinParticipar = participarAlTope && l.limiteDeParticipar == 0;
+    // H7 (R-D-07): en la web de escritorio, las dos acciones en fila y a su ancho.
+    if (esEscritorio(context)) {
+      return AccionesEnFila(
+        acciones: [
+          (
+            boton: Boton(
+              key: const ValueKey('organizar-un-grupo'),
+              texto: TextosInvitacion.accionCrearGrupo,
+              onPressed: organizarAlTope
+                  ? null
+                  : () => context.push('/pasanaku/grupos/nuevo'),
+            ),
+            aviso: organizarAlTope
+                ? AvisoDeLimite(
+                    texto: TextosInvitacion.organizarAlTope(
+                      l.limiteDeOrganizar!,
+                    ),
+                    conVerificacion: l.limiteDeOrganizar == 0 && !sinParticipar,
+                  )
+                : null,
+          ),
+          (
+            boton: Boton(
+              key: const ValueKey('unirse-a-un-grupo'),
+              texto: TextosInvitacion.accionUnirseAGrupo,
+              onPressed: participarAlTope
+                  ? null
+                  : () => context.push('/pasanaku/unirse-a-un-grupo'),
+            ),
+            aviso: participarAlTope
+                ? AvisoDeLimite(
+                    texto: TextosInvitacion.participarAlTope(
+                      l.limiteDeParticipar,
+                    ),
+                    conVerificacion: sinParticipar,
+                  )
+                : null,
+          ),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

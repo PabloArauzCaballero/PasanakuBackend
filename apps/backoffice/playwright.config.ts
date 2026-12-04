@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test'
 /**
  * E2E del backoffice contra el servidor de desarrollo (`ng serve`) y el mock de
  * Prism (`@aportaya/simulado`, puerto 4010) — no hay backend real desplegado en este
- * sandbox (carril F12, informe `planes/informes/carril-F12.md`).
+ * sandbox (carril F12, informe `docs/planes/informes/carril-F12.md`).
  *
  * H5.S1.M1 (PR13-Ci.Frontend, kill-test #2 del carril): esto ANTES decía "se levanta
  * a mano" y no traía `webServer` — el CI, que no tiene manos, no podía correr esto

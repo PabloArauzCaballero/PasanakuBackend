@@ -83,9 +83,14 @@ class PintorDeSiluetaDeCara extends CustomPainter {
     return flechasDeGiro().transform(espejo.storage);
   }
 
-  /// El óvalo ocupa ~78 % del ancho y la mitad del alto, dejando libre el pie.
+  /// El lienzo ocupa 62 % del ancho (el óvalo, ~39 %) y a lo sumo la mitad del alto.
+  ///
+  /// H5 (2026-12-04): era 78 % (óvalo ~49 %). El juez acepta una cara desde 28 % del
+  /// ancho (`JuezDePose.anchoMinimoDeFrente`), pero la guía invitaba a llenar casi
+  /// media pantalla: había que acercar el teléfono hasta que la cara se veía enorme
+  /// («la cámara está como con mucho zoom»). Con 39 % entra a distancia de brazo.
   Float64List _matriz(Size size) {
-    final escala = (size.width * 0.78 / _lienzo)
+    final escala = (size.width * 0.62 / _lienzo)
         .clamp(0.0, size.height * 0.5 / _lienzo)
         .toDouble();
     final dx = (size.width - _lienzo * escala) / 2;
@@ -94,6 +99,9 @@ class PintorDeSiluetaDeCara extends CustomPainter {
           ..scaleByDouble(escala, escala, 1, 1))
         .storage;
   }
+
+  /// El contorno del rostro ya ubicado en [size] (para pruebas y para alinear).
+  Path contornoEn(Size size) => contornoNormalizado.transform(_matriz(size));
 
   Path areaVelada(Size size) => Path.combine(
     PathOperation.difference,
