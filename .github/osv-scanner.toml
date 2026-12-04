@@ -43,3 +43,9 @@ reason = "CVE-2026-47892: bypass de predicado de cabecera en endpoints funcional
 id = "GHSA-vfj7-8cjw-p6xm"
 ignoreUntil = 2026-12-21
 reason = "braces 3.0.3 llega por micromatch 4 desde eslint-plugin-boundaries y @boundaries/elements (herramientas de desarrollo del frontend, no se empaquetan). Sin fix publicado. Revisar antes de la fecha."
+
+# 2026-12-04 · GHSA-549f-4rpc-3rw9 (CVE-2026-59281), MEDIUM 6.1. Leido en github.com/advisories el 2026-12-04.
+[[IgnoredVulns]]
+id = "GHSA-549f-4rpc-3rw9"
+ignoreUntil = 2026-12-21
+reason = "CVE-2026-59281: XSS al renderizar errores de binding con escape HTML (EscapedErrors / Errors.getFieldErrors() en vistas MVC o WebFlux), spring-web 6.2.0-6.2.19; arreglo open source solo en 7.0.9. El backend es API JSON: no usa EscapedErrors, escape HTML ni motores de vistas (docs/trabajo/2026-12-04-osv-ghsa-549f/evidencia/aplicabilidad.txt); ManejadorGlobalDeErrores lee BindingResult y responde JSON. El barrido SpringSinSuperficieVulnerableBarridoTest falla si aparecen. Misma fecha que las H17: se quita al migrar a Spring 7."
