@@ -38,7 +38,7 @@ siete dejan de existir**: no se neutralizan, no tienen dónde ocurrir.
 | 3 | Barril de contratos compartido | **No existe.** Cada servicio publica su cliente generado |
 | 4 | `docs/planes/informe.md` lo escriben todos | Sigue resuelto: uno por carril en `docs/planes/informes/` |
 | 5 | `yarn.lock`: dos carriles agregan dependencias | **Se reduce.** Cada servicio tiene su `build.gradle.kts`; solo el catálogo de versiones es compartido, y una dependencia nueva sigue siendo micro-PR |
-| 6 | `seeders/*/manifiesto.json` | Sigue siendo micro-PR |
+| 6 | `infra/seeders/*/manifiesto.json` | Sigue siendo micro-PR |
 | 7 | Dos carriles necesitan el mismo átomo | Sigue siendo micro-PR a `plataforma/` |
 | 8 | `.env.example` que todos amplían | **No existe.** La configuración es el `application.yml` del servicio |
 | 9 | `docker-compose.yml` base | Sigue compartido; solo Ola 0 y Ola 5 lo tocan |

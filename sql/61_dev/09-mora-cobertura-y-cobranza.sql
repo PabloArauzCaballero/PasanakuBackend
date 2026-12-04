@@ -1,5 +1,5 @@
 -- Qué pasa cuando alguien no paga: expediente de incumplimiento con notificación probada y descargo abierto, cobertura del fondo de garantía, deuda subrogada a nombre del moroso y gestión de cobranza en etapa temprana.
--- GENERADO desde seeders/dev/09-mora-cobertura-y-cobranza.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/09-mora-cobertura-y-cobranza.json — no editar a mano.
 
 -- Estado NOTIFICADO: se detectó, se notificó y corre el plazo de descargo. Todavía no hay sanción.
 DO $siembra$

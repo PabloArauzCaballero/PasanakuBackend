@@ -1,5 +1,5 @@
 -- La capa de identidad completa de los seis clientes: dirección, perfil financiero, consentimientos con hash, segundo factor, sesiones activas y revocadas, intentos de autenticación fallidos, reputación calculada y una restricción vigente por incumplimiento.
--- GENERADO desde seeders/dev/14-identidad-y-sesiones.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/14-identidad-y-sesiones.json — no editar a mano.
 
 DO $siembra$
 BEGIN

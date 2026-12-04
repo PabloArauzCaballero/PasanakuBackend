@@ -30,9 +30,9 @@ solo contra los generadores.
 | --- | --- |
 | `docs/Restricciones.md` | Familias `R-CTB` (8) y `R-PUB` (6). 124 → **138 restricciones** |
 | `sql/50_verificacion/prueba_humo.sql` | 22 pruebas de rechazo nuevas + casos positivos; conteo de tablas selladas 19 → 30; fixtures propios para no depender de seeders |
-| `seeders/minimos/10-roles-y-permisos.json` | 3 roles, 13 permisos, 14 asignaciones |
-| `seeders/minimos/21-contabilidad-y-publicidad.json` (nuevo) | 5 centros de costo, 3 categorías de activo fijo, 4 espacios publicitarios |
-| `seeders/minimos/01-plan-de-cuentas.json` | 19 → 33 cuentas, con jerarquía y marca de cuenta de movimiento |
+| `infra/seeders/minimos/10-roles-y-permisos.json` | 3 roles, 13 permisos, 14 asignaciones |
+| `infra/seeders/minimos/21-contabilidad-y-publicidad.json` (nuevo) | 5 centros de costo, 3 categorías de activo fijo, 4 espacios publicitarios |
+| `infra/seeders/minimos/01-plan-de-cuentas.json` | 19 → 33 cuentas, con jerarquía y marca de cuenta de movimiento |
 | `scripts/generar_semillas.py` | `$ref` a la propia tabla: una sentencia por fila |
 | `.claude/skills/roles-y-accesos`, `caso-de-uso`, `boveda-modelo` | Pares de segregación nuevos, rangos `CU-100..119`, cifras del modelo al día |
 

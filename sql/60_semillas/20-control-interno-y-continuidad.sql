@@ -1,5 +1,5 @@
 -- El andamiaje que una inspección pide primero: políticas internas, controles con dueño y frecuencia, inventario de activos de información, planes de continuidad con RTO y RPO, y los documentos que la norma obliga a publicar.
--- GENERADO desde seeders/minimos/20-control-interno-y-continuidad.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/20-control-interno-y-continuidad.json — no editar a mano.
 
 -- Cuerpo normativo interno mínimo para operar como entidad supervisada. Cada fila lleva su fecha de próxima revisión: una política sin revisión vencida es un hallazgo de auditoría.
 INSERT INTO politica_interna (acta_comite_id, responsable_id, codigo, tipo, materia, version, estado, url_documento, hash_documento, aprobada_por_directorio, vigente_desde, proxima_revision) VALUES
