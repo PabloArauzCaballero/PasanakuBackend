@@ -22,6 +22,8 @@ aportaya:
   servicios:
     # H4.S5.M3: el estado del organizador lo da su dueno por contrato (regla 98.1.1).
     organizador: ${URL_ORGANIZADOR:http://organizador:8080}
+    # CORR-C H5: la compra a un aliado retiene y paga por el contrato de la billetera (regla 98.1.1).
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde publicidad entra con su cuenta de servicio (ADR-024, unico emisor).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   resiliencia:
@@ -33,6 +35,10 @@ aportaya:
       espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
       llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
   publicidad:
+    compras:
+      # CU-139: cuantos dias queda retenido el saldo de una compra hasta que el aliado confirme la entrega.
+      # Fuente: decision de Pablo del 2026-12-04 (CORR-C H5). Politica de producto, no constante del codigo.
+      dias-de-retencion: 7
     organizadores:
       timeout: PT3S
       # Identidad de SERVICIO con que publicidad pregunta por un organizador (rol SERVICIO_PUBLICIDAD, regla 98.6).

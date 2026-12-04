@@ -4200,6 +4200,10 @@ ALTER TABLE compra_a_aliado
   ADD CONSTRAINT ck_compra_a_aliado_retenida CHECK (
       estado IN ('PENDIENTE_RETENCION', 'RECHAZADA') OR retencion_id IS NOT NULL);
 
+ALTER TABLE representante_socio_comercial DROP CONSTRAINT IF EXISTS uq_representante_socio_usuario;
+ALTER TABLE representante_socio_comercial
+  ADD CONSTRAINT uq_representante_socio_usuario UNIQUE (socio_comercial_id, usuario_id);
+
 CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_pendientes
   ON compra_a_aliado (actualizada_en)
   WHERE estado IN ('PENDIENTE_RETENCION', 'ENTREGA_CONFIRMADA');
