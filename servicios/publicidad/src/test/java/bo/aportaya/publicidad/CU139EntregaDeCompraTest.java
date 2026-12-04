@@ -48,17 +48,17 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
         UUID otroSocio = fixtura.socio("ACTIVO");
         UUID deOtroSocio = fixtura.usuario();
         dslFixtura.execute(
-                "INSERT INTO publicidad.representante_socio_comercial"
-                        + " (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en)"
-                        + " VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', ?, now())",
+                """
+                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', ?, now())
+                """,
                 otroSocio,
                 deOtroSocio,
                 deOtroSocio);
         UUID revocado = fixtura.usuario();
         dslFixtura.execute(
-                "INSERT INTO publicidad.representante_socio_comercial"
-                        + " (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en)"
-                        + " VALUES (gen_random_uuid(), ?, ?, 'REVOCADO', ?, now())",
+                """
+                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'REVOCADO', ?, now())
+                """,
                 socio,
                 revocado,
                 revocado);

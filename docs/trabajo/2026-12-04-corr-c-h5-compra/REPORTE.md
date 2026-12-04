@@ -66,6 +66,7 @@ CARRERA | vuelta 1 pago=AP-CU13-03 retencion=LIBERADA asientos=0
 - `EntradaCompra` lleva `cuentaBilleteraId` (A-H5-2).
 - Se actualizaron cifras citadas en `docs/planes/*` y `README.md` porque `verificar_boveda.py` las exige.
 - Entorno: Docker Hub 429 → `postgres:16` desde `mirror.gcr.io`; Flutter 3.44.8 instalado por git en el scratchpad; tokens de diseño generados con `node packages/tokens/scripts/*.mjs` (sin yarn 4).
+- La CI del PR marcó: SQL concatenado (regla propia «prohibición 2» de `verificar_seguridad.py`), cifra en `docs/Seguridad.md`, y Postman/catálogo de operaciones sin regenerar. Corregido: SQL en text blocks y los estados como parámetro `= ANY (?::varchar[])`; `generar_postman.py` y `generar_catalogo_operaciones.py` regenerados; regresión de publicidad repetida en verde.
 - Los tests y clases que pasaron de 300 líneas se dividieron (barrido): `EntregaDeCompra`, `CuerpoDelCierre`, `BaseDeCompras`, `BaseDePagoAlAliado`.
 
 ## Riesgos residuales
