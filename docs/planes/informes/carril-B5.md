@@ -97,7 +97,7 @@ Busqué en `servicios/erp/src/main/resources/openapi/erp.yaml` y en
 interruptores, base de datos, respaldos, proveedores, outbox, webhooks ni accesos como
 API — es el ERP de aportes/pasarelas, no de plataforma. Los CU-98x hablan de
 indicadores de **negocio** (mora, cobertura), no de plataforma técnica. No hay ningún
-servicio "observabilidad" ni "plataforma" asignado en `planes/16` ni en `planes/07`.
+servicio "observabilidad" ni "plataforma" asignado en `docs/planes/16` ni en `docs/planes/07`.
 
 **Esto es un hueco, no una decisión de implementación**: no se inventó una forma de
 servicio. Las 8 pantallas de este carril se armaron con datos de ejemplo fijos en
@@ -107,7 +107,7 @@ que generarlo, porque no existe. Cuando exista un servicio de plataforma con su
 `openapi/`, cada pantalla cambia una función (de datos fijos a `httpResource`, igual que
 `cu13-consultar-saldo.ts` de operación) sin tocar el resto. **Pedido:** un contrato de
 "indicadores de plataforma" al carril que asuma un futuro servicio de observabilidad —
-no asignado hoy a nadie en `planes/16`.
+no asignado hoy a nadie en `docs/planes/16`.
 
 ## Pantallas
 
@@ -173,7 +173,7 @@ proposito`, `monto`. No hizo falta ningún micro-PR al paquete de diseño.
 ## Bloqueos
 
 - **El contrato de indicadores de plataforma no existe.** Pedido declarado arriba; sin
-  dueño asignado en `planes/16`. Mientras no exista, la "doble barrera" (interfaz +
+  dueño asignado en `docs/planes/16`. Mientras no exista, la "doble barrera" (interfaz +
   servidor 403) de este carril queda con la mitad probada: `canMatch` bloquea el
   `matching` de la ruta (probado, 4 pruebas en `guardia-rol-sistemas.spec.ts`), pero no
   hay un endpoint real que devuelva 403 para probar la otra mitad con `HttpTestingController`

@@ -104,10 +104,44 @@ Todas se confirman con Pablo o el orquestador. Ninguna se resolvió por convenie
 | H2.S2.M1 | `git mv` de `planes/`, `entregables/`, `evidencia/`, `PROGRESO.md` y `PENDIENTES.md` a `docs/` (177 renames, R100) | HECHO | `git log --follow --name-status --oneline -3 -- <archivo movido>` (4 archivos, uno por carpeta) → exit 0, cada uno muestra el `R100` y los commits previos con la ruta vieja | `evidencia/H2.S2.M1.txt` |
 | H2.S2.M2 | `git mv bd infra/bd` y `git mv carga infra/carga`; `settings.gradle.kts` conserva `include(":bd")` y agrega `project(":bd").projectDir = file("infra/bd")` (API `ProjectDescriptor.setProjectDir(File)`, verificada en https://docs.gradle.org/current/javadoc/org/gradle/api/initialization/ProjectDescriptor.html; wrapper 9.7.1) | HECHO | `./gradlew projects` → `BUILD SUCCESSFUL`, exit 0, `project ':bd' - /infra/bd` | `evidencia/H2.S2.M2.txt` |
 | H2.S2.M3 | `git mv tools/extraer_anexos.py herramientas/extraer_anexos.py`. Sin choque de nombres: `herramientas/` solo tenía `aliado_simulado/` y `proveedor_simulado/`; no hubo ambigüedad que registrar | HECHO | `ls herramientas` → `aliado_simulado extraer_anexos.py proveedor_simulado`, exit 0; `ls tools` → `No such file or directory` | `evidencia/H2.S2.M3.txt` |
-| H2.S2.M4 | Reescribir las referencias vivas | TODO | kill-test ajustado → exit 0 | — |
+| H2.S2.M4 | Reescribir las referencias vivas: 459 reemplazos en 222 archivos con `evidencia/H2.S2.M4-reescribir.py` (rutas ancladas en la raíz) y a mano los casos con variable, relativos y por nombre: `COPY infra/bd infra/bd` (`despliegue/Dockerfile:35`), `$RAIZ/docs/evidencia` (`despliegue/ensayos/arranque/lib.sh:16`, `scripts/entrega_simulada.sh:10,21`), `../../docs/evidencia/` (2 E2E del backoffice, 5 líneas), `../../docs/planes/` (READMEs de aportes, erp y publicidad), `$(pwd)/infra/carga/k6` (README de k6), `R / "docs/planes"` (`verificar_boveda.py`, `verificar_carriles.py`, `verificar_maqueta.py`), `ci.yml:433` → `docs/evidencia/**/*.png`, `verificar_seguridad.py:88` sin `"planes"` (ya lo cubre `docs`), `.dockerignore` sin la línea `planes` (ya la cubre `docs`), `docs/Arquitectura/dependency-impact.yaml` (`infra/bd/**`, `docs/planes/**`, …). CODEOWNERS y `.gitignore` no nombran rutas movidas. Ningún test busca la raíz por una carpeta movida (los de NB1 buscan `sql/` y `seeders/`, que se quedan) | HECHO | `python3 evidencia/H2.S2.M4-kill-test-e4.py` → `RESULTADO: parteA=0 parteB_mal=0`, exit 0 · el mismo contra un export de `origin/dev` → `parteA=442`, exit 1 (no está ciego) · autotest del original 16/16 PASS · reescritura en seco → 0 · `verificar_boveda/carriles/maqueta/seguridad/frontend.py` exit 0 · catálogo de operaciones regenerado = lo reescrito | `evidencia/H2.S2.M4.txt`, `evidencia/H2.S2.M4-kill-test-e4.py`, `evidencia/H2.S2.M4-reescribir.py` |
 | H2.S3.M1 | Gradle | TODO | `./gradlew projects` exit 0 | — |
 | H2.S3.M2 | Compose | TODO | `docker compose -f <cada uno> config -q` exit 0 | — |
 | H2.S3.M3 | CI | TODO | `gh pr checks <n>` | — |
+
+## Desvíos (H2.S2.M4)
+
+- **El kill-test se ajustó más allá de excluir `sql/`, `despliegue/` y `seeders/`.** La orden pedía ajustarlo solo para
+  eso. Con solo esa exclusión da 972 líneas sobre esta rama, y la mayoría no son rutas viejas. Por eso se escribió una
+  copia, `H2.S2.M4-kill-test-e4.py`, que deja intacto el original de #594 y declara cada ajuste en su docstring:
+  1. sin el patrón «Gradle :bd»: por AMB-E2 el nombre `:bd` se conserva y `./gradlew bd:reset` sigue siendo correcto
+     (43 líneas en la corrida del original, §4 de `H2.S2.M4.txt`; reescribirlas no corresponde);
+  2. `carga` cuenta solo como `carga/k6`: «carga/vacío/error» y «carga/dato/error» aparecen en skills y código;
+  3. `tools` cuenta solo como `tools/extraer_anexos`: `tools/integrations` y «tools/platforms» son de skills de terceros;
+  4. `evidencia/` anclado cuenta solo si nombra una de las 28 entradas de la vieja `evidencia/` de la raíz (o `**`).
+     El resto es la `evidencia/` de cada trabajo (reglas 10, 20, 40 y skills). `$RAIZ/evidencia` y `../evidencia` siguen contando;
+  5. un `../X` que existe resuelto desde la carpeta del archivo es un enlace válido. Ejemplo:
+     `docs/operacion/branch-protection.md` → `../entregables/` = `docs/entregables/`, que ahora existe;
+  6. `docs\X` (ruta de Windows) se lee como `docs/X`;
+  7. se suman como históricos toda `*/evidencia/*` (salidas literales de otros trabajos, como
+     `docs/auditoria-produccion/evidencia/`) y `docs/auditoria-recursos/01-comparacion-archivos.md`, que es una foto
+     con SHA-256 y bytes por ruta. Reescribirlos los falsearía.
+  - Para que el ajuste no esconda nada, la evidencia incluye la corrida contra un export de `origin/dev`: `parteA=442`, exit 1, y ve
+    `COPY bd bd` y `$RAIZ/evidencia`. También incluye la corrida del original sin ajustar sobre esta rama (§4 de `H2.S2.M4.txt`).
+  - **Confirmar con el orquestador** que estos siete ajustes son aceptables. Si no lo son, la alternativa es reescribir
+    prosa que no nombra rutas (por ejemplo, «carga/vacío/error»), y eso cambia la semántica (regla 00 §1.6).
+- **`scripts/verificar_boveda.py`**: con `planes/` dentro de `docs/`, la bóveda de Obsidian (raíz `docs/`) empezó a revisar
+  sus wikilinks y encontró 7 rotos que ya existían. Ejemplos: `[[disenar-frontend]]` es una skill, y `[[18 Fichas de carril]]`
+  es un nombre parcial. Se conservó el alcance que tenía el gate excluyendo `docs/planes/` del chequeo de wikilinks, y se dejó
+  el porqué en un comentario. Arreglar esos 7 enlaces queda **pendiente** como microtarea aparte (no se hizo «de paso»).
+- `.dockerignore`: se borró la línea `planes` en vez de reescribirla, porque `docs` ya excluye `docs/planes`.
+
+## Hallazgos registrados, no arreglados (EJEC-E4)
+
+- `docs/entregables/secretos-ios.md` (antes `entregables/…`), citado en `ci.yml`, sigue sin existir. Ya estaba roto en dev.
+- Hay 7 wikilinks rotos en `docs/planes/` (lista en el desvío de arriba).
+- En el export de `origin/dev`, `verificar_boveda.py` da 2 FALLAS (CU-134) que en el worktree no aparecen. Es la normalización
+  Unicode del nombre al extraer el tar en macOS: es del entorno, no del repo.
 
 ## Pendiente fuera de este PR
 

@@ -749,7 +749,7 @@ def variables_de(servicio):
     Tambien los application-<perfil>.yml: `APORTAYA_CORS_ORIGENES` vive solo en los de
     staging/production y, al no leerlos, el compose desplegado no la declaraba: con
     PERFIL_SPRING=production nucleo-financiero, inversiones y el gateway morian por
-    `aportaya.cors.origenes` (evidencia/carril-D3/log-f2-perfil-production-*.txt).
+    `aportaya.cors.origenes` (docs/evidencia/carril-D3/log-f2-perfil-production-*.txt).
     """
     archivos = sorted((SERVICIOS / servicio / "src/main/resources").glob("application*.yml"))
     if not archivos:

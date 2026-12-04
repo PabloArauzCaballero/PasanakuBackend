@@ -157,7 +157,7 @@ if [ "$MODO" = tandas ]; then
     esperar_sanos "$TOPE" "${LOTE[@]}" gateway
     for s in gateway "${LOTE[@]}"; do
       est="$(estado_salud "$s")"; echo "RESULTADO $s: $est | readiness: $(readiness_directo "$s" | head -c 160)"
-      if [ "$est" != healthy ]; then app logs --no-color --tail 80 "$s" 2>&1 | enmascarar > "$EVID/log-$ETQ-$s.txt"; echo "  (log -> evidencia/carril-D3/log-$ETQ-$s.txt)"; TOT_FALLAS=$((TOT_FALLAS+1)); fi
+      if [ "$est" != healthy ]; then app logs --no-color --tail 80 "$s" 2>&1 | enmascarar > "$EVID/log-$ETQ-$s.txt"; echo "  (log -> docs/evidencia/carril-D3/log-$ETQ-$s.txt)"; TOT_FALLAS=$((TOT_FALLAS+1)); fi
     done
     docker stats --no-stream --format 'RAM {{.Name}} {{.MemUsage}}' 2>&1 | grep aportaya-d3 | grep -v infra | sort | tee -a "$EVID/ram-por-contenedor-$ETQ.txt"
     D3_SERVICIOS_ARRIBA="${LOTE[*]}" bash "$RAIZ/despliegue/ensayos/arranque/humo.sh" | tee -a "$EVID/humo-$ETQ.txt"
@@ -190,7 +190,7 @@ elif [ "$MODO" = individual ]; then
     app up -d --no-deps "$s" 2>&1 | grep -iE "error|denied|no such|not found|invalid" | head -3
     esperar_sanos "$TOPE" "$s"; est="$(estado_salud "$s")"
     echo "RESULTADO $s: $est | readiness: $(readiness_directo "$s" | head -c 200)"
-    if [ "$est" != healthy ]; then app logs --no-color --tail 80 "$s" 2>&1 | enmascarar > "$EVID/log-$ETQ-$s.txt"; echo "  (log -> evidencia/carril-D3/log-$ETQ-$s.txt)"; fi
+    if [ "$est" != healthy ]; then app logs --no-color --tail 80 "$s" 2>&1 | enmascarar > "$EVID/log-$ETQ-$s.txt"; echo "  (log -> docs/evidencia/carril-D3/log-$ETQ-$s.txt)"; fi
     docker stats --no-stream --format '  RAM {{.Name}} {{.MemUsage}}' "$(contenedor "$s")" 2>/dev/null
     app rm -sf "$s" >/dev/null 2>&1
   done
@@ -201,7 +201,7 @@ else
   esperar_sanos "$TOPE" gateway "${SERVICIOS_NEGOCIO[@]}"
   for s in gateway "${SERVICIOS_NEGOCIO[@]}"; do
     est="$(estado_salud "$s")"; echo "RESULTADO $s: $est | readiness: $(readiness_directo "$s" | head -c 160)"
-    if [ "$est" != healthy ]; then app logs --no-color --tail 80 "$s" 2>&1 | enmascarar > "$EVID/log-$ETQ-$s.txt"; echo "  (log -> evidencia/carril-D3/log-$ETQ-$s.txt)"; fi
+    if [ "$est" != healthy ]; then app logs --no-color --tail 80 "$s" 2>&1 | enmascarar > "$EVID/log-$ETQ-$s.txt"; echo "  (log -> docs/evidencia/carril-D3/log-$ETQ-$s.txt)"; fi
   done
   docker stats --no-stream --format 'RAM {{.Name}} {{.MemUsage}}' 2>&1 | grep aportaya-d3 | sort | tee "$EVID/ram-por-contenedor-$ETQ.txt"
   kill $UPPID 2>/dev/null

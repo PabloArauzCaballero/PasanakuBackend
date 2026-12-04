@@ -6,10 +6,10 @@
 
 | Nivel | Qué se hizo | Cómo se sabe |
 |---|---|---|
-| Aislado (compilador) | Leí `estado-de-pantalla.ts`, `estado-vacio.ts` y `dialogo.ts` completos, resolviendo sus imports reales, antes de decidir extender en vez de crear (H1.S1.M4) | Cita de archivo y línea en `entregables/contrato-view-state.md` §1 |
+| Aislado (compilador) | Leí `estado-de-pantalla.ts`, `estado-vacio.ts` y `dialogo.ts` completos, resolviendo sus imports reales, antes de decidir extender en vez de crear (H1.S1.M4) | Cita de archivo y línea en `docs/entregables/contrato-view-state.md` §1 |
 | Aislado (unitario) | `dialogo.spec.ts`, `estado-de-pantalla.spec.ts`, `estado-vacio.spec.ts` — política de descarte por las tres rutas, las seis ramas reales de `ResourceStatus`, la supresión del párrafo duplicado en `EstadoVacio` | Ver §2 para el estado real de ejecución |
 | Integrado | `ficha-de-cobro.spec.ts`, `panel-de-aprobacion.spec.ts` — los dos modales reales migrados, con `HttpTestingController` real (no un doble casero) | Ver §2 |
-| Adversarial | Kill-test manual: se probó (y se corrigió) que reescribir el mensaje de error en `EstadoDePantalla` rompía `pantalla-de-billetera.spec.ts` — ver `entregables/contrato-view-state.md` §3, nota | Diff revertido antes de este informe |
+| Adversarial | Kill-test manual: se probó (y se corrigió) que reescribir el mensaje de error en `EstadoDePantalla` rompía `pantalla-de-billetera.spec.ts` — ver `docs/entregables/contrato-view-state.md` §3, nota | Diff revertido antes de este informe |
 | E2E / navegador real | **No cubierto en este turno** — ver §4 | — |
 
 ## 2. Estado real de ejecución de los comandos
@@ -77,7 +77,7 @@ confirmados en verde para los archivos que edité.
   levantó a mano en este turno por el bloqueo de §3 y el límite de tiempo del turno.
 - **Comparación visual en 3 viewports × 2 temas** (H4.S2.M3): no ejecutada.
 - **La entidad cambia mientras se edita** (Q-L1 / H4.S1.M3): política escrita en
-  `entregables/contrato-formulario.md` §3, sin caso de prueba real porque ningún modal migrado la
+  `docs/entregables/contrato-formulario.md` §3, sin caso de prueba real porque ningún modal migrado la
   ejercita todavía.
 - **El PR de "solo el contrato" separado** (H1.S2.M2 pide un PR propio, publicado en la primera
   hora, con únicamente el contrato): no se abrió por separado — ver la tabla de microtareas §5 para
@@ -96,14 +96,14 @@ confirmados en verde para los archivos que edité.
 | H1.S2.M3 | A MEDIAS | Qué anda: `RAMA_DE` es `Record<ResourceStatus, …>`, exhaustivo por tipos; el test lee `Object.keys(RAMA_DE)`. Qué no anda: no se re-corrió `test:front` para confirmarlo en verde tras el crash de entorno. Qué falta: la corrida verde. Por qué: bloqueo de §3 |
 | H2.S1.M1–M3 | A MEDIAS | El host (`EstadoDePantalla`) renderiza las seis ramas reales con `@switch`, contexto tipado por variante; `estado-de-pantalla.spec.ts` las cubre. No confirmado en verde por el crash de §3 |
 | H2.S2.M1–M3 | A MEDIAS | `EstadoVacio` ahora se usa desde el host (acción de siguiente paso, región viva `aria-live`); verificado que los 22 consumidores reales no cambian de apariencia (ninguno pasa `motivoVacio="porFiltro"` hoy, comprobado por grep — ver `contrato-view-state.md` §3). Sin la corrida verde de `test:front` |
-| H3.S1.M1 | HECHO | `entregables/contrato-dialogo.md` — anatomía, sin ranuras libres para título/acciones |
+| H3.S1.M1 | HECHO | `docs/entregables/contrato-dialogo.md` — anatomía, sin ranuras libres para título/acciones |
 | H3.S1.M2 | A MEDIAS | Foco atrapado/restaurado es nativo (HTML Standard), no reimplementado; **no verificable en jsdom** (confirmado con `new JSDOM`, no supuesto) — necesita E2E real. `apps/backoffice/playwright.config.ts` no levanta su propio servidor (hallazgo compartido con PR13); no se levantó a mano por tiempo |
 | H3.S1.M3 | BLOQUEADO | Capturas en 3 viewports: no ejecutadas (necesita el E2E de arriba) |
 | H3.S1.M4 | A MEDIAS | El `effect()` es la única suscripción, sin listeners manuales que limpiar; el test "abrir/cerrar 100 veces" está escrito, no confirmado en verde por el crash |
 | H3.S2.M1 | HECHO | Los dos modales elegidos y por qué (sin colisión con Richard/Justin, según lo que pude confirmar de sus propios encargos): `ficha-de-cobro.ts` (CU-104, dinero — regla 91 aplica) y `panel-de-aprobacion.ts` (CU-111) |
 | H3.S2.M2 | A MEDIAS | Las tres rutas de cierre implementadas y con test escrito (`dialogo.spec.ts`, `ficha-de-cobro.spec.ts`, `panel-de-aprobacion.spec.ts`); **una corrida real anterior a los fixes finales SÍ pasó parcialmente** (6/10 en `dialogo.spec.ts`, con los 4 fallos siendo el bug de `close()` ya corregido); la corrida de confirmación post-fix no llegó a completar (crash de entorno) |
 | H3.S2.M3 | HECHO (parcial, ver H3.S2.M2) | `ficha-de-cobro.spec.ts` prueba el error 409 conservando monto/forma; lógica revisada dos veces, no confirmada por test runner en esta sesión |
-| H4.S1.M1 | HECHO | `entregables/contrato-formulario.md` — el contenedor es el dueño único, un solo borrador |
+| H4.S1.M1 | HECHO | `docs/entregables/contrato-formulario.md` — el contenedor es el dueño único, un solo borrador |
 | H4.S1.M2 | A MEDIAS | Casos escritos en los dos spec de modales; no confirmados en verde |
 | H4.S1.M3 | HECHO | Política Q-L1 escrita (rama conservadora), sin caso de prueba real porque ningún modal migrado la ejercita — declarado, no fingido |
 | H4.S2.M1 | A MEDIAS | `ficha-de-cobro.ts` migrado, `typecheck`/`lint` de backoffice no muestran errores nuevos en este archivo; `test:front` no confirmado |

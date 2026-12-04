@@ -16,7 +16,7 @@ el token localmente y reciban la lista de revocación **por Kafka**; su verifica
 exige que un `jti` revocado deje de aceptarse "en menos de un segundo". Pero la
 única vía de publicación permitida por [[ADR-018 Outbox transaccional y mensajería]]
 es el outbox, cuya latencia es "del orden del intervalo del relevo" y que
-explícitamente **no se acelera** (contradicción C-6, planes/20 §1.4). Además el
+explícitamente **no se acelera** (contradicción C-6, docs/planes/20 §1.4). Además el
 arranque en frío de un servicio "pide validación a `identidad`" contra un endpoint
 que ninguna spec definía — reintroduciendo sin decirlo el punto único de fallo que
 ADR-024 existe para evitar.
@@ -93,4 +93,4 @@ outbox no manda, antes de que alguien lo descubra copiando el atajo para otra co
 
 ## Ver también
 
-[[ADR-024 Autenticación y sesión distribuida]] · [[ADR-018 Outbox transaccional y mensajería]] · [[ADR-021 Sesión, RLS y pooling]] · `planes/20 · Saneamiento del plan` · [[_Arquitectura]]
+[[ADR-024 Autenticación y sesión distribuida]] · [[ADR-018 Outbox transaccional y mensajería]] · [[ADR-021 Sesión, RLS y pooling]] · `docs/planes/20 · Saneamiento del plan` · [[_Arquitectura]]

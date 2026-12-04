@@ -96,7 +96,7 @@ versionado (`scripts/generar_carga.py`), no a mano.
 | Edad del evento más viejo sin relevar | < 60 s | métrica por servicio |
 
 > Los números son **punto de partida**, no compromiso: se ajustan con la primera
-> medición real y se registran en `planes/informes/carril-P<N>.md`. Un objetivo
+> medición real y se registran en `docs/planes/informes/carril-P<N>.md`. Un objetivo
 > inventado sin medir no sirve para nada.
 
 ### Qué se busca y se corrige
@@ -255,7 +255,7 @@ Sin duplicar: lo que ya está en la bóveda **no se reescribe**, se enlaza (skil
 | `README.md` raíz | Arranque en 10 minutos, comandos, estructura | actualizado |
 | `servicios/<x>/README.md` | Cómo agregar un servicio y un caso de uso nuevo | nuevo |
 | Runbook operativo | Qué hacer cuando: el cierre no cuadra · un reporte está por vencer · un proveedor cae · la custodia no concilia | nuevo |
-| `planes/informes/carril-P<N>.md` | Avance, riesgos, decisiones y desviaciones del carril (`planes/informe.md` lo consolida solo el guardián) | actualizado |
+| `docs/planes/informes/carril-P<N>.md` | Avance, riesgos, decisiones y desviaciones del carril (`docs/planes/informe.md` lo consolida solo el guardián) | actualizado |
 | Evidencia de pruebas | Salida de los seis corredores + cobertura + informes de rendimiento, seguridad y restauración | adjunta |
 | ADR nuevos | Los que hayan surgido durante la ejecución | `docs/Arquitectura/` |
 

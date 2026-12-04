@@ -32,7 +32,7 @@ lo que hay depende de que exista.
 
 ## CU-51 se mudó a `nucleo-financiero`
 
-`docs/CasosDeUso/CU-51` dice `## Contrato · openapi/aportes.yaml`, y `planes/07` lo
+`docs/CasosDeUso/CU-51` dice `## Contrato · openapi/aportes.yaml`, y `docs/planes/07` lo
 asigna a este carril. **No se puede implementar acá.** Escribe `cierre_diario` y lee
 `asiento_contable`; las dos tablas están en el esquema `nucleo_financiero`, y
 escribirlas desde `aportes` es el invariante 11. Es la misma mudanza que CU-40, por la

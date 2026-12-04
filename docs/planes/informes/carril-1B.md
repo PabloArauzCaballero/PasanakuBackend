@@ -141,7 +141,7 @@ le exige a los dos estados.
 | Qué | Por qué |
 | --- | --- |
 | `CU-24` citaba `R-BIL-11` en «Restricciones aplicables» | `R-BIL-11` vive entero en `conciliacion_custodia` y `orden_retiro` —tablas que CU-24 no toca— y `docs/Restricciones.md` lo asigna a **CU-50**. Se reemplazó por `R-CTB-02`, que sí actúa sobre `movimiento_contable` y ahora tiene su prueba de rechazo |
-| `docs/Views/Maqueta-Crecimiento/README.md` enlazaba a `planes/21` como wikilink | La bóveda tiene su raíz en `docs/`, así que un `[[wikilink]]` a `planes/` no resuelve nunca. Va como ruta, misma convención que `18d659a` aplicó a `planes/20` |
+| `docs/Views/Maqueta-Crecimiento/README.md` enlazaba a `docs/planes/21` como wikilink | La bóveda tiene su raíz en `docs/`, así que un `[[wikilink]]` a `docs/planes/` no resuelve nunca. Va como ruta, misma convención que `18d659a` aplicó a `docs/planes/20` |
 | Cinco documentos citaban «140 restricciones» | Son 142 con las dos nuevas. Lo detectó `verificar_boveda.py`, que es exactamente para lo que existe ese gate |
 
 ## Bloqueos

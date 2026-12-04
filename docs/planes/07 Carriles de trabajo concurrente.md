@@ -36,7 +36,7 @@ siete dejan de existir**: no se neutralizan, no tienen dónde ocurrir.
 | 1 | `app.module.ts` lista cada módulo ⇒ **todos** lo editan | **No existe.** Son procesos separados; nadie los registra en ninguna lista. `settings.gradle.kts` descubre `servicios/` por barrido |
 | 2 | `openapi.json` versionado ⇒ conflicto en **cada** PR | **No existe.** Una especificación por servicio, dentro del servicio |
 | 3 | Barril de contratos compartido | **No existe.** Cada servicio publica su cliente generado |
-| 4 | `planes/informe.md` lo escriben todos | Sigue resuelto: uno por carril en `planes/informes/` |
+| 4 | `docs/planes/informe.md` lo escriben todos | Sigue resuelto: uno por carril en `docs/planes/informes/` |
 | 5 | `yarn.lock`: dos carriles agregan dependencias | **Se reduce.** Cada servicio tiene su `build.gradle.kts`; solo el catálogo de versiones es compartido, y una dependencia nueva sigue siendo micro-PR |
 | 6 | `seeders/*/manifiesto.json` | Sigue siendo micro-PR |
 | 7 | Dos carriles necesitan el mismo átomo | Sigue siendo micro-PR a `plataforma/` |
@@ -188,7 +188,7 @@ orden en que están listados (A primero).
 | Ruta | Nota |
 | --- | --- |
 | `servicios/<su-servicio>/**` | **Todo**: `build.gradle.kts`, `application.yml`, `openapi/`, las cuatro capas, `trabajos/`, pruebas, `descriptor.yml`, `README.md` |
-| `planes/informes/carril-<id>.md` | Su informe de progreso |
+| `docs/planes/informes/carril-<id>.md` | Su informe de progreso |
 | `despliegue/compose/<su-servicio>.yml` | Su fragmento de compose. **Lo crea el generador `nuevoServicio`** y lo posee el carril ([[20 Saneamiento del plan · huecos de la migración a microservicios]] §3.1) |
 | ~~`plataforma/gateway/src/main/resources/rutas/<su-servicio>.yml`~~ **[histórico: REEMPLAZADO por Kong — ADR-060; las routes las genera `scripts/generar_gateway.py` desde `scripts/modelo.py`, ningún carril escribe en `despliegue/kong/`]** | **Excepción a `plataforma/**`**: su fragmento de la tabla de rutas del gateway. Lo crea el generador `nuevoServicio`; el gateway **compone** su tabla de rutas desde estos archivos, uno por servicio (§3.1 de [[20 Saneamiento del plan · huecos de la migración a microservicios]]) |
 
@@ -300,7 +300,7 @@ Al cerrar una ola, **antes** de abrir la siguiente:
 - [ ] **Los contratos que la ola siguiente necesita están publicados en `dev`** (§7)
 - [ ] **Las pruebas de contrato entre los pares que se llaman están en verde**
 - [ ] Cada máquina hace `git pull` de `dev` y **no regenera el esquema**: está congelado
-- [ ] Se actualiza `planes/informe.md` con el estado consolidado
+- [ ] Se actualiza `docs/planes/informe.md` con el estado consolidado
 
 **Prueba de integración entre olas.** Al cerrar cada ola, una máquina levanta el
 perfil `todo` del compose y corre la suite E2E contra `main` fusionado. Un carril

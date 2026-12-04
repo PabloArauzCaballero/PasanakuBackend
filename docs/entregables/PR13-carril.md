@@ -5,7 +5,7 @@
 > Este carril se abre **después** de PR8 (regla 70.1, "un trabajo activo por vez"). PR8 quedó
 > publicado como PR abierto (`https://github.com/PabloArauzCaballero/PasanakuFrontend/pull/2`) con
 > 8 microtareas `HECHO`, 13 `A MEDIAS` y 2 `BLOQUEADO` de 23 tocadas — el detalle está en
-> `entregables/PR8-carril.md` de esa rama. La instalación del entorno (yarn) y la inestabilidad del
+> `docs/entregables/PR8-carril.md` de esa rama. La instalación del entorno (yarn) y la inestabilidad del
 > runner de test compartido (`Worker exited unexpectedly`, ver ese mismo informe §3) consumieron la
 > mayor parte del turno, así que este carril llega con **mucho menos alcance ejecutado** que sus 52
 > microtareas: se prioriza lo real y verificado sobre completar la lista.
@@ -40,7 +40,7 @@ falla (`exit 1`) si y solo si alguna **obligatoria** tuvo fallas, nombrándolas.
   sesión — hallazgo inesperado, no se tocó ni se investigó, fuera de alcance). El script hizo
   peticiones HTTP reales contra él y terminó en `exit=1` porque encontró fallas reales en las
   colecciones obligatorias — **no se rompió nada a propósito para simularlo**: ya venía roto de por
-  sí en las condiciones de esta corrida. Salida completa en `evidencia/H4-S1-M1-humo-real.txt`.
+  sí en las condiciones de esta corrida. Salida completa en `docs/evidencia/H4-S1-M1-humo-real.txt`.
   Esto demuestra el mecanismo (un fallo real ya no da exit 0), pero **no** es el kill-test
   controlado que pide el encargo (romper una colección a propósito y ver el contraste con el
   camino feliz) — para eso hace falta la base de datos + los 14 servicios levantados, que no están

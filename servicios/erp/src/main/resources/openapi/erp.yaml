@@ -61,7 +61,7 @@
 #   AP-CU106-06  MONEDAS_MEZCLADAS            · saldos en mas de una moneda: un estado no suma monedas
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
-# planes/informes/carril-3D-erp.md:
+# docs/planes/informes/carril-3D-erp.md:
 #   · El catalogo no tiene codigo de «referencia inexistente». Las consultas por un
 #     identificador que no existe reutilizan, dentro de cada CU, el codigo mas
 #     cercano: AP-CU100-01, AP-CU101-01, AP-CU102-03, AP-CU103-03, AP-CU104-01,

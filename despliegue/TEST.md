@@ -506,7 +506,7 @@ declara con valor por omision). El unico modo que acepta un perfil productivo es
 **`APORTAYA_CORS_ORIGENES`** (nueva en el compose, gateway y servicios): solo la leen los perfiles
 `staging`/`production`; con `local` no tiene efecto. Hoy no hay que cargarla. Pero **TEST no puede pasar a
 `production` todavia**: `nucleo-financiero` no arranca (no existe un `ProveedorDeRetiro` fuera de `local`/`test`,
-`ProveedorDeRetiroLocal.java:38`; `evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
+`ProveedorDeRetiroLocal.java:38`; `docs/evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
 
 **Credencial de `svc_inversiones`.** El rol nace `NOLOGIN` y el servicio no puede conectarse
 hasta que tenga clave. El compose ahora le pasa al trabajo de esquema `ROLES_CLAVE: ${BD_CLAVE}`
@@ -517,7 +517,7 @@ tienen clave (no rota los que ya la tienen). No hay variable nueva que cargar.
 
 El 503 del intento anterior tuvo una causa mas profunda que las claves: **el trabajo de esquema
 fallaba sobre la base de TEST** y, por `service_completed_successfully`, no arrancaba ningun
-servicio (`evidencia/carril-D3/FASE1.md`):
+servicio (`docs/evidencia/carril-D3/FASE1.md`):
 
 ```
 psql:/sql/10_tablas/02_grupos_turnos/invitacion.sql:34: ERROR:  column "consumidor_id" of relation "grupos.invitacion" does not exist

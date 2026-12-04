@@ -18,7 +18,7 @@ estado: en curso — gate propio corrido, huecos de backend declarados
 **Fase** F9 · **Mundo** Angular con `@angular/ssr` · **Casos de uso** CU-30, CU-34,
 CU-61, CU-72, CU-73, CU-75 · **Producto** `apps/web`
 
-> F9 no tiene "pantallas" en el sentido de `planes/22` (billetera/app): es el sitio
+> F9 no tiene "pantallas" en el sentido de `docs/planes/22` (billetera/app): es el sitio
 > público. Esta plantilla se adapta reemplazando "Pantalla" por "Ruta" y quitando las
 > secciones que no aplican (paridad iOS, comparación contra maqueta Flutter).
 
@@ -43,12 +43,12 @@ CU-61, CU-72, CU-73, CU-75 · **Producto** `apps/web`
 | `/catalogo` | Prerender | interno | noindex | ✅ (ya existía de F0-W) |
 | `/plazos` | **Server** | CU-59 | index | ✅ (ya existía de F0-W, no es mío) |
 
-Las quince rutas de `planes/14` F9.1 existen, con contenido real (no relleno). `/plazos`
+Las quince rutas de `docs/planes/14` F9.1 existen, con contenido real (no relleno). `/plazos`
 se mantiene porque ya estaba servida antes de este carril.
 
 ## Por qué el conteo de rutas `Server` es cinco y no seis
 
-`planes/14` F9.3 pide seis: `verificar/:codigo`, `publico/grupos/:codigo`,
+`docs/planes/14` F9.3 pide seis: `verificar/:codigo`, `publico/grupos/:codigo`,
 `publico/sorteos/:id`, `tarifas`, `contrato-de-adhesion`, `legal/estado-regulatorio`.
 
 Se buscó el contrato de lectura pública para `contrato-de-adhesion` y
@@ -59,7 +59,7 @@ aceptación, CU-05) y `GET /licencia/alcance` (interno, CU-46, exige sesión). N
 `GET` público de `documento_publicado` ni de `licencia_regulatoria`.
 
 Publicar esas dos rutas como `Server` contra un endpoint que no existe habría significado
-inventar la respuesta — exactamente lo que la regla 2 de `planes/14` prohíbe ("no se
+inventar la respuesta — exactamente lo que la regla 2 de `docs/planes/14` prohíbe ("no se
 publica lo que no es cierto hoy"). Se optó por `Prerender` con contenido versionado en
 Markdown (estado real: licencia `EN_TRAMITE`, citado tal cual está en
 `docs/Cumplimiento.md` §1.1) y una nota técnica visible en cada página explicando el

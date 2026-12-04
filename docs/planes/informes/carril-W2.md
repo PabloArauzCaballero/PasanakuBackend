@@ -18,8 +18,8 @@ estado: en curso
 **Fase** F11 · **Mundo** Angular · **Casos de uso** ninguno propio (capa de descubribilidad
 para modelos generativos sobre F9/F10) · **Puesto** P5 · Dell B · T7
 
-> Este archivo lo escribe solo este carril. La ficha está en `planes/18` (`F11 · GEO`); la
-> fase, en `planes/14 Fases F9 a F11 · Sitio público, SEO y GEO.md` §FASE F11.
+> Este archivo lo escribe solo este carril. La ficha está en `docs/planes/18` (`F11 · GEO`); la
+> fase, en `docs/planes/14 Fases F9 a F11 · Sitio público, SEO y GEO.md` §FASE F11.
 
 ## Punto de partida real
 
@@ -71,14 +71,14 @@ hubo que crearlos, solo verificarlos.
    pasa `alternateMarkdown` en ningún `data.seo`. No toqué ninguno de los dos: lo documento
    como hueco (ver abajo) en vez de editar código ajeno.
 5. **La guía de redacción vive en `apps/web/src/app/geo/guia-de-redaccion.md`**, no en
-   `planes/`, porque la ficha F11 la lista junto con mis otros entregables técnicos
+   `docs/planes/`, porque la ficha F11 la lista junto con mis otros entregables técnicos
    (`apps/web/src/app/geo/`) y porque es el lugar que consulta quien escribe contenido
    nuevo, junto al código que la aplica.
 
 ## Supuestos declarados
 
 - **`docs/Arquitectura/ADR-042 Política de rastreadores de IA.md` es el ADR correcto**,
-  aunque `planes/14` y la ficha F10 lo citan como "ADR-038" en el cuerpo del texto — ADR-038
+  aunque `docs/planes/14` y la ficha F10 lo citan como "ADR-038" en el cuerpo del texto — ADR-038
   real es "Acceso administrativo · segundo factor". Es un error de referencia cruzada en el
   plan, no ambigüedad real: el archivo `ADR-042 Política de rastreadores de IA.md` es
   inequívocamente el que describe exactamente lo que `robots.mjs` implementa.
@@ -293,4 +293,4 @@ huecos declarados en vez de forzados.**
 
 [[informe]] · [[16 Carriles de frontend]] · [[18 Fichas de carril · las 38 unidades de
 trabajo]] (ficha `F11`) · [[14 Fases F9 a F11 · Sitio público, SEO y GEO]] ·
-[[ADR-042 Política de rastreadores de IA]] · `planes/informes/carril-W1.md`
+[[ADR-042 Política de rastreadores de IA]] · `docs/planes/informes/carril-W1.md`

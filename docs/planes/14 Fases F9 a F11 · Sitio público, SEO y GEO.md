@@ -534,7 +534,7 @@ El GEO no tiene *Search Console*. Se mide preguntando:
 - Las **diez preguntas**, una vez por mes, en ChatGPT, Claude, Perplexity y Gemini.
 - Se registra: ¿aparece AportaYa? ¿está citada con enlace? ¿la información es
   **correcta**?
-- Resultado en `planes/informes/carril-W2.md`, con fecha.
+- Resultado en `docs/planes/informes/carril-W2.md`, con fecha.
 - **Una respuesta incorrecta sobre nosotros es un defecto de contenido**, no mala
   suerte: significa que la página que debía responderla no es extraíble o no existe.
 

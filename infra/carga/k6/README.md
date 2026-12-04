@@ -10,13 +10,13 @@ cliente), nunca directo a un servicio.
 ```bash
 docker run --rm -i --network aportaya-interna \
   -e APORTAYA_BASE_URL=http://nginx \
-  -v "$(pwd)/carga/k6:/scripts" grafana/k6 run /scripts/transferencia.js
+  -v "$(pwd)/infra/carga/k6:/scripts" grafana/k6 run /scripts/transferencia.js
 ```
 
 Desde el host, con el perfil `base` publicando el puerto 80:
 
 ```bash
-k6 run carga/k6/transferencia.js
+k6 run infra/carga/k6/transferencia.js
 ```
 
 ## Baseline (H4.S1.M2) — tres corridas, con lo que pide el encargo
@@ -25,7 +25,7 @@ k6 run carga/k6/transferencia.js
 for i in 1 2 3; do
   echo "=== corrida $i ==="
   docker run --rm -i --network aportaya-interna -e APORTAYA_BASE_URL=http://nginx \
-    -v "$(pwd)/carga/k6:/scripts" grafana/k6 run --summary-export=/scripts/resultado-$i.json /scripts/transferencia.js
+    -v "$(pwd)/infra/carga/k6:/scripts" grafana/k6 run --summary-export=/scripts/resultado-$i.json /scripts/transferencia.js
 done
 ```
 

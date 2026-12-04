@@ -63,7 +63,7 @@ class CU95Test extends BaseDeOrganizador {
 
         // HUECO DECLARADO: `ck_regla_automatizacion_accion` no admite PROPONER_ENTREGA.
         // La accion equivalente en la DDL es EJECUTAR_ENTREGA. Manda la DDL. Ver H-5 en
-        // planes/informes/carril-2E.md.
+        // docs/planes/informes/carril-2E.md.
         //
         // El efecto que el criterio pide se cumple igual, y de forma mas fuerte: en vez
         // de forzar la bandera en silencio, la regla se RECHAZA si viene sin
@@ -92,7 +92,7 @@ class CU95Test extends BaseDeOrganizador {
         // HUECO DECLARADO: `regla_automatizacion` **no tiene columna de ambito ni de
         // grupo**. Las reglas son globales y el grupo entra recien al programar la
         // tarea (`tarea_automatizada.grupo_id`). No hay ambito ajeno que rechazar
-        // porque no hay ambito. Ver H-6 en planes/informes/carril-2E.md.
+        // porque no hay ambito. Ver H-6 en docs/planes/informes/carril-2E.md.
         //
         // Lo que si se verifica es que la regla no lleva grupo: si lo llevara sin que
         // la DDL lo soporte, estaria inventado.

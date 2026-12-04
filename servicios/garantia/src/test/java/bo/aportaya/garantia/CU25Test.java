@@ -72,7 +72,7 @@ class CU25Test extends BaseDeGarantia {
 
         // HUECO DECLARADO: `ck_registro_incumplimiento_estado` no admite PRESUNTO ni
         // REGULARIZADO, y la columna se llama `fecha_limite_subsanacion`, no
-        // `fecha_limite_descargo`. Manda la DDL. Ver H-2 en planes/informes/carril-4B.md.
+        // `fecha_limite_descargo`. Manda la DDL. Ver H-2 en docs/planes/informes/carril-4B.md.
         //
         // Lo que el criterio protege se cumple igual, y es lo unico que no se negocia:
         // el plazo se calcula al NOTIFICAR y queda GUARDADO (R-GAR-01).

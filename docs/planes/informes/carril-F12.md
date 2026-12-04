@@ -50,7 +50,7 @@ correr, y correr E2E de verdad es el mandato de este carril.
   no lo traen). No tocó `yarn.lock`.
 - `yarn dev:mock` (Prism, puerto 4010) — el único backend disponible en este sandbox.
   **No hay ningún backend real desplegado aquí**: todo lo que sigue corre contra el
-  simulado, nunca contra "la API real" que pide `planes/15` §F12.1. Ese backend real
+  simulado, nunca contra "la API real" que pide `docs/planes/15` §F12.1. Ese backend real
   lo despliega Ola 5 (`5T`), fuera de este carril y de este sandbox.
 - `yarn workspace @aportaya/backoffice start --port 4300 --host 0.0.0.0` y lo mismo
   para `web` — **hallazgo**: `ng serve` sin `--host` solo escucha en `::1` (IPv6), no
@@ -94,7 +94,7 @@ Running 9 tests using 1 worker
 ```
 
 **No pude escribir `backoffice-cobranza.e2e.ts`, `backoffice-cumplimiento.e2e.ts` ni
-`backoffice-doble-control.e2e.ts`** tal como los pide `planes/15` §F12.1 ("Login por
+`backoffice-doble-control.e2e.ts`** tal como los pide `docs/planes/15` §F12.1 ("Login por
 rol → …"). Razón exacta, verificada leyendo el código, no supuesta — ver **Hallazgo
 H1** abajo: no existe ninguna pantalla de login en `apps/backoffice`. Escribir esos
 tres recorridos contra una pantalla que no existe sería inventar; en cambio, el
@@ -130,7 +130,7 @@ ejecutar un reverso" (doble control)** por el mismo motivo H1: sin login no hay
 
 ### Móvil (Patrol) — `apps/movil/integration_test/`, **nuevo, sin ejecutar**
 
-Siete archivos + `_soporte.dart` + `LEEME.md`, uno por recorrido de `planes/15`
+Siete archivos + `_soporte.dart` + `LEEME.md`, uno por recorrido de `docs/planes/15`
 §F12.1: `alta_y_billetera_test.dart`, `aporte_completo_test.dart`, `entrega_test.dart`,
 `sin_conexion_test.dart`, `doble_envio_test.dart`, `notificacion_test.dart`,
 `deep_link_test.dart`.
@@ -178,7 +178,7 @@ $ flutter test test/a11y/pantalla_de_saldo_a11y_test.dart
   verificación desde esta terminal. Quién lo hace: quien tenga el dispositivo físico
   de gama baja (mismo dueño que F12.3) y, para NVDA, cualquier máquina Windows del
   parque con NVDA instalado, recorriendo el backoffice a mano con la lista de
-  `planes/15` §F12.2 delante.
+  `docs/planes/15` §F12.2 delante.
 - **Zoom 200% / `prefers-reduced-motion` / solo teclado en todo el backoffice**: NO
   ejecutado como suite automática — no existe un runner que lo cubra hoy fuera de
   goldens con `textScaler` puntuales (que son de cada carril de pantallas). Queda
@@ -279,8 +279,8 @@ no existe — no es mío inventarla.
   al menos un canal y un dispositivo físico que la haya instalado, para que
   `shorebird patch` tenga algo que parchar y alguien que lo tome. Ninguno de los dos
   existe acá.
-- **Fichas de paridad iOS**: revisé `planes/22` y los informes de M1/M2/M3
-  (`planes/informes/carril-M1.md`, `carril-M2.md`, `carril-M3.md`) buscando la
+- **Fichas de paridad iOS**: revisé `docs/planes/22` y los informes de M1/M2/M3
+  (`docs/planes/informes/carril-M1.md`, `carril-M2.md`, `carril-M3.md`) buscando la
   sección "Ficha de paridad iOS" de la plantilla de frontend.
 
 ## 8 · Hallazgos — archivo y línea exactos
@@ -296,7 +296,7 @@ eso, toda carga real empieza con `permisos=[]` y los cinco `canMatch` de
 `backoffice-cobranza.e2e.ts`, `backoffice-cumplimiento.e2e.ts` y
 `backoffice-doble-control.e2e.ts` de verdad. Dueño: quien construyó el shell del
 backoffice (`B`, F6) o quien tenga la pantalla de login en su bloque — no está en
-`planes/22` bajo ninguno de los carriles de backoffice que revisé.
+`docs/planes/22` bajo ninguno de los carriles de backoffice que revisé.
 
 **H2 — hidratación rota en el verificador de sorteo (bug real, capturado por
 E2E).** `apps/web/src/app/verificadores/verificador-de-sorteo.ts` y
@@ -374,7 +374,7 @@ Dueño: quien mantiene `apps/web/src/server.ts` (carril del shell del sitio, `W`
 | Publicación en Play/App Store | Requiere cuentas de desarrollador reales | Quien administra esas cuentas | Captura de la ficha aprobada en cada consola |
 | Parche de Shorebird tomado por un dispositivo | Requiere app ya publicada + dispositivo físico | Mismo dueño que el punto anterior | Log de Shorebird mostrando el dispositivo tomando el canal |
 | H1, H2, H3, H4, H6, H7 corregidos | Están fuera de mi propiedad de archivos | Los carriles indicados en cada hallazgo | Que el E2E/lighthouse/docker build correspondiente pase en verde |
-| Fichas de paridad iOS | No encontré ninguna en M1/M2/M3 (ver §7) | Cada carril de pantallas, al cerrar su bloque en Android | Una ficha por bloque, según la plantilla de `planes/22` |
+| Fichas de paridad iOS | No encontré ninguna en M1/M2/M3 (ver §7) | Cada carril de pantallas, al cerrar su bloque en Android | Una ficha por bloque, según la plantilla de `docs/planes/22` |
 
 ## 10 · Lo que sí quedó verde de verdad, para no perderlo en el ruido
 

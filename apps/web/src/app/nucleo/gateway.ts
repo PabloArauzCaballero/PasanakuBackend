@@ -63,7 +63,7 @@ export function gatewayPorDefecto(): string {
 /**
  * El par de providers de H3.S2.M2/M4: mismo resultado en plataforma servidor y
  * navegador para la misma configuración de entorno. Probado con `TestBed`, no
- * cableado en `app.config.ts` — ver `entregables/cableado-app-config.md`.
+ * cableado en `app.config.ts` — ver `docs/entregables/cableado-app-config.md`.
  */
 export function provideGateway(modo: ModoGateway, opciones: { origenPropio?: string; hostsPermitidos?: readonly string[] } = {}): Provider[] {
   const resultado = resolverGateway(modo, opciones)

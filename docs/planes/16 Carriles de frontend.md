@@ -208,7 +208,7 @@ Dart y el Angular salen del mismo comando.
 | --- | --- |
 | Su directorio de pantallas o rutas | Todo lo de adentro: sus páginas, **su `rutas.dart` / `<dominio>.routes.ts`**, su `dominio/` (los proveedores o recursos por CU sobre el cliente generado), su `textos.*`, sus pruebas y sus goldens |
 | Sus ejemplos del contrato | `packages/simulado/ejemplos/<servicio>/CU-NN.json` — organizados **por servicio**. El ejemplo de un CU lo crea el **primer carril** que lo necesita; el segundo lo consume (barrido 17: un CU no tiene dos archivos de ejemplos) |
-| `planes/informes/carril-<id>.md` | Su informe, desde `planes/informes/_plantilla-frontend.md` (tabla de pantallas con columna Maqueta, comparación por escenario, ficha de paridad iOS) |
+| `docs/planes/informes/carril-<id>.md` | Su informe, desde `docs/planes/informes/_plantilla-frontend.md` (tabla de pantallas con columna Maqueta, comparación por escenario, ficha de paridad iOS) |
 
 > **Los clientes de API no aparecen acá porque no tienen dueño.** `clientes/angular` y
 > `clientes/dart` son **generados** desde los `openapi/*.yaml` del backend: no se editan
@@ -331,14 +331,14 @@ Sos el carril <ID> de la ola F<N> del frontend de AportaYa.
 Mundo: <Flutter | Angular>.
 
 ANTES DE ESCRIBIR NADA, leé en este orden:
-  planes/00b Estándar de ejecución · código limpio, pruebas y calidad.md
-  planes/10b Estándar de ejecución del frontend.md          ← cómo se escribe la UI, en los dos mundos
-  planes/10 Plan maestro del frontend.md                    ← invariantes y stack
-  planes/16 Carriles de frontend.md                         ← qué archivos podés tocar
-  planes/18 Fichas de carril · las 38 unidades de trabajo.md   ← tu ficha, entera
-  planes/<documento de tu fase>.md
-  planes/22 Mapa de la maqueta · pantalla, carril y mundo.md   ← tus pantallas: ruta, organismos, delta
-  planes/20 Maqueta de referencia · deltas del frontend.md      ← los deltas de tu carril, enteros
+  docs/planes/00b Estándar de ejecución · código limpio, pruebas y calidad.md
+  docs/planes/10b Estándar de ejecución del frontend.md          ← cómo se escribe la UI, en los dos mundos
+  docs/planes/10 Plan maestro del frontend.md                    ← invariantes y stack
+  docs/planes/16 Carriles de frontend.md                         ← qué archivos podés tocar
+  docs/planes/18 Fichas de carril · las 38 unidades de trabajo.md   ← tu ficha, entera
+  docs/planes/<documento de tu fase>.md
+  docs/planes/22 Mapa de la maqueta · pantalla, carril y mundo.md   ← tus pantallas: ruta, organismos, delta
+  docs/planes/20 Maqueta de referencia · deltas del frontend.md      ← los deltas de tu carril, enteros
   docs/Views/AportaYa-Maqueta.html  (tus pantallas, en escenario optimista Y adverso)
   docs/CasosDeUso/CU-<NN> *.md  (todos los de tu carril — la sección INTERFAZ manda)
   .claude/skills/disenar-frontend/SKILL.md  +  .claude/skills/arquitectura-atomica/SKILL.md  +  docs/Views/Sistema-Diseno/
@@ -354,7 +354,7 @@ TU ALCANCE
 POSEÉS EN EXCLUSIVA
   <tu directorio de pantallas o rutas>     (incluidos tu rutas.dart / <dominio>.routes.ts, tu dominio/ por CU, tu textos.*, tus pruebas y goldens)
   packages/simulado/ejemplos/<servicio>/   (el ejemplo de un CU lo crea el primer carril; el segundo lo consume)
-  planes/informes/carril-<id>.md              (desde planes/informes/_plantilla-frontend.md)
+  docs/planes/informes/carril-<id>.md              (desde docs/planes/informes/_plantilla-frontend.md)
 
 NO TOCÁS (solo lectura)
   packages/tokens/  packages/ui/  packages/diseno_flutter/  clientes/angular/  clientes/dart/
@@ -367,7 +367,7 @@ REGLAS QUE NO SE NEGOCIAN
     Si falta algo crítico, PARÁS Y PREGUNTÁS. Si no, declarás el supuesto.
   - La maqueta manda sobre el cómo: cada pantalla se compara contra la suya en los dos
     escenarios, y el golden o la captura va AL LADO de la captura de la maqueta en el PR.
-  - Las piezas de planes/22 §6 se usan del paquete de tu mundo; no se reimplementan en tu directorio.
+  - Las piezas de docs/planes/22 §6 se usan del paquete de tu mundo; no se reimplementan en tu directorio.
   - Los cuatro estados en toda pantalla con datos, vía EstadoDePantalla.
   - Cero literales de diseño. Todo desde tokens (tokens.dart / var(--…)).
   - Ninguna llamada de red en un widget o componente. Ningún tipo reescrito a mano.
@@ -381,7 +381,7 @@ REGLAS QUE NO SE NEGOCIAN
 
 TERMINÁS CUANDO
   El gate de salida de tu fase está ejecutado, con evidencia en
-  planes/informes/carril-<id>.md, y tu PR pasa el CI.
+  docs/planes/informes/carril-<id>.md, y tu PR pasa el CI.
 
 Empezá listando los componentes que vas a crear, por nivel, y esperá mi visto bueno.
 ```
@@ -438,7 +438,7 @@ Empezá listando los componentes que vas a crear, por nivel, y esperá mi visto 
 | `apps/web/**` (Astro) | **se borra** | ídem: sobreviven `robots.spec.ts`, `paginas-por-archivo.spec.ts` (ahora `rutas-de-servidor.spec.ts`) y las decisiones de `carril-F0-W` |
 | `clientes/typescript/` (`typescript-fetch`) | **se borra** | lo reemplazan `clientes/angular/` y `clientes/dart/` |
 | `turbo.json`, `package.json` de raíz, `.yarnrc.yml` | **se conserva** | se agregan las tareas nuevas; `nodeLinker: node-modules` ya no hace falta por Metro, pero se deja: Angular CLI también lo prefiere |
-| `planes/informes/carril-F0-*.md`, `carril-F1.md`, `carril-M1.md` | **se conserva** | son historia. Cada carril rehecho abre **una sección nueva** «Rehecho en Flutter / Angular · TF» en el mismo informe, no un archivo nuevo |
+| `docs/planes/informes/carril-F0-*.md`, `carril-F1.md`, `carril-M1.md` | **se conserva** | son historia. Cada carril rehecho abre **una sección nueva** «Rehecho en Flutter / Angular · TF» en el mismo informe, no un archivo nuevo |
 | ADR-004, ADR-041 | **se conserva** | ADR-004 marcado *superada por ADR-044*; ADR-041 con nota de enmienda en el *con qué* |
 | `landing/` | **no se toca** | es la página estática de marca en GitHub Pages; no es `apps/web` |
 
@@ -468,7 +468,7 @@ de la primera pantalla de negocio, que es el momento más barato que va a tener.
 | TF.2 · `F1-W` | ✅ | `packages/ui`: 60 carpetas, una pieza por carpeta, todas las de [[22 Mapa de la maqueta · pantalla, carril y mundo]] §6 columna Angular; `/catalogo` en `apps/web` prerenderizado y `noindex` (meta + robots); 37 unitarias + 3 de axe sobre el catálogo entero en claro y oscuro; 6 e2e de Playwright con capturas en `apps/web/capturas/` y control de área táctil ≥ 44 px; barrido `ui` en verde |
 | TF.3 | ✅ | Mirada humana ejecutada 2026-09-11: encontró un defecto real de contraste en oscuro (ocho piezas mezclaban un tono crudo de paleta sin versión oscura con un rol que sí la tenía — texto claro sobre fondo claro). Corregido con el rol `brandBg`/`--brand-bg` en `packages/tokens`, goldens actualizados y revisados a mano, `packages/ui` y `packages/diseno_flutter` **congelados**. Detalle en `carril-F1.md` §TF.3 |
 
-Detalle en `planes/informes/carril-F0-M.md`, `carril-F0-B.md`, `carril-F0-W.md` y `carril-F1.md`, sección «Rehecho».
+Detalle en `docs/planes/informes/carril-F0-M.md`, `carril-F0-B.md`, `carril-F0-W.md` y `carril-F1.md`, sección «Rehecho».
 
 ### 12.3 · Gate del tramo TF
 

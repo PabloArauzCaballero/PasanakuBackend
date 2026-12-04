@@ -6,7 +6,7 @@
 #   Una ruta fuera de ellos es un rechazo automatico, no una discusion de diseno.
 #   Toda ruta exige sesion: 401 sin token, 403 con rol insuficiente.
 #
-# BORRADOR DE LA FASE 0 (planes/01 §0.8). El carril dueno lo amplia; NO puede
+# BORRADOR DE LA FASE 0 (docs/planes/01 §0.8). El carril dueno lo amplia; NO puede
 # romperlo sin avisar, y la prueba de contrato falla en el CI del que rompe.
 #
 # CU-24 · Registrar el asiento contable de una operacion — NO tiene endpoint (lo
@@ -1228,7 +1228,7 @@ paths:
   # cabecera del caso de uso— porque `cierre_diario`, `asiento_contable` y
   # `saldo_diario_billetera` son tablas de este esquema, y ponerlo en aportes obligaria
   # a escribir un esquema ajeno (invariante 11). La divergencia esta declarada en
-  # planes/informes/carril-3A.md.
+  # docs/planes/informes/carril-3A.md.
   #   AP-CU51-01 EXCEPCIONES_ABIERTAS   · el dia no cierra con excepciones vivas
   #   AP-CU51-02 CUSTODIA_DESCUADRADA   · el encaje no da; cerrar seria firmarlo igual
   #   AP-CU51-03 ASIENTOS_SIN_CONFIRMAR · queda un asiento en BORRADOR con esa fecha

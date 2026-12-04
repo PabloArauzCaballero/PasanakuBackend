@@ -10,7 +10,7 @@ import type { SalidaLiquidacion } from 'clientes/angular/publicidad/model/salida
 /**
  * CU-113 (desempeño) y CU-114 (liquidación) comparten esta única función de carga a
  * propósito: es el gate central del carril («el desempeño mostrado cuadra con lo
- * facturado en CU-114» — `planes/18` ficha F14). `GET
+ * facturado en CU-114» — `docs/planes/18` ficha F14). `GET
  * /publicidad/cuentas/{cuentaId}/consumo` es lo que la propia definición del contrato
  * dice que Contabilidad mira antes de liquidar («es lo que mira Contabilidad antes de
  * correr la liquidación»), así que es también lo correcto para mostrarle al operador

@@ -9,7 +9,7 @@ actualizado: 2026-08-18
 # Informe consolidado — backend y frontend
 
 > **Este archivo solo agrega estado.** El detalle de cada carril vive en
-> `planes/informes/carril-P<N>.md`, uno por puesto, para que cinco carriles
+> `docs/planes/informes/carril-P<N>.md`, uno por puesto, para que cinco carriles
 > concurrentes no se pisen ([[07 Carriles de trabajo concurrente]] §5).
 > Se actualiza **al cerrar cada tramo**, no en cada commit.
 

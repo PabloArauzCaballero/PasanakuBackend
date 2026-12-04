@@ -81,7 +81,7 @@ servicios/<su-servicio>/**          TODO, sin excepción:
     descriptor.yml                    réplicas, recursos, sondas → genera el k8s
     README.md
 despliegue/compose/<servicio>.yml   solo si necesita un auxiliar
-planes/informes/carril-P<N>.md
+docs/planes/informes/carril-P<N>.md
 ```
 
 > **Esa lista es el cambio entero de la arquitectura de servicios.** Antes un carril
@@ -94,7 +94,7 @@ planes/informes/carril-P<N>.md
 ```
 <su directorio de pantallas o rutas>/**        incluidos su rutas.dart / <dominio>.routes.ts, su dominio/, su textos.*, sus pruebas y goldens
 packages/simulado/ejemplos/<servicio>/CU-NN.json   solo los CU que crea primero; los demás los consume
-planes/informes/carril-P<N>.md                     desde _plantilla-frontend.md
+docs/planes/informes/carril-P<N>.md                     desde _plantilla-frontend.md
 ```
 
 **Y ninguno toca nunca:** `sql/`, `docs/`, `scripts/`, `plataforma/`,
