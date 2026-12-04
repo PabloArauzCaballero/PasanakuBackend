@@ -147,3 +147,15 @@ psql:15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 con
 psql:15_infra/contract_h4s3m3_expediente_identidad.sql:37: NOTICE:  H4.S3.M3 contract documento_identidad: identidad.documento_identidad eliminada (0 faltantes)
 aplicar exit=0
 tablas que quedan: kyc.borrador_onboarding, kyc.documento_identidad, kyc.verificacion_kyc
+
+## 8. CI del PR #601 (workflow «Bóveda, esquema, semillas y despliegue»)
+$ gh run view 47373024529 --json headSha,conclusion,jobs ; gh run view 47373024529 --log --job 145180673087 | grep ...
+run 47373024529 sobre 01d8abb101b4e19d306cefdf4e3083bc5b1da7a0 -> success
+  job: Esquema, semillas y prueba de humo sobre PostgreSQL real -> success  (https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47373024529/job/145180673087)
+  job: Bóveda, seguridad, carriles y despliegue coherentes -> success  (https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47373024529/job/145180673812)
+psql:sql/15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 documento_identidad: no existe identidad.documento_identidad (base nueva o ya contraida); nada que copiar
+psql:sql/15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 verificacion_kyc: no existe identidad.verificacion_kyc (base nueva o ya contraida); nada que copiar
+psql:sql/15_infra/migracion_h4s3m3_expediente_a_kyc.sql:60: NOTICE:  H4.S3.M3 borrador_onboarding: no existe identidad.borrador_onboarding (base nueva o ya contraida); nada que copiar
+La guarda rechazó la siembra, como corresponde.
+prueba de humo: 166 OK, 0 FALLA
+(el workflow CI de ci.yml solo corre en PR a main/dev/test: este PR apunta a claude/kong-f-esqueleto)
