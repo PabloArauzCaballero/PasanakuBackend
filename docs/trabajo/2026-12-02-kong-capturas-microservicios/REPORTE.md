@@ -1,4 +1,4 @@
-> **AVANCE: 58 / 89 — 65,2 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
+> **AVANCE: 59 / 89 — 66,3 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
@@ -153,6 +153,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - EJEC-B13 entregó #606 (M8 y M9).
   - REV-B10 dio FAIL a #602 (Z1 healthcheck, Z2 opentelemetry).
   La cuenta nueva usa el entorno `env_01VBYQNXLQ58TpEiRm9abXru`. Se lanzaron en la nube EJEC-B14 (#602), REV-F4 (M6/M7) y REV-B13 (#606), y en la Mac EJEC-F9 (MinIO en vivo, M3).
+- **23:50 UTC:** EJEC-F9 listó en vivo en la Mac las políticas de MinIO: el bucket es privado, el GET anónimo da 403 y el prefirmado da 200; el mutante público da 200 y, al restaurarlo, vuelve a 403 → **H4.S3.M3 HECHO**. Riesgo: se usó una imagen sustituta (`cgr.dev/chainguard/minio`) porque `quay.io/minio` responde 401. La del compose podría dejar de bajar en el VPS: hay que verificarlo en el despliegue de TEST.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
