@@ -63,7 +63,8 @@ class CU02NivelKycTest {
         assertThat(tx.<String>execute(s -> consulta.ejecutar(usuario, ctx(usuario, "PARTICIPANTE"))))
                 .isEqualTo("BASICO");
 
-        // La fuente del nivel es la proyeccion de kyc.verificacion_resuelta: lo que fija el consumidor es lo que se lee.
+        // La fuente del nivel es la proyeccion de kyc.verificacion_resuelta: lo que fija el consumidor es lo que se
+        // lee.
         UUID pendiente = fixtura.usuario(telefono());
         dsl.execute(
                 "UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION', nivel_kyc = 'NINGUNO' WHERE id = ?",
