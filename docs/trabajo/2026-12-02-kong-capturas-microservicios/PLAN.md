@@ -137,7 +137,7 @@
 | AMB-F2 | kyc valida que el documento no se repita, con un índice `UNIQUE` en su base. |
 | AMB-F3 | `VerificarTitularidad` pasa a kyc; entregas la llama vía Kong. |
 | AMB-F4 | identidad emite el token del alta y kyc lo valida con el JWKS de identidad. |
-| AMB-F5 | `borrador_onboarding` pasa a kyc, después del merge de #590. |
+| AMB-F5 | `borrador_onboarding` pasa a kyc, después del merge de #590. **Restricción de contrato (pasanaku-c2, reglas 96.4 y 98.1.3):** retomar el alta (#586, en test y en TestFlight 3) depende de que la confirmación de correo devuelva el borrador (`BorradorOnboardingRepositorio.resolverResultado`; en la app, `AltaNotifier.confirmarCodigoCorreo`). Se aplica la opción (a): la confirmación lo sigue devolviendo mientras conviven las dos versiones, kyc lo expone por su lado, y se retira recién con la app migrada y una fecha de retiro declarada. El PR de F lleva test del flujo «Continuar mi registro», y pasanaku-c2 revisa ese punto. |
 | AMB-F6 | Solo pasan las 3 tablas (`documento_identidad`, `verificacion_kyc`, `borrador_onboarding`). |
 | AMB-F7 | `nivel_kyc` es de kyc, que publica `kyc.verificacion_resuelta`; identidad guarda una proyección. |
 | AMB-F8 | Bitácora de lecturas del expediente en kyc, salvo que exista otra equivalente (se verifica antes de crearla); se prueba en H4.S3.M5. |
