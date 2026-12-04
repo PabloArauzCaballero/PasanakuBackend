@@ -26,7 +26,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
-            "Dada una compra RETENIDA · Cuando el aliado dueño confirma la entrega (dos veces, misma clave) · Entonces PAGADA, marca antes que pago, un solo pago")
+            "Dada una compra RETENIDA · Cuando el aliado dueño confirma la entrega · Entonces núcleo genera un solo asiento cuadrado y la compra queda PAGADA")
     void confirmarEntrega() {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         String clave = UUID.randomUUID().toString();
@@ -42,7 +42,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
-            "autorización: el comprador, otro participante y el representante de OTRO socio reciben 404; nada cambia")
+            "Dada una compra de otra persona o de otro aliado · Cuando alguien ajeno intenta confirmarla o cancelarla · Entonces recibe 404 y nada cambia")
     void soloElAliadoDuenoConfirma() {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         UUID otroSocio = fixtura.socio("ACTIVO");
@@ -76,7 +76,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
-            "carrera (límite): el vencimiento liberó la retención antes del pago → AP-CU139-07, compra LIBERADA, stock devuelto una vez")
+            "concurrencia: si el vencimiento liberó la retención antes del pago, AP-CU139-07, compra LIBERADA y stock devuelto una vez")
     void venceAntesDelPago() {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         nucleo.alMarcar = BilleteraDeCompras.Resultado.YA_CERRADA;
@@ -95,7 +95,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
-            "inválido: núcleo caído al pagar → 503, la compra queda ENTREGA_CONFIRMADA; repetir termina el pago con la misma clave")
+            "reintento: con núcleo caído al pagar la compra queda ENTREGA_CONFIRMADA (503) y repetir termina el pago con la misma clave")
     void caidaAlPagar() {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         nucleo.alPagar = BilleteraDeCompras.Resultado.NO_DISPONIBLE;
@@ -115,7 +115,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
-            "evento repetido: retencion_liberada llega dos veces (mismo id) y una tercera con otro id → LIBERADA y el stock vuelve UNA vez")
+            "Dado el evento retencion_liberada de una compra · Cuando llega dos veces · Entonces la compra queda LIBERADA y el stock vuelve una sola vez")
     void eventoRepetido() {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         UUID eventoId = UUID.randomUUID();
@@ -134,7 +134,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
-            "concurrencia: confirmar la entrega y procesar la liberación a la vez → estado final coherente y stock devuelto como mucho una vez")
+            "Dada una compra RETENIDA cuya retención vence mientras el aliado confirma · Cuando corren las dos cosas a la vez · Entonces gana una sola y el stock vuelve como mucho una vez")
     void confirmarContraLiberacion() throws Exception {
         for (int vuelta = 0; vuelta < 5; vuelta++) {
             Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
@@ -170,7 +170,7 @@ class CU139EntregaDeCompraTest extends BaseDeCompras {
 
     @Test
     @DisplayName(
-            "cancelación: el comprador cancela una compra RETENIDA → LIBERADA y el stock vuelve; otra persona recibe 404")
+            "compensa: el comprador cancela una compra RETENIDA, queda LIBERADA y el stock vuelve; otra persona recibe 404")
     void cancelar() {
         Vista compra = comprar(UUID.randomUUID().toString(), oferta, "120.00");
         assertThatThrownBy(() ->

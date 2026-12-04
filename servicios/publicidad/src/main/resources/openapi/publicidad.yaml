@@ -157,8 +157,9 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaCompra' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU139-01 PRECIO_CAMBIO · 02 PUBLICACION_NO_VIGENTE · 03 SIN_STOCK · 04 SALDO_INSUFICIENTE
-          # AP-CU139-05 PLAZO_DE_ENTREGA_FUERA_DE_RETENCION · 08 CLAVE_DE_OTRA_OPERACION · 10 BILLETERA_RECHAZADA
+          # AP-CU139-01 PRECIO_CAMBIO · AP-CU139-02 PUBLICACION_NO_VIGENTE · AP-CU139-03 SIN_STOCK
+          # AP-CU139-04 SALDO_INSUFICIENTE · AP-CU139-05 PLAZO_DE_ENTREGA_FUERA_DE_RETENCION
+          # AP-CU139-08 CLAVE_DE_OTRA_OPERACION · AP-CU139-10 BILLETERA_RECHAZADA
         '503':
           $ref: '#/components/responses/BilleteraNoDisponible'
         '403':
@@ -188,7 +189,8 @@ paths:
           description: No existe o no es de un socio que la persona represente
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU139-06 COMPRA_YA_CERRADA · 07 COMPRA_VENCIDA · 08 CLAVE_DE_OTRA_OPERACION · 10 BILLETERA_RECHAZADA
+          # AP-CU139-06 COMPRA_YA_CERRADA · AP-CU139-07 COMPRA_VENCIDA · AP-CU139-08 CLAVE_DE_OTRA_OPERACION
+          # AP-CU139-10 BILLETERA_RECHAZADA
         '503':
           $ref: '#/components/responses/BilleteraNoDisponible'
         '403':
@@ -216,7 +218,7 @@ paths:
           description: No existe o no es de la persona
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU139-06 COMPRA_YA_CERRADA · 08 CLAVE_DE_OTRA_OPERACION
+          # AP-CU139-06 COMPRA_YA_CERRADA · AP-CU139-08 CLAVE_DE_OTRA_OPERACION
         '503':
           $ref: '#/components/responses/BilleteraNoDisponible'
         '403':
@@ -1036,7 +1038,7 @@ components:
         trazaId:  { type: string }
   responses:
     BilleteraNoDisponible:
-      description: nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma
+      description: AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }

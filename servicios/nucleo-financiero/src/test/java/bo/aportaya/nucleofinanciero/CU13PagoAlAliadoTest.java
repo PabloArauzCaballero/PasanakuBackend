@@ -20,7 +20,7 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
 
     @Test
     @DisplayName(
-            "Dada una retención COMPRA_A_ALIADO de Bs 120 · Cuando publicidad paga al aliado con comisión 0 · Entonces un solo asiento cuadrado: debe la persona 120, haber la obligación con aliados 120")
+            "cuadre: pagar al aliado Bs 120 con comisión 0 deja un solo asiento cuadrado — debe la persona 120, haber la obligación con aliados 120")
     void unAsientoCuadrado() {
         BigDecimal obligacionAntes = sistemaFx.saldoDelLibro(obligacion);
         BigDecimal ingresosAntes = sistemaFx.saldoDelLibro(ingresos);
@@ -54,7 +54,7 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
 
     @Test
     @DisplayName(
-            "límite: comisión de Bs 3,33 (un porcentaje que tarifas ya redondeó) → el aliado recibe 116,67 y el asiento cuadra en 120")
+            "cuadre: con comisión de Bs 3,33 (redondeada por tarifas) el aliado recibe 116,67 y el asiento cuadra en 120")
     void comisionQueNoDivideExacto() {
         TARIFA.set(Optional.of(Dinero.de("3.33", Moneda.BOB)));
         BigDecimal ingresosAntes = sistemaFx.saldoDelLibro(ingresos);
@@ -70,15 +70,13 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
     }
 
     @Test
-    @DisplayName(
-            "inválido: tarifas informa una comisión con más de 2 decimales → Dinero la rechaza al construirla; no hay residuo que absorber")
+    @DisplayName("rechaza una comisión con más de 2 decimales: Dinero no la construye y no hay residuo que absorber")
     void comisionConTresDecimales() {
         assertThatThrownBy(() -> Dinero.de(new BigDecimal("3.335"), Moneda.BOB)).isInstanceOf(RuntimeException.class);
     }
 
     @Test
-    @DisplayName(
-            "límite: comisión igual al precio → el aliado recibe 0 y la línea de obligación no puede ser 0: se rechaza antes de asentar")
+    @DisplayName("rechaza una comisión igual al precio: no se asienta y la retención sigue VIGENTE")
     void comisionIgualAlPrecio() {
         TARIFA.set(Optional.of(Dinero.de("120.00", Moneda.BOB)));
         assertThatThrownBy(() -> pagar("pago-l", retencion, publicidad)).isInstanceOf(RuntimeException.class);
@@ -90,7 +88,7 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
     }
 
     @Test
-    @DisplayName("inválido: tarifas no responde → AP-CU13-11, no se paga y la retención sigue VIGENTE (falla cerrado)")
+    @DisplayName("rechaza pagar si tarifas no responde (AP-CU13-11): la retención sigue VIGENTE, falla cerrado")
     void tarifasCaido() {
         TARIFA.set(Optional.empty());
         assertThatThrownBy(() -> pagar("pago-t", retencion, publicidad))
@@ -104,7 +102,7 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
 
     @Test
     @DisplayName(
-            "idempotencia: la misma clave dos veces y otra clave sobre la misma retención → la misma transacción, un solo asiento")
+            "reintento: la misma clave dos veces y otra clave sobre la misma retención devuelven la misma transacción, un solo asiento")
     void idempotencia() {
         SalidaPago una = pagar("pago-2", retencion, publicidad);
         SalidaPago otra = pagar("pago-2", retencion, publicidad);
@@ -121,8 +119,7 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
     }
 
     @Test
-    @DisplayName(
-            "autorización: un usuario final (aunque sea el titular) y otro servicio reciben AP-CU13-09; nada se mueve")
+    @DisplayName("rechaza a un usuario final (aunque sea el titular) y a otro servicio (AP-CU13-09): nada se mueve")
     void soloServicioDePublicidad() {
         for (ContextoSesion ajeno :
                 List.of(contextoDe(usuario), contextoDe(fixtura.usuario()), comoServicio("SERVICIO_INVERSIONES"))) {
@@ -138,7 +135,7 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
     }
 
     @Test
-    @DisplayName("motivo incompatible: una retención de inversión no se paga a un aliado (AP-CU13-05)")
+    @DisplayName("rechaza pagar a un aliado una retención de inversión (AP-CU13-05)")
     void motivoIncompatible() {
         UUID deInversion = retenerInversion(usuario, cuenta, "10.00", UUID.randomUUID());
         assertThatThrownBy(() -> pagar("pago-m", deInversion, publicidad))
@@ -147,7 +144,7 @@ class CU13PagoAlAliadoTest extends BaseDePagoAlAliado {
 
     @Test
     @DisplayName(
-            "reversa (91.6.4): la devolución después de pagar es un CONTRA-ASIENTO (CU-14): debe la obligación con aliados, haber la persona; el original queda intacto")
+            "compensa la devolución después de pagar con un contra-asiento (CU-14): debe la obligación con aliados, haber la persona; el original queda intacto")
     void reversaConContraAsiento() {
         SalidaPago pago = pagar("pago-rev", retencion, publicidad);
         BigDecimal obligacionPagada = sistemaFx.saldoDelLibro(obligacion);
