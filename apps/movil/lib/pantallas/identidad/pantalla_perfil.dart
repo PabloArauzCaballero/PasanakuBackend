@@ -18,6 +18,7 @@ import 'foto_de_perfil_editable.dart';
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
 import '../../proveedores/tutoriales.dart';
 import 'seccion_verificacion_kyc.dart';
+import '../pasanaku/cobro/fila_mi_cuenta_de_cobro.dart';
 
 /// El perfil: estado de la verificación, el correo de la cuenta (solo lectura) y las
 /// acciones de la cuenta. Nada de la identidad se edita acá; para cambiar el correo o
@@ -109,6 +110,9 @@ class _PantallaDePerfilState extends ConsumerState<PantallaDePerfil> {
                   ),
                 ],
               ),
+              const SizedBox(height: Espacio.s6),
+              // CORR-A H2 (cambio mínimo en archivo de CORR-B): la cuenta de cobro, fijada acá.
+              const FilaMiCuentaDeCobro(),
               const SizedBox(height: Espacio.s5),
               // Cerrar sesión no estaba en ningún lado: se podía entrar y no salir.
               // Y «dar de baja» no se parece: una se deshace volviendo a ingresar, la otra
