@@ -1,4 +1,4 @@
-> **AVANCE: 12 / 12 — 100 %.**
+> **AVANCE: 20 / 20 — 100 %.**
 
 # Reporte — CORR-D: la web del participante adaptada a escritorio (H7, alcance D2)
 
@@ -18,6 +18,14 @@
 | H4.S1.M1 | 42 capturas miradas, rúbrica 14/16 | FASE=despues | PASS · evidencia/revision-visual.md |
 | H4.S1.M2 | analyze, lint de los workspaces y 85 tests | evidencia/gates.txt | PASS |
 | H4.S1.M3 | PR | `gh pr view 589` | OPEN · evidencia/pr.json |
+| H5.S1.M1 | R-D-01: el menú existe para el lector (contenido en contenedor semántico propio) | `flutter test test/widget/shell_por_ancho_test.dart` («R-D-01/02») | PASS · evidencia/gates-rev-d.txt |
+| H5.S1.M2 | R-D-02: el logo con acción tap en la semántica | idem | PASS |
+| H5.S1.M3 | R-D-04: Tab recorre logo + 8 entradas y recién después entra al contenido; si nada tiene foco, el primer Tab va al logo; al elegir con teclado el foco vuelve a la entrada | idem («R-D-04») | PASS |
+| H5.S1.M4 | R-D-05: cada página lleva su ancho (`ancho_por_pagina.dart`, en la transición de la ruta); la de abajo no cambia al apilar ni al desapilar | idem («R-D-05») | PASS |
+| H5.S1.M5 | R-D-06: menú movido por encima del navegador (`EscritorioDeLaApp`); avisos, `/alianzas/…` e identidad requerida con menú y columna de lectura | idem («R-D-06») + `escritorio_marco_test.dart` | PASS · captura `bandeja` |
+| H5.S1.M6 | R-D-07: botones del grupo en fila y a su ancho; organizar/unirse en fila con su aviso; «Pagar mi cuota» debajo del contenido | capturas `grupo`, `mis-grupos`, `aportar` (1280/1440) miradas | PASS |
+| H5.S1.M7 | R-D-08: `shell.dart` 199 → 133 líneas (transición de rama a `rama_con_transicion.dart`); Tienda: `/alianzas/tienda` no está en `dev`, punto de extensión documentado en `destinos_de_escritorio.dart` | `verificar_frontend.py movil` | TODO OK |
+| H5.S1.M8 | Bajas: R-D-09 (cuerpo del shell en el mismo lugar), R-D-10 (380 → `anchoMinimoDeTarjeta`, ancho del logo con nombre), R-D-11 (barra de marca en la entrada activa), R-D-12 (cada fila de la tabla se lee entera) | analyze + 120 tests + 48 capturas | PASS |
 
 ## A medias
 ninguna
@@ -31,16 +39,16 @@ ninguna
 | Revisión en navegador real | TODO | Pablo, en TEST |
 
 ## Evidencia
-evidencia/diagnostico.md · evidencia/gates.txt (analyze «No issues found!», lint «TODO OK» ×2, «+85: All tests passed!», capturas «+42: All tests passed!») · evidencia/tests-primera-corrida.txt · evidencia/revision-visual.md · evidencia/pr.json · capturas PNG no versionadas.
+evidencia/gates-rev-d.txt (tras REV-D: analyze «No issues found!», lint OK ×2, «+120: All tests passed!», capturas «+48: All tests passed!») · evidencia/diagnostico.md · evidencia/gates.txt (analyze «No issues found!», lint «TODO OK» ×2, «+85: All tests passed!», capturas «+42: All tests passed!») · evidencia/tests-primera-corrida.txt · evidencia/revision-visual.md · evidencia/pr.json · capturas PNG no versionadas.
 
 ## No cubierto
-Navegador real (hover, rueda, redimensionar en vivo cruzando 1024, zoom al 200 %); estados de vacío, error y carga en escritorio; pantallas del shell fuera del ciclo central sin captura; goldens versionados sin tocar (no hizo falta Linux); `yarn lint` completo.
+Navegador real (hover, rueda, redimensionar en vivo cruzando 1024, zoom al 200 %); estados de vacío, error y carga en escritorio; pantallas del shell fuera del ciclo central sin captura; goldens versionados sin tocar (no hizo falta Linux); `yarn lint` completo. Tras REV-D: R-D-13 (desborde con texto al 200 % en el error de `pantalla_de_saldo.dart`, preexistente) y R-D-14 (sin «volver» en interiores abiertas por el menú o enlace) quedan anotadas, sin corregir. Lector de pantalla real (VoiceOver/NVDA): no probado; lo verificado es el árbol semántico de Flutter.
 
 ## Desvíos del plan
-Lint por workspace en vez de `yarn lint` (el worktree no tenía node_modules). El test de tabla quedó dentro de escritorio_pantallas_test. Ajustes tras la revisión visual: aire lateral, pagar y las acciones de grupos en la columna principal, grilla con mínimo de 380 (tests y capturas vueltos a correr). Sustituto de flock sobre el mismo candado. Corregido un bug de setState durante la construcción, con su test.
+Lint por workspace en vez de `yarn lint` (el worktree no tenía node_modules). El test de tabla quedó dentro de escritorio_pantallas_test. Ajustes tras la revisión visual: aire lateral, pagar y las acciones de grupos en la columna principal, grilla con mínimo de 380 (tests y capturas vueltos a correr). Sustituto de flock sobre el mismo candado. Corregido un bug de setState durante la construcción, con su test. Tras REV-D: el menú pasó del shell al `builder` de la app (por encima del navegador) y `ShellDeEscritorio` se eliminó.
 
 ## Riesgos residuales
-Conflictos con CORR-A y CORR-C (archivos listados en el PR). Una entrada nueva de la barra no aparece sola en el menú. Salto de ancho al apilar pantallas dentro de una rama. shell.dart en 199 líneas.
+Conflictos con CORR-A y CORR-C (archivos listados en el PR). Una entrada nueva de la barra no aparece sola en el menú (Tienda #588: sumarla en `destinos_de_escritorio.dart` al mergear). Conflicto con #588 en `seccion_del_grupo.dart`: `AccesoAlTraspaso` va en la lista `principal`. En el grupo, «Cobrar mi turno» (`AccesoAlCobro`, CORR-A) sigue a todo el ancho de su columna. El ancho por página depende del nombre de la ruta (`anchoParaPagina`): una ruta renombrada cae en lectura.
 
 ## Decisiones y ambigüedades
 AD1 el logo hace de Inicio · AD2 la tablet queda con el marco · AD3 solo web, el iPad igual · AD4 CORR-C suma su entrada al menú. Crear y unirse a un grupo quedan fuera del menú porque dependen de topes. Todo a confirmar con Pablo.

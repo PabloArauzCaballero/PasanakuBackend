@@ -1,5 +1,8 @@
+import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/widgets.dart';
+
+import 'acciones_en_fila.dart';
 
 /// Un grupo en la web de escritorio (H7): a la izquierda el resumen y lo que me toca hacer
 /// (firmar, invitar, cobrar); a la derecha el orden de cobro y los integrantes, que se
@@ -23,7 +26,7 @@ class ColumnasDelGrupo extends StatelessWidget {
         flex: 6,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: principal,
+          children: _botonesEnFila(principal),
         ),
       ),
       const SizedBox(width: Espacio.s6),
@@ -36,6 +39,38 @@ class ColumnasDelGrupo extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Los botones seguidos de la columna principal (firmar, ver el sorteo, invitar,
+/// solicitudes) van en fila y a su ancho, no como píldoras apiladas (R-D-07). El orden de
+/// lectura es el mismo; los separadores entre botones los pone la fila.
+List<Widget> _botonesEnFila(List<Widget> hijos) {
+  final salida = <Widget>[];
+  final fila = <Boton>[];
+  void cerrar() {
+    if (fila.isEmpty) return;
+    salida
+      ..add(
+        Wrap(
+          spacing: Espacio.s3,
+          runSpacing: Espacio.s3,
+          children: [for (final b in fila) botonASuAncho(b)],
+        ),
+      )
+      ..add(const SizedBox(height: Espacio.s3));
+    fila.clear();
+  }
+
+  for (final h in hijos) {
+    if (h is Boton) {
+      fila.add(h);
+    } else if (!(h is SizedBox && h.child == null && fila.isNotEmpty)) {
+      cerrar();
+      salida.add(h);
+    }
+  }
+  cerrar();
+  return salida;
 }
 
 /// Algo que en escritorio va solo en la columna principal (la izquierda de
