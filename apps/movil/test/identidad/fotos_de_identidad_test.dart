@@ -63,12 +63,12 @@ void main() {
             );
         await c.read(fotosDeIdentidadProvider).anotar(const []);
 
+        // R-B-14: el cierre mismo borra; NO se vuelve a leer el alta.
+        final fotos = c.read(fotosDeIdentidadProvider);
         await sesion.cerrar(motivo: motivo);
-        c.read(altaProvider); // la generación nueva reconstruye el alta
-        await c.read(fotosDeIdentidadProvider).anotar(const []);
+        await fotos.anotar(const []); // espera la cola de borrado
 
         expect(anverso.existsSync(), isFalse);
-        expect(c.read(altaProvider).capturas.porCara, isEmpty);
       },
     );
   }
@@ -94,6 +94,24 @@ void main() {
 
     await FotosDeIdentidad(almacen).borrarTodas();
 
+    expect(await almacen.leer('identidad.fotos-en-el-telefono'), isNull);
+  });
+
+  test('límite (R-B-16): una foto que no se pudo borrar queda anotada y el '
+      'arranque siguiente la reintenta', () async {
+    final almacen = AlmacenEnMemoria();
+    final trabada = await _foto(dir, 'trabada');
+    final fallaUnaVez = FotosDeIdentidad(almacen, (ruta) async => false);
+    await fallaUnaVez.anotar([trabada.path]);
+
+    await fallaUnaVez.borrarTodas();
+    expect(
+      await almacen.leer('identidad.fotos-en-el-telefono'),
+      contains('trabada.jpg'),
+    );
+
+    await FotosDeIdentidad(almacen).borrarTodas();
+    expect(trabada.existsSync(), isFalse);
     expect(await almacen.leer('identidad.fotos-en-el-telefono'), isNull);
   });
 }

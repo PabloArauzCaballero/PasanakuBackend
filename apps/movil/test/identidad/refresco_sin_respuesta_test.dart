@@ -146,12 +146,8 @@ void main() {
     );
   }
 
-  // Solo un rechazo explícito cierra: 401, 403 o el código AP-CU04-08.
-  for (final (estado, codigo) in [
-    (401, 'AP-SES-01'),
-    (403, 'AP-SES-02'),
-    (422, 'AP-CU04-08'),
-  ]) {
+  // Solo un rechazo explícito cierra: 401 o 403.
+  for (final (estado, codigo) in [(401, 'AP-SES-01'), (403, 'AP-SES-02')]) {
     test(
       'inválido: el refresco responde $estado $codigo → la sesión se cierra',
       () async {

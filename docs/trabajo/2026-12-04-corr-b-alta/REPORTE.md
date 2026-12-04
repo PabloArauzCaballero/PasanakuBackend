@@ -1,4 +1,20 @@
-> **AVANCE: 26 / 27 — 96,3 %.** Una microtarea en BLOQUEADO: el ciclo completo de tokens contra TEST (H9.S1.M5), por falta de una cuenta de TEST con clave y segundo factor. La pasada 2 de REV-B (FAIL) está corregida: R-B-09, R-B-10, R-B-11 y R-B-12.
+> **AVANCE: 30 / 31 — 96,8 %.** Una microtarea sigue en BLOQUEADO: el ciclo completo de tokens contra TEST (H9.S1.M5), por falta de una cuenta de TEST con clave y segundo factor. La pasada 3 de REV-B (R-B-14 a R-B-16) está corregida.
+
+## Ronda 4 — pasada 3 de REV-B (2026-12-04)
+
+| Hallazgo | Qué se hizo | Evidencia |
+|---|---|---|
+| R-B-14 (Media) | Las fotos se borran **en el mismo cierre de sesión**. `fotosDeIdentidadProvider` escucha la `Sesion`: cuando pasa de activa a sin sesión, llama a `borrarTodas()`. Pasa con cualquier motivo, porque todos los cierres pasan por `Sesion.cerrar`. El arranque de la app crea el provider (`app.dart`), así que siempre está escuchando. El test cierra la sesión y mira el disco **sin volver a leer el alta**. | `fotos_de_identidad_test` (voluntario, tope de 8 h, revocación) · `h11-dirigidos.txt` (+23) |
+| R-B-15 (Baja) | Un 422 `AP-CU04-08` (política faltante en el servidor, según el contrato) ya no cierra la sesión: se trata como transitorio. Solo cierran un 401 o un 403. | `refresco_sin_respuesta_test` |
+| R-B-16 (Baja) | Después de borrar, se confirma que el archivo ya no existe. Si sigue ahí, la ruta queda en el registro y se reintenta en el próximo cierre o arranque. | `fotos_de_identidad_test` («una foto que no se pudo borrar queda anotada…») |
+| Regresión (Mac) | `identidad`, `widget`, `unidad`, `navegacion`, `pasanaku`, `contrato` y `billetera`: pasan 1175 y fallan 14. Las 14 son las comparaciones golden de Linux corridas en la Mac, las de siempre. | `h11-regresion.txt` |
+| CI de la ronda 3 | Sin rojos propios. «Release iOS (macOS)» falla también en `dev` (run 47259803579): es el e2e de deep link con patrol, que este cambio no toca. | run 47266668491 |
+
+**Huecos de la ronda 4:** si falla la escritura del registro de rutas, no queda rastro (se traga en la cola). No tengo prueba en rojo propia de R-B-14: el rojo es el de REV-B (`p3-dirigidos.txt`, `existe=true`).
+
+---
+
+> AVANCE ronda 3: 26 / 27 — 96,3 %. Una microtarea en BLOQUEADO: el ciclo completo de tokens contra TEST (H9.S1.M5), por falta de una cuenta de TEST con clave y segundo factor. La pasada 2 de REV-B (FAIL) está corregida: R-B-09, R-B-10, R-B-11 y R-B-12.
 
 ## Ronda 3 — pasada 2 de REV-B (2026-12-04)
 
