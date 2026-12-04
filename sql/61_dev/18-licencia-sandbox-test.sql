@@ -1,5 +1,5 @@
 -- Entorno de prueba SINTETICO (sandbox) que habilita solo GRUPO_PASANAKU en DEV y TEST, para poder crear grupos de prueba. NO es una licencia: la licencia sigue EN_TRAMITE.
--- GENERADO desde seeders/dev/18-licencia-sandbox-test.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/18-licencia-sandbox-test.json — no editar a mano.
 
 -- SINTETICO · apto_produccion=false · «sandbox de TEST: no es una licencia ASFI». Cuelga de la licencia sembrada EN_TRAMITE (08-gobierno-y-licencia.json), que no se modifica. Ventana: desde ayer hasta 90 dias; pasada la ventana el servicio vuelve a denegarse solo.
 DO $siembra$

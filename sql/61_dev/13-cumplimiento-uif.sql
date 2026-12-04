@@ -1,5 +1,5 @@
 -- El expediente de cumplimiento que se le muestra a la UIF y a ASFI: declaraciones de origen de fondos, revisión periódica de KYC, desvío de perfil, alerta de monitoreo escalada a caso, coincidencia de lista descartada como falso positivo, y el ciclo completo de un reporte regulatorio con su acuse.
--- GENERADO desde seeders/dev/13-cumplimiento-uif.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/13-cumplimiento-uif.json — no editar a mano.
 
 -- USR000005 opera con montos altos para su segmento: declaró origen y adjuntó respaldo, y cumplimiento lo verificó. Sin esta fila, la operación sobre umbral no debería haberse acreditado.
 DO $siembra$

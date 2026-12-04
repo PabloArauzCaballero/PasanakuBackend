@@ -88,7 +88,7 @@ psql -v ON_ERROR_STOP=1 -f sql/61_dev/sembrar_dev.sql
 
 Sin esa marca, `sembrar_dev.sql` **aborta**. Es deliberado: es lo que hace que un
 despliegue apuntado al lugar equivocado falle en vez de contaminar una base real
-([[ADR-032 Aplicación del esquema]], `seeders/README.md`). Un entorno productivo
+([[ADR-032 Aplicación del esquema]], `infra/seeders/README.md`). Un entorno productivo
 **nunca** ejecuta el `ALTER DATABASE`, y por eso `sql/61_dev/` puede quedarse en la
 imagen sin riesgo.
 

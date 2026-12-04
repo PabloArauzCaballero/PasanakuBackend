@@ -4,7 +4,7 @@
   "sintetico": true,
   "apto_produccion": false,
   "procedencia": {
-    "fuente": "El valor ya presente en el repositorio: seeders/dev/01-entorno-tecnico.json (0.143678, fuente MANUAL, el que usan las semillas de desarrollo). NO es una cotizacion oficial del BCB ni se presenta como tal.",
+    "fuente": "El valor ya presente en el repositorio: infra/seeders/dev/01-entorno-tecnico.json (0.143678, fuente MANUAL, el que usan las semillas de desarrollo). NO es una cotizacion oficial del BCB ni se presenta como tal.",
     "obtenido": "2026-12-04",
     "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
     "autor": "trabajo docs/trabajo/2026-12-04-corr-a-recarga-cuenta (H1.S2.M2)"

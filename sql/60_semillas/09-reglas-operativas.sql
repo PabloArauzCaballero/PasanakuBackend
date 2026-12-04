@@ -1,5 +1,5 @@
 -- Reglas de validación previa a la entrega y reglas antifraude en línea.
--- GENERADO desde seeders/minimos/09-reglas-operativas.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/09-reglas-operativas.json — no editar a mano.
 
 INSERT INTO regla_entrega (codigo, descripcion, es_bloqueante, permite_omision, rol_que_puede_omitir, orden, activa) VALUES
   ('BOLSA_COMPLETA', 'La bolsa del período está completa o cubierta por el fondo', TRUE, FALSE, NULL, 1, TRUE),

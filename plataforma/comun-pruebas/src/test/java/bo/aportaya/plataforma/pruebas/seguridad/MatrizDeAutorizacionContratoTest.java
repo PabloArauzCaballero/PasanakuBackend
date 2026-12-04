@@ -80,7 +80,7 @@ class MatrizDeAutorizacionContratoTest {
         for (Operacion operacion : operaciones) {
             Decision decision = mapa.decisionDe(operacion);
             if (decision.tipo() == Decision.Tipo.PERMISO && !catalogo.contains(decision.valor())) {
-                inventados.add("%s exige «%s», que no esta en seeders/minimos/10-roles-y-permisos.json (%s)"
+                inventados.add("%s exige «%s», que no esta en infra/seeders/minimos/10-roles-y-permisos.json (%s)"
                         .formatted(operacion, decision.valor(), decision.ubicacion(mapa.raiz())));
             }
         }
@@ -206,7 +206,7 @@ class MatrizDeAutorizacionContratoTest {
     /** Roles y permisos sembrados: el guardia deja pasar si el token trae el codigo como permiso o como rol. */
     @SuppressWarnings("unchecked")
     private Set<String> catalogoDeCodigos() {
-        Path semilla = mapa.raiz().resolve("seeders/minimos/10-roles-y-permisos.json");
+        Path semilla = mapa.raiz().resolve("infra/seeders/minimos/10-roles-y-permisos.json");
         try {
             Map<String, Object> documento = new Yaml().load(Files.readString(semilla));
             Set<String> codigos = new HashSet<>();
