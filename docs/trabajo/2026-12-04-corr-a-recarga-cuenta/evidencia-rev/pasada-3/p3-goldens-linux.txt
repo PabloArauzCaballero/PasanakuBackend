@@ -1,0 +1,12 @@
+# checkout limpio: git archive 16633e598aa52539c919da6c010532be55688d61 (+ clientes Dart generados). PNG de corr_a en el archivo:
+en-espera-claro-1280.png
+en-espera-claro-360.png
+en-espera-claro-768.png
+en-espera-oscuro-1280.png
+en-espera-oscuro-360.png
+en-espera-oscuro-768.png
+sin-cuenta-claro-412.png
+sin-cuenta-oscuro-412.png
+$ docker run --rm --platform linux/amd64 -v <limpia>:/repo -w /repo/apps/movil pasanaku-flutter-linux:3.44.8 flutter test test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart test/goldens/h10_perfil_visual_test.dart test/goldens/h8_perfil_oscuro_test.dart test/goldens/h8_break_ui_test.dart
+00:18 +34: All tests passed!
+exit=0

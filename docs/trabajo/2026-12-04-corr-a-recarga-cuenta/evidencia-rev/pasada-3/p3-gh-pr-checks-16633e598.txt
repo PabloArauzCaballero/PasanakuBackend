@@ -1,0 +1,37 @@
+# gh pr checks 591 sobre 16633e598 (corrida CI 47265245426), antes de que terminen los dos jobs iOS
+pass | App — goldens (Linux) | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144827455233
+pass | Base efimera, semillas y permisos | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144814319311
+pass | Bóveda, seguridad, carriles y despliegue coherentes | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245090/job/144814155327
+pass | Contratos y clientes generados | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144814319413
+pass | Dependencias vulnerables (OSV-Scanner) / osv-scan | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144814319501
+pass | Dependencias, secretos e imagen | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144814319357
+pass | Detectar impacto del cambio | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144814156652
+pass | Esquema, semillas y prueba de humo sobre PostgreSQL real | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245090/job/144814155083
+pass | Formato, reglas propias y compilacion | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144814319253
+pass | Frontend — Flutter y Angular (ADR-044) | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144815237639
+pass | La boveda y el esquema no divergen | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144814319326
+pass | Los cinco corredores | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144817989375
+pass | Trivy | https://github.com/PabloArauzCaballero/PasanakuBackend/runs/144820695211
+pass | bootJar y docker build, multietapa y sin root | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144817989377
+pass | osv-scanner | https://github.com/PabloArauzCaballero/PasanakuBackend/runs/144814490148
+pending | App — navegación en simulador iOS (macOS) | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144827455489
+pending | Release iOS (macOS) | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144827455255
+skipping | Punta a punta financiero — nucleo-financiero y outbox | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144817991566
+skipping | Punta a punta — solo en main | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144825207476
+
+[exited with code 0]
+
+# Final, con todos los jobs terminados (16633e598):
+pass | App — goldens (Linux) | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144827455233
+pass | App — navegación en simulador iOS (macOS) | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144827455489
+pass | Contratos y clientes generados | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144814319413
+pass | Formato, reglas propias y compilacion | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144814319253
+pass | Frontend — Flutter y Angular (ADR-044) | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144815237639
+pass | Los cinco corredores | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144817989375
+pass | Release iOS (macOS) | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144827455255
+pass | bootJar y docker build, multietapa y sin root | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144817989377
+skipping | Punta a punta financiero — nucleo-financiero y outbox | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144817991566
+skipping | Punta a punta — solo en main | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47265245426/job/144825207476
+
+[exited with code 0]
+# Entre 6b133815a y 16633e598 solo cambia el REPORTE.md (1 archivo, 7+ 4-): mismo codigo de app; Release iOS fallo en 6b133815a y pasa en 16633e598.

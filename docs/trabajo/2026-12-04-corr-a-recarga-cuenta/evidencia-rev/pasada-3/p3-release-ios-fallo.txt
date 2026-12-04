@@ -1,0 +1,4 @@
+# #591 job 144802652105 (6b133815a), deep_link_test 02:
+      "failureText" : "((passed) is true) failed - ══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞═════════════════\nThe following TestFailure was thrown running a test:\n«Invitación al grupo» no se vio en 10045 ms · en el árbol: 0 ·\ntocables: 0 · ciclo de vida: null · ruta: /portada\nTimeoutException after 0:00:10.000000: Finder \"Found 0 widgets\nwith text \"Invitación al grupo\": []\
+# CORR-D #589 job 144791965115 (396c52150, SIN commits de CORR-A), mismo test, mismo sintoma:
+2026-12-04 03:48:32.345 Df Runner[44660:206b3] (Flutter) flutter: «Invitación al grupo» no se vio en 10041 ms · en el árbol: 0 · tocables: 0 · ciclo de vida: null ·
