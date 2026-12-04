@@ -51,6 +51,17 @@
 | H6.S1.M3 | Matriz de capturas 3 × 2 mirada | 6 capturas por estado, miradas | `flutter test test/capturas/corr_b_alta_capturas_test.dart --update-goldens` | TODO |
 | H6.S1.M4 | Autorrevisión `ui-quality-review` | sin bloqueantes | `evidencia/h6-revision-ui.md` | TODO |
 
+## H8 — Código de correo fijo solo en TEST (agregado 2026-12-04, decisión P2 de Pablo vía la orquestadora)
+**CA:** Dado identidad con el perfil `local`/`test` (TEST) y `CODIGO_CORREO_FIJO` cargada, cuando se pide el código del correo, entonces es ese valor; con `production`/`staging` es aleatorio aunque la variable esté cargada; el valor nunca está en el código, ni en logs, ni en respuestas.
+**DoD:** `./gradlew :servicios:identidad:test --tests '*CodigoDeCorreoPorPerfilTest'` en verde con `flock /tmp/pasanaku-gradle.lock`; `despliegue/TEST.md` documentado; compose regenerado.
+**Estado:** HECHO
+- Mecanismo: identidad ya distingue TEST por perfil (TEST corre `PERFIL_SPRING=local`, `despliegue/TEST.md`; nucleo-financiero y aportes usan `@Profile("local","test")` para sus dobles). Se usa el mismo: el bean fijo solo existe con `local`/`test`.
+- Decisión registrada: la orquestadora pidió «mismo patrón que `GuardiaDeRecargaDePrueba`» (que impide arrancar) y a la vez «con production la propiedad no tiene efecto». Se eligió lo segundo (degradar a aleatorio), que es lo que pide el test explícito.
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | Generador de código por perfil + variable `CODIGO_CORREO_FIJO` + TEST.md | production aleatorio; local con variable = fijo; valor inválido no arranca | `./gradlew :servicios:identidad:test --tests '*CodigoDeCorreoPorPerfilTest'` → 4/4 PASS (`evidencia/h8-identidad-codigo-fijo.txt`); testBarrido + spotlessCheck PASS | HECHO |
+
 ## H7 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
