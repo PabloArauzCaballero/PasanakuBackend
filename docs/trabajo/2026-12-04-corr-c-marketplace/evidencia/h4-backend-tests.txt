@@ -1,0 +1,30 @@
+$ ./gradlew --no-daemon :servicios:publicidad:webTest :servicios:publicidad:integrationTest --tests (Catalogo*, Seguridad, ControllerWeb, ListadosWeb, CU110Listado, Arranque) && :test :testBarrido :spotlessCheck   (BUILD SUCCESSFUL ×2; base efimera con sql/aplicar.sql para generateJooq; Testcontainers postgres:16)
+[webTest] CatalogoDeAliadosWebTest: tests=6 fallas=0 errores=0 omitidos=0
+    PASS · 401: sin sesion no se ve el catalogo
+    PASS · 403: un operador de publicidad no entra por la ruta del participante
+    PASS · 400 AP-VAL-02: limite fuera de 1..50
+    PASS · 200: el participante ve el precio como cadena con dos decimales y su moneda, sin datos del socio
+    PASS · 400 AP-VAL-02: cursor a medias, sin tocar la consulta
+    PASS · 200 y 404: el detalle de lo que esta a la venta, y 404 igual para lo que no
+[webTest] CU-113 · entregar un anuncio y cobrarlo: tests=3 fallas=0 errores=0 omitidos=0
+[webTest] CU-114 · consumo y liquidación del período: tests=4 fallas=0 errores=0 omitidos=0
+[webTest] Quien gestiona no aprueba, y quien sube no modera: tests=3 fallas=0 errores=0 omitidos=0
+[webTest] PublicidadListadosWebTest: tests=5 fallas=0 errores=0 omitidos=0
+[webTest] SeguridadWebTest: tests=6 fallas=0 errores=0 omitidos=0
+    PASS · seguridad: 401 y 403 no distinguen entre un recurso que existe y uno que no
+    PASS · seguridad: autenticado sin el permiso, toda ruta con @Permiso responde 403
+    PASS · seguridad: el servicio expone al menos una ruta, y todas se pueden inspeccionar
+    PASS · seguridad: el permiso de UNA operacion no abre las de al lado
+    PASS · seguridad: sin Idempotency-Key, ninguna operacion con efecto se ejecuta
+    PASS · seguridad: sin sesion, toda ruta que no sea @Publico responde 401
+[integrationTest] ArranqueTest: tests=1 fallas=0 errores=0 omitidos=0
+[integrationTest] CU110ListadoTest: tests=2 fallas=0 errores=0 omitidos=0
+[integrationTest] CatalogoDeAliadosRepositorioTest: tests=5 fallas=0 errores=0 omitidos=0
+    PASS · invalido: borrador, pausada, retirada, socio no ACTIVO o pieza de otro socio no se muestran
+    PASS · limite: no vigente todavia, vencida justo ahora, o vigente hasta un instante despues
+    PASS · invalido: la base rechaza precio cero, moneda que no es ISO y vigencia al reves (R-PUB-07)
+    PASS · limite: pagina de a uno en orden (vigente_desde, id) descendente, sin repetir ni saltear
+    PASS · correcto: publicada y vigente se muestra con precio, moneda y el nombre del socio
+[test] ArquitecturaTest: tests=5 fallas=0 errores=0 omitidos=0
+[test] OrganizadoresPorHttpTest: tests=4 fallas=0 errores=0 omitidos=0
+[testBarrido] BarridoTest: tests=2 fallas=0 errores=0 omitidos=0

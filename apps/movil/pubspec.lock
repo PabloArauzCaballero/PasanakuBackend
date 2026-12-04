@@ -72,6 +72,13 @@ packages:
       relative: true
     source: path
     version: "1.0.0"
+  aportaya_cliente_publicidad:
+    dependency: "direct main"
+    description:
+      path: "../../clientes/dart/publicidad"
+      relative: true
+    source: path
+    version: "1.0.0"
   aportaya_cliente_tarifas:
     dependency: "direct main"
     description:

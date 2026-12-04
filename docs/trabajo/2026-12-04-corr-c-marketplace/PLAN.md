@@ -1,94 +1,111 @@
 # Plan — CORR-C: marketplace visible y usable en el celular (H3 del plan maestro)
 
-- Fecha: 2026-12-04 · Repos afectados: PasanakuBackend (monorepo; solo `apps/movil` y `packages/diseno_flutter`) · Rama: `claude/corr-c-marketplace` desde `origin/dev`
-- Predecesor: plan maestro `docs/trabajo/2026-12-04-correcciones-pre-build/PLAN.md` (rama `claude/correcciones-pre-build`), hito H3, decisión D1 y ambigüedad A5.
-- Resultado observable: (a) quien ocupa un cupo ve «Traspasar mi cupo» en la pantalla de su grupo y llega al traspaso (CU-64); (b) desde la barra principal hay una entrada «Tienda» que abre la tienda de aliados con un estado honesto.
-- Kill-test: abrir un grupo donde soy titular de un cupo y no encontrar «Traspasar mi cupo»; o no encontrar «Tienda» en la barra.
+- Fecha: 2026-12-04 · Repos afectados: PasanakuBackend (monorepo: `apps/movil`, `packages/diseno_flutter`, `servicios/publicidad`, bóveda y `sql/`, `seeders/dev`, `despliegue/ensayos`, cliente Dart de publicidad) · Rama: `claude/corr-c-marketplace` desde `origin/dev` · PR #588
+- Predecesor: plan maestro `docs/trabajo/2026-12-04-correcciones-pre-build/PLAN.md` (rama `claude/correcciones-pre-build`), hito H3, decisión D1 y ambigüedad A5. Revisión REV-C (FAIL) en `origin/claude/rev-c-marketplace`.
+- Resultado observable: (a) quien ocupa un cupo firmado en un grupo vivo ve «Traspasar mi cupo» en la pantalla de su grupo y llega al traspaso (CU-64); (b) desde la barra principal, «Tienda» abre el catálogo real de aliados (`publicidad`), con detalle y la compra apagada con su motivo.
+- Kill-test: abrir un grupo donde soy titular de un cupo y no encontrar «Traspasar mi cupo»; o abrir «Tienda» y no ver las ofertas que el servidor tiene a la venta.
 
 ## Alcance
-- IN: reponer el acceso al traspaso en la vista del grupo; entrada «Tienda» en la barra (cambio mínimo en `navegacion/shell.dart` y `navegacion/rutas.dart`); pantalla de la tienda; ícono `tienda` en `IconosDeMarca`; tests de widget; propuesta de contrato de la tienda (DECISION_REQUIRED).
-- OUT: `pantallas/identidad/**` (CORR-B); billetera, recarga y cobro (CORR-A); shell de escritorio (CORR-D); backend (no se crea contrato ni tabla de catálogo: ver A-C1); el plan maestro.
+- IN: acceso al traspaso en la vista del grupo; entrada «Tienda» en la barra (cambio mínimo en `navegacion/shell.dart` y `navegacion/rutas.dart`); `BarraPestanas` con QR centrado para 5 destinos (REV-C R-C-02); catálogo de aliados: tabla `publicidad.publicacion_comercial`, semilla sintética de demostración, `listarCatalogoDeAliados` / `verPublicacionDeAliado` (publicidad 1.1.0), cliente Dart, pantallas de tienda y detalle; diseño del contrato de compra.
+- OUT: `pantallas/identidad/**` (CORR-B); billetera, recarga y cobro (CORR-A); shell de escritorio (CORR-D); **la compra** (decisión de Pablo: build siguiente); el plan maestro.
 
 ## Hallazgos (descubrimiento)
-- `AccesoAlTraspaso` (`apps/movil/lib/pantallas/pasanaku/acceso_al_traspaso.dart`) existe y tiene test, pero **no se instancia en ningún lado**. Historia: `94b25c7a9` (2026-10-30) lo reemplazó en la vista del grupo por `AccesoALaSubasta`; `d445f620e` (2026-11-21) retiró la subasta (410) y su acceso sin reponer el del traspaso. La ruta `/pasanaku/grupos/:g/cupos/:c/traspaso` (`rutas_operacion.dart:17`) y el contrato `traspasarCupo` (`grupos.yaml:519`, `GruposController.java:189`) siguen vigentes.
-- Tienda: `publicidad.yaml` solo tiene operaciones de backoffice (socios, anunciantes, campañas, piezas, liquidación) y del motor de anuncios (entrega, clic, conversión, «interno»). **No hay catálogo de productos con precio para el participante**, ni columna de precio en `sql/10_tablas/14_publicidad_campanas/`. No existe cliente Dart de publicidad en `clientes/dart`. Ni `publicidad` ni `nucleo-financiero` tienen compra o canje con débito de saldo.
-- `planes/21 …` §1.1 y §3: `CommercialPublication`, `Voucher*` y `Partnership` son M16, **no modelado**, y su carril «no puede abrir antes de que M14 esté cerrado». La maqueta (`docs/Views/Maqueta-Crecimiento/app/mis-vales.html`, `README.md`) describe **vales de descuento** canjeados en el comercio (el comercio asume el beneficio), no compras pagadas con saldo.
-- Docker no responde en la Mac (`docker images` → 500 del daemon): si un golden cambiara no se podría regenerar. Ningún golden dibuja la barra del shell con sesión (`transiciones_golden_test` usa sesión anónima).
+- `AccesoAlTraspaso` (`apps/movil/lib/pantallas/pasanaku/acceso_al_traspaso.dart`) existía y tenía test, pero **nadie lo instanciaba**. `94b25c7a9` (2026-10-30) lo reemplazó en la vista del grupo por `AccesoALaSubasta`; `d445f620e` (2026-11-21) retiró la subasta (410) y su acceso sin reponer el del traspaso. Ruta (`rutas_operacion.dart:17`) y contrato `traspasarCupo` (`grupos.yaml:519`, `GruposController.java:189`) vigentes.
+- Tienda: `publicidad.yaml` no tenía catálogo para el participante ni precio en `sql/10_tablas/14_publicidad_campanas/`. `planes/21 …` §1.1: `CommercialPublication` reusa `anuncio`/`pieza_creativa` de M14. Ni `publicidad` ni `nucleo-financiero` tienen compra con débito; `nucleo-financiero` sí tiene retención CU-13 (`retenerSaldo`, `cerrarRetencion`, `vencerLasCaducadas`), base del diseño de compra.
+- El esquema sale de `docs/entidades/*.puml` + `docs/Restricciones.md` con `scripts/generar_ddl.py`; TEST reaplica `sql/aplicar.sql`; `seeders/dev` no llega a TEST salvo por un guion de `despliegue/ensayos/` (patrón `SIEMBRAS_DE_TEST`).
 
-## Decisión de Pablo (2026-12-04, vía orquestadora) — resuelve A5 y A-C1
-- Pago contra entrega: al comprar, el saldo queda RETENIDO; se le paga al aliado cuando confirma la entrega; si no entrega, la retención se libera sola.
-- Sin comisión por ahora; el cálculo queda preparado como parámetro con fuente (`concepto_tarifa`), nunca un valor inventado.
-- Sale de la billetera personal, nunca de la parte del pozo.
-- Corte autorizado por la orquestadora: este PR lleva la visibilidad; catálogo real (H4) y compra (H5) en PRs siguientes, sin presentar nada a medias como hecho.
+## Decisiones de Pablo (2026-12-04, vía orquestadora)
+- A5/P1: **pago contra entrega** con saldo RETENIDO; se paga al aliado al confirmar la entrega; si no entrega, se libera sola. **Sin comisión** por ahora (parámetro con fuente). Sale de la **billetera personal**, nunca del pozo.
+- **Retención de 7 días.** **Devolución después de pagar: la paga el aliado**, descontada de su próxima liquidación.
+- **El catálogo entra en TestFlight 4; la compra va en el build siguiente.** Botón de compra deshabilitado con «Muy pronto podrás comprar con tu saldo». Semillas de aliados **sintéticas y declaradas como demostración**.
 
 ## Ambigüedades registradas
-- **A-C1 (RESUELTA 2026-12-04, ver arriba):** D1 dice «productos con precio pagados con el saldo digital»; la maqueta dice «vales de descuento canjeados en la tienda física». Son modelos de dinero distintos. Sin esa decisión no se puede nombrar el contrato del catálogo ni el del pago: es una decisión de negocio (regla 65, excepción), no un bloqueo de ejecución. Supuesto tomado: la tienda se muestra con un estado «Próximamente» honesto; propuesta de contrato en el REPORTE.
-- **A-C2 (confirmar con Pablo y CORR-D):** la barra pasa de 4 a 5 destinos (3 a la izquierda del QR, 2 a la derecha; `BarraPestanas` admite 3–5). Supuesto: aceptable como cambio mínimo; CORR-D lo integra en el shell de escritorio.
+- A-C1 (RESUELTA por las decisiones de arriba).
+- A-C2 (confirmar con Pablo y CORR-D): la Tienda como 5.º destino de la barra móvil; con la corrección R-C-02 el QR queda centrado (mitades iguales).
+- A-C3 (confirmar con Pablo): SUSPENDIDO sigue mostrando «Traspasar mi cupo» porque el servidor no mira el estado del grupo para traspasar (REV-C lo dejó «a confirmar»).
 
 ## H1 — Mercado de turnos visible desde el grupo
-**CA:** Dado un participante titular de un cupo ocupado, cuando abre su grupo, entonces ve «Traspasar mi cupo» y al tocarlo llega al traspaso de ese cupo; quien no tiene cupo propio no lo ve.
-**DoD:** test de widget sobre `SeccionDelGrupo` con el contrato de `obtenerDetalleDelGrupo` (doble HTTP) en verde; `dart analyze --fatal-infos`.
-**Estado:** HECHO (peldaño TESTED; falta prueba en TestFlight)
+**CA:** Dado un participante con su cupo firmado en un grupo vivo, cuando abre su grupo, entonces ve «Traspasar mi cupo» y llega al traspaso de su cupo; sin cupo propio, con el cupo reservado o con el grupo terminado no lo ve.
+**DoD:** test de widget sobre `SeccionDelGrupo` con el contrato de `obtenerDetalleDelGrupo` (doble HTTP); `dart analyze --fatal-infos`.
+**Estado:** HECHO (peldaño TESTED; falta TestFlight)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Inventario del marketplace (app y backend) | lista con rutas y causa | `evidencia/h3-inventario.md` | HECHO |
-| H1.S1.M2 | Reponer `AccesoAlTraspaso` en `VistaDelGrupo` + test de visibilidad | se ve con cupo propio; no sin cupo | `flutter test test/pasanaku/traspaso_desde_el_grupo_test.dart test/pasanaku/acceso_al_traspaso_test.dart test/pasanaku/detalle_del_grupo_test.dart` en verde → `evidencia/h1-traspaso-rojo-verde.txt` (rojo con dev, 34 verdes con el cambio) | HECHO |
+| H1.S1.M2 | Reponer `AccesoAlTraspaso` en `VistaDelGrupo` + test de visibilidad | se ve con cupo propio; no sin cupo | `flutter test test/pasanaku/traspaso_desde_el_grupo_test.dart …` → `evidencia/h1-traspaso-rojo-verde.txt` | HECHO |
 
-## H2 — Tienda de aliados alcanzable desde la navegación principal
-**CA:** Dado un participante con sesión, cuando toca «Tienda» en la barra, entonces ve la tienda de aliados con un estado honesto («Próximamente», sin precios ni botón de pago inventados) y puede volver a las otras pestañas.
-**DoD:** tests de widget de la barra y de la pantalla en verde; `dart analyze --fatal-infos`; `yarn lint`.
-**Estado:** HECHO (peldaño TESTED; la tienda muestra «Próximamente» hasta H4)
+## H2 — Tienda alcanzable desde la navegación principal
+**CA:** Dado un participante con sesión, cuando toca «Tienda» en la barra, entonces abre la tienda de aliados como pestaña y puede volver a las otras.
+**DoD:** tests de widget de la barra; `dart analyze --fatal-infos`; capturas miradas.
+**Estado:** HECHO (peldaño TESTED + capturas miradas en flutter test; falta TestFlight)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Ruta `/alianzas/tienda` (rama propia, enchufe `pantallas/alianzas/rutas.dart`) + destino «Tienda» en la barra + ícono | la barra muestra «Tienda» y navega a `/alianzas/tienda` | `flutter test test/widget/tienda_en_la_barra_test.dart test/widget/pestanas_test.dart test/unidad/enchufe_de_rutas_test.dart test/unidad/destinos_de_enlaces_test.dart` | HECHO (`evidencia/h2-tienda-tests.txt`, 62 verdes) |
-| H2.S1.M2 | Pantalla de la tienda con estado «Próximamente» que orienta | sin precios ni pago; ofrece volver a Grupos; claro y oscuro | `flutter test test/widget/tienda_en_la_barra_test.dart` (casos de pantalla) | HECHO (`evidencia/h2-tienda-tests.txt`) |
-| H2.S1.M3 | Diseño del contrato de catálogo y compra con la decisión de Pablo | asientos, idempotencia, reversa, liberación y liquidación al aliado escritos, reusando CU-13 | `evidencia/propuesta-contrato-tienda.md` | HECHO (`evidencia/propuesta-contrato-tienda.md`) |
+| H2.S1.M1 | Rama `/alianzas/tienda` (enchufe `pantallas/alianzas/rutas.dart`) + destino «Tienda» + ícono | la barra muestra «Tienda» y navega | `flutter test test/widget/tienda_en_la_barra_test.dart test/widget/pestanas_test.dart …` → `evidencia/h4-app-tienda-tests.txt` | HECHO |
+| H2.S1.M2 | Pantalla «Próximamente» | — | — | DESCARTADO (reemplazada por el catálogo real, H4.S1.M5, por decisión de Pablo 2026-12-04) |
+| H2.S1.M3 | Diseño del contrato de compra con las decisiones de Pablo | asientos, idempotencia, carrera entrega/vencimiento, evento de liberación, reversa | `evidencia/propuesta-contrato-tienda.md` | HECHO |
 
-## H4 — Catálogo real de aliados (PR siguiente)
-**CA:** Dado un participante con sesión, cuando abre «Tienda», entonces ve las publicaciones vigentes de aliados ACTIVOS (sintéticos y declarados en TEST) con precio en Bs, y su detalle, con cargando, vacío, error y sin permiso.
-**DoD:** esquema aplicado con deriva en verde; seeder idempotente (segunda corrida pegada); tests del servicio con matriz negativa; cliente Dart regenerado; tests de widget de los cuatro estados; prueba contra TEST.
+## H6 — Correcciones de la revisión REV-C (FAIL al #588)
+**CA:** los siete hallazgos corregidos o anotados, con evidencia.
+**DoD:** tests dirigidos, test geométrico, capturas miradas.
+**Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | R-C-01: puerta solo con mi cupo FIRMADO y grupo no terminado | un test por caso | `evidencia/rev-r-c-01-traspaso.txt` (11 verdes) | HECHO |
+| H6.S1.M2 | R-C-02: QR centrado con 5 destinos; escala de etiquetas por columna | desvío < 0,5 px en 320/360/412 | `evidencia/rev-r-c-02-barra.txt` (46 verdes + analyze) | HECHO |
+| H6.S1.M3 | R-C-03: capturas 320/360/412 × claro/oscuro × 1×/2× + detalle, miradas | 16 PNG mirados | `evidencia/rev-r-c-03-capturas.txt` + `evidencia/capturas/` | HECHO |
+| H6.S1.M4 | R-C-04: diseño corregido (carrera, evento, idempotencia) + 7 días y devolución | escrito | `evidencia/propuesta-contrato-tienda.md` | HECHO |
+| H6.S1.M5 | R-C-05..07: tutorial con Tienda; texto honesto; aserción del error accionable | corregidos | `evidencia/rev-r-c-01-traspaso.txt`, `evidencia/h4-app-tienda-tests.txt` | HECHO |
+| H6.S1.M6 | Coordinación CORR-D: Tienda en `navegacion/escritorio/destinos_de_escritorio.dart` | anotado (el archivo vive en #589, no en `dev`) | sección «Coordinación» del REPORTE | HECHO |
+
+## H4 — Catálogo real de aliados (entra en TestFlight 4)
+**CA:** Dado un participante con sesión, cuando abre «Tienda», entonces ve las publicaciones vigentes de aliados ACTIVOS con precio en Bs y su detalle, con cargando, vacío, error y sin permiso; la compra está apagada con su motivo.
+**DoD:** esquema con deriva en verde; semilla idempotente; tests del servicio con matriz negativa; cliente Dart; tests de widget de los estados; prueba contra TEST.
+**Estado:** A MEDIAS (todo verificado salvo la prueba contra TEST, H4.S1.M6)
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Ficha + tabla `publicidad.publicacion_comercial` (puml, md, R-PUB-07) | sin deriva | `evidencia/h4-deriva.txt`, `evidencia/h4-esquema-y-semilla.txt` | HECHO |
+| H4.S1.M2 | Semilla sintética `seeders/dev/20-catalogo-aliados-demo.json` + guion de TEST | segunda corrida no inserta | `evidencia/h4-esquema-y-semilla.txt` («cambios: 0») | HECHO |
+| H4.S1.M3 | `listarCatalogoDeAliados` / `verPublicacionDeAliado` (publicidad 1.1.0) + implementación | 200/400/401/403/404 | `evidencia/h4-backend-tests.txt` | HECHO |
+| H4.S1.M4 | Cliente Dart de publicidad (versionado como los demás) | compila | `evidencia/gates-dart.txt` | HECHO |
+| H4.S1.M5 | Tienda y detalle en la app con sus estados | estados probados | `evidencia/h4-app-tienda-tests.txt` (76 verdes) | HECHO |
+| H4.S1.M6 | Prueba contra TEST: desplegar, correr `despliegue/ensayos/catalogo_aliados_test.sh`, ver la pestaña | 5 ofertas en TEST | salida del guion + captura del teléfono | TODO (lo destraba: merge a `dev`/`test` y el despliegue; no se mergea desde acá) |
+
+## H5 — Compra con retención (build siguiente)
+**CA:** Dado un participante con saldo, cuando compra una publicación, entonces su saldo queda retenido 7 días; si el aliado confirma la entrega se le paga, y si no, la retención se libera sola.
+**DoD:** evidencia completa de las reglas 91.6 y 98.8 (`evidencia/propuesta-contrato-tienda.md` §3).
 **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Ficha M16 + tabla `publicidad.publicacion_comercial` en la fuente de verdad | deriva en verde | verificación de deriva pegada | TODO |
-| H4.S1.M2 | Semilla de aliados sintéticos de TEST, separada de la base | segunda corrida no inserta | salida de las dos corridas | TODO |
-| H4.S1.M3 | `listarCatalogoDeAliados` y `verPublicacionDeAliado` en `publicidad.yaml` 1.1.0 + implementación | 200 paginado; 401/403/422 | `./gradlew --no-daemon :servicios:publicidad:test --tests '*Catalogo*'` | TODO |
-| H4.S1.M4 | Cliente Dart de publicidad (generación + `generar-clientes.sh`) | compila | `dart analyze --fatal-infos` | TODO |
-| H4.S1.M5 | Catálogo y detalle en la app con cuatro estados | estados probados | `flutter test test/alianzas/` | TODO |
-
-## H5 — Compra con retención (PR posterior)
-**CA:** Dado un participante con saldo, cuando compra una publicación, entonces su saldo queda retenido; si el aliado confirma la entrega se le paga, y si no, la retención se libera sola.
-**DoD:** evidencia completa de las reglas 91.6 y 98.8 (ver `evidencia/propuesta-contrato-tienda.md` §3).
-**Estado:** TODO
-
-| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
-|---|---|---|---|---|
-| H5.S1.M1 | `comprarAAliado` (retención CU-13 motivo `COMPRA_A_ALIADO`) | doble envío → mismo `compraId` | test de idempotencia con base real | TODO |
-| H5.S1.M2 | `pagarAlAliado` solo servicio en núcleo 1.9.0, con comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor | TODO |
-| H5.S1.M3 | Confirmación de entrega por el aliado (BOLA) y liberación por vencimiento | carrera resuelta por un solo `UPDATE` | test de concurrencia + reloj | TODO |
-| H5.S1.M4 | Botón «Pagar con mi saldo» con hoja de confirmación | doble envío bloqueado | test de widget | TODO |
+| H5.S1.M1 | `comprarAAliado` (retención CU-13 `COMPRA_A_ALIADO`, 7 días) | doble envío → mismo `compraId` | test de idempotencia con base real | TODO |
+| H5.S1.M2 | `pagarAlAliado` solo servicio (núcleo 1.9.0), comisión desde `tarifas` (hoy 0) | un asiento cuadrado | test de asientos + cuadre desde el mayor | TODO |
+| H5.S1.M3 | Confirmación de entrega (BOLA) con marca `ejecucion_pendiente` + evento `retencion_liberada` | carrera resuelta, stock devuelto una vez | test de concurrencia + reloj + evento repetido | TODO |
+| H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación | doble envío bloqueado | test de widget | TODO |
 
 ## H3 — Gates y entrega
-**CA:** el cambio pasa los gates estáticos y queda en un PR a `dev` sin mergear.
-**DoD:** salidas en `evidencia/`; `gh pr view`.
-**Estado:** TODO
+**CA:** el cambio pasa los gates y queda en el PR #588 sin mergear.
+**DoD:** salidas en `evidencia/`; `gh pr view 588`.
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Gates estáticos | sin hallazgos | `dart analyze --fatal-infos` + `yarn lint` → `evidencia/gates.txt` | HECHO (`evidencia/gates-dart.txt`) |
-| H3.S1.M2 | PR a `dev` sin merge | PR abierto | `gh pr view <n>` | HECHO (#588 OPEN, `evidencia/pr.txt`) |
+| H3.S1.M1 | Gates estáticos | sin hallazgos | `evidencia/gates-dart.txt`, `evidencia/h4-backend-tests.txt` (spotless, barrido, arquitectura) | HECHO |
+| H3.S1.M2 | PR a `dev` sin merge | abierto | `evidencia/pr.txt` | HECHO |
 
 ## Desvíos registrados
-- 2026-12-04: la ruta es `/alianzas/tienda` y no `/tienda`: el dominio `alianzas` ya tenía su enchufe vacío (`pantallas/alianzas/rutas.dart`, importado por `navegacion/rutas.dart`). Se sigue ese patrón; el único cambio al router es pasar `rutasAlianzas` del nivel superior a una rama propia del shell.
-- 2026-12-04: no hay `flock(1)` en la Mac; se usa un envoltorio con `fcntl.flock` sobre el mismo `/tmp/pasanaku-flutter.lock` (mismo candado del kernel).
-- 2026-12-04: `tokens.dart` no está versionado; se generó en el worktree con `node packages/tokens/scripts/a-dart.mjs` y se copió a `packages/diseno_flutter/lib/tokens/` (ignorado por git).
+- La ruta es `/alianzas/tienda` (enchufe existente), no `/tienda`.
+- No hay `flock(1)` en la Mac: envoltorio `fcntl.flock` con plazo (`flock_t.py`) que corta y suelta el candado si se vence. La orquestadora mató una corrida colgada (34 min en `hooks_runner/objective_c`); desde entonces, tandas chicas con plazo.
+- `generateJooq` necesita base viva: se levantó una efímera propia (puerto 55433) con `sql/aplicar.sql` y se borró al terminar.
+- `PublicidadController` ya tenía 298 líneas (límite del barrido: 300). Para sumar el catálogo se movieron tres armados de respuesta existentes (`socio`, `consumo`, `liquidada`) a `MapeoDePublicidad`, siguiendo el patrón de `MapeoDePublicidad.campana`. Sin cambio de comportamiento: `PublicidadControllerWebTest` en verde.
+- `tienda_en_la_barra_test.dart` cambió de aserciones porque cambió el requisito (catálogo real en vez de «Próximamente»); la prueba de que no se puede comprar pasó a `tienda_test.dart`.
+- H4 entró en el mismo #588 y no en un PR aparte: el contenido de la pestaña ES el catálogo; partirlo obligaba a publicar una pantalla «Próximamente» descartable.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
-| Choque con CORR-D en `shell.dart` | conflicto de merge | cambio mínimo y declarado en el PR |
-| Un golden dibuja la barra | rojo en CI de Linux, sin docker local | verificado que ninguno la dibuja con sesión |
-| Se percibe la tienda como «no hecha» | expectativa de Pablo | DECISION_REQUIRED explícita con propuesta de contrato |
+| Choque con CORR-D (#589) en `shell.dart`, `rutas.dart` y `seccion_del_grupo.dart` | conflicto de merge | `AccesoAlTraspaso` en una sola línea; cambios del shell mínimos y declarados |
+| La semilla de demo no llega sola a TEST | la Tienda se ve vacía en TestFlight | guion `despliegue/ensayos/catalogo_aliados_test.sh` (idempotente) a correr por ssh tras el despliegue |
+| Un golden de Linux dibuja la barra | rojo en CI | ninguno la dibuja con sesión; `pasanaku-flutter-linux` no está en la Mac |

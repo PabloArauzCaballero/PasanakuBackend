@@ -49,6 +49,15 @@ CREATE INDEX IF NOT EXISTS ix_pieza_creativa_anunciante_id
 CREATE INDEX IF NOT EXISTS ix_pieza_creativa_estado_moderacion
   ON publicidad.pieza_creativa (estado_moderacion);
 
+CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_socio_comercial_id
+  ON publicidad.publicacion_comercial (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_pieza_creativa_id
+  ON publicidad.publicacion_comercial (pieza_creativa_id);
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_estado
+  ON publicidad.publicacion_comercial (estado);
+
 CREATE INDEX IF NOT EXISTS ix_revision_creativa_pieza_creativa_id
   ON publicidad.revision_creativa (pieza_creativa_id);
 

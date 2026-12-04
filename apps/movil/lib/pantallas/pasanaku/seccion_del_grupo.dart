@@ -127,9 +127,9 @@ class VistaDelGrupo extends StatelessWidget {
           OrdenDeCobroDelGrupo(detalle: d),
           const SizedBox(height: Espacio.s3),
         ],
-        // CORR-C: el mercado de turnos (CU-64) se entra desde acá. Al retirar la subasta
-        // (d445f620e) su puerta se fue y la del traspaso no volvió.
-        AccesoAlTraspaso(detalle: d),
+        AccesoAlTraspaso(
+          detalle: d,
+        ), // CU-64; decide solo si se muestra (CORR-C)
         Text(
           TextosDetalleDelGrupo.integrantes,
           style: Tipo.titulo3.copyWith(color: t.text),

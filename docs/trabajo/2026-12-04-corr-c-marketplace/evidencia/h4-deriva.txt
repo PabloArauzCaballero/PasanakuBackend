@@ -1,0 +1,11 @@
+$ python3 scripts/generar_ddl.py            (regenera sql/ desde docs/entidades/*.puml + docs/Restricciones.md)
+exit=0
+$ git diff --exit-code --stat -- sql/ scripts/metadata_enriquecida.json despliegue/ensayos/
+(sin diferencias)
+exit=0   → el sql/ commiteado es exactamente el que genera la fuente de verdad (la misma verificacion que ci.yml:154-157)
+
+Deriva base ↔ ORM: publicidad usa SQL como cadenas (sin clases de jOOQ para estas consultas). Lo que se verifico
+contra la base real: generateJooq corrio contra una base efimera con sql/aplicar.sql (BUILD SUCCESSFUL) y
+CatalogoDeAliadosRepositorioTest consulta y escribe todas las columnas de publicacion_comercial contra Postgres 16
+(Testcontainers): ver h4-backend-tests.txt. Tabla, columnas, nulabilidad (vigente_hasta NULL, el resto NOT NULL),
+CHECK e indices nombrados: ver h4-esquema-y-semilla.txt.

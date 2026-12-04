@@ -60,7 +60,7 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 1.0.0
+  version: 1.1.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -69,6 +69,64 @@ servers:
   - url: /api/v1
 
 paths:
+  /publicidad/catalogo:
+    get:
+      operationId: listarCatalogoDeAliados      # tienda de aliados (CORR-C H4, 1.1.0)
+      summary: Lo que ofrecen los aliados, con precio, del mas nuevo al mas viejo
+      description: >-
+        Para la pestana Tienda de la app. Solo publicaciones PUBLICADAS y vigentes de socios
+        comerciales ACTIVOS cuya pieza creativa esta APROBADA (moderacion previa, R-PUB-04).
+        Cursor (publicadaDesde, publicacionId) descendente, R-PUB-07. Trae el nombre comercial
+        del aliado, nunca su documento ni su contacto. Exige sesion de PARTICIPANTE. Todavia no
+        hay compra: el precio se muestra, ningun flujo mueve saldo con el.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina del catalogo (vacia si no hay nada a la venta)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCatalogo' }
+        '400':
+          description: >-
+            AP-VAL-02 · limite fuera de 1..50, fecha o id mal formados, o cursor a medias
+            (despuesDeFecha sin despuesDeId o al reves)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/catalogo/{publicacionId}:
+    get:
+      operationId: verPublicacionDeAliado        # tienda de aliados (CORR-C H4, 1.1.0)
+      summary: El detalle de una publicacion del catalogo
+      description: >-
+        Mismas condiciones que el listado. Una publicacion que no existe, no esta publicada,
+        vencio, o cuyo aliado o pieza dejaron de estar habilitados responde 404 igual: no se
+        cuenta por que (no revela que existio).
+      parameters:
+        - name: publicacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La publicacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicacionDelCatalogo' }
+        '404':
+          description: No esta a la venta
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
   /publicidad/socios-comerciales:
     post:
       operationId: postularSocioComercial
@@ -731,6 +789,35 @@ components:
         moneda: { type: string, enum: [BOB, USD] }
         estado: { type: string, enum: [GENERADA, FACTURADA, COBRADA, ANULADA] }
         cuentaPorCobrarId: { type: [string, 'null'], format: uuid }
+    PaginaDeCatalogo:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/PublicacionDelCatalogo' } }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId: { type: [string, 'null'], format: uuid }
+    PublicacionDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [publicacionId, aliado, titulo, precio, entregaEstimadaDias, publicadaDesde]
+      properties:
+        publicacionId: { type: string, format: uuid }
+        aliado: { $ref: '#/components/schemas/AliadoDelCatalogo' }
+        titulo: { type: string }
+        descripcion: { type: [string, 'null'] }
+        imagenUrl: { type: [string, 'null'] }
+        precio: { $ref: '#/components/schemas/Dinero' }
+        entregaEstimadaDias: { type: integer, minimum: 1 }
+        publicadaDesde: { type: string, format: date-time }
+        vigenteHasta: { type: [string, 'null'], format: date-time }
+    AliadoDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [socioId, nombre]
+      properties:
+        socioId: { type: string, format: uuid }
+        nombre: { type: string, description: Nombre comercial del socio; nunca su documento ni su contacto }
     PaginaDeAnunciantes:
       type: object
       additionalProperties: false

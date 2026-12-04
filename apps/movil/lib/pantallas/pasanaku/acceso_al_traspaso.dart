@@ -8,20 +8,41 @@ import 'package:go_router/go_router.dart';
 import 'textos_del_traspaso.dart';
 
 /// La puerta a «Traspasar mi cupo» (CU-64), en la pantalla del grupo. Solo aparece a
-/// quien ocupa un cupo; si además puede o no traspasarlo lo decide el servidor al
+/// quien ocupa un cupo ya firmado en un grupo que sigue vivo; si además puede o no
+/// traspasarlo (deuda, entrante, votación, turno ya cobrado) lo decide el servidor al
 /// confirmar, y la pantalla del traspaso lo explica.
+///
+/// Se monta desde un único punto (`VistaDelGrupo`) y decide sola si se muestra: la
+/// integración con la web de escritorio (#589) solo elige en qué columna va. Volvió
+/// con CORR-C: al retirar la subasta (`d445f620e`) su puerta se fue y esta no volvió.
+///
+/// REV-C R-C-01: CU-64 solo admite un cupo `OCUPADO` (`TraspasoAdmisible.java:27`). Un
+/// integrante `PENDIENTE_FIRMA` tiene el cupo `RESERVADO`, y en un grupo terminado no
+/// queda nada que traspasar: mostrar la puerta ahí llevaba a tres pasos que terminan
+/// en AP-CU64-01.
 class AccesoAlTraspaso extends StatelessWidget {
   const AccesoAlTraspaso({super.key, required this.detalle});
   final DetalleDelGrupo detalle;
 
+  /// Grupos en los que ya no hay turnos por delante. SUSPENDIDO no está: el servidor no
+  /// mira el estado del grupo para traspasar, así que la puerta no lo adelanta.
+  static const estadosTerminados = {
+    'FINALIZADO',
+    'CANCELADO',
+    'DISUELTO_ANTICIPADAMENTE',
+  };
+
   @override
   Widget build(BuildContext context) {
+    if (estadosTerminados.contains(detalle.estado)) {
+      return const SizedBox.shrink();
+    }
     final mio = detalle.integrantes
         .where(
           (i) =>
               i.soyYo &&
               i.cupoId != null &&
-              i.estado != IntegranteDelGrupoEstadoEnum.LIBRE,
+              i.estado == IntegranteDelGrupoEstadoEnum.FIRMADO,
         )
         .firstOrNull;
     if (mio == null) return const SizedBox.shrink();

@@ -807,6 +807,7 @@ ALTER TABLE publicidad.factura_publicidad ALTER COLUMN cuenta_por_cobrar_id DROP
 ALTER TABLE publicidad.factura_publicidad ALTER COLUMN factura_electronica_id DROP NOT NULL;
 ALTER TABLE publicidad.impresion_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE publicidad.pieza_creativa ALTER COLUMN texto DROP NOT NULL;
+ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE publicidad.revision_creativa ALTER COLUMN motivo DROP NOT NULL;
 ALTER TABLE publicidad.socio_comercial ALTER COLUMN rubro DROP NOT NULL;
 ALTER TABLE publicidad.socio_comercial ALTER COLUMN telefono_contacto DROP NOT NULL;

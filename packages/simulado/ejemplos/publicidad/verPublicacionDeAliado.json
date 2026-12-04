@@ -1,0 +1,77 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verPublicacionDeAliado",
+  "metodo": "get",
+  "ruta": "/publicidad/catalogo/{publicacionId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "publicacionId": "246b9f50-861c-4204-8277-0d54aa883154",
+        "aliado": {
+          "socioId": "1eae4c9e-7d62-43b4-83cc-2f2a9c10b052",
+          "nombre": "nombre"
+        },
+        "titulo": "titulo",
+        "descripcion": "descripcion",
+        "imagenUrl": "imagenUrl",
+        "precio": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "entregaEstimadaDias": 1,
+        "publicadaDesde": "2026-01-15T10:30:00Z",
+        "vigenteHasta": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "publicacionId": "246b9f50-861c-4204-8277-0d54aa883154",
+        "aliado": {
+          "socioId": "1eae4c9e-7d62-43b4-83cc-2f2a9c10b052",
+          "nombre": "nombre"
+        },
+        "titulo": "titulo",
+        "descripcion": "descripcion",
+        "imagenUrl": "imagenUrl",
+        "precio": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "entregaEstimadaDias": 1,
+        "publicadaDesde": "2026-01-15T10:30:00Z",
+        "vigenteHasta": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "publicacionId": "246b9f50-861c-4204-8277-0d54aa883154",
+        "aliado": {
+          "socioId": "1eae4c9e-7d62-43b4-83cc-2f2a9c10b052",
+          "nombre": "nombre"
+        },
+        "titulo": "titulo",
+        "descripcion": "descripcion",
+        "imagenUrl": "imagenUrl",
+        "precio": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "entregaEstimadaDias": 1,
+        "publicadaDesde": "2026-01-15T10:30:00Z",
+        "vigenteHasta": "2026-01-15T10:30:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU110-01",
+        "mensaje": "Organizador no habilitado",
+        "detalle": {},
+        "trazaId": "traza-verPublicacionDeAliado-rechazo"
+      }
+    }
+  }
+}

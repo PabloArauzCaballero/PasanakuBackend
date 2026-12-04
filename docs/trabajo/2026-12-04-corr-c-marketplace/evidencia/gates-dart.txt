@@ -2,16 +2,12 @@ $ (apps/movil) dart analyze --fatal-infos
 Analyzing movil...
 No issues found!
 exit=0
-$ (apps/movil) dart format --output=none --set-exit-if-changed lib test
-Formatted 747 files (0 changed) in 1.14 seconds.
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 755 files (0 changed) in 1.86 seconds.
 exit=0
-$ (packages/diseno_flutter) flutter pub get && dart analyze --fatal-infos
-Analyzing diseno_flutter...
-No issues found!
-exit=0
-Formatted 1 file (0 changed) in 0.00 seconds.
-exit=0
-$ (apps/movil) python3 ../../scripts/verificar_frontend.py movil
-
+$ python3 ../../scripts/verificar_frontend.py movil
 TODO OK
+exit=0
+$ (packages/diseno_flutter) dart analyze --fatal-infos
+No issues found!
 exit=0
