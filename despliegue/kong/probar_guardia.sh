@@ -15,7 +15,9 @@
 #             service con path) -> exit 4 y Kong no responde. H3.S2.M7: lo mismo para verificacion-de-prueba, y X15
 #             (route de un service con request-termination acotado a un consumer) con sus primos: termination
 #             acotado a consumer, consumer_group o solo grpc, route del borde que nombra un service, y terminadora
-#             metida dentro de un service.
+#             metida dentro de un service. Ronda 2: Y1/Y2 (regex que esquivan las sondas C/U y calzan UUID), Y4
+#             (lo mismo con methods), Y5 (regex_priority que desborda en get_priority) y la terminadora recortada a
+#             ids cortos. Limite que SI arranca: terminadoras en 4095, route ajena con methods y prioridad 4096.
 # Sale 0 solo si TODOS los casos dan lo esperado. Sin red externa, sin claves (JWKS_URI ausente: exit 3 = arranca).
 set -Euo pipefail
 
@@ -24,7 +26,7 @@ DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TMP="$(mktemp -d)"
 NOMBRE="guardia-kong-$$"
 trap 'docker rm -f "$NOMBRE" >/dev/null 2>&1; rm -rf "$TMP"' EXIT
-chmod 755 "$TMP"
+mkdir "$TMP/arranca"; chmod 755 "$TMP" "$TMP/arranca"
 fallas=0
 CORS=https://app.example.test
 
@@ -71,6 +73,30 @@ c = cargar(); acotar(c, consumer_group="nadie"); v["x15-terminadora-del-borde-ac
 c = cargar(); acotar(c, protocols=["grpc", "grpcs"]); v["x16-terminadora-del-borde-solo-grpc"] = c
 c = cargar(); term(c)["service"] = "aportes"; v["x15-terminadora-del-borde-que-nombra-un-service"] = c
 c = cargar(); t = term(c); c["routes"].remove(t); aportes(c)["routes"].append(t); v["x15-terminadora-dentro-de-un-service"] = c
+# H3.S2.M7, ronda 2 (FAIL del revisor): regex que esquivan las sondas C/U y calzan los UUID reales. Y1/Y2 tal como
+# los armo el revisor (regex_priority 9999); Y4/Y5 esquivan ademas el arreglo de comparar regex_priority crudo:
+# Y4 gana por peso de match (methods), Y5 por el desborde de get_priority (4096 -> la maxima, 8192 -> 0).
+Y1 = "~/api/v1(?<camino>/cuentas\\-bancarias/[0-9a-f-]{36}/verificaci[o]n\\-de\\-prueba)$"
+Y2 = "~/api/v1(?<camino>/qr/s[i]mulador/pagos/[^U/][^/]*)$"
+# Y1b/Y2b: lo mismo esquivando TAMBIEN la sonda con UUID (7d1c...): solo las frena el chequeo sin sondas (c).
+Y1B = Y1.replace("[0-9a-f-]{36}", "[0-689a-f][0-9a-f-]{35}")
+Y2B = Y2.replace("[^U/][^/]*", "[0-689a-f][^/]*")
+def terminadoras(c): return [r for r in c["routes"] if r["name"].endswith("-fuera-de-produccion")]
+c = cargar(); entregas(c)["routes"].append(ruta("entregas--y1", [Y1], regex_priority=9999)); v["y1-vp-uuid-prioridad-9999"] = c
+c = cargar(); aportes(c)["routes"].append(ruta("aportes--y2", [Y2], regex_priority=9999)); v["y2-simulador-sin-U-prioridad-9999"] = c
+c = cargar(); entregas(c)["routes"].append(ruta("entregas--y1b", [Y1B], regex_priority=9999)); v["y1b-vp-uuid-sin-sonda-prioridad-9999"] = c
+c = cargar(); aportes(c)["routes"].append(ruta("aportes--y2b", [Y2B], regex_priority=9999)); v["y2b-simulador-sin-sonda-prioridad-9999"] = c
+c = cargar(); entregas(c)["routes"].append(ruta("entregas--y4", [Y1B], methods=["POST"], regex_priority=0)); v["y4-vp-uuid-con-methods-prioridad-0"] = c
+c = cargar(); [t.update(regex_priority=8192) for t in terminadoras(c)]; entregas(c)["routes"].append(ruta("entregas--y5", [Y1B], regex_priority=4096)); v["y5-vp-uuid-4096-terminadoras-8192"] = c
+c = cargar(); [t.update(regex_priority=8192) for t in terminadoras(c)]; v["y5-terminadoras-8192-desbordan-a-0"] = c
+# La terminadora de entregas recortada a ids cortos: solo la sonda con UUID la delata.
+c = cargar(); t = vterm(c); t["paths"] = [x.replace("+[^/]*(?:/|%2f)+verificacion", "+[^/-]{1,8}(?:/|%2f)+verificacion") for x in t["paths"]]; v["vp-terminadora-solo-ids-cortos"] = c
+# Limite que SI arranca: lo que la regla nueva no tiene que frenar.
+l = {}
+c = cargar(); [t.update(regex_priority=4095) for t in terminadoras(c)]; l["terminadoras-en-4095"] = c
+c = cargar(); entregas(c)["routes"].append(ruta("entregas--desembolsos-get", ["~/api/v1(?<camino>/desembolsos/[^/]+)$"], methods=["GET"], regex_priority=4096)); l["route-ajena-con-methods-y-4096"] = c
+for k, c in l.items():
+    yaml.safe_dump(c, open(f"{out}/arranca/{k}.yml", "w"), sort_keys=False)
 for k, c in v.items():
     yaml.safe_dump(c, open(f"{out}/{k}.yml", "w"), sort_keys=False)
 PY
@@ -111,12 +137,13 @@ contenedor() {
     local v s
     v="$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' "$url/api/v1/version")"
     s="$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' -X POST "$url/api/v1/qr/simulador/pagos/U")"
-    detalle="estado=$estado version=$v simulador=$s"
+    u="$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' -X POST "$url/api/v1/qr/simulador/pagos/7d1c2e4a-0000-4000-8000-00000000abcd")"
+    detalle="estado=$estado version=$v simulador=$s simulador-uuid=$u"
     [ "$estado" = running ] && [ "$v" = 200 ] && ok=1
     # con la config de produccion el borde corta /qr/simulador (404); con la de test lo protege el jwt (401)
     p="$(curl -s -o /dev/null --max-time 5 -w '%{http_code}' -X POST "$url/api/v1/cuentas-bancarias/00000000-0000-4000-8000-000000000000/verificacion-de-prueba")"
     detalle="$detalle verificacion-de-prueba=$p"
-    case "$2" in *desplegado*) [ "$s" = 404 ] && [ "$p" = 404 ] || ok=0 ;; *) [ "$s" = 401 ] && [ "$p" = 401 ] || ok=0 ;; esac
+    case "$2" in *desplegado*) [ "$s" = 404 ] && [ "$u" = 404 ] && [ "$p" = 404 ] || ok=0 ;; *) [ "$s" = 401 ] && [ "$u" = 401 ] && [ "$p" = 401 ] || ok=0 ;; esac
   else
     local codigo
     codigo="$(docker inspect -f '{{.State.ExitCode}}' "$NOMBRE")"
@@ -139,6 +166,7 @@ caso "config de TEST con la variable vacia" "$T" VACIO no
 caso "config de TEST en test" "$T" test arranca
 caso "config de TEST en local" "$T" local arranca
 caso "config local en local" "$L" local arranca
+for v in "$TMP"/arranca/*.yml; do caso "variante $(basename "$v" .yml)" "$v" produccion arranca; done
 contenedor "config de TEST sin la variable" "$T" AUSENTE no
 contenedor "config de TEST en test" "$T" test arranca
 echo "== invalido"
@@ -147,6 +175,8 @@ caso "config local" "$L" produccion no
 for v in "$TMP"/*.yml; do caso "variante $(basename "$v" .yml)" "$v" produccion no; done
 contenedor "config de TEST en produccion" "$T" produccion no
 contenedor "X15 (route de aportes con termination acotado)" "$TMP/x15-route-de-aportes-con-termination-acotado.yml" produccion no
+contenedor "Y1 (regex con UUID hacia verificacion-de-prueba)" "$TMP/y1-vp-uuid-prioridad-9999.yml" produccion no
+contenedor "Y2 (regex sin U hacia el simulador)" "$TMP/y2-simulador-sin-U-prioridad-9999.yml" produccion no
 
 if [ "$fallas" -ne 0 ]; then echo "GUARDIA: $fallas caso(s) en FALLA" >&2; exit 1; fi
 echo "GUARDIA OK: $IMAGEN no arranca con la pasarela simulada fuera de local/test"
