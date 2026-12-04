@@ -1,0 +1,66 @@
+# Plan — CORR-B: el alta no se traba, cámara cómoda y contraseña repetida
+
+- Fecha: 2026-12-04 · Repos afectados: PasanakuBackend (monorepo, solo `apps/movil`) · Rama: `claude/corr-b-alta` desde `origin/dev`
+- Predecesor: `2026-12-03-alta-retomar` (PR #586, en TestFlight 3). Plan maestro: `docs/trabajo/2026-12-04-correcciones-pre-build/PLAN.md` en `origin/claude/correcciones-pre-build` (H4, H5, H6; no se toca).
+- Resultado observable: en TestFlight, una persona hace el alta de punta a punta sin quedar frente a «Tu sesión venció / se cerró»; la cámara de la prueba de vida y la del carnet muestran el cuadro sin estirar y con una guía que no obliga a pegar el teléfono a la cara; en el paso 1 y en la clave al final tiene que repetir la contraseña (las dos con ojo) y no avanza si no coinciden; el alta se ve más ordenada en claro y oscuro.
+- Kill-test: con un token viejo en el almacén y la sesión anónima, pedir el código del correo; si la petición sale con `Authorization` y el servidor responde 401, H4 no está hecho.
+
+## Alcance
+- IN: `apps/movil/lib/dominio/cliente.dart`, `apps/movil/lib/proveedores/sesion.dart` (solo si la causa está ahí), `apps/movil/lib/pantallas/identidad/**`, `apps/movil/lib/infraestructura/camara_en_vivo_plugin.dart`, tests dirigidos en `apps/movil/test/**`, este directorio.
+- OUT: billetera, recarga y cobro (CORR-A); traspaso y tienda de aliados (CORR-C); shell y navegación de escritorio (CORR-D); backend; plan maestro.
+- Ambigüedades registradas:
+  - AMB-B1 — «Tu sesión se cerró» vs «Tu sesión venció»: el texto exacto que vio Pablo no está capturado. Supuesto: es el 401 del alta (cualquiera de los dos mensajes sale de un 401). Confirmar con Pablo en TestFlight 4.
+  - AMB-B2 — repetir la contraseña revierte la decisión del 2026-10-30 («una sola vez, con el ojo», `bloque_clave_de_cuenta.dart`). Pablo lo pide textualmente el 2026-12-04: manda el pedido nuevo. Se registra.
+  - AMB-B3 — «muchísimo mejor»: sin maqueta nueva. Supuesto: pasada con el sistema de diseño existente (jerarquía, espaciado, tipografía, estados), sin librerías ni tokens nuevos.
+
+## H4 — El alta no se traba con «Tu sesión se cerró»
+**CA:** Dada una persona sin sesión en medio del alta, aunque el teléfono guarde un token viejo, cuando el alta llama al servidor, entonces la llamada sale sin credencial, el servidor la acepta y el alta sigue.
+**DoD:** test en rojo antes y verde después; regresión de sesión/refresco en verde.
+**Estado:** TODO
+
+### H4.S1 — Causa y corrección
+**CA:** causa demostrada con evidencia (código + respuesta real de TEST) y corregida con test.
+**DoD:** `evidencia/h4-causa.md` + tests.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Reproducir: sesión anónima + token sobrante → 401 en una ruta pública del alta | test en rojo | `flutter test test/identidad/alta_sin_credencial_sobrante_test.dart` → falla; `evidencia/h4-causa.md` | TODO |
+| H4.S1.M2 | Corrección: sin sesión no se manda el token guardado y se descarta el sobrante | test en verde + regresión de sesión | mismo test + `test/unidad/cliente_refresco_test.dart test/unidad/purga_de_sesion_test.dart test/unidad/guardian_de_sesion_test.dart` en verde | TODO |
+
+## H5 — Cámara cómoda
+**CA:** Dada la prueba de vida o la cámara del carnet, cuando se abre el visor, entonces la imagen conserva su proporción (no se estira para llenar la pantalla) y la guía no exige acercar el teléfono más de lo que el juez pide.
+**DoD:** test de widget del visor; tests de cámara y prueba de vida en verde.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Causa del «zoom» contra el plugin instalado (`camera 0.12.1`, `camera_avfoundation 0.10.3+1`, `camera_android_camerax 0.7.5+1`) | causa con archivo y línea | `evidencia/h5-causa.md` | TODO |
+| H5.S1.M2 | Visor con la proporción del sensor (contener, sin estirar) | el visor no ocupa una caja de otra proporción | `flutter test test/widget/visor_sin_aumento_test.dart` | TODO |
+| H5.S1.M3 | Guías del tamaño que pide el juez (óvalo y carnet más chicos) | óvalo ≤ 62 % del ancho; carnet ≤ 76 % | mismo test + `test/widget/prueba_de_vida_test.dart test/widget/pantalla_camara_de_respaldo_test.dart` | TODO |
+
+## H6 — Contraseña repetida y alta más linda
+**CA:** Dado el paso 1 o la clave al final, cuando la persona escribe la contraseña, entonces tiene que repetirla, puede mostrar u ocultar cada una, y si no coinciden no avanza y el error aparece en el campo «Repetí la contraseña».
+**DoD:** test de widget; matriz de capturas 3 anchos × 2 temas mirada; `ui-quality-review` sin hallazgos Altos (bloqueantes).
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | «Repetí la contraseña» en el paso 1 y en `PasoClaveAlFinal` | no avanza si no coinciden; error en el campo | `flutter test test/identidad/repetir_contrasena_test.dart` | TODO |
+| H6.S1.M2 | Pasada visual del alta con tokens existentes | cambios aplicados, sin literales | `dart analyze --fatal-infos` + `python3 ../../scripts/verificar_frontend.py movil` | TODO |
+| H6.S1.M3 | Matriz de capturas 3 × 2 mirada | 6 capturas por estado, miradas | `flutter test test/capturas/corr_b_alta_capturas_test.dart --update-goldens` | TODO |
+| H6.S1.M4 | Autorrevisión `ui-quality-review` | sin bloqueantes | `evidencia/h6-revision-ui.md` | TODO |
+
+## H7 — Cierre
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H7.S1.M1 | Lint, análisis y regresión dirigida de identidad | todo en verde | `dart analyze --fatal-infos`, `yarn lint` (movil), `flutter test test/identidad test/widget` | TODO |
+| H7.S1.M2 | Goldens tocados regenerados en Linux | `+N: All tests passed` en Linux | `docker run … pasanaku-flutter-linux:3.44.8 flutter test --update-goldens …` | TODO |
+| H7.S1.M3 | PR a `dev` (sin merge) | PR abierto | `gh pr view` | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Sin teléfono: cámara y keychain reales no se pueden ejercitar | H4/H5 quedan en `TESTED`, no `VERIFIED` | Doble declarado (regla 65) en tres niveles; lista de pruebas para Pablo |
+| Docker local caído (no hay goldens de Linux) | goldens tocados sin regenerar | declararlo; regenerar cuando vuelva |
+| Mac compartida con 3 ejecutoras | builds lentos | `flock` por herramienta, solo tests dirigidos |
