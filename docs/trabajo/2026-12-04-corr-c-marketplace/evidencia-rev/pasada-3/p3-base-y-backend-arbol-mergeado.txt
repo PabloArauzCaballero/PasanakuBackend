@@ -1,0 +1,40 @@
+# Base efimera (postgres:16, revc-pg) con el sql/ del arbol mergeado; candado /tmp/pasanaku-docker.lock
+$ psql -f sql/aplicar.sql
+exit=0
+$ psql -f sql/60_semillas/sembrar.sql
+exit=0
+$ psql -f sql/61_dev/20-catalogo-aliados-demo.sql   # corrida 1
+$ psql -f sql/61_dev/20-catalogo-aliados-demo.sql   # corrida 2
+$ consultas de verificacion
+$ psql -f sql/61_dev/sembrar_dev.sql   # corrida 1
+COMMIT
+exit=0
+filas catalogo: socios=3 piezas=5 publicaciones=5 xmin_max=735
+$ psql -f sql/61_dev/sembrar_dev.sql   # corrida 2
+COMMIT
+exit=0
+filas catalogo: socios=3 piezas=5 publicaciones=5 xmin_max=735
+$ catalogo a la venta (misma consulta que CatalogoDeAliadosRepositorio.A_LA_VENTA)
+                  id                  |             razon_social              | precio  | moneda |         vigente_desde         | vigente_hasta 
+--------------------------------------+---------------------------------------+---------+--------+-------------------------------+---------------
+ c47a0000-0000-4000-8000-0000000000d5 | Aliado de demostración 3 · Hogar      |  460.50 | BOB    | 2026-12-03 04:53:05.901799+00 | 
+ c47a0000-0000-4000-8000-0000000000d4 | Aliado de demostración 2 · Tecnología | 1250.00 | BOB    | 2026-12-03 04:53:05.901799+00 | 
+ c47a0000-0000-4000-8000-0000000000d3 | Aliado de demostración 2 · Tecnología |  320.00 | BOB    | 2026-12-03 04:53:05.901799+00 | 
+ c47a0000-0000-4000-8000-0000000000d2 | Aliado de demostración 1 · Almacén    |   40.00 | BOB    | 2026-12-03 04:53:05.901799+00 | 
+ c47a0000-0000-4000-8000-0000000000d1 | Aliado de demostración 1 · Almacén    |   85.00 | BOB    | 2026-12-03 04:53:05.901799+00 | 
+(5 rows)
+
+BEGIN
+ERROR:  new row for relation "publicacion_comercial" violates check constraint "ck_publicacion_comercial_moneda"
+DETAIL:  Failing row contains (9f4f4bb6-5f45-401e-967d-a32e144c32cb, c47a0000-0000-4000-8000-0000000000a1, c47a0000-0000-4000-8000-0000000000c1, 10.00, EUR, 1, 2026-12-04 04:53:06.42555+00, null, PUBLICADA, 2026-12-04 04:53:06.42555+00).
+
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55491/pasanaku ./gradlew --no-daemon :servicios:publicidad:webTest :servicios:publicidad:integrationTest --tests '*Catalogo*' --tests '*SeguridadWebTest*' --tests '*PublicidadControllerWebTest*' --tests '*PublicidadListadosWebTest*'
+BUILD SUCCESSFUL in 29s
+exit=0
+testsuite name="CU138CatalogoDeAliadosTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="web.CatalogoDeAliadosWebTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="CU-113 · entregar un anuncio y cobrarlo" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="CU-114 · consumo y liquidación del período" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="Quien gestiona no aprueba, y quien sube no modera" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="web.PublicidadListadosWebTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="web.SeguridadWebTest" tests="6" skipped="0" failures="0" errors="0"

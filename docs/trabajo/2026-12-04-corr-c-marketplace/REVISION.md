@@ -1,6 +1,8 @@
 # Revisión REV-C — PR #588 (CORR-C: mercado de turnos + pestaña Tienda)
 
-> **VEREDICTO VIGENTE (pasada 2, `113c263bd`): FAIL** — 0 Bloqueantes · **1 Alta** · **2 Medias** · 3 Bajas. Ver [Pasada 2](#pasada-2--113c263bd-correcciones--catálogo-de-aliados).
+> **VEREDICTO VIGENTE (pasada 3, `008e19bcc`): PASS** — 0 Bloqueantes · 0 Altas · 0 Medias · 2 Bajas abiertas (R-C-13 anotada, R-C-14). **Condición de merge**: el PR está `CONFLICTING` con `dev`; resolver como dice [Pasada 3](#pasada-3--008e19bcc).
+>
+> Pasada 2 (`113c263bd`): FAIL — 0 Bloqueantes · 1 Alta · 2 Medias · 3 Bajas.
 >
 > Pasada 1 (`315454052`): FAIL — 0 Bloqueantes · 0 Altas · 4 Medias · 3 Bajas.
 
@@ -155,3 +157,48 @@
 - Sin prueba contra TEST: el catálogo solo se ejercitó contra mi base efímera y con dobles en la app.
 - No corrieron `spotlessCheck`, `testBarrido` ni la suite completa de publicidad: solo los tests dirigidos.
 - Lector de pantalla real: solo el árbol semántico.
+
+---
+
+## Pasada 3 — `008e19bcc`
+
+> **VEREDICTO: PASS** — 0 Bloqueantes · 0 Altas · 0 Medias · 2 Bajas abiertas (R-C-13 anotada en el diseño, R-C-14 nueva).
+> **Condición para mergear:** `gh pr view 588` → `mergeable: CONFLICTING` (`mergeStateStatus: DIRTY`), así que el CI no corre sobre `008e19bcc`. La resolución está abajo; la apliqué localmente y la verifiqué.
+
+- Fecha: 2026-12-04 · Objeto: `origin/claude/corr-c-marketplace` @ `008e19bcc` (`02ab29f3e` con el código, `008e19bcc` solo docs), mergeado a esta rama sin tocar el código. Hice una prueba de merge con `origin/dev` sin commitearla (`git merge --no-commit`) y la descarté con `reset --hard` a mi HEAD. Base efímera `revc-pg`, ya borrada. Evidencia en `evidencia-rev/pasada-3/`.
+
+### Cierre de los hallazgos de la pasada 2
+
+| ID | Estado | Evidencia |
+|---|---|---|
+| R-C-08 | **CERRADO**. Hay ficha CU-138 en la bóveda, los dos `operationId` la citan (`publicidad.yaml`, `# CU-138`), cifras al día (117 CU · 342 entidades · 207 restricciones) y catálogo de datos regenerado. En la cabeza del PR, `generar_ddl.py` y `catalogo_de_datos.py --escribir` no dejan diff, y verificar_boveda, verificar_seguridad, criterios, narrativas, pruebas_web, flujos, carriles y `generar_gateway --verificar` dan exit 0. CI de `02ab29f3e`: el único rojo es «Release iOS» (BR-22, previo; no lo cuento) | `p3-boveda-cabeza-del-pr.txt`, `evidencia/rev-r-c-08-ci.txt` |
+| R-C-09 | **CERRADO**. Barra Inicio · Grupos · [QR] · Tienda · Perfil con columnas iguales (se revirtieron los pesos, y `barra_pestanas*.dart` queda igual que `dev`). En el shell real a 320 px con letra 2×, cada destino mide **59,2 px**, las guías de área táctil de 48 y 44 dan **PASS** y el QR queda en el centro exacto (desvío 0,0 a 320, 360 y 412). El extracto sigue alcanzable: `/billetera/extracto` enciende Inicio (IDX), «Ver extracto» en Inicio (`cuerpo_de_saldo.dart:85`), el tutorial `billetera-movimientos`, el menú de escritorio de `dev` (Tu plata → Movimientos) y `pantalla_extracto_test`. La decisión de producto la confirma Pablo | `p3-app-arbol-mergeado.txt` (MEDIDA, SEM, GUIDE, IDX) |
+| R-C-10 | **CERRADO**. `ck_publicacion_comercial_moneda CHECK (moneda = 'BOB')` y contrato `PrecioDelCatalogo.moneda enum [BOB]`. El mismo `INSERT … 'EUR'` de la pasada 2 ahora da `violates check constraint "ck_publicacion_comercial_moneda"` | `p3-base-y-backend-arbol-mergeado.txt` |
+| R-C-11 | CERRADO. El contrato y el repositorio ya dicen «razón social del socio verificado (CU-110)» | diff `publicidad.yaml` |
+| R-C-12 | CERRADO. «Muy pronto vas a poder comprar con tu saldo» | `textos_de_la_tienda.dart` |
+| R-C-13 | **ANOTADA** (Baja abierta). La propuesta registra las dos opciones para Pablo antes de H5; no hay compra en este PR | `evidencia/propuesta-contrato-tienda.md` |
+
+### Regresión (árbol mergeado con `dev`)
+- `flutter test`: rev_c, alianzas/, tienda_en_la_barra, pestanas, deep_link, tour, **menu_lateral, shell_por_ancho** (escritorio #589), pantalla_extracto, pantalla_de_saldo, tutoriales, enchufe, destinos, enlaces, acceso_a_rutas, url_refleja_push, navegacion/, traspaso y detalle del grupo. Resultado: **193 de 193**. `verificar_frontend.py` TODO OK. `dart analyze --fatal-infos` solo marcó 2 avisos de mi prueba temporal, que no queda en el repo.
+- Backend sobre el `sql/` mergeado: `aplicar.sql` exit 0; semilla de dev dos veces sin escribir nada la segunda (`xmin` igual); webTest + integrationTest de publicidad **29 de 29** (`CU138CatalogoDeAliadosTest` 5, web 6, seguridad 6, listados 5, CU-113/114/segregación 10). jOOQ regenerado contra esa base.
+- Kong (#574): `generar_gateway.py --verificar` exit 0, y `kong.test.yml:1281` enruta `/api/v1/publicidad/**` (incluido `/publicidad/catalogo`) con `jwt`.
+
+### Qué hay que resolver al mergear con `dev` (exacto)
+`git merge origin/dev` da 3 conflictos de contenido, más una entrada que hay que agregar a mano. Lo resuelto está en `p3-resolucion-del-merge.diff`:
+1. **`apps/movil/lib/navegacion/rutas.dart`**: tomar la versión de `dev` (`conEmergentes(...)` con `observers: [emergentes.observador()]` en cada rama) y agregar **después** de la rama de soporte:
+   `StatefulShellBranch(observers: [emergentes.observador()], initialLocation: rutaDeLaTienda, routes: rutasAlianzas)`, y **borrar** `...rutasAlianzas,` del nivel superior. Si no, `/alianzas/tienda` queda declarada dos veces o fuera del shell. El índice 4 de rama tiene que coincidir con `shell.dart` (`rama: 4`, `4 => 2`).
+2. **`apps/movil/lib/pantallas/pasanaku/seccion_del_grupo.dart`**: tomar la versión de `dev` (listas `principal` y `lateral` + `ColumnasDelGrupo`), sumar `import 'acceso_al_traspaso.dart';` y poner `AccesoAlTraspaso(detalle: d),` como **último elemento de `principal`**, después de `TarjetaMiCalificacion`. Es una acción del titular: en escritorio va en la columna de acciones, no en la de integrantes. En el celular queda arriba del orden de cobro.
+3. **`planes/00 Plan maestro.md`**: combinar las dos cifras. Línea 48: «117 casos de uso, 342 entidades, 665 relaciones, 207 restricciones, **62 ADR**» (el PR pone 117/342/207 y `dev` pone 62 ADR). Línea 567: «**207** restricciones definidas». Tomar el archivo entero de cualquiera de los dos lados rompe `verificar_boveda` (lo comprobé: «dice 206 restricciones, son 207»).
+4. **`apps/movil/lib/navegacion/escritorio/destinos_de_escritorio.dart`** (no da conflicto, pero lo pide su comentario en `dev`, líneas 18-22): agregar en «Tu plata» `(texto: 'Tienda', icono: IconosDeMarca.tienda, ruta: '/alianzas/tienda'),` en **una línea** (`dart format` la deja así; en tres líneas falla el formato) y conservar «Movimientos» en el menú de escritorio.
+5. `shell.dart` se mergea solo y queda bien (4 destinos del PR + `esEscritorio` de `dev`). Después del merge hay que actualizar el comentario de `rutas.dart:27`, que en `dev` dice que `alianzas` no es una rama del shell.
+
+Con esa resolución: verificar_boveda TODO OK, sin diff de `sql/` ni del catálogo de datos, Kong al día y los 193 tests de arriba en verde (`p3-boveda-arbol-mergeado.txt`, `p3-app-arbol-mergeado.txt`).
+
+### Hallazgos nuevos
+#### R-C-14 — Baja — Sin movimientos, el extracto no tiene entrada en el celular
+- Ahora que «Movimientos» dejó la barra, la única puerta al extracto en el celular es «Ver extracto», y aparece solo `if (conMovimientos)` (`cuerpo_de_saldo.dart:81-89`). Una cuenta nueva no lo ve. Le quedan el tutorial y el deep link. Si «Generar extracto» tiene que poder usarse sin movimientos (por ejemplo, un certificado en cero), conviene mostrar la acción igual. Hay que confirmarlo junto con la decisión de producto de R-C-09.
+
+### No cubierto (pasada 3)
+- El CI sobre `008e19bcc` no corrió porque el PR tiene conflictos. La verificación del merge es local y no está commiteada; la tiene que repetir quien mergee, con CI.
+- «Release iOS» (BR-22): no lo evalué; la orquestadora lo clasificó como previo al PR.
+- No probé contra TEST ni con lector de pantalla real. No corrieron `spotlessCheck` ni `testBarrido`.

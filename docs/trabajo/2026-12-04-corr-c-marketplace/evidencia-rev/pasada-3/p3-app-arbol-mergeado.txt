@@ -1,0 +1,45 @@
+$ (apps/movil, ARBOL MERGEADO con origin/dev y conflictos resueltos por la revisora) flutter test <dirigidos>
+MEDIDA destinos=4 ancho=320.0 escala=1.0 centroBarra=160.0 centroQR=160.0 desvioQR=0.0 altoMovimientos=6.36 altoInicio=11.66 anchoMovimientos=59.2 excepcion=null
+MEDIDA destinos=4 ancho=320.0 escala=1.0 centroBarra=160.0 centroQR=160.0 desvioQR=0.0 altoMovimientos=11.66 altoInicio=11.66 anchoMovimientos=59.2 excepcion=null
+MEDIDA destinos=4 ancho=320.0 escala=2.0 centroBarra=160.0 centroQR=160.0 desvioQR=0.0 altoMovimientos=6.36 altoInicio=11.66 anchoMovimientos=59.2 excepcion=null
+MEDIDA destinos=4 ancho=320.0 escala=2.0 centroBarra=160.0 centroQR=160.0 desvioQR=0.0 altoMovimientos=11.66 altoInicio=11.66 anchoMovimientos=59.2 excepcion=null
+MEDIDA destinos=4 ancho=360.0 escala=1.0 centroBarra=180.0 centroQR=180.0 desvioQR=0.0 altoMovimientos=7.22 altoInicio=13.00 anchoMovimientos=67.2 excepcion=null
+MEDIDA destinos=4 ancho=360.0 escala=1.0 centroBarra=180.0 centroQR=180.0 desvioQR=0.0 altoMovimientos=13.00 altoInicio=13.00 anchoMovimientos=66.0 excepcion=null
+MEDIDA destinos=4 ancho=360.0 escala=2.0 centroBarra=180.0 centroQR=180.0 desvioQR=0.0 altoMovimientos=7.22 altoInicio=13.00 anchoMovimientos=67.2 excepcion=null
+MEDIDA destinos=4 ancho=360.0 escala=2.0 centroBarra=180.0 centroQR=180.0 desvioQR=0.0 altoMovimientos=13.00 altoInicio=13.00 anchoMovimientos=67.2 excepcion=null
+MEDIDA destinos=4 ancho=412.0 escala=1.0 centroBarra=206.0 centroQR=206.0 desvioQR=0.0 altoMovimientos=8.34 altoInicio=13.00 anchoMovimientos=77.6 excepcion=null
+MEDIDA destinos=4 ancho=412.0 escala=1.0 centroBarra=206.0 centroQR=206.0 desvioQR=0.0 altoMovimientos=13.00 altoInicio=13.00 anchoMovimientos=66.0 excepcion=null
+MEDIDA destinos=4 ancho=412.0 escala=2.0 centroBarra=206.0 centroQR=206.0 desvioQR=0.0 altoMovimientos=8.34 altoInicio=13.00 anchoMovimientos=77.6 excepcion=null
+MEDIDA destinos=4 ancho=412.0 escala=2.0 centroBarra=206.0 centroQR=206.0 desvioQR=0.0 altoMovimientos=16.00 altoInicio=16.00 anchoMovimientos=77.6 excepcion=null
+SEM tienda-tab Brightness.dark: SemanticsData(Rect.fromLTRB(0.0, 0.0, 59.2, 72.0), [1.0,0.0,0.0,189.6; 0.0,1.0,0.0,586.7; 0.0,0.0,1.0,0.0; 0.0,0.0,0.0,1.0], actions: [tap], flags: [isSelected, isButton, hasSelectedState], label: "Tienda", textDirection: ltr)
+GUIDE Brightness.dark Text contrast should follow WCAG guidelines: PASS
+GUIDE Brightness.dark Tappable objects should be at least Size(48.0, 48.0): PASS
+GUIDE Brightness.dark Tappable objects should be at least Size(44.0, 44.0): PASS
+GUIDE Brightness.dark Tappable widgets should have a semantic label: PASS
+SEM tienda-tab Brightness.light: SemanticsData(Rect.fromLTRB(0.0, 0.0, 59.2, 72.0), [1.0,0.0,0.0,189.6; 0.0,1.0,0.0,586.7; 0.0,0.0,1.0,0.0; 0.0,0.0,0.0,1.0], actions: [tap], flags: [isSelected, isButton, hasSelectedState], label: "Tienda", textDirection: ltr)
+GUIDE Brightness.light Text contrast should follow WCAG guidelines: PASS
+GUIDE Brightness.light Tappable objects should be at least Size(48.0, 48.0): PASS
+GUIDE Brightness.light Tappable objects should be at least Size(44.0, 44.0): PASS
+GUIDE Brightness.light Tappable widgets should have a semantic label: PASS
+IDX /identidad/perfil -> /identidad/perfil actual=3 (Perfil)
+IDX /soporte/ayuda -> /soporte/ayuda actual=3 (Perfil)
+IDX /billetera/extracto -> /billetera/extracto actual=0 (Inicio)
+IDX /billetera/inicio -> /billetera/inicio actual=0 (Inicio)
+IDX /alianzas/tienda -> /alianzas/tienda actual=2 (Tienda)
+IDX /pasanaku/mi-estado -> /pasanaku/mi-estado actual=1 (Grupos)
+00:15 +193: All tests passed!
+exit=0
+$ (apps/movil) dart analyze --fatal-infos
+warning - test/rev_c/rev_c_test.dart:15:8 - Unused import: 'package:go_router/go_router.dart'. Try removing the import directive. - unused_import
+   info - test/rev_c/rev_c_test.dart:175:9 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print
+
+2 issues found.
+exit=2
+$ (apps/movil) dart format --output=none --set-exit-if-changed lib
+Changed lib/navegacion/escritorio/destinos_de_escritorio.dart
+Formatted 494 files (1 changed) in 0.63 seconds.
+exit=1
+$ (apps/movil) python3 ../../scripts/verificar_frontend.py movil
+
+TODO OK
+exit=0
