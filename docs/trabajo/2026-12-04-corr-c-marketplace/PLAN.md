@@ -27,7 +27,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Inventario del marketplace (app y backend) | lista con rutas y causa | `evidencia/h3-inventario.md` | HECHO |
-| H1.S1.M2 | Reponer `AccesoAlTraspaso` en `VistaDelGrupo` + test de visibilidad | se ve con cupo propio; no sin cupo | `flutter test test/pasanaku/detalle_del_grupo_test.dart test/pasanaku/acceso_al_traspaso_test.dart` en verde | TODO |
+| H1.S1.M2 | Reponer `AccesoAlTraspaso` en `VistaDelGrupo` + test de visibilidad | se ve con cupo propio; no sin cupo | `flutter test test/pasanaku/traspaso_desde_el_grupo_test.dart test/pasanaku/acceso_al_traspaso_test.dart test/pasanaku/detalle_del_grupo_test.dart` en verde | EN CURSO |
 
 ## H2 — Tienda de aliados alcanzable desde la navegación principal
 **CA:** Dado un participante con sesión, cuando toca «Tienda» en la barra, entonces ve la tienda de aliados con un estado honesto («Próximamente», sin precios ni botón de pago inventados) y puede volver a las otras pestañas.
@@ -36,8 +36,8 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Ruta `/tienda` (rama propia) + destino «Tienda» en la barra + ícono | la barra muestra «Tienda» y navega a `/tienda` | `flutter test test/widget/pestanas_test.dart` | TODO |
-| H2.S1.M2 | Pantalla de la tienda con estado «Próximamente» que orienta | sin precios ni pago; ofrece volver a Grupos | `flutter test test/widget/pantalla_tienda_test.dart` | TODO |
+| H2.S1.M1 | Ruta `/alianzas/tienda` (rama propia, enchufe `pantallas/alianzas/rutas.dart`) + destino «Tienda» en la barra + ícono | la barra muestra «Tienda» y navega a `/alianzas/tienda` | `flutter test test/widget/tienda_en_la_barra_test.dart test/widget/pestanas_test.dart test/unidad/enchufe_de_rutas_test.dart test/unidad/destinos_de_enlaces_test.dart` | TODO |
+| H2.S1.M2 | Pantalla de la tienda con estado «Próximamente» que orienta | sin precios ni pago; ofrece volver a Grupos; claro y oscuro | `flutter test test/widget/tienda_en_la_barra_test.dart` (casos de pantalla) | TODO |
 | H2.S1.M3 | Propuesta de contrato de catálogo y pago (A5 / A-C1) | asiento, idempotencia, reversa y liquidación al aliado escritos | sección en `REPORTE.md` | TODO |
 
 ## H3 — Gates y entrega
@@ -49,6 +49,11 @@
 |---|---|---|---|---|
 | H3.S1.M1 | Gates estáticos | sin hallazgos | `dart analyze --fatal-infos` + `yarn lint` → `evidencia/gates.txt` | TODO |
 | H3.S1.M2 | PR a `dev` sin merge | PR abierto | `gh pr view <n>` | TODO |
+
+## Desvíos registrados
+- 2026-12-04: la ruta es `/alianzas/tienda` y no `/tienda`: el dominio `alianzas` ya tenía su enchufe vacío (`pantallas/alianzas/rutas.dart`, importado por `navegacion/rutas.dart`). Se sigue ese patrón; el único cambio al router es pasar `rutasAlianzas` del nivel superior a una rama propia del shell.
+- 2026-12-04: no hay `flock(1)` en la Mac; se usa un envoltorio con `fcntl.flock` sobre el mismo `/tmp/pasanaku-flutter.lock` (mismo candado del kernel).
+- 2026-12-04: `tokens.dart` no está versionado; se generó en el worktree con `node packages/tokens/scripts/a-dart.mjs` y se copió a `packages/diseno_flutter/lib/tokens/` (ignorado por git).
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

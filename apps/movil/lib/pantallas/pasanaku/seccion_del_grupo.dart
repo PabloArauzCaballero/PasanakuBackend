@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'acceso_al_traspaso.dart';
 import 'aviso_de_refirma.dart';
 import 'cobro/acceso_al_cobro.dart';
 import 'detalle_resumen_del_grupo.dart';
@@ -126,6 +127,9 @@ class VistaDelGrupo extends StatelessWidget {
           OrdenDeCobroDelGrupo(detalle: d),
           const SizedBox(height: Espacio.s3),
         ],
+        // CORR-C: el mercado de turnos (CU-64) se entra desde acá. Al retirar la subasta
+        // (d445f620e) su puerta se fue y la del traspaso no volvió.
+        AccesoAlTraspaso(detalle: d),
         Text(
           TextosDetalleDelGrupo.integrantes,
           style: Tipo.titulo3.copyWith(color: t.text),
