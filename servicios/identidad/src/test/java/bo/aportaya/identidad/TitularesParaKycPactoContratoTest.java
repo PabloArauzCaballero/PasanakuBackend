@@ -1,10 +1,11 @@
-package bo.aportaya.identidad.web;
+package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.identidad.infraestructura.EmisorParaKyc;
+import bo.aportaya.identidad.web.OperadorQueOrigina;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.jwk.JWKSet;

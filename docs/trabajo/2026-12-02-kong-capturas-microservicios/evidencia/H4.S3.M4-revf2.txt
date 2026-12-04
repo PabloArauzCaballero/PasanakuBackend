@@ -1,0 +1,73 @@
+# H4.S3.M4 · ronda 3 (EJEC-F7, 2026-12-04) · FAIL-2 de REV-F2 y PRODUCT_BUG P-F6-2
+# Mac local, Docker con postgres:16 (contenedor ejecf7pg en :5433 para generateJooq, con sql/aplicar.sql) y Testcontainers. Un solo Gradle a la vez.
+# Sin datos personales: todos los ids, telefonos y tokens de las pruebas son sinteticos.
+
+## 1. FAIL-2 · ./gradlew :servicios:identidad:spotlessApply  y despues  ./gradlew :servicios:identidad:check  (commit 1adc70308)
+> Task :servicios:identidad:spotlessJavaCheck
+> Task :servicios:identidad:spotlessCheck
+> Task :servicios:identidad:check
+BUILD SUCCESSFUL in 35s
+EXIT=0
+
+## 2. P-F6-2 · ROJO contra el codigo anterior (ConsultarTitulares con el INSERT dentro de Datos.comoSistema)
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CUConsultarTitularesConRolRealTest' --rerun
+CUConsultarTitularesConRolRealTest > rls · correcto: con svc_identidad, el operador de BACKOFFICE lee dos titulares y el rastro queda a su nombre (sin 42501) FAILED
+org.jooq.exception.DataAccessException: SQL [insert into "comun"."registro_acceso_datos" ("usuario_consultor_id", "usuario_afectado_id", "tipo_dato", "operacion", "justificacion", "ticket_soporte_id", "cantidad_registros", "ip_origen", "fecha_hora") values (cast(? as uuid), cast(? as uuid), ?, ?, ?, ?, ?, cast(? as inet), cast(? as timestamp with time zone))]; ERROR: new row violates row-level security policy for table "registro_acceso_datos"
+org.postgresql.util.PSQLException: ERROR: new row violates row-level security policy for table "registro_acceso_datos"
+CUConsultarTitularesConRolRealTest > rls · invalido: sin operador, o con uno que no es BACKOFFICE, CUMPLIMIENTO ni AUDITOR, se rechaza con 403 del contrato y no se escribe nada FAILED
+java.lang.NullPointerException: contexto de sesion
+CUConsultarTitularesConRolRealTest > rls · limite: un id sin cuenta no aparece ni deja rastro, y AUDITOR (el otro borde de los roles privilegiados) tambien deja su fila FAILED
+3 tests completed, 3 failed
+BUILD FAILED in 13s
+EXIT=1
+
+## 3. P-F6-2 · VERDE con el fix (rastro con el contexto del operador, fuera de comoSistema; guarda de rol privilegiado)
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CUConsultarTitularesConRolRealTest' --rerun
+BUILD SUCCESSFUL in 14s
+TEST-bo.aportaya.identidad.CUConsultarTitularesConRolRealTest.xml: tests="3" skipped="0" failures="0" errors="0"
+  - rls · correcto: con svc_identidad, el operador de BACKOFFICE lee dos titulares y el rastro queda a su nombre (sin 42501)
+  - rls · limite: un id sin cuenta no aparece ni deja rastro, y AUDITOR (el otro borde de los roles privilegiados) tambien deja su fila
+  - rls · invalido: sin operador, o con uno que no es BACKOFFICE, CUMPLIMIENTO ni AUDITOR, se rechaza con 403 del contrato y no se escribe nada
+
+## 4. Verificacion del encargo (una sola corrida, al final)
+$ ./gradlew :servicios:identidad:check :servicios:kyc:check :servicios:identidad:integrationTest :servicios:kyc:integrationTest :servicios:identidad:contractTest :servicios:kyc:contractTest --rerun
+> Task :servicios:kyc:sinJpa
+> Task :servicios:identidad:sinJpa
+> Task :servicios:identidad:contractTest
+> Task :servicios:kyc:contractTest
+> Task :servicios:kyc:check
+> Task :servicios:identidad:integrationTest
+> Task :servicios:identidad:test
+> Task :servicios:identidad:webTest
+> Task :servicios:identidad:testBarrido
+> Task :servicios:identidad:check
+BUILD SUCCESSFUL in 2m 7s
+EXIT=0
+Conteo leido de los XML de JUnit:
+  identidad test: tests=210 failures=0 errors=0 skipped=0
+  identidad webTest: tests=180 failures=0 errors=0 skipped=0
+  identidad integrationTest: tests=323 failures=0 errors=0 skipped=0
+  identidad contractTest: tests=21 failures=0 errors=0 skipped=0
+  kyc test: tests=24 failures=0 errors=0 skipped=0
+  kyc webTest: tests=92 failures=0 errors=0 skipped=0
+  kyc integrationTest: tests=43 failures=0 errors=0 skipped=0
+  kyc contractTest: tests=13 failures=0 errors=0 skipped=0
+  (REV-F2: identidad 206/179/320/17 y kyc 23/92/43/9. Lo nuevo: OperadorQueOriginaTest +4, RutasParaKycWebTest +1,
+   CUConsultarTitularesConRolRealTest +3, TitularesParaKycPactoContratoTest +4, IdentidadPorHttpTest +1,
+   TitularesDeIdentidadPactoContratoTest +4.)
+
+## 5. Gateway
+$ python3 scripts/generar_gateway.py --verificar
+EXIT=0  (no cambio ninguna ruta: la operacion es interna kyc -> identidad)
+
+## 6. Generados desde el OpenAPI (los exige ci.yml)
+$ python3 scripts/generar_postman.py ; python3 scripts/generar_catalogo_operaciones.py
+EXIT=0 y 0 · cambian postman/coleccion/identidad.postman_collection.json (descripcion y 400 declarado),
+catalogo-operaciones.json y operaciones.json del backoffice (descripcion de consultarTitulares).
+
+## 7. Fallos intermedios de la corrida del punto 4 (clasificados y corregidos antes de la corrida verde)
+- 1.a corrida: CUConsultarTitularesConRolRealTest 3 FAILED por `uq_usuario_telefono_e164` (duplicate key). TEST_BUG: el
+  test usaba un contador fijo de telefonos y la base de Testcontainers es compartida con las otras clases. Se cambio al
+  `telefonoUnico()` al azar de las clases vecinas (CU04TotpConRolRealTest). Ninguna asercion cambio.
+- 2.a corrida: ArquitecturaTest > laWebNoTieneReglas FAILED: TitularesParaKycPactoContratoTest vivia en el paquete
+  `web` y usa EmisorDeAcceso (infraestructura). TEST_BUG: se movio al paquete raiz, como TokenDeAltaPactoContratoTest.

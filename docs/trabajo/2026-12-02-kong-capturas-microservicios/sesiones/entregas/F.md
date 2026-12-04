@@ -1,7 +1,8 @@
 # Entregas — Lote F (servicio `kyc`, sale de `identidad`)
 
 > **AVANCE: 4 / 7 — 57,1 %** de H4.S3. H4.S3.M1, M2, M3 y **M4 HECHO** (M4: corte de código terminado por EJEC-F4,
-> peldaño `TESTED`, pendiente de la revisión independiente). M5, M6 y M7 en TODO. Nada en rojo.
+> peldaño `TESTED`; ronda 3 de EJEC-F7: FAIL-2 corregido y P-F6-2 arreglado con el operador, pendiente de la revisión 3).
+> M5, M6 y M7 en TODO en esta rama (avanzan en `claude/kong-f-m5m7`). Nada en rojo.
 >
 > Historia del encabezado (conservada del merge de `claude/kong-f-esqueleto`):
 > - Rama separación (EJEC-F3-X2): **AVANCE: 2 / 7 — 28,6 %** de H4.S3. H4.S3.M1 y **H4.S3.M3 HECHO** (esquema, CI del job de esquema en verde). **H4.S3.M4 A MEDIAS:** el contrato kyc → identidad está escrito y probado, incluido el duplicado. **Falta el corte de código:** identidad **no compila** contra el esquema de esta rama, así que el PR #601 **no se puede mergear**. El corte está bloqueado por AMB-F10 y AMB-F11. H4.S3.M2 A MEDIAS (CI de #596). M5, M6 y M7 en TODO.
@@ -420,6 +421,82 @@ Diferencia contra dev: +101. Por nombre, los 619 métodos distintos de dev se re
 ### Procesos (EJEC-F5)
 
 Los Gradle corrieron de a uno y el daemon de siempre sigue vivo. Testcontainers no dejó contenedores: `docker ps -a` da 0.
+
+## H4.S3.M4 — ronda 3: FAIL-2 de REV-F2 y PRODUCT_BUG P-F6-2 (EJEC-F7, 2026-12-04) — HECHO, pendiente de revisión 3
+
+Evidencia literal: `evidencia/H4.S3.M4-revf2.txt`. Peldaño: `TESTED` (el stack real vía Kong, con el recorrido de M6, no
+se volvió a correr en esta ronda: queda para la rama de M5–M7).
+
+### FAIL-2 (spotless)
+
+`./gradlew :servicios:identidad:spotlessApply` partió los dos comentarios de más de 120 columnas
+(`CU02NivelKycTest.java:66`, `UsuariosControllerWebTest.java:151`). Solo formato, ninguna aserción cambió.
+`:servicios:identidad:check` → exit 0 (commit `1adc70308`).
+
+### P-F6-2 — decisión de Pablo (2026-12-04): «registrar con el operador»
+
+- **Causa (reproducida):** `ConsultarTitulares` escribía `comun.registro_acceso_datos` dentro de `Datos.comoSistema`
+  (`app.rol=sistema`); `pol_registro_acceso_datos_reservado` (`fn_seg_rol_privilegiado`: BACKOFFICE, CUMPLIMIENTO,
+  AUDITOR, `sql/40_reglas/restricciones.sql:1799`) lo rechaza bajo `svc_identidad`. El test nuevo con el rol real lo
+  muestra: `new row violates row-level security policy for table "registro_acceso_datos"` (3/3 en rojo).
+- **Arreglo:** kyc reenvía el token de acceso de quien está en SU petición en `Token-Del-Operador`
+  (`IdentidadPorHttp`); identidad lo verifica (`web/OperadorQueOrigina`) y `ConsultarTitulares` escribe el rastro con
+  ese contexto (`consultor = operador`), **fuera** de `comoSistema`. `comoSistema` queda solo para LEER `usuario`. La
+  política no se tocó. Sin JWT en la petición de kyc no sale ningún pedido (`AP-CU01-13`).
+- **Patrón seguido (registrado, regla 00 §1.4):** el token del usuario reenviado
+  (`plataforma/comun-web/.../clientes/ClienteDeServicio.java:94` `propagarElToken`), en una cabecera propia porque el
+  `Authorization` lo ocupa la credencial de servicio `SERVICIO_KYC`. La verificación copia la de los otros JWT de
+  identidad que viajan en cabecera: `Token-De-Alta` (`servicios/kyc/.../web/TokenDeAltaFirmado.java`) y la evidencia
+  step-up (`servicios/identidad/.../infraestructura/EvidenciaDeStepUpJwt.java`): `JwtDecoder` común (JWKS + lista de
+  revocación, `ConfiguracionDelDecodificador`), `exp` estrictamente futuro, token de ACCESO (trae `rol`, no trae
+  `proposito`) y `sub` UUID. No hay un `X-User-Id` sin firmar (98.6.2).
+- **Contrato:** `identidad.yaml` `consultarTitulares` suma la cabecera obligatoria `Token-Del-Operador` y declara 400
+  (`AP-VAL-02`, falta la cabecera) y 403 (`AP-SEG-01`, el token no acredita a un operador con un rol que deje rastro).
+  Pacto nuevo `contratos/pactos/kyc-identidad-titulares.json` (no existía) con sus dos lados:
+  `TitularesDeIdentidadPactoContratoTest` (kyc, cliente real contra un servidor del JDK que responde el pacto + el
+  `identidad.yaml` real) y `TitularesParaKycPactoContratoTest` (identidad: el token de acceso que firma el `EmisorDeAcceso`
+  real acredita; el token de alta, la evidencia step-up y uno de otro emisor no). Postman y catálogo de operaciones
+  regenerados (los exige `ci.yml`).
+
+| Pieza | Test | Antes del fix | Después |
+|---|---|---|---|
+| Rastro con el rol real (`SET LOCAL ROLE svc_identidad`, RLS forzada) | `CUConsultarTitularesConRolRealTest` (integrationTest): correcto (BACKOFFICE, 2 filas a su nombre) · límite (id sin cuenta sin fila; AUDITOR escribe) · inválido (sin operador, PARTICIPANTE o `sistema` → `AccessDeniedException`, 0 filas nuevas) | 3/3 FAILED (42501 ×2, NPE ×1) | 3/3 PASS |
+| Verificación del token | `OperadorQueOriginaTest` (test) | — | 4/4 PASS |
+| HTTP del productor | `RutasParaKycWebTest.titularesSinOperador` + `titularesParaKyc` (operador pasado al caso de uso) | — | 7/7 PASS |
+| Cliente de kyc | `IdentidadPorHttpTest.sinOperadorNoSePregunta` + aserción del header en `titularesPorLote` | — | 5/5 PASS |
+| Pacto, dos lados | `TitularesDeIdentidadPactoContratoTest` (kyc) · `TitularesParaKycPactoContratoTest` (identidad) | — | 4/4 · 4/4 PASS |
+
+### Verificación
+
+`./gradlew :servicios:identidad:check :servicios:kyc:check :servicios:identidad:integrationTest :servicios:kyc:integrationTest :servicios:identidad:contractTest :servicios:kyc:contractTest --rerun`
+→ **exit 0**. identidad: test 210/0, webTest 180/0, integrationTest 323/0, contractTest 21/0 · kyc: test 24/0,
+webTest 92/0, integrationTest 43/0, contractTest 13/0. `python3 scripts/generar_gateway.py --verificar` → exit 0.
+Dos corridas intermedias fallaron por TEST_BUG propios (teléfono por contador que chocaba en la base compartida;
+contract test en el paquete `web` contra `ArquitecturaTest`), corregidos sin tocar aserciones (evidencia §7).
+
+### Decisiones y ambigüedades (para Pablo)
+
+- **AMB-F15 · el cotejo de titularidad.** En `VerificarTitularidad` quien está en la petición de kyc es la cuenta de
+  servicio de entregas (`SERVICIO_ENTREGAS`): su token es el que viaja como operador y el rastro queda a su nombre. Se
+  supuso que su `rol` es uno de los privilegiados (P-F6-2 dice «rol BACKOFFICE de la cuenta de servicio»); **no se
+  verificó contra una cuenta de servicio real**. Si no lo fuera, el cotejo daría `AP-CU01-13` (entregas lo trata como
+  «no coincide»). Confirmar con Pablo; lo ejercita el recorrido de M6/M7.
+- **AMB-F16 · IP del rastro.** La IP que queda en la fila es la de kyc llamando a identidad, no la del operador. No se
+  pidió cambiarla; si hace falta la del operador, es otra cabecera del contrato.
+- **Roles que dejan rastro duplicados en código:** `ConsultarTitulares.ROLES_QUE_DEJAN_RASTRO` repite
+  `fn_seg_rol_privilegiado()` para rechazar con 403 antes de leer; la base sigue siendo el control final.
+
+### No cubierto (esta ronda)
+
+- El stack real (Kong + Kafka + los dos procesos) con el recorrido `H4.S3.M6-recorrido.py`: vive en `claude/kong-f-m5m7`,
+  que todavía no tiene este fix.
+- El modo barrido completo con `-Paportaya.pruebas.rol=svc_identidad` (solo la clase nueva corre con el rol real).
+- Un token revocado de verdad: lo cubre el `ValidadorDeRevocacion` del decodificador común, no se probó aquí.
+
+### Procesos (EJEC-F7)
+
+Un Gradle a la vez. Contenedor propio `ejecf7pg` (postgres:16 en :5433, para `generateJooq`) borrado al terminar;
+Testcontainers no dejó contenedores. Queda vivo el daemon de Gradle, como siempre.
 
 ## No cubierto
 
