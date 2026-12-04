@@ -72,3 +72,23 @@
    Agregar `COPY sql /sql` de `Dockerfile.esquema:19` como caso testigo.
 2. **No bloquea, pero se recomienda.** Ampliar el patrón F1 con `context:\s*\./?`, `cwd:`, `--project-dir` y `--directory`, y la parte B
    con el ascenso de un solo nivel (`dirname …/..`, `.parent` simple con `__file__`) para los archivos con profundidad 1 (`bd/`, `carga/`, `tools/`).
+
+## Ronda 3
+
+> **REVISOR: PASS.** El kill-test ya ve el origen `sql` de `COPY sql /sql` y sigue ignorando solo el destino.
+> El autotest da 16/16, y las salidas de la corrida de hoy y de `--simular-infra` coinciden con las declaradas.
+> De 6 formas testigo propias, 5 se detectan. La sexta, `os.path.join(RAIZ, "carga")`, no se detecta, pero hoy no tiene ninguna ocurrencia viva en el repo: no bloquea.
+
+- Revisado: `cf9f744dc` (rama `claude/kong-e-mapa`) el 2026-12-03. Lo revisó REV-E3, un revisor independiente.
+- Método: `python3 -I <ruta absoluta>/H2.S2.M4-kill-test.py`, porque el sandbox no deja la forma relativa. Las ediciones
+  y los testigos temporales se restauraron al terminar (`git checkout --` / `git rm --cached` + `rm`): `git status --short` vacío.
+  No se usó Gradle ni Docker.
+
+| ID | Veredicto | Comando del revisor | Salida (recortada) | Motivo |
+|---|---|---|---|---|
+| Origen de `COPY` | **PASS** | Kill-test sobre el árbol; después, copia temporal con `Dockerfile.esquema:19` reescrita a `COPY infra/sql /sql` y vuelta a correr | Árbol: `ENCONTRADO [A] COPY sql /sql (origen del repo): despliegue/Dockerfile.esquema:19`, `parteA=2654`. Reescrita: `parteA=2653`, y la línea 19 pasa a `solo-contenedor` (queda solo el destino `/sql`) | Detecta el origen y deja de contar la línea cuando se reescribe: solo se ignora el destino. |
+| `--autotest` | **PASS** | `… --autotest` | `AUTOTEST: 16/16 PASS` | Corre en un repo temporal y no deja nada en este. |
+| Testigos del revisor | **PASS** (con 1 que no bloquea) | Testigos temporales: `despliegue/testigo.yml` (`context: ./sql`, `cwd: seeders`, `k6 --project-dir carga`, `COPY --chown=app:app seeders /seeders`), `bd/testigo.sh` (`$(dirname "$0")/..`) y `scripts/testigo_r3.py` (`os.path.join(RAIZ, "carga")`) | Parte A pasa de 2654 a **2658** (directorio de trabajo +3, y el `COPY --chown` +1). Parte B: `OK bd/testigo.sh:2` hoy y `MAL` con `--simular-infra` (`parteB_mal=14`). `os.path.join(RAIZ, "carga")` **no se detecta** (nombre suelto queda en 27) | Las 4 formas que fallaron en la ronda 2 ahora se detectan, igual que el `COPY --chown`. **No bloquea:** `join(x, "<carpeta>")` no se detecta, pero `git grep` de `(join\|joinpath\|resolve\|Path\|of\|get\|File)\(…, "<carpeta>"` en el repo vivo solo encuentra `AlarmasContratoTest.java:141`, que es una clave y no una ruta. Se recomienda agregar `join(` al patrón «nombre suelto». |
+| Corrida de hoy y `--simular-infra` | **PASS** | Las dos corridas | Hoy: `parteA=2654 parteB_mal=0 testigos_ciegos=0`, parte B con `20 lineas; 13 a la raiz, 7 internas, 0 MAL`. Simulando `infra/`: `0 a la raiz, 7 internas, 13 MAL`, `parteB_mal=13` | Coinciden con `H2.S2.M4-kill-test.txt` (líneas 25, 38, 71, 75 y 97). |
+| Sin regresión | **PASS** | `git ls-tree --name-only HEAD \| wc -l`; `grep` de F1, F2, NB1 a NB3 y AMB-E1 a E6 en el mapa | `48`; las 12 marcas siguen | Lo que pasó en las rondas 1 y 2 sigue en pie. |
+| Alcance | **PASS** | `git diff --name-only origin/dev...HEAD \| grep -v '^docs/trabajo/2026-12-02-kong-capturas-microservicios/'`; grep de PII y secretos sobre `git diff cf3d7950c HEAD` | Vacío; `0` | Solo hay docs del trabajo. |
