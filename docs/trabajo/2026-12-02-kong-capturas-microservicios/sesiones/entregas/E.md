@@ -124,6 +124,7 @@ Todas se confirman con Pablo o el orquestador. Ninguna se resolvió por convenie
   30 de `docs/PROGRESO.md` y `docs/evidencia/carril-R/ESTADO.md:1` (`](../../docs/trabajo/2026-10-08-endurecimiento-integral/REPORTE.md)`).
   Ese último **queda como está**: es evidencia histórica de un trabajo cerrado y no se reescribe. La Parte C lo lista aparte y
   no lo cuenta como falla.
+- **Merge de `origin/dev`** (#588 y #590, sin conflictos): la CI del PR no corría porque GitHub lo marcaba `CONFLICTING`. El merge trajo 5 referencias nuevas a `planes/21`. Se reescribieron en el modelo y se regeneraron los derivados con `generar_ddl.py`, `generar_semillas.py` y `catalogo_de_datos.py --escribir`. Eso cambió 1 `COMMENT` generado en `sql/60_semillas/24-metadata-comentarios.sql`: es regeneración, no una edición a mano. Después del merge el kill-test e4 sigue en exit 0 (§6 de `H2.S2.M4-ronda2.txt`).
 - Límite de la Parte C: solo revisa los enlaces `](…)` de los `.md` movidos. Los enlaces de archivos no movidos que apuntan a
   rutas movidas los cubre la Parte A (texto anclado y `../X` con resolución). Los wikilinks `[[…]]` los cubre `verificar_boveda.py`.
 
