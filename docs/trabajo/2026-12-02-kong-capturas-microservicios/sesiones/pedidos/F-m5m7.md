@@ -43,3 +43,18 @@ No se tocaron: están fuera del lote. Cada uno con su evidencia y el rodeo decla
   consumidor que «resuelva» esa columna como URL lo haría también con las reales.
 - **Arreglo sugerido (dueño de los seeders):** que el generador de semillas dev emita claves `s3://identidad/<usuario>/...`
   sintéticas. No se tocó: fuera del lote F.
+
+## P-F8-2 · Al orquestador: `scripts/test_generar_gateway.py` falla 2 tests SOLO al juntar lote F con `kong-b-error-borde`
+
+- **Qué pasa:** B sola (`5369e6bd8`) 30/30 OK; `claude/kong-f-m5m7` sola 28/28 OK; el merge de las dos (worktree de
+  EJEC-F8, `7082a8ada`, no pusheado) 34 tests, 2 FAIL. Salida en `evidencia/H4.S3.M7.txt` §F8.D.
+  1. `test_kyc_gana_sus_sub_rutas_e_identidad_conserva_las_vecinas`: el `_ganadora` de B (sin método) exige la MISMA
+     route para todos los métodos de CORS; en `/usuarios/{id}/documentos` el POST gana `kyc--publico--subirdocumento` y
+     el resto `kyc--usuarios-usuarioid-documentos`. Las dos son de kyc: el ruteo es correcto, el test es más estricto
+     de lo que el caso necesita (pedir dueño por método, no nombre de route).
+  2. `test_cada_operacion_de_cada_contrato_llega_a_su_dueno`: en `produccion`, `POST /cuentas-bancarias/{id}/verificacion-de-prueba`
+     gana la route de B que la bloquea fuera de test (H3.S2.M6), y el test de F espera `entregas`. Decidir: el test
+     excluye las operaciones solo-test en produccion (lo que B quiso), no al revés.
+- **Clase:** `TEST_BUG` de integración. El Kong del merge rutea bien en vivo (M7 9/9, §F8.B).
+- **Quién:** quien haga el merge de F y B a `dev` (orquestador / EJEC-B13). No lo toqué: el archivo cruza los dos lotes y
+  el merge no es de esta rama.
