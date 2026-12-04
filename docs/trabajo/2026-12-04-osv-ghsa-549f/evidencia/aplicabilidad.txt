@@ -1,0 +1,2 @@
+exit=1 (1 = sin coincidencias)
+ManejadorGlobalDeErrores.java:188 usa BindingResult.getFieldErrors() y devuelve JSON (ErrorApi), no EscapedErrors ni HTML.
