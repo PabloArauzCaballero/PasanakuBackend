@@ -107,8 +107,15 @@ class _TrazaYSesion extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     options.headers['x-request-id'] ??= _traza();
-    final token = await _sesion.tokenDeAcceso();
-    if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    // H4 (CORR-B): sin sesión no se habla con el servidor como si hubiera una. Un
+    // token que quedó en el almacén (llavero que no se pudo leer al arrancar, una
+    // instalación anterior) hacía que las rutas públicas del alta respondieran 401
+    // y el alta quedara sin salida. Con la sesión activa, o todavía sin hidratar,
+    // nada cambia.
+    if (_sesion.estado != EstadoDeSesion.anonima) {
+      final token = await _sesion.tokenDeAcceso();
+      if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    }
     handler.next(options);
   }
 
@@ -124,6 +131,9 @@ class _TrazaYSesion extends Interceptor {
     if (err.response?.statusCode != 401 || yaReintentada) {
       return handler.next(err);
     }
+    // Sin sesión no hay nada que refrescar: refrescar con un token sobrante podría
+    // incluso guardar credenciales nuevas sin que nadie haya ingresado.
+    if (_sesion.estado == EstadoDeSesion.anonima) return handler.next(err);
     final refrescada = await _refrescador.refrescar();
     if (!refrescada) {
       await _sesion.cerrar(motivo: MotivoDeSalida.cerrada);
