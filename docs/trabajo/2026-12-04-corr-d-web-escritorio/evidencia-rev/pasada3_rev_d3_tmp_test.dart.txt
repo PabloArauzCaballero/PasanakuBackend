@@ -1,0 +1,217 @@
+// Archivo TEMPORAL de la revisión REV-D, pasada 3: no se commitea.
+// ignore_for_file: avoid_print
+import 'dart:ui' show SemanticsAction;
+
+import 'package:aportaya_diseno/moviles/hoja_de_confirmacion.dart';
+import 'package:aportaya_movil/navegacion/escritorio/emergentes.dart';
+import 'package:aportaya_movil/navegacion/escritorio/entrada_del_menu.dart';
+import 'package:aportaya_movil/navegacion/escritorio/menu_lateral.dart';
+import 'package:aportaya_movil/pantallas/billetera/pantalla_de_saldo.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SemanticsNode;
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../escritorio_comun.dart';
+import '../ayudas_de_captura.dart';
+import '../rediseno/adaptador_por_contrato.dart';
+import '../rediseno/inventario.dart';
+import '../rediseno/matriz.dart';
+
+const _grupo = 'ed65a0cc-a1e4-425c-8c81-b2908f49b328';
+
+void main() {
+  setUpAll(cargarFuentesReales);
+
+  Future<(GoRouter, Future<List<String>> Function())> montar(
+    WidgetTester t,
+    String ruta,
+  ) async {
+    late GoRouter r;
+    final (_, salir) = await montarRuta(
+      t,
+      PantallaDeCaptura('grupos', 'x', ruta),
+      EstadoDeCaptura.datos,
+      const Size(1280, 800),
+      Brightness.light,
+      envolver: (enrutador, app) {
+        r = enrutador;
+        return comoEnLaWeb(enrutador, app);
+      },
+    );
+    return (r, salir);
+  }
+
+  bool menuEnSemantica(WidgetTester t) {
+    var hay = false;
+    void rec(SemanticsNode n) {
+      final d = n.getSemanticsData();
+      if (d.label == 'Mis grupos' && d.hasAction(SemanticsAction.tap)) {
+        hay = true;
+      }
+      n.visitChildren((c) {
+        rec(c);
+        return true;
+      });
+    }
+
+    for (final v in t.binding.renderViews) {
+      final root = v.owner?.semanticsOwner?.rootSemanticsNode;
+      if (root != null) rec(root);
+    }
+    return hay;
+  }
+
+  bool focoEnMenu() =>
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<MenuLateral>() !=
+      null;
+
+  Future<String> estado(WidgetTester t, GoRouter r, String paso) async {
+    final abierta = emergentesDe(r).hayAbierta;
+    final sem = menuEnSemantica(t);
+    var tabMenu = false;
+    for (var i = 0; i < 4; i++) {
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.pump();
+      tabMenu = tabMenu || focoEnMenu();
+    }
+    final antes = r.routeInformationProvider.value.uri.toString();
+    final entrada = find.widgetWithText(EntradaDelMenu, 'Perfil');
+    if (entrada.evaluate().isNotEmpty) {
+      await t.tap(entrada, warnIfMissed: false);
+      await t.pumpAndSettle();
+    }
+    final despues = r.routeInformationProvider.value.uri.toString();
+    return '$paso: hayAbierta=$abierta semMenu=$sem tabAlMenu=$tabMenu '
+        'clicPerfilNavega=${antes != despues} ($despues)';
+  }
+
+  testWidgets('Q1 CampoDeSeleccion real en cobrar: abrir, Escape, toque afuera', (
+    t,
+  ) async {
+    final h = t.ensureSemantics();
+    final (r, salir) = await montar(t, '/pasanaku/grupos/$_grupo/cobrar');
+    final out = <String>[];
+    await t.tap(find.text('Caja de ahorro').first);
+    await t.pumpAndSettle();
+    out.add('hoja visible=${find.text('Tipo de cuenta').evaluate().length}');
+    out.add(await estado(t, r, 'hoja abierta'));
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    out.add('tras Escape: hayAbierta=${emergentesDe(r).hayAbierta} '
+        'semMenu=${menuEnSemantica(t)}');
+    // Reabrir (el clic de estado() puede haber navegado si falló: volvemos).
+    r.go('/pasanaku/grupos/$_grupo/cobrar');
+    await t.pumpAndSettle();
+    await t.tap(find.text('Caja de ahorro').first);
+    await t.pumpAndSettle();
+    out.add('reabierta hayAbierta=${emergentesDe(r).hayAbierta}');
+    await t.tapAt(const Offset(700, 30));
+    await t.pumpAndSettle();
+    out.add('tras toque afuera: hojaVisible=${find.text('Tipo de cuenta').evaluate().length} hayAbierta=${emergentesDe(r).hayAbierta} '
+        'semMenu=${menuEnSemantica(t)}');
+    print('Q1 ${out.join(' · ')} ex=${t.takeException()}');
+    await salir();
+    h.dispose();
+  });
+
+  Widget hoja(String titulo) => HojaDeConfirmacion(
+    titulo: titulo,
+    detalle: const Text('Detalle'),
+    textoConfirmar: 'Confirmar',
+    onConfirmar: () {},
+  );
+
+  testWidgets('Q2 HojaDeConfirmacion real + diálogo apilado', (t) async {
+    final h = t.ensureSemantics();
+    final (r, salir) = await montar(t, '/billetera/inicio');
+    final ctx = t.element(find.byType(PantallaDeSaldo));
+    final out = <String>[];
+    HojaDeConfirmacion.mostrar<void>(ctx, hoja: hoja('Iniciar el grupo'));
+    await t.pumpAndSettle();
+    out.add(await estado(t, r, 'hoja'));
+    showDialog<void>(
+      context: ctx,
+      builder: (_) => const AlertDialog(title: Text('Segundo')),
+    );
+    await t.pumpAndSettle();
+    out.add('hoja+diálogo hayAbierta=${emergentesDe(r).hayAbierta}');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    out.add('1 Escape: hayAbierta=${emergentesDe(r).hayAbierta} '
+        'dialogo=${find.text('Segundo').evaluate().length} '
+        'hoja=${find.text('Iniciar el grupo').evaluate().length}');
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    out.add('2 Escape: hayAbierta=${emergentesDe(r).hayAbierta} '
+        'hoja=${find.text('Iniciar el grupo').evaluate().length} '
+        'semMenu=${menuEnSemantica(t)}');
+    print('Q2 ${out.join(' · ')} ex=${t.takeException()}');
+    await salir();
+    h.dispose();
+  });
+
+  for (final destino in [
+    '/pasanaku/mi-estado',
+    '/notificaciones/bandeja',
+    '/portada',
+  ]) {
+    testWidgets('Q3 hoja abierta en la rama y go($destino)', (t) async {
+      final (r, salir) = await montar(t, '/billetera/inicio');
+      final ctx = t.element(find.byType(PantallaDeSaldo));
+      HojaDeConfirmacion.mostrar<void>(ctx, hoja: hoja('Hoja en billetera'));
+      await t.pumpAndSettle();
+      r.go(destino);
+      await t.pumpAndSettle();
+      final a = emergentesDe(r).hayAbierta;
+      final visible = find.text('Hoja en billetera').evaluate().length;
+      r.go('/billetera/inicio');
+      await t.pumpAndSettle();
+      final b = emergentesDe(r).hayAbierta;
+      final visibleB = find.text('Hoja en billetera').evaluate().length;
+      r.go('/identidad/perfil');
+      await t.pumpAndSettle();
+      final c = emergentesDe(r).hayAbierta;
+      final menu = find.byType(MenuLateral).evaluate().length;
+      final hojas = find.text('Hoja en billetera').evaluate().length;
+      await t.tap(find.widgetWithText(EntradaDelMenu, 'Movimientos'), warnIfMissed: false);
+      await t.pumpAndSettle();
+      final tras = r.routeInformationProvider.value.uri;
+      print('Q3b go($destino) en perfil: hojasEnPantalla=$hojas clic en Movimientos → $tras');
+      print(
+        'Q3 go($destino): hayAbierta=$a hojaVisible=$visible · '
+        'vuelta a inicio: hayAbierta=$b hojaVisible=$visibleB · '
+        'en perfil: hayAbierta=$c menu=$menu ex=${t.takeException()}',
+      );
+      await salir();
+    });
+  }
+
+  testWidgets('Q4 una emergente reemplazada por otra y cerrada', (t) async {
+    final (r, salir) = await montar(t, '/billetera/inicio');
+    final ctx = t.element(find.byType(PantallaDeSaldo));
+    showDialog<void>(
+      context: ctx,
+      builder: (_) => const AlertDialog(title: Text('Uno')),
+    );
+    await t.pumpAndSettle();
+    final nav = Navigator.of(t.element(find.text('Uno')));
+    nav.pushReplacement(
+      DialogRoute<void>(
+        context: ctx,
+        builder: (_) => const AlertDialog(title: Text('Dos')),
+      ),
+    );
+    await t.pumpAndSettle();
+    final a = emergentesDe(r).hayAbierta;
+    Navigator.of(t.element(find.text('Dos'))).pop();
+    await t.pumpAndSettle();
+    print(
+      'Q4 reemplazada: hayAbierta=$a · tras cerrar: '
+      'hayAbierta=${emergentesDe(r).hayAbierta} ex=${t.takeException()}',
+    );
+    await salir();
+  });
+}

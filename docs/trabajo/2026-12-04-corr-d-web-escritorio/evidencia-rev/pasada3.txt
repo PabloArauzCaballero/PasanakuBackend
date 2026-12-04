@@ -1,0 +1,34 @@
+# Pasada 3 sobre e4d2271fe. Todo bajo flock.py /tmp/pasanaku-flutter.lock
+$ flutter test test/capturas/escritorio/rev_d3_tmp_test.dart
+Q1 hoja visible=2 · hoja abierta: hayAbierta=true semMenu=false tabAlMenu=false clicPerfilNavega=false (/pasanaku/grupos/ed65a0cc-a1e4-425c-8c81-b2908f49b328/cobrar) · tras Escape: hayAbierta=false semMenu=true · reabierta hayAbierta=true · tras toque afuera: hojaVisible=2 hayAbierta=true semMenu=false ex=null
+Q2 hoja: hayAbierta=true semMenu=false tabAlMenu=false clicPerfilNavega=false (/billetera/inicio) · hoja+diálogo hayAbierta=true · 1 Escape: hayAbierta=true dialogo=0 hoja=1 · 2 Escape: hayAbierta=false hoja=0 semMenu=true ex=null
+Q3b go(/pasanaku/mi-estado) en perfil: hojasEnPantalla=0 clic en Movimientos → /identidad/perfil
+Q3 go(/pasanaku/mi-estado): hayAbierta=true hojaVisible=0 · vuelta a inicio: hayAbierta=true hojaVisible=1 · en perfil: hayAbierta=true menu=1 ex=null
+Q3b go(/notificaciones/bandeja) en perfil: hojasEnPantalla=0 clic en Movimientos → /identidad/perfil
+Q3 go(/notificaciones/bandeja): hayAbierta=true hojaVisible=0 · vuelta a inicio: hayAbierta=true hojaVisible=0 · en perfil: hayAbierta=true menu=1 ex=null
+Q3b go(/portada) en perfil: hojasEnPantalla=0 clic en Movimientos → /identidad/perfil
+Q3 go(/portada): hayAbierta=true hojaVisible=1 · vuelta a inicio: hayAbierta=true hojaVisible=1 · en perfil: hayAbierta=true menu=1 ex=null
+Q4 reemplazada: hayAbierta=true · tras cerrar: hayAbierta=false ex=null
+00:02 +6: All tests passed!
+exit=0
+
+$ flutter test test/widget/rev_d2_tmp_test.dart (pasada 2, re-corrido) + escritorio_modal, escritorio_marco, menu_lateral, shell_por_ancho, escritorio_pantallas, pestanas, deep_link, enchufe_de_rutas, detalle_ux_del_grupo, billetera
+P4 dialogo semántica-menú=[] · … tras clic en menú ruta=/billetera/inicio modal-sigue=true excepcion=null
+P4 hoja semántica-menú=[] · … tras clic en menú ruta=/billetera/inicio modal-sigue=true excepcion=null
+P5 menu=1 ancho=720.0 activas=[Billetera] canPop=true ex=null
+P6 sin sesión /billetera/inicio → /ingreso?volver=%2Fbilletera%2Finicio menu=0 ex=null
+P6 sin sesión / → /ingreso?volver=%2F menu=0 ex=null
+P6 sin sesión /portada → /portada menu=0 ex=null
+P6 sin sesión /notificaciones/bandeja → /ingreso?volver=%2Fnotificaciones%2Fbandeja menu=0 ex=null
+P6 sin sesión /alianzas/tienda → /ingreso?volver=%2Falianzas%2Ftienda menu=0 ex=null
+P7 / → / menu=0 activas=[] ex=null
+P7 /notificaciones/bandeja → /notificaciones/bandeja menu=1 activas=[] ex=null
+P7 /pasanaku/grupos/g1 → /pasanaku/grupos/g1 menu=1 activas=[Mis grupos] ex=null
+P7 /ruta-que-no-existe → /ruta-que-no-existe menu=0 activas=[] ex=null
+P8 iPad nativo apaisado barra=1 menu=0
+P8 iPad nativo vertical barra=1 menu=0
+P8 celular web 412 barra=1 menu=0
+P8 web 1023 barra=1 menu=0
+P9 pantalla misma=true/true vigilante mismo=true barra@800=1 ruta=/billetera/recargar ex=null
+00:11 +112: All tests passed!
+exit=0
