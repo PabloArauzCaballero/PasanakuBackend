@@ -1,0 +1,59 @@
+# Base armada como TEST: sql/aplicar.sql + sql/60_semillas/sembrar.sql (sin semillas de dev). PostgreSQL 16 local, puerto 55491.
+$ bash /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/despliegue/ensayos/tipo_cambio_test.sh --estado
+[estado] fila_sintetica=0 bob_usd_total=0 convierte_hoy=no 
+exit=0
+
+## Guarda 1 (perfil) sin OMITIR: Docker de la Mac colgado -> no se ejercita (BLOCKED)
+
+## Guarda 2: base marcada app.entorno=production
+$ bash /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/despliegue/ensayos/tipo_cambio_test.sh
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/despliegue/ensayos/tipo_cambio_test.sh: line 130: marcaÂ: unbound variable
+exit=1
+
+$ bash /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/despliegue/ensayos/tipo_cambio_test.sh --estado
+[estado] fila_sintetica=0 bob_usd_total=0 convierte_hoy=no 
+exit=0
+
+## --retirar NO aplica guardas: corre igual con la base marcada de produccion
+$ bash /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/despliegue/ensayos/tipo_cambio_test.sh --retirar
+[retirar] antes:   fila_sintetica=0 bob_usd_total=0 convierte_hoy=no 
+[retirar] despues: fila_sintetica=0 bob_usd_total=0 convierte_hoy=no 
+exit=0
+
+## Aplicar dos veces (idempotencia)
+$ bash /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/despliegue/ensayos/tipo_cambio_test.sh
+[tc] antes:   fila_sintetica=0 bob_usd_total=0 convierte_hoy=no 
+[tc] despues: fila_sintetica=1 bob_usd_total=1 convierte_hoy=si 
+[tc] cambios: si (antes != despues)
+[listo] tipo de cambio BOB->USD SINTETICO en TEST (no es del BCB). Retirar: --retirar.
+exit=0
+
+$ bash /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/despliegue/ensayos/tipo_cambio_test.sh
+[tc] antes:   fila_sintetica=1 bob_usd_total=1 convierte_hoy=si 
+[tc] despues: fila_sintetica=1 bob_usd_total=1 convierte_hoy=si 
+[tc] cambios: 0 (idempotente)
+[listo] tipo de cambio BOB->USD SINTETICO en TEST (no es del BCB). Retirar: --retirar.
+exit=0
+
+## La conversion con la semilla
+$ SELECT (catalogo... fn_fx_a_usd(150.00,'BOB',current_date))
+SET
+21.55|0.143678
+exit=0
+
+## Limite: ya existe otra fila BOB->USD con fecha 2026-01-01 (otro id, p. ej. una carga real o la serie de dev/01)
+$ bash /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/despliegue/ensayos/tipo_cambio_test.sh
+[tc] antes:   fila_sintetica=0 bob_usd_total=1 convierte_hoy=si 
+[tc] ERROR:  duplicate key value violates unique constraint "uq_tipo_cambio_moneda_destino_fecha_moneda_origen"
+[tc] DETAIL:  Key (moneda_destino, fecha, moneda_origen)=(USD, 2026-01-01, BOB) already exists.
+[tc] CONTEXT:  SQL statement "INSERT INTO tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en) VALUES
+[tc]       ('7c3e0f2a-5d1b-4b8e-9a64-20261204c0a1', 'BOB', 'USD', '2026-01-01', 0.143678, 'MANUAL', '2026-12-04T00:00:00Z')
+[tc]     ON CONFLICT (id) DO NOTHING"
+[tc] PL/pgSQL function inline_code_block line 4 at SQL statement
+ERROR: la siembra fallo (una sola transaccion: no quedo nada a medias)
+exit=4
+
+$ bash /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a6500a8385b5270ef/despliegue/ensayos/tipo_cambio_test.sh --estado
+[estado] fila_sintetica=0 bob_usd_total=1 convierte_hoy=si 
+exit=0
+
