@@ -81,13 +81,12 @@ public class LecturaRepositorio {
         dsl.execute(
                 """
                 INSERT INTO conversaciones.evento_conversacion (id, conversacion_id, version, tipo, datos, ocurrido_en)
-                VALUES (gen_random_uuid(), ?, ?, ?, ?::jsonb, ?)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?::jsonb, now())
                 """,
                 conversacionId,
                 version,
                 tipo,
-                datosJson,
-                ahora);
+                datosJson);
         return new Publicado(version, c.get(1, UUID.class), c.get(2, UUID.class), ahora);
     }
 

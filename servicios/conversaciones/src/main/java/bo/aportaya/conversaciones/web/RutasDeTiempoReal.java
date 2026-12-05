@@ -2,6 +2,7 @@ package bo.aportaya.conversaciones.web;
 
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153EmitirBoleto;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153ListarEventos;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153MarcarLectura;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.ConversacionNoVisible;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.EventoEnVivo;
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.FueraDelFeed;
@@ -44,15 +45,18 @@ abstract class RutasDeTiempoReal extends RutasDeModeracion {
     private SesionDeLaPeticion sesionDeTiempoReal;
     private ObjectProvider<CU153EmitirBoleto> cu153Boleto;
     private ObjectProvider<CU153ListarEventos> cu153Feed;
+    private ObjectProvider<CU153MarcarLectura> cu153Lectura;
 
     @Autowired
     void conTiempoReal(
             SesionDeLaPeticion sesion,
             ObjectProvider<CU153EmitirBoleto> boleto,
-            ObjectProvider<CU153ListarEventos> feed) {
+            ObjectProvider<CU153ListarEventos> feed,
+            ObjectProvider<CU153MarcarLectura> lectura) {
         this.sesionDeTiempoReal = sesion;
         this.cu153Boleto = boleto;
         this.cu153Feed = feed;
+        this.cu153Lectura = lectura;
     }
 
     @Override
@@ -108,6 +112,16 @@ abstract class RutasDeTiempoReal extends RutasDeModeracion {
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<PosicionDeLectura> marcarLectura(UUID conversacionId, EntradaLectura entradaLectura) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-153", conversacionId.toString());
+        try {
+            var posicion = cu153Lectura
+                    .getObject()
+                    .marcar(sesionDeTiempoReal.actual(), conversacionId, entradaLectura.getHastaSecuencia());
+            // ENTREGADO/VISTO salen por el outbox (evento_publicado): cada replica los entrega a sus sockets.
+            return ResponseEntity.ok(new PosicionDeLectura(
+                    posicion.conversacionId(), posicion.ultimaSecuenciaEntregada(), posicion.ultimaSecuenciaLeida()));
+        } catch (ConversacionNoVisible noVisible) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

@@ -52,6 +52,9 @@ class TiempoRealWebTest {
     @MockitoBean
     private CU153ListarEventos cu153Feed;
 
+    @MockitoBean
+    private bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153MarcarLectura cu153Lectura;
+
     private static final UUID CONV = UUID.fromString("44444444-4444-4444-8444-444444444444");
     private static final String EVENTOS = "/conversaciones/" + CONV + "/eventos";
 
@@ -160,5 +163,69 @@ class TiempoRealWebTest {
         mvc.perform(get(EVENTOS + "?desdeVersion=0").with(Sesiones.sinPermisos()))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cu153Feed);
+    }
+
+    private static final String LECTURA = "/conversaciones/" + CONV + "/lectura";
+
+    private org.springframework.test.web.servlet.ResultActions marcar(String cuerpo) throws Exception {
+        return mvc.perform(post(LECTURA)
+                .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content(cuerpo));
+    }
+
+    @Test
+    @DisplayName("Escenario: marcar lectura — 200 con la posicion vigente (nunca retrocede)")
+    void marcarLectura() throws Exception {
+        when(cu153Lectura.marcar(any(), eq(CONV), eq(5L)))
+                .thenReturn(
+                        new bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153MarcarLectura.Posicion(CONV, 9, 9));
+
+        marcar("{\"hastaSecuencia\":5}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.conversacionId").value(CONV.toString()))
+                .andExpect(jsonPath("$.ultimaSecuenciaEntregada").value(9))
+                .andExpect(jsonPath("$.ultimaSecuenciaLeida").value(9));
+    }
+
+    @Test
+    @DisplayName("422 AP-CU153-03: hastaSecuencia mayor que la ultima secuencia")
+    void lecturaFueraDeRango() throws Exception {
+        when(cu153Lectura.marcar(any(), eq(CONV), anyLong()))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                        bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153MarcarLectura.FUERA_DE_RANGO,
+                        "fuera de rango"));
+
+        marcar("{\"hastaSecuencia\":99}")
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU153-03"));
+    }
+
+    @Test
+    @DisplayName("404: marcar lectura en una conversacion ajena o inexistente, la misma respuesta (BOLA)")
+    void lecturaDeAjena() throws Exception {
+        when(cu153Lectura.marcar(any(), eq(CONV), anyLong())).thenThrow(new ConversacionNoVisible());
+
+        marcar("{\"hastaSecuencia\":1}").andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("400: hastaSecuencia negativo o un campo fuera del contrato no llegan al caso de uso")
+    void lecturaInvalida() throws Exception {
+        marcar("{\"hastaSecuencia\":-1}").andExpect(status().isBadRequest());
+        marcar("{\"hastaSecuencia\":1,\"usuarioId\":\"x\"}").andExpect(status().isBadRequest());
+        marcar("{}").andExpect(status().isBadRequest());
+        verifyNoInteractions(cu153Lectura);
+    }
+
+    @Test
+    @DisplayName("403: sin permiso de participante no se marca lectura")
+    void lecturaSinPermiso() throws Exception {
+        mvc.perform(post(LECTURA)
+                        .with(Sesiones.sinPermisos())
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"hastaSecuencia\":1}"))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(cu153Lectura);
     }
 }
