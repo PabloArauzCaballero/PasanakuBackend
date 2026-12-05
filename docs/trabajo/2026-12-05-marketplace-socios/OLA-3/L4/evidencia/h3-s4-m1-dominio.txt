@@ -1,0 +1,69 @@
+$ yarn workspace @aportaya/chat-socios typecheck
+exit=0
+$ yarn workspace @aportaya/chat-socios lint
+
+Linting "chat-socios"...
+
+All files pass linting.
+
+=== packages/chat-socios (Angular) ===
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+
+TODO OK
+exit=0
+$ yarn workspace @aportaya/chat-socios test:front --reporters=verbose
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [1.863 seconds] - 2026-12-05T07:19:45.403Z
+
+
+ RUN  v4.1.11 /home/user/PasanakuBackend/.wt-L4/packages/chat-socios
+
+ ✓  chat-socios  src/dominio/conversacion-datos.spec.ts > ConversacionDatos · contra el doble de L1 > correcto · carga la conversación y sus mensajes en orden de secuencia 33ms
+ ✓  chat-socios  src/dominio/conversacion-datos.spec.ts > ConversacionDatos · contra el doble de L1 > enviar es idempotente por idCliente: el reintento no crea un segundo mensaje 14ms
+ ✓  chat-socios  src/dominio/conversacion-datos.spec.ts > ConversacionDatos · contra el doble de L1 > inválido · conversación bloqueada: enviar devuelve AP-CU151-01 6ms
+ ✓  chat-socios  src/dominio/conversacion-datos.spec.ts > ConversacionDatos · contra el doble de L1 > aplica MENSAJE_NUEVO en vivo sin duplicar si llega dos veces 6ms
+ ✓  chat-socios  src/dominio/conversacion-datos.spec.ts > ConversacionDatos · contra el doble de L1 > VISTO del otro lado marca como vistos los propios hasta la secuencia 7ms
+ ✓  chat-socios  src/dominio/conversacion-datos.spec.ts > ConversacionDatos · contra el doble de L1 > un evento de OTRA conversación no toca la abierta 3ms
+ ✓  chat-socios  src/dominio/conversacion-datos.spec.ts > ConversacionDatos · contra el doble de L1 > reaccionar, quitar la reacción, borrar para todos y silenciar 5ms
+ ✓  chat-socios  src/dominio/conversacion-datos.spec.ts > ConversacionDatos · contra el doble de L1 > inválido · red caída: la conversación queda en error 4ms
+ ✓  chat-socios  src/dominio/bandeja-datos.spec.ts > BandejaDatos · contra el doble de L1 > correcto · carga carpetas ordenadas y la bandeja completa 5ms
+ ✓  chat-socios  src/dominio/bandeja-datos.spec.ts > BandejaDatos · contra el doble de L1 > correcto · filtrar por carpeta y por «sin carpeta» manda el parámetro del contrato 8ms
+ ✓  chat-socios  src/dominio/bandeja-datos.spec.ts > BandejaDatos · contra el doble de L1 > límite · bandeja vacía: sin conversaciones ni carpetas, y sin permiso en falso 6ms
+ ✓  chat-socios  src/dominio/bandeja-datos.spec.ts > BandejaDatos · contra el doble de L1 > límite · con 30 carpetas la bandeja queda en el tope y crear devuelve AP-CU154-02 5ms
+ ✓  chat-socios  src/dominio/bandeja-datos.spec.ts > BandejaDatos · contra el doble de L1 > inválido · miembro VENTAS: el 404 del servidor se lee como sin permiso 3ms
+ ✓  chat-socios  src/dominio/bandeja-datos.spec.ts > BandejaDatos · contra el doble de L1 > inválido · red caída: error que no es sin permiso 4ms
+ ✓  chat-socios  src/dominio/bandeja-datos.spec.ts > BandejaDatos · contra el doble de L1 > inválido · nombre repetido devuelve AP-CU154-01 con mensaje accionable 5ms
+ ✓  chat-socios  src/dominio/bandeja-datos.spec.ts > BandejaDatos · contra el doble de L1 > crear, renombrar, mover y borrar vuelven a leer del servidor 10ms
+ ✓  chat-socios  src/dominio/bandeja-datos.spec.ts > BandejaDatos · contra el doble de L1 > mover a «sin carpeta» manda el cuerpo sin carpetaId (contrato EntradaMoverACarpeta) 5ms
+ ✓  chat-socios  src/dominio/socket-de-chat.spec.ts > SocketDeChat · autómata contra el doble de L2 > pide el boleto por POST y lo manda en el PRIMER marco, nunca en la URL 4ms
+ ✓  chat-socios  src/dominio/socket-de-chat.spec.ts > SocketDeChat · autómata contra el doble de L2 > queda EN_VIVO con `listo` y contesta el latido con el mismo n 3ms
+ ✓  chat-socios  src/dominio/socket-de-chat.spec.ts > SocketDeChat · autómata contra el doble de L2 > entrega los eventos sin el campo `tipo` del marco 3ms
+ ✓  chat-socios  src/dominio/socket-de-chat.spec.ts > SocketDeChat · autómata contra el doble de L2 > inválido · cierre 4401: pide un boleto NUEVO de inmediato 5ms
+ ✓  chat-socios  src/dominio/socket-de-chat.spec.ts > SocketDeChat · autómata contra el doble de L2 > inválido · cierre 1002 (subprotocolo): no reconecta y queda INCOMPATIBLE 4ms
+ ✓  chat-socios  src/dominio/socket-de-chat.spec.ts > SocketDeChat · autómata contra el doble de L2 > red caída (1011): espera con backoff y reconecta con boleto nuevo y la reanudación vigente 4ms
+ ✓  chat-socios  src/dominio/socket-de-chat.spec.ts > SocketDeChat · autómata contra el doble de L2 > límite · el backoff crece hasta 30 s con jitter y nunca baja de 0,5 s 1ms
+ ✓  chat-socios  src/dominio/socket-de-chat.spec.ts > SocketDeChat · autómata contra el doble de L2 > desconectar cierra con 1000 y no programa reintentos 3ms
+ ✓  chat-socios  src/dominio/tiempo-real.spec.ts > TiempoRealDeBandeja · regla de versión de aportaya.chat.v1 > correcto · aplica local + 1 y avanza la versión 3ms
+ ✓  chat-socios  src/dominio/tiempo-real.spec.ts > TiempoRealDeBandeja · regla de versión de aportaya.chat.v1 > límite · un evento repetido no hace nada (ni una llamada) 4ms
+ ✓  chat-socios  src/dominio/tiempo-real.spec.ts > TiempoRealDeBandeja · regla de versión de aportaya.chat.v1 > límite · versión con hueco: pide los eventos desde la versión local antes de aplicar 5ms
+ ✓  chat-socios  src/dominio/tiempo-real.spec.ts > TiempoRealDeBandeja · regla de versión de aportaya.chat.v1 > reanudar al conectar manda la versión local de cada conversación conocida 5ms
+ ✓  chat-socios  src/dominio/versiones.spec.ts > RegistroDeVersiones · dedupe por (conversación, versión) > aplica la versión siguiente a la local 0ms
+ ✓  chat-socios  src/dominio/versiones.spec.ts > RegistroDeVersiones · dedupe por (conversación, versión) > descarta un evento repetido o viejo (límite: version == local) 0ms
+ ✓  chat-socios  src/dominio/versiones.spec.ts > RegistroDeVersiones · dedupe por (conversación, versión) > detecta el hueco cuando llega local + 2 0ms
+ ✓  chat-socios  src/dominio/versiones.spec.ts > RegistroDeVersiones · dedupe por (conversación, versión) > las conversaciones no se mezclan: la misma versión en otra conversación se aplica 0ms
+ ✓  chat-socios  src/dominio/versiones.spec.ts > RegistroDeVersiones · dedupe por (conversación, versión) > conocer nunca retrocede la versión local 0ms
+ ✓  chat-socios  src/dominio/versiones.spec.ts > RegistroDeVersiones · dedupe por (conversación, versión) > reanudar manda como mucho 200 conversaciones (AP-CU152-04) 0ms
+
+ Test Files  5 passed (5)
+      Tests  35 passed (35)
+   Start at  07:19:45
+   Duration  1.18s (transform 190ms, setup 314ms, import 167ms, tests 179ms, environment 404ms)
+
+exit=0
+
+# Prueba de mutación: versiones.ts con «return APLICAR» siempre → 1 failed (detecta el hueco cuando llega local + 2); restaurado → verde.
