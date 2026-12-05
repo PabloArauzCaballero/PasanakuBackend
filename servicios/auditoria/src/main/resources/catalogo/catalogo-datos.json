@@ -11,6 +11,7 @@
   "grupos",
   "identidad",
   "inversiones",
+  "kyc",
   "notificaciones",
   "nucleo_financiero",
   "organizador",
@@ -67,7 +68,7 @@
    "tablas": 53,
    "tablasDeNegocio": 50,
    "columnas": 612,
-   "relaciones": 111,
+   "relaciones": 110,
    "appendOnly": 3,
    "conDatosPersonales": 12,
    "servicio": "cumplimiento"
@@ -119,12 +120,12 @@
   {
    "nombre": "identidad",
    "descripcion": "Identidad, Usuarios y Seguridad. Saber con certeza a quién le estás confiando plata ajena.",
-   "tablas": 40,
-   "tablasDeNegocio": 36,
-   "columnas": 425,
-   "relaciones": 60,
+   "tablas": 37,
+   "tablasDeNegocio": 34,
+   "columnas": 377,
+   "relaciones": 56,
    "appendOnly": 3,
-   "conDatosPersonales": 8,
+   "conDatosPersonales": 5,
    "servicio": "identidad"
   },
   {
@@ -137,6 +138,17 @@
    "appendOnly": 8,
    "conDatosPersonales": 0,
    "servicio": "inversiones"
+  },
+  {
+   "nombre": "kyc",
+   "descripcion": "KYC y expediente de identidad. Que el expediente de identidad lo revise una persona y que el login no dependa de el.",
+   "tablas": 6,
+   "tablasDeNegocio": 2,
+   "columnas": 72,
+   "relaciones": 1,
+   "appendOnly": 0,
+   "conDatosPersonales": 3,
+   "servicio": "kyc"
   },
   {
    "nombre": "notificaciones",
@@ -163,9 +175,9 @@
   {
    "nombre": "organizador",
    "descripcion": "Organizador y Automatización. Administrar es un rol, no un negocio: el organizador no cobra ni custodia.",
-   "tablas": 16,
-   "tablasDeNegocio": 13,
-   "columnas": 154,
+   "tablas": 17,
+   "tablasDeNegocio": 14,
+   "columnas": 158,
    "relaciones": 17,
    "appendOnly": 1,
    "conDatosPersonales": 0,
@@ -14783,12 +14795,10 @@
      "tipo": "UUID",
      "nulable": true,
      "pk": false,
-     "referencia": "verificacion_kyc",
-     "negocio": "Referencia por clave foránea a la entidad verificacion_kyc.",
+     "negocio": "Identificador de referencia para el concepto de verificacion kyc en debida_diligencia.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a verificacion_kyc.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "calificacion_riesgo_id",
@@ -14920,16 +14930,6 @@
       "obligatoria": true
      },
      {
-      "columna": "verificacion_kyc_id",
-      "tabla": "verificacion_kyc",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_debida_diligencia_verificacion_kyc_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
       "columna": "calificacion_riesgo_id",
       "tabla": "calificacion_riesgo_cliente",
       "esquema": "cumplimiento",
@@ -14962,7 +14962,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de calificacion_riesgo_cliente, identidad.usuario, identidad.verificacion_kyc. Reglas nombradas: ix_ddd_por_vencer.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de calificacion_riesgo_cliente, identidad.usuario. Reglas nombradas: ix_ddd_por_vencer.",
    "clasificacion": {
     "personales": 2,
     "financieros": 0,
@@ -49337,204 +49337,6 @@
    ]
   },
   {
-   "tabla": "borrador_onboarding",
-   "esquema": "identidad",
-   "tipo": "INFRAESTRUCTURA",
-   "modulo": "00",
-   "nombreModulo": "Borradores de onboarding",
-   "servicio": "identidad",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "Datos de un alta a medio llenar para retomarla; se borra al completar el alta.",
-    "negocio": "Permite retomar un alta interrumpida sin volver a cargar todo: guarda lo que la persona llenó después de confirmar su correo, vence a los siete días y se borra al completar el alta. Guarda datos personales en claro mientras el alta no termina."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "correo",
-     "tipo": "VARCHAR(150)",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Correo ya confirmado de quien está dándose de alta; identifica el borrador.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(150), obligatoria, clave primaria.",
-     "sensibilidad": "PERSONAL"
-    },
-    {
-     "nombre": "telefono_e164",
-     "tipo": "VARCHAR(20)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Teléfono en formato E.164 que la persona cargó.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), opcional.",
-     "sensibilidad": "PERSONAL"
-    },
-    {
-     "nombre": "nombres",
-     "tipo": "VARCHAR(80)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Nombres tal como los escribió la persona.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(80), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "apellidos",
-     "tipo": "VARCHAR(80)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Apellidos tal como los escribió la persona.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(80), opcional.",
-     "sensibilidad": "PERSONAL"
-    },
-    {
-     "nombre": "fecha_nacimiento",
-     "tipo": "DATE",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Fecha de nacimiento declarada.",
-     "origenNegocio": "convencion",
-     "sistema": "DATE, opcional.",
-     "sensibilidad": "PERSONAL"
-    },
-    {
-     "nombre": "tipo_documento",
-     "tipo": "VARCHAR(25)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Tipo de documento elegido.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(25), opcional.",
-     "sensibilidad": "PERSONAL"
-    },
-    {
-     "nombre": "numero_documento",
-     "tipo": "VARCHAR(30)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Número de documento que la persona cargó.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(30), opcional.",
-     "sensibilidad": "PERSONAL"
-    },
-    {
-     "nombre": "lugar_expedicion",
-     "tipo": "VARCHAR(5)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Lugar de expedición del documento.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(5), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "fecha_expiracion",
-     "tipo": "DATE",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Vencimiento del documento.",
-     "origenNegocio": "convencion",
-     "sistema": "DATE, opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "actividad_economica",
-     "tipo": "VARCHAR(10)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Código de actividad económica elegido.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(10), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "detalle_actividad",
-     "tipo": "VARCHAR(100)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Detalle libre de la actividad.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(100), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "origen_de_fondos",
-     "tipo": "VARCHAR(20)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Origen de fondos elegido.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "detalle_del_origen",
-     "tipo": "VARCHAR(100)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Detalle libre del origen de fondos.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(100), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "monto_mensual_estimado",
-     "tipo": "TEXT",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Monto mensual estimado tal como llegó en el contrato (texto, sin tope declarado).",
-     "origenNegocio": "convencion",
-     "sistema": "TEXT, opcional.",
-     "sensibilidad": "FINANCIERO"
-    },
-    {
-     "nombre": "paso_pendiente",
-     "tipo": "VARCHAR(10)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Paso del alta donde la persona retoma.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(10), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "actualizado_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Último guardado del borrador.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "expira_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Desde aquí el borrador ya no se ofrece para retomar (siete días desde el último guardado).",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [],
-    "entrantes": []
-   },
-   "sistema": "Tabla propia del servicio identidad fuera del modelo de entidades: la genera generar_ddl.py y la usa BorradorOnboardingRepositorio.",
-   "clasificacion": {
-    "personales": 6,
-    "financieros": 1,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": []
-  },
-  {
    "tabla": "consentimiento",
    "esquema": "identidad",
    "tipo": "NEGOCIO",
@@ -50489,256 +50291,6 @@
      "casoDeUso": "CU-134",
      "titulo": "Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso",
      "endpoints": []
-    }
-   ]
-  },
-  {
-   "tabla": "documento_identidad",
-   "esquema": "identidad",
-   "tipo": "NEGOCIO",
-   "modulo": "01",
-   "nombreModulo": "Identidad, Usuarios y Seguridad",
-   "servicio": "identidad",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "La cédula, pasaporte o carnet de extranjería del usuario, con imágenes.",
-    "negocio": "Es lo que permite subir de nivel operativo. Un grupo de Bs 200 mensuales entre compañeros de trabajo no necesita documento; un grupo de USD 1.000 con desconocidos sí, y la normativa lo exige. Es también la única forma de perseguir una deuda: sin documento, un moroso es un número de teléfono que se descarta.",
-    "porQue": "hash_numero es la pieza clave: permite detectar que la misma cédula está abriendo dos cuentas sin necesidad de descifrar el número. Ese es el patrón de quien quiere volver a entrar después de haber sido restringido por deuda, y es el que hace que la restricción del punto anterior no sea trivial de esquivar."
-   },
-   "notaDeSistema": "numero_cifrado con cifrado a nivel de columna (pgcrypto/KMS); las imágenes en almacenamiento cifrado; hash_archivo para detectar que dos usuarios subieron literalmente la misma foto.\n\nurl_anverso y hash_archivo admiten nulos, y tienen que admitirlos. La fila del documento nace en el alta, con los datos que la persona escribe; las fotos llegan después, en un paso aparte que puede cortarse, reintentarse o quedar a medias. Mientras fueron NOT NULL, el registro tuvo que inventar una clave de objeto que apuntaba a nada y un hash de sesenta y cuatro ceros sólo para poder insertar la fila — y entonces la cola de verificación leía «la columna no es nula» y anunciaba que todo el mundo tenía anverso cargado. Una columna obligatoria que se llena con relleno no hace cumplir nada: sólo convierte «no sé» en una mentira que el resto del sistema lee como verdad. Nulo significa «todavía no llegó», y el expediente incompleto se ve como lo que es.",
-   "reglas": [
-    "ck_documento_hash_completo",
-    "ck_documento_version_llave"
-   ],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "usuario_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "tipo",
-     "tipo": "VARCHAR(25)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Subtipo o modalidad específica que determina las reglas operativas aplicables al registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(25), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "numero_cifrado",
-     "tipo": "VARCHAR(255)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Numeración secuencial o identificador numérico de cifrado.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(255), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "version_llave",
-     "tipo": "SMALLINT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa version llave en el modelo de documento_identidad.",
-     "origenNegocio": "convencion",
-     "sistema": "SMALLINT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "hash_numero",
-     "tipo": "VARCHAR(64)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de numero.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(64), obligatoria, restricción única, sensibilidad derivado.",
-     "sensibilidad": "DERIVADO"
-    },
-    {
-     "nombre": "lugar_expedicion",
-     "tipo": "VARCHAR(2)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa lugar expedicion en el modelo de documento_identidad.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(2), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "complemento",
-     "tipo": "VARCHAR(10)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa complemento en el modelo de documento_identidad.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(10), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "pais_emision",
-     "tipo": "CHAR(2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa pais emision en el modelo de documento_identidad.",
-     "origenNegocio": "convencion",
-     "sistema": "CHAR(2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "fecha_emision",
-     "tipo": "DATE",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de emision en documento_identidad.",
-     "origenNegocio": "convencion",
-     "sistema": "DATE, opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "fecha_expiracion",
-     "tipo": "DATE",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de expiracion en documento_identidad.",
-     "origenNegocio": "convencion",
-     "sistema": "DATE, opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "url_anverso",
-     "tipo": "VARCHAR(255)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a anverso.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(255), opcional, sensibilidad personal.",
-     "sensibilidad": "PERSONAL"
-    },
-    {
-     "nombre": "url_reverso",
-     "tipo": "VARCHAR(255)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a reverso.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(255), opcional, sensibilidad personal.",
-     "sensibilidad": "PERSONAL"
-    },
-    {
-     "nombre": "hash_archivo",
-     "tipo": "VARCHAR(64)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de archivo.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(64), opcional, sensibilidad derivado.",
-     "sensibilidad": "DERIVADO"
-    },
-    {
-     "nombre": "estado",
-     "tipo": "VARCHAR(20)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "usuario_id",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_documento_identidad_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     }
-    ],
-    "entrantes": [
-     {
-      "columna": "documento_id",
-      "tabla": "verificacion_kyc",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_verificacion_kyc_documento_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ]
-   },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de usuario. La referencian verificacion_kyc. Reglas nombradas: ck_documento_hash_completo, ck_documento_version_llave.",
-   "clasificacion": {
-    "personales": 2,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 2
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-01",
-     "titulo": "Registro y apertura de billetera",
-     "endpoints": [
-      {
-       "servicio": "cumplimiento",
-       "metodo": "GET",
-       "ruta": "/cumplimiento/contratos/vigentes",
-       "operationId": "listarContratosVigentes"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios",
-       "operationId": "registrarUsuario"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/verificaciones/correo",
-       "operationId": "solicitarVerificacionCorreo"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
-       "operationId": "guardarBorradorOnboarding"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
-       "operationId": "confirmarVerificacionCorreo"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
-       "operationId": "verificarTitularidad"
-      }
-     ]
     }
    ]
   },
@@ -56180,36 +55732,6 @@
      },
      {
       "columna": "usuario_id",
-      "tabla": "documento_identidad",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_documento_identidad_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "usuario_id",
-      "tabla": "verificacion_kyc",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_verificacion_kyc_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "revisada_por",
-      "tabla": "verificacion_kyc",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_verificacion_kyc_revisada_por",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "usuario_id",
       "tabla": "referencia_personal",
       "esquema": "identidad",
       "columnaDestino": "id",
@@ -58580,7 +58102,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.comprobante_manual, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, direccion_usuario, dispositivo, documento_identidad, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.aval_participante, garantia.candidato_reemplazo, garantia.capacidad_respaldo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.cobertura_respaldo, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.movimiento_reserva, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.reserva_respaldo, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, organizador.solicitud_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.impresion_anuncio, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.exencion_comision, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno, verificacion_kyc.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.comprobante_manual, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.aval_participante, garantia.candidato_reemplazo, garantia.capacidad_respaldo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.cobertura_respaldo, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.movimiento_reserva, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.reserva_respaldo, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, organizador.solicitud_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.impresion_anuncio, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.exencion_comision, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
    "clasificacion": {
     "personales": 6,
     "financieros": 0,
@@ -58768,301 +58290,6 @@
        "operationId": "asignarRolesUsuarioInterno"
       }
      ]
-    }
-   ]
-  },
-  {
-   "tabla": "verificacion_kyc",
-   "esquema": "identidad",
-   "tipo": "NEGOCIO",
-   "modulo": "01",
-   "nombreModulo": "Identidad, Usuarios y Seguridad",
-   "servicio": "identidad",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "El proceso de validar ese documento: envío al proveedor, comparación biométrica con selfie, resultado, y revisión manual si hace falta.",
-    "negocio": "Un documento cargado no es un documento verificado. Esta entidad separa el *dato* del *proceso*: guarda quién lo validó (proveedor externo o revisor humano), con qué puntaje biométrico, cuándo, y hasta cuándo vale esa verificación (vigenteHasta — los documentos vencen). Cuando un participante reclama que le rechazaron el KYC, motivoRechazo y revisadaPor son la respuesta.",
-    "porQue": "Sin historial de verificaciones no se puede reintentar sin perder el rastro del rechazo anterior, ni auditar la tasa de aprobación del proveedor, ni detectar a un revisor que aprueba todo sin mirar."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "usuario_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "documento_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "documento_identidad",
-     "negocio": "Referencia por clave foránea a la entidad documento_identidad.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a documento_identidad, sensibilidad personal.",
-     "sensibilidad": "PERSONAL",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "nivel_solicitado",
-     "tipo": "VARCHAR(15)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Atributo que representa nivel solicitado en el modelo de verificacion_kyc.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(15), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "estado",
-     "tipo": "VARCHAR(20)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(20), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "proveedor",
-     "tipo": "VARCHAR(40)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa proveedor en el modelo de verificacion_kyc.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(40), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "referencia_proveedor",
-     "tipo": "VARCHAR(80)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa referencia proveedor en el modelo de verificacion_kyc.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(80), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "puntaje_biometrico",
-     "tipo": "DECIMAL(5,2)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa puntaje biometrico en el modelo de verificacion_kyc.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(5,2), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "url_selfie",
-     "tipo": "VARCHAR(255)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a selfie.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(255), opcional, sensibilidad personal.",
-     "sensibilidad": "PERSONAL"
-    },
-    {
-     "nombre": "url_perfil_izquierdo",
-     "tipo": "VARCHAR(255)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a perfil izquierdo.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(255), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "url_perfil_derecho",
-     "tipo": "VARCHAR(255)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a perfil derecho.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(255), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "motivo_rechazo",
-     "tipo": "VARCHAR(160)",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Atributo que representa motivo rechazo en el modelo de verificacion_kyc.",
-     "origenNegocio": "convencion",
-     "sistema": "VARCHAR(160), opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "revisada_por",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "usuario",
-     "negocio": "Referencia por clave foránea a la entidad usuario.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a usuario.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
-    },
-    {
-     "nombre": "iniciada_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de iniciada en verificacion_kyc.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "resuelta_en",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Marca temporal o fecha de resuelta en verificacion_kyc.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, opcional.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "vigente_hasta",
-     "tipo": "DATE",
-     "nulable": true,
-     "pk": false,
-     "negocio": "Hasta cuándo rigió esta versión; vacía mientras sigue vigente.",
-     "origenNegocio": "convencion",
-     "sistema": "DATE, opcional.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "usuario_id",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_verificacion_kyc_usuario_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
-      "columna": "documento_id",
-      "tabla": "documento_identidad",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_verificacion_kyc_documento_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "revisada_por",
-      "tabla": "usuario",
-      "esquema": "identidad",
-      "columnaDestino": "id",
-      "restriccion": "fk_verificacion_kyc_revisada_por",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ],
-    "entrantes": [
-     {
-      "columna": "kyc_reforzado_id",
-      "tabla": "solicitud_organizador",
-      "esquema": "organizador",
-      "columnaDestino": "id",
-      "restriccion": "fk_solicitud_organizador_kyc_reforzado_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "verificacion_kyc_id",
-      "tabla": "debida_diligencia",
-      "esquema": "cumplimiento",
-      "columnaDestino": "id",
-      "restriccion": "fk_debida_diligencia_verificacion_kyc_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ]
-   },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de documento_identidad, usuario. La referencian cumplimiento.debida_diligencia, organizador.solicitud_organizador.",
-   "clasificacion": {
-    "personales": 2,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-01",
-     "titulo": "Registro y apertura de billetera",
-     "endpoints": [
-      {
-       "servicio": "cumplimiento",
-       "metodo": "GET",
-       "ruta": "/cumplimiento/contratos/vigentes",
-       "operationId": "listarContratosVigentes"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios",
-       "operationId": "registrarUsuario"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/verificaciones/correo",
-       "operationId": "solicitarVerificacionCorreo"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "PUT",
-       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
-       "operationId": "guardarBorradorOnboarding"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
-       "operationId": "confirmarVerificacionCorreo"
-      },
-      {
-       "servicio": "identidad",
-       "metodo": "POST",
-       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
-       "operationId": "verificarTitularidad"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-134",
-     "titulo": "Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso",
-     "endpoints": []
     }
    ]
   },
@@ -62095,6 +61322,969 @@
     "derivados": 1
    },
    "operaciones": []
+  },
+  {
+   "tabla": "borrador_onboarding",
+   "esquema": "kyc",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Borradores de onboarding",
+   "servicio": "kyc",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Datos de un alta a medio llenar para retomarla; se borra al completar el alta.",
+    "negocio": "Permite retomar un alta interrumpida sin volver a cargar todo: guarda lo que la persona llenó después de confirmar su correo, vence a los siete días y se borra al completar el alta. Guarda datos personales en claro mientras el alta no termina."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "correo",
+     "tipo": "VARCHAR(150)",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Correo ya confirmado de quien está dándose de alta; identifica el borrador.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(150), obligatoria, clave primaria.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "telefono_e164",
+     "tipo": "VARCHAR(20)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Teléfono en formato E.164 que la persona cargó.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), opcional.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "nombres",
+     "tipo": "VARCHAR(80)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Nombres tal como los escribió la persona.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "apellidos",
+     "tipo": "VARCHAR(80)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Apellidos tal como los escribió la persona.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), opcional.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "fecha_nacimiento",
+     "tipo": "DATE",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Fecha de nacimiento declarada.",
+     "origenNegocio": "convencion",
+     "sistema": "DATE, opcional.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "tipo_documento",
+     "tipo": "VARCHAR(25)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Tipo de documento elegido.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), opcional.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "numero_documento",
+     "tipo": "VARCHAR(30)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Número de documento que la persona cargó.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), opcional.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "lugar_expedicion",
+     "tipo": "VARCHAR(5)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Lugar de expedición del documento.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(5), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fecha_expiracion",
+     "tipo": "DATE",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Vencimiento del documento.",
+     "origenNegocio": "convencion",
+     "sistema": "DATE, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actividad_economica",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Código de actividad económica elegido.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "detalle_actividad",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Detalle libre de la actividad.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "origen_de_fondos",
+     "tipo": "VARCHAR(20)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Origen de fondos elegido.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "detalle_del_origen",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Detalle libre del origen de fondos.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "monto_mensual_estimado",
+     "tipo": "TEXT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Monto mensual estimado tal como llegó en el contrato (texto, sin tope declarado).",
+     "origenNegocio": "convencion",
+     "sistema": "TEXT, opcional.",
+     "sensibilidad": "FINANCIERO"
+    },
+    {
+     "nombre": "paso_pendiente",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Paso del alta donde la persona retoma.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Último guardado del borrador.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "expira_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Desde aquí el borrador ya no se ofrece para retomar (siete días desde el último guardado).",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Tabla propia del servicio kyc fuera del modelo de entidades: la genera generar_ddl.py y la usa BorradorOnboardingRepositorio.",
+   "clasificacion": {
+    "personales": 6,
+    "financieros": 1,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "documento_identidad",
+   "esquema": "kyc",
+   "tipo": "NEGOCIO",
+   "modulo": "16",
+   "nombreModulo": "KYC y expediente de identidad",
+   "servicio": "kyc",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "La cédula, pasaporte o carnet de extranjería del usuario, con imágenes.",
+    "negocio": "Es lo que permite subir de nivel operativo. Un grupo de Bs 200 mensuales entre compañeros de trabajo no necesita documento; un grupo de USD 1.000 con desconocidos sí, y la normativa lo exige. Es también la única forma de perseguir una deuda: sin documento, un moroso es un número de teléfono que se descarta.",
+    "porQue": "hash_numero es la pieza clave: permite detectar que la misma cédula está abriendo dos cuentas sin necesidad de descifrar el número. Ese es el patrón de quien quiere volver a entrar después de haber sido restringido por deuda, y es el que hace que la restricción del punto anterior no sea trivial de esquivar."
+   },
+   "notaDeSistema": "numero_cifrado con cifrado a nivel de columna (pgcrypto/KMS); las imágenes en almacenamiento cifrado; hash_archivo para detectar que dos usuarios subieron literalmente la misma foto.\n\nurl_anverso y hash_archivo admiten nulos, y tienen que admitirlos. La fila del documento nace en el alta, con los datos que la persona escribe; las fotos llegan después, en un paso aparte que puede cortarse, reintentarse o quedar a medias. Mientras fueron NOT NULL, el registro tuvo que inventar una clave de objeto que apuntaba a nada y un hash de sesenta y cuatro ceros sólo para poder insertar la fila — y entonces la cola de verificación leía «la columna no es nula» y anunciaba que todo el mundo tenía anverso cargado. Una columna obligatoria que se llena con relleno no hace cumplir nada: sólo convierte «no sé» en una mentira que el resto del sistema lee como verdad. Nulo significa «todavía no llegó», y el expediente incompleto se ve como lo que es.",
+   "reglas": [
+    "ck_documento_hash_completo",
+    "ck_documento_version_llave"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Subtipo o modalidad específica que determina las reglas operativas aplicables al registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "numero_cifrado",
+     "tipo": "VARCHAR(255)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Numeración secuencial o identificador numérico de cifrado.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version_llave",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa version llave en el modelo de documento_identidad.",
+     "origenNegocio": "convencion",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_numero",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de numero.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(64), obligatoria, restricción única, sensibilidad derivado.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "lugar_expedicion",
+     "tipo": "VARCHAR(2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa lugar expedicion en el modelo de documento_identidad.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(2), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "complemento",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa complemento en el modelo de documento_identidad.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "pais_emision",
+     "tipo": "CHAR(2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa pais emision en el modelo de documento_identidad.",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(2), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fecha_emision",
+     "tipo": "DATE",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de emision en documento_identidad.",
+     "origenNegocio": "convencion",
+     "sistema": "DATE, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "fecha_expiracion",
+     "tipo": "DATE",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de expiracion en documento_identidad.",
+     "origenNegocio": "convencion",
+     "sistema": "DATE, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "url_anverso",
+     "tipo": "VARCHAR(255)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a anverso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), opcional, sensibilidad personal.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "url_reverso",
+     "tipo": "VARCHAR(255)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a reverso.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), opcional, sensibilidad personal.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "hash_archivo",
+     "tipo": "VARCHAR(64)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de archivo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(64), opcional, sensibilidad derivado.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "documento_id",
+      "tabla": "verificacion_kyc",
+      "esquema": "kyc",
+      "columnaDestino": "id",
+      "restriccion": "fk_verificacion_kyc_documento_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema kyc; la escribe y la lee solo el servicio kyc (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian verificacion_kyc. Reglas nombradas: ck_documento_hash_completo, ck_documento_version_llave.",
+   "clasificacion": {
+    "personales": 2,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 2
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-01",
+     "titulo": "Registro y apertura de billetera",
+     "endpoints": [
+      {
+       "servicio": "cumplimiento",
+       "metodo": "GET",
+       "ruta": "/cumplimiento/contratos/vigentes",
+       "operationId": "listarContratosVigentes"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios",
+       "operationId": "registrarUsuario"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo",
+       "operationId": "solicitarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "PUT",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
+       "operationId": "guardarBorradorOnboarding"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
+       "operationId": "confirmarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
+       "operationId": "verificarTitularidad"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tabla": "evento_consumido",
+   "esquema": "kyc",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "kyc",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Marca de evento ya consumido, por consumidor (ADR-027).",
+    "negocio": "Hace idempotente el consumo: la entrega es al menos una vez y un mismo evento no puede producir dos efectos (regla 98.3.4)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id_evento",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "consumidor",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": true,
+     "sistema": "VARCHAR(60), obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "consumido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio kyc, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "evento_dominio",
+   "esquema": "kyc",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "kyc",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Outbox transaccional del servicio (ADR-027).",
+    "negocio": "Garantiza que ningún hecho del servicio se pierda entre la base y la mensajería: el evento se guarda en la misma transacción que el cambio y un relevo lo publica después (regla 98.3.3)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(60), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "agregado",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "agregado_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "payload",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "metadatos",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "correlation_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "causation_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ocurrido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "publicado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "intentos",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tomado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tomado_por",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "sistema": "VARCHAR(100), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "ultimo_error",
+     "tipo": "TEXT",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TEXT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "proximo_intento_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio kyc, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "shedlock",
+   "esquema": "kyc",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "kyc",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Bloqueo de trabajos programados entre replicas (ADR-018).",
+    "negocio": "Evita que dos réplicas del servicio ejecuten el mismo trabajo programado a la vez (ADR-018)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "name",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": true,
+     "sistema": "VARCHAR(64), obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "lock_until",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "locked_at",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "locked_by",
+     "tipo": "VARCHAR(255)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(255), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio kyc, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
+   "tabla": "verificacion_kyc",
+   "esquema": "kyc",
+   "tipo": "NEGOCIO",
+   "modulo": "16",
+   "nombreModulo": "KYC y expediente de identidad",
+   "servicio": "kyc",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El proceso de validar ese documento: envío al proveedor, comparación biométrica con selfie, resultado, y revisión manual si hace falta.",
+    "negocio": "Un documento cargado no es un documento verificado. Esta entidad separa el *dato* del *proceso*: guarda quién lo validó (proveedor externo o revisor humano), con qué puntaje biométrico, cuándo, y hasta cuándo vale esa verificación (vigenteHasta — los documentos vencen). Cuando un participante reclama que le rechazaron el KYC, motivoRechazo y revisadaPor son la respuesta.",
+    "porQue": "Sin historial de verificaciones no se puede reintentar sin perder el rastro del rechazo anterior, ni auditar la tasa de aprobación del proveedor, ni detectar a un revisor que aprueba todo sin mirar."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "documento_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "documento_identidad",
+     "negocio": "Referencia por clave foránea a la entidad documento_identidad.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a documento_identidad, sensibilidad personal.",
+     "sensibilidad": "PERSONAL",
+     "esquemaReferencia": "kyc"
+    },
+    {
+     "nombre": "nivel_solicitado",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa nivel solicitado en el modelo de verificacion_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(15), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "proveedor",
+     "tipo": "VARCHAR(40)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa proveedor en el modelo de verificacion_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "referencia_proveedor",
+     "tipo": "VARCHAR(80)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa referencia proveedor en el modelo de verificacion_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "puntaje_biometrico",
+     "tipo": "DECIMAL(5,2)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa puntaje biometrico en el modelo de verificacion_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(5,2), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "url_selfie",
+     "tipo": "VARCHAR(255)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a selfie.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), opcional, sensibilidad personal.",
+     "sensibilidad": "PERSONAL"
+    },
+    {
+     "nombre": "url_perfil_izquierdo",
+     "tipo": "VARCHAR(255)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a perfil izquierdo.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "url_perfil_derecho",
+     "tipo": "VARCHAR(255)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Localizador uniforme de recursos (URL/URI) correspondiente a perfil derecho.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_rechazo",
+     "tipo": "VARCHAR(160)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo rechazo en el modelo de verificacion_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(160), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "revisada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa revisada por en el modelo de verificacion_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "iniciada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de iniciada en verificacion_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de resuelta en verificacion_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "vigente_hasta",
+     "tipo": "DATE",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Hasta cuándo rigió esta versión; vacía mientras sigue vigente.",
+     "origenNegocio": "convencion",
+     "sistema": "DATE, opcional.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "documento_id",
+      "tabla": "documento_identidad",
+      "esquema": "kyc",
+      "columnaDestino": "id",
+      "restriccion": "fk_verificacion_kyc_documento_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema kyc; la escribe y la lee solo el servicio kyc (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de documento_identidad.",
+   "clasificacion": {
+    "personales": 2,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-01",
+     "titulo": "Registro y apertura de billetera",
+     "endpoints": [
+      {
+       "servicio": "cumplimiento",
+       "metodo": "GET",
+       "ruta": "/cumplimiento/contratos/vigentes",
+       "operationId": "listarContratosVigentes"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios",
+       "operationId": "registrarUsuario"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo",
+       "operationId": "solicitarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "PUT",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
+       "operationId": "guardarBorradorOnboarding"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/verificaciones/correo/{verificacionId}/confirmacion",
+       "operationId": "confirmarVerificacionCorreo"
+      },
+      {
+       "servicio": "identidad",
+       "metodo": "POST",
+       "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
+       "operationId": "verificarTitularidad"
+      }
+     ]
+    },
+    {
+     "casoDeUso": "CU-134",
+     "titulo": "Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso",
+     "endpoints": []
+    }
+   ]
   },
   {
    "tabla": "aviso_interno",
@@ -75642,6 +75832,86 @@
    ]
   },
   {
+   "tabla": "diligencia_reforzada_comprobada",
+   "esquema": "organizador",
+   "tipo": "NEGOCIO",
+   "modulo": "07",
+   "nombreModulo": "Organizador y Automatización",
+   "servicio": "organizador",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "La constancia local de que kyc confirmó, para una persona, la verificación que presentó como diligencia reforzada al postular.",
+    "negocio": "R-UIF-09: sin diligencia reforzada no se administra plata ajena. Desde que el expediente vive en kyc (H4.S3.M3), organizador no puede apuntar una FK a su tabla (regla 98.1.1). Antes de aceptar la postulación le pregunta a kyc y deja acá lo que le contestaron. solicitud_organizador.kyc_reforzado_id apunta a esta tabla, así que la base sigue rechazando un identificador que nadie comprobó.",
+    "porQue": "Sin ella, cualquier UUID pasaba como diligencia reforzada una vez cortada la FK: el control quedaba solo en el código y una escritura directa lo salteaba.\n\n- id: el identificador de la verificación en kyc, referencia lógica y no FK.\n- usuarioId: la persona para la que kyc dijo que la verificación es suya.\n- nivel: el nivel que informó kyc. Queda vacío en las filas heredadas de antes del corte.\n- comprobadaEn: cuándo se comprobó, o la fecha de la solicitud en las filas heredadas."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "el identificador de la verificación en kyc, referencia lógica y no FK.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la persona para la que kyc dijo que la verificación es suya.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "nivel",
+     "tipo": "VARCHAR(15)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el nivel que informó kyc. Queda vacío en las filas heredadas de antes del corte.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(15), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "comprobada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se comprobó, o la fecha de la solicitud en las filas heredadas.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "kyc_reforzado_id",
+      "tabla": "solicitud_organizador",
+      "esquema": "organizador",
+      "columnaDestino": "id",
+      "restriccion": "fk_solicitud_organizador_kyc_reforzado_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian solicitud_organizador.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "ejecucion_tarea",
    "esquema": "organizador",
    "tipo": "NEGOCIO",
@@ -77446,12 +77716,12 @@
      "tipo": "UUID",
      "nulable": true,
      "pk": false,
-     "referencia": "verificacion_kyc",
-     "negocio": "Referencia por clave foránea a la entidad verificacion_kyc.",
+     "referencia": "diligencia_reforzada_comprobada",
+     "negocio": "Referencia por clave foránea a la entidad diligencia_reforzada_comprobada.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a verificacion_kyc.",
+     "sistema": "UUID, opcional, referencia a diligencia_reforzada_comprobada.",
      "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "identidad"
+     "esquemaReferencia": "organizador"
     },
     {
      "nombre": "puntaje_reputacion_al_solicitar",
@@ -77530,8 +77800,8 @@
      },
      {
       "columna": "kyc_reforzado_id",
-      "tabla": "verificacion_kyc",
-      "esquema": "identidad",
+      "tabla": "diligencia_reforzada_comprobada",
+      "esquema": "organizador",
       "columnaDestino": "id",
       "restriccion": "fk_solicitud_organizador_kyc_reforzado_id",
       "alBorrar": "SET NULL",
@@ -77551,7 +77821,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, identidad.verificacion_kyc. Reglas nombradas: uq_solicitud_organizador_pendiente, ck_solicitud_org_resuelta, ck_solicitud_org_rechazo_motivado.",
+   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de diligencia_reforzada_comprobada, identidad.usuario. Reglas nombradas: uq_solicitud_organizador_pendiente, ck_solicitud_org_resuelta, ck_solicitud_org_rechazo_motivado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
