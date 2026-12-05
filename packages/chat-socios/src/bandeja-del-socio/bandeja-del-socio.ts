@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common'
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
@@ -80,10 +80,27 @@ export class BandejaDelSocioComponent {
   protected readonly enCurso = signal(false)
   protected readonly errorDelDialogo = signal<string | undefined>(undefined)
 
+  private readonly injector = inject(Injector)
+  private readonly tituloDeLista = viewChild<ElementRef<HTMLElement>>('tituloDeLista')
+  /** Se movió una conversación: cuando la lista se relea, si la fila que tenía el foco ya no está, se rescata. */
+  private focoTrasMover = false
+
   constructor() {
     this.tiempoReal.iniciar()
     inject(DestroyRef).onDestroy(() => this.tiempoReal.detener())
     effect(() => this.tiempoReal.conocer(this.datos.conversaciones()))
+    // Regla 95.4.2 / WCAG 2.4.3 (hallazgo 5 de R0): si la fila movida salió de la vista, el foco no cae en <body>.
+    effect(() => {
+      this.datos.conversaciones()
+      if (this.datos.bandeja.isLoading() || !this.focoTrasMover) return
+      this.focoTrasMover = false
+      untracked(() => afterNextRender(() => this.rescatarFoco(), { injector: this.injector }))
+    })
+  }
+
+  private rescatarFoco(): void {
+    const activo = document.activeElement
+    if (!activo || activo === document.body || !activo.isConnected) this.tituloDeLista()?.nativeElement.focus()
   }
 
   protected elegirFiltro(f: FiltroDeCarpeta): void {
@@ -134,6 +151,7 @@ export class BandejaDelSocioComponent {
     if (!c) return
     const r = await this.enDialogo(() => this.datos.mover(c.conversacionId, destino))
     const nombre = destino ? (this.datos.carpetasOrdenadas().find((x) => x.carpetaId === destino)?.nombre ?? 'la carpeta') : null
+    if (r) this.focoTrasMover = true
     if (r) this.cerrarCon(() => this.moviendo.set(null), nombre ? `Conversación con ${c.nombreCliente} movida a «${nombre}».` : `Conversación con ${c.nombreCliente} sin carpeta.`)
   }
 
