@@ -110,14 +110,14 @@ la semilla de demo no depende de la semilla 27 (#622, draft); el PR integra #613
 una prueba que se pone roja ante su mutante; la evidencia de disjunción de archivos dice la verdad sobre el head.
 **DoD:** `CU140PerfilDelSocioTest` verde con el código real y ROJA con M5b (y con los mutantes hermanos M5c/M5d);
 tres suites de publicidad verdes sobre el head con `dev` mergeado; disjunción re-corrida; CI verde; comentario en #616.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | L1.S7.M1 | R1-1: `soloLoVigente` con DOS ofertas de cada clase excluida (vencida, futura, pieza PENDIENTE) en TECNOLOGIA, para que cualquiera que se cuele le gane a ALMACEN (1) | M5b, M5c (sin `vigente_desde`) y M5d (sin `APROBADA`) en `CATEGORIA_PRINCIPAL` mueren | `gradlew :servicios:publicidad:integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con cada mutante EXIT≠0 → `evidencia/r1-mutantes.txt` | HECHO — `evidencia/r1-mutantes.txt`: base 3/0; M5b, M5c y M5d MUEREN en `CU140PerfilDelSocioTest.soloLoVigente` |
 | L1.S7.M2 | R1-2: disjunción de archivos re-corrida sobre el head (2 clases fuera de la lista, declaradas) y REPORTE/evidencia corregidos | la evidencia nueva lista los archivos fuera y coincide con el REPORTE | `git log --no-merges --name-only HEAD ^origin/dev` contra `archivos L1` → `evidencia/r1-disjuncion-archivos.txt` | HECHO — 53 archivos, 2 fuera (las dos clases del desvío R0, solo existen en esta rama); `l1-disjuncion-archivos.txt` marcado como superado; agregar las rutas a `LOTES-OLA-1.md` es de la orquestadora (fuera del lote) |
 | L1.S7.M3 | Merge de `origin/dev` (#609, #613) y DoD de las tres suites sobre el head integrado | todo EXIT=0, `git status` limpio | 3 suites gradle + generadores sin diff → `evidencia/r1-dod-*.txt` | HECHO — merge `aea1e6a41` (dev @ `8a2643b8b`, sin conflictos); test 40/0 · webTest 49/0 · integrationTest 102/0, EXIT=0; generadores sin diff, `git status` limpio; 4 verificadores EXIT=0; testBarrido EXIT=0 · `evidencia/r1-dod-gradle.txt`, `r1-dod-generadores-y-verificadores.txt` |
-| L1.S7.M4 | CI verde sobre el head nuevo y comentario «LISTO PARA R2» en #616 | check-runs sin rojos | `gh api …/check-runs` → `evidencia/r1-ci.txt` | EN CURSO — falta que termine la CI del head empujado |
+| L1.S7.M4 | CI verde sobre el head nuevo y comentario «LISTO PARA R2» en #616 | check-runs sin rojos | `gh api …/check-runs` → `evidencia/r1-ci.txt` | HECHO — CI sobre `cbfbe091c`: 18 check-runs, 12 success, 6 skipped, 0 failure; PR base `dev`, MERGEABLE/clean · `evidencia/r1-ci.txt` |
 
 ## Desvíos registrados durante la ejecución
 - `testBarrido` (tope de 300 líneas) falló con `CU140ExplorarLaTienda` (328) y `CU140TiendaTest` (464): PRODUCT_BUG

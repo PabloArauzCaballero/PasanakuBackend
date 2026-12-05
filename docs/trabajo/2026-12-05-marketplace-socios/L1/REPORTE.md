@@ -1,4 +1,4 @@
-> **AVANCE: 28 / 29 — 96,6 %.** Arreglos del R1 (FAIL) de #616: hallazgo 1 (la categoría principal sin protección de vigencia) arreglado con M5b, M5c y M5d muertos en las tres suites; hallazgo 2 (disjunción vieja) re-corrida y corregida; `dev` (con #613 y #609) mergeada sin conflictos. Falta L1.S7.M4: la CI del head nuevo. Sin merge.
+> **AVANCE: 29 / 29 — 100,0 %.** Arreglos del R1 (FAIL) de #616: hallazgo 1 (la categoría principal sin protección de vigencia) arreglado con M5b, M5c y M5d muertos en las tres suites; hallazgo 2 (disjunción vieja) re-corrida y corregida; `dev` (con #613 y #609) mergeada sin conflictos; CI verde sobre `cbfbe091c` (12 success, 6 skipped, 0 failure). Sin merge.
 
 # Reporte — MKT Ola 1 · L1: búsqueda, filtros y página del socio
 
@@ -41,6 +41,7 @@
 | L1.S7.M1 | R1-1: `soloLoVigente` carga DOS ofertas de cada clase excluida (vencida, futura, pieza PENDIENTE) en TECNOLOGIA; si `CATEGORIA_PRINCIPAL` pierde cualquiera de sus tres condiciones, TECNOLOGIA (2) le gana a ALMACEN (1) | `python3 -I evidencia/r1-mutantes.py . suite` y `. completo` | PASS · base 191/0; **M5b, M5c y M5d MUEREN** en `CU140PerfilDelSocioTest.soloLoVigente` · `evidencia/r1-mutantes.txt` |
 | L1.S7.M2 | R1-2: disjunción re-corrida sobre el head: 53 archivos, 2 fuera de la lista (`CU140DesempatesTest`, `CU140PerfilDelSocioTest`, desvío R0 declarado; solo existen en esta rama) | `git log --no-merges --name-only HEAD ^origin/dev` contra `archivos L1` | PASS · `evidencia/r1-disjuncion-archivos.txt`; la de R0 quedó marcada como superada |
 | L1.S7.M3 | `git merge origin/dev` (@ `8a2643b8b`, ya con #613 y #609) sin conflictos; DoD sobre el head integrado | 3 suites gradle + generadores + 4 verificadores + testBarrido | PASS · test 40/0 · webTest 49/0 · integrationTest 102/0; generadores sin diff, `git status` limpio · `evidencia/r1-dod-gradle.txt`, `r1-dod-generadores-y-verificadores.txt` |
+| L1.S7.M4 | PR #616 (base `dev`) MERGEABLE/clean y CI de GitHub verde sobre `cbfbe091c`: 12 success, 6 skipped, 0 failure | `gh api …/check-runs` + `…/pulls/616` | PASS · `evidencia/r1-ci.txt` |
 
 ## A medias
 
@@ -50,7 +51,6 @@ ninguna
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| L1.S7.M4 | EN CURSO | Que termine la CI de GitHub del head empujado; se pega en `evidencia/r1-ci.txt` y se comenta «LISTO PARA R2» en #616. |
 | — | ninguna | El merge no es de este lote: lo hace la mergeadora tras la revisora ultra estricta. |
 
 ## Evidencia
@@ -61,6 +61,7 @@ ninguna
 |---|---|
 | `r1-mutantes.py` / `r1-mutantes.txt` | R1-1: M5b (sin `vigente_hasta`), M5c (sin `vigente_desde`) y M5d (sin `APROBADA`) en `CATEGORIA_PRINCIPAL`, cada uno contra la prueba dirigida y contra las tres suites completas (191 tests): los tres MUEREN; el fuente queda restaurado |
 | `r1-disjuncion-archivos.txt` | R1-2: 53 archivos tocados por L1, 2 fuera de la lista, declarados |
+| `r1-ci.txt` | CI de GitHub del head `cbfbe091c` en verde y PR MERGEABLE/clean contra `dev` |
 | `r1-dod-gradle.txt` | spotlessCheck + test 40/0 + webTest 49/0 + integrationTest 102/0 sobre el head con `dev` mergeada |
 | `r1-dod-generadores-y-verificadores.txt` | `generar_ddl`, `catalogo_de_datos --escribir`, `inyectar_metadata` sin diff; 4 verificadores EXIT=0; testBarrido EXIT=0 (1.ª corrida en rojo por ENVIRONMENT: faltó exportar `BD_URL_ADMIN`, clasificado y re-corrido) |
 | `l1-s5-m1-deriva-y-aplicar.txt` | `generar_ddl.py` sin diff en `sql/` (salvo el dev 21 de la lista) y `aplicar.sql` EXIT=0 en PostgreSQL 16 |
@@ -131,7 +132,7 @@ BUILD SUCCESSFUL in 14s
 - La búsqueda por nombre de categoría hace `Seq Scan` sobre `categoria_comercial` (14 filas, sin índice de texto):
   no hay índice para eso en el esquema y con ese tamaño no hace falta.
 - La app (L3) no consumió todavía estas rutas.
-- **CI de este último commit** (solo `docs/`): se espera aparte; el comentario de cierre en #616 cita su resultado.
+- **CI del último commit** (solo `docs/`: PLAN, REPORTE y `r1-ci.txt`): no se esperó; la CI verde citada es la de `cbfbe091c`, el último commit con código.
 
 ## Desvíos del plan
 
