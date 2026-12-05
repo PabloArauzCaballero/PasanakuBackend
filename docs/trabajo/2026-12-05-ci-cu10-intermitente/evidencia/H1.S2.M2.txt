@@ -1,0 +1,18 @@
+H1.S2.M2 — Regresion del modulo nucleo-financiero, como la corre CI (paso 14: Testcontainers, PostgreSQL 16 real)
+Entorno: dockerd local, imagen postgres:16 (mirror.gcr.io re-etiquetada), TESTCONTAINERS_RYUK_DISABLED=true,
+BD_URL_ADMIN -> base local solo para generateJooq. Sin APORTAYA_TEST_DB_URL (la base la arma BaseDePrueba).
+
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:integrationTest --rerun-tasks
+BUILD SUCCESSFUL in 3m 42s
+exit=0
+test             tests=112 skipped=0 failures=0 errors=0
+integrationTest  tests=577 skipped=0 failures=0 errors=0
+  CU10ServidorRealTest tests=8 skipped=0 failures=0 errors=0
+  CU11ServidorRealTest tests=5 skipped=0 failures=0 errors=0
+
+== Corridas previas descartadas como evidencia de regresion (clase ENVIRONMENT, del arnes local, no del producto)
+1) Base externa reusada entre JVMs: CU10 8/8 rojo por uq_usuario_telefono_e164 (fixture numera telefonos por JVM) -> se paso a clonar de plantilla.
+2) Clon por CREATE DATABASE ... TEMPLATE: no copia ALTER DATABASE ... SET search_path -> CU40 "function fn_lim_evaluar(...) does not exist".
+3) Con search_path re-aplicado sobre base externa: 577 tests, 5 failures (4 AutorizacionNegativaTest RLS, 1 CU13PactoInversionesTest).
+   No se diagnostico la diferencia exacta entre esa base externa y la de BaseDePrueba; con Testcontainers (como CI) los 5 pasan.
+   En las tres corridas CU10ServidorRealTest y CU11ServidorRealTest pasaron 8/8 y 5/5.

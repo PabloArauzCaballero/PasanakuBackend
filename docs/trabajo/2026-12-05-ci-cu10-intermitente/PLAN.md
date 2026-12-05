@@ -29,8 +29,8 @@ Falsación: (a) con el servidor de ccf39e71f y el cierre demorado, GET+POST con 
 
 ### H1.S1 — Causa raíz demostrada
 **CA:** la hipótesis H queda confirmada o refutada con un experimento que discrimina antes/después.
-**DoD:** `evidencia/repro-antes-despues.txt` con la salida literal.
-**Estado:** TODO
+**DoD:** `evidencia/H1.S1.M2.txt` con la salida literal.
+**Estado:** HECHO — H confirmada
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -42,9 +42,14 @@ Falsación: (a) con el servidor de ccf39e71f y el cierre demorado, GET+POST con 
 ### H1.S2 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Arreglo mínimo si M3/M4 muestran la causa viva; si no, se declara innecesario con evidencia | decisión respaldada por M2-M4 | diff o constancia en REPORTE | TODO |
-| H1.S2.M2 | Regresión del módulo | exit 0 | `./gradlew :servicios:nucleo-financiero:test integrationTest` → BUILD SUCCESSFUL | TODO |
-| H1.S2.M3 | PR a `dev` con CI verde | job «Los cinco corredores» success | `gh api .../check-runs` del head del PR | TODO |
+| H1.S2.M1 | Arreglo mínimo si M3/M4 muestran la causa viva; si no, se declara innecesario con evidencia | decisión respaldada por M2-M4 | diff o constancia en REPORTE | HECHO — sin código nuevo (evidencia/H1.S2.M1.txt) |
+| H1.S2.M2 | Regresión del módulo | exit 0 | `./gradlew :servicios:nucleo-financiero:test integrationTest` → BUILD SUCCESSFUL | HECHO (evidencia/H1.S2.M2.txt) |
+| H1.S2.M3 | PR a `dev` con CI verde | job «Los cinco corredores» success | `gh api .../check-runs` del head del PR | EN CURSO — esperando CI (PR + workflow_dispatch) |
+
+## Desvíos registrados
+- DoD de H1.S1: el archivo quedó como `evidencia/H1.S1.M2.txt` (no `repro-antes-despues.txt`).
+- H1.S2.M2: `./gradlew :servicios:nucleo-financiero:test integrationTest` se interpretó como los dos tasks del módulo (`integrationTest` sin prefijo corre el de todos los proyectos).
+- M3/M4 usaron base externa clonada (rápido); la regresión M2 usó Testcontainers, como CI.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
