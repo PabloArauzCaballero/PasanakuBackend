@@ -92,9 +92,9 @@ const FILTROS: Segmento[] = [
     .botones { display: flex; flex-wrap: wrap; gap: var(--s2); }
     .secundario { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--area-tactil); padding: 0 var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); color: var(--text); font: var(--t-boton); text-decoration: none; background: var(--surface); }
     .secundario:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
-    .titulo { display: block; font: var(--t-cuerpo-fuerte); color: var(--text); }
+    .titulo { display: block; font: var(--t-cuerpo-fuerte); color: var(--text); overflow-wrap: anywhere; min-width: 0; }
     .sub { display: block; font: var(--t-ayuda); color: var(--text-3); }
-    .pila { display: grid; gap: var(--s1); }
+    .pila { display: grid; gap: var(--s1); min-width: 0; }
     .chips, .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
     .oculto { position: absolute; width: var(--borde-fino); height: var(--borde-fino); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   `,

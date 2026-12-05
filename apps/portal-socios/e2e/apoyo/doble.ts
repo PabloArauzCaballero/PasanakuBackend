@@ -9,20 +9,21 @@ import { analitica, categorias, conRol, misSocios, perfil, productos, resenas, s
  * `error` (501 del contrato, como responde hoy el backend de la Ola 2). Lo que no está acá sigue al simulado
  * (`route.fallback()`). Los datos son los del doble de las pruebas de componente: sintéticos, sin personas reales.
  */
-export type Nivel = 'datos' | 'vacio' | 'error'
+/** `extremo`: datos válidos en el borde del contrato (R0-637 H1–H3); la vista que no tiene uno propio usa `datos`. */
+export type Nivel = 'datos' | 'vacio' | 'error' | 'extremo'
 export type Rol = 'ADMIN' | 'VENTAS' | 'ATENCION'
 
 const SOCIO = '[^/?]+'
-const LECTURAS: { nombre: string; ruta: RegExp; datos: unknown; vacio: unknown }[] = [
-  { nombre: 'analitica', ruta: new RegExp(`/socios/${SOCIO}/analitica$`), datos: analitica.ok, vacio: analitica.vacio },
-  { nombre: 'productos', ruta: new RegExp(`/socios/${SOCIO}/productos$`), datos: productos.ok, vacio: productos.vacio },
-  { nombre: 'ventas', ruta: new RegExp(`/socios/${SOCIO}/ventas$`), datos: ventas.ok, vacio: ventas.vacio },
+const LECTURAS: { nombre: string; ruta: RegExp; datos: unknown; vacio: unknown; extremo?: unknown }[] = [
+  { nombre: 'analitica', ruta: new RegExp(`/socios/${SOCIO}/analitica$`), datos: analitica.ok, vacio: analitica.vacio, extremo: analitica.conHuecos },
+  { nombre: 'productos', ruta: new RegExp(`/socios/${SOCIO}/productos$`), datos: productos.ok, vacio: productos.vacio, extremo: productos.tituloLargo },
+  { nombre: 'ventas', ruta: new RegExp(`/socios/${SOCIO}/ventas$`), datos: ventas.ok, vacio: ventas.vacio, extremo: ventas.tituloLargo },
   { nombre: 'resenas', ruta: new RegExp(`/socios/${SOCIO}/resenas$`), datos: resenas.ok, vacio: resenas.vacio },
   { nombre: 'sugerencias', ruta: new RegExp(`/socios/${SOCIO}/sugerencias$`), datos: sugerencias.ok, vacio: sugerencias.vacio },
   { nombre: 'perfil', ruta: new RegExp(`/socios/${SOCIO}/perfil$`), datos: perfil.ok, vacio: perfil.ok },
   { nombre: 'usuarios', ruta: new RegExp(`/socios/${SOCIO}/usuarios$`), datos: usuarios.ok, vacio: usuarios.vacio },
-  { nombre: 'movimientos', ruta: new RegExp(`/billeteras-de-socio/${SOCIO}/movimientos$`), datos: movimientos.ok, vacio: movimientos.vacio },
-  { nombre: 'retiros', ruta: new RegExp(`/billeteras-de-socio/${SOCIO}/retiros$`), datos: retiros.ok, vacio: retiros.vacio },
+  { nombre: 'movimientos', ruta: new RegExp(`/billeteras-de-socio/${SOCIO}/movimientos$`), datos: movimientos.ok, vacio: movimientos.vacio, extremo: movimientos.llena },
+  { nombre: 'retiros', ruta: new RegExp(`/billeteras-de-socio/${SOCIO}/retiros$`), datos: retiros.ok, vacio: retiros.vacio, extremo: retiros.llena },
   { nombre: 'billetera', ruta: new RegExp(`/billeteras-de-socio/${SOCIO}$`), datos: billetera.ok, vacio: billetera.cero },
   { nombre: 'categorias', ruta: /\/publicidad\/categorias$/, datos: categorias.ok, vacio: categorias.ok },
 ]
@@ -75,7 +76,7 @@ export async function prepararPortal(page: Page, opciones: { rol?: Rol; nivel?: 
     if (!lectura) return route.fallback()
     // Las cuentas, el perfil y las categorías no tienen «vacío» propio: en ese nivel se sirven con datos.
     if (nivel === 'error' && lectura.nombre !== 'categorias') return json(route, NO_IMPLEMENTADO, 501)
-    return json(route, nivel === 'vacio' ? lectura.vacio : lectura.datos)
+    return json(route, nivel === 'vacio' ? lectura.vacio : nivel === 'extremo' ? (lectura.extremo ?? lectura.datos) : lectura.datos)
   })
   return vigia
 }

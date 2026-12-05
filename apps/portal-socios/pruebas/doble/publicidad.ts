@@ -23,9 +23,12 @@ const producto = (publicacionId: string, titulo: string, monto: string, estado: 
 export const productos = {
   ok: { items: [producto(PUB_1, 'Juego de ollas de acero', '450.00', 'PUBLICADA', 'APROBADA'), producto(PUB_2, 'Licuadora de 600 W', '389.90', 'BORRADOR', 'APROBADA'), producto(PUB_3, 'Set de cuchillos', '120.50', 'PAUSADA', 'RECHAZADA', { motivoRechazo: 'La foto no muestra el producto.' })], proximoCursor: null } satisfies P<PaginaDeProductosDelSocio>,
   vacio: { items: [], proximoCursor: null } satisfies P<PaginaDeProductosDelSocio>,
+  get tituloLargo(): P<PaginaDeProductosDelSocio> { return { ...this.ok, items: this.ok.items.map((x) => ({ ...x, titulo: TITULO_SIN_ESPACIOS })) } },
 }
 export const productoCreado = producto(PUB_2, 'Licuadora de 600 W', '389.90', 'BORRADOR', 'EN_REVISION')
 
+/** Nivel LÍMITE (R0-637 H3): un título válido según el contrato (`maxLength: 120`) y sin un solo espacio. */
+export const TITULO_SIN_ESPACIOS = 'REF-' + '0123456789'.repeat(11) + 'ABCDEF'
 export const ventas = {
   ok: { items: [
     { compraId: 'b1a2c3d4-0000-4000-8000-000000000001', publicacionId: PUB_1, titulo: 'Juego de ollas de acero', comprador: 'Cliente A.', monto: bob('450.00'), estado: 'RETENIDA', creadaEn: '2026-12-02T10:00:00Z', entregadaEn: null },
@@ -33,6 +36,7 @@ export const ventas = {
     { compraId: 'b1a2c3d4-0000-4000-8000-000000000003', publicacionId: PUB_3, titulo: 'Set de cuchillos', comprador: 'Cliente C.', monto: bob('120.50'), estado: 'CANCELADA', creadaEn: '2026-11-21T10:00:00Z', entregadaEn: null },
   ], proximoCursor: null } satisfies P<PaginaDeVentasDelSocio>,
   vacio: { items: [], proximoCursor: null } satisfies P<PaginaDeVentasDelSocio>,
+  get tituloLargo(): P<PaginaDeVentasDelSocio> { return { ...this.ok, items: this.ok.items.map((v) => ({ ...v, titulo: TITULO_SIN_ESPACIOS })) } },
 }
 
 const dist = (a: number, b: number, c: number, d: number, e: number) => ({ '1': a, '2': b, '3': c, '4': d, '5': e })
