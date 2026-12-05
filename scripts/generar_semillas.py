@@ -67,7 +67,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from modelo import cargar, clase_de, ESQUEMA, MUDANZA_H4S5M6  # noqa: E402
+from modelo import cargar, clase_de, ESQUEMA, MUDANZA_H4S5M6, MUDANZA_H4S3M3  # noqa: E402
 
 
 def nombre_sql(tabla):
@@ -77,7 +77,12 @@ def nombre_sql(tabla):
     H4.S5.M6 (auditoria -> cumplimiento): hasta el contract conviven las dos copias, y el search_path pone
     `auditoria` primero, asi que sin esquema la semilla escribiria en la vieja. Al contraer, vuelve a ser el nombre.
     """
-    return f"{ESQUEMA['12']}.{tabla}" if tabla in MUDANZA_H4S5M6 else tabla
+    if tabla in MUDANZA_H4S5M6:
+        return f"{ESQUEMA['12']}.{tabla}"
+    # H4.S3.M3 (identidad -> kyc): igual que arriba; el search_path pone `identidad` antes que `kyc`.
+    if tabla in {t for t, _ in MUDANZA_H4S3M3}:
+        return f"{ESQUEMA['16']}.{tabla}"
+    return tabla
 
 ORIGEN = pathlib.Path("infra/seeders")
 DESTINOS = {

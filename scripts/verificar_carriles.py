@@ -60,6 +60,8 @@ DUENO_DE_SERVICIO = {
 SERVICIO_SIN_FICHA = {
     "inversiones": "M18 Inversion no tiene ficha en docs/planes/18 ni en docs/planes/21; "
                    "dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)",
+    "kyc": "sale de identidad (carril 1A) por H4.S3 de docs/trabajo/2026-12-02-kong-capturas-microservicios; "
+           "no tiene ficha en planes/18; dueno del codigo: el de identidad, @PabloArauzCaballero",
     "conversaciones": "MKT Ola 3 (ADR-070, docs/trabajo/2026-12-05-marketplace-socios/OLA-3): chat cliente-socio; "
                       "sin ficha en docs/planes/18, lo reparten los lotes de OLA-3/LOTES-OLA-3.md; "
                       "dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)",

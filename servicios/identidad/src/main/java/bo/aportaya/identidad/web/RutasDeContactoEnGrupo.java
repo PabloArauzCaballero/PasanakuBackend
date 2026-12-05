@@ -16,7 +16,7 @@ import org.springframework.http.ResponseEntity;
 /**
  * Perfil del integrante (2026-10-21): el telefono de alguien, solo para quien comparte su grupo. Vive bajo
  * {@code /identidad} (prefijo reservado de este servicio en scripts/modelo.py) y por eso es parte de {@link IdentidadApi},
- * que atiende {@link VerificacionesController}; queda en su propia clase para no mezclarlo con el portal de riesgo.
+ * que atiende {@link IdentidadController}; queda en su propia clase.
  */
 abstract class RutasDeContactoEnGrupo extends RutasDeParticipantes {
 

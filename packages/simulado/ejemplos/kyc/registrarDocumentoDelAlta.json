@@ -1,0 +1,50 @@
+{
+  "servicio": "kyc",
+  "operacion": "registrarDocumentoDelAlta",
+  "metodo": "post",
+  "ruta": "/kyc/altas/{usuarioId}/documento",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "verificacionId": "faff05a4-eac0-4242-803f-b7e6e5bfb7e6"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "verificacionId": "faff05a4-eac0-4242-803f-b7e6e5bfb7e6"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "verificacionId": "faff05a4-eac0-4242-803f-b7e6e5bfb7e6"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "verificacionId": "faff05a4-eac0-4242-803f-b7e6e5bfb7e6"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU01-03",
+        "mensaje": "Cuenta ya existe",
+        "detalle": {},
+        "trazaId": "traza-registrarDocumentoDelAlta-rechazo"
+      }
+    }
+  }
+}
