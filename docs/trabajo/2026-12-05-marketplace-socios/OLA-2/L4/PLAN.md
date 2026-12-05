@@ -56,7 +56,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 |---|---|---|---|---|
 | H1.S1.M1 | Ingreso: correo + clave → código TOTP; errores al campo; botón bloqueado al enviar | spec verde | vitest `ingreso` | HECHO ([evidencia](evidencia/h1s1m1-ingreso.txt)) |
 | H1.S1.M2 | Invitación: token del fragmento (fuera de la URL) → autenticador (QR) → clave | spec verde | vitest `invitacion` | HECHO ([evidencia](evidencia/h1s1m2-invitacion.txt)) |
-| H1.S1.M3 | Shell: menú lateral fijo en escritorio, cajón en móvil, íconos, sin «Inicio», selector de socio, guardas por rol | spec verde | vitest `shell`, `menu` | TODO |
+| H1.S1.M3 | Shell: menú lateral fijo en escritorio, cajón en móvil, íconos, sin «Inicio», selector de socio, guardas por rol | spec verde | vitest `shell`, `menu` | HECHO ([evidencia](evidencia/h1s1m3-shell.txt)) |
 
 ### H1.S2 — Perfil, productos, importación y usuarios (H2.S4.M5)
 
