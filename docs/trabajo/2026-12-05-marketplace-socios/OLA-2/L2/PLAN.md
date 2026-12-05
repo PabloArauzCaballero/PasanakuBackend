@@ -1,0 +1,83 @@
+# Plan — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
+
+- Fecha: 2026-12-05 · Repos afectados: PasanakuBackend (solo `servicios/nucleo-financiero` y `packages/simulado`) ·
+  Rama: `claude/mkt-ola2-L2-billetera` desde `origin/claude/marketplace-ola2-plan` (PR #620) ·
+  Predecesor: [../LOTES-OLA-2.md](../LOTES-OLA-2.md) «Prompt L2», [../PLAN.md](../PLAN.md) H2.S5.M1–M3 y H2.S6.M1–M5.
+- Resultado observable: el ADMIN o VENTAS de un socio ve en el portal su billetera calculada del mayor (disponible,
+  por liberar, en retiro) y sus movimientos; el ADMIN retira su saldo a la cuenta verificada del negocio con segundo
+  factor, sin comisión, detrás de la bandera; `pagarAlAliado` acredita la cuenta `SOCIO_COMERCIAL` del socio.
+- Kill-test: `pagarAlAliado` de una retención con `socioComercialId` deja el crédito en `OBLIGACION_ALIADOS` y no en
+  la cuenta del socio (o la segunda llamada escribe otro asiento); o `GET /billeteras-de-socio/{id}` con publicidad
+  caída devuelve un número.
+
+## Alcance
+- IN: exactamente los archivos de «archivos L2» de `LOTES-OLA-2.md` (subpaquetes nuevos `socios/` en main y test,
+  `BilleterasDeSocioController`, `CU13PagarAlAliado`, `CU13RetenerSaldo`, `CuerpoDeRetencion`, `SolicitudDeRetiro`,
+  `RetencionRepositorio`, `CuentaBilleteraRepositorio`, `MapeoDeBilletera`, `application.yml`, el webTest del
+  controlador, los siete ejemplos de `packages/simulado/ejemplos/nucleo-financiero/` y esta carpeta).
+- OUT (aunque se vea roto): contratos `*.yaml`, `sql/**`, `docs/entidades/**`, compose/Coolify, `CU11RetirarSaldo`,
+  `ReglasDeRetiro`, pruebas existentes de CU-11/CU-13/CU-139 (siguen verdes SIN tocarlas), la instrucción al proveedor
+  de una orden AUTORIZADA en producción (H8-01, es F3.S5.M2), la reclasificación del saldo histórico de
+  `OBLIGACION_ALIADOS` (decisión de contabilidad).
+- Dependencias de otros lotes por contrato, con doble declarado en tres niveles (regla 65):
+  - publicidad `consultarRepresentacion` (L1): correcto = ADMIN/VENTAS/ATENCION · límite = sin vínculo (404) y socio
+    SUSPENDIDO · inválido = no responde / 5xx / cuerpo ilegible / otro socio en la respuesta → 503 sin números.
+  - publicidad razón social + NIT del socio (L1: `verExpedienteDeSocio` para el operador, `verPerfilDelPortal` para el
+    ADMIN, con el token de quien pide): correcto = coincide · límite = mayúsculas/espacios distintos, NIT con espacios ·
+    inválido = no coincide (422 AP-CU149-05), socio inexistente (404), no responde (503).
+
+### Ambigüedades y brechas registradas (supuesto tomado · a quién confirmar)
+| # | Tema | Supuesto | Confirma |
+|---|---|---|---|
+| A-L2-1 | PLAN de la Ola 2 dice «ATENCIÓN → 404» y «VENTAS → 404» en retiro; el CU-148/149 y el prompt L2 dicen 403 AP-CU148-01 / AP-CU149-02 | Manda el CU y el contrato: 403 con código | Orquestadora |
+| A-L2-2 | Nivel de debida diligencia de la cuenta SOCIO_COMERCIAL (define qué límite de RETIRO aplica, R-LIM-01) | `ESTANDAR` (KYB «paquete estándar», D11) | Cumplimiento |
+| A-L2-3 | Umbral de doble aprobación del retiro del socio | El mismo de CU-11 (`aportaya.retiro.doble-aprobacion-desde`) | Pablo / Cumplimiento |
+| B-L2-1 | Brecha de esquema: `instrumento_fondeo` no tiene columna para el número cifrado ni `registrado_por` | Se guarda hash con pimienta + enmascarado (igual que el instrumento de la persona); quién registró queda en `respuesta_idempotente` (operación `REGISTRAR_CUENTA_SOCIO`); sin ese rastro la verificación se niega (403 AP-CU149-04, falla cerrado). Cambio exacto pedido: `instrumento_fondeo.registrado_por UUID NULL FK identidad.usuario` y `numero_cifrado TEXT NULL` | Orquestadora (PR de esquema) |
+| B-L2-2 | Brecha de contrato: `consultarRepresentacion` no trae razón social ni NIT | Se piden con el token de quien opera a `verExpedienteDeSocio` (operador) o `verPerfilDelPortal` (ADMIN), por contrato | Orquestadora / L1 |
+| B-L2-3 | Brecha de despliegue: el compose de nucleo no tiene `URL_PUBLICIDAD`, `URL_IDENTIDAD`, la cuenta de servicio `SERVICIO_NUCLEO_FINANCIERO` ni `SOCIOS_CUENTAS_PIMIENTA` | Defaults de red (`http://publicidad:8080`, `http://identidad:8080`); sin credencial → 503 AP-CU148-02 (falla cerrado); sin pimienta → registrar 503; config a medias → no arranca (90.3.4) | Despachadora (compose) |
+
+## H1 — Billetera y retiros del socio en nucleo-financiero
+**CA:** Dado un socio con ventas liberadas, cuando su ADMIN consulta la billetera, entonces ve el disponible calculado
+del mayor y puede retirarlo a la cuenta verificada fuera del enfriamiento, una sola vez por clave, sin comisión.
+**DoD:** los comandos de «DoD» de L2 en `LOTES-OLA-2.md` con salida literal en `evidencia/` + los cinco puntos de la
+regla 91.6 en `REPORTE.md`.
+**Estado:** TODO
+
+### H1.S1 — Saldo por socio (H2.S5.M1–M3, CU-148)
+**CA:** la retención guarda el socio; `pagarAlAliado` acredita la cuenta del socio; la billetera se autoriza por
+publicidad y falla cerrado.
+**DoD:** integrationTest PG real + webTest + unitarios en tres niveles.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 (H2.S5.M1) | Retención `COMPRA_A_ALIADO` con `socioComercialId` (MapeoDeBilletera, CU13RetenerSaldo, CuerpoDeRetencion, RetencionRepositorio) | con socio → la fila lo guarda; otro motivo con socio → 422 AP-CU13-05 | `integrationTest --tests '*CU148RetencionConSocioTest'` verde | TODO |
+| H1.S1.M2 (H2.S5.M2) | `pagarAlAliado` con socio abre/encuentra la cuenta SOCIO_COMERCIAL (ON CONFLICT, R-BIL-34) y la acredita por precio − comisión; sin socio como hoy | asiento cuadra; repetición sin segundo asiento; dos aperturas → una cuenta; CU-139 existentes verdes | `integrationTest --tests '*CU148PagoAlSocioTest' --tests '*CU13PagoAlAliado*'` verde + ASIENTO pegado | TODO |
+| H1.S1.M3 (H2.S5.M3) | `consultarBilleteraDeSocio` / `listarMovimientosDeSocio` + `RepresentacionPorHttp` (timeout 2 s, circuit breaker, falla cerrado) + `SaldoDeSocio` | ADMIN/VENTAS ven; ATENCIÓN 403 AP-CU148-01; no representa 404; publicidad caída 503 sin números | `test --tests '*SaldoDeSocioTest' --tests '*RepresentacionPorHttpTest'` + `webTest` + `integrationTest --tests '*CU148BilleteraDeSocioTest'` verdes | TODO |
+
+### H1.S2 — Retiro del socio (H2.S6.M1–M5, CU-149)
+**CA:** solo ADMIN, con step-up, solo disponible, a cuenta verificada fuera del enfriamiento, sin comisión; doble envío
+no duplica; bandera apagada 409.
+**DoD:** integrationTest PG real (concurrencia incluida) + webTest con la bandera en los dos valores.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 (H2.S6.M1) | `registrarCuentaBancariaDeSocio` / `consultarCuentaBancariaDeSocio` sobre `instrumento_fondeo` (hash con pimienta, enmascarado, titular validado, enfriamiento configurable) | registrar → PENDIENTE y `bloqueado_hasta = ahora + enfriamiento`; titular ≠ socio 422 AP-CU149-05; misma cuenta en otro socio 409 AP-CU11-04 | `integrationTest --tests '*CU149CuentaDelNegocioTest'` verde | TODO |
+| H1.S2.M2 (H2.S6.M2) | `verificarCuentaBancariaDeSocio` (operador distinto de quien registró) | mismo operador → 403 AP-CU149-04; otro → VERIFICADO sin acortar el enfriamiento | `integrationTest --tests '*CU149CuentaDelNegocioTest'` verde | TODO |
+| H1.S2.M3 (H2.S6.M3) | `solicitarRetiroDeSocio` reusando `SolicitudDeRetiro` (CU-11) con costo 0 | enfriamiento 422 AP-CU11-03; sin step-up 422 AP-CU11-02; sin verificar 409 AP-CU149-03; misma clave → misma orden; dos simultáneos por el total → uno | `integrationTest --tests '*CU149RetiroDelSocioTest'` verde + ASIENTO del pago y CONTRA-ASIENTO | TODO |
+| H1.S2.M4 (H2.S6.M4) | Bandera `aportaya.socios.retiros.habilitados` (`BanderaDeRetirosDeSocio`) | apagada → 409 AP-CU149-01 sin efecto; encendida → el retiro llega al caso de uso | `test --tests '*BanderaDeRetirosDeSocioTest'` + `webTest` (dos clases, propiedad en true y false) | TODO |
+| H1.S2.M5 (H2.S6.M5) | `listarRetirosDeSocio` | del más nuevo al más viejo, desempate por id, cursor estable | `integrationTest --tests '*CU149RetiroDelSocioTest'` + `webTest` | TODO |
+
+### H1.S3 — Cierre
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | Ejemplos de `packages/simulado` de las siete operaciones | cada JSON valida contra su esquema del contrato | `python3 -I scripts/verificar_simulado*.py` (o el validador del paquete) EXIT 0 | TODO |
+| H1.S3.M2 | DoD de L2 completo: deriva, aplicar.sql, suites, gates, regla 91.6 | todas las salidas literales en `evidencia/` | comandos del bloque DoD de L2 | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| L1 no implementó `consultarRepresentacion` ni el perfil/expediente | sin publicidad real no hay billetera | doble en tres niveles; en TEST falla cerrado (503) hasta que L1 esté |
+| Sin cuenta de servicio en el compose | 503 en TEST | brecha B-L2-3 registrada para la despachadora |
+| H8-01: nadie instruye una orden AUTORIZADA en producción | el retiro del socio queda AUTORIZADA | se prueba hasta AUTORIZADA y la confirmación con el doble del proveedor de CU-11; declarado en el REPORTE |
