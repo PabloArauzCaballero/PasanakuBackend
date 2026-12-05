@@ -32,6 +32,22 @@ abstract final class TextosDelChat {
       'Para grabar un audio, AportaYa necesita el micrófono. Podés activarlo en Ajustes, o escribir tu mensaje.';
   static const reintentar = 'Reintentar';
   static const ajustes = 'Ajustes de la conversación';
+  static const ajustesDelChat = 'Ajustes de los mensajes';
+  static const vistoGlobal = 'Mostrar «visto» en todos tus chats';
+  static const vistoGlobalDetalle =
+      'Si lo apagás, ningún socio ve cuándo leíste sus mensajes. Cada chat puede apagarlo por separado.';
+  static const denunciarTitulo = '¿Por qué denunciás este mensaje?';
+  static const detalleOpcional = 'Contanos más (opcional)';
+  static const denunciaEnviada =
+      'Gracias. Lo vamos a revisar; mientras tanto el mensaje queda en revisión.';
+  static const motivos = {
+    MotivoDenuncia.acoso: 'Acoso o insultos',
+    MotivoDenuncia.fraude: 'Fraude o estafa',
+    MotivoDenuncia.contenidoSexual: 'Contenido sexual',
+    MotivoDenuncia.spam: 'Spam o publicidad',
+    MotivoDenuncia.datosPersonales: 'Expone datos personales',
+    MotivoDenuncia.otro: 'Otro motivo',
+  };
   static const bloquear = 'Bloquear';
   static const bloquearDetalle =
       'No vas a recibir mensajes de este socio ni vas a poder escribirle.';

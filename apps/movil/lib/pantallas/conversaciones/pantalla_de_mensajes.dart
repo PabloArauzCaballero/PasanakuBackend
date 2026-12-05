@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/atomos/boton_icono.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/organismos/chat/fila_de_chat.dart';
@@ -11,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import '../alianzas/rutas_de_la_tienda.dart';
 import 'dominio/api_de_conversaciones.dart';
 import 'estado/proveedores.dart';
+import 'presentacion/hoja_de_visto_global.dart';
 import 'presentacion/resumen.dart';
 import 'textos.dart';
 
@@ -31,9 +33,16 @@ class PantallaDeMensajes extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: Espacio.s4),
-              child: CabeceraDeSeccion(titulo: TextosDelChat.titulo),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+              child: CabeceraDeSeccion(
+                titulo: TextosDelChat.titulo,
+                accion: BotonIcono(
+                  icono: Icons.tune,
+                  etiqueta: TextosDelChat.ajustesDelChat,
+                  onPressed: () => abrirVistoGlobal(context),
+                ),
+              ),
             ),
             Expanded(
               child: EstadoDePantalla<PaginaDeConversaciones>(

@@ -6,6 +6,7 @@ import 'pantalla_de_conversacion.dart';
 import 'pantalla_de_mensajes.dart';
 import 'pantalla_de_preferencias.dart';
 import 'pantalla_de_ubicacion.dart';
+import 'presentacion/hoja_de_denuncia.dart';
 
 /// Las rutas del chat del cliente (MKT Ola 3 · L3). Se navegan por encima del
 /// shell, con `push`, como `notificaciones`.
@@ -29,6 +30,7 @@ final List<RouteBase> rutasConversaciones = [
           ),
         ),
         contenido: contenidoDelMensaje,
+        alDenunciar: (m) => denunciar(context, m),
       );
     },
   ),
