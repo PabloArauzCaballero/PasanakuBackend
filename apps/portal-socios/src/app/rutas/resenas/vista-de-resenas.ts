@@ -40,6 +40,7 @@ const FILTROS: Segmento[] = [{ valor: '', texto: 'Todas' }, { valor: 'si', texto
   `,
   styles: `
     :host { display: grid; gap: var(--s4); }
+    ap-selector-segmentado { max-width: 100%; overflow-x: auto; }
     .barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); }
     .resumen { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
     .resumen strong { color: var(--text); }

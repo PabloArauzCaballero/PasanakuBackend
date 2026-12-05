@@ -44,7 +44,7 @@ import type { Barra } from './dominio/analitica'
     .leyenda li { display: inline-flex; align-items: center; gap: var(--s2); font: var(--t-cuerpo-chico); color: var(--text-2); }
     .muestra { display: inline-flex; align-items: center; justify-content: center; width: var(--s5); height: var(--s5); border-radius: var(--r-sm); color: var(--white); }
     .filas { display: grid; gap: var(--s3); }
-    .filas li { display: grid; grid-template-columns: minmax(6rem, 2fr) minmax(0, 5fr) minmax(3.5rem, auto); align-items: center; gap: var(--s3); }
+    .filas li { display: grid; grid-template-columns: minmax(7rem, 3fr) minmax(0, 5fr) minmax(3.5rem, auto); align-items: center; gap: var(--s3); }
     .etiqueta { display: inline-flex; align-items: center; gap: var(--s2); min-width: 0; font: var(--t-cuerpo-chico); color: var(--text); overflow-wrap: anywhere; }
     .riel { display: block; height: var(--s3); border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; }
     .relleno { display: block; height: 100%; border-radius: inherit; transform-origin: left center; transition: transform var(--mov-entrada) var(--curva-llega); }

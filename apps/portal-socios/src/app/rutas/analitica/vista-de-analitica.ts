@@ -81,8 +81,9 @@ const filasDe = (b: Barra[], conPct = true): FilaAlternativa[] => b.map((x) => (
   `,
   styles: `
     :host { display: grid; gap: var(--s5); }
+    ap-selector-segmentado { max-width: 100%; overflow-x: auto; }
     .encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
-    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: var(--s4); margin-bottom: var(--s5); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: var(--s4); margin-bottom: var(--s5); }
     .fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: var(--s4); margin-block: var(--s5); }
     .nada { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-3); }
     .sugerencias { display: flex; align-items: center; gap: var(--s3); margin-block: var(--s5); padding: var(--s4) var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); color: var(--text-2); text-decoration: none; }

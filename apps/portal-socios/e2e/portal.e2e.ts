@@ -16,7 +16,7 @@ test.describe('portal del socio · backend simulado', () => {
     await expect(page.getByRole('group', { name: 'Calificación del negocio' })).toContainText('4,3 de 5')
     const tendencia = page.getByRole('region', { name: 'Tendencia semanal' })
     await expect(tendencia.getByRole('img')).toHaveAttribute('aria-label', /Promedio semanal/)
-    await tendencia.getByRole('radio', { name: 'Tabla' }).click()
+    await tendencia.getByRole('button', { name: /Ver como tabla/ }).click()
     await expect(tendencia.getByRole('table')).toBeVisible()
     await expect(tendencia.getByRole('row')).toHaveCount(7)
     vigia.verificar()

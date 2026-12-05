@@ -26,7 +26,7 @@ const ESCALA = [1, 2, 3, 4, 5]
       @for (p of puntos(); track p.semana; let i = $index) {
         <circle class="punto" [attr.cx]="p.x" [attr.cy]="p.y" r="5" />
         @if (conValores()) { <text class="valor" [attr.x]="p.x" [attr.y]="p.y - 12" text-anchor="middle">{{ p.texto }}</text> }
-        @if (i % paso() === 0 || i === puntos().length - 1) {
+        @if ((puntos().length - 1 - i) % paso() === 0) {
           <text class="fecha" [attr.x]="p.x" [attr.y]="alto - m.abajo + 20" text-anchor="middle">{{ p.fecha }}</text>
           <text class="cuenta" [attr.x]="p.x" [attr.y]="alto - m.abajo + 38" text-anchor="middle">{{ p.resenas }} {{ p.resenas === 1 ? 'reseña' : 'reseñas' }}</text>
         }
@@ -81,8 +81,8 @@ export class GraficoDeTendencia {
       resenas: x.resenas,
     }))
   })
-  /** Con muchas semanas, se rotula una de cada N para que las fechas no se pisen (unos 70 px por rótulo). */
-  protected readonly paso = computed(() => Math.max(1, Math.ceil(this.puntos().length / Math.max(2, Math.floor(this.ancho() / 70)))))
+  /** Con muchas semanas, se rotula una de cada N contando desde la última (siempre rotulada), unos 80 px por rótulo. */
+  protected readonly paso = computed(() => Math.max(1, Math.ceil(this.puntos().length / Math.max(2, Math.floor(this.ancho() / 80)))))
   protected readonly conValores = computed(() => this.paso() === 1)
   protected readonly linea = computed(() => this.puntos().map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' '))
   protected readonly area = computed(() => {

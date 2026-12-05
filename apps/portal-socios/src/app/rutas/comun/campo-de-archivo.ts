@@ -21,13 +21,14 @@ import { Icono } from '@aportaya/ui/icono/icono'
     @else if (ayuda()) { <p [id]="id + '-ayuda'" class="ayuda">{{ ayuda() }}</p> }
   `,
   styles: `
-    :host { display: grid; gap: var(--s2); }
+    :host { display: grid; gap: var(--s2); min-width: 0; }
     label { font: var(--t-campo-etiqueta); color: var(--text); }
     .opcional, .ayuda { font: var(--t-ayuda); color: var(--text-3); margin: 0; }
     .caja { display: flex; align-items: center; gap: var(--s3); min-height: var(--area-tactil); padding: var(--s2) var(--s3); border: var(--borde-fino) dashed var(--borde-control); border-radius: var(--r-md); background: var(--surface); color: var(--text-3); }
     .caja.invalida { border-color: var(--err); border-style: solid; }
     .caja:focus-within { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
-    input { flex: 1; min-width: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
+    input { flex: 1; width: 100%; min-width: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
+    input::file-selector-button { margin-right: var(--s3); min-height: calc(var(--area-tactil) - var(--s3)); padding: 0 var(--s3); border: var(--borde-fino) solid var(--field-border); border-radius: var(--r-sm); background: var(--surface-2); color: var(--text); font: var(--t-cuerpo-chico); cursor: pointer; }
     input:focus-visible { outline: none; }
     .elegido, .error { display: flex; align-items: center; gap: var(--s2); margin: 0; font: var(--t-ayuda); }
     .elegido { color: var(--text-2); overflow-wrap: anywhere; }

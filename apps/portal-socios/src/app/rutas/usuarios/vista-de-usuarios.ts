@@ -39,8 +39,8 @@ import { InvitacionDeUsuario } from './invitacion-de-usuario'
       <ap-tabla-de-datos titulo="Usuarios del portal" [tituloVisible]="false" [columnas]="columnas" [filas]="filas()" [identidad]="porId" [cabecera]="true" textoRegistros="Personas">
         <ng-template #celda let-u let-c="columna">
           @switch (c.clave) {
-            @case ('nombre') { <span class="nombre">{{ u.nombre }}</span> @if (u.correoEnmascarado) { <span class="sub">{{ u.correoEnmascarado }}</span> } }
-            @case ('rol') { {{ nombreDeRol(u.rol) }} @if (ultimo(u)) { <span class="sub">Única persona con Administración</span> } }
+            @case ('nombre') { <span class="pila"><span class="nombre">{{ u.nombre }}</span> @if (u.correoEnmascarado) { <span class="sub">{{ u.correoEnmascarado }}</span> }</span> }
+            @case ('rol') { <span class="pila">{{ nombreDeRol(u.rol) }} @if (ultimo(u)) { <span class="sub">Única persona con Administración</span> }</span> }
             @case ('estado') {
               @if (u.estado === 'ACTIVO') { <ap-chip-estado tono="ok" icono="verificado">Con acceso</ap-chip-estado> }
               @else { <ap-chip-estado tono="apagado" icono="candado">Sin acceso</ap-chip-estado> }
@@ -71,6 +71,7 @@ import { InvitacionDeUsuario } from './invitacion-de-usuario'
     .encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
     .nombre { display: block; font: var(--t-cuerpo-fuerte); color: var(--text); }
     .sub { display: block; font: var(--t-ayuda); color: var(--text-3); }
+    .pila { display: grid; gap: var(--s1); }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s2); }
     .oculto { position: absolute; width: var(--borde-fino); height: var(--borde-fino); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   `,

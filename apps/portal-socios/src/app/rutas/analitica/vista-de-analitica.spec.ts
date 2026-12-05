@@ -60,9 +60,12 @@ describe('Analítica y sentimiento (CU-150)', () => {
     const t = panel(el, 'Tendencia semanal')
     const tabla = t.querySelector('ap-tabla-alternativa')!.closest('.vista') as HTMLElement
     expect(tabla.hidden).toBe(true)
-    ;[...t.querySelectorAll('ap-selector-segmentado button')].find((b) => b.textContent?.includes('Tabla'))!.dispatchEvent(new Event('click'))
+    const conmutar = [...t.querySelectorAll('button')].find((b) => b.textContent?.includes('Ver como tabla'))!
+    expect(conmutar.getAttribute('aria-pressed')).toBe('false')
+    conmutar.click()
     await estabilizar()
     expect(tabla.hidden).toBe(false)
+    expect(conmutar.getAttribute('aria-pressed')).toBe('true')
     expect(t.querySelectorAll('tbody tr').length).toBe(analitica.ok.tendencia.length)
     expect(t.querySelector('tbody')!.textContent).toContain('4,6')
     for (const titulo of ['Sentimiento', 'Estrellas del negocio', 'Lo que más destacan', 'Lo que piden mejorar']) expect(panel(el, titulo).querySelector('ap-tabla-alternativa table caption')).not.toBeNull()
