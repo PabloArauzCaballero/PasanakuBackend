@@ -11,6 +11,7 @@ import 'campo_de_resena.dart';
 import 'dominio/cu141_calificar_compra.dart';
 import 'dominio/errores_de_la_tienda.dart';
 import 'dominio/mis_compras.dart';
+import 'mostrar_hoja.dart';
 import 'textos_de_mis_compras.dart';
 
 /// La hoja «Calificá tu compra» (CU-141, H1.S5.M5): estrellas del producto y del comercio y
@@ -22,10 +23,7 @@ class HojaDeCalificar extends ConsumerStatefulWidget {
   final MiCompra compra;
 
   static Future<void> mostrar(BuildContext context, MiCompra compra) =>
-      HojaDeConfirmacion.mostrar<void>(
-        context,
-        hoja: HojaDeCalificar(compra: compra),
-      );
+      mostrarHojaDeLaTienda<void>(context, HojaDeCalificar(compra: compra));
 
   @override
   ConsumerState<HojaDeCalificar> createState() => _HojaDeCalificarState();

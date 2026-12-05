@@ -12,6 +12,7 @@ import 'campo_de_resena.dart';
 import 'dominio/cu142_sugerir_al_socio.dart';
 import 'dominio/errores_de_la_tienda.dart';
 import 'hoja_de_calificar.dart' show mensajeDeError;
+import 'mostrar_hoja.dart';
 import 'textos_de_mis_compras.dart';
 
 /// La hoja «Sugerile algo» (CU-142, H1.S5.M5): sobre qué, cuántas estrellas y el texto. Lo
@@ -22,7 +23,7 @@ class HojaDeSugerir extends ConsumerStatefulWidget {
   final PerfilPublicoDeSocio perfil;
 
   static Future<void> mostrar(BuildContext context, PerfilPublicoDeSocio p) =>
-      HojaDeConfirmacion.mostrar<void>(context, hoja: HojaDeSugerir(perfil: p));
+      mostrarHojaDeLaTienda<void>(context, HojaDeSugerir(perfil: p));
 
   @override
   ConsumerState<HojaDeSugerir> createState() => _HojaDeSugerirState();
