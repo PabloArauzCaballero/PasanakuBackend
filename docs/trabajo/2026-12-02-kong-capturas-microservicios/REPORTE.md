@@ -1,4 +1,4 @@
-> **AVANCE: 64 / 89 — 71,9 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
+> **AVANCE: 65 / 89 — 73,0 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
@@ -170,6 +170,12 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - **#601:** EJEC-F10 cerró los 3 rojos de la CI. «Los cinco corredores» encontró un **hueco de seguridad**: el corte quitó la FK `kyc_reforzado_id`, así que R-UIF-09 (postulación de organizador) y `cumplimiento.debida_diligencia` aceptan cualquier UUID. **Decisión de Pablo:** llamada directa a kyc con circuit breaker y falla cerrada. EJEC-F10 sigue con la ronda 2.
   - **#606:** al integrar dev hay un conflicto de fondo con la ronda 4 de #602, porque la guardia solo admite los plugins globales del generador y M8 agrega un `post-function`. El orquestador resolvió los conflictos de texto. EJEC-B15 integra la guardia y verifica con Kong real.
 - **02:55 UTC:** **#606 mergeado a dev** (`e340e05e8`) después de la integración de EJEC-B15. La guardia admite el `post-function` del generador por huella; probar_guardia da 132/0 con Kong real; el banco M8 da 14/14 (502/503/504 con `AP-BOR-*`); el mutante sin la huella queda en rojo; la CI está en verde. Espejo de dev sincronizado (`e214b7711`). **El lote B completo está en dev** (#574, #602, #606). EJEC-F10 subió la ronda 2 de R-UIF-09 a #601 (`4b0c3c6ef`): organizador pregunta a kyc y falla cerrado. Su CI está pendiente.
+- **03:45 UTC:** Movimientos en paralelo.
+  - pasanaku-49 mergeó #611 en test, así que se lanzó **EJEC-P1**, que arma la promoción de Kong E y B a test con cherry-pick (#593, #594, #597, #600, #574, #602 y #606).
+  - **REG-H6** corre en la nube la regresión completa + `yarn lint` sobre dev (`trig_012Cqf88yn4ERNdv2yuv2tjh`).
+  - **H6.S1.M1 HECHO:** índice de veredictos en `evidencia/H6.S1.M1.txt`.
+  - #570 (inventario de C, solo docs, CI en verde) mergeado a dev (`045906ba5`); espejo sincronizado (`cdd4f756a`).
+  - EJEC-F10 integra dev en #601 (ronda 3: conflictos en generados, conteos de planes y `test_generar_gateway.py`).
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
