@@ -53,7 +53,7 @@ const DATOS: readonly Columna[] = ['titulo', 'precio', 'categoria', 'entregaEsti
   `,
   styles: `
     :host { display: grid; gap: var(--s4); }
-    .resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--s3); }
+    .resumen { --columna-minima-resumen: 12rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--columna-minima-resumen)), 1fr)); gap: var(--s3); }
     .mono { font-variant-numeric: tabular-nums; color: var(--text-3); }
     .celda-error { display: grid; gap: var(--s1); padding: var(--s1) var(--s2); border-left: var(--s1) solid var(--err); background: var(--err-bg); border-radius: var(--r-sm); }
     .valor { color: var(--text); }

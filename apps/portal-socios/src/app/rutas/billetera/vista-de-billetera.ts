@@ -109,7 +109,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
     .encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
     .retirar { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--area-tactil); padding: 0 var(--s5); border-radius: var(--r-md); background: var(--verde-solido); color: var(--sobre-verde-solido); font: var(--t-cuerpo-fuerte); text-decoration: none; }
     .retirar:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
-    .saldos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: var(--s4); }
+    .saldos { --columna-minima-saldos: 14rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--columna-minima-saldos)), 1fr)); gap: var(--s4); }
     .actualizado { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin: var(--s3) 0 0; font: var(--t-ayuda); color: var(--text-3); }
     .cuenta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: var(--s4); padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     .cuenta ap-alerta { flex-basis: 100%; }

@@ -24,7 +24,7 @@ const trazo = (p: Punto[]): string => p.map((q, i) => `${i ? 'L' : 'M'}${q.x},${
       @for (a of areas(); track $index) { <path class="area" [attr.d]="a" /> }
       @if (linea()) { <path class="linea" [attr.d]="linea()" /> }
       @for (p of puntos(); track p.semana) {
-        <circle class="punto" [attr.cx]="p.x" [attr.cy]="p.y" r="5" />
+        <circle class="punto" [attr.cx]="p.x" [attr.cy]="p.y" />
         @if (conValores()) { <text class="valor" [attr.x]="p.x" [attr.y]="p.y - 12" text-anchor="middle">{{ p.texto }}</text> }
       }
       @for (c of columnas(); track c.semana; let i = $index) {
@@ -36,15 +36,15 @@ const trazo = (p: Punto[]): string => p.map((q, i) => `${i ? 'L' : 'M'}${q.x},${
     </svg>
   `,
   styles: `
-    :host { display: block; min-width: 0; }
+    :host { --trazo-de-linea: var(--borde-foco); --radio-de-punto: calc(var(--s1) + var(--borde-fino)); display: block; min-width: 0; }
     svg { display: block; overflow: visible; }
-    .guia { stroke: var(--border); stroke-width: 1; }
+    .guia { stroke: var(--border); stroke-width: var(--borde-fino); }
     .eje, .cuenta { fill: var(--text-3); font: var(--t-ayuda); font-variant-numeric: tabular-nums; }
     .fecha { fill: var(--text-2); font: var(--t-ayuda); }
     .valor { fill: var(--text); font: var(--t-etiqueta); font-variant-numeric: tabular-nums; }
     .area { fill: color-mix(in srgb, var(--brand) 16%, transparent); stroke: none; }
-    .linea { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
-    .punto { fill: var(--surface); stroke: var(--brand); stroke-width: 3; }
+    .linea { fill: none; stroke: var(--brand); stroke-width: var(--trazo-de-linea); stroke-linejoin: round; stroke-linecap: round; }
+    .punto { r: var(--radio-de-punto); fill: var(--surface); stroke: var(--brand); stroke-width: var(--trazo-de-linea); }
   `,
 })
 export class GraficoDeTendencia {

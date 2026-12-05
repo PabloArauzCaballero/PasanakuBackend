@@ -49,7 +49,7 @@ const POR_CODIGO: Partial<Record<string, CampoDeProducto>> = { 'AP-CU147-03': 'c
   `,
   styles: `
     form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
-    .par { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--s4); }
+    .par { --columna-minima-par: 12rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--columna-minima-par)), 1fr)); gap: var(--s4); }
   `,
 })
 export class FormularioDeProducto {
