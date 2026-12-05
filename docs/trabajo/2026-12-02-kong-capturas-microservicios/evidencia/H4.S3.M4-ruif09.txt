@@ -1,0 +1,87 @@
+# H4.S3.M4 · R-UIF-09 por llamada directa a kyc (EJEC-F10 ronda 2, 2026-12-04)
+# Commits: 3606f79ff (kyc + rol), 4b0c3c6ef (organizador, modelo, compose, catalogos). Datos sinteticos, sin PII.
+
+## Rojo de partida (CI run 47461399326, Los cinco corredores)
+CU90RechazosTest > rechaza por R-UIF-09 FAILED · Expecting actual: "" to contain: "fk_solicitud_organizador_kyc_reforzado_id"
+
+## Verificacion Gradle (Postgres 16 efimero en 5433 con sql/aplicar.sql para jOOQ)
+$ ./gradlew :servicios:{organizador,cumplimiento,kyc}:{check,test,webTest,integrationTest,contractTest} :plataforma:comun-pruebas:{testBarrido,contractTest} --rerun --continue
+83 actionable tasks: 19 executed, 64 up-to-date
+exit=0
+  organizador test: 15 pruebas, fallas 0
+  organizador webTest: 55 pruebas, fallas 0
+  organizador integrationTest: 134 pruebas, fallas 0
+  organizador contractTest: 4 pruebas, fallas 0
+  organizador testBarrido: 2 pruebas, fallas 0
+  cumplimiento test: 24 pruebas, fallas 0
+  cumplimiento webTest: 99 pruebas, fallas 0
+  cumplimiento integrationTest: 367 pruebas, fallas 0
+  cumplimiento testBarrido: 2 pruebas, fallas 0
+  kyc test: 25 pruebas, fallas 0
+  kyc webTest: 97 pruebas, fallas 0
+  kyc integrationTest: 46 pruebas, fallas 0
+  kyc contractTest: 13 pruebas, fallas 0
+  kyc testBarrido: 2 pruebas, fallas 0
+  bo.aportaya.organizador.CU90DiligenciaReforzadaTest: tests="6" skipped="0" failures="0" errors="0"
+    · "rechaza por R-UIF-09 (invalido): un id que kyc no conoce es AP-CU90-06 y no se escribe nada"
+    · "Dado un usuario cuya verificación reforzada aprobada confirma kyc como suya · Cuando postula · Entonces la postulación queda PENDIENTE con esa verificación · Y queda la constancia local de lo que contestó kyc"
+    · "rechaza por R-UIF-09 sin id y sin preguntarle a kyc, y una postulacion pendiente se devuelve sin preguntar"
+    · "reintento: con kyc caido es AP-CU90-07 (error del contrato, no un 500) y no se escribe nada; levantado, la misma postulacion pasa"
+    · "rechaza por R-UIF-09 (limite): una verificacion propia que todavia no esta aprobada es AP-CU90-06"
+    · "rechaza por R-UIF-09 (limite): una verificacion de OTRA persona, aunque este aprobada, es AP-CU90-06 y no se escribe nada"
+  bo.aportaya.organizador.CU90RechazosTest: tests="6" skipped="0" failures="0" errors="0"
+    · "rechaza por R-AUD-01"
+    · "rechaza por R-AUD-04"
+    · "rechaza por R-ORG-01"
+    · "rechaza por R-ORG-02"
+    · "rechaza por R-SEG-04"
+    · "rechaza por R-UIF-09"
+  bo.aportaya.organizador.infraestructura.DiligenciaReforzadaPactoContratoTest: tests="4" skipped="0" failures="0" errors="0"
+    · "pacto · productor: kyc.yaml publica comprobarDiligenciaReforzada con los campos del pacto y los estados que el pacto usa"
+    · "pacto · correcto: aprobada y propia, pedida con la credencial de SERVICIO, la traza y los dos ids en el cuerpo"
+    · "pacto · invalido: 403, 5xx, un cuerpo fuera del contrato o kyc caido son AP-CU90-07; sin credencial no sale ningun pedido"
+    · "pacto · limite: de otra persona, pendiente o inexistente se leen tal cual y ninguna sirve"
+  bo.aportaya.kyc.web.DiligenciaReforzadaPactoWebTest: tests="4" skipped="0" failures="0" errors="0"
+    · "pacto · correcto: aprobada y de quien postula, kyc responde exactamente el ejemplo del pacto"
+    · "pacto · limite: de otra persona o todavia pendiente, existe pero no sirve y el pacto lo dice"
+    · "contrato · un cuerpo con un campo no declarado es 400 y no llega a la lectura (lista blanca)"
+    · "pacto · invalido: una verificacion inexistente responde existe=false (no 404) y otra identidad de servicio recibe 403 sin llegar a la lectura"
+  bo.aportaya.kyc.CUDiligenciaReforzadaTest: tests="3" skipped="0" failures="0" errors="0"
+    · "invalido: un id que no existe es vacio, no un error"
+    · "limite: una verificacion pendiente existe pero no esta aprobada"
+    · "correcto: una verificacion AVANZADO aprobada devuelve su titular, APROBADA y el nivel, aunque pregunte un servicio por OTRA persona"
+
+## Esquema: aplicado sobre una base con el esquema ANTERIOR (HEAD previo) y una solicitud sintetica que citaba una verificacion
+$ psql -f sql/aplicar.sql   (1.a vez)
+  psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:71: NOTICE:  R-UIF-09 diligencia_reforzada_comprobada: heredadas=1
+  exit=0
+$ psql -f sql/aplicar.sql   (2.a vez, idempotencia)
+  psql:15_infra/migracion_h4s3m3_expediente_a_kyc.sql:71: NOTICE:  R-UIF-09 diligencia_reforzada_comprobada: heredadas=0
+  exit=0
+  constancias|f7000000-...-0000000000b1|f7000000-...-0000000000a1|<vacio>   (ids sinteticos)
+  fk|fk_solicitud_organizador_kyc_reforzado_id|organizador.diligencia_reforzada_comprobada
+  huerfanas|0
+  grants|svc_organizador|INSERT,SELECT,UPDATE · rol_auditor|SELECT
+  indices|pk_diligencia_reforzada_comprobada · ix_diligencia_reforzada_comprobada_usuario_id
+  RLS: pol_diligencia_reforzada_comprobada_titular = rol privilegiado o sistema; CU-90 la escribe con Datos.comoSistema
+
+## Generadores y gates
+$ python3 scripts/generar_ddl.py; generar_semillas.py; generar_compose.py --coolify; generar_gateway.py --verificar; generar_postman.py; generar_catalogo_operaciones.py; catalogo_de_datos.py --escribir
+exit=0 en todos; tras el commit 4b0c3c6ef, git status sin cambios en archivos versionados
+$ python3 scripts/verificar_seguridad.py
+TODO OK · 11 aviso(s)
+exit=0
+$ python3 scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_boveda.py
+TODO OK
+$ python3 scripts/verificar_narrativas.py
+Sin fallas.
+$ gitleaks detect --redact --exit-code=2 --log-opts="--no-merges --first-parent 6638602d74d4^..HEAD"
+10:43PM INF no leaks found
+exit=0
+
+## cumplimiento (R2.M4)
+$ git grep -n -i "verificacion_kyc_id\|verificacionKycId" -- servicios apps packages sql/61_dev sql/62_volumen infra
+(sin resultados fuera de catalogo-datos.json) exit=1
+Solo el modelo la declara: docs/entidades/12_cumplimiento_asfi.puml:1090 (referencia logica). Ningun codigo la escribe ni la lee.
