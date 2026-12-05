@@ -88,7 +88,9 @@ export const ErroresCU155 = {
 
 ## Restricciones aplicables
 
-Ninguna `R-CHT` propia: la unicidad la da `UNIQUE (socio_comercial_id, nombre)`; el contador de versión cumple `R-CHT-04`.
+`R-CHT-06` (una conversación sólo va a una carpeta de su mismo socio y una carpeta no cambia de socio: la base rechaza
+el cruce aunque la app no lo valide; la app responde antes `AP-CU155-03`). La unicidad la da
+`UNIQUE (socio_comercial_id, nombre)`; el contador de versión cumple `R-CHT-04`.
 
 ## Evidencia que deja
 

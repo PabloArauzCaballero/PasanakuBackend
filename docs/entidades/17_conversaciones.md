@@ -8,7 +8,7 @@
 Ficha escrita por la orquestadora de la Ola 3 del marketplace (`docs/trabajo/2026-12-05-marketplace-socios/OLA-3/`).
 Sale de las decisiones D2, D9, D10, D14 y D16 de Pablo, de [[ADR-070 Servicio conversaciones]], de
 [[ADR-071 Protocolo de tiempo real de conversaciones]], de los casos de uso CU-151 a CU-158 y de las reglas
-`R-CHT-01` a `R-CHT-05` de `docs/Restricciones.md`. El módulo 16 lo reserva `kyc` (PR #596).
+`R-CHT-01` a `R-CHT-07` de `docs/Restricciones.md`. El módulo 16 lo reserva `kyc` (PR #596).
 
 > [!warning] Tres límites que valen para todo el módulo
 > 1. **Solo cliente ↔ socio** (D2). No hay chat entre clientes ni entre socios.
@@ -92,7 +92,8 @@ tiene carpetas (D2 y pedido literal); el cliente no las ve.
 suyas, la bandeja compartida dejaría de serlo.
 
 **A nivel de sistema.** `UNIQUE (socio_comercial_id, nombre)`; una conversación está en cero o una carpeta
-(`conversacion.carpeta_chat_id`). Borrar una carpeta es lógico (`activa = false`) y deja sus conversaciones sin carpeta.
+(`conversacion.carpeta_chat_id`), y sólo en una carpeta de su mismo socio (R-CHT-06, que también impide que una carpeta
+cambie de socio). Borrar una carpeta es lógico (`activa = false`) y deja sus conversaciones sin carpeta.
 
 ## Paquete: Mensajes
 
@@ -109,7 +110,8 @@ reintento del celular no duplique el mensaje.
 
 **A nivel de sistema.** `UNIQUE (conversacion_id, secuencia)` y `UNIQUE (autor_id, id_cliente)`. La ubicación es
 `DECIMAL(8,5)` (≈ 1 m, nunca float, C10). `retener_hasta` se fija al enviar con la política configurada; el trabajo
-de retención vacía el contenido (`contenido_purgado_en`) y da de baja el adjunto, sin borrar la fila. R-CHT-02 exige
+de retención vacía el contenido (`contenido_purgado_en`) y da de baja el adjunto, sin borrar la fila; la base rechaza
+la purga antes de `retener_hasta` o con una denuncia `ABIERTA`, y exige `retener_hasta > enviado_en` (R-CHT-01). R-CHT-02 exige
 que el contenido sea coherente con el tipo.
 
 ### `AdjuntoChat` / `adjunto_chat`
@@ -188,4 +190,5 @@ URL (regla 90.2.2) ni depender de cabeceras que el navegador no deja mandar (ADR
 guardarlo permite exigir un solo uso entre réplicas.
 
 **A nivel de sistema.** Solo el SHA-256 del boleto (`hash_boleto`, regla 90.2.9). `consumido_en` se marca con la
-precondición `consumido_en IS NULL AND vence_en > now()` en la escritura.
+precondición `consumido_en IS NULL AND vence_en > now()` en la escritura. La base sostiene el un-uso aunque la app falle (R-CHT-07):
+`consumido_en` no vuelve a `NULL` ni se reescribe, el boleto no se re-arma y `vence_en <= emitido_en + 5 min`.

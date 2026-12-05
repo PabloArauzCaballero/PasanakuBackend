@@ -1457,7 +1457,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Por qué existe.** El boleto se pide con la sesión por HTTP y se presenta en el primer mensaje del socket; guardarlo permite exigir un solo uso entre réplicas.
 
-**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`.
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_boleto_tiempo_real_vigencia`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1607,7 +1607,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Por qué existe.** Es la evidencia de lo que se dijo: se conserva 2 años para disputas (D16) aunque se borre «para todos», y por eso su contenido no se modifica nunca (R-CHT-01).
 
-**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `conversacion`, `identidad.usuario`. La referencian `adjunto_chat`, `denuncia_mensaje`, `evento_conversacion`, `mensaje_oculto`, `reaccion_chat`. Reglas nombradas: `ck_mensaje_chat_contenido`.
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `conversacion`, `identidad.usuario`. La referencian `adjunto_chat`, `denuncia_mensaje`, `evento_conversacion`, `mensaje_oculto`, `reaccion_chat`. Reglas nombradas: `ck_mensaje_chat_retencion`, `ck_mensaje_chat_contenido`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
