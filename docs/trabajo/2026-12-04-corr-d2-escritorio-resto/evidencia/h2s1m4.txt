@@ -1,0 +1,7 @@
+$ flutter test test/widget/escritorio_resto_test.dart --plain-name "a11y"
+00:03 +9: All tests passed!
+  - /ingreso 1280: Tab → foco en un control dentro de la columna (rect dentro de [400, 880])
+  - textContrastGuideline en /ingreso, /portada, /registro × claro/oscuro; /pasanaku/escanear y /identidad/verificar en oscuro con el menú
+  - Aviso en consola (preexistente, entorno de test): MissingPluginException ... mobile_scanner/scanner stop — el plugin de cámara no existe en flutter test.
+
+Foco visible: el indicador lo pone el tema/átomos (sin cambios); se mira en las capturas de H3.S1.M1.
