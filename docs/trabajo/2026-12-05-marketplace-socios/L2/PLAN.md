@@ -16,6 +16,10 @@
   `ErroresDeCompras`, `CalificacionAgregada`, catálogo, `BaseDeCompras`/`BaseDePublicidad`, `contratos/esquemas-eventos/**`,
   `sql/**`, `docs/**` fuera de `L2/`, `build.gradle.kts`.
 - Ambigüedades registradas (supuesto · a quién confirmar):
+  - **AMB-L2-7 Ids repetidos en `marcarSugerenciasLeidas`** (R0 #630, hallazgo 2): el contrato 1.4.0 promete 400 y el
+    modelo generado (`uniqueItems: true` → `Set`) los descarta antes de validar → 200. Resolverlo exige cambiar
+    `publicidad.yaml` (congelado, dueña #613). **Supuesto:** se mantiene 200 (marcar es idempotente, sin daño de datos);
+    brecha registrada · Pablo / dueña del contrato.
   - **AMB-L2-1 Autor público.** Resuelta por la orquestadora en 1.4.0 (A10): siempre «Comprador verificado»; el
     nombre no se pide ni se lee (no hay consentimiento registrado). El puerto y su doble se quitaron (H1.S7.M1).
   - **AMB-L2-2 Eventos** `publicidad.resena_publicada` / `resena_denunciada` / `sugerencia_recibida`: exigen su esquema en
@@ -111,6 +115,26 @@ guardada, `listarSugerenciasDelSocio` no cambia estado y `marcarSugerenciasLeida
 | H1.S7.M4 | `listarSugerenciasDelSocio` sin efecto + `marcarSugerenciasLeidas` (POST, idempotente por estado) | gherkin nuevo de CU-142 (2 y después 0) | `integrationTest --tests '*CU142*'` + `webTest` verdes | HECHO — `evidencia/h1-s2-s3-integracion-cu141-cu142.txt` (gherkin 4 de CU-142) · `evidencia/dod-2-gradle.txt` (MisComprasWebTest «200 marcarSugerenciasLeidas…») |
 | H1.S7.M5 | 10 ejemplos del simulado (se suma `marcarSugerenciasLeidas.json`; autor A10) | todos validan contra 1.4.0 | `node validar-ejemplos.mjs …` → fallas=0 | HECHO — `evidencia/h1-s7-m5-simulado-140.txt` (39 PASS / 0 FAIL) |
 | H1.S7.M6 | DoD de L2 completo sobre 1.4.0 | todos EXIT=0 | comandos de LOTES-OLA-1 §L2 → `evidencia/dod-*-140.txt` | HECHO — `evidencia/dod-1-deriva-y-aplicar.txt`, `dod-2-gradle.txt`, `dod-3-verificadores.txt`, `dod-4-concurrencia.txt` |
+
+### H1.S8 — Arreglos del veredicto R0 #630 (FAIL, head `2eccc0c16`; `veredictos/R0-630.md` en `claude/mkt-rev-630`)
+**CA:** Dado cada hallazgo ALTA/MEDIA/BAJA del veredicto, cuando se reproduce su mutante o su caso, entonces la suite
+falla con el mutante y pasa con el código del lote; el PR queda sin conflicto con `dev` y la CI corre en el head.
+**DoD:** por hallazgo: suite dirigida verde + mutante MUERTO, salida en `evidencia/r0-*.txt` · DoD de L2 completo · CI del head.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S8.M1 | H1 · `git merge origin/dev` (#613 y #609 ya en `dev`); generadores sin diff | merge sin conflictos; `git status` limpio tras los 3 generadores | `git merge origin/dev` + `generar_ddl.py`, `catalogo_de_datos.py --escribir`, `inyectar_metadata.py` + `git status --short` vacío | HECHO — commit `685f54b8a`; gen=0 cat=0 iny=0 y `git status --short` vacío (`evidencia/r0-h1-merge-dev.txt`) |
+| H1.S8.M2 | H5 · `FiltroDeTextoTest`: 7 dígitos sin sigla → `***` | verde con `{6,}`; rojo con `{7,}` (F1) | `gradlew :servicios:publicidad:test --tests '*FiltroDeTextoTest'` ×2 | HECHO — `evidencia/r0-h5-filtro-7-digitos.txt` (EXIT=0; mutante F1 EXIT=1, MUERTO) |
+| H1.S8.M3 | H3 · `CU141RechazosTest`: la clave de la denuncia de A no le sirve a B (J22) | B → AP-CU141-06, sigue 1 denuncia; mutante J22 rojo | `integrationTest --tests '*CU141RechazosTest'` ×2 | TODO |
+| H1.S8.M4 | H4 · `CU142RechazosTest`: claves de denuncia y de respuesta → AP-CU142-02 (J15) | verde; mutante J15 rojo | `integrationTest --tests '*CU142RechazosTest'` ×2 | TODO |
+| H1.S8.M5 | H6 · `CU141RechazosTest`: reintento de calificar por otra persona y de responder por otro representante → AP-CU141-06 (J17, J24) | verde; J17 y J24 rojos | `integrationTest --tests '*CU141RechazosTest'` ×3 | TODO |
+| H1.S8.M6 | H7 · `CU142Test`: OCULTA no sale en `delSocio` y sí en `mias` (J20) | verde; J20 rojo | `integrationTest --tests '*CU142Test'` ×2 | TODO |
+| H1.S8.M7 | H8 · prueba de repositorio: `insertarSiCalifica` ajena/RETENIDA y `responder` ya respondida → `false` sin excepción (J2, J3, J4) | verde; J2, J3, J4 rojos | `integrationTest --tests '*CU141RechazosTest'` ×4 | TODO |
+| H1.S8.M8 | H9 · `evidencia/seguridad.md`: referencias de línea vigentes | cada `archivo:línea` citado apunta a la línea del control | `grep -n` de cada control pegado | TODO |
+| H1.S8.M9 | H2 · brecha `marcarSugerenciasLeidas` con repetidos (decide la dueña del contrato, #613/Pablo) | registrada como ambigüedad AMB-L2-7 con supuesto | REPORTE.md «Decisiones y ambigüedades» | TODO |
+| H1.S8.M10 | DoD completo de L2 sobre el head nuevo | todos EXIT=0 | comandos de LOTES-OLA-1 §L2 → `evidencia/r0-dod-*.txt` | TODO |
+| H1.S8.M11 | CI del PR #630 en el head nuevo | sin rojos reales | `gh api …/check-runs` pegado | TODO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
