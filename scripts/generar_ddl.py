@@ -183,6 +183,8 @@ COLUMNAS_AGREGADAS = {
     ("periodo", "cuotas_confirmadas_en"),
 }
 COMENTARIO_AGREGADA = {}
+# (tabla, columna) -> (nombre, expresion) del CHECK de una columna de COLUMNAS_AGREGADAS.
+CK_AGREGADA = {}
 
 # search_path para la sesion que APLICA el esquema y siembra: ve todos los
 # esquemas. Los roles de servicio tienen el suyo, mucho mas estrecho (02_esquemas).
@@ -631,6 +633,11 @@ def generar():
                         checks.append((ident("ck", tabla, n), f"{n} IN ({lista})"))
                     else:
                         pendientes.append(f"{tabla}.{n}")
+                if (checks and checks[-1][0] == ident("ck", tabla, n)
+                        and ((tabla, n) in COLUMNAS_AGREGADAS or (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO)):
+                    # Sobre una base ya hecha el CHECK de la tabla no se vuelve a crear (CREATE TABLE IF
+                    # NOT EXISTS): va despues del ADD COLUMN (hallazgo H2 de R0 #620).
+                    CK_AGREGADA[(tabla, n)] = checks[-1]
 
                 # Qué columnas son opcionales: lo necesita el emisor de índices
                 # únicos para decidir si el compuesto lleva NULLS NOT DISTINCT.
@@ -1354,6 +1361,13 @@ def escribir_columnas_agregadas(agregadas):
          ""]
     for tabla, columna, tipo in sorted(agregadas):
         L.append(f"ALTER TABLE {tabla} ADD COLUMN IF NOT EXISTS {columna} {tipo};")
+        ck = CK_AGREGADA.get((tabla.split('.', 1)[1], columna))
+        if ck:
+            # Mismo patron que ck_cuenta_billetera_tipo: DROP + ADD con nombre explicito, para que la
+            # base que ya existia termine con la misma regla que una recien creada. La columna nace
+            # NULL, asi que el CHECK no puede fallar por filas viejas.
+            L.append(f"ALTER TABLE {tabla} DROP CONSTRAINT IF EXISTS {ck[0]};")
+            L.append(f"ALTER TABLE {tabla} ADD CONSTRAINT {ck[0]} CHECK ({ck[1]});")
         nota = COMENTARIO_AGREGADA.get((tabla.split('.', 1)[1], columna))
         if nota:
             L.append(f"COMMENT ON COLUMN {tabla}.{columna} IS '{nota}';")
