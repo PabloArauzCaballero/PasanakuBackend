@@ -120,7 +120,7 @@ El consumidor (`consumo/ConsumidorDeAsientosKafka`) esta **apagado por omision**
 (`CAJA_EMPRESA`, `RESERVA_RESPALDO`, `POZO_GRUPO`) y el codigo del plan de cuentas de cada una, por moneda, lo
 define contabilidad (`CUENTA_LOGICA_<LOGICA>_<BOB|USD>` → `aportaya.contabilidad.cuentas-logicas.<LOGICA>.<MONEDA>`).
 Sin mapeo cada evento se rechaza sin asentar nada. **TEST usa un mapeo SINTETICO** (arbol 9 de
-`seeders/minimos/22-cuentas-de-sistema.json`, `apto_produccion=false`): con el perfil `production` y el consumo
+`infra/seeders/minimos/22-cuentas-de-sistema.json`, `apto_produccion=false`): con el perfil `production` y el consumo
 encendido el proceso NO arranca mientras `CUENTAS_LOGICAS_APTO_PRODUCCION` no sea `true` (`GuardiaDeCuentasLogicas`).
 Verificado con el nucleo y Postgres reales (`CU24EventosTest`, `CU24SemillasTest`); NO verificado contra un broker real.
 
@@ -134,7 +134,7 @@ No son de usuario final: un usuario con `BILLETERA_OPERAR` recibe 403.
 | `POST /billetera/inversiones/acreditaciones` | `SERVICIO_INVERSIONES` | `inversiones` | Acredita un rescate desde la custodia al titular |
 | `POST /billetera/retenciones/{id}/pago-a-tercero` | `SERVICIO_ENTREGAS` | `entregas` | Ejecuta la retencion `COMPRA_EN_MERCADO` a favor del vendedor de la oferta y los cargos |
 
-`SERVICIO_*` son roles de sistema del catalogo (`seeders/minimos/10-roles-y-permisos.json`); aprovisionar la
+`SERVICIO_*` son roles de sistema del catalogo (`infra/seeders/minimos/10-roles-y-permisos.json`); aprovisionar la
 credencial del servicio que los porta es de identidad. El pago a tercero no recibe beneficiario ni reparto:
 los trae `entregas` (`GET /entregas/mercado/ofertas/{id}`, contrato PROPUESTO que `entregas` aun no publica).
 

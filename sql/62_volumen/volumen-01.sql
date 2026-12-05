@@ -1,5 +1,5 @@
 -- VOLUMEN SINTETICO, clon 01 (02+03+04+06+07+08+09+11+12+14; 5 dias atras). Generado por scripts/generar_volumen_dev.py con semilla 20261016; no editar a mano.
--- GENERADO desde seeders/volumen/volumen-01.json — no editar a mano.
+-- GENERADO desde infra/seeders/volumen/volumen-01.json — no editar a mano.
 
 -- Tipo de cambio sintetico para las fechas del volumen (hasta 400 dias atras).
 INSERT INTO tipo_cambio (moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)

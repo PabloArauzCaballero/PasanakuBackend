@@ -192,12 +192,18 @@ end
 -- generador, `~/api/v1(?<camino>/<literal>` seguido de `/`, `)$` o `(?:/.*)?)$`, y el literal (minusculas, digitos
 -- y `\-`, sin `%` ni separadores) no es el primer segmento de ninguna ruta solo-TEST. Sin (?i) delante del literal,
 -- todo request que calce tiene ese primer segmento exacto. Cualquier otra forma no se puede decidir: no es ajena.
-local function ajena(caminos)
+-- Con `cerrada` (ronda 4, R10-08), ademas el path entero tiene que ser `~/api/v1(?<camino>/<literal>(/<literal>|/[^/]+)*)$`:
+-- sin `.*` ni nada que admita una `/` despues del primer segmento fuera de los segmentos declarados.
+local function ajena(caminos, cerrada)
   if PRIMERO_VARIABLE or type(caminos) ~= "table" or #caminos == 0 then return false end
   for _, camino in ipairs(caminos) do
     if type(camino) ~= "string" then return false end
     local m = ngx.re.match(camino, [[^~/api/v1\(\?<camino>/((?:[a-z0-9]|\\-)+)(?:/|\)\$$|\(\?:/\.\*\)\?\)\$$)]], "jo")
     if not m then return false end
+    if cerrada and not ngx.re.find(camino,
+        [[^~/api/v1\(\?<camino>/(?:[a-z0-9]|\\-)+(?:/(?:(?:[a-z0-9]|\\-)+|\[\^/\]\+))*\)\$$]], "jo") then
+      return false
+    end
     if PRIMEROS[(m[1]:gsub("\\%-", "-"))] then return false end
   end
   return true
@@ -259,6 +265,235 @@ local function clave_ajena(t, permitidas) -- la primera clave con valor que no e
   return nil
 end
 
+-- (e) FORMA (H3.S2.M7, ronda 4: R10-03, -04, -05 y -11 de REV-B10). La guardia recorre las listas con ipairs; Kong las
+--     recorre como arreglos (cjson las emite enteras, huecos incluidos). Si una lista tiene huecos o claves que no son
+--     1..n, la guardia ve OTRA config que la que carga Kong. Por eso, antes de razonar, se exige que cada lista sea una
+--     secuencia densa y que cada campo que se mira tenga su tipo del schema de Kong 3.9.1:
+--       https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/services.lua
+--       https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/routes.lua
+--       https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/plugins.lua
+--       https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/upstreams.lua
+--       https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/targets.lua
+--       https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/consumers.lua
+--     Un campo nulo (null de YAML) cuenta como ausente, como en el DB-less de Kong.
+local function ausente(v) return v == nil or v == lyaml.null end
+local function secuencia(t) -- claves exactamente 1..n, sin huecos
+  if type(t) ~= "table" then return false end
+  local n = 0
+  for _ in pairs(t) do n = n + 1 end
+  for i = 1, n do
+    if t[i] == nil then return false end
+  end
+  return true
+end
+local function lista_de(t, tipo)
+  if not secuencia(t) then return false end
+  for _, x in ipairs(t) do
+    if type(x) ~= tipo then return false end
+  end
+  return true
+end
+local function tipo_ok(v, t)
+  if ausente(v) then return true end
+  if t == "entero" then return type(v) == "number" and v == math.floor(v) end
+  if t == "textos" then return lista_de(v, "string") end
+  if t == "objetos" then return lista_de(v, "table") end
+  if t == "objeto" then return type(v) == "table" end
+  if t == "texto u objeto" then return type(v) == "string" or type(v) == "table" end
+  return type(v) == t
+end
+local TIPOS = {
+  config = { services = "objetos", routes = "objetos", upstreams = "objetos", consumers = "objetos", plugins = "objetos" },
+  service = { name = "string", host = "string", protocol = "string", port = "entero", retries = "entero",
+    connect_timeout = "entero", read_timeout = "entero", write_timeout = "entero", tls_verify = "boolean",
+    tls_verify_depth = "entero", enabled = "boolean", tags = "textos", ca_certificates = "textos",
+    client_certificate = "texto u objeto", routes = "objetos", plugins = "objetos" },
+  route = { name = "string", protocols = "textos", methods = "textos", hosts = "textos", paths = "textos", headers = "objeto",
+    snis = "textos", sources = "objetos", destinations = "objetos", https_redirect_status_code = "entero",
+    regex_priority = "entero", strip_path = "boolean", preserve_host = "boolean", request_buffering = "boolean",
+    response_buffering = "boolean", tags = "textos", service = "texto u objeto", plugins = "objetos" },
+  plugin = { name = "string", config = "objeto", enabled = "boolean", protocols = "textos", instance_name = "string",
+    tags = "textos" },
+  upstream = { name = "string", algorithm = "string", slots = "entero", healthchecks = "objeto", host_header = "string",
+    use_srv_name = "boolean", tags = "textos", targets = "objetos" },
+  target = { target = "string", weight = "entero", tags = "textos" },
+  consumer = { username = "string", custom_id = "string", tags = "textos", plugins = "objetos" },
+}
+local OBLIGATORIOS = { plugin = "name", upstream = "name", target = "target" }
+local function forma(t, que, donde)
+  if type(t) ~= "table" then return donde, "no es un objeto (" .. que .. ")" end
+  for campo, tipo in pairs(TIPOS[que]) do
+    if not tipo_ok(t[campo], tipo) then
+      return donde, "lleva '" .. campo .. "' con un tipo que Kong no carga o con huecos (" .. que .. ": " .. tipo .. ")"
+    end
+  end
+  local obligatorio = OBLIGATORIOS[que]
+  if obligatorio and type(t[obligatorio]) ~= "string" then return donde, "sin '" .. obligatorio .. "' (" .. que .. ")" end
+  return nil
+end
+local function forma_invalida(c)
+  local function cada(lista, que, nombre_de, hijos)
+    for _, x in ipairs(ausente(lista) and {} or lista) do
+      local donde = tostring(type(x) == "table" and x[nombre_de] or que)
+      local d, m = forma(x, que, donde)
+      if d then return d, m end
+      for campo, sub in pairs(hijos or {}) do
+        d, m = cada(x[campo], sub[1], sub[2], sub[3])
+        if d then return d, m end
+      end
+    end
+    return nil
+  end
+  local d, m = forma(c, "config", "config")
+  if d then return d, m end
+  local PLUGINS = { "plugin", "name" }
+  for _, paso in ipairs({
+    { c.services, "service", "name", { routes = { "route", "name", { plugins = PLUGINS } }, plugins = PLUGINS } },
+    { c.routes, "route", "name", { plugins = PLUGINS } },
+    { c.upstreams, "upstream", "name", { targets = { "target", "target" } } },
+    { c.consumers, "consumer", "username", { plugins = PLUGINS } },
+    { c.plugins, "plugin", "name" },
+  }) do
+    d, m = cada(paso[1], paso[2], paso[3], paso[4])
+    if d then return d, m end
+  end
+  return nil
+end
+
+-- Serializacion canonica (claves ordenadas) para comparar con el generador por huella: la misma funcion vive en
+-- scripts/test_generar_gateway.py (canonico), que comprueba que las huellas de abajo son las de lo que emite el generador.
+local function canonico(v)
+  if ausente(v) then return "n" end
+  local t = type(v)
+  if t == "boolean" then return v and "T" or "F" end
+  if t == "number" then return "d" .. string.format("%.17g", v) end
+  if t == "string" then return "s" .. #v .. ":" .. v end
+  if t ~= "table" then return "?" .. t end
+  local partes = {}
+  if secuencia(v) then -- incluye la tabla vacia: [] y {} se escriben igual
+    for _, x in ipairs(v) do partes[#partes + 1] = canonico(x) end
+    return "[" .. table.concat(partes, ",") .. "]"
+  end
+  local claves = {}
+  for k in pairs(v) do
+    if type(k) ~= "string" then return "?clave" end
+    claves[#claves + 1] = k
+  end
+  table.sort(claves)
+  for _, k in ipairs(claves) do partes[#partes + 1] = canonico(k) .. "=" .. canonico(v[k]) end
+  return "{" .. table.concat(partes, ",") .. "}"
+end
+local function huella(v) return ngx.md5(canonico(v)) end
+
+-- (f) SALIDAS DE KONG (H3.S2.M7, ronda 4: Z1, Z2 y R10-16 de REV-B10). Ademas de reenviar requests, Kong MISMO manda
+--     requests: el healthcheck activo de cada upstream (GET a healthchecks.active.http_path de cada target) y los
+--     plugins que exportan (opentelemetry: POST a traces_endpoint/logs_endpoint; rate-limiting: conexion a redis). Si
+--     esos destinos son libres, Kong alcanza las rutas solo-TEST sin que ningun cliente las pida. Fuera de local/test:
+--       * upstream: solo los campos del schema; healthchecks con las claves del schema y, si hay chequeo activo, con
+--         http_path IGUAL al del generador; targets `host[:puerto]` sin camino (Kong rechaza uno con camino: R10-11);
+--       * plugins globales: cada uno IGUAL al del generador (por huella canonica), salvo cors.config.origins, que se
+--         inyecta al arrancar; ni uno de mas ni uno de menos, sin repetidos;
+--       * fuera de global: opentelemetry no se admite (el generador no lo emite ahi) y rate-limiting no lleva redis_*
+--         (forma vieja) ni un `redis` distinto del del generador.
+--     Lo demas de la lista libre no abre conexiones (grep en la imagen de resty.http, ngx.socket y redis sobre
+--     kong/plugins/{jwt,cors,correlation-id,response-transformer,request-termination}: 0; evidencia/H3.S2.M7.txt §R4.0).
+--     Fuentes: https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/upstreams.lua (healthchecks_config),
+--     https://github.com/Kong/kong/blob/3.9.1/kong/plugins/opentelemetry/schema.lua (traces_endpoint, logs_endpoint y el
+--     `endpoint` viejo), https://github.com/Kong/kong/blob/3.9.1/kong/plugins/rate-limiting/schema.lua (redis y redis_*) y
+--     https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/targets.lua; las cuatro iguales byte a byte a las de
+--     la imagen kong:3.9.1 (evidencia/H3.S2.M7.txt §R4.0).
+local HTTP_PATH_SALUD = "/actuator/health/readiness" -- generar_gateway.SALUD["active"]["http_path"]
+local HUELLAS_GLOBALES = { -- md5(canonico(plugin global emitido)), con cors.config.origins quitado
+  ["request-transformer"] = "f84aa0243ccc9922a0a934956993602a",
+  ["pre-function"] = "7094a3abd69ee59624b80ce4a8c64e88",
+  ["correlation-id"] = "2b74b5fee2c07fc189bc9dec0e618cdf",
+  ["cors"] = "5d4cab17dc5553aea7e84f8d73ce5a04",
+  ["rate-limiting"] = "0c7024d8d64d0d140f0809dcd27f1147",
+  ["response-transformer"] = "99ce533c9343887f056d31531af7ab2c",
+  ["opentelemetry"] = "108402fbf5caad71a2ce4d9a0e05460d",
+}
+local HUELLA_REDIS = "ff84fece2827b63ed64bef8390e93031" -- md5(canonico(generar_gateway.REDIS))
+local CLAVES_UPSTREAM = { id = true, created_at = true, updated_at = true, name = true, algorithm = true, hash_on = true,
+  hash_fallback = true, hash_on_header = true, hash_fallback_header = true, hash_on_cookie = true,
+  hash_on_cookie_path = true, hash_on_query_arg = true, hash_fallback_query_arg = true, hash_on_uri_capture = true,
+  hash_fallback_uri_capture = true, slots = true, healthchecks = true, tags = true, host_header = true,
+  client_certificate = true, use_srv_name = true, targets = true }
+local CLAVES_TARGET = { id = true, created_at = true, updated_at = true, upstream = true, target = true, weight = true,
+  tags = true }
+local CLAVES_SALUD = { active = true, passive = true, threshold = true }
+local CLAVES_SALUD_ACTIVA = { type = true, timeout = true, concurrency = true, http_path = true, https_sni = true,
+  https_verify_certificate = true, headers = true, healthy = true, unhealthy = true }
+local CLAVES_SALUD_PASIVA = { type = true, healthy = true, unhealthy = true }
+
+local function upstream_fuera(u)
+  local clave = clave_ajena(u, CLAVES_UPSTREAM)
+  if clave then return "declara '" .. clave .. "' (fuera de la lista blanca del upstream)" end
+  local h = u.healthchecks
+  if not ausente(h) then
+    clave = clave_ajena(h, CLAVES_SALUD)
+    if clave then return "healthchecks con '" .. clave .. "' (fuera del schema)" end
+    if not ausente(h.passive) then
+      clave = clave_ajena(h.passive, CLAVES_SALUD_PASIVA)
+      if clave then return "healthchecks.passive con '" .. clave .. "' (fuera del schema)" end
+    end
+    if not ausente(h.active) then
+      clave = clave_ajena(h.active, CLAVES_SALUD_ACTIVA)
+      if clave then return "healthchecks.active con '" .. clave .. "' (fuera del schema)" end
+      if h.active.http_path ~= HTTP_PATH_SALUD then
+        return "hace el healthcheck activo a " .. tostring(h.active.http_path) .. " (el generador lo hace a "
+          .. HTTP_PATH_SALUD .. "): Kong mismo le pide ese camino al upstream"
+      end
+    end
+  end
+  for _, t in ipairs(ausente(u.targets) and {} or u.targets) do
+    clave = clave_ajena(t, CLAVES_TARGET)
+    if clave then return "tiene un target con '" .. clave .. "' (fuera de la lista blanca del target)" end
+    if not t.target:match("^[%w%.%-%[%]:]+$") then
+      return "tiene el target '" .. t.target .. "' (solo host[:puerto], sin camino)"
+    end
+  end
+  return nil
+end
+
+local function sin_origenes(pl) -- copia del plugin global sin cors.config.origins (se inyecta al arrancar)
+  if pl.name ~= "cors" or type(pl.config) ~= "table" then return pl end
+  local copia, config = {}, {}
+  for k, v in pairs(pl) do copia[k] = v end
+  for k, v in pairs(pl.config) do config[k] = v end
+  config.origins = nil
+  copia.config = config
+  return copia
+end
+local function globales_fuera(plugins)
+  local vistos = {}
+  for _, pl in ipairs(ausente(plugins) and {} or plugins) do
+    if vistos[pl.name] then return "repite el plugin global '" .. pl.name .. "'" end
+    vistos[pl.name] = true
+    local esperada = HUELLAS_GLOBALES[pl.name]
+    if not esperada then return "lleva el plugin global '" .. pl.name .. "', que el generador no emite" end
+    if huella(sin_origenes(pl)) ~= esperada then
+      return "lleva el plugin global '" .. pl.name .. "' distinto del que emite el generador (un destino de salida"
+        .. " como traces_endpoint, o el camino al upstream, puede apuntar a una ruta solo-TEST)"
+    end
+  end
+  for nombre in pairs(HUELLAS_GLOBALES) do
+    if not vistos[nombre] then return "no lleva el plugin global '" .. nombre .. "' que emite el generador" end
+  end
+  return nil
+end
+local function salida_no_global_fuera(pl)
+  if pl.name == "opentelemetry" then return "opentelemetry fuera de los plugins globales" end
+  if pl.name == "rate-limiting" and type(pl.config) == "table" then
+    for k, v in pairs(pl.config) do
+      if type(k) == "string" and k:match("^redis_") and presente(v) then return "rate-limiting con '" .. k .. "'" end
+    end
+    if not ausente(pl.config.redis) and huella(pl.config.redis) ~= HUELLA_REDIS then
+      return "rate-limiting con un redis distinto del del generador"
+    end
+  end
+  return nil
+end
+
 -- `~/api/v1(?<camino>B)$` con B CERRADA: parentesis balanceados, sin grupos con nombre, sin branch reset, sin flags,
 -- sin verbos y sin escapes con letra fuera de \d \D \w \W \s \S. Asi `camino` encierra todo lo que sigue a /api/v1 y
 -- el request-transformer global le manda al upstream exactamente el camino del request sin /api/v1: la terminadora del
@@ -316,6 +551,7 @@ end
 
 local function plugin_admitido(pl, global, en_terminadora)
   if type(pl) ~= "table" or type(pl.name) ~= "string" then return false end
+  if not global and salida_no_global_fuera(pl) then return false end
   if PLUGINS_SIN_CAMINO[pl.name] then return true end
   local SOLO = { name = true, config = true }
   if pl.name == "request-transformer" then
@@ -353,11 +589,19 @@ end
 local function fuera_de_la_lista_blanca(c, del_borde)
   local k = clave_ajena(c, CLAVES_CONFIG)
   if k then return "config", "declara '" .. k .. "' (fuera de la lista blanca de entidades)" end
+  for _, u in ipairs(ausente(c.upstreams) and {} or c.upstreams) do
+    local motivo = upstream_fuera(u)
+    if motivo then return u.name, motivo end
+  end
+  local motivo = globales_fuera(c.plugins)
+  if motivo then return "config (plugins globales)", motivo end
   local function plugins_de(t, donde, global, en_terminadora)
     if type(t) ~= "table" then return donde, "con forma desconocida" end
     if presente(t.plugins) and type(t.plugins) ~= "table" then return donde, "plugins con forma desconocida" end
     for _, pl in ipairs(type(t.plugins) == "table" and t.plugins or {}) do
       if not plugin_admitido(pl, global, en_terminadora) then
+        local salida = not global and type(pl) == "table" and salida_no_global_fuera(pl)
+        if salida then return donde, "lleva " .. salida .. " (un destino de salida de Kong fuera de lo que emite el generador)" end
         return donde, "lleva el plugin '" .. tostring(type(pl) == "table" and pl.name)
           .. "' en una forma que el generador no emite (puede fijar el camino al upstream)"
       end
@@ -402,6 +646,8 @@ local function fuera_de_la_lista_blanca(c, del_borde)
 end
 
 local function alcanza_ruta_de_test(c)
+  local donde_forma, por_que_forma = forma_invalida(c) -- (e): antes que nada, la guardia ve lo mismo que Kong
+  if donde_forma then return donde_forma, por_que_forma end
   local del_borde = {}
   for _, r in ipairs(type(c.routes) == "table" and c.routes or {}) do
     if terminadora(r) then del_borde[r] = true end
@@ -413,6 +659,20 @@ local function alcanza_ruta_de_test(c)
   -- (a) Texto: fuera de las routes del borde que cortan, ninguna cadena (clave o valor) lleva la
   --     marca de una ruta solo-TEST. Cubre un service con `path: /qr/simulador`, un
   --     request-transformer que reescribe ahi, etc.
+  --     Ronda 4 (Z1, Z2, R10-16): cada cadena se mira cruda y en cada paso de decodificar %XX, hasta un punto fijo
+  --     (`s%69mul`, `s%2569mul`...): el upstream (Tomcat) decodifica el camino antes de rutearlo.
+  local function con_marca(x)
+    local paso = x
+    while true do
+      local minusculas = paso:lower()
+      for _, ruta in ipairs(RUTAS_SOLO_TEST) do
+        if minusculas:find(ruta.marca, 1, true) then return ruta.nombre end
+      end
+      local siguiente = paso:gsub("%%(%x%x)", function(h) return string.char(tonumber(h, 16)) end)
+      if siguiente == paso then return nil end
+      paso = siguiente
+    end
+  end
   local function recorrer(t, donde, visto)
     if visto[t] then return nil end
     visto[t] = true
@@ -420,10 +680,8 @@ local function alcanza_ruta_de_test(c)
     for k, v in pairs(t) do
       for _, x in ipairs({ k, v }) do
         if type(x) == "string" then
-          local minusculas = x:lower()
-          for _, ruta in ipairs(RUTAS_SOLO_TEST) do
-            if minusculas:find(ruta.marca, 1, true) then return donde, ruta.nombre end
-          end
+          local nombre_ruta = con_marca(x)
+          if nombre_ruta then return donde, nombre_ruta end
         end
       end
       if type(v) == "table" then
@@ -497,17 +755,27 @@ local function alcanza_ruta_de_test(c)
   --     (ids C/U, y los reales son UUID). Por eso toda route no terminadora, calce o no una sonda, queda con
   --     prioridad REAL estrictamente menor que la terminadora mas debil de cada ruta solo-TEST, o es demostrablemente
   --     ajena a todas (ajena()). Asi la terminadora gana siempre que su regex calce, que es lo que prueban las sondas.
-  local piso = nil -- la menor tapa entre las rutas solo-TEST; sin terminadora que calce alguna sonda: 0 (todo)
+  --     Ronda 4 (R10-08): el piso cuenta TODAS las terminadoras del borde, no solo las que calzan sondas; la de
+  --     separadores codificados (`;`, `%2f`, `\`...) es la que corta `/aportes/..;/qr/simulador`. Y "ajena" por el
+  --     primer segmento no alcanza por encima del piso: una route `/aportes(?:/.*)?` con hosts o methods le gana a la
+  --     terminadora de separadores y le entrega al upstream `/aportes/..;/qr/simulador/...`, que un upstream que
+  --     normaliza `..;/` resuelve a la ruta solo-TEST. Por encima del piso solo se admite la forma CERRADA del
+  --     generador: segmentos literales o `[^/]+`, sin `.*` (no puede llevar segmentos de mas despues de un `..;`).
+  local piso = nil -- la menor tapa entre las rutas solo-TEST y las terminadoras; sin terminadora que calce: 0 (todo)
   for _, ruta in ipairs(RUTAS_SOLO_TEST) do
     local p = tapa_minima[ruta] or 0ULL
     if piso == nil or p < piso then piso = p end
   end
+  for _, t in ipairs(terminadoras) do
+    local p = prioridad_de(t)
+    if p < piso then piso = p end
+  end
   for _, r in ipairs(otras) do
     for _, g in ipairs(prioridades(r)) do
-      if (g.prioridad == nil or g.prioridad >= piso) and not ajena(g.caminos) then
+      if (g.prioridad == nil or g.prioridad >= piso) and not ajena(g.caminos, true) then
         return nombre(r), "no queda por debajo de la terminadora del borde (prioridad real del router "
           .. (g.prioridad and tostring(g.prioridad):gsub("ULL$", "") or "incalculable") .. " >= "
-          .. tostring(piso):gsub("ULL$", "") .. ") y no es demostrablemente ajena a las rutas solo-TEST"
+          .. tostring(piso):gsub("ULL$", "") .. ") y no es demostrablemente ajena y cerrada a las rutas solo-TEST"
       end
     end
   end

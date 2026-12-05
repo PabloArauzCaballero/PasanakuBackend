@@ -93,7 +93,7 @@ adentro es una revocación que tarda una hora.
 
 ## Al agregar un permiso
 
-1. Agregar la fila a `seeders/minimos/10-roles-y-permisos.json` con `recurso`,
+1. Agregar la fila a `infra/seeders/minimos/10-roles-y-permisos.json` con `recurso`,
    `accion`, `descripcion` y `requiere_mfa` (skill `semillas-catalogos`).
 2. Asociarlo a los roles que corresponda en el mismo archivo.
 3. Declararlo en el endpoint.

@@ -3,6 +3,8 @@
 /// `errores.dart` para que cada archivo siga legible de un vistazo.
 library;
 
+import 'errores_de_la_tienda.dart';
+
 /// `AP-CU01-03` es uno solo («la cuenta ya existe») y el backend dice en
 /// `detalle.campo` CUÁL dato ya tiene cuenta. Sin esto, un correo repetido se leía
 /// como «ya hay una cuenta con ese celular o ese documento» y la persona no tenía
@@ -76,4 +78,11 @@ const Map<String, String> catalogadosPorCaso = {
   ...pagoDeCuotaConSaldo,
   ...cuentaDestino,
   ...ordenDeCobroAlIniciar,
+};
+
+/// Lo que `errores.dart` busca después de su propio catálogo: las fallas de la base y los
+/// rechazos de la tienda de aliados (CU-139).
+const Map<String, String> catalogoAparte = {
+  ...fallasDeLaBase,
+  ...erroresDeLaTienda,
 };

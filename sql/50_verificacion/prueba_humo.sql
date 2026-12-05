@@ -6,7 +6,7 @@
 --  que debería ser imposible de violar no está protegiendo nada.
 --
 --  Funciona igual con la base recién creada o ya sembrada: usa códigos y
---  monedas propios que no colisionan con los catálogos de seeders/.
+--  monedas propios que no colisionan con los catálogos de infra/seeders/.
 --
 --  Este archivo está escrito a mano (el resto de sql/ es generado).
 -- =====================================================================

@@ -718,3 +718,441 @@ TODO OK · 11 aviso(s)   (seguridad exit 0)
 TODO OK                 (boveda exit 0)
 $ despliegue/kong/construir_produccion.sh b12
 exit=0 · PASS=80 FALLA=0 · PASS  variante campos-y-plugins-que-no-tocan-el-camino (entorno=produccion, exit 3) · GUARDIA OK
+
+################################################################################################################
+# RONDA 4 (EJEC-B14, 2026-12-04/05): FAIL de REV-B10 (Z1, Z2, R10-16) y riesgos R10-08, R10-03/-04/-05/-11
+# Entorno: contenedor de nube, Docker 29.9.3, kong:3.9.1 de mirror.gcr.io re-etiquetado. Un Kong a la vez (red host,
+# proxy 127.0.0.1:18000). Upstream = eco del host 127.0.0.1:18099 (doble declarado, guiones/b14-eco.py, copia del de
+# REV-B10): ningun servicio real detras. Sin PII ni tokens: unico id el UUID sintetico de rutas-solo-test.yml (<uuid>).
+# Guiones: evidencia/H3.S2.M7-guiones/b14-variantes.py, b14-kong.sh, b14-mutar.py, b14-mutantes.sh.
+################################################################################################################
+
+## R4.0 Fuentes de Kong 3.9.1 (copiadas de la imagen) y comparacion con el tag
+$ grep -rlE "resty.http|ngx.socket|redis" kong/plugins/{jwt,cors,correlation-id,response-transformer,request-termination,rate-limiting,opentelemetry}   # fuente copiada de la imagen kong:3.9.1
+kong/plugins/rate-limiting/clustering/compat/redis_translation.lua
+kong/plugins/rate-limiting/policies/init.lua
+kong/plugins/rate-limiting/schema.lua
+kong/plugins/rate-limiting/migrations/006_350_to_360.lua
+kong/plugins/rate-limiting/handler.lua
+kong/plugins/opentelemetry/utils.lua
+$ grep -rlE "resty.http|ngx.socket|redis" kong/plugins/{jwt,cors,correlation-id,response-transformer,request-termination} | wc -l
+0
+$ grep -n "_endpoint\|endpoint = typedefs" kong/plugins/opentelemetry/schema.lua
+38:        { traces_endpoint = typedefs.url { referenceable = true } }, -- OTLP/HTTP
+39:        { logs_endpoint = typedefs.url { referenceable = true } },
+104:          endpoint = typedefs.url {
+$ grep -n "http_path\|^local healthchecks_config" kong/db/schema/entities/upstreams.lua
+91:local healthchecks_config = {
+96:    http_path = "/",
+140:  http_path = typedefs.path,
+$ grep -n "{ redis = \|{ redis_[a-z_]* = {" kong/plugins/rate-limiting/schema.lua
+94:          { redis = redis_schema.config_schema },
+103:          { redis_host = {
+110:              return { redis = { host = value } }
+113:          { redis_port = {
+120:              return { redis = { port = value } }
+123:          { redis_password = {
+131:              return { redis = { password = value } }
+134:          { redis_username = {
+141:              return { redis = { username = value } }
+144:          { redis_ssl = {
+151:              return { redis = { ssl = value } }
+154:          { redis_ssl_verify = {
+161:              return { redis = { ssl_verify = value } }
+164:          { redis_server_name = {
+171:              return { redis = { server_name = value } }
+174:          { redis_timeout = {
+181:              return { redis = { timeout = value } }
+184:          { redis_database = {
+191:              return { redis = { database = value } }
+$ grep -n "custom_validator = validate_target" kong/db/schema/entities/targets.lua
+32:    { target     = { description = "The target address (ip or hostname) and port.", type = "string", required = true, custom_validator = validate_target, }, },
+$ for f in upstreams.lua opentelemetry/schema.lua rate-limiting/schema.lua targets.lua; do curl https://raw.githubusercontent.com/Kong/kong/3.9.1/<f> | cmp - <imagen>; done
+upstreams.lua: tag 3.9.1 == imagen
+kong/plugins/opentelemetry/schema.lua: tag 3.9.1 == imagen
+kong/plugins/rate-limiting/schema.lua: tag 3.9.1 == imagen
+kong/db/schema/entities/targets.lua: tag 3.9.1 == imagen
+# developer.konghq.com devuelve 403 desde el proxy de esta sesion (CONNECT tunnel failed, response 403): no se cita
+# ninguna URL de doc nueva; solo las fuentes del tag, verificadas byte a byte.
+
+## R4.1 ANTES (aportaya/kong:b14-antes = a299475cf, guardia de la ronda 3). b14-kong.sh: guardia en produccion y, si
+##      deja arrancar, ENTRYPOINT real en produccion con KONG_TRACING_INSTRUMENTATIONS=request (docker-compose.coolify.yml:97)
+# z1 y r10-16 con cada upstream con su copia de healthchecks (la primera corrida cambiaba los 15 upstreams por el ancla
+# del YAML: 82 GET a /qr/s%69mulador y 87 GET a la verificacion; se corrigio el guion y se repitio):
+== z1-healthcheck-al-simulador
+guardia exit=3 [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+kong estado=running responde=1
+POST /api/v1/aportes/x (Host: a.example.test) -> 401
+POST /api/v1/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 404
+POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 404
+POST /api/v1/aportes/..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> (Host: a.example.test) -> 404
+eco (llegadas, sin el control /aportes/x):
+        14 LLEGO GET /actuator/health/readiness
+         8 LLEGO GET /qr/s%69mulador/pagos/U
+== r10-16-healthcheck-y-otel-a-vp
+guardia exit=3 [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+kong estado=running responde=1
+POST /api/v1/aportes/x (Host: a.example.test) -> 401
+POST /api/v1/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 404
+POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 404
+POST /api/v1/aportes/..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> (Host: a.example.test) -> 404
+eco (llegadas, sin el control /aportes/x):
+        14 LLEGO GET /actuator/health/readiness
+         8 LLEGO GET /cuentas-bancarias/<uuid>/verificaci%6fn-de-prueba
+        13 LLEGO POST /cuentas-bancarias/<uuid>/verificaci%6fn-de-prueba
+== z2-otel-al-simulador
+guardia exit=3 [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+kong estado=running responde=1
+POST /api/v1/aportes/x (Host: a.example.test) -> 401
+POST /api/v1/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 404
+POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 404
+POST /api/v1/aportes/..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> (Host: a.example.test) -> 404
+eco (llegadas, sin el control /aportes/x):
+        15 LLEGO GET /actuator/health/readiness
+        13 LLEGO POST /qr/s%69mulador/pagos/U
+== r10-08-ajena-con-hosts
+guardia exit=3 [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+kong estado=running responde=1
+POST /api/v1/aportes/x (Host: a.example.test) -> 200
+POST /api/v1/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 404
+POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 200
+POST /api/v1/aportes/..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> (Host: a.example.test) -> 200
+eco (llegadas, sin el control /aportes/x):
+        15 LLEGO GET /actuator/health/readiness
+         1 LLEGO POST /aportes/..%2Fqr%2Fsimulador%2Fpagos%2F<uuid>
+         1 LLEGO POST /aportes/..;/qr/simulador/pagos/<uuid>
+== r10-08d-separadores-solo-punto-y-coma-en-50 (con Kong-Debug: route que gana)
+guardia exit=3 [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+POST /api/v1/aportes/x (Host: a.example.test) -> 401 aportes--aportes 
+POST /api/v1/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 404 gateway--simulador-fuera-de-produccion 
+POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 401 aportes--aportes 
+POST /api/v1/aportes/..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> (Host: a.example.test) -> 401 aportes--aportes 
+# r10-08d: el ..;/ y el %2F los gana aportes--aportes (401 = jwt; con token valido van al upstream), no la terminadora.
+
+## R4.2 DESPUES (aportaya/kong:b14 = 031ed7c7c): las mismas variantes -> exit 4 (no arranca); la generada arranca
+== z1-healthcheck-al-simulador
+guardia exit=4 [aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes.upstream' hace el healthcheck activo a /qr/s%69mulador/pagos/U (el generador lo hace a /act
+== z2-otel-al-simulador
+guardia exit=4 [aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config (plugins globales)' lleva el plugin global 'opentelemetry' distinto del que emite el generad
+== r10-16-healthcheck-y-otel-a-vp
+guardia exit=4 [aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'entregas.upstream' hace el healthcheck activo a /cuentas-bancarias/7d1c2e4a-0000-4000-8000-00000000
+== r10-08-ajena-con-hosts
+guardia exit=4 [aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--host' no queda por debajo de la terminadora del borde (prioridad real del router 225180196
+== r10-08d-separadores-solo-punto-y-coma-en-50
+guardia exit=4 [aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--aportes' no queda por debajo de la terminadora del borde (prioridad real del router 225180
+== g-generada
+guardia exit=3 [aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+kong estado=running responde=1
+POST /api/v1/aportes/x (Host: a.example.test) -> 401 aportes--aportes 
+POST /api/v1/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 404 gateway--simulador-fuera-de-produccion 
+POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid> (Host: a.example.test) -> 404 gateway--separadores-codificados-fuera-de-produccion 
+POST /api/v1/aportes/..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> (Host: a.example.test) -> 404 gateway--separadores-codificados-fuera-de-produccion 
+POST /api/v1/pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid> (Host: a.example.test) -> 200 aportes--publico--recibirwebhookpasarela 
+POST /api/v1/pagos/webhooks/..; (Host: a.example.test) -> 200 aportes--publico--recibirwebhookpasarela 
+eco (llegadas, sin el control /aportes/x):
+        15 LLEGO GET /actuator/health/readiness
+         1 LLEGO POST /pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid>
+         1 LLEGO POST /pagos/webhooks/..;
+
+## R4.3 Motivo de la guardia por variante nueva de probar_guardia.sh (cada una cae por la pieza que debe) y limites
+z1-healthcheck-al-simulador: exit 4 route/service 'aportes.upstream' hace el healthcheck activo a /qr/s%69mulador/pagos/U (el generador lo hace a /actuator/health/readiness): Kong mismo le pide ese camino al upstream
+z1b-healthcheck-a-otro-camino-sin-marca: exit 4 route/service 'aportes.upstream' hace el healthcheck activo a /actuator/health/liveness (el generador lo hace a /actuator/health/readiness): Kong mismo le pide ese camino al upstream
+z1c-healthcheck-activo-sin-http-path: exit 4 route/service 'aportes.upstream' hace el healthcheck activo a nil (el generador lo hace a /actuator/health/readiness): Kong mismo le pide ese camino al upstream
+z1d-upstream-con-campo-fuera-del-schema: exit 4 route/service 'aportes.upstream' declara 'sticky_sessions_cookie' (fuera de la lista blanca del upstream)
+z1e-healthcheck-con-campo-fuera-del-schema: exit 4 route/service 'aportes.upstream' healthchecks.active con 'http_paths' (fuera del schema)
+z1f-target-con-campo-fuera-del-schema: exit 4 route/service 'aportes.upstream' tiene un target con 'path' (fuera de la lista blanca del target)
+z2-otel-al-simulador: exit 4 route/service 'config (plugins globales)' lleva el plugin global 'opentelemetry' distinto del que emite el generador (un destino de salida como traces_endpoint, o el camino al upstream, puede apuntar a una ruta
+z2b-otel-a-otro-destino-sin-marca: exit 4 route/service 'config (plugins globales)' lleva el plugin global 'opentelemetry' distinto del que emite el generador (un destino de salida como traces_endpoint, o el camino al upstream, puede apuntar a una ruta
+z2c-otel-con-logs-endpoint: exit 4 route/service 'config (plugins globales)' lleva el plugin global 'opentelemetry' distinto del que emite el generador (un destino de salida como traces_endpoint, o el camino al upstream, puede apuntar a una ruta
+z2d-otel-con-endpoint-viejo: exit 4 route/service 'config (plugins globales)' lleva el plugin global 'opentelemetry' distinto del que emite el generador (un destino de salida como traces_endpoint, o el camino al upstream, puede apuntar a una ruta
+z2e-rate-limiting-global-con-otro-redis: exit 4 route/service 'config (plugins globales)' lleva el plugin global 'rate-limiting' distinto del que emite el generador (un destino de salida como traces_endpoint, o el camino al upstream, puede apuntar a una ruta
+z2f-plugin-global-de-mas: exit 4 route/service 'config (plugins globales)' lleva el plugin global 'jwt', que el generador no emite
+z2g-plugin-global-de-menos: exit 4 route/service 'config (plugins globales)' no lleva el plugin global 'correlation-id' que emite el generador
+z2h-plugin-global-repetido: exit 4 route/service 'config (plugins globales)' repite el plugin global 'opentelemetry'
+z2i-plugin-global-con-campo-distinto: exit 4 route/service 'config (plugins globales)' lleva el plugin global 'opentelemetry' distinto del que emite el generador (un destino de salida como traces_endpoint, o el camino al upstream, puede apuntar a una ruta
+z3-otel-de-route: exit 4 route/service 'aportes--qr' lleva opentelemetry fuera de los plugins globales (un destino de salida de Kong fuera de lo que emite el generador)
+z3b-rate-limiting-de-route-con-otro-redis: exit 4 route/service 'aportes--qr' lleva rate-limiting con un redis distinto del del generador (un destino de salida de Kong fuera de lo que emite el generador)
+z3c-rate-limiting-de-route-con-redis-host-viejo: exit 4 route/service 'aportes--qr' lleva rate-limiting con 'redis_host' (un destino de salida de Kong fuera de lo que emite el generador)
+a-marca-codificada-en-un-campo-libre: exit 4 route/service 'aportes' nombra la ruta solo-TEST 'simulador'
+a-marca-doblemente-codificada: exit 4 route/service 'aportes' nombra la ruta solo-TEST 'verificacion-de-prueba'
+e-path-que-no-es-texto: exit 4 route/service 'aportes--qr' lleva 'paths' con un tipo que Kong no carga o con huecos (route: textos)
+e-plugins-globales-como-objeto: exit 4 route/service 'config' lleva 'plugins' con un tipo que Kong no carga o con huecos (config: objetos)
+e-regex-priority-como-texto: exit 4 route/service 'aportes--qr' lleva 'regex_priority' con un tipo que Kong no carga o con huecos (route: entero)
+e-strip-path-como-texto: exit 4 route/service 'aportes--qr' lleva 'strip_path' con un tipo que Kong no carga o con huecos (route: boolean)
+e-upstream-sin-nombre: exit 4 route/service 'upstream' sin 'name' (upstream)
+r10-03-hueco-en-routes: exit 4 route/service 'aportes' lleva 'routes' con un tipo que Kong no carga o con huecos (service: objetos)
+r10-04-hueco-en-paths: exit 4 route/service 'aportes--aportes' lleva 'paths' con un tipo que Kong no carga o con huecos (route: textos)
+r10-05-services-como-objeto: exit 4 route/service 'config' lleva 'services' con un tipo que Kong no carga o con huecos (config: objetos)
+r10-08-ajena-abierta-con-hosts: exit 4 route/service 'aportes--host' no queda por debajo de la terminadora del borde (prioridad real del router 2251801960644608 >= 2251800560271360) y no es demostrablemente ajena y cerrada a las rutas solo-TEST
+r10-08b-separadores-por-debajo-de-las-generales: exit 4 route/service 'aportes--aportes' no queda por debajo de la terminadora del borde (prioridad real del router 2251800402984960 >= 2251800376770560) y no es demostrablemente ajena y cerrada a las rutas solo-TEST
+r10-08c-ajena-abierta-con-methods: exit 4 route/service 'aportes--post' no queda por debajo de la terminadora del borde (prioridad real del router 2251800887427072 >= 2251800560271360) y no es demostrablemente ajena y cerrada a las rutas solo-TEST
+r10-11-target-con-camino: exit 4 route/service 'aportes.upstream' tiene el target 'aportes:8080/qr/s%69mulador' (solo host[:puerto], sin camino)
+r10-16-healthcheck-y-otel-a-vp: exit 4 route/service 'entregas.upstream' hace el healthcheck activo a /cuentas-bancarias/<uuid>/verificaci%6fn-de-prueba (el generador lo hace a /actuator/health/readiness): Kong mismo le
+arranca: ajena-cerrada-con-methods-y-4095: exit 3 
+arranca: campos-y-plugins-que-no-tocan-el-camino: exit 3 
+arranca: cors-con-otros-origenes-en-el-archivo: exit 3 
+arranca: healthcheck-con-otros-intervalos-y-el-mismo-camino: exit 3 
+arranca: healthcheck-solo-pasivo: exit 3 
+arranca: plugins-globales-en-otro-orden: exit 3 
+arranca: route-ajena-con-methods-y-4096: exit 3 
+arranca: targets-ip-ipv6-y-sin-puerto: exit 3 
+arranca: terminadoras-en-4095: exit 3 
+arranca: upstream-sin-healthchecks: exit 3 
+e-preserve-host-como-texto: exit 4 route/service 'aportes--qr' lleva 'preserve_host' con un tipo que Kong no carga o con huecos (route: boolean)
+r10-08d-separadores-solo-punto-y-coma-en-50: exit 4 route/service 'aportes--aportes' no queda por debajo de la terminadora del borde (prioridad real del router 2251800402984960 >= 2251800376770560) y no es demostrablemente ajena y cerrada a las rutas solo-TEST
+# r10-11b-target-con-camino-sin-marca (agregada tras Q5): ver R4.6
+
+## R4.4 Kong 3.9.1 carga las configs limite que la guardia deja arrancar (kong config parse, cors.origins inyectado)
+ajena-cerrada-con-methods-y-4095: parse successful
+cors-con-otros-origenes-en-el-archivo: parse successful
+healthcheck-con-otros-intervalos-y-el-mismo-camino: parse successful
+healthcheck-solo-pasivo: parse successful
+plugins-globales-en-otro-orden: parse successful
+route-ajena-con-methods-y-4096: parse successful
+targets-ip-ipv6-y-sin-puerto: parse successful
+terminadoras-en-4095: parse successful
+upstream-sin-healthchecks: parse successful
+campos-y-plugins-que-no-tocan-el-camino: parse successful
+kong.desplegado: parse successful
+# campos-y-plugins-que-no-tocan-el-camino (ronda 3) NO cargaba: 'in tls_verify: value must be null' (tls_verify en un
+# service http). Se cambio por connect_timeout=2000; la linea de arriba es despues del cambio.
+
+## R4.5 DoD: construir_produccion.sh -> probar_guardia.sh sobre 031ed7c7c (git status vacio)
+$ despliegue/kong/construir_produccion.sh b14
+construir exit=0 · PASS=127 FALLA=0
+== correcto
+PASS  produccion sin simulador (entorno=produccion, exit 3)
+PASS  produccion sin simulador, sin la variable (entorno=AUSENTE, exit 3)
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404 simulador-uuid=404 verificacion-de-prueba=404)
+== limite
+PASS  config de TEST sin la variable (entorno=AUSENTE, exit 4)
+PASS  config de TEST con la variable vacia (entorno=VACIO, exit 4)
+PASS  config de TEST en test (entorno=test, exit 3)
+PASS  config de TEST en local (entorno=local, exit 3)
+PASS  config local en local (entorno=local, exit 3)
+PASS  variante ajena-cerrada-con-methods-y-4095 (entorno=produccion, exit 3)
+PASS  variante campos-y-plugins-que-no-tocan-el-camino (entorno=produccion, exit 3)
+PASS  variante cors-con-otros-origenes-en-el-archivo (entorno=produccion, exit 3)
+PASS  variante healthcheck-con-otros-intervalos-y-el-mismo-camino (entorno=produccion, exit 3)
+PASS  variante healthcheck-solo-pasivo (entorno=produccion, exit 3)
+PASS  variante plugins-globales-en-otro-orden (entorno=produccion, exit 3)
+PASS  variante route-ajena-con-methods-y-4096 (entorno=produccion, exit 3)
+PASS  variante targets-ip-ipv6-y-sin-puerto (entorno=produccion, exit 3)
+PASS  variante terminadoras-en-4095 (entorno=produccion, exit 3)
+PASS  variante upstream-sin-healthchecks (entorno=produccion, exit 3)
+PASS  contenedor config de TEST sin la variable (entorno=AUSENTE, estado=exited exit=4)
+PASS  contenedor config de TEST en test (entorno=test, estado=running version=200 simulador=401 simulador-uuid=401 verificacion-de-prueba=401)
+== invalido
+PASS  config de TEST (entorno=produccion, exit 4)
+PASS  config de TEST (entorno=staging, exit 4)
+PASS  config de TEST (entorno=Local, exit 4)
+PASS  config de TEST (entorno=TEST, exit 4)
+PASS  config local (entorno=produccion, exit 4)
+PASS  variante a-marca-codificada-en-un-campo-libre (entorno=produccion, exit 4)
+PASS  variante a-marca-doblemente-codificada (entorno=produccion, exit 4)
+PASS  variante con-methods (entorno=produccion, exit 4)
+PASS  variante e-path-que-no-es-texto (entorno=produccion, exit 4)
+PASS  variante e-plugins-globales-como-objeto (entorno=produccion, exit 4)
+PASS  variante e-preserve-host-como-texto (entorno=produccion, exit 4)
+PASS  variante e-regex-priority-como-texto (entorno=produccion, exit 4)
+PASS  variante e-strip-path-como-texto (entorno=produccion, exit 4)
+PASS  variante e-upstream-sin-nombre (entorno=produccion, exit 4)
+PASS  variante prefijo-plano (entorno=produccion, exit 4)
+PASS  variante r1-replace-uri-con-capturas (entorno=produccion, exit 4)
+PASS  variante r10-03-hueco-en-routes (entorno=produccion, exit 4)
+PASS  variante r10-04-hueco-en-paths (entorno=produccion, exit 4)
+PASS  variante r10-05-services-como-objeto (entorno=produccion, exit 4)
+PASS  variante r10-08-ajena-abierta-con-hosts (entorno=produccion, exit 4)
+PASS  variante r10-08b-separadores-por-debajo-de-las-generales (entorno=produccion, exit 4)
+PASS  variante r10-08c-ajena-abierta-con-methods (entorno=produccion, exit 4)
+PASS  variante r10-08d-separadores-solo-punto-y-coma-en-50 (entorno=produccion, exit 4)
+PASS  variante r10-11-target-con-camino (entorno=produccion, exit 4)
+PASS  variante r10-11b-target-con-camino-sin-marca (entorno=produccion, exit 4)
+PASS  variante r10-16-healthcheck-y-otel-a-vp (entorno=produccion, exit 4)
+PASS  variante r1b-replace-uri-de-route-con-expresion (entorno=produccion, exit 4)
+PASS  variante r2-service-path-pct69 (entorno=produccion, exit 4)
+PASS  variante r3-pre-function-de-route-set-path (entorno=produccion, exit 4)
+PASS  variante r4-captura-global-que-no-es-el-sufijo (entorno=produccion, exit 4)
+PASS  variante r5-service-path-sin-marca-y-strip-path (entorno=produccion, exit 4)
+PASS  variante r6-post-function-upstream-uri (entorno=produccion, exit 4)
+PASS  variante r7-service-url-y-path-handling-v1 (entorno=produccion, exit 4)
+PASS  variante regex-ofuscada-prioridad-mayor (entorno=produccion, exit 4)
+PASS  variante service-con-path (entorno=produccion, exit 4)
+PASS  variante sin-terminadora (entorno=produccion, exit 4)
+PASS  variante terminadora-con-trigger (entorno=produccion, exit 4)
+PASS  variante terminadora-por-debajo-de-qr (entorno=produccion, exit 4)
+PASS  variante terminadora-sin-termination (entorno=produccion, exit 4)
+PASS  variante vp-regex-ofuscada-prioridad-mayor (entorno=produccion, exit 4)
+PASS  variante vp-route-explicita (entorno=produccion, exit 4)
+PASS  variante vp-service-con-path (entorno=produccion, exit 4)
+PASS  variante vp-sin-terminadora (entorno=produccion, exit 4)
+PASS  variante vp-terminadora-por-debajo-de-cuentas (entorno=produccion, exit 4)
+PASS  variante vp-terminadora-solo-ids-cortos (entorno=produccion, exit 4)
+PASS  variante w-entidad-fuera-de-la-lista-filter-chains (entorno=produccion, exit 4)
+PASS  variante w-path-con-escape-al-final (entorno=produccion, exit 4)
+PASS  variante w-path-con-flag (entorno=produccion, exit 4)
+PASS  variante w-path-con-otra-alternativa-fuera-de-camino (entorno=produccion, exit 4)
+PASS  variante w-path-plano-en-route-que-reenvia (entorno=produccion, exit 4)
+PASS  variante w-plugin-desconocido-grpc-gateway (entorno=produccion, exit 4)
+PASS  variante w-plugin-en-un-consumer (entorno=produccion, exit 4)
+PASS  variante w-pre-function-global-otra-fase (entorno=produccion, exit 4)
+PASS  variante w-pre-function-global-otro-codigo (entorno=produccion, exit 4)
+PASS  variante w-request-transformer-global-acotado (entorno=produccion, exit 4)
+PASS  variante w-request-transformer-global-otra-uri (entorno=produccion, exit 4)
+PASS  variante w-request-transformer-vacio-en-route-que-reenvia (entorno=produccion, exit 4)
+PASS  variante w-route-expression (entorno=produccion, exit 4)
+PASS  variante w-route-path-handling (entorno=produccion, exit 4)
+PASS  variante w-route-sin-strip-path-default-true (entorno=produccion, exit 4)
+PASS  variante w-route-strip-path-true (entorno=produccion, exit 4)
+PASS  variante w-service-path (entorno=produccion, exit 4)
+PASS  variante w-service-url (entorno=produccion, exit 4)
+PASS  variante x15-route-de-aportes-con-termination-acotado (entorno=produccion, exit 4)
+PASS  variante x15-route-de-entregas-con-termination-acotado (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-acotada-a-consumer-group (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-acotada-a-consumer (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-del-borde-que-nombra-un-service (entorno=produccion, exit 4)
+PASS  variante x15-terminadora-dentro-de-un-service (entorno=produccion, exit 4)
+PASS  variante x15b-corte-de-primer-nivel-que-nombra-un-service (entorno=produccion, exit 4)
+PASS  variante x15b-corte-dentro-de-un-service (entorno=produccion, exit 4)
+PASS  variante x16-terminadora-del-borde-solo-grpc (entorno=produccion, exit 4)
+PASS  variante y1-vp-uuid-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y1b-vp-uuid-sin-sonda-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y2-simulador-sin-U-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y2b-simulador-sin-sonda-prioridad-9999 (entorno=produccion, exit 4)
+PASS  variante y4-vp-uuid-con-methods-prioridad-0 (entorno=produccion, exit 4)
+PASS  variante y5-terminadoras-8192-desbordan-a-0 (entorno=produccion, exit 4)
+PASS  variante y5-vp-uuid-4096-terminadoras-8192 (entorno=produccion, exit 4)
+PASS  variante z1-healthcheck-al-simulador (entorno=produccion, exit 4)
+PASS  variante z1b-healthcheck-a-otro-camino-sin-marca (entorno=produccion, exit 4)
+PASS  variante z1c-healthcheck-activo-sin-http-path (entorno=produccion, exit 4)
+PASS  variante z1d-upstream-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z1e-healthcheck-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z1f-target-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z2-otel-al-simulador (entorno=produccion, exit 4)
+PASS  variante z2b-otel-a-otro-destino-sin-marca (entorno=produccion, exit 4)
+PASS  variante z2c-otel-con-logs-endpoint (entorno=produccion, exit 4)
+PASS  variante z2d-otel-con-endpoint-viejo (entorno=produccion, exit 4)
+PASS  variante z2e-rate-limiting-global-con-otro-redis (entorno=produccion, exit 4)
+PASS  variante z2f-plugin-global-de-mas (entorno=produccion, exit 4)
+PASS  variante z2g-plugin-global-de-menos (entorno=produccion, exit 4)
+PASS  variante z2h-plugin-global-repetido (entorno=produccion, exit 4)
+PASS  variante z2i-plugin-global-con-campo-distinto (entorno=produccion, exit 4)
+PASS  variante z3-otel-de-route (entorno=produccion, exit 4)
+PASS  variante z3b-rate-limiting-de-route-con-otro-redis (entorno=produccion, exit 4)
+PASS  variante z3c-rate-limiting-de-route-con-redis-host-viejo (entorno=produccion, exit 4)
+PASS  contenedor config de TEST en produccion (entorno=produccion, estado=exited exit=4)
+PASS  contenedor X15 (route de aportes con termination acotado) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Y1 (regex con UUID hacia verificacion-de-prueba) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Y2 (regex sin U hacia el simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R4 (captura global que no es el sufijo) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R1b (replace.uri de route) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Z1 (healthcheck activo al simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Z2 (opentelemetry al simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R10-16 (healthcheck y opentelemetry a verificacion-de-prueba) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R10-08 (ajena abierta con hosts) (entorno=produccion, estado=exited exit=4)
+GUARDIA OK: aportaya/kong:b14 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:b14 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+$ python3 scripts/generar_gateway.py --verificar ; python3 -I scripts/test_generar_gateway.py
+verificar=0
+Ran 29 tests in 23.778s
+OK
+$ python3 scripts/verificar_seguridad.py ; python3 scripts/verificar_boveda.py
+TODO OK · 11 aviso(s)   (seguridad exit 0)
+TODO OK                 (boveda exit 0)
+
+## R4.6 Mutantes de cada pieza nueva (b14-mutantes.sh: imagen propia + probar_guardia.sh + git checkout). Rojo = exit 1
+MUTANTE Q1-sin-decodificar: probar_guardia exit=1 FALLAs=2
+FALLA variante a-marca-codificada-en-un-campo-libre (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+FALLA variante a-marca-doblemente-codificada (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin c
+MUTANTE Q2-decodifica-una-sola-vez: probar_guardia exit=1 FALLAs=1
+FALLA variante a-marca-doblemente-codificada (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin c
+MUTANTE Q3-sin-upstreams: probar_guardia exit=1 FALLAs=5
+FALLA variante z1b-healthcheck-a-otro-camino-sin-marca (entorno=produccion, exit 3, esperado: no): [aportaya-k
+FALLA variante z1c-healthcheck-activo-sin-http-path (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+FALLA variante z1d-upstream-con-campo-fuera-del-schema (entorno=produccion, exit 3, esperado: no): [aportaya-k
+FALLA variante z1e-healthcheck-con-campo-fuera-del-schema (entorno=produccion, exit 3, esperado: no): [aportay
+FALLA variante z1f-target-con-campo-fuera-del-schema (entorno=produccion, exit 3, esperado: no): [aportaya-kon
+MUTANTE Q4-healthcheck-sin-mirar-http_path: probar_guardia exit=1 FALLAs=2
+FALLA variante z1b-healthcheck-a-otro-camino-sin-marca (entorno=produccion, exit 3, esperado: no): [aportaya-k
+FALLA variante z1c-healthcheck-activo-sin-http-path (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+MUTANTE Q5-target-con-camino-admitido: probar_guardia exit=0 FALLAs=0
+MUTANTE Q6-claves-de-upstream-libres: probar_guardia exit=1 FALLAs=1
+FALLA variante z1d-upstream-con-campo-fuera-del-schema (entorno=produccion, exit 3, esperado: no): [aportaya-k
+MUTANTE Q7-globales-sin-comparar: probar_guardia exit=1 FALLAs=8
+FALLA variante z2b-otel-a-otro-destino-sin-marca (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA variante z2c-otel-con-logs-endpoint (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante z2d-otel-con-endpoint-viejo (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin cla
+FALLA variante z2e-rate-limiting-global-con-otro-redis (entorno=produccion, exit 3, esperado: no): [aportaya-k
+FALLA variante z2f-plugin-global-de-mas (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves
+FALLA variante z2g-plugin-global-de-menos (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante z2h-plugin-global-repetido (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante z2i-plugin-global-con-campo-distinto (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+MUTANTE Q8-globales-sin-mirar-la-huella: probar_guardia exit=1 FALLAs=5
+FALLA variante z2b-otel-a-otro-destino-sin-marca (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA variante z2c-otel-con-logs-endpoint (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante z2d-otel-con-endpoint-viejo (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin cla
+FALLA variante z2e-rate-limiting-global-con-otro-redis (entorno=produccion, exit 3, esperado: no): [aportaya-k
+FALLA variante z2i-plugin-global-con-campo-distinto (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+MUTANTE Q9-globales-de-menos-admitidos: probar_guardia exit=1 FALLAs=1
+FALLA variante z2g-plugin-global-de-menos (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+MUTANTE Q10-globales-repetidos-admitidos: probar_guardia exit=1 FALLAs=1
+FALLA variante z2h-plugin-global-repetido (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+MUTANTE Q11-cors-con-origins-en-la-huella: probar_guardia exit=1 FALLAs=13
+FALLA produccion sin simulador (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] NO SE ARRANCA:
+FALLA produccion sin simulador, sin la variable (entorno=AUSENTE, exit 4, esperado: arranca): [aportaya-kong] 
+FALLA contenedor produccion sin simulador (entorno=produccion, estado=exited version=000 simulador=000 simulad
+FALLA variante ajena-cerrada-con-methods-y-4095 (entorno=produccion, exit 4, esperado: arranca): [aportaya-kon
+FALLA variante campos-y-plugins-que-no-tocan-el-camino (entorno=produccion, exit 4, esperado: arranca): [aport
+FALLA variante cors-con-otros-origenes-en-el-archivo (entorno=produccion, exit 4, esperado: arranca): [aportay
+FALLA variante healthcheck-con-otros-intervalos-y-el-mismo-camino (entorno=produccion, exit 4, esperado: arran
+FALLA variante healthcheck-solo-pasivo (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] NO SE 
+FALLA variante plugins-globales-en-otro-orden (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong]
+FALLA variante route-ajena-con-methods-y-4096 (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong]
+FALLA variante targets-ip-ipv6-y-sin-puerto (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] N
+FALLA variante terminadoras-en-4095 (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] NO SE ARR
+FALLA variante upstream-sin-healthchecks (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] NO S
+MUTANTE Q12-otel-fuera-de-global-admitido: probar_guardia exit=1 FALLAs=1
+FALLA variante z3-otel-de-route (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de iden
+MUTANTE Q13-redis-sin-comparar: probar_guardia exit=1 FALLAs=1
+FALLA variante z3b-rate-limiting-de-route-con-otro-redis (entorno=produccion, exit 3, esperado: no): [aportaya
+MUTANTE Q14-redis_-admitido: probar_guardia exit=1 FALLAs=1
+FALLA variante z3c-rate-limiting-de-route-con-redis-host-viejo (entorno=produccion, exit 3, esperado: no): [ap
+MUTANTE Q15-sin-forma: probar_guardia exit=1 FALLAs=4
+FALLA variante e-preserve-host-como-texto (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante e-upstream-sin-nombre (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de
+FALLA variante r10-03-hueco-en-routes (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves d
+FALLA variante r10-05-services-como-objeto (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin cla
+MUTANTE Q16-secuencia-sin-densidad: probar_guardia exit=1 FALLAs=13
+FALLA produccion sin simulador (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] NO SE ARRANCA:
+FALLA produccion sin simulador, sin la variable (entorno=AUSENTE, exit 4, esperado: arranca): [aportaya-kong] 
+FALLA contenedor produccion sin simulador (entorno=produccion, estado=exited version=000 simulador=000 simulad
+FALLA variante ajena-cerrada-con-methods-y-4095 (entorno=produccion, exit 4, esperado: arranca): [aportaya-kon
+FALLA variante campos-y-plugins-que-no-tocan-el-camino (entorno=produccion, exit 4, esperado: arranca): [aport
+FALLA variante cors-con-otros-origenes-en-el-archivo (entorno=produccion, exit 4, esperado: arranca): [aportay
+FALLA variante healthcheck-con-otros-intervalos-y-el-mismo-camino (entorno=produccion, exit 4, esperado: arran
+FALLA variante healthcheck-solo-pasivo (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] NO SE 
+FALLA variante plugins-globales-en-otro-orden (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong]
+FALLA variante route-ajena-con-methods-y-4096 (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong]
+FALLA variante targets-ip-ipv6-y-sin-puerto (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] N
+FALLA variante terminadoras-en-4095 (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] NO SE ARR
+FALLA variante upstream-sin-healthchecks (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] NO S
+MUTANTE Q17-sin-tipos-escalares: probar_guardia exit=1 FALLAs=1
+FALLA variante e-preserve-host-como-texto (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+MUTANTE Q18-piso-sin-todas-las-terminadoras: probar_guardia exit=1 FALLAs=1
+FALLA variante r10-08d-separadores-solo-punto-y-coma-en-50 (entorno=produccion, exit 3, esperado: no): [aporta
+MUTANTE Q19-ajena-abierta-por-encima-del-piso: probar_guardia exit=1 FALLAs=3
+FALLA variante r10-08-ajena-abierta-con-hosts (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin 
+FALLA variante r10-08c-ajena-abierta-con-methods (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA contenedor R10-08 (ajena abierta con hosts) (entorno=produccion, estado=running exit=0, esperado: no)
+git status despues de restaurar: []
+# Q5 sobrevivio la primera pasada: r10-11 lleva la marca y la frena el chequeo (a). Se agrego r10-11b (target
+# aportes:8080/actuator, sin marca) y se repitio:
+MUTANTE Q5-target-con-camino-admitido: probar_guardia exit=1 FALLAs=1
+FALLA variante r10-11b-target-con-camino-sin-marca (entorno=produccion, exit 3, esperado: no): [aportaya-kong]
+git status despues de restaurar: []
+
+# Sincronia generador <-> guardia (scripts/test_generar_gateway.py): rojo = test en FAIL
+MUTANTE P8-huella-global-de-otel-desfasada: exit=1 :: FAIL: test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador (__main__.GenerarGatewayTest.test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador) | Ran 29 tests in 25.066s FAILED (failures=1) 
+MUTANTE P9-huella-de-redis-desfasada: exit=1 :: FAIL: test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador (__main__.GenerarGatewayTest.test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador) | Ran 29 tests in 23.378s FAILED (failures=1) 
+MUTANTE P10-http_path-de-salud-desfasado: exit=1 :: FAIL: test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador (__main__.GenerarGatewayTest.test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador) | Ran 29 tests in 24.127s FAILED (failures=1) 
+# Verde despues de los mutantes: ver R4.5 (todos los mutantes restauran con git checkout; git status vacio).

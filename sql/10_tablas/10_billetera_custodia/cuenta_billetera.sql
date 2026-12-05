@@ -21,10 +21,14 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.cuenta_billetera (
   fecha_cierre                       TIMESTAMPTZ,
   version                            INTEGER DEFAULT 0 NOT NULL,
   CONSTRAINT pk_cuenta_billetera PRIMARY KEY (id),
-  CONSTRAINT ck_cuenta_billetera_tipo CHECK (tipo IN ('CUSTODIA_INVERSION', 'FONDO_GARANTIA', 'GRUPO', 'LIQUIDACION_PROVEEDOR', 'PLATAFORMA_IMPUESTOS_POR_PAGAR', 'PLATAFORMA_INGRESOS', 'PUENTE_CUSTODIA', 'SUSPENSO_NO_IDENTIFICADO', 'USUARIO')),
+  CONSTRAINT ck_cuenta_billetera_tipo CHECK (tipo IN ('CUSTODIA_INVERSION', 'FONDO_GARANTIA', 'GRUPO', 'LIQUIDACION_PROVEEDOR', 'OBLIGACION_ALIADOS', 'PLATAFORMA_IMPUESTOS_POR_PAGAR', 'PLATAFORMA_INGRESOS', 'PUENTE_CUSTODIA', 'SUSPENSO_NO_IDENTIFICADO', 'USUARIO')),
   CONSTRAINT ck_cuenta_billetera_estado CHECK (estado IN ('ACTIVA', 'BLOQUEADA_AUTORIDAD', 'CERRADA', 'CONGELADA', 'EN_APERTURA', 'EN_CIERRE', 'LIMITADA')),
   CONSTRAINT ck_cuenta_billetera_nivel_debida_diligencia CHECK (nivel_debida_diligencia IN ('AMPLIADA', 'ESTANDAR', 'REFORZADA', 'SIMPLIFICADA'))
 );
+
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE nucleo_financiero.cuenta_billetera DROP CONSTRAINT IF EXISTS ck_cuenta_billetera_tipo;
+ALTER TABLE nucleo_financiero.cuenta_billetera ADD CONSTRAINT ck_cuenta_billetera_tipo CHECK (tipo IN ('CUSTODIA_INVERSION', 'FONDO_GARANTIA', 'GRUPO', 'LIQUIDACION_PROVEEDOR', 'OBLIGACION_ALIADOS', 'PLATAFORMA_IMPUESTOS_POR_PAGAR', 'PLATAFORMA_INGRESOS', 'PUENTE_CUSTODIA', 'SUSPENSO_NO_IDENTIFICADO', 'USUARIO'));
 
 COMMENT ON TABLE nucleo_financiero.cuenta_billetera IS 'Módulo 10 — Billetera, Custodia y Dinero Electrónico. El contenedor de saldo. Una por titular y moneda.';
 COMMENT ON COLUMN nucleo_financiero.cuenta_billetera.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

@@ -5,7 +5,7 @@ tags:
   - recetario
 titulo: "Recetario — implementar un caso de uso, paso a paso"
 fecha: 2026-08-14
-aplica_a: los 117 casos de uso, sin excepción
+aplica_a: los 118 casos de uso, sin excepción
 ---
 
 # Recetario — implementar un caso de uso
@@ -639,7 +639,7 @@ con confianza.
 | Un `.puml` | La bóveda y el SQL regenerados, y la ficha del módulo |
 | Un caso de uso | Sus restricciones citadas, si son nuevas |
 | Una restricción | Su prueba de rechazo y su consulta de verificación |
-| Un catálogo | El JSON en `seeders/`, el manifiesto y el README |
+| Un catálogo | El JSON en `infra/seeders/`, el manifiesto y el README |
 | Código de un caso de uso | Su operación en el `openapi/` del servicio y sus pruebas |
 
 > **Un PR que cambia el código y deja la bóveda vieja crea dos verdades. Si divergen,

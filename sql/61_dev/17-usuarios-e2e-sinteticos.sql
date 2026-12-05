@@ -1,5 +1,5 @@
 -- Dos cuentas SINTETICAS de prueba para recorrer de punta a punta «A organiza e invita, B acepta o rechaza» contra TEST: A (organizador habilitado) y B (invitado), mas un otorgante sin acceso que solo existe para firmar las asignaciones de rol.
--- GENERADO desde seeders/dev/17-usuarios-e2e-sinteticos.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/17-usuarios-e2e-sinteticos.json — no editar a mano.
 
 -- SINTETICO · apto_produccion=false. Tres personas inventadas. nivel_kyc BASICO en A y B es una asignacion de la semilla, no el resultado de una verificacion (ver advertencia).
 DO $siembra$

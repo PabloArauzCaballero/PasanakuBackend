@@ -65,7 +65,17 @@ OPCIONALES = {}
 # `CREATE TABLE IF NOT EXISTS` no las crea sobre una base ya hecha, asi que se
 # emiten tambien como `ADD COLUMN IF NOT EXISTS` (15_infra/columnas_agregadas.sql).
 # Solo columnas opcionales: agregar una columna NULL no reescribe la tabla ni puede
-# fallar por datos existentes. Una columna obligatoria nueva es un trabajo aparte.
+# fallar por datos existentes. Una columna obligatoria nueva es un trabajo aparte,
+# SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
+# PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
+COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
+    # cuya entrega ya se confirmo (FALSE en las de antes: ninguna tenia entrega pendiente).
+    ("retencion_saldo", "ejecucion_pendiente"),
+    # 2026-12-04 · CORR-C H5: lo reservado por compras (0 en las ofertas de antes: sin compras).
+    ("publicacion_comercial", "stock_reservado"),
+}
+
 COLUMNAS_AGREGADAS = {
     # 2026-10-30 · CU-64: la votacion del traspaso dice a quien entra.
     ("acuerdo", "entrante_participante_id"),
@@ -102,6 +112,8 @@ COLUMNAS_AGREGADAS = {
     # nivel: el limite inicial de CU-90 es un parametro sin moneda con procedencia (regla 97.5.4,
     # DECISION_REQUIRED); no se siembra ni se supone BOB.
     ("organizador", "moneda"),
+    # 2026-12-04 · CORR-C H5: el stock de la oferta (NULL = sin tope) y la compra.
+    ("publicacion_comercial", "stock_total"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),
@@ -298,7 +310,9 @@ VALORES = {
          "COBERTURA_INCUMPLIMIENTO", "ORDEN_RECARGA", "ORDEN_RETIRO",
          "TRANSFERENCIA_P2P", "AJUSTE",
          # H2.S1 (nucleo, segunda vuelta): inversion voluntaria, rescate y compra en el mercado
-         "ORDEN_INVERSION", "RESCATE_INVERSION", "OFERTA_MERCADO"],
+         "ORDEN_INVERSION", "RESCATE_INVERSION", "OFERTA_MERCADO",
+         # CORR-C H5: el pago al aliado nace de la compra (su retencion COMPRA_A_ALIADO)
+         "COMPRA_A_ALIADO"],
     ("intento_desembolso", "resultado"):
         ["EXITOSO", "FALLIDO", "PENDIENTE", "TIMEOUT"],
 
@@ -394,7 +408,7 @@ DEF_TIEMPO = {"creado_en", "creada_en", "registrado_en", "registrada_en",
               "detectado_en", "emitido_en", "evaluada_en", "declarada_en",
               "aplicada_en", "ejecutada_en", "congelada_en", "ocurrida_en",
               "abierto_en", "fecha_ingreso", "fecha_recepcion", "fecha_emision"}
-DEF_CERO_PREFIJOS = ("saldo_", "monto_", "total_", "costo_", "cantidad_",
+DEF_CERO_PREFIJOS = ("saldo_", "stock_reservado", "monto_", "total_", "costo_", "cantidad_",
                      "presupuesto_consumido", "monto_acumulado", "perdida_",
                      "recuperacion", "avance_", "escaneos", "clicks",
                      "intentos", "reintentos", "usuarios_notificados",
@@ -571,6 +585,11 @@ def generar():
                     if not col["nulo"] or col["generated"] or col["pk"]:
                         raise SystemExit(f"{tabla}.{n}: solo se agregan columnas opcionales")
                     agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, tipo))
+                if (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO:
+                    dflt_cte = defecto(col, tipo)
+                    if col["nulo"] or col["generated"] or col["pk"] or dflt_cte not in ("FALSE", "0"):
+                        raise SystemExit(f"{tabla}.{n}: solo columnas obligatorias con DEFAULT constante")
+                    agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, f"{tipo} DEFAULT {dflt_cte} NOT NULL"))
 
                 lineas.append(" ".join(partes))
 
@@ -775,7 +794,7 @@ def generar():
     escribir_infra_borradores()
     escribir_permisos_finales()
     escribir_append_only()
-    if {(t.split('.', 1)[1], c) for t, c, _ in agregadas} != COLUMNAS_AGREGADAS:
+    if {(t.split('.', 1)[1], c) for t, c, _ in agregadas} != COLUMNAS_AGREGADAS | COLUMNAS_AGREGADAS_CON_DEFECTO:
         raise SystemExit("COLUMNAS_AGREGADAS nombra columnas que el modelo no tiene")
     escribir_columnas_agregadas(agregadas)
     escribir_convergencia(opcionales)
@@ -790,7 +809,7 @@ def generar():
     if extraer_sql.main() != 0:
         return 1
 
-    # Las semillas viven en seeders/*.json y se emiten como SQL aplicable.
+    # Las semillas viven en infra/seeders/*.json y se emiten como SQL aplicable.
     import generar_semillas
     generar_semillas.main()
 
