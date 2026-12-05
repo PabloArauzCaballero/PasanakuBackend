@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'dominio/filtros_de_la_tienda.dart';
+import 'mostrar_hoja.dart';
 import 'opciones_de_filtros.dart';
 import 'textos_de_filtros.dart';
 
@@ -19,9 +20,9 @@ class HojaDeFiltros extends StatefulWidget {
   static Future<FiltrosDeLaTienda?> mostrar(
     BuildContext context,
     FiltrosDeLaTienda actuales,
-  ) => HojaDeConfirmacion.mostrar<FiltrosDeLaTienda>(
+  ) => mostrarHojaDeLaTienda<FiltrosDeLaTienda>(
     context,
-    hoja: HojaDeFiltros(actuales: actuales),
+    HojaDeFiltros(actuales: actuales),
   );
 
   @override

@@ -1,0 +1,12 @@
+$ cd apps/movil && flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion test/alianzas --timeout 60s
+02:55 +1375: All tests passed!
+EXIT=0
+$ cd apps/movil && flutter test test/a11y --timeout 60s
+00:01 +6: All tests passed!
+EXIT=0
+$ cd apps/movil && flutter test test/goldens --timeout 60s
+00:48 +318: All tests passed!
+EXIT=0
+$ python3 ../../scripts/verificar_frontend.py movil
+TODO OK
+EXIT=0

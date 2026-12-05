@@ -5,6 +5,7 @@ import 'package:aportaya_movil/pantallas/alianzas/rutas.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -179,6 +180,18 @@ DioException caidaDeRed() => DioException(
   type: DioExceptionType.connectionError,
 );
 
+/// Un `AssetBundle` sin los íconos 3D de las categorías (los agrega el lote L4): las pruebas y
+/// los goldens fijan el RESPALDO y no cambian el día que lleguen los íconos.
+class SinIconosDeCategoria extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) {
+    if (key.contains('assets/categorias/')) {
+      throw FlutterError('Ícono 3D ausente a propósito: $key');
+    }
+    return rootBundle.load(key);
+  }
+}
+
 /// Monta las rutas reales de la tienda en un teléfono (412 de ancho, alto de sobra).
 Future<GoRouter> montarTienda(
   WidgetTester t,
@@ -203,19 +216,24 @@ Future<GoRouter> montarTienda(
     ],
   );
   await t.pumpWidget(
-    ProviderScope(
-      retry: (_, _) => null,
-      overrides: [
-        almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
-        dioProvider.overrideWithValue(dio),
-        sesionProvider.overrideWithValue(sesion),
-      ],
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        theme: temaDesde(Tokens.claro, Brightness.light),
-        darkTheme: temaDesde(Tokens.oscuro, Brightness.dark),
-        themeMode: brillo == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
-        routerConfig: enrutador,
+    DefaultAssetBundle(
+      bundle: SinIconosDeCategoria(),
+      child: ProviderScope(
+        retry: (_, _) => null,
+        overrides: [
+          almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+          dioProvider.overrideWithValue(dio),
+          sesionProvider.overrideWithValue(sesion),
+        ],
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: temaDesde(Tokens.claro, Brightness.light),
+          darkTheme: temaDesde(Tokens.oscuro, Brightness.dark),
+          themeMode: brillo == Brightness.dark
+              ? ThemeMode.dark
+              : ThemeMode.light,
+          routerConfig: enrutador,
+        ),
       ),
     ),
   );

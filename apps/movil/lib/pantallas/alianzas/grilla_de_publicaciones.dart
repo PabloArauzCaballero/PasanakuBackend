@@ -34,31 +34,36 @@ class GrillaDePublicaciones extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cargarMas = this.cargarMas;
+    Widget tarjeta(PublicacionDelCatalogo p) => TarjetaDePublicacion(
+      publicacion: p,
+      alTocar: () => context.push(rutaDeLaPublicacion(p.publicacionId)),
+      alTocarSocio: conSocio
+          ? () => context.push(rutaDelSocio(p.aliado.socioId))
+          : null,
+    );
     return LayoutBuilder(
       builder: (context, limites) {
         final columnas = columnasPara(limites.maxWidth);
-        final ancho =
-            (limites.maxWidth - Espacio.s3 * (columnas - 1)) / columnas;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Wrap(
-              spacing: Espacio.s3,
-              children: [
-                for (final p in items)
-                  SizedBox(
-                    width: ancho,
-                    child: TarjetaDePublicacion(
-                      publicacion: p,
-                      alTocar: () =>
-                          context.push(rutaDeLaPublicacion(p.publicacionId)),
-                      alTocarSocio: conSocio
-                          ? () => context.push(rutaDelSocio(p.aliado.socioId))
-                          : null,
-                    ),
-                  ),
-              ],
-            ),
+            // Por filas de igual alto: en una fila, todas las tarjetas terminan juntas.
+            for (var i = 0; i < items.length; i += columnas)
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var c = 0; c < columnas; c++) ...[
+                      if (c > 0) const SizedBox(width: Espacio.s3),
+                      Expanded(
+                        child: i + c < items.length
+                            ? tarjeta(items[i + c])
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
             if (cargarMas != null) PieDelCatalogo(cargarMas: cargarMas),
           ],
         );

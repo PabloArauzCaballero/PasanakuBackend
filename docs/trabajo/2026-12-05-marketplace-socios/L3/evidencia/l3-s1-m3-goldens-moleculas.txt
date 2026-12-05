@@ -1,0 +1,8 @@
+$ flutter test test/goldens/carrusel_de_categorias_golden_test.dart test/goldens/estrellas_golden_test.dart  (dos corridas, comparando contra la línea base Linux)
+00:00 +4: All tests passed!
+00:00 +4: All tests passed!
+$ md5sum de las líneas base
+e3f229a7e443ace37c01d381e1a1d3da  test/goldens/goldens/carrusel_de_categorias/carrusel_claro.png
+17fad3cc1c0e7ac2f657b6cc77a11077  test/goldens/goldens/carrusel_de_categorias/carrusel_oscuro.png
+4bf61a9e8daa04ba7273d87540aba507  test/goldens/goldens/estrellas/estrellas_claro.png
+28e655942eb879ab964640f7f09220ee  test/goldens/goldens/estrellas/estrellas_oscuro.png

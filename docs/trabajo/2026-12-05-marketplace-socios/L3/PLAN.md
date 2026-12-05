@@ -41,16 +41,16 @@ job «App — goldens (Linux)»; capturas 3 viewports × 2 temas miradas.
 ### H1.S0 — Entorno
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| L3.S0.M1 | Flutter 3.44.8 (el de la CI) y clientes Dart 1.3.0 generados | el cliente trae `listarCategoriasDeLaTienda` | `flutter --version` + `./gradlew generateOpenApiClients` EXIT=0 + `grep listarCategoriasDeLaTienda` | TODO |
+| L3.S0.M1 | Flutter 3.44.8 (el de la CI) y clientes Dart 1.3.0 generados | el cliente trae `listarCategoriasDeLaTienda` | `flutter --version` + `./gradlew generateOpenApiClients` EXIT=0 + `grep listarCategoriasDeLaTienda` | HECHO |
 
 ### H1.S1 — Moléculas del sistema de diseño (H1.S5.M1 y estrellas)
 **CA:** las dos moléculas son tontas (reciben datos y callbacks), accesibles y funcionan en los dos temas.
 **DoD:** `cd packages/diseno_flutter && flutter test test/widget/carrusel_de_categorias_test.dart test/widget/estrellas_test.dart` + goldens.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| L3.S1.M1 | `CarruselDeCategorias`: scroll X, botón por categoría con `selected`, ícono `AssetImage(package: aportaya_diseno)` con respaldo | sin el asset se ve el respaldo y no hay excepción; tocar la seleccionada la quita | widget test verde | TODO |
-| L3.S1.M2 | `Estrellas` (lectura: promedio cadena, cantidad, sin reseñas) y `ElegirEstrellas` (entrada 1–5, reusa `EstrellasCalificacion`) | lectura «4,3 de 5, 12 reseñas» anunciado; sin depender del color (forma + número) | widget test verde | TODO |
-| L3.S1.M3 | Goldens de las dos moléculas en claro y oscuro, generados en Linux | dos corridas mismo resultado | `flutter test test/goldens/carrusel_de_categorias_golden_test.dart test/goldens/estrellas_golden_test.dart` | TODO |
+| L3.S1.M1 | `CarruselDeCategorias`: scroll X, botón por categoría con `selected`, ícono `AssetImage(package: aportaya_diseno)` con respaldo | sin el asset se ve el respaldo y no hay excepción; tocar la seleccionada la quita | widget test verde | HECHO |
+| L3.S1.M2 | `Estrellas` (lectura: promedio cadena, cantidad, sin reseñas) y `ElegirEstrellas` (entrada 1–5, reusa `EstrellasCalificacion`) | lectura «4,3 de 5, 12 reseñas» anunciado; sin depender del color (forma + número) | widget test verde | HECHO |
+| L3.S1.M3 | Goldens de las dos moléculas en claro y oscuro, generados en Linux | dos corridas mismo resultado | `flutter test test/goldens/carrusel_de_categorias_golden_test.dart test/goldens/estrellas_golden_test.dart` | HECHO |
 
 ### H1.S2 — La tienda: buscador, carrusel, filtros y tarjeta (H1.S5.M2, H1.S5.M3)
 **CA:** la consulta al cliente generado lleva `q` (tras 300 ms) y los filtros; la tarjeta muestra imagen, precio
@@ -58,28 +58,28 @@ cadena, estrellas y socio tocable.
 **DoD:** `flutter test test/alianzas` verde.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| L3.S2.M1 | Dominio: filtros (precio como cadena, nunca double; orden por lista), paginación por `proximoCursor` o cursor 1.1.0, mensajes AP-CU140/141/142 y 501 | precioMin > precioMax se rechaza en la app sin pedir | `flutter test test/alianzas/dominio_de_la_tienda_test.dart` | TODO |
-| L3.S2.M2 | Buscador con espera 300 ms, carrusel conectado, chips activos y hoja de filtros | 299 ms no pide; 300 ms pide `q=cafe`; aplicar filtros manda `precioMin`,`orden`… | `flutter test test/alianzas/tienda_filtros_test.dart` | TODO |
-| L3.S2.M3 | Tarjeta: imagen con respaldo, precio, estrellas, socio tocable (48 dp) que abre su página | tocar el socio navega a `/alianzas/tienda/socios/<id>` | `flutter test test/alianzas/tienda_filtros_test.dart` | TODO |
+| L3.S2.M1 | Dominio: filtros (precio como cadena, nunca double; orden por lista), paginación por `proximoCursor` o cursor 1.1.0, mensajes AP-CU140/141/142 y 501 | precioMin > precioMax se rechaza en la app sin pedir | `flutter test test/alianzas/dominio_de_la_tienda_test.dart` | HECHO |
+| L3.S2.M2 | Buscador con espera 300 ms, carrusel conectado, chips activos y hoja de filtros | 299 ms no pide; 300 ms pide `q=cafe`; aplicar filtros manda `precioMin`,`orden`… | `flutter test test/alianzas/tienda_filtros_test.dart` | HECHO |
+| L3.S2.M3 | Tarjeta: imagen con respaldo, precio, estrellas, socio tocable (48 dp) que abre su página | tocar el socio navega a `/alianzas/tienda/socios/<id>` | `flutter test test/alianzas/tienda_filtros_test.dart` | HECHO |
 
 ### H1.S3 — Página del socio (H1.S5.M4)
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| L3.S3.M1 | Cabecera (logo o iniciales), estadísticas (calificación con distribución, ventas, entrega promedio, activas) y grilla del catálogo del socio; 404 → vacío que orienta | 4 estados + 404 | `flutter test test/alianzas/socio_test.dart` | TODO |
+| L3.S3.M1 | Cabecera (logo o iniciales), estadísticas (calificación con distribución, ventas, entrega promedio, activas) y grilla del catálogo del socio; 404 → vacío que orienta | 4 estados + 404 | `flutter test test/alianzas/socio_test.dart` | HECHO |
 
 ### H1.S4 — Mis compras, calificar y sugerir (H1.S5.M5)
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| L3.S4.M1 | «Mis compras»: lista paginada, estado con texto, «Calificar» solo si `puedeCalificar` | RETENIDA no muestra «Calificar» | `flutter test test/alianzas/mis_compras_test.dart` | TODO |
-| L3.S4.M2 | Hoja de calificar: dos filas de estrellas + texto con contador; 409/404 explicados; 422 AP-CU141-03 al campo; lo escrito se conserva; doble envío bloqueado; misma clave al reintentar tras 5xx | un segundo toque no manda otro POST | `flutter test test/alianzas/calificar_test.dart` | TODO |
-| L3.S4.M3 | Hoja de sugerir: tipo, estrellas, texto; 409 AP-CU142-01 explicado; 422 AP-CU142-03 al campo | confirmación «Tu sugerencia le llegó a <socio>» | `flutter test test/alianzas/calificar_test.dart` | TODO |
+| L3.S4.M1 | «Mis compras»: lista paginada, estado con texto, «Calificar» solo si `puedeCalificar` | RETENIDA no muestra «Calificar» | `flutter test test/alianzas/mis_compras_test.dart` | HECHO |
+| L3.S4.M2 | Hoja de calificar: dos filas de estrellas + texto con contador; 409/404 explicados; 422 AP-CU141-03 al campo; lo escrito se conserva; doble envío bloqueado; misma clave al reintentar tras 5xx | un segundo toque no manda otro POST | `flutter test test/alianzas/calificar_test.dart` | HECHO |
+| L3.S4.M3 | Hoja de sugerir: tipo, estrellas, texto; 409 AP-CU142-01 explicado; 422 AP-CU142-03 al campo | confirmación «Tu sugerencia le llegó a <socio>» | `flutter test test/alianzas/calificar_test.dart` | HECHO |
 
 ### H1.S5 — Verificación y entrega
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| L3.S5.M1 | Goldens de tienda, socio, Mis compras y calificar en 360×800, 768×1024, 1280×800 × claro/oscuro, MIRADOS | sin desbordes; legibles en los dos temas | `flutter test test/goldens/alianzas` | TODO |
-| L3.S5.M2 | Gates de la app: format, analyze, pruebas de la app completas, barrido de reglas | todo EXIT=0 | `dart format --set-exit-if-changed lib test && dart analyze --fatal-infos && yarn test:front && python3 scripts/verificar_frontend.py movil` | TODO |
-| L3.S5.M3 | PR a `dev` con CI verde (incluye «App — goldens (Linux)»), sin merge | checks en verde | `gh api .../check-runs` | TODO |
+| L3.S5.M1 | Goldens de tienda, socio, Mis compras y calificar en 360×800, 768×1024, 1280×800 × claro/oscuro, MIRADOS | sin desbordes; legibles en los dos temas | `flutter test test/goldens/alianzas` | HECHO |
+| L3.S5.M2 | Gates de la app: format, analyze, pruebas de la app completas, barrido de reglas | todo EXIT=0 | `dart format --set-exit-if-changed lib test && dart analyze --fatal-infos && yarn test:front && python3 scripts/verificar_frontend.py movil` | HECHO |
+| L3.S5.M3 | PR a `dev` con CI verde (incluye «App — goldens (Linux)»), sin merge | checks en verde | `gh api .../check-runs` | EN CURSO — falta la CI del PR |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
