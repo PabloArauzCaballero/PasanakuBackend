@@ -1,0 +1,53 @@
+{
+  "consumidor": "identidad",
+  "productor": "kyc",
+  "version": 1,
+  "estado": "VIGENTE en la rama del corte (H4.S3.M4, lote F, 2026-12-04, AMB-F5 opcion a). Consumidor: KycPorHttp.borradorDelAlta (identidad), llamado por ConfirmarVerificacionCorreo. Productor: consultarBorradorDelAlta en kyc.yaml (KycController). Pruebas: BorradorDelAltaPactoContratoTest (identidad, cliente real contra un servidor HTTP del JDK que responde este archivo, y el archivo comparado con el kyc.yaml REAL) y BorradorDelAltaPactoWebTest (kyc, el controlador real devuelve exactamente los campos del ejemplo). NO existe todavia una prueba contra el proceso real de kyc (H4.S3.M6).",
+  "descripcion": "Flujo «Continuar mi registro» (#586, app en test y TestFlight 3): la app confirma el codigo de correo en identidad (POST /usuarios/verificaciones/correo/{id}/confirmacion) y la respuesta trae el borrador del alta para retomar donde quedo. El borrador vive en kyc desde el corte: identidad se lo pide por esta operacion interna y lo devuelve en la MISMA respuesta de siempre, asi que la app no cambia mientras conviven las dos versiones. Si kyc no responde, la confirmacion igual vale y la cuenta incompleta vuelve sin documento (degradacion declarada).",
+  "identidades": {
+    "SERVICIO_IDENTIDAD": "Authorization: Bearer <token de servicio de vida corta firmado por identidad>; kyc lo valida con el JWKS y rechaza cualquier otro rol con 403"
+  },
+  "interacciones": [
+    {
+      "id": "borrador-y-documento",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/borradores/consulta",
+        "identidad": "SERVICIO_IDENTIDAD",
+        "ejemplo": { "correo": "retoma@example.test", "usuarioId": "f5000000-0000-4000-8000-000000000001" }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "borrador": {
+            "correo": "retoma@example.test",
+            "telefonoE164": "+59171111111",
+            "nombres": "Ana",
+            "apellidos": "Quispe",
+            "fechaNacimiento": "1990-01-01",
+            "tipoDocumento": "CI",
+            "lugarExpedicion": "LP",
+            "fechaExpiracion": "2031-01-15",
+            "pasoPendiente": "actividad"
+          },
+          "documento": { "tipo": "CI", "lugarExpedicion": "LP", "fechaExpiracion": "2031-01-15" }
+        }
+      }
+    },
+    {
+      "id": "nada-guardado",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/borradores/consulta",
+        "identidad": "SERVICIO_IDENTIDAD",
+        "ejemplo": { "correo": "nuevo@example.test" }
+      },
+      "respuesta": { "estado": 200, "ejemplo": {} }
+    }
+  ],
+  "garantias": [
+    "el correo viaja en el cuerpo, nunca en la URL (regla 90.2.2); el numero del documento nunca viaja en documento",
+    "sin borrador ni documento la respuesta es un objeto vacio, no un 404",
+    "kyc caido, 5xx o cuerpo ilegible: identidad confirma el correo igual y devuelve la cuenta incompleta sin documento; nunca un 500 a la app"
+  ]
+}
