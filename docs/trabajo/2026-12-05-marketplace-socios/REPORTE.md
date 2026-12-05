@@ -139,7 +139,7 @@ repite con `git diff --exit-code -- sql/`); jOOQ introspeccionó la base aplicad
   `git reset --soft` antes de cualquier push y se volvió a separar en dos commits.
 - **R0, hallazgos 10 y 11 (NIT):** el 11 se corrigió (H1.S4.M3 dice ENTREGA_CONFIRMADA o PAGADA); del 10 se
   movieron a `description` los códigos 422 de las operaciones tocadas (`responderResena`, `denunciarResena`); el
-  resto de los comentarios YAML queda como deuda sin dueño asignado todavía.
+  resto de los comentarios YAML queda como deuda con dueño: el lote que toque cada operación (L1 tienda, L2 reseñas) mueve sus códigos de error a `description`; fecha límite: antes del merge a dev de la Ola 2 (R1-613 hallazgo 3).
 
 - **`generar_boveda.py` tiene su propia copia de `POR_MODULO`** (la skill dice que viven solo en `modelo.py`): se
   agregó la entrada en los dos archivos.

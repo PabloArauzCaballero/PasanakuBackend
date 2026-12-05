@@ -263,10 +263,9 @@ class CU01Test extends BaseDeCU01 {
         var salida = registrarConVencimiento(
                 "+59171000851", "8510851", java.time.LocalDate.now().plusYears(5));
 
-        assertThat(dsl.fetchValue(
-                        "SELECT fecha_expiracion FROM identidad.documento_identidad WHERE usuario_id = ?",
-                        salida.usuarioId()))
-                .isEqualTo(java.sql.Date.valueOf(java.time.LocalDate.now().plusYears(5)));
+        // H4.S3.M4: la fecha viaja a kyc, el dueno del documento (doble declarado KycEnMemoria).
+        assertThat(kyc.documentoDe(salida.usuarioId()).fechaExpiracion())
+                .isEqualTo(java.time.LocalDate.now().plusYears(5));
     }
 
     @Test

@@ -40,7 +40,7 @@ import org.springframework.http.ResponseEntity;
  * verifica el organismo. La IP viaja solo al rastro de lectura (R-SEG-02), nunca a un log.
  *
  * <p>Vive bajo {@code /identidad}, asi que es parte de {@link IdentidadApi}: la atiende
- * {@link VerificacionesController}, el unico controlador concreto de esa interfaz (dos beans que la
+ * {@link IdentidadController}, el unico controlador concreto de esa interfaz (dos beans que la
  * implementaran registrarian las mismas rutas dos veces).
  *
  * <p>D-6: consultar el expediente, el descargo y la apelacion son de la lista cerrada que una cuenta suspendida
