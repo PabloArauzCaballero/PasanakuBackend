@@ -1,0 +1,38 @@
+# CI del PR #616 sobre 8e197df80: «Bóveda, seguridad, carriles y despliegue coherentes» FALLA (verificar_seguridad.py, prohibición 2).
+# Clase: PRODUCT_BUG propio (concatenaba constantes SQL; el gate es por patrón y no distingue). Reproducido local:
+$ python3 scripts/verificar_seguridad.py   # antes del arreglo
+  FALLA · patrones prohibidos: ['servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/PerfilDeSocioRepositorio.java:104 — SQL concatenado (prohibición 2)', 'servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/PerfilDeSocioRepositorio.java:107 — SQL concatenado (prohibición 2)', 'servicios/publicidad/src/test/java/bo/aportaya/publicidad/FixturaDeLaTienda.java:206 — SQL concatenado (prohibición 2)']
+1 FALLAS
+EXIT=1
+
+# Arreglo: SQL completo en constantes (PerfilDeSocioRepositorio: A_LA_VENTA_DEL_SOCIO y CATEGORIA_PRINCIPAL;
+# FixturaDeLaTienda: cada fila guarda su DELETE fijo).
+$ python3 scripts/verificar_seguridad.py
+  OK    · el CI ejecuta el gate de seguridad
+TODO OK · 12 aviso(s)
+EXIT=0
+$ python3 scripts/verificar_boveda.py
+  OK    · ninguna cifra desfasada en los planes 
+TODO OK
+EXIT=0
+$ python3 scripts/verificar_carriles.py
+  OK    · los 15 servicios tienen descriptor, nivel y carril dueño
+TODO OK (con avisos)
+EXIT=0
+$ python3 scripts/inventario_endpoints.py --check
+EXIT=0
+$ python3 scripts/verificar_contratos_limites.py
+EXIT=0
+$ python3 scripts/verificar_pruebas_web.py
+La capa web esta cubierta segun ADR-043.
+EXIT=0
+$ python3 scripts/verificar_criterios.py --servicio publicidad
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:testBarrido --no-daemon
+BUILD SUCCESSFUL in 1m 6s
+test             tests=39 failures+errors=0
+webTest          tests=49 failures+errors=0
+integrationTest  tests=97 failures+errors=0
+testBarrido      tests=2 failures+errors=0
