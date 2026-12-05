@@ -1,0 +1,27 @@
+H3.S2.M5 — marcarLectura (REST y marco leido), relevo 2, 2026-12-05. L1 = DOBLE DECLARADO.
+
+Primera corrida: 6/8 FAILED — PRODUCT_BUG propio: ERROR: column "ocurrido_en" is of type timestamp with time zone but expression is of type character varying (OffsetDateTime bindeado como texto en SQL plano en LecturaRepositorio.registrarEvento). Fix: ocurrido_en = now() (mismo instante de la transaccion). Re-test:
+
+$ ./gradlew :servicios:conversaciones:spotlessApply :servicios:conversaciones:integrationTest --tests '*CU153Lectura*' --no-daemon
+BUILD SUCCESSFUL in 43s
+tests="8" skipped="0" failures="0" errors="0"
+testcase name="Escenario: hastaSecuencia mayor que la ultima secuencia responde AP-CU153-03 y no escribe nada"
+testcase name="Escenario: la posicion nunca retrocede y repetir la marca no emite eventos nuevos"
+testcase name="Escenario: si el cliente apago el visto en la conversacion, el socio que lee solo emite ENTREGADO"
+testcase name="Escenario: con el visto apagado, el otro lado recibe ENTREGADO y nunca VISTO por el socket"
+testcase name="Escenario: marcar lectura en una conversacion ajena no la revela (BOLA)"
+testcase name="Escenario: el marco leido por el socket avisa en vivo ENTREGADO y VISTO al otro lado"
+testcase name="Escenario: el socio lee hasta la secuencia 5 y el cliente ve ENTREGADO y VISTO"
+testcase name="Escenario: si quien lee apago el visto en general, solo emite ENTREGADO"
+
+$ ./gradlew :servicios:conversaciones:webTest (misma sesion, antes del fix de SQL, que no toca la capa web)
+web.EsqueletoDeTiempoRealWebTest tests="2" skipped="0" failures="0" errors="0"
+web.EsqueletoWebTest tests="48" skipped="0" failures="0" errors="0"
+web.SeguridadWebTest tests="6" skipped="0" failures="0" errors="0"
+web.TiempoRealWebTest tests="15" skipped="0" failures="0" errors="0"
+servicios/conversaciones/build/test-results/webTest/TEST-bo.aportaya.conversaciones.web.EsqueletoDeTiempoRealWebTest.xml:testcase name="marcarLectura"
+servicios/conversaciones/build/test-results/webTest/TEST-bo.aportaya.conversaciones.web.TiempoRealWebTest.xml:testcase name="404: marcar lectura en una conversacion ajena o inexistente, la misma respuesta (BOLA)"
+servicios/conversaciones/build/test-results/webTest/TEST-bo.aportaya.conversaciones.web.TiempoRealWebTest.xml:testcase name="403: sin permiso de participante no se marca lectura"
+servicios/conversaciones/build/test-results/webTest/TEST-bo.aportaya.conversaciones.web.TiempoRealWebTest.xml:testcase name="Escenario: marcar lectura — 200 con la posicion vigente (nunca retrocede)"
+
+EsqueletoDeTiempoRealWebTest: la fila 501 de marcarLectura se reemplazo por las 5 de TiempoRealWebTest (regla 80.5.5); la matriz 401 la sigue cubriendo.
