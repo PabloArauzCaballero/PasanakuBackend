@@ -55,6 +55,7 @@
 #   AP-CU141-05  RESENA_YA_DENUNCIADA        · una denuncia por persona y resena (R-PUB-10)
 #   AP-CU141-06  CLAVE_DE_OTRA_OPERACION     · la clave ya identifica otra operacion
 #   AP-CU141-07  NO_SE_DENUNCIA_LA_PROPIA    · el autor no denuncia su propia resena
+#   AP-CU141-08  NO_SE_DENUNCIA_LA_DEL_SOCIO_QUE_REPRESENTA · un representante del socio no denuncia sus resenas (A11, 1.4.0)
 #
 # CU-142 · Sugerir al socio (1.3.0)
 #   AP-CU142-01  SIN_COMPRA_ENTREGADA_AL_SOCIO · ninguna compra entregada de la persona con ese socio (R-PUB-11)
@@ -81,16 +82,24 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 1.4.0
+  version: 1.5.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    1.4.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-143 a CU-147 y CU-150; CU-148 lee ventas), aditivo y con prefijo propio
+    1.5.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-143 a CU-147 y CU-150; CU-148 lee ventas), aditivo y con prefijo propio
     `/socios`: expediente KYB del socio, carga de catalogo con vista previa, usuarios del socio con roles, perfil con lista
     blanca, productos, ventas, analitica y sentimiento por reglas, y la consulta interna de representacion para
     nucleo-financiero. Ninguna operacion existente cambia.
+
+    1.4.0 (2026-12-05) · ARREGLOS DE LA REVISION R0 del PR #613, aditivo respecto de 1.1.0 (CU-138/139) y de 1.3.0:
+    `listarSugerenciasDelSocio` ya no cambia estado (un GET es seguro) y marcar como leidas pasa a
+    `marcarSugerenciasLeidas` (POST, idempotente por estado); una denuncia ya no saca la resena de la tienda
+    (sigue PUBLICADA hasta que moderacion resuelve, A11) y un representante del socio no denuncia las resenas
+    de su socio (422 AP-CU141-08); el `autor` de resenas y sugerencias es «Comprador verificado» por defecto
+    (A10); `responderResena` y `denunciarResena` guardan su `Idempotency-Key`. Ningun campo cambia de tipo.
+
 
     1.3.0 (2026-12-05) · MARKETPLACE OLA 1 (CU-140, CU-141, CU-142), aditivo: filtros, busqueda `q` y `orden` por
     lista blanca en `listarCatalogoDeAliados` (los parametros de 1.1.0 siguen valiendo), categorias de la tienda,
@@ -296,8 +305,8 @@ paths:
       operationId: listarResenasDePublicacion    # CU-141 (1.3.0)
       summary: Las resenas PUBLICADAS de una publicacion, de la mas nueva a la mas vieja
       description: >-
-        Solo resenas PUBLICADAS de compradores verificados. El autor se muestra como nombre de pila e inicial del
-        apellido, nunca su id ni su contacto. Una publicacion que no esta a la venta responde 404 igual que en
+        Solo resenas PUBLICADAS de compradores verificados. El autor se muestra como «Comprador verificado»
+        (A10): nunca su nombre, su id ni su contacto. Una publicacion que no esta a la venta responde 404 igual que en
         `verPublicacionDeAliado`.
       parameters:
         - $ref: '#/components/parameters/PublicacionId'
@@ -446,8 +455,9 @@ paths:
       operationId: listarSugerenciasDelSocio     # CU-142 (1.3.0)
       summary: Las sugerencias que recibio el socio (solo sus representantes ACTIVOS)
       description: >-
-        BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Las devueltas por primera
-        vez pasan a LEIDA. El autor se muestra como nombre de pila e inicial del apellido.
+        BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Es una lectura sin
+        efecto (1.4.0): no cambia el estado de ninguna sugerencia; marcarlas como leidas es
+        `marcarSugerenciasLeidas`. El autor se muestra como «Comprador verificado» (A10).
       parameters:
         - $ref: '#/components/parameters/SocioId'
         - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
@@ -460,6 +470,40 @@ paths:
               schema: { $ref: '#/components/schemas/PaginaDeSugerencias' }
         '400':
           description: AP-VAL-02 · AP-CU140-05 CURSOR_INVALIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: No existe o la persona no lo representa
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/socios/{socioId}/sugerencias/leidas:
+    post:
+      operationId: marcarSugerenciasLeidas       # CU-142 (1.4.0)
+      summary: Un representante ACTIVO del socio marca como LEIDA una lista de sus sugerencias
+      description: >-
+        BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Pasa a LEIDA solo las
+        sugerencias RECIBIDA de ese socio que estan en la lista, con la precondicion en el UPDATE; un id ajeno, inexistente
+        o ya LEIDA/OCULTA no cambia nada y no es error. Idempotente por estado: repetir la misma lista deja el mismo
+        estado y responde 200 con `marcadas` = 0. Sin `Idempotency-Key`: no crea filas.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaSugerenciasLeidas' }
+      responses:
+        '200':
+          description: Cuantas sugerencias pasaron a LEIDA en esta llamada (0 si ya lo estaban)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSugerenciasLeidas' }
+        '400':
+          description: AP-VAL-02 · lista vacia, con mas de 50 ids, repetidos o mal formados
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -563,6 +607,10 @@ paths:
       summary: Un representante ACTIVO del socio responde la resena, una vez
       description: >-
         BOLA: quien no es representante ACTIVO del socio de la resena recibe 404. El texto pasa por el mismo filtro.
+        La `Idempotency-Key` se guarda con la respuesta (`resena_compra.clave_respuesta`, unica): la misma clave
+        devuelve la misma respuesta; una clave ya usada en otra operacion → 422 AP-CU141-06. La respuesta es una
+        sola y la base no deja editarla (R-PUB-10, A8). Codigos 422: AP-CU141-03 TEXTO_NO_PUBLICABLE ·
+        AP-CU141-06 CLAVE_DE_OTRA_OPERACION.
       parameters:
         - $ref: '#/components/parameters/ResenaId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -595,9 +643,15 @@ paths:
   /publicidad/resenas/{resenaId}/denuncia:
     post:
       operationId: denunciarResena               # CU-141 (1.3.0)
-      summary: Cualquier participante denuncia una resena ajena; pasa a EN_REVISION
+      summary: Un participante denuncia una resena ajena; la denuncia queda ABIERTA para moderacion
       description: >-
-        Una denuncia por persona y resena (R-PUB-10). Una resena que no existe o no esta visible responde 404.
+        Crea una `denuncia_resena` ABIERTA para la bandeja de moderacion; la resena SIGUE PUBLICADA (y en los
+        promedios) hasta que moderacion la resuelve (A11, 1.4.0): una denuncia sola no la saca de la tienda. Una
+        denuncia por persona y resena (R-PUB-10). El autor no denuncia la propia (422 AP-CU141-07) y un
+        representante ACTIVO del socio de la resena no denuncia las de su socio (422 AP-CU141-08). La
+        `Idempotency-Key` se guarda con la denuncia (`denuncia_resena.clave_idempotencia`, unica): la misma clave
+        devuelve la misma denuncia; una clave ya usada en otra operacion → 422 AP-CU141-06. Una resena que no
+        existe o no esta visible responde 404.
       parameters:
         - $ref: '#/components/parameters/ResenaId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -622,6 +676,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU141-06 CLAVE_DE_OTRA_OPERACION · AP-CU141-07 NO_SE_DENUNCIA_LA_PROPIA
+          # AP-CU141-08 NO_SE_DENUNCIA_LA_DEL_SOCIO_QUE_REPRESENTA
         '403':
           description: Sin rol de participante
         '401':
@@ -2423,7 +2478,7 @@ components:
         resenaId: { type: string, format: uuid }
         publicacionId: { type: string, format: uuid }
         socioId: { type: string, format: uuid }
-        autor: { type: string, description: Nombre de pila e inicial del apellido; nunca el id ni el contacto }
+        autor: { type: string, description: «Comprador verificado» por defecto (A10); nunca el nombre, el id ni el contacto }
         estrellasProducto: { type: integer, minimum: 1, maximum: 5 }
         estrellasSocio: { type: integer, minimum: 1, maximum: 5 }
         texto: { type: [string, 'null'], description: Ya filtrado }
@@ -2470,13 +2525,30 @@ components:
       properties:
         sugerenciaId: { type: string, format: uuid }
         socioId: { type: string, format: uuid }
-        autor: { type: string, description: Nombre de pila e inicial del apellido }
+        autor: { type: string, description: «Comprador verificado» por defecto (A10); nunca el nombre, el id ni el contacto }
         tipo: { type: string, enum: [PRODUCTO, MEJORA, OTRO] }
         estrellas: { type: integer, minimum: 1, maximum: 5 }
         texto: { type: string, description: Ya filtrado }
         textoFiltrado: { type: boolean }
         estado: { type: string, enum: [RECIBIDA, LEIDA, OCULTA] }
         creadaEn: { type: string, format: date-time }
+    EntradaSugerenciasLeidas:
+      type: object
+      additionalProperties: false
+      required: [sugerenciaIds]
+      properties:
+        sugerenciaIds:
+          type: array
+          minItems: 1
+          maxItems: 50
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    SalidaSugerenciasLeidas:
+      type: object
+      additionalProperties: false
+      required: [marcadas]
+      properties:
+        marcadas: { type: integer, minimum: 0, maximum: 50, description: Cuantas pasaron de RECIBIDA a LEIDA en esta llamada }
     PaginaDeSugerencias:
       type: object
       additionalProperties: false

@@ -32,11 +32,12 @@ contenedor="$(docker create "$IMAGEN")"
 docker cp -q "$contenedor:/opt/aportaya/." "$adentro/" || { docker rm -f "$contenedor" >/dev/null; falla "no tiene /opt/aportaya"; }
 docker rm -f "$contenedor" >/dev/null
 archivos="$(cd "$adentro" && find . -mindepth 1 | sort | tr '\n' ' ')"
-[ "$archivos" = "./arrancar.sh ./inyectar.lua ./kong.yml ./rutas-solo-test.yml " ] || falla "trae en /opt/aportaya: $archivos"
+[ "$archivos" = "./arrancar.sh ./inyectar.lua ./kong.yml ./rutas-solo-test.yml ./salud.sh " ] || falla "trae en /opt/aportaya: $archivos"
 cmp -s "$adentro/kong.yml" "$DIR/kong.desplegado.yml" || falla "no trae kong.desplegado.yml"
 cmp -s "$adentro/arrancar.sh" "$DIR/arrancar.sh" || falla "trae otro arrancar.sh"
 cmp -s "$adentro/inyectar.lua" "$DIR/inyectar.lua" || falla "trae otro inyectar.lua"
 cmp -s "$adentro/rutas-solo-test.yml" "$DIR/rutas-solo-test.yml" || falla "trae otra lista de rutas solo-TEST"
+cmp -s "$adentro/salud.sh" "$DIR/salud.sh" || falla "trae otro salud.sh"
 entrada="$(docker image inspect -f '{{json .Config.Entrypoint}}' "$IMAGEN")"
 [ "$entrada" = '["/opt/aportaya/arrancar.sh"]' ] || falla "arranca con $entrada"
 # H3.S2.M6 (ronda 8): la guardia de ARRANQUE de esta misma imagen. Es lo que frena una imagen de produccion

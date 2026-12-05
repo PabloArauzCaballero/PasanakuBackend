@@ -45,11 +45,16 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
                     MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN, CONTRAER_H4S5M6,
+                    MUDANZA_H4S3M3, MUDANZA_H4S3M3_ORIGEN, FK_CORTADAS_H4S3M3, CONTRAER_H4S3M3,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
 OUT = pathlib.Path("sql")
 MAX_IDENT = 63
+
+# Cuanto espera el contract de H4.S5.M6 por el LOCK de cada tabla vieja (F-2 de REV-I9) antes de
+# abortar aplicar.sql sin borrar nada. Acota la espera detras de una transaccion larga.
+LOCK_TIMEOUT_H4S5M6 = "20s"
 
 # Tabla -> esquema. Se llena en generar(), antes de escribir nada, y lo usa todo
 # el que emita SQL: una tabla sin esquema conocido es un error del generador, no
@@ -818,6 +823,7 @@ def generar():
     escribir_correccion_gu17()
     escribir_correccion_r1014()
     escribir_migracion_h4s5m6()
+    escribir_migracion_h4s3m3()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -1010,7 +1016,7 @@ END $desarrollo$;
 #   - append-only, auditoría (regla 91.1.3), documento con plazo de conservación (R-AUD-08) o historia que explica
 #     una decisión (puntaje) -> NUNCA: se rediseña con vigencia o contra-asiento. El generador aborta si una tabla
 #     de acá está en APPEND_ONLY o en NO_BORRABLES.
-# identidad.borrador_onboarding ya recibe su DELETE junto a su DDL (escribir_infra_borradores).
+# kyc.borrador_onboarding ya recibe su DELETE junto a su DDL (escribir_infra_borradores).
 #
 # NO_BORRABLES: lo que NUNCA entra en BORRABLES aunque no sea append-only, porque hay que conservarlo o porque su
 # borrado destruye una explicación (R9-03). El guardia lo verifica junto con APPEND_ONLY. Cada una con su motivo
@@ -1117,6 +1123,19 @@ def escribir_permisos_finales():
               f"GRANT UPDATE ({cols_estado}) ON {e}.evento_dominio TO {r};",
               f"REVOKE UPDATE ON {e}.evento_consumido FROM {r};"]
     L.append("")
+    L += ["-- H4.S5.M6 · mientras las tablas AML viejas sigan en `auditoria` (entre el migrate y el contract), su",
+          "--   rol dueño ya no las escribe: el dato vive en `cumplimiento`, y una escritura en la vieja se perderia",
+          "--   en el contract (F-1 de REV-I7). Solo lectura. Sobre una base nueva o ya contraida no hace nada.",
+          "DO $h4s5m6r$",
+          "DECLARE t TEXT;",
+          "BEGIN",
+          f"  FOREACH t IN ARRAY ARRAY[{', '.join(repr(x) for x in MUDANZA_H4S5M6)}] LOOP",
+          f"    IF to_regclass(format('{MUDANZA_H4S5M6_ORIGEN}.%I', t)) IS NOT NULL THEN",
+          f"      EXECUTE format('REVOKE INSERT, UPDATE, DELETE ON {MUDANZA_H4S5M6_ORIGEN}.%I FROM {rol_de(MUDANZA_H4S5M6_ORIGEN)}', t);",
+          "    END IF;",
+          "  END LOOP;",
+          "END $h4s5m6r$;",
+          ""]
     L.append("-- rol_auditor no escribe en ningun lado, nunca.")
     for e in esquemas:
         L.append(f"REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA {e} FROM rol_auditor;")
@@ -1537,25 +1556,71 @@ def escribir_migracion_h4s5m6():
     lista_inv = ", ".join(f"'{t}'" for t in reversed(MUDANZA_H4S5M6))
     C = ["-- H4.S5.M6 · CONTRACT: quita las tablas AML, listas y ROS del esquema `auditoria`.",
          "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H4S5M6 (scripts/modelo.py),",
-         "-- y solo despues del conteo en TEST. Corre DESPUES de la migracion: vuelve a contar faltantes y, si hay uno,",
-         "-- aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes que padres.",
+         "-- y solo despues del conteo en TEST. Corre DESPUES de la migracion: compara cada fila de origen POR CONTENIDO",
+         "-- (EXCEPT) y, si una falta o difiere, aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes",
+         "-- que padres. Antes de comparar toma LOCK EXCLUSIVE de las cinco (F-2 de REV-I9) y lo mantiene hasta el DROP:",
+         f"-- todo corre en la transaccion unica de aplicar.sql. Si no obtiene un lock en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada.",
+         "-- Exige READ COMMITTED (F-3 de REV-I11): con otro nivel aborta antes del LOCK, sin borrar nada.",
          "-- REVERSA: restaurar las tablas desde el respaldo previo (pg_dump -t auditoria.<tabla>) y apagar la bandera.",
          "",
          "DO $h4s5m6c$",
          "DECLARE",
          "  t TEXT;",
-         "  n_faltan BIGINT;",
+         "  cols TEXT;",
+         "  n_sin_par BIGINT;",
+         "  n_distintas BIGINT;",
          "  rls_previo TEXT := current_setting('row_security');",
+         "  lock_previo TEXT := current_setting('lock_timeout');",
          "BEGIN",
+         "  -- Guarda (F-3 de REV-I11): el LOCK de la 0.a pasada solo protege si la comparacion toma snapshot",
+         "  -- DESPUES del lock, y eso pasa solo en READ COMMITTED. En REPEATABLE READ o SERIALIZABLE el snapshot",
+         "  -- es el de la primera sentencia de la transaccion (anterior al LOCK): el EXCEPT veria datos viejos y",
+         "  -- el DROP se llevaria un UPDATE confirmado mientras se esperaba el lock. aplicar.sql ya abre con",
+         "  -- BEGIN ISOLATION LEVEL READ COMMITTED; esto cubre correr el contract por cualquier otro camino.",
+         "  IF current_setting('transaction_isolation') <> 'read committed' THEN",
+         "    RAISE EXCEPTION 'H4.S5.M6 contract: requiere READ COMMITTED y la transaccion es %; no se borra nada',",
+         "      current_setting('transaction_isolation');",
+         "  END IF;",
          "  PERFORM set_config('row_security', 'off', true);",
-         "  -- 1.a pasada: se cuentan las cinco ANTES de borrar ninguna. Una sola con faltantes aborta todo.",
+         "  -- 0.a pasada (F-2 de REV-I9): LOCK EXCLUSIVE de las cinco, en el orden de borrado (hijas antes que",
+         "  -- padres) para que dos despliegues no se crucen. Espera a quien tenga una escritura sin confirmar, asi",
+         "  -- la comparacion ve lo confirmado, y nadie mas escribe hasta el DROP: el lock dura hasta el COMMIT de",
+         "  -- aplicar.sql (transaccion unica). Las lecturas siguen. lock_timeout acotado: detras de una transaccion",
+         "  -- larga el despliegue aborta (exit != 0, ROLLBACK, nada borrado) en lugar de quedar colgado.",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
          f"  FOREACH t IN ARRAY ARRAY[{lista_inv}] LOOP",
          f"    CONTINUE WHEN to_regclass(format('{origen}.%I', t)) IS NULL;",
-         f"    EXECUTE format('SELECT count(*) FROM {origen}.%1$I o '",
-         f"                   'WHERE NOT EXISTS (SELECT 1 FROM {destino}.%1$I d WHERE d.id = o.id)', t) INTO n_faltan;",
-         "    IF n_faltan > 0 THEN",
-         f"      RAISE EXCEPTION 'H4.S5.M6 contract %: % filas de {origen}.% no estan en {destino}.%; no se borra nada',",
-         "        t, n_faltan, t, t;",
+         "    BEGIN",
+         f"      EXECUTE format('LOCK TABLE {origen}.%I IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         f"      RAISE EXCEPTION 'H4.S5.M6 contract %: sin lock sobre {origen}.% en % (hay una transaccion abierta sobre ella); '",
+         f"        'no se borra nada', t, t, current_setting('lock_timeout');",
+         "    END;",
+         "  END LOOP;",
+         "  -- 1.a pasada: se comparan las cinco ANTES de borrar ninguna, POR CONTENIDO y no solo por `id`",
+         "  -- (F-1 de REV-I7): un UPDATE sobre la tabla vieja despues del migrate no llega a la nueva, y",
+         "  -- comparar por `id` lo daba por copiado. Una sola fila de origen sin su gemela exacta aborta todo.",
+         "  -- Si la nueva cambio legitimamente despues del migrate tambien aborta: lo decide una persona.",
+         f"  FOREACH t IN ARRAY ARRAY[{lista_inv}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{origen}.%I', t)) IS NULL;",
+         "    -- Todas las columnas del ORIGEN, en su orden. Una que no exista en el destino es un dato que se",
+         "    -- perderia con el DROP: se cuenta y aborta.",
+         "    SELECT string_agg(quote_ident(o.column_name), ', ' ORDER BY o.ordinal_position),",
+         "           count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns c",
+         f"                                              WHERE c.table_schema = '{destino}' AND c.table_name = t",
+         "                                                AND c.column_name = o.column_name))",
+         "      INTO cols, n_sin_par",
+         "      FROM information_schema.columns o",
+         f"     WHERE o.table_schema = '{origen}' AND o.table_name = t;",
+         "    IF n_sin_par > 0 THEN",
+         f"      RAISE EXCEPTION 'H4.S5.M6 contract %: % columnas de {origen}.% no existen en {destino}.%; no se borra nada',",
+         "        t, n_sin_par, t, t;",
+         "    END IF;",
+         f"    EXECUTE format('SELECT count(*) FROM (SELECT %2$s FROM {origen}.%1$I '",
+         f"                   'EXCEPT SELECT %2$s FROM {destino}.%1$I) x', t, cols) INTO n_distintas;",
+         "    IF n_distintas > 0 THEN",
+         f"      RAISE EXCEPTION 'H4.S5.M6 contract %: % filas de {origen}.% no estan iguales en {destino}.% '",
+         "        '(faltan o cambiaron despues del migrate); no se borra nada', t, n_distintas, t, t;",
          "    END IF;",
          "  END LOOP;",
          "  -- 2.a pasada: hijas antes que padres, sin CASCADE.",
@@ -1565,13 +1630,154 @@ def escribir_migracion_h4s5m6():
          "      CONTINUE;",
          "    END IF;",
          f"    EXECUTE format('DROP TABLE {origen}.%I', t);",
-         f"    RAISE NOTICE 'H4.S5.M6 contract %: {origen}.% eliminada (0 faltantes)', t, t;",
+         f"    RAISE NOTICE 'H4.S5.M6 contract %: {origen}.% eliminada (0 filas distintas)', t, t;",
          "  END LOOP;",
+         "  PERFORM set_config('lock_timeout', lock_previo, true);",
          "  PERFORM set_config('row_security', rls_previo, true);",
          "END $h4s5m6c$;",
          ""]
     contract.write_text("\n".join(C), encoding="utf-8")
 
+
+
+def escribir_migracion_h4s3m3():
+    """H4.S3.M3 · MIGRATE de la mudanza identidad -> kyc (expand -> migrate -> contract, regla 97.3.5).
+
+    Mismo patron que escribir_migracion_h4s5m6, con dos diferencias: la clave de idempotencia es la clave primaria
+    de cada tabla (borrador_onboarding no tiene `id`: su clave es el correo) y, antes de copiar, se quitan las FK
+    que entraban desde otros esquemas a la copia de `identidad` (FK_CORTADAS_H4S3M3): pasan a ser referencia logica
+    (98.1.1) y, sin quitarlas, toda verificacion nueva de kyc referenciada por organizador o cumplimiento fallaria.
+    Sobre una base nueva no hay origen: no copia nada y el DROP CONSTRAINT IF EXISTS no hace nada.
+    """
+    destino, origen = ESQUEMA["16"], MUDANZA_H4S3M3_ORIGEN
+    for t, _ in MUDANZA_H4S3M3:
+        esq = TABLA_ESQUEMA.get(t, BORRADOR_ESQUEMA if t == "borrador_onboarding" else None)
+        if esq != destino:
+            raise SystemExit(f"MUDANZA_H4S3M3: {t} no esta en el esquema {destino} del modelo "
+                             f"(esta en {esq}): el expand no ocurrio")
+    filas = ", ".join(f"('{t}', '{', '.join(pk)}')" for t, pk in MUDANZA_H4S3M3)
+    L = ["-- H4.S3.M3 · migrate: expediente de identidad (documento, verificacion, borrador) de `identidad` a `kyc`.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "--",
+         "-- No hay migraciones versionadas (docs/operacion/schema-changes.md): copia con nombre explicito e",
+         "-- idempotente por clave primaria. Expand: el modelo ya crea las tablas en `kyc`. Migrate: esto. Contract:",
+         "-- el DROP de las de `identidad` NO esta aca; lo enciende CONTRAER_H4S3M3 tras el conteo en TEST.",
+         "-- Conteos por NOTICE (origen, destino antes, copiadas, destino despues, faltan). Segunda corrida: 0 copiadas.",
+         "-- Los objetos de MinIO NO se mueven (AMB-F1): las columnas guardan la clave s3://, que se copia igual.",
+         "--",
+         "-- REVERSA: las filas de `identidad` no se tocan (se copia, no se mueve). Las FK cortadas se restituyen",
+         "-- reaplicando sql/20_claves de la version anterior. Lo copiado en `kyc` es un duplicado exacto por clave.",
+         "",
+         "DO $h4s3m3$",
+         "DECLARE",
+         "  r RECORD;",
+         "  cols TEXT;",
+         "  cond TEXT;",
+         "  n_origen BIGINT;",
+         "  n_antes BIGINT;",
+         "  n_copiadas BIGINT;",
+         "  n_despues BIGINT;",
+         "  n_faltan BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);"]
+    for tabla, nombre in FK_CORTADAS_H4S3M3:
+        L += [f"  IF to_regclass('{tabla}') IS NOT NULL THEN",
+              f"    ALTER TABLE {tabla} DROP CONSTRAINT IF EXISTS {nombre};",
+              "  END IF;"]
+    L += [f"  FOR r IN SELECT * FROM (VALUES {filas}) AS m(t, pk) LOOP",
+          f"    IF to_regclass(format('{origen}.%I', r.t)) IS NULL THEN",
+          f"      RAISE NOTICE 'H4.S3.M3 %: no existe {origen}.% (base nueva o ya contraida); nada que copiar', r.t, r.t;",
+          "      CONTINUE;",
+          "    END IF;",
+          "    SELECT string_agg(quote_ident(c.column_name), ', ' ORDER BY c.ordinal_position) INTO cols",
+          "      FROM information_schema.columns c",
+          f"     WHERE c.table_schema = '{destino}' AND c.table_name = r.t",
+          "       AND EXISTS (SELECT 1 FROM information_schema.columns o",
+          f"                    WHERE o.table_schema = '{origen}' AND o.table_name = r.t",
+          "                      AND o.column_name = c.column_name);",
+          "    SELECT string_agg(format('d.%1$I = o.%1$I', k), ' AND ') INTO cond",
+          "      FROM unnest(string_to_array(r.pk, ', ')) AS k;",
+          f"    EXECUTE format('SELECT count(*) FROM {origen}.%I', r.t) INTO n_origen;",
+          f"    EXECUTE format('SELECT count(*) FROM {destino}.%I', r.t) INTO n_antes;",
+          f"    EXECUTE format('INSERT INTO {destino}.%1$I (%2$s) SELECT %2$s FROM {origen}.%1$I '",
+          "                   'ON CONFLICT (%3$s) DO NOTHING', r.t, cols, r.pk);",
+          "    GET DIAGNOSTICS n_copiadas = ROW_COUNT;",
+          f"    EXECUTE format('SELECT count(*) FROM {destino}.%I', r.t) INTO n_despues;",
+          f"    EXECUTE format('SELECT count(*) FROM {origen}.%1$I o '",
+          f"                   'WHERE NOT EXISTS (SELECT 1 FROM {destino}.%1$I d WHERE %2$s)', r.t, cond) INTO n_faltan;",
+          "    RAISE NOTICE 'H4.S3.M3 %: origen=% destino_antes=% copiadas=% destino_despues=% faltan=%',",
+          "      r.t, n_origen, n_antes, n_copiadas, n_despues, n_faltan;",
+          "    IF n_faltan > 0 THEN",
+          f"      RAISE EXCEPTION 'H4.S3.M3 %: % filas de {origen}.% no quedaron en {destino}.%', r.t, n_faltan, r.t, r.t;",
+          "    END IF;",
+          "  END LOOP;",
+          # R-UIF-09 (EJEC-F10): fk_solicitud_organizador_kyc_reforzado_id apunta ahora a la constancia LOCAL
+          # organizador.diligencia_reforzada_comprobada (98.1.1). Las solicitudes anteriores ya citaban una
+          # verificacion que la FK vieja garantizaba: se heredan como constancia (nivel vacio) para que la FK nueva
+          # entre en una base existente. Idempotente por clave primaria; sobre una base nueva no hay solicitudes.
+          "  IF to_regclass('organizador.solicitud_organizador') IS NOT NULL",
+          "     AND to_regclass('organizador.diligencia_reforzada_comprobada') IS NOT NULL THEN",
+          "    INSERT INTO organizador.diligencia_reforzada_comprobada (id, usuario_id, nivel, comprobada_en)",
+          "    SELECT DISTINCT ON (s.kyc_reforzado_id) s.kyc_reforzado_id, s.usuario_id, NULL, s.fecha_solicitud",
+          "      FROM organizador.solicitud_organizador s",
+          "     WHERE s.kyc_reforzado_id IS NOT NULL",
+          "     ORDER BY s.kyc_reforzado_id, s.fecha_solicitud",
+          "    ON CONFLICT (id) DO NOTHING;",
+          "    GET DIAGNOSTICS n_copiadas = ROW_COUNT;",
+          "    RAISE NOTICE 'R-UIF-09 diligencia_reforzada_comprobada: heredadas=%', n_copiadas;",
+          "  END IF;",
+          "  PERFORM set_config('row_security', rls_previo, true);",
+          "END $h4s3m3$;",
+          ""]
+    d = OUT / "15_infra"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "migracion_h4s3m3_expediente_a_kyc.sql").write_text("\n".join(L), encoding="utf-8")
+    contract = d / "contract_h4s3m3_expediente_identidad.sql"
+    if not CONTRAER_H4S3M3:
+        if contract.exists():
+            contract.unlink()
+        return
+    inversas = ", ".join(f"('{t}', '{', '.join(pk)}')" for t, pk in reversed(MUDANZA_H4S3M3))
+    C = ["-- H4.S3.M3 · CONTRACT: quita documento_identidad, verificacion_kyc y borrador_onboarding de `identidad`.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H4S3M3 (scripts/modelo.py),",
+         "-- y solo despues del conteo en TEST. Corre DESPUES de la migracion: vuelve a contar faltantes y, si hay uno,",
+         "-- aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes que padres.",
+         "-- REVERSA: restaurar las tablas desde el respaldo previo (pg_dump -t identidad.<tabla>) y apagar la bandera.",
+         "",
+         "DO $h4s3m3c$",
+         "DECLARE",
+         "  r RECORD;",
+         "  cond TEXT;",
+         "  n_faltan BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         "  -- 1.a pasada: se cuentan las tres ANTES de borrar ninguna. Una sola con faltantes aborta todo.",
+         f"  FOR r IN SELECT * FROM (VALUES {inversas}) AS m(t, pk) LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{origen}.%I', r.t)) IS NULL;",
+         "    SELECT string_agg(format('d.%1$I = o.%1$I', k), ' AND ') INTO cond",
+         "      FROM unnest(string_to_array(r.pk, ', ')) AS k;",
+         f"    EXECUTE format('SELECT count(*) FROM {origen}.%1$I o '",
+         f"                   'WHERE NOT EXISTS (SELECT 1 FROM {destino}.%1$I d WHERE %2$s)', r.t, cond) INTO n_faltan;",
+         "    IF n_faltan > 0 THEN",
+         f"      RAISE EXCEPTION 'H4.S3.M3 contract %: % filas de {origen}.% no estan en {destino}.%; no se borra nada',",
+         "        r.t, n_faltan, r.t, r.t;",
+         "    END IF;",
+         "  END LOOP;",
+         "  -- 2.a pasada: hijas antes que padres, sin CASCADE.",
+         f"  FOR r IN SELECT * FROM (VALUES {inversas}) AS m(t, pk) LOOP",
+         f"    IF to_regclass(format('{origen}.%I', r.t)) IS NULL THEN",
+         f"      RAISE NOTICE 'H4.S3.M3 contract %: {origen}.% ya no existe', r.t, r.t;",
+         "      CONTINUE;",
+         "    END IF;",
+         f"    EXECUTE format('DROP TABLE {origen}.%I', r.t);",
+         f"    RAISE NOTICE 'H4.S3.M3 contract %: {origen}.% eliminada (0 faltantes)', r.t, r.t;",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $h4s3m3c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
 
 def escribir_convergencia(opcionales):
     """Pone al dia la nulabilidad de una base que YA existe.
@@ -1618,7 +1824,7 @@ def escribir_convergencia(opcionales):
     return len(set(opcionales))
 
 
-# Columnas de `identidad.borrador_onboarding`. No es una entidad del modelo: es el respaldo de un alta a medio
+# Columnas de `kyc.borrador_onboarding` (hasta H4.S3.M3, `identidad.borrador_onboarding`). No es una entidad del modelo: es el respaldo de un alta a medio
 # llenar (la persona confirmó su correo y todavía no terminó). Cada columna sale de una de dos fuentes, y de
 # ninguna otra:
 #   - `servicios/identidad/src/main/resources/openapi/identidad.yaml` · schema `BorradorOnboarding`
@@ -1628,7 +1834,7 @@ def escribir_convergencia(opcionales):
 # Donde el contrato no fija longitud (montoMensualEstimado: `type: string` sin maxLength) se usa TEXT y no se
 # inventa un tope. Los DEFAULT y el índice por vencimiento vienen del repositorio (barrido de borradores vencidos).
 BORRADOR_COLUMNAS = [
-    ("correo", "VARCHAR(150) PRIMARY KEY", "Correo ya confirmado de quien está dándose de alta; identifica el borrador."),
+    ("correo", "VARCHAR(150) NOT NULL", "Correo ya confirmado de quien está dándose de alta; identifica el borrador."),
     ("telefono_e164", "VARCHAR(20)", "Teléfono en formato E.164 que la persona cargó."),
     ("nombres", "VARCHAR(80)", "Nombres tal como los escribió la persona."),
     ("apellidos", "VARCHAR(80)", "Apellidos tal como los escribió la persona."),
@@ -1652,32 +1858,39 @@ BORRADOR_ENUMS = {
 }
 
 
+# H4.S3.M3 (AMB-F5, AMB-F6): el borrador es expediente a medio cargar y pasa a `kyc`. La copia de la base que ya
+# lo tenia en `identidad` la hace migracion_h4s3m3_expediente_a_kyc.sql; la de `identidad` se quita con el contract.
+BORRADOR_ESQUEMA = ESQUEMA["16"]
+
+
 def escribir_infra_borradores():
-    """identidad.borrador_onboarding: el alta incompleta para retomarla (ver BORRADOR_COLUMNAS).
+    """kyc.borrador_onboarding: el alta incompleta para retomarla (ver BORRADOR_COLUMNAS).
 
     Infraestructura del servicio, como la mensajeria: no es una entidad del modelo. aplicar.sql la incluye
     desde el commit 9cdf705 y el archivo tiene que salir de aca, porque cada corrida vacia sql/15_infra/.
     Idempotente (IF NOT EXISTS): sobre una base que ya la tiene con otros anchos no cambia nada; el tope real
     lo pone el contrato."""
-    q, ancho = "identidad.borrador_onboarding", max(len(n) for n, _, _ in BORRADOR_COLUMNAS)
+    q, ancho = f"{BORRADOR_ESQUEMA}.borrador_onboarding", max(len(n) for n, _, _ in BORRADOR_COLUMNAS)
     L = ["-- Generado por scripts/generar_ddl.py — no editar a mano.",
-         "-- Borrador del alta incompleta (identidad): lo que la persona ya cargo para retomar el alta en otro",
+         f"-- Borrador del alta incompleta ({BORRADOR_ESQUEMA}): lo que la persona ya cargo para retomar el alta en otro",
          "-- momento. Lo usa BorradorOnboardingRepositorio. Una fila por correo; vence a los 7 dias (expira_en) y",
          "-- se borra al terminar el alta. Anchos y enumerados: contrato BorradorOnboarding (identidad.yaml).",
          f"CREATE TABLE IF NOT EXISTS {q} ("]
     filas = [f"  {n.ljust(ancho)} {t}" for n, t, _ in BORRADOR_COLUMNAS]
+    # H4.S3.M3 (regla 97.3.2): la clave primaria lleva nombre explicito; antes era el implicito *_pkey.
+    filas.append(f"  CONSTRAINT {ident('pk', BORRADOR_ESQUEMA, 'borrador_onboarding')} PRIMARY KEY (correo)")
     for col, valores in BORRADOR_ENUMS.items():
         lista = ", ".join(f"'{v}'" for v in valores)
-        filas.append(f"  CONSTRAINT {ident('ck', 'identidad', 'borrador', col)} CHECK ({col} IN ({lista}))")
+        filas.append(f"  CONSTRAINT {ident('ck', BORRADOR_ESQUEMA, 'borrador', col)} CHECK ({col} IN ({lista}))")
     L += [",\n".join(filas), ");", "",
-          "CREATE INDEX IF NOT EXISTS ix_identidad_borrador_expira",
+          f"CREATE INDEX IF NOT EXISTS {ident('ix', BORRADOR_ESQUEMA, 'borrador', 'expira')}",
           f"  ON {q} (expira_en);", "",
           f"COMMENT ON TABLE {q} IS 'Datos de un alta a medio llenar para retomarla; se borra al completar el alta.';"]
     for n, _, comentario in BORRADOR_COLUMNAS:
         L.append(f"COMMENT ON COLUMN {q}.{n} IS '{comentario}';")
     L += ["", "-- Los permisos por defecto del esquema dan SELECT/INSERT/UPDATE; el borrador ademas se borra al",
           "-- confirmar el alta (BorradorOnboardingRepositorio.eliminar).",
-          f"GRANT SELECT, INSERT, UPDATE, DELETE ON {q} TO svc_identidad;", ""]
+          f"GRANT SELECT, INSERT, UPDATE, DELETE ON {q} TO {rol_de(BORRADOR_ESQUEMA)};", ""]
     d = OUT / "15_infra"
     d.mkdir(parents=True, exist_ok=True)
     (d / "borradores.sql").write_text("\n".join(L), encoding="utf-8")
@@ -1690,7 +1903,11 @@ def escribir_orquestador(mods):
          "-- Generado por scripts/generar_ddl.py — no editar a mano.",
          "",
          "\\set ON_ERROR_STOP on",
-         "BEGIN;",
+         "-- READ COMMITTED explicito (F-3 de REV-I11): el contract de H4.S5.M6 toma LOCK y despues compara;",
+         "-- eso solo ve lo confirmado si cada sentencia toma su propio snapshot. Con REPEATABLE READ o",
+         "-- SERIALIZABLE por defecto (default_transaction_isolation del servidor, la base, el rol o PGOPTIONS)",
+         "-- el snapshot seria el de la primera sentencia, anterior al LOCK, y se perderia un dato confirmado.",
+         "BEGIN ISOLATION LEVEL READ COMMITTED;",
          "",
          "-- El DDL califica cada tabla con su esquema. El search_path existe para",
          "-- el SQL escrito a mano que viene despues (restricciones, semillas,",
@@ -1730,6 +1947,11 @@ def escribir_orquestador(mods):
               "\\ir 15_infra/contract_h4s5m6_aml_auditoria.sql"]
     L += ["", "-- 2d) Borradores de onboarding incompleto.",
           "\\ir 15_infra/borradores.sql"]
+    L += ["", "-- 2d') H4.S3.M3: expediente de identidad a kyc (copia idempotente, antes de las FK).",
+          "\\ir 15_infra/migracion_h4s3m3_expediente_a_kyc.sql"]
+    if CONTRAER_H4S3M3:
+        L += ["", "-- 2d'') H4.S3.M3: contract — quita el expediente de identidad (encendido tras el conteo en TEST).",
+              "\\ir 15_infra/contract_h4s3m3_expediente_identidad.sql"]
     L += ["", "-- 3) Claves foráneas (después de todas las tablas)"]
     for k in sorted(mods):
         L.append(f"\\ir 20_claves/{k}_{MODULOS[k][1].split('_', 1)[1]}.sql")
