@@ -12,10 +12,12 @@ import { Icono } from '@aportaya/ui/icono/icono'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
+import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import type { Plano } from '../../nucleo/plano'
 import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_RETIRO, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
+import { VerMas } from '../comun/ver-mas'
 
 type Billetera = Plano<BilleteraDeSocio>
 type Movimiento = Plano<PaginaDeMovimientosDeSocio>['items'][number]
@@ -32,7 +34,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
 @Component({
   selector: 'ap-vista-de-billetera',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, CabeceraDePagina, ChipEstado, CuentaEnmascarada, EstadoDePantalla, Fecha, Icono, Monto, RouterLink, TablaDeDatos, TarjetaKPI],
+  imports: [Alerta, CabeceraDePagina, ChipEstado, CuentaEnmascarada, EstadoDePantalla, Fecha, Icono, Monto, RouterLink, TablaDeDatos, TarjetaKPI, VerMas],
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Dinero" titulo="Billetera" descripcion="Lo que ganaste con tus ventas, lo que está por liberarse y lo que estás retirando." />
@@ -74,6 +76,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
             }
           </ng-template>
         </ap-tabla-de-datos>
+        <ap-ver-mas texto="Ver más movimientos" [hayMas]="masMov.hayMas()" [cargando]="masMov.cargando()" [error]="masMov.error()" (pedir)="masMov.cargar()" />
       </ap-estado-de-pantalla>
     </section>
 
@@ -90,6 +93,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
             }
           </ng-template>
         </ap-tabla-de-datos>
+        <ap-ver-mas texto="Ver más retiros" [hayMas]="masRet.hayMas()" [cargando]="masRet.cargando()" [error]="masRet.error()" (pedir)="masRet.cargar()" />
       </ap-estado-de-pantalla>
     </section>
   `,
@@ -114,8 +118,10 @@ export class VistaDeBilletera {
   readonly movimientos = httpResource<Plano<PaginaDeMovimientosDeSocio>>(() => this.url('/movimientos', { limite: LIMITE_DE_LISTA }))
   readonly retiros = httpResource<Plano<PaginaDeRetirosDeSocio>>(() => this.url('/retiros', { limite: LIMITE_DE_LISTA }))
   protected readonly puedeRetirar = computed(() => this.socio.puede('retirar'))
-  protected readonly filasMov = computed<Movimiento[]>(() => (this.movimientos.hasValue() ? this.movimientos.value().items : []))
-  protected readonly filasRet = computed<Retiro[]>(() => (this.retiros.hasValue() ? this.retiros.value().items : []))
+  protected readonly masMov = crearMasPorCursor<Movimiento>(this.movimientos, (cursor) => this.url('/movimientos', { limite: LIMITE_DE_LISTA, cursor }))
+  protected readonly masRet = crearMasPorCursor<Retiro>(this.retiros, (cursor) => this.url('/retiros', { limite: LIMITE_DE_LISTA, cursor }))
+  protected readonly filasMov = this.masMov.items
+  protected readonly filasRet = this.masRet.items
   protected readonly sinItems = (p: { items: unknown[] }): boolean => p.items.length === 0
   protected readonly idMov = (m: Movimiento): string => m.movimientoId
   protected readonly idRet = (r: Retiro): string => r.ordenRetiroId

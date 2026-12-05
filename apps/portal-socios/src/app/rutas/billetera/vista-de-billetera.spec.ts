@@ -83,4 +83,46 @@ describe('Billetera (CU-148)', () => {
     expect(el.textContent).toContain('todavía no está disponible')
     expect(el.textContent).toContain('Procesando')
   })
+
+  describe('listas con cursor (R0-637 H2: nada se corta en silencio)', () => {
+    const filas = (el: HTMLElement, id: string) => el.querySelector(`section[aria-labelledby="${id}"]`)!.querySelectorAll('tbody tr').length
+    const verMas = (el: HTMLElement, texto: string) => [...el.querySelectorAll('button')].find((b) => b.textContent?.includes(texto))
+
+    it('50 movimientos con cursor → «Ver más movimientos» pide el cursor y agrega la página siguiente', async () => {
+      const { ctrl, el } = await montar()
+      await servir(ctrl, billetera.ok, movimientos.llena, retiros.ok)
+      expect(filas(el, 'titulo-movimientos')).toBe(50)
+      verMas(el, 'Ver más movimientos')!.click()
+      await estabilizar()
+      const req = pedido(ctrl, 'GET', `${B}/movimientos`)
+      expect(req.request.urlWithParams).toContain('cursor=cursor-sintetico-2')
+      req.flush(movimientos.segunda)
+      await estabilizar()
+      expect(filas(el, 'titulo-movimientos')).toBe(52)
+      expect(verMas(el, 'Ver más movimientos')).toBeUndefined()
+    })
+
+    it('si falla la página siguiente, la primera se conserva y se puede volver a pedir', async () => {
+      const { ctrl, el } = await montar()
+      await servir(ctrl, billetera.ok, movimientos.llena, retiros.ok)
+      verMas(el, 'Ver más movimientos')!.click()
+      await estabilizar()
+      fallar(pedido(ctrl, 'GET', `${B}/movimientos`), 503, error('X'))
+      await estabilizar()
+      expect(filas(el, 'titulo-movimientos')).toBe(50)
+      expect(el.querySelector('section[aria-labelledby="titulo-movimientos"] [role="alert"]')?.textContent).toContain('no está disponible en este momento')
+      expect(verMas(el, 'Ver más movimientos')).toBeDefined()
+    })
+
+    it('retiros: 50 con cursor → «Ver más retiros» agrega la página siguiente', async () => {
+      const { ctrl, el } = await montar()
+      await servir(ctrl, billetera.ok, movimientos.ok, retiros.llena)
+      expect(filas(el, 'titulo-retiros')).toBe(50)
+      verMas(el, 'Ver más retiros')!.click()
+      await estabilizar()
+      pedido(ctrl, 'GET', `${B}/retiros`).flush(retiros.segunda)
+      await estabilizar()
+      expect(filas(el, 'titulo-retiros')).toBe(51)
+    })
+  })
 })
