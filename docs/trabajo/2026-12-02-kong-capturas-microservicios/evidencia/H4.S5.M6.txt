@@ -11,3 +11,23 @@ Operó pasanaku-49 en el VPS de TEST; transcripción de su informe (salida liter
    alerta_cumplimiento 0 · coincidencia_lista 0.
 3) `evidencia/H4.S5.M6.h-conteo-test-por-contenido.sql` en TEST (sesión default_transaction_read_only=on) y en la restaurada:
    las 5 tablas con aud_menos_cum = 0 y cum_menos_aud = 0, idéntico en ambas. Solo conteos, sin datos personales.
+
+## 2026-12-05 — Contract aplicado en TEST (autodespliegue de 75cc957, #643) — operó pasanaku-49, salida literal transcripta
+[2026-12-05T13:21:40] test avanzo: 9a287e6 -> 75cc957   (hora del host, -04)
+[2026-12-05T13:21:52] construyendo aplicar_esquema
+esquema: aplicando sql/aplicar.sql
+psql:/sql/15_infra/contract_h4s5m6_aml_auditoria.sql:81: NOTICE:  H4.S5.M6 contract coincidencia_lista: auditoria.coincidencia_lista eliminada (0 filas distintas)
+psql:/sql/15_infra/contract_h4s5m6_aml_auditoria.sql:81: NOTICE:  H4.S5.M6 contract alerta_cumplimiento: auditoria.alerta_cumplimiento eliminada (0 filas distintas)
+psql:/sql/15_infra/contract_h4s5m6_aml_auditoria.sql:81: NOTICE:  H4.S5.M6 contract reporte_operacion_sospechosa: auditoria.reporte_operacion_sospechosa eliminada (0 filas distintas)
+psql:/sql/15_infra/contract_h4s5m6_aml_auditoria.sql:81: NOTICE:  H4.S5.M6 contract lista_restrictiva_externa: auditoria.lista_restrictiva_externa eliminada (0 filas distintas)
+psql:/sql/15_infra/contract_h4s5m6_aml_auditoria.sql:81: NOTICE:  H4.S5.M6 contract regla_cumplimiento: auditoria.regla_cumplimiento eliminada (0 filas distintas)
+esquema:  roles svc_* con credencial: 16 de 16
+esquema: 478 tablas en pasanaku      (antes 483: −5)
+esquema: listo
+[2026-12-05T13:23:13] listo en 75cc957
+Verificación posterior (sesión de solo lectura):
+1) aplicar.sql sin error (llegó a «esquema: listo» y «listo en 75cc957»; sin exit 3).
+2) tablas viejas en auditoria = 0; auditoria 17 tablas (antes 22); cumplimiento 53.
+3) cumplimiento: regla_cumplimiento 11 | lista_restrictiva_externa 5 | reporte_operacion_sospechosa 0 | alerta_cumplimiento 0 | coincidencia_lista 0 (= antes del contract).
+4) contenedores cumplimiento-…-20261205T172342 y auditoria-…-20261205T172342: Up (healthy).
+Respaldo para revertir: /opt/aportaya/respaldos/pasanaku-test-20261205T1641Z-pre609.dump (sha256 e55bcc48…6d33), verificado por restauración.
