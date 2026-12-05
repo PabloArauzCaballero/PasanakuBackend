@@ -800,6 +800,23 @@ def generar():
                 # los nulos no compiten entre si.
                 opcional = len(cols) > 1 and any(c in OPCIONALES.get(tabla, set()) for c in cols)
                 sufijo = " NULLS NOT DISTINCT" if opcional else ""
+                if opcional:
+                    # Base que ya existe (hallazgo H1 de R0 #620): `CREATE ... IF NOT EXISTS` no
+                    # recrea un indice que nacio SIN `NULLS NOT DISTINCT` cuando una columna del
+                    # compuesto paso despues a opcional (`instrumento_fondeo.usuario_id`, Ola 2), y
+                    # la unicidad que el modelo declara no regia. Si el indice existe sin la marca,
+                    # se borra para que el CREATE de abajo lo rehaga con ella. Si los datos ya
+                    # violan la regla, el CREATE falla y la aplicacion se detiene: es lo correcto.
+                    esquema = q(tabla).split(".", 1)[0]
+                    nombre = ident("uq", tabla, *cols)
+                    L.append("DO $nnd$ BEGIN")
+                    L.append("  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid")
+                    L.append("              JOIN pg_namespace n ON n.oid = c.relnamespace")
+                    L.append(f"             WHERE n.nspname = '{esquema}' AND c.relname = '{nombre}'")
+                    L.append("               AND NOT i.indnullsnotdistinct) THEN")
+                    L.append(f"    DROP INDEX {esquema}.{nombre};")
+                    L.append("  END IF;")
+                    L.append("END $nnd$;")
                 L.append(f"CREATE UNIQUE INDEX IF NOT EXISTS {ident('uq', tabla, *cols)}")
                 L.append(f"  ON {q(tabla)} ({lista}){sufijo};")
             else:
