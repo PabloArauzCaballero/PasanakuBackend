@@ -117,6 +117,12 @@ calificaciones usan `CalificacionAgregada` (suma exacta en enteros, HALF_UP), si
 - La superclase `RutasDeLaTienda` la cambia L1 en paralelo: el merge de L1 y L2 no comparte archivos, pero la mergeadora
   tiene que correr el webTest del módulo con los dos juntos.
 
+- **Candado `blocker_gate.py` al cerrar el turno**: marca `H9.S1.M5 [BLOQUEADO]` de
+  `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md` (trabajo CORR-B, ajeno a L2 y ya presente en la rama base). Esa fila
+  ya declara el contrato simulado en tres niveles (`refresco_sin_respuesta_test.dart`), pero el candado no lo
+  reconoce con ese formato. No se edita desde L2 (archivo fuera de la lista, regla 70.4.9 y regla 00 §3): queda para
+  quien es dueño de CORR-B o para la orquestadora (reformular la fila o el reconocimiento del candado).
+
 ## Decisiones y ambigüedades
 
 | # | Decisión / supuesto | A quién confirmar |
