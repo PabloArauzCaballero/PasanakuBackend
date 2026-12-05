@@ -1,6 +1,6 @@
 # Reporte — L3 · la tienda nueva en la app (Ola 1 del marketplace)
 
-> **AVANCE: 18 / 18 — 100,0 %.** (contra el doble del contrato 1.3.0; arreglos del veredicto R0-618 aplicados: H1 y H2 cerrados; N1 DESCARTADO aparte, no suma)
+> **AVANCE: 18 / 19 — 94,7 %.** (contra el doble del contrato 1.3.0; arreglos del veredicto R0-618 H1 y H2 cerrados; N1 DESCARTADO aparte, no suma. **CI en rojo:** «Release iOS (macOS)» cae en `deep_link_test 02`, el intermitente previo cuyo arreglo está en #656. L3.S6.M5 queda BLOQUEADO con DECISION_REQUIRED para Pablo.)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola1-L3-app` (base `origin/claude/marketplace-ola1-plan` @ `70e287c7d`)
 - Peldaño de evidencia alcanzado: **`TESTED` contra un DOBLE del contrato 1.3.0 + prueba visual** (24 capturas miradas).
@@ -41,6 +41,7 @@ Ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
+| L3.S6.M5 | BLOQUEADO (DECISION_REQUIRED, Pablo) | CI de #618: «Release iOS (macOS)» en rojo en los dos intentos por el intermitente previo del deep link en caliente (7/21 corridas, 5 ramas). Se destraba de una de dos formas: mergear #656 en `dev` y después `dev` en esta rama, o que Pablo acepte el rojo como conocido. Evidencia en [l3-s6-m5-ci-release-ios.txt](evidencia/l3-s6-m5-ci-release-ios.txt) |
 | (H1.S5.M5 del PLAN compartido) E2E contra TEST | TODO | L1 y L2 desplegados en TEST. Lo corre la mergeadora en H1.S5.M6. |
 
 ## Evidencia
