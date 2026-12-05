@@ -23,8 +23,8 @@
 
 - `apps/portal-socios` **no existe** en la base (`ls apps` → `backoffice movil web`); ninguna rama remota de la Ola 2
   L4 al arrancar (`git ls-remote` solo muestra `claude/marketplace-ola2-plan`). Todo vive en el paquete.
-- Contrato: `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml` 0.1.0 (operaciones de CU-152,
-  153, 154, 155, 156; `Conversacion`, `Mensaje`, `Carpeta`, `EventoDeConversacion`, `BoletoDeTiempoReal`, `Error`).
+- Contrato: `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml` 0.1.0 (operaciones de CU-153,
+  154, 155, 156, 157 — numeración R0; `Conversacion`, `Mensaje`, `Carpeta`, `EventoDeConversacion`, `BoletoDeTiempoReal`, `Error`).
   Protocolo: `protocolo/tiempo-real-v1.md` (`autenticar` primero con boleto, `reanudar` ≤ 200, regla de versión,
   cierres 1000/1001/1002/1008/1009/1011/4401/4408/4429, backoff 0,5 s a 30 s con boleto nuevo en cada intento).
 - Cliente TS generado: `./gradlew :servicios:conversaciones:generarClienteAngular` → `clientes/angular/conversaciones`
@@ -33,6 +33,12 @@
   `vitest-axe`). Reuso: `ap-boton`, `ap-dialogo` (foco atrapado y restaurado), `ap-dialogo-de-confirmacion`,
   `ap-campo`, `ap-lista-de-opciones` (`<select>` nativo), `ap-estado-vacio` (motivo `porPermiso`), `ap-estado-de-error`,
   `ap-esqueleto`, `ap-avatar`, `ap-icono`, `ap-punto`.
+- **Relevo 2026-12-05 (14 h UTC):** la primera sesión se cortó a las 07:23 UTC tras empujar M0 y M1. Esta sesión mergeó
+  `origin/claude/marketplace-ola3-plan` @ `03e2c98cc` (arreglos R0, sin conflictos). R0 renumeró los CU de la Ola 3
+  (CU-150…157 → CU-151…158, y los códigos `AP-CU15x` con ellos) y agregó al protocolo el cierre **4403** (sin acceso a
+  ninguna conversación: no reconecta, vuelve a la bandeja por REST). Se agrega H3.S4.M1R para adaptarse.
+- `apps/portal-socios` existe solo en la rama de la Ola 2 (`origin/claude/mkt-ola2-L4-portal-socios`), no en mi base:
+  se lee para alinear (token del socio activo, gateway), no se mergea ni se toca.
 - `scripts/verificar_frontend.py` no conoce el blanco `chat-socios` (sus blancos: `diseno|ui|movil|backoffice|web|todo`).
 
 ## Ambigüedades registradas
@@ -56,6 +62,7 @@ en `evidencia/`; capturas 3 viewports × 2 temas inspeccionadas (fuera del repo,
 |---|---|---|---|---|
 | H3.S4.M0 | Esqueleto del paquete `@aportaya/chat-socios` (workspace, alias, angular.json, tsconfig, eslint, verificador) | `yarn workspace @aportaya/chat-socios typecheck` reconoce el paquete | `yarn workspace @aportaya/chat-socios typecheck && … lint` → exit 0 | HECHO — [evidencia](evidencia/h3-s4-m0-esqueleto.txt) |
 | H3.S4.M1 | Servicio de datos con signals + autómata de socket (boleto por POST, `autenticar` primero, backoff con jitter, `reanudar`, dedupe por (conversación, versión), hueco por REST) + doble declarado en 3 niveles | un evento repetido se descarta, uno con hueco pide `eventos?desdeVersion`, 4401 pide boleto nuevo, 1002 no reconecta | `yarn workspace @aportaya/chat-socios test:front` → specs de `dominio/` en verde | HECHO — [evidencia](evidencia/h3-s4-m1-dominio.txt) (35/35, contra el doble) |
+| H3.S4.M1R | Adaptación a R0: códigos `AP-CU15x` renumerados (+1) en errores, doble y specs; cierre 4403 → estado `SIN_ACCESO` sin reconectar y relectura de la bandeja | el doble responde 409 `AP-CU155-01` y se muestra su mensaje; un 4403 deja el socket en `SIN_ACCESO` sin programar reintento | `yarn workspace @aportaya/chat-socios test:front` → verde | HECHO — [evidencia](evidencia/h3-s4-m1r-adaptacion-r0.txt) (37/37, contra el doble) |
 | H3.S4.M2 | Bandeja con carpetas: lista de carpetas, lista de conversaciones, diálogos crear/renombrar/borrar/«Mover a…», contenedor `BandejaDelSocioComponent` | VENTAS (404) ve «sin permiso»; 409 `CARPETA_DUPLICADA` se muestra en el campo; 30 carpetas deshabilitan «Nueva carpeta» | `test:front` → specs de bandeja en verde | TODO |
 | H3.S4.M3 | Conversación del socio: burbujas (texto, imagen, audio, ubicación con enlace a mapas, borrado), reacciones, barra de composición, bloquear, silenciar, visto | cargando/datos/vacío/error; el texto escrito se preserva ante un fallo de envío | `test:front` → specs de conversación en verde | TODO |
 | H3.S4.M4 | Accesibilidad: axe en claro y oscuro sobre bandeja y conversación, teclado en «Mover a…» y en el modal | 0 violaciones; el foco vuelve a quien abrió el diálogo | `yarn workspace @aportaya/chat-socios test:a11y` → verde | TODO |
@@ -70,7 +77,7 @@ Vive en `packages/chat-socios/src/doble/` y se declara en el código y en el REP
   eventos en vivo (`MENSAJE_NUEVO`, `REACCION`, `VISTO`).
 - **Límite:** 30 carpetas (crear deshabilitado y 422 `LIMITE_DE_CARPETAS` si se fuerza), bandeja vacía, carpeta vacía,
   evento con versión con hueco (pide `listarEventosDeConversacion`), evento repetido (se descarta), mensaje borrado.
-- **Inválido:** 404 de VENTAS, 409 `CARPETA_DUPLICADA`, cierre 4401 (boleto nuevo), 1002 (no reconecta), red caída
+- **Inválido:** 404 de VENTAS, 409 `CARPETA_DUPLICADA`, cierre 4401 (boleto nuevo), 1002 y 4403 (no reconectan), red caída
   (500/0 → estado de error con reintento), 409 `CONVERSACION_BLOQUEADA` al enviar.
 
 ## Riesgos y bloqueos previstos

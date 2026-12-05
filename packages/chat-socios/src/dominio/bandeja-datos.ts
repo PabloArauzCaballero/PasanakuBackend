@@ -7,7 +7,7 @@ import { MAXIMO_DE_CARPETAS } from './modelo'
 import { GATEWAY_DE_CHAT, SOCIO_DEL_PORTAL } from './puertos'
 
 /**
- * Datos de la bandeja del socio (CU-154): carpetas, conversaciones filtradas y las mutaciones de
+ * Datos de la bandeja del socio (CU-155): carpetas, conversaciones filtradas y las mutaciones de
  * carpetas. Lee con `httpResource` (signals); escribe con `HttpClient` y vuelve a leer lo que cambió.
  * Ninguna decisión de permisos vive acá: el servidor responde 404 al miembro VENTAS y eso se muestra.
  */

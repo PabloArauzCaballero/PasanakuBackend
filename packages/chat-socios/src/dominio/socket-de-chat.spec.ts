@@ -65,6 +65,20 @@ describe('SocketDeChat · autómata contra el doble de L2', () => {
     expect(doble.sockets.sockets).toHaveLength(1)
   })
 
+  it('inválido · cierre 4403 (sin acceso vigente): no reconecta, queda SIN_ACCESO y avisa', async () => {
+    const avisos: Aviso[] = []
+    socket.avisos.subscribe((a) => avisos.push(a))
+    const s = await conectado()
+    s.cerrar(4403)
+    await esperarMicrotareas()
+    expect(socket.estado()).toBe('SIN_ACCESO')
+    expect(avisos).toEqual([{ tipo: 'sinAcceso' }])
+    expect(doble.programador.esperas).toHaveLength(0)
+    expect(doble.sockets.sockets).toHaveLength(1)
+    socket.desconectar()
+    expect(socket.estado()).toBe('SIN_ACCESO')
+  })
+
   it('red caída (1011): espera con backoff y reconecta con boleto nuevo y la reanudación vigente', async () => {
     let version = 40
     const s = await conectado()

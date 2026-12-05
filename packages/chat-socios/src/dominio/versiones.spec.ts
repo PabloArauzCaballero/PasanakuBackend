@@ -35,7 +35,7 @@ describe('RegistroDeVersiones · dedupe por (conversación, versión)', () => {
     expect(r.local('c1')).toBe(40)
   })
 
-  it('reanudar manda como mucho 200 conversaciones (AP-CU152-04)', () => {
+  it('reanudar manda como mucho 200 conversaciones (AP-CU153-04)', () => {
     const r = new RegistroDeVersiones()
     for (let i = 0; i < 250; i++) r.conocer(`c${i}`, i)
     expect(r.paraReanudar()).toHaveLength(200)

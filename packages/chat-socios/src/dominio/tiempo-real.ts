@@ -8,7 +8,7 @@ import { RegistroDeVersiones } from './versiones'
 /**
  * Une el socket con los datos: cada evento pasa por la regla de versión (ADR-071) antes de tocar
  * la vista. Hueco → `listarEventosDeConversacion` desde la versión local; si el feed ya no lo tiene
- * (409 AP-CU152-02) o el servidor manda `resincronizar`, se relee todo por REST.
+ * (409 AP-CU153-02) o el servidor manda `resincronizar`, se relee todo por REST.
  */
 @Injectable()
 export class TiempoRealDeBandeja {
@@ -22,6 +22,7 @@ export class TiempoRealDeBandeja {
     const sub = this.socket.avisos.subscribe((a) => {
       if (a.tipo === 'evento') void this.recibir(a.evento)
       else if (a.tipo === 'resincronizar') this.resincronizar(a.conversacionId)
+      else if (a.tipo === 'sinAcceso') this.bandeja.recargar()
     })
     inject(DestroyRef).onDestroy(() => sub.unsubscribe())
   }
