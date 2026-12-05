@@ -1,0 +1,79 @@
+# conversaciones — generado por scripts/nuevo_servicio.py
+# Si falta una clave, el proceso NO levanta y dice cual.
+# Config comun a todo perfil. Lo que varia por entorno (aportaya.entorno.productivo,
+# aportaya.cors.origenes) vive en application-{local,test,staging,production}.yml
+# (H3.S3.M1) — nunca acá, para que un service.yml no pueda "olvidarse" de activar
+# la guarda de produccion.
+spring:
+  application:
+    name: conversaciones
+  threads:
+    virtual:
+      enabled: true                 # ADR-015: la carga es de E/S, no reactiva
+  datasource:
+    url: ${BD_URL}                  # por PgBouncer, modo transaccion
+    username: svc_conversaciones
+    password: ${BD_CLAVE}
+    hikari:
+      maximum-pool-size: 5     # la SUMA de los catorce no supera max_connections
+      data-source-properties:
+        prepareThreshold: 0         # PgBouncer en modo transaccion
+  kafka:
+    bootstrap-servers: ${KAFKA_URL}
+
+aportaya:
+  esquema: conversaciones
+  outbox:                           # Q-02 (encargo PR3 §5): decidido, no literal en codigo
+    habilitado: true
+    intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
+    intentos-maximos: 10
+    backoff-base: PT1S
+    backoff-tope: PT5M
+    timeout-publicacion: PT10S
+  jwt:
+    jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
+    emisor: aportaya-identidad      # Q-05: iss unico
+    audiencia: aportaya             # Q-05: aud del token de acceso (global)
+    tolerancia: PT60S               # skew aceptado por JwtTimestampValidator
+  zona-horaria: America/La_Paz      # plazos habiles
+  # MKT Ola 3 · parametros del chat (ADR-070 §6). Configuracion, no constantes: los plazos de D16 se confirman
+  # con legal (A2/C5) y los limites con Pablo (C8, C9). Ningun valor de estos vive en el codigo.
+  conversaciones:
+    retencion-dias: 730                       # D16: conservacion 2 anos por disputas
+    ventana-borrado-para-todos: PT1H          # D16: borrar para todos hasta 1 h
+    limite-mensajes-por-minuto: 30            # C8
+    limite-adjuntos-por-minuto: 10            # C8
+    max-carpetas-por-socio: 30                # CU-154
+    adjuntos:
+      imagen-max-bytes: 10485760              # C9: 10 MB
+      audio-max-bytes: 5242880                # C9: 5 MB
+      audio-max-duracion: PT5M                # C9
+      url-temporal: PT5M                      # verAdjunto
+      pendiente-vence: PT24H                  # adjunto subido y nunca enviado
+    tiempo-real:                              # ADR-071
+      boleto-vigencia: PT60S
+      autenticar-en: PT5S
+      ping-cada: PT25S
+      revalidar-sesion-cada: PT5M
+      marco-max-bytes: 65536
+      max-reanudar: 200
+      max-eventos-por-reanudacion: 500
+      feed-retencion-dias: 30
+    timeout-publicidad: PT2S                  # ADR-070 §2: socio y producto por API, con circuit breaker
+  servicios:
+    # ADR-070 §2: el socio y el producto los da su dueno por contrato (regla 98.1.1).
+    publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # F-05 (hallazgo de Pablo, carril PR5): ninguno de los catorce exponia
+        # /actuator/prometheus, asi que las anotaciones prometheus.io/scrape de
+        # generar_k8s.py no tenian nada que scrapear. /actuator entero esta
+        # bloqueado en el borde publico (NGINX, PR5.H3.S3.M1); esto es lo interno.
+        include: health,prometheus,info
+  endpoint:
+    health:
+      probes:
+        enabled: true               # readiness mira base y Kafka; liveness solo el proceso

@@ -1,0 +1,90 @@
+$ ./gradlew :servicios:conversaciones:spotlessCheck :servicios:conversaciones:compileJava :servicios:conversaciones:test :servicios:conversaciones:webTest --no-daemon
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+> Task :spotlessInternalRegisterDependencies UP-TO-DATE
+> Task :servicios:conversaciones:generarServidorOpenApi UP-TO-DATE
+> Task :plataforma:comun-datos:processResources
+> Task :plataforma:comun-archivos:processResources
+> Task :plataforma:comun-mensajeria:processResources
+> Task :plataforma:comun-pruebas:processResources
+> Task :plataforma:comun-dominio:compileJava UP-TO-DATE
+
+> Task :plataforma:comun-web:erroresCatalogo
+catalogo de errores: 328 restricciones -> 172 reglas · errores-restricciones.properties
+mensajes de regla: 212 · errores-reglas.properties
+  AVISO: 4 reglas con restriccion y sin fila en la boveda: R-BIL-21, R-BIL-22, R-SEG-17, R-UIF-13
+
+> Task :plataforma:comun-datos:compileJava UP-TO-DATE
+> Task :plataforma:comun-archivos:compileJava UP-TO-DATE
+> Task :plataforma:comun-archivos:classes
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-datos:classes
+> Task :plataforma:comun-mensajeria:compileJava UP-TO-DATE
+> Task :plataforma:comun-datos:jar
+> Task :plataforma:comun-dominio:classes UP-TO-DATE
+> Task :plataforma:comun-archivos:jar
+> Task :plataforma:comun-mensajeria:classes
+> Task :plataforma:comun-web:compileJava UP-TO-DATE
+> Task :plataforma:comun-dominio:jar
+> Task :plataforma:comun-mensajeria:jar
+> Task :plataforma:comun-web:processResources
+> Task :plataforma:comun-web:classes
+> Task :plataforma:comun-pruebas:compileJava UP-TO-DATE
+> Task :plataforma:comun-pruebas:classes
+> Task :plataforma:comun-web:jar
+> Task :plataforma:comun-pruebas:jar
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar
+> Task :servicios:conversaciones:spotlessJava
+> Task :servicios:conversaciones:spotlessJavaCheck
+> Task :servicios:conversaciones:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:conversaciones:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:conversaciones:spotlessCheck
+> Task :servicios:conversaciones:generateJooq UP-TO-DATE
+> Task :servicios:conversaciones:compileJava UP-TO-DATE
+> Task :servicios:conversaciones:processResources UP-TO-DATE
+> Task :servicios:conversaciones:classes UP-TO-DATE
+> Task :servicios:conversaciones:compileTestJava UP-TO-DATE
+> Task :servicios:conversaciones:processTestResources
+> Task :servicios:conversaciones:testClasses
+
+> Task :servicios:conversaciones:test
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:conversaciones:webTest
+
+BUILD SUCCESSFUL in 29s
+42 actionable tasks: 18 executed, 24 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+EXIT=0
+bo.aportaya.conversaciones.ArquitecturaTest tests 5 f 0 e 0 s 0
+bo.aportaya.conversaciones.web.SeguridadWebTest tests 6 f 0 e 0 s 0
+bo.aportaya.conversaciones.web.EsqueletoWebTest tests 52 f 0 e 0 s 0

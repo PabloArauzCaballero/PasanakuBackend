@@ -260,6 +260,7 @@ components:
 # cuando la plantilla no la conoce.
 NIVEL = {
     "aportes": ("N1", "Cobrar el aporte, el flujo que el usuario hace todos los períodos", 4, 10, 10),
+    "conversaciones": ("N3", "Chat cliente-socio (ADR-070): no mueve plata; si cae, el mensaje se reintenta con el mismo idCliente y la tienda sigue vendiendo", 2, 4, 5),
     "auditoria": ("N3", "Consultas y exportes: se difieren sin consecuencia externa", 2, 2, 5),
     "cumplimiento": ("N3", "Los límites se leen de `catalogo` (ADR-029); monitorear y alertar llega por evento", 2, 2, 5),
     "entregas": ("N2", "La entrega tiene fecha, no instante: tolera minutos", 3, 6, 8),
