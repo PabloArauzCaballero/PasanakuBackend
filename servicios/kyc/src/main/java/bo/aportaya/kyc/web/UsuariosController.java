@@ -130,7 +130,7 @@ public class UsuariosController implements UsuariosApi {
             UUID usuarioId, String tokenDeAltaPresentado) {
         titular.exigir(usuarioId, tokenDeAltaPresentado);
         Traza.marcarCasoDeUso("CU-02", usuarioId.toString());
-        var expediente = estadoDeVerificacion.ejecutar(usuarioId, Traza.actual());
+        var expediente = estadoDeVerificacion.ejecutar(usuarioId, ip(), Traza.actual());
         var estado = EstadoDeVerificacion.EstadoEnum.fromValue(expediente.estado());
         var salida = new EstadoDeVerificacion()
                 .verificacionId(expediente.verificacionId())
@@ -187,7 +187,7 @@ public class UsuariosController implements UsuariosApi {
         var respuesta = new SalidaTitularidad();
         // AMB-F15: el token de la persona que reenvia entregas sigue hasta identidad (rastro como lectura propia).
         respuesta.setCoincide(titularidad.coincide(
-                usuarioId, cuerpo.getNombreCompleto(), cuerpo.getDocumento(), sesion.actual(), tokenDelOperador));
+                usuarioId, cuerpo.getNombreCompleto(), cuerpo.getDocumento(), ip(), sesion.actual(), tokenDelOperador));
         return ResponseEntity.ok(respuesta);
     }
 
@@ -198,5 +198,13 @@ public class UsuariosController implements UsuariosApi {
         Traza.marcarCasoDeUso("CU-01", "guardar-borrador");
         var guardado = guardarBorrador.ejecutar(verificacionId, MapeoDelBorrador.aDominio(cuerpo), Traza.actual());
         return ResponseEntity.ok(MapeoDelBorrador.aModelo(guardado));
+    }
+
+    /** Desde donde se lee: va a la bitacora de lectura (regla 90.2.7), nunca al log. Patron de entregas. */
+    private static String ip() {
+        return ((org.springframework.web.context.request.ServletRequestAttributes)
+                        org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
+                .getRequest()
+                .getRemoteAddr();
     }
 }

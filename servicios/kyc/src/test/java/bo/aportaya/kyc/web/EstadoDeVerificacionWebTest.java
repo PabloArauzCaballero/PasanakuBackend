@@ -72,7 +72,7 @@ class EstadoDeVerificacionWebTest {
     }
 
     private void existeElExpediente(String estado, String motivo, List<String> fotos) {
-        when(estadoDeVerificacion.ejecutar(eq(USUARIO), any()))
+        when(estadoDeVerificacion.ejecutar(eq(USUARIO), any(), any()))
                 .thenReturn(new ExpedienteDeIdentidad(
                         VERIFICACION,
                         USUARIO,
@@ -110,7 +110,7 @@ class EstadoDeVerificacionWebTest {
                 .andExpect(jsonPath("$.estado").value("EN_REVISION"))
                 .andExpect(jsonPath("$.fechaExpiracionDocumento").value("2030-01-15"))
                 .andExpect(jsonPath("$.fotos", org.hamcrest.Matchers.hasSize(2)));
-        verify(estadoDeVerificacion).ejecutar(eq(USUARIO), any());
+        verify(estadoDeVerificacion).ejecutar(eq(USUARIO), any(), any());
     }
 
     @Test
@@ -121,7 +121,7 @@ class EstadoDeVerificacionWebTest {
         mvc.perform(consulta(USUARIO, null).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estado").value("APROBADA"));
-        verify(estadoDeVerificacion).ejecutar(eq(USUARIO), any());
+        verify(estadoDeVerificacion).ejecutar(eq(USUARIO), any(), any());
     }
 
     @Test

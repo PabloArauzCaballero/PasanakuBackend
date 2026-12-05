@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
 import bo.aportaya.kyc.dominio.HechosDeVerificacion;
+import bo.aportaya.kyc.infraestructura.RegistroDeAccesoRepositorio;
 import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.kyc.infraestructura.RevisionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.util.Optional;
@@ -37,8 +39,12 @@ class CUDiligenciaReforzadaTest {
     private static DSLContext dsl;
     private static TransactionTemplate transaccion;
 
-    private final LecturasDelExpediente lecturas =
-            new LecturasDelExpediente(new RevisionRepositorio(), new RegistroRepositorio(), new Datos(dsl));
+    private final LecturasDelExpediente lecturas = new LecturasDelExpediente(
+            new RevisionRepositorio(),
+            new RegistroRepositorio(),
+            new RegistroDeAccesoRepositorio(),
+            new Datos(dsl),
+            Reloj.delSistema());
 
     @BeforeAll
     static void armar() {
