@@ -1,5 +1,7 @@
 package bo.aportaya.nucleofinanciero.web;
 
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.web.RespuestasDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.BilleterasDeSocioApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.BilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaBancariaDeSocio;
@@ -11,15 +13,17 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRetirosDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * MKT Ola 2 (CU-148 y CU-149): las rutas de {@link BilleterasDeSocioApi} con su permiso ya declarado y 501 hasta que el lote L2 de
- * {@code docs/trabajo/2026-12-05-marketplace-socios/OLA-2/LOTES-OLA-2.md} las implemente. Controlador aparte (prefijo
+ * MKT Ola 2 (CU-148 y CU-149, lote L2): las rutas de {@link BilleterasDeSocioApi}. Controlador aparte (prefijo
  * propio en {@code modelo.PREFIJOS}) para que la Ola 2 no comparta archivos con la Ola 1 (regla 70.4.9).
  *
  * <p>El permiso va desde el primer dia: {@code TodoEndpointDecideSuAcceso} no deja arrancar un endpoint sin el, y
@@ -32,10 +36,21 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     private static final ResponseEntity<Object> PENDIENTE =
             ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
 
+    /** Los dias del filtro son dias de Bolivia: «hoy» del portal no es «hoy» en UTC. */
+    private static final ZoneId BOLIVIA = ZoneId.of("America/La_Paz");
+
+    private final SesionDeLaPeticion sesion;
+    private final ConsultarBilleteraDeSocio billetera;
+
+    public BilleterasDeSocioController(SesionDeLaPeticion sesion, ConsultarBilleteraDeSocio billetera) {
+        this.sesion = sesion;
+        this.billetera = billetera;
+    }
+
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<BilleteraDeSocio> consultarBilleteraDeSocio(UUID socioId) {
-        return todaviaNo();
+        return ResponseEntity.ok(RespuestasDeSocio.billetera(billetera.consultar(socioId, sesion.actual())));
     }
 
     @Override
@@ -49,7 +64,15 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeMovimientosDeSocio> listarMovimientosDeSocio(
             UUID socioId, LocalDate desde, LocalDate hasta, Integer limite, String cursor) {
-        return todaviaNo();
+        var pagina = billetera.movimientos(
+                socioId,
+                Optional.ofNullable(desde).map(d -> d.atStartOfDay(BOLIVIA).toOffsetDateTime()),
+                Optional.ofNullable(hasta)
+                        .map(d -> d.plusDays(1).atStartOfDay(BOLIVIA).toOffsetDateTime()),
+                limite == null ? 50 : limite,
+                Optional.ofNullable(cursor),
+                sesion.actual());
+        return ResponseEntity.ok(RespuestasDeSocio.movimientos(pagina, bo.aportaya.plataforma.dominio.Moneda.BOB));
     }
 
     @Override
