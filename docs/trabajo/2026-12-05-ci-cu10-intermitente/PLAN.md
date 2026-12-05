@@ -35,7 +35,7 @@ Falsación: (a) con el servidor de ccf39e71f y el cierre demorado, GET+POST con 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Entorno: dockerd + postgres:16 + base de prueba como en ci.yml | `integrationTest --tests '*CU10ServidorRealTest'` corre una vez | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10ServidorRealTest'` → exit 0 o fallo clasificado | HECHO (evidencia/H1.S1.M1.txt) |
-| H1.S1.M2 | Reproducción dirigida con `java.net.http` contra servidor.py de ccf39e71f vs `dev` | antes: ≥1 `header parser received no bytes`; después: 0 | `java Repro.java` (scratch) → conteos pegados | TODO |
+| H1.S1.M2 | Reproducción dirigida con `java.net.http` contra servidor.py de ccf39e71f vs `dev` | antes: ≥1 `header parser received no bytes`; después: 0 | `java Repro.java` (scratch) → conteos pegados | HECHO (evidencia/H1.S1.M2.txt) |
 | H1.S1.M3 | Bucle real: CU10+CU11 × 30 sobre `dev` | 30/30 exit 0 | script de bucle → 30 líneas `exit=0` | TODO |
 | H1.S1.M4 | Bucle real bajo carga de CPU (nproc×2 procesos ocupados) × 30 | 30/30 exit 0 | idem con carga → 30 líneas `exit=0` | TODO |
 
