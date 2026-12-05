@@ -80,7 +80,7 @@ void _altaDelObservadorDeDiagnostico() {
     StringCodec(),
   ).setMessageHandler((mensaje) async {
     debugPrint('[enlace-diag] dart ping nativo recibido: $mensaje');
-    return null;
+    return 'pong';
   });
   debugPrint(
     '[enlace-diag] dart observer de alta · ciclo de vida inicial: '
