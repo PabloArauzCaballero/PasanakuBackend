@@ -1,0 +1,43 @@
+# Deriva de artefactos generados versionados (tras generateOpenApiClients + simulado build sobre origin/dev 8a2643b8b)
+$ git status --porcelain -- clientes packages/simulado
+ M clientes/dart/nucleo-financiero/lib/aportaya_cliente_nucleofinanciero.dart
+ M clientes/dart/organizador/lib/aportaya_cliente_organizador.dart
+ M packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json
+ M packages/simulado/ejemplos/publicidad/listarCatalogoDeAliados.json
+?? packages/simulado/ejemplos/aportes/consultarCuotasDelPeriodo.json
+?? packages/simulado/ejemplos/aportes/consultarMiObligacion.json
+?? packages/simulado/ejemplos/aportes/emitirAvisoDePagoSimulado.json
+?? packages/simulado/ejemplos/aportes/listarMisObligacionesAbiertas.json
+?? packages/simulado/ejemplos/entregas/consultarMiCuentaDeCobro.json
+?? packages/simulado/ejemplos/entregas/verificarCuentaDePrueba.json
+?? packages/simulado/ejemplos/entregas/verificarCuentaPorOperador.json
+?? packages/simulado/ejemplos/kyc/comprobarDiligenciaReforzada.json
+?? packages/simulado/ejemplos/nucleo-financiero/consultarConsumoDeLimites.json
+?? packages/simulado/ejemplos/nucleo-financiero/consultarCuentasContables.json
+?? packages/simulado/ejemplos/nucleo-financiero/consultarSaldosDelPeriodo.json
+?? packages/simulado/ejemplos/nucleo-financiero/liberarRetencionDeCompra.json
+?? packages/simulado/ejemplos/nucleo-financiero/marcarEjecucionPendiente.json
+?? packages/simulado/ejemplos/nucleo-financiero/pagarAlAliado.json
+?? packages/simulado/ejemplos/organizador/consultarEstadoDeOrganizador.json
+?? packages/simulado/ejemplos/publicidad/calificarCompra.json
+?? packages/simulado/ejemplos/publicidad/cancelarCompra.json
+?? packages/simulado/ejemplos/publicidad/comprarAAliado.json
+?? packages/simulado/ejemplos/publicidad/confirmarEntregaDeCompra.json
+?? packages/simulado/ejemplos/publicidad/denunciarResena.json
+?? packages/simulado/ejemplos/publicidad/listarCatalogoDelSocio.json
+?? packages/simulado/ejemplos/publicidad/listarCategoriasDeLaTienda.json
+?? packages/simulado/ejemplos/publicidad/listarMisCompras.json
+?? packages/simulado/ejemplos/publicidad/listarMisSugerencias.json
+?? packages/simulado/ejemplos/publicidad/listarResenasDePublicacion.json
+?? packages/simulado/ejemplos/publicidad/listarResenasDeSocio.json
+?? packages/simulado/ejemplos/publicidad/listarSugerenciasDelSocio.json
+?? packages/simulado/ejemplos/publicidad/marcarSugerenciasLeidas.json
+?? packages/simulado/ejemplos/publicidad/responderResena.json
+?? packages/simulado/ejemplos/publicidad/sugerirAlSocio.json
+?? packages/simulado/ejemplos/publicidad/verPerfilDeSocio.json
+$ git diff --stat -- clientes packages/simulado
+ .../lib/aportaya_cliente_nucleofinanciero.dart     |   8 ++
+ .../lib/aportaya_cliente_organizador.dart          |   1 +
+ .../identidad/asignarRolesUsuarioInterno.json      | 121 +--------------------
+ .../publicidad/listarCatalogoDeAliados.json        |   4 +-
+ 4 files changed, 15 insertions(+), 119 deletions(-)

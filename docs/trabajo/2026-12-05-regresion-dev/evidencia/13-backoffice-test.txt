@@ -1,0 +1,45 @@
+# intento 1 (sin clientes generados): TS2307 Cannot find module clientes/angular/auditoria -> exit=1 (ENVIRONMENT: falta generateOpenApiClients, ver 14)
+## corrida 1
+$ yarn workspace @aportaya/backoffice test:front
+[31m     [31m×[31m erp · cierre de período: { glosa }[39m[32m 8[2mms[22m[39m
+[31m     [31m×[31m erp · pago de factura de proveedor: { monto, moneda, formaPago } — el autorizante sale del token, no del cuerpo[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m erp · pago de factura de proveedor: QR no es una forma de pago a proveedor (el contrato la alinea con ck_pago_a_proveedor_forma_pago)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m erp · alta de factura de proveedor: el aprobador sale del token, el cuerpo solo dice si aprueba (`aprobar`), nunca quién (`aprobadaPor`)[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m erp · cobro de una cuenta por cobrar: { monto, formaCobro }[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m erp · depreciación de un activo: { periodoContableId }[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m erp · estados financieros: { tipo }[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m grupos · resolución de admisión: { decision, motivo, revisionEsperada, propuestaId }[39m[32m 1[2mms[22m[39m
+[31m     [31m×[31m nucleo-financiero · aprobación de retiro: { desenlace } y { desenlace, motivo }[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m el validador detecta un campo de más (la prueba no es vacía)[39m[32m 1[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 10 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m [30m[42m backoffice [49m[39m src/app/nucleo/entrada-estricta.spec.ts[2m > [22mentrada estricta · los cuerpos de la capa de dominio cumplen el contrato (sin campos de más)[2m > [22merp · cierre de período: { glosa }
+[41m[1m FAIL [22m[49m [30m[42m backoffice [49m[39m src/app/nucleo/entrada-estricta.spec.ts[2m > [22mentrada estricta · los cuerpos de la capa de dominio cumplen el contrato (sin campos de más)[2m > [22merp · pago de factura de proveedor: { monto, moneda, formaPago } — el autorizante sale del token, no del cuerpo
+[41m[1m FAIL [22m[49m [30m[42m backoffice [49m[39m src/app/nucleo/entrada-estricta.spec.ts[2m > [22mentrada estricta · los cuerpos de la capa de dominio cumplen el contrato (sin campos de más)[2m > [22merp · pago de factura de proveedor: QR no es una forma de pago a proveedor (el contrato la alinea con ck_pago_a_proveedor_forma_pago)
+[41m[1m FAIL [22m[49m [30m[42m backoffice [49m[39m src/app/nucleo/entrada-estricta.spec.ts[2m > [22mentrada estricta · los cuerpos de la capa de dominio cumplen el contrato (sin campos de más)[2m > [22merp · alta de factura de proveedor: el aprobador sale del token, el cuerpo solo dice si aprueba (`aprobar`), nunca quién (`aprobadaPor`)
+exit=1
+$ yarn workspace @aportaya/backoffice test:a11y
+[2m Test Files [22m [1m[32m49 passed[39m[22m[90m (49)[39m
+[2m      Tests [22m [1m[32m105 passed[39m[22m[90m (105)[39m
+exit=0
+## corrida 2
+$ yarn workspace @aportaya/backoffice test:front
+[31m     [31m×[31m erp · cierre de período: { glosa }[39m[32m 20[2mms[22m[39m
+[31m     [31m×[31m erp · pago de factura de proveedor: { monto, moneda, formaPago } — el autorizante sale del token, no del cuerpo[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m erp · pago de factura de proveedor: QR no es una forma de pago a proveedor (el contrato la alinea con ck_pago_a_proveedor_forma_pago)[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m erp · alta de factura de proveedor: el aprobador sale del token, el cuerpo solo dice si aprueba (`aprobar`), nunca quién (`aprobadaPor`)[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m erp · cobro de una cuenta por cobrar: { monto, formaCobro }[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m erp · depreciación de un activo: { periodoContableId }[39m[32m 2[2mms[22m[39m
+[31m     [31m×[31m erp · estados financieros: { tipo }[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m grupos · resolución de admisión: { decision, motivo, revisionEsperada, propuestaId }[39m[32m 3[2mms[22m[39m
+[31m     [31m×[31m nucleo-financiero · aprobación de retiro: { desenlace } y { desenlace, motivo }[39m[32m 4[2mms[22m[39m
+[31m     [31m×[31m el validador detecta un campo de más (la prueba no es vacía)[39m[32m 2[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 10 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[41m[1m FAIL [22m[49m [30m[42m backoffice [49m[39m src/app/nucleo/entrada-estricta.spec.ts[2m > [22mentrada estricta · los cuerpos de la capa de dominio cumplen el contrato (sin campos de más)[2m > [22merp · cierre de período: { glosa }
+[41m[1m FAIL [22m[49m [30m[42m backoffice [49m[39m src/app/nucleo/entrada-estricta.spec.ts[2m > [22mentrada estricta · los cuerpos de la capa de dominio cumplen el contrato (sin campos de más)[2m > [22merp · pago de factura de proveedor: { monto, moneda, formaPago } — el autorizante sale del token, no del cuerpo
+[41m[1m FAIL [22m[49m [30m[42m backoffice [49m[39m src/app/nucleo/entrada-estricta.spec.ts[2m > [22mentrada estricta · los cuerpos de la capa de dominio cumplen el contrato (sin campos de más)[2m > [22merp · pago de factura de proveedor: QR no es una forma de pago a proveedor (el contrato la alinea con ck_pago_a_proveedor_forma_pago)
+[41m[1m FAIL [22m[49m [30m[42m backoffice [49m[39m src/app/nucleo/entrada-estricta.spec.ts[2m > [22mentrada estricta · los cuerpos de la capa de dominio cumplen el contrato (sin campos de más)[2m > [22merp · alta de factura de proveedor: el aprobador sale del token, el cuerpo solo dice si aprueba (`aprobar`), nunca quién (`aprobadaPor`)
+exit=1
+$ yarn workspace @aportaya/backoffice test:a11y
+[2m Test Files [22m [1m[32m49 passed[39m[22m[90m (49)[39m
+[2m      Tests [22m [1m[32m105 passed[39m[22m[90m (105)[39m
+exit=0
