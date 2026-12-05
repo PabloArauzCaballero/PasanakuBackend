@@ -1,5 +1,5 @@
 -- Catálogo de aliados de DEMOSTRACIÓN para la pestaña Tienda de la app (CORR-C H4): tres socios comerciales, sus anunciantes, cinco piezas APROBADAS y cinco publicaciones PUBLICADAS. Todo es SINTÉTICO: ningún comercio, producto ni precio existe.
--- GENERADO desde seeders/dev/21-catalogo-aliados-demo.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/21-catalogo-aliados-demo.json — no editar a mano.
 
 -- SINTETICO · tres aliados de demostración, ACTIVOS (como si Operaciones los hubiera verificado, CU-110).
 DO $siembra$

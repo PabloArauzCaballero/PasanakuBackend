@@ -790,7 +790,7 @@ def generar():
     if extraer_sql.main() != 0:
         return 1
 
-    # Las semillas viven en seeders/*.json y se emiten como SQL aplicable.
+    # Las semillas viven en infra/seeders/*.json y se emiten como SQL aplicable.
     import generar_semillas
     generar_semillas.main()
 

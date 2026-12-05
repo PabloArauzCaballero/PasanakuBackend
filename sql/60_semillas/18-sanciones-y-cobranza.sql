@@ -1,5 +1,5 @@
 -- Qué pasa cuando alguien no paga: la escalera de cobranza y la matriz que dice qué sanción corresponde a qué incumplimiento. Nada de esto se decide caso por caso ni se improvisa en el código.
--- GENERADO desde seeders/minimos/18-sanciones-y-cobranza.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/18-sanciones-y-cobranza.json — no editar a mano.
 
 -- Política global (grupo_id nulo). Un grupo puede tener la suya, pero nunca con plazos de descargo o apelación menores que estos.
 DO $$

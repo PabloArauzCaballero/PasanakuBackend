@@ -14,6 +14,10 @@ const anchoDelMenuLateral = 264.0;
 /// los ~75 caracteres y un botón «expandido» cruza la pantalla.
 const anchoDeLectura = 720.0;
 
+/// Pantallas de entrada (sin sesión y alta) en escritorio (CORR-D2, AD5): el ancho de un
+/// celular grande con aire, para que un formulario no cruce la pantalla.
+const anchoDeEntrada = 480.0;
+
 /// Pantallas en columnas (billetera, grupos, un grupo): más ancho que esto, las columnas se
 /// separan tanto que el ojo pierde la fila.
 const anchoAmplio = 1200.0;

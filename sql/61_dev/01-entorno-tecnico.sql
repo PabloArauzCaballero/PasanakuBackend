@@ -1,5 +1,5 @@
 -- Entorno técnico local: tipo de cambio, cuentas de sistema y cuenta de custodia.
--- GENERADO desde seeders/dev/01-entorno-tecnico.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/01-entorno-tecnico.json — no editar a mano.
 
 -- Serie diaria de 60 días hacia atrás y 30 hacia adelante. Sin tipo de cambio del día de la operación, fn_fx_a_usd() falla y R-UIF-04 rechaza la transacción: una operación no se puede registrar si no se puede expresar en dólares para evaluar el umbral. Los datos de prueba tienen fechas históricas, así que necesitan la serie completa, no solo el día de hoy.
 INSERT INTO tipo_cambio (moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
