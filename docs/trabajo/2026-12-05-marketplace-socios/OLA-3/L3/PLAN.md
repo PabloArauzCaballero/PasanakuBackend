@@ -53,7 +53,8 @@ devuelve, en vivo, con los cuatro estados por vista, en claro y oscuro, con obje
 **CA:** el hilo aplica los eventos en orden de versión, pide el hueco, descarta repetidos; el socket pide boleto
 nuevo por intento, reconecta con backoff con jitter y reanuda; el envío reusa su `idCliente`.
 **DoD:** `flutter test test/conversaciones/unidad` verde, con los tres niveles (correcto, límite, inválido).
-**Estado:** EN CURSO
+**Estado:** HECHO (`evidencia/l3-s1-m7-cola.txt` corre toda `unidad/`). Decisión: el envío va por REST (idempotente por
+`idCliente`); el socket se usa para recibir. El marco `enviar` queda disponible en `MarcosDelCliente` sin usarse.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -63,7 +64,7 @@ nuevo por intento, reconecta con backoff con jitter y reanuda; el envío reusa s
 | L3.S1.M4 | Autómata de conexión puro (boleto, backoff 0,5–30 s con jitter, cierres 1000/1001/1002/1008/1009/1011/4401/4408/4429) | cada cierre lleva al estado de la tabla del protocolo | `flutter test test/conversaciones/unidad/automata_test.dart` | HECHO (`evidencia/l3-s1-m4-automata.txt`) |
 | L3.S1.M5 | Marcos del protocolo (codificar/decodificar con lista blanca) + puerto `CanalEnVivo` + adaptador `web_socket_channel` probado contra un servidor WebSocket local de prueba | `autenticar` primero con `reanudar`; `pong` responde al `ping`; marco desconocido no rompe | `flutter test test/conversaciones/unidad/canal_test.dart` | HECHO (`evidencia/l3-s1-m5-canal.txt`) |
 | L3.S1.M6 | Puerto REST `ApiDeConversaciones` + adaptador Dio y traducción de errores (401, 404, 409, 422, 429 Retry-After, red caída) | cada error del contrato llega como `FalloDelChat` tipado | `flutter test test/conversaciones/unidad/api_test.dart` | HECHO (`evidencia/l3-s1-m6-api.txt`) |
-| L3.S1.M7 | Cola de envío: `idCliente` antes del primer intento, reusado en cada reintento, borrador preservado | dos reintentos → un mismo `idCliente`; error 422 → el texto queda | `flutter test test/conversaciones/unidad/cola_de_envio_test.dart` | TODO |
+| L3.S1.M7 | Cola de envío: `idCliente` antes del primer intento, reusado en cada reintento, borrador preservado | dos reintentos → un mismo `idCliente`; error 422 → el texto queda | `flutter test test/conversaciones/unidad/cola_de_envio_test.dart` | HECHO (`evidencia/l3-s1-m7-cola.txt`, con toda `unidad/`) |
 
 ### S2 = H3.S3.M2 — Lista de chats y entrada «Escribir al socio»
 **CA:** lista con no leídos, último mensaje y hora; cuatro estados; `BotonEscribirAlSocio` inicia (o reusa) y navega.
