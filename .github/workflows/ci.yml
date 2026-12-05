@@ -537,7 +537,7 @@ jobs:
         if: steps.impacto.outputs.correr == 'true'
         run: |
           yarn workspace @aportaya/portal-socios lint
-          python3 scripts/verificar_rutas_frontend.py
+          python3 scripts/verificar_rutas_frontend.py --app portal-socios
       - name: p3 · pruebas de componente (vitest)
         if: steps.impacto.outputs.correr == 'true'
         run: yarn workspace @aportaya/portal-socios test

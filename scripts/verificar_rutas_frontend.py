@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import pathlib
 import re
+from pathlib import Path
 import sys
 
 R = pathlib.Path(__file__).resolve().parent.parent
@@ -75,6 +76,32 @@ def apps_pedidas() -> tuple[str, ...]:
     return APPS
 
 
+LECTURA_DEL_PORTAL = re.compile(r"this\.url\('([^']*)'")
+ESCRITURA_DEL_PORTAL = re.compile(r"\b([sb])\((['`])(.*?)\2\)")
+METODO_DEL_PORTAL = re.compile(r"\bhttp\.(get|post|put|patch|delete)\b")
+GW_DEL_PORTAL = re.compile(r"`\$\{gw\}(/[^`?\s]*)`")
+
+
+def usos_del_portal(p: Path, lineas: list[str], usos: dict[tuple[str, str], list[str]]) -> None:
+    """El portal arma sus URL con dos constructores (`crearUrlDelSocio` para leer y `s`/`b` en `api-del-socio.ts` para
+    escribir): el barrido genérico vería solo la plantilla del constructor. Acá cada uso se resuelve a su ruta real."""
+    texto = "\n".join(lineas)
+    base = "billeteras-de-socio" if "crearUrlDelSocio('billeteras-de-socio')" in texto else "socios"
+    donde = lambda n: f"{p.relative_to(R).as_posix()}:{n}"
+    for n, linea in enumerate(lineas, 1):
+        if "crearUrlDelSocio(" in texto:
+            for m in LECTURA_DEL_PORTAL.finditer(linea):
+                usos.setdefault(("GET", f"/{base}/{{x}}" + re.sub(r"\$\{[^}]+\}", "{x}", m.group(1))), []).append(donde(n))
+        if p.name != "api-del-socio.ts" or re.search(r"const [sb] =", linea):
+            continue
+        metodo = METODO_DEL_PORTAL.search(linea)
+        for m in ESCRITURA_DEL_PORTAL.finditer(linea):
+            raiz = "socios" if m.group(1) == "s" else "billeteras-de-socio"
+            usos.setdefault(((metodo.group(1).upper() if metodo else "GET"), f"/{raiz}/{{x}}" + re.sub(r"\$\{[^}]+\}", "{x}", m.group(3))), []).append(donde(n))
+        for m in GW_DEL_PORTAL.finditer(linea):
+            usos.setdefault(((metodo.group(1).upper() if metodo else "GET"), re.sub(r"\$\{[^}]+\}", "{x}", m.group(1))), []).append(donde(n))
+
+
 def usos_del_frontend() -> dict[tuple[str, str], list[str]]:
     usos: dict[tuple[str, str], list[str]] = {}
     for app in apps_pedidas():
@@ -82,7 +109,11 @@ def usos_del_frontend() -> dict[tuple[str, str], list[str]]:
             if p.name.endswith(".spec.ts") or "node_modules" in p.parts or p.name.endswith(".apoyo.ts"):
                 continue
             lineas = p.read_text(encoding="utf8").splitlines()
+            if app == "portal-socios":
+                usos_del_portal(p, lineas, usos)
             for n, linea in enumerate(lineas, 1):
+                if app == "portal-socios" and p.name == "url-del-socio.ts":
+                    continue  # el constructor genérico: sus rutas reales las resuelve `usos_del_portal`
                 for m in PLANTILLA.finditer(linea):
                     ruta = re.sub(r"\$\{[^}]+\}", "{x}", m.group(2))
                     antes = " ".join(lineas[max(0, n - 4) : n])

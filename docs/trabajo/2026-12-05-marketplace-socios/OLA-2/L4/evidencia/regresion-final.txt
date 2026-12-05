@@ -1,0 +1,30 @@
+$ yarn install --immutable
+➤ YN0000: · Done with warnings in 1s 190ms
+exit=0
+
+$ yarn workspace @aportaya/portal-socios lint
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  15 passed (15)
+      Tests  103 passed (103)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [5.644 seconds]
+exit=0
+
+$ python3 scripts/verificar_frontend.py portal-socios
+TODO OK
+$ python3 scripts/verificar_rutas_frontend.py --app portal-socios   # ahora resuelve lecturas this.url() y escrituras s()/b()/gw del portal
+rutas distintas que usa el frontend: 34 · con contrato: 34 · sin contrato: 0
+TODO OK
+exit=0
+# Nota: el barrido completo (sin --app) ya fallaba en la base origin/claude/marketplace-ola2-plan por 4 filas del
+# backoffice (cuenta-destino.pruebas.ts, cuenta.ts:86): preexistente y ajeno a L4; registrado en el REPORTE.
+
+$ yarn workspace @aportaya/portal-socios test:e2e   # suite completa: portal + accesibilidad + capturas, un worker
+Running 42 tests using 1 worker
+  42 passed (2.8m)
+exit=0
