@@ -19,15 +19,17 @@ export function duracionEnPalabras(ms: number | undefined): string {
 }
 
 /**
- * Enlace a un mapa público para una ubicación compartida. Las coordenadas viajan como texto
- * decimal (contrato `Ubicacion`): se validan como número antes de armar la URL, nunca se interpolan crudas.
+ * Enlace al mapa para una ubicación compartida: D10 dice «se abre en Google/Apple Maps». Se usa el enlace
+ * universal de Google Maps (`/maps/search/?api=1`), que abre la app si está instalada y la web si no, en
+ * cualquier sistema. Las coordenadas viajan como texto decimal (contrato `Ubicacion`): se validan como número
+ * antes de armar la URL y van codificadas, nunca se interpolan crudas.
  */
 export function enlaceAMapa(u: Ubicacion | undefined): string | null {
   if (!u) return null
   const lat = Number(u.latitud)
   const lon = Number(u.longitud)
   if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null
-  return `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${lat},${lon}`)}`
 }
 
 /** Estado de entrega de un mensaje propio, siempre en texto (nunca solo un tilde de color). */

@@ -40,7 +40,7 @@ describe('ConversacionAbierta · cuatro estados contra el doble', () => {
     expect(raiz.querySelector('img')?.getAttribute('alt')).toBe('Foto: Así es el local')
     expect(raiz.querySelector('audio')?.getAttribute('aria-label')).toBe('Mensaje de voz de 14 segundos')
     const mapa = raiz.querySelector('a.mapa') as HTMLAnchorElement
-    expect(mapa.href).toContain('openstreetmap.org/?mlat=-16.5&mlon=-68.15')
+    expect(mapa.href).toBe('https://www.google.com/maps/search/?api=1&query=-16.5%2C-68.15')
     expect(mapa.rel).toContain('noopener')
     expect(t).toContain('Borraste este mensaje')
     expect(t).toContain('Gracias: 1, tuya')
