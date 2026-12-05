@@ -1,0 +1,8 @@
+R0.M13 — descarga del documento (BAJA-2 de R0-641). MockMvc.
+ANTES: webTest --tests '*DocumentoDeSocioWebTest' -> EXIT=1
+DocumentoDeSocioWebTest: tests=5 failures=1 errors=0 skipped=0
+  FAIL descargar: el documento sale como adjunto (Content-Dispositi -> java.lang.AssertionError: Response header 'Content-Disposition' expected:<attachment; filename="documento-5a000000-0000-4000-8000-0000000000d1.pdf"> but was:<null>
+DESPUES: spotlessApply + mismo test -> EXIT=0
+DocumentoDeSocioWebTest: tests=5 failures=0 errors=0 skipped=0
+
+No cubierto de BAJA-2: ipDeOrigen() sigue usando getRemoteAddr() (detras de Kong es la IP del gateway). Confiar en X-Forwarded-For exige declarar los proxies de confianza (server.forward-headers-strategy / RemoteIpValve) para TODOS los servicios: decision de plataforma, queda registrada para la orquestadora.
