@@ -64,7 +64,7 @@ class CU82RechazosTest extends BaseDeNotificaciones {
         assertThat(
                         rechazaLaBase(
                                 """
-                        INSERT INTO identidad.documento_identidad
+                        INSERT INTO kyc.documento_identidad
                             (id, usuario_id, tipo, numero_hash, pais_emision, verificado)
                         VALUES (gen_random_uuid(), gen_random_uuid(), 'CI', '1234567', 'BO', false)
                         """))

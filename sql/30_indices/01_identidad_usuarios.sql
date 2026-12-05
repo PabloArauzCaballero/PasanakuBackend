@@ -85,15 +85,6 @@ CREATE INDEX IF NOT EXISTS ix_bloqueo_cuenta_usuario_id
 CREATE INDEX IF NOT EXISTS ix_restriccion_usuario_usuario_id
   ON identidad.restriccion_usuario (usuario_id);
 
-CREATE INDEX IF NOT EXISTS ix_documento_identidad_usuario_id
-  ON identidad.documento_identidad (usuario_id);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_documento_identidad_lugar_expedicion_hash_numero
-  ON identidad.documento_identidad (lugar_expedicion, hash_numero) NULLS NOT DISTINCT;
-
-CREATE INDEX IF NOT EXISTS ix_verificacion_kyc_usuario_id
-  ON identidad.verificacion_kyc (usuario_id);
-
 CREATE UNIQUE INDEX IF NOT EXISTS uq_alcance_invitacion_token_id
   ON identidad.alcance_invitacion (token_id);
 

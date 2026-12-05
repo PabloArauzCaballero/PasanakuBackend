@@ -1,0 +1,36 @@
+$ ANTES (head 978ffb386, merge de dev sin arreglos): r1-deriva-existente.sh sql
+3664c3664
+< ... uq_instrumento_fondeo_usuario_id_hash_identificador ... (usuario_id, hash_identificador) NULLS NOT DISTINCT
+---
+> ... uq_instrumento_fondeo_usuario_id_hash_identificador ... (usuario_id, hash_identificador)
+h2-invariantes.sql en existente: 33 PASS / 4 FAIL (R-BIL-35 x2, rol x2)
+
+$ DESPUES (generar_ddl.py emite DO $nnd$ que borra el UQ sin NULLS NOT DISTINCT antes del CREATE)
+aplicar head en vacia EXIT=0
+sembrar head en vacia EXIT=0
+aplicar DEV en existente EXIT=0
+sembrar DEV en existente EXIT=0
+aplicar head sobre existente EXIT=0
+sembrar head sobre existente EXIT=0
+--- diff catalogo (indices+constraints+triggers) vacia vs existente:
+4028d4027
+< publicidad.representante_socio_comercial ck_representante_socio_comercial_rol CHECK (((rol)::text = ANY ((ARRAY['ADMIN'::character varying, 'ATENCION'::character varying, 'VENTAS'::character varying])::text[])))
+diff EXIT=1
+sembrar_dev en vacia EXIT=0
+sembrar_dev en existente EXIT=0
+== h2-invariantes.sql en vacia (filas R-BIL-35 y FAIL)
+ correcto | R-BIL-35 cuenta del negocio de un socio                                       | PASS (aplicó)
+ inválido | R-BIL-35 instrumento de persona Y socio                                       | PASS rechazo: new row for relation "instrumento_fondeo" violates check constraint "ck_instrume
+ inválido | R-BIL-35 instrumento sin titular                                              | PASS rechazo: new row for relation "instrumento_fondeo" violates check constraint "ck_instrume
+ inválido | R-BIL-35 misma cuenta (hash) dos veces para el socio                          | PASS rechazo: duplicate key value violates unique constraint "uq_instrumento_fondeo_usuario_id
+ límite   | R-BIL-35 misma cuenta para OTRO socio (límite: una cuenta, un negocio; A2-12) | PASS rechazo: duplicate key value violates unique constraint "uq_instrumento_fondeo_usuario_id
+   37 |    0
+== h2-invariantes.sql en existente (filas R-BIL-35 y FAIL)
+ correcto | R-BIL-35 cuenta del negocio de un socio                                       | PASS (aplicó)
+ correcto | rol ADMIN                                                                     | FAIL: duplicate key value violates unique constraint "uq_representante_socio_usuario"
+ inválido | R-BIL-35 instrumento de persona Y socio                                       | PASS rechazo: new row for relation "instrumento_fondeo" violates check constraint "ck_instrume
+ inválido | R-BIL-35 instrumento sin titular                                              | PASS rechazo: new row for relation "instrumento_fondeo" violates check constraint "ck_instrume
+ inválido | R-BIL-35 misma cuenta (hash) dos veces para el socio                          | PASS rechazo: duplicate key value violates unique constraint "uq_instrumento_fondeo_usuario_id
+ inválido | rol de portal fuera de la lista                                               | FAIL: se esperaba rechazo ck_representante_socio_comercial_rol
+ límite   | R-BIL-35 misma cuenta para OTRO socio (límite: una cuenta, un negocio; A2-12) | PASS rechazo: duplicate key value violates unique constraint "uq_instrumento_fondeo_usuario_id
+   35 |    2

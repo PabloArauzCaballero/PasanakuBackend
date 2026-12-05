@@ -137,6 +137,20 @@ DE_DESARROLLO = {
     "PUBLICIDAD_SERVICIO_TELEFONO": "",
     "PUBLICIDAD_SERVICIO_CLAVE": "",
     "PUBLICIDAD_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de kyc en identidad (rol SERVICIO_KYC, H4.S3.M4): con ella kyc le pide a identidad el titular de
+    # un expediente y comprueba la verificacion de correo del alta. Vacias en el repo: las pone quien opera el entorno;
+    # sin cuenta, la llamada a identidad falla cerrada. kyc lee ademas SEGURIDAD_PIMIENTA (la MISMA de identidad: los
+    # hashes de documento anteriores a la mudanza se calcularon con ella) y ARCHIVOS_* (las fotos del expediente).
+    "KYC_CREDENCIAL_SERVICIO": "",
+    "KYC_SERVICIO_TELEFONO": "",
+    "KYC_SERVICIO_CLAVE": "",
+    "KYC_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de organizador en identidad (rol SERVICIO_ORGANIZADOR, R-UIF-09, H4.S3.M4): con ella organizador
+    # le pregunta a kyc por la diligencia reforzada de quien postula (CU-90). Vacias en el repo: las pone quien opera el
+    # entorno; sin cuenta, CU-90 no acepta postulaciones (AP-CU90-07, falla cerrado).
+    "ORGANIZADOR_SERVICIO_TELEFONO": "",
+    "ORGANIZADOR_SERVICIO_CLAVE": "",
+    "ORGANIZADOR_SERVICIO_TOTP_SEMILLA": "",
     "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
     # El mismo literal que application-local.yml (en local el perfil lo ignora).
     "APORTAYA_CORS_ORIGENES": "http://localhost:4200",
@@ -146,6 +160,7 @@ DE_DESARROLLO = {
     # MKT Ola 2 (CU-149, D4): el retiro del socio, APAGADO en desarrollo (se prende a mano para probar). Portal del socio
     # (CU-145): a donde apunta el enlace de la invitacion; en desarrollo, el `ng serve` de apps/portal-socios.
     "SOCIOS_RETIROS_HABILITADOS": "false",
+    "SOCIOS_RETIROS_DICTAMEN_L11": "false",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
@@ -319,6 +334,18 @@ DE_ENTORNO = {
     "PUBLICIDAD_SERVICIO_TELEFONO": "${PUBLICIDAD_SERVICIO_TELEFONO:-}",
     "PUBLICIDAD_SERVICIO_CLAVE": "${PUBLICIDAD_SERVICIO_CLAVE:-}",
     "PUBLICIDAD_SERVICIO_TOTP_SEMILLA": "${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de kyc en identidad (rol SERVICIO_KYC, H4.S3.M4): se carga en Coolify, mismo patron que
+    # garantia (`${X:-}`). Vacias = sin cuenta, falla cerrado. SEGURIDAD_PIMIENTA de kyc es la misma variable que la
+    # de identidad, a proposito: los hashes de documento anteriores a la mudanza se calcularon con ella.
+    "KYC_CREDENCIAL_SERVICIO": "${KYC_CREDENCIAL_SERVICIO:-}",
+    "KYC_SERVICIO_TELEFONO": "${KYC_SERVICIO_TELEFONO:-}",
+    "KYC_SERVICIO_CLAVE": "${KYC_SERVICIO_CLAVE:-}",
+    "KYC_SERVICIO_TOTP_SEMILLA": "${KYC_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de organizador en identidad (rol SERVICIO_ORGANIZADOR, R-UIF-09): se carga en Coolify, mismo
+    # patron (`${X:-}`). Vacias = sin cuenta: CU-90 no acepta postulaciones (falla cerrado).
+    "ORGANIZADOR_SERVICIO_TELEFONO": "${ORGANIZADOR_SERVICIO_TELEFONO:-}",
+    "ORGANIZADOR_SERVICIO_CLAVE": "${ORGANIZADOR_SERVICIO_CLAVE:-}",
+    "ORGANIZADOR_SERVICIO_TOTP_SEMILLA": "${ORGANIZADOR_SERVICIO_TOTP_SEMILLA:-}",
     "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
     # Solo la leen staging/production (application-<perfil>.yml): sin valor por omision y nunca
     # `*`; el servicio no arranca si falta. Con el perfil `local` no tiene efecto. No es un secreto.
@@ -328,9 +355,14 @@ DE_ENTORNO = {
     # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar con esto
     # mientras CUENTAS_LOGICAS_APTO_PRODUCCION no sea true (GuardiaDeCuentasLogicas).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}",
-    # MKT Ola 2 (CU-149, D4): retiros del socio ENCENDIDOS en TEST; el perfil de produccion los deja apagados (default
-    # false del application.yml) hasta el dictamen L-11. El enfriamiento (D15, A2-2) se puede pisar desde Coolify.
-    "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-true}",
+    # MKT Ola 2 (CU-149, D4, ADR-065 §2): retiros del socio APAGADOS por omision en todo entorno del compose de Coolify
+    # (TEST y produccion comparten este archivo; solo cambia PERFIL_SPRING). TEST los enciende cargando
+    # SOCIOS_RETIROS_HABILITADOS=true en sus variables de Coolify. Con el perfil `production` y la bandera en true, el
+    # servicio no arranca sin el dictamen L-11 (GuardiaDeRetirosDeSocio). Hallazgo H3 de R0 #620: con `:-true` la
+    # variable pisaba el false del application.yml y los retiros quedaban encendidos en produccion.
+    # El enfriamiento (D15, A2-2) se puede pisar desde Coolify.
+    "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-false}",
+    "SOCIOS_RETIROS_DICTAMEN_L11": "${SOCIOS_RETIROS_DICTAMEN_L11:-false}",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}",
     # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
     "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",
@@ -543,8 +575,10 @@ services:
         arriba=$$upstream_addr t=$$request_time'
       KONG_PROXY_ACCESS_LOG: /dev/stdout aportaya
       KONG_PROXY_ERROR_LOG: /dev/stderr
+    # H3.S4.M7: el healthcheck prueba el PROXY de :8080 (GET /api/v1/version, respuesta del propio Kong), no
+    # solo el master: con `kong health` el gateway seguia healthy con los workers muertos y Traefik en 502.
     healthcheck:
-      test: ["CMD", "kong", "health"]
+      test: ["CMD", "/opt/aportaya/salud.sh"]
       interval: 10s
       timeout: 3s
       retries: 12
