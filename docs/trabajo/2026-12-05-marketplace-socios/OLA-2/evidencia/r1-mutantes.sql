@@ -16,10 +16,10 @@ END $$ LANGUAGE plpgsql;
 SELECT pg_temp.p('MU1 INSERT socio ACTIVO + expediente BORRADOR', format($q$
  INSERT INTO publicidad.socio_comercial (id, razon_social, numero_documento, email_contacto, estado) VALUES (%L,'Sint A SRL','SINT-A','a@ejemplo.invalid','ACTIVO');
  INSERT INTO publicidad.expediente_kyb_socio (socio_comercial_id, estado, abierto_por, clave_idempotencia, actualizado_en) VALUES (%L,'BORRADOR',%L,'mu1',now())$q$, s1, s1, u1)) FROM ctx;
--- MU2: expediente APROBADO, socio ACTIVO; luego el expediente se reabre/rechaza
+-- MU2 (setup con cribado_id desde R1, H5): expediente APROBADO, socio ACTIVO; luego el expediente se reabre/rechaza
 SELECT pg_temp.p('MU2 setup aprobado+activo', format($q$
  INSERT INTO publicidad.socio_comercial (id, razon_social, numero_documento, email_contacto, estado) VALUES (%L,'Sint B SRL','SINT-B','b@ejemplo.invalid','POSTULADO');
- INSERT INTO publicidad.expediente_kyb_socio (socio_comercial_id, estado, resultado_cribado, kyc_representante_aprobado, abierto_por, resuelto_por, resuelto_en, clave_idempotencia, actualizado_en) VALUES (%L,'APROBADO','SIN_COINCIDENCIA',true,%L,%L,now(),'mu2',now());
+ INSERT INTO publicidad.expediente_kyb_socio (socio_comercial_id, estado, resultado_cribado, cribado_id, kyc_representante_aprobado, abierto_por, resuelto_por, resuelto_en, clave_idempotencia, actualizado_en) VALUES (%L,'APROBADO','SIN_COINCIDENCIA',gen_random_uuid(),true,%L,%L,now(),'mu2',now());
  UPDATE publicidad.socio_comercial SET estado='ACTIVO' WHERE id=%L$q$, s2, s2, u1, u2, s2)) FROM ctx;
 SELECT pg_temp.p('MU2 expediente APROBADO -> RECHAZADO con socio ACTIVO', format($q$UPDATE publicidad.expediente_kyb_socio SET estado='RECHAZADO', motivo_decision='x' WHERE socio_comercial_id=%L$q$, s2)) FROM ctx;
 -- MU3: aprobar con resultado_cribado SIN_COINCIDENCIA pero sin cribado_id

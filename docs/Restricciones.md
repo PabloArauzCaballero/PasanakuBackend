@@ -4356,6 +4356,9 @@ ALTER TABLE publicidad.expediente_kyb_socio
   ADD CONSTRAINT ck_expediente_kyb_socio_aprobado CHECK (
         estado <> 'APROBADO'
      OR (resultado_cribado IN ('SIN_COINCIDENCIA', 'DESCARTADA')
+         -- el resultado sale de un cribado_contraparte de cumplimiento, no se escribe a mano (H5 de R0 #620);
+         -- la FK no cruza servicios, la referencia por valor si es obligatoria
+         AND cribado_id IS NOT NULL
          AND kyc_representante_aprobado
          AND resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
   ADD CONSTRAINT ck_expediente_kyb_socio_cuatro_ojos CHECK (
