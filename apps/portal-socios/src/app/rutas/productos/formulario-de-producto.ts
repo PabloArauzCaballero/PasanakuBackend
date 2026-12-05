@@ -6,6 +6,7 @@ import { CajonLateral } from '@aportaya/ui/cajon-lateral/cajon-lateral'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { CampoMonto } from '@aportaya/ui/campo-monto/campo-monto'
 import { ListaDeOpciones, type Opcion } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
+import { CampoDeArchivo } from '../comun/campo-de-archivo'
 import { crearApiDelSocio } from '../../nucleo/api-del-socio'
 import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
@@ -23,7 +24,7 @@ const POR_CODIGO: Partial<Record<string, CampoDeProducto>> = { 'AP-CU147-03': 'c
 @Component({
   selector: 'ap-formulario-de-producto',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AreaDeTexto, Boton, CajonLateral, Campo, CampoMonto, ListaDeOpciones],
+  imports: [Alerta, AreaDeTexto, Boton, CajonLateral, Campo, CampoDeArchivo, CampoMonto, ListaDeOpciones],
   template: `
     <ap-cajon-lateral [titulo]="actual() ? 'Editar producto' : 'Nuevo producto'" [(abierto)]="abierto">
       <form id="form-producto" novalidate (submit)="$event.preventDefault(); guardar()">
@@ -38,12 +39,7 @@ const POR_CODIGO: Partial<Record<string, CampoDeProducto>> = { 'AP-CU147-03': 'c
           <ap-campo etiqueta="Stock" tipo="number" modoDeEntrada="numeric" [(valor)]="b.stock" [error]="errorDe('stock')" (valorChange)="tocar()" ayuda="Vacío: sin límite." />
           <ap-campo etiqueta="Entrega en días" tipo="number" modoDeEntrada="numeric" [(valor)]="b.entregaEstimadaDias" [error]="errorDe('entregaEstimadaDias')" (valorChange)="tocar()" />
         </div>
-        <div class="imagen">
-          <label for="imagen-producto">Imagen <span class="opcional">(opcional)</span></label>
-          <input id="imagen-producto" type="file" accept="image/jpeg,image/png,image/webp" [attr.aria-invalid]="errorDe('imagen') ? 'true' : null" [attr.aria-describedby]="errorDe('imagen') ? 'imagen-error' : 'imagen-ayuda'" (change)="elegirImagen($event)" />
-          @if (errorDe('imagen'); as e) { <p id="imagen-error" class="error" role="alert">{{ e }}</p> }
-          @else { <p id="imagen-ayuda" class="ayuda">JPEG, PNG o WebP de hasta 5 MB.@if (actual()?.imagenUrl) { Elegir otra reemplaza la actual.}</p> }
-        </div>
+        <ap-campo-de-archivo etiqueta="Imagen" aceptar="image/jpeg,image/png,image/webp" icono="imagen" [opcional]="true" [error]="errorDe('imagen')" [ayuda]="actual()?.imagenUrl ? 'JPEG, PNG o WebP de hasta 5 MB. Elegir otra reemplaza la actual.' : 'JPEG, PNG o WebP de hasta 5 MB.'" (elegido)="elegirImagen($event)" />
         @if (aviso(); as a) { <ap-alerta tono="aviso">{{ a }}</ap-alerta> }
         @if (error(); as e) { @if (!e.campo) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> } }
       </form>
@@ -54,12 +50,6 @@ const POR_CODIGO: Partial<Record<string, CampoDeProducto>> = { 'AP-CU147-03': 'c
   styles: `
     form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     .par { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--s4); }
-    .imagen { display: grid; gap: var(--s2); }
-    label { font: var(--t-cuerpo-fuerte); color: var(--text); }
-    .opcional, .ayuda { font: var(--t-ayuda); color: var(--text-3); margin: 0; }
-    .error { font: var(--t-ayuda); color: var(--err-texto); margin: 0; }
-    input[type='file'] { min-height: var(--area-tactil); font: var(--t-cuerpo); color: var(--text-2); }
-    input[type='file']:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
   `,
 })
 export class FormularioDeProducto {
@@ -111,8 +101,7 @@ export class FormularioDeProducto {
     if (this.error()?.campo !== 'imagen') this.error.set(null)
   }
 
-  protected elegirImagen(evento: Event): void {
-    const archivo = (evento.target as HTMLInputElement).files?.[0] ?? null
+  protected elegirImagen(archivo: File | null): void {
     this.error.set(archivo && errorDeImagen(archivo) ? { campo: 'imagen', mensaje: errorDeImagen(archivo)!, sinConfirmar: false } : null)
     this.archivo.set(archivo)
   }

@@ -36,9 +36,10 @@ export function crearApiDelSocio() {
       return http.post<P<ProductoDelSocio>>(s(`/productos/${id(pub)}/imagen`), datos, conClave(clave))
     },
 
-    cargarImportacion: (planilla: File, clave: string): Observable<P<ImportacionDeCatalogo>> => {
+    cargarImportacion: (planilla: File, imagenes: File | null, clave: string): Observable<P<ImportacionDeCatalogo>> => {
       const datos = new FormData()
       datos.append('planilla', planilla)
+      if (imagenes) datos.append('imagenes', imagenes)
       return http.post<P<ImportacionDeCatalogo>>(s('/importaciones'), datos, conClave(clave))
     },
     confirmarImportacion: (imp: string, clave: string): Observable<P<ImportacionDeCatalogo>> => http.post<P<ImportacionDeCatalogo>>(s(`/importaciones/${id(imp)}/confirmacion`), {}, conClave(clave)),
