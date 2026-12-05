@@ -85,3 +85,54 @@ exit=0
 $ git grep -n -i "verificacion_kyc_id\|verificacionKycId" -- servicios apps packages sql/61_dev sql/62_volumen infra
 (sin resultados fuera de catalogo-datos.json) exit=1
 Solo el modelo la declara: docs/entidades/12_cumplimiento_asfi.puml:1090 (referencia logica). Ningun codigo la escribe ni la lee.
+
+## Ronda 3 · merge de origin/dev (Kong B #602/#606, #603, #604) en de27a261c
+Conflictos: README, docs/planes (cifras), compose coolify, catalogo de datos, metadata, test_generar_gateway.py.
+Generados: regenerados con generar_ddl, generar_semillas, catalogo_de_datos --escribir, generar_compose (--coolify),
+generar_gateway, generar_postman y generar_catalogo_operaciones (exit 0 todos; despues del commit, sin diff).
+Cifras: 371 tablas, lo que cuenta generar_ddl ('sql/ generado: 371 tablas · 739 claves foraneas'); verificar_boveda: TODO OK.
+test_generar_gateway.py: queda el _ganadora de dev (prioridad real de Kong, por metodo). Los dos tests de lote F se
+adaptan sin debilitarse: en produccion se saltean TODAS las rutas solo-de-test de rutas-solo-test.yml (antes, solo el
+simulador), y las sub-rutas de kyc se comprueban metodo por metodo.
+$ python3 scripts/test_generar_gateway.py
+Ran 35 tests ... OK · exit=0
+$ despliegue/kong/construir_produccion.sh ejecf10   (kong:3.9.1 local; corre probar_guardia.sh)
+== correcto
+PASS  produccion sin simulador (entorno=produccion, exit 3)
+PASS  produccion sin simulador, sin la variable (entorno=AUSENTE, exit 3)
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404 simulador-uuid=404 verificacion-de-prueba=404)
+  ... 132 PASS, 0 FALLA
+GUARDIA OK: aportaya/kong:ejecf10 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:ejecf10 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+exit=0 (kong.desplegado.yml con las 16 menciones de kyc en el caso correcto)
+
+$ ./gradlew :servicios:{organizador,kyc,identidad,entregas}:{check,test,webTest,integrationTest,contractTest} :plataforma:comun-pruebas:{testBarrido,contractTest} --rerun --continue
+exit=1: kyc:test 2 vencimientos de 5 s (TokenDeAltaFirmadoTest y EstadoDeVerificacion 'casos complementarios'), con la maquina
+corriendo en paralelo los integrationTest de identidad y entregas. No tocan codigo de este cambio.
+$ ./gradlew :servicios:kyc:test --rerun   (aislado)
+25 pruebas, 0 fallas · exit=0 -> clase ENVIRONMENT (carga), no PRODUCT_BUG
+  organizador test: 15 pruebas, fallas 0, errores 0
+  organizador webTest: 55 pruebas, fallas 0, errores 0
+  organizador integrationTest: 134 pruebas, fallas 0, errores 0
+  organizador contractTest: 4 pruebas, fallas 0, errores 0
+  organizador testBarrido: 2 pruebas, fallas 0, errores 0
+  kyc test: 25 pruebas, fallas 0, errores 0
+  kyc webTest: 97 pruebas, fallas 0, errores 0
+  kyc integrationTest: 46 pruebas, fallas 0, errores 0
+  kyc contractTest: 13 pruebas, fallas 0, errores 0
+  kyc testBarrido: 2 pruebas, fallas 0, errores 0
+  identidad test: 210 pruebas, fallas 0, errores 0
+  identidad webTest: 180 pruebas, fallas 0, errores 0
+  identidad integrationTest: 324 pruebas, fallas 0, errores 0
+  identidad contractTest: 21 pruebas, fallas 0, errores 0
+  identidad testBarrido: 3 pruebas, fallas 0, errores 0
+  entregas test: 69 pruebas, fallas 0, errores 0
+  entregas webTest: 111 pruebas, fallas 0, errores 0
+  entregas integrationTest: 228 pruebas, fallas 0, errores 0
+  entregas contractTest: 4 pruebas, fallas 0, errores 0
+  entregas testBarrido: 2 pruebas, fallas 0, errores 0
+$ python3 scripts/verificar_seguridad.py · verificar_criterios.py · verificar_boveda.py · verificar_narrativas.py
+TODO OK · Sin divergencias · TODO OK · Sin fallas (exit 0)
+
+CI de de27a261c: Frontend en rojo por matriz-de-roles.spec.ts (39 -> 40 roles con SERVICIO_ORGANIZADOR).
+Corregido en 5c04960cd: '$ yarn ng test --include=src/app/nucleo/matriz-de-roles.spec.ts' -> 51 passed, exit=0
