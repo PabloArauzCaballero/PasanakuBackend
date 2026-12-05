@@ -1,0 +1,80 @@
+import 'cola_de_envio.dart';
+
+export 'cola_de_envio.dart';
+
+/// Lo que la pantalla del hilo necesita: el encabezado, los mensajes confirmados
+/// (por secuencia) y los envíos que todavía no confirmó el servidor.
+class EstadoDelHilo {
+  const EstadoDelHilo({
+    required this.conversacion,
+    required this.mensajes,
+    this.pendientes = const [],
+    this.hayAnteriores = false,
+  });
+
+  final Conversacion conversacion;
+  final List<Mensaje> mensajes;
+  final List<EnvioPendiente> pendientes;
+  final bool hayAnteriores;
+
+  EstadoDelHilo con({
+    Conversacion? conversacion,
+    List<Mensaje>? mensajes,
+    List<EnvioPendiente>? pendientes,
+    bool? hayAnteriores,
+  }) => EstadoDelHilo(
+    conversacion: conversacion ?? this.conversacion,
+    mensajes: mensajes ?? this.mensajes,
+    pendientes: pendientes ?? this.pendientes,
+    hayAnteriores: hayAnteriores ?? this.hayAnteriores,
+  );
+}
+
+/// Inserta o reemplaza por `mensajeId` y deja la lista ordenada por secuencia.
+List<Mensaje> conMensaje(List<Mensaje> lista, Mensaje m) {
+  final otros = [
+    for (final x in lista)
+      if (x.mensajeId != m.mensajeId) x,
+  ];
+  return [...otros, m]..sort((a, b) => a.secuencia.compareTo(b.secuencia));
+}
+
+int? _hasta(EventoDeConversacion e) {
+  final v = e.datos['hastaSecuencia'];
+  return v is int ? v : null;
+}
+
+/// Aplica **un** evento ya ordenado por versión (el `OrdenadorDeEventos` decide si
+/// llega). Puro: misma entrada, misma salida. Un evento que no se entiende deja la
+/// lista como estaba.
+List<Mensaje> aplicarEvento(List<Mensaje> lista, EventoDeConversacion e) {
+  final m = e.mensaje;
+  switch (e.tipo) {
+    case TipoEvento.mensajeNuevo:
+    case TipoEvento.reaccion:
+      return m == null ? lista : conMensaje(lista, m);
+    case TipoEvento.mensajeBorrado:
+    case TipoEvento.mensajeRetirado:
+      if (m != null) return conMensaje(lista, m);
+      final estado = e.tipo == TipoEvento.mensajeBorrado
+          ? EstadoMensaje.borradoParaTodos
+          : EstadoMensaje.retirado;
+      return [
+        for (final x in lista)
+          x.mensajeId == e.mensajeId ? x.con(estado: estado) : x,
+      ];
+    case TipoEvento.entregado:
+    case TipoEvento.visto:
+      final hasta = _hasta(e);
+      if (hasta == null) return lista;
+      final visto = e.tipo == TipoEvento.visto;
+      return [
+        for (final x in lista)
+          x.esMio && x.secuencia <= hasta
+              ? x.con(entregado: true, visto: visto || x.visto)
+              : x,
+      ];
+    case TipoEvento.conversacionActualizada:
+      return lista;
+  }
+}

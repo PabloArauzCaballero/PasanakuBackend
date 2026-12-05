@@ -21,6 +21,11 @@ class ApiFalsa implements ApiDeConversaciones {
   FalloDelChat? falloGeneral;
 
   PaginaDeConversaciones? lista;
+  Conversacion? conversacion;
+  ({List<EventoDeConversacion> eventos, int ultimaVersion})? feed;
+
+  /// Si no es `null`, `listarEventos` lanza este fallo (una sola vez).
+  FalloDelChat? falloDeEventos;
   PaginaDeMensajes? mensajes;
 
   /// Si no es `null`, toda operación espera esto antes de responder (cargando).
@@ -35,11 +40,13 @@ class ApiFalsa implements ApiDeConversaciones {
   }
 
   Conversacion get _conversacion =>
-      conversacionDesde(cuerpo('verConversacion'));
+      conversacion ?? conversacionDesde(cuerpo('verConversacion'));
 
   Mensaje _mensajeCon(EntradaMensaje e) {
     final j = Map<String, Object?>.of(cuerpo('enviarMensaje'))
       ..['idCliente'] = e.idCliente
+      ..['mensajeId'] = 'srv-${e.idCliente}'
+      ..['secuencia'] = 1000 + enviados.length
       ..['tipo'] = e.tipo.codigo
       ..['texto'] = e.texto;
     return mensajeDesde(j);
@@ -127,10 +134,12 @@ class ApiFalsa implements ApiDeConversaciones {
 
   @override
   Future<({List<EventoDeConversacion> eventos, int ultimaVersion})>
-  listarEventos(String c, int desde) => _r(
-    'listarEventos:$desde',
-    () => paginaDeEventosDesde(cuerpo('listarEventosDeConversacion')),
-  );
+  listarEventos(String c, int desde) => _r('listarEventos:$desde', () {
+    final f = falloDeEventos;
+    falloDeEventos = null;
+    if (f != null) throw f;
+    return feed ?? paginaDeEventosDesde(cuerpo('listarEventosDeConversacion'));
+  });
 
   @override
   Future<Conversacion> bloquear(String c) =>
