@@ -577,6 +577,9 @@ POR_MODULO = {
     # a plantilla_mensaje (M05): el override global de "plantilla_id" es para
     # notificaciones.
     ("13", "plantilla_id"): "asiento_plantilla",
+    # MKT Ola 1 (H1.S1.M2): publicacion_comercial.categoria_id apunta al catalogo de
+    # categorias de la tienda (M14), no a una categoria de activo fijo (M13).
+    ("14", "categoria_id"): "categoria_comercial",
 }
 
 ACTOR_A_USUARIO = re.compile(

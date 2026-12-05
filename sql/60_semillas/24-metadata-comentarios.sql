@@ -4951,6 +4951,8 @@ COMMENT ON COLUMN publicidad.socio_comercial.id IS '[NEGOCIO] Identificador esta
 COMMENT ON COLUMN publicidad.socio_comercial.razon_social IS '[NEGOCIO] Atributo que representa razon social en el modelo de `socio_comercial`. [SISTEMA] varchar(150), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.socio_comercial.numero_documento IS '[NEGOCIO] Numeración secuencial o identificador numérico de documento. [SISTEMA] varchar(30), obligatoria (NOT NULL), restricción UNIQUE, sensibilidad PERSONAL.';
 COMMENT ON COLUMN publicidad.socio_comercial.rubro IS '[NEGOCIO] Atributo que representa rubro en el modelo de `socio_comercial`. [SISTEMA] varchar(60), opcional.';
+COMMENT ON COLUMN publicidad.socio_comercial.logo_url IS '[NEGOCIO] la imagen que identifica al socio en su página y en las tarjetas de la tienda. Opcional: sin logo la app muestra sus iniciales. Es un dato público que el socio decide mostrar, nunca un documento. [SISTEMA] varchar(500), opcional.';
+COMMENT ON COLUMN publicidad.socio_comercial.descripcion IS '[NEGOCIO] el texto corto con el que el socio se presenta a los compradores. Opcional, público, sin datos de contacto (el filtro de la Ola 2 lo revisa al editarse). [SISTEMA] varchar(600), opcional.';
 COMMENT ON COLUMN publicidad.socio_comercial.email_contacto IS '[NEGOCIO] Atributo que representa email contacto en el modelo de `socio_comercial`. [SISTEMA] varchar(120), obligatoria (NOT NULL), sensibilidad PERSONAL.';
 COMMENT ON COLUMN publicidad.socio_comercial.telefono_contacto IS '[NEGOCIO] Atributo que representa telefono contacto en el modelo de `socio_comercial`. [SISTEMA] varchar(20), opcional, sensibilidad PERSONAL.';
 COMMENT ON COLUMN publicidad.socio_comercial.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
@@ -5022,6 +5024,7 @@ COMMENT ON TABLE publicidad.publicacion_comercial IS '[NEGOCIO] Lo que un socio 
 COMMENT ON COLUMN publicidad.publicacion_comercial.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.publicacion_comercial.socio_comercial_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `socio_comercial`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.publicacion_comercial.pieza_creativa_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `pieza_creativa`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `pieza_creativa`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.publicacion_comercial.categoria_id IS '[NEGOCIO] la categoría de la tienda a la que pertenece la oferta ([[categoria_comercial]]); es lo que filtra el carrusel de categorías. Nace opcional para no romper las ofertas que ya existían (expandir, regla 97.3.5) y se vuelve obligatoria cuando todas tengan una (R-PUB-09). [SISTEMA] uuid, opcional, clave foránea (FK) hacia `categoria_comercial`, con índice B-tree.';
 COMMENT ON COLUMN publicidad.publicacion_comercial.precio IS '[NEGOCIO] Atributo que representa precio en el modelo de `publicacion_comercial`. [SISTEMA] decimal(14,2), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.publicacion_comercial.moneda IS '[NEGOCIO] Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). [SISTEMA] char(3), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.publicacion_comercial.entrega_estimada_dias IS '[NEGOCIO] Atributo que representa entrega estimada dias en el modelo de `publicacion_comercial`. [SISTEMA] smallint, obligatoria (NOT NULL).';
@@ -5058,6 +5061,95 @@ COMMENT ON COLUMN publicidad.representante_socio_comercial.usuario_id IS '[NEGOC
 COMMENT ON COLUMN publicidad.representante_socio_comercial.estado IS '[NEGOCIO] Estado operativo o fase del ciclo de vida en que se encuentra el registro. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.registrado_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.representante_socio_comercial.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.categoria_comercial IS '[NEGOCIO] el catálogo de categorías de la tienda (Almacén y abarrotes, Tecnología, …) como concepto codificado: un `codigo` estable, el nombre que se muestra, su orden en el carrusel, la clave de su ícono 3D y si está activa.
+
+**Para qué sirve**: que el carrusel de la app y el filtro `categoria` del catálogo hablen del mismo conjunto cerrado; que el ícono 3D se encuentre por código sin una tabla de rutas aparte.. el `rubro` de texto libre del socio no sirve para filtrar (cada socio lo escribe distinto) y una enumeración en el código obligaría a desplegar para agregar una categoría. Es un **catálogo interno**, no oficial: la lista la propuso Claude y la confirma Pablo antes del primer merge (D7, A1); se siembra desde `infra/seeders/minimos/27-categorias-comerciales.json`.
+
+- `codigo`: identificador estable en mayúsculas (`ALMACEN`, `TECNOLOGIA`…); nunca cambia aunque cambie el nombre. Es lo que viaja en la API (`categoria=ALMACEN`).
+- `nombre`: el texto que ve la persona, tal cual.
+- `orden`: la posición en el carrusel, de menor a mayor.
+- `icono_clave`: la clave del ícono 3D; la app lo resuelve como `assets/categorias/<icono_clave>.webp` (contrato de assets del lote L4).
+- `activa`: una categoría inactiva no aparece en el carrusel ni admite publicaciones nuevas; las que ya la tienen se siguen viendo.
+- `creada_en`: cuándo se sembró. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.categoria_comercial.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.categoria_comercial.codigo IS '[NEGOCIO] identificador estable en mayúsculas (`ALMACEN`, `TECNOLOGIA`…); nunca cambia aunque cambie el nombre. Es lo que viaja en la API (`categoria=ALMACEN`). [SISTEMA] varchar(40), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.categoria_comercial.nombre IS '[NEGOCIO] el texto que ve la persona, tal cual. [SISTEMA] varchar(60), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.categoria_comercial.orden IS '[NEGOCIO] la posición en el carrusel, de menor a mayor. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.categoria_comercial.icono_clave IS '[NEGOCIO] la clave del ícono 3D; la app lo resuelve como `assets/categorias/<icono_clave>.webp` (contrato de assets del lote L4). [SISTEMA] varchar(60), obligatoria (NOT NULL), sensibilidad SECRETO.';
+COMMENT ON COLUMN publicidad.categoria_comercial.activa IS '[NEGOCIO] una categoría inactiva no aparece en el carrusel ni admite publicaciones nuevas; las que ya la tienen se siguen viendo. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.categoria_comercial.creada_en IS '[NEGOCIO] cuándo se sembró. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.resena_compra IS '[NEGOCIO] la calificación (1 a 5 estrellas al producto y 1 a 5 al socio) y la reseña opcional que deja quien compró, **una por compra**, con su estado de moderación y la respuesta del socio.
+
+**Para qué sirve**: que las estrellas de la tienda sean de compradores verificados (D8): solo existe si la compra es de quien escribe y la entrega está confirmada. Alimenta los promedios de producto y socio y la analítica de sentimiento del portal (Ola 2).. `resena_participante` (M06) califica a personas dentro de un pasanaku y alimenta la reputación; mezclar ahí opiniones de compras contaminaría el score. Sin la clave foránea a la compra y el UNIQUE por compra, cualquiera podría calificar sin haber comprado o calificar diez veces la misma compra.
+
+- `compra_a_aliado_id`: la compra que habilita la reseña; UNIQUE: una compra, una reseña.
+- `publicacion_comercial_id` y `socio_comercial_id`: copiados de la compra (no los elige quien escribe), para agregar por producto y por socio sin pasar por la compra.
+- `escrita_por`: quien compró; R-PUB-10 exige que sea el mismo `comprada_por` de la compra.
+- `estrellas_producto` y `estrellas_socio`: de 1 a 5, enteros; el signo y el rango los fija la base.
+- `texto`: la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse.
+- `texto_filtrado`: verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica.
+- `estado_moderacion`: `PUBLICADA` al instante; `EN_REVISION` si la denuncian; `OCULTA` si moderación lo decide.
+- `respuesta_socio`, `respondida_por` y `respondida_en`: la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.
+- `clave_idempotencia`: la clave del envío; repetirla devuelve la misma reseña.
+- `creada_en` y `actualizada_en`: cuándo se escribió y cuándo cambió su estado o su respuesta. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.resena_compra.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.resena_compra.compra_a_aliado_id IS '[NEGOCIO] la compra que habilita la reseña; UNIQUE: una compra, una reseña. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `compra_a_aliado`, restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.resena_compra.publicacion_comercial_id IS '[NEGOCIO] copiados de la compra (no los elige quien escribe), para agregar por producto y por socio sin pasar por la compra. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `publicacion_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.resena_compra.socio_comercial_id IS '[NEGOCIO] copiados de la compra (no los elige quien escribe), para agregar por producto y por socio sin pasar por la compra. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.resena_compra.escrita_por IS '[NEGOCIO] quien compró; R-PUB-10 exige que sea el mismo `comprada_por` de la compra. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.resena_compra.estrellas_producto IS '[NEGOCIO] de 1 a 5, enteros; el signo y el rango los fija la base. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.resena_compra.estrellas_socio IS '[NEGOCIO] de 1 a 5, enteros; el signo y el rango los fija la base. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.resena_compra.texto IS '[NEGOCIO] la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse. [SISTEMA] varchar(1000), opcional.';
+COMMENT ON COLUMN publicidad.resena_compra.texto_filtrado IS '[NEGOCIO] verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.resena_compra.estado_moderacion IS '[NEGOCIO] `PUBLICADA` al instante; `EN_REVISION` si la denuncian; `OCULTA` si moderación lo decide. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.resena_compra.respuesta_socio IS '[NEGOCIO] la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola. [SISTEMA] varchar(1000), opcional.';
+COMMENT ON COLUMN publicidad.resena_compra.respondida_por IS '[NEGOCIO] la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.resena_compra.respondida_en IS '[NEGOCIO] la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.resena_compra.clave_idempotencia IS '[NEGOCIO] la clave del envío; repetirla devuelve la misma reseña. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.resena_compra.creada_en IS '[NEGOCIO] cuándo se escribió y cuándo cambió su estado o su respuesta. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.resena_compra.actualizada_en IS '[NEGOCIO] cuándo se escribió y cuándo cambió su estado o su respuesta. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.denuncia_resena IS '[NEGOCIO] la denuncia de una reseña por parte de cualquier persona con sesión, con su motivo.
+
+**Para qué sirve**: el botón «Denunciar» de D8: una reseña denunciada pasa a `EN_REVISION` y entra a la bandeja de moderación; el socio no la puede borrar por su cuenta.. sin un registro por denunciante, una misma persona podría denunciar mil veces la misma reseña (UNIQUE por reseña y denunciante, R-PUB-10) y no habría evidencia de por qué se ocultó.
+
+- `resena_compra_id`: la reseña denunciada.
+- `denunciada_por`: quien denuncia; una denuncia por persona y reseña.
+- `motivo`: `OFENSIVA`, `DATOS_PERSONALES`, `FALSA`, `SPAM` u `OTRO`.
+- `detalle`: texto opcional de quien denuncia, filtrado igual que la reseña.
+- `estado`: `ABIERTA` hasta que moderación la resuelve `PROCEDENTE` o `DESCARTADA`.
+- `creada_en`: cuándo se denunció. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.denuncia_resena.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.denuncia_resena.resena_compra_id IS '[NEGOCIO] la reseña denunciada. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `resena_compra`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.denuncia_resena.denunciada_por IS '[NEGOCIO] quien denuncia; una denuncia por persona y reseña. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN publicidad.denuncia_resena.motivo IS '[NEGOCIO] `OFENSIVA`, `DATOS_PERSONALES`, `FALSA`, `SPAM` u `OTRO`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.denuncia_resena.detalle IS '[NEGOCIO] texto opcional de quien denuncia, filtrado igual que la reseña. [SISTEMA] varchar(500), opcional.';
+COMMENT ON COLUMN publicidad.denuncia_resena.estado IS '[NEGOCIO] `ABIERTA` hasta que moderación la resuelve `PROCEDENTE` o `DESCARTADA`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.denuncia_resena.creada_en IS '[NEGOCIO] cuándo se denunció. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
+COMMENT ON TABLE publicidad.sugerencia_socio IS '[NEGOCIO] una sugerencia de un cliente a un socio (un producto que le gustaría, una mejora) con 1 a 5 estrellas (D1).
+
+**Para qué sirve**: que el socio la lea en su portal y entre en su analítica (Ola 2), sin publicarse en la tienda.. una reseña califica una compra concreta y es pública; una sugerencia es una conversación privada con el socio. La habilita una compra entregada del mismo socio (R-PUB-11), para que solo opinen sus clientes reales.
+
+- `socio_comercial_id`: el socio que la recibe.
+- `compra_a_aliado_id`: la compra entregada que habilita la sugerencia; debe ser de quien sugiere y del mismo socio.
+- `sugerida_por`: el cliente que sugiere.
+- `tipo`: `PRODUCTO`, `MEJORA` u `OTRO`.
+- `estrellas`: de 1 a 5.
+- `texto`: la sugerencia, filtrada antes de guardarse.
+- `texto_filtrado`: verdadero si el filtro enmascaró algo.
+- `estado`: `RECIBIDA`, `LEIDA` (el socio la abrió) u `OCULTA` (moderación).
+- `clave_idempotencia`: la clave del envío.
+- `creada_en`: cuándo se envió. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
+COMMENT ON COLUMN publicidad.sugerencia_socio.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
+COMMENT ON COLUMN publicidad.sugerencia_socio.socio_comercial_id IS '[NEGOCIO] el socio que la recibe. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `socio_comercial`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.sugerencia_socio.compra_a_aliado_id IS '[NEGOCIO] la compra entregada que habilita la sugerencia; debe ser de quien sugiere y del mismo socio. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `compra_a_aliado`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.sugerencia_socio.sugerida_por IS '[NEGOCIO] el cliente que sugiere. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`, con índice B-tree.';
+COMMENT ON COLUMN publicidad.sugerencia_socio.tipo IS '[NEGOCIO] `PRODUCTO`, `MEJORA` u `OTRO`. [SISTEMA] varchar(10), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.sugerencia_socio.estrellas IS '[NEGOCIO] de 1 a 5. [SISTEMA] smallint, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.sugerencia_socio.texto IS '[NEGOCIO] la sugerencia, filtrada antes de guardarse. [SISTEMA] varchar(1000), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.sugerencia_socio.texto_filtrado IS '[NEGOCIO] verdadero si el filtro enmascaró algo. [SISTEMA] boolean, obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.sugerencia_socio.estado IS '[NEGOCIO] `RECIBIDA`, `LEIDA` (el socio la abrió) u `OCULTA` (moderación). [SISTEMA] varchar(10), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.sugerencia_socio.clave_idempotencia IS '[NEGOCIO] la clave del envío. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
+COMMENT ON COLUMN publicidad.sugerencia_socio.creada_en IS '[NEGOCIO] cuándo se envió. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE publicidad.compra_a_aliado_operacion IS '[NEGOCIO] una fila por cada confirmación de entrega o cancelación pedida con su `Idempotency-Key`.
 
 **Para qué sirve**: que repetir la misma operación con la misma clave devuelva lo mismo, y que la misma clave usada para otra compra se rechace (AP-CU139-08).. la clave de la compra identifica la compra, no las operaciones posteriores; sin esta tabla la confirmación no sería idempotente por su propia clave. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';

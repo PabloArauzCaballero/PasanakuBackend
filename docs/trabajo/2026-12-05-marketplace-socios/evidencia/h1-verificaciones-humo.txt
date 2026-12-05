@@ -1,0 +1,15 @@
+$ psql -f 50_verificacion/verificaciones.sql
+(0 rows)
+
+ id | estado | lineas | debe | haber 
+----+--------+--------+------+-------
+(0 rows)
+
+EXIT=0
+
+$ psql -f 50_verificacion/prueba_humo.sql | grep -c FALLA
+EXIT=0
+líneas FALLA: 0
+OK    · R-UIF-13 uq_operelev_tx_umbral presente
+
+Prueba de humo terminada: toda línea debe empezar con OK.
