@@ -21,11 +21,20 @@ export const movimientos = {
     { movimientoId: '22220000-0000-4000-8000-000000000003', tipo: 'REVERSA', importe: bob('-120.50'), saldoDespues: bob('1690.50'), compraId: 'b1a2c3d4-0000-4000-8000-000000000003', ordenRetiroId: null, creadoEn: '2026-11-29T09:00:00Z' },
   ], proximoCursor: null } satisfies P<PaginaDeMovimientosDeSocio>,
   vacio: { items: [], proximoCursor: null } satisfies P<PaginaDeMovimientosDeSocio>,
+  /** Nivel LÍMITE (R0-637 H2): una página llena (50) con `proximoCursor`, y la página siguiente, la última. */
+  llena: { items: Array.from({ length: 50 }, (_, i) => movimiento(i)), proximoCursor: 'cursor-sintetico-2' } satisfies P<PaginaDeMovimientosDeSocio>,
+  segunda: { items: [movimiento(50), movimiento(51)], proximoCursor: null } satisfies P<PaginaDeMovimientosDeSocio>,
 }
 export const retiro: P<RetiroDeSocio> = { ordenRetiroId: '33330000-0000-4000-8000-000000000002', estado: 'EN_REVISION', monto: bob('500.00'), costoRetiro: bob('0.00'), montoNeto: bob('500.00'), destinoEnmascarado: 'Banco Sintético ****4321', solicitadoEn: '2026-12-05T11:05:00Z', pagadoEn: null }
+function movimiento(i: number) {
+  const n = String(i + 1).padStart(12, '0')
+  return { movimientoId: `22220000-0000-4000-8000-${n}`, tipo: 'VENTA_LIBERADA' as const, importe: bob('10.00'), saldoDespues: bob(`${1000 - i * 10}.00`), compraId: null, ordenRetiroId: null, creadoEn: '2026-11-01T09:00:00Z' }
+}
 export const retiros = {
   ok: { items: [{ ...retiro, ordenRetiroId: '33330000-0000-4000-8000-000000000001', estado: 'EN_PROCESO', monto: bob('300.00'), montoNeto: bob('300.00'), solicitadoEn: '2026-12-04T15:00:00Z' }], proximoCursor: null } satisfies P<PaginaDeRetirosDeSocio>,
   vacio: { items: [], proximoCursor: null } satisfies P<PaginaDeRetirosDeSocio>,
+  llena: { items: Array.from({ length: 50 }, (_, i) => ({ ...retiro, ordenRetiroId: `33330000-0000-4000-8001-${String(i + 1).padStart(12, '0')}`, estado: 'PAGADA' as const })), proximoCursor: 'cursor-sintetico-r2' } satisfies P<PaginaDeRetirosDeSocio>,
+  segunda: { items: [{ ...retiro, ordenRetiroId: '33330000-0000-4000-8001-000000000051', estado: 'PAGADA' }], proximoCursor: null } satisfies P<PaginaDeRetirosDeSocio>,
 }
 export const desafio: P<SalidaDesafioDeStepUp> = { desafioId: '44440000-0000-4000-8000-000000000001', expiraEn: '2026-12-05T11:10:00Z' }
 export const evidencia: P<SalidaEvidenciaDeStepUp> = { evidencia: 'evidencia.sintetica.firmada', expiraEn: '2026-12-05T11:10:00Z', jti: '55550000-0000-4000-8000-000000000001' }
