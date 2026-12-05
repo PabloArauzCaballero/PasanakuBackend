@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
@@ -64,3 +65,10 @@ final abridorDeMapasProvider = Provider<AbridorDeMapas>(
 
 /// `false` en pruebas y capturas (sin red): el mapa se pinta sin teselas.
 final teselasDelMapaProvider = Provider<bool>((_) => true);
+
+/// Cómo se pinta la foto de una URL temporal; las capturas inyectan una imagen
+/// local para no depender de la red.
+final imagenDeAdjuntoProvider = Provider<ImageProvider Function(Uri)>(
+  (_) =>
+      (u) => NetworkImage(u.toString()),
+);

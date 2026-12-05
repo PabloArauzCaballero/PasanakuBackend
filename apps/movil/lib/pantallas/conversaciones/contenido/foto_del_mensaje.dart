@@ -49,8 +49,8 @@ class FotoDelMensaje extends ConsumerWidget {
             loading: () =>
                 Semantics(label: alt, child: const SizedBox.expand()),
             error: (_, _) => respaldo(),
-            data: (u) => Image.network(
-              u.toString(),
+            data: (u) => Image(
+              image: ref.watch(imagenDeAdjuntoProvider)(u),
               fit: BoxFit.cover,
               semanticLabel: alt,
               errorBuilder: (_, _, _) => respaldo(),
