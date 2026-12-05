@@ -116,7 +116,7 @@ class CU13PagoAlAliadoCarreraTest extends BaseDePagoAlAliado {
 
     @Test
     @DisplayName(
-            "rechaza que el titular libere por /cierre una retención con la entrega ya confirmada (revisión F1): AP-CU13-03 y el pago al aliado sigue asentando")
+            "rechaza que el titular libere por /cierre una retención con la entrega ya confirmada (revisión F1 y F1-bis): AP-CU13-05 y el pago al aliado sigue asentando")
     void titularNoLiberaUnaRetencionMarcada() {
         transaccion.execute(t -> {
             pagoCU.marcarEjecucionPendiente(retencion, publicidad);
@@ -125,22 +125,30 @@ class CU13PagoAlAliadoCarreraTest extends BaseDePagoAlAliado {
 
         assertThatThrownBy(() -> transaccion.execute(t -> retencionCU.liberar(retencion, contextoDe(usuario))))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-03"))
-                .hasMessageContaining("ya se confirmo");
+                // F1-bis: el titular no cierra una retencion de compra con NINGUN desenlace, marcada o no (AP-CU13-05).
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-05"))
+                .hasMessageContaining("compra");
         assertThat(estadoDe(retencion)).isEqualTo("VIGENTE");
 
         SalidaPago pago = pagar("pago-f1", retencion, publicidad);
         assertThat(estadoDe(retencion)).isEqualTo("EJECUTADA");
         assertThat(sistemaFx.sumas(pago.transaccionId())[0]).isEqualByComparingTo("120.00");
-        System.out.println("F1 | titular libera retencion marcada -> AP-CU13-03, retencion VIGENTE; pago -> "
+        System.out.println("F1 | titular libera retencion marcada -> AP-CU13-05, retencion VIGENTE; pago -> "
                 + pago.transaccionId() + " EJECUTADA");
     }
 
+    /**
+     * Revision F1-bis: antes el titular cancelaba por {@code /cierre}; ahora la cancelacion la pide {@code publicidad}
+     * por {@code liberarRetencionDeCompra} (el titular recibe AP-CU13-05, ver {@code CU13CierreDeCompraAAliadoTest}).
+     * El requisito de esta prueba no cambia: sin la marca se puede cancelar, y el pago posterior responde AP-CU13-03.
+     */
     @Test
     @DisplayName(
-            "concurrencia: sin la marca, el titular sí puede liberar (cancelar antes de la entrega) y el pago posterior responde AP-CU13-03")
+            "concurrencia: sin la marca, la compra se puede cancelar (publicidad libera antes de la entrega) y el pago posterior responde AP-CU13-03")
     void titularLiberaSinMarca() {
-        transaccion.execute(t -> retencionCU.liberar(retencion, contextoDe(usuario)));
+        assertThatThrownBy(() -> transaccion.execute(t -> retencionCU.liberar(retencion, contextoDe(usuario))))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-05"));
+        transaccion.execute(t -> pagoCU.liberar(retencion, publicidad));
         assertThat(estadoDe(retencion)).isEqualTo("LIBERADA");
         assertThatThrownBy(() -> pagar("pago-f1b", retencion, publicidad))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-03"));
