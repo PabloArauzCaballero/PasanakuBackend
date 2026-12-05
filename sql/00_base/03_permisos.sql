@@ -266,6 +266,19 @@ REVOKE UPDATE ON transparencia.evento_dominio FROM svc_transparencia;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON transparencia.evento_dominio TO svc_transparencia;
 REVOKE UPDATE ON transparencia.evento_consumido FROM svc_transparencia;
 
+-- H4.S5.M6 · mientras las tablas AML viejas sigan en `auditoria` (entre el migrate y el contract), su
+--   rol dueño ya no las escribe: el dato vive en `cumplimiento`, y una escritura en la vieja se perderia
+--   en el contract (F-1 de REV-I7). Solo lectura. Sobre una base nueva o ya contraida no hace nada.
+DO $h4s5m6r$
+DECLARE t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['regla_cumplimiento', 'lista_restrictiva_externa', 'reporte_operacion_sospechosa', 'alerta_cumplimiento', 'coincidencia_lista'] LOOP
+    IF to_regclass(format('auditoria.%I', t)) IS NOT NULL THEN
+      EXECUTE format('REVOKE INSERT, UPDATE, DELETE ON auditoria.%I FROM svc_auditoria', t);
+    END IF;
+  END LOOP;
+END $h4s5m6r$;
+
 -- rol_auditor no escribe en ningun lado, nunca.
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA aportes FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA auditoria FROM rol_auditor;
