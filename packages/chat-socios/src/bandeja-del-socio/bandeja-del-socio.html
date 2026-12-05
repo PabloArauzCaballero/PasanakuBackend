@@ -39,10 +39,16 @@
           <h2 id="ap-chat-titulo-lista">{{ nombreDelFiltro() }}</h2>
           <ap-boton variante="fantasma" tamano="sm" [presionado]="datos.soloNoLeidas()" (pulsado)="datos.soloNoLeidas.set(!datos.soloNoLeidas())">Solo sin leer</ap-boton>
         </div>
+        @if (datos.fallaAlActualizar()) {
+          <ap-alerta class="aviso-de-lista" tono="error" titulo="No se pudo actualizar la bandeja.">
+            Lo que ves es lo último que se cargó: puede faltar algún mensaje nuevo.
+            <ap-boton accion variante="secundario" tamano="sm" icono="recarga" (pulsado)="datos.recargar()">Volver a intentar</ap-boton>
+          </ap-alerta>
+        }
         @switch (estado()) {
           @case ('cargando') { <ap-esqueleto forma="lineas" [lineas]="6" etiqueta="Cargando conversaciones" /> }
           @case ('error') {
-            <ap-estado-de-error titulo="No se pudieron cargar los chats." mensaje="Revisá tu conexión y volvé a intentar. Lo que ya estaba cargado no se pierde." (reintentar)="datos.recargar()" />
+            <ap-estado-de-error titulo="No se pudieron cargar los chats." mensaje="Revisá tu conexión y volvé a intentar." (reintentar)="datos.recargar()" />
           }
           @case ('vacio') {
             @if (hayFiltro()) {

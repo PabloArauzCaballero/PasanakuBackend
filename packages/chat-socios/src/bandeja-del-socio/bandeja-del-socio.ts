@@ -51,8 +51,8 @@ export class BandejaDelSocioComponent {
 
   protected readonly estado = computed<Estado>(() => {
     if (this.datos.sinPermiso()) return 'sinPermiso'
-    if (this.datos.bandeja.error()) return 'error'
-    if (!this.datos.bandeja.hasValue()) return 'cargando'
+    // Error a pantalla completa solo si nunca hubo datos; si ya los había, se conservan y se avisa arriba.
+    if (!this.datos.hayDatos()) return this.datos.bandeja.error() ? 'error' : 'cargando'
     return this.datos.conversaciones().length === 0 ? 'vacio' : 'datos'
   })
   protected readonly hayFiltro = computed(() => this.datos.filtro().tipo !== 'TODAS' || this.datos.soloNoLeidas())
