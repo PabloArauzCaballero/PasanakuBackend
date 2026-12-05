@@ -39,13 +39,12 @@ class CUDiligenciaReforzadaTest {
     private static DSLContext dsl;
     private static TransactionTemplate transaccion;
 
-    private final LecturasDelExpediente lecturas =
-            new LecturasDelExpediente(
-                    new RevisionRepositorio(),
-                    new RegistroRepositorio(),
-                    new RegistroDeAccesoRepositorio(),
-                    new Datos(dsl),
-                    Reloj.delSistema());
+    private final LecturasDelExpediente lecturas = new LecturasDelExpediente(
+            new RevisionRepositorio(),
+            new RegistroRepositorio(),
+            new RegistroDeAccesoRepositorio(),
+            new Datos(dsl),
+            Reloj.delSistema());
 
     @BeforeAll
     static void armar() {
