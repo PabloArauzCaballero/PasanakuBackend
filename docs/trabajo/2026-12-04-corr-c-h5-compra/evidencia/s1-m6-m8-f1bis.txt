@@ -8,3 +8,9 @@ F1BIS | publicidad libera sin marca -> LIBERADA | disponible/retenido 380.00/120
 F1BIS | publicidad libera marcada -> AP-CU13-03; pago -> EJECUTADA asientos=1
 $ python3 scripts/verificar_criterios.py → Sin divergencias entre la boveda y el codigo.
 $ python3 scripts/generar_postman.py && python3 scripts/generar_catalogo_operaciones.py → regenerados (postman/…nucleo-financiero…, catalogo-operaciones.json, operaciones.json)
+
+## M7 — publicidad cancela por la ruta de servicio
+$ ./gradlew :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest --continue → EXIT=0, BUILD SUCCESSFUL in 55s
+2026-12-05T00:14:13 servicios/publicidad/build/test-results/test/TEST-bo.aportaya.publicidad.infraestructura.BilleteraPorHttpTest.xml
+BilleteraPorHttpTest: tests="7" skipped="0" failures="0" errors="0"
+publicidad test 16 · webTest 36 · integrationTest 81 · 0 fallos, 0 errores, 0 skip

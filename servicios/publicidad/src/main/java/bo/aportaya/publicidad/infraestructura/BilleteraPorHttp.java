@@ -22,9 +22,10 @@ import org.springframework.web.client.RestClientResponseException;
  * circuit breaker ({@link ClienteConCircuito}, regla 98.2.1 y 98.2.3). Sin reintento automatico: el reintento es del
  * caso de uso, con la MISMA clave de idempotencia (regla 98.2.2).
  *
- * <p>Identidad: retener y liberar van con el token de la PERSONA (nucleo verifica que la billetera y la retencion sean
- * suyas, BOLA en el dueno del dato); marcar y pagar van con la identidad de SERVICIO de publicidad
- * ({@code SERVICIO_PUBLICIDAD}, regla 98.6), nunca con el token del aliado que confirma.
+ * <p>Identidad: retener va con el token de la PERSONA (nucleo verifica que la billetera sea suya, BOLA en el dueno del
+ * dato); marcar, pagar y liberar van con la identidad de SERVICIO de publicidad ({@code SERVICIO_PUBLICIDAD}, regla
+ * 98.6), nunca con el token del aliado que confirma ni con el de la persona (revision F1-bis: el titular no cierra
+ * una retencion de compra).
  *
  * <p>FALLBACK declarado (falla cerrado): red caida, timeout, circuito abierto, 5xx, sin credencial o cuerpo ilegible →
  * {@code NO_DISPONIBLE}; 422 AP-CU13-01 → {@code SALDO_INSUFICIENTE}; 422 AP-CU13-03 → {@code YA_CERRADA}; cualquier
@@ -110,14 +111,22 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
                 r -> Respuesta.hecho(UUID.fromString(r.path("transaccionId").asText()), null));
     }
 
+    /**
+     * La cancelacion de la compra: {@code liberarRetencionDeCompra} con la identidad de SERVICIO (revision F1-bis). El
+     * titular ya no puede cerrar una retencion {@code COMPRA_A_ALIADO} por {@code /cierre}: quien sea dueno de la compra
+     * lo verifico este servicio antes de llamar.
+     */
     @Override
     public Respuesta liberar(UUID retencionId, String clave) {
+        Optional<String> token = servicio.vigente();
+        if (token.isEmpty()) {
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
+        }
         return llamar(
                 rest -> rest.post()
-                        .uri("/billetera/retenciones/{id}/cierre", retencionId)
-                        .headers(ClienteDeServicio::propagarElToken)
+                        .uri("/billetera/retenciones/{id}/liberacion-de-compra", retencionId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
                         .header("Idempotency-Key", clave)
-                        .body(Map.of("desenlace", "LIBERADA"))
                         .retrieve()
                         .body(JsonNode.class),
                 r -> Respuesta.hecho(retencionId, null));
