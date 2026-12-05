@@ -7,9 +7,9 @@ clase: SocioComercial
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 9
+columnas: 11
 fk_salientes: 1
-fk_entrantes: 2
+fk_entrantes: 6
 append_only: false
 ---
 
@@ -25,11 +25,21 @@ append_only: false
 | `razon_social` | VARCHAR(150) | — | no | — |
 | `numero_documento` | VARCHAR(30) | UQ | no | UQ |
 | `rubro` | VARCHAR(60) | — | sí | NULL |
+| `logo_url` | VARCHAR(500) | — | sí | NULL |
+| `descripcion` | VARCHAR(600) | — | sí | NULL |
 | `email_contacto` | VARCHAR(120) | — | no | — |
 | `telefono_contacto` | VARCHAR(20) | — | sí | NULL |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `verificado_por` | UUID | FK | sí | FK, NULL |
 | `creado_en` | TIMESTAMPTZ | — | no | — |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ix_socio_comercial_busqueda` | INDEX | expresión |
 
 ## Claves foráneas salientes
 
@@ -42,11 +52,15 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[anunciante]] | `socio_comercial_id` | 14 | [[anunciante.socio_comercial_id → socio_comercial]] |
+| [[compra_a_aliado]] | `socio_comercial_id` | 14 | [[compra_a_aliado.socio_comercial_id → socio_comercial]] |
 | [[publicacion_comercial]] | `socio_comercial_id` | 14 | [[publicacion_comercial.socio_comercial_id → socio_comercial]] |
+| [[representante_socio_comercial]] | `socio_comercial_id` | 14 | [[representante_socio_comercial.socio_comercial_id → socio_comercial]] |
+| [[resena_compra]] | `socio_comercial_id` | 14 | [[resena_compra.socio_comercial_id → socio_comercial]] |
+| [[sugerencia_socio]] | `socio_comercial_id` | 14 | [[sugerencia_socio.socio_comercial_id → socio_comercial]] |
 
 ## Entidades vecinas
 
-[[anunciante]] · [[publicacion_comercial]] · [[usuario]]
+[[anunciante]] · [[compra_a_aliado]] · [[publicacion_comercial]] · [[representante_socio_comercial]] · [[resena_compra]] · [[sugerencia_socio]] · [[usuario]]
 
 ## Ver también
 

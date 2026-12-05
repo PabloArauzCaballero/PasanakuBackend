@@ -170,6 +170,8 @@ POR_MODULO = {
     ("05", "evento_id"): "evento_notificable",
     ("08", "politica_id"): "politica_sancion",
     ("13", "plantilla_id"): "asiento_plantilla",
+    # MKT Ola 1 (H1.S1.M2): la categoria de la tienda (M14); mismo mapa que modelo.py.
+    ("14", "categoria_id"): "categoria_comercial",
 }
 # columnas de actor -> usuario
 ACTOR_A_USUARIO = re.compile(
