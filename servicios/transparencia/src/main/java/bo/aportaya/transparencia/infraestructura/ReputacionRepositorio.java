@@ -188,10 +188,9 @@ public class ReputacionRepositorio {
     }
 
     /**
-     * Cierra la vigencia del puntaje vigente (R-REP-02, CU-71): {@code vigente_hasta = ahora}. No se borra nada: el
-     * puntaje anterior y sus componentes quedan como historia, con su {@code modelo_id}, para explicar el orden de
-     * cobro y responder un reclamo. El nuevo se escribe con {@code vigente_desde = ahora}, asi que los rangos
-     * {@code [desde, hasta)} no se pisan ({@code ex_puntaje_vigente}).
+     * Cierra la vigencia del puntaje vigente (R-REP-02, CU-71), como {@link #cerrarVigenciaParaRecalcular}. No se
+     * borra nada: el anterior y sus componentes quedan como historia, con su {@code modelo_id}, para explicar el orden
+     * de cobro y responder un reclamo; los rangos {@code [desde, hasta)} no se pisan ({@code ex_puntaje_vigente}).
      *
      * <p>La condicion {@code vigente_hasta IS NULL} va en la escritura (regla 96.3.2): si otro recalculo ya la cerro,
      * esta no toca nada y el INSERT siguiente choca con {@code uq_puntaje_reputacion_vigente} en vez de dejar dos
@@ -200,11 +199,25 @@ public class ReputacionRepositorio {
      * @return cuantos puntajes cerro (0 la primera vez, 1 despues)
      */
     public int cerrarVigencia(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {
+        return cerrarVigenciaParaRecalcular(dsl, usuarioId, ahora).isPresent() ? 1 : 0;
+    }
+
+    /**
+     * Cierra el vigente en {@code max(reloj, vigente_desde)} y devuelve ese instante, donde arranca el nuevo (H6.S1.M8,
+     * criterio de R6-12 en cumplimiento). Si otra replica con el reloj adelantado lo escribio, cerrarlo con este reloj
+     * invertia el rango de {@code ex_puntaje_vigente} y el recalculo se perdia. El maximo va en la escritura (96.3.2).
+     *
+     * @return el {@code vigente_hasta} escrito, o vacio si no habia vigente (primera vez, u otro recalculo ya lo cerro)
+     */
+    public Optional<OffsetDateTime> cerrarVigenciaParaRecalcular(DSLContext dsl, UUID usuarioId, OffsetDateTime reloj) {
+        var vigenteDesde = DSL.field("vigente_desde", OffsetDateTime.class);
+        var vigenteHasta = DSL.field("vigente_hasta", OffsetDateTime.class);
         return dsl.update(DSL.table(DSL.name("transparencia", "puntaje_reputacion")))
-                .set(DSL.field("vigente_hasta", OffsetDateTime.class), ahora)
+                .set(vigenteHasta, DSL.greatest(DSL.val(reloj, OffsetDateTime.class), vigenteDesde))
                 .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
-                .and(DSL.field("vigente_hasta").isNull())
-                .execute();
+                .and(vigenteHasta.isNull())
+                .returningResult(vigenteHasta)
+                .fetchOptional(r -> r.get(vigenteHasta));
     }
 
     /**
