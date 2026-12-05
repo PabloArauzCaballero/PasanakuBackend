@@ -1,0 +1,223 @@
+import 'package:aportaya_diseno/tema.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/dominio/cliente.dart';
+import 'package:aportaya_movil/pantallas/alianzas/rutas.dart';
+import 'package:aportaya_movil/proveedores/sesion.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:http_mock_adapter/http_mock_adapter.dart';
+
+import '../comun.dart';
+
+/// DOBLE DECLARADO del contrato publicidad 1.3.0 (regla 65): L1 y L2 implementan el backend
+/// en paralelo y TEST todavía responde 501 a lo nuevo. Estas respuestas tienen la forma exacta
+/// de los esquemas de `publicidad.yaml` 1.3.0 (PaginaDeCatalogo, ListaDeCategorias,
+/// PerfilPublicoDeSocio, PaginaDeMisCompras, ResenaPublica, SalidaSugerencia). Comercios,
+/// productos, precios y personas son SINTÉTICOS. Nada de esto se declara verificado contra
+/// TEST: eso queda para cuando L1 y L2 estén desplegados.
+const socioA = 'c47a0000-0000-4000-8000-0000000000a1';
+const socioB = 'c47a0000-0000-4000-8000-0000000000a2';
+
+String idDe(int n) =>
+    'c47a0000-0000-4000-8000-${n.toRadixString(16).padLeft(12, '0')}';
+
+Map<String, dynamic> publicacion(
+  int n, {
+  String titulo = 'Café de altura sintético',
+  String monto = '85.00',
+  String socio = socioA,
+  String? promedio = '4.3',
+  int resenas = 12,
+  String? categoria = 'ALMACEN',
+}) => {
+  'publicacionId': idDe(n),
+  'aliado': {
+    'socioId': socio,
+    'nombre': socio == socioA
+        ? 'Comercio sintético Uno'
+        : 'Comercio sintético Dos',
+    'logoUrl': null,
+  },
+  'titulo': titulo,
+  'descripcion': 'Producto sintético de demostración.',
+  'imagenUrl': null,
+  'precio': {'monto': monto, 'moneda': 'BOB'},
+  'entregaEstimadaDias': 2,
+  'publicadaDesde': '2026-12-03T12:00:00Z',
+  'vigenteHasta': null,
+  'categoria': categoria == null
+      ? null
+      : {'codigo': categoria, 'nombre': 'Almacén y abarrotes'},
+  'calificacion': {'promedio': promedio, 'cantidad': resenas},
+};
+
+Map<String, dynamic> pagina(
+  List<Map<String, dynamic>> items, {
+  String? cursor,
+}) => {
+  'items': items,
+  'proximoFecha': null,
+  'proximoId': null,
+  'proximoCursor': cursor,
+};
+
+/// Las categorías de la semilla PROPUESTA (A1), en desorden a propósito: la app ordena.
+Map<String, dynamic> categorias() => {
+  'items': [
+    {
+      'codigo': 'TECNOLOGIA',
+      'nombre': 'Tecnología',
+      'orden': 20,
+      'iconoClave': 'tecnologia',
+    },
+    {
+      'codigo': 'ALMACEN',
+      'nombre': 'Almacén y abarrotes',
+      'orden': 10,
+      'iconoClave': 'almacen',
+    },
+    {'codigo': 'HOGAR', 'nombre': 'Hogar', 'orden': 30, 'iconoClave': 'hogar'},
+  ],
+};
+
+Map<String, dynamic> perfil({
+  String socio = socioA,
+  String? promedio = '4.0',
+  int cantidad = 5,
+  String? entrega = '2.5',
+}) => {
+  'socioId': socio,
+  'nombre': 'Comercio sintético Uno',
+  'logoUrl': null,
+  'descripcion': 'Comercio de demostración con datos sintéticos.',
+  'categoriaPrincipal': {'codigo': 'ALMACEN', 'nombre': 'Almacén y abarrotes'},
+  'calificacion': {
+    'promedio': promedio,
+    'cantidad': cantidad,
+    'distribucion': cantidad == 0
+        ? {'1': 0, '2': 0, '3': 0, '4': 0, '5': 0}
+        : {'1': 0, '2': 0, '3': 1, '4': 3, '5': 1},
+  },
+  'ventasConfirmadas': 7,
+  'entregaPromedioDias': entrega,
+  'publicacionesActivas': 2,
+};
+
+Map<String, dynamic> miCompra(
+  int n, {
+  String estado = 'PAGADA',
+  bool puedeCalificar = true,
+  String? resenaId,
+  String socio = socioA,
+}) => {
+  'compraId': idDe(0x900 + n),
+  'publicacionId': idDe(n),
+  'socio': {
+    'socioId': socio,
+    'nombre': 'Comercio sintético Uno',
+    'logoUrl': null,
+  },
+  'titulo': 'Compra sintética $n',
+  'imagenUrl': null,
+  'monto': {'monto': '120.50', 'moneda': 'BOB'},
+  'estado': estado,
+  'creadaEn': '2026-12-01T15:00:00Z',
+  'puedeCalificar': puedeCalificar,
+  'resenaId': resenaId,
+};
+
+Map<String, dynamic> resenaPublica({bool filtrado = false}) => {
+  'resenaId': idDe(0x700),
+  'publicacionId': idDe(1),
+  'socioId': socioA,
+  'autor': 'Persona S.',
+  'estrellasProducto': 4,
+  'estrellasSocio': 5,
+  'texto': filtrado ? 'Llegó bien, llamen al ***' : 'Llegó bien',
+  'textoFiltrado': filtrado,
+  'estado': 'PUBLICADA',
+  'respuestaSocio': null,
+  'respondidaEn': null,
+  'creadaEn': '2026-12-05T12:00:00Z',
+};
+
+Map<String, dynamic> rechazo(String codigo) => {
+  'codigo': codigo,
+  'mensaje': 'texto crudo del backend que la app no muestra',
+  'trazaId': 'traza-sintetica',
+};
+
+/// Un Dio simulado que además anota cada pedido (para mirar la consulta enviada).
+({Dio dio, DioAdapter adaptador, List<RequestOptions> pedidos})
+dobleDeLaTienda() {
+  final (:dio, :adaptador) = dioSimulado();
+  final pedidos = <RequestOptions>[];
+  dio.interceptors.insert(
+    0,
+    InterceptorsWrapper(
+      onRequest: (o, h) {
+        pedidos.add(o);
+        h.next(o);
+      },
+    ),
+  );
+  return (dio: dio, adaptador: adaptador, pedidos: pedidos);
+}
+
+/// Los pedidos al catálogo general, en orden.
+List<Map<String, dynamic>> consultasDelCatalogo(List<RequestOptions> pedidos) =>
+    [
+      for (final p in pedidos)
+        if (p.path == '/publicidad/catalogo') p.queryParameters,
+    ];
+
+DioException caidaDeRed() => DioException(
+  requestOptions: RequestOptions(),
+  type: DioExceptionType.connectionError,
+);
+
+/// Monta las rutas reales de la tienda en un teléfono (412 de ancho, alto de sobra).
+Future<GoRouter> montarTienda(
+  WidgetTester t,
+  Dio dio, {
+  String inicial = rutaDeLaTienda,
+  Size tamano = const Size(412, 2400),
+  Brightness brillo = Brightness.light,
+}) async {
+  final sesion = await sesionActivaDePrueba();
+  addTearDown(sesion.dispose);
+  t.view.physicalSize = tamano;
+  t.view.devicePixelRatio = 1;
+  addTearDown(t.view.reset);
+  final enrutador = GoRouter(
+    initialLocation: inicial,
+    routes: [
+      ...rutasAlianzas,
+      GoRoute(
+        path: '/pasanaku/mi-estado',
+        builder: (c, s) => const Scaffold(body: Text('mis grupos')),
+      ),
+    ],
+  );
+  await t.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      overrides: [
+        almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+        dioProvider.overrideWithValue(dio),
+        sesionProvider.overrideWithValue(sesion),
+      ],
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        theme: temaDesde(Tokens.claro, Brightness.light),
+        darkTheme: temaDesde(Tokens.oscuro, Brightness.dark),
+        themeMode: brillo == Brightness.dark ? ThemeMode.dark : ThemeMode.light,
+        routerConfig: enrutador,
+      ),
+    ),
+  );
+  return enrutador;
+}
