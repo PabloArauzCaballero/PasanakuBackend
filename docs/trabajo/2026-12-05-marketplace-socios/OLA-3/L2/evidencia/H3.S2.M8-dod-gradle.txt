@@ -1,0 +1,45 @@
+H3.S2.M8 — DoD de cierre del lote L2 (relevo 2, 2026-12-05). Una sola corrida de Gradle, serial.
+
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew --continue :servicios:{conversaciones,notificaciones}:spotlessApply :servicios:{conversaciones,notificaciones}:testBarrido \
+    :servicios:conversaciones:{test,webTest,integrationTest} :servicios:notificaciones:{test,webTest,integrationTest} --no-daemon -i
+    LATENCIA_ENTRE_REPLICAS n=50 p50=1053ms p95=1123ms max=3067ms
+    KAFKA_CAIDO guardado=1 reanudacion_aplico=[1] duplicados_aplicados=0 publicado_al_volver=true
+BUILD SUCCESSFUL in 3m 42s
+
+    testBarrido conversaciones.BarridoTest tests="2" skipped="0" failures="0" errors="0"
+conversaciones testBarrido clases 1 tests 2 skipped 0 failures 0 errors 0
+    test conversaciones.ArquitecturaTest tests="5" skipped="0" failures="0" errors="0"
+conversaciones test clases 1 tests 5 skipped 0 failures 0 errors 0
+    webTest conversaciones.web.EsqueletoDeTiempoRealWebTest tests="2" skipped="0" failures="0" errors="0"
+    webTest conversaciones.web.EsqueletoWebTest tests="48" skipped="0" failures="0" errors="0"
+    webTest conversaciones.web.SeguridadWebTest tests="6" skipped="0" failures="0" errors="0"
+    webTest conversaciones.web.TiempoRealWebTest tests="15" skipped="0" failures="0" errors="0"
+conversaciones webTest clases 4 tests 71 skipped 0 failures 0 errors 0
+    integrationTest conversaciones.ArranqueTest tests="2" skipped="0" failures="0" errors="0"
+    integrationTest conversaciones.tiempo_real.CU153ArranqueDelSocketTest tests="1" skipped="0" failures="0" errors="0"
+    integrationTest conversaciones.tiempo_real.CU153BoletoTest tests="8" skipped="0" failures="0" errors="0"
+    integrationTest conversaciones.tiempo_real.CU153DosReplicasTest tests="3" skipped="0" failures="0" errors="0"
+    integrationTest conversaciones.tiempo_real.CU153LecturaTest tests="8" skipped="0" failures="0" errors="0"
+    integrationTest conversaciones.tiempo_real.CU153ReanudacionTest tests="9" skipped="0" failures="0" errors="0"
+    integrationTest conversaciones.tiempo_real.CU153SocketEnvioTest tests="11" skipped="0" failures="0" errors="0"
+    integrationTest conversaciones.tiempo_real.CU153SocketTest tests="7" skipped="0" failures="0" errors="0"
+conversaciones integrationTest clases 8 tests 49 skipped 0 failures 0 errors 0
+notificaciones testBarrido clases 1 tests 2 skipped 0 failures 0 errors 0
+notificaciones test clases 11 tests 89 skipped 0 failures 0 errors 0
+notificaciones webTest clases 9 tests 47 skipped 0 failures 0 errors 0
+    integrationTest notificaciones.chat.ProveedoresDePushResilienciaTest tests="6" skipped="0" failures="0" errors="0"
+    integrationTest notificaciones.chat.PushDelChatResilienciaTest tests="7" skipped="0" failures="0" errors="0"
+notificaciones integrationTest clases 30 tests 153 skipped 0 failures 0 errors 0
+
+Fallos en el camino al DoD (clasificados y corregidos antes de esta corrida):
+- verificar_criterios.py: 64 FALLAS (51 CU-153, 13 CU-80), todas de este lote: @DisplayName que no eran el gherkin de CU-153 ni
+  llevaban un prefijo admitido. Fix: los 4 escenarios de CU-153 con su prueba exacta (uno nuevo: reanudar 40→45), el resto con
+  prefijo (Rechaza/Reintento/Concurrencia/Evento duplicado/Fuera de orden/Cuadre), prueba de rechazo de R-CHT-03 nueva, y las
+  pruebas del push renombradas a *ResilienciaTest (no son criterios de CU-80).
+- testBarrido conversaciones: sin-umbral-literal (LIMITE_POR_OMISION=200 de M3, LIMITE_DE_ENVIO_MS/LIMITE_DE_COLA_BYTES) y
+  tamano-archivo (CU153SocketTest 370, ManejadorDelChat 304). Fix: limite por omision del contrato (defaultValue de la interfaz
+  generada), backpressure por @Value, CU153SocketTest partido en BaseDeSocket + CU153SocketTest + CU153SocketEnvioTest,
+  LatidosDelSocket extraido.
+- testBarrido notificaciones: sin-umbral-literal (MAXIMO_DESTINATARIOS=20) y tamano (PushDelChat 374). Fix: config
+  aportaya.notificaciones.chat.max-destinatarios y BaseDePushDelChat.

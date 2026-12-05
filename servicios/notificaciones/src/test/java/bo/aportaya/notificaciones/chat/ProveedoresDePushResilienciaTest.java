@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
  * publica, la clave de idempotencia como collapse id y que el cuerpo no lleve nada mas que el texto fijo. Claves
  * generadas en la prueba; nada real.
  */
-class CU80ProveedoresDePushTest {
+class ProveedoresDePushResilienciaTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final AvisoPush AVISO =

@@ -77,7 +77,8 @@ class CU153LecturaTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: el socio lee hasta la secuencia 5 y el cliente ve ENTREGADO y VISTO")
+    @DisplayName(
+            "Cuadre: el socio lee hasta la secuencia 5 — posicion 5 y en el feed ENTREGADO y VISTO, cada uno con su outbox")
     void leeYEmiteEntregadoYVisto() {
         var posicion = marcar(miembro, 5);
 
@@ -95,7 +96,7 @@ class CU153LecturaTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: la posicion nunca retrocede y repetir la marca no emite eventos nuevos")
+    @DisplayName("Fuera de orden: una marca menor llega despues y la posicion no retrocede ni emite eventos (R-CHT-04)")
     void nuncaRetrocede() {
         marcar(miembro, 5);
         var segunda = marcar(miembro, 3);
@@ -108,7 +109,8 @@ class CU153LecturaTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: si el cliente apago el visto en la conversacion, el socio que lee solo emite ENTREGADO")
+    @DisplayName(
+            "Rechaza: VISTO si el cliente apago el visto en la conversacion — el socio que lee solo emite ENTREGADO")
     void vistoApagadoEnLaConversacion() {
         fixtura.apagarVisto(conversacion, cliente);
         marcar(miembro, 5);
@@ -116,7 +118,7 @@ class CU153LecturaTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: si quien lee apago el visto en general, solo emite ENTREGADO")
+    @DisplayName("Rechaza: VISTO si quien lee apago el visto en general — solo emite ENTREGADO")
     void vistoApagadoGlobal() {
         fixtura.apagarVistoGlobal(miembro);
         marcar(miembro, 5);
@@ -124,7 +126,8 @@ class CU153LecturaTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: hastaSecuencia mayor que la ultima secuencia responde AP-CU153-03 y no escribe nada")
+    @DisplayName(
+            "Dado un participante que marca leído más allá de la última secuencia · Cuando envía la lectura · Entonces recibe 422 AP-CU153-03")
     void fueraDeRango() {
         assertThatThrownBy(() -> marcar(miembro, 6))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -134,7 +137,7 @@ class CU153LecturaTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: marcar lectura en una conversacion ajena no la revela (BOLA)")
+    @DisplayName("Rechaza: marcar lectura en una conversacion ajena no la revela (BOLA)")
     void ajena() {
         UUID otro = fixtura.usuario();
         assertThatThrownBy(() -> marcar(otro, 1)).isInstanceOf(ConversacionNoVisible.class);
@@ -142,7 +145,7 @@ class CU153LecturaTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: el marco leido por el socket avisa en vivo ENTREGADO y VISTO al otro lado")
+    @DisplayName("Concurrencia: los dos lados conectados — el marco leido avisa en vivo ENTREGADO y VISTO al otro")
     void leidoPorElSocket() throws Exception {
         try (var servidor = ServidorDeSocket.levantar(Map.of());
                 var delCliente = conectado(servidor, cliente);
@@ -156,7 +159,8 @@ class CU153LecturaTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: con el visto apagado, el otro lado recibe ENTREGADO y nunca VISTO por el socket")
+    @DisplayName(
+            "Dado un socio que apagó el visto en una conversación · Cuando lee los mensajes del cliente · Entonces el cliente recibe ENTREGADO y no recibe VISTO")
     void leidoSinVistoPorElSocket() throws Exception {
         fixtura.apagarVisto(conversacion, miembro);
         try (var servidor = ServidorDeSocket.levantar(Map.of());

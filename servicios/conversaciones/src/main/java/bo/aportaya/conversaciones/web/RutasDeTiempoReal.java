@@ -40,7 +40,6 @@ abstract class RutasDeTiempoReal extends RutasDeModeracion {
 
     private static final ObjectMapper MENSAJES =
             JsonMapper.builder().addModule(new JavaTimeModule()).build();
-    private static final int LIMITE_POR_OMISION = 200;
 
     private SesionDeLaPeticion sesionDeTiempoReal;
     private ObjectProvider<CU153EmitirBoleto> cu153Boleto;
@@ -75,17 +74,13 @@ abstract class RutasDeTiempoReal extends RutasDeModeracion {
     @Override
     @Permiso("PARTICIPANTE")
     @SuppressWarnings({"unchecked", "rawtypes"})
+    // `limite` nunca llega nulo: el contrato fija default 200 y 1..500 (lo aplica la interfaz generada).
     public ResponseEntity<PaginaDeEventos> listarEventosDeConversacion(
             UUID conversacionId, Long desdeVersion, Integer limite) {
         Traza.marcarCasoDeUso("CU-153", conversacionId.toString());
         try {
-            var pagina = cu153Feed
-                    .getObject()
-                    .listar(
-                            sesionDeTiempoReal.actual(),
-                            conversacionId,
-                            desdeVersion,
-                            limite == null ? LIMITE_POR_OMISION : limite);
+            var pagina =
+                    cu153Feed.getObject().listar(sesionDeTiempoReal.actual(), conversacionId, desdeVersion, limite);
             var salida = new PaginaDeEventos(
                     pagina.eventos().stream().map(RutasDeTiempoReal::evento).toList(), pagina.ultimaVersion());
             return ResponseEntity.ok(salida);

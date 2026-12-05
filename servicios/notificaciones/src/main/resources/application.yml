@@ -68,6 +68,7 @@ aportaya:
     # CHAT_MENSAJE_NUEVO). El consumidor se apaga con chat.habilitado=false.
     chat:
       habilitado: true
+      max-destinatarios: 20         # contrato de mensaje_recibido (LOTES-OLA-3.md): una carga con mas se rechaza
     push:
       # APAGADO: no hay proyecto de FCM ni de APNs todavia (A4, DECISION_REQUIRED de Pablo). Apagado sale el proveedor
       # SIMULADO. Encendido, proveedor = fcm | apns y sus credenciales llegan SOLO por entorno, sin valor por omision

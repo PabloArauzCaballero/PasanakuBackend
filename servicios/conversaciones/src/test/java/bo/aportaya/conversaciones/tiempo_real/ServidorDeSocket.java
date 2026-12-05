@@ -102,6 +102,7 @@ final class ServidorDeSocket implements AutoCloseable {
         EnvioPorSocket.class,
         SocketsEnVivo.class,
         ManejadorDelChat.class,
+        bo.aportaya.conversaciones.web.tiempo_real.LatidosDelSocket.class,
         ConfiguracionDelSocket.class,
         BoletoRepositorio.class,
         FeedRepositorio.class

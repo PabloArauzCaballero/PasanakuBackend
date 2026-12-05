@@ -57,7 +57,7 @@ class CU153BoletoTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: el boleto es de 256 bits y la base guarda solo su SHA-256")
+    @DisplayName("Rechaza: guardar el boleto en claro — es de 256 bits y la base guarda solo su SHA-256")
     void laBaseGuardaSoloElHash() {
         String boleto = emitir();
 
@@ -75,7 +75,7 @@ class CU153BoletoTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: un boleto vale una sola vez — el segundo autenticar con el mismo boleto se rechaza (4401)")
+    @DisplayName("Rechaza: el segundo autenticar con el mismo boleto (un solo uso, 4401)")
     void unSoloUso() {
         String boleto = emitir();
 
@@ -85,7 +85,7 @@ class CU153BoletoTest extends BaseDeTiempoReal {
 
     @Test
     @DisplayName(
-            "Escenario: dos conexiones con el mismo boleto a la vez — solo una autentica (precondicion en el UPDATE)")
+            "Concurrencia: dos conexiones con el mismo boleto a la vez — solo una autentica (precondicion en el UPDATE)")
     void dosConexionesALaVez() throws Exception {
         String boleto = emitir();
         List<Callable<Boolean>> intentos = new ArrayList<>();
@@ -107,7 +107,7 @@ class CU153BoletoTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: un boleto vencido no autentica")
+    @DisplayName("Rechaza: un boleto vencido no autentica")
     void vencido() {
         String boleto = emitir();
         reloj.fijar(reloj.ahora().plusSeconds(61));
@@ -116,7 +116,7 @@ class CU153BoletoTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: un boleto de una sesion revocada no autentica")
+    @DisplayName("Rechaza: un boleto de una sesion revocada no autentica")
     void sesionRevocada() {
         String boleto = emitir();
         Instant ahora = reloj.ahora();
@@ -126,7 +126,7 @@ class CU153BoletoTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Limite: un boleto inexistente o sin forma no llega a la base y no autentica")
+    @DisplayName("Rechaza: un boleto inexistente o sin forma no llega a la base y no autentica")
     void inexistenteOSinForma() {
         assertThat(autentica(Boleto.nuevo().valor())).isFalse();
         assertThat(autentica("corto")).isFalse();
@@ -135,7 +135,7 @@ class CU153BoletoTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Limite: mas boletos por minuto que el tope → 429 (la app en bucle no llena la tabla)")
+    @DisplayName("Rechaza: mas boletos por minuto que el tope → 429 (la app en bucle no llena la tabla)")
     void topePorMinuto() {
         emitir();
         emitir();
@@ -145,7 +145,7 @@ class CU153BoletoTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Invalido: la base no deja re-armar un boleto consumido (R-CHT-07)")
+    @DisplayName("Rechaza: la base no deja re-armar un boleto consumido (R-CHT-07)")
     void laBaseNoReArma() {
         String boleto = emitir();
         autentica(boleto);

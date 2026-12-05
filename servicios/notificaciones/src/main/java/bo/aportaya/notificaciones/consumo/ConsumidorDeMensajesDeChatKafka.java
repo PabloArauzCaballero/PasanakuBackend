@@ -20,6 +20,7 @@ import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.common.header.Header;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
@@ -46,7 +47,6 @@ public class ConsumidorDeMensajesDeChatKafka {
     static final String TEMA = "aportaya." + TIPO;
     static final String EVENTO = "CHAT_MENSAJE_NUEVO";
     static final String CONSUMIDOR = "notificaciones.chat_mensaje_recibido";
-    static final int MAXIMO_DESTINATARIOS = 20;
     /** El proceso del sistema que despacha los avisos del chat. */
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000a11");
 
@@ -58,21 +58,24 @@ public class ConsumidorDeMensajesDeChatKafka {
     private final CU80DespacharNotificacion cu80;
     private final TransactionTemplate transaccion;
     private final Consumidos consumidos = new Consumidos("notificaciones");
+    private final int maximoDestinatarios;
 
     public ConsumidorDeMensajesDeChatKafka(
             Datos datos,
             NotificacionRepositorio notificaciones,
             CU80DespacharNotificacion cu80,
-            PlatformTransactionManager transacciones) {
+            PlatformTransactionManager transacciones,
+            @Value("${aportaya.notificaciones.chat.max-destinatarios}") int maximoDestinatarios) {
         this.datos = datos;
         this.notificaciones = notificaciones;
         this.cu80 = cu80;
         this.transaccion = new TransactionTemplate(transacciones);
+        this.maximoDestinatarios = maximoDestinatarios;
     }
 
     @KafkaListener(topics = TEMA, groupId = "${spring.application.name}-chat")
     public void alRecibir(ConsumerRecord<String, String> mensaje) {
-        procesar(eventoId(mensaje), correlacion(mensaje), leer(mensaje));
+        procesar(eventoId(mensaje), correlacion(mensaje), leer(mensaje, maximoDestinatarios));
     }
 
     /** {@code true} si aviso; {@code false} si el evento ya se habia procesado. */
@@ -114,7 +117,7 @@ public class ConsumidorDeMensajesDeChatKafka {
         return Boolean.TRUE.equals(procesado);
     }
 
-    static MensajeRecibido leer(ConsumerRecord<String, String> mensaje) {
+    static MensajeRecibido leer(ConsumerRecord<String, String> mensaje, int maximoDestinatarios) {
         String tipo = cabecera(mensaje, "type");
         if (!TIPO.equals(tipo)) {
             throw new IllegalArgumentException("tipo inesperado: " + tipo);
@@ -128,9 +131,9 @@ public class ConsumidorDeMensajesDeChatKafka {
             if (lista == null || !lista.isArray()) {
                 throw new IllegalArgumentException("mensaje_recibido sin destinatarios");
             }
-            if (lista.size() > MAXIMO_DESTINATARIOS) {
+            if (lista.size() > maximoDestinatarios) {
                 throw new IllegalArgumentException(
-                        "mensaje_recibido con mas de " + MAXIMO_DESTINATARIOS + " destinatarios");
+                        "mensaje_recibido con mas de " + maximoDestinatarios + " destinatarios");
             }
             List<UUID> destinatarios = new ArrayList<>();
             lista.forEach(d -> destinatarios.add(UUID.fromString(d.asText())));
