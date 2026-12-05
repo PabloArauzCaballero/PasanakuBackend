@@ -65,3 +65,37 @@ eventos faltantes en orden y los nuevos en vivo; con un boleto reusado se cierra
   `sin-umbral-literal` (partición de `CU153SocketTest`, `LatidosDelSocket`, `BaseDePushDelChat`, límites a configuración),
   y el merge de `origin/dev` (#613) con generados regenerados.
 - Decisión nueva L2-A5 (límite de Kong 60/min por IP, timeouts 75 s) y L2-A6 (texto fijo del push): ver REPORTE.
+
+## H2 — Arreglos de la revisión R0 del PR #642 (veredicto FAIL, head `8b950a651`)
+
+Fuente: comentario «R0 FAIL» en #642 y `veredictos/R0-642.md` (PR #650, rama `claude/mkt-rev-642`, `b2071ee9c`).
+Base: `origin/dev` (`f6a5b889f`) y `origin/claude/marketplace-ola3-plan` (#619, `a88524248`) mergeados sin conflicto;
+generados regenerados (`generar_ddl`, `catalogo_de_datos --escribir`, `inyectar_metadata`, `generar_gateway`,
+`generar_semillas`) con 0 diff.
+
+**Ampliación de alcance (declarada):** los hallazgos 1 y 2 no se cierran dentro de «archivos L2». La revisora fija el
+arreglo exacto y el pedido de la arregladora es cerrarlos de raíz. Se tocan, y solo para esto:
+`plataforma/comun-web/.../seguridad/ConfiguracionDeSeguridad.java` (una ruta abierta, con comentario),
+`scripts/modelo.py` (`RUTAS_PUBLICAS`, dato que el gate ya lee: **no** se toca la lógica de `verificar_seguridad.py`
+ni nada de `scripts/ci/`) y `plataforma/comun-pruebas/src/test/resources/seguridad/salidas-sensibles-conocidas.txt`
+(una línea con su justificación). Queda registrado para que la orquestadora/Pablo lo confirmen (L2-A7).
+
+**CA:** Dado el head arreglado, cuando corre la CI de #642, entonces no hay jobs en rojo atribuibles a L2 y cada hallazgo
+tiene una prueba que falla sin el arreglo y pasa con él.
+**DoD:** `spotlessApply`, `testBarrido`, `verificar_criterios.py`, suites de conversaciones y notificaciones en verde;
+`gh pr checks 642` sin rojos propios.
+**Estado:** EN CURSO
+
+| ID | Hallazgo | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S2.R1 | 1 · ALTA · `permitAll()` fuera de la guardia central | la ruta del socket se abre en `ConfiguracionDeSeguridad`, está en `RUTAS_PUBLICAS` y `SeguridadDelSocket` no existe; el handshake sin JWT sigue dando 101 | `verificar_seguridad.py` EXIT=0 + `integrationTest --tests '*CU153Socket*' '*CU153Arranque*'` | TODO |
+| H3.S2.R2 | 2 · ALTA · token de dispositivo en la URL de APNs | el barrido declara la salida con su justificación | `./gradlew :plataforma:comun-pruebas:testBarrido` verde | TODO |
+| H3.S2.R3 | 3 · MEDIA · cliente lento cierra 4500 | un socket que no lee se cierra con 1008 | prueba nueva de contrapresión (falla con 4500 antes, pasa con 1008 después) | TODO |
+| H3.S2.R4 | 4 · MEDIA · sin límite de marcos ni 4429 | ráfaga de marcos → `error` de límite y luego cierre 4429; los `AP-RT-02` cuentan como inválidos; uso normal no cierra | pruebas de ráfaga (rojas antes, verdes después) | TODO |
+| H3.S2.R5 | 5 · MEDIA · revocación con el socket abierto sin prueba (M5, M6 vivos) | revocar y `enviar` → 4401 con 0 filas; revalidación periódica → 4401 | 2 pruebas nuevas + mutantes M5 y M6 muertos | TODO |
+| H3.S2.R6 | 6 · MEDIA · `escribiendo` S→C sin prueba (M9 vivo) | miembro pasado a VENTAS recibe 0 `escribiendo` | prueba nueva + mutante M9 muerto | TODO |
+| H3.S2.R7 | 7 · MEDIA · caída del puerto de acceso cierra 4403 | ante caída no se entrega ni se cierra con 4403; solo la ausencia confirmada cierra 4403 | prueba de caída (4403 antes; sin cierre después) | TODO |
+| H3.S2.R8 | 8 · BAJA · marco binario cierra 1003 | un marco binario da `error AP-RT-01` y cuenta como inválido | prueba nueva (1003 antes) | TODO |
+| H3.S2.R9 | 9 · BAJA · boletos sin purga y tope no atómico | dos emisiones concurrentes con 19 emitidos → 20 y no 21; boletos consumidos/vencidos se purgan por lote | prueba de concurrencia + prueba de purga | TODO |
+| H3.S2.R10 | 10 · BAJA · REPORTE abre con 100 % y la CI roja | la primera línea del REPORTE refleja el avance calculado y el estado de la CI | lectura de `REPORTE.md` línea 3 contra `gh pr checks 642` | TODO |
+| H3.S2.R11 | Cierre: gates locales, CI del head, comentario «LISTO PARA R1» | CI toda verde y sin conflicto | `gh pr checks 642` | TODO |
