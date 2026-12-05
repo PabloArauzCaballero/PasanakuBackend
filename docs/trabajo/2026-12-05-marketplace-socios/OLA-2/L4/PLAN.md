@@ -45,7 +45,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S0.M1 | Workspace `@aportaya/portal-socios` (Angular 22, standalone, zoneless) que compila | build exit 0 | `yarn workspace @aportaya/portal-socios build` → exit 0 | TODO |
+| H1.S0.M1 | Workspace `@aportaya/portal-socios` (Angular 22, standalone, zoneless) que compila | build exit 0 | `yarn workspace @aportaya/portal-socios build` → exit 0 | HECHO ([evidencia](evidencia/h1s0m1-build.txt)) |
 | H1.S0.M2 | Núcleo: sesión en memoria, gateway por meta, interceptores (traza, errores, sesión+refresco, idempotencia), catálogo de errores, socio activo y matriz de roles | vitest núcleo verde | `yarn workspace @aportaya/portal-socios test` → pasan | TODO |
 | H1.S0.M3 | `verificar_frontend.py portal-socios` y `verificar_rutas_frontend.py` cubren el portal | ambos TODO OK | los dos comandos → `TODO OK` | TODO |
 | H1.S0.M4 | Job del portal en `ci.yml` (lint, test, build, E2E, capturas como artifact) | job verde en el PR | `gh api …/check-runs` → `success` | TODO |
