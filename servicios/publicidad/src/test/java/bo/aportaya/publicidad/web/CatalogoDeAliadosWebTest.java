@@ -157,4 +157,19 @@ class CatalogoDeAliadosWebTest {
         mvc.perform(get("/publicidad/catalogo")).andExpect(status().isUnauthorized());
         verifyNoInteractions(catalogo);
     }
+
+    /**
+     * MKT Ola 1 (contrato 1.3.0): mientras el lote L1 no implemente los filtros de CU-140, un
+     * pedido que los use responde 501 sin consultar; nunca un catalogo sin filtrar como si lo
+     * estuviera. L1 reemplaza esta prueba por las de CU-140.
+     */
+    @Test
+    @DisplayName("501: un filtro de CU-140 todavia sin implementar no devuelve el catalogo sin filtrar")
+    void filtroDeLaOla1SinImplementar() throws Exception {
+        for (String filtro : List.of("q=cafe", "categoria=ALMACEN", "orden=PRECIO_ASC", "precioMin=1.00", "cursor=x")) {
+            mvc.perform(get("/publicidad/catalogo?" + filtro).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                    .andExpect(status().isNotImplemented());
+        }
+        verifyNoInteractions(catalogo);
+    }
 }
