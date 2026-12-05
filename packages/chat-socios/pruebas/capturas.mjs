@@ -25,7 +25,7 @@ const TEMAS = ['light', 'dark']
 const ESTADOS = {
   bandeja: ['escenario=correcto', null],
   conversacion: ['escenario=correcto', async (p) => abrir(p)],
-  'conversacion-reacciones': ['escenario=correcto', async (p) => { await abrir(p); await p.getByRole('button', { name: /Reaccionar al mensaje de las/ }).first().click() }],
+  'conversacion-reacciones': ['escenario=correcto', async (p) => { await abrir(p); await p.getByRole('button', { name: /Acciones del mensaje de las/ }).first().click(); await p.getByRole('button', { name: /Reaccionar al mensaje de las/ }).first().click() }],
   'conversacion-opciones': ['escenario=correcto', async (p) => { await abrir(p); await p.getByText('Opciones del chat').click() }],
   'conversacion-error': ['escenario=correcto&falla=leerMensajes', async (p) => abrir(p)],
   'mover-a': ['escenario=correcto', async (p) => p.getByRole('button', { name: 'Mover la conversación con Ana R. a otra carpeta' }).click()],
