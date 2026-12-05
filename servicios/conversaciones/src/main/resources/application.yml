@@ -20,6 +20,10 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+  servlet:
+    multipart:                      # MKT Ola 3 · subirAdjunto: el tope real lo decide CU152Adjuntos (C9)
+      max-file-size: 10MB
+      max-request-size: 11MB
 
 aportaya:
   esquema: conversaciones

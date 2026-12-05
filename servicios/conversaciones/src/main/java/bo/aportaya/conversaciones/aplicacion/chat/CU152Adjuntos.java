@@ -1,0 +1,184 @@
+package bo.aportaya.conversaciones.aplicacion.chat;
+
+import bo.aportaya.conversaciones.aplicacion.chat.Vistas.UrlDeAdjunto;
+import bo.aportaya.conversaciones.aplicacion.chat.Vistas.VistaAdjunto;
+import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
+import bo.aportaya.conversaciones.infraestructura.chat.AdjuntoRepositorio;
+import bo.aportaya.conversaciones.infraestructura.chat.MensajeRepositorio;
+import bo.aportaya.conversaciones.infraestructura.chat.RastroDeLecturas;
+import bo.aportaya.plataforma.archivos.AlmacenDeArchivos;
+import bo.aportaya.plataforma.archivos.AmbitoArchivo;
+import bo.aportaya.plataforma.archivos.ArchivoGuardado;
+import bo.aportaya.plataforma.archivos.ClaveObjeto;
+import bo.aportaya.plataforma.archivos.ContenidoEntrante;
+import bo.aportaya.plataforma.archivos.DestinoDeObjeto;
+import bo.aportaya.plataforma.archivos.TipoPorContenido;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeDominio;
+import java.io.ByteArrayInputStream;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+/**
+ * CU-152 · subir un adjunto (foto, instantanea o audio) y verlo con URL temporal (ADR-034).
+ *
+ * <p>Orden: (1) en una transaccion corta, la autorizacion por objeto, el bloqueo y el limite de adjuntos; (2) FUERA de
+ * toda transaccion, el tipo por los primeros bytes (nunca la extension ni el Content-Type), los topes de configuracion
+ * (C9) y el guardado en MinIO con clave opaca y SHA-256; (3) la fila PENDIENTE. Si MinIO no responde: 503 AP-CU152-07 y
+ * no hay fila. Un reintento deja un objeto PENDIENTE huerfano que la retencion da de baja a las 24 h (contrato).
+ * El nombre del archivo nunca se guarda ni se registra (regla 90.2.1).
+ */
+@Service
+public class CU152Adjuntos {
+
+    /** Lo que llega de la ruta: el tamano declarado y el contenido. */
+    public record ArchivoSubido(long bytes, byte[] contenido) {}
+
+    private final TransaccionDelChat tx;
+    private final AccesoPorBase acceso;
+    private final AdjuntoRepositorio adjuntos;
+    private final MensajeRepositorio mensajes;
+    private final RastroDeLecturas rastro;
+    private final LimiteDeEnvio limite;
+    private final ObjectProvider<AlmacenDeArchivos> almacen;
+    private final long imagenMaxBytes;
+    private final long audioMaxBytes;
+    private final Duration audioMaxDuracion;
+    private final Duration vigenciaDeUrl;
+
+    public CU152Adjuntos(
+            TransaccionDelChat tx,
+            AccesoPorBase acceso,
+            AdjuntoRepositorio adjuntos,
+            MensajeRepositorio mensajes,
+            RastroDeLecturas rastro,
+            LimiteDeEnvio limite,
+            ObjectProvider<AlmacenDeArchivos> almacen,
+            @Value("${aportaya.conversaciones.adjuntos.imagen-max-bytes}") long imagenMaxBytes,
+            @Value("${aportaya.conversaciones.adjuntos.audio-max-bytes}") long audioMaxBytes,
+            @Value("${aportaya.conversaciones.adjuntos.audio-max-duracion}") Duration audioMaxDuracion,
+            @Value("${aportaya.conversaciones.adjuntos.url-temporal}") Duration vigenciaDeUrl) {
+        if (imagenMaxBytes > AmbitoArchivo.CHAT.tamanoMaximoPara("image/jpeg")
+                || audioMaxBytes > AmbitoArchivo.CHAT.tamanoMaximoPara("audio/ogg")) {
+            throw new IllegalStateException("aportaya.conversaciones.adjuntos: un tope supera el del ambito CHAT");
+        }
+        this.tx = tx;
+        this.acceso = acceso;
+        this.adjuntos = adjuntos;
+        this.mensajes = mensajes;
+        this.rastro = rastro;
+        this.limite = limite;
+        this.almacen = almacen;
+        this.imagenMaxBytes = imagenMaxBytes;
+        this.audioMaxBytes = audioMaxBytes;
+        this.audioMaxDuracion = audioMaxDuracion;
+        this.vigenciaDeUrl = vigenciaDeUrl;
+    }
+
+    public VistaAdjunto subir(UUID conversacionId, ArchivoSubido archivo, Integer duracionMs, ContextoSesion ctx) {
+        UUID actor = ctx.usuarioId();
+        tx.ejecutar(ctx, dsl -> {
+            var p = acceso.exigir(dsl, actor, conversacionId);
+            if (p.conversacion().bloqueada()) {
+                throw ErroresDelChat.bloqueada();
+            }
+            limite.exigirAdjunto(dsl, actor, tx.ahora());
+            return p;
+        });
+        String tipo = admitido(archivo, duracionMs);
+        Integer duracion = tipo.startsWith("audio/") ? duracionMs : null;
+        ArchivoGuardado guardado = guardar(conversacionId, archivo);
+        UUID id = UUID.randomUUID();
+        return tx.ejecutar(ctx, dsl -> {
+            adjuntos.insertar(
+                    dsl,
+                    id,
+                    conversacionId,
+                    actor,
+                    guardado.clave().toString(),
+                    tipo,
+                    archivo.bytes(),
+                    guardado.hashSha256(),
+                    duracion,
+                    tx.ahora());
+            return new VistaAdjunto(id, tipo, archivo.bytes(), duracion, null, null, "PENDIENTE");
+        });
+    }
+
+    /** URL de 5 minutos solo para participantes; la lectura deja rastro (regla 90.2.7). */
+    public UrlDeAdjunto ver(UUID conversacionId, UUID adjuntoId, String ip, ContextoSesion ctx) {
+        UUID actor = ctx.usuarioId();
+        var a = tx.ejecutar(ctx, dsl -> {
+            acceso.exigir(dsl, actor, conversacionId);
+            var adjunto = adjuntos.ver(dsl, conversacionId, adjuntoId)
+                    .filter(x -> !"DE_BAJA".equals(x.estado()))
+                    .filter(x -> x.mensajeId() != null || x.subidoPor().equals(actor))
+                    .filter(x -> x.mensajeId() == null
+                            || mensajes.ver(dsl, conversacionId, x.mensajeId())
+                                    .map(m -> m.conContenido())
+                                    .orElse(false))
+                    .orElseThrow(ErroresDelChat::noEncontrado);
+            rastro.registrar(dsl, actor, adjunto.subidoPor(), "verAdjunto " + adjunto.id(), 1, ip, tx.ahora());
+            return adjunto;
+        });
+        try {
+            String url = almacenDisponible().urlTemporal(ClaveObjeto.de(a.claveObjeto()), vigenciaDeUrl);
+            return new UrlDeAdjunto(url, tx.ahora().plus(vigenciaDeUrl));
+        } catch (RuntimeException caida) {
+            throw ErroresDelChat.almacenNoDisponible();
+        }
+    }
+
+    private String admitido(ArchivoSubido archivo, Integer duracionMs) {
+        if (archivo.bytes() <= 0 || archivo.bytes() != archivo.contenido().length) {
+            throw ErroresDelChat.adjuntoNoAdmitido("el archivo esta vacio o incompleto");
+        }
+        if (archivo.bytes() > Math.max(imagenMaxBytes, audioMaxBytes)) {
+            throw ErroresDelChat.adjuntoNoAdmitido("pesa demasiado");
+        }
+        String tipo;
+        try {
+            tipo = TipoPorContenido.detectar(Arrays.copyOf(
+                    archivo.contenido(), Math.min(archivo.contenido().length, TipoPorContenido.BYTES_A_MIRAR)));
+            AmbitoArchivo.CHAT.exigirTipoAdmitido(tipo);
+        } catch (ErrorDeDominio e) {
+            throw ErroresDelChat.adjuntoNoAdmitido("solo fotos JPEG, PNG o WebP y audios M4A, AAC u Ogg");
+        }
+        boolean audio = tipo.startsWith("audio/");
+        if (archivo.bytes() > (audio ? audioMaxBytes : imagenMaxBytes)) {
+            throw ErroresDelChat.adjuntoNoAdmitido("pesa demasiado");
+        }
+        if (audio && duracionMs != null && duracionMs > audioMaxDuracion.toMillis()) {
+            throw ErroresDelChat.adjuntoNoAdmitido("el audio dura demasiado");
+        }
+        return tipo;
+    }
+
+    private ArchivoGuardado guardar(UUID conversacionId, ArchivoSubido archivo) {
+        try {
+            return almacenDisponible()
+                    .guardar(
+                            new ContenidoEntrante(new ByteArrayInputStream(archivo.contenido()), archivo.bytes(), null),
+                            AmbitoArchivo.CHAT,
+                            new DestinoDeObjeto(conversacionId.toString(), "adjunto"));
+        } catch (ErroresDelChat.NoDisponible caida) {
+            throw caida;
+        } catch (ErrorDeDominio rechazo) {
+            throw ErroresDelChat.adjuntoNoAdmitido("el archivo no es valido");
+        } catch (RuntimeException caida) {
+            throw ErroresDelChat.almacenNoDisponible();
+        }
+    }
+
+    private AlmacenDeArchivos almacenDisponible() {
+        var a = almacen.getIfAvailable();
+        if (a == null) {
+            throw ErroresDelChat.almacenNoDisponible();
+        }
+        return a;
+    }
+}

@@ -1,8 +1,11 @@
 package bo.aportaya.conversaciones.web;
 
 import bo.aportaya.conversaciones.aplicacion.EnvioDeMensajes.MensajeAEnviar;
+import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos;
+import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos.ArchivoSubido;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
 import bo.aportaya.conversaciones.dominio.chat.ContenidoDeMensaje;
+import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
 import bo.aportaya.conversaciones.web.chat.MapeoDeChat;
 import bo.aportaya.conversaciones.web.generado.modelo.Adjunto;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaBorrado;
@@ -32,10 +35,21 @@ import org.springframework.web.multipart.MultipartFile;
 abstract class RutasDeMensajes extends RutasDeConversaciones {
 
     private ObjectProvider<CU152EnviarMensaje> cu152;
+    private ObjectProvider<CU152Adjuntos> adjuntos;
 
     @Autowired
-    void conMensajes(ObjectProvider<CU152EnviarMensaje> cu152) {
+    void conMensajes(ObjectProvider<CU152EnviarMensaje> cu152, ObjectProvider<CU152Adjuntos> adjuntos) {
         this.cu152 = cu152;
+        this.adjuntos = adjuntos;
+    }
+
+    /** La IP de quien pide, para el rastro de lectura (regla 90.2.7); nunca se registra en un log. */
+    static String ipDeLaPeticion() {
+        if (org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                instanceof org.springframework.web.context.request.ServletRequestAttributes a) {
+            return a.getRequest().getRemoteAddr();
+        }
+        return "0.0.0.0";
     }
 
     @Override
@@ -68,13 +82,27 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Adjunto> subirAdjunto(UUID conversacionId, MultipartFile archivo, Integer duracionMs) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
+        byte[] contenido;
+        try {
+            contenido = archivo.getBytes();
+        } catch (java.io.IOException e) {
+            throw ErroresDelChat.adjuntoNoAdmitido("no se pudo leer el archivo");
+        }
+        var v = adjuntos.getObject()
+                .subir(conversacionId, new ArchivoSubido(archivo.getSize(), contenido), duracionMs, sesion().actual());
+        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeChat.adjunto(v));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<UrlTemporal> verAdjunto(UUID conversacionId, UUID adjuntoId) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
+        var u = adjuntos.getObject().ver(conversacionId, adjuntoId, ipDeLaPeticion(), sesion().actual());
+        var salida = new UrlTemporal();
+        salida.setUrl(u.url());
+        salida.setVenceEn(u.venceEn());
+        return ResponseEntity.ok(salida);
     }
 
     @Override
