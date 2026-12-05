@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 1 · L2: reseñas, sugerencias y «Mis compras»
 
-> **AVANCE: 20 / 21 — 95,2 %.**
+> **AVANCE: 32 / 32 — 100,0 %.**
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola1-L2-resenas` · PR #630 a `dev` (sin merge)
 - Base: `origin/claude/marketplace-ola1-plan` (PR #613 de la orquestadora, sin mergear), traída de nuevo con la revisión
@@ -8,11 +8,11 @@
   `denuncia_resena.clave_idempotencia`. L2 se adaptó a eso (subtarea H1.S7).
 - Microtareas del PLAN compartido que cierra este lote: H1.S4.M3, H1.S4.M4, H1.S4.M5, H1.S4.M6 (el PLAN compartido no
   se edita: lo actualiza la orquestadora o la mergeadora).
-- Peldaño de evidencia alcanzado: backend publicidad **`TESTED`** sobre 1.4.0 (dirigidos verdes contra PostgreSQL 16
-  real + capa web + regresión del módulo: test 38, webTest 52, integrationTest 118, 0 fallas; piso de cobertura OK;
-  gates del lote EXIT=0, incluido `verificar_seguridad.py`). No llega a `VERIFIED`: no se ejercitó el proceso
-  arrancado por HTTP ni TEST. La base #613 ya está en `dev`; la primera CI del PR dio un rojo real (SQL concatenado,
-  H1.S7.M7), ya arreglado: falta ver la CI verde sobre el head nuevo.
+- Peldaño de evidencia alcanzado: backend publicidad **`TESTED`** tras los arreglos de R0 #630 (dirigidos verdes contra
+  PostgreSQL 16 real + capa web + regresión del módulo: test 38, webTest 52, integrationTest 122, 0 fallas; piso de
+  cobertura OK; `testBarrido` y los 4 verificadores EXIT=0; los 9 mutantes que sobrevivían a R0 —F1, J22, J15, J17, J24,
+  J20, J2, J3, J4— mueren) **+ CI del PR verde** en el head `413fb3d94` (0 rojos). No llega a `VERIFIED`: no se
+  ejercitó el proceso arrancado por HTTP ni TEST. «HECHO» acá es por microtarea; el cierre del lote lo da R1.
 
 ## Completado
 
@@ -48,16 +48,11 @@
 | H1.S8.M8 | R0 #630 H9: las referencias `archivo:línea` de `seguridad.md` apuntan al control (revalidadas tras `0c186e006`) | `sed -n` de cada referencia | PASS · `evidencia/r0-h9-referencias.txt` |
 | H1.S8.M9 | R0 #630 H2: brecha de contrato registrada (AMB-L2-12) | — | registrada como AMB-L2-12 (ver «Decisiones y ambigüedades») |
 | H1.S8.M10 | DoD de L2 completo tras los arreglos | `generar_ddl.py` + `git diff --exit-code sql/`, `aplicar.sql`, gradle (spotless, test, webTest, integrationTest, cobertura, `--rerun`), 4 verificadores | todos EXIT=0 · `evidencia/r0-dod-1…3` (integrationTest 122/0, con `testBarrido`) · 9 mutantes MUERTOS sobre el código integrado: `r0-mutantes-head-final.txt` |
+| H1.S8.M11 / H1.S6.M3 | PR #630 a `dev` sin conflictos y con la CI verde en el head de los arreglos (sin merge) | `gh api …/commits/413fb3d94/check-runs` | PASS: 11 success, 7 skipped, 0 rojos; `mergeable_state: clean` · `evidencia/r0-ci-head.txt` |
 
 ## A medias
 
-### H1.S6.M3 — PR a dev con CI verde
-- Qué anda: PR #630 abierto a `dev`, sin merge. La base #613 se mergeó en `dev` y otra sesión trajo `dev` a la rama
-  (`685f54b8a`): el conflicto ya no existe. Todo el DoD local en verde sobre ese head más el arreglo de H1.S7.M7.
-- Qué no anda: la primera CI sobre `685f54b8a` marcó en rojo «Bóveda, seguridad, carriles y despliegue coherentes»
-  por SQL concatenado en L2 (rojo real del lote, ya arreglado en local).
-- Qué falta exactamente: que la CI corra sobre el head nuevo y quede verde; corregir cualquier otro rojo real.
-- Dónde quedó: rama `claude/mkt-ola1-L2-resenas`; compila y las suites del módulo pasan.
+ninguna
 
 ## Pendiente
 
@@ -81,6 +76,7 @@
 | `seguridad.md` | reporte de seguridad (regla 90.6) actualizado a 1.4.0; referencias revalidadas por R0 #630 H9 |
 | `r0-h1…h9-*.txt` | un archivo por hallazgo de R0 #630: corrida con el código del lote y cada mutante (MUERTO = suite en rojo), con la prueba que falla |
 | `r0-dod-1…3-*.txt` | DoD completo de L2 tras los arreglos de R0 #630 (vigente) |
+| `r0-mutantes-head-final.txt` / `r0-ci-head.txt` | los 9 mutantes sobre el head integrado; la CI del head `413fb3d94` |
 
 ```text
 $ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:jacocoTestCoverageVerification --rerun --no-daemon
@@ -113,7 +109,9 @@ verificó sin diff (`dod-1`).
 
 ## No cubierto
 
-- **CI del PR**: el resultado sobre el head con el arreglo de H1.S7.M7 todavía no está (ver «A medias»).
+- **Mutantes S3, S7 y S9** (invariantes del esquema de #613): no son de L2; los cubre el guion de invariantes de la
+  orquestadora, que no corre en CI (riesgo residual de #613, según R0 #630).
+- **H2 de R0 #630** (ids repetidos → 200 en vez de 400): sin arreglo ni prueba en L2; ver AMB-L2-12.
 - **La carrera de concurrencia por HTTP contra el proceso arrancado**: se probó a nivel de caso de uso contra
   PostgreSQL real y por separado que la web traduce el `Conflicto` a 409.
 - **Despliegue en TEST y E2E desde la app**: fuera de este lote (H1.S5.M6 de la mergeadora/despachadora).
@@ -124,6 +122,13 @@ verificó sin diff (`dod-1`).
 - **Rate limiting** de las escrituras y **auditoría de lectura**: ver `seguridad.md` («Fuera de este gate»).
 
 ## Desvíos del plan
+
+- **Arreglos de R0 #630 en paralelo con otra sesión** sobre la misma rama (`0c186e006`, `cbcaf041a`, `d28db4d59`: SQL
+  sin concatenar, nombre de una prueba para `verificar_criterios`, y `CU141RechazosTest` partido bajo el tope de 300
+  líneas). Se integró siempre con merge (nunca rebase ni force) y, como cambió código ya verificado, se re-corrieron el
+  DoD completo y los 9 mutantes sobre el head integrado (`r0-dod-*`, `r0-mutantes-head-final.txt`).
+- El candado `blocker_gate.py` señala `H9.S1.M5` (BLOQUEADO) de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md`: es de
+  otro trabajo, fuera del alcance de L2 (regla 00 §3); no se tocó.
 
 - **Adaptación a 1.4.0 (H1.S7)**: la orquestadora publicó la revisión R0 de #613 después del primer push de L2. Se
   trajo la base y se rehízo: autor fijo (se borró el puerto y el doble de nombres), denuncia sin efecto sobre la
