@@ -33,13 +33,13 @@
 ## H1 — Tiempo real del chat y push (H3.S2.M1–M7)
 **CA:** los de «L2» en `LOTES-OLA-3.md` (boleto, socket, reanudación, fan-out, entregado/visto, Kong, push).
 **DoD:** bloque DoD de L2 en `LOTES-OLA-3.md` con salidas literales en `evidencia/`; regla 98.8 y 90.6 en el reporte.
-**Estado:** EN CURSO
+**Estado:** HECHO contra dobles declarados (L1, FCM/APNs, tokens): ver REPORTE «No cubierto»
 
 ### H1.S1 — Servicio conversaciones: boleto, socket, feed, lectura y fan-out
 **CA:** Dado un participante con sesión, cuando abre el socket con un boleto válido, entonces recibe `listo`, sus
 eventos faltantes en orden y los nuevos en vivo; con un boleto reusado se cierra 4401.
 **DoD:** `./gradlew :servicios:conversaciones:spotlessApply test webTest integrationTest` en verde.
-**Estado:** EN CURSO
+**Estado:** HECHO (contra el doble de L1)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -50,7 +50,7 @@ eventos faltantes en orden y los nuevos en vivo; con un boleto reusado se cierra
 | H3.S2.M5 | `marcarLectura` (REST y marco `leido`): `GREATEST`, `ENTREGADO` siempre, `VISTO` solo sin visto apagado, `evento_conversacion` + outbox | visto apagado → el otro lado no recibe `VISTO`; fuera de rango → 422 `AP-CU153-03` | `integrationTest --tests '*CU153Lectura*'` + `webTest --tests '*TiempoRealWebTest*'` | HECHO ([evidencia](evidencia/H3.S2.M5.txt)) |
 | H3.S2.M6 | Kong: route exacta `/conversaciones/tiempo-real` sin `jwt`, con `rate-limiting` por IP; timeouts ≥ 75 s para conversaciones; humo | `generar_gateway.py --verificar` y `test_generar_gateway.py` verdes; upgrade 101 por Kong real y 4401 sin boleto | `python3 scripts/test_generar_gateway.py` + humo contra Kong 3.9.1 en docker | HECHO ([evidencia](evidencia/H3.S2.M6.txt)) |
 | H3.S2.M7 | Push: `ConsumidorDeMensajesDeChatKafka` → CU-80 (PUSH, `CHAT_MENSAJE_NUEVO`), semilla 31, puerto `ProveedorDePush` (FCM/APNs tras bandera + doble 3 niveles) | duplicado → un push; silenciada → ninguno; token inválido → canal marcado, sin reintento infinito; proveedor caído → reintento con tope | `./gradlew :servicios:notificaciones:test integrationTest --tests '*chat*'` + `generar_semillas.py` ×2 | HECHO ([evidencia](evidencia/H3.S2.M7.txt)) |
-| H3.S2.M8 | DoD de cierre del lote (gates, 98.8, p95, seguridad 90.6), REPORTE, PR a `dev` | todos los comandos DoD con salida literal en `evidencia/` | ver `REPORTE.md` | TODO |
+| H3.S2.M8 | DoD de cierre del lote (gates, 98.8, p95, seguridad 90.6), REPORTE, PR a `dev` | todos los comandos DoD con salida literal en `evidencia/` | ver `REPORTE.md` | HECHO ([gradle](evidencia/H3.S2.M8-dod-gradle.txt), [python](evidencia/H3.S2.M8-dod-python.txt), [seguridad](evidencia/H3.S2.M8-seguridad.txt)) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
@@ -58,3 +58,10 @@ eventos faltantes en orden y los nuevos en vivo; con un boleto reusado se cierra
 | L1 no está en `dev`: no hay implementación real de `EnvioDeMensajes`/`AccesoAConversaciones`/`MiembrosDelSocio` | Sin bean, el socket no puede autenticar ni enviar | `ObjectProvider`: sin bean el socket cierra 1011 y la ruta responde sin efecto; pruebas contra doble declarado (regla 65) |
 | Testcontainers Kafka en conversaciones (sin `commons-codec` explícito en `build.gradle.kts`, congelado) | La prueba de dos réplicas no arranca | El lockfile ya trae `commons-codec` en `testRuntimeClasspath`; si falla, brecha a la orquestadora |
 | Kong real no disponible en la sesión | No hay humo 101 contra Kong | `docker run kong:3.9.1` con la config generada; si no hay imagen, BLOQUEADO con evidencia |
+
+## Cambios al plan (relevo 2)
+- H3.S2.M6 sumó el arreglo del orden del handshake (bug hallado por el humo contra Kong real) y `CU153ArranqueDelSocketTest`.
+- H3.S2.M8 sumó: nombres de prueba = gherkin de CU-153 (`verificar_criterios.py` del CI), barrido de 300 líneas y
+  `sin-umbral-literal` (partición de `CU153SocketTest`, `LatidosDelSocket`, `BaseDePushDelChat`, límites a configuración),
+  y el merge de `origin/dev` (#613) con generados regenerados.
+- Decisión nueva L2-A5 (límite de Kong 60/min por IP, timeouts 75 s) y L2-A6 (texto fijo del push): ver REPORTE.
