@@ -111,7 +111,7 @@ class BorradorDelAltaPactoWebTest {
         JsonNode ejemplo = i.at("/respuesta/ejemplo");
         JsonNode peticion = i.at("/peticion/ejemplo");
         JsonNode doc = ejemplo.get("documento");
-        when(borradores.consultar(
+        when(borradores.loDelAlta(
                         eq(peticion.path("correo").asText()),
                         eq(UUID.fromString(peticion.path("usuarioId").asText())),
                         any()))
@@ -131,7 +131,7 @@ class BorradorDelAltaPactoWebTest {
     @Test
     @DisplayName("pacto · limite: sin borrador ni documento kyc responde un objeto vacio, no un 404")
     void nadaGuardado() throws Exception {
-        when(borradores.consultar(any(), any(), any()))
+        when(borradores.loDelAlta(any(), any(), any()))
                 .thenReturn(new BorradoresDelAlta.LoDelAlta(Optional.empty(), Optional.empty()));
         JsonNode i = interaccion("nada-guardado");
 

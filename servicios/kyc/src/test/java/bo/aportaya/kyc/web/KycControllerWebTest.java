@@ -169,7 +169,7 @@ class KycControllerWebTest {
                 null,
                 null,
                 "datos");
-        when(borradores.consultar(eq("persona@example.test"), eq(USUARIO), any()))
+        when(borradores.loDelAlta(eq("persona@example.test"), eq(USUARIO), any()))
                 .thenReturn(new BorradoresDelAlta.LoDelAlta(
                         Optional.of(borrador),
                         Optional.of(new ResumenDeDocumento("CI", "LP", LocalDate.of(2031, 1, 15)))));
@@ -188,7 +188,7 @@ class KycControllerWebTest {
     @Test
     @DisplayName("borrador: sin borrador ni documento la respuesta es un objeto vacio, no un 404")
     void consultaSinNada() throws Exception {
-        when(borradores.consultar(any(), any(), any()))
+        when(borradores.loDelAlta(any(), any(), any()))
                 .thenReturn(new BorradoresDelAlta.LoDelAlta(Optional.empty(), Optional.empty()));
 
         mvc.perform(lasCuatro()[2].with(Sesiones.como("SERVICIO_IDENTIDAD")))
