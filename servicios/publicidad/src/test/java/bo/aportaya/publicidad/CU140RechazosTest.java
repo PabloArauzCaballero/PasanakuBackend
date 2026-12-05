@@ -153,6 +153,16 @@ class CU140RechazosTest extends BaseDePublicidad {
                         .precios("1.00", null)
                         .cursor(cursor),
                 consulta().orden("PRECIO_ASC").cursor(cursor),
+                // R0-2: cada filtro de la huella, uno por vez (q, categoria, precioMax, entrega y calificacion).
+                consulta().socio(socio).orden("PRECIO_ASC").q("oferta").cursor(cursor),
+                consulta().socio(socio).orden("PRECIO_ASC").categoria("ALMACEN").cursor(cursor),
+                consulta()
+                        .socio(socio)
+                        .orden("PRECIO_ASC")
+                        .precios(null, "99.00")
+                        .cursor(cursor),
+                consulta().socio(socio).orden("PRECIO_ASC").entrega(5).cursor(cursor),
+                consulta().socio(socio).orden("PRECIO_ASC").calificacion(3).cursor(cursor),
                 consulta().socio(socio).orden("PRECIO_ASC").cursor("no-es-un-cursor"),
                 consulta().socio(socio).orden("PRECIO_ASC").cursor(cursor).despues(AHORA, UUID.randomUUID()),
                 consulta().socio(socio).orden("PRECIO_ASC").despues(AHORA, UUID.randomUUID()));

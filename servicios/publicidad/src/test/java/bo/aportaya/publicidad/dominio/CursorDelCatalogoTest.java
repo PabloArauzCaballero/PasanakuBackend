@@ -127,6 +127,23 @@ class CursorDelCatalogoTest {
                 .hasSize(16);
     }
 
+    @Test
+    @DisplayName("correcto: la huella de CU-140 cambia con cada una de sus 7 posiciones, y el mismo valor en otra"
+            + " posicion da otra huella")
+    void huellaPorPosicion() {
+        var vistas = new java.util.HashSet<String>();
+        vistas.add(CursorDelCatalogo.HUELLA_SIN_FILTROS);
+        for (int i = 0; i < 7; i++) {
+            Optional<?>[] filtros = new Optional<?>[7];
+            java.util.Arrays.fill(filtros, Optional.empty());
+            filtros[i] = Optional.of("5");
+            assertThat(vistas.add(CursorDelCatalogo.huellaDe(filtros)))
+                    .as("posicion %d", i)
+                    .isTrue();
+        }
+        assertThat(vistas).hasSize(8);
+    }
+
     private static CursorDelCatalogo leer(String plano, OrdenDelCatalogo orden) {
         String texto = Base64.getUrlEncoder().withoutPadding().encodeToString(plano.getBytes(StandardCharsets.UTF_8));
         return CursorDelCatalogo.leer(texto, orden, HUELLA);
