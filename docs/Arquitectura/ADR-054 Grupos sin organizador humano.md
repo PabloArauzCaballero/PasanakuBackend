@@ -95,7 +95,7 @@ explicada en «Motivo».
 
 **Límites.** El monto por aporte y la bolsa por turno de un grupo autogestionado se acotan por el catálogo
 `limite_operativo_billetera` del **nivel de debida diligencia más bajo entre sus integrantes**
-(`seeders/minimos/03-limites-operativos.json`, hoy `PROVISIONAL`). `requiere_kyc_minimo` sigue en
+(`infra/seeders/minimos/03-limites-operativos.json`, hoy `PROVISIONAL`). `requiere_kyc_minimo` sigue en
 `BASICO`. **Ningún número nuevo** (regla 97.5.4): quien no alcanza el límite recibe la oferta de subir de
 nivel ([[CU-02 Elevar nivel de debida diligencia]]), como hoy `AP-CU10-01`.
 

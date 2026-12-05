@@ -781,6 +781,7 @@ ALTER TABLE organizador.contrato_organizador ALTER COLUMN rescindido_en DROP NOT
 ALTER TABLE organizador.contrato_organizador ALTER COLUMN token_firma_id DROP NOT NULL;
 ALTER TABLE organizador.contrato_organizador ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE organizador.decision_habilitacion ALTER COLUMN organizador_id DROP NOT NULL;
+ALTER TABLE organizador.diligencia_reforzada_comprobada ALTER COLUMN nivel DROP NOT NULL;
 ALTER TABLE organizador.ejecucion_tarea ALTER COLUMN finalizada_en DROP NOT NULL;
 ALTER TABLE organizador.ejecucion_tarea ALTER COLUMN mensaje_error DROP NOT NULL;
 ALTER TABLE organizador.organizador ALTER COLUMN fecha_habilitacion DROP NOT NULL;
@@ -799,6 +800,10 @@ ALTER TABLE publicidad.anuncio ALTER COLUMN iniciado_en DROP NOT NULL;
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE publicidad.campana_publicitaria ALTER COLUMN fecha_fin DROP NOT NULL;
 ALTER TABLE publicidad.clic_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN expira_en DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN motivo_cierre DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN retencion_id DROP NOT NULL;
+ALTER TABLE publicidad.compra_a_aliado ALTER COLUMN transaccion_pago_id DROP NOT NULL;
 ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN clic_id DROP NOT NULL;
 ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN impresion_id DROP NOT NULL;
 ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN referencia_id DROP NOT NULL;
@@ -807,6 +812,7 @@ ALTER TABLE publicidad.factura_publicidad ALTER COLUMN cuenta_por_cobrar_id DROP
 ALTER TABLE publicidad.factura_publicidad ALTER COLUMN factura_electronica_id DROP NOT NULL;
 ALTER TABLE publicidad.impresion_anuncio ALTER COLUMN usuario_id DROP NOT NULL;
 ALTER TABLE publicidad.pieza_creativa ALTER COLUMN texto DROP NOT NULL;
+ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN stock_total DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE publicidad.revision_creativa ALTER COLUMN motivo DROP NOT NULL;
 ALTER TABLE publicidad.socio_comercial ALTER COLUMN rubro DROP NOT NULL;

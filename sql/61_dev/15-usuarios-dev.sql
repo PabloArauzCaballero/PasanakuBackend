@@ -1,5 +1,5 @@
 -- Las dos cuentas de desarrollo con contraseña real: una participante y una de plataforma. Sirven para entrar a la app y al backoffice sin registrar a nadie a mano.
--- GENERADO desde seeders/dev/15-usuarios-dev.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/15-usuarios-dev.json — no editar a mano.
 
 DO $siembra$
 BEGIN

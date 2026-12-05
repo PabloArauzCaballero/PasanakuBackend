@@ -33,8 +33,9 @@ class FixturaDeOrganizador {
     }
 
     /**
-     * Una verificacion de identidad aprobada: lo que la postulacion exige por clave
-     * foranea, y lo que la norma exige antes de dejar administrar plata ajena.
+     * Una verificacion de identidad aprobada en kyc: lo que la norma exige antes de dejar administrar plata ajena
+     * (R-UIF-09). Desde el corte la postulacion no la ve por clave foranea: se la pregunta a kyc (aca, al doble
+     * {@link KycDePrueba}, que lee esta fila).
      */
     UUID kycAprobado(UUID usuarioId) {
         UUID id = UUID.randomUUID();
@@ -205,6 +206,7 @@ class FixturaDeOrganizador {
             {"organizador", "capacitacion_organizador"},
             {"organizador", "organizador"},
             {"organizador", "solicitud_organizador"},
+            {"organizador", "diligencia_reforzada_comprobada"},
             {"organizador", "requisito_habilitacion"},
             {"organizador", "evento_dominio"},
             {"organizador", "evento_consumido"},

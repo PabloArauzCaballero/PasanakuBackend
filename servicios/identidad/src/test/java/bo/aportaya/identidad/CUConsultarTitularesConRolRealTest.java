@@ -154,15 +154,19 @@ class CUConsultarTitularesConRolRealTest {
 
     private static int rastroDe(UUID consultor) {
         return (Integer) dsl.fetchValue(
-                "SELECT count(*)::int FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                        + " AND tipo_dato = 'FICHA_PARTICIPANTE' AND operacion = 'LECTURA'",
+                """
+                SELECT count(*)::int FROM comun.registro_acceso_datos
+                WHERE usuario_consultor_id = ? AND tipo_dato = 'FICHA_PARTICIPANTE' AND operacion = 'LECTURA'
+                """,
                 consultor);
     }
 
     private static int rastroDe(UUID consultor, UUID afectado) {
         return (Integer) dsl.fetchValue(
-                "SELECT count(*)::int FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                        + " AND usuario_afectado_id = ?",
+                """
+                SELECT count(*)::int FROM comun.registro_acceso_datos
+                WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+                """,
                 consultor,
                 afectado);
     }

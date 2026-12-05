@@ -25,6 +25,10 @@ final class FixturaDeSistema {
         return cuentaDeSistema("CUSTODIA_INVERSION", moneda);
     }
 
+    UUID obligacionConAliados(String moneda) {
+        return cuentaDeSistema("OBLIGACION_ALIADOS", moneda);
+    }
+
     UUID ingresosDePlataforma(String moneda) {
         return cuentaDeSistema("PLATAFORMA_INGRESOS", moneda);
     }

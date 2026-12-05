@@ -196,11 +196,11 @@ public class CU13RetenerSaldo {
      * todavia no existe — un instante en que la plata no esta ni retenida ni gastada.
      */
     public SalidaCierre liberarDentroDe(DSLContext dsl, UUID retencionId, ContextoSesion ctx) {
-        return cerrarDentroDe(dsl, retencionId, "LIBERADA", "nucleo_financiero.retencion_liberada", ctx);
+        return cerrarDentroDe(dsl, retencionId, "LIBERADA", "nucleo_financiero.retencion_liberada", ctx, false);
     }
 
     public SalidaCierre ejecutarDentroDe(DSLContext dsl, UUID retencionId, ContextoSesion ctx) {
-        return cerrarDentroDe(dsl, retencionId, "EJECUTADA", "nucleo_financiero.retencion_ejecutada", ctx);
+        return cerrarDentroDe(dsl, retencionId, "EJECUTADA", "nucleo_financiero.retencion_ejecutada", ctx, false);
     }
 
     private SalidaCierre cerrar(UUID retencionId, String estado, String evento, ContextoSesion ctx) {
@@ -209,12 +209,13 @@ public class CU13RetenerSaldo {
                     .ver(dsl, retencionId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 3), "Esa retencion no existe."));
             exigirTitular(dsl, retencion.cuentaId(), ctx);
-            return cerrarDentroDe(dsl, retencionId, estado, evento, ctx);
+            return cerrarDentroDe(dsl, retencionId, estado, evento, ctx, true);
         });
     }
 
+    /** {@code porElTitular}: el de {@code /cierre}; su UPDATE excluye las COMPRA_A_ALIADO (revision F1-bis). */
     private SalidaCierre cerrarDentroDe(
-            DSLContext dsl, UUID retencionId, String estado, String evento, ContextoSesion ctx) {
+            DSLContext dsl, UUID retencionId, String estado, String evento, ContextoSesion ctx, boolean porElTitular) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         {
             var retencion = retenciones
@@ -235,8 +236,8 @@ public class CU13RetenerSaldo {
             // liberada_por (FK a identidad.usuario) violaria la restriccion. Mismo
             // patron que CU24RegistrarAsiento.iniciadaPor: sistema, sin autor humano.
             Optional<UUID> liberadaPor = ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId());
-            if (!retenciones.cerrar(dsl, retencionId, estado, liberadaPor, ahora)) {
-                throw new ErrorDeNegocio(CodigoError.de(13, 3), "Otra operacion cerro esa retencion primero.");
+            if (!retenciones.cerrar(dsl, retencionId, estado, liberadaPor, ahora, porElTitular)) {
+                throw ReglasDeEjecucion.sinCierre(retenciones, dsl, retencion, porElTitular);
             }
 
             outbox.emitir(
@@ -245,9 +246,14 @@ public class CU13RetenerSaldo {
                             evento,
                             "retencion_saldo",
                             retencionId,
-                            Map.of(
-                                    "cuentaBilleteraId", retencion.cuentaId().toString(),
-                                    "monto", retencion.monto().toString()),
+                            CuerpoDelCierre.de(
+                                    retencionId,
+                                    retencion.cuentaId(),
+                                    retencion.monto().toString(),
+                                    retencion.motivo(),
+                                    retencion.referenciaTipo(),
+                                    retencion.referenciaId(),
+                                    ahora),
                             UUID.fromString(ctx.traza().id())));
 
             var despues = cuentas.ver(dsl, retencion.cuentaId()).orElseThrow();
@@ -255,11 +261,16 @@ public class CU13RetenerSaldo {
         }
     }
 
-    /** Trabajo programado: lo que vencio deja de retener plata ajena. */
+    /** Trabajo programado: lo que vencio se libera y avisa por outbox en la misma transaccion (REV-C R-C-04b). */
     @Transactional
     public int vencerCaducadas(ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> retenciones.vencerLasCaducadas(dsl, ahora));
+        return datos.conContexto(ctx, dsl -> {
+            var liberadas = retenciones.vencerLasCaducadasDevolviendo(dsl, ahora);
+            CuerpoDelCierre.emitirLiberadas(
+                    outbox, dsl, liberadas, ahora, UUID.fromString(ctx.traza().id()));
+            return liberadas.size();
+        });
     }
 
     public record EntradaRetencion(

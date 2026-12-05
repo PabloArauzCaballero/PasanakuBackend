@@ -463,7 +463,11 @@ CK_AMPLIADOS = {
     # 2026-10-16: segundo factor por correo para participantes.
     "factor_mfa": ["tipo"],
     # 2026-10-16: el recargo por mora cobrado va al fondo de garantia (tableros-por-rol, H1.S2.M0d).
-    "transaccion_billetera": ["tipo"],
+    # 2026-12-04: CORR-C H5 — compra a un aliado (tipo y origen del pago), su retencion y la
+    # obligacion con aliados. Sin estas entradas la base ya aplicada no acepta los valores nuevos.
+    "transaccion_billetera": ["tipo", "origen_tipo"],
+    "retencion_saldo": ["motivo"],
+    "cuenta_billetera": ["tipo"],
     "movimiento_fondo": ["tipo"],
     # 2026-11-21: F1.S1.M3 (ANF-DINERO-001). CHECK de importe no negativo agregado a
     # tablas que ya existen: sin esta entrada, CREATE TABLE IF NOT EXISTS no lo lleva a
@@ -604,6 +608,9 @@ POR_MODULO = {
     # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11).
     ("11", "parametro_id"): "parametro_financiero",
     ("04", "regla_id"): "regla_entrega", ("07", "regla_id"): "regla_automatizacion",
+    # R-UIF-09 (H4.S3.M4, EJEC-F10): la verificacion es de kyc (98.1.1); la FK apunta a la constancia LOCAL de que kyc
+    # la confirmo para esa persona, que organizador escribe antes de la solicitud.
+    ("07", "kyc_reforzado_id"): "diligencia_reforzada_comprobada",
     # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
     ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",

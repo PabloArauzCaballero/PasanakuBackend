@@ -92,7 +92,7 @@ se corrige el número, pero no se deja la contradicción.
 | Además de la base | Por qué |
 | --- | --- |
 | Evidencia y archivos adjuntos | Reportes, respaldos de reclamo, acuses |
-| Configuración de catálogos (`seeders/`) | Está en git, pero se verifica que la versión desplegada coincide |
+| Configuración de catálogos (`infra/seeders/`) | Está en git, pero se verifica que la versión desplegada coincide |
 | Claves de cifrado | En el gestor de secretos, con su propio respaldo y rotación |
 
 ## Antipatrones

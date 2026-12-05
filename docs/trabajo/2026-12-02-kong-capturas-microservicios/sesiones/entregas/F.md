@@ -545,6 +545,89 @@ Por eso **no se inventó un mecanismo**. La fila guarda la IP del salto anterior
 confían en `X-Forwarded-For` desde Kong y si la IP viaja por la cadena entregas → kyc → identidad. Lo decide Pablo, con
 seguridad.
 
+## EJEC-F10 — CI del PR #601 contra dev (2026-12-04)
+
+Evidencia: `evidencia/H4.S3.M4-ci-dev.txt`. Peldaño: `TESTED` local en las tres áreas; el verde de CI se anota abajo.
+
+| Rojo | Clase | Qué se cambió | Verificación local |
+|---|---|---|---|
+| Frontend: el backoffice no tipaba | `PRODUCT_BUG` del corte | 17 archivos de `rutas/cumplimiento` importan `ExpedienteEnRevision`, `DecisionDeVerificacion`, `EnlaceDeFoto` y `CaraDelExpediente` (con sus enums) de `clientes/angular/kyc`. Las URL `/identidad/verificaciones/...` no cambian (`kyc.yaml:51-130`, Kong las enruta a kyc) | typecheck, lint (≤200 líneas), test:front 214/214, test:a11y 49/49, build con noindex, e2e `verificacion-de-identidad` 8/8 contra Prism: exit 0 |
+| testBarrido `SalidasSensibles` | falso positivo del barrido por nombre | El correo **ya** viaja en el cuerpo (`POST /kyc/borradores/consulta`, `KycPorHttp.java:101-109`). El barrido marca cualquier `.consultar(` como URL (`SalidasSensibles.java:55-56`). Se renombró `BorradoresDelAlta.consultar` → `loDelAlta` (y sus tres tests). Ni el contrato ni el pacto cambian | `testBarrido --rerun` exit 0; `:servicios:kyc:check webTest contractTest` exit 0 |
+| testBarrido `SecretosSinDefault` | deuda de la separación | `KYC_CREDENCIAL_SERVICIO` y `KYC_SERVICIO_CLAVE` declarados en `DEUDA_CONOCIDA`, igual que `ENTREGAS_*` y `GRUPOS_*`. **Decisión:** se siguió el patrón vigente y no se quitó el default, porque la cuenta de servicio es opcional por diseño: sin ella kyc falla cerrado (AP-CU01-13, sin petición a identidad) y con config a medias no arranca (`CredencialDeServicioConfigurada.java:41`). Quitar el default rompería el arranque local y de pruebas sin ganar seguridad | ídem |
+| gitleaks `generic-api-key` ×6 | falso positivo | Son el UUID de muestra fijo de `generar_catalogo_operaciones.py` en el id de invitación de ejemplo. No son las cabeceras de token. Mismo caso ya clasificado el 2026-11-27 (`.gitleaksignore`, huellas de 0939345c). Se agregaron **solo las 6 huellas** de 83561b561. Corregir la fuente no alcanzaba: la huella incluye el commit y no se reescribe historia | `gitleaks detect` local sobre el rango del PR: «no leaks found», exit 0 |
+
+Gates: `verificar_seguridad.py` exit 0. `verificar_criterios.py` exit 0. Los generadores `generar_ddl`, `generar_semillas`,
+`generar_compose --coolify`, `generar_gateway --verificar`, `generar_postman` y `generar_catalogo_operaciones` no dejan diff.
+
+**Flutter:** la app no cambia. Sigue usando `CaraDelExpediente` y `EstadoDeVerificacion` del cliente Dart de identidad,
+y es a propósito: ese cliente se genera desde `identidad.yaml` más las operaciones de `kyc.yaml` marcadas
+`x-cliente-dart: identidad` (`servicios/identidad/build.gradle.kts:55-77`).
+
+**Rojos que aparecieron después (el job «Los cinco corredores» antes se salteaba):**
+
+| Rojo | Clase | Estado |
+|---|---|---|
+| `nucleo-financiero` `ConsumidorDeAperturasKafkaTest` (pacto estático) | `TEST_BUG` del corte | Corregido: el pacto lee al productor real, `AperturaDelAlta.java:198`. La aserción es la misma. Local: 3/3 y `./gradlew test --continue` en verde |
+| `movil` `estado_de_verificacion_test.dart` | `PRODUCT_BUG` del corte | Corregido: el ejemplo está en `simulado/ejemplos/kyc/` (27e86564b) |
+| **`organizador` `CU90RechazosTest > rechaza por R-UIF-09`** | **`PRODUCT_BUG` del corte. `DECISION_REQUIRED`** | **Abierto, el test no se tocó.** Ver abajo |
+
+**R-UIF-09 quedó sin control (`DECISION_REQUIRED`, para Pablo y el coordinador).** H4.S3.M3 cortó la FK
+`organizador.solicitud_organizador.kyc_reforzado_id → identidad.verificacion_kyc` (98.1.1, `migracion_h4s3m3_expediente_a_kyc.sql:27`).
+El test exige que la base rechace un `kyc_reforzado_id` inventado (`CU90RechazosTest.java:161-172`), y ahora no lo
+rechaza. `CU90PostularOrganizador.java:76` solo controla que no sea `null`. Resultado: **cualquier UUID pasa la diligencia
+reforzada**. Pasa en CI (run 47461399326) y en local.
+
+El arreglo no es mecánico. organizador tiene que preguntarle a kyc si esa verificación existe, si es de ese usuario y si
+está aprobada en nivel reforzado. Eso exige un contrato nuevo o reutilizado de kyc, un cliente con timeout y circuit breaker,
+y definir qué pasa si kyc no responde. Lo mismo vale para `cumplimiento.debida_diligencia.verificacion_kyc_id`. Lo que no
+corresponde es borrar ni debilitar la aserción. Ese contrato, `kyc` → `organizador`, no existe todavía.
+
+**Local, no reproducible en CI:** `identidad` `ArranqueEntradaMalFormadaTest`, con 4 rojos por 404 en la corrida completa de
+`integrationTest`. Aislada pasa 6/6: el log muestra que mapea a `UsuariosController#registrarUsuario` y responde 400. En CI
+no falló. Clase `ENVIRONMENT`, por la Mac. Se anota, no se tocó.
+
+**No cubierto (EJEC-F10):** el e2e de cumplimiento corrió contra Prism, no contra kyc real.
+
+## EJEC-F10 ronda 2 — R-UIF-09 por llamada directa a kyc (decisión de Pablo, 2026-12-04)
+
+Evidencia: `evidencia/H4.S3.M4-ruif09.txt`. Peldaño: `TESTED`. Del contrato entre servicios hay pruebas de los dos
+lados contra el pacto, pero no corrió contra el proceso real de kyc (H4.S3.M6).
+
+| ID | Microtarea | DoD | Estado |
+|---|---|---|---|
+| R2.M1 | kyc: operación interna `POST /kyc/diligencias-reforzadas/comprobacion` (`comprobarDiligenciaReforzada`), con `@Permiso("SERVICIO_ORGANIZADOR")`. Responde `existe`, `aprobada`, `delTitular` y `nivel`, sin datos personales. Antes de crearla busqué un equivalente: `consultarEstadoDeVerificacion` es por persona y con sesión de la persona, así que no sirve | `:servicios:kyc:check test webTest integrationTest contractTest` | HECHO |
+| R2.M2 | organizador: `KycPorHttp` con credencial de servicio, timeout de 3 s, circuito y falla cerrado. CU-90 ya no mira solo que el id no sea nulo: inexistente, ajena o sin aprobar da AP-CU90-06, y kyc caído da AP-CU90-07 (422) | `:servicios:organizador:check test webTest integrationTest contractTest` | HECHO |
+| R2.M3 | organizador: tabla local `diligencia_reforzada_comprobada` como destino de `fk_solicitud_organizador_kyc_reforzado_id`, generada desde el modelo, con herencia de las filas viejas en la migración H4.S3.M3 | aplicar dos veces sobre una base con el esquema anterior; generadores sin diff | HECHO |
+| R2.M4 | cumplimiento: dónde acepta o usa `verificacion_kyc_id` | `git grep` | HECHO (no hay punto de uso, ver abajo) |
+| R2.M5 | rol `SERVICIO_ORGANIZADOR` (semillas, matriz de roles, aprovisionamiento de TEST), `ORGANIZADOR_SERVICIO_*` en `generar_compose` y `URL_KYC` derivada del yml | `testBarrido`, `MatrizDeAutorizacionContratoTest`, `generar_compose --coolify`, `verificar_seguridad.py` | HECHO |
+
+**Decisiones:**
+
+- **Por qué la tabla local (R2.M3).** `CU90RechazosTest > rechaza por R-UIF-09` exige que la BASE rechace un
+  `kyc_reforzado_id` inventado con `fk_solicitud_organizador_kyc_reforzado_id`, y sus aserciones no se tocan. Una FK
+  hacia kyc está prohibida (98.1.1). La FK con ese nombre apunta ahora a una constancia de organizador, que se escribe
+  con rol de sistema solo después de que kyc confirma. Así la base sigue rechazando un id que nadie comprobó. Las
+  solicitudes anteriores al corte se heredan como constancia, con nivel vacío; lo prueba la aplicación sobre una base
+  vieja, en la evidencia.
+- **La llamada a kyc va fuera de toda transacción** (invariante 6). `postular` dejó de ser `@Transactional`: primero
+  lee lo que decide la base sin red (pendiente, ya organizador, id nulo, en el orden de siempre), después pregunta a kyc
+  y después escribe con `TransactionOperations`. La escritura vuelve a mirar si hay una postulación pendiente.
+- **Secretos (R2.M5).** Seguí el patrón de publicidad: `ORGANIZADOR_SERVICIO_CLAVE` sin valor por omisión, así que el
+  servicio no arranca sin ella (90.3.4) y no hace falta declararla como deuda en `SecretosSinDefaultBarridoTest`. En el
+  compose desplegado va como `${X:-}`: vacía quiere decir sin cuenta y falla cerrado.
+- **Llamada directa, no por Kong** (AMB-F12): `URL_KYC` apunta a `http://kyc:8080`.
+- **cumplimiento (R2.M4).** `git grep` no encuentra `verificacion_kyc_id` ni `verificacionKycId` en `servicios`, `apps`,
+  `packages`, las semillas ni el contrato de cumplimiento. `DiligenciaRepositorio` inserta `debida_diligencia` sin esa
+  columna. Cumplimiento no acepta ni usa ese id, así que no hay dónde aplicar el control. Tampoco agregué URL ni
+  credencial hacia kyc: serían configuración sin uso. El hueco queda latente en el modelo
+  (`12_cumplimiento_asfi.puml:1090`, referencia lógica): el día que algo escriba esa columna, tiene que preguntarle a
+  kyc por este mismo contrato.
+
+**Ambigüedad (para Pablo, `DECISION_REQUIRED` no bloqueante):** R-UIF-09 dice «diligencia reforzada», pero ni el
+contrato ni la regla fijan qué NIVEL de kyc lo es. La FK vieja solo exigía que la verificación existiera. Implementé lo
+pedido: existe, está APROBADA y es de quien postula. El nivel se registra en la constancia pero no se exige. Hay que
+confirmar si solo vale `AVANZADO`.
+
 ## No cubierto
 
 - **H4.S3.M3 en TEST:** ni la migración ni el contract corrieron sobre una base con datos reales. Todo fue sobre

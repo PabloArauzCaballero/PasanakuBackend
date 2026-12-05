@@ -601,7 +601,7 @@ se le dio a alguien que cumplía una lista que se puede mostrar.
 ### Los cuatro niveles
 
 Los umbrales **no se escriben en la pantalla ni en el código**: son las catorce filas de
-`requisito_habilitacion` de `seeders/minimos/17-organizador-y-emparejamiento.json`, y son
+`requisito_habilitacion` de `infra/seeders/minimos/17-organizador-y-emparejamiento.json`, y son
 acumulativas — para Senior hay que cumplir además todo lo de Estándar.
 
 | Nivel | Antigüedad | Reputación | Capacitación | Garantía | Qué habilita |

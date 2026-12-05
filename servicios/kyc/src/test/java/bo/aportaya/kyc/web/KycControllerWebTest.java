@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.kyc.aplicacion.BorradoresDelAlta;
 import bo.aportaya.kyc.aplicacion.DocumentosDelAlta;
+import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
 import bo.aportaya.kyc.dominio.BorradorOnboardingDatos;
 import bo.aportaya.kyc.dominio.ResumenDeDocumento;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -56,6 +57,10 @@ class KycControllerWebTest {
 
     @MockitoBean
     private BorradoresDelAlta borradores;
+
+    /** La lectura de R-UIF-09 (otra operacion del mismo controlador); aca no se usa. */
+    @MockitoBean
+    private LecturasDelExpediente lecturas;
 
     static MockHttpServletRequestBuilder[] lasCuatro() {
         return new MockHttpServletRequestBuilder[] {
@@ -169,7 +174,7 @@ class KycControllerWebTest {
                 null,
                 null,
                 "datos");
-        when(borradores.consultar(eq("persona@example.test"), eq(USUARIO), any()))
+        when(borradores.loDelAlta(eq("persona@example.test"), eq(USUARIO), any()))
                 .thenReturn(new BorradoresDelAlta.LoDelAlta(
                         Optional.of(borrador),
                         Optional.of(new ResumenDeDocumento("CI", "LP", LocalDate.of(2031, 1, 15)))));
@@ -188,7 +193,7 @@ class KycControllerWebTest {
     @Test
     @DisplayName("borrador: sin borrador ni documento la respuesta es un objeto vacio, no un 404")
     void consultaSinNada() throws Exception {
-        when(borradores.consultar(any(), any(), any()))
+        when(borradores.loDelAlta(any(), any(), any()))
                 .thenReturn(new BorradoresDelAlta.LoDelAlta(Optional.empty(), Optional.empty()));
 
         mvc.perform(lasCuatro()[2].with(Sesiones.como("SERVICIO_IDENTIDAD")))

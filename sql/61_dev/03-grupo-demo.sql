@@ -1,5 +1,5 @@
 -- Grupo de pasanaku demo a mitad de camino: 6 cupos, Bs 500 mensuales, 6 períodos. El período 1 ya se cobró y se entregó; el período 2 venció con cinco pagos y un moroso.
--- GENERADO desde seeders/dev/03-grupo-demo.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/03-grupo-demo.json — no editar a mano.
 
 DO $siembra$
 BEGIN

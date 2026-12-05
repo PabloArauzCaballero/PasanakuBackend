@@ -27,7 +27,7 @@ class CU04RenovacionTest extends BaseDeCU04 {
     @BeforeEach
     void armarRefresco() {
         // La base de prueba trae el esquema, no las semillas: la politica se siembra aca,
-        // con los mismos valores que seeders/minimos/13-politicas-de-token.json.
+        // con los mismos valores que infra/seeders/minimos/13-politicas-de-token.json.
         dsl.execute(
                 """
                 INSERT INTO identidad.politica_token

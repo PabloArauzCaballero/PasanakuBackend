@@ -211,7 +211,7 @@ Cada fila dice **la regla**, **quién la hace cumplir** y **cómo se verifica**.
 | **A.8.27** Arquitectura y principios de ingeniería segura | §1 denegar por omisión, [[ADR-033 Puertos y adaptadores]] | revisión + gate |
 | **A.8.28** Codificación segura | `seguridad-aplicacion` + §5 prohibiciones | gate (patrones prohibidos) |
 | **A.8.29** Pruebas de seguridad en desarrollo | Prueba de rechazo por restricción (`pruebas-cu`) | gate |
-| **A.8.31** Separación de entornos | `seeders/dev` con guarda; el CI comprueba que **bloquea** | gate |
+| **A.8.31** Separación de entornos | `infra/seeders/dev` con guarda; el CI comprueba que **bloquea** | gate |
 | **A.8.32** Gestión de cambios | `git-flujo`, ADR, generadores | gate |
 
 ### 4.2 · Las otras normas que aplican al código
@@ -270,7 +270,7 @@ python3 scripts/verificar_boveda.py        # coherencia de bóveda, CU, ADR y re
 python3 scripts/verificar_carriles.py      # skills asignadas y carriles alineados
 python3 scripts/generar_ddl.py             # lo derivado no diverge de su fuente
 python3 scripts/generar_k8s.py             # ninguna réplica única, ningún puerto de más
-psql -f sql/aplicar.sql                    # el esquema y las 207 restricciones aplican en limpio
+psql -f sql/aplicar.sql                    # el esquema y las 208 restricciones aplican en limpio
 psql -f sql/50_verificacion/prueba_humo.sql  # cero FALLA
 ```
 
@@ -293,7 +293,7 @@ el nombre diga lo que la cosa es. Eso lo mira una persona (`revision-codigo`).
 | S-5 | **Inteligencia de amenazas** (A.5.7) | Proceso | Suscripción y revisión periódica; solo el resultado entra al modelo |
 | S-6 | **Firma de artefactos y SBOM** | Cadena de suministro | Falta generar y firmar el SBOM por imagen |
 | S-7 | Aprobador de restablecimiento sin columna donde vivir | Modelo | Declarado en [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]]; hoy la sostiene la aplicación |
-| S-8 | **El catálogo de permisos está incompleto respecto de la especificación** | Catálogo | **[CERRADO 2026-11-01]** Sembrados los 24 permisos faltantes (`COBRANZA_GESTIONAR`, `ORGANIZADORES_SANCIONAR`, `TESORERIA_OPERAR`, etc.) en `seeders/minimos/10-roles-y-permisos.json` y mapeados con sus respectivos roles y factores MFA según R-SEG-12. `verificar_seguridad.py` valida 0 códigos faltantes. |
+| S-8 | **El catálogo de permisos está incompleto respecto de la especificación** | Catálogo | **[CERRADO 2026-11-01]** Sembrados los 24 permisos faltantes (`COBRANZA_GESTIONAR`, `ORGANIZADORES_SANCIONAR`, `TESORERIA_OPERAR`, etc.) en `infra/seeders/minimos/10-roles-y-permisos.json` y mapeados con sus respectivos roles y factores MFA según R-SEG-12. `verificar_seguridad.py` valida 0 códigos faltantes. |
 | S-9 | **Tres propósitos de token sin canal entregable** | Catálogo | Con los adaptadores por defecto ([[ADR-035 Canales por defecto]]), `VERIFICACION_TELEFONO` (`SMS,WHATSAPP,LLAMADA_VOZ`), `CAMBIO_CORREO` (`SMS,WHATSAPP`) e `INICIO_SESION_SIN_CONTRASENA` (`SMS,WHATSAPP`) no tienen **ningún** canal activo. El riesgo no es que el flujo se trabe: es que alguien encienda SMS «temporalmente» y reabra el intercambio de SIM que `R-SEG-10` cerró. Se decide con seguridad de la información: o se contrata el canal con evaluación de tercero, o el propósito cambia de canal, o el flujo se declara no disponible. `SEGUNDO_FACTOR` **no** está en la lista: `APP_AUTENTICADORA` no depende de ningún proveedor, que es exactamente por qué es el factor del operador |
 
 Las brechas S-1 a S-5 corresponden a B-5 y B-6 de [[Cumplimiento]] §8. S-7 a S-9 son de

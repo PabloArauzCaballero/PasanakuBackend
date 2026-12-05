@@ -22,6 +22,7 @@ Ningun servicio publica puerto: la unica entrada publica sigue siendo NGINX
 (ADR-025). Y ninguno arranca antes de que la base este lista y migrada.
 """
 
+import json
 import pathlib
 import re
 import sys
@@ -144,11 +145,17 @@ DE_DESARROLLO = {
     "KYC_SERVICIO_TELEFONO": "",
     "KYC_SERVICIO_CLAVE": "",
     "KYC_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de organizador en identidad (rol SERVICIO_ORGANIZADOR, R-UIF-09, H4.S3.M4): con ella organizador
+    # le pregunta a kyc por la diligencia reforzada de quien postula (CU-90). Vacias en el repo: las pone quien opera el
+    # entorno; sin cuenta, CU-90 no acepta postulaciones (AP-CU90-07, falla cerrado).
+    "ORGANIZADOR_SERVICIO_TELEFONO": "",
+    "ORGANIZADOR_SERVICIO_CLAVE": "",
+    "ORGANIZADOR_SERVICIO_TOTP_SEMILLA": "",
     "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
     # El mismo literal que application-local.yml (en local el perfil lo ignora).
     "APORTAYA_CORS_ORIGENES": "http://localhost:4200",
     # Nucleo-financiero · consumo de asientos de garantia (D5). En desarrollo queda APAGADO; el mapeo de
-    # cuentas logicas es SINTETICO (arbol 9 de seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false).
+    # cuentas logicas es SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "false",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
@@ -328,12 +335,17 @@ DE_ENTORNO = {
     "KYC_SERVICIO_TELEFONO": "${KYC_SERVICIO_TELEFONO:-}",
     "KYC_SERVICIO_CLAVE": "${KYC_SERVICIO_CLAVE:-}",
     "KYC_SERVICIO_TOTP_SEMILLA": "${KYC_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de organizador en identidad (rol SERVICIO_ORGANIZADOR, R-UIF-09): se carga en Coolify, mismo
+    # patron (`${X:-}`). Vacias = sin cuenta: CU-90 no acepta postulaciones (falla cerrado).
+    "ORGANIZADOR_SERVICIO_TELEFONO": "${ORGANIZADOR_SERVICIO_TELEFONO:-}",
+    "ORGANIZADOR_SERVICIO_CLAVE": "${ORGANIZADOR_SERVICIO_CLAVE:-}",
+    "ORGANIZADOR_SERVICIO_TOTP_SEMILLA": "${ORGANIZADOR_SERVICIO_TOTP_SEMILLA:-}",
     "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
     # Solo la leen staging/production (application-<perfil>.yml): sin valor por omision y nunca
     # `*`; el servicio no arranca si falta. Con el perfil `local` no tiene efecto. No es un secreto.
     "APORTAYA_CORS_ORIGENES": "${APORTAYA_CORS_ORIGENES}",
     # Nucleo-financiero · consumo de asientos de garantia (D5), ENCENDIDO en TEST con un mapeo SINTETICO de
-    # cuentas logicas (arbol 9 de seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false). Cada valor
+    # cuentas logicas (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false). Cada valor
     # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar con esto
     # mientras CUENTAS_LOGICAS_APTO_PRODUCCION no sea true (GuardiaDeCuentasLogicas).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}",
@@ -758,8 +770,23 @@ def dependencias_de(servicio, servicios):
 
 # Variables que solo existen en el compose local, por servicio. Nunca llegan al desplegado.
 SOLO_LOCAL = {
-    "identidad": {"APORTAYA_ENTORNO_DESCARTABLE": "\"true\""},
+    "identidad": {"APORTAYA_ENTORNO_DESCARTABLE": "true"},
 }
+
+
+def valor_de_entorno(valor):
+    """El valor de una variable de entorno como TEXTO de YAML, entre comillas dobles (H3.S2.M9, P-F6-1).
+
+    Sin comillas, YAML tipa el valor antes de que Compose lo vea: `2026-12-15T00:00:00Z` llega al contenedor como
+    `2026-12-15 00:00:00 +0000 UTC` (identidad no arranca, EvidenciaDeStepUpJwt.java:85), `true`/`off` como booleano,
+    `0123` como numero sin el cero, `null`/`~` como nulo. Con comillas dobles llega el texto tal cual; `${VAR}` se
+    interpola igual (la interpolacion de Compose no mira las comillas). Un string JSON es un escalar YAML con comillas
+    dobles valido, con los escapes que hagan falta.
+
+    El vacio NO se toca: `CLAVE:` sin valor es nulo para YAML, y Compose lo lee como «pasala desde el entorno del host
+    o dejala sin definir»; `""` la fijaria vacia y pisaria el default del application.yml.
+    """
+    return "" if valor == "" else json.dumps(valor, ensure_ascii=False)
 
 
 def variables_de(servicio):
@@ -824,16 +851,16 @@ def main():
             if valor is None:
                 sin_valor.append(f"{servicio}: {variable}")
                 continue
-            lineas.append(f"      {variable}: {valor}")
+            lineas.append(f"      {variable}: {valor_de_entorno(valor)}")
         if desplegado:
             # Cual perfil corre lo decide el entorno y no este archivo: `local`
             # trae el segundo factor de desarrollo —codigo fijo— y esa es
             # exactamente la clase de decision que no se hornea en el repositorio.
-            lineas.append("      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}")
+            lineas.append(f"      SPRING_PROFILES_ACTIVE: {valor_de_entorno('${PERFIL_SPRING}')}")
             # Tableros (D4): OTLP apagado en TEST hasta que el host levante el Collector (perfil `observabilidad` de
             # base.yml); encenderlo es una variable del entorno, no un cambio de este archivo.
-            lineas.append("      TRAZAS_HABILITADAS: ${TRAZAS_HABILITADAS:-false}")
-            lineas.append("      METRICAS_OTLP_HABILITADAS: ${METRICAS_OTLP_HABILITADAS:-false}")
+            lineas.append(f"      TRAZAS_HABILITADAS: {valor_de_entorno('${TRAZAS_HABILITADAS:-false}')}")
+            lineas.append(f"      METRICAS_OTLP_HABILITADAS: {valor_de_entorno('${METRICAS_OTLP_HABILITADAS:-false}')}")
             # TEST mantiene una réplica y un pool pequeño por servicio. Las réplicas
             # de producción y sus pools siguen definidos por descriptor.yml/Kubernetes.
             lineas.append("      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: \"5\"")
@@ -845,7 +872,7 @@ def main():
         else:
             # El perfil `local` enciende el simulador de pagos y la mensajeria
             # simulada, que son los defaults del contrato de implementacion.
-            lineas.append("      SPRING_PROFILES_ACTIVE: local")
+            lineas.append(f"      SPRING_PROFILES_ACTIVE: {valor_de_entorno('local')}")
             # El perfil `todo` levanta el Collector: en local las trazas y metricas viajan por OTLP.
             lineas.append("      TRAZAS_HABILITADAS: \"true\"")
             lineas.append("      METRICAS_OTLP_HABILITADAS: \"true\"")
@@ -853,7 +880,7 @@ def main():
             # DECLARADO. Este compose es una maquina de desarrollo; el desplegado (--coolify) nunca
             # lo declara, y su application.yml tampoco, para que no se pueda heredar por omision.
             for variable, valor in SOLO_LOCAL.get(servicio, {}).items():
-                lineas.append(f"      {variable}: {valor}")
+                lineas.append(f"      {variable}: {valor_de_entorno(valor)}")
             bloques.append(BLOQUE.format(nombre=servicio, ambiente="\n".join(lineas)))
 
     if sin_valor:
