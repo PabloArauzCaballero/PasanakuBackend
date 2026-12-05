@@ -1,0 +1,38 @@
+# H3.S4.M4 — humo de Kong en el VPS de TEST (2026-12-05). Lo ejecutó pasanaku-49 y lo copio literal de su mensaje.
+# Gateway: aportaya/kong:test CON PARCHE DE HOST (KONG_NGINX_WORKER_PROCESSES=2, sha256:6be22623…), que no está en el repo;
+#   lo reemplaza H3.S4.M7. Deploy de Coolify ok9efa90i8df85zlw9ioud7g sobre 447a9fdba (#612). Estado: healthy, 0 workers muertos desde el arranque.
+# Antes de esto hubo dos incidentes: CORS vacío (H3.S4.M6) y OOM de workers (H3.S4.M7). Ver REPORTE, desvíos del 2026-12-05.
+# Cuerpos de las peticiones sintéticos. Sin datos reales ni tokens.
+
+$ date -u
+2026-12-05T10:48:53Z
+$ GET /api/v1/version
+{"servicio":"gateway","estado":"en linea"}
+HTTP 200
+$ GET /api/v1/grupos (sin token)
+HTTP 401
+$ 12 x POST /api/v1/sesiones (secuencial)
+1:400 2:400 3:400 4:400 5:400 6:400 7:400 8:400 9:400 10:400 11:400 12:400
+$ OPTIONS preflight Origin=https://backoffice.aportaya.161.97.85.216.sslip.io
+HTTP/2 200
+access-control-allow-origin: https://backoffice.aportaya.161.97.85.216.sslip.io
+$ OPTIONS preflight Origin=https://no-permitido.example
+HTTP/2 200
+(sin access-control-allow-origin)
+$ 12 x POST /api/v1/sesiones EN PARALELO
+  11 400
+   1 429
+$ segunda rafaga de 20 en paralelo
+  11 400
+   9 429
+$ docker logs <gateway> | grep aportaya-kong
+  1 [aportaya-kong] configuracion recargada: 1 clave(s) de identidad
+  1 [aportaya-kong] sin claves de identidad (connection refused): las routes protegidas responden 401 hasta la proxima sincronizacion
+$ redis errores: 0 · OOM/worker kills: 0
+
+# Corrección del procedimiento, no del requisito: la evidencia anterior esperaba «12 secuenciales → 11.º y 12.º dan 429».
+#   kong.test.yml define rate-limiting second: 10 (policy redis, limit_by ip). Un bucle secuencial por la red tarda
+#   0,3–1 s por petición, así que nunca llega a 10 por segundo. El límite se ve con una ráfaga dentro del mismo segundo,
+#   y ahí se aplica como corresponde: 12 → 1×429, 20 → 9×429. El requisito (10/s por IP) no cambia.
+# «sin claves» es la primera sincronización, con identidad todavía sin levantar; después recargó 1 clave.
+# NO CUBIERTO: newman humo-kong con un token real de operador. Falta la cuenta de prueba de Pablo (contraseña + 2FA).
