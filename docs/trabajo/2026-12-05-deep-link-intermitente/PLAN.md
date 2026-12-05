@@ -41,7 +41,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Log nativo al recibir URL (esquema+host, nunca el código) | La línea `[enlace-diag]` aparece en el log del simulador | `gh api .../jobs/<id>/logs \| grep enlace-diag` → ≥1 línea | EN CURSO |
+| H1.S1.M1 | Log nativo al recibir URL (esquema+host, nunca el código) | La línea `[enlace-diag]` aparece en el log del simulador | `gh api .../jobs/<id>/logs \| grep enlace-diag` → ≥1 línea | A MEDIAS — escrito en `ios/Runner/SceneDelegate.swift` (PR #628, run 47514758464 en curso); falta verlo en el log del job |
 | H1.S1.M2 | Log Dart en `WidgetsBindingObserver.didPushRouteInformation` (mismo recorte) | La línea `[enlace-diag] dart` aparece | mismo grep → ≥1 línea | TODO |
 | H1.S1.M3 | Variante del test que repite el enlace en caliente (solo rama de diagnóstico) + volcado del log siempre | El job vuelca el log aun en verde | grep en un job verde → líneas presentes | TODO |
 | H1.S1.M4 | PR draft a `dev` y reruns hasta ≥1 falla y ≥1 éxito instrumentados | Hay run id de falla y de éxito con logs | `gh api .../actions/runs/<id>/jobs` | TODO |
