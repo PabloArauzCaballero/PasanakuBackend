@@ -6,33 +6,26 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Cabecera;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Fila;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Vista;
 import bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo;
 import bo.aportaya.publicidad.socios.dominio.RolDelSocio;
 import bo.aportaya.publicidad.socios.dominio.TipoRealDeArchivo;
-import bo.aportaya.publicidad.socios.dominio.ValidadorDeFila;
+import bo.aportaya.publicidad.socios.dominio.VistaPreviaDeCatalogo;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
@@ -48,10 +41,6 @@ public class CU144CargarCatalogo {
 
     public static final int PLANILLA_MAXIMA = 2 * 1024 * 1024;
     public static final long ZIP_MAXIMO = 50L * 1024 * 1024;
-    static final int IMAGEN_MAXIMA = 5 * 1024 * 1024;
-    static final long IMAGENES_DESCOMPRIMIDAS_MAXIMO = 200L * 1024 * 1024;
-    private static final Set<String> IMAGENES =
-            Set.of(TipoRealDeArchivo.JPEG, TipoRealDeArchivo.PNG, TipoRealDeArchivo.WEBP);
     private static final ZoneId LA_PAZ = ZoneId.of("America/La_Paz");
 
     private final TransaccionDeSocios tx;
@@ -97,35 +86,21 @@ public class CU144CargarCatalogo {
         if (planilla.length > PLANILLA_MAXIMA || (zip != null && zip.length > ZIP_MAXIMO)) {
             throw new ErrorDeSocio(413, "AP-VAL-02", "La planilla pasa de 2 MB o el ZIP de 50 MB.");
         }
-        String formato = TipoRealDeArchivo.de(planilla)
-                .map(t -> TipoRealDeArchivo.ZIP.equals(t) ? "XLSX" : TipoRealDeArchivo.CSV.equals(t) ? "CSV" : null)
-                .orElseThrow(() -> ilegible("La planilla no es CSV ni XLSX."));
-        List<Map<String, String>> leidas;
+        Set<String> categorias =
+                tx.en(ctx, dsl -> importaciones.categoriasActivas(dsl).keySet());
+        VistaPreviaDeCatalogo.Preparada vista;
         try {
-            leidas = PlanillaDeCatalogo.leer(planilla, formato);
+            vista = VistaPreviaDeCatalogo.preparar(
+                    planilla, zip, categorias, reloj.ahora().atZone(LA_PAZ).toLocalDate());
         } catch (PlanillaDeCatalogo.PlanillaInvalida mala) {
             throw ilegible(mala.getMessage());
         }
-        Map<String, byte[]> contenidoImagenes = zip == null || zip.length == 0 ? Map.of() : imagenesDelZip(zip);
-        Map<String, String> tipos = new HashMap<>();
-        contenidoImagenes.forEach((n, b) ->
-                tipos.put(n, TipoRealDeArchivo.de(b).filter(IMAGENES::contains).orElse(null)));
-        Set<String> categorias =
-                tx.en(ctx, dsl -> importaciones.categoriasActivas(dsl).keySet());
-        LocalDate hoy = reloj.ahora().atZone(LA_PAZ).toLocalDate();
-        List<Fila> filas = new ArrayList<>();
-        Set<String> titulos = new HashSet<>();
-        int conError = 0;
-        for (int i = 0; i < leidas.size(); i++) {
-            var datos = leidas.get(i);
-            var errores = ValidadorDeFila.validar(datos, categorias, tipos, titulos, hoy);
-            if (datos.get("titulo") != null) {
-                titulos.add(datos.get("titulo").toLowerCase(Locale.ROOT));
-            }
-            conError += errores.isEmpty() ? 0 : 1;
-            filas.add(new Fila(i + 1, errores.isEmpty() ? "VALIDA" : "CON_ERROR", datos, null, errores, null));
-        }
+        String formato = vista.formato();
+        List<Fila> filas = vista.filas();
+        int conError = vista.conError();
         String estado = conError == 0 && !filas.isEmpty() ? "LISTA" : "CON_ERRORES";
+        Map<String, byte[]> contenidoImagenes = vista.imagenes();
+        Map<String, String> tipos = vista.tipos();
         String carpeta = "socios/" + socioId + "/catalogo";
         String clavePlanilla;
         String claveZip = null;
@@ -220,7 +195,7 @@ public class CU144CargarCatalogo {
             });
             Map<String, UUID> categorias = importaciones.categoriasActivas(dsl);
             for (Fila f : importaciones.filas(dsl, importacionId, false, 0, PlanillaDeCatalogo.FILAS_MAXIMAS + 1)) {
-                crear(dsl, importacionId, socioId, anunciante, categorias, f);
+                importaciones.crearDeFila(dsl, importacionId, socioId, anunciante, categorias, f, ahora());
             }
             return null;
         });
@@ -249,35 +224,6 @@ public class CU144CargarCatalogo {
 
     // ------------------------------------------------------------------ apoyo
 
-    private void crear(
-            DSLContext dsl, UUID importacionId, UUID socioId, UUID anunciante, Map<String, UUID> categorias, Fila f) {
-        if (!"VALIDA".equals(f.estado())) {
-            return;
-        }
-        var d = f.datos();
-        String hasta = d.get("vigenteHasta");
-        importaciones.crearProducto(
-                dsl,
-                importacionId,
-                f.numero(),
-                socioId,
-                anunciante,
-                d.get("titulo"),
-                d.get("texto"),
-                f.claveImagen(),
-                categorias.get(d.get("categoria")),
-                new BigDecimal(d.get("precio")),
-                Integer.parseInt(d.get("entregaEstimadaDias")),
-                d.get("stock") == null ? null : Integer.valueOf(d.get("stock")),
-                hasta == null
-                        ? null
-                        : LocalDate.parse(hasta)
-                                .plusDays(1)
-                                .atStartOfDay(LA_PAZ)
-                                .toOffsetDateTime(),
-                ahora());
-    }
-
     private RolDelSocio gestiona(DSLContext dsl, UUID socioId, ContextoSesion ctx, boolean operadorAdmitido) {
         RolDelSocio rol = roles.resolver(dsl, socioId, ctx, operadorAdmitido);
         if (!rol.gestionaProductos()) {
@@ -298,7 +244,12 @@ public class CU144CargarCatalogo {
         if (limite < 1 || limite > 100) {
             throw new ErrorDeSocio(400, "AP-VAL-01", "El limite va de 1 a 100.", Map.of("campo", "limite"));
         }
-        int despuesDe = numeroDelCursor(cursor);
+        int despuesDe;
+        try {
+            despuesDe = ImportacionDeCatalogo.numeroDelCursor(cursor);
+        } catch (IllegalArgumentException malo) {
+            throw new ErrorDeSocio(400, "AP-VAL-01", "Cursor ilegible.", Map.of("campo", "cursor"));
+        }
         return tx.en(ctx, dsl -> {
             Cabecera c = importaciones.deSocio(dsl, socioId, id).orElseThrow(ErrorDeSocio::noEncontrado);
             List<Fila> filas = importaciones.filas(dsl, id, soloConErrores, despuesDe, limite + 1);
@@ -307,53 +258,6 @@ public class CU144CargarCatalogo {
                     : Optional.empty();
             return new Vista(c, filas.subList(0, Math.min(limite, filas.size())), proximo);
         });
-    }
-
-    private static int numeroDelCursor(String cursor) {
-        if (cursor == null || cursor.isBlank()) {
-            return 0;
-        }
-        try {
-            int n = Integer.parseInt(cursor.trim());
-            if (n < 0) {
-                throw new NumberFormatException();
-            }
-            return n;
-        } catch (NumberFormatException malo) {
-            throw new ErrorDeSocio(400, "AP-VAL-01", "Cursor ilegible.", Map.of("campo", "cursor"));
-        }
-    }
-
-    /** Nombre → bytes de cada imagen del ZIP, con topes por imagen y en total (bomba ZIP → planilla ilegible). */
-    static Map<String, byte[]> imagenesDelZip(byte[] zip) {
-        if (TipoRealDeArchivo.de(zip).filter(TipoRealDeArchivo.ZIP::equals).isEmpty()) {
-            throw ilegible("El archivo de imagenes no es un ZIP.");
-        }
-        Map<String, byte[]> salida = new HashMap<>();
-        long total = 0;
-        try (var in = new ZipInputStream(new ByteArrayInputStream(zip))) {
-            for (ZipEntry e = in.getNextEntry(); e != null; e = in.getNextEntry()) {
-                if (e.isDirectory()) {
-                    continue;
-                }
-                String nombre = e.getName().substring(e.getName().lastIndexOf('/') + 1);
-                byte[] b;
-                try {
-                    b = PlanillaDeCatalogo.leerAcotado(in, IMAGEN_MAXIMA);
-                } catch (PlanillaDeCatalogo.PlanillaInvalida grande) {
-                    salida.put(nombre, new byte[0]); // demasiado grande: IMAGEN_NO_ADMITIDA en su celda
-                    continue;
-                }
-                total += b.length;
-                if (total > IMAGENES_DESCOMPRIMIDAS_MAXIMO) {
-                    throw ilegible("El ZIP descomprimido es demasiado grande.");
-                }
-                salida.put(nombre, b);
-            }
-        } catch (IOException e) {
-            throw ilegible("El ZIP de imagenes no se puede leer.");
-        }
-        return salida;
     }
 
     private static ErrorDeNegocio ilegible(String mensaje) {
