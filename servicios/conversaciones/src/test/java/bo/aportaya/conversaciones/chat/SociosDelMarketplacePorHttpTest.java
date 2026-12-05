@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.conversaciones.dominio.puertos.DependenciaNoDisponible;
-import bo.aportaya.conversaciones.infraestructura.clientes.ConfiguracionDeClientes;
+import bo.aportaya.conversaciones.infraestructura.clientes.ClientesDelChat;
 import bo.aportaya.conversaciones.infraestructura.clientes.SociosDelMarketplacePorHttp;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -66,7 +66,7 @@ class SociosDelMarketplacePorHttpTest {
                 RestClient.builder(),
                 "http://127.0.0.1:" + servidor.getAddress().getPort(),
                 Duration.ofMillis(300),
-                ConfiguracionDeClientes.circuito(4, 50, Duration.ofSeconds(30)),
+                ClientesDelChat.circuito(4, 50, Duration.ofSeconds(30)),
                 () -> token);
     }
 

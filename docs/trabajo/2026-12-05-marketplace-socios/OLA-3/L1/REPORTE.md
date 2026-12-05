@@ -1,0 +1,97 @@
+# Reporte — Ola 3 · Lote L1: conversaciones REST, adjuntos, moderación y retención
+
+> **AVANCE: 10 / 12 — 83,3 %.**
+
+- Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola3-L1-conversaciones` (desde `origin/claude/marketplace-ola3-plan`, PR #619)
+- Peldaño de evidencia alcanzado: **backend `TESTED`** (pruebas dirigidas verdes contra PostgreSQL real, Testcontainers) · `VERIFIED` **no** alcanzado: falta el servicio arrancado con publicidad, MinIO y Kafka reales (ver «No cubierto»).
+- Relevo: tercera sesión del lote (las dos anteriores se cortaron por límite de uso a las 07:23 y 14:36 UTC y solo habían empujado el PLAN). Todo el código de este reporte se escribió en esta sesión, con commit + push tras cada microtarea.
+- Constancia (encargo): la Ola 2 (#620) numeraba CU-150 igual que la Ola 3; la orquestadora lo resolvió en R0 H-2 (la Ola 3 usa CU-151…158, la Ola 2 conserva 143…150). Este lote **no renombra nada**.
+
+## Completado
+
+| ID | Qué se logró (observable) | Comando | Resultado |
+|---|---|---|---|
+| L1.M1 | CU-151: iniciar (201/200 la misma), listar y ver; 404 ajena; 503 AP-CU151-03 sin filas; cliente HTTP a publicidad con timeout y circuito | `integrationTest --tests '*CU151*'` + `test` + `webTest` | PASS · [L1.M1-cu151.txt](evidencia/L1.M1-cu151.txt) |
+| L1.M2 | CU-152: enviar (idempotente por idCliente, secuencias consecutivas con dos hilos reales), listar por secuencia; implementa `EnvioDeMensajes` | `integrationTest --tests '*CU152*'` + `webTest` | PASS · [L1.M2-cu152-enviar.txt](evidencia/L1.M2-cu152-enviar.txt) |
+| L1.M3 | Adjuntos: `AmbitoArchivo.CHAT`, tipo por contenido (WebP/M4A/AAC/Ogg), `.exe` como `.jpg` → 422 AP-CU152-03, topes exactos, 503 AP-CU152-07, URL de 5 min con `registro_acceso_datos` | `:plataforma:comun-archivos:test` + `integrationTest --tests '*CU152*'` | PASS (MinIO contra doble) · [L1.M3-adjuntos.txt](evidencia/L1.M3-adjuntos.txt) |
+| L1.M4 | CU-154: una reacción por persona; quitar sin reacción → 204 sin evento; 409 AP-CU154-01/02 | `integrationTest --tests '*CU154*'` | PASS · [L1.M4-reacciones.txt](evidencia/L1.M4-reacciones.txt) |
+| L1.M5 | CU-155: bandeja con filtros y cursor; carpetas (409/422/409); VENTAS y cliente → 404 | `integrationTest --tests '*CU155*'` + `webTest` | PASS (miembros contra réplica sembrada) · [L1.M5-carpetas.txt](evidencia/L1.M5-carpetas.txt) |
+| L1.M6 | CU-156: bloqueo por lado (409 AP-CU156-01), silencio (422 AP-CU156-02 en el caso de uso), visto recíproco | `integrationTest --tests '*CU156*'` | PASS · [L1.M6-bloqueo-visto.txt](evidencia/L1.M6-bloqueo-visto.txt) |
+| L1.M7 | CU-157: borrar para mí / para todos (61 min → 409 AP-CU157-01; ajeno → 422 AP-CU157-02; dos veces → un evento) y `TrabajoDeRetencion` (purga sin borrar la fila, respeta denuncia abierta, baja de adjuntos) | `integrationTest --tests '*CU157*'` | PASS · [L1.M7-borrado-retencion.txt](evidencia/L1.M7-borrado-retencion.txt) |
+| L1.M8 | CU-158: denuncia doble → 409 AP-CU158-02; propia → 422; procedente → RETIRADO + MENSAJE_RETIRADO; moderador con rastro; 403 sin permiso | `integrationTest --tests '*CU158*'` + `webTest` | PASS · [L1.M8-denuncias.txt](evidencia/L1.M8-denuncias.txt) |
+| L1.M9 | Límite por persona: el 31.º del minuto → 429 AP-CU152-05 con Retry-After (30 s exactos en la prueba); 11.º adjunto → 429 | `integrationTest --tests '*CU152*'` + `webTest` | PASS · [L1.M9-limite.txt](evidencia/L1.M9-limite.txt) |
+| L1.M10 | Esquemas `conversaciones.*.json` (4) extraídos del código; compose desplegado con `ARCHIVOS_*`; límites de compose verdes; postman sin cambios | `registrar_esquemas.py extraer` · `generar_compose.py --coolify` · `verificar_limites_compose.py` | PASS para el lote (ver Desvíos: 3 derivas preexistentes de nucleo_financiero) · [L1.M10-esquemas-compose-postman.txt](evidencia/L1.M10-esquemas-compose-postman.txt) |
+
+## A medias
+
+### L1.M11 — DoD completo de LOTES + caída de publicidad + concurrencia + REPORTE
+- Qué anda: los verificadores Python del DoD están verdes ([L1.M11-verificadores.txt](evidencia/L1.M11-verificadores.txt)); la caída y la lentitud de publicidad están probadas de punta a punta con el adaptador HTTP real y PostgreSQL real (`PublicidadCaidaResilienciaTest`); la concurrencia con dos hilos reales (`CU152EnviarMensajeTest`); la prueba `rls` con `SET ROLE svc_conversaciones` (`AislamientoDelChatTest`).
+- Qué no anda: pendiente de pegar la corrida completa de Gradle del DoD.
+- Qué falta exactamente: pegar `evidencia/L1.M11-dod-gradle.txt` y cerrar.
+- Dónde quedó: rama `claude/mkt-ola3-L1-conversaciones`, compila.
+
+## Pendiente
+
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| L1.M12 | TODO | Abrir el PR a `dev` «MKT Ola 3 · L1: …», esperar la CI y comentar en el PR de la orquestadora (#619) |
+
+## Evidencia
+
+Índice de `evidencia/` (salidas literales recortadas): `L1.M1-cu151.txt` · `L1.M2-cu152-enviar.txt` · `L1.M3-adjuntos.txt` ·
+`L1.M4-reacciones.txt` · `L1.M5-carpetas.txt` · `L1.M6-bloqueo-visto.txt` · `L1.M7-borrado-retencion.txt` ·
+`L1.M8-denuncias.txt` · `L1.M9-limite.txt` · `L1.M10-esquemas-compose-postman.txt` · `L1.M11-verificadores.txt`.
+
+Esquema aplicado en la base del DoD:
+
+```text
+$ (cd sql && PGPASSWORD=*** psql -h 127.0.0.1 -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -q -f aplicar.sql)
+EXIT=0
+```
+
+### Reporte de seguridad (regla 90.6)
+
+| Amenaza | Control (archivo) | Test negativo | Resultado |
+|---|---|---|---|
+| BOLA: leer o escribir una conversación ajena cambiando el id | `AccesoPorBase.exigir/exigirBloqueando` (`aplicacion/chat/AccesoPorBase.java`) en TODA operación; 404 sin contar por qué (`web/chat/ErroresDelChatHttp.java`) | `CU151…ajenaEs404`, `CU152…ajena`, `CU154…unicidadEnLaBase`, `CU156…ajena`, `CU158…yaResuelta` (extraño) y los 404 de cada WebTest | PASS |
+| BFLA: moderar sin permiso | `@Permiso("CONVERSACIONES_MODERAR")` en `web/RutasDeModeracion.java` | `CU158PermisoDeModerarWebTest`, `ModeracionWebTest.matrizNegativa` | PASS (403, el caso de uso no se invoca) |
+| VENTAS o el cliente ven la bandeja del socio | `AccesoPorBase.exigirQueAtiende` (ADMIN/ATENCION activos) | `CU155…ventasNoVe`, `CU155…clienteNoVeCarpetas` | PASS (404) |
+| Archivo malicioso renombrado | `CU152Adjuntos.admitido` + `TipoPorContenido` (primeros bytes) | `CU152AdjuntosTest.ejecutableRenombrado`, `AmbitoChatTest.rechaza` | PASS (422, nada guardado) |
+| Mass assignment (campos no declarados, `autorId`, `clienteId`) | `additionalProperties:false` del contrato + identidad desde el token | `ConversacionesWebTest.validacion`, `MensajesWebTest.esquema` | PASS (400) |
+| Doble envío / reintento | UNIQUE (autor, idCliente) + conversación `FOR UPDATE` | `CU152…reintentoIdempotente`, `CU152…concurrentes` | PASS |
+| Inundación de mensajes | `LimiteDeEnvio` contado en la base | `CU152LimiteDeEnvioTest` | PASS (429 + Retry-After) |
+| Fuga de contenido en logs o eventos | Logs solo con ids y estados; payloads de outbox sin texto/ubicación/nombre de archivo; detalle de denuncia fuera del evento | `CU158…dobleDenuncia` (payload sin el detalle) | PASS en lo probado; revisión de código para el resto |
+| Lectura de datos sin rastro | `RastroDeLecturas` en `verAdjunto` y en `listarDenunciasDeMensajes` | `CU152…verConRastro`, `CU158…procedente` | PASS |
+| RLS saltada | Autorización en la app ANTES de `Datos.comoSistema` | `AislamientoDelChatTest` (rol del servicio ve 0 filas; no reescribe el feed) | PASS |
+
+Riesgo residual: el rol de sistema dentro de los casos de uso hace que la base no sea una segunda barrera para las
+tablas del chat (L1-A8); el control real es `AccesoPorBase`. Recomendado: políticas de fila por participante (pedido a la orquestadora).
+
+## No cubierto
+
+- **MinIO real**: imagen bloqueada en el entorno (4 orígenes rechazados, L1-A5). Adjuntos y retención verificados SOLO contra `AlmacenDeEnsayo` (doble en tres niveles). El adaptador `AlmacenS3Adaptador` (fuera de la lista del lote) no se ejercitó con el ámbito CHAT.
+- **Miembros del socio**: la bandeja y el lado SOCIO quedan verificados SOLO contra la réplica `miembro_socio_chat` sembrada por la prueba; la Ola 2 no publica todavía el evento de miembros (L1-A6). `MiembrosDelSocioPorReplica.aplicar` (upsert por `version_origen`) está escrito pero sin consumidor ni prueba dedicada.
+- **Nombres visibles**: doble declarado `NombresVisiblesProvisorios` («Cliente» para todos) hasta el contrato de identidad.
+- **Publicidad real**: probada contra servidor HTTP local (correcto/límite/inválido/circuito) y en punta a punta con puerto cerrado y lento; no contra el servicio publicidad 1.3.0 arrancado. Sin prueba de contrato consumer-driven (regla 98.1.4).
+- **Kafka**: los eventos se verifican en el outbox (`evento_dominio`); el relevo a Kafka y el consumo (L2) no se ejercitaron.
+- **VISTO por tiempo real**: CU-156 «el cliente no recibe VISTO» se verificó en la vista REST (`visto=false` recíproco); el evento VISTO es de L2 (`marcarLectura`).
+- **Silencio inválido por HTTP**: es 400 por el enum del contrato; el 422 AP-CU156-02 solo por el caso de uso (L1-A9).
+- **Sesión por cookie**: la llamada a publicidad reenvía el bearer; con cookie no hay bearer y falla cerrado (L1-B2).
+- **Prueba visual**: no aplica (backend).
+
+## Desvíos del plan
+
+- L1.M10: el CA decía `registrar_esquemas.py --verificar` EXIT=0. Da EXIT=1 por **3 derivas preexistentes** de `nucleo_financiero` (la misma corrida en un worktree de la base sin L1 da el mismo resultado, pegado en la evidencia). Se corrigió el CA a «sin deriva en `conversaciones.*`»: arreglar esquemas de otro servicio está fuera del alcance del lote (regla 00 §3).
+- Se agregaron pruebas no previstas en el PLAN: `PublicidadCaidaResilienciaTest` (regla 98.8 de punta a punta) y `AislamientoDelChatTest` (la prueba `rls` que el PLAN prometía en L1-A8). La primera corrida de `AislamientoDelChatTest` falló por `TEST_BUG` (suponía que el titular veía su fila; la política deniega por omisión incluso al titular): se corrigió la expectativa, no el requisito.
+- `EsqueletoWebTest`: las filas «501 sin efecto» se fueron reemplazando por las pruebas de cada área; al final queda solo la matriz 401 de todas las operaciones L1.
+
+## Riesgos residuales
+
+- Sin evento de miembros de la Ola 2, en producción la réplica está vacía: **nadie del lado del socio puede atender** hasta que exista ese evento (impacto alto en el producto, no en la seguridad: falla cerrado con 404).
+- `LimiteDeEnvio` cuenta en la base: dos envíos concurrentes de la misma persona en conversaciones distintas pueden pasar el tope por uno (no hay bloqueo por persona).
+- El motivo de la resolución de una denuncia no se persiste (L1-B3).
+
+## Decisiones y ambigüedades
+
+Registradas en el [PLAN](./PLAN.md) §Ambigüedades: L1-A1 … L1-A9 y L1-B1 … L1-B3, cada una con el supuesto tomado y a quién confirmarla
+(orquestadora, Pablo, Ola 2, identidad). Las que piden cambio de contrato o de esquema (L1-A2, L1-A3, L1-A9, L1-B1, L1-B3) quedan para el PR de contrato de la orquestadora.
