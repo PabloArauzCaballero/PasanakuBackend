@@ -1,5 +1,9 @@
 package bo.aportaya.conversaciones.web;
 
+import bo.aportaya.conversaciones.aplicacion.EnvioDeMensajes.MensajeAEnviar;
+import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
+import bo.aportaya.conversaciones.dominio.chat.ContenidoDeMensaje;
+import bo.aportaya.conversaciones.web.chat.MapeoDeChat;
 import bo.aportaya.conversaciones.web.generado.modelo.Adjunto;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaBorrado;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaMensaje;
@@ -8,7 +12,10 @@ import bo.aportaya.conversaciones.web.generado.modelo.Mensaje;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeMensajes;
 import bo.aportaya.conversaciones.web.generado.modelo.UrlTemporal;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,22 +27,42 @@ import org.springframework.web.multipart.MultipartFile;
  * implementa solo sus rutas, sin tocar las de otro (regla 70.4.9). Mismo patron de cadena que publicidad
  * ({@code RutasDeResenasYSugerencias}): el controlador final hereda todas; las dependencias entran por setter.
  *
- * <p>Hasta que el lote las implemente responden 501 con el permiso ya declarado, para que la sabana de
- * seguridad pruebe 401/403 desde hoy.
+ * <p>Las que todavia responden 501 son de microtareas abiertas del lote. Nunca se registra el contenido.
  */
 abstract class RutasDeMensajes extends RutasDeConversaciones {
 
+    private ObjectProvider<CU152EnviarMensaje> cu152;
+
+    @Autowired
+    void conMensajes(ObjectProvider<CU152EnviarMensaje> cu152) {
+        this.cu152 = cu152;
+    }
+
     @Override
     @Permiso("PARTICIPANTE")
-    public ResponseEntity<Mensaje> enviarMensaje(UUID conversacionId, EntradaMensaje entradaMensaje) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+    public ResponseEntity<Mensaje> enviarMensaje(UUID conversacionId, EntradaMensaje e) {
+        Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
+        var u = e.getUbicacion();
+        var aEnviar = new MensajeAEnviar(
+                e.getIdCliente(),
+                e.getTipo().getValue(),
+                e.getTexto(),
+                e.getAdjuntoId(),
+                u == null ? null : ContenidoDeMensaje.coordenada(u.getLatitud()),
+                u == null ? null : ContenidoDeMensaje.coordenada(u.getLongitud()),
+                u == null ? null : u.getEtiqueta());
+        var v = cu152.getObject().enviarComo(conversacionId, aEnviar, sesion().actual());
+        return ResponseEntity.status(v.repetido() ? HttpStatus.OK : HttpStatus.CREATED)
+                .body(MapeoDeChat.mensaje(v));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<PaginaDeMensajes> listarMensajes(
             UUID conversacionId, Long antesDeSecuencia, Long despuesDeSecuencia, Integer limite) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-152", conversacionId.toString());
+        return ResponseEntity.ok(MapeoDeChat.pagina(cu152.getObject()
+                .listar(conversacionId, antesDeSecuencia, despuesDeSecuencia, limite, sesion().actual())));
     }
 
     @Override

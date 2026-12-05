@@ -48,7 +48,7 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 | ID | Microtarea (≙ OLA-3) | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | L1.M1 | Iniciar/listar/ver conversación + acceso por objeto + cliente a publicidad (H3.S1.M1, CU-151) | 2.º inicio → mismo id (201/200); publicidad caída → 503 `AP-CU151-03` y 0 filas; ajeno → 404 | `./gradlew :servicios:conversaciones:integrationTest --tests '*CU151*' webTest` → verde | HECHO ([evidencia](evidencia/L1.M1-cu151.txt)) |
-| L1.M2 | Enviar/listar mensajes texto y ubicación, idempotente, secuencia (H3.S1.M2, CU-152) | reintento = mismo `mensajeId`; 2 concurrentes → secuencias consecutivas | `integrationTest --tests '*CU152*'` → verde | TODO |
+| L1.M2 | Enviar/listar mensajes texto y ubicación, idempotente, secuencia (H3.S1.M2, CU-152) | reintento = mismo `mensajeId`; 2 concurrentes → secuencias consecutivas | `integrationTest --tests '*CU152*'` → verde | HECHO ([evidencia](evidencia/L1.M2-cu152-enviar.txt)) |
 | L1.M3 | Adjuntos: ámbito CHAT, tipo por contenido, subir/ver con URL temporal y rastro (H3.S1.M3, CU-152) | `.exe` como `.jpg` → 422 `AP-CU152-03`; audio > 5 MB → 422 | `:plataforma:comun-archivos:test` + `integrationTest --tests '*CU152*'` → verde | TODO |
 | L1.M4 | Reacciones (H3.S1.M4, CU-154) | una por persona; quitar sin reacción → 204 sin evento | `integrationTest --tests '*CU154*'` → verde | TODO |
 | L1.M5 | Bandeja y carpetas del socio (H3.S1.M5, CU-155) | VENTAS → 404; cliente → 404; duplicada → 409 | `integrationTest --tests '*CU155*'` + `webTest` → verde | TODO |

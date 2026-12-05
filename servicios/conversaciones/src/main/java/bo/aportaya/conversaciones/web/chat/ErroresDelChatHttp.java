@@ -43,8 +43,13 @@ class ErroresDelChatHttp {
         return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                 .header(
                         "Retry-After",
-                        String.valueOf(Math.max(1, e.reintentarEn().toSeconds())))
+                        String.valueOf(Math.max(1, (e.reintentarEn().toMillis() + 999) / 1000)))
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
+    @ExceptionHandler(ErroresDelChat.ConsultaInvalida.class)
+    ResponseEntity<ErrorApi> consultaInvalida(ErroresDelChat.ConsultaInvalida e) {
+        return ResponseEntity.badRequest().body(ErrorApi.de("AP-VAL-02", e.getMessage(), Traza.actual()));
     }
 
     @ExceptionHandler(Cursor.Ilegible.class)
