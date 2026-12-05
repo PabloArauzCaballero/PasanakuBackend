@@ -1,8 +1,8 @@
-> **AVANCE: 15 / 15 — 100,0 %.** PR #616 a dev con CI verde en `c6250e1ed`; sin merge (mergeadora tras la revisora).
+> **AVANCE: 24 / 25 — 96,0 %.** Arreglos del R0 (FAIL) de #616 aplicados: hallazgos 2–8 con pruebas que matan sus mutantes y merge de #613 (LISTO PARA R1, `e3a663707`) y `dev` (`deb486156`) sin conflictos; falta L1.S6.M10 (CI de GitHub verde sobre el head nuevo). Sin merge.
 
 # Reporte — MKT Ola 1 · L1: búsqueda, filtros y página del socio
 
-- Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola1-L1-tienda` (base `origin/claude/marketplace-ola1-plan`, PR #613 sin mergear)
+- Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola1-L1-tienda` (con `origin/claude/marketplace-ola1-plan` @ `e3a663707` y `origin/dev` @ `deb486156` mergeadas; PR #613 sin mergear)
 - Microtareas del PLAN compartido que cierra este lote: H1.S2.M2, H1.S2.M3, H1.S3.M2, H1.S3.M3 (+ `listarCategoriasDeLaTienda`).
 - Peldaño de evidencia alcanzado: **TESTED** en backend (unitarios, webTest con el caso de uso doblado, integración
   contra PostgreSQL 16 real, mutantes muertos, EXPLAIN y RLS observados en una base real). No es `VERIFIED`: no se
@@ -28,9 +28,23 @@
 | L1.S5.M2 | PR #616 a dev con CI verde (12 success, 6 skipped condicionales, 0 failure) | `gh api …/commits/c6250e1ed/check-runs` | PASS · `evidencia/l1-s5-m2-ci.txt` |
 | L1.S5.M1 | DoD de L1: sin deriva, `aplicar.sql` EXIT=0, gradle test/webTest/integrationTest/testBarrido, 3 verificadores, semillas, disjunción | ver Evidencia | PASS · 33 archivos, 0 fuera de la lista L1 |
 
+| L1.S6.M1 | R0-2: el cursor reusado con otro `q`, `categoria`, `precioMax`, `entregaMaxDias` o `calificacionMin` → AP-CU140-05; `huellaDe` distingue sus 7 posiciones | `integrationTest --tests '*CU140*'` + `test --tests '*CursorDelCatalogoTest'` | PASS · M3, M6 y M11 MUEREN · `evidencia/r0-mutantes.txt`, `r0-mutantes-head-integrado.txt` |
+| L1.S6.M2 | R0-3: MEJOR_CALIFICADOS desempata por cantidad de reseñas a través del corte de página (`CU140DesempatesTest`) | ídem | PASS · M2 MUERE |
+| L1.S6.M3 | R0-4: `publicacionesActivas` y la categoría principal ignoran vencida, futura y pieza PENDIENTE (`CU140PerfilDelSocioTest`) | ídem | PASS · M5 MUERE |
+| L1.S6.M4 | R0-5: con `SET LOCAL ROLE svc_publicidad` y otra persona mirando, el perfil cuenta 2 ventas ajenas (prueba `rls:`) | ídem | PASS · M4 MUERE |
+| L1.S6.M5 | R0-6: categoría principal empatada → menor `orden` del carrusel | ídem | PASS · M8 MUERE |
+| L1.S6.M6 | R0-7: el plazo usa la PRIMERA `ENTREGA` (dos operaciones a 1 y 3 días → «1.0») | ídem | PASS · M9 MUERE |
+| L1.S6.M7 | R0-8: la demo no exige la semilla 27 (#622): sin ella AVISO y 5 ofertas sin categoría declaradas; con ella 5/5; si los códigos existen y una queda sin categoría, el ensayo sale con EXIT=6 | `catalogo_aliados_test.sh` ×6 en PG16 | PASS · `evidencia/r0-semilla-demo-sin-27.txt` |
+| L1.S6.M8 | R0-1: merge de #613 (limpio) y de `dev` (10 conflictos, todos derivados: catálogo y metadata regenerados con sus generadores; cifra de tablas 374→375 según `verificar_boveda`) | `generar_ddl`/`generar_semillas`/`catalogo_de_datos --escribir`/`generar_catalogo_operaciones`/`generar_postman`/`generar_compose`/`generar_gateway --verificar` | PASS · sin diff tras regenerar; ejemplos del simulado válidos contra 1.4.0 (`r0-simulado-contra-1.4.0.txt`) |
+| L1.S6.M9 | DoD sobre el head integrado `f0948577a` | gradle 3 suites + testBarrido + 4 verificadores + aplicar + semillas ×2 | PASS · test 40/0, webTest 49/0, integrationTest 102/0 · `r0-dod-*.txt` |
+
 ## A medias
 
-ninguna
+### L1.S6.M10 — PR #616 MERGEABLE y CI de GitHub verde sobre el head nuevo
+- Qué anda: la rama tiene `dev` y #613 mergeadas sin conflicto y todo el DoD local en verde (L1.S6.M9).
+- Qué no anda: todavía no hay resultado de la CI de GitHub sobre el head empujado.
+- Qué falta exactamente: esperar los check-runs del head, pegar la salida en `evidencia/r0-ci.txt` y, si algo falla, clasificarlo y arreglarlo.
+- Dónde quedó: rama `claude/mkt-ola1-L1-tienda`, compila y pasa las suites locales.
 
 ## Pendiente
 
@@ -54,9 +68,33 @@ ninguna
 | `l1-disjuncion-archivos.txt` | Todo archivo tocado está en «archivos L1» |
 | `l1-ci-1-seguridad-sql-concatenado.txt` | Rojo de CI reproducido, arreglado, y los 7 verificadores + gradle en verde después |
 | `l1-s5-m2-ci.txt` | Check-runs del PR sobre `c6250e1ed`: 0 failure |
+| `r0-pruebas-nuevas-real.txt` | Las pruebas nuevas de R0 en verde contra el código real, antes de los mutantes |
+| `r0-mutantes.txt` / `r0-mutantes.py` | M2, M3, M4, M5, M6, M8, M9 y M11 aplicados de a uno: los 8 MUEREN (antes del merge) |
+| `r0-mutantes-head-integrado.txt` | La misma corrida sobre el head con #613 y `dev`: los 8 MUEREN |
+| `r0-semilla-demo-sin-27.txt` | Ensayo de la demo sin la 27 (AVISO, idempotente), con la 27 (5/5, idempotente) y con un mutante (EXIT=6) |
+| `r0-simulado-contra-1.4.0.txt` | Los 4 ejemplos de L1 válidos contra `publicidad.yaml` 1.4.0 |
+| `r0-dod-esquema-y-deriva.txt` · `r0-dod-semillas.txt` | Sin deriva, `aplicar.sql` EXIT=0, semillas base+dev dos veces EXIT=0 sobre el head integrado |
+| `r0-dod-gradle.txt` · `r0-dod-verificadores.txt` | 3 suites + testBarrido y `verificar_boveda`/`criterios`/`pruebas_web`/`seguridad` EXIT=0 sobre el head integrado |
 | `l1-ci-2-salidas-sensibles.txt` | Segundo rojo de CI (barrido de salidas sensibles), arreglado; spotless/testBarrido/erroresCatalogo del monorepo y cobertura del servicio sobre el piso |
 
 ```text
+# R0, head integrado f0948577a (L1 + #613 @ e3a663707 + dev @ deb486156)
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest --continue --no-daemon
+BUILD SUCCESSFUL in 1m 10s
+EXIT=0
+test: tests 40 · fallas 0 · errores 0 · omitidas 0
+webTest: tests 49 · fallas 0 · errores 0 · omitidas 0
+integrationTest: tests 102 · fallas 0 · errores 0 · omitidas 0
+$ ./gradlew testBarrido --no-daemon
+BUILD SUCCESSFUL in 1m 36s
+$ python3 -I scripts/verificar_boveda.py          → TODO OK, EXIT=0 (375 tablas · 349 entidades · 211 restricciones)
+$ python3 scripts/verificar_criterios.py --servicio publicidad → Sin divergencias, EXIT=0
+$ python3 scripts/verificar_pruebas_web.py         → 47/47 con matriz, fuera de contrato 23, EXIT=0
+$ python3 scripts/verificar_seguridad.py           → TODO OK · 12 aviso(s), EXIT=0
+```
+
+```text
+# Antes del R0 (head c6250e1ed)
 $ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest --no-daemon
 BUILD SUCCESSFUL in 59s
 test             tests=39 skipped=0 failures+errors=0
@@ -71,9 +109,11 @@ BUILD SUCCESSFUL in 14s
 - **HTTP real contra TEST**: los endpoints no se ejercitaron desplegados. La web se probó con MockMvc y el caso de
   uso doblado (los 400 AP-CU140-0x de la web vienen de un doble que lanza `FiltroInvalido`; la validación real la
   prueban CU140RechazosTest contra PostgreSQL real).
-- **RLS en las pruebas de integración**: el contenedor de Testcontainers conecta como dueño (superusuario), que no
-  ve la política de `compra_a_aliado`. Que el conteo de ventas necesite `Datos.comoSistema` se demostró aparte, a
-  mano, con `SET ROLE svc_publicidad` (`l1-s3-m2-rls-ventas-comoSistema.txt`), no con una prueba automática.
+- **RLS en las pruebas de integración**: desde R0 la cubre `CU140PerfilDelSocioTest` (prueba `rls:`, `SET LOCAL ROLE
+  svc_publicidad`) solo para `perfil`; el resto de las pruebas de CU-140 sigue conectando como dueño.
+- **Mutantes**: se corrieron contra las pruebas `*CU140*` (y `CursorDelCatalogoTest`), no contra las tres suites
+  completas; muerto en la dirigida implica muerto en la completa, al revés no se afirma nada.
+- **La demo con la semilla 27 en TEST**: hasta que #622 entre, las 5 ofertas demo se ven sin categoría en dev/TEST.
 - **Semilla en TEST**: el ensayo `catalogo_aliados_test.sh` corrió contra una base desechable local
   (`OMITIR_GUARDA_DE_PERFIL=1`), no contra el servidor de TEST.
 - `ix_publicacion_comercial_categoria_catalogo` no aparece en los planes de la evidencia (con 5 ofertas de demo el
@@ -81,6 +121,7 @@ BUILD SUCCESSFUL in 14s
 - La búsqueda por nombre de categoría hace `Seq Scan` sobre `categoria_comercial` (14 filas, sin índice de texto):
   no hay índice para eso en el esquema y con ese tamaño no hace falta.
 - La app (L3) no consumió todavía estas rutas.
+- **CI de GitHub sobre el head nuevo**: ver A medias (L1.S6.M10).
 
 ## Desvíos del plan
 
@@ -97,6 +138,16 @@ BUILD SUCCESSFUL in 14s
   una excepción de `CursorDelCatalogo` (son las columnas del cursor, no credenciales; el barrido es por palabra).
   Se reescribió el mensaje y se corrieron local los pasos del job (`spotlessCheck`, `testBarrido`, `erroresCatalogo`
   del monorepo) y la cobertura del servicio (`evidencia/l1-ci-2-salidas-sensibles.txt`).
+- R0: dos clases de prueba NUEVAS fuera de la lista «archivos L1» (`CU140PerfilDelSocioTest`, `CU140DesempatesTest`),
+  porque `CU140TiendaTest` (295) y `FixturaDeLaTienda` (291) están en el tope de 300 líneas; son exclusivas de L1.
+- R0, hallazgo 8: el plan decía «la demo trae sus 3 categorías sintéticas». `generar_semillas.py` lo rechaza
+  (`colisión: 'categoria_comercial' la escriben mínimos y dev`) y la regla 97.4.6 prohíbe el catálogo paralelo: se hizo
+  la otra variante del veredicto (el ensayo detecta el NULL silencioso y avisa sin la 27).
+- R0, hallazgo 1: `generar_boveda.py` sobre el merge (y sobre `origin/dev` limpio) reescribe 105 archivos de
+  `docs/Modelos` y deja `verificar_boveda` con 3 FALLAS; `dev` tal cual da TODO OK. Ningún archivo de la bóveda
+  generada estaba en conflicto, así que esa salida se descartó y no se commiteó. Las cifras de tablas de `README.md`
+  y 7 planes no tienen generador: se pusieron en la que calcula `verificar_boveda.py` (375).
+- R0: #613 ya tenía «LISTO PARA R1» (`e3a663707`, 07:19 UTC) al arrancar; no hubo espera.
 - `PublicidadController` (en la lista) no se tocó: no hizo falta.
 - Se usaron, además, `CU138CatalogoDeAliadosTest` (en la lista) para las dos pruebas de compatibilidad 1.1.0 ↔ CU-140.
 
@@ -113,6 +164,10 @@ BUILD SUCCESSFUL in 14s
 - `promedio_orden` lo calcula PostgreSQL (`round(numeric, 1)`) y el promedio que se muestra `CalificacionAgregada`
   (HALF_UP): coinciden para positivos (probado 4.25 → 4.3 en las dos), pero son dos implementaciones.
 
+- **`generar_boveda.py` no es idempotente contra `dev`** (deuda de `dev`, no de L1): quien lo corra sobre `dev`
+  ve 105 archivos cambiados y `verificar_boveda` en rojo. Dueño: quien mantiene la bóveda en `dev` (kong/kyc, #605).
+- **Deuda R0 6–8 cerrada**: no queda deuda registrada de este veredicto.
+
 ## Decisiones y ambigüedades
 
 | # | Decisión / supuesto | Confirma |
@@ -122,6 +177,7 @@ BUILD SUCCESSFUL in 14s
 | AMB-L1-3 | Plazo promedio = días entre `compra_a_aliado.creada_en` y la PRIMERA operación `ENTREGA`, sobre compras ENTREGA_CONFIRMADA o PAGADA con esa operación; un decimal HALF_UP. | Pablo |
 | AMB-L1-4 | Socio ACTIVO sin nada a la venta → perfil 200 con `publicacionesActivas: 0` (contrato y prompt), no 404 como sugiere CU-140 §5a. | Orquestadora / Pablo |
 | AMB-L1-5 | `despuesDeFecha`/`despuesDeId` con un orden distinto de RECIENTES → AP-CU140-05 (el contrato dice que solo valen para RECIENTES). | Orquestadora |
+| AMB-L1-6 | Sin la semilla 27 (#622 en borrador) la demo publica sus 5 ofertas **sin categoría** en vez de crear un catálogo propio o fallar; el ensayo lo avisa. Cuando #622 entre, la resiembra las asigna. | Pablo (D7, junto con #622) |
 | D-L1-1 | Sin filtros nuevos (y orden por omisión) el pedido sigue por CU-138; con cualquiera, por CU-140. Las dos rutas devuelven la misma fila (probado) y el `proximoCursor` de 1.1.0 sigue por CU-140 (probado). | — |
 | D-L1-2 | `listarCatalogoDeAliados` devuelve `proximoFecha`/`proximoId` solo en RECIENTES; `proximoCursor` en todos los órdenes. | — |
 | D-L1-3 | Los ejemplos del simulado se escribieron a mano (no hay `node_modules` en la sesión) y se validaron con jsonschema Draft 2020-12; el CI los vuelve a validar con AJV (`ejemplos-contra-esquema.spec.ts`). | — |
