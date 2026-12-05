@@ -1,0 +1,18 @@
+$ python3 scripts/generar_ddl.py
+total: 7823 filas de semilla · validadas contra el modelo
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4558 líneas, 375 tablas, 4090 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 375 tablas · 750 claves foráneas · 871 índices · 596 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+$ python3 scripts/catalogo_de_datos.py --escribir
+428 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+exit=0
+$ python3 scripts/inyectar_metadata.py
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4558 líneas, 375 tablas, 4090 columnas)
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+exit=0
+$ git status --porcelain
+?? docs/trabajo/2026-12-05-regresion-dev/evidencia/07-generadores.txt
+(fin git status)
