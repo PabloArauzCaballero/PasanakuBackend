@@ -95,7 +95,7 @@
 ## H3 — Entrega
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | PR (no draft) a `dev` + comentario en #628 enlazándolo | PR abierto y comentario publicado | `gh api repos/.../pulls/<n>` → `draft:false` | TODO |
+| H3.S1.M1 | PR (no draft) a `dev` + comentario en #628 enlazándolo | PR abierto y comentario publicado | `gh api repos/.../pulls/<n>` → `draft:false` | HECHO — PR #656 `draft:false`; comentario https://github.com/PabloArauzCaballero/PasanakuBackend/pull/628#issuecomment-7443703839 |
 | H3.S1.M2 | Verificación en iPhone real (TestFlight) | Pablo ve la invitación al abrir el enlace con la app en segundo plano, 5/5 | pasos en REPORTE §Pendiente de verificación en dispositivo | TODO |
 
 ## Riesgos y bloqueos previstos
