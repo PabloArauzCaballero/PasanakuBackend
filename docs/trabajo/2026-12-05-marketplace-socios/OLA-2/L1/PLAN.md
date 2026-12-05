@@ -55,6 +55,7 @@
 | L1-B11 | `pieza_creativa.url_recurso` NOT NULL y el alta uno a uno llega sin imagen | se guarda el marcador `socios/sin-imagen` (imagenUrl null) hasta `subirImagenDeProducto`. Cambio exacto: `url_recurso` NULL mientras `estado_moderacion = PENDIENTE` | Orquestadora |
 | L1-A19 | Editar título/texto/imagen de un producto PUBLICADA | la pieza vuelve a PENDIENTE y el producto pasa a PAUSADA en la misma transacción (R-PUB-04); REANUDAR exige la pieza APROBADA | Producto (Pablo) |
 | L1-A20 | Transición de producto concurrente | precondición = el estado LEÍDO (`UPDATE … WHERE estado = <leído>`): de dos simultáneas gana una | — |
+| L1-B13 | Estados de `compra_a_aliado` ≠ enumerado de `VentaDelSocio` | LIBERADA+motivo CANCELADA → CANCELADA; LIBERADA por otro motivo → VENCIDA; PENDIENTE_RETENCION/RECHAZADA no se listan; `entregadaEn` null (no hay columna); `comprador` = «Cliente de AportaYa» (B9) | Orquestadora |
 | L1-A4 | Numeración CU-150 compartida con la Ola 3 (#619) | Se usa CU-150 de esta ola sin renombrar; constancia en el REPORTE | Orquestadora |
 
 ## H2-L1 — Socios en publicidad
@@ -122,12 +123,12 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 
 ### H2.S5 — ventas (CU-148, lado publicidad) y atribución de la retención
 **CA:** una fila por compra sin totales, comprador como nombre de pila e inicial; la retención lleva `socioComercialId`.
-**DoD:** `VentasDelSocioTest` (PG real) + `BilleteraPorHttpTest`.
-**Estado:** TODO
+**DoD:** `VentasDelSocioRepositorioTest` (PG real) + `BilleteraPorHttpSocioTest`.
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S5.M4 | `listarVentasDelSocio` | otro socio → 404; ATENCION → 403 | integration + webTest | TODO |
+| H2.S5.M4 | `listarVentasDelSocio` | otro socio → 404; ATENCION → 403 | integration + webTest | HECHO (`evidencia/H2.S5.M4-ventas.txt`) |
 | H2.S5.M5 | `BilleteraPorHttp` manda `socioComercialId` | el cuerpo de retener lo trae | `test --tests '*BilleteraPorHttpSocioTest'` | TODO |
 
 ### H2.S7 — CU-150 analítica, sentimiento, reseñas y sugerencias

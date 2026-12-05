@@ -6,6 +6,7 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.socios.aplicacion.CU147ProductosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
+import bo.aportaya.publicidad.socios.aplicacion.VentasDelSocio;
 import bo.aportaya.publicidad.web.generado.SociosApi;
 import bo.aportaya.publicidad.web.generado.modelo.AnaliticaDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDeProducto;
@@ -41,14 +42,17 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
     protected SesionDeLaPeticion sesion;
     private ObjectProvider<CU147ProductosDelSocio> cu147;
     private ObjectProvider<ConfiguracionDeSocios> configuracion;
+    private ObjectProvider<VentasDelSocio> ventas;
 
     /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
     @Autowired
     public void conSesion(
             SesionDeLaPeticion sesion,
             ObjectProvider<CU147ProductosDelSocio> cu147,
-            ObjectProvider<ConfiguracionDeSocios> configuracion) {
+            ObjectProvider<ConfiguracionDeSocios> configuracion,
+            ObjectProvider<VentasDelSocio> ventas) {
         this.sesion = sesion;
+        this.ventas = ventas;
         this.cu147 = cu147;
         this.configuracion = configuracion;
     }
@@ -139,7 +143,9 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeVentasDelSocio> listarVentasDelSocio(
             UUID socioId, String estado, Integer limite, String cursor) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-148", "ventas");
+        return ResponseEntity.ok(
+                MapeoDeVentas.pagina(ventas.getObject().listar(socioId, estado, limite, cursor, sesion.actual())));
     }
 
     @Override

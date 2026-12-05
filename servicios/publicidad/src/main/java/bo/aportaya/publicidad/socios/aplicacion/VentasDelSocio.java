@@ -1,0 +1,91 @@
+package bo.aportaya.publicidad.socios.aplicacion;
+
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.publicidad.socios.dominio.Cursor;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.VentaDelSocio;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+
+/**
+ * CU-148 (lado publicidad) · {@code listarVentasDelSocio}: las compras al socio, una por fila, de la mas nueva a la mas
+ * vieja con desempate por id; SIN totales ni sumas (regla 91.1.5: el saldo es del mayor). ADMIN y VENTAS; ATENCION → 403
+ * AP-CU150-02; quien no representa al socio → 404. Del comprador, nada que lo identifique (brecha L1-B9).
+ */
+@Service
+public class VentasDelSocio {
+
+    private static final Set<String> ESTADOS =
+            Set.of("RETENIDA", "ENTREGA_CONFIRMADA", "PAGADA", "CANCELADA", "VENCIDA", "PAGO_FALLIDO");
+
+    private final TransaccionDeSocios tx;
+    private final RolesDelSocio roles;
+
+    public VentasDelSocio(TransaccionDeSocios tx, RolesDelSocio roles) {
+        this.tx = tx;
+        this.roles = roles;
+    }
+
+    public record Pagina(List<VentaDelSocio> items, Optional<String> proximoCursor) {}
+
+    public Pagina listar(UUID socioId, String estado, Integer limite, String cursor, ContextoSesion ctx) {
+        if (estado != null && !ESTADOS.contains(estado)) {
+            throw new ErrorDeSocio(400, "AP-VAL-01", "Estado desconocido.", Map.of("campo", "estado"));
+        }
+        int n = Cursor.limite(limite, 20, 50);
+        Optional<Cursor> desde = Cursor.leer(cursor);
+        return tx.en(ctx, dsl -> {
+            if (!roles.resolver(dsl, socioId, ctx, false).veVentas()) {
+                throw ErrorDeSocio.rolInsuficiente("AP-CU150-02");
+            }
+            List<VentaDelSocio> filas = dsl.fetch(
+                            """
+                            SELECT v.id, v.publicacion_comercial_id, c.titulo, v.monto, v.moneda, v.estado,
+                                   v.motivo_cierre, v.creada_en
+                              FROM publicidad.compra_a_aliado v
+                              JOIN publicidad.publicacion_comercial p ON p.id = v.publicacion_comercial_id
+                              JOIN publicidad.pieza_creativa c ON c.id = p.pieza_creativa_id
+                             WHERE v.socio_comercial_id = ?::uuid
+                               AND v.estado NOT IN ('PENDIENTE_RETENCION', 'RECHAZADA')
+                               AND (?::text IS NULL
+                                    OR (? = 'CANCELADA' AND v.estado = 'LIBERADA' AND v.motivo_cierre = 'CANCELADA')
+                                    OR (? = 'VENCIDA' AND v.estado = 'LIBERADA'
+                                        AND v.motivo_cierre IS DISTINCT FROM 'CANCELADA')
+                                    OR v.estado = ?)
+                               AND (?::timestamptz IS NULL OR (v.creada_en, v.id) < (?::timestamptz, ?::uuid))
+                             ORDER BY v.creada_en DESC, v.id DESC LIMIT ?
+                            """,
+                            socioId,
+                            estado,
+                            estado,
+                            estado,
+                            estado,
+                            desde.map(Cursor::marca).orElse(null),
+                            desde.map(Cursor::marca).orElse(null),
+                            desde.map(Cursor::id).orElse(null),
+                            n + 1)
+                    .map(r -> new VentaDelSocio(
+                            r.get("id", UUID.class),
+                            r.get("publicacion_comercial_id", UUID.class),
+                            r.get("titulo", String.class),
+                            r.get("monto", BigDecimal.class),
+                            r.get("moneda", String.class).trim(),
+                            VentaDelSocio.estadoDelContrato(
+                                    r.get("estado", String.class), r.get("motivo_cierre", String.class)),
+                            r.get("creada_en", OffsetDateTime.class)));
+            Optional<String> proximo = filas.size() > n
+                    ? Optional.of(new Cursor(
+                                    filas.get(n - 1).creadaEn(),
+                                    filas.get(n - 1).compraId())
+                            .codificar())
+                    : Optional.empty();
+            return new Pagina(filas.subList(0, Math.min(n, filas.size())), proximo);
+        });
+    }
+}
