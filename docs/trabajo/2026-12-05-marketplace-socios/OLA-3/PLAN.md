@@ -98,6 +98,25 @@ verdes · `mergeable_state` ≠ `dirty` · check-runs del head pegados · eviden
 | H3.S6.M9 | H-9: ADR-070/071 `estado: propuesta` | encabezado = cuerpo | `git grep -n "^estado:" ADR-070/071` → propuesta · `verificar_boveda.py` EXIT 0 | HECHO — `evidencia/r0-arreglos-h3-h4-h9.txt` (propuesta → OK; mutante «borrador» → FALLA) |
 | H3.S6.M10 | Regresión del servicio, verificadores y CI del head nuevo; aviso a L1–L4 y comentario «LISTO PARA R1» | todo verde | `:servicios:conversaciones:test webTest integrationTest` · `verificar_criterios.py` · `verificar_narrativas.py` · check-runs | HECHO — local verde (`evidencia/r0-arreglos-regresion.txt`); CI de `3d9511d4e`: 14 success / 5 skipped / 0 rojos tras re-ejecutar un intermitente preexistente no atribuible (`evidencia/r0-arreglos-ci.txt`); comentario LISTO PARA R1 en #619 |
 
+### H3.S7 — Arreglos R1 (veredicto FAIL sobre el head `03e2c98cc`)
+Insumo: `origin/claude/mkt-rev-619:docs/trabajo/2026-12-05-marketplace-socios/veredictos/R1-619.md`. Antes: `git merge
+origin/dev` (#613 y #609 ya en `dev`; merge, sin rebase), generados regenerados con su generador.
+**CA:** Dado el veredicto R1, cuando se aplican los arreglos, entonces N-1 (bloqueante) queda cerrado con su prueba de dos
+conexiones y su mutante muerto, N-2…N-4 quedan arreglados, y la CI del head nuevo termina sin rojos atribuibles.
+**DoD:** `evidencia/r1-n1-carrera-purga-denuncia.sh` PASS y `MUTANTE=1` FAIL · `h3-invariantes.sql` 0 FAIL ·
+`generar_ddl` sin diff · `verificar_boveda` EXIT 0 · `:servicios:conversaciones:test webTest integrationTest` verdes ·
+check-runs del head pegados · evidencia en `evidencia/r1-arreglos-*.txt`.
+**Estado:** HECHO — M0–M5 HECHO (pendiente revisión R2)
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S7.M0 | Merge de `origin/dev` (#613, #609) con generados regenerados | sin marcadores; `git status` limpio; `verificar_boveda` OK | `generar_ddl`·`inyectar_metadata`·`catalogo_de_datos --escribir` EXIT 0 · `verificar_boveda.py` TODO OK | HECHO — commit `051cdcbc1`, `evidencia/r1-arreglos-merge.txt` |
+| H3.S7.M1 | N-1: la denuncia toma `FOR UPDATE` sobre el mensaje (`tg_denuncia_mensaje_bloquea_purga`) y se serializa con la purga | dos conexiones, ambos órdenes: nunca `purgado=true` con denuncia ABIERTA; sin el trigger, FAIL | `bash evidencia/r1-n1-carrera-purga-denuncia.sh` EXIT 0 · `MUTANTE=1 …` EXIT 1 · `h3-invariantes.sql` 0 FAIL | HECHO — `evidencia/r1-arreglos-n1-carrera.txt` (2 órdenes PASS; mutante FAIL en los dos; invariantes 74 PASS / 0 FAIL). Supuesto R1-A1 (denuncia sobre mensaje purgado se rechaza) a confirmar con Pablo |
+| H3.S7.M2 | N-2: el boleto no se consume vencido ni se emite en el futuro | consumo tras `vence_en` → rechazo; `emitido_en` +1 día → rechazo; `emitido_en = now()` → acepta | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | HECHO — `evidencia/r1-arreglos-n2-boleto.txt` (81 PASS / 0 FAIL; M19, M20 y M21 muertos con `r1-mutantes.py`) |
+| H3.S7.M3 | N-3: evidencia literal restaurada (`h3-cableado-catalogos.txt`, `h3-gates-ci-locales.txt`) | las líneas coinciden con `3fd76d94c` | `diff <(git show 3fd76d94c:<ruta>) <ruta>` → solo la nota | HECHO — `evidencia/r1-arreglos-n3-evidencia-literal.txt` (los dos archivos IDENTICOS a 3fd76d94c salvo la nota de la línea 1) |
+| H3.S7.M4 | N-4: multipart 10 MB / 11 MB en el lote L1 y en el DoD de H3.S1.M3 | `grep multipart` en LOTES y PLAN ≥ 1 | `grep -n "max-file-size" LOTES-OLA-3.md PLAN.md` | HECHO — `evidencia/r1-arreglos-n4-multipart.txt` (texto en LOTES L1 y DoD de H3.S1.M3; `application.yml` es de L1, se le avisa en #638) |
+| H3.S7.M5 | Regresión del servicio, gates y CI del head nuevo; comentario «LISTO PARA R2» | todo verde | `:servicios:conversaciones:test webTest integrationTest` · `verificar_*` · check-runs | HECHO — local `evidencia/r1-arreglos-regresion.txt` (5/5 · 60/60 · 2/2 · contractTest 22/22 · humo 0 FALLA en base nueva); CI de `0e8f38a1a`: 14 success / 5 skipped / 0 rojos (`evidencia/r1-arreglos-ci.txt`); comentario LISTO PARA R2 en #619 |
+
 ### H3.S1 — Conversaciones REST, adjuntos, moderación y retención (lote L1)
 **CA:** las operaciones REST de CU-151, 152, 154, 155, 156, 157 y 158 implementadas con autorización por objeto, idempotencia y adjuntos validados.
 **DoD:** webTest con matriz negativa + integrationTest en PostgreSQL real + MinIO real en integración. **Estado:** TODO
@@ -106,7 +125,7 @@ verdes · `mergeable_state` ≠ `dirty` · check-runs del head pegados · eviden
 |---|---|---|---|---|
 | H3.S1.M1 | Iniciar conversación idempotente por (cliente, socio) con contexto de producto (CU-151) | 2.º inicio devuelve la misma; socio inexistente → 404 | integrationTest | TODO — L1 |
 | H3.S1.M2 | Enviar mensaje texto/ubicación con `idCliente` idempotente y secuencia por conversación (CU-152) | reintento = mismo `mensajeId`; 2 envíos concurrentes → secuencias 1 y 2 | integrationTest de concurrencia | TODO — L1 |
-| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152) | `.exe` renombrado a `.jpg` → 422 `AP-CU152-03` | integrationTest con MinIO (Testcontainers) | TODO — L1 |
+| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152); `spring.servlet.multipart.max-file-size: 10MB` y `max-request-size: 11MB` (R1 N-4) | `.exe` renombrado a `.jpg` → 422 `AP-CU152-03`; imagen de 10 MB llega a la validación y se acepta; 10 MB + 1 B → 422 `AP-CU152-03` (no 413/500) | integrationTest con MinIO (Testcontainers) con los tres tamaños | TODO — L1 |
 | H3.S1.M4 | Reacciones (CU-154) | una por persona y mensaje; cambiar reemplaza | webTest + integrationTest | TODO — L1 |
 | H3.S1.M5 | Carpetas del socio (CU-155) | cliente → 403/404; VENTAS → 404 | webTest matriz | TODO — L1 |
 | H3.S1.M6 | Bloquear, silenciar y visto por conversación y global (CU-156) | bloqueada → enviar 409 `AP-CU152-01` | integrationTest | TODO — L1 |

@@ -4057,8 +4057,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-07 | Una publicación del catálogo de aliados tiene vigencia coherente, precio en bolivianos (la moneda del contrato del catálogo) y un orden de listado estable | Regla 91.1.2 (importe con moneda) · 96.6.2 (orden determinista) | CORR-C H4 · `CatalogoDeAliadosTest` |
 | R-PUB-08 | Una compra a un aliado se identifica por su clave de idempotencia, reserva stock sin pasarse del total y cambia de estado con la precondición en la escritura | Regla 91.1.4 (idempotencia) · 96.3.2 (precondición en la escritura) | CORR-C H5 · `CompraAAliadoTest` |
 | R-PUB-09 | Una categoría de la tienda es un concepto codificado con código e ícono de forma estable, y la búsqueda del catálogo se respalda con índices de texto normalizado (sin acentos ni mayúsculas) | Regla 97.4.7 (conceptos codificados) · 96.6.4 (búsqueda normalizada con índice) | MKT Ola 1 H1.S1–H1.S2 · `CatalogoDeAliadosTest` |
-| R-PUB-10 | Una reseña existe solo para una compra con la entrega confirmada, la escribe quien compró, es una por compra, copia producto y socio de la compra, no cambia de autor ni de compra, y una persona denuncia una reseña una sola vez | Regla 91.2 (invariante en la base) · 90.1.3 (objeto) · D8 | MKT Ola 1 H1.S4 · `ResenaDeCompraTest` |
-| R-PUB-11 | Una sugerencia al socio la habilita una compra entregada del mismo socio y de quien sugiere | Regla 91.2 (invariante en la base) · D1 | MKT Ola 1 H1.S4 · `SugerenciaAlSocioTest` |
+| R-PUB-10 | Una reseña existe solo para una compra con la entrega confirmada, la escribe quien compró, es una por compra, copia producto y socio de la compra, no cambia de autor ni de compra, su respuesta es una sola y no se edita, y una persona denuncia una reseña una sola vez | Regla 91.2 (invariante en la base) · 90.1.3 (objeto) · D8 | MKT Ola 1 H1.S4 · `ResenaDeCompraTest` |
+| R-PUB-11 | Una sugerencia al socio la habilita una compra entregada del mismo socio y de quien sugiere, y no cambia de compra, socio, autor ni clave | Regla 91.2 (invariante en la base) · D1 | MKT Ola 1 H1.S4 · `SugerenciaAlSocioTest` |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -4237,6 +4237,8 @@ CREATE TRIGGER tg_resena_compra_elegible
   BEFORE INSERT ON publicidad.resena_compra
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_resena_elegible();
 
+-- A8 (una respuesta, no editable): una vez escrita, la respuesta del socio, quién, cuándo y su
+-- clave no cambian (hallazgo 7 de R0 #613).
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_resena_inmutable() RETURNS trigger AS $$
 BEGIN
   IF NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
@@ -4246,6 +4248,11 @@ BEGIN
      OR NEW.clave_idempotencia IS DISTINCT FROM OLD.clave_idempotencia THEN
     RAISE EXCEPTION 'R-PUB-10: la resena % no cambia de compra ni de autor', OLD.id;
   END IF;
+  IF OLD.respuesta_socio IS NOT NULL
+     AND (NEW.respuesta_socio, NEW.respondida_por, NEW.respondida_en, NEW.clave_respuesta)
+         IS DISTINCT FROM (OLD.respuesta_socio, OLD.respondida_por, OLD.respondida_en, OLD.clave_respuesta) THEN
+    RAISE EXCEPTION 'R-PUB-10: la respuesta de la resena % es una sola y no se edita', OLD.id;
+  END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
@@ -4253,10 +4260,17 @@ CREATE TRIGGER tg_resena_compra_inmutable
   BEFORE UPDATE ON publicidad.resena_compra
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_resena_inmutable();
 
+-- La respuesta viaja con su Idempotency-Key (responderResena): las cuatro columnas juntas o ninguna,
+-- y la clave es única entre las reseñas que la tienen (hallazgo 3 de R0 #613).
 ALTER TABLE publicidad.resena_compra
   ADD CONSTRAINT ck_resena_compra_respuesta CHECK (
-      (respuesta_socio IS NULL AND respondida_por IS NULL AND respondida_en IS NULL)
-   OR (respuesta_socio IS NOT NULL AND respondida_por IS NOT NULL AND respondida_en IS NOT NULL));
+      (respuesta_socio IS NULL AND respondida_por IS NULL AND respondida_en IS NULL AND clave_respuesta IS NULL)
+   OR (respuesta_socio IS NOT NULL AND respondida_por IS NOT NULL AND respondida_en IS NOT NULL
+       AND clave_respuesta IS NOT NULL));
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resena_compra_clave_respuesta
+  ON publicidad.resena_compra (clave_respuesta)
+  WHERE clave_respuesta IS NOT NULL;
 
 ALTER TABLE publicidad.denuncia_resena
   ADD CONSTRAINT uq_denuncia_resena_denunciante UNIQUE (resena_compra_id, denunciada_por);
@@ -4284,6 +4298,23 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_sugerencia_socio_elegible
   BEFORE INSERT ON publicidad.sugerencia_socio
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_elegible();
+
+-- La sugerencia solo cambia de estado (LEIDA, OCULTA): un UPDATE no puede eludir R-PUB-11
+-- cambiando la compra, el socio, el autor o la clave (hallazgo 4 de R0 #613).
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sugerencia_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.sugerida_por IS DISTINCT FROM OLD.sugerida_por
+     OR NEW.clave_idempotencia IS DISTINCT FROM OLD.clave_idempotencia THEN
+    RAISE EXCEPTION 'R-PUB-11: la sugerencia % no cambia de compra, socio, autor ni clave', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_sugerencia_socio_inmutable
+  BEFORE UPDATE ON publicidad.sugerencia_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_inmutable();
 ```
 
 ---
@@ -4298,7 +4329,7 @@ CREATE TRIGGER tg_sugerencia_socio_elegible
 | R-CHT-04 | Los contadores de una conversación (última secuencia y última versión) y las posiciones de entrega y lectura de cada participante nunca retroceden | Orden y reanudación (ADR-071) · Regla 96.3.2 (precondición en la escritura) | [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] |
 | R-CHT-05 | Un adjunto se ata a un único mensaje, de la misma conversación y del mismo autor que lo subió, y una vez atado no cambia de mensaje | Regla 90.1.3 (objeto) · ADR-034 | [[CU-152 Enviar un mensaje al socio o al cliente]] |
 | R-CHT-06 | Una conversación sólo se guarda en una carpeta de su mismo socio, y una carpeta no cambia de socio | Regla 96.3.2 (precondición en la escritura) · 96.5.4 (sin cruce entre organizaciones) | [[CU-155 Organizar la bandeja del socio en carpetas]] |
-| R-CHT-07 | Un boleto de tiempo real se consume una sola vez, nunca vuelve a estar disponible y vence a más tardar 5 minutos después de emitido | ADR-071 (boleto de un uso) · Regla 90.1.11 | [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] |
+| R-CHT-07 | Un boleto de tiempo real se consume una sola vez, nunca vuelve a estar disponible, vence a más tardar 5 minutos después de emitido, no se consume ya vencido y no se emite con fecha futura (margen de reloj de 5 s) | ADR-071 (boleto de un uso) · Regla 90.1.11 | [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] |
 
 ```sql
 -- R-CHT-01 · el contenido de un mensaje no se modifica (MKT Ola 3, CU-152/CU-157). Solo cambian
@@ -4350,6 +4381,28 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_mensaje_chat_inmutable
   BEFORE UPDATE ON conversaciones.mensaje_chat
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_mensaje_inmutable();
+
+-- R-CHT-01 · la denuncia y la purga se serializan sobre la fila del mensaje (R1 N-1). Con READ
+-- COMMITTED el EXISTS de la purga no ve una denuncia sin confirmar, y la FK de la denuncia solo toma
+-- FOR KEY SHARE, compatible con el UPDATE de la purga. El FOR UPDATE de aca hace esperar a una de las
+-- dos: si la purga gano, la denuncia se rechaza; si gano la denuncia, la purga re-evalua el EXISTS
+-- con una instantanea nueva y se rechaza. Supuesto (ambiguedad R1-A1, a confirmar con Pablo): la
+-- denuncia sobre un mensaje ya purgado se rechaza, porque no queda evidencia que revisar.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_denuncia_bloquea_purga() RETURNS trigger AS $$
+DECLARE
+  v_purgado TIMESTAMPTZ;
+BEGIN
+  SELECT contenido_purgado_en INTO v_purgado FROM conversaciones.mensaje_chat
+   WHERE id = NEW.mensaje_chat_id FOR UPDATE;
+  IF v_purgado IS NOT NULL THEN
+    RAISE EXCEPTION 'R-CHT-01: el mensaje % ya fue purgado y no admite denuncia', NEW.mensaje_chat_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_denuncia_mensaje_bloquea_purga
+  BEFORE INSERT ON conversaciones.denuncia_mensaje
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_denuncia_bloquea_purga();
 
 -- R-CHT-01 · la retencion empieza despues del envio: un mensaje no nace ya vencido.
 ALTER TABLE conversaciones.mensaje_chat
@@ -4461,11 +4514,15 @@ CREATE TRIGGER tg_carpeta_chat_socio_fijo
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_carpeta_del_socio();
 
 -- R-CHT-07 · boleto de tiempo real de un uso: consumido_en se escribe una vez y no vuelve a NULL;
--- el resto del boleto no cambia; vigencia maxima de 5 minutos desde la emision.
+-- el resto del boleto no cambia; vigencia maxima de 5 minutos desde la emision; no se consume ya
+-- vencido (R1 N-2: el CHECK solo relaciona las dos columnas, no el reloj).
 CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_un_uso() RETURNS trigger AS $$
 BEGIN
   IF OLD.consumido_en IS NOT NULL AND NEW.consumido_en IS DISTINCT FROM OLD.consumido_en THEN
     RAISE EXCEPTION 'R-CHT-07: el boleto % ya fue consumido', OLD.id;
+  END IF;
+  IF OLD.consumido_en IS NULL AND NEW.consumido_en IS NOT NULL AND now() > OLD.vence_en THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % ya vencio', OLD.id;
   END IF;
   IF NEW.usuario_id IS DISTINCT FROM OLD.usuario_id OR NEW.sesion_id IS DISTINCT FROM OLD.sesion_id
      OR NEW.hash_boleto IS DISTINCT FROM OLD.hash_boleto OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
@@ -4478,6 +4535,20 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_boleto_tiempo_real_un_uso
   BEFORE UPDATE ON conversaciones.boleto_tiempo_real
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_un_uso();
+
+-- R-CHT-07 · un boleto no se emite con fecha futura (R1 N-2): sin esto, emitido_en = now() + 365 dias
+-- con vence_en 5 min despues pasa el CHECK y deja un boleto valido por un ano. Margen de reloj: 5 s.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_emision() RETURNS trigger AS $$
+BEGIN
+  IF NEW.emitido_en > now() + interval '5 seconds' THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % no se emite con fecha futura', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_boleto_tiempo_real_emision
+  BEFORE INSERT ON conversaciones.boleto_tiempo_real
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_emision();
 
 ALTER TABLE conversaciones.boleto_tiempo_real
   ADD CONSTRAINT ck_boleto_tiempo_real_vigencia
