@@ -110,6 +110,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
                 datosDelSocio,
+                segundoFactor,
                 new CuentaDelNegocioRepositorio(),
                 new HuellaDeCuenta("pimienta-sintetica-de-prueba"),
                 new RegistroDeIdempotencia(),

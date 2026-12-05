@@ -225,6 +225,32 @@ class BilleterasDeSocioControllerWebTest {
     }
 
     @Test
+    @DisplayName("CU-149 · registrar desde el portal: evidenciaMfa llega al caso de uso; sin ella 422 AP-CU11-02")
+    void registrarCuentaConStepUp() throws Exception {
+        var entrada = org.mockito.ArgumentCaptor.forClass(CuentaDelNegocioDeSocio.EntradaCuenta.class);
+        when(cuentaDelNegocio.registrar(eq(SOCIO), entrada.capture(), any(), eq(QuienOpera.PORTAL), any(), any()))
+                .thenReturn(cuenta("PENDIENTE"))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(CodigoError.de(11, 2), "step-up"));
+        String evidencia = "step-up-sintetico-valido-0000000000001";
+        var conEvidencia = put("/billeteras-de-socio/{id}/cuenta-bancaria", SOCIO)
+                .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000012")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"entidadFinanciera\":\"Banco Sintetico\",\"numeroCuenta\":\"900000001234\","
+                        + "\"titularNombre\":\"Comercial Sintetica S.R.L.\",\"titularDocumento\":\"1020304050\","
+                        + "\"evidenciaMfa\":\"" + evidencia + "\"}")
+                .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"));
+
+        mvc.perform(conEvidencia).andExpect(status().isOk());
+        org.assertj.core.api.Assertions.assertThat(entrada.getValue().evidenciaMfa())
+                .isEqualTo(evidencia);
+        org.assertj.core.api.Assertions.assertThat(entrada.getValue().toString())
+                .doesNotContain(evidencia);
+        mvc.perform(conEvidencia)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU11-02"));
+    }
+
+    @Test
     @DisplayName("CU-149 · registrar: numero fuera del patron → 400 y no llega al caso de uso; sin clave → 400")
     void registrarCuentaInvalida() throws Exception {
         mvc.perform(put("/billeteras-de-socio/{id}/cuenta-bancaria", SOCIO)
