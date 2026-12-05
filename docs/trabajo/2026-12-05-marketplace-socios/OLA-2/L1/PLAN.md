@@ -134,11 +134,11 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 ### H2.S7 — CU-150 analítica, sentimiento, reseñas y sugerencias
 **CA:** promedio de PUBLICADAS; «no me gustó, llegó tarde» → negativa; > 366 días → 400-01; VENTAS responde → 403-02.
 **DoD:** `MotorDeSentimientoTest` + `CU150*Test` + webTest.
-**Estado:** TODO
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S7.M1 | `MotorDeSentimiento` (normaliza, pesos, negación simple, estrellas sin texto) | «no me gustó» → negativa | `test --tests '*MotorDeSentimientoTest'` | TODO |
+| H2.S7.M1 | `MotorDeSentimiento` (normaliza, pesos, negación simple, estrellas sin texto) | «no me gustó» → negativa | `test --tests '*MotorDeSentimientoTest'` | HECHO (`evidencia/H2.S7.M1-sentimiento.txt`) |
 | H2.S7.M2 | `verAnaliticaDelSocio` | agregados = reseñas PUBLICADAS; rango > 366 → 400 | CU150 | TODO |
 | H2.S7.M3 | reseñas, respuesta (puerto CU-141), sugerencias, marcar leída | VENTAS → 403-02; ATENCION responde | CU150 + webTest | TODO |
 

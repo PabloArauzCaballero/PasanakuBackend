@@ -1,0 +1,5 @@
+$ ./gradlew :servicios:publicidad:test --tests '*MotorDeSentimientoTest' --no-daemon -q  -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.MotorDeSentimientoTest" tests="3" skipped="0" failures="0" errors="0"
+  testcase name="inválido: un texto sin términos o solo puntuación es NEUTRA aunque las estrellas sean extremas"
+  testcase name="correcto: «no me gustó, llegó tarde» es negativa; «Excelente y rápido» es positiva con sus menciones"
+  testcase name="límite: «no es malo» es positiva; «nunca llegó» es la frase negativa, no una negación; sin texto decide por estrellas"
