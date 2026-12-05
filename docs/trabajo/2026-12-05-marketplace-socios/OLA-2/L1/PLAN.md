@@ -56,6 +56,8 @@
 | L1-A19 | Editar título/texto/imagen de un producto PUBLICADA | la pieza vuelve a PENDIENTE y el producto pasa a PAUSADA en la misma transacción (R-PUB-04); REANUDAR exige la pieza APROBADA | Producto (Pablo) |
 | L1-A20 | Transición de producto concurrente | precondición = el estado LEÍDO (`UPDATE … WHERE estado = <leído>`): de dos simultáneas gana una | — |
 | L1-B13 | Estados de `compra_a_aliado` ≠ enumerado de `VentaDelSocio` | LIBERADA+motivo CANCELADA → CANCELADA; LIBERADA por otro motivo → VENCIDA; PENDIENTE_RETENCION/RECHAZADA no se listan; `entregadaEn` null (no hay columna); `comprador` = «Cliente de AportaYa» (B9) | Orquestadora |
+| L1-A21 | Sentimiento de una reseña sin texto | decide `estrellas_socio`: 4–5 positiva, 3 neutra, 1–2 negativa; con texto sin términos → neutra | Producto (Pablo) |
+| L1-A22 | Autor de reseñas y sugerencias en el portal | «Cliente de AportaYa» (B9: publicidad no tiene nombres) | Orquestadora |
 | L1-A4 | Numeración CU-150 compartida con la Ola 3 (#619) | Se usa CU-150 de esta ola sin renombrar; constancia en el REPORTE | Orquestadora |
 
 ## H2-L1 — Socios en publicidad
@@ -134,13 +136,13 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 ### H2.S7 — CU-150 analítica, sentimiento, reseñas y sugerencias
 **CA:** promedio de PUBLICADAS; «no me gustó, llegó tarde» → negativa; > 366 días → 400-01; VENTAS responde → 403-02.
 **DoD:** `MotorDeSentimientoTest` + `CU150*Test` + webTest.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S7.M1 | `MotorDeSentimiento` (normaliza, pesos, negación simple, estrellas sin texto) | «no me gustó» → negativa | `test --tests '*MotorDeSentimientoTest'` | HECHO (`evidencia/H2.S7.M1-sentimiento.txt`) |
-| H2.S7.M2 | `verAnaliticaDelSocio` | agregados = reseñas PUBLICADAS; rango > 366 → 400 | CU150 | TODO |
-| H2.S7.M3 | reseñas, respuesta (puerto CU-141), sugerencias, marcar leída | VENTAS → 403-02; ATENCION responde | CU150 + webTest | TODO |
+| H2.S7.M2 | `verAnaliticaDelSocio` | agregados = reseñas PUBLICADAS; rango > 366 → 400 | CU150 | HECHO (`evidencia/H2.S7.M2-M3-analitica.txt`) |
+| H2.S7.M3 | reseñas, respuesta (puerto CU-141), sugerencias, marcar leída | VENTAS → 403-02; ATENCION responde | CU150 + webTest | HECHO (`evidencia/H2.S7.M2-M3-analitica.txt`; respuesta por el adaptador TRANSITORIO de CU-141, L1-B6) |
 
 ### H2.S8L1 — Semilla, simulado, gates y entrega
 **CA:** semilla dev sintética idempotente; ejemplos válidos; gates del DoD de L1 en verde; PR abierto.
