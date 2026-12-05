@@ -217,6 +217,47 @@ void main() {
     },
   );
 
+  testWidgets(
+    'inválido (R0-618 H2): mínimo de 17 cifras y máximo 1 no viaja; el error queda en el campo',
+    (t) async {
+      final (:dio, :adaptador, :pedidos) = dobleDeLaTienda();
+      adaptador.onGet(
+        '/publicidad/categorias',
+        (s) => s.reply(200, categorias()),
+      );
+      adaptador.onGet(
+        '/publicidad/catalogo',
+        (s) => s.reply(200, pagina([publicacion(1)])),
+      );
+      await montarTienda(t, dio);
+      await asentar(t);
+      await t.tap(find.byKey(const ValueKey('tienda-abrir-filtros')));
+      await asentar(t);
+      await t.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('filtro-precio-min')),
+          matching: find.byType(TextField),
+        ),
+        '99999999999999999',
+      );
+      await t.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('filtro-precio-max')),
+          matching: find.byType(TextField),
+        ),
+        '1',
+      );
+      await t.tap(find.text('Ver resultados'));
+      await asentar(t);
+      expect(t.takeException(), isNull);
+      expect(
+        consultasDelCatalogo(pedidos).any((q) => q.containsKey('precioMin')),
+        isFalse,
+      );
+      expect(find.text('Ver resultados'), findsOneWidget);
+    },
+  );
+
   testWidgets('límite: la tienda sin ofertas no ofrece buscar ni filtrar', (
     t,
   ) async {

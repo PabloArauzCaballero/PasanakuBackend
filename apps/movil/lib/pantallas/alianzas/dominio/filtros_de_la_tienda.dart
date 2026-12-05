@@ -61,10 +61,12 @@ bool precioPasaDelTope(String escrito) {
   return cifras.length > cifrasEnterasDelPrecio;
 }
 
-/// El precio del contrato en centavos enteros, para comparar mínimo y máximo sin `double`.
-int centavosDe(String precio) {
+/// El precio del contrato en centavos, para comparar mínimo y máximo sin `double`. Es
+/// `BigInt` a propósito: con `int`, 17 cifras × 100 desborda a negativo en silencio y un rango
+/// inválido pasa como válido (veredicto R0-618 H2). No depende del tope de [precioDelContrato].
+BigInt centavosDe(String precio) {
   final partes = precio.split('.');
-  return int.parse(partes[0]) * 100 + int.parse(partes[1]);
+  return BigInt.parse(partes[0]) * BigInt.from(100) + BigInt.parse(partes[1]);
 }
 
 /// Los filtros de la tienda (CU-140). Inmutables: cambiar uno crea otros y vuelve a pedir la
