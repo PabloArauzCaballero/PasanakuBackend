@@ -1,0 +1,15 @@
+
+## 2026-12-05 — Instalación en el VPS de TEST y corrida real (operó pasanaku-49, salida literal transcripta)
+Instalado a las 13:28 -04, después de «listo en 75cc957», sin autodespliegue en curso.
+Fuente: origin/test:despliegue/host/reconstruir-si-cambio.sh · sha256 4c081ab725c790a894dc59282c76d38776b147ee031aa59629882362f0758b30
+Anterior (da94f3f2…) guardado en /opt/aportaya/respaldos/reconstruir-si-cambio.sh.antes-H3S4M6. Diff contra el instalado: solo validar_cors,
+leer_cors_de_coolify, --verificar-cors y el chequeo fail-closed antes de construir.
+bash -n → sintaxis OK
+leer_cors_de_coolify (tinker, app 13) → VALOR=https://backoffice.aportaya.161.97.85.216.sslip.io,https://app.aportaya.161.97.85.216.sslip.io
+--verificar-cors "<ese valor>"           → "APORTAYA_CORS_ORIGENES valida" exit=0
+--verificar-cors ""                      → "APORTAYA_CORS_ORIGENES vacia o ausente en Coolify: Kong no arranca sin origenes de CORS" exit=2
+--verificar-cors "*"                     → "APORTAYA_CORS_ORIGENES contiene '*': Kong no arranca con CORS abierto" exit=2
+--verificar-cors "https://a.example, *"  → mismo rechazo, exit=2
+Instalación atómica (mv, mismo dueño y permisos) → sha256 en el host 4c081ab7…8b30 = origin/test.
+Primera corrida del temporizador con el guion nuevo: 13:29:40 -04, Result=success, ExecMainStatus=0 (test no avanzó: no desplegó).
+Nota: el AVISO «el guion del host difiere» del log es el último del guion viejo (13:23).
