@@ -1,4 +1,4 @@
-import { DestroyRef, Injectable, inject } from '@angular/core'
+import { DestroyRef, Injectable, inject, untracked } from '@angular/core'
 import { BandejaDatos } from './bandeja-datos'
 import { ConversacionDatos } from './conversacion-datos'
 import type { EventoDeConversacion } from './modelo'
@@ -35,9 +35,21 @@ export class TiempoRealDeBandeja {
     this.socket.desconectar()
   }
 
-  /** Lo que la vista ya cargó: punto de partida de la regla de versión para cada conversación. */
+  /**
+   * Lo que la vista ya cargó: punto de partida de la regla de versión para cada conversación.
+   * Una conversación que el registro no conoce se siembra con su `ultimaVersion`. Una ya conocida que la
+   * relectura trae MÁS adelante que lo aplicado es un HUECO: si es la abierta, se piden los eventos desde la
+   * versión local y se aplican en orden (si el feed falla o no alcanza, se relee el hilo); si no es la abierta,
+   * no hay hilo que completar y la lista ya trae lo nuevo, así que solo se avanza la versión.
+   * Nunca se sube la versión de la conversación abierta sin aplicar lo intermedio (hallazgo 1 de R0).
+   */
   conocer(conversaciones: readonly { conversacionId: string; ultimaVersion: number }[]): void {
-    for (const c of conversaciones) this.registro.conocer(c.conversacionId, c.ultimaVersion)
+    const abierta = untracked(() => this.conversacion.conversacionId())
+    for (const c of conversaciones) {
+      const conocida = this.registro.conoce(c.conversacionId)
+      if (conocida && c.conversacionId === abierta && c.ultimaVersion > this.registro.local(c.conversacionId)) void this.rellenar(c.conversacionId)
+      else this.registro.conocer(c.conversacionId, c.ultimaVersion)
+    }
   }
 
   async recibir(evento: EventoDeConversacion): Promise<void> {
@@ -47,14 +59,37 @@ export class TiempoRealDeBandeja {
       this.aplicar(evento)
       return
     }
-    const desde = this.registro.local(evento.conversacionId)
-    const r = await this.conversacion.eventosDesde(evento.conversacionId, desde)
-    if (!r.ok) {
-      this.resincronizar(evento.conversacionId)
+    await this.rellenar(evento.conversacionId, evento)
+  }
+
+  private readonly rellenando = new Set<string>()
+
+  /**
+   * Pide el hueco desde la versión local y aplica en orden con la misma regla (un evento ya aplicado se
+   * descarta). Si el feed responde error (409 AP-CU153-02) se resincroniza; si el feed termina antes de la
+   * `ultimaVersion` que declara, se relee el hilo del dueño de los datos y se avanza a esa versión.
+   */
+  private async rellenar(conversacionId: string, recibido?: EventoDeConversacion): Promise<void> {
+    if (this.rellenando.has(conversacionId)) {
+      if (recibido && this.registro.decidir(conversacionId, recibido.version) === 'APLICAR') this.aplicar(recibido)
       return
     }
-    for (const e of [...r.valor.elementos, evento].sort((a, b) => a.version - b.version)) {
-      if (this.registro.decidir(e.conversacionId, e.version) === 'APLICAR') this.aplicar(e)
+    this.rellenando.add(conversacionId)
+    try {
+      const r = await this.conversacion.eventosDesde(conversacionId, this.registro.local(conversacionId))
+      if (!r.ok) {
+        this.resincronizar(conversacionId)
+        return
+      }
+      for (const e of [...r.valor.elementos, ...(recibido ? [recibido] : [])].sort((a, b) => a.version - b.version)) {
+        if (this.registro.decidir(e.conversacionId, e.version) === 'APLICAR') this.aplicar(e)
+      }
+      if (this.registro.local(conversacionId) < r.valor.ultimaVersion) {
+        if (this.conversacion.conversacionId() === conversacionId) this.conversacion.recargar()
+        this.registro.conocer(conversacionId, r.valor.ultimaVersion)
+      }
+    } finally {
+      this.rellenando.delete(conversacionId)
     }
   }
 

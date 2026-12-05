@@ -15,6 +15,11 @@ export class RegistroDeVersiones {
     if (version > actual) this.locales.set(conversacionId, version)
   }
 
+  /** Si la conversación ya tiene una versión registrada (cargada o aplicada). */
+  conoce(conversacionId: string): boolean {
+    return this.locales.has(conversacionId)
+  }
+
   local(conversacionId: string): number {
     return this.locales.get(conversacionId) ?? 0
   }

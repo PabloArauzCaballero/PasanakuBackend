@@ -14,7 +14,11 @@ import { carpetasSinteticas, conversacionesSinteticas, mensajesSinteticos, uuid 
  *              la red (status 0) en una sola operación: leer mensajes, enviar o cambiar preferencias.
  */
 export type Escenario = 'correcto' | 'vacia' | 'tope' | 'ventas' | 'caida'
-export type Falla = 'leerMensajes' | 'enviar' | 'preferencias'
+/**
+ * `leerBandeja` responde 503 a `listarBandejaDelSocio` (relectura que falla); `enviarPersisteYCae` GUARDA el
+ * mensaje y después corta la respuesta (status 0): el caso «el servidor guardó y la respuesta se perdió».
+ */
+export type Falla = 'leerMensajes' | 'enviar' | 'enviarPersisteYCae' | 'preferencias' | 'leerBandeja'
 
 export interface BackendDoble {
   readonly interceptor: HttpInterceptorFn
@@ -72,6 +76,7 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
     }
 
     if (/^\/socios\/[^/]+\/bandeja$/.test(ruta)) {
+      if (fallas.has('leerBandeja')) return error(503)
       const filtro = req.params.get('carpeta')
       const solo = req.params.get('soloNoLeidas') === 'true'
       const elementos = conversaciones.filter((c) => (filtro === null || (filtro === 'SIN_CARPETA' ? !c.carpetaId : c.carpetaId === filtro)) && (!solo || c.noLeidos > 0))
@@ -96,6 +101,7 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
       conv.ultimaSecuencia = secuencia
       conv.ultimaVersion = nuevo.version
       lista.push(nuevo)
+      if (fallas.has('enviarPersisteYCae')) return error(0)
       return ok(nuevo, 201)
     }
     if (resto === '/carpeta') {
@@ -116,7 +122,12 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
     }
     if (resto === '/lectura') return ok({ conversacionId: conv.conversacionId, ultimaSecuenciaEntregada: conv.ultimaSecuencia, ultimaSecuenciaLeida: Number(cuerpo['hastaSecuencia']) })
     if (resto.startsWith('/adjuntos/')) return ok({ url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="silver"/><path d="M40 170l70-80 50 55 40-35 80 60z" fill="gray"/></svg>', venceEn: new Date(Date.now() + 300_000).toISOString() })
-    if (resto === '/eventos') return ok({ elementos: [], ultimaVersion: conv.ultimaVersion })
+    if (resto === '/eventos') {
+      // Feed del doble: un MENSAJE_NUEVO por cada mensaje con versión posterior a `desdeVersion`.
+      const desde = Number(req.params.get('desdeVersion') ?? 0)
+      const elementos = lista.filter((x) => x.version > desde).map((x) => ({ conversacionId: conv.conversacionId, version: x.version, tipoEvento: 'MENSAJE_NUEVO' as const, mensajeId: x.mensajeId, mensaje: { ...x }, datos: {}, ocurridoEn: x.enviadoEn }))
+      return ok({ elementos, ultimaVersion: conv.ultimaVersion })
+    }
     const mr = /^\/mensajes\/([^/]+)\/(reaccion|borrado)$/.exec(resto)
     const mensaje = lista.find((x) => x.mensajeId === mr?.[1])
     if (!mr || !mensaje) return error(404)

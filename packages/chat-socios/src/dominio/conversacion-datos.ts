@@ -2,7 +2,7 @@ import { HttpClient, httpResource } from '@angular/common/http'
 import { Injectable, computed, inject, signal } from '@angular/core'
 import { firstValueFrom, type Observable } from 'rxjs'
 import { codigoDe, mensajeDe } from './errores'
-import type { Adjunto, Conversacion, EntradaMensaje, EventoDeConversacion, Mensaje, PaginaDeMensajes, PreferenciasDeConversacion, Reaccion, Resultado, Silencio } from './modelo'
+import type { Adjunto, Conversacion, EntradaMensaje, EventoDeConversacion, Mensaje, PaginaDeEventos, PaginaDeMensajes, PreferenciasDeConversacion, Reaccion, Resultado, Silencio } from './modelo'
 import { GATEWAY_DE_CHAT } from './puertos'
 
 /**
@@ -91,8 +91,8 @@ export class ConversacionDatos {
   }
 
   /** Eventos posteriores a `desdeVersion` para rellenar un hueco (protocolo: «version > local + 1»). */
-  async eventosDesde(conversacionId: string, desdeVersion: number): Promise<Resultado<{ elementos: EventoDeConversacion[] }>> {
-    return this.mutar(() => this.http.get<{ elementos: EventoDeConversacion[] }>(`${this.gateway}/conversaciones/${encodeURIComponent(conversacionId)}/eventos`, { params: { desdeVersion: String(desdeVersion) } }))
+  async eventosDesde(conversacionId: string, desdeVersion: number): Promise<Resultado<PaginaDeEventos>> {
+    return this.mutar(() => this.http.get<PaginaDeEventos>(`${this.gateway}/conversaciones/${encodeURIComponent(conversacionId)}/eventos`, { params: { desdeVersion: String(desdeVersion) } }))
   }
 
   /** Un evento de ESTA conversación, ya deduplicado por versión. */
