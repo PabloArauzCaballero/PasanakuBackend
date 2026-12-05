@@ -1,0 +1,94 @@
+package bo.aportaya.cumplimiento.cribados.infraestructura;
+
+import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
+import java.time.OffsetDateTime;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.springframework.stereotype.Repository;
+
+/**
+ * {@code cumplimiento.cribado_contraparte}. Sin nombres ni NIT: solo resultado, cantidad, versiones y quien lo pidio.
+ * La idempotencia es del indice unico {@code uq_cribado_contraparte_clave_idempotencia}, no de un SELECT previo:
+ * entre dos pedidos con la misma clave gana uno y el otro lee lo que el primero escribio (regla 91.2.4).
+ */
+@Repository
+public class CribadosRepositorio {
+
+    private static final String COLUMNAS =
+            "id, referencia_id, resultado, coincidencias, versiones_listas, resuelto_en, creado_en";
+
+    public record Nuevo(
+            UUID referenciaId,
+            UUID usuarioId,
+            String resultado,
+            int coincidencias,
+            String versionesListas,
+            String solicitadoPor,
+            String clave,
+            OffsetDateTime ahora) {}
+
+    public Optional<FichaDeCribado> porClave(DSLContext dsl, String clave) {
+        return dsl.fetchOptional(
+                        "SELECT " + COLUMNAS + " FROM cumplimiento.cribado_contraparte WHERE clave_idempotencia = ?",
+                        clave)
+                .map(CribadosRepositorio::ficha);
+    }
+
+    public Optional<FichaDeCribado> porId(DSLContext dsl, UUID id) {
+        return dsl.fetchOptional("SELECT " + COLUMNAS + " FROM cumplimiento.cribado_contraparte WHERE id = ?", id)
+                .map(CribadosRepositorio::ficha);
+    }
+
+    /** {@code false} si la clave ya estaba (otro pedido gano la carrera). */
+    public boolean insertar(DSLContext dsl, Nuevo nuevo) {
+        return dsl.execute(
+                        """
+                        INSERT INTO cumplimiento.cribado_contraparte
+                            (id, tipo_contraparte, referencia_id, usuario_id, resultado, coincidencias,
+                             versiones_listas, solicitado_por, clave_idempotencia, creado_en)
+                        VALUES (?, 'PERSONA_JURIDICA', ?, ?, ?, ?, ?, ?, ?, ?::timestamptz)
+                        ON CONFLICT (clave_idempotencia) DO NOTHING
+                        """,
+                        UUID.randomUUID(),
+                        nuevo.referenciaId(),
+                        nuevo.usuarioId(),
+                        nuevo.resultado(),
+                        (short) nuevo.coincidencias(),
+                        nuevo.versionesListas(),
+                        nuevo.solicitadoPor(),
+                        nuevo.clave(),
+                        nuevo.ahora())
+                == 1;
+    }
+
+    /**
+     * Resuelve una coincidencia potencial. La precondicion va en la escritura (regla 96.3.2): solo cambia si sigue en
+     * {@code COINCIDENCIA_POTENCIAL}; dos oficiales a la vez → uno gana y el otro ve 0 filas.
+     */
+    public boolean resolver(DSLContext dsl, UUID id, String decision, UUID oficial, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE cumplimiento.cribado_contraparte
+                           SET resultado = ?, resuelto_por = ?, resuelto_en = ?::timestamptz
+                         WHERE id = ? AND resultado = 'COINCIDENCIA_POTENCIAL'
+                        """,
+                        decision,
+                        oficial,
+                        ahora,
+                        id)
+                == 1;
+    }
+
+    private static FichaDeCribado ficha(Record f) {
+        return new FichaDeCribado(
+                f.get("id", UUID.class),
+                f.get("referencia_id", UUID.class),
+                f.get("resultado", String.class),
+                f.get("coincidencias", Short.class),
+                f.get("versiones_listas", String.class),
+                f.get("resuelto_en", OffsetDateTime.class),
+                f.get("creado_en", OffsetDateTime.class));
+    }
+}

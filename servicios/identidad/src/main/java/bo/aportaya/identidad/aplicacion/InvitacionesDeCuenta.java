@@ -11,6 +11,7 @@ import bo.aportaya.identidad.infraestructura.SemillaTotp;
 import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificadorTotp;
+import bo.aportaya.identidad.socios.infraestructura.TokensDeInvitacionDeSocio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CifradorSimetrico;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -26,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +44,10 @@ import org.springframework.transaction.annotation.Transactional;
  * del commit (mismo patron que CU-04).
  *
  * <p>Vencido, usado, falso o de otro proposito responden lo mismo (AP-CU09-04): no se distingue.
+ *
+ * <p>MKT Ola 2 (CU-145): tambien acepta la invitacion del socio ({@code INVITACION_SOCIO}), con las mismas reglas
+ * que el primer acceso del operador (clave elegida y TOTP obligatorio). El token de socio se busca por su propia
+ * lectura ({@link TokensDeInvitacionDeSocio}) cuando la del operador no lo encuentra.
  */
 @Service
 public class InvitacionesDeCuenta {
@@ -61,8 +67,42 @@ public class InvitacionesDeCuenta {
     private final BitacoraDeCuenta bitacora;
     private final Reloj reloj;
     private final PoliticaDeClave politica;
+    private final TokensDeInvitacionDeSocio tokensDeSocio;
     private final SecureRandom azar = new SecureRandom();
 
+    /** Sin la invitacion del socio: lo usan las pruebas del operador que arman la pieza a mano. */
+    public InvitacionesDeCuenta(
+            Datos datos,
+            TokensDeCuentaRepositorio tokens,
+            UsuarioRepositorio usuarios,
+            CredencialRepositorio credenciales,
+            RecuperacionesRepositorio recuperaciones,
+            FactorTotpRepositorio factores,
+            LlavesDeFactor llaves,
+            VerificadorTotp verificador,
+            HasheadorDeCredencial hasheador,
+            BitacoraDeCuenta bitacora,
+            Reloj reloj,
+            int largoMinimoDeClave,
+            int clavesQueNoSeRepiten) {
+        this(
+                datos,
+                tokens,
+                usuarios,
+                credenciales,
+                recuperaciones,
+                factores,
+                llaves,
+                verificador,
+                hasheador,
+                bitacora,
+                reloj,
+                largoMinimoDeClave,
+                clavesQueNoSeRepiten,
+                null);
+    }
+
+    @Autowired
     public InvitacionesDeCuenta(
             Datos datos,
             TokensDeCuentaRepositorio tokens,
@@ -76,7 +116,9 @@ public class InvitacionesDeCuenta {
             BitacoraDeCuenta bitacora,
             Reloj reloj,
             @Value("${identidad.clave.largo-minimo:8}") int largoMinimoDeClave,
-            @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten) {
+            @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten,
+            TokensDeInvitacionDeSocio tokensDeSocio) {
+        this.tokensDeSocio = tokensDeSocio;
         this.datos = datos;
         this.tokens = tokens;
         this.usuarios = usuarios;
@@ -113,7 +155,7 @@ public class InvitacionesDeCuenta {
     public Consulta verificarVigencia(String token, Origen origen) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(deSistema(origen), dsl -> {
-            var vigente = tokens.vigente(dsl, token, ahora, false).orElseThrow(InvitacionesDeCuenta::tokenInvalido);
+            var vigente = vigente(dsl, token, ahora, false).orElseThrow(InvitacionesDeCuenta::tokenInvalido);
             return new Consulta(
                     vigente.alcance(),
                     tokens.nombresDe(dsl, vigente.usuarioId()).orElse(""),
@@ -126,7 +168,7 @@ public class InvitacionesDeCuenta {
     public EnrolarTotp.Inicio iniciarFactor(String token, Origen origen) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(deSistema(origen), dsl -> {
-            var vigente = tokens.vigente(dsl, token, ahora, false).orElseThrow(InvitacionesDeCuenta::tokenInvalido);
+            var vigente = vigente(dsl, token, ahora, false).orElseThrow(InvitacionesDeCuenta::tokenInvalido);
             if (!vigente.alcance().pideFactor()) {
                 throw tokenInvalido();
             }
@@ -143,7 +185,7 @@ public class InvitacionesDeCuenta {
     public Resultado completar(Entrada entrada, Origen origen) {
         OffsetDateTime ahora = ahora();
         return datos.conContexto(deSistema(origen), dsl -> {
-            var vigente = tokens.vigente(dsl, entrada.token(), ahora, true).orElse(null);
+            var vigente = vigente(dsl, entrada.token(), ahora, true).orElse(null);
             if (vigente == null) {
                 return rechazo(null, tokenInvalido());
             }
@@ -226,6 +268,11 @@ public class InvitacionesDeCuenta {
                 throw tokenInvalido();
             }
             recuperaciones.marcarCompletadaPorToken(dsl, vigente.tokenId(), ahora);
+            if (tokensDeSocio != null && tokensDeSocio.esDeSocio(dsl, vigente.tokenId())) {
+                // El socio no es personal interno: su aceptacion no es un acto de la bitacora del personal ni
+                // dispara sus eventos. La evidencia es el token CONSUMIDO y la asignacion ANUNCIANTE (CU-145).
+                return new Resultado(alcance, cerradas, null);
+            }
 
             BitacoraDeCuenta.Accion accion =
                     switch (alcance) {
@@ -245,6 +292,16 @@ public class InvitacionesDeCuenta {
                     ahora);
             return new Resultado(alcance, cerradas, null);
         });
+    }
+
+    /** El token vivo del operador o, si no lo es, el del socio (MKT Ola 2, CU-145). */
+    private Optional<TokensDeCuentaRepositorio.Vigente> vigente(
+            DSLContext dsl, String token, OffsetDateTime ahora, boolean paraActualizar) {
+        var delOperador = tokens.vigente(dsl, token, ahora, paraActualizar);
+        if (delOperador.isPresent() || tokensDeSocio == null) {
+            return delOperador;
+        }
+        return tokensDeSocio.vigente(dsl, token, ahora, paraActualizar);
     }
 
     private ErrorDeNegocio evaluarClave(DSLContext dsl, UUID usuario, String claveNueva) {
