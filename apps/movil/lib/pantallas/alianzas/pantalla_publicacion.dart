@@ -13,14 +13,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'dominio/catalogo_de_aliados.dart';
+import 'hoja_de_compra.dart';
 import 'imagen_de_la_oferta.dart';
 import 'rutas_de_la_tienda.dart';
 import 'textos_de_la_tienda.dart';
 
 /// El detalle de una oferta de un aliado (`GET /publicidad/catalogo/{id}`).
 ///
-/// **Sin compra todavía** (decisión de Pablo 2026-12-04): el botón está apagado y dice por
-/// qué. Si la oferta ya no está a la venta (404), lo dice y ofrece volver a la tienda.
+/// «Comprar con mi saldo» abre la hoja de confirmación de la compra (CU-139, CORR-C H5): el
+/// saldo queda apartado hasta que el comercio entrega. Si la oferta ya no está a la venta
+/// (404), lo dice y ofrece volver a la tienda.
 class PantallaPublicacion extends ConsumerWidget {
   const PantallaPublicacion({super.key, required this.publicacionId});
   final String publicacionId;
@@ -106,13 +108,12 @@ class _Detalle extends StatelessWidget {
           Text(texto, style: Tipo.cuerpo.copyWith(color: t.text)),
         ],
         const SizedBox(height: Espacio.s5),
-        const Boton(
-          key: ValueKey('tienda-comprar'),
+        Boton(
+          key: const ValueKey('tienda-comprar'),
           texto: TextosDeLaTienda.comprar,
           variante: BotonVariante.primario,
           expandido: true,
-          onPressed: null,
-          motivoDeBloqueo: TextosDeLaTienda.compraProxima,
+          onPressed: () => HojaDeCompra.mostrar(context, p),
         ),
       ],
     );

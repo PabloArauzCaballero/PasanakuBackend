@@ -1,0 +1,44 @@
+$ ./gradlew :servicios:publicidad:{spotlessCheck,testBarrido,test,webTest,integrationTest,contractTest,sagaTest,jacocoTestCoverageVerification} --continue  → exit 0 (tras pasar el SQL a text blocks con parametro de arreglo, regla de seguridad «SQL concatenado»)
+integrationTest: 18 clases · 81 tests · 0 failures · 0 errors · 0 skipped
+test: 3 clases · 16 tests · 0 failures · 0 errors · 0 skipped
+testBarrido: 1 clases · 2 tests · 0 failures · 0 errors · 0 skipped
+webTest: 7 clases · 36 tests · 0 failures · 0 errors · 0 skipped
+
+## bo.aportaya.publicidad.CU139CompraAAliadoTest — 8 tests, 0 failures
+ - PASS inválido: núcleo dice saldo insuficiente → AP-CU139-04, la compra queda RECHAZADA y el stock vuelve
+ - PASS inválido: núcleo caído → 503 y la compra queda PENDIENTE; al volver, el reintento con la misma clave la retiene con la MISMA clave hacia núcleo
+ - PASS inválido: la misma clave con otra oferta → AP-CU139-08
+ - PASS Dado un participante con saldo · Cuando confirma la compra dos veces con la misma clave · Entonces una sola compra RETENIDA y una sola retención
+ - PASS límite: entrega estimada de 7 días con retención de 7 → AP-CU139-05 (A-H5-1), nada se reserva
+ - PASS límite: stock de 1 → la primera compra lo reserva y la segunda recibe AP-CU139-03
+ - PASS límite: dos envíos SIMULTÁNEOS con la misma clave → una sola fila y una sola reserva de stock (la UNIQUE decide)
+ - PASS inválido: el precio cambió → AP-CU139-01 y no se reserva nada
+
+## bo.aportaya.publicidad.CU139EntregaDeCompraTest — 7 tests, 0 failures
+ - PASS carrera (límite): el vencimiento liberó la retención antes del pago → AP-CU139-07, compra LIBERADA, stock devuelto una vez
+ - PASS concurrencia: confirmar la entrega y procesar la liberación a la vez → estado final coherente y stock devuelto como mucho una vez
+ - PASS autorización: el comprador, otro participante y el representante de OTRO socio reciben 404; nada cambia
+ - PASS evento repetido: retencion_liberada llega dos veces (mismo id) y una tercera con otro id → LIBERADA y el stock vuelve UNA vez
+ - PASS cancelación: el comprador cancela una compra RETENIDA → LIBERADA y el stock vuelve; otra persona recibe 404
+ - PASS inválido: núcleo caído al pagar → 503, la compra queda ENTREGA_CONFIRMADA; repetir termina el pago con la misma clave
+ - PASS Dada una compra RETENIDA · Cuando el aliado dueño confirma la entrega (dos veces, misma clave) · Entonces PAGADA, marca antes que pago, un solo pago
+
+## bo.aportaya.publicidad.web.CompraAAliadoWebTest — 9 tests, 0 failures
+ - PASS 401: sin sesión no se compra, no se confirma ni se cancela
+ - PASS 422 AP-CU139-04: saldo insuficiente es una regla del negocio, no un 500
+ - PASS 400: un campo no declarado en el cuerpo se rechaza (lista blanca, mass assignment)
+ - PASS 200 / 404: el comprador cancela; otra persona recibe 404
+ - PASS 403: un operador de publicidad no compra, no confirma ni cancela por estas rutas
+ - PASS 400: sin Idempotency-Key no se compra
+ - PASS 503 AP-CU139-09: la billetera no respondió; reintentar con la misma clave retoma
+ - PASS 200 / 404: el aliado confirma la entrega; quien no lo representa recibe 404 sin saber si existe
+ - PASS 201: compra RETENIDA, precio como cadena con dos decimales, sin billetera ni retención en la respuesta
+
+## bo.aportaya.publicidad.infraestructura.BilleteraPorHttpTest — 7 tests, 0 failures
+ - PASS correcto: marcar 204 y liberar 200 → HECHO
+ - PASS inválido: otro 4xx → RECHAZADA (definitivo); 4xx ilegible → RECHAZADA
+ - PASS correcto: pagar 200 → HECHO con la transacción, con la identidad de SERVICIO (no la de la sesión)
+ - PASS límite: 422 AP-CU13-03 (ya cerrada: el vencimiento ganó) → YA_CERRADA; AP-CU13-01 → SALDO_INSUFICIENTE
+ - PASS inválido: 5xx, 2xx ilegible o sin credencial de servicio → NO_DISPONIBLE, nunca HECHO
+ - PASS correcto: retener 201 → HECHO con la retención y su vencimiento; la clave viaja tal cual
+ - PASS caída: nucleo apagado (nadie escucha el puerto) → NO_DISPONIBLE en las cuatro operaciones
