@@ -3,7 +3,11 @@
 -- Generado por scripts/generar_ddl.py — no editar a mano.
 
 \set ON_ERROR_STOP on
-BEGIN;
+-- READ COMMITTED explicito (F-3 de REV-I11): el contract de H4.S5.M6 toma LOCK y despues compara;
+-- eso solo ve lo confirmado si cada sentencia toma su propio snapshot. Con REPEATABLE READ o
+-- SERIALIZABLE por defecto (default_transaction_isolation del servidor, la base, el rol o PGOPTIONS)
+-- el snapshot seria el de la primera sentencia, anterior al LOCK, y se perderia un dato confirmado.
+BEGIN ISOLATION LEVEL READ COMMITTED;
 
 -- El DDL califica cada tabla con su esquema. El search_path existe para
 -- el SQL escrito a mano que viene despues (restricciones, semillas,

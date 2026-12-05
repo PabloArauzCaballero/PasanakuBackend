@@ -4,6 +4,7 @@
 -- (EXCEPT) y, si una falta o difiere, aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes
 -- que padres. Antes de comparar toma LOCK EXCLUSIVE de las cinco (F-2 de REV-I9) y lo mantiene hasta el DROP:
 -- todo corre en la transaccion unica de aplicar.sql. Si no obtiene un lock en 20s aborta sin borrar nada.
+-- Exige READ COMMITTED (F-3 de REV-I11): con otro nivel aborta antes del LOCK, sin borrar nada.
 -- REVERSA: restaurar las tablas desde el respaldo previo (pg_dump -t auditoria.<tabla>) y apagar la bandera.
 
 DO $h4s5m6c$
@@ -15,6 +16,15 @@ DECLARE
   rls_previo TEXT := current_setting('row_security');
   lock_previo TEXT := current_setting('lock_timeout');
 BEGIN
+  -- Guarda (F-3 de REV-I11): el LOCK de la 0.a pasada solo protege si la comparacion toma snapshot
+  -- DESPUES del lock, y eso pasa solo en READ COMMITTED. En REPEATABLE READ o SERIALIZABLE el snapshot
+  -- es el de la primera sentencia de la transaccion (anterior al LOCK): el EXCEPT veria datos viejos y
+  -- el DROP se llevaria un UPDATE confirmado mientras se esperaba el lock. aplicar.sql ya abre con
+  -- BEGIN ISOLATION LEVEL READ COMMITTED; esto cubre correr el contract por cualquier otro camino.
+  IF current_setting('transaction_isolation') <> 'read committed' THEN
+    RAISE EXCEPTION 'H4.S5.M6 contract: requiere READ COMMITTED y la transaccion es %; no se borra nada',
+      current_setting('transaction_isolation');
+  END IF;
   PERFORM set_config('row_security', 'off', true);
   -- 0.a pasada (F-2 de REV-I9): LOCK EXCLUSIVE de las cinco, en el orden de borrado (hijas antes que
   -- padres) para que dos despliegues no se crucen. Espera a quien tenga una escritura sin confirmar, asi
