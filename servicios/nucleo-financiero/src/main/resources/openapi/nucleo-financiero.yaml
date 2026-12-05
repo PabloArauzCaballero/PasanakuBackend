@@ -44,7 +44,10 @@ info:
 
     1.9.0 (2026-12-04) · COMPRA A UN ALIADO (CORR-C H5, CU-139), aditivo: motivo de retencion `COMPRA_A_ALIADO`;
     `marcarEjecucionPendiente` y `pagarAlAliado`, solo `SERVICIO_PUBLICIDAD`. `retencion_liberada` agrega `motivo`,
-    `referenciaTipo`, `referenciaId` y `cerradaEn`, y se publica tambien al vencer. `pagarAlTercero` sigue en 410.
+    `referenciaTipo`, `referenciaId` y `cerradaEn`, y se publica tambien al vencer. `pagarAlTercero` sigue en 410. Revision F1-bis (antes de liberarse 1.9.0): `cerrarRetencion` rechaza
+    las retenciones `COMPRA_A_ALIADO` con AP-CU13-05 en cualquier desenlace, y su cancelacion la pide `publicidad` por
+    `liberarRetencionDeCompra` (nueva, solo `SERVICIO_PUBLICIDAD`). Ningun consumidor de `cerrarRetencion` usaba ese
+    motivo fuera de `publicidad`, que cambia en el mismo PR.
 
 
     1.1.0 (2026-11-21) · RETIRO DEL PAGO DE COMPRAS DEL MERCADO DE TURNOS (D-L2-1: la cesion y la subasta de
@@ -343,6 +346,9 @@ paths:
         [CONTRATO] Una retencion se cierra una sola vez. Si otra operacion la cerro
         primero, la segunda no la vuelve a cerrar: se responde
         `RETENCION_YA_EJECUTADA`, que no es una falla sino concurrencia sana.
+        Las retenciones `COMPRA_A_ALIADO` NO se cierran por aca, con ningun desenlace
+        (AP-CU13-05 `MOTIVO_INCOMPATIBLE`, 1.9.0, revision F1-bis): las cierra su flujo
+        dueno (`pagarAlAliado`, `liberarRetencionDeCompra` o el vencimiento).
       parameters:
         - name: retencionId
           in: path
@@ -362,7 +368,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaCierreRetencion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU13-03 RETENCION_YA_EJECUTADA
+          # AP-CU13-03 RETENCION_YA_EJECUTADA · AP-CU13-05 MOTIVO_INCOMPATIBLE (retencion COMPRA_A_ALIADO)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -463,6 +469,39 @@ paths:
           # AP-CU13-03 RETENCION_YA_EJECUTADA (o liberada: la compra vencio) · AP-CU13-04 CLAVE_DE_OTRA_OPERACION
           # AP-CU13-05 MOTIVO_INCOMPATIBLE · AP-CU13-06 · AP-CU13-07 CUENTA_DE_SISTEMA_NO_CONFIGURADA
           # AP-CU13-09 SOLO_SERVICIO · AP-CU13-11 COMISION_NO_DISPONIBLE
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/liberacion-de-compra:
+    post:
+      operationId: liberarRetencionDeCompra     # CU-13 / CU-139
+      summary: Devuelve al comprador el saldo de una compra a un aliado que se cancelo antes de la entrega
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403
+        aunque tenga `BILLETERA_OPERAR`) cuando la persona cancela su compra RETENIDA (CORR-C H5, revision F1-bis). Es
+        el UNICO cierre manual de una retencion `COMPRA_A_ALIADO`: el titular no la cierra por `cerrarRetencion`
+        (AP-CU13-05), porque el destino de esa plata lo decide el flujo de la compra. Solo retenciones `COMPRA_A_ALIADO`
+        (AP-CU13-05 si no) y solo LIBERA: la plata vuelve a su dueno, nunca va a otro. Con la entrega ya confirmada
+        (`ejecucion_pendiente`) se rechaza con AP-CU13-03: solo se puede pagar. Una retencion ya cerrada responde
+        AP-CU13-03 con su estado. Sin cuerpo.
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Liberada, con el saldo resultante del comprador
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCierreRetencion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 RETENCION_YA_EJECUTADA (o entrega ya confirmada) · AP-CU13-05 MOTIVO_INCOMPATIBLE
+          # AP-CU13-09 SOLO_SERVICIO
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
