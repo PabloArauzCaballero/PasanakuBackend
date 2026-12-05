@@ -6,11 +6,13 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaExpediente;
+import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo;
 import bo.aportaya.publicidad.socios.web.MapeoDeExpedientes;
+import bo.aportaya.publicidad.socios.web.MapeoDeImportaciones;
 import bo.aportaya.publicidad.web.generado.SociosApi;
 import bo.aportaya.publicidad.web.generado.modelo.DocumentoDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDecisionDeExpediente;
@@ -52,6 +54,7 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     private ObjectProvider<CU143AltaDeSocioConKyb> cu143;
     private ObjectProvider<ExpedientesDeSocio> expedientes;
     private ObjectProvider<DocumentosDelExpediente> documentos;
+    private ObjectProvider<CU144CargarCatalogo> cu144;
 
     /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
     @Autowired
@@ -59,11 +62,13 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
             SesionDeLaPeticion sesion,
             ObjectProvider<CU143AltaDeSocioConKyb> cu143,
             ObjectProvider<ExpedientesDeSocio> expedientes,
-            ObjectProvider<DocumentosDelExpediente> documentos) {
+            ObjectProvider<DocumentosDelExpediente> documentos,
+            ObjectProvider<CU144CargarCatalogo> cu144) {
         this.sesion = sesion;
         this.cu143 = cu143;
         this.expedientes = expedientes;
         this.documentos = documentos;
+        this.cu144 = cu144;
     }
 
     @Override
@@ -90,7 +95,16 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ImportacionDeCatalogo> cargarImportacionDeCatalogo(
             UUID socioId, UUID idempotencyKey, MultipartFile planilla, MultipartFile imagenes) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-144", "cargar");
+        var vista = cu144.getObject()
+                .cargar(
+                        socioId,
+                        bytes(planilla),
+                        imagenes == null ? null : bytes(imagenes),
+                        idempotencyKey.toString(),
+                        sesion.actual(),
+                        operador());
+        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeImportaciones.importacion(vista));
     }
 
     @Override
@@ -98,7 +112,9 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ImportacionDeCatalogo> confirmarImportacionDeCatalogo(
             UUID socioId, UUID importacionId, UUID idempotencyKey) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-144", "confirmar");
+        return ResponseEntity.ok(MapeoDeImportaciones.importacion(
+                cu144.getObject().confirmar(socioId, importacionId, sesion.actual(), operador())));
     }
 
     @Override
@@ -136,7 +152,9 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ImportacionDeCatalogo> descartarImportacionDeCatalogo(
             UUID socioId, UUID importacionId, UUID idempotencyKey) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-144", "descartar");
+        return ResponseEntity.ok(MapeoDeImportaciones.importacion(
+                cu144.getObject().descartar(socioId, importacionId, sesion.actual(), operador())));
     }
 
     @Override
@@ -199,7 +217,21 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ImportacionDeCatalogo> verImportacionDeCatalogo(
             UUID socioId, UUID importacionId, Boolean soloConErrores, Integer limite, String cursor) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-144", "ver");
+        return ResponseEntity.ok(MapeoDeImportaciones.importacion(cu144.getObject()
+                .ver(
+                        socioId,
+                        importacionId,
+                        Boolean.TRUE.equals(soloConErrores),
+                        limite,
+                        cursor,
+                        sesion.actual(),
+                        operador())));
+    }
+
+    /** Si la sesion trae el permiso del operador: las rutas del portal lo admiten como alternativo (RolesDelSocio). */
+    boolean operador() {
+        return sesion.permisos().contains("PUBLICIDAD_ANUNCIANTES");
     }
 
     /** Los bytes del archivo subido; si el contenedor no los entrega, 400 (nunca un 500). */

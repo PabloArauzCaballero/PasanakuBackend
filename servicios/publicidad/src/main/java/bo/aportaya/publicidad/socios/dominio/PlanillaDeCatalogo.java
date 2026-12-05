@@ -34,7 +34,7 @@ public final class PlanillaDeCatalogo {
 
     /** Fila de ejemplo SINTETICA (no es un producto real); va comentada. */
     static final List<String> EJEMPLO =
-            List.of("Taza de ejemplo", "Ceramica, 300 ml", "45.00", "10", "3", "hogar", "taza.jpg", "");
+            List.of("Taza de ejemplo", "Ceramica, 300 ml", "45.00", "10", "3", "HOGAR", "taza.jpg", "");
 
     private static final long XML_MAXIMO = 20L * 1024 * 1024;
 
@@ -338,7 +338,7 @@ public final class PlanillaDeCatalogo {
     }
 
     /** Lee una entrada del ZIP sin pasar de {@code maximo} bytes descomprimidos (bomba ZIP → planilla invalida). */
-    static byte[] leerAcotado(InputStream in, long maximo) throws IOException {
+    public static byte[] leerAcotado(InputStream in, long maximo) throws IOException {
         var salida = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         long leidos = 0;

@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaExpediente;
+import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
 import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
@@ -15,6 +16,7 @@ import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.util.List;
 import java.util.UUID;
@@ -54,6 +56,7 @@ abstract class BaseDeSocios {
     ExpedientesDeSocio expedientes;
     CU143AltaDeSocioConKyb cu143;
     DocumentosDelExpediente documentos;
+    CU144CargarCatalogo cu144;
 
     @BeforeAll
     static void armarBase() {
@@ -67,6 +70,16 @@ abstract class BaseDeSocios {
         config = new ConfiguracionDeSocios(List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"), "INTERMEDIO", "");
         expedientesRepo = new ExpedienteKybRepositorio();
         roles = new RolesDelSocio(new VinculosDelSocioRepositorio());
+        // La categoria HOGAR de la semilla 27 (aplicar.sql no siembra): la misma fila, idempotente.
+        fixture(
+                """
+                INSERT INTO publicidad.categoria_comercial (codigo, nombre, orden, icono_clave, activa)
+                VALUES ('HOGAR', 'Hogar', 30, 'hogar', TRUE) ON CONFLICT (codigo) DO NOTHING
+                """);
+    }
+
+    private static void fixture(String sql) {
+        fixtura.execute(sql);
     }
 
     @BeforeEach
@@ -88,6 +101,8 @@ abstract class BaseDeSocios {
                 Reloj.delSistema());
         documentos = new DocumentosDelExpediente(
                 tx, expedientesRepo, new DocumentosDelSocioRepositorio(), almacen, Reloj.delSistema());
+        cu144 = new CU144CargarCatalogo(
+                tx, roles, new ImportacionesRepositorio(), expedientesRepo, almacen, Reloj.delSistema());
     }
 
     // ------------------------------------------------------------------ fixtura sintetica
@@ -154,6 +169,54 @@ abstract class BaseDeSocios {
         cu143.designarRepresentante(socio, representante, sesionDe(operador));
         cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(operador));
         return socio;
+    }
+
+    /** Un socio recien abierto (POSTULADO) por un operador sintetico. */
+    UUID socioNuevo() {
+        return cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(usuario()))
+                .ficha()
+                .socioId();
+    }
+
+    /** Un usuario sintetico con un vinculo ACTIVO y ese rol en el socio. */
+    static UUID vinculado(UUID socio, String rol) {
+        UUID u = usuario();
+        fixtura.execute(
+                """
+                INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, registrado_por)
+                VALUES (?, ?, 'ACTIVO', ?, ?)
+                """,
+                socio,
+                u,
+                rol,
+                u);
+        return u;
+    }
+
+    static ContextoSesion portal(UUID usuarioId) {
+        return ContextoSesion.de(
+                usuarioId, "ANUNCIANTE", new Traza(UUID.randomUUID().toString()));
+    }
+
+    /** Un ZIP con esas entradas (nombre → bytes). */
+    static byte[] zip(java.util.Map<String, byte[]> entradas) {
+        var b = new java.io.ByteArrayOutputStream();
+        try (var z = new java.util.zip.ZipOutputStream(b)) {
+            for (var e : entradas.entrySet()) {
+                z.putNextEntry(new java.util.zip.ZipEntry(e.getKey()));
+                z.write(e.getValue());
+                z.closeEntry();
+            }
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        return b.toByteArray();
+    }
+
+    static byte[] csv(String... filas) {
+        return (String.join(",", bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo.COLUMNAS) + "\n"
+                        + String.join("\n", filas) + "\n")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8);
     }
 
     static int contar(String sql, Object... p) {
