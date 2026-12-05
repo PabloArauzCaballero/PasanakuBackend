@@ -79,12 +79,12 @@
 ### H2.S1 — Reproducción (rojo) y arreglo (verde)
 **CA:** el test del enlace durante la hidratación falla en `dev` y pasa con el arreglo; los demás niveles pasan en ambos.
 **DoD:** salida literal del rojo y del verde.
-**Estado:** EN CURSO — falta el arreglo (M2)
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | Test del contrato `flutter/navigation` en 3 niveles: correcto (portada → invitación), límite (mismo enlace dos veces; dos enlaces seguidos gana el último; enlace durante la hidratación), inválido (otro esquema / código mal formado no abre la invitación ni rompe) | el caso «durante la hidratación» falla sin arreglo; el resto pasa | `flutter test test/widget/enlace_en_caliente_test.dart` → 1 rojo, salida en `evidencia/10-rojo-sin-arreglo.txt` | HECHO — `+5 -1`, el único rojo es «durante la hidratación»: `Could not find a generator for route … in the _WidgetsAppState` (`evidencia/10`) |
-| H2.S1.M2 | Arreglo mínimo en `lib/app.dart`: un observador dado de alta antes que el `MaterialApp` de la apertura guarda el enlace que llega sin enrutador y lo usa como ubicación inicial; con enrutador, lo entrega a su `routeInformationProvider` | el test completo pasa | `flutter test test/widget/enlace_en_caliente_test.dart` → todos verdes, `evidencia/11-verde-con-arreglo.txt` | TODO |
+| H2.S1.M2 | Arreglo mínimo en `lib/app.dart`: un observador dado de alta antes que el `MaterialApp` de la apertura guarda el enlace que llega sin enrutador y lo usa como ubicación inicial; con enrutador, lo entrega a su `routeInformationProvider` | el test completo pasa | `flutter test test/widget/enlace_en_caliente_test.dart` → todos verdes, `evidencia/11-verde-con-arreglo.txt` | HECHO — `+6: All tests passed!` (`evidencia/11`) |
 
 ### H2.S2 — Regresión
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
