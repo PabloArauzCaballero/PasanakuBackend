@@ -10,6 +10,9 @@ CREATE INDEX IF NOT EXISTS ix_organizador_estado
 CREATE INDEX IF NOT EXISTS ix_solicitud_organizador_usuario_id
   ON organizador.solicitud_organizador (usuario_id);
 
+CREATE INDEX IF NOT EXISTS ix_diligencia_reforzada_comprobada_usuario_id
+  ON organizador.diligencia_reforzada_comprobada (usuario_id);
+
 CREATE INDEX IF NOT EXISTS ix_decision_habilitacion_solicitud_id
   ON organizador.decision_habilitacion (solicitud_id);
 

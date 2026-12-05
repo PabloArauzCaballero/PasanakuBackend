@@ -107,7 +107,7 @@ reglas:
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:
   esquemas: [aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones,
-             notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia]
+             kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia]
   condicion: >-
     (estado = 'PENDIENTE' AND ocurrido_en < now() - make_interval(mins => :cola_minutos))
     OR (estado = 'TOMADO' AND tomado_en < now() - make_interval(mins => :cola_minutos))

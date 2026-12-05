@@ -14,12 +14,12 @@
 | Qué | Reserva de la Ola 3 | Por qué |
 |---|---|---|
 | Módulo del modelo | **17** (`17_conversaciones`) | el 16 lo toma `kyc` (PR #596 abierto) |
-| Casos de uso | **CU-150 … CU-159** (se usan 150–157) | la Ola 2 toma desde CU-143 |
+| Casos de uso | **CU-151 … CU-159** (se usan 151–158) | la Ola 2 toma desde CU-143 |
 | ADR | **ADR-070** (servicio) y **ADR-071** (protocolo) | la Ola 2 y Kong toman desde ADR-065 |
 | Restricciones | **R-CHT-01 … R-CHT-05** | prefijo nuevo |
 
 ## Alcance
-- **IN (esta orquestadora):** ADR-070 y ADR-071; CU-150…157 con gherkin; modelo `docs/entidades/17_conversaciones.{puml,md}` y DDL
+- **IN (esta orquestadora):** ADR-070 y ADR-071; CU-151…158 con gherkin; modelo `docs/entidades/17_conversaciones.{puml,md}` y DDL
   regenerado; restricciones R-CHT en la base; contrato `openapi/conversaciones.yaml` 0.1.0 + protocolo de tiempo real
   (`docs/Arquitectura/Protocolos/Tiempo real de conversaciones.md`, equivalente AsyncAPI: el repo no usa AsyncAPI);
   esqueleto `servicios/conversaciones` que compila y arranca con 501 transitorios; cableado generado (Kong, compose,
@@ -54,39 +54,65 @@ capturas 3 viewports × 2 temas · E2E contra TEST.
 **Estado:** EN CURSO — H3.S0 (orquestadora) en este PR; el resto lo cierran los lotes L1–L4.
 
 ### H3.S0 — Orquestadora: contrato primero
-**CA:** Dado este plan, cuando la orquestadora termina, entonces existen ADR-070/071, CU-150…157, el modelo 17 con DDL sin
+**CA:** Dado este plan, cuando la orquestadora termina, entonces existen ADR-070/071, CU-151…158, el modelo 17 con DDL sin
 deriva aplicado en PostgreSQL 16 real, el contrato 0.1.0, el esqueleto que compila y arranca con 501, el cableado
 generado sin diff, y `LOTES-OLA-3.md` con lotes disjuntos.
 **DoD:** comandos de cada microtarea con salida literal en `evidencia/` · CI del PR sin rojos reales.
-**Estado:** EN CURSO — M1–M8 HECHO; M9 (PR y CI) en curso
+**Estado:** HECHO — M1–M9 HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S0.M1 | ADR-070 «Servicio conversaciones» (justificación 98.7) y ADR-071 «Protocolo de tiempo real», indexados | 6 secciones, índice al día | `python3 -I scripts/verificar_boveda.py` → 0 fallas | HECHO — `evidencia/h3-verificar-boveda.txt` (0 fallas) |
-| H3.S0.M2 | CU-150…157 con flujos, errores `AP-CU15x-nn` y gherkin; índice `_CasosDeUso.md` | verificador de bóveda sin fallas | `python3 -I scripts/verificar_boveda.py` → 0 fallas | HECHO — `evidencia/h3-verificar-boveda.txt` (0 fallas, 129 CU) |
+| H3.S0.M2 | CU-151…158 con flujos, errores `AP-CU15x-nn` y gherkin; índice `_CasosDeUso.md` | verificador de bóveda sin fallas | `python3 -I scripts/verificar_boveda.py` → 0 fallas | HECHO — `evidencia/h3-verificar-boveda.txt` (0 fallas, 129 CU) |
 | H3.S0.M3 | Modelo `17_conversaciones.puml/.md` + `modelo.py` (MODULOS, FOCO, ESQUEMA, PREFIJOS) + R-CHT en `Restricciones.md` | DDL generado, sin pendientes | `python3 scripts/generar_ddl.py` → «Sin pendientes»; 2.ª corrida sin diff | HECHO — `evidencia/h3-deriva.txt` (2.ª corrida sin diff, «Sin pendientes») |
 | H3.S0.M4 | Aplicar el esquema en PostgreSQL 16 real y probar las R-CHT | aplicar EXIT=0; invariantes PASS | `psql -f aplicar.sql` EXIT=0 · `evidencia/h3-invariantes.sql` | HECHO — `evidencia/h3-esquema-aplicar.txt` (EXIT=0) · `evidencia/h3-invariantes-resultado.txt` (44 PASS / 0 FAIL) |
 | H3.S0.M5 | Contrato `conversaciones.yaml` 0.1.0 + protocolo de tiempo real | lint OK, clientes generados | `./gradlew :servicios:conversaciones:generarClientes` EXIT=0 | HECHO — contrato 0.1.0 + `protocolo/tiempo-real-v1.md`; interfaz generada en `compileJava` (`evidencia/h3-esqueleto-gradle.txt`) |
 | H3.S0.M6 | Esqueleto `servicios/conversaciones` (nuevo_servicio.py + rutas 501 + SeguridadWebTest) | compila y arranca; cada operación responde 501 con sesión y 401 sin ella | `compileJava` EXIT=0 · `test webTest` verdes · arranque con `/actuator/health` UP | HECHO — `evidencia/h3-esqueleto-gradle.txt` (54 webTest + 5 arquitectura + 2 barrido) · `evidencia/h3-esqueleto-arranque.txt` (ArranqueTest 2/2, sondas 200 UP) |
 | H3.S0.M7 | Cableado generado: Kong, compose, catálogos, postman, simulado, metadata, carriles | generadores `--verificar` sin diff | salidas de `generar_gateway.py --verificar`, `verificar_limites_compose.py`, `verificar_carriles.py` | HECHO — `evidencia/h3-cableado-kong-compose.txt` · `evidencia/h3-cableado-catalogos.txt` · `evidencia/h3-gates-ci-locales.txt` |
 | H3.S0.M8 | `LOTES-OLA-3.md`: L1–L4 con archivos exactos, CA, DoD y prompt | 0 archivos repetidos entre lotes | script de disjunción → `repetidos: {}` | HECHO — `evidencia/h3-s0-m8-disjuncion.txt` (0 repetidos, 0 cruces con la Ola 1) |
-| H3.S0.M9 | PR a dev con CI esperada y comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | TODO |
+| H3.S0.M9 | PR a dev con CI esperada y comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | HECHO — PR #619 MERGEABLE; CI del head R0 sin rojos atribuibles (`evidencia/r0-arreglos-ci.txt`) |
+
+### H3.S6 — Arreglos R0 (veredicto FAIL sobre el head `3fd76d94c`)
+Insumo: `origin/claude/mkt-rev-619:docs/trabajo/2026-12-05-marketplace-socios/veredictos/R0-619.md`.
+Decisiones de la coordinadora (2026-12-05): H-2 → la Ola 2 conserva CU-143…CU-150; la Ola 3 se renumera **en bloque**
+CU-150…157 → **CU-151…158** (+1 en archivos, índice, `AP-CU15x-nn`, gherkin, contrato, ADR, PLAN, LOTES y generados).
+H-1 → `git merge origin/dev` (sin rebase) y conflictos de generados resueltos **regenerando**. H-9 → ADR-070/071 en
+`propuesta`.
+**CA:** Dado el veredicto R0, cuando se aplican los arreglos, entonces cada hallazgo H-1…H-9 tiene su commit y su evidencia,
+el PR #619 es MERGEABLE y la CI de GitHub sobre el head nuevo termina sin rojos atribuibles.
+**DoD:** `verificar_boveda` EXIT 0 · `generar_ddl` sin diff · invariantes R-CHT (H-5/H-6/H-8) en tres niveles con mutantes
+muertos · `:servicios:conversaciones:test webTest integrationTest` verdes · `verificar_criterios`/`verificar_narrativas`
+verdes · `mergeable_state` ≠ `dirty` · check-runs del head pegados · evidencia en `evidencia/r0-arreglos-*.txt`.
+**Estado:** HECHO — M1–M10 HECHO (pendiente revisión R1)
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S6.M1 | H-1: merge de `origin/dev`; generados regenerados con sus generadores; `PREFIJOS` = 17 en las pruebas de contrato | merge sin marcadores; generadores sin diff; pruebas de contrato verdes | `git diff --check` · `generar_ddl.py`/`generar_gateway.py --verificar`/`generar_compose.py --coolify` sin diff · `:plataforma:comun-pruebas:contractTest` | HECHO — `evidencia/r0-arreglos-h1-merge.txt` (28 conflictos resueltos; generadores EXIT=0 sin diff) · contractTest 22/22 en `evidencia/r0-arreglos-regresion.txt` |
+| H3.S6.M2 | H-2: renumeración CU-150…157 → CU-151…158 y `AP-CU15x-nn` → +1 | 0 referencias a CU-150/`AP-CU150` en la rama; numeración de la Ola 2 intacta | `git grep -n "CU-150\|AP-CU150"` → sólo el texto de este bloque H3.S6 · `verificar_boveda.py` EXIT 0 | HECHO — `evidencia/r0-arreglos-h2-renumeracion.txt` (0 refs a CU-150 fuera de la decisión; verificar_boveda/criterios/narrativas EXIT=0) |
+| H3.S6.M3 | H-3: quitar `--verificar` y `errores-reglas.properties` de la raíz | 0 archivos | `git ls-files \| grep -c "^--\|^errores-reglas"` → 0 | HECHO — `evidencia/r0-arreglos-h3-h4-h9.txt` (`grep -c` → 0) |
+| H3.S6.M4 | H-4: códigos de error de ADR-071 y PLAN alineados al contrato | 4 reemplazos (con la numeración nueva) | `git grep -n "AP-CU152-0"` en ADR-071 y PLAN coincide con `conversaciones.yaml` | HECHO — `evidencia/r0-arreglos-h3-h4-h9.txt` (ADR-071 y PLAN = contrato) |
+| H3.S6.M5 | H-5: purga sólo con `retener_hasta` vencido y sin denuncia ABIERTA; `CHECK (retener_hasta > enviado_en)` | purga 1 s antes → rechazo; en el instante exacto → acepta; con denuncia abierta → rechazo | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | HECHO — `evidencia/r0-arreglos-h5-h6-h8-invariantes.txt` (72 PASS / 0 FAIL; M12–M14 muertos) |
+| H3.S6.M6 | H-6: carpeta de una conversación sólo del mismo socio (FK compuesta en el modelo) | `UPDATE` a carpeta de otro socio → rechazo | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | HECHO — `evidencia/r0-arreglos-h5-h6-h8-invariantes.txt` (trigger R-CHT-06; M15–M16 muertos) |
+| H3.S6.M7 | H-7: autorización por conversación en cada marco C→S y cada evento S→C; `AP-RT-02` cubre `escribiendo`; caso en H3.S2.M2 | texto en ADR-071 §2/§6 y protocolo | `git grep -n "escribiendo" ` en ADR-071 y `tiempo-real-v1.md` · `verificar_boveda.py` EXIT 0 | HECHO — `evidencia/r0-arreglos-h7-autorizacion-marcos.txt` (verificar_boveda/seguridad EXIT=0; runtime lo cierra L2) |
+| H3.S6.M8 | H-8: boleto de tiempo real de un uso y vigencia ≤ 5 min en la base | re-armar → rechazo; vence 365 d o vencido al emitir → rechazo; 5 min exactos → acepta | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | HECHO — `evidencia/r0-arreglos-h5-h6-h8-invariantes.txt` (R-CHT-07; M17–M18 muertos) |
+| H3.S6.M9 | H-9: ADR-070/071 `estado: propuesta` | encabezado = cuerpo | `git grep -n "^estado:" ADR-070/071` → propuesta · `verificar_boveda.py` EXIT 0 | HECHO — `evidencia/r0-arreglos-h3-h4-h9.txt` (propuesta → OK; mutante «borrador» → FALLA) |
+| H3.S6.M10 | Regresión del servicio, verificadores y CI del head nuevo; aviso a L1–L4 y comentario «LISTO PARA R1» | todo verde | `:servicios:conversaciones:test webTest integrationTest` · `verificar_criterios.py` · `verificar_narrativas.py` · check-runs | HECHO — local verde (`evidencia/r0-arreglos-regresion.txt`); CI de `3d9511d4e`: 14 success / 5 skipped / 0 rojos tras re-ejecutar un intermitente preexistente no atribuible (`evidencia/r0-arreglos-ci.txt`); comentario LISTO PARA R1 en #619 |
 
 ### H3.S1 — Conversaciones REST, adjuntos, moderación y retención (lote L1)
-**CA:** las operaciones REST de CU-150, 151, 153, 154, 155, 156 y 157 implementadas con autorización por objeto, idempotencia y adjuntos validados.
+**CA:** las operaciones REST de CU-151, 152, 154, 155, 156, 157 y 158 implementadas con autorización por objeto, idempotencia y adjuntos validados.
 **DoD:** webTest con matriz negativa + integrationTest en PostgreSQL real + MinIO real en integración. **Estado:** TODO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Iniciar conversación idempotente por (cliente, socio) con contexto de producto (CU-150) | 2.º inicio devuelve la misma; socio inexistente → 404 | integrationTest | TODO — L1 |
-| H3.S1.M2 | Enviar mensaje texto/ubicación con `idCliente` idempotente y secuencia por conversación (CU-151) | reintento = mismo `mensajeId`; 2 envíos concurrentes → secuencias 1 y 2 | integrationTest de concurrencia | TODO — L1 |
-| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-151) | `.exe` renombrado a `.jpg` → 422 `AP-CU151-04` | integrationTest con MinIO (Testcontainers) | TODO — L1 |
-| H3.S1.M4 | Reacciones (CU-153) | una por persona y mensaje; cambiar reemplaza | webTest + integrationTest | TODO — L1 |
-| H3.S1.M5 | Carpetas del socio (CU-154) | cliente → 403/404; VENTAS → 404 | webTest matriz | TODO — L1 |
-| H3.S1.M6 | Bloquear, silenciar y visto por conversación y global (CU-155) | bloqueada → enviar 409 `AP-CU151-02` | integrationTest | TODO — L1 |
-| H3.S1.M7 | Borrar para mí / para todos ≤ 1 h; trabajo de retención 2 años (CU-156) | a los 61 min → 409 `AP-CU156-01` | integrationTest con reloj fijo | TODO — L1 |
-| H3.S1.M8 | Denuncia y moderación con rastro de lectura (CU-157) | doble denuncia → 409; operador sin permiso → 403 | webTest + integrationTest | TODO — L1 |
-| H3.S1.M9 | Rate limit de envío | el mensaje 31 del minuto → 429 `AP-CU151-06` | webTest | TODO — L1 |
+| H3.S1.M1 | Iniciar conversación idempotente por (cliente, socio) con contexto de producto (CU-151) | 2.º inicio devuelve la misma; socio inexistente → 404 | integrationTest | TODO — L1 |
+| H3.S1.M2 | Enviar mensaje texto/ubicación con `idCliente` idempotente y secuencia por conversación (CU-152) | reintento = mismo `mensajeId`; 2 envíos concurrentes → secuencias 1 y 2 | integrationTest de concurrencia | TODO — L1 |
+| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152) | `.exe` renombrado a `.jpg` → 422 `AP-CU152-03` | integrationTest con MinIO (Testcontainers) | TODO — L1 |
+| H3.S1.M4 | Reacciones (CU-154) | una por persona y mensaje; cambiar reemplaza | webTest + integrationTest | TODO — L1 |
+| H3.S1.M5 | Carpetas del socio (CU-155) | cliente → 403/404; VENTAS → 404 | webTest matriz | TODO — L1 |
+| H3.S1.M6 | Bloquear, silenciar y visto por conversación y global (CU-156) | bloqueada → enviar 409 `AP-CU152-01` | integrationTest | TODO — L1 |
+| H3.S1.M7 | Borrar para mí / para todos ≤ 1 h; trabajo de retención 2 años (CU-157) | a los 61 min → 409 `AP-CU157-01` | integrationTest con reloj fijo | TODO — L1 |
+| H3.S1.M8 | Denuncia y moderación con rastro de lectura (CU-158) | doble denuncia → 409; operador sin permiso → 403 | webTest + integrationTest | TODO — L1 |
+| H3.S1.M9 | Rate limit de envío | el mensaje 31 del minuto → 429 `AP-CU152-05` | webTest | TODO — L1 |
 
 ### H3.S2 — Tiempo real, reanudación y push (lote L2)
 **CA:** WebSocket por Kong autenticado con boleto de un uso; eventos ordenados por versión; reanudación sin pérdida ni duplicado; fan-out entre réplicas; push por notificaciones contra doble (A4).
@@ -95,8 +121,8 @@ generado sin diff, y `LOTES-OLA-3.md` con lotes disjuntos.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S2.M1 | Boleto de tiempo real (hash, un uso, 60 s) | boleto reusado → cierre 4401 | integrationTest | TODO — L2 |
-| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009 | integrationTest con cliente WS real | TODO — L2 |
-| H3.S2.M3 | Reanudación por versión de conversación (CU-152) | cortar a mitad y reanudar → 0 perdidos, 0 duplicados | integrationTest | TODO — L2 |
+| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009; `escribiendo`/`enviar`/`leido` en conversación ajena → `error AP-RT-02`; miembro desactivado → 0 eventos tras el cambio de réplica (cierre 4403 si no le queda ninguna) | integrationTest con cliente WS real | TODO — L2 |
+| H3.S2.M3 | Reanudación por versión de conversación (CU-153) | cortar a mitad y reanudar → 0 perdidos, 0 duplicados | integrationTest | TODO — L2 |
 | H3.S2.M4 | Fan-out entre réplicas por Kafka (`aportaya.conversaciones.evento_publicado`) | mensaje en réplica A llega a socket en réplica B | prueba con 2 instancias | TODO — L2 |
 | H3.S2.M5 | Entregado/visto con preferencia selectiva (A3) | visto apagado → el otro lado no recibe `visto` | integrationTest | TODO — L2 |
 | H3.S2.M6 | Ruta WebSocket en Kong (sin `jwt` de borde, autenticación en el servicio) | upgrade 101 por Kong; sin boleto → 4401 | `generar_gateway.py --verificar` + humo contra Kong | TODO — L2 |

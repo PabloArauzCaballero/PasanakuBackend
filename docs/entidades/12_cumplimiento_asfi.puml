@@ -1087,7 +1087,7 @@ entity "debida_diligencia" as ddd {
   * id : UUID <<PK>>
   --
   # usuario_id : UUID <<FK, IDX, M1>>
-  # verificacion_kyc_id : UUID <<FK, NULL, M1>>
+  verificacion_kyc_id : UUID <<NULL, M1, ref. logica a kyc.verificacion_kyc (98.1.1)>>
   # calificacion_riesgo_id : UUID <<FK, NULL>>
   # aprobada_por : UUID <<FK, NULL>>
   # segunda_revision_por : UUID <<FK, NULL>>
