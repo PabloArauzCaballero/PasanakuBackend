@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.conversaciones.aplicacion.EnvioDeMensajes.MensajeAEnviar;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos.ArchivoSubido;
+import bo.aportaya.conversaciones.dominio.RolDeSocio;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.Duration;
@@ -170,5 +171,34 @@ class CU157BorrarMensajeTest extends BaseDelChat {
                         "UPDATE conversaciones.mensaje_chat SET texto = NULL, contenido_purgado_en = now() WHERE id = ?",
                         m))
                 .hasMessageContaining("R-CHT-01");
+    }
+
+    @Test
+    @DisplayName("R0 H-5 · matriz negativa: un cliente ajeno y un miembro VENTAS borran PARA_MI y PARA_TODOS → 404 y"
+            + " ninguna fila en mensaje_oculto")
+    void ajenosNoBorran() {
+        UUID cliente = usuario();
+        UUID atencion = usuario();
+        UUID ventas = usuario();
+        UUID ajeno = usuario();
+        UUID socio = socios.socio("Socio con ventas", null);
+        miembro(socio, atencion, RolDeSocio.ATENCION, true);
+        miembro(socio, ventas, RolDeSocio.VENTAS, true);
+        UUID c = cu151.iniciar(socio, null, como(cliente)).conversacionId();
+        UUID m = enviarTexto(c, atencion, "mensaje del socio");
+
+        for (UUID quien : new UUID[] {ajeno, ventas}) {
+            for (String alcance : new String[] {"PARA_MI", "PARA_TODOS"}) {
+                assertThatThrownBy(() -> cu157.borrar(c, m, alcance, como(quien)))
+                        .as(alcance)
+                        .isInstanceOf(ErroresDelChat.NoEncontrado.class);
+            }
+        }
+        assertThat(contar("SELECT count(*) FROM conversaciones.mensaje_oculto WHERE mensaje_chat_id = ?", m))
+                .isZero();
+        assertThat(contar(
+                        "SELECT count(*) FROM conversaciones.mensaje_chat WHERE id = ? AND borrado_para_todos_en IS NULL",
+                        m))
+                .isEqualTo(1);
     }
 }
