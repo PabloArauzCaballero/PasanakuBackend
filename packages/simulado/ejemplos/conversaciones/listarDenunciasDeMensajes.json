@@ -1,0 +1,210 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "listarDenunciasDeMensajes",
+  "metodo": "get",
+  "ruta": "/conversaciones/denuncias",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "denuncia": {
+              "denunciaId": "2ff365a4-22b2-4796-8d41-523252a59d3a",
+              "mensajeId": "358789d6-1ae2-44ac-8f65-2d7a506a2e82",
+              "motivo": "ACOSO",
+              "estado": "ABIERTA",
+              "creadaEn": "2026-01-15T10:30:00Z",
+              "resueltaEn": "2026-01-15T10:30:00Z"
+            },
+            "detalle": "detalle",
+            "mensaje": {
+              "mensajeId": "7bc446fa-0b58-4398-809c-8562871d0a92",
+              "conversacionId": "04c10f33-60dd-48e7-841c-97d4659ea81a",
+              "secuencia": 1,
+              "version": 1,
+              "idCliente": "756fced3-19a0-4bd7-8ccf-c5048f0fdaaa",
+              "lado": "CLIENTE",
+              "esMio": true,
+              "tipo": "TEXTO",
+              "texto": "texto",
+              "adjunto": {
+                "adjuntoId": "e3ad1e15-e821-4093-8b8c-7e86cbce7ea8",
+                "tipoDetectado": "image/jpeg",
+                "bytes": 1,
+                "duracionMs": 1,
+                "ancho": 1,
+                "alto": 1,
+                "estado": "PENDIENTE"
+              },
+              "ubicacion": {
+                "latitud": "4",
+                "longitud": "44",
+                "etiqueta": "etiqueta"
+              },
+              "estado": "VISIBLE",
+              "entregado": true,
+              "visto": true,
+              "reacciones": [
+                {
+                  "reaccion": "ME_GUSTA",
+                  "cantidad": 1,
+                  "mia": true
+                }
+              ],
+              "enviadoEn": "2026-01-15T10:30:00Z"
+            },
+            "contexto": [
+              {
+                "mensajeId": "470be135-e043-434b-8748-a27e274f2480",
+                "conversacionId": "87881642-671d-4b68-8095-cd2aeea5f1aa",
+                "secuencia": 1,
+                "version": 1,
+                "idCliente": "2a2c6cc0-ee8a-4b8a-84a6-e74a18b6f84a",
+                "lado": "CLIENTE",
+                "esMio": true,
+                "tipo": "TEXTO",
+                "texto": "texto",
+                "adjunto": {
+                  "adjuntoId": "36d1e43e-a392-4f66-8543-eb58da63f3a4",
+                  "tipoDetectado": "image/jpeg",
+                  "bytes": 1,
+                  "duracionMs": 1,
+                  "ancho": 1,
+                  "alto": 1,
+                  "estado": "PENDIENTE"
+                },
+                "ubicacion": {
+                  "latitud": "4",
+                  "longitud": "44",
+                  "etiqueta": "etiqueta"
+                },
+                "estado": "VISIBLE",
+                "entregado": true,
+                "visto": true,
+                "reacciones": [
+                  {
+                    "reaccion": "ME_GUSTA",
+                    "cantidad": 1,
+                    "mia": true
+                  }
+                ],
+                "enviadoEn": "2026-01-15T10:30:00Z"
+              }
+            ]
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "elementos": [
+          {
+            "denuncia": {
+              "denunciaId": "2ff365a4-22b2-4796-8d41-523252a59d3a",
+              "mensajeId": "358789d6-1ae2-44ac-8f65-2d7a506a2e82",
+              "motivo": "ACOSO",
+              "estado": "ABIERTA",
+              "creadaEn": "2026-01-15T10:30:00Z",
+              "resueltaEn": "2026-01-15T10:30:00Z"
+            },
+            "detalle": "detalle",
+            "mensaje": {
+              "mensajeId": "7bc446fa-0b58-4398-809c-8562871d0a92",
+              "conversacionId": "04c10f33-60dd-48e7-841c-97d4659ea81a",
+              "secuencia": 1,
+              "version": 1,
+              "idCliente": "756fced3-19a0-4bd7-8ccf-c5048f0fdaaa",
+              "lado": "CLIENTE",
+              "esMio": true,
+              "tipo": "TEXTO",
+              "texto": "texto",
+              "adjunto": {
+                "adjuntoId": "e3ad1e15-e821-4093-8b8c-7e86cbce7ea8",
+                "tipoDetectado": "image/jpeg",
+                "bytes": 1,
+                "duracionMs": 1,
+                "ancho": 1,
+                "alto": 1,
+                "estado": "PENDIENTE"
+              },
+              "ubicacion": {
+                "latitud": "4",
+                "longitud": "44",
+                "etiqueta": "etiqueta"
+              },
+              "estado": "VISIBLE",
+              "entregado": true,
+              "visto": true,
+              "reacciones": [
+                {
+                  "reaccion": "ME_GUSTA",
+                  "cantidad": 1,
+                  "mia": true
+                }
+              ],
+              "enviadoEn": "2026-01-15T10:30:00Z"
+            },
+            "contexto": [
+              {
+                "mensajeId": "470be135-e043-434b-8748-a27e274f2480",
+                "conversacionId": "87881642-671d-4b68-8095-cd2aeea5f1aa",
+                "secuencia": 1,
+                "version": 1,
+                "idCliente": "2a2c6cc0-ee8a-4b8a-84a6-e74a18b6f84a",
+                "lado": "CLIENTE",
+                "esMio": true,
+                "tipo": "TEXTO",
+                "texto": "texto",
+                "adjunto": {
+                  "adjuntoId": "36d1e43e-a392-4f66-8543-eb58da63f3a4",
+                  "tipoDetectado": "image/jpeg",
+                  "bytes": 1,
+                  "duracionMs": 1,
+                  "ancho": 1,
+                  "alto": 1,
+                  "estado": "PENDIENTE"
+                },
+                "ubicacion": {
+                  "latitud": "4",
+                  "longitud": "44",
+                  "etiqueta": "etiqueta"
+                },
+                "estado": "VISIBLE",
+                "entregado": true,
+                "visto": true,
+                "reacciones": [
+                  {
+                    "reaccion": "ME_GUSTA",
+                    "cantidad": 1,
+                    "mia": true
+                  }
+                ],
+                "enviadoEn": "2026-01-15T10:30:00Z"
+              }
+            ]
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU157-01",
+        "mensaje": "No se denuncia el propio",
+        "detalle": {},
+        "trazaId": "traza-listarDenunciasDeMensajes-rechazo"
+      }
+    }
+  }
+}
