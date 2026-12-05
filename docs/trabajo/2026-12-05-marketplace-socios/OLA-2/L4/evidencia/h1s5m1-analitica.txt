@@ -1,0 +1,25 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/rutas/analitica/**/*.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/rutas/analitica/vista-de-analitica.spec.ts > Analítica y sentimiento (CU-150) > porcentajes enteros que siempre suman 100, y 0 sin datos 2ms
+ ✓  portal-socios  src/app/rutas/analitica/vista-de-analitica.spec.ts > Analítica y sentimiento (CU-150) > pide los últimos 90 días por defecto y cambia el rango al elegir otro período 211ms
+ ✓  portal-socios  src/app/rutas/analitica/vista-de-analitica.spec.ts > Analítica y sentimiento (CU-150) > cargando → esqueleto 14ms
+ ✓  portal-socios  src/app/rutas/analitica/vista-de-analitica.spec.ts > Analítica y sentimiento (CU-150) > datos: tarjetas con el promedio del servidor (coma decimal) y el sentimiento con texto, ícono y porcentaje 51ms
+ ✓  portal-socios  src/app/rutas/analitica/vista-de-analitica.spec.ts > Analítica y sentimiento (CU-150) > cada gráfico tiene su tabla alternativa exacta, a un clic 55ms
+ ✓  portal-socios  src/app/rutas/analitica/vista-de-analitica.spec.ts > Analítica y sentimiento (CU-150) > el gráfico de tendencia tiene nombre accesible con el resumen, y términos separados por polaridad 44ms
+ ✓  portal-socios  src/app/rutas/analitica/vista-de-analitica.spec.ts > Analítica y sentimiento (CU-150) > vacío que orienta: explica el período y ofrece ver 12 meses 45ms
+ ✓  portal-socios  src/app/rutas/analitica/vista-de-analitica.spec.ts > Analítica y sentimiento (CU-150) > errores: 501 → «todavía no disponible»; AP-CU150-01 → período no válido, sin el texto del servidor 33ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios lint
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  12 passed (12)
+      Tests  90 passed (90)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [5.209 seconds]
+exit=0
