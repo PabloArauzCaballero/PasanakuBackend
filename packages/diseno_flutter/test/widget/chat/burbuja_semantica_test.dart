@@ -35,7 +35,7 @@ void main() {
     );
     expect(
       t.getSemantics(boton),
-      containsSemantics(
+      isSemantics(
         tooltip: 'Reproducir audio de 0:42',
         isButton: true,
         hasTapAction: true,
@@ -77,7 +77,7 @@ void main() {
       expect(dentro('Mapa de Plaza'), findsOneWidget);
       expect(
         t.getSemantics(dentro('Abrir en Google Maps')),
-        containsSemantics(isButton: true, hasTapAction: true),
+        isSemantics(isButton: true, hasTapAction: true),
       );
       expect(
         find.bySemanticsLabel(

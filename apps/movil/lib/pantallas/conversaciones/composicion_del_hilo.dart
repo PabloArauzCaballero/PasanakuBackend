@@ -9,6 +9,7 @@ import '../../proveedores/ajustes_del_sistema.dart';
 import '../identidad/dominio/camara_identidad.dart';
 import 'dominio/control_de_grabacion.dart';
 import 'estado/envio_de_adjuntos.dart';
+import 'estado/envios.dart';
 import 'estado/hilo.dart';
 import 'estado/proveedores.dart';
 import 'presentacion/aviso_de_permiso.dart';
@@ -35,7 +36,7 @@ class ComposicionDelHilo extends ConsumerStatefulWidget {
 }
 
 class _Estado extends ConsumerState<ComposicionDelHilo> {
-  final _texto = TextEditingController();
+  late final TextEditingController _texto;
   late final ControlDeGrabacion _grabacion;
   StreamSubscription<Duration>? _tic;
   Duration? _transcurrido;
@@ -43,6 +44,11 @@ class _Estado extends ConsumerState<ComposicionDelHilo> {
   @override
   void initState() {
     super.initState();
+    // El borrador sobrevive a salir del hilo (R0 #4, regla 95.3.3).
+    final borrador = ref.read(borradorProvider(widget.conversacionId).notifier);
+    _texto = TextEditingController(
+      text: ref.read(borradorProvider(widget.conversacionId)),
+    )..addListener(() => borrador.fijar(_texto.text));
     _grabacion = ControlDeGrabacion(
       ref.read(grabadoraDeAudioProvider),
       alTope: (a) => _enviarAudio(a),
