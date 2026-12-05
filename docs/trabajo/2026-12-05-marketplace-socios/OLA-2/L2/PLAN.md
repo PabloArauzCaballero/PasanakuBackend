@@ -45,13 +45,13 @@ del mayor y puede retirarlo a la cuenta verificada fuera del enfriamiento, una s
 
 **DoD:** los comandos de «DoD» de L2 en `LOTES-OLA-2.md` con salida literal en `evidencia/` + los cinco puntos de la
 regla 91.6 en `REPORTE.md`.
-**Estado:** TODO
+**Estado:** A MEDIAS (9/10 microtareas; H1.S3.M2 con un gate en rojo por defecto ajeno)
 
 ### H1.S1 — Saldo por socio (H2.S5.M1–M3, CU-148)
 **CA:** la retención guarda el socio; `pagarAlAliado` acredita la cuenta del socio; la billetera se autoriza por
 publicidad y falla cerrado.
 **DoD:** integrationTest PG real + webTest + unitarios en tres niveles.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -63,7 +63,7 @@ publicidad y falla cerrado.
 **CA:** solo ADMIN, con step-up, solo disponible, a cuenta verificada fuera del enfriamiento, sin comisión; doble envío
 no duplica; bandera apagada 409.
 **DoD:** integrationTest PG real (concurrencia incluida) + webTest con la bandera en los dos valores.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -77,7 +77,7 @@ no duplica; bandera apagada 409.
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Ejemplos de `packages/simulado` de las siete operaciones | cada JSON valida contra su esquema del contrato | `python3 -I scripts/verificar_simulado*.py` (o el validador del paquete) EXIT 0 | HECHO — los 7 validan contra su esquema (vitest `ejemplos-contra-esquema`); la suite del paquete da EXIT=1 por UN rojo preexistente y ajeno (publicidad/listarCatalogoDeAliados, sin cambios en esta rama), [evidencia](evidencia/H1.S3.M1-simulado.txt) |
-| H1.S3.M2 | DoD de L2 completo: deriva, aplicar.sql, suites, gates, regla 91.6 | todas las salidas literales en `evidencia/` | comandos del bloque DoD de L2 | TODO |
+| H1.S3.M2 | DoD de L2 completo: deriva, aplicar.sql, suites, gates, regla 91.6 | todas las salidas literales en `evidencia/` | comandos del bloque DoD de L2 | A MEDIAS — deriva EXIT 0, aplicar.sql EXIT 0 (base nueva), gradle test 122 / webTest 152 / integrationTest 614 / testBarrido 4 sin rojos, verificar_pruebas_web y verificar_boveda EXIT 0, regla 91.6 en el REPORTE; **verificar_criterios EXIT 1** por defecto del script congelado (glob `CU14*` toma `CU148*/CU149*`, 35/35 fallas de ese tipo; base EXIT 0) — arreglo pedido a la orquestadora, [evidencia](evidencia/H1.S3.M2-dod-completo.txt) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
