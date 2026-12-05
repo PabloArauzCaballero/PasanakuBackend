@@ -21,8 +21,20 @@ class SceneDelegate: FlutterSceneDelegate {
       raiz == nil ? "no-flutter" : "flutter", engine == nil ? "nil" : "ok",
       escenaDelEngine === scene ? "si" : "no", scene.activationState.rawValue)
     let t0 = CACurrentMediaTime()
-    super.scene(scene, openURLContexts: URLContexts)
-    NSLog("[enlace-diag] nativo super.scene(openURLContexts:) devolvio")
+    // ARREGLO (mismo que la rama claude/celular-deep-link-en-caliente) + marcas.
+    let propios = URLContexts.filter { $0.url.scheme == "aportaya" }
+    if !propios.isEmpty, let controlador = raiz, controlador.isDisplayingFlutterUI {
+      for contexto in propios {
+        controlador.engine.navigationChannel.invokeMethod(
+          "pushRouteInformation", arguments: ["location": contexto.url.absoluteString])
+      }
+      NSLog("[enlace-diag] nativo ARREGLO: pushRouteInformation directo")
+      let ajenos = URLContexts.subtracting(propios)
+      if !ajenos.isEmpty { super.scene(scene, openURLContexts: ajenos) }
+    } else {
+      super.scene(scene, openURLContexts: URLContexts)
+      NSLog("[enlace-diag] nativo camino de Flutter (super)")
+    }
     // Mismo salto que FlutterEngine.waitForFirstFrame (cola global QOS_CLASS_BACKGROUND).
     DispatchQueue.global(qos: .background).async {
       let ms = Int((CACurrentMediaTime() - t0) * 1000)
