@@ -41,7 +41,7 @@
 **CA:** Dado un cliente con sesión y un socio ACTIVO, cuando usan las operaciones de CU-151, 152, 154–158, entonces
 cada una responde según el contrato 0.1.0, con autorización por objeto (404 ajeno), idempotencia y su evento de outbox.
 **DoD:** comandos «DoD» de L1 en LOTES-OLA-3.md con salida literal en `evidencia/` · PR a dev con CI.
-**Estado:** EN CURSO
+**Estado:** EN CURSO (falta L1.M12: PR y CI)
 
 ### H1.S1 — Casos de uso y rutas
 **CA:** cada operación L1 del contrato deja de responder 501 y cumple su CU. **DoD:** webTest + integrationTest verdes.
@@ -66,7 +66,7 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | L1.M10 | Esquemas de eventos `conversaciones.*.json` + compose (archivos) + postman | `registrar_esquemas.py --verificar` y `verificar_limites_compose.py` EXIT=0 | comandos de LOTES (línea 6 y 7 del DoD) | HECHO ([evidencia](evidencia/L1.M10-esquemas-compose-postman.txt); `--verificar` EXIT=1 por 3 derivas PREEXISTENTES de nucleo_financiero, ninguna de conversaciones) |
-| L1.M11 | DoD completo de LOTES + caída de publicidad + concurrencia + REPORTE | todos los comandos EXIT=0 o fallo clasificado | salidas literales en `evidencia/` | TODO |
+| L1.M11 | DoD completo de LOTES + caída de publicidad + concurrencia + REPORTE | todos los comandos EXIT=0 o fallo clasificado | salidas literales en `evidencia/` | HECHO ([gradle](evidencia/L1.M11-dod-gradle.txt), [verificadores](evidencia/L1.M11-verificadores.txt)) |
 | L1.M12 | PR a dev «MKT Ola 3 · L1: …», CI esperada, comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | TODO |
 
 ## Simulación de dependencias (regla 65) — tres niveles por contrato

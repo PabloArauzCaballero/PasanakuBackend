@@ -1,6 +1,6 @@
 # Reporte — Ola 3 · Lote L1: conversaciones REST, adjuntos, moderación y retención
 
-> **AVANCE: 10 / 12 — 83,3 %.**
+> **AVANCE: 11 / 12 — 91,7 %.**
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola3-L1-conversaciones` (desde `origin/claude/marketplace-ola3-plan`, PR #619)
 - Peldaño de evidencia alcanzado: **backend `TESTED`** (pruebas dirigidas verdes contra PostgreSQL real, Testcontainers) · `VERIFIED` **no** alcanzado: falta el servicio arrancado con publicidad, MinIO y Kafka reales (ver «No cubierto»).
@@ -20,15 +20,12 @@
 | L1.M7 | CU-157: borrar para mí / para todos (61 min → 409 AP-CU157-01; ajeno → 422 AP-CU157-02; dos veces → un evento) y `TrabajoDeRetencion` (purga sin borrar la fila, respeta denuncia abierta, baja de adjuntos) | `integrationTest --tests '*CU157*'` | PASS · [L1.M7-borrado-retencion.txt](evidencia/L1.M7-borrado-retencion.txt) |
 | L1.M8 | CU-158: denuncia doble → 409 AP-CU158-02; propia → 422; procedente → RETIRADO + MENSAJE_RETIRADO; moderador con rastro; 403 sin permiso | `integrationTest --tests '*CU158*'` + `webTest` | PASS · [L1.M8-denuncias.txt](evidencia/L1.M8-denuncias.txt) |
 | L1.M9 | Límite por persona: el 31.º del minuto → 429 AP-CU152-05 con Retry-After (30 s exactos en la prueba); 11.º adjunto → 429 | `integrationTest --tests '*CU152*'` + `webTest` | PASS · [L1.M9-limite.txt](evidencia/L1.M9-limite.txt) |
+| L1.M11 | DoD completo: Gradle (`comun-archivos:test`, `test`, `webTest`, `integrationTest`, `testBarrido`) EXIT=0 con 127 pruebas del servicio y 0 fallos; verificadores Python verdes; concurrencia y caida de publicidad de punta a punta; prueba `rls` | comandos del DoD de LOTES | PASS · [L1.M11-dod-gradle.txt](evidencia/L1.M11-dod-gradle.txt) · [L1.M11-verificadores.txt](evidencia/L1.M11-verificadores.txt) |
 | L1.M10 | Esquemas `conversaciones.*.json` (4) extraídos del código; compose desplegado con `ARCHIVOS_*`; límites de compose verdes; postman sin cambios | `registrar_esquemas.py extraer` · `generar_compose.py --coolify` · `verificar_limites_compose.py` | PASS para el lote (ver Desvíos: 3 derivas preexistentes de nucleo_financiero) · [L1.M10-esquemas-compose-postman.txt](evidencia/L1.M10-esquemas-compose-postman.txt) |
 
 ## A medias
 
-### L1.M11 — DoD completo de LOTES + caída de publicidad + concurrencia + REPORTE
-- Qué anda: los verificadores Python del DoD están verdes ([L1.M11-verificadores.txt](evidencia/L1.M11-verificadores.txt)); la caída y la lentitud de publicidad están probadas de punta a punta con el adaptador HTTP real y PostgreSQL real (`PublicidadCaidaResilienciaTest`); la concurrencia con dos hilos reales (`CU152EnviarMensajeTest`); la prueba `rls` con `SET ROLE svc_conversaciones` (`AislamientoDelChatTest`).
-- Qué no anda: pendiente de pegar la corrida completa de Gradle del DoD.
-- Qué falta exactamente: pegar `evidencia/L1.M11-dod-gradle.txt` y cerrar.
-- Dónde quedó: rama `claude/mkt-ola3-L1-conversaciones`, compila.
+ninguna
 
 ## Pendiente
 
@@ -40,7 +37,7 @@
 
 Índice de `evidencia/` (salidas literales recortadas): `L1.M1-cu151.txt` · `L1.M2-cu152-enviar.txt` · `L1.M3-adjuntos.txt` ·
 `L1.M4-reacciones.txt` · `L1.M5-carpetas.txt` · `L1.M6-bloqueo-visto.txt` · `L1.M7-borrado-retencion.txt` ·
-`L1.M8-denuncias.txt` · `L1.M9-limite.txt` · `L1.M10-esquemas-compose-postman.txt` · `L1.M11-verificadores.txt`.
+`L1.M8-denuncias.txt` · `L1.M9-limite.txt` · `L1.M10-esquemas-compose-postman.txt` · `L1.M11-verificadores.txt` · `L1.M11-dod-gradle.txt`.
 
 Esquema aplicado en la base del DoD:
 
@@ -83,6 +80,7 @@ tablas del chat (L1-A8); el control real es `AccesoPorBase`. Recomendado: polít
 
 - L1.M10: el CA decía `registrar_esquemas.py --verificar` EXIT=0. Da EXIT=1 por **3 derivas preexistentes** de `nucleo_financiero` (la misma corrida en un worktree de la base sin L1 da el mismo resultado, pegado en la evidencia). Se corrigió el CA a «sin deriva en `conversaciones.*`»: arreglar esquemas de otro servicio está fuera del alcance del lote (regla 00 §3).
 - Se agregaron pruebas no previstas en el PLAN: `PublicidadCaidaResilienciaTest` (regla 98.8 de punta a punta) y `AislamientoDelChatTest` (la prueba `rls` que el PLAN prometía en L1-A8). La primera corrida de `AislamientoDelChatTest` falló por `TEST_BUG` (suponía que el titular veía su fila; la política deniega por omisión incluso al titular): se corrigió la expectativa, no el requisito.
+- DoD de Gradle: dos rojos intermedios clasificados y corregidos antes del verde final: `ArranqueTest` (PRODUCT_BUG, nombre de bean `configuracionDeClientes` repetido con plataforma → `ClientesDelChat`) y `BarridoTest` (MensajesWebTest con 335 lineas → partido en `chat/ReaccionesYBorradoWebTest`).
 - `EsqueletoWebTest`: las filas «501 sin efecto» se fueron reemplazando por las pruebas de cada área; al final queda solo la matriz 401 de todas las operaciones L1.
 
 ## Riesgos residuales

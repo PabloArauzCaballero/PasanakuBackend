@@ -3,15 +3,11 @@ package bo.aportaya.conversaciones.web;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -241,95 +237,5 @@ class MensajesWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.url").value("https://archivos.ejemplo.invalid/x"));
         mvc.perform(pedido).andExpect(status().isNotFound());
-    }
-
-    @Test
-    @DisplayName("reacciones: 200 con la vigente, 400 fuera de la lista, 409 AP-CU154-01/02, 404 ajena, 204 al quitar")
-    void reacciones() throws Exception {
-        String ruta = "/conversaciones/" + C + "/mensajes/" + M + "/reaccion";
-        when(cu154.reaccionar(eq(C), eq(M), eq("GRACIAS"), any()))
-                .thenReturn(new Vistas.VistaMensaje(
-                        M,
-                        C,
-                        7,
-                        9,
-                        null,
-                        Lado.SOCIO,
-                        false,
-                        "TEXTO",
-                        "hola",
-                        null,
-                        null,
-                        null,
-                        null,
-                        "VISIBLE",
-                        null,
-                        null,
-                        List.of(new Vistas.VistaReaccion("GRACIAS", 1, true)),
-                        EN,
-                        false))
-                .thenThrow(ErroresDelChat.noReaccionable())
-                .thenThrow(ErroresDelChat.bloqueadaParaReaccionar())
-                .thenThrow(ErroresDelChat.noEncontrado());
-        var pedido = put(ruta)
-                .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"reaccion\":\"GRACIAS\"}");
-        mvc.perform(pedido)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.reacciones[0].reaccion").value("GRACIAS"))
-                .andExpect(jsonPath("$.reacciones[0].mia").value(true))
-                .andExpect(jsonPath("$.idCliente").doesNotExist());
-        mvc.perform(pedido)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU154-01"));
-        mvc.perform(pedido)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU154-02"));
-        mvc.perform(pedido).andExpect(status().isNotFound());
-        mvc.perform(put(ruta)
-                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"reaccion\":\"ME_ENOJA\"}"))
-                .andExpect(status().isBadRequest());
-        mvc.perform(delete(ruta).with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
-                .andExpect(status().isNoContent());
-        mvc.perform(delete(ruta)).andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    @DisplayName("borrar: 204; 409 AP-CU157-01 y AP-CU157-03; 422 AP-CU157-02; 404 ajena; 400 con un alcance invalido")
-    void borrar() throws Exception {
-        String ruta = "/conversaciones/" + C + "/mensajes/" + M + "/borrado";
-        doNothing()
-                .doThrow(ErroresDelChat.fueraDeLaVentana())
-                .doThrow(ErroresDelChat.enRevision())
-                .doThrow(ErroresDelChat.soloElAutor())
-                .doThrow(ErroresDelChat.noEncontrado())
-                .when(cu157)
-                .borrar(eq(C), eq(M), eq("PARA_TODOS"), any());
-        var pedido = post(ruta)
-                .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"alcance\":\"PARA_TODOS\"}");
-        mvc.perform(pedido).andExpect(status().isNoContent());
-        mvc.perform(pedido)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU157-01"));
-        mvc.perform(pedido)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU157-03"));
-        mvc.perform(pedido)
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU157-02"));
-        mvc.perform(pedido).andExpect(status().isNotFound());
-        mvc.perform(post(ruta)
-                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"alcance\":\"PARA_EL_OTRO\"}"))
-                .andExpect(status().isBadRequest());
-        doThrow(new IllegalStateException("no deberia llegar")).when(cu157).borrar(any(), any(), eq("PARA_MI"), any());
-        mvc.perform(post(ruta).contentType(MediaType.APPLICATION_JSON).content("{\"alcance\":\"PARA_MI\"}"))
-                .andExpect(status().isUnauthorized());
     }
 }
