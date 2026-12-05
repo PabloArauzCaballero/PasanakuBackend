@@ -43,6 +43,14 @@ exacta `/conversaciones/tiempo-real` **sin** el plugin `jwt` (es la única excep
 consumiendo el boleto con la precondición en la escritura (`consumido_en IS NULL AND vence_en > now()`). Sesión
 revocada → el servicio cierra el socket con 4401 en la próxima revalidación (cada 5 min y antes de cada `enviar`).
 
+**Autorización por conversación en cada marco y en cada evento (R0 H-7).** Revalidar la sesión no alcanza: cada
+marco C→S que nombra una conversación (`enviar`, `leido`, `escribiendo`) y cada `evento`/`escribiendo` S→C se autoriza
+**en ese momento** contra el participante de la conversación o, del lado del socio, contra la réplica vigente de
+`miembro_socio_chat` (`activo = true` y rol `ADMIN` o `ATENCION`). Una conversación ajena o inexistente responde igual
+(`error AP-RT-02`, sin revelar si existe). Un cambio en `miembro_socio_chat` que quita el acceso (baja, inactivo o paso a
+`VENTAS`) **desuscribe en el acto** las conversaciones de ese socio en los sockets de esa persona y, si no le queda
+ninguna, cierra con **4403**; desde ese cambio de réplica no recibe ni un evento más.
+
 **3. Orden: dos contadores por conversación, asignados con la fila bloqueada.**
 - `secuencia` ordena los **mensajes** (1, 2, 3…, sin huecos por conversación).
 - `version` ordena **todo cambio** de la conversación (mensaje nuevo, borrado, retirado, reacción, entregado, visto,
@@ -67,7 +75,8 @@ falta en orden (≤ 500 eventos por conversación; si faltan más, manda `resinc
 **6. Fan-out entre réplicas por Kafka, no por memoria.** El relevo del outbox publica
 `aportaya.conversaciones.evento_publicado` (clave = `conversacionId`, así el orden por conversación se conserva en la
 partición). **Cada réplica** lo consume con un grupo propio (`conversaciones-tiempo-real-<instancia>`, desde el final)
-y entrega a sus sockets suscritos a esa conversación. Si una réplica pierde mensajes de Kafka, el cliente igual
+y entrega a sus sockets suscritos a esa conversación, **autorizando cada entrega** contra el participante o la réplica
+de miembros vigente (punto 2): el fan-out no confía en la suscripción hecha al conectar. Si una réplica pierde mensajes de Kafka, el cliente igual
 detecta el hueco por versión y lo pide (punto 5). No hace falta Redis ni sesiones pegajosas.
 
 **7. Marcos (resumen; el detalle con ejemplos está en `tiempo-real-v1.md`).**
@@ -88,7 +97,7 @@ detecta el hueco por versión y lo pide (punto 5). No hace falta Redis ni sesion
 | S → C | `ping` | `n` | `pong` |
 
 **8. Cierres.** 1000 normal · 1001 el servidor se va (despliegue) → reconectar ya · 1008 marco inválido repetido
-(3 en 10 s) · 1009 marco > 64 KB · 4401 sin autenticar, boleto inválido, vencido, usado o sesión revocada · 4408 sin
+(3 en 10 s) · 1009 marco > 64 KB · 4401 sin autenticar, boleto inválido, vencido, usado o sesión revocada · 4403 sin acceso vigente a ninguna conversación del socket · 4408 sin
 `autenticar` en 5 s · 4429 superó el límite de envío (además de `error` por mensaje) · 1011 error interno.
 El cliente reconecta con backoff exponencial con *jitter* (0,5 s → 30 s) y pide un boleto nuevo en cada intento.
 
@@ -136,5 +145,7 @@ ni nombre (C4). `notificaciones` lo despacha por su canal PUSH; la app lo descar
 - [ ] Reintento con el mismo `idCliente` → mismo `mensajeId`, sin fila nueva (lote L1).
 - [ ] Corte a mitad de una ráfaga de 100 mensajes y reanudación → 100 aplicados, 0 duplicados, en orden (lote L2).
 - [ ] Mensaje guardado en la réplica A llega a un socket de la réplica B (lote L2).
+- [ ] `enviar`, `leido` y `escribiendo` sobre una conversación ajena → `error AP-RT-02`, igual que inexistente (lote L2).
+- [ ] Miembro ATENCIÓN desactivado o pasado a VENTAS → 0 eventos tras el cambio de réplica; sin otra conversación → 4403 (lote L2).
 - [ ] Kafka apagado: los envíos se guardan, el socket no recibe en vivo y al volver la reanudación completa (lote L2).
 - [ ] Ninguna URL de Kong ni log del servicio contiene un boleto o un JWT (búsqueda en los logs del ensayo).

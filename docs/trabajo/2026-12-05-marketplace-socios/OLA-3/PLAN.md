@@ -121,7 +121,7 @@ verdes · `mergeable_state` ≠ `dirty` · check-runs del head pegados · eviden
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H3.S2.M1 | Boleto de tiempo real (hash, un uso, 60 s) | boleto reusado → cierre 4401 | integrationTest | TODO — L2 |
-| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009 | integrationTest con cliente WS real | TODO — L2 |
+| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009; `escribiendo`/`enviar`/`leido` en conversación ajena → `error AP-RT-02`; miembro desactivado → 0 eventos tras el cambio de réplica (cierre 4403 si no le queda ninguna) | integrationTest con cliente WS real | TODO — L2 |
 | H3.S2.M3 | Reanudación por versión de conversación (CU-153) | cortar a mitad y reanudar → 0 perdidos, 0 duplicados | integrationTest | TODO — L2 |
 | H3.S2.M4 | Fan-out entre réplicas por Kafka (`aportaya.conversaciones.evento_publicado`) | mensaje en réplica A llega a socket en réplica B | prueba con 2 instancias | TODO — L2 |
 | H3.S2.M5 | Entregado/visto con preferencia selectiva (A3) | visto apagado → el otro lado no recibe `visto` | integrationTest | TODO — L2 |
