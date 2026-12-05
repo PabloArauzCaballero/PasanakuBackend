@@ -5088,8 +5088,9 @@ COMMENT ON TABLE publicidad.resena_compra IS '[NEGOCIO] la calificación (1 a 5 
 - `estrellas_producto` y `estrellas_socio`: de 1 a 5, enteros; el signo y el rango los fija la base.
 - `texto`: la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse.
 - `texto_filtrado`: verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica.
-- `estado_moderacion`: `PUBLICADA` al instante; `EN_REVISION` si la denuncian; `OCULTA` si moderación lo decide.
+- `estado_moderacion`: `PUBLICADA` al instante; `EN_REVISION` u `OCULTA` solo por decisión de moderación (una denuncia no la cambia, A11).
 - `respuesta_socio`, `respondida_por` y `respondida_en`: la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.
+- `clave_respuesta`: la `Idempotency-Key` de `responderResena`; repetirla devuelve la misma respuesta. Única entre las reseñas que la tienen; va junto con la respuesta (las cuatro columnas o ninguna) y, una vez escrita, no cambia (R-PUB-10).
 - `clave_idempotencia`: la clave del envío; repetirla devuelve la misma reseña.
 - `creada_en` y `actualizada_en`: cuándo se escribió y cuándo cambió su estado o su respuesta. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.resena_compra.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
@@ -5101,22 +5102,24 @@ COMMENT ON COLUMN publicidad.resena_compra.estrellas_producto IS '[NEGOCIO] de 1
 COMMENT ON COLUMN publicidad.resena_compra.estrellas_socio IS '[NEGOCIO] de 1 a 5, enteros; el signo y el rango los fija la base. [SISTEMA] smallint, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.resena_compra.texto IS '[NEGOCIO] la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse. [SISTEMA] varchar(1000), opcional.';
 COMMENT ON COLUMN publicidad.resena_compra.texto_filtrado IS '[NEGOCIO] verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica. [SISTEMA] boolean, obligatoria (NOT NULL).';
-COMMENT ON COLUMN publicidad.resena_compra.estado_moderacion IS '[NEGOCIO] `PUBLICADA` al instante; `EN_REVISION` si la denuncian; `OCULTA` si moderación lo decide. [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN publicidad.resena_compra.estado_moderacion IS '[NEGOCIO] `PUBLICADA` al instante; `EN_REVISION` u `OCULTA` solo por decisión de moderación (una denuncia no la cambia, A11). [SISTEMA] varchar(15), obligatoria (NOT NULL), con índice B-tree.';
 COMMENT ON COLUMN publicidad.resena_compra.respuesta_socio IS '[NEGOCIO] la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola. [SISTEMA] varchar(1000), opcional.';
 COMMENT ON COLUMN publicidad.resena_compra.respondida_por IS '[NEGOCIO] la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN publicidad.resena_compra.respondida_en IS '[NEGOCIO] la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN publicidad.resena_compra.clave_respuesta IS '[NEGOCIO] la `Idempotency-Key` de `responderResena`; repetirla devuelve la misma respuesta. Única entre las reseñas que la tienen; va junto con la respuesta (las cuatro columnas o ninguna) y, una vez escrita, no cambia (R-PUB-10). [SISTEMA] varchar(100), opcional, sensibilidad SECRETO.';
 COMMENT ON COLUMN publicidad.resena_compra.clave_idempotencia IS '[NEGOCIO] la clave del envío; repetirla devuelve la misma reseña. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN publicidad.resena_compra.creada_en IS '[NEGOCIO] cuándo se escribió y cuándo cambió su estado o su respuesta. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.resena_compra.actualizada_en IS '[NEGOCIO] cuándo se escribió y cuándo cambió su estado o su respuesta. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE publicidad.denuncia_resena IS '[NEGOCIO] la denuncia de una reseña por parte de cualquier persona con sesión, con su motivo.
 
-**Para qué sirve**: el botón «Denunciar» de D8: una reseña denunciada pasa a `EN_REVISION` y entra a la bandeja de moderación; el socio no la puede borrar por su cuenta.. sin un registro por denunciante, una misma persona podría denunciar mil veces la misma reseña (UNIQUE por reseña y denunciante, R-PUB-10) y no habría evidencia de por qué se ocultó.
+**Para qué sirve**: el botón «Denunciar» de D8: la denuncia entra `ABIERTA` a la bandeja de moderación y la reseña **sigue `PUBLICADA`** hasta que moderación la resuelve (A11); el socio no la puede borrar por su cuenta ni denunciarla (sus representantes reciben 422 `AP-CU141-08`).. sin un registro por denunciante, una misma persona podría denunciar mil veces la misma reseña (UNIQUE por reseña y denunciante, R-PUB-10) y no habría evidencia de por qué se ocultó.
 
 - `resena_compra_id`: la reseña denunciada.
 - `denunciada_por`: quien denuncia; una denuncia por persona y reseña.
 - `motivo`: `OFENSIVA`, `DATOS_PERSONALES`, `FALSA`, `SPAM` u `OTRO`.
 - `detalle`: texto opcional de quien denuncia, filtrado igual que la reseña.
 - `estado`: `ABIERTA` hasta que moderación la resuelve `PROCEDENTE` o `DESCARTADA`.
+- `clave_idempotencia`: la `Idempotency-Key` de `denunciarResena`; repetirla devuelve la misma denuncia.
 - `creada_en`: cuándo se denunció. [SISTEMA] Esquema `publicidad`, servicio dueño `publicidad`.';
 COMMENT ON COLUMN publicidad.denuncia_resena.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN publicidad.denuncia_resena.resena_compra_id IS '[NEGOCIO] la reseña denunciada. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `resena_compra`, con índice B-tree.';
@@ -5124,6 +5127,7 @@ COMMENT ON COLUMN publicidad.denuncia_resena.denunciada_por IS '[NEGOCIO] quien 
 COMMENT ON COLUMN publicidad.denuncia_resena.motivo IS '[NEGOCIO] `OFENSIVA`, `DATOS_PERSONALES`, `FALSA`, `SPAM` u `OTRO`. [SISTEMA] varchar(20), obligatoria (NOT NULL).';
 COMMENT ON COLUMN publicidad.denuncia_resena.detalle IS '[NEGOCIO] texto opcional de quien denuncia, filtrado igual que la reseña. [SISTEMA] varchar(500), opcional.';
 COMMENT ON COLUMN publicidad.denuncia_resena.estado IS '[NEGOCIO] `ABIERTA` hasta que moderación la resuelve `PROCEDENTE` o `DESCARTADA`. [SISTEMA] varchar(12), obligatoria (NOT NULL).';
+COMMENT ON COLUMN publicidad.denuncia_resena.clave_idempotencia IS '[NEGOCIO] la `Idempotency-Key` de `denunciarResena`; repetirla devuelve la misma denuncia. [SISTEMA] varchar(100), obligatoria (NOT NULL), restricción UNIQUE.';
 COMMENT ON COLUMN publicidad.denuncia_resena.creada_en IS '[NEGOCIO] cuándo se denunció. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON TABLE publicidad.sugerencia_socio IS '[NEGOCIO] una sugerencia de un cliente a un socio (un producto que le gustaría, una mejora) con 1 a 5 estrellas (D1).
 
