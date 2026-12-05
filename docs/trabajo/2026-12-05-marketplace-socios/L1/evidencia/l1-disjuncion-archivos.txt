@@ -34,3 +34,6 @@ $ (git diff --name-only; git ls-files --others --exclude-standard) contra la lis
   sql/61_dev/21-catalogo-aliados-demo.sql
 cambiados: 33 · fuera de la lista L1: 0
 EXIT=0
+
+# NOTA R1 (2026-12-05): esta salida es ANTERIOR a los arreglos de R0 y ya no describe el head. La vigente es
+# r1-disjuncion-archivos.txt: 53 archivos tocados, 2 fuera de la lista (CU140DesempatesTest, CU140PerfilDelSocioTest), desvio declarado.

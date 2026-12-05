@@ -26,7 +26,7 @@
 | L1.S4.M2 | 4 ejemplos del simulado (ok, vacío, adverso/límite, rechazo) válidos contra 1.3.0 | `python3 -I validar_ejemplos.py …` | PASS 15/15; control negativo FALLA · `evidencia/l1-s4-m2-simulado-contra-esquema.txt` |
 | L1.S4.M3 | Ensayo de TEST: reporta `con_categoria_demo` y `socios_con_descripcion_demo` | `bash -n` + 2 corridas | PASS |
 | L1.S5.M2 | PR #616 a dev con CI verde (12 success, 6 skipped condicionales, 0 failure) | `gh api …/commits/c6250e1ed/check-runs` | PASS · `evidencia/l1-s5-m2-ci.txt` |
-| L1.S5.M1 | DoD de L1: sin deriva, `aplicar.sql` EXIT=0, gradle test/webTest/integrationTest/testBarrido, 3 verificadores, semillas, disjunción | ver Evidencia | PASS · 33 archivos, 0 fuera de la lista L1 |
+| L1.S5.M1 | DoD de L1: sin deriva, `aplicar.sql` EXIT=0, gradle test/webTest/integrationTest/testBarrido, 3 verificadores, semillas, disjunción | ver Evidencia | PASS en su momento (33 archivos, 0 fuera). **Superado por R1-2:** sobre el head actual son 53 archivos y 2 fuera de la lista (`CU140DesempatesTest`, `CU140PerfilDelSocioTest`, desvío R0 declarado) · `evidencia/r1-disjuncion-archivos.txt` |
 
 | L1.S6.M1 | R0-2: el cursor reusado con otro `q`, `categoria`, `precioMax`, `entregaMaxDias` o `calificacionMin` → AP-CU140-05; `huellaDe` distingue sus 7 posiciones | `integrationTest --tests '*CU140*'` + `test --tests '*CursorDelCatalogoTest'` | PASS · M3, M6 y M11 MUEREN · `evidencia/r0-mutantes.txt`, `r0-mutantes-head-integrado.txt` |
 | L1.S6.M2 | R0-3: MEJOR_CALIFICADOS desempata por cantidad de reseñas a través del corte de página (`CU140DesempatesTest`) | ídem | PASS · M2 MUERE |
