@@ -275,6 +275,29 @@ class CU141RechazosTest extends FixturaDeResenas {
         assertThat(codigo(RechazosDeLaBase.traducir(otraClave))).isEqualTo("AP-CU141-04");
     }
 
+    @Test
+    @DisplayName(
+            "rechaza el reintento de calificar con la clave de otra persona y el de responder con la clave de otro representante (AP-CU141-06): la clave no presta la operación ajena")
+    void reintentoConLaClaveDeOtroActor() {
+        UUID compra = compra(comprador, "PAGADA");
+        String deLaResena = clave();
+        ResenaVista r = cu141.calificar(compra, deLaResena, new EntradaResena(4, 4, null), contextoDe(comprador));
+        UUID otraPersona = fixtura.usuario();
+        assertThatThrownBy(() ->
+                        cu141.calificar(compra, deLaResena, new EntradaResena(4, 4, null), contextoDe(otraPersona)))
+                .as("misma compra y misma clave, otra persona")
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-06"));
+
+        String deLaRespuesta = clave();
+        cu141.responder(r.resenaId(), deLaRespuesta, "Gracias", contextoDe(representante));
+        UUID otroRepresentante = fixtura.usuario();
+        representar(socio, otroRepresentante, "ACTIVO");
+        assertThatThrownBy(() -> cu141.responder(r.resenaId(), deLaRespuesta, "Gracias", contextoDe(otroRepresentante)))
+                .as("misma reseña y misma clave, otro representante ACTIVO del mismo socio")
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-06"));
+        assertThat(resenasDeLaCompra(compra)).isEqualTo(1);
+    }
+
     private RuntimeException insertarResenaDirecto(UUID compra, UUID autor, String clave) {
         return capturar(
                 """
