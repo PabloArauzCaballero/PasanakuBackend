@@ -1,0 +1,70 @@
+package bo.aportaya.conversaciones.aplicacion.tiempo_real;
+
+import bo.aportaya.conversaciones.dominio.tiempo_real.Boleto;
+import bo.aportaya.conversaciones.infraestructura.tiempo_real.BoletoRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido;
+import java.time.Duration;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * CU-153 · paso 1: el boleto de un uso con el que el dispositivo autentica el WebSocket (ADR-071 §3).
+ *
+ * <p>El JWT nunca viaja en la URL del socket ni en sus cabeceras (un navegador no puede ponerlas): se canjea aca, con
+ * el JWT en {@code Authorization}, por un boleto que vale una vez y {@code boleto-vigencia} (60 s). La base guarda solo
+ * su SHA-256 y la sesion del token, para cerrar el socket cuando esa sesion se revoque.
+ */
+@Service
+public class CU153EmitirBoleto {
+
+    private final Datos datos;
+    private final BoletoRepositorio boletos;
+    private final Reloj reloj;
+    private final Duration vigencia;
+    private final int maximoPorMinuto;
+
+    public CU153EmitirBoleto(
+            Datos datos,
+            BoletoRepositorio boletos,
+            Reloj reloj,
+            @Value("${aportaya.conversaciones.tiempo-real.boleto-vigencia}") Duration vigencia,
+            @Value("${aportaya.conversaciones.tiempo-real.max-boletos-por-minuto:20}") int maximoPorMinuto) {
+        this.datos = datos;
+        this.boletos = boletos;
+        this.reloj = reloj;
+        this.vigencia = vigencia;
+        this.maximoPorMinuto = maximoPorMinuto;
+    }
+
+    @Transactional
+    public BoletoEmitido emitir(ContextoSesion ctx, UUID sesionId) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
+        Boleto boleto = Boleto.nuevo();
+        OffsetDateTime vence = ahora.plus(vigencia);
+        datos.conContexto(ctx, dsl -> {
+            // Una app que reconecta en bucle pide un boleto por intento: el tope corta el bucle, no al usuario.
+            if (boletos.emitidosDesde(dsl, ctx.usuarioId(), ahora.minusMinutes(1)) >= maximoPorMinuto) {
+                throw new LimiteDeUsoExcedido(Duration.ofMinutes(1));
+            }
+            boletos.emitir(dsl, ctx.usuarioId(), sesionId, boleto.hash(), ahora, vence);
+            return null;
+        });
+        return new BoletoEmitido(boleto.valor(), vence);
+    }
+
+    /** El valor va solo en la respuesta 201; nunca a un log (toString enmascarado). */
+    public record BoletoEmitido(String boleto, OffsetDateTime venceEn) {
+        @Override
+        public String toString() {
+            return "BoletoEmitido[venceEn=" + venceEn + "]";
+        }
+    }
+}

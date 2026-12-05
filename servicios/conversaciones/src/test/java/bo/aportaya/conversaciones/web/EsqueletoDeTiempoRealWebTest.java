@@ -37,7 +37,6 @@ class EsqueletoDeTiempoRealWebTest {
 
     static List<Operacion> operaciones() {
         return List.of(
-                new Operacion("emitirBoletoDeTiempoReal", HttpMethod.POST, "/conversaciones/tiempo-real/boletos", null),
                 new Operacion("listarEventosDeConversacion", HttpMethod.GET, C + "/eventos?desdeVersion=0", null),
                 new Operacion("marcarLectura", HttpMethod.POST, C + "/lectura", "{\"hastaSecuencia\":0}"));
     }
@@ -53,8 +52,17 @@ class EsqueletoDeTiempoRealWebTest {
         mvc.perform(pedido).andExpect(status().isNotImplemented());
     }
 
+    /** La matriz 401 cubre tambien las ya implementadas: su prueba de efecto vive en {@code TiempoRealWebTest}. */
+    static List<Operacion> todas() {
+        var todas = new java.util.ArrayList<Operacion>();
+        todas.add(new Operacion(
+                "emitirBoletoDeTiempoReal", HttpMethod.POST, "/conversaciones/tiempo-real/boletos", null));
+        todas.addAll(operaciones());
+        return todas;
+    }
+
     @ParameterizedTest(name = "{0}")
-    @MethodSource("operaciones")
+    @MethodSource("todas")
     @DisplayName("401: sin sesion ninguna operacion de tiempo real llega a la ruta")
     void sinSesionNoHayRuta(Operacion op) throws Exception {
         var pedido = request(op.metodo(), op.ruta());
