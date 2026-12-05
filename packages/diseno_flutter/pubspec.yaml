@@ -23,23 +23,10 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  # Íconos 3D de categoría del marketplace (herramientas/iconos-3d, licencia propia en
-  # assets/categorias/LICENCIA.md). Flutter elige 2.0x/ y 3.0x/ solo; fuente/ no se empaqueta.
+  # Íconos 3D de categoría del marketplace («Contrato de assets», LOTES-OLA-1.md): <icono_clave>.webp a 96 px;
+  # Flutter resuelve solo 2.0x/ y 3.0x/. El maestro 1080 y su procedencia viven en herramientas/iconos-3d/.
   assets:
-    - assets/categorias/almacen/
-    - assets/categorias/tecnologia/
-    - assets/categorias/hogar/
-    - assets/categorias/salud/
-    - assets/categorias/belleza/
-    - assets/categorias/moda/
-    - assets/categorias/educacion/
-    - assets/categorias/bebes/
-    - assets/categorias/mascotas/
-    - assets/categorias/deportes/
-    - assets/categorias/ferreteria/
-    - assets/categorias/restaurantes/
-    - assets/categorias/movilidad/
-    - assets/categorias/servicios/
+    - assets/categorias/
   # Empaquetadas, no por red: una billetera tiene que ser legible sin señal, y una
   # fuente que llega tarde mueve el saldo de sitio delante de quien lo está leyendo.
   # Instancias estáticas (fontTools) de las variables de Google Fonts, para que
