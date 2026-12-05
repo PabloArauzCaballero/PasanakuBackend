@@ -143,4 +143,49 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         assertThatThrownBy(() -> consumidor.procesar(UUID.randomUUID(), UUID.randomUUID(), "{no es json"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    @DisplayName(
+            "Dado un expediente con el cribado limpio del representante A · Cuando se designa a otro representante B · "
+                    + "Entonces el cribado de A se invalida y aprobar da 409 AP-CU143-05 con CRIBADO (R0-641 #1)")
+    void cambiarRepresentanteInvalidaElCribado() {
+        UUID abre = usuario();
+        UUID socio = expedienteCompleto(abre);
+        UUID otro = usuario();
+        identidad.niveles.put(otro, "INTERMEDIO");
+        cu143.designarRepresentante(socio, otro, sesionDe(abre));
+        assertThat(uno(
+                        "SELECT coalesce(cribado_id::text, '-') || '|' || coalesce(resultado_cribado, '-') || '|' || estado"
+                                + " FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?",
+                        socio))
+                .isEqualTo("-|-|EN_REVISION");
+        assertThatThrownBy(() -> cu143.resolver(socio, "APROBAR", null, sesionDe(usuario())))
+                .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
+                    assertThat(x.estado()).isEqualTo(409);
+                    assertThat(x.codigo()).isEqualTo("AP-CU143-05");
+                    assertThat(x.detalle().get("faltantes")).isEqualTo(java.util.List.of("CRIBADO"));
+                });
+        // Con el cribado del representante vigente se vuelve a poder aprobar; re-designar al MISMO no lo invalida.
+        cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(abre));
+        cu143.designarRepresentante(socio, otro, sesionDe(abre));
+        assertThat(cu143.resolver(socio, "APROBAR", null, sesionDe(usuario()))
+                        .ficha()
+                        .estado())
+                .isEqualTo("APROBADO");
+    }
+
+    @Test
+    @DisplayName("Dado un expediente OBSERVADO por el operador con su motivo · Cuando llega un cribado limpio nuevo · "
+            + "Entonces sigue OBSERVADO con el motivo del operador (R0-641 #4)")
+    void cribadoNoPisaLaObservacionDelOperador() {
+        UUID abre = usuario();
+        UUID socio = expedienteCompleto(abre);
+        cu143.resolver(socio, "OBSERVAR", "Falta aclarar el domicilio", sesionDe(usuario()));
+        cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(abre));
+        assertThat(uno(
+                        "SELECT estado || '|' || motivo_decision || '|' || resultado_cribado"
+                                + " FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?",
+                        socio))
+                .isEqualTo("OBSERVADO|Falta aclarar el domicilio|SIN_COINCIDENCIA");
+    }
 }
