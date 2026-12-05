@@ -1,0 +1,86 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "pagarAlAliado",
+  "metodo": "post",
+  "ruta": "/billetera/retenciones/{retencionId}/pago-a-aliado",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "transaccionId": "7f2b31a3-4898-4545-87b3-04e6c7c366e8",
+        "retencionId": "7b1c2355-86e5-4141-8df9-521402019496",
+        "montoAlAliado": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "comision": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "transaccionId": "7f2b31a3-4898-4545-87b3-04e6c7c366e8",
+        "retencionId": "7b1c2355-86e5-4141-8df9-521402019496",
+        "montoAlAliado": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "comision": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "transaccionId": "7f2b31a3-4898-4545-87b3-04e6c7c366e8",
+        "retencionId": "7b1c2355-86e5-4141-8df9-521402019496",
+        "montoAlAliado": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "comision": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "transaccionId": "7f2b31a3-4898-4545-87b3-04e6c7c366e8",
+        "retencionId": "7b1c2355-86e5-4141-8df9-521402019496",
+        "montoAlAliado": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "comision": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU13-11",
+        "mensaje": "Comision no disponible",
+        "detalle": {},
+        "trazaId": "traza-pagarAlAliado-rechazo"
+      }
+    }
+  }
+}

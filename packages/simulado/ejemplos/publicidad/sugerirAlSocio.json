@@ -1,0 +1,82 @@
+{
+  "servicio": "publicidad",
+  "operacion": "sugerirAlSocio",
+  "metodo": "post",
+  "ruta": "/publicidad/socios/{socioId}/sugerencias",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "sugerenciaId": "7d4e1128-f1b5-47c8-8cfb-86e06f03a8f0",
+        "socioId": "143833b9-b112-4af9-852a-4940c54aaeb2",
+        "autor": "autor",
+        "tipo": "PRODUCTO",
+        "estrellas": 1,
+        "texto": "texto",
+        "textoFiltrado": true,
+        "estado": "RECIBIDA",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "sugerenciaId": "7d4e1128-f1b5-47c8-8cfb-86e06f03a8f0",
+        "socioId": "143833b9-b112-4af9-852a-4940c54aaeb2",
+        "autor": "autor",
+        "tipo": "PRODUCTO",
+        "estrellas": 1,
+        "texto": "texto",
+        "textoFiltrado": false,
+        "estado": "RECIBIDA",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "sugerenciaId": "7d4e1128-f1b5-47c8-8cfb-86e06f03a8f0",
+        "socioId": "143833b9-b112-4af9-852a-4940c54aaeb2",
+        "autor": "autor",
+        "tipo": "PRODUCTO",
+        "estrellas": 1,
+        "texto": "texto",
+        "textoFiltrado": true,
+        "estado": "RECIBIDA",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "sugerenciaId": "7d4e1128-f1b5-47c8-8cfb-86e06f03a8f0",
+        "socioId": "143833b9-b112-4af9-852a-4940c54aaeb2",
+        "autor": "autor",
+        "tipo": "PRODUCTO",
+        "estrellas": 1,
+        "texto": "texto",
+        "textoFiltrado": true,
+        "estado": "RECIBIDA",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU142-01",
+        "mensaje": "Sin compra entregada al socio",
+        "detalle": {},
+        "trazaId": "traza-sugerirAlSocio-rechazo"
+      }
+    }
+  }
+}

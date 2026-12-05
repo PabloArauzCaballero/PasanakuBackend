@@ -1,0 +1,47 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarCuentasContables",
+  "metodo": "get",
+  "ruta": "/contabilidad/cuentas-contables",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentas": [
+          {
+            "id": "175f604c-52f1-40ce-85ae-60826a50611a",
+            "codigo": "codigo",
+            "esCuentaDeMovimiento": true
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentas": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentas": [
+          {
+            "id": "175f604c-52f1-40ce-85ae-60826a50611a",
+            "codigo": "codigo",
+            "esCuentaDeMovimiento": true
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU100-08",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarCuentasContables-rechazo"
+      }
+    }
+  }
+}

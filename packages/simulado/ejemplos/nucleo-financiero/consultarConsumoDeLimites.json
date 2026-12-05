@@ -1,0 +1,66 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarConsumoDeLimites",
+  "metodo": "get",
+  "ruta": "/billetera/{cuentaId}/consumo-de-limites",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "c0aa9b0d-0dad-42ad-8d07-49a0ce586dba",
+        "nivelDebidaDiligencia": "nivelDebidaDiligencia",
+        "alCorteDe": "2026-01-15T10:30:00Z",
+        "consumos": [
+          {
+            "limiteId": "b3f9898a-4722-45cc-84db-ac46fb1baf56",
+            "ventanaInicio": "2026-01-15T10:30:00Z",
+            "ventanaFin": "2026-01-15T10:30:00Z",
+            "montoAcumulado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "cantidadAcumulada": 0
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "c0aa9b0d-0dad-42ad-8d07-49a0ce586dba",
+        "nivelDebidaDiligencia": "nivelDebidaDiligencia",
+        "alCorteDe": "2026-01-15T10:30:00Z",
+        "consumos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cuentaId": "c0aa9b0d-0dad-42ad-8d07-49a0ce586dba",
+        "nivelDebidaDiligencia": "nivelDebidaDiligencia",
+        "alCorteDe": "2026-01-15T10:30:00Z",
+        "consumos": [
+          {
+            "limiteId": "b3f9898a-4722-45cc-84db-ac46fb1baf56",
+            "ventanaInicio": "2026-01-15T10:30:00Z",
+            "ventanaFin": "2026-01-15T10:30:00Z",
+            "montoAcumulado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "cantidadAcumulada": 0
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU40-04",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarConsumoDeLimites-rechazo"
+      }
+    }
+  }
+}
