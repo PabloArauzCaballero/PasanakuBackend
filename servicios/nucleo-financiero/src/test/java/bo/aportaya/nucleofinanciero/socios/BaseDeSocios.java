@@ -10,6 +10,8 @@ import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
+import bo.aportaya.nucleofinanciero.socios.dominio.DatosDelSocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios;
 import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -301,6 +303,25 @@ abstract class BaseDeSocios {
             }
             return veredicto.get();
         }
+    }
+
+    /** El doble de publicidad para la razon social y el NIT (regla 65): responde lo que diga la prueba. */
+    static final class DatosDelSocioDoble implements DatosDelSocio {
+        final AtomicReference<Respuesta> respuesta =
+                new AtomicReference<>(new Identificado("Comercial Sintetica S.R.L.", "1020304050"));
+        final AtomicReference<String> ultimoToken = new AtomicReference<>();
+
+        @Override
+        public Respuesta consultar(UUID socioId, QuienOpera quien, String token) {
+            ultimoToken.set(token);
+            return respuesta.get();
+        }
+    }
+
+    /** Un numero de cuenta SINTETICO de 12 digitos, distinto en cada llamada. */
+    static String numeroSintetico() {
+        return "9"
+                + String.format("%011d", Math.floorMod(UUID.randomUUID().getMostSignificantBits(), 100_000_000_000L));
     }
 
     String codigo(Throwable e) {

@@ -35,4 +35,10 @@ public class ErrorDeSocio extends ErrorDeNegocio {
         return new ErrorDeSocio(
                 HttpStatus.NOT_FOUND, CodigoError.de(148, 3), "No encontramos ese socio entre los tuyos.");
     }
+
+    /** 404: el socio no tiene cuenta del negocio registrada (o no la tiene vigente). */
+    static ErrorDeSocio sinCuenta() {
+        return new ErrorDeSocio(
+                HttpStatus.NOT_FOUND, CodigoError.de(148, 3), "Ese socio no tiene una cuenta del negocio registrada.");
+    }
 }

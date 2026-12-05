@@ -74,4 +74,21 @@ public final class RespuestasDeSocio {
             default -> bo.aportaya.nucleofinanciero.web.generado.modelo.MovimientoDeSocio.TipoEnum.AJUSTE;
         };
     }
+
+    public static bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaBancariaDeSocio cuenta(
+            bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio c) {
+        var r = new bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaBancariaDeSocio();
+        r.setInstrumentoId(c.id());
+        r.setEntidadFinanciera(c.entidadFinanciera());
+        r.setEnmascarado(c.enmascarado());
+        r.setTitularNombre(c.titularNombre());
+        r.setMoneda(bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaBancariaDeSocio.MonedaEnum.fromValue(
+                c.moneda().strip()));
+        r.setEstadoVerificacion(
+                bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaBancariaDeSocio.EstadoVerificacionEnum.fromValue(
+                        c.estadoVerificacion()));
+        r.setBloqueadoHasta(c.bloqueadoHasta().orElse(null));
+        r.setVerificadoEn(c.verificadoEn().orElse(null));
+        return r;
+    }
 }
