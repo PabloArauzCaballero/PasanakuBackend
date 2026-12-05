@@ -411,6 +411,7 @@ local HUELLAS_GLOBALES = { -- md5(canonico(plugin global emitido)), con cors.con
   ["rate-limiting"] = "0c7024d8d64d0d140f0809dcd27f1147",
   ["response-transformer"] = "99ce533c9343887f056d31531af7ab2c",
   ["opentelemetry"] = "108402fbf5caad71a2ce4d9a0e05460d",
+  ["post-function"] = "32cd91356130f01a68c5e3cb1083cd6d", -- H3.S2.M8: error del borde (ademas, plugin_admitido)
 }
 local HUELLA_REDIS = "ff84fece2827b63ed64bef8390e93031" -- md5(canonico(generar_gateway.REDIS))
 local CLAVES_UPSTREAM = { id = true, created_at = true, updated_at = true, name = true, algorithm = true, hash_on = true,

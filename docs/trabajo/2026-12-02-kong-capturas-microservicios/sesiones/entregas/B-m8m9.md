@@ -70,3 +70,15 @@
 - Causa exacta (`.claude/hooks/blocker_gate.py` l. 64-75 y 127-155): el candado busca las palabras `aceptado`, `limite` e
   `invalido`, o la marca `SIMULACION-65`. La fila de H9.S1.M5 dice «simulado en tres niveles», pero no nombra los niveles.
   Lo arregla el dueño de `2026-12-04-corr-b-alta` en su `PLAN.md` con una línea: `SIMULACION-65: aceptado|limite|invalido`.
+
+## Integración con origin/dev (EJEC-B15, 2026-12-04)
+
+- Merge `013eaf8b7` de `origin/dev` (#602 ronda 4 y #604). Conflictos resueltos por el orquestador: `probar_guardia.sh`
+  (unión `m8-*` + `z*`/`r10-*`/`e-*`/`a-*`), `veredictos/B.md` (unión) y `docker-compose.coolify.yml` (regenerado).
+- Ajuste de la guardia (commit aparte): la ronda 4 admite solo los plugins globales del generador por huella; se agregó
+  `["post-function"] = "32cd91356130f01a68c5e3cb1083cd6d"` a `HUELLAS_GLOBALES` de `despliegue/kong/inyectar.lua`.
+  `plugin_admitido` sigue exigiendo el código del generador por fase; nada de la ronda 4 se debilitó.
+- Evidencia (`evidencia/H3.S2.M8.txt` §integración): `test_generar_gateway.py` 31 OK · `generar_gateway.py --verificar`
+  exit 0 · `test_generar_compose.py` OK · `construir_produccion.sh ejecb15` exit 0, 132 PASS / 0 FALLA (incluye `m8-*`, `z*`,
+  `r10-*`) · banco M8 `BANCO OK` (503 AP-BOR-02, 504 AP-BOR-03, 502 AP-BOR-01) · `generar_ddl.py`/`generar_semillas.py` sin
+  diff · mutante (sin la huella) rojo en el test y en el caso `correcto` de `probar_guardia`, restaurado.
