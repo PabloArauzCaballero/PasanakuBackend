@@ -124,12 +124,12 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 ### H2.S5 — ventas (CU-148, lado publicidad) y atribución de la retención
 **CA:** una fila por compra sin totales, comprador como nombre de pila e inicial; la retención lleva `socioComercialId`.
 **DoD:** `VentasDelSocioRepositorioTest` (PG real) + `BilleteraPorHttpSocioTest`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S5.M4 | `listarVentasDelSocio` | otro socio → 404; ATENCION → 403 | integration + webTest | HECHO (`evidencia/H2.S5.M4-ventas.txt`) |
-| H2.S5.M5 | `BilleteraPorHttp` manda `socioComercialId` | el cuerpo de retener lo trae | `test --tests '*BilleteraPorHttpSocioTest'` | TODO |
+| H2.S5.M5 | `BilleteraPorHttp` manda `socioComercialId` | el cuerpo de retener lo trae | `test --tests '*BilleteraPorHttpSocioTest'` | HECHO (`evidencia/H2.S5.M5-retencion-con-socio.txt`; `BilleteraPorHttpTest` previo sigue verde) |
 
 ### H2.S7 — CU-150 analítica, sentimiento, reseñas y sugerencias
 **CA:** promedio de PUBLICADAS; «no me gustó, llegó tarde» → negativa; > 366 días → 400-01; VENTAS responde → 403-02.
