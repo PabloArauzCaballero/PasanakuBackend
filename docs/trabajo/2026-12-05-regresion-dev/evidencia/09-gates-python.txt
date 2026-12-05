@@ -1,0 +1,21 @@
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 111
+pendientes de implementar (10): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero) …
+Sin divergencias entre la boveda y el codigo.
+exit=0
+$ python3 scripts/verificar_boveda.py
+  OK    · ningún wikilink roto en la bóveda 
+  OK    · ningún wikilink roto en las skills 
+
+=== CIFRAS CITADAS ===
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 121 casos de uso · 375 tablas · 349 entidades · 211 restricciones · 62 ADR
+
+TODO OK
+exit=0
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 47 · con matriz propia: 47 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 16
+La capa web esta cubierta segun ADR-043.
+exit=0

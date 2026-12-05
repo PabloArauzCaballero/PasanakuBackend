@@ -20,7 +20,7 @@
 | H1.S1.M1 | Esquema desde cero en PG16 + semillas + dev | aplicar/sembrar/sembrar_dev terminan con exit 0 | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` … → exit 0 | HECHO (evidencia 01–06) |
 | H1.S1.M2 | Segunda corrida aplicar + semillas (idempotencia) | exit 0 y conteos iguales antes/después | conteo de filas por tabla antes/después → diff vacío | HECHO (evidencia 01–06) |
 | H1.S2.M1 | Generadores sin deriva | `git status --porcelain` vacío tras los 3 generadores | `python3 scripts/generar_ddl.py; …; git status --porcelain` → vacío | HECHO (evidencia 07) |
-| H1.S3.M1 | Gates fuera de :test | testBarrido, verificar_criterios, verificar_boveda, verificar_pruebas_web exit 0 | comandos de ci.yml → exit 0 | TODO |
+| H1.S3.M1 | Gates fuera de :test | testBarrido, verificar_criterios, verificar_boveda, verificar_pruebas_web exit 0 | comandos de ci.yml → exit 0 | HECHO (evidencia 08–09) |
 | H1.S4.M1 | test/webTest/integrationTest por servicio, uno a la vez | cada servicio exit 0 | `./gradlew :servicios:<s>:test webTest integrationTest` | TODO |
 | H1.S5.M1 | Angular backoffice: yarn install/lint/test | exit 0 | `yarn install && yarn lint && yarn test` | TODO |
 | H1.S6.M1 | Flutter analyze/test en apps/movil y packages | exit 0 (si Flutter instalable) | `flutter analyze; flutter test` | TODO |
