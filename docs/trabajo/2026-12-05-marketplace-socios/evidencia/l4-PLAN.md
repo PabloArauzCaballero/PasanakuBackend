@@ -32,7 +32,7 @@
 | L4.M3 | Export WebP @1x/@2x/@3x | 42 WebP con tamaños 120/240/360, @3x ≤ 60 KB | `identify` + `stat -c %s` ×42 | HECHO |
 | L4.M4 | Hojas de contacto claro/oscuro (1080 y 40 px) | dos PNG en evidencia | `identify` + inspección escrita | HECHO |
 | L4.M5 | Declaración en pubspec + LICENCIA.md | 14 entradas en `flutter: assets:` | `grep -c categorias pubspec.yaml` = 14; `flutter pub get` si hay Flutter | A MEDIAS — declaración escrita y contada (14); `flutter pub get` no corrido: no hay Flutter en el contenedor |
-| L4.M6 | Commit, push y PR a `dev` con comentario de evidencia | PR abierto, no mergeado | `gh api` del PR | TODO |
+| L4.M6 | Commit, push y PR a `dev` con comentario de evidencia | PR abierto, no mergeado | `gh api` del PR | HECHO — PR #614, comentario de evidencia publicado (`l4-pr.txt`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

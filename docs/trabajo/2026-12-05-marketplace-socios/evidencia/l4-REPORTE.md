@@ -1,10 +1,10 @@
 # Reporte — Lote L4 (H1.S1.M4) · Íconos 3D de categorías
 
-> **AVANCE: 4 / 6 — 66,7 %.**
+> **AVANCE: 5 / 6 — 83,3 %.**
 
 - Fecha: 2026-12-05 · Plan: [l4-PLAN.md](./l4-PLAN.md) · Rama: `claude/mkt-iconos-3d` (desde `origin/dev` @ `045906ba5`)
 - Peldaño de evidencia: **RUNS + inspección visual** para los assets (el script corre y produce los 14 con las dimensiones y pesos pedidos; las hojas se miraron). **No hay `VERIFIED` en app**: ningún widget los consume todavía (eso es H1.S5.M1) y no se pudo correr Flutter.
-- PR: ver L4.M6 (abajo); no se mergea.
+- PR: https://github.com/PabloArauzCaballero/PasanakuBackend/pull/614 (a `dev`, abierto, **no mergeado**).
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -12,6 +12,7 @@
 | L4.M1 | `modelar.py` modela por código y renderiza un ícono con Cycles, fondo transparente | `blender -b --factory-startup -P herramientas/iconos-3d/modelar.py -- <codigo> <png> 96 1600` | PASS · `l4-generar.log` (14 × `Saved:`) |
 | L4.M2 | 14 masters 1080×1080 RGBA | `identify` | PASS · `l4-identify.txt` (14 × `1080x1080 srgba`) |
 | L4.M3 | 42 WebP 120/240/360; el @3x más pesado pesa 20 662 B (almacen), tope 61 440 B | `identify` + `stat -c %s` | PASS · 14/14 `PASS` en `l4-identify.txt`, 0 `FAIL` |
+| L4.M6 | Commit `91307c95a`, push y PR #614 a `dev` con comentario de hojas y evidencia | `gh api repos/.../pulls/614` | PASS · `l4-pr.txt` (`state=open merged=false`) |
 | L4.M4 | Hojas de contacto claro y oscuro, a 200 px y a 40 px | `identify` + inspección (abajo) | PASS · `l4-hoja-claro.png`, `l4-hoja-oscuro.png`, ampliación ×2 de la fila a 40 px en `l4-zoom-40px-*.png` |
 
 ## A medias
@@ -24,7 +25,7 @@
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| L4.M6 | EN CURSO al escribir esto | commit + push + PR + comentario; su resultado queda en el comentario del PR |
+| — | ninguna | — |
 
 ## Evidencia
 - `l4-generar.log`: corrida completa `herramientas/iconos-3d/generar.sh 96 1600`, `real 34m1.600s`, exit 0, 14 `Saved:` y los pesos de los 42 WebP.
