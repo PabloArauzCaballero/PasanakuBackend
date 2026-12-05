@@ -7,7 +7,8 @@ import java.util.Objects;
  * El cotejo de una contraparte contra una instantanea de las listas (CU-143).
  *
  * <p>Coincide un registro si el NIT es el mismo, si el nombre normalizado es identico (coincidencia exacta) o si la
- * similitud alcanza el umbral (coincidencia difusa). El umbral es politica de cumplimiento, no una constante: llega
+ * similitud alcanza el umbral (coincidencia difusa), sobre el nombre completo o sobre su nucleo sin forma societaria y
+ * con las palabras ordenadas (R0-H9, {@link NombreNormalizado#similitudParaCotejo}). El umbral es politica de cumplimiento, no una constante: llega
  * de la configuracion ({@code cumplimiento.cribado.umbral-similitud}) y esta PROPUESTO hasta que cumplimiento lo fije.
  *
  * <p>Una coincidencia no es una condena: deja el cribado en {@code COINCIDENCIA_POTENCIAL} y lo resuelve una persona
@@ -55,7 +56,7 @@ public final class Cotejo {
             boolean mismoNit = nit != null && !nit.isBlank() && nit.equals(registro.nit());
             boolean mismoNombre = !nombre.estaVacio()
                     && (nombre.equals(registro.nombre())
-                            || nombre.similitudCon(registro.nombre()) >= umbralDeSimilitud);
+                            || nombre.similitudParaCotejo(registro.nombre()) >= umbralDeSimilitud);
             if (mismoNit || mismoNombre) {
                 coincidencias++;
             }

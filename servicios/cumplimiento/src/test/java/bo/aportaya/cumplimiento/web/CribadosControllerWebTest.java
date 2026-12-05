@@ -22,9 +22,13 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -269,6 +273,33 @@ class CribadosControllerWebTest {
                         .content(RESOLUCION)
                         .with(oficial))
                 .andExpect(status().isBadRequest());
+        sinTocarCasosDeUso();
+    }
+
+    // ---- R0-H13: roles internos con sus permisos reales (infra/seeders/minimos/10-roles-y-permisos.json) → 403
+
+    static Stream<Arguments> rolesInternos() {
+        return Stream.of(
+                Arguments.of("ADMIN_PLATAFORMA", new String[] {"ACCESOS_ADMINISTRAR", "AUDITORIA_LEER", "BACKOFFICE"}),
+                Arguments.of("SUPERVISOR_CUMPLIMIENTO", new String[] {"BLOQUEO_AUTORIDAD_LEVANTAR", "AUDITORIA_LEER"}),
+                Arguments.of(
+                        "ANALISTA_CUMPLIMIENTO",
+                        new String[] {"CUMPLIMIENTO_ALERTAS", "CUMPLIMIENTO_EVALUAR", "CUMPLIMIENTO_CASOS"}),
+                Arguments.of("AUDITOR_INTERNO", new String[] {"AUDITORIA_LEER", "BACKOFFICE"}),
+                Arguments.of("OPERADOR_PUBLICIDAD", new String[] {"PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_LIQUIDAR"}),
+                Arguments.of(
+                        "INTERNAL_IDENTITY_ADMIN",
+                        new String[] {"USUARIOS_INTERNOS_GESTIONAR", "ACCESOS_ADMINISTRAR"}));
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("rolesInternos")
+    @DisplayName("R0-H13 · un rol interno que no es el oficial no criba, no consulta y no resuelve: 403")
+    void rolInternoNo(String rol, String[] permisos) throws Exception {
+        var sesion = Sesiones.como(rol, permisos);
+        mvc.perform(cribarCon(CUERPO).with(sesion)).andExpect(status().isForbidden());
+        mvc.perform(consultarCribado().with(sesion)).andExpect(status().isForbidden());
+        mvc.perform(resolverCon(RESOLUCION).with(sesion)).andExpect(status().isForbidden());
         sinTocarCasosDeUso();
     }
 }
