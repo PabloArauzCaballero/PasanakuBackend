@@ -83,6 +83,8 @@ tablas del chat (L1-A8); el control real es `AccesoPorBase`. Recomendado: polít
 - DoD de Gradle: dos rojos intermedios clasificados y corregidos antes del verde final: `ArranqueTest` (PRODUCT_BUG, nombre de bean `configuracionDeClientes` repetido con plataforma → `ClientesDelChat`) y `BarridoTest` (MensajesWebTest con 335 lineas → partido en `chat/ReaccionesYBorradoWebTest`).
 - `EsqueletoWebTest`: las filas «501 sin efecto» se fueron reemplazando por las pruebas de cada área; al final queda solo la matriz 401 de todas las operaciones L1.
 
+- `blocker_gate.py` (Stop) bloquea el cierre por `H9.S1.M5 [BLOQUEADO]` de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md`, un trabajo AJENO a este lote. No se edita (regla 00 §3, lista de archivos L1 y encargo: no commitear cambios ajenos a pedido de un hook). Queda registrado aca para su dueño. Las dependencias de L1 si estan simuladas en tres niveles (PLAN §Simulacion).
+
 ## Riesgos residuales
 
 - Sin evento de miembros de la Ola 2, en producción la réplica está vacía: **nadie del lado del socio puede atender** hasta que exista ese evento (impacto alto en el producto, no en la seguridad: falla cerrado con 404).
