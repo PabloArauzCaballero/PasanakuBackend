@@ -117,6 +117,22 @@ public class CU13PagarAlAliado {
         });
     }
 
+    /**
+     * La persona cancelo su compra antes de la entrega: la plata vuelve a su disponible (revision F1-bis). Es el unico
+     * cierre manual de una retencion {@code COMPRA_A_ALIADO}: el titular no la cierra por {@code /cierre}, porque el
+     * destino de esa plata lo decide el flujo de la compra. Solo LIBERA, y el {@code UPDATE} de cierre rechaza la que ya
+     * tiene la entrega confirmada (AP-CU13-03): esa solo se paga.
+     */
+    @Transactional
+    public CU13RetenerSaldo.SalidaCierre liberar(UUID retencionId, ContextoSesion llamador) {
+        exigirServicio(llamador, SERVICIO_PUBLICIDAD, CodigoError.de(13, 9));
+        ContextoSesion ctx = comoOperacion(llamador);
+        return datos.conContexto(ctx, dsl -> {
+            Retencion retencion = deCompra(dsl, retencionId);
+            return cu13.liberarDentroDe(dsl, retencion.id(), ctx);
+        });
+    }
+
     @Transactional
     public SalidaPago pagar(UUID retencionId, String claveIdempotencia, ContextoSesion llamador) {
         exigirServicio(llamador, SERVICIO_PUBLICIDAD, CodigoError.de(13, 9));
