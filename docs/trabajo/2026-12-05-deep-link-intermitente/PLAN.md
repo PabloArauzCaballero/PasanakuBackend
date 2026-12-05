@@ -74,7 +74,7 @@
 ## H2 — El enlace en caliente llega al enrutador por el contrato real, probado en Linux
 **CA:** Dado AportaYa abierto, cuando el SO entrega `pushRouteInformation` por `flutter/navigation` (el mismo mensaje que manda `SceneDelegate`), entonces la app muestra «Invitación al grupo», haya o no terminado de hidratar la sesión.
 **DoD:** `flutter test test/widget/enlace_en_caliente_test.dart` verde (salida en `evidencia/`) · `flutter analyze` sin issues nuevos · `flutter test` completo (incluye goldens) exit 0.
-**Estado:** TODO
+**Estado:** HECHO (en Linux; el dispositivo es H3.S1.M2)
 
 ### H2.S1 — Reproducción (rojo) y arreglo (verde)
 **CA:** el test del enlace durante la hidratación falla en `dev` y pasa con el arreglo; los demás niveles pasan en ambos.
@@ -89,8 +89,8 @@
 ### H2.S2 — Regresión
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | `flutter analyze` del paquete | sin issues | `flutter analyze` → `No issues found!` (`evidencia/12-analyze.txt`) | TODO |
-| H2.S2.M2 | `flutter test` completo, incluidos goldens | exit 0 | `flutter test` → `All tests passed!` (`evidencia/13-flutter-test.txt`) | TODO |
+| H2.S2.M1 | `flutter analyze` del paquete | sin issues | `flutter analyze` → `No issues found!` (`evidencia/12-analyze.txt`) | HECHO — `dart format` 0 cambios, `dart analyze --fatal-infos` y `flutter analyze`: `No issues found!` (`evidencia/12`) |
+| H2.S2.M2 | `flutter test` completo, incluidos goldens | exit 0 | `flutter test` → `All tests passed!` (`evidencia/13-flutter-test.txt`) | HECHO — suites de CI: `+1337` front, `+294` goldens, `+6` a11y, todas `All tests passed!`. `flutter test` a secas: 1887 rojos, todos en `test/capturas/` (generadores con `--update-goldens`, PNG no versionados; ENVIRONMENT, ajeno) (`evidencia/13`) |
 
 ## H3 — Entrega
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
