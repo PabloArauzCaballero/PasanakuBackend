@@ -23,7 +23,8 @@ h1 { font: var(--t-titulo-pantalla); letter-spacing: var(--t-titulo-pantalla-tra
 :host(.d-telefono) .lista { border-right: 0; }
 .barra { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s3) var(--s3) var(--s2); }
 .barra h2 { font: var(--t-titulo-3); letter-spacing: var(--t-titulo-3-track); margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.lista > ap-estado-vacio, .lista > ap-estado-de-error, .lista > ap-esqueleto { margin: var(--s3); }
+.lista > ap-estado-vacio, .lista > ap-estado-de-error, .lista > ap-esqueleto, .lista > .aviso-de-lista { margin: var(--s3); }
+.aviso-de-lista ap-boton { display: inline-block; margin-top: var(--s2); }
 
 .carpetas-plegables { border-bottom: var(--borde-fino) solid var(--line); background: var(--bg); }
 .carpetas-plegables summary { display: flex; align-items: center; gap: var(--s1); min-height: var(--area-tactil); padding: 0 var(--s3); font: var(--t-cuerpo); color: var(--text-2); cursor: pointer; }

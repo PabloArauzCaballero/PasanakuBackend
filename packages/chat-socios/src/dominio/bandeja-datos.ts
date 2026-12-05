@@ -1,5 +1,5 @@
 import { HttpClient, httpResource } from '@angular/common/http'
-import { Injectable, computed, inject, signal } from '@angular/core'
+import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core'
 import { firstValueFrom, type Observable } from 'rxjs'
 import { codigoDe, esSinPermiso, mensajeDe } from './errores'
 import type { Carpeta, Conversacion, EventoDeConversacion, FiltroDeCarpeta, PaginaDeConversaciones, Resultado } from './modelo'
@@ -34,7 +34,23 @@ export class BandejaDatos {
     return { url: `${this.base}/bandeja`, params }
   })
 
-  readonly conversaciones = computed<Conversacion[]>(() => (this.bandeja.hasValue() ? (this.bandeja.value()?.elementos ?? []) : []))
+  /** Qué se está pidiendo (carpeta y «Solo sin leer»): si cambia, lo cargado antes ya no vale. */
+  private readonly clave = computed(() => JSON.stringify([this.filtro(), this.soloNoLeidas()]))
+
+  /**
+   * Último valor BUENO de la bandeja para el filtro actual. Una relectura que falla (un 503 tras un evento
+   * en vivo) no borra lo que ya se veía (regla 95.2, hallazgo 2 de R0): solo un cambio de filtro lo descarta.
+   */
+  private readonly ultimaPagina = linkedSignal<{ clave: string; pagina: PaginaDeConversaciones | undefined }, PaginaDeConversaciones | undefined>({
+    source: () => ({ clave: this.clave(), pagina: this.bandeja.hasValue() ? this.bandeja.value() : undefined }),
+    computation: (s, previo) => s.pagina ?? (previo && previo.source.clave === s.clave ? previo.value : undefined),
+  })
+
+  readonly conversaciones = computed<Conversacion[]>(() => this.ultimaPagina()?.elementos ?? [])
+  /** Hubo al menos una lectura buena con este filtro. */
+  readonly hayDatos = computed(() => this.ultimaPagina() !== undefined)
+  /** La relectura falló pero se sigue mostrando lo último bueno: la vista avisa sin tirar nada. */
+  readonly fallaAlActualizar = computed(() => !!this.bandeja.error() && this.hayDatos() && !this.sinPermiso())
   readonly sinPermiso = computed(() => esSinPermiso(this.bandeja.error()) || esSinPermiso(this.carpetas.error()))
   readonly carpetasOrdenadas = computed(() => (this.carpetas.hasValue() ? [...this.carpetas.value()].sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre)) : []))
   readonly enElTope = computed(() => this.carpetasOrdenadas().length >= MAXIMO_DE_CARPETAS)
