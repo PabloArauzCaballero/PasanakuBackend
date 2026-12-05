@@ -358,7 +358,7 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H6.S1.M1 | Revisor A–D: veredicto PASS/FAIL por microtarea | Todas PASS o devueltas | `sesiones/veredictos/<lote>.md` | TODO |
+| H6.S1.M1 | Revisor A–D: veredicto PASS/FAIL por microtarea | Todas PASS o devueltas | `sesiones/veredictos/<lote>.md` | HECHO — índice en `evidencia/H6.S1.M1.txt`: cada lote revisado cierra con una ronda final PASS (A, B, C, D, E, F, G, I). Excepción anotada: la revisión de R-UIF-09 (F10 ronda 2) sigue pendiente y se exige antes de mergear #601 |
 | H6.S1.M2 | Regresión completa + `yarn lint` por lote | Verde | salidas | TODO |
 | H6.S1.M3 | PRs a `dev` y `test`, mergeados; espejo sincronizado | Sin diferencias entre ramas ni remotos | `rev-list --count` = 0 en ambos sentidos | TODO |
 | H6.S1.M4 | REPORTE.md | Con las tres secciones y el avance primero | `report_gate.py` no bloquea | TODO |
