@@ -110,3 +110,29 @@ $ (apps/movil) yarn test:front   # en la Mac
   componentes_de_fase, nota_de_custodia_visible x6) y motivo_de_salida_en_ingreso x2. Clase ENVIRONMENT: los goldens se generan en
   Linux (pasanaku-flutter-linux:3.44.8), no en Mac. En la CI Linux del mismo arbol salieron 1317 verdes y 1 rojo, el que se corrigio arriba.
   No se tocaron esos tests.
+
+## 5 · Los cinco corredores (antes salteado; corre desde que los jobs previos quedaron verdes)
+Run 47457848793 (25fe4fc69):
+ConsumidorDeAperturasKafkaTest > pacto · productores (estatico): identidad publica identidad.usuario_registrado con usuarioId y grupos publica grupos.grupo_creado con grup
+    to contain:
+      ""identidad.usuario_registrado"" 
+Fix: el pacto lee servicios/identidad/.../AperturaDelAlta.java (productor real, linea 198). Misma asercion.
+$ (Postgres 16 efimero en 5433 + sql/aplicar.sql exit 0) ./gradlew test --continue
+154 actionable tasks: 102 executed, 52 up-to-date
+exit=0 · 173 informes, failures=0 en todos · ConsumidorDeAperturasKafkaTest tests=3 failures=0
+$ ./gradlew webTest --continue -q
+exit=0
+$ ./gradlew spotlessCheck -q   (tras spotlessApply del pacto; CI 9bad2ad02 lo marco)
+exit=0
+
+Run 47461399326 (46c102b20): todo verde salvo Los cinco corredores:
+CU90RechazosTest > rechaza por R-UIF-09 FAILED
+128 tests completed, 1 failed
+$ ./gradlew :servicios:organizador:integrationTest --tests "*CU90RechazosTest" --rerun
+6 tests completed, 1 failed · exit=1 · Expecting actual: "" to contain: "fk_solicitud_organizador_kyc_reforzado_id" (CU90RechazosTest.java:172)
+Clase: PRODUCT_BUG del corte H4.S3.M3 (FK cruzada cortada por 98.1.1, migracion_h4s3m3_expediente_a_kyc.sql:27) -> DECISION_REQUIRED. Test NO modificado.
+$ ./gradlew integrationTest --continue   (local)
+> Task :servicios:identidad:integrationTest FAILED
+> Task :servicios:organizador:integrationTest FAILED
+identidad: ArranqueEntradaMalFormadaTest 4 rojos (404) solo en la corrida completa local; aislada (--tests, --rerun) 6/6 verde y el log muestra
+  'Mapped to UsuariosController#registrarUsuario' + 'Completed 400 BAD_REQUEST'. En CI no fallo. Clase ENVIRONMENT (Mac).
