@@ -157,4 +157,23 @@ class RepresentacionPorHttpTest {
                 .isInstanceOf(NoVerificable.class);
         assertThat(pedidos.get()).as("sin credencial no sale ninguna peticion").isEqualTo(antes);
     }
+
+    @Test
+    @DisplayName("caida REAL: publicidad apagada (puerto cerrado, conexion rechazada) → 503 AP-CU148-02 sin numeros")
+    void caidaReal() throws Exception {
+        int cerrado;
+        try (var zocalo = new java.net.ServerSocket(0)) {
+            cerrado = zocalo.getLocalPort();
+        }
+        var apagada = new RepresentacionPorHttp(
+                RestClient.builder(),
+                "http://127.0.0.1:" + cerrado,
+                Duration.ofMillis(400),
+                CredencialDeServicio.fija("token-de-servicio-sintetico"));
+
+        assertThatThrownBy(() -> apagada.consultar(SOCIO, PERSONA)).isInstanceOf(RuntimeException.class);
+        assertThat(acceso(apagada)).isEqualTo(HttpStatus.SERVICE_UNAVAILABLE + " AP-CU148-02");
+        System.out.println("CAIDA | publicidad apagada de verdad (127.0.0.1:" + cerrado + " cerrado) -> "
+                + acceso(apagada) + " | la billetera no lee ningun numero antes de este control");
+    }
 }
