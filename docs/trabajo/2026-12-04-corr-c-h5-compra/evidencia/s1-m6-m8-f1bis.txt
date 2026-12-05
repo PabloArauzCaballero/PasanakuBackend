@@ -80,3 +80,25 @@ Clase: PRODUCT_BUG de estructura (gate testBarrido, reproducible). Causa: el cam
 $ ./gradlew :servicios:{nucleo-financiero,publicidad}:spotlessCheck :servicios:{nucleo-financiero,publicidad}:check -x test -x jacocoTestCoverageVerification -x jacocoTestReport -x integrationTest -x webTest → EXIT=0 (testBarrido de los dos corrió y pasó)
 $ ./gradlew :servicios:nucleo-financiero:{test,webTest,integrationTest,contractTest,sagaTest,jacocoTestCoverageVerification} :servicios:publicidad:{test,webTest,integrationTest} --continue → EXIT=0, BUILD SUCCESSFUL in 4m 12s
 núcleo test 112 · webTest 135 · integrationTest 577 · contractTest 12 · sagaTest NO-SOURCE · pisos de cobertura OK · publicidad 16 · 36 · 81 · 0 fallos, 0 errores, 0 skip
+
+## M9 — CI del PR #604 sobre e9ac99572 (run 47456488924)
+completed cancelled · App — goldens (Linux)
+completed cancelled · Release iOS (macOS)
+completed skipped · Punta a punta financiero — nucleo-financiero y outbox
+completed skipped · Punta a punta — solo en main
+completed success · Base efimera, semillas y permisos
+completed success · Bóveda, seguridad, carriles y despliegue coherentes
+completed success · Contratos y clientes generados
+completed success · Dependencias vulnerables (OSV-Scanner) / osv-scan
+completed success · Dependencias, secretos e imagen
+completed success · Detectar impacto del cambio
+completed success · Esquema, semillas y prueba de humo sobre PostgreSQL real
+completed success · Formato, reglas propias y compilacion
+completed success · Frontend — Flutter y Angular (ADR-044)
+completed success · La boveda y el esquema no divergen
+completed success · Los cinco corredores
+completed success · Trivy
+completed success · bootJar y docker build, multietapa y sin root
+completed success · osv-scanner
+in_progress null · App — navegación en simulador iOS (macOS)
+App — goldens (Linux) cancelled: '##[error]The operation was canceled.' a los 6 min, durante 'compiling builders/aot' (build_runner), sin timeout propio en el job. Clasificación: ENVIRONMENT (sin evidencia de fallo de prueba; tampoco es PASS). Este trabajo no toca apps/ desde 3a0f0b0f0.
