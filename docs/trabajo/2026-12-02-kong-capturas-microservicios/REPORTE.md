@@ -196,6 +196,11 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - #605 se pasó a dev e integró dev (`6c0dc44a0`). Hubo dos conflictos y se resolvieron por unión: los imports de `LecturasDelExpediente` y las rondas de `veredictos/F.md`. La compilación local de kyc no corrió porque `generateJooq` necesita una base en :5433; queda en manos de la CI.
   - EJEC-H6 clasificó el intermitente de CU-64 como TEST_BUG con evidencia: PR #617, sin PRODUCT_BUG y con dos tests deterministas nuevos.
   - EJEC-I8 corrigió F-1 en #609 (`8b887c6fd`). Lo re-revisa REV-I9 en la nube (`trig_01L3WRmyQoy5h9kR7Cvw6Z86`).
+- **2026-12-05 — #605 y #617 en dev; FAIL F-2 en #609.**
+  - #605 integró dev y apareció un conflicto semántico: `CUDiligenciaReforzadaTest`, de #601, usaba el constructor viejo de `LecturasDelExpediente`. Se corrigió en `5b5ccb4e1` y se aplicó spotless en `c0325d964`. La CI quedó en verde (10 pass, 8 skip) y el PR estaba en draft: se pasó a ready y se mergeó (dev `deb486156`, espejo `02e618e78`).
+  - #617 (CU-64) entró a dev (`e3754ebe4`, espejo `9204f721d`).
+  - REV-I9 dio FAIL F-2 en #609: falta un lock entre el EXCEPT y el DROP. Lo corrige EJEC-I10.
+  - EJEC-P2 arma la promoción a test de #601, #605 y #617 (sin #609).
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
