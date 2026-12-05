@@ -2,6 +2,12 @@ package bo.aportaya.publicidad.web;
 
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
+import bo.aportaya.plataforma.web.traza.Traza;
+import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
+import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaExpediente;
+import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
+import bo.aportaya.publicidad.socios.web.MapeoDeExpedientes;
 import bo.aportaya.publicidad.web.generado.SociosApi;
 import bo.aportaya.publicidad.web.generado.modelo.DocumentoDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDecisionDeExpediente;
@@ -11,13 +17,16 @@ import bo.aportaya.publicidad.web.generado.modelo.ExpedienteDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ImportacionDeCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeExpedientes;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * MKT Ola 2 (CU-143 y CU-144): el expediente KYB del socio y la carga del catalogo, con su permiso ya declarado y
- * 501 hasta que el lote L1 de {@code docs/trabajo/2026-12-05-marketplace-socios/OLA-2/LOTES-OLA-2.md} las implemente.
+ * MKT Ola 2 (CU-143 y CU-144): el expediente KYB del socio y la carga del catalogo (lote L1 de
+ * {@code docs/trabajo/2026-12-05-marketplace-socios/OLA-2/LOTES-OLA-2.md}). Delgado: traduce y delega en
+ * {@code bo.aportaya.publicidad.socios}; el mapeo vive en {@code socios.web}.
  * Aparte de {@link SociosController} para que ninguno de los dos pase el tope de 300 lineas del barrido; mismo patron
  * que {@code RutasDeLaTienda}: el controlador concreto la extiende.
  *
@@ -30,11 +39,38 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     private static final ResponseEntity<Object> PENDIENTE =
             ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
 
+    SesionDeLaPeticion sesion;
+    private ObjectProvider<CU143AltaDeSocioConKyb> cu143;
+    private ObjectProvider<ExpedientesDeSocio> expedientes;
+
+    /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
+    @Autowired
+    void conExpediente(
+            SesionDeLaPeticion sesion,
+            ObjectProvider<CU143AltaDeSocioConKyb> cu143,
+            ObjectProvider<ExpedientesDeSocio> expedientes) {
+        this.sesion = sesion;
+        this.cu143 = cu143;
+        this.expedientes = expedientes;
+    }
+
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<ExpedienteDeSocio> abrirExpedienteDeSocio(
-            UUID idempotencyKey, EntradaExpedienteDeSocio entradaExpedienteDeSocio) {
-        return todaviaNo();
+    public ResponseEntity<ExpedienteDeSocio> abrirExpedienteDeSocio(UUID idempotencyKey, EntradaExpedienteDeSocio e) {
+        Traza.marcarCasoDeUso("CU-143", "abrir");
+        var vista = cu143.getObject()
+                .abrir(
+                        new EntradaExpediente(
+                                e.getRazonSocial(),
+                                e.getNit(),
+                                e.getMatriculaSeprec(),
+                                e.getDomicilioLegal(),
+                                e.getRubro(),
+                                e.getEmailContacto(),
+                                e.getTelefonoContacto()),
+                        idempotencyKey.toString(),
+                        sesion.actual());
+        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeExpedientes.expediente(vista));
     }
 
     @Override
@@ -85,7 +121,8 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<PaginaDeExpedientes> listarExpedientesDeSocio(String estado, Integer limite, String cursor) {
-        return todaviaNo();
+        return ResponseEntity.ok(
+                MapeoDeExpedientes.pagina(expedientes.getObject().listar(estado, limite, cursor, sesion.actual())));
     }
 
     @Override
@@ -111,7 +148,9 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ExpedienteDeSocio> verExpedienteDeSocio(UUID socioId) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-143", socioId.toString());
+        return ResponseEntity.ok(
+                MapeoDeExpedientes.expediente(expedientes.getObject().ver(socioId, sesion.actual())));
     }
 
     @Override
