@@ -14,7 +14,6 @@ import bo.aportaya.publicidad.socios.dominio.OpinionesDelSocio.PuntoDeTendencia;
 import bo.aportaya.publicidad.socios.dominio.OpinionesDelSocio.Resena;
 import bo.aportaya.publicidad.socios.dominio.OpinionesDelSocio.Sugerencia;
 import bo.aportaya.publicidad.socios.dominio.OpinionesDelSocio.TerminoFrecuente;
-import bo.aportaya.publicidad.socios.dominio.RespuestaDeResena;
 import bo.aportaya.publicidad.socios.infraestructura.OpinionesDelSocioRepositorio;
 import java.time.DayOfWeek;
 import java.time.LocalDate;

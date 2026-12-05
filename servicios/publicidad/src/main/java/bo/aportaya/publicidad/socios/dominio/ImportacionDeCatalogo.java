@@ -37,4 +37,24 @@ public final class ImportacionDeCatalogo {
             UUID publicacionId) {}
 
     public record Vista(Cabecera cabecera, List<Fila> filas, java.util.Optional<String> proximoCursor) {}
+
+    /** El cursor de la vista previa es el numero de la ultima fila vista; vacio = desde el principio. */
+    public static int numeroDelCursor(String cursor) {
+        if (cursor == null || cursor.isBlank()) {
+            return 0;
+        }
+        int n = Integer.parseInt(cursor.trim());
+        if (n < 0) {
+            throw new IllegalArgumentException("cursor negativo");
+        }
+        return n;
+    }
+
+    /** «vigenteHasta» AAAA-MM-DD: vale todo ese dia, hasta el inicio del siguiente en America/La_Paz. */
+    public static OffsetDateTime finDeVigencia(String fecha) {
+        return java.time.LocalDate.parse(fecha)
+                .plusDays(1)
+                .atStartOfDay(java.time.ZoneId.of("America/La_Paz"))
+                .toOffsetDateTime();
+    }
 }

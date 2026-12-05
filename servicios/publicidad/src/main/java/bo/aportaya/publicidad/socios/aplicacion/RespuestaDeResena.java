@@ -1,4 +1,4 @@
-package bo.aportaya.publicidad.socios.dominio;
+package bo.aportaya.publicidad.socios.aplicacion;
 
 import java.util.UUID;
 

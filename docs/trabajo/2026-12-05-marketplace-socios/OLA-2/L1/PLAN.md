@@ -66,7 +66,7 @@
 operador aprueba, entonces el socio queda ACTIVO; el ADMIN gestiona usuarios, perfil y productos; las rutas del portal
 devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 **DoD:** los comandos de «DoD» de L1 en `../LOTES-OLA-2.md` con salida literal en `evidencia/`.
-**Estado:** EN CURSO
+**Estado:** EN CURSO (falta solo L1.M23: PR)
 
 ### H2.S0L1 — Base común del lote
 **CA:** el rol por socio se resuelve en un solo lugar y los errores del lote salen con su estado HTTP.
@@ -153,7 +153,7 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 |---|---|---|---|---|
 | L1.M20 | semilla `28-socios-demo` (socio APROBADO, ADMIN/VENTAS/ATENCION, productos) | 2.ª corrida 0 inserts | `generar_semillas.py` + `psql -f sembrar_dev.sql` ×2 | HECHO (`evidencia/L1.M20-semilla-28.txt`: conteos idénticos entre corridas) |
 | L1.M21 | ejemplos del simulado de las 37 operaciones | válidos contra el esquema | script de validación | HECHO (30 ejemplos, 0 fallas jsonschema; `evidencia/L1.M21-ejemplos-simulado.txt`) |
-| L1.M22 | gates: deriva, webTest/test/integration/barrido, verificar_* , grep sin pagos | todos EXIT=0 | DoD de L1 | TODO |
+| L1.M22 | gates: deriva, webTest/test/integration/barrido, verificar_* , grep sin pagos | todos EXIT=0 | DoD de L1 | HECHO (`evidencia/L1.M22-gates-python.txt`, `evidencia/L1.M22-gradle.txt`: 293 pruebas, 0 fallas) |
 | L1.M23 | REPORTE + PR a dev | PR abierto, no draft | `gh api` | TODO |
 
 ## Riesgos y bloqueos previstos

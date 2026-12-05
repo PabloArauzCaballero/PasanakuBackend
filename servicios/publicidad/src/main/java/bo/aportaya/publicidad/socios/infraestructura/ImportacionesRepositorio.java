@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
+import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Cabecera;
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Fila;
 import bo.aportaya.publicidad.socios.dominio.ValidadorDeFila.ErrorDeCelda;
@@ -19,10 +20,9 @@ import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code importacion_catalogo} + {@code fila_importacion_catalogo} (CU-144) y la creacion de lo que la confirmacion
- * produce ({@code pieza_creativa} PENDIENTE de moderacion y {@code publicacion_comercial} BORRADOR). R-PUB-14: las filas
- * cuadran (CHECK), solo se confirma una LISTA (precondicion en el UPDATE) y CONFIRMADA o DESCARTADA no cambian mas
- * (trigger). La clave de idempotencia es UNIQUE en la base.
+ * {@code importacion_catalogo} + filas (CU-144) y lo que crea la confirmacion (pieza PENDIENTE, publicacion BORRADOR).
+ * R-PUB-14: filas que cuadran (CHECK), solo se confirma una LISTA (precondicion en el UPDATE), CONFIRMADA o DESCARTADA
+ * no cambian mas (trigger). La clave de idempotencia es UNIQUE en la base.
  */
 @Component
 public class ImportacionesRepositorio {
@@ -205,6 +205,37 @@ public class ImportacionesRepositorio {
                 importacionId,
                 numeroFila);
         return publicacion;
+    }
+
+    /** La pieza y la publicacion de una fila VALIDA (las demas no crean nada); vigencia hasta el dia siguiente en La Paz. */
+    public void crearDeFila(
+            DSLContext dsl,
+            UUID importacionId,
+            UUID socioId,
+            UUID anunciante,
+            Map<String, UUID> categorias,
+            Fila f,
+            OffsetDateTime ahora) {
+        if (!"VALIDA".equals(f.estado())) {
+            return;
+        }
+        var d = f.datos();
+        String hasta = d.get("vigenteHasta");
+        crearProducto(
+                dsl,
+                importacionId,
+                f.numero(),
+                socioId,
+                anunciante,
+                d.get("titulo"),
+                d.get("texto"),
+                f.claveImagen(),
+                categorias.get(d.get("categoria")),
+                new BigDecimal(d.get("precio")),
+                Integer.parseInt(d.get("entregaEstimadaDias")),
+                d.get("stock") == null ? null : Integer.valueOf(d.get("stock")),
+                hasta == null ? null : ImportacionDeCatalogo.finDeVigencia(hasta),
+                ahora);
     }
 
     public Optional<String> razonSocial(DSLContext dsl, UUID socioId) {

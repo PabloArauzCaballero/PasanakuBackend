@@ -1,6 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
-import bo.aportaya.publicidad.socios.dominio.RespuestaDeResena;
+import bo.aportaya.publicidad.socios.aplicacion.RespuestaDeResena;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
