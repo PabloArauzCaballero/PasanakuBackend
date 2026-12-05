@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 1 · L2: reseñas, sugerencias y «Mis compras»
 
-> **AVANCE: 19 / 20 — 95,0 %.**
+> **AVANCE: 20 / 21 — 95,2 %.**
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola1-L2-resenas` · PR #630 a `dev` (sin merge)
 - Base: `origin/claude/marketplace-ola1-plan` (PR #613 de la orquestadora, sin mergear), traída de nuevo con la revisión
@@ -10,8 +10,9 @@
   se edita: lo actualiza la orquestadora o la mergeadora).
 - Peldaño de evidencia alcanzado: backend publicidad **`TESTED`** sobre 1.4.0 (dirigidos verdes contra PostgreSQL 16
   real + capa web + regresión del módulo: test 38, webTest 52, integrationTest 118, 0 fallas; piso de cobertura OK;
-  gates del lote EXIT=0). No llega a `VERIFIED`: no se ejercitó el proceso arrancado por HTTP ni TEST. **La CI del PR
-  no corrió todavía: el PR está en conflicto con `dev`** por archivos de la base #613 (ver «A medias»).
+  gates del lote EXIT=0, incluido `verificar_seguridad.py`). No llega a `VERIFIED`: no se ejercitó el proceso
+  arrancado por HTTP ni TEST. La base #613 ya está en `dev`; la primera CI del PR dio un rojo real (SQL concatenado,
+  H1.S7.M7), ya arreglado: falta ver la CI verde sobre el head nuevo.
 
 ## Completado
 
@@ -36,20 +37,17 @@
 | H1.S7.M4 | `listarSugerenciasDelSocio` es lectura sin efecto; `marcarSugerenciasLeidas` pasa RECIBIDA → LEIDA solo las del socio de la ruta (2, después 0) | integrationTest + webTest | PASS (gherkin 4 de CU-142, «cuadre: marcar leídas solo cambia…», MisComprasWebTest «200 marcarSugerenciasLeidas…») |
 | H1.S7.M5 | 10 ejemplos del simulado (se suma `marcarSugerenciasLeidas.json`; autor A10) | `node validar-ejemplos.mjs …` contra 1.4.0 | PASS 39 / FAIL 0 · `h1-s7-m5-simulado-140.txt` |
 | H1.S7.M6 | DoD de L2 completo sobre 1.4.0 (base nueva con el esquema nuevo) | los mismos de H1.S6.M1 | todos EXIT=0 · `dod-1…4` (vigentes) |
+| H1.S7.M7 | Rojo de CI «Bóveda, seguridad, carriles y despliegue coherentes»: 7 sitios con SQL concatenado (prohibición 2) pasan a sentencias completas y fijas (enum `Ambito` con la sentencia entera; cursor opcional por bind) | `python3 scripts/verificar_seguridad.py` + gradle `--rerun-tasks` | ANTES 1 FALLA · DESPUÉS 0; test 38 · webTest 52 · integrationTest 118 · `h1-s7-m7-sql-concatenado.txt`, `dod-2-gradle.txt` |
 
 ## A medias
 
 ### H1.S6.M3 — PR a dev con CI verde
-- Qué anda: PR #630 abierto a `dev`, sin merge; todo el DoD local en verde sobre 1.4.0.
-- Qué no anda: la CI no arranca. El PR está en conflicto con `dev` (`mergeable_state: dirty`). Los archivos en conflicto
-  son todos de la base de la orquestadora (#613, que también está `dirty` contra `dev`):
-  `servicios/auditoria/.../catalogo-datos.json`, `scripts/metadata_enriquecida.json`, `README.md`,
-  `docs/catalogo-de-datos.md`, `docs/planes/01, 02, 05, 06, 07, 18`. Ninguno es de la lista de L2.
-- Qué falta exactamente: que la orquestadora traiga `dev` a `claude/marketplace-ola1-plan` y regenere los catálogos
-  (son generados). Después, L2 trae la base (`git merge origin/claude/marketplace-ola1-plan`), corre el DoD otra vez y
-  espera la CI.
-- Dónde quedó: rama `claude/mkt-ola1-L2-resenas` con la base R0 ya traída (merge `a4ad33406`); compila y las suites del
-  módulo pasan.
+- Qué anda: PR #630 abierto a `dev`, sin merge. La base #613 se mergeó en `dev` y otra sesión trajo `dev` a la rama
+  (`685f54b8a`): el conflicto ya no existe. Todo el DoD local en verde sobre ese head más el arreglo de H1.S7.M7.
+- Qué no anda: la primera CI sobre `685f54b8a` marcó en rojo «Bóveda, seguridad, carriles y despliegue coherentes»
+  por SQL concatenado en L2 (rojo real del lote, ya arreglado en local).
+- Qué falta exactamente: que la CI corra sobre el head nuevo y quede verde; corregir cualquier otro rojo real.
+- Dónde quedó: rama `claude/mkt-ola1-L2-resenas`; compila y las suites del módulo pasan.
 
 ## Pendiente
 
@@ -96,7 +94,7 @@ verificó sin diff (`dod-1`).
 
 ## No cubierto
 
-- **CI del PR**: no corrió (conflicto de la base con `dev`, ver «A medias»).
+- **CI del PR**: el resultado sobre el head con el arreglo de H1.S7.M7 todavía no está (ver «A medias»).
 - **La carrera de concurrencia por HTTP contra el proceso arrancado**: se probó a nivel de caso de uso contra
   PostgreSQL real y por separado que la web traduce el `Conflicto` a 409.
 - **Despliegue en TEST y E2E desde la app**: fuera de este lote (H1.S5.M6 de la mergeadora/despachadora).
@@ -119,6 +117,8 @@ verificó sin diff (`dod-1`).
   barrido en `ResenasYSugerenciasWebTest`.
 - Los 404/409/400 se traducen con `@ExceptionHandler` **locales** en `RutasDeResenasYSugerencias` (no se tocó
   `ErroresDeCompras`, que no es de L2).
+- **Rojo de CI corregido (H1.S7.M7)**: el verificador de seguridad prohíbe armar SQL con `"…" + …` aunque los
+  fragmentos sean constantes; se reescribieron las sentencias completas en vez de esquivar el patrón.
 - **Defecto corregido en la adaptación**: un `detalle` de denuncia que solo traía datos personales hacía saltar 422
   AP-CU141-03 (código que el contrato no declara para `denunciarResena`); ahora se guarda vacío. Prueba:
   «reintento: la misma clave de denuncia…» (el detalle con teléfono se guarda filtrado).

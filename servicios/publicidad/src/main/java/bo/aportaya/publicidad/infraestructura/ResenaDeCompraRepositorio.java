@@ -2,7 +2,6 @@ package bo.aportaya.publicidad.infraestructura;
 
 import bo.aportaya.publicidad.dominio.CalificacionAgregada;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,7 +19,7 @@ import org.springframework.stereotype.Component;
  * el segundo no inserta, no revienta). Responder es un {@code UPDATE} con la precondicion adentro; denunciar no
  * cambia el estado de la resena (A11, contrato 1.4.0).
  *
- * <p>Las columnas por las que se lista y se agrega salen de una lista blanca ({@link Ambito}), nunca de la entrada.
+ * <p>Las sentencias por las que se lista y se agrega salen de una lista blanca ({@link Ambito}), enteras y fijas.
  */
 @Component
 public class ResenaDeCompraRepositorio {
@@ -139,34 +138,14 @@ public class ResenaDeCompraRepositorio {
     /** Las PUBLICADAS del ambito, de la mas nueva a la mas vieja con desempate por id. */
     public List<Resena> publicadas(
             DSLContext dsl, Ambito ambito, UUID id, Optional<OffsetDateTime> antesDe, Optional<UUID> antesDeId, int n) {
-        var parametros = new ArrayList<Object>(List.of(id));
-        String cursor = "";
-        if (antesDe.isPresent() && antesDeId.isPresent()) {
-            cursor = " AND (creada_en, id) < (?::timestamptz, ?::uuid)";
-            parametros.add(antesDe.get());
-            parametros.add(antesDeId.get());
-        }
-        parametros.add(n);
-        return dsl.fetch(
-                        "SELECT * FROM publicidad.resena_compra WHERE estado_moderacion = 'PUBLICADA' AND "
-                                + ambito.columna
-                                + " = ?::uuid"
-                                + cursor
-                                + " ORDER BY creada_en DESC, id DESC LIMIT ?",
-                        parametros.toArray())
-                .map(ResenaDeCompraRepositorio::resena);
+        OffsetDateTime fecha = antesDeId.isPresent() ? antesDe.orElse(null) : null;
+        UUID desdeId = fecha == null ? null : antesDeId.get();
+        return dsl.fetch(ambito.pagina, id, fecha, fecha, desdeId, n).map(ResenaDeCompraRepositorio::resena);
     }
 
     /** El agregado de estrellas del ambito contando SOLO las PUBLICADAS (las en revision u ocultas no suman). */
     public CalificacionAgregada agregado(DSLContext dsl, Ambito ambito, UUID id) {
-        String e = ambito.estrellas;
-        Record f = dsl.fetchOne(
-                "SELECT count(*) FILTER (WHERE " + e + " = 1) AS uno, count(*) FILTER (WHERE " + e + " = 2) AS dos,"
-                        + " count(*) FILTER (WHERE " + e + " = 3) AS tres, count(*) FILTER (WHERE " + e
-                        + " = 4) AS cuatro,"
-                        + " count(*) FILTER (WHERE " + e + " = 5) AS cinco FROM publicidad.resena_compra"
-                        + " WHERE estado_moderacion = 'PUBLICADA' AND " + ambito.columna + " = ?::uuid",
-                id);
+        Record f = dsl.fetchOne(ambito.agregado, id);
         return new CalificacionAgregada(
                 f.get("uno", Long.class),
                 f.get("dos", Long.class),
@@ -175,17 +154,51 @@ public class ResenaDeCompraRepositorio {
                 f.get("cinco", Long.class));
     }
 
-    /** Lista blanca de por donde se lista y que estrellas se agregan: la publicacion (producto) o el socio. */
+    /**
+     * Lista blanca de por donde se lista y que estrellas se agregan: la publicacion (producto) o el socio. Cada
+     * ambito trae sus sentencias COMPLETAS y fijas (prohibicion 2: nada se arma concatenando, ni siquiera constantes).
+     * El cursor es opcional por bind: con fecha nula la condicion no filtra.
+     */
     public enum Ambito {
-        PUBLICACION("publicacion_comercial_id", "estrellas_producto"),
-        SOCIO("socio_comercial_id", "estrellas_socio");
+        PUBLICACION(
+                """
+                SELECT * FROM publicidad.resena_compra
+                 WHERE estado_moderacion = 'PUBLICADA' AND publicacion_comercial_id = ?::uuid
+                   AND (?::timestamptz IS NULL OR (creada_en, id) < (?::timestamptz, ?::uuid))
+                 ORDER BY creada_en DESC, id DESC LIMIT ?
+                """,
+                """
+                SELECT count(*) FILTER (WHERE estrellas_producto = 1) AS uno,
+                       count(*) FILTER (WHERE estrellas_producto = 2) AS dos,
+                       count(*) FILTER (WHERE estrellas_producto = 3) AS tres,
+                       count(*) FILTER (WHERE estrellas_producto = 4) AS cuatro,
+                       count(*) FILTER (WHERE estrellas_producto = 5) AS cinco
+                  FROM publicidad.resena_compra
+                 WHERE estado_moderacion = 'PUBLICADA' AND publicacion_comercial_id = ?::uuid
+                """),
+        SOCIO(
+                """
+                SELECT * FROM publicidad.resena_compra
+                 WHERE estado_moderacion = 'PUBLICADA' AND socio_comercial_id = ?::uuid
+                   AND (?::timestamptz IS NULL OR (creada_en, id) < (?::timestamptz, ?::uuid))
+                 ORDER BY creada_en DESC, id DESC LIMIT ?
+                """,
+                """
+                SELECT count(*) FILTER (WHERE estrellas_socio = 1) AS uno,
+                       count(*) FILTER (WHERE estrellas_socio = 2) AS dos,
+                       count(*) FILTER (WHERE estrellas_socio = 3) AS tres,
+                       count(*) FILTER (WHERE estrellas_socio = 4) AS cuatro,
+                       count(*) FILTER (WHERE estrellas_socio = 5) AS cinco
+                  FROM publicidad.resena_compra
+                 WHERE estado_moderacion = 'PUBLICADA' AND socio_comercial_id = ?::uuid
+                """);
 
-        private final String columna;
-        private final String estrellas;
+        private final String pagina;
+        private final String agregado;
 
-        Ambito(String columna, String estrellas) {
-            this.columna = columna;
-            this.estrellas = estrellas;
+        Ambito(String pagina, String agregado) {
+            this.pagina = pagina;
+            this.agregado = agregado;
         }
     }
 

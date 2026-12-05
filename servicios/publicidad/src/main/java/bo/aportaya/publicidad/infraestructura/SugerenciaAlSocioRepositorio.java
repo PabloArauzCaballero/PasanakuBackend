@@ -1,7 +1,6 @@
 package bo.aportaya.publicidad.infraestructura;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -71,13 +70,13 @@ public class SugerenciaAlSocioRepositorio {
     /** Las que recibio el socio (sin las OCULTAS), de la mas nueva a la mas vieja con desempate por id. */
     public List<Sugerencia> delSocio(
             DSLContext dsl, UUID socioId, Optional<OffsetDateTime> antesDe, Optional<UUID> antesDeId, int n) {
-        return pagina(dsl, "socio_comercial_id = ?::uuid AND estado <> 'OCULTA'", socioId, antesDe, antesDeId, n);
+        return pagina(dsl, DEL_SOCIO, socioId, antesDe, antesDeId, n);
     }
 
     /** Las que envio la persona, en cualquier estado. */
     public List<Sugerencia> deLaPersona(
             DSLContext dsl, UUID persona, Optional<OffsetDateTime> antesDe, Optional<UUID> antesDeId, int n) {
-        return pagina(dsl, "sugerida_por = ?::uuid", persona, antesDe, antesDeId, n);
+        return pagina(dsl, DE_LA_PERSONA, persona, antesDe, antesDeId, n);
     }
 
     /**
@@ -98,28 +97,34 @@ public class SugerenciaAlSocioRepositorio {
                 (Object) ids.toArray(UUID[]::new));
     }
 
-    // `condicion` es una de las dos constantes de arriba, nunca entrada de la persona.
+    // `sentencia` es una de las dos constantes de abajo, completa y fija (prohibicion 2); el cursor va por bind.
     private static List<Sugerencia> pagina(
             DSLContext dsl,
-            String condicion,
+            String sentencia,
             UUID id,
             Optional<OffsetDateTime> antesDe,
             Optional<UUID> antesDeId,
             int n) {
-        var parametros = new ArrayList<Object>(List.of(id));
-        String cursor = "";
-        if (antesDe.isPresent() && antesDeId.isPresent()) {
-            cursor = " AND (creada_en, id) < (?::timestamptz, ?::uuid)";
-            parametros.add(antesDe.get());
-            parametros.add(antesDeId.get());
-        }
-        parametros.add(n);
-        return dsl.fetch(
-                        "SELECT * FROM publicidad.sugerencia_socio WHERE " + condicion + cursor
-                                + " ORDER BY creada_en DESC, id DESC LIMIT ?",
-                        parametros.toArray())
-                .map(SugerenciaAlSocioRepositorio::sugerencia);
+        OffsetDateTime fecha = antesDeId.isPresent() ? antesDe.orElse(null) : null;
+        UUID desdeId = fecha == null ? null : antesDeId.get();
+        return dsl.fetch(sentencia, id, fecha, fecha, desdeId, n).map(SugerenciaAlSocioRepositorio::sugerencia);
     }
+
+    private static final String DEL_SOCIO =
+            """
+            SELECT * FROM publicidad.sugerencia_socio
+             WHERE socio_comercial_id = ?::uuid AND estado <> 'OCULTA'
+               AND (?::timestamptz IS NULL OR (creada_en, id) < (?::timestamptz, ?::uuid))
+             ORDER BY creada_en DESC, id DESC LIMIT ?
+            """;
+
+    private static final String DE_LA_PERSONA =
+            """
+            SELECT * FROM publicidad.sugerencia_socio
+             WHERE sugerida_por = ?::uuid
+               AND (?::timestamptz IS NULL OR (creada_en, id) < (?::timestamptz, ?::uuid))
+             ORDER BY creada_en DESC, id DESC LIMIT ?
+            """;
 
     private static Sugerencia sugerencia(Record f) {
         return new Sugerencia(
