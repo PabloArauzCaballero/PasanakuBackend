@@ -1,0 +1,82 @@
+# Plan — Ola 3 · L4: bandeja del socio con carpetas (Angular)
+
+- Fecha: 2026-12-05 · Repos afectados: PasanakuBackend · Rama: `claude/mkt-ola3-L4-portal` (la fija el «Prompt L4»)
+- Base: `origin/claude/marketplace-ola3-plan` @ `3fd76d94c` (PR #619, sin mergear a `dev` al arrancar)
+- Predecesor: [OLA-3/PLAN.md](../PLAN.md) H3.S4 · [LOTES-OLA-3.md](../LOTES-OLA-3.md) «L4» y «Prompt L4»
+- Resultado observable: un miembro ADMIN/ATENCIÓN del socio ve, en la página de prueba del paquete
+  `@aportaya/chat-socios`, su bandeja con carpetas (Todas, Sin carpeta, propias con no leídas), crea/renombra/borra
+  carpetas con confirmación, mueve una conversación con «Mover a…» por teclado, abre una conversación con texto,
+  imagen, audio, ubicación y reacciones, y la borra/bloquea/silencia/apaga el visto; un miembro VENTAS ve el estado
+  «sin permiso» que orienta. Todo contra un **doble declarado** de L1/L2 (regla 65).
+- Kill-test: `yarn workspace @aportaya/chat-socios test:front` con el caso «VENTAS → 404 → estado sin permiso» y
+  «evento con version local+2 → pide el hueco» en rojo, o una captura de la bandeja sin carpetas en tema oscuro.
+
+## Alcance
+
+- IN (lista exacta de «archivos L4»): `packages/chat-socios/` · `yarn.lock` y `tsconfig.base.json` (solo registrar el
+  workspace y el alias `@aportaya/chat-socios/*`) · `docs/trabajo/2026-12-05-marketplace-socios/OLA-3/L4/`.
+- OUT: `packages/ui` (las brechas se componen dentro del paquete y se registran), el contrato `conversaciones.yaml`
+  y `tiempo-real-v1.md` (congelados), `scripts/verificar_frontend.py` (no está en la lista: ver ambigüedad A2),
+  `apps/portal-socios` (Ola 2; no existe en la base), backend L1/L2, CI.
+
+## Hallazgos (fase 1)
+
+- `apps/portal-socios` **no existe** en la base (`ls apps` → `backoffice movil web`); ninguna rama remota de la Ola 2
+  L4 al arrancar (`git ls-remote` solo muestra `claude/marketplace-ola2-plan`). Todo vive en el paquete.
+- Contrato: `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml` 0.1.0 (operaciones de CU-152,
+  153, 154, 155, 156; `Conversacion`, `Mensaje`, `Carpeta`, `EventoDeConversacion`, `BoletoDeTiempoReal`, `Error`).
+  Protocolo: `protocolo/tiempo-real-v1.md` (`autenticar` primero con boleto, `reanudar` ≤ 200, regla de versión,
+  cierres 1000/1001/1002/1008/1009/1011/4401/4408/4429, backoff 0,5 s a 30 s con boleto nuevo en cada intento).
+- Cliente TS generado: `./gradlew :servicios:conversaciones:generarClienteAngular` → `clientes/angular/conversaciones`
+  (gitignored; el CI lo regenera en el job `contratos` y lo pasa al job `frontend`). Se consumen **solo tipos**.
+- Modelo de paquete: `packages/ui` (Angular 22.2, standalone, OnPush, zoneless, Vitest por `@angular/build:unit-test`,
+  `vitest-axe`). Reuso: `ap-boton`, `ap-dialogo` (foco atrapado y restaurado), `ap-dialogo-de-confirmacion`,
+  `ap-campo`, `ap-lista-de-opciones` (`<select>` nativo), `ap-estado-vacio` (motivo `porPermiso`), `ap-estado-de-error`,
+  `ap-esqueleto`, `ap-avatar`, `ap-icono`, `ap-punto`.
+- `scripts/verificar_frontend.py` no conoce el blanco `chat-socios` (sus blancos: `diseno|ui|movil|backoffice|web|todo`).
+
+## Ambigüedades registradas
+
+| # | Pregunta | Supuesto tomado | Confirmar con |
+|---|---|---|---|
+| A1 | ¿Cuál es el `socioId` y el rol del miembro en el portal? | Lo inyecta quien monte el contenedor (token `SOCIO_DEL_PORTAL`); el rol NO se decide en el cliente: un 404 de la bandeja se muestra como «sin permiso» | Ola 2 (portal) |
+| A2 | El DoD pide `python3 scripts/verificar_frontend.py chat-socios`, pero el script no tiene ese blanco y no está en la lista L4 | El paquete trae `pruebas/verificar.py` con las mismas reglas del blanco `ui` y lo corre en su `lint`; se registra la brecha con el cambio exacto para la orquestadora | Orquestadora Ola 3 |
+| A3 | Un 404 de `listarBandejaDelSocio` no distingue «no es miembro» de «es VENTAS» (a propósito, BOLA) | La UI muestra un único estado «sin permiso» que orienta a pedir el rol ATENCIÓN al ADMIN del socio | Producto (Pablo) |
+| A4 | La rama sugerida en el resumen (`claude/mkt-ola3-L4-portal`) y la de la tarea programada (`claude/mkt-ola3-L4-bandeja`) difieren | Manda el «Prompt L4», que la fija: `claude/mkt-ola3-L4-portal` | Orquestadora |
+
+## H3 · S4 — Bandeja del socio con carpetas (lote L4)
+
+**CA:** Dado un miembro ADMIN/ATENCIÓN, cuando abre la bandeja, entonces ve carpetas, conversaciones y la conversación
+elegida con los cuatro estados, en claro y oscuro, operable por teclado; dado un VENTAS, ve «sin permiso».
+**DoD:** los comandos del DoD de L4 (typecheck, lint, test:front, test:a11y, verificador) en verde con salida literal
+en `evidencia/`; capturas 3 viewports × 2 temas inspeccionadas (fuera del repo, regla 95.7.1).
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S4.M0 | Esqueleto del paquete `@aportaya/chat-socios` (workspace, alias, angular.json, tsconfig, eslint, verificador) | `yarn workspace @aportaya/chat-socios typecheck` reconoce el paquete | `yarn workspace @aportaya/chat-socios typecheck && … lint` → exit 0 | TODO |
+| H3.S4.M1 | Servicio de datos con signals + autómata de socket (boleto por POST, `autenticar` primero, backoff con jitter, `reanudar`, dedupe por (conversación, versión), hueco por REST) + doble declarado en 3 niveles | un evento repetido se descarta, uno con hueco pide `eventos?desdeVersion`, 4401 pide boleto nuevo, 1002 no reconecta | `yarn workspace @aportaya/chat-socios test:front` → specs de `dominio/` en verde | TODO |
+| H3.S4.M2 | Bandeja con carpetas: lista de carpetas, lista de conversaciones, diálogos crear/renombrar/borrar/«Mover a…», contenedor `BandejaDelSocioComponent` | VENTAS (404) ve «sin permiso»; 409 `CARPETA_DUPLICADA` se muestra en el campo; 30 carpetas deshabilitan «Nueva carpeta» | `test:front` → specs de bandeja en verde | TODO |
+| H3.S4.M3 | Conversación del socio: burbujas (texto, imagen, audio, ubicación con enlace a mapas, borrado), reacciones, barra de composición, bloquear, silenciar, visto | cargando/datos/vacío/error; el texto escrito se preserva ante un fallo de envío | `test:front` → specs de conversación en verde | TODO |
+| H3.S4.M4 | Accesibilidad: axe en claro y oscuro sobre bandeja y conversación, teclado en «Mover a…» y en el modal | 0 violaciones; el foco vuelve a quien abrió el diálogo | `yarn workspace @aportaya/chat-socios test:a11y` → verde | TODO |
+| H3.S4.M5 | Página de prueba del paquete + capturas 3 viewports × 2 temas (bandeja, conversación, vacío, error, sin permiso) inspeccionadas | capturas sin recortes ni contraste roto, consola sin errores | `node pruebas/capturas.mjs` → lista de PNG + «consola: 0 errores» | TODO |
+| H3.S4.M6 | Reporte, PR a `dev` y CI | REPORTE con AVANCE en la primera línea; PR abierto, no draft | `python3 .claude/hooks/plan_status.py` + URL del PR | TODO |
+
+### Doble declarado (regla 65) — contrato de L1 (REST 0.1.0) y L2 (`aportaya.chat.v1`)
+
+Vive en `packages/chat-socios/src/doble/` y se declara en el código y en el REPORTE. Niveles:
+
+- **Correcto:** bandeja con conversaciones, 3 carpetas con no leídas, mensajes de los seis tipos, boleto + `listo` +
+  eventos en vivo (`MENSAJE_NUEVO`, `REACCION`, `VISTO`).
+- **Límite:** 30 carpetas (crear deshabilitado y 422 `LIMITE_DE_CARPETAS` si se fuerza), bandeja vacía, carpeta vacía,
+  evento con versión con hueco (pide `listarEventosDeConversacion`), evento repetido (se descarta), mensaje borrado.
+- **Inválido:** 404 de VENTAS, 409 `CARPETA_DUPLICADA`, cierre 4401 (boleto nuevo), 1002 (no reconecta), red caída
+  (500/0 → estado de error con reintento), 409 `CONVERSACION_BLOQUEADA` al enviar.
+
+## Riesgos y bloqueos previstos
+
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| L1/L2 no implementados (501) | Nada se verifica contra TEST | Doble en tres niveles; «No cubierto» lo declara |
+| `apps/portal-socios` no existe | El contenedor no está montado en ninguna ruta | Se deja la línea exacta para la Ola 2 en el REPORTE |
+| Capturas no se versionan (regla 95.7.1) | Sin artifact de CI propio | Se inspeccionan en la sesión y se declaran en el REPORTE |
