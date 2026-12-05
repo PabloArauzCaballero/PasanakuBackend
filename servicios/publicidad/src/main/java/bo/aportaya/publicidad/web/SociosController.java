@@ -4,6 +4,8 @@ import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CU146PerfilDelSocio;
+import bo.aportaya.publicidad.socios.web.MapeoDePerfil;
 import bo.aportaya.publicidad.socios.web.MapeoDeUsuarios;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaInvitacionAlPortal;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPerfilDelSocio;
@@ -31,11 +33,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class SociosController extends RutasDelExpedienteDeSocio {
 
     private ObjectProvider<CU145UsuariosDelSocio> cu145;
+    private ObjectProvider<CU146PerfilDelSocio> cu146;
 
     /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
     @Autowired
-    void conUsuarios(ObjectProvider<CU145UsuariosDelSocio> cu145) {
+    void conUsuarios(ObjectProvider<CU145UsuariosDelSocio> cu145, ObjectProvider<CU146PerfilDelSocio> cu146) {
         this.cu145 = cu145;
+        this.cu146 = cu146;
     }
 
     @Override
@@ -62,7 +66,9 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PerfilDelPortal> editarPerfilDelSocio(
             UUID socioId, UUID idempotencyKey, EntradaPerfilDelSocio entradaPerfilDelSocio) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-146", "editar");
+        return ResponseEntity.ok(MapeoDePerfil.perfil(
+                cu146.getObject().editar(socioId, MapeoDePerfil.cambios(entradaPerfilDelSocio), sesion.actual())));
     }
 
     @Override
@@ -112,6 +118,7 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PerfilDelPortal> verPerfilDelPortal(UUID socioId) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-146", "ver");
+        return ResponseEntity.ok(MapeoDePerfil.perfil(cu146.getObject().ver(socioId, sesion.actual())));
     }
 }

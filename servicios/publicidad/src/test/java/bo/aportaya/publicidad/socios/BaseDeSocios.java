@@ -10,6 +10,7 @@ import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
 import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CU146PerfilDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
@@ -60,6 +61,7 @@ abstract class BaseDeSocios {
     DocumentosDelExpediente documentos;
     CU144CargarCatalogo cu144;
     CU145UsuariosDelSocio cu145;
+    CU146PerfilDelSocio cu146;
     DoblesDeSocios.Accesos accesos;
 
     @BeforeAll
@@ -107,6 +109,7 @@ abstract class BaseDeSocios {
                 tx, expedientesRepo, new DocumentosDelSocioRepositorio(), almacen, Reloj.delSistema());
         accesos = new DoblesDeSocios.Accesos();
         cu145 = new CU145UsuariosDelSocio(tx, roles, new UsuariosDelSocioRepositorio(), accesos, Reloj.delSistema());
+        cu146 = new CU146PerfilDelSocio(tx, roles);
         cu144 = new CU144CargarCatalogo(
                 tx, roles, new ImportacionesRepositorio(), expedientesRepo, almacen, Reloj.delSistema());
     }
