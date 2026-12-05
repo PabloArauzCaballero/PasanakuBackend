@@ -10,14 +10,14 @@
     "autor": "MKT Ola 2 · lote L1 (L1.M20)"
   },
   "advertencia": "SOLO DEV Y TEST. La razón social dice «de demostración», el NIT y la matrícula llevan el prefijo DEMO-SOCIO-, los correos usan el dominio reservado .invalid y los teléfonos son de la serie sintética +591700092xx. Los documentos y la imagen apuntan a claves de objeto que no existen en ningún almacén: la descarga responde 503/404, que es lo esperado en una demo sin MinIO. El cribado es un identificador inventado (no hay cribado real en cumplimiento). El nivel KYC COMPLETO del ADMIN es una asignación de la semilla, no el resultado de una verificación. Sin credenciales: el acceso al portal lo da la invitación de identidad (lote L3).",
-  "nota": "Identificadores estables (prefijo 5a5d0000-) y ON CONFLICT DO NOTHING: la segunda corrida no inserta nada. El socio se inserta ACTIVO (el trigger de R-PUB-12 vigila el UPDATE de estado, no el alta) y su expediente APROBADO cumple los CHECK de R-PUB-12 (cribado limpio, KYC, resuelto por OTRO operador).",
+  "nota": "Identificadores estables (prefijo 5a5d0000-) y ON CONFLICT DO NOTHING: la segunda corrida no inserta nada. El orden respeta R-PUB-12 (el trigger también corre en el INSERT): el socio entra POSTULADO, después su expediente APROBADO (cribado limpio, KYC, abierto por un operador y resuelto por OTRO, que no es el representante legal) y recién entonces un UPDATE lo pasa a ACTIVO (solo si sigue POSTULADO, así la segunda corrida no escribe nada).",
   "bloques": [
     {
       "tabla": "usuario",
       "conflicto": [
         "codigo_publico"
       ],
-      "comentario": "SINTETICO · apto_produccion=false. Cuatro personas inventadas: los tres usuarios del portal y un operador de publicidad para el cuatro ojos del expediente.",
+      "comentario": "SINTETICO · apto_produccion=false. Cinco personas inventadas: los tres usuarios del portal y dos operadores de publicidad (quien abre el expediente y quien lo resuelve: cuatro ojos).",
       "filas": [
         {
           "id": "5a5d0000-0000-4000-8000-000000000001",
@@ -82,6 +82,22 @@
           "fecha_registro": {
             "$sql": "now()"
           }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-000000000005",
+          "codigo_publico": "SINT-SOC-OP2",
+          "nombres": "Operadora",
+          "apellidos": "Revisora Sintetica",
+          "telefono_e164": "+59170009204",
+          "correo": "sint-soc-op2@example.invalid",
+          "fecha_nacimiento": "1990-01-01",
+          "estado": "ACTIVO",
+          "nivel_kyc": "BASICO",
+          "idioma": "es-BO",
+          "zona_horaria": "America/La_Paz",
+          "fecha_registro": {
+            "$sql": "now()"
+          }
         }
       ]
     },
@@ -90,7 +106,7 @@
       "conflicto": [
         "id"
       ],
-      "comentario": "SINTETICO · un socio de demostración ACTIVO con representante legal.",
+      "comentario": "SINTETICO · un socio de demostración con representante legal; entra POSTULADO y pasa a ACTIVO después de su expediente APROBADO (R-PUB-12).",
       "filas": [
         {
           "id": "5a5d0000-0000-4000-8000-0000000000a1",
@@ -102,7 +118,7 @@
           "matricula_seprec": "DEMO-SOCIO-SEPREC-0001",
           "domicilio_legal": "Dirección de demostración, La Paz",
           "representante_legal_id": "5a5d0000-0000-4000-8000-000000000001",
-          "estado": "ACTIVO",
+          "estado": "POSTULADO",
           "verificado_por": "5a5d0000-0000-4000-8000-000000000004",
           "creado_en": {
             "$sql": "now()"
@@ -134,7 +150,7 @@
       "conflicto": [
         "id"
       ],
-      "comentario": "SINTETICO · expediente APROBADO: abierto por el operador sintético y resuelto por el ADMIN sintético (cuatro ojos, R-PUB-12).",
+      "comentario": "SINTETICO · expediente APROBADO: abierto por el operador sintético y resuelto por la operadora revisora sintética, que no es quien lo abrió ni el representante legal (cuatro ojos, R-PUB-12).",
       "filas": [
         {
           "id": "5a5d0000-0000-4000-8000-0000000000e1",
@@ -144,7 +160,7 @@
           "resultado_cribado": "SIN_COINCIDENCIA",
           "kyc_representante_aprobado": true,
           "abierto_por": "5a5d0000-0000-4000-8000-000000000004",
-          "resuelto_por": "5a5d0000-0000-4000-8000-000000000001",
+          "resuelto_por": "5a5d0000-0000-4000-8000-000000000005",
           "resuelto_en": {
             "$sql": "now()"
           },
@@ -157,6 +173,10 @@
           }
         }
       ]
+    },
+    {
+      "comentario": "SINTETICO · con el expediente APROBADO ya insertado, el socio de demostración pasa a ACTIVO (R-PUB-12). Solo si sigue POSTULADO: la segunda corrida no escribe nada.",
+      "sql": "UPDATE socio_comercial SET estado = 'ACTIVO'\n WHERE id = '5a5d0000-0000-4000-8000-0000000000a1' AND estado = 'POSTULADO';"
     },
     {
       "tabla": "documento_socio_comercial",
