@@ -1,0 +1,106 @@
+# Plan — MKT Ola 2 · L4: portal del socio (`apps/portal-socios`)
+
+- Fecha: 2026-12-05 · Repos afectados: PasanakuBackend · Predecesor: [OLA-2/PLAN.md](../PLAN.md) (H2.S4.M4–M5, H2.S5.M6,
+  H2.S6.M6, H2.S7.M4) y [LOTES-OLA-2.md](../LOTES-OLA-2.md) «Prompt L4».
+- Rama: `claude/mkt-ola2-L4-portal-socios` desde `origin/claude/marketplace-ola2-plan` (`dac2ad16b`). PR a `dev`, sin merge.
+- Resultado observable: una persona que representa a un socio comercial entra al portal (enlace de invitación → autenticador →
+  clave, o ingreso con correo + clave + código), elige el socio si representa a más de uno y, según su rol, ve y opera
+  analítica y sentimiento, productos, importación, ventas, billetera, retiro con segundo factor, reseñas, sugerencias,
+  perfil y usuarios, con menú lateral fijo, en claro y oscuro, accesible y con los cuatro estados en cada vista.
+- Kill-test: `yarn workspace @aportaya/portal-socios build` falla, o una vista sin estado de error/vacío, o el E2E de retiro
+  permite un doble envío, o axe reporta una violación seria.
+
+## Skills leídas (checkpoint)
+
+angular-development, angular-signals-state, angular-forms, angular-testing, web-backoffice, frontend-design-system,
+frontend-ux-states, frontend-forms-ux, frontend-accessibility, frontend-responsive-layout, frontend-data-tables,
+frontend-motion, dashboard-data-ui, dataviz, frontend-security, ux-writing-microcopy, visual-proof, e2e-playwright
+(se aplican por sus reglas en el código; ver «Decisiones»).
+
+## Alcance
+
+- IN (lista exacta de «archivos L4»): `apps/portal-socios/` · `yarn.lock` · `.github/workflows/ci.yml` (job del portal) ·
+  `scripts/verificar_frontend.py` y `scripts/verificar_rutas_frontend.py` (soporte de `portal-socios`) ·
+  `docs/trabajo/2026-12-05-marketplace-socios/OLA-2/L4/`.
+- OUT: `packages/ui`, `packages/tokens`, `packages/simulado`, `apps/backoffice`, contratos `*.yaml`, `clientes/`, backend,
+  despliegue del portal en TEST (orquestadora).
+- Ambigüedades registradas:
+  - A1 · «sin 'Inicio'» (pedido de Pablo en el prompt de la sesión) vs «Vistas: Inicio (resumen)» (CA de L4). Supuesto: el
+    menú no tiene «Inicio»; el resumen (tarjetas) vive en la cabecera de **Analítica y sentimiento**, que es la vista de
+    llegada. Confirmar con Pablo.
+  - A2 · Ventas para `ATENCION`: CU-148 3b responde 403 `AP-CU148-01` → no se muestra. Reseñas y sugerencias: los tres roles.
+  - A3 · El ingreso del portal usa `POST /sesiones` (CU-04, `plataforma=WEB`, factor TOTP) y el refresco por cookie
+    `POST /sesion/refrescar`, igual que el backoffice: el contrato de identidad no tiene un login propio del socio.
+  - A4 · El rol del portal sale de `listarMisSocios` (por socio), no de claims del JWT.
+
+## H1 — Portal del socio operable contra el contrato (doble declarado)
+
+**CA:** Dado un ADMIN, VENTAS o ATENCIÓN de un socio, cuando entra al portal, entonces ve solo las vistas que su rol permite,
+cada una con cargando/datos/vacío/error, y las operaciones con efecto no se envían dos veces.
+**DoD:** los comandos de «DoD» de L4 en `LOTES-OLA-2.md` con salida literal en `evidencia/`, E2E «backend simulado»,
+axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
+**Estado:** TODO
+
+### H1.S0 — Andamiaje y gates
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S0.M1 | Workspace `@aportaya/portal-socios` (Angular 22, standalone, zoneless) que compila | build exit 0 | `yarn workspace @aportaya/portal-socios build` → exit 0 | TODO |
+| H1.S0.M2 | Núcleo: sesión en memoria, gateway por meta, interceptores (traza, errores, sesión+refresco, idempotencia), catálogo de errores, socio activo y matriz de roles | vitest núcleo verde | `yarn workspace @aportaya/portal-socios test` → pasan | TODO |
+| H1.S0.M3 | `verificar_frontend.py portal-socios` y `verificar_rutas_frontend.py` cubren el portal | ambos TODO OK | los dos comandos → `TODO OK` | TODO |
+| H1.S0.M4 | Job del portal en `ci.yml` (lint, test, build, E2E, capturas como artifact) | job verde en el PR | `gh api …/check-runs` → `success` | TODO |
+
+### H1.S1 — Acceso y shell (H2.S4.M4)
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Ingreso: correo + clave → código TOTP; errores al campo; botón bloqueado al enviar | spec verde | vitest `ingreso` | TODO |
+| H1.S1.M2 | Invitación: token del fragmento (fuera de la URL) → autenticador (QR) → clave | spec verde | vitest `invitacion` | TODO |
+| H1.S1.M3 | Shell: menú lateral fijo en escritorio, cajón en móvil, íconos, sin «Inicio», selector de socio, guardas por rol | spec verde | vitest `shell`, `menu` | TODO |
+
+### H1.S2 — Perfil, productos, importación y usuarios (H2.S4.M5)
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | Perfil: protegidos de solo lectura «Lo cambia Operaciones»; `AP-CU146-01` al campo; solo ADMIN edita | spec verde | vitest `perfil` | TODO |
+| H1.S2.M2 | Productos: lista por estado, alta/edición, imagen, publicar/pausar/reanudar/retirar; errores al campo | spec verde | vitest `productos` | TODO |
+| H1.S2.M3 | Importar catálogo: carga, vista previa por celda, confirmar/descartar | spec verde | vitest `importacion` | TODO |
+| H1.S2.M4 | Usuarios (ADMIN): invitar, cambiar rol, revocar; `ULTIMO_ADMIN` explicado | spec verde | vitest `usuarios` | TODO |
+
+### H1.S3 — Ventas y billetera (H2.S5.M6)
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | Ventas: lista por estado con importes del componente de dinero | spec verde | vitest `ventas` | TODO |
+| H1.S3.M2 | Billetera: Disponible / Por liberar / En retiro, movimientos y retiros; «procesando» | spec verde | vitest `billetera` | TODO |
+
+### H1.S4 — Retirar con segundo factor (H2.S6.M6)
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S4.M1 | Retirar: solo ADMIN, oculto si `retirosHabilitados=false`, desafío step-up → evidencia → retiro con la misma clave; bloqueado al enviar | spec verde | vitest `retirar` | TODO |
+
+### H1.S5 — Analítica, reseñas y sugerencias (H2.S7.M4)
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S5.M1 | Analítica y sentimiento: tarjetas, distribución, tendencia, términos; tabla alternativa; sin solo color | spec verde | vitest `analitica` | TODO |
+| H1.S5.M2 | Reseñas: filtro sin responder, responder con errores al campo | spec verde | vitest `resenas` | TODO |
+| H1.S5.M3 | Sugerencias: filtro por estado, marcar leída | spec verde | vitest `sugerencias` | TODO |
+
+### H1.S6 — Verificación de punta a punta
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H1.S6.M1 | E2E «backend simulado» (un worker): invitación, productos, importación, billetera, retiro con 2º factor, analítica | pasan | `yarn workspace @aportaya/portal-socios test:e2e` | TODO |
+| H1.S6.M2 | axe por vista (0 serias) + teclado en Productos y Retirar | pasan | `… test:e2e -g "accesibilidad"` | TODO |
+| H1.S6.M3 | Capturas 3 viewports × 2 temas × (datos, vacío, error), MIRADAS | revisadas | `… test:e2e -g "capturas"` + inspección | TODO |
+| H1.S6.M4 | REPORTE.md + PR a `dev` | PR abierto, CI verde | `gh api` del PR | TODO |
+
+## Riesgos y bloqueos previstos
+
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Backend de la Ola 2 no mergeado (501) | sin integración real | doble declarado en tres niveles (regla 65): `src/app/nucleo/doble/` y `e2e/apoyo/`; verificación real pendiente en TEST |
+| El simulado no trae ejemplos de `/socios` (`packages/simulado` no es de L4) | datos del mock al azar | el E2E fija los tres niveles con `page.route` sobre el simulado; brecha registrada |
+| Componentes que faltan en `@aportaya/ui` (gráfico de barras, tabla de distribución) | duplicación futura | se componen dentro del portal desde átomos; brecha registrada para extraer |
