@@ -24,6 +24,10 @@ class ApiFalsa implements ApiDeConversaciones {
   Conversacion? conversacion;
   ({List<EventoDeConversacion> eventos, int ultimaVersion})? feed;
 
+  /// Fallos de `subirAdjunto` en orden (se consumen); vacío → responde el ejemplo.
+  final fallosDeSubida = Queue<FalloDelChat>();
+  final subidas = <({String nombre, int bytes, int? duracionMs})>[];
+
   /// Si no es `null`, `listarEventos` lanza este fallo (una sola vez).
   FalloDelChat? falloDeEventos;
   PaginaDeMensajes? mensajes;
@@ -102,7 +106,11 @@ class ApiFalsa implements ApiDeConversaciones {
     required List<int> bytes,
     required String nombre,
     int? duracionMs,
-  }) => _r('subirAdjunto', () => adjuntoDesde(cuerpo('subirAdjunto')));
+  }) => _r('subirAdjunto', () {
+    subidas.add((nombre: nombre, bytes: bytes.length, duracionMs: duracionMs));
+    if (fallosDeSubida.isNotEmpty) throw fallosDeSubida.removeFirst();
+    return adjuntoDesde(cuerpo('subirAdjunto'));
+  });
 
   @override
   Future<Uri> verAdjunto(String c, String a) =>
