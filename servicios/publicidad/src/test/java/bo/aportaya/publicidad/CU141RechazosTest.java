@@ -102,7 +102,7 @@ class CU141RechazosTest extends FixturaDeResenas {
 
     @Test
     @DisplayName(
-            "Dada la denuncia de A con su clave · Cuando B reenvía esa clave sobre la misma reseña · Entonces recibe 422 AP-CU141-06, no ve la denuncia de A y sigue habiendo una sola")
+            "rechaza la clave de la denuncia de A reenviada por B sobre la misma reseña (AP-CU141-06): B no ve la denuncia de A y sigue habiendo una sola")
     void claveDeLaDenunciaDeOtraPersona() {
         ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 2, 2, null);
         UUID a = fixtura.usuario();
