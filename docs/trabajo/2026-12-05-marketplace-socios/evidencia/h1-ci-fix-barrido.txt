@@ -1,0 +1,12 @@
+$ ./gradlew :servicios:publicidad:spotlessCheck :servicios:publicidad:testBarrido :servicios:publicidad:compileJava :servicios:publicidad:test :servicios:publicidad:webTest --no-daemon
+# CI de 63ef78c6b: testBarrido en rojo — PublicidadController.java 332 lineas (tope 300). Causa: mi override de listarCatalogoDeAliados. Corregido moviendolo a RutasDeLaTienda (archivo de L1): 291 lineas.
+BUILD SUCCESSFUL in 49s
+EXIT=0
+testBarrido publicidad: 2 pruebas, 0 fallas
+test publicidad: 19 pruebas, 0 fallas
+webTest publicidad: 37 pruebas, 0 fallas
+
+$ ./gradlew :servicios:publicidad:check -x test -x jacocoTestCoverageVerification -x jacocoTestReport :servicios:publicidad:erroresCatalogo --no-daemon   (paso 3 y 4b de la CI, acotado al servicio tocado)
+> Task :servicios:publicidad:testBarrido UP-TO-DATE
+BUILD SUCCESSFUL in 15s
+EXIT=0
