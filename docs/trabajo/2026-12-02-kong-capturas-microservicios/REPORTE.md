@@ -214,6 +214,14 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - El cgroup mataba los workers por OOM en bucle (`exited on signal 9`, y 2848 veces `sendmsg() failed (109)`). El healthcheck en :8100 seguía pasando, así que «healthy» mentía.
   - Parche temporal en el host, fuera del repo: imagen `aportaya/kong:test` construida FROM la original con `KONG_NGINX_WORKER_PROCESSES=2`. **El próximo rebuild del temporizador lo pierde.**
   - Se agregó la microtarea H3.S4.M7. **#621 no se mergea a test hasta tener esa corrección:** #621 cambia `kong.yml`, eso dispara el rebuild y TEST volvería a caerse.
+- **2026-12-05 — `deep_link_test 02` (Release iOS): intermitente conocido. Lo toma la sesión del celular (pasanaku-49).**
+  - Falló en #601 (primera corrida), #609 y #621 (job 145647598410). Ninguno de esos PR toca `apps/movil`. En dev el job se saltea.
+  - Diagnóstico inicial de pasanaku-49: `openUrl` termina del lado nativo, pero el enlace no llega a GoRouter (ruta `/portada`, 0 widgets). Sospecha del camino UIScene → motor → Router.
+  - Si una persona con la app abierta puede perder una invitación, es **PRODUCT_BUG**. Lo investiga una sesión de nube (`trig_016NTAsdk2Mch9jaW195pwy4`, rama `claude/celular-deep-link-intermitente`), con DoD de 5 corridas verdes seguidas.
+  - En #621 se relanzó solo ese job. **El re-run no es un arreglo**: se registra como intermitente conocido con dueño.
+  - H3.S4.M7 (workers de Kong) → PR #627, con evidencia en la Mac usando los mismos límites que TEST.
+  - H3.S4.M6 (CORS) → PR #626.
+  - Los dos se incorporan a #621 antes de mergearlo.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
