@@ -46,6 +46,7 @@ public class CU151IniciarConversacion {
     private final MensajeRepositorio mensajes;
     private final FeedDeLaConversacion feed;
     private final EventosDelChat eventos;
+    private final LimiteDeEnvio limite;
     private final ArmadoDeVistas vistas;
 
     public CU151IniciarConversacion(
@@ -57,6 +58,7 @@ public class CU151IniciarConversacion {
             MensajeRepositorio mensajes,
             FeedDeLaConversacion feed,
             EventosDelChat eventos,
+            LimiteDeEnvio limite,
             ArmadoDeVistas vistas) {
         this.tx = tx;
         this.acceso = acceso;
@@ -66,6 +68,7 @@ public class CU151IniciarConversacion {
         this.mensajes = mensajes;
         this.feed = feed;
         this.eventos = eventos;
+        this.limite = limite;
         this.vistas = vistas;
     }
 
@@ -88,17 +91,22 @@ public class CU151IniciarConversacion {
             if (publicacionId != null) {
                 UUID idContexto = UUID.nameUUIDFromBytes(
                         ("contexto:" + c.id() + ":" + publicacionId).getBytes(StandardCharsets.UTF_8));
+                // R0 H-3: el contexto es un mensaje mas. Con la conversacion bloqueada no se agrega (ni evento ni
+                // fan-out), y cuenta en el limite de envio de la persona: si no, cada producto era un mensaje libre.
                 if (mensajes.porAutorYIdCliente(dsl, cliente, idContexto).isEmpty()) {
-                    var bloqueada = conversaciones.bloquear(dsl, c.id()).orElseThrow();
-                    feed.mensajeNuevo(
-                            dsl,
-                            new Participacion(bloqueada, Lado.CLIENTE),
-                            cliente,
-                            idContexto,
-                            new ContenidoDeMensaje("SISTEMA", TEXTO_DE_CONTEXTO, null, null, null, null),
-                            Map.of("publicacionId", publicacionId.toString()),
-                            ahora,
-                            TransaccionDelChat.correlacion(ctx));
+                    var bajoCandado = conversaciones.bloquear(dsl, c.id()).orElseThrow();
+                    if (!bajoCandado.bloqueada()) {
+                        limite.exigirMensaje(dsl, cliente, ahora);
+                        feed.mensajeNuevo(
+                                dsl,
+                                new Participacion(bajoCandado, Lado.CLIENTE),
+                                cliente,
+                                idContexto,
+                                new ContenidoDeMensaje("SISTEMA", TEXTO_DE_CONTEXTO, null, null, null, null),
+                                Map.of("publicacionId", publicacionId.toString()),
+                                ahora,
+                                TransaccionDelChat.correlacion(ctx));
+                    }
                 }
             }
             var p = new Participacion(conversaciones.ver(dsl, c.id()).orElseThrow(), Lado.CLIENTE);

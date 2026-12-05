@@ -139,6 +139,52 @@ class CU151IniciarConversacionTest extends BaseDelChat {
     }
 
     @Test
+    @DisplayName("R0 H-3 · conversación bloqueada por el socio: iniciar desde productos no agrega mensajes ni eventos")
+    void contextoConLaConversacionBloqueada() {
+        UUID cliente = usuario();
+        UUID atencion = usuario();
+        UUID socio = socios.socio("Socio que bloquea", null);
+        miembro(socio, atencion, RolDeSocio.ATENCION, true);
+        UUID c = cu151.iniciar(socio, null, como(cliente)).conversacionId();
+        cu156.bloquear(c, como(atencion));
+        int outbox = contar("SELECT count(*) FROM conversaciones.evento_dominio WHERE agregado_id = ?", c);
+        int feed = contar("SELECT count(*) FROM conversaciones.evento_conversacion WHERE conversacion_id = ?", c);
+
+        for (int i = 0; i < 5; i++) {
+            assertThat(cu151.iniciar(socio, socios.producto(socio), como(cliente))
+                            .conversacionId())
+                    .isEqualTo(c);
+        }
+
+        assertThat(contar("SELECT count(*) FROM conversaciones.mensaje_chat WHERE conversacion_id = ?", c))
+                .isZero();
+        assertThat(contar("SELECT count(*) FROM conversaciones.evento_dominio WHERE agregado_id = ?", c))
+                .isEqualTo(outbox);
+        assertThat(contar("SELECT count(*) FROM conversaciones.evento_conversacion WHERE conversacion_id = ?", c))
+                .isEqualTo(feed);
+    }
+
+    @Test
+    @DisplayName("R0 H-3 · el mensaje de contexto cuenta en el límite de envío: con 30 en el minuto → 429 AP-CU152-05")
+    void contextoRespetaElLimite() {
+        UUID cliente = usuario();
+        UUID socio = socios.socio("Socio con catalogo", null);
+        miembro(socio, usuario(), RolDeSocio.ATENCION, true);
+        UUID c = cu151.iniciar(socio, null, como(cliente)).conversacionId();
+        for (int i = 0; i < 30; i++) {
+            enviarTexto(c, cliente, "mensaje " + i);
+        }
+
+        assertThatThrownBy(() -> cu151.iniciar(socio, socios.producto(socio), como(cliente)))
+                .isInstanceOf(ErroresDelChat.LimiteDeEnvio.class)
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU152-05"));
+        assertThat(contar(
+                        "SELECT count(*) FROM conversaciones.mensaje_chat WHERE conversacion_id = ? AND tipo = 'SISTEMA'",
+                        c))
+                .isZero();
+    }
+
+    @Test
     @DisplayName("rechaza retroceder los contadores de la conversacion en la base (R-CHT-04)")
     void contadoresMonotonos() {
         UUID conversacion = conversacion(usuario(), usuario());

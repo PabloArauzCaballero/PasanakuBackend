@@ -107,9 +107,9 @@ abstract class BaseDelChat {
         acceso = new AccesoPorBase(dsl, conversaciones, miembros, transacciones);
         vistas = new ArmadoDeVistas(mensajes, reacciones, adjuntos, participantes, new NombresVisiblesProvisorios());
         feed = new FeedDeLaConversacion(conversaciones, mensajes, adjuntos, participantes, miembros, eventos, 730);
-        cu151 = new CU151IniciarConversacion(
-                tx, acceso, socios, conversaciones, participantes, mensajes, feed, eventos, vistas);
         limite = new LimiteDeEnvio(mensajes, adjuntos, 30, 10);
+        cu151 = new CU151IniciarConversacion(
+                tx, acceso, socios, conversaciones, participantes, mensajes, feed, eventos, limite, vistas);
         cu152 = new CU152EnviarMensaje(tx, acceso, mensajes, adjuntos, participantes, feed, limite, vistas);
         almacen = new AlmacenDeEnsayo();
         cuAdjuntos = new CU152Adjuntos(

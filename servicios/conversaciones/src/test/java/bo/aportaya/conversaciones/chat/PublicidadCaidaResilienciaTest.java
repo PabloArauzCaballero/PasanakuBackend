@@ -33,7 +33,7 @@ class PublicidadCaidaResilienciaTest extends BaseDelChat {
                 ClientesDelChat.circuito(10, 50, Duration.ofSeconds(30)),
                 () -> Optional.of("token-sintetico"));
         return new CU151IniciarConversacion(
-                tx, acceso, http, conversaciones, participantes, mensajes, feed, eventos, vistas);
+                tx, acceso, http, conversaciones, participantes, mensajes, feed, eventos, limite, vistas);
     }
 
     private int filasDe(UUID cliente) {

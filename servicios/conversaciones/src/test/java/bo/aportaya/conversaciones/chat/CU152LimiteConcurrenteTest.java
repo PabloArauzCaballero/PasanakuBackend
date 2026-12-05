@@ -31,7 +31,8 @@ class CU152LimiteConcurrenteTest extends BaseDelChat {
         UUID cliente = usuario();
         UUID c = conversacion(cliente, usuario());
 
-        var resultados = enParalelo(25, i -> () -> cuAdjuntos.subir(c, new ArchivoSubido(4, JPEG), null, como(cliente)));
+        var resultados =
+                enParalelo(25, i -> () -> cuAdjuntos.subir(c, new ArchivoSubido(4, JPEG), null, como(cliente)));
 
         assertThat(aceptados(resultados)).isEqualTo(10);
         assertThat(rechazadosPorLimite(resultados)).isEqualTo(15);
