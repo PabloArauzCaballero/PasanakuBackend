@@ -4320,6 +4320,132 @@ CREATE TRIGGER tg_sugerencia_socio_elegible
 
 
 -- ---------------------------------------------------------------------
+-- R-CHT — Conversaciones del marketplace
+-- ---------------------------------------------------------------------
+
+-- R-CHT-01 · el contenido de un mensaje no se modifica (MKT Ola 3, CU-151/CU-156). Solo cambian
+-- estado_moderacion, borrado_para_todos_en (una vez) y la purga por retencion, que vacia texto y
+-- ubicacion junto con contenido_purgado_en (una vez). Todo calificado con su esquema.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_mensaje_inmutable() RETURNS trigger AS $$
+DECLARE
+  v_purga BOOLEAN := OLD.contenido_purgado_en IS NULL AND NEW.contenido_purgado_en IS NOT NULL;
+BEGIN
+  IF NEW.conversacion_id IS DISTINCT FROM OLD.conversacion_id
+     OR NEW.secuencia IS DISTINCT FROM OLD.secuencia
+     OR NEW.autor_id IS DISTINCT FROM OLD.autor_id
+     OR NEW.lado IS DISTINCT FROM OLD.lado
+     OR NEW.id_cliente IS DISTINCT FROM OLD.id_cliente
+     OR NEW.tipo IS DISTINCT FROM OLD.tipo
+     OR NEW.enviado_en IS DISTINCT FROM OLD.enviado_en
+     OR NEW.retener_hasta IS DISTINCT FROM OLD.retener_hasta THEN
+    RAISE EXCEPTION 'R-CHT-01: el mensaje % no cambia de autor, tipo ni lugar', OLD.id;
+  END IF;
+  IF OLD.contenido_purgado_en IS NOT NULL AND NEW.contenido_purgado_en IS DISTINCT FROM OLD.contenido_purgado_en THEN
+    RAISE EXCEPTION 'R-CHT-01: el mensaje % ya fue purgado', OLD.id;
+  END IF;
+  IF OLD.borrado_para_todos_en IS NOT NULL AND NEW.borrado_para_todos_en IS DISTINCT FROM OLD.borrado_para_todos_en THEN
+    RAISE EXCEPTION 'R-CHT-01: el mensaje % ya fue borrado para todos', OLD.id;
+  END IF;
+  IF v_purga THEN
+    IF NEW.texto IS NOT NULL OR NEW.latitud IS NOT NULL OR NEW.longitud IS NOT NULL
+       OR NEW.etiqueta_ubicacion IS NOT NULL THEN
+      RAISE EXCEPTION 'R-CHT-01: la purga del mensaje % vacia todo el contenido', OLD.id;
+    END IF;
+  ELSIF NEW.texto IS DISTINCT FROM OLD.texto
+     OR NEW.latitud IS DISTINCT FROM OLD.latitud
+     OR NEW.longitud IS DISTINCT FROM OLD.longitud
+     OR NEW.etiqueta_ubicacion IS DISTINCT FROM OLD.etiqueta_ubicacion THEN
+    RAISE EXCEPTION 'R-CHT-01: el contenido del mensaje % no se edita', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_mensaje_chat_inmutable ON conversaciones.mensaje_chat;
+CREATE TRIGGER tg_mensaje_chat_inmutable
+  BEFORE UPDATE ON conversaciones.mensaje_chat
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_mensaje_inmutable();
+
+-- R-CHT-02 · contenido coherente con el tipo. Un mensaje purgado no tiene contenido.
+ALTER TABLE conversaciones.mensaje_chat DROP CONSTRAINT IF EXISTS ck_mensaje_chat_contenido;
+ALTER TABLE conversaciones.mensaje_chat
+  ADD CONSTRAINT ck_mensaje_chat_contenido CHECK (
+      (contenido_purgado_en IS NOT NULL
+         AND texto IS NULL AND latitud IS NULL AND longitud IS NULL AND etiqueta_ubicacion IS NULL)
+   OR (contenido_purgado_en IS NULL AND tipo IN ('TEXTO', 'SISTEMA')
+         AND texto IS NOT NULL AND length(btrim(texto)) > 0
+         AND latitud IS NULL AND longitud IS NULL AND etiqueta_ubicacion IS NULL)
+   OR (contenido_purgado_en IS NULL AND tipo IN ('IMAGEN', 'INSTANTANEA', 'AUDIO')
+         AND latitud IS NULL AND longitud IS NULL AND etiqueta_ubicacion IS NULL)
+   OR (contenido_purgado_en IS NULL AND tipo = 'UBICACION'
+         AND latitud IS NOT NULL AND longitud IS NOT NULL
+         AND latitud BETWEEN -90 AND 90 AND longitud BETWEEN -180 AND 180));
+
+-- R-CHT-04 · los contadores y las posiciones de lectura nunca retroceden.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_contadores_monotonos() RETURNS trigger AS $$
+BEGIN
+  IF TG_TABLE_NAME = 'conversacion' THEN
+    IF NEW.ultima_secuencia < OLD.ultima_secuencia OR NEW.ultima_version < OLD.ultima_version THEN
+      RAISE EXCEPTION 'R-CHT-04: los contadores de la conversacion % no retroceden', OLD.id;
+    END IF;
+    IF NEW.cliente_id IS DISTINCT FROM OLD.cliente_id
+       OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id THEN
+      RAISE EXCEPTION 'R-CHT-04: la conversacion % no cambia de cliente ni de socio', OLD.id;
+    END IF;
+  ELSE
+    IF NEW.ultima_secuencia_entregada < OLD.ultima_secuencia_entregada
+       OR NEW.ultima_secuencia_leida < OLD.ultima_secuencia_leida THEN
+      RAISE EXCEPTION 'R-CHT-04: la lectura del participante % no retrocede', OLD.id;
+    END IF;
+    IF NEW.conversacion_id IS DISTINCT FROM OLD.conversacion_id
+       OR NEW.usuario_id IS DISTINCT FROM OLD.usuario_id OR NEW.lado IS DISTINCT FROM OLD.lado THEN
+      RAISE EXCEPTION 'R-CHT-04: el participante % no cambia de conversacion ni de lado', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_conversacion_contadores ON conversaciones.conversacion;
+CREATE TRIGGER tg_conversacion_contadores
+  BEFORE UPDATE ON conversaciones.conversacion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_contadores_monotonos();
+
+DROP TRIGGER IF EXISTS tg_participante_conversacion_lectura ON conversaciones.participante_conversacion;
+CREATE TRIGGER tg_participante_conversacion_lectura
+  BEFORE UPDATE ON conversaciones.participante_conversacion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_contadores_monotonos();
+
+-- R-CHT-05 · un adjunto se ata a un unico mensaje, de la misma conversacion y del mismo autor.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_adjunto_atado() RETURNS trigger AS $$
+DECLARE
+  v_conversacion UUID;
+  v_autor UUID;
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.mensaje_chat_id IS NOT NULL
+     AND NEW.mensaje_chat_id IS DISTINCT FROM OLD.mensaje_chat_id THEN
+    RAISE EXCEPTION 'R-CHT-05: el adjunto % ya esta atado a un mensaje', OLD.id;
+  END IF;
+  IF TG_OP = 'UPDATE' AND (NEW.conversacion_id IS DISTINCT FROM OLD.conversacion_id
+     OR NEW.subido_por IS DISTINCT FROM OLD.subido_por OR NEW.clave_objeto IS DISTINCT FROM OLD.clave_objeto
+     OR NEW.hash_archivo IS DISTINCT FROM OLD.hash_archivo) THEN
+    RAISE EXCEPTION 'R-CHT-05: el adjunto % no cambia de dueno ni de objeto', OLD.id;
+  END IF;
+  IF NEW.mensaje_chat_id IS NOT NULL THEN
+    SELECT conversacion_id, autor_id INTO v_conversacion, v_autor
+      FROM conversaciones.mensaje_chat WHERE id = NEW.mensaje_chat_id;
+    IF v_conversacion IS DISTINCT FROM NEW.conversacion_id OR v_autor IS DISTINCT FROM NEW.subido_por THEN
+      RAISE EXCEPTION 'R-CHT-05: el adjunto % no es de esa conversacion o de ese autor', NEW.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_adjunto_chat_atado ON conversaciones.adjunto_chat;
+CREATE TRIGGER tg_adjunto_chat_atado
+  BEFORE INSERT OR UPDATE ON conversaciones.adjunto_chat
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_adjunto_atado();
+
+
+-- ---------------------------------------------------------------------
 -- R-INV — Inversiones voluntarias
 -- ---------------------------------------------------------------------
 

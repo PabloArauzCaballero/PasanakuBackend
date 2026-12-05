@@ -7,6 +7,7 @@
 -- 1) Esquemas
 CREATE SCHEMA IF NOT EXISTS aportes;
 CREATE SCHEMA IF NOT EXISTS auditoria;
+CREATE SCHEMA IF NOT EXISTS conversaciones;
 CREATE SCHEMA IF NOT EXISTS cumplimiento;
 CREATE SCHEMA IF NOT EXISTS entregas;
 CREATE SCHEMA IF NOT EXISTS erp;
@@ -31,6 +32,9 @@ BEGIN
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'svc_auditoria') THEN
     CREATE ROLE svc_auditoria NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'svc_conversaciones') THEN
+    CREATE ROLE svc_conversaciones NOLOGIN;
   END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'svc_cumplimiento') THEN
     CREATE ROLE svc_cumplimiento NOLOGIN;
@@ -129,6 +133,33 @@ GRANT rol_aplicacion TO svc_auditoria;
 -- puede llamar a sus funciones hermanas ni a digest(). USAGE no da acceso a ninguna
 -- tabla: los privilegios de tabla de arriba siguen siendo solo del esquema propio.
 GRANT USAGE ON SCHEMA aportes TO svc_auditoria;
+
+GRANT USAGE ON SCHEMA conversaciones TO svc_conversaciones;
+ALTER DEFAULT PRIVILEGES IN SCHEMA conversaciones
+  GRANT SELECT, INSERT, UPDATE ON TABLES TO svc_conversaciones;
+-- Una columna con DEFAULT nextval() falla con 'permission denied for sequence'
+-- si el rol no puede usar la secuencia: sin esto no se registra un movimiento.
+ALTER DEFAULT PRIVILEGES IN SCHEMA conversaciones
+  GRANT USAGE ON SEQUENCES TO svc_conversaciones;
+GRANT USAGE ON SCHEMA catalogo TO svc_conversaciones;
+ALTER DEFAULT PRIVILEGES IN SCHEMA catalogo
+  GRANT SELECT ON TABLES TO svc_conversaciones;
+-- outbox y bitacoras: INSERTA, y nada mas. No lee el rastro ajeno.
+GRANT USAGE ON SCHEMA comun TO svc_conversaciones;
+ALTER DEFAULT PRIVILEGES IN SCHEMA comun
+  GRANT INSERT ON TABLES TO svc_conversaciones;
+ALTER DEFAULT PRIVILEGES IN SCHEMA comun
+  GRANT USAGE ON SEQUENCES TO svc_conversaciones;
+-- Las politicas de fila se escriben FOR ALL TO rol_aplicacion
+-- (sql/40_reglas). Sin esta membresia no le aplican a svc_conversaciones, y una
+-- politica que no aplica no protege: la tabla queda abierta o
+-- cerrada por accidente, nunca por diseno. rol_aplicacion no otorga
+-- ningun privilegio propio; es la marca que hace aplicar RLS.
+GRANT rol_aplicacion TO svc_conversaciones;
+-- Las funciones de regla viven en `aportes`: sin USAGE sobre ese esquema un trigger no
+-- puede llamar a sus funciones hermanas ni a digest(). USAGE no da acceso a ninguna
+-- tabla: los privilegios de tabla de arriba siguen siendo solo del esquema propio.
+GRANT USAGE ON SCHEMA aportes TO svc_conversaciones;
 
 GRANT USAGE ON SCHEMA cumplimiento TO svc_cumplimiento;
 ALTER DEFAULT PRIVILEGES IN SCHEMA cumplimiento
@@ -486,6 +517,7 @@ GRANT USAGE ON SCHEMA aportes TO svc_transparencia;
 --    denegada, es que el nombre ni siquiera resuelve.
 ALTER ROLE svc_aportes SET search_path TO aportes, catalogo, comun;
 ALTER ROLE svc_auditoria SET search_path TO auditoria, catalogo, comun;
+ALTER ROLE svc_conversaciones SET search_path TO conversaciones, catalogo, comun;
 ALTER ROLE svc_cumplimiento SET search_path TO cumplimiento, catalogo, comun;
 ALTER ROLE svc_entregas SET search_path TO entregas, catalogo, comun;
 ALTER ROLE svc_erp SET search_path TO erp, catalogo, comun;
@@ -502,13 +534,14 @@ ALTER ROLE svc_transparencia SET search_path TO transparencia, catalogo, comun;
 
 --    La migracion y la auditoria ven todo: aplican el esquema y
 --    reportan sobre el sistema entero.
-ALTER ROLE rol_migracion SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
-ALTER ROLE rol_auditor   SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+ALTER ROLE rol_migracion SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+ALTER ROLE rol_auditor   SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 
 -- 5) Migracion y auditoria
 --    rol_migracion crea; rol_auditor lee todo pero NO escribe nada.
 GRANT ALL ON SCHEMA aportes TO rol_migracion;
 GRANT ALL ON SCHEMA auditoria TO rol_migracion;
+GRANT ALL ON SCHEMA conversaciones TO rol_migracion;
 GRANT ALL ON SCHEMA cumplimiento TO rol_migracion;
 GRANT ALL ON SCHEMA entregas TO rol_migracion;
 GRANT ALL ON SCHEMA erp TO rol_migracion;
@@ -528,6 +561,8 @@ GRANT USAGE ON SCHEMA aportes TO rol_auditor;
 ALTER DEFAULT PRIVILEGES IN SCHEMA aportes GRANT SELECT ON TABLES TO rol_auditor;
 GRANT USAGE ON SCHEMA auditoria TO rol_auditor;
 ALTER DEFAULT PRIVILEGES IN SCHEMA auditoria GRANT SELECT ON TABLES TO rol_auditor;
+GRANT USAGE ON SCHEMA conversaciones TO rol_auditor;
+ALTER DEFAULT PRIVILEGES IN SCHEMA conversaciones GRANT SELECT ON TABLES TO rol_auditor;
 GRANT USAGE ON SCHEMA cumplimiento TO rol_auditor;
 ALTER DEFAULT PRIVILEGES IN SCHEMA cumplimiento GRANT SELECT ON TABLES TO rol_auditor;
 GRANT USAGE ON SCHEMA entregas TO rol_auditor;

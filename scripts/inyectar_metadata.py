@@ -74,6 +74,12 @@ ESQUEMAS_METADATA = {
         "negocio": "Rentabilización de excedentes de fondos de reserva en instrumentos autorizados (DPF, bonos soberanos), cálculo de rendimientos y reinversión.",
         "sistema": "Esquema del microservicio inversiones, operado por svc_inversiones. Restricción de doble firma y segregación de fondos propios vs fondos en custodia.",
     },
+    "conversaciones": {
+        "nombre": "Conversaciones del marketplace",
+        "modulo": "17",
+        "negocio": "Chat en tiempo real entre un cliente y un socio comercial: texto, fotos, instantáneas, audios, ubicación y reacciones, con carpetas para el socio, bloqueo, silencio, visto selectivo, borrado y denuncias.",
+        "sistema": "Esquema del microservicio conversaciones (ADR-070), operado por svc_conversaciones. Secuencia y versión por conversación para reanudar sin perder ni duplicar (ADR-071); adjuntos en MinIO con tipo real y hash.",
+    },
     "notificaciones": {
         "nombre": "Notificaciones y Mensajería",
         "modulo": "05",
@@ -238,7 +244,7 @@ def generar():
         "-- Idempotente: COMMENT ON en PostgreSQL actualiza los metadatos sin fallar",
         "-- ===========================================================================",
         "",
-        "SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;",
+        "SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;",
         "",
     ]
 
