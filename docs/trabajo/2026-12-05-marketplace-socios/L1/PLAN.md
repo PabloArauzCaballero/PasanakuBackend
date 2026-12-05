@@ -81,7 +81,7 @@ entonces recibe exactamente lo que el contrato 1.3.0 y el CU-140 prometen, y los
 ### H1.S5 — Gates y entrega
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L1.S5.M1 | DoD completo de L1 (deriva, aplicar, gradle test/webTest/integrationTest, verificadores) | todo EXIT=0 | comandos de LOTES-OLA-1 → salidas en `evidencia/` | HECHO — `evidencia/l1-s5-m1-*.txt` + `evidencia/l1-disjuncion-archivos.txt` |
+| L1.S5.M1 | DoD completo de L1 (deriva, aplicar, gradle test/webTest/integrationTest, verificadores) | todo EXIT=0 | comandos de LOTES-OLA-1 → salidas en `evidencia/` | HECHO — `evidencia/l1-s5-m1-*.txt` + `evidencia/l1-disjuncion-archivos.txt` (superada en R1 por `r1-disjuncion-archivos.txt`: 2 fuera, declaradas) |
 | L1.S5.M2 | PR a dev con CI verde, sin merge | CI sin rojos reales | `gh api …/check-runs` pegado | HECHO — PR #616, CI verde en `c6250e1ed` · `evidencia/l1-s5-m2-ci.txt` |
 
 ### H1.S6 — Arreglos del veredicto R0 (FAIL) del PR #616
@@ -115,7 +115,7 @@ tres suites de publicidad verdes sobre el head con `dev` mergeado; disjunción r
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | L1.S7.M1 | R1-1: `soloLoVigente` con DOS ofertas de cada clase excluida (vencida, futura, pieza PENDIENTE) en TECNOLOGIA, para que cualquiera que se cuele le gane a ALMACEN (1) | M5b, M5c (sin `vigente_desde`) y M5d (sin `APROBADA`) en `CATEGORIA_PRINCIPAL` mueren | `gradlew :servicios:publicidad:integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con cada mutante EXIT≠0 → `evidencia/r1-mutantes.txt` | HECHO — `evidencia/r1-mutantes.txt`: base 3/0; M5b, M5c y M5d MUEREN en `CU140PerfilDelSocioTest.soloLoVigente` |
-| L1.S7.M2 | R1-2: disjunción de archivos re-corrida sobre el head (2 clases fuera de la lista, declaradas) y REPORTE/evidencia corregidos | la evidencia nueva lista los archivos fuera y coincide con el REPORTE | `git log --no-merges --name-only HEAD ^origin/dev` contra `archivos L1` → `evidencia/r1-disjuncion-archivos.txt` | TODO |
+| L1.S7.M2 | R1-2: disjunción de archivos re-corrida sobre el head (2 clases fuera de la lista, declaradas) y REPORTE/evidencia corregidos | la evidencia nueva lista los archivos fuera y coincide con el REPORTE | `git log --no-merges --name-only HEAD ^origin/dev` contra `archivos L1` → `evidencia/r1-disjuncion-archivos.txt` | HECHO — 53 archivos, 2 fuera (las dos clases del desvío R0, solo existen en esta rama); `l1-disjuncion-archivos.txt` marcado como superado; agregar las rutas a `LOTES-OLA-1.md` es de la orquestadora (fuera del lote) |
 | L1.S7.M3 | Merge de `origin/dev` (#609, #613) y DoD de las tres suites sobre el head integrado | todo EXIT=0, `git status` limpio | 3 suites gradle + generadores sin diff → `evidencia/r1-dod-*.txt` | TODO |
 | L1.S7.M4 | CI verde sobre el head nuevo y comentario «LISTO PARA R2» en #616 | check-runs sin rojos | `gh api …/check-runs` → `evidencia/r1-ci.txt` | TODO |
 
