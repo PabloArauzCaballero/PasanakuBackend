@@ -1,0 +1,13 @@
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU158*" -> EXIT=0
+$ ./gradlew :servicios:conversaciones:webTest -> EXIT=0
+integrationTest  CU158DenunciasTest                         tests=4 skipped=0 failures=0 errors=0
+integrationTest  CU158PermisoDeModerarWebTest               tests=1 skipped=0 failures=0 errors=0
+webTest          CU158PermisoDeModerarWebTest               tests=1 skipped=0 failures=0 errors=0
+webTest          CarpetasWebTest                            tests=4 skipped=0 failures=0 errors=0
+webTest          ConversacionesWebTest                      tests=7 skipped=0 failures=0 errors=0
+webTest          EsqueletoDeTiempoRealWebTest               tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoWebTest                           tests=24 skipped=0 failures=0 errors=0
+webTest          MensajesWebTest                            tests=9 skipped=0 failures=0 errors=0
+webTest          ModeracionWebTest                          tests=3 skipped=0 failures=0 errors=0
+webTest          SeguridadWebTest                           tests=6 skipped=0 failures=0 errors=0
+$ grep -c NOT_IMPLEMENTED Rutas{DeConversaciones,DeMensajes,DeCarpetas,DeModeracion}.java -> 0 (ninguna operacion L1 sigue en 501)

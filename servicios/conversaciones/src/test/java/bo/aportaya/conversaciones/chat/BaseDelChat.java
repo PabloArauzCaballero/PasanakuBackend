@@ -10,6 +10,7 @@ import bo.aportaya.conversaciones.aplicacion.chat.CU154Reaccionar;
 import bo.aportaya.conversaciones.aplicacion.chat.CU155Carpetas;
 import bo.aportaya.conversaciones.aplicacion.chat.CU156BloqueoYPreferencias;
 import bo.aportaya.conversaciones.aplicacion.chat.CU157BorrarMensaje;
+import bo.aportaya.conversaciones.aplicacion.chat.CU158Denuncias;
 import bo.aportaya.conversaciones.aplicacion.chat.FeedDeLaConversacion;
 import bo.aportaya.conversaciones.aplicacion.chat.LimiteDeEnvio;
 import bo.aportaya.conversaciones.aplicacion.chat.RetencionDelChat;
@@ -18,6 +19,7 @@ import bo.aportaya.conversaciones.dominio.RolDeSocio;
 import bo.aportaya.conversaciones.infraestructura.chat.AdjuntoRepositorio;
 import bo.aportaya.conversaciones.infraestructura.chat.CarpetaRepositorio;
 import bo.aportaya.conversaciones.infraestructura.chat.ConversacionRepositorio;
+import bo.aportaya.conversaciones.infraestructura.chat.DenunciaRepositorio;
 import bo.aportaya.conversaciones.infraestructura.chat.EventosDelChat;
 import bo.aportaya.conversaciones.infraestructura.chat.MensajeRepositorio;
 import bo.aportaya.conversaciones.infraestructura.chat.MiembrosDelSocioPorReplica;
@@ -77,6 +79,7 @@ abstract class BaseDelChat {
     CU155Carpetas cu155;
     CU156BloqueoYPreferencias cu156;
     CU157BorrarMensaje cu157;
+    CU158Denuncias cu158;
     RetencionDelChat retencion;
 
     @BeforeAll
@@ -127,6 +130,16 @@ abstract class BaseDelChat {
         cu157 = new CU157BorrarMensaje(tx, acceso, mensajes, feed, Duration.ofHours(1));
         retencion = new RetencionDelChat(
                 tx, mensajes, adjuntos, AlmacenDeEnsayo.proveedor(almacen), 2, Duration.ofHours(24));
+        cu158 = new CU158Denuncias(
+                tx,
+                acceso,
+                mensajes,
+                new DenunciaRepositorio(),
+                conversaciones,
+                feed,
+                eventos,
+                new RastroDeLecturas(),
+                vistas);
     }
 
     static MensajeAEnviar texto(String texto) {
