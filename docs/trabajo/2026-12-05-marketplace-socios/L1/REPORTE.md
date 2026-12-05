@@ -1,4 +1,4 @@
-> **AVANCE: 24 / 25 — 96,0 %.** Arreglos del R0 (FAIL) de #616 aplicados: hallazgos 2–8 con pruebas que matan sus mutantes y merge de #613 (LISTO PARA R1, `e3a663707`) y `dev` (`deb486156`) sin conflictos; falta L1.S6.M10 (CI de GitHub verde sobre el head nuevo). Sin merge.
+> **AVANCE: 25 / 25 — 100,0 %.** Arreglos del R0 (FAIL) de #616 aplicados: hallazgos 2–8 con pruebas que matan sus mutantes; #613 (LISTO PARA R1, `e3a663707`) y `dev` (`deb486156`) mergeadas; PR MERGEABLE y CI verde sobre `f903f930e` tras re-ejecutar un job con un fallo intermitente FUERA de L1 (`nucleo-financiero`, no reproducido en 6 corridas locales). Sin merge.
 
 # Reporte — MKT Ola 1 · L1: búsqueda, filtros y página del socio
 
@@ -36,15 +36,12 @@
 | L1.S6.M6 | R0-7: el plazo usa la PRIMERA `ENTREGA` (dos operaciones a 1 y 3 días → «1.0») | ídem | PASS · M9 MUERE |
 | L1.S6.M7 | R0-8: la demo no exige la semilla 27 (#622): sin ella AVISO y 5 ofertas sin categoría declaradas; con ella 5/5; si los códigos existen y una queda sin categoría, el ensayo sale con EXIT=6 | `catalogo_aliados_test.sh` ×6 en PG16 | PASS · `evidencia/r0-semilla-demo-sin-27.txt` |
 | L1.S6.M8 | R0-1: merge de #613 (limpio) y de `dev` (10 conflictos, todos derivados: catálogo y metadata regenerados con sus generadores; cifra de tablas 374→375 según `verificar_boveda`) | `generar_ddl`/`generar_semillas`/`catalogo_de_datos --escribir`/`generar_catalogo_operaciones`/`generar_postman`/`generar_compose`/`generar_gateway --verificar` | PASS · sin diff tras regenerar; ejemplos del simulado válidos contra 1.4.0 (`r0-simulado-contra-1.4.0.txt`) |
+| L1.S6.M10 | PR #616 MERGEABLE (clean) y CI de GitHub verde sobre `f903f930e`: 12 success, 6 skipped, 0 failure | `gh api …/pulls/616` + `…/check-runs` | PASS tras re-ejecutar «Los cinco corredores» · `evidencia/r0-ci.txt`, `r0-ci-1-cinco-corredores.txt` |
 | L1.S6.M9 | DoD sobre el head integrado `f0948577a` | gradle 3 suites + testBarrido + 4 verificadores + aplicar + semillas ×2 | PASS · test 40/0, webTest 49/0, integrationTest 102/0 · `r0-dod-*.txt` |
 
 ## A medias
 
-### L1.S6.M10 — PR #616 MERGEABLE y CI de GitHub verde sobre el head nuevo
-- Qué anda: la rama tiene `dev` y #613 mergeadas sin conflicto y todo el DoD local en verde (L1.S6.M9).
-- Qué no anda: todavía no hay resultado de la CI de GitHub sobre el head empujado.
-- Qué falta exactamente: esperar los check-runs del head, pegar la salida en `evidencia/r0-ci.txt` y, si algo falla, clasificarlo y arreglarlo.
-- Dónde quedó: rama `claude/mkt-ola1-L1-tienda`, compila y pasa las suites locales.
+ninguna
 
 ## Pendiente
 
@@ -75,6 +72,7 @@
 | `r0-simulado-contra-1.4.0.txt` | Los 4 ejemplos de L1 válidos contra `publicidad.yaml` 1.4.0 |
 | `r0-dod-esquema-y-deriva.txt` · `r0-dod-semillas.txt` | Sin deriva, `aplicar.sql` EXIT=0, semillas base+dev dos veces EXIT=0 sobre el head integrado |
 | `r0-dod-gradle.txt` · `r0-dod-verificadores.txt` | 3 suites + testBarrido y `verificar_boveda`/`criterios`/`pruebas_web`/`seguridad` EXIT=0 sobre el head integrado |
+| `r0-ci.txt` · `r0-ci-1-cinco-corredores.txt` | CI verde sobre `f903f930e`; el rojo intermitente de `nucleo-financiero`, su clasificación y las 6 corridas locales en verde |
 | `l1-ci-2-salidas-sensibles.txt` | Segundo rojo de CI (barrido de salidas sensibles), arreglado; spotless/testBarrido/erroresCatalogo del monorepo y cobertura del servicio sobre el piso |
 
 ```text
@@ -121,7 +119,7 @@ BUILD SUCCESSFUL in 14s
 - La búsqueda por nombre de categoría hace `Seq Scan` sobre `categoria_comercial` (14 filas, sin índice de texto):
   no hay índice para eso en el esquema y con ese tamaño no hace falta.
 - La app (L3) no consumió todavía estas rutas.
-- **CI de GitHub sobre el head nuevo**: ver A medias (L1.S6.M10).
+- **CI de este último commit** (solo `docs/`): se espera aparte; el comentario de cierre en #616 cita su resultado.
 
 ## Desvíos del plan
 
@@ -147,6 +145,8 @@ BUILD SUCCESSFUL in 14s
   `docs/Modelos` y deja `verificar_boveda` con 3 FALLAS; `dev` tal cual da TODO OK. Ningún archivo de la bóveda
   generada estaba en conflicto, así que esa salida se descartó y no se commiteó. Las cifras de tablas de `README.md`
   y 7 planes no tienen generador: se pusieron en la que calcula `verificar_boveda.py` (375).
+- R0: la CI se re-ejecutó una vez (solo el job fallido), con el fallo clasificado y registrado antes; no se tocó ninguna prueba.
+- R0: `dev` avanzó a `208e8bea8` (#626, Kong) después del merge; el PR sigue MERGEABLE/clean y no se volvió a mergear.
 - R0: #613 ya tenía «LISTO PARA R1» (`e3a663707`, 07:19 UTC) al arrancar; no hubo espera.
 - `PublicidadController` (en la lista) no se tocó: no hizo falta.
 - Se usaron, además, `CU138CatalogoDeAliadosTest` (en la lista) para las dos pruebas de compatibilidad 1.1.0 ↔ CU-140.
@@ -166,6 +166,10 @@ BUILD SUCCESSFUL in 14s
 
 - **`generar_boveda.py` no es idempotente contra `dev`** (deuda de `dev`, no de L1): quien lo corra sobre `dev`
   ve 105 archivos cambiados y `verificar_boveda` en rojo. Dueño: quien mantiene la bóveda en `dev` (kong/kyc, #605).
+- **Fallo intermitente de `CU11ServidorRealTest`** (`nucleo-financiero`, fuera de L1): rojo en la CI de `f903f930e`
+  (`HTTP/1.1 header parser received no bytes` / `Broken pipe` tras reiniciar el proveedor Python), verde al
+  re-ejecutar, verde en `dev` y en 6 corridas locales. No reproducido; hipótesis sin demostrar: el `HttpClient` de la
+  prueba reusa una conexión keep-alive al proceso muerto. Dueño: `nucleo-financiero`. No se tocó la prueba.
 - **Deuda R0 6–8 cerrada**: no queda deuda registrada de este veredicto.
 
 ## Decisiones y ambigüedades
