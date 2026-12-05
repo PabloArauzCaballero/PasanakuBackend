@@ -8,6 +8,7 @@ import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
+import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
 import bo.aportaya.plataforma.datos.Datos;
@@ -72,8 +73,10 @@ class CU143CribadoDeContraparteTest {
                 datos, repositorio, new FuenteDeListasDoble(true, "DOBLE-PRUEBA", REGISTROS), Reloj.delSistema(), 0.9);
         cribarSinListas = new CU143CribarContraparte(
                 datos, repositorio, new FuenteDeListasDoble(false, "DOBLE-PRUEBA", REGISTROS), Reloj.delSistema(), 0.9);
-        consultar = new CU143ConsultarCribado(datos, repositorio);
-        resolver = new CU143ResolverCribado(datos, repositorio, new Outbox("cumplimiento"), Reloj.delSistema());
+        BitacoraDeCribados bitacora = new BitacoraDeCribados();
+        consultar = new CU143ConsultarCribado(datos, repositorio, bitacora, Reloj.delSistema());
+        resolver =
+                new CU143ResolverCribado(datos, repositorio, bitacora, new Outbox("cumplimiento"), Reloj.delSistema());
     }
 
     // ---- armado
@@ -117,8 +120,18 @@ class CU143CribadoDeContraparteTest {
     }
 
     private static Optional<FichaDeCribado> resolverCon(UUID cribadoId, String decision, UUID oficial) {
-        return transaccion.execute(
-                t -> resolver.ejecutar(cribadoId, decision, "homonimo sin relacion", oficial(oficial)));
+        return resolverCon(cribadoId, decision, "homonimo sin relacion", oficial);
+    }
+
+    private static Optional<FichaDeCribado> resolverCon(
+            UUID cribadoId, String decision, String fundamento, UUID oficial) {
+        return transaccion.execute(t -> resolver.ejecutar(cribadoId, decision, fundamento, oficial(oficial)));
+    }
+
+    /** Filas de {@code comun.bitacora_evento} del cribado con esa accion. */
+    private static int bitacora(UUID cribadoId, String accion) {
+        return dslFixtura.fetchCount(DSL.selectFrom("comun.bitacora_evento")
+                .where("entidad = 'cribado_contraparte' AND entidad_id = ? AND accion = ?", cribadoId, accion));
     }
 
     private static Optional<FichaDeCribado> leer(UUID cribadoId) {
@@ -375,5 +388,75 @@ class CU143CribadoDeContraparteTest {
                         "UPDATE cumplimiento.cribado_contraparte SET resultado = 'CONFIRMADA' WHERE id = ?",
                         ficha.cribadoId()))
                 .hasMessageContaining("ck_cribado_contraparte_resuelto");
+    }
+
+    // ---- R0: rastro del fundamento (H1), reintento (H8) y lectura (H14)
+
+    @Test
+    @DisplayName(
+            "R0-H1 · Dada una resolucion con fundamento · Entonces queda UNA fila en comun.bitacora_evento con el oficial, la correlacion y el fundamento")
+    void fundamentoEnLaBitacora() {
+        FichaDeCribado ficha = coincidencia();
+        UUID oficial = usuario();
+        String marca = "homonimo R0FUNDAMENTO" + UUID.randomUUID();
+        resolverCon(ficha.cribadoId(), "DESCARTADA", marca, oficial).orElseThrow();
+        var fila = dslFixtura.fetchOne(
+                """
+                SELECT actor_usuario_id, actor_rol, origen, valor_nuevo->>'fundamento' AS fundamento,
+                       valor_nuevo->>'resultado' AS resultado, correlation_id
+                  FROM comun.bitacora_evento
+                 WHERE entidad = 'cribado_contraparte' AND entidad_id = ? AND accion = 'CAMBIO_ESTADO'
+                """,
+                ficha.cribadoId());
+        assertThat(fila).isNotNull();
+        assertThat(fila.get("actor_usuario_id", UUID.class)).isEqualTo(oficial);
+        assertThat(fila.get("actor_rol", String.class)).isEqualTo("OFICIAL_CUMPLIMIENTO");
+        assertThat(fila.get("origen", String.class)).isEqualTo("PANEL_ADMIN");
+        assertThat(fila.get("fundamento", String.class)).isEqualTo(marca);
+        assertThat(fila.get("resultado", String.class)).isEqualTo("DESCARTADA");
+        assertThat(fila.get("correlation_id", UUID.class)).isNotNull();
+        assertThat(bitacora(ficha.cribadoId(), "CAMBIO_ESTADO")).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "R0-H8 · Dado el MISMO pedido repetido (mismo oficial, misma decision) · Entonces vuelve la ficha, un solo evento y una sola entrada de resolucion")
+    void reintentoDelMismoPedido() {
+        FichaDeCribado ficha = coincidencia();
+        UUID oficial = usuario();
+        FichaDeCribado primera =
+                resolverCon(ficha.cribadoId(), "DESCARTADA", oficial).orElseThrow();
+        FichaDeCribado repetida =
+                resolverCon(ficha.cribadoId(), "DESCARTADA", oficial).orElseThrow();
+        assertThat(repetida).isEqualTo(primera);
+        assertThat(eventosResueltos(ficha.cribadoId())).isEqualTo(1);
+        assertThat(bitacora(ficha.cribadoId(), "CAMBIO_ESTADO")).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "R0-H8 · Dada una coincidencia resuelta por un oficial · Cuando OTRO oficial pide la misma decision · Entonces 409 AP-CU143-10")
+    void otroOficialMismaDecision() {
+        FichaDeCribado ficha = coincidencia();
+        resolverCon(ficha.cribadoId(), "DESCARTADA", usuario());
+        UUID otro = usuario();
+        assertThatThrownBy(() -> resolverCon(ficha.cribadoId(), "DESCARTADA", otro))
+                .isInstanceOf(CU143ResolverCribado.Conflicto.class)
+                .extracting(e -> ((CU143ResolverCribado.Conflicto) e).codigo().valor())
+                .isEqualTo("AP-CU143-10");
+    }
+
+    @Test
+    @DisplayName(
+            "R0-H14 · Dado un cribado · Cuando se consulta · Entonces queda un ACCESO_DATOS en la bitacora; uno inexistente no deja nada")
+    void lecturaConRastro() {
+        FichaDeCribado ficha = coincidencia();
+        assertThat(bitacora(ficha.cribadoId(), "ACCESO_DATOS")).isZero();
+        leer(ficha.cribadoId());
+        leer(ficha.cribadoId());
+        assertThat(bitacora(ficha.cribadoId(), "ACCESO_DATOS")).isEqualTo(2);
+        UUID inexistente = UUID.randomUUID();
+        leer(inexistente);
+        assertThat(bitacora(inexistente, "ACCESO_DATOS")).isZero();
     }
 }

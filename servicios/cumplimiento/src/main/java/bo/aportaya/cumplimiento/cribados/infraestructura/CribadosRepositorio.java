@@ -88,6 +88,14 @@ public class CribadosRepositorio {
                 == 1;
     }
 
+    /** Quien resolvio el cribado (vacio si nadie): para reconocer el reintento del mismo oficial (R0-H8). */
+    public Optional<UUID> resueltoPor(DSLContext dsl, UUID id) {
+        return dsl.fetchOptional(
+                        "SELECT resuelto_por FROM cumplimiento.cribado_contraparte WHERE id = ? AND resuelto_por IS NOT NULL",
+                        id)
+                .map(f -> f.get("resuelto_por", UUID.class));
+    }
+
     private static FichaDeCribado ficha(Record f) {
         return new FichaDeCribado(
                 f.get("id", UUID.class),
