@@ -11,13 +11,14 @@ copiados a mano divergen en cuanto alguien toca uno.
 
 Lee
     scripts/modelo.py -> PREFIJOS, RUTAS_SENSIBLES, REPLICAS_GATEWAY
+    despliegue/kong/rutas-solo-test.yml       las rutas que solo existen en local/test (H3.S2.M7)
     servicios/*/src/main/java/**/*.java       los metodos anotados `@Publico`
     servicios/*/src/main/resources/openapi/*.yaml  el operationId de cada uno (metodo + camino)
 Escribe
     despliegue/kong/kong.yml              maquina de desarrollo (replicas de REPLICAS_GATEWAY), con simulador
     despliegue/kong/kong.test.yml         TEST (una replica por servicio), con las rutas de la pasarela simulada
-    despliegue/kong/kong.desplegado.yml   PRODUCCION (una replica por servicio): SIN rutas del simulador;
-                                          `/qr/simulador/**` lo corta Kong con 404 (H3.S2.M6)
+    despliegue/kong/kong.desplegado.yml   PRODUCCION (una replica por servicio): SIN rutas solo-TEST; cada una
+                                          (`/qr/simulador/**`, ...) la corta Kong con 404 (H3.S2.M6, H3.S2.M7)
     postman/kong/humo-kong.postman_collection.json  humo de la entrada publica (H3.S4.M2)
 
 Lo que NO esta en estos archivos, a proposito (ADR-060 §5 y §8): la clave publica de
@@ -72,8 +73,15 @@ PRIORIDAD_GENERAL = 100
 # `/qr` la alcanzaria y el router de Kong 3.9 no admite look-around para excluirla, una route sin
 # service con `request-termination` 404 y la prioridad mas alta la corta en el borde (defensa en
 # profundidad: el servicio tambien da 404).
-SIMULADOR_SERVICIO = "aportes"
-SIMULADOR_PREFIJO = "/qr/simulador"
+#
+# H3.S2.M7 · la pasarela simulada no es la unica ruta solo-TEST (#591 sumo la verificacion de cuenta de prueba de
+# entregas). La lista vive en UN lugar, despliegue/kong/rutas-solo-test.yml, que leen este generador (una route de
+# bloqueo por ruta en produccion) y la guardia de arranque de la imagen (inyectar.lua).
+RUTAS_SOLO_TEST_ARCHIVO = RAIZ / "despliegue/kong/rutas-solo-test.yml"
+RUTAS_SOLO_TEST = yaml.safe_load(RUTAS_SOLO_TEST_ARCHIVO.read_text(encoding="utf-8"))["rutas"]
+_SIMULADOR = next(r for r in RUTAS_SOLO_TEST if r["nombre"] == "simulador")
+SIMULADOR_SERVICIO = _SIMULADOR["servicio"]
+SIMULADOR_PREFIJO = _SIMULADOR["camino"]
 PRIORIDAD_SIMULADOR = 150
 PRIORIDAD_BLOQUEO = 400
 # Produccion: un path con separador codificado (`%2F`, `%5C`), `;` o `%3B` no llega a ningun servicio
@@ -237,6 +245,18 @@ def caminos_del_simulador() -> list[str]:
     return sorted(caminos)
 
 
+def comprobar_rutas_solo_test() -> None:
+    """Cada ruta de rutas-solo-test.yml existe en el contrato de su servicio (H3.S2.M7): una lista que nombra un
+    camino que nadie sirve es un bloqueo que no bloquea nada y esconde que la ruta real cambio de nombre."""
+    for ruta in RUTAS_SOLO_TEST:
+        caminos = set()
+        for contrato in sorted((SERVICIOS / anfitrion(ruta["servicio"])).glob("src/main/resources/openapi/*.yaml")):
+            caminos |= set(yaml.safe_load(contrato.read_text(encoding="utf-8")).get("paths") or {})
+        if not any(c == ruta["camino"] or c.startswith(ruta["camino"] + "/") for c in caminos):
+            raise SystemExit(f"{RUTAS_SOLO_TEST_ARCHIVO.name}: el contrato de {ruta['servicio']} no declara "
+                             f"{ruta['camino']}: revisar H3.S2.M7")
+
+
 def _bajo_sensible(servicio: str, camino: str) -> bool:
     return any(camino == s or camino.startswith(s + "/") for s in RUTAS_SENSIBLES.get(servicio, []))
 
@@ -282,7 +302,7 @@ def _regex_bloqueo(prefijo: str) -> str:
     tambien corta: `simulador%2Fpagar`, `simulador;x=1`, `simulador.json`. Probado contra Kong real
     (evidencia/B7-bloqueo-produccion.txt).
     """
-    segmentos = [re.escape(s) for s in prefijo.strip("/").split("/")]
+    segmentos = [_segmento(s) for s in prefijo.strip("/").split("/")]
     cuerpo = "(?:/|%2f)+" + "(?:/|%2f)+".join(segmentos)
     # Kong exige que un camino regex empiece con `~/`: el flag va despues de la primera barra.
     return f"~/(?i){PREFIJO_PUBLICO.lstrip('/')}(?<camino>{cuerpo}(?:[^a-z0-9_-].*)?)$"
@@ -292,8 +312,17 @@ def _regex_doble_codificacion(prefijo: str) -> str:
     """`%25` (un `%` codificado) despues del primer segmento del simulador: `/qr/%2573imulador` (doble
     codificacion de `s`) Kong no lo decodifica y llegaria a aportes por el prefijo `/qr`. Ningun camino
     legitimo de `/qr` lleva `%25` (sus parametros son UUID): se corta entero (probado contra Kong real)."""
-    primero = re.escape(prefijo.strip("/").split("/")[0])
-    return f"~/(?i){PREFIJO_PUBLICO.lstrip('/')}(?<camino>(?:/|%2f)+{primero}(?:/|%2f)+[^/]*%25.*)$"
+    segmentos = prefijo.strip("/").split("/")
+    primero = re.escape(segmentos[0])
+    # H3.S2.M7: con mas de dos segmentos (`/cuentas-bancarias/{id}/verificacion-de-prueba`) el `%25` puede ir en
+    # cualquiera de los siguientes, no solo en el segundo. Con dos (el simulador) la regex queda como estaba.
+    intermedios = f"(?:[^/]*(?:/|%2f)+){{0,{len(segmentos) - 2}}}" if len(segmentos) > 2 else ""
+    return f"~/(?i){PREFIJO_PUBLICO.lstrip('/')}(?<camino>(?:/|%2f)+{primero}(?:/|%2f)+{intermedios}[^/]*%25.*)$"
+
+
+def _segmento(segmento: str) -> str:
+    """Un segmento del camino para la regex de bloqueo: `{x}` del contrato es cualquier segmento (incluso vacio)."""
+    return "[^/]*" if re.fullmatch(r"\{[^}]+\}", segmento) else re.escape(segmento)
 
 
 def _termina_404() -> list[dict]:
@@ -321,13 +350,14 @@ def _bloqueo_de_separadores() -> dict:
     }
 
 
-def _bloqueo_del_simulador() -> dict:
-    """Produccion: `/api/v1/qr/simulador/**` (y sus variantes de mayusculas y codificacion) no llega a
-    ningun servicio (H3.S2.M6). Es la UNICA aparicion del texto `/qr/simulador` en kong.desplegado.yml:
-    una route sin service que solo responde 404 (cumplimiento por intencion, ADR-060)."""
+def _bloqueo_solo_test(ruta: dict) -> dict:
+    """Produccion: una ruta solo-TEST (`/api/v1/qr/simulador/**`, `/api/v1/cuentas-bancarias/{id}/verificacion-de-
+    prueba/**`, y sus variantes de mayusculas y codificacion) no llega a ningun servicio (H3.S2.M6, H3.S2.M7). Es la
+    UNICA aparicion de su camino en kong.desplegado.yml: una route sin service que solo responde 404 (cumplimiento
+    por intencion, ADR-060)."""
     return {
-        "name": "gateway--simulador-fuera-de-produccion",
-        "paths": [_regex_bloqueo(SIMULADOR_PREFIJO), _regex_doble_codificacion(SIMULADOR_PREFIJO)],
+        "name": f"gateway--{ruta['nombre']}-fuera-de-produccion",
+        "paths": [_regex_bloqueo(ruta["camino"]), _regex_doble_codificacion(ruta["camino"])],
         "regex_priority": PRIORIDAD_BLOQUEO,
         "plugins": _termina_404(),
     }
@@ -336,6 +366,7 @@ def _bloqueo_del_simulador() -> dict:
 def configuracion(entorno: str) -> dict:
     if entorno not in dict(SALIDAS):
         raise ValueError(f"entorno desconocido: {entorno}")
+    comprobar_rutas_solo_test()
     publicas = operaciones_publicas()
     services, upstreams = [], []
 
@@ -410,7 +441,8 @@ def configuracion(entorno: str) -> dict:
         "_transform": True,
         "services": services,
         "upstreams": upstreams,
-        "routes": [*([] if entorno in ENTORNOS_CON_SIMULADOR else [_bloqueo_de_separadores(), _bloqueo_del_simulador()]), {
+        "routes": [*([] if entorno in ENTORNOS_CON_SIMULADOR
+                      else [_bloqueo_de_separadores(), *(_bloqueo_solo_test(r) for r in RUTAS_SOLO_TEST)]), {
             # ADR-060 §10: la sonda de conectividad de las apps. No toca ningun servicio.
             "name": "gateway--version",
             # Con `camino` como toda route: el request-transformer global corre antes que

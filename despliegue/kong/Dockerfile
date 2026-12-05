@@ -16,7 +16,8 @@ FROM kong:3.9.1
 
 ARG CONFIG=kong.desplegado.yml
 COPY --chown=kong:kong ${CONFIG} /opt/aportaya/kong.yml
-COPY --chown=kong:kong inyectar.lua arrancar.sh /opt/aportaya/
+# rutas-solo-test.yml: la lista de rutas que solo existen en local/test; la lee la guardia de inyectar.lua (H3.S2.M7).
+COPY --chown=kong:kong inyectar.lua arrancar.sh rutas-solo-test.yml /opt/aportaya/
 
 ENV KONG_DATABASE=off
 
