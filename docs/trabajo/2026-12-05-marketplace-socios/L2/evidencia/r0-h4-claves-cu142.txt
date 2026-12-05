@@ -25,3 +25,6 @@ VEREDICTO J15b: MUERTO
 ## re-corrida tras renombrar el @DisplayName (agrega «o una respuesta»)
 $ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:integrationTest --tests *CU142RechazosTest --no-daemon
 EXIT=0
+## re-corrida tras el merge de 0c186e006 (otra sesión: sin SQL concatenado en repositorios)
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU142RechazosTest --tests *CU141RechazosTest --no-daemon
+EXIT=0
