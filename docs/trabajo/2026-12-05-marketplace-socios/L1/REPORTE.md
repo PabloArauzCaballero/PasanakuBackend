@@ -52,6 +52,7 @@ ninguna
 | `l1-s4-m2-simulado-contra-esquema.txt` | Ejemplos válidos contra `publicidad.yaml` 1.3.0 y el control negativo |
 | `l1-disjuncion-archivos.txt` | Todo archivo tocado está en «archivos L1» |
 | `l1-ci-1-seguridad-sql-concatenado.txt` | Rojo de CI reproducido, arreglado, y los 7 verificadores + gradle en verde después |
+| `l1-ci-2-salidas-sensibles.txt` | Segundo rojo de CI (barrido de salidas sensibles), arreglado; spotless/testBarrido/erroresCatalogo del monorepo y cobertura del servicio sobre el piso |
 
 ```text
 $ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest --no-daemon
@@ -90,6 +91,10 @@ BUILD SUCCESSFUL in 14s
   pero el gate es por patrón: PRODUCT_BUG propio, se reescribió con SQL completo en constantes y se re-verificó
   (`evidencia/l1-ci-1-seguridad-sql-concatenado.txt`). No se corrió `verificar_seguridad.py` antes del primer push:
   no está en la lista del DoD de L1 y debió agregarse.
+- Mismo CI: `:plataforma:comun-pruebas:testBarrido` (SalidasSensiblesBarridoTest) marcó «claves» en el mensaje de
+  una excepción de `CursorDelCatalogo` (son las columnas del cursor, no credenciales; el barrido es por palabra).
+  Se reescribió el mensaje y se corrieron local los pasos del job (`spotlessCheck`, `testBarrido`, `erroresCatalogo`
+  del monorepo) y la cobertura del servicio (`evidencia/l1-ci-2-salidas-sensibles.txt`).
 - `PublicidadController` (en la lista) no se tocó: no hizo falta.
 - Se usaron, además, `CU138CatalogoDeAliadosTest` (en la lista) para las dos pruebas de compatibilidad 1.1.0 ↔ CU-140.
 
