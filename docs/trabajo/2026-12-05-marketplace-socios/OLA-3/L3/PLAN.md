@@ -131,7 +131,7 @@ deslizar para cancelar, tope 5 min; reproductor con avance; permiso denegado exp
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | L3.S7.M1 | Goldens Linux claro/oscuro de los organismos y de las vistas | generados y mirados | `flutter test --update-goldens test/goldens/chat` y `test/goldens/conversaciones` y luego sin `--update` | HECHO (`evidencia/l3-s7-m1-goldens.txt`; CI «App — goldens (Linux)» es el árbitro) |
-| L3.S7.M2 | Capturas 360×800, 768×1024, 1280×800 × claro/oscuro: lista, conversación con los 6 tipos, grabando, mapa | 24 PNG mirados | `flutter test test/conversaciones/capturas_test.dart` | TODO |
+| L3.S7.M2 | Capturas 360×800, 768×1024, 1280×800 × claro/oscuro: lista, conversación con los 6 tipos, grabando, mapa | 24 PNG mirados | `flutter test test/conversaciones/capturas_test.dart` | HECHO (`evidencia/l3-s7-m2-capturas.txt`, `evidencia/capturas/`) |
 | L3.S7.M3 | DoD completo del lote: format, analyze --fatal-infos, tests, gate `verificar_frontend.py` | todo EXIT=0 | comandos del DoD de L3 | TODO |
 | L3.S7.M4 | REPORTE + PR a `dev` «MKT Ola 3 · L3: el chat en la app» | PR abierto, no draft, sin merge | `gh api repos/.../pulls` | TODO |
 

@@ -39,21 +39,25 @@ class FotoDelMensaje extends ConsumerWidget {
         ),
       ),
     );
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(Radios.md),
-      child: AspectRatio(
-        aspectRatio: proporcion.clamp(0.5, 2),
-        child: ColoredBox(
-          color: t.surface2,
-          child: url.when(
-            loading: () =>
-                Semantics(label: alt, child: const SizedBox.expand()),
-            error: (_, _) => respaldo(),
-            data: (u) => Image(
-              image: ref.watch(imagenDeAdjuntoProvider)(u),
-              fit: BoxFit.cover,
-              semanticLabel: alt,
-              errorBuilder: (_, _, _) => respaldo(),
+    return ConstrainedBox(
+      // Tope de ancho: en escritorio la foto no ocupa más que la pantalla.
+      constraints: const BoxConstraints(maxWidth: Espacio.s7 * 6),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Radios.md),
+        child: AspectRatio(
+          aspectRatio: proporcion.clamp(0.5, 2),
+          child: ColoredBox(
+            color: t.surface2,
+            child: url.when(
+              loading: () =>
+                  Semantics(label: alt, child: const SizedBox.expand()),
+              error: (_, _) => respaldo(),
+              data: (u) => Image(
+                image: ref.watch(imagenDeAdjuntoProvider)(u),
+                fit: BoxFit.cover,
+                semanticLabel: alt,
+                errorBuilder: (_, _, _) => respaldo(),
+              ),
             ),
           ),
         ),
