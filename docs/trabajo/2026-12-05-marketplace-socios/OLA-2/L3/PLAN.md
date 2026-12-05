@@ -57,7 +57,10 @@ correo de personal interno → 422 AP-CU145-07; clave de otra invitación → 42
 consultar/iniciar factor/completar (TOTP obligatorio) y vencido/usado/otro propósito → AP-CU09-04; revocar quita
 `ANUNCIANTE` y cierra sesiones, idempotente; con la URL del portal vacía fuera de local, identidad no arranca.
 **DoD:** `./gradlew :servicios:identidad:spotlessApply :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest --no-daemon` EXIT=0 (salida en `evidencia/`).
-**Estado:** TODO
+**Estado:** HECHO ([evidencia](evidencia/H1-dod-identidad.txt): test 207, webTest 248, integrationTest 347, 0 fallos).
+La primera corrida completa encontró un PRODUCT_BUG de L3 (`UrlDelPortalDeSocios` con dos constructores sin `@Autowired`:
+el contexto completo de identidad no arrancaba; las pruebas filtradas de M1–M4 no lo veían) → corregido en
+L3.H1.M5. Desvío D1: +1 tipo en el `@MockitoBean` de `web/SeguridadWebTest.java` de identidad (fuera de la lista).
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -65,6 +68,7 @@ consultar/iniciar factor/completar (TOTP obligatorio) y vencido/usado/otro prop�
 | L3.H1.M2 (H2.S3.M2) | Aceptación con `INVITACION_SOCIO` (consultar / iniciar factor / completar con TOTP) | token vencido, usado u otro propósito → rechazo AP-CU09-04 | `integrationTest --tests '*CU145*Aceptacion*'` PASS | HECHO ([evidencia](evidencia/H1-M2-cu145-aceptacion.txt): 6/6; rojo previo clasificado TEST_BUG en [H1-M2-M3-rojo-y-causa](evidencia/H1-M2-M3-rojo-y-causa.txt)) |
 | L3.H1.M3 (H2.S3.M3) | `revocarAccesoDeSocio` | revoca ANUNCIANTE y cierra sesiones; 2.ª vez 204; inexistente 404 | `integrationTest --tests '*CU145*Revoc*'` PASS | HECHO ([evidencia](evidencia/H1-M3-cu145-revocacion.txt): 4/4) |
 | L3.H1.M4 | Matriz web completa de `UsuariosDeSocioControllerWebTest` | sin token 401, persona 403, servicio 201/204, entrada inválida 400 | `webTest --tests '*UsuariosDeSocio*'` PASS | HECHO ([evidencia](evidencia/H1-M4-web-usuarios-de-socio.txt): 11/11) |
+| L3.H1.M5 | (nueva, apareció al correr el DoD del hito) `@Autowired` en el constructor público de `UrlDelPortalDeSocios` | el contexto completo de identidad arranca (`Arranque*Test`) | DoD completo del hito EXIT=0 | HECHO ([evidencia](evidencia/H1-dod-identidad.txt)) |
 
 ## H2 — cumplimiento: cribado de contrapartes (CU-143 lado cumplimiento)
 **CA:** Dado `SERVICIO_PUBLICIDAD`, cuando pide `cribarContraparte` dos veces con la misma clave, entonces hay un
