@@ -85,7 +85,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S5.M1 | Analítica y sentimiento: tarjetas, distribución, tendencia, términos; tabla alternativa; sin solo color | spec verde | vitest `analitica` | HECHO ([evidencia](evidencia/h1s5m1-analitica.txt)) |
-| H1.S5.M2 | Reseñas: filtro sin responder, responder con errores al campo | spec verde | vitest `resenas` | TODO |
+| H1.S5.M2 | Reseñas: filtro sin responder, responder con errores al campo | spec verde | vitest `resenas` | HECHO ([evidencia](evidencia/h1s5m2-resenas.txt)) |
 | H1.S5.M3 | Sugerencias: filtro por estado, marcar leída | spec verde | vitest `sugerencias` | TODO |
 
 ### H1.S6 — Verificación de punta a punta

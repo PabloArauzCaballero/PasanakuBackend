@@ -27,6 +27,8 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU11-02': 'Falta confirmar con tu segundo factor.',
   'AP-CU11-03': 'La cuenta del negocio cambió hace poco y todavía está en período de seguridad. Vas a poder retirar cuando termine.',
   'AP-CU11-07': 'La confirmación con tu segundo factor no sirve o ya se usó. Pedí un código nuevo.',
+  'AP-CU141-03': 'La respuesta no se puede publicar así: revisala sin datos de contacto ni palabras ofensivas y probá de nuevo.',
+  'AP-CU141-04': 'Esta reseña ya tiene una respuesta: se responde una sola vez.',
   'AP-CU143-02': 'Esta operación ya se registró con otros datos. Actualizá la pantalla antes de repetirla.',
   'AP-CU144-01': 'No pudimos leer la planilla: usá la plantilla (CSV o XLSX), de hasta 500 filas y 2 MB.',
   'AP-CU144-02': 'La importación tiene filas con errores. Corregilas en la planilla y volvé a cargarla.',
