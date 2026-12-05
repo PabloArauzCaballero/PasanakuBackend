@@ -274,8 +274,10 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         String codigo =
                 "TEMPORAL_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
         fixtura.execute(
-                "INSERT INTO publicidad.categoria_comercial (codigo, nombre, orden, icono_clave, activa)"
-                        + " VALUES (?, 'Temporal sintetica', 99, 'temporal', true)",
+                """
+                INSERT INTO publicidad.categoria_comercial (codigo, nombre, orden, icono_clave, activa)
+                VALUES (?, 'Temporal sintetica', 99, 'temporal', true)
+                """,
                 codigo);
         UUID socio = socioNuevo();
         UUID admin = vinculado(socio, "ADMIN");
