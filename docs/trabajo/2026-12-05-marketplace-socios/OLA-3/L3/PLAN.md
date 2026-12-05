@@ -51,13 +51,14 @@ devuelve, en vivo, con los cuatro estados por vista, en claro y oscuro, con obje
 **CA:** el hilo aplica los eventos en orden de versión, pide el hueco, descarta repetidos; el socket pide boleto
 nuevo por intento, reconecta con backoff con jitter y reanuda; el envío reusa su `idCliente`.
 **DoD:** `flutter test test/conversaciones/unidad` verde, con los tres niveles (correcto, límite, inválido).
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L3.S1.M1 | Modelo del dominio y lectura JSON estricta contra el contrato 0.1.0 + ejemplos del simulado generados | los ejemplos de `packages/simulado/ejemplos/conversaciones/` se leen; un campo obligatorio ausente falla | `flutter test test/conversaciones/unidad/json_test.dart` → All tests passed | TODO |
-| L3.S1.M2 | Coordenada de 5 decimales como texto (C10) | `-16.5` → `"-16.50000"`; 6 decimales o fuera de rango se rechazan | `flutter test test/conversaciones/unidad/coordenada_test.dart` | TODO |
-| L3.S1.M3 | Aplicador de versiones (dedupe por conversación y versión) | `v == local+1` aplica; `v > local+1` pide hueco; `v <= local` descarta | `flutter test test/conversaciones/unidad/aplicador_test.dart` | TODO |
-| L3.S1.M4 | Autómata de conexión puro (boleto, backoff 0,5–30 s con jitter, cierres 1000/1001/1002/1008/1009/1011/4401/4408/4429) | cada cierre lleva al estado de la tabla del protocolo | `flutter test test/conversaciones/unidad/automata_test.dart` | TODO |
+| L3.S1.M1 | Modelo del dominio y lectura JSON estricta contra el contrato 0.1.0 + ejemplos del simulado generados | los ejemplos de `packages/simulado/ejemplos/conversaciones/` se leen; un campo obligatorio ausente falla | `flutter test test/conversaciones/unidad/json_test.dart` → All tests passed | HECHO (`evidencia/l3-s1-m1-json.txt`) |
+| L3.S1.M2 | Coordenada de 5 decimales como texto (C10) | `-16.5` → `"-16.50000"`; 6 decimales o fuera de rango se rechazan | `flutter test test/conversaciones/unidad/coordenada_test.dart` | HECHO (`evidencia/l3-s1-m2-coordenada.txt`) |
+| L3.S1.M3 | Aplicador de versiones (dedupe por conversación y versión) | `v == local+1` aplica; `v > local+1` pide hueco; `v <= local` descarta | `flutter test test/conversaciones/unidad/aplicador_test.dart` | HECHO (`evidencia/l3-s1-m3-aplicador.txt`) |
+| L3.S1.M4 | Autómata de conexión puro (boleto, backoff 0,5–30 s con jitter, cierres 1000/1001/1002/1008/1009/1011/4401/4408/4429) | cada cierre lleva al estado de la tabla del protocolo | `flutter test test/conversaciones/unidad/automata_test.dart` | HECHO (`evidencia/l3-s1-m4-automata.txt`) |
 | L3.S1.M5 | Marcos del protocolo (codificar/decodificar con lista blanca) + puerto `CanalEnVivo` + adaptador `web_socket_channel` probado contra un servidor WebSocket local de prueba | `autenticar` primero con `reanudar`; `pong` responde al `ping`; marco desconocido no rompe | `flutter test test/conversaciones/unidad/canal_test.dart` | TODO |
 | L3.S1.M6 | Puerto REST `ApiDeConversaciones` + adaptador Dio y traducción de errores (401, 404, 409, 422, 429 Retry-After, red caída) | cada error del contrato llega como `FalloDelChat` tipado | `flutter test test/conversaciones/unidad/api_test.dart` | TODO |
 | L3.S1.M7 | Cola de envío: `idCliente` antes del primer intento, reusado en cada reintento, borrador preservado | dos reintentos → un mismo `idCliente`; error 422 → el texto queda | `flutter test test/conversaciones/unidad/cola_de_envio_test.dart` | TODO |
@@ -130,6 +131,12 @@ deslizar para cancelar, tope 5 min; reproductor con avance; permiso denegado exp
 | ID | Microtarea | Estado |
 |---|---|---|
 | H3.S3.M7 | Insertar `BotonEscribirAlSocio` en la página del socio y en el producto (`pantallas/alianzas/`, Ola 1) | PENDIENTE (TODO): se hace después del merge del L3 de la Ola 1, PR aparte |
+
+## Bitácora de relevo
+
+- 2026-12-05 07:23 UTC: la sesión anterior se cortó por el límite de uso; quedaron empujados S0 y S1.M1–M4. Relevo:
+  `git merge origin/claude/marketplace-ola3-plan` (R0, sin conflictos, `d07fe783e`) y se sigue desde L3.S1.M5.
+  Desde acá, commit + push tras cada microtarea.
 
 ## Doble declarado (regla 65)
 
