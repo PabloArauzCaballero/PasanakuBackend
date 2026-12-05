@@ -93,7 +93,8 @@ class CarpetasWebTest {
     }
 
     @Test
-    @DisplayName("R0 H-6 · nombre en blanco: 400 AP-VAL-01 con el campo nombre señalado, sin eco de lo escrito")
+    @DisplayName(
+            "rechaza el nombre en blanco: 400 AP-VAL-01 con el campo nombre señalado, sin eco de lo escrito (R0 H-6)")
     void nombreEnBlanco() throws Exception {
         when(cu155.crear(eq(SOCIO), eq("   "), eq(0), any()))
                 .thenThrow(new ErroresDelChat.EntradaInvalida("nombre", "El nombre no puede quedar en blanco."));

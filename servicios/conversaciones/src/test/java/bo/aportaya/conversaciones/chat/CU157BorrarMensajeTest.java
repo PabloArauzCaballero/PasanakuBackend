@@ -114,8 +114,9 @@ class CU157BorrarMensajeTest extends BaseDelChat {
                 .adjuntoId();
         UUID enDisputa = enviarTexto(c, atencion, "mensaje denunciado");
         dslFixtura.execute(
-                "INSERT INTO conversaciones.denuncia_mensaje (id, mensaje_chat_id, denunciada_por, motivo, estado,"
-                        + " creada_en) VALUES (gen_random_uuid(), ?, ?, 'ACOSO', 'ABIERTA', now())",
+                """
+                INSERT INTO conversaciones.denuncia_mensaje (id, mensaje_chat_id, denunciada_por, motivo, estado,
+                creada_en) VALUES (gen_random_uuid(), ?, ?, 'ACOSO', 'ABIERTA', now())""",
                 enDisputa,
                 cliente);
         dslFixtura.execute(
@@ -127,8 +128,9 @@ class CU157BorrarMensajeTest extends BaseDelChat {
 
         assertThat(resultado.purgados()).isGreaterThanOrEqualTo(2);
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.mensaje_chat WHERE id = ? AND texto IS NULL"
-                                + " AND contenido_purgado_en IS NOT NULL",
+                        """
+                        SELECT count(*) FROM conversaciones.mensaje_chat WHERE id = ? AND texto IS NULL
+                        AND contenido_purgado_en IS NOT NULL""",
                         viejo))
                 .isEqualTo(1);
         assertThat(cu152.listar(c, null, null, 10, como(atencion))
@@ -174,8 +176,8 @@ class CU157BorrarMensajeTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("R0 H-5 · matriz negativa: un cliente ajeno y un miembro VENTAS borran PARA_MI y PARA_TODOS → 404 y"
-            + " ninguna fila en mensaje_oculto")
+    @DisplayName("rechaza con 404 que un cliente ajeno o un miembro VENTAS borre PARA_MI o PARA_TODOS: ninguna fila"
+            + " en mensaje_oculto (R0 H-5)")
     void ajenosNoBorran() {
         UUID cliente = usuario();
         UUID atencion = usuario();
@@ -203,8 +205,7 @@ class CU157BorrarMensajeTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName(
-            "R0 H-8 · una denuncia que entra entre vencidos() y purgar(): la purga devuelve false (no aborta la corrida)")
+    @DisplayName("rechaza purgar un vencido con una denuncia que llegó tarde: false, sin abortar la corrida (R0 H-8)")
     void purgaConDenunciaQueLlegaTarde() {
         UUID cliente = usuario();
         UUID atencion = usuario();
@@ -215,8 +216,9 @@ class CU157BorrarMensajeTest extends BaseDelChat {
         reloj.fijar(Instant.now());
         for (UUID m : new UUID[] {visible, enRevision}) {
             dslFixtura.execute(
-                    "INSERT INTO conversaciones.denuncia_mensaje (id, mensaje_chat_id, denunciada_por, motivo, estado,"
-                            + " creada_en) VALUES (gen_random_uuid(), ?, ?, 'ACOSO', 'ABIERTA', now())",
+                    """
+                    INSERT INTO conversaciones.denuncia_mensaje (id, mensaje_chat_id, denunciada_por, motivo, estado,
+                    creada_en) VALUES (gen_random_uuid(), ?, ?, 'ACOSO', 'ABIERTA', now())""",
                     m,
                     cliente);
         }
@@ -230,8 +232,9 @@ class CU157BorrarMensajeTest extends BaseDelChat {
                     .isFalse();
         }
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.mensaje_chat WHERE id IN (?, ?) AND texto IS NOT NULL"
-                                + " AND contenido_purgado_en IS NULL",
+                        """
+                        SELECT count(*) FROM conversaciones.mensaje_chat WHERE id IN (?, ?) AND texto IS NOT NULL
+                        AND contenido_purgado_en IS NULL""",
                         visible,
                         enRevision))
                 .isEqualTo(2);

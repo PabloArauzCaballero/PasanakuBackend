@@ -165,9 +165,10 @@ abstract class BaseDelChat {
     static UUID usuario() {
         UUID id = UUID.randomUUID();
         dslFixtura.execute(
-                "INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, fecha_nacimiento,"
-                        + " estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, 'Chat', 'Prueba', ?,"
-                        + " DATE '1990-01-01', 'ACTIVO', 'COMPLETO', 'es', 'America/La_Paz', now())",
+                """
+                INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, fecha_nacimiento,
+                estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, 'Chat', 'Prueba', ?,
+                DATE '1990-01-01', 'ACTIVO', 'COMPLETO', 'es', 'America/La_Paz', now())""",
                 id,
                 "CHT-" + id.toString().substring(0, 8),
                 "+591" + TELEFONO.incrementAndGet());
@@ -177,8 +178,9 @@ abstract class BaseDelChat {
     /** Siembra la replica de miembros como lo haria el evento de la Ola 2. */
     void miembro(UUID socio, UUID usuario, RolDeSocio rol, boolean activo) {
         dslFixtura.execute(
-                "INSERT INTO conversaciones.miembro_socio_chat (id, socio_comercial_id, usuario_id, rol, activo,"
-                        + " version_origen, actualizado_en) VALUES (gen_random_uuid(), ?, ?, ?, ?, 1, now())",
+                """
+                INSERT INTO conversaciones.miembro_socio_chat (id, socio_comercial_id, usuario_id, rol, activo,
+                version_origen, actualizado_en) VALUES (gen_random_uuid(), ?, ?, ?, ?, 1, now())""",
                 socio,
                 usuario,
                 rol.name(),

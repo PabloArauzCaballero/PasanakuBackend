@@ -38,8 +38,9 @@ class CU151IniciarConversacionTest extends BaseDelChat {
                         socio))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.evento_dominio WHERE tipo = 'conversaciones.conversacion_iniciada'"
-                                + " AND agregado_id = ?",
+                        """
+                        SELECT count(*) FROM conversaciones.evento_dominio WHERE tipo = 'conversaciones.conversacion_iniciada'
+                        AND agregado_id = ?""",
                         primera.conversacionId()))
                 .as("el outbox se escribe una sola vez, con la creacion")
                 .isEqualTo(1);
@@ -139,7 +140,7 @@ class CU151IniciarConversacionTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("R0 H-3 · conversación bloqueada por el socio: iniciar desde productos no agrega mensajes ni eventos")
+    @DisplayName("rechaza el contexto de producto en una conversación bloqueada: sin mensajes ni eventos (R0 H-3)")
     void contextoConLaConversacionBloqueada() {
         UUID cliente = usuario();
         UUID atencion = usuario();
@@ -165,7 +166,7 @@ class CU151IniciarConversacionTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("R0 H-3 · el mensaje de contexto cuenta en el límite de envío: con 30 en el minuto → 429 AP-CU152-05")
+    @DisplayName("rechaza el contexto 31 del minuto con 429 AP-CU152-05: cuenta en el límite de envío (R0 H-3)")
     void contextoRespetaElLimite() {
         UUID cliente = usuario();
         UUID socio = socios.socio("Socio con catalogo", null);

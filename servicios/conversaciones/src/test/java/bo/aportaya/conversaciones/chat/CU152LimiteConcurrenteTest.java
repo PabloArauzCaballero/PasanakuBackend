@@ -26,7 +26,8 @@ class CU152LimiteConcurrenteTest extends BaseDelChat {
     private static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0};
 
     @Test
-    @DisplayName("25 subidas concurrentes de la misma persona: exactamente 10 aceptadas y 15 con 429 AP-CU152-05")
+    @DisplayName(
+            "concurrencia: 25 subidas de la misma persona → exactamente 10 aceptadas y 15 con 429 AP-CU152-05 (R0 H-2)")
     void adjuntosConcurrentes() throws Exception {
         UUID cliente = usuario();
         UUID c = conversacion(cliente, usuario());
@@ -44,7 +45,8 @@ class CU152LimiteConcurrenteTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("31 mensajes concurrentes de la misma persona en 31 conversaciones: 30 guardados y 1 con 429")
+    @DisplayName(
+            "concurrencia: 31 mensajes de la misma persona en 31 conversaciones → 30 guardados y 1 con 429 (R0 H-2)")
     void mensajesConcurrentesEntreConversaciones() throws Exception {
         UUID cliente = usuario();
         List<UUID> conversaciones = new ArrayList<>();
