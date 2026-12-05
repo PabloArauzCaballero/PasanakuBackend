@@ -1,4 +1,4 @@
-> **AVANCE: 19 / 47 — 40,4 %.**
+> **AVANCE: 24 / 53 — 45,3 %.**
 
 # Reporte — Ola 3 del marketplace: chat cliente ↔ socio (orquestadora)
 
@@ -11,6 +11,10 @@
   (`6f6fd61c2` merge de `dev`, `bffd7d8d9`, `e9eff6ecd`, `017ff5424`, `087ee236c`); esquema e invariantes en `VERIFIED`
   contra PostgreSQL 16 real (72 PASS / 0 FAIL, 18/18 mutantes muertos); servicio y contratos en `TESTED`; H-7 es
   documental (lo ejercita L2). CI de GitHub sobre `3d9511d4e`: 14 success / 5 skipped / 0 rojos (un intermitente preexistente de `nucleo-financiero` clasificado y re-ejecutado).
+- **Arreglos R1 (H3.S7, 2026-12-05):** veredicto R1 FAIL sobre `03e2c98cc` (N-1 MEDIA bloqueante, N-2…N-4 BAJA).
+  Merge de `origin/dev` (#613 y #609) en `051cdcbc1`; N-1 `75d8a3736`, N-2 `40a67a427`, N-3 `4b2eb0544`, N-4 `caf564d59`.
+  Esquema e invariantes R-CHT-01/07 en `VERIFIED` contra PostgreSQL 16 real (dos conexiones reales para la carrera;
+  81 PASS / 0 FAIL; M19–M21 muertos); servicio y contratos en `TESTED`. N-4 es documental (lo ejecuta L1).
 - Cálculo del avance: `python3 .claude/hooks/plan_status.py --path …/OLA-3/PLAN.md` → `evidencia/h3-avance.txt`.
 
 ## Completado
@@ -39,9 +43,19 @@
 | H3.S6.M10 | Regresión local del servicio, contratos y verificadores; CI del head R0 sin rojos atribuibles; aviso a L1–L4 | `./gradlew :servicios:conversaciones:test webTest integrationTest` · `contractTest` · check-runs | PASS: 5/5 · 60/60 · 2/2 · 22/22; CI 14 success / 0 rojos · `evidencia/r0-arreglos-regresion.txt`, `evidencia/r0-arreglos-ci.txt`, `evidencia/r0-arreglos-avisos-lotes.txt` |
 | H3.S0.M9 | PR #619 contra `dev`, MERGEABLE, CI sin rojos atribuibles | check-runs del head | PASS · `evidencia/r0-arreglos-ci.txt` |
 
+| H3.S7.M0 | Merge de `origin/dev` (#613, #609); conflictos de prosa solo de cifras (se conserva 387 tablas), generados regenerados | `generar_ddl`·`inyectar_metadata`·`catalogo_de_datos --escribir` · `verificar_boveda.py` | PASS, EXIT=0, `git status` limpio · `evidencia/r1-arreglos-merge.txt` |
+| H3.S7.M1 | N-1: `tg_denuncia_mensaje_bloquea_purga` (FOR UPDATE sobre el mensaje) serializa la denuncia con la purga | `bash evidencia/r1-n1-carrera-purga-denuncia.sh` (dos conexiones) y `MUTANTE=1` | PASS en los dos órdenes; mutante → FAIL en los dos (`purgado=true denuncias_abiertas=1`) · `evidencia/r1-arreglos-n1-carrera.txt` |
+| H3.S7.M2 | N-2: el boleto no se consume vencido ni se emite con fecha futura (margen 5 s) | `psql -f h3-invariantes.sql` · `r1-mutantes.py` | PASS 81/0; M19, M20, M21 muertos · `evidencia/r1-arreglos-n2-boleto.txt` |
+| H3.S7.M3 | N-3: salida literal restaurada en `h3-cableado-catalogos.txt` y `h3-gates-ci-locales.txt` | `diff <(git show 3fd76d94c:…) <(tail -n +2 …)` | PASS: IDENTICO · `evidencia/r1-arreglos-n3-evidencia-literal.txt` |
+| H3.S7.M4 | N-4: multipart 10 MB / 11 MB y caso 10 MB + 1 B → 422 en LOTES L1 y DoD de H3.S1.M3 | `grep -n max-file-size LOTES-OLA-3.md PLAN.md` | PASS · `evidencia/r1-arreglos-n4-multipart.txt` |
+
 ## A medias
 
-Ninguna.
+### H3.S7.M5 — Regresión y CI del head R1
+- Qué anda: regresión local en verde (`evidencia/r1-arreglos-regresion.txt`): servicio 5/5 · 60/60 · 2/2, contractTest 22/22, pytest gateway 35, verificadores y generadores sin diff, `prueba_humo` 0 FALLA en base nueva.
+- Qué no anda: nada observado en rojo.
+- Qué falta exactamente: la CI de GitHub del head con estos arreglos y el comentario «LISTO PARA R2» en #619.
+- Dónde quedó: rama `claude/marketplace-ola3-plan`, compila, sin cambios sin commitear.
 
 ## Pendiente
 
@@ -108,6 +122,25 @@ EXIT=0
 `h3-verificar-boveda.txt` · `h3-esqueleto-gradle.txt` · `h3-esqueleto-arranque.txt` · `h3-cableado-kong-compose.txt` ·
 `h3-cableado-catalogos.txt` · `h3-gates-ci-locales.txt` · `h3-s0-m8-disjuncion.txt` · `h3-avance.txt`.
 
+## Evidencia (arreglos R1)
+
+```text
+$ bash evidencia/r1-n1-carrera-purga-denuncia.sh
+PASS orden 1 (purga primero, denuncia en paralelo) → purgado=true denuncias_abiertas=0
+PASS orden 2 (denuncia primero, purga en paralelo) → purgado=false denuncias_abiertas=1
+EXIT=0
+$ MUTANTE=1 bash evidencia/r1-n1-carrera-purga-denuncia.sh
+FAIL orden 1 (purga primero, denuncia en paralelo) → purgado=true denuncias_abiertas=1 (evidencia de una disputa abierta purgada)
+FAIL orden 2 (denuncia primero, purga en paralelo) → purgado=true denuncias_abiertas=1 (evidencia de una disputa abierta purgada)
+EXIT=1
+$ python3 -I evidencia/r1-mutantes.py …
+M19 boleto: consumo sin mirar vence_en: pass|fail = 80|1 → MUERTO
+M20 boleto: sin tg_boleto_tiempo_real_emision: pass|fail = 79|2 → MUERTO
+M21 denuncia: sin tg_denuncia_mensaje_bloquea_purga: pass|fail = 80|1 → MUERTO
+```
+Índice: `r1-arreglos-merge.txt` · `r1-arreglos-n1-carrera.txt` · `r1-arreglos-n2-boleto.txt` ·
+`r1-arreglos-n3-evidencia-literal.txt` · `r1-arreglos-n4-multipart.txt` · `r1-arreglos-regresion.txt` (· `r1-arreglos-ci.txt` al cerrar M5).
+
 ## No cubierto
 
 - El esqueleto no tiene comportamiento: ninguna regla de negocio del chat está implementada ni probada de punta a punta.
@@ -126,6 +159,13 @@ EXIT=0
   real (L1) todavía no existe para ejercitarlas por el servicio.
 - **R0:** los lotes L1–L4 no tienen PR abierto: el aviso de renumeración y contratos se dejó como comentario en el commit
   de cabeza de cada rama, no en un PR.
+
+- **R1:** la prueba de carrera N-1 corre con `psql` como superusuario, no con el rol `svc_conversaciones` ni a través del servicio
+  (el servicio es esqueleto 501; el endpoint de denuncia es de L1). El `FOR UPDATE` exige `UPDATE` sobre `mensaje_chat`, que
+  `svc_conversaciones` tiene; no se ejercitó con ese rol.
+- **R1:** N-4 no se ejecutó: `application.yml` es del lote L1; quedó el pedido exacto en LOTES y en el DoD de H3.S1.M3.
+- **R1:** `prueba_humo.sql` no es re-ejecutable sobre la misma base (27 `duplicate key` en una segunda corrida); se
+  verificó sobre una base nueva (0 FALLA). Preexistente, no se tocó.
 
 ## Desvíos del plan
 
@@ -187,3 +227,5 @@ EXIT=0
 | ADR | ADR-070 y ADR-071 quedan en `propuesta` hasta la confirmación de Pablo (R0 H-9, decisión de la coordinadora) | Pablo |
 | R0-H2 | La Ola 2 conserva CU-143…150; la Ola 3 pasa a CU-151…158 (decisión de la coordinadora) | Coordinadora / Pablo |
 | R0-H5 | La retención sigue siendo configuración (C5): la base no fija los 730 días, exige que la purga respete el `retener_hasta` que se grabó al enviar y que no haya denuncia abierta | Legal |
+| R1-A1 | La denuncia sobre un mensaje **ya purgado** se rechaza (`R-CHT-01 … ya fue purgado y no admite denuncia`), porque no queda evidencia que revisar. Si Pablo prefiere aceptarla sin evidencia, alcanza con quitar el `RAISE` de `fn_cht_denuncia_bloquea_purga` y dejar el `FOR UPDATE`. L1 debe mapear ese rechazo a un 409/422 del contrato (hoy no hay código; brecha para el PR de contrato) | Pablo |
+| R1-N2 | Margen de reloj de 5 s para `emitido_en` del boleto (propuesta del veredicto R1) | Pablo / L2 |
