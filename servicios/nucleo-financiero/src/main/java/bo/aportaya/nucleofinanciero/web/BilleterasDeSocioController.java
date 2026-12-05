@@ -1,6 +1,8 @@
 package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.web.RespuestasDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.BilleterasDeSocioApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.BilleteraDeSocio;
@@ -41,10 +43,34 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
 
     private final SesionDeLaPeticion sesion;
     private final ConsultarBilleteraDeSocio billetera;
+    private final CuentaDelNegocioDeSocio cuentaDelNegocio;
 
-    public BilleterasDeSocioController(SesionDeLaPeticion sesion, ConsultarBilleteraDeSocio billetera) {
+    public BilleterasDeSocioController(
+            SesionDeLaPeticion sesion, ConsultarBilleteraDeSocio billetera, CuentaDelNegocioDeSocio cuentaDelNegocio) {
         this.sesion = sesion;
         this.billetera = billetera;
+        this.cuentaDelNegocio = cuentaDelNegocio;
+    }
+
+    /** El lado del pedido por el permiso que la guardia ya valido: el operador y el servicio no pasan por publicidad. */
+    private QuienOpera quien() {
+        var permisos = sesion.permisos();
+        if (permisos.contains("PUBLICIDAD_ANUNCIANTES")) {
+            return QuienOpera.OPERADOR;
+        }
+        if (permisos.contains("SERVICIO_PUBLICIDAD")) {
+            return QuienOpera.SERVICIO;
+        }
+        return QuienOpera.PORTAL;
+    }
+
+    /** El token de quien pide, para que publicidad decida si esa persona ve la razon social y el NIT. Nunca se loguea. */
+    private static String tokenDeQuienPide() {
+        String cabecera = ((org.springframework.web.context.request.ServletRequestAttributes)
+                        org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
+                .getRequest()
+                .getHeader(org.springframework.http.HttpHeaders.AUTHORIZATION);
+        return cabecera != null && cabecera.regionMatches(true, 0, "Bearer ", 0, 7) ? cabecera.substring(7) : "";
     }
 
     @Override
@@ -57,7 +83,8 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @Permiso("PORTAL_SOCIO")
     @PermisoAlternativo({"PUBLICIDAD_ANUNCIANTES", "SERVICIO_PUBLICIDAD"})
     public ResponseEntity<CuentaBancariaDeSocio> consultarCuentaBancariaDeSocio(UUID socioId) {
-        return todaviaNo();
+        return ResponseEntity.ok(
+                RespuestasDeSocio.cuenta(cuentaDelNegocio.consultar(socioId, quien(), sesion.actual())));
     }
 
     @Override
@@ -86,7 +113,16 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<CuentaBancariaDeSocio> registrarCuentaBancariaDeSocio(
             UUID socioId, UUID idempotencyKey, EntradaCuentaBancariaDeSocio entradaCuentaBancariaDeSocio) {
-        return todaviaNo();
+        var e = entradaCuentaBancariaDeSocio;
+        var cuenta = cuentaDelNegocio.registrar(
+                socioId,
+                new CuentaDelNegocioDeSocio.EntradaCuenta(
+                        e.getEntidadFinanciera(), e.getNumeroCuenta(), e.getTitularNombre(), e.getTitularDocumento()),
+                idempotencyKey.toString(),
+                quien(),
+                tokenDeQuienPide(),
+                sesion.actual());
+        return ResponseEntity.ok(RespuestasDeSocio.cuenta(cuenta));
     }
 
     @Override
@@ -100,7 +136,10 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<CuentaBancariaDeSocio> verificarCuentaBancariaDeSocio(
             UUID socioId, UUID idempotencyKey, EntradaVerificacionDeCuentaDeSocio entradaVerificacionDeCuentaDeSocio) {
-        return todaviaNo();
+        boolean verificar = entradaVerificacionDeCuentaDeSocio.getDecision()
+                == EntradaVerificacionDeCuentaDeSocio.DecisionEnum.VERIFICAR;
+        return ResponseEntity.ok(RespuestasDeSocio.cuenta(
+                cuentaDelNegocio.verificar(socioId, verificar, idempotencyKey.toString(), sesion.actual())));
     }
 
     @SuppressWarnings("unchecked")

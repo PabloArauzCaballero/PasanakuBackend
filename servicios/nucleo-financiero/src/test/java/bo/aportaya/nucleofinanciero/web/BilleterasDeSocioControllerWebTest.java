@@ -5,11 +5,15 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.dominio.SaldoDeSocio;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -34,7 +38,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * matriz completa de su caso de uso (BOLA por socio, roles ADMIN/VENTAS/ATENCION, idempotencia, errores del contrato).
  */
 @PruebaWeb(BilleterasDeSocioController.class)
-@MockitoBean(types = ConsultarBilleteraDeSocio.class)
+@MockitoBean(types = {ConsultarBilleteraDeSocio.class, CuentaDelNegocioDeSocio.class})
 class BilleterasDeSocioControllerWebTest {
 
     @Autowired
@@ -42,6 +46,23 @@ class BilleterasDeSocioControllerWebTest {
 
     @Autowired
     private ConsultarBilleteraDeSocio billetera;
+
+    @Autowired
+    private CuentaDelNegocioDeSocio cuentaDelNegocio;
+
+    private static CuentaDelNegocio cuenta(String estado) {
+        return new CuentaDelNegocio(
+                UUID.fromString("00000000-0000-4000-8000-0000000000dd"),
+                SOCIO,
+                "Banco Sintetico",
+                "****1234",
+                "Comercial Sintetica S.R.L.",
+                true,
+                "BOB",
+                estado,
+                Optional.of(OffsetDateTime.parse("2026-12-08T12:00:00Z")),
+                Optional.empty());
+    }
 
     @Test
     @DisplayName("sin sesion: la billetera del socio responde 401")
@@ -137,14 +158,18 @@ class BilleterasDeSocioControllerWebTest {
     }
 
     @Test
-    @DisplayName("operador: verificar la cuenta del negocio existe (501)")
+    @DisplayName("CU-149 · el operador verifica la cuenta del negocio: 200 con el estado, sin el numero")
     void caso05() throws Exception {
+        when(cuentaDelNegocio.verificar(eq(SOCIO), eq(true), any(), any())).thenReturn(cuenta("VERIFICADO"));
         mvc.perform(post("/billeteras-de-socio/00000000-0000-4000-8000-0000000000aa/cuenta-bancaria/verificacion")
                         .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000001")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"decision\":\"VERIFICAR\"}")
                         .with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
-                .andExpect(status().isNotImplemented());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estadoVerificacion").value("VERIFICADO"))
+                .andExpect(jsonPath("$.enmascarado").value("****1234"))
+                .andExpect(jsonPath("$.numeroCuenta").doesNotExist());
     }
 
     @Test
@@ -156,10 +181,59 @@ class BilleterasDeSocioControllerWebTest {
     }
 
     @Test
-    @DisplayName("permiso alternativo: SERVICIO_PUBLICIDAD consulta la cuenta del negocio (501)")
+    @DisplayName(
+            "permiso alternativo: SERVICIO_PUBLICIDAD consulta la cuenta del negocio como SERVICIO (sin publicidad)")
     void caso07() throws Exception {
+        when(cuentaDelNegocio.consultar(eq(SOCIO), eq(QuienOpera.SERVICIO), any()))
+                .thenReturn(cuenta("PENDIENTE"));
         mvc.perform(get("/billeteras-de-socio/00000000-0000-4000-8000-0000000000aa/cuenta-bancaria")
-                        .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
-                .andExpect(status().isNotImplemented());
+                        .with(Sesiones.como("SERVICIO_PUBLICIDAD", "SERVICIO_PUBLICIDAD")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estadoVerificacion").value("PENDIENTE"));
+    }
+
+    @Test
+    @DisplayName("CU-149 · registrar: el ADMIN del portal llega como PORTAL; VENTAS 403 AP-CU149-02; titular ajeno 422")
+    void registrarCuenta() throws Exception {
+        when(cuentaDelNegocio.registrar(eq(SOCIO), any(), any(), eq(QuienOpera.PORTAL), any(), any()))
+                .thenReturn(cuenta("PENDIENTE"))
+                .thenThrow(new ErrorDeSocio(HttpStatus.FORBIDDEN, CodigoError.de(149, 2), "rol"))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(CodigoError.de(149, 5), "titular"));
+        var pedido = put("/billeteras-de-socio/{id}/cuenta-bancaria", SOCIO)
+                .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000002")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"entidadFinanciera\":\"Banco Sintetico\",\"numeroCuenta\":\"900000001234\","
+                        + "\"titularNombre\":\"Comercial Sintetica S.R.L.\",\"titularDocumento\":\"1020304050\"}")
+                .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"));
+
+        mvc.perform(pedido)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.bloqueadoHasta").exists())
+                .andExpect(jsonPath("$.numeroCuenta").doesNotExist());
+        mvc.perform(pedido)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-CU149-02"));
+        mvc.perform(pedido)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU149-05"));
+    }
+
+    @Test
+    @DisplayName("CU-149 · registrar: numero fuera del patron → 400 y no llega al caso de uso; sin clave → 400")
+    void registrarCuentaInvalida() throws Exception {
+        mvc.perform(put("/billeteras-de-socio/{id}/cuenta-bancaria", SOCIO)
+                        .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000003")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"entidadFinanciera\":\"Banco\",\"numeroCuenta\":\"12AB\","
+                                + "\"titularNombre\":\"Comercial\",\"titularDocumento\":\"1020304050\"}")
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(put("/billeteras-de-socio/{id}/cuenta-bancaria", SOCIO)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"entidadFinanciera\":\"Banco\",\"numeroCuenta\":\"900000001234\","
+                                + "\"titularNombre\":\"Comercial\",\"titularDocumento\":\"1020304050\"}")
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isBadRequest());
+        org.mockito.Mockito.verifyNoInteractions(cuentaDelNegocio);
     }
 }

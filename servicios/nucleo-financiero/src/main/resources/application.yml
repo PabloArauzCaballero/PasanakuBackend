@@ -103,6 +103,10 @@ aportaya:
       enfriamiento: ${SOCIOS_RETIROS_ENFRIAMIENTO:PT72H}
       minimo: "0.00"
       comision: "0.00"
+    cuentas:
+      # CU-149: el numero de la cuenta del negocio se guarda solo como HMAC-SHA256 con esta pimienta (R-SEG-01). Vacia:
+      # registrar la cuenta responde 503 y no escribe nada (falla cerrado). Brecha B-L2-3: falta en el compose.
+      pimienta: ${SOCIOS_CUENTAS_PIMIENTA:}
     publicidad:
       # consultarRepresentacion (CU-148/149): 2 s y circuito `representacion`; sin respuesta, 503 sin numeros.
       timeout: PT2S
@@ -171,6 +175,14 @@ resilience4j:
     instances:
       # MKT Ola 2: publicidad.consultarRepresentacion. El 404 (no representa) es respuesta, no falla.
       representacion:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
+      # MKT Ola 2: publicidad verExpedienteDeSocio / verPerfilDelPortal (razon social y NIT del socio, CU-149).
+      datosDelSocio:
         sliding-window-type: COUNT_BASED
         sliding-window-size: 10
         minimum-number-of-calls: 5
