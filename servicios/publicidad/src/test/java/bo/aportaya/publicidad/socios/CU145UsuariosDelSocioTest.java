@@ -207,6 +207,31 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         assertThat(cu145.listar(socio, portal(admin), false)).hasSize(2);
     }
 
+    @Test
+    @DisplayName("Dado el último vínculo de una persona con identidad caída · Cuando el ADMIN la revoca · Entonces el "
+            + "vínculo queda REVOCADO pero la respuesta es 503 AP-CU145-05; al repetir con identidad sana, identidad le "
+            + "quita el acceso y responde 200 (R0-641 #6)")
+    void revocarConIdentidadCaida() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        UUID ventas = vinculado(socio, "VENTAS");
+        UUID rep = vinculo(socio, ventas);
+        String clave = UUID.randomUUID().toString();
+        accesos.caida = true;
+        assertThatThrownBy(() -> cu145.revocar(socio, rep, clave, portal(admin), false))
+                .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
+                    assertThat(x.estado()).isEqualTo(503);
+                    assertThat(x.codigo()).isEqualTo("AP-CU145-05");
+                });
+        assertThat(uno("SELECT estado FROM publicidad.representante_socio_comercial WHERE id = ?", rep))
+                .isEqualTo("REVOCADO");
+        assertThat(accesos.revocados).doesNotContain(ventas);
+        accesos.caida = false;
+        assertThat(cu145.revocar(socio, rep, clave, portal(admin), false).estado())
+                .isEqualTo("REVOCADO");
+        assertThat(accesos.revocados).containsExactly(ventas);
+    }
+
     static UUID vinculo(UUID socio, UUID usuario) {
         return fixtura.fetchOne(
                         "SELECT id FROM publicidad.representante_socio_comercial WHERE socio_comercial_id = ? AND usuario_id = ?",
