@@ -89,7 +89,7 @@ tiene una prueba que falla sin el arreglo y pasa con él.
 | ID | Hallazgo | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H3.S2.R1 | 1 · ALTA · `permitAll()` fuera de la guardia central | la ruta del socket se abre en `ConfiguracionDeSeguridad`, está en `RUTAS_PUBLICAS` y `SeguridadDelSocket` no existe; el handshake sin JWT sigue dando 101 | `verificar_seguridad.py` EXIT=0 + `integrationTest --tests '*CU153Socket*' '*CU153Arranque*'` | HECHO ([evidencia](evidencia/R0-arreglos-R1.txt)) |
-| H3.S2.R2 | 2 · ALTA · token de dispositivo en la URL de APNs | el barrido declara la salida con su justificación | `./gradlew :plataforma:comun-pruebas:testBarrido` verde | TODO |
+| H3.S2.R2 | 2 · ALTA · token de dispositivo en la URL de APNs | el barrido declara la salida con su justificación | `./gradlew :plataforma:comun-pruebas:testBarrido` verde | HECHO ([evidencia](evidencia/R0-arreglos-R2.txt)) |
 | H3.S2.R3 | 3 · MEDIA · cliente lento cierra 4500 | un socket que no lee se cierra con 1008 | prueba nueva de contrapresión (falla con 4500 antes, pasa con 1008 después) | TODO |
 | H3.S2.R4 | 4 · MEDIA · sin límite de marcos ni 4429 | ráfaga de marcos → `error` de límite y luego cierre 4429; los `AP-RT-02` cuentan como inválidos; uso normal no cierra | pruebas de ráfaga (rojas antes, verdes después) | TODO |
 | H3.S2.R5 | 5 · MEDIA · revocación con el socket abierto sin prueba (M5, M6 vivos) | revocar y `enviar` → 4401 con 0 filas; revalidación periódica → 4401 | 2 pruebas nuevas + mutantes M5 y M6 muertos | TODO |
