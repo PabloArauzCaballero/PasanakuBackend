@@ -80,8 +80,14 @@ export async function prepararPortal(page: Page, opciones: { rol?: Rol; nivel?: 
   return vigia
 }
 
-/** Espera a que la vista termine de cargar (sin esqueletos a la vista). */
+/** Espera a que las animaciones finitas (la entrada de la vista, 220 ms) terminen: axe y las capturas miden el reposo. */
+export async function esperarAnimaciones(page: Page): Promise<void> {
+  await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => undefined))))
+}
+
+/** Espera a que la vista termine de cargar (sin esqueletos a la vista) y quede quieta. */
 export async function esperarVista(page: Page, titulo: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: titulo })).toBeVisible()
   await expect(page.locator('ap-esqueleto')).toHaveCount(0)
+  await esperarAnimaciones(page)
 }
