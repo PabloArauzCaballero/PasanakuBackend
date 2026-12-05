@@ -11,7 +11,7 @@ nivel_porque: "Chat cliente-socio (ADR-070): no mueve plata; si cae, el mensaje 
 
 replicas:
   min: 2                    # piso del nivel — nunca 1 (ADR-037 §2)
-  max: 4                    # tope atado al pool de conexiones (ADR-037 §3)
+  max: 2                    # tope atado al pool de conexiones (ADR-037 §3)
 pool:
   hikari_por_replica: 5     # replicas_max x esto tiene que caber en pgbouncer
 
