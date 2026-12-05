@@ -56,14 +56,18 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
             assertThat(f.publicacionId()).isNotNull();
         });
         assertThat(contar(
-                        "SELECT count(*) FROM publicidad.publicacion_comercial p JOIN publicidad.pieza_creativa c"
-                                + " ON c.id = p.pieza_creativa_id WHERE p.socio_comercial_id = ? AND p.estado = 'BORRADOR'"
-                                + " AND c.estado_moderacion = 'PENDIENTE' AND p.moneda = 'BOB'",
+                        """
+                        SELECT count(*) FROM publicidad.publicacion_comercial p JOIN publicidad.pieza_creativa c
+                        ON c.id = p.pieza_creativa_id WHERE p.socio_comercial_id = ? AND p.estado = 'BORRADOR'
+                        AND c.estado_moderacion = 'PENDIENTE' AND p.moneda = 'BOB'
+                        """,
                         socio))
                 .isEqualTo(3);
         assertThat(uno(
-                        "SELECT precio::text FROM publicidad.publicacion_comercial p JOIN publicidad.pieza_creativa c"
-                                + " ON c.id = p.pieza_creativa_id WHERE p.socio_comercial_id = ? AND c.titulo = 'Plato de prueba'",
+                        """
+                        SELECT precio::text FROM publicidad.publicacion_comercial p JOIN publicidad.pieza_creativa c
+                        ON c.id = p.pieza_creativa_id WHERE p.socio_comercial_id = ? AND c.titulo = 'Plato de prueba'
+                        """,
                         socio))
                 .isEqualTo("30.50");
     }
@@ -187,8 +191,10 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
                 .id();
         cu144.confirmar(socio, id, portal(admin), false);
         assertThat(contar(
-                        "SELECT count(*) FROM publicidad.pieza_creativa c JOIN publicidad.publicacion_comercial p"
-                                + " ON p.pieza_creativa_id = c.id WHERE p.socio_comercial_id = ? AND c.estado_moderacion = 'APROBADA'",
+                        """
+                        SELECT count(*) FROM publicidad.pieza_creativa c JOIN publicidad.publicacion_comercial p
+                        ON p.pieza_creativa_id = c.id WHERE p.socio_comercial_id = ? AND c.estado_moderacion = 'APROBADA'
+                        """,
                         socio))
                 .isZero();
     }

@@ -160,7 +160,7 @@ public class CU150AnaliticaDelSocio {
         });
     }
 
-    public Resena responder(UUID socioId, UUID resenaId, String texto, ContextoSesion ctx) {
+    public Resena responder(UUID socioId, UUID resenaId, String texto, String clave, ContextoSesion ctx) {
         if (texto == null || texto.isBlank() || CONTACTO.matcher(texto).find()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(141, 3),
@@ -170,14 +170,9 @@ public class CU150AnaliticaDelSocio {
             if (!roles.resolver(dsl, socioId, ctx, false).respondeResenas()) {
                 throw ErrorDeSocio.rolInsuficiente("AP-CU150-02");
             }
-            switch (respuesta.responder(dsl, socioId, resenaId, texto.trim(), ctx.usuarioId())) {
+            switch (respuesta.responder(dsl, socioId, resenaId, texto.trim(), ctx.usuarioId(), clave)) {
                 case NO_EXISTE -> throw ErrorDeSocio.noEncontrado();
-                case YA_RESPONDIDA -> {
-                    Resena r = opiniones.resena(dsl, socioId, resenaId).orElseThrow(ErrorDeSocio::noEncontrado);
-                    if (!texto.trim().equals(r.respuesta())) {
-                        throw ErrorDeSocio.conflicto("AP-CU141-04", "Esa reseña ya tiene respuesta.");
-                    }
-                }
+                case YA_RESPONDIDA -> throw ErrorDeSocio.conflicto("AP-CU141-04", "Esa reseña ya tiene respuesta.");
                 default -> {}
             }
             return opiniones.resena(dsl, socioId, resenaId).orElseThrow(ErrorDeSocio::noEncontrado);
