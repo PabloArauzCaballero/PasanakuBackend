@@ -177,4 +177,26 @@ class CU152EnviarMensajeTest extends BaseDelChat {
         assertThatThrownBy(() -> cu152.listar(conversacion, null, null, 20, como(extrano)))
                 .isInstanceOf(ErroresDelChat.NoEncontrado.class);
     }
+
+    @Test
+    @DisplayName("R0 H-7 · el mismo idCliente en dos conversaciones a la vez: uno se guarda y el otro recibe 422"
+            + " AP-CU152-04 (nunca la violacion cruda del indice unico)")
+    void mismoIdClienteEnDosConversacionesALaVez() throws Exception {
+        UUID cliente = usuario();
+        UUID a = conversacion(cliente, usuario());
+        UUID b = conversacion(cliente, usuario());
+        var m = texto("mismo idCliente");
+
+        for (int intento = 0; intento < 5; intento++) {
+            var mensaje = intento == 0 ? m : texto("intento " + intento);
+            var resultados = CU152LimiteConcurrenteTest.enParalelo(
+                    2, i -> () -> cu152.enviarComo(i == 0 ? a : b, mensaje, como(cliente)));
+
+            assertThat(CU152LimiteConcurrenteTest.aceptados(resultados)).isEqualTo(1);
+            assertThat(resultados)
+                    .filteredOn(r -> r instanceof Throwable)
+                    .singleElement()
+                    .satisfies(e -> assertThat(codigo((Throwable) e)).isEqualTo("AP-CU152-04"));
+        }
+    }
 }
