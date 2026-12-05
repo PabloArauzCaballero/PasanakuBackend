@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 import { formatearDia } from '@aportaya/ui/fecha/fecha'
-import type { ExpedienteEnRevision } from 'clientes/angular/identidad'
+import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { vencimientoDe } from '../dominio/cu02-expedientes'
 import { textosCumplimiento } from '../textos'
 
