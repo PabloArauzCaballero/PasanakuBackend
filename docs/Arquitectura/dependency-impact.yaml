@@ -18,7 +18,7 @@ categories:
     - servicios/**
   database:
     - sql/**
-    - seeders/**
+    - infra/seeders/**
     - docs/entidades/**
   contracts:
     - servicios/*/src/main/resources/openapi/**

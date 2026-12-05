@@ -51,7 +51,7 @@ pasanaku, está mal ubicado.
 | `docs/Arquitectura/ADR-025 Empaquetado y despliegue de los servicios.md` | Dockerfile, compose por perfiles, NGINX |
 | `docs/Arquitectura/Entornos y despliegue.md` | Entornos y aplicación de `sql/` |
 | `docs/Stack.md` | Las ocho exigencias que el stack tiene que sostener |
-| `seeders/README.md` | Por qué los mínimos también van a producción |
+| `infra/seeders/README.md` | Por qué los mínimos también van a producción |
 
 ---
 
@@ -83,7 +83,7 @@ Pasanaku/
 │   └── k8s/                     GENERADO desde descriptor.yml
 ├── docs/planes/                      este plan
 │   └── informes/                un informe por carril
-├── sql/ · seeders/ · scripts/ · docs/     (ya existen — no se tocan)
+├── sql/ · infra/seeders/ · scripts/ · docs/     (ya existen — no se tocan)
 └── .github/workflows/ci.yml
 ```
 

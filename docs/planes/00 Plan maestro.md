@@ -47,7 +47,7 @@ alcance: servicios/* · plataforma/* · despliegue/*
 | --- | --- |
 | `docs/` — bóveda | **Completa**: 117 casos de uso, 342 entidades, 665 relaciones, 207 restricciones, 62 ADR |
 | `sql/` — esquema | **Generado y aplicable**: `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` |
-| `seeders/` — catálogos | **Listos**: **20** catálogos mínimos (van a producción) + **14** de prueba |
+| `infra/seeders/` — catálogos | **Listos**: **20** catálogos mínimos (van a producción) + **14** de prueba |
 | `scripts/` — generadores | **Listos**: DDL, bóveda, semillas, verificador. **Falta**: asignación de esquema por servicio (Fase 1) |
 | `servicios/` · `plataforma/` | **No existen.** Este plan los crea |
 
@@ -72,7 +72,7 @@ choca con uno de estos, gana el invariante y se escribe un ADR explicando la ten
 | 7 | **La clave de idempotencia se valida antes de escribir**, no después | [[_CasosDeUso]] | Prueba: misma petición dos veces ⇒ misma respuesta, cero efectos nuevos |
 | 8 | **Los plazos se persisten al crear**, jamás se recalculan al consultar | skill `plazos-habiles` | Prueba: cambiar el calendario no mueve un plazo ya emitido |
 | 9 | **Denegar por omisión.** Sin límite, licencia, tarifario o política vigente ⇒ rechazo | `R-LIM-01`, `R-LIC-01` | Prueba: base sin semillas ⇒ toda operación de dinero falla |
-| 10 | **Umbrales, límites y tarifas son catálogo, no constantes** | skill `norma-nueva` | Análisis estático: sin literales monetarios fuera de `seeders/` |
+| 10 | **Umbrales, límites y tarifas son catálogo, no constantes** | skill `norma-nueva` | Análisis estático: sin literales monetarios fuera de `infra/seeders/` |
 
 ### Y dos que agrega la arquitectura de servicios
 
@@ -333,7 +333,7 @@ Se implementan como reglas de análisis estático y pruebas de ArchUnit en
 | `transaccion-solo-en-organismo` | `@Transactional` fuera de `aplicacion/` | 2 |
 | `sin-red-en-transaccion` | Llamada a un `*Adapter`, `*Cliente` o productor de Kafka dentro de `@Transactional` | 6 |
 | `sin-update-append-only` | `update`/`delete` sobre tabla sellada | 5 |
-| `sin-umbral-literal` | Literal numérico monetario fuera de `seeders/` y pruebas | 10 |
+| `sin-umbral-literal` | Literal numérico monetario fuera de `infra/seeders/` y pruebas | 10 |
 | `capas` (ArchUnit) | `dominio/` importando Spring, jOOQ, `infraestructura/` o `web/` | — |
 | `sin-import-cruzado` (ArchUnit) | Importar `bo.aportaya.<otro-servicio>` | 11 |
 | `tamano-archivo` | ≥ 220 líneas advierte · ≥ 260 exige revisión · ≥ 300 **bloquea** | skill `ci-calidad` |
