@@ -1,0 +1,4 @@
+H1.S1.M1 — entorno: postgres:16 (mirror.gcr.io, --network host :5432), sql/aplicar.sql exit=0, search_path como BaseDePrueba
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU10ServidorRealTest" --rerun -q
+exit=0
+tests="8" skipped="0" failures="0" errors="0"
