@@ -39,7 +39,7 @@ el contrato (estados, códigos, respuesta mínima), con elegibilidad en la escri
 agregados que cuadran con las reseñas PUBLICADAS.
 **DoD:** comandos de «DoD» de L2 en LOTES-OLA-1.md con salida literal en `evidencia/` · reporte de seguridad
 (regla 90.6) · `REPORTE.md` · PR a dev con CI verde, sin merge.
-**Estado:** EN CURSO — falta H1.S6.M3 (CI verde del PR #630 sobre el head nuevo)
+**Estado:** HECHO — CI verde del PR #630 en el head `413fb3d94` (sin merge; R1 la hace otra sesión)
 
 ### H1.S1 — Dominio puro: filtro automático (H1.S4.M4, parte filtro)
 **CA:** Dado un texto con grosería, teléfono, correo o documento, cuando pasa por el filtro, entonces sale con `***`
@@ -97,7 +97,7 @@ entonces 401 / 403 / 400 / 404 sin tocar el caso de uso; cada 409/422 sale con s
 |---|---|---|---|---|
 | H1.S6.M1 | DoD L2 completo (deriva, aplicar, gradle 4 tareas, 3 verificadores) | todos EXIT=0 | comandos de LOTES-OLA-1 §L2 pegados en `evidencia/` | HECHO — `evidencia/dod-1-deriva-y-aplicar.txt`, `dod-2-gradle.txt`, `dod-3-verificadores.txt`, `dod-4-concurrencia.txt` |
 | H1.S6.M2 | Reporte de seguridad regla 90.6 | amenaza/control/test/resultado/residual por punto | `evidencia/seguridad.md` | HECHO — `evidencia/seguridad.md` |
-| H1.S6.M3 | `REPORTE.md` + PR a dev con CI verde, sin merge | CI sin rojos reales | `gh api …/check-runs` pegado | EN CURSO — PR #630; la base #613 ya está en `dev` y el conflicto se resolvió (merge de `dev` en `685f54b8a`). La CI corrió y dio un rojo real (H1.S7.M7, arreglado); falta la CI verde sobre el head nuevo |
+| H1.S6.M3 | `REPORTE.md` + PR a dev con CI verde, sin merge | CI sin rojos reales | `gh api …/check-runs` pegado | HECHO — CI verde en el head `413fb3d94` (`evidencia/r0-ci-head.txt`); PR #630 a `dev`, sin merge |
 
 ### H1.S7 — Adaptación al contrato 1.4.0 (R0 #613 de la orquestadora, publicada después del primer push)
 **CA:** Dado el contrato 1.4.0 y el esquema con `clave_respuesta` y `denuncia_resena.clave_idempotencia`, cuando se
@@ -121,7 +121,7 @@ guardada, `listarSugerenciasDelSocio` no cambia estado y `marcarSugerenciasLeida
 **CA:** Dado cada hallazgo ALTA/MEDIA/BAJA del veredicto, cuando se reproduce su mutante o su caso, entonces la suite
 falla con el mutante y pasa con el código del lote; el PR queda sin conflicto con `dev` y la CI corre en el head.
 **DoD:** por hallazgo: suite dirigida verde + mutante MUERTO, salida en `evidencia/r0-*.txt` · DoD de L2 completo · CI del head.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -135,7 +135,7 @@ falla con el mutante y pasa con el código del lote; el PR queda sin conflicto c
 | H1.S8.M8 | H9 · `evidencia/seguridad.md`: referencias de línea vigentes | cada `archivo:línea` citado apunta a la línea del control | `grep -n` de cada control pegado | HECHO — `evidencia/r0-h9-referencias.txt` (las 17 referencias impresas apuntan al control) |
 | H1.S8.M9 | H2 · brecha `marcarSugerenciasLeidas` con repetidos (decide la dueña del contrato, #613/Pablo) | registrada como ambigüedad AMB-L2-12 con supuesto | REPORTE.md «Decisiones y ambigüedades» | HECHO — AMB-L2-12 en este PLAN y en REPORTE («Decisiones y ambigüedades», «Riesgos residuales»); sin cambio de código (contrato congelado) |
 | H1.S8.M10 | DoD completo de L2 sobre el head nuevo | todos EXIT=0 | comandos de LOTES-OLA-1 §L2 → `evidencia/r0-dod-*.txt` | HECHO — `r0-dod-1` (gen=0, deriva=0, aplicar=0), `r0-dod-2` (EXIT=0, con `testBarrido`: test 38, webTest 52, integrationTest 122, 0 fallas, cobertura OK) · los 9 mutantes otra vez sobre el código integrado: `r0-mutantes-head-final.txt` (todos MUERTOS), `r0-dod-3` (4 verificadores EXIT=0) |
-| H1.S8.M11 | CI del PR #630 en el head nuevo | sin rojos reales | `gh api …/check-runs` pegado | TODO |
+| H1.S8.M11 | CI del PR #630 en el head nuevo | sin rojos reales | `gh api …/check-runs` pegado | HECHO — `evidencia/r0-ci-head.txt` (head `413fb3d94`: 11 success, 7 skipped, 0 rojos; PR `mergeable_state: clean`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
