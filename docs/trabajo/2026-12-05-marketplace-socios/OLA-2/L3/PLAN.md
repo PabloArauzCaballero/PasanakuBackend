@@ -77,7 +77,7 @@ AP-CU143-11) y sale `cumplimiento.cribado_resuelto` por outbox; la respuesta no 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | L3.H2.M1 | Átomo `NombreNormalizado` + puerto `FuenteDeListas` con doble declarado en 3 niveles | «Ñandú S.R.L.» = «nandu srl»; lista caída → excepción de indisponibilidad | `test --tests '*CotejoDeCribados*'` PASS | HECHO ([evidencia](evidencia/H2-M1-cotejo.txt): 14/14) |
-| L3.H2.M2 (H2.S1.M6) | `CU143CribarContraparte`, `consultarCribado`, `resolverCribado` (R-UIF-14 en la escritura, outbox) | misma clave → mismo cribado; doble resolución → 409 AP-CU143-10 | `integrationTest --tests '*CU143*'` PASS en PG real | TODO |
+| L3.H2.M2 (H2.S1.M6) | `CU143CribarContraparte`, `consultarCribado`, `resolverCribado` (R-UIF-14 en la escritura, outbox) | misma clave → mismo cribado; doble resolución → 409 AP-CU143-10 | `integrationTest --tests '*CU143*'` PASS en PG real | HECHO ([evidencia](evidencia/H2-M2-cu143-cribado.txt): 15/15) |
 | L3.H2.M3 | Matriz web completa de `CribadosControllerWebTest` | sin token 401; persona cribar → 403; oficial resuelve 200; publicidad resuelve → 403 | `webTest --tests '*Cribados*'` PASS | TODO |
 
 ## H3 — backoffice: alta del socio (pantallas de CU-143, CU-144, CU-145)
