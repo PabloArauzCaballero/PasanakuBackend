@@ -64,6 +64,24 @@ public final class ErroresDelChat {
         }
     }
 
+    /**
+     * 400 AP-VAL-01: un campo que cumple el esquema pero no tiene sentido (un nombre de puros espacios, R0 H-6). Lleva
+     * el campo para senalarlo en la respuesta; nunca el valor que la persona escribio.
+     */
+    public static final class EntradaInvalida extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+        private final String campo;
+
+        public EntradaInvalida(String campo, String mensaje) {
+            super(mensaje);
+            this.campo = campo;
+        }
+
+        public String campo() {
+            return campo;
+        }
+    }
+
     public static NoEncontrado noEncontrado() {
         return new NoEncontrado();
     }

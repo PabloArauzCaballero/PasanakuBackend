@@ -45,6 +45,25 @@ class CU155CarpetasTest extends BaseDelChat {
     }
 
     @Test
+    @DisplayName("R0 H-6 · una carpeta con nombre en blanco no se crea ni se renombra (400 AP-VAL-01, campo nombre)")
+    void nombreEnBlanco() {
+        armar();
+        UUID pedidos = cu155.crear(socio, "Pedidos", 0, como(atencion)).carpetaId();
+
+        assertThatThrownBy(() -> cu155.crear(socio, "   ", 1, como(atencion)))
+                .isInstanceOfSatisfying(ErroresDelChat.EntradaInvalida.class, e -> assertThat(e.campo())
+                        .isEqualTo("nombre"));
+        assertThatThrownBy(() -> cu155.editar(socio, pedidos, " \t ", null, como(atencion)))
+                .isInstanceOf(ErroresDelChat.EntradaInvalida.class);
+        assertThat(contar("SELECT count(*) FROM conversaciones.carpeta_chat WHERE socio_comercial_id = ?", socio))
+                .isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*) FROM conversaciones.carpeta_chat WHERE id = ? AND nombre = 'Pedidos'",
+                        pedidos))
+                .isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("Dado un miembro VENTAS del socio · Cuando pide la bandeja del socio · Entonces recibe 404")
     void ventasNoVe() {
         armar();

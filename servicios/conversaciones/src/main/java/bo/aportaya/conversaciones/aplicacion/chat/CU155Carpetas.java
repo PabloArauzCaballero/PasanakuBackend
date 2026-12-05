@@ -90,7 +90,7 @@ public class CU155Carpetas {
 
     public VistaCarpeta crear(UUID socioId, String nombre, int orden, ContextoSesion ctx) {
         acceso.exigirQueAtiende(ctx.usuarioId(), socioId);
-        String limpio = nombre.strip();
+        String limpio = nombreValido(nombre);
         return tx.ejecutar(ctx, dsl -> {
             if (carpetas.activas(dsl, socioId) >= maxCarpetas) {
                 throw ErroresDelChat.limiteDeCarpetas();
@@ -103,7 +103,7 @@ public class CU155Carpetas {
 
     public VistaCarpeta editar(UUID socioId, UUID carpetaId, String nombre, Integer orden, ContextoSesion ctx) {
         acceso.exigirQueAtiende(ctx.usuarioId(), socioId);
-        String limpio = nombre == null ? null : nombre.strip();
+        String limpio = nombre == null ? null : nombreValido(nombre);
         return tx.ejecutar(ctx, dsl -> {
             CarpetaDelChat c = carpetas.ver(dsl, socioId, carpetaId).orElseThrow(ErroresDelChat::noEncontrado);
             if (!c.activa()) {
@@ -172,5 +172,14 @@ public class CU155Carpetas {
         } catch (IllegalArgumentException e) {
             throw new ErroresDelChat.ConsultaInvalida("El filtro de carpeta no es valido.");
         }
+    }
+
+    /** R0 H-6: {@code "   "} cumple el {@code minLength} del contrato, pero quedaba guardada como carpeta sin nombre. */
+    private static String nombreValido(String nombre) {
+        String limpio = nombre.strip();
+        if (limpio.isEmpty()) {
+            throw new ErroresDelChat.EntradaInvalida("nombre", "El nombre no puede quedar en blanco.");
+        }
+        return limpio;
     }
 }

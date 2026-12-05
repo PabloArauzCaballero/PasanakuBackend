@@ -4,6 +4,7 @@ import bo.aportaya.conversaciones.dominio.chat.Cursor;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
 import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.util.Map;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -62,6 +63,16 @@ class ErroresDelChatHttp {
     ResponseEntity<ErrorApi> archivoDemasiadoGrande(MaxUploadSizeExceededException e) {
         return ResponseEntity.unprocessableEntity()
                 .body(ErrorApi.de("AP-CU152-03", "Ese archivo no se puede enviar: pesa demasiado.", Traza.actual()));
+    }
+
+    @ExceptionHandler(ErroresDelChat.EntradaInvalida.class)
+    ResponseEntity<ErrorApi> entradaInvalida(ErroresDelChat.EntradaInvalida e) {
+        return ResponseEntity.badRequest()
+                .body(new ErrorApi(
+                        "AP-VAL-01",
+                        "Revisa los datos del formulario.",
+                        Map.of(e.campo(), e.getMessage()),
+                        Traza.actual()));
     }
 
     @ExceptionHandler(Cursor.Ilegible.class)
