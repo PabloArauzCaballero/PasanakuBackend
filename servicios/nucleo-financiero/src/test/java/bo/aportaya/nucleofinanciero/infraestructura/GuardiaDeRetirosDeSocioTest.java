@@ -37,8 +37,9 @@ class GuardiaDeRetirosDeSocioTest {
     @Test
     @DisplayName("invalido: rechaza arrancar en produccion con los retiros encendidos y el dictamen en false explicito")
     void rechazaProduccionEncendidaConDictamenFalso() {
-        en("production").withPropertyValues(RETIROS + "=true", DICTAMEN + "=false").run(c -> assertThat(c)
-                .hasFailed());
+        en("production")
+                .withPropertyValues(RETIROS + "=true", DICTAMEN + "=false")
+                .run(c -> assertThat(c).hasFailed());
     }
 
     @Test
@@ -63,7 +64,8 @@ class GuardiaDeRetirosDeSocioTest {
     @Test
     @DisplayName("limite: arranca en produccion con los retiros encendidos cuando alguien declaro el dictamen L-11")
     void arrancaProduccionConDictamen() {
-        en("production").withPropertyValues(RETIROS + "=true", DICTAMEN + "=true").run(c -> assertThat(c)
-                .hasNotFailed());
+        en("production")
+                .withPropertyValues(RETIROS + "=true", DICTAMEN + "=true")
+                .run(c -> assertThat(c).hasNotFailed());
     }
 }
