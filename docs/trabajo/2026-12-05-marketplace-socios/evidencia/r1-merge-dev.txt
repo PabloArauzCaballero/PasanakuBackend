@@ -1,0 +1,12 @@
+$ psql -f sql/aplicar.sql (PG16 descartable) -> EXIT 0
+$ psql -f sql/60_semillas/sembrar.sql -> EXIT 0 ; sql/61_dev/sembrar_dev.sql (app.entorno=dev) -> EXIT 0
+$ psql -f evidencia/h1-invariantes.sql   # pasan | fallan
+   55 |    0
+ 28 | cambiar solo quien respondio                                      | inválido | PASS rechazo: R-PUB-10: la respuesta de la resena 39db3d31-8a55-4586-8962-7858fc8a009d es una sola y no 
+ 29 | cambiar solo cuando se respondio                                  | inválido | PASS rechazo: R-PUB-10: la respuesta de la resena 39db3d31-8a55-4586-8962-7858fc8a009d es una sola y no 
+ 30 | respuesta sin respondida_en                                       | inválido | PASS rechazo: new row for relation "resena_compra" violates check constraint "ck_resena_compra_respuesta
+$ python3 -I scripts/verificar_boveda.py
+          cifras vigentes: 121 casos de uso · 375 tablas · 349 entidades · 211 restricciones · 62 ADR
+$ python3 -I scripts/verificar_criterios.py -> EXIT 0
+$ uv run --with pyyaml python3 -I scripts/verificar_pruebas_web.py
+La capa web esta cubierta segun ADR-043.
