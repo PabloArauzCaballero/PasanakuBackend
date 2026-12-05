@@ -926,7 +926,9 @@ class GenerarGatewayTest(unittest.TestCase):
                 if destino.rstrip("/") == "/opt/aportaya/kong.yml":
                     escritores.append((instruccion, fuentes))
                 elif destino.rstrip("/").rstrip(".").rstrip("/") in ("/opt/aportaya", "/opt", ""):
-                    self.assertTrue(set(fuentes) <= {"inyectar.lua", "arrancar.sh", "rutas-solo-test.yml"}, (instruccion, args))
+                    # salud.sh (H3.S4.M7): el healthcheck del proxy; no lee ni lleva config, y construir_produccion.sh lo compara.
+                    self.assertTrue(set(fuentes) <= {"inyectar.lua", "arrancar.sh", "rutas-solo-test.yml", "salud.sh"},
+                                    (instruccion, args))
                 else:
                     self.assertFalse(destino.startswith("/opt/aportaya"), (instruccion, args))
         self.assertEqual(escritores, [("COPY", ["${CONFIG}"])], "un solo COPY ${CONFIG} a /opt/aportaya/kong.yml")
