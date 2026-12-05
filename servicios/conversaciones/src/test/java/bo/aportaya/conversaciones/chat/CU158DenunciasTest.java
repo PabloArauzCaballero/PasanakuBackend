@@ -3,8 +3,11 @@ package bo.aportaya.conversaciones.chat;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.conversaciones.dominio.RolDeSocio;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,6 +55,50 @@ class CU158DenunciasTest extends BaseDelChat {
         assertThatThrownBy(() -> cu158.denunciar(c, m, "SPAM", null, como(cliente)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU158-01"));
+    }
+
+    @Test
+    @DisplayName("R0 H-4 · un miembro del socio denuncia el mensaje de un colega (mismo lado) → 422 AP-CU158-01, sin"
+            + " denuncia y el mensaje sigue VISIBLE")
+    void mismoLado() {
+        UUID cliente = usuario();
+        UUID atencion = usuario();
+        UUID colega = usuario();
+        UUID socio = socios.socio("Socio con dos personas", null);
+        miembro(socio, atencion, RolDeSocio.ATENCION, true);
+        miembro(socio, colega, RolDeSocio.ADMIN, true);
+        UUID c = cu151.iniciar(socio, null, como(cliente)).conversacionId();
+        UUID m = enviarTexto(c, atencion, "respuesta del socio");
+
+        assertThatThrownBy(() -> cu158.denunciar(c, m, "SPAM", null, como(colega)))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU158-01"));
+        assertThat(contar("SELECT count(*) FROM conversaciones.denuncia_mensaje WHERE mensaje_chat_id = ?", m))
+                .isZero();
+        assertThat(contar(
+                        "SELECT count(*) FROM conversaciones.mensaje_chat WHERE id = ? AND estado_moderacion = 'VISIBLE'",
+                        m))
+                .isEqualTo(1);
+        assertThat(cu158.denunciar(c, m, "SPAM", null, como(cliente)).estado())
+                .as("quien lo recibio si lo puede denunciar")
+                .isEqualTo("ABIERTA");
+    }
+
+    @Test
+    @DisplayName("R0 §5.2 (R1 N-1) · denunciar un mensaje ya purgado se rechaza (R-CHT-01) y no deja denuncia")
+    void purgado() {
+        UUID cliente = usuario();
+        UUID atencion = usuario();
+        reloj.fijar(Instant.now().minus(Duration.ofDays(731)));
+        UUID c = conversacion(cliente, atencion);
+        UUID m = enviarTexto(c, atencion, "mensaje de hace dos anos");
+        reloj.fijar(Instant.now());
+        retencion.correr();
+
+        assertThatThrownBy(() -> cu158.denunciar(c, m, "ACOSO", null, como(cliente)))
+                .hasMessageContaining("R-CHT-01");
+        assertThat(contar("SELECT count(*) FROM conversaciones.denuncia_mensaje WHERE mensaje_chat_id = ?", m))
+                .isZero();
     }
 
     @Test

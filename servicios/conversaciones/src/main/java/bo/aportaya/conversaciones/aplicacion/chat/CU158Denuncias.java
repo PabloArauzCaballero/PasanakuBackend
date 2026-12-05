@@ -68,10 +68,15 @@ public class CU158Denuncias {
             UUID conversacionId, UUID mensajeId, String motivo, String detalle, ContextoSesion ctx) {
         UUID actor = ctx.usuarioId();
         return tx.ejecutar(ctx, dsl -> {
-            acceso.exigirBloqueando(dsl, actor, conversacionId);
+            var p = acceso.exigirBloqueando(dsl, actor, conversacionId);
             var m = mensajes.ver(dsl, conversacionId, mensajeId).orElseThrow(ErroresDelChat::noEncontrado);
             if (m.autorId().equals(actor) && !"SISTEMA".equals(m.tipo())) {
                 throw ErroresDelChat.noSeDenunciaElPropio();
+            }
+            // CU-158: denuncia quien RECIBIO el mensaje. Un miembro del socio no denuncia al colega de su lado (R0
+            // H-4).
+            if (m.lado() == p.lado() && !"SISTEMA".equals(m.tipo())) {
+                throw ErroresDelChat.noSeDenunciaElDeTuLado();
             }
             var ahora = tx.ahora();
             UUID id = denuncias

@@ -151,6 +151,11 @@ public final class ErroresDelChat {
         return new ErrorDeNegocio(CodigoError.de(158, 1), "No podes denunciar un mensaje tuyo.");
     }
 
+    /** Mismo codigo que el propio: el contrato no distingue, y la regla es una sola (denuncia quien recibio). */
+    public static ErrorDeNegocio noSeDenunciaElDeTuLado() {
+        return new ErrorDeNegocio(CodigoError.de(158, 1), "Solo se denuncia un mensaje que recibiste.");
+    }
+
     public static Conflicto yaDenunciado() {
         return new Conflicto(CodigoError.de(158, 2), "Ya denunciaste este mensaje.");
     }
