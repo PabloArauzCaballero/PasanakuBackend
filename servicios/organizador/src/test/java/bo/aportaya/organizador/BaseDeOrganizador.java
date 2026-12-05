@@ -50,6 +50,8 @@ abstract class BaseDeOrganizador {
     protected static TransactionTemplate transaccion;
     protected static FixturaDeOrganizador fixtura;
     protected static Consumidos consumidos;
+    /** El doble de kyc (R-UIF-09): lee la verificacion que dejo la fixtura. */
+    protected static KycDePrueba kyc;
 
     protected static CU90PostularOrganizador postulacionCU;
     protected static CU90ResolverHabilitacion resolucionCU;
@@ -78,8 +80,9 @@ abstract class BaseDeOrganizador {
         var desempenos = new DesempenoRepositorio();
         var automatizaciones = new AutomatizacionRepositorio();
 
+        kyc = new KycDePrueba(dslFixtura);
         postulacionCU = new CU90PostularOrganizador(
-                datos, organizadores, outbox, Reloj.delSistema(), GRUPOS_APRENDIZ, MONTO_APRENDIZ);
+                datos, transaccion, kyc, organizadores, outbox, Reloj.delSistema(), GRUPOS_APRENDIZ, MONTO_APRENDIZ);
         resolucionCU = new CU90ResolverHabilitacion(
                 datos,
                 organizadores,

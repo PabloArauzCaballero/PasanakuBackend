@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ExpedienteEnRevision } from 'clientes/angular/identidad'
+import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { documentoEnPalabras, estadoEnPalabras, fotosEnNumeros, impedimentosParaAprobar, tiempoEnCola, vencimientoEnPalabras } from './cu02-presentacion'
 
 const base = {

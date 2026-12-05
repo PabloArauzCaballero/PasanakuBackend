@@ -238,8 +238,9 @@ calificar diez veces la misma compra.
 - `estrellas_producto` y `estrellas_socio`: de 1 a 5, enteros; el signo y el rango los fija la base.
 - `texto`: la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse.
 - `texto_filtrado`: verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica.
-- `estado_moderacion`: `PUBLICADA` al instante; `EN_REVISION` si la denuncian; `OCULTA` si moderación lo decide.
+- `estado_moderacion`: `PUBLICADA` al instante; `EN_REVISION` u `OCULTA` solo por decisión de moderación (una denuncia no la cambia, A11).
 - `respuesta_socio`, `respondida_por` y `respondida_en`: la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.
+- `clave_respuesta`: la `Idempotency-Key` de `responderResena`; repetirla devuelve la misma respuesta. Única entre las reseñas que la tienen; va junto con la respuesta (las cuatro columnas o ninguna) y, una vez escrita, no cambia (R-PUB-10).
 - `clave_idempotencia`: la clave del envío; repetirla devuelve la misma reseña.
 - `creada_en` y `actualizada_en`: cuándo se escribió y cuándo cambió su estado o su respuesta.
 
@@ -247,8 +248,9 @@ calificar diez veces la misma compra.
 
 **Qué es**: la denuncia de una reseña por parte de cualquier persona con sesión, con su motivo.
 
-**Para qué sirve**: el botón «Denunciar» de D8: una reseña denunciada pasa a `EN_REVISION` y
-entra a la bandeja de moderación; el socio no la puede borrar por su cuenta.
+**Para qué sirve**: el botón «Denunciar» de D8: la denuncia entra `ABIERTA` a la bandeja de
+moderación y la reseña **sigue `PUBLICADA`** hasta que moderación la resuelve (A11); el socio no
+la puede borrar por su cuenta ni denunciarla (sus representantes reciben 422 `AP-CU141-08`).
 
 **Por qué debe existir**: sin un registro por denunciante, una misma persona podría denunciar
 mil veces la misma reseña (UNIQUE por reseña y denunciante, R-PUB-10) y no habría evidencia de
@@ -259,6 +261,7 @@ por qué se ocultó.
 - `motivo`: `OFENSIVA`, `DATOS_PERSONALES`, `FALSA`, `SPAM` u `OTRO`.
 - `detalle`: texto opcional de quien denuncia, filtrado igual que la reseña.
 - `estado`: `ABIERTA` hasta que moderación la resuelve `PROCEDENTE` o `DESCARTADA`.
+- `clave_idempotencia`: la `Idempotency-Key` de `denunciarResena`; repetirla devuelve la misma denuncia.
 - `creada_en`: cuándo se denunció.
 
 ### `sugerencia_socio`

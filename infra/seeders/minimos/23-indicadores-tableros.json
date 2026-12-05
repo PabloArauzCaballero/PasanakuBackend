@@ -217,7 +217,7 @@
           "dueno_familia": "Comercial",
           "sentido_meta": "MAYOR_ES_MEJOR",
           "formula": "Paso 2 del embudo: verificaciones KYC aprobadas en el período (por fecha de resolución; sin cohorte: cada servicio cuenta sus hechos)",
-          "fuente": "identidad.verificacion_kyc",
+          "fuente": "kyc.verificacion_kyc",
           "minimo_casos": 0,
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
