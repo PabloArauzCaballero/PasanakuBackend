@@ -31,7 +31,9 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * El armado comun de las pruebas del retiro del socio (CU-149): dobles, casos de uso y una cuenta del negocio lista.
@@ -52,7 +54,15 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     ContextoSesion admin;
     ContextoSesion sistema;
 
-    final SegundoFactor segundoFactor = (usuario, evidencia) -> STEP_UP_VALIDO.equals(evidencia);
+    /** Invariante 6 (ADR-022): cierto si el step-up se verifico (y consumio) con una transaccion de base abierta. */
+    final AtomicBoolean stepUpConTransaccion = new AtomicBoolean();
+
+    final SegundoFactor segundoFactor = (usuario, evidencia) -> {
+        if (TransactionSynchronizationManager.isActualTransactionActive()) {
+            stepUpConTransaccion.set(true);
+        }
+        return STEP_UP_VALIDO.equals(evidencia);
+    };
 
     @BeforeEach
     void preparar() {
@@ -89,6 +99,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 null);
         billeteraCU = new ConsultarBilleteraDeSocio(
                 new Datos(dsl),
+                transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
                 new CuentaBilleteraRepositorio(),
                 new BilleteraDeSocioRepositorio(),
@@ -96,6 +107,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 Reloj.delSistema());
         cuentaCU = new CuentaDelNegocioDeSocio(
                 new Datos(dsl),
+                transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
                 datosDelSocio,
                 new CuentaDelNegocioRepositorio(),
@@ -152,6 +164,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 Reloj.delSistema());
         return new RetirosDeSocio(
                 new Datos(dsl),
+                transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
                 new BanderaDeRetirosDeSocio(habilitados),
                 segundoFactor,
@@ -171,15 +184,14 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     /** Cuenta del negocio registrada por un operador y verificada por otro (cuatro ojos), enfriamiento cumplido. */
     UUID cuentaLista() {
         var operador = contextoDe(usuario());
-        var c = transaccion.execute(t -> cuentaCU.registrar(
+        var c = cuentaCU.registrar(
                 socio,
                 new EntradaCuenta("Banco Sintetico", numeroSintetico(), "Comercial Sintetica S.R.L.", "1020304050"),
                 UUID.randomUUID().toString(),
                 QuienOpera.OPERADOR,
                 "token-sintetico",
-                operador));
-        transaccion.execute(
-                t -> cuentaCU.verificar(socio, true, UUID.randomUUID().toString(), contextoDe(usuario())));
+                operador);
+        cuentaCU.verificar(socio, true, UUID.randomUUID().toString(), contextoDe(usuario()));
         pasoElEnfriamiento(c.id());
         return c.id();
     }
@@ -193,7 +205,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     }
 
     RetirosDeSocio.Solicitado retirar(RetirosDeSocio cu, String monto, String evidencia, String clave) {
-        return transaccion.execute(t -> cu.solicitar(socio, Dinero.de(monto, Moneda.BOB), evidencia, clave, admin));
+        return cu.solicitar(socio, Dinero.de(monto, Moneda.BOB), evidencia, clave, admin);
     }
 
     RetirosDeSocio.Solicitado retirar(String monto, String clave) {
@@ -201,7 +213,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     }
 
     ConsultarBilleteraDeSocio.Billetera billetera() {
-        return transaccion.execute(t -> billeteraCU.consultar(socio, admin));
+        return billeteraCU.consultar(socio, admin);
     }
 
     String estadoDe(UUID orden) {

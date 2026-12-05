@@ -43,19 +43,18 @@ class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
                         ErrorDeSocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU149-03"));
 
         var operador = contextoDe(usuario());
-        transaccion.execute(t -> cuentaCU.registrar(
+        cuentaCU.registrar(
                 socio,
                 new EntradaCuenta("Banco Sintetico", numeroSintetico(), "Comercial Sintetica S.R.L.", "1020304050"),
                 UUID.randomUUID().toString(),
                 QuienOpera.OPERADOR,
                 "token-sintetico",
-                operador));
+                operador);
         assertThatThrownBy(() -> retirar("10.00", "b1"))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU149-03"));
 
-        transaccion.execute(
-                t -> cuentaCU.verificar(socio, true, UUID.randomUUID().toString(), contextoDe(usuario())));
+        cuentaCU.verificar(socio, true, UUID.randomUUID().toString(), contextoDe(usuario()));
         assertThatThrownBy(() -> retirar("10.00", "b2"))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU11-03"));
     }
@@ -87,8 +86,8 @@ class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
             retirar(i + "0.00", UUID.randomUUID().toString());
         }
         representacion.veredicto.set(new Representa(RolDelSocio.VENTAS, "ACTIVO"));
-        var p1 = transaccion.execute(t -> retirosCU.listar(socio, 2, Optional.empty(), admin));
-        var p2 = transaccion.execute(t -> retirosCU.listar(socio, 2, p1.proximoCursor(), admin));
+        var p1 = retirosCU.listar(socio, 2, Optional.empty(), admin);
+        var p2 = retirosCU.listar(socio, 2, p1.proximoCursor(), admin);
 
         assertThat(p1.items()).hasSize(2);
         assertThat(p2.items()).hasSize(1);
@@ -99,7 +98,7 @@ class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
         assertThat(p1.items().get(0).costo()).isEqualByComparingTo("0.00");
 
         representacion.veredicto.set(new Representa(RolDelSocio.ATENCION, "ACTIVO"));
-        assertThatThrownBy(() -> transaccion.execute(t -> retirosCU.listar(socio, 2, Optional.empty(), admin)))
+        assertThatThrownBy(() -> retirosCU.listar(socio, 2, Optional.empty(), admin))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU148-01"));
     }
 }

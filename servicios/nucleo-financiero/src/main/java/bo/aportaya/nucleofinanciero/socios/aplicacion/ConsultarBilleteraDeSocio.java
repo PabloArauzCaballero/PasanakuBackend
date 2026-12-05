@@ -18,14 +18,16 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-148 · La billetera del socio y sus movimientos. ADMIN y VENTAS; ATENCION → 403 AP-CU148-01; quien no representa
  * al socio → 404; publicidad sin respuesta → 503 AP-CU148-02 sin ningun numero.
  *
  * <p>La autorizacion va PRIMERO y fuera de la transaccion (invariante 6): ningun numero se lee antes de saber quien
- * pregunta. Los numeros salen del libro ({@link SaldoDeSocio}); sin cuenta todavia, ceros.
+ * pregunta. Los numeros salen del libro ({@link SaldoDeSocio}); sin cuenta todavia, ceros. Sin {@code @Transactional}: la
+ * lectura abre su transaccion con {@link TransactionTemplate} despues de la llamada a publicidad (hallazgo H1 de R0 #636).
  */
 @Service
 public class ConsultarBilleteraDeSocio {
@@ -34,6 +36,7 @@ public class ConsultarBilleteraDeSocio {
     static final Moneda MONEDA = Moneda.BOB;
 
     private final Datos datos;
+    private final TransactionTemplate lectura;
     private final AccesoDeSocio acceso;
     private final CuentaBilleteraRepositorio cuentas;
     private final BilleteraDeSocioRepositorio libro;
@@ -42,12 +45,15 @@ public class ConsultarBilleteraDeSocio {
 
     public ConsultarBilleteraDeSocio(
             Datos datos,
+            PlatformTransactionManager transacciones,
             AccesoDeSocio acceso,
             CuentaBilleteraRepositorio cuentas,
             BilleteraDeSocioRepositorio libro,
             BanderaDeRetirosDeSocio bandera,
             Reloj reloj) {
         this.datos = datos;
+        this.lectura = new TransactionTemplate(transacciones);
+        this.lectura.setReadOnly(true);
         this.acceso = acceso;
         this.cuentas = cuentas;
         this.libro = libro;
@@ -55,10 +61,9 @@ public class ConsultarBilleteraDeSocio {
         this.reloj = reloj;
     }
 
-    @Transactional(readOnly = true)
     public Billetera consultar(UUID socioId, ContextoSesion ctx) {
         acceso.exigir(socioId, ctx, VEN_LA_BILLETERA, CodigoError.de(148, 1));
-        return leer(socioId, ctx);
+        return lectura.execute(t -> leer(socioId, ctx));
     }
 
     /** La lectura sin autorizar: la usan el retiro (ya autorizado como ADMIN) y las pruebas del libro. */
@@ -77,7 +82,6 @@ public class ConsultarBilleteraDeSocio {
         });
     }
 
-    @Transactional(readOnly = true)
     public Pagina movimientos(
             UUID socioId,
             Optional<OffsetDateTime> desde,
@@ -87,7 +91,7 @@ public class ConsultarBilleteraDeSocio {
             ContextoSesion ctx) {
         Optional<Cursor> despuesDe = cursor.map(CursorDeSocio::leer);
         acceso.exigir(socioId, ctx, VEN_LA_BILLETERA, CodigoError.de(148, 1));
-        return datos.conContexto(ctx, dsl -> {
+        return lectura.execute(t -> datos.conContexto(ctx, dsl -> {
             Optional<UUID> cuenta = cuentas.deSocio(dsl, socioId, MONEDA);
             if (cuenta.isEmpty()) {
                 return new Pagina(List.of(), Optional.empty());
@@ -101,7 +105,7 @@ public class ConsultarBilleteraDeSocio {
             return new Pagina(
                     List.copyOf(pagina),
                     Optional.of(CursorDeSocio.escribir(new Cursor(ultimo.registradoEn(), ultimo.id()))));
-        });
+        }));
     }
 
     public record Billetera(
