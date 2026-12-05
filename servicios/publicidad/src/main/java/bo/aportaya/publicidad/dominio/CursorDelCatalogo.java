@@ -57,8 +57,9 @@ public record CursorDelCatalogo(OrdenDelCatalogo orden, String huella, List<Obje
         Objects.requireNonNull(orden, "orden");
         Objects.requireNonNull(huella, "huella");
         claves = List.copyOf(claves);
-        if (claves.size() != orden.claves()) {
-            throw new IllegalArgumentException("el orden " + orden + " lleva " + orden.claves() + " claves");
+        int columnas = orden.claves();
+        if (claves.size() != columnas) {
+            throw new IllegalArgumentException("el orden " + orden + " ordena por " + columnas + " columnas");
         }
     }
 
