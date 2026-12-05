@@ -17,7 +17,7 @@
 ## H5 — Compra con retención (build siguiente)
 **CA:** Dado un participante con saldo, cuando compra una publicación, entonces su saldo queda retenido 7 días; si el aliado confirma la entrega se le paga, y si no, la retención se libera sola.
 **DoD:** evidencia completa de las reglas 91.6 y 98.8 en `evidencia/`; regresión de `nucleo-financiero`, `publicidad` y app; `yarn lint`; PR draft a `dev` sin merge.
-**Estado:** EN CURSO — reabierto por F1-bis (ronda 2 de la revisión): H5.S1.M6–M9; peldaño TESTED — el ensayo con los servicios levantados queda pendiente fuera del plan (ver REPORTE)
+**Estado:** A MEDIAS — reabierto por F1-bis (ronda 2): M6–M8 HECHO; M9 A MEDIAS (CI: goldens Linux cancelado por entorno y jobs iOS en curso en el run 47456488924); peldaño TESTED — el ensayo con los servicios levantados queda pendiente fuera del plan (ver REPORTE)
 
 ### H5.S0 — Modelo y contrato (lo que faltaba en el plan original)
 **CA:** el esquema y los contratos admiten la compra sin romper a ningún consumidor (cambios aditivos).
@@ -32,7 +32,7 @@
 ### H5.S1 — Compra (microtareas del plan original, tal cual)
 **CA:** la compra retiene, paga una sola vez y libera una sola vez.
 **DoD:** los tests de abajo en verde contra base real (Testcontainers).
-**Estado:** EN CURSO (M6–M9 por F1-bis)
+**Estado:** A MEDIAS (M6–M8 HECHO; M9 A MEDIAS: falta el veredicto de goldens Linux y de los jobs iOS en la CI)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
