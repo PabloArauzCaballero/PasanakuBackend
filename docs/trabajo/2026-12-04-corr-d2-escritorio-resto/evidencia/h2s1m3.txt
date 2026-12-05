@@ -1,0 +1,7 @@
+$ flutter test test/widget/escritorio_resto_test.dart --plain-name "entrada"
+00:03 +31: All tests passed!  (9 rutas × 1280 columna 480×900 sin menú · 412 igual · 768 marco 430 · app compilada sin cambios; incluye la clasificación)
+
+$ flutter test test/widget/escritorio_resto_test.dart test/widget/escritorio_marco_test.dart test/widget/escritorio_modal_test.dart test/widget/escritorio_pantallas_test.dart test/widget/menu_lateral_test.dart test/widget/shell_por_ancho_test.dart test/widget/pestanas_test.dart
+00:12 +100: All tests passed!
+
+Cambio de aserción: escritorio_marco_test.dart esperaba /identidad/contrato en el marco (OUT de CORR-D); ahora es columna de entrada sin menú (IN de CORR-D2). Sigue verificando que no hay MenuLateral.
