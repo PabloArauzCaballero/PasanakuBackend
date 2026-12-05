@@ -99,8 +99,13 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
     }
 
     private OffsetDateTime instante(String columna, UUID puntajeId) {
-        return dsl.fetchOne("SELECT " + columna + " FROM transparencia.puntaje_reputacion WHERE id = ?", puntajeId)
-                .get(0, OffsetDateTime.class);
+        String consulta =
+                switch (columna) {
+                    case "vigente_desde" -> "SELECT vigente_desde FROM transparencia.puntaje_reputacion WHERE id = ?";
+                    case "vigente_hasta" -> "SELECT vigente_hasta FROM transparencia.puntaje_reputacion WHERE id = ?";
+                    default -> throw new IllegalArgumentException(columna);
+                };
+        return dsl.fetchOne(consulta, puntajeId).get(0, OffsetDateTime.class);
     }
 
     /** Puntajes del usuario cuyo vigente_desde no coincide con el vigente_hasta del anterior (hueco o solape). */
@@ -132,8 +137,7 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
         assertThat(instante("vigente_desde", segundo.puntajeId())).isEqualTo(cierre);
         assertThat(segundo.puntajeAnterior()).isEqualByComparingTo(primero.puntaje());
         assertThat(contar(
-                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion"
-                                + " WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
                         c.usuario()))
                 .isEqualTo(1);
     }
@@ -205,13 +209,11 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
                         "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", c.usuario()))
                 .isEqualTo(3);
         assertThat(contar(
-                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion"
-                                + " WHERE usuario_id = ? AND vigente_hasta IS NULL",
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta IS NULL",
                         c.usuario()))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion"
-                                + " WHERE usuario_id = ? AND vigente_hasta < vigente_desde",
+                        "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ? AND vigente_hasta < vigente_desde",
                         c.usuario()))
                 .isZero();
         assertThat(cortesEnLaSucesion(c.usuario())).isZero();

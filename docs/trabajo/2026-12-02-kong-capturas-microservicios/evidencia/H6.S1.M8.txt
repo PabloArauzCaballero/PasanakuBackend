@@ -105,3 +105,16 @@ sql/aplicar.sql exit=0), bajado al terminar. Ninguna base compartida ni el VPS.
 - Efecto de negocio: durante un desfase, el puntaje recalculado por la replica atrasada queda con vigencia de duracion
   cero si luego recalcula otra; el vigente final es siempre el ultimo escrito. Si el dueño de transparencia prefiere
   otro criterio, es decision de negocio.
+
+== 6. CI del PR #654: gate «Bóveda, seguridad, carriles y despliegue» en rojo por el test nuevo (corregido)
+Rojo en CI (job 145790070714) y reproducido local:
+$ python3 scripts/verificar_seguridad.py   -> exit=1
+  FALLA · patrones prohibidos: ['servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71RelojDesfasadoTest.java:102 — SQL concatenado (prohibición 2)', 'servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71RelojDesfasadoTest.java:135 — SQL concatenado (prohibición 2)', 'servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71RelojDesfasadoTest.java:208 — SQL concatenado (prohibición 2)', 'servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71RelojDesfasadoTest.java:213 — SQL concatenado (prohibición 2)']
+1 FALLAS
+Causa: literales SQL concatenados con + en CU71RelojDesfasadoTest (prohibicion 2). Arreglo: literales completos y
+un switch con dos consultas fijas para la columna (sin interpolar). El gate no se toco.
+$ python3 scripts/verificar_seguridad.py   -> exit=0
+  OK    · 4346 archivos de código sin patrones prohibidos
+$ python3 scripts/verificar_boveda.py -> exit=0 · $ python3 scripts/verificar_carriles.py -> exit=0
+$ ./gradlew :servicios:transparencia:check :servicios:transparencia:integrationTest -> BUILD SUCCESSFUL, exit=0
+  test 27/0 · integrationTest 172/0 · testBarrido 2/0
