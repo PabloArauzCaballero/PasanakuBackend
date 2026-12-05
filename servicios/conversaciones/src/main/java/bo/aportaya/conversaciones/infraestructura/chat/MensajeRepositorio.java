@@ -1,5 +1,6 @@
 package bo.aportaya.conversaciones.infraestructura.chat;
 
+import static bo.aportaya.conversaciones.generado.Tables.DENUNCIA_MENSAJE;
 import static bo.aportaya.conversaciones.generado.Tables.EVENTO_CONVERSACION;
 import static bo.aportaya.conversaciones.generado.Tables.MENSAJE_CHAT;
 import static bo.aportaya.conversaciones.generado.Tables.MENSAJE_OCULTO;
@@ -179,7 +180,13 @@ public class MensajeRepositorio {
                 .fetch(MENSAJE_CHAT.ID);
     }
 
-    /** Vacia el contenido y deja la fila (R-CHT-01, D16). La base exige el vencimiento y que no haya denuncia. */
+    /**
+     * Vacia el contenido y deja la fila (R-CHT-01, D16). La base exige el vencimiento y que no haya denuncia; la
+     * precondicion va tambien en la ESCRITURA (regla 96.3.2, R0 H-8): si una denuncia entra entre {@link #vencidos} y
+     * aca, devuelve {@code false} en vez de que el trigger aborte la corrida de retencion entera.
+     * {@code estado_moderacion} es columna de la fila, asi que se re-evalua tambien contra la version que deja la
+     * denuncia concurrente al confirmar.
+     */
     public boolean purgar(DSLContext dsl, UUID mensaje, OffsetDateTime ahora) {
         return dsl.update(MENSAJE_CHAT)
                         .setNull(MENSAJE_CHAT.TEXTO)
@@ -190,6 +197,11 @@ public class MensajeRepositorio {
                         .where(MENSAJE_CHAT.ID.eq(mensaje))
                         .and(MENSAJE_CHAT.CONTENIDO_PURGADO_EN.isNull())
                         .and(MENSAJE_CHAT.RETENER_HASTA.le(ahora))
+                        .and(MENSAJE_CHAT.ESTADO_MODERACION.ne("EN_REVISION"))
+                        .andNotExists(DSL.selectOne()
+                                .from(DENUNCIA_MENSAJE)
+                                .where(DENUNCIA_MENSAJE.MENSAJE_CHAT_ID.eq(MENSAJE_CHAT.ID))
+                                .and(DENUNCIA_MENSAJE.ESTADO.eq("ABIERTA")))
                         .execute()
                 == 1;
     }
