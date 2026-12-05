@@ -16,11 +16,32 @@ void main() {
       },
     );
     test(
-      'límite: cero, espacios a los lados y un importe enorme sin perder centavos',
+      'límite: cero, espacios, ceros a la izquierda y el tope de 12 cifras enteras (DECIMAL(14,2))',
       () {
         expect(precioDelContrato('0'), '0.00');
+        expect(precioDelContrato('000'), '0.00');
+        expect(precioDelContrato('0050'), '50.00');
         expect(precioDelContrato('  7,25 '), '7.25');
-        expect(precioDelContrato('99999999999999,99'), '99999999999999.99');
+        expect(precioDelContrato('999999999999,99'), '999999999999.99');
+        expect(precioDelContrato('999.999.999.999,99'), '999999999999.99');
+      },
+    );
+    test(
+      'inválido (R0-618 H1): más de 12 cifras enteras da null y no lanza',
+      () {
+        for (final enorme in [
+          '9999999999999',
+          '99999999999999999',
+          '99999999999999999999',
+          '1234567890123456789012345',
+          '1.234.567.890.123',
+        ]) {
+          expect(() => precioDelContrato(enorme), returnsNormally);
+          expect(precioDelContrato(enorme), isNull, reason: enorme);
+          expect(precioPasaDelTope(enorme), isTrue, reason: enorme);
+        }
+        expect(precioPasaDelTope('999999999999'), isFalse);
+        expect(precioPasaDelTope('abc'), isFalse);
       },
     );
     test(

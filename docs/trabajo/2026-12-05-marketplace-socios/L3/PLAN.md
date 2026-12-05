@@ -81,6 +81,22 @@ cadena, estrellas y socio tocable.
 | L3.S5.M2 | Gates de la app: format, analyze, pruebas de la app completas, barrido de reglas | todo EXIT=0 | `dart format --set-exit-if-changed lib test && dart analyze --fatal-infos && yarn test:front && python3 scripts/verificar_frontend.py movil` | HECHO |
 | L3.S5.M3 | PR a `dev` con CI verde (incluye «App — goldens (Linux)»), sin merge | checks en verde | `gh api .../check-runs` | HECHO |
 
+### H1.S6 — Arreglos del veredicto R0 (PR #618, FAIL)
+**CA:** Dado un precio fuera de DECIMAL(14,2) en la hoja de filtros, cuando la persona toca «Ver resultados», entonces
+la hoja no lanza, marca el error en el campo y no se manda pedido; y un mínimo enorme frente a un máximo chico se
+detecta como rango inválido sin desbordar.
+**DoD:** las pruebas de ruptura R1a/R1b/R2/R3 del veredicto (incorporadas al lote) en verde; mutante (volver a
+`int.parse`/`int` sin tope) mata al menos una; `flutter analyze --fatal-infos` y `flutter test` del alcance L3 en verde.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| L3.S6.M0 | Merge de `origin/dev` (sin rebase), árbol limpio | `git status` limpio y sin conflictos | `git merge origin/dev` + `git status` | HECHO |
+| L3.S6.M1 | H1: tope de 12 cifras enteras en `precioDelContrato`, sin `int.parse` | 20/25 cifras → `null`; la hoja marca el campo y no cierra | `flutter test test/alianzas/dominio_de_la_tienda_test.dart test/alianzas/tienda_filtros_test.dart` → `evidencia/l3-s6-m1-h1-precio-tope.txt` | HECHO |
+| L3.S6.M2 | H2: `centavosDe` con `BigInt` (no depende del tope de H1) | `problemaDelRango('99999999999999999.00','1.00')` ≠ null; 17 cifras vs 1 no pide | ídem + mutante `int` | TODO |
+| L3.S6.M3 | N1: 3 renglones en el carrusel con texto agrandado (>1,3) | nombre de 48 letras con ×2 sin «…» a 2 renglones | `flutter test test/widget/carrusel_de_categorias_test.dart` (paquete) | TODO |
+| L3.S6.M4 | Gates del veredicto re-corridos y comentario «LISTO PARA R1» | analyze/test/goldens EXIT=0 | comandos del veredicto, salida en `evidencia/l3-s6-*.txt` | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

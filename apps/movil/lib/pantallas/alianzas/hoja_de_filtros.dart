@@ -59,8 +59,8 @@ class _HojaDeFiltrosState extends State<HojaDeFiltros> {
     final malMax = _max.text.trim().isNotEmpty && max == null;
     final rango = malMin || malMax ? null : problemaDelRango(min, max);
     setState(() {
-      _errorMin = malMin ? TextosDeFiltros.precioMalo : rango;
-      _errorMax = malMax ? TextosDeFiltros.precioMalo : null;
+      _errorMin = malMin ? _porQueNoEs(_min.text) : rango;
+      _errorMax = malMax ? _porQueNoEs(_max.text) : null;
     });
     if (_errorMin != null || _errorMax != null) return;
     Navigator.of(context).pop(
@@ -73,6 +73,10 @@ class _HojaDeFiltrosState extends State<HojaDeFiltros> {
       ),
     );
   }
+
+  static String _porQueNoEs(String escrito) => precioPasaDelTope(escrito)
+      ? TextosDeFiltros.precioMuyAlto
+      : TextosDeFiltros.precioMalo;
 
   Widget _titulo(String texto) => Padding(
     padding: const EdgeInsets.only(top: Espacio.s4, bottom: Espacio.s2),

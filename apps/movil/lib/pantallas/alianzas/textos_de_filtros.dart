@@ -17,6 +17,8 @@ abstract final class TextosDeFiltros {
   static const precioMax = 'Hasta';
   static const precioEjemplo = 'Ej.: 50,00';
   static const precioMalo = 'Escribí un importe, por ejemplo 50 o 50,50.';
+  static const precioMuyAlto =
+      'El importe puede tener hasta 12 cifras antes de la coma.';
   static const entrega = 'Te llega en';
   static const calificacion = 'Calificación';
   static const orden = 'Ordenar por';

@@ -181,6 +181,42 @@ void main() {
     },
   );
 
+  testWidgets(
+    'inválido (R0-618 H1): un precio de 25 cifras se marca en el campo, no lanza y no se pide',
+    (t) async {
+      final (:dio, :adaptador, :pedidos) = dobleDeLaTienda();
+      adaptador.onGet(
+        '/publicidad/categorias',
+        (s) => s.reply(200, categorias()),
+      );
+      adaptador.onGet(
+        '/publicidad/catalogo',
+        (s) => s.reply(200, pagina([publicacion(1)])),
+      );
+      await montarTienda(t, dio);
+      await asentar(t);
+      final antes = consultasDelCatalogo(pedidos).length;
+      await t.tap(find.byKey(const ValueKey('tienda-abrir-filtros')));
+      await asentar(t);
+      await t.enterText(
+        find.descendant(
+          of: find.byKey(const ValueKey('filtro-precio-min')),
+          matching: find.byType(TextField),
+        ),
+        '1234567890123456789012345',
+      );
+      await t.tap(find.text('Ver resultados'));
+      await asentar(t);
+      expect(t.takeException(), isNull);
+      expect(
+        find.text('El importe puede tener hasta 12 cifras antes de la coma.'),
+        findsOneWidget,
+      );
+      expect(find.text('Ver resultados'), findsOneWidget);
+      expect(consultasDelCatalogo(pedidos).length, antes);
+    },
+  );
+
   testWidgets('límite: la tienda sin ofertas no ofrece buscar ni filtrar', (
     t,
   ) async {
