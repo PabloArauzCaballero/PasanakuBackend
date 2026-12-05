@@ -1,6 +1,6 @@
 # Reporte — Ola 2 del marketplace: orquestadora (contrato primero)
 
-> **AVANCE: 19 / 60 — 31,7 %.** (microtareas HECHO / total del [PLAN.md](./PLAN.md) de la Ola 2; las 38 de H2.S1–H2.S7 son de los lotes L1–L4; H2.S8 son los arreglos de la revisión R0 de #620.)
+> **AVANCE: 21 / 60 — 35,0 %.** (microtareas HECHO / total del [PLAN.md](./PLAN.md) de la Ola 2; las 38 de H2.S1–H2.S7 son de los lotes L1–L4; H2.S8 son los arreglos de la revisión R0 de #620.)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Lotes: [LOTES-OLA-2.md](./LOTES-OLA-2.md) · Rama: `claude/marketplace-ola2-plan`
   → PR #620 a `dev`. Ola 1 (#613) y #609 ya están en `dev`: la rama los trae por **merge** de `origin/dev` (`978ffb386`).
@@ -53,6 +53,8 @@
 | H2.S8.M6 | H5: aprobar exige `cribado_id` | `r1-mutantes.sql` | PASS — MU3 muere; `evidencia/r1-h5-cribado-id.txt` |
 | H2.S8.M7 | H6: cribado resuelto no se reescribe | `r1-mutantes.sql` + `h2-invariantes.sql` | PASS — MU5 y MU6 mueren; 54/0 en vacía y existente; `evidencia/r1-h6-cribado.txt` |
 | H2.S8.M8 | H7: step-up al registrar la cuenta del negocio (contrato) | `generateOpenApiClients` + `compileTestJava` | PASS — EXIT=0, el modelo generado trae `evidenciaMfa`; `evidencia/r1-h7-step-up-cuenta.txt` |
+| H2.S8.M9 | Suites del veredicto sobre el head arreglado | `./gradlew …:{test,webTest,integrationTest}` (4 servicios) | PASS — BUILD SUCCESSFUL; 0 fallas; `evidencia/r1-gradle.txt` |
+| H2.S8.M10 | Comentarios a los PR de los lotes y «LISTO PARA R1» en #620 | `gh api …/issues/{n}/comments` | PASS — #641, #636, #639, #637 y #620 |
 
 ## A medias
 
@@ -61,12 +63,6 @@
 - Qué no anda: al escribir esto la CI no había terminado.
 - Qué falta exactamente: esperar la CI, corregir los rojos atribuibles y dejar el comentario final con SHAs, CI y lotes.
 - Dónde quedó: rama `claude/marketplace-ola2-plan`; compila y las suites locales de arriba están en verde.
-
-### H2.S8.M10 — Comentarios a los PR de los lotes y «LISTO PARA R1»
-- Qué anda: publicados los comentarios en #641, #636, #639 y #637 (qué cambió y qué adaptar cada lote).
-- Qué no anda: falta el comentario de cierre en #620.
-- Qué falta exactamente: comentar «LISTO PARA R1» en #620 con la tabla y el SHA de head.
-- Dónde quedó: comentarios en el PR; este REPORTE se cierra antes de publicarlos (orden de la regla 40).
 
 ## Pendiente
 
