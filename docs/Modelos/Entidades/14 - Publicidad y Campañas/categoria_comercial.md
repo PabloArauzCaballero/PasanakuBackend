@@ -29,6 +29,15 @@ append_only: false
 | `activa` | BOOLEAN | — | no | — |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
 
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_categoria_comercial_codigo` | CHECK | `codigo` |
+| `ck_categoria_comercial_icono` | CHECK | `icono_clave` |
+
 ## Referenciada por
 
 | Entidad | Columna | Módulo | Relación |
