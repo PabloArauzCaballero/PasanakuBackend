@@ -21,10 +21,9 @@ class GuardiaDeRetirosDeSocio {
 
     GuardiaDeRetirosDeSocio(@Value("${aportaya.socios.retiros.dictamen-l11:false}") boolean dictamenL11) {
         if (!dictamenL11) {
-            throw new IllegalStateException(
-                    "Los retiros del socio estan encendidos en produccion sin el dictamen L-11 "
-                            + "(SOCIOS_RETIROS_DICTAMEN_L11). Hasta que exista, solo TEST los enciende: apagá "
-                            + "SOCIOS_RETIROS_HABILITADOS o declará el dictamen.");
+            throw new IllegalStateException("Los retiros del socio estan encendidos en produccion sin el dictamen L-11 "
+                    + "(SOCIOS_RETIROS_DICTAMEN_L11). Hasta que exista, solo TEST los enciende: apagá "
+                    + "SOCIOS_RETIROS_HABILITADOS o declará el dictamen.");
         }
     }
 }
