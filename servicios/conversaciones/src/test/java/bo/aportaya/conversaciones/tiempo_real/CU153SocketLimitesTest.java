@@ -74,7 +74,8 @@ class CU153SocketLimitesTest extends BaseDeSocket {
     }
 
     @Test
-    @DisplayName("Uso normal: ocho envios dentro de la rafaga reciben su ack y el socket sigue abierto")
+    @DisplayName(
+            "Rechaza: cerrar por uso normal — ocho envios dentro de la rafaga reciben su ack y el socket sigue abierto")
     void usoNormalNoCierra() throws Exception {
         try (var c = conectado(cliente, sesionDelCliente, List.of())) {
             for (int i = 0; i < 8; i++) {
