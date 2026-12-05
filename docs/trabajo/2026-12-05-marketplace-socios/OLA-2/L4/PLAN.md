@@ -57,6 +57,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 | H1.S1.M1 | Ingreso: correo + clave → código TOTP; errores al campo; botón bloqueado al enviar | spec verde | vitest `ingreso` | HECHO ([evidencia](evidencia/h1s1m1-ingreso.txt)) |
 | H1.S1.M2 | Invitación: token del fragmento (fuera de la URL) → autenticador (QR) → clave | spec verde | vitest `invitacion` | HECHO ([evidencia](evidencia/h1s1m2-invitacion.txt)) |
 | H1.S1.M3 | Shell: menú lateral fijo en escritorio, cajón en móvil, íconos, sin «Inicio», selector de socio, guardas por rol | spec verde | vitest `shell`, `menu` | HECHO ([evidencia](evidencia/h1s1m3-shell.txt)) |
+| H1.S1.M4 | (Descubierta por el E2E, PRODUCT_BUG) La guarda de rol espera la lista de socios en un enlace directo: ATENCIÓN que entra a `/billetera` no la ve ni un instante | spec verde + E2E roles | vitest `guardas` + E2E «roles» | HECHO ([evidencia](evidencia/h1s6m1-guarda-enlace-directo.txt)) |
 
 ### H1.S2 — Perfil, productos, importación y usuarios (H2.S4.M5)
 
@@ -92,7 +93,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S6.M1 | E2E «backend simulado» (un worker): invitación, productos, importación, billetera, retiro con 2º factor, analítica | pasan | `yarn workspace @aportaya/portal-socios test:e2e` | TODO |
+| H1.S6.M1 | E2E «backend simulado» (un worker): invitación, productos, importación, billetera, retiro con 2º factor, analítica | pasan | `yarn workspace @aportaya/portal-socios test:e2e` | HECHO ([evidencia](evidencia/h1s6m1-e2e.txt)) |
 | H1.S6.M2 | axe por vista (0 serias) + teclado en Productos y Retirar | pasan | `… test:e2e -g "accesibilidad"` | TODO |
 | H1.S6.M3 | Capturas 3 viewports × 2 temas × (datos, vacío, error), MIRADAS | revisadas | `… test:e2e -g "capturas"` + inspección | TODO |
 | H1.S6.M4 | REPORTE.md + PR a `dev` | PR abierto, CI verde | `gh api` del PR | TODO |
