@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'pantalla_de_conversacion.dart';
 import 'pantalla_de_mensajes.dart';
 
 /// Las rutas del chat del cliente (MKT Ola 3 · L3). Se navegan por encima del
@@ -9,5 +10,11 @@ final List<RouteBase> rutasConversaciones = [
     path: '/conversaciones',
     name: 'conversaciones.lista',
     builder: (context, state) => const PantallaDeMensajes(),
+  ),
+  GoRoute(
+    path: '/conversaciones/:id',
+    name: 'conversaciones.hilo',
+    builder: (context, state) =>
+        PantallaDeConversacion(conversacionId: state.pathParameters['id']!),
   ),
 ];
