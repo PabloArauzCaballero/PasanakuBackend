@@ -1,7 +1,6 @@
-/// Los textos de la tienda de aliados (CORR-C H4). El catálogo viene del servidor
-/// (`GET /publicidad/catalogo`); la compra todavía no existe (decisión de Pablo 2026-12-04:
-/// el catálogo entra en TestFlight 4 y la compra en el build siguiente), así que nada acá
-/// promete que se pueda pagar.
+/// Los textos de la tienda de aliados (CORR-C H4 y H5). El catálogo viene del servidor
+/// (`GET /publicidad/catalogo`); la compra (`POST /publicidad/compras`, CU-139) retiene el
+/// saldo 7 días y se le paga al aliado solo cuando confirma la entrega.
 abstract final class TextosDeLaTienda {
   static const pestana = 'Tienda';
   static const titulo = 'Tienda de aliados';
@@ -26,8 +25,20 @@ abstract final class TextosDeLaTienda {
   static const imagenDe = 'Imagen de la oferta';
   static const precio = 'Precio';
   static const comprar = 'Comprar con mi saldo';
-  // La compra va en el build siguiente (Pablo, 2026-12-04); en voseo, REV-C R-C-12.
-  static const compraProxima = 'Muy pronto vas a poder comprar con tu saldo';
+  static const sinBilletera =
+      'Para comprar con saldo, tu billetera tiene que estar activa.';
+
+  // Hoja de confirmación de la compra (CU-139)
+  static const confirmarTitulo = 'Confirmá tu compra';
+  static const confirmar = 'Comprar';
+  static String retencion(int dias) =>
+      'Apartamos este monto de tu saldo hasta $dias días. Se le paga al comercio '
+      'solo cuando confirma que te entregó; si no entrega, vuelve solo a tu billetera.';
+  static const comprando = 'Comprando…';
+  static const listoTitulo = 'Compra hecha';
+  static String listo(String aliado) =>
+      'Tu saldo quedó apartado. Cuando $aliado te entregue, se le paga.';
+  static const entendido = 'Entendido';
   static const yaNoEsta = 'Esta oferta ya no está disponible';
   static const yaNoEstaDetalle =
       'El comercio la retiró o venció. Volvé a la tienda para ver las que siguen.';

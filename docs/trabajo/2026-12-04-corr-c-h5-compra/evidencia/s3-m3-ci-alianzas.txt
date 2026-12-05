@@ -1,0 +1,9 @@
+# H5.S3.M3 — la CI corre test/alianzas (O2 de la revisión)
+
+Job «Frontend — Flutter y Angular (ADR-044)» id 145428364843 sobre 3a0f0b0f0 → completed / success. Líneas del log:
+```text
+##[group]✅ apps/movil/test/alianzas/compra_test.dart: 422 AP-CU139-04: dice qué pasó y qué hacer, y la hoja sigue abierta
+##[group]✅ apps/movil/test/alianzas/compra_test.dart: 503: el reintento reusa la MISMA clave (no se cobra dos veces)
+##[group]✅ apps/movil/test/alianzas/compra_test.dart: sin billetera activa: lo dice y no manda la compra
+✅ apps/movil/test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
+```

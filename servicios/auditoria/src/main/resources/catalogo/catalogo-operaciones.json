@@ -40838,7 +40838,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Libera o ejecuta una retencion",
-    "explicacionNegocio": "[CONTRATO] Una retencion se cierra una sola vez. Si otra operacion la cerro primero, la segunda no la vuelve a cerrar: se responde `RETENCION_YA_EJECUTADA`, que no es una falla sino concurrencia sana.",
+    "explicacionNegocio": "[CONTRATO] Una retencion se cierra una sola vez. Si otra operacion la cerro primero, la segunda no la vuelve a cerrar: se responde `RETENCION_YA_EJECUTADA`, que no es una falla sino concurrencia sana. Las retenciones `COMPRA_A_ALIADO` NO se cierran por aca, con ningun desenlace (AP-CU13-05 `MOTIVO_INCOMPATIBLE`, 1.9.0, revision F1-bis): las cierra su flujo dueno (`pagarAlAliado`, `liberarRetencionDeCompra` o el vencimiento).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -41039,6 +41039,347 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `pagarAlTercero`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-marcarEjecucionPendiente",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/billetera/retenciones/{retencionId}/ejecucion-pendiente",
+    "operationId": "marcarEjecucionPendiente",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Impide que el vencimiento libere una retencion de compra cuya entrega ya se confirmo",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403) ANTES de `pagarAlAliado`, cuando el aliado confirma la entrega (REV-C R-C-04a). Solo retenciones `COMPRA_A_ALIADO` vigentes; repetirla no cambia nada. Sin cuerpo.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_marcarEjecucionPendiente",
+      "campos": [
+        {
+          "nombre": "retencionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro retencionId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "retencionId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `marcarEjecucionPendiente`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-pagarAlAliado",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/billetera/retenciones/{retencionId}/pago-a-aliado",
+    "operationId": "pagarAlAliado",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Ejecuta la retencion de una compra a un aliado y la asienta a favor de la obligacion con aliados",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`) cuando el aliado confirma la entrega. NO lleva cuerpo: el importe es exactamente lo retenido y la comision la informa `tarifas` (hecho generador `COMPRA_A_ALIADO`; sin concepto = 0). Si `tarifas` no responde no se paga (AP-CU13-11). En una sola transaccion: la retencion pasa a `EJECUTADA` y el asiento debita la billetera de la persona por el precio y acredita la obligacion con aliados por `precio - comision` (y los ingresos por la comision, si no es 0). Redondeo HALF_EVEN a 2 decimales; el residuo queda del lado del aliado. Idempotente por `Idempotency-Key` y por retencion (R-BIL-24): la repetida devuelve la misma transaccion sin otro asiento.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_pagarAlAliado",
+      "campos": [
+        {
+          "nombre": "retencionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro retencionId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaPagoAlAliado",
+      "campos": [
+        {
+          "nombre": "transaccionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo transaccionId de la operación"
+        },
+        {
+          "nombre": "retencionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo retencionId de la operación"
+        },
+        {
+          "nombre": "montoAlAliado",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoAlAliado de la operación"
+        },
+        {
+          "nombre": "comision",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo comision de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "retencionId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "transaccionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "retencionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "montoAlAliado": {
+        "monto": {},
+        "moneda": {}
+      },
+      "comision": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `pagarAlAliado`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-liberarRetencionDeCompra",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/billetera/retenciones/{retencionId}/liberacion-de-compra",
+    "operationId": "liberarRetencionDeCompra",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Devuelve al comprador el saldo de una compra a un aliado que se cancelo antes de la entrega",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403 aunque tenga `BILLETERA_OPERAR`) cuando la persona cancela su compra RETENIDA (CORR-C H5, revision F1-bis). Es el UNICO cierre manual de una retencion `COMPRA_A_ALIADO`: el titular no la cierra por `cerrarRetencion` (AP-CU13-05), porque el destino de esa plata lo decide el flujo de la compra. Solo retenciones `COMPRA_A_ALIADO` (AP-CU13-05 si no) y solo LIBERA: la plata vuelve a su dueno, nunca va a otro. Con la entrega ya confirmada (`ejecucion_pendiente`) se rechaza con AP-CU13-03: solo se puede pagar. Una retencion ya cerrada responde AP-CU13-03 con su estado. Sin cuerpo.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_liberarRetencionDeCompra",
+      "campos": [
+        {
+          "nombre": "retencionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro retencionId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCierreRetencion",
+      "campos": [
+        {
+          "nombre": "retencionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo retencionId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 20",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "saldoDisponible",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoDisponible de la operación"
+        },
+        {
+          "nombre": "saldoRetenido",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoRetenido de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "retencionId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "retencionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "Ejemplo de texto",
+      "saldoDisponible": {
+        "monto": {},
+        "moneda": {}
+      },
+      "saldoRetenido": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `liberarRetencionDeCompra`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -48110,6 +48451,414 @@
         {
           "codigo": "EXITO",
           "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-comprarAAliado",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/publicidad/compras",
+    "operationId": "comprarAAliado",
+    "modulo": "src",
+    "cu": "CU-13",
+    "proposito": "Compra una oferta de la tienda con el saldo de la billetera personal, retenido hasta la entrega",
+    "explicacionNegocio": "Rol participante. El saldo queda RETENIDO 7 dias (CU-13, motivo `COMPRA_A_ALIADO`): si el aliado confirma la entrega se le paga; si no, se libera sola. El precio lo fija el servidor desde la publicacion: `montoEsperado` es el que vio la persona y si no coincide responde AP-CU139-01 sin reservar nada. La misma `Idempotency-Key` devuelve la misma compra sin una segunda retencion (R-PUB-08). Si la billetera no responde, 503 y la compra queda pendiente: reintentar con la misma clave la retoma.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCompra",
+      "campos": [
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicacionId de la operación"
+        },
+        {
+          "nombre": "cuentaBilleteraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La billetera personal de quien compra; nucleo verifica que sea suya (nunca la del pozo)."
+        },
+        {
+          "nombre": "montoEsperado",
+          "tipo": "PrecioDelCatalogo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El precio de una oferta del catalogo. Solo bolivianos, igual que la base (R-PUB-07)."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCompra",
+      "campos": [
+        {
+          "nombre": "compraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo compraId de la operación"
+        },
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicacionId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE_RETENCION, RETENIDA, RECHAZADA, ENTREGA_CONFIRMADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "PrecioDelCatalogo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El precio de una oferta del catalogo. Solo bolivianos, igual que la base (R-PUB-07)."
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo venceEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cuentaBilleteraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "montoEsperado": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "payloadRespuesta": {
+      "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "PENDIENTE_RETENCION",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "venceEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Creación del grupo pasanaku, asignación de cupos y sorteo verificable",
+      "paso": "Paso operativo `comprarAAliado`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-13-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-confirmarEntregaDeCompra",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/publicidad/compras/{compraId}/entrega",
+    "operationId": "confirmarEntregaDeCompra",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El aliado confirma que entrego; se le paga desde la retencion",
+    "explicacionNegocio": "Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404, sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_confirmarEntregaDeCompra",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCompra",
+      "campos": [
+        {
+          "nombre": "compraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo compraId de la operación"
+        },
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicacionId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE_RETENCION, RETENIDA, RECHAZADA, ENTREGA_CONFIRMADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "PrecioDelCatalogo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El precio de una oferta del catalogo. Solo bolivianos, igual que la base (R-PUB-07)."
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo venceEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "PENDIENTE_RETENCION",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "venceEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `confirmarEntregaDeCompra`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-cancelarCompra",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/publicidad/compras/{compraId}/cancelacion",
+    "operationId": "cancelarCompra",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "La persona cancela su compra mientras sigue retenida; el saldo se libera",
+    "explicacionNegocio": "Solo quien compro (BOLA: otra persona recibe 404). Mientras la compra esta RETENIDA; despues, AP-CU139-06. La compra se cierra LIBERADA y el stock vuelve una sola vez.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_cancelarCompra",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCompra",
+      "campos": [
+        {
+          "nombre": "compraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo compraId de la operación"
+        },
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicacionId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE_RETENCION, RETENIDA, RECHAZADA, ENTREGA_CONFIRMADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "monto",
+          "tipo": "PrecioDelCatalogo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El precio de una oferta del catalogo. Solo bolivianos, igual que la base (R-PUB-07)."
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo venceEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "PENDIENTE_RETENCION",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "venceEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `cancelarCompra`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
           "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },

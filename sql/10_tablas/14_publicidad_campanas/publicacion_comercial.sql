@@ -12,6 +12,8 @@ CREATE TABLE IF NOT EXISTS publicidad.publicacion_comercial (
   vigente_desde                      TIMESTAMPTZ NOT NULL,
   vigente_hasta                      TIMESTAMPTZ,
   estado                             VARCHAR(15) NOT NULL,
+  stock_total                        INTEGER,
+  stock_reservado                    INTEGER DEFAULT 0 NOT NULL,
   creada_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   CONSTRAINT pk_publicacion_comercial PRIMARY KEY (id),
   CONSTRAINT ck_publicacion_comercial_precio CHECK (precio > 0),

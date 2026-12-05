@@ -95,7 +95,7 @@ enum CampoDeErrorApi { contrasena, fechaExpiracion }
 /// ¿La app tiene un texto propio para este código? Las pantallas lo usan para no tapar un rechazo
 /// explicable con el genérico por estado.
 bool tieneMensajePropio(String codigo) =>
-    _catalogo.containsKey(codigo) || fallasDeLaBase.containsKey(codigo);
+    _catalogo.containsKey(codigo) || catalogoAparte.containsKey(codigo);
 
 String mensajeDe(
   String codigo, {
@@ -123,7 +123,7 @@ String mensajeDe(
   if (contexto == ContextoErrorApi.registro && codigo == 'AP-CU01-11') {
     return 'Confirmá el código de correo antes de crear la cuenta.';
   }
-  final conocido = _catalogo[codigo] ?? fallasDeLaBase[codigo];
+  final conocido = _catalogo[codigo] ?? catalogoAparte[codigo];
   if (conocido != null) return conocido;
   final porContexto = mensajePorContexto(estado, contexto);
   if (porContexto != null) return porContexto;
