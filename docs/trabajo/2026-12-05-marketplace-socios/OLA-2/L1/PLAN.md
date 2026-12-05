@@ -59,11 +59,11 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 ### H2.S1 — CU-143 expediente KYB
 **CA:** ver `../LOTES-OLA-2.md` §L1 (NIT repetido 409-01, clave 422-02, tipo real 422-03, > 10 MB 413, KYC 409-04, caída 503-08, faltantes 409-05, cuatro ojos 403-06).
 **DoD:** unitarios `TipoRealDeArchivo` + `CU143*Test` (PG real) + webTest.
-**Estado:** TODO
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | abrir / listar / ver expediente | NIT repetido → 409 AP-CU143-01; misma clave → mismo expediente | `integrationTest --tests '*CU143*'` | TODO |
+| H2.S1.M1 | abrir / listar / ver expediente | NIT repetido → 409 AP-CU143-01; misma clave → mismo expediente | `integrationTest --tests '*CU143*'` | HECHO (8 integración + 8 web, `evidencia/H2.S1.M1-expediente.txt`) |
 | H2.S1.M2 | subir / descargar documento (tipo real, ≤ 10 MB, R-PUB-13, lectura auditada) | PDF renombrado → 422 AP-CU143-03; > 10 MB → 413 | `test --tests '*TipoRealDeArchivoTest'` + CU143 | TODO |
 | H2.S1.M3 | designar representante con `consultarNivelKyc` (doble 3 niveles) | sin KYC → 409 AP-CU143-04; caído/timeout → 503 AP-CU143-08 | `test --tests '*KycPorHttpTest'` + CU143 | TODO |
 | H2.S1.M4 | cribado con `cribarContraparte` + consumidor idempotente de `cribado_resuelto` | COINCIDENCIA_POTENCIAL → OBSERVADO; evento repetido no duplica | `test --tests '*CribadoPorHttpTest'` + CU143 | TODO |

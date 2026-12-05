@@ -49,10 +49,10 @@ class SociosControllerWebTest {
     }
 
     @Test
-    @DisplayName("operador con PUBLICIDAD_ANUNCIANTES: la bandeja de expedientes existe (501)")
+    @DisplayName("participante sin PUBLICIDAD_ANUNCIANTES: la bandeja de expedientes responde 403")
     void caso05() throws Exception {
-        mvc.perform(get("/socios/expedientes").with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
-                .andExpect(status().isNotImplemented());
+        mvc.perform(get("/socios/expedientes").with(Sesiones.como("PARTICIPANTE")))
+                .andExpect(status().isForbidden());
     }
 
     @Test

@@ -26,6 +26,9 @@ aportaya:
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
     # Donde publicidad entra con su cuenta de servicio (ADR-024, unico emisor).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
+    # MKT Ola 2 L1 (CU-143): el cribado del socio lo hace cumplimiento por contrato (cribarContraparte).
+    # Brecha L1-B7: compose/Coolify todavia no pasan URL_CUMPLIMIENTO; la omision apunta al nombre del servicio.
+    cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
   resiliencia:
     # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
     # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de garantia.
@@ -48,6 +51,17 @@ aportaya:
         telefono: ${PUBLICIDAD_SERVICIO_TELEFONO:}
         clave: ${PUBLICIDAD_SERVICIO_CLAVE}
         factor-totp-semilla: ${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:}
+  socios:
+    kyb:
+      # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,
+      # no codigo. Valores admitidos: NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO.
+      documentos-obligatorios: ${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}
+      # CU-143 (L1-A1): nivel de identidad.consultarNivelKyc que cuenta como «KYC aprobado» del representante.
+      # INTERMEDIO = CI + selfie de CU-02. Supuesto a confirmar con legal / cumplimiento.
+      nivel-kyc-minimo: ${SOCIOS_KYB_NIVEL_KYC_MINIMO:INTERMEDIO}
+    productos:
+      # CU-147 (L1-B5): base desde la que se sirve una imagen de producto; vacia = imagenUrl null (no hay ruta todavia).
+      url-imagenes: ${SOCIOS_URL_IMAGENES:}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:
