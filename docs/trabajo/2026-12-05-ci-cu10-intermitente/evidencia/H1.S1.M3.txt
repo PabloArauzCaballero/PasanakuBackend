@@ -1,0 +1,36 @@
+H1.S1.M3 — CU10ServidorRealTest + CU11ServidorRealTest x30 sobre origin/dev 8a2643b8b (con a80f53c7b)
+Cada corrida: base corrida_cu10 clonada de plantilla_cu10 (sql/aplicar.sql + search_path de BaseDePrueba), APORTAYA_TEST_DB_URL al clon
+$ evidencia/repro/bucle.sh 30 m3.txt   (./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU10ServidorRealTest" --tests "*CU11ServidorRealTest" --rerun -q)
+corrida 1 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 2 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 3 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 4 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 5 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 6 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 7 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 8 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 9 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 10 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 11 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 12 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 13 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 14 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 15 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 16 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 17 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 18 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 19 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 20 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 21 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 22 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 23 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 24 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 25 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 26 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 27 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 28 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 29 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+corrida 30 exit=0 CU10 tests="8" skipped="0" failures="0" errors="0" CU11 tests="5" skipped="0" failures="0" errors="0"
+fin
+
+exit=0: 30/30 · apariciones de 'header parser': 0
