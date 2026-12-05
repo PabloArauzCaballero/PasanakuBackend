@@ -20,6 +20,9 @@ import org.junit.jupiter.api.BeforeEach;
  * El simulador REAL ({@code herramientas/aliado_simulado}, Python con SQLite) levantado como
  * proceso aparte en loopback, uno por prueba, con el reloj de negocio fijo en el lunes
  * 12/10/2026 08:00 de La Paz. Las pruebas de contrato del adaptador heredan de aca.
+ * Requisito del entorno: un interprete de Python en el PATH ({@code python}, {@code python3}
+ * o la variable {@code PYTHON_EJECUTABLE}), igual que {@code ProveedorPythonLocal} de
+ * nucleo-financiero.
  */
 abstract class ServidorDelAliadoSimulado {
 
@@ -51,7 +54,7 @@ abstract class ServidorDelAliadoSimulado {
         }
         carpeta = Files.createTempDirectory("aliado-simulado-");
         var constructor = new ProcessBuilder(
-                        "python",
+                        interprete(),
                         "-m",
                         "herramientas.aliado_simulado.servidor",
                         "--database",
@@ -100,6 +103,34 @@ abstract class ServidorDelAliadoSimulado {
                         .forEach(p -> p.toFile().delete());
             }
         }
+    }
+
+    /**
+     * Mismo criterio que {@code ProveedorPythonLocal.interprete()} (nucleo-financiero): la Mac
+     * del equipo solo trae {@code python3}, otras maquinas solo {@code python}.
+     */
+    private static String interprete() {
+        var candidatos = new java.util.ArrayList<String>();
+        var indicado = System.getenv("PYTHON_EJECUTABLE");
+        if (indicado != null && !indicado.isBlank()) {
+            candidatos.add(indicado);
+        }
+        candidatos.addAll(java.util.List.of("python", "python3"));
+        for (String candidato : candidatos) {
+            try {
+                var p = new ProcessBuilder(candidato, "--version")
+                        .redirectErrorStream(true)
+                        .start();
+                p.getInputStream().readAllBytes();
+                if (p.waitFor() == 0) {
+                    return candidato;
+                }
+            } catch (IOException | InterruptedException noEsta) {
+                // se prueba el siguiente
+            }
+        }
+        throw new IllegalStateException(
+                "Estas pruebas necesitan Python en el PATH (python, python3 o PYTHON_EJECUTABLE) para levantar el aliado simulado.");
     }
 
     protected AliadoSimuladoHttp nuevo(String firma) {
