@@ -21,20 +21,44 @@ enum OrdenDeLaTienda {
 /// Un precio de filtro como lo pide el contrato: cadena decimal con dos cifras (`^\d+\.\d{2}$`).
 final _formaDelPrecio = RegExp(r'^\d+\.\d{2}$');
 
+/// Cifras enteras que admite un precio de filtro: DECIMAL(14,2) deja 12 antes de la coma (regla
+/// 91.1.1). Un número más largo no es un importe que la tienda pueda tener (veredicto R0-618 H1;
+/// el tope en el contrato queda para L1, A-R0-1).
+const cifrasEnterasDelPrecio = 12;
+
+final _precioEscrito = RegExp(
+  r'^(\d{1,3}(?:\.\d{3}){1,3}|\d{1,12})(?:,(\d{1,2}))?$',
+);
+
 /// Lo que la persona escribe en el campo de precio («50», «50,5», «1.250,00») llevado a la
-/// forma del contrato («50.00», «50.50», «1250.00»), o `null` si no es un importe. Nunca
-/// pasa por `double`: se trabaja con las cifras como texto.
+/// forma del contrato («50.00», «50.50», «1250.00»), o `null` si no es un importe o pasa de
+/// [cifrasEnterasDelPrecio] cifras enteras. Nunca pasa por `double` ni por `int.parse`: se
+/// trabaja con las cifras como texto (un `int.parse` de 20 cifras lanza; en web pierde precisión).
 String? precioDelContrato(String escrito) {
   final limpio = escrito.trim().replaceAll(' ', '');
   if (limpio.isEmpty) return null;
-  final m = RegExp(
-    r'^(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?$',
-  ).firstMatch(limpio);
+  final m = _precioEscrito.firstMatch(limpio);
   if (m == null) return null;
-  final enteros = m.group(1)!.replaceAll('.', '');
+  final enteros = m
+      .group(1)!
+      .replaceAll('.', '')
+      .replaceFirst(RegExp(r'^0+(?=\d)'), '');
   final centavos = (m.group(2) ?? '').padRight(2, '0');
-  final normal = '${int.parse(enteros)}.$centavos';
+  final normal = '$enteros.$centavos';
   return _formaDelPrecio.hasMatch(normal) ? normal : null;
+}
+
+/// `true` si lo escrito tiene forma de importe pero más cifras enteras de las que admite la
+/// tienda: la hoja lo explica en el campo con un texto propio en vez del genérico.
+bool precioPasaDelTope(String escrito) {
+  final limpio = escrito.trim().replaceAll(' ', '');
+  final m = RegExp(r'^([\d.]+)(?:,\d{1,2})?$').firstMatch(limpio);
+  if (m == null) return false;
+  final cifras = m
+      .group(1)!
+      .replaceAll('.', '')
+      .replaceFirst(RegExp(r'^0+'), '');
+  return cifras.length > cifrasEnterasDelPrecio;
 }
 
 /// El precio del contrato en centavos enteros, para comparar mínimo y máximo sin `double`.
