@@ -77,6 +77,13 @@ export class ConversacionAbierta {
       const texto = this.borrador()
       untracked(() => this.datos.guardarBorrador(this.datos.conversacionId(), { texto, intento: this.intento }))
     })
+    // El servidor confirmó (por evento) el mensaje del intento en curso: lo escrito ya salió, no hay error que mostrar.
+    effect(() => {
+      const confirmados = this.datos.confirmados()
+      untracked(() => {
+        if (this.intento && confirmados.includes(this.intento.idCliente)) this.darPorEnviado()
+      })
+    })
     // Adjuntos: se pide la URL temporal de cada uno (5 min) y se cachea por adjunto.
     effect(() => {
       for (const m of this.datos.mensajes()) if (m.adjunto && m.estado === 'VISIBLE') void this.datos.urlDe(m.adjunto.adjuntoId)
@@ -105,14 +112,23 @@ export class ConversacionAbierta {
         this.datos.guardarBorrador(conversacionId, r.ok ? { texto: '', intento: null } : { texto, intento })
         return
       }
-      if (r.ok) {
-        this.intento = null
-        this.borrador.set('')
-      } else this.errorDeEnvio.set(r.mensaje)
+      // Respuesta perdida pero el mensaje ya llegó por evento con este idCliente: se da por enviado.
+      if (r.ok || this.datos.confirmados().includes(intento.idCliente)) {
+        if (this.intento === intento) this.darPorEnviado()
+        return
+      }
+      this.errorDeEnvio.set(r.mensaje)
       this.datos.guardarBorrador(conversacionId, { texto: this.borrador(), intento: this.intento })
     } finally {
       this.enviando.set(false)
     }
+  }
+
+  private darPorEnviado(): void {
+    this.intento = null
+    this.borrador.set('')
+    this.errorDeEnvio.set(undefined)
+    this.datos.guardarBorrador(this.datos.conversacionId(), { texto: '', intento: null })
   }
 
   protected async reaccionar(e: { mensaje: Mensaje; reaccion: Reaccion | null }): Promise<void> {
