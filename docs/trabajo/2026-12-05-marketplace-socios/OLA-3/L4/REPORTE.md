@@ -46,7 +46,8 @@ Línea para la Ola 2 en `apps/portal-socios/src/app/app.routes.ts` (dentro de `c
 
 ## Evidencia
 
-Índice de `evidencia/`: `h3-s4-m0-esqueleto.txt`, `h3-s4-m1-dominio.txt`, `h3-s4-m1r-adaptacion-r0.txt` (M7), `h3-s4-m2-bandeja.txt`, `h3-s4-m3-conversacion.txt`, `h3-s4-m4-a11y.txt`, `h3-s4-m5-capturas.txt`. Las capturas no se versionan (regla 95.7.1): quedaron en el scratchpad de la sesión.
+Índice de `evidencia/`: `h3-s4-m0-esqueleto.txt`, `h3-s4-m1-dominio.txt`, `h3-s4-m1r-adaptacion-r0.txt` (M7), `h3-s4-m2-bandeja.txt`, `h3-s4-m3-conversacion.txt`, `h3-s4-m4-a11y.txt`, `h3-s4-m5-capturas.txt`. Las capturas no se versionan (regla 95.7.1). **Brecha:** la versión vigente de la regla 95.7.1 / 40 §3 exige publicarlas como artifact de CI o adjunto del PR y enlazarlas acá; quedaron solo en el scratchpad de la sesión (efímero) porque subir un artifact exige tocar `.github/workflows/ci.yml` (fuera de la lista L4) y la API no permite adjuntar imágenes a un PR. Se reproducen con `yarn workspace @aportaya/chat-socios capturas` (o `yarn demo && node pruebas/capturas.mjs <dir>`).
+- Artifact de capturas: **ninguno** (ver brecha arriba).
 
 Regresión final del paquete (después del último cambio de CSS, salida recortada de `evidencia/h3-s4-m5-capturas.txt`):
 
@@ -84,7 +85,8 @@ TODO OK                                                  ← exit 0 SIN revisar 
 - Paginación hacia atrás del historial (`hayAnteriores`): se cargan los últimos 50; no hay «cargar anteriores».
 - Contraste: jsdom no lo mide; se revisó solo a ojo en las capturas (sin herramienta de contraste sobre las capturas).
 - Lector de pantalla real (NVDA/VoiceOver): no se ejercitó. Teclado se probó por spec (foco, `tabIndex`), no con navegación Tab real en el navegador.
-- La CI del PR: se registra en el comentario del PR de la orquestadora cuando termine.
+- CI del PR #633 sobre `c1bf64783`: **todos los jobs en verde** (los omitidos son de iOS, goldens y «solo en main»). Primer rojo (`Math.random`, prohibición 6) corregido en H3.S4.M8.
+- **El PR tiene conflicto con `dev`** (`mergeable_state: dirty`) en 10 archivos ajenos a L4 (README, `docs/catalogo-de-datos.md`, `docs/planes/*`, `scripts/metadata_enriquecida.json`, `catalogo-datos.json` de auditoría). Son **los mismos** que tiene la rama de la orquestadora (#619) contra `dev` (`git merge-tree origin/dev origin/claude/marketplace-ola3-plan`). Lo destraba la orquestadora mergeando `dev` y regenerando con sus generadores; después L4 mergea la orquestadora.
 
 ## Desvíos del plan
 
