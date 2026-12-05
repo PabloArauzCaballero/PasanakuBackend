@@ -106,13 +106,13 @@ verdes · `mergeable_state` ≠ `dirty` · check-runs del head pegados · eviden
 |---|---|---|---|---|
 | H3.S1.M1 | Iniciar conversación idempotente por (cliente, socio) con contexto de producto (CU-151) | 2.º inicio devuelve la misma; socio inexistente → 404 | integrationTest | TODO — L1 |
 | H3.S1.M2 | Enviar mensaje texto/ubicación con `idCliente` idempotente y secuencia por conversación (CU-152) | reintento = mismo `mensajeId`; 2 envíos concurrentes → secuencias 1 y 2 | integrationTest de concurrencia | TODO — L1 |
-| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152) | `.exe` renombrado a `.jpg` → 422 `AP-CU152-04` | integrationTest con MinIO (Testcontainers) | TODO — L1 |
+| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152) | `.exe` renombrado a `.jpg` → 422 `AP-CU152-03` | integrationTest con MinIO (Testcontainers) | TODO — L1 |
 | H3.S1.M4 | Reacciones (CU-154) | una por persona y mensaje; cambiar reemplaza | webTest + integrationTest | TODO — L1 |
 | H3.S1.M5 | Carpetas del socio (CU-155) | cliente → 403/404; VENTAS → 404 | webTest matriz | TODO — L1 |
-| H3.S1.M6 | Bloquear, silenciar y visto por conversación y global (CU-156) | bloqueada → enviar 409 `AP-CU152-02` | integrationTest | TODO — L1 |
+| H3.S1.M6 | Bloquear, silenciar y visto por conversación y global (CU-156) | bloqueada → enviar 409 `AP-CU152-01` | integrationTest | TODO — L1 |
 | H3.S1.M7 | Borrar para mí / para todos ≤ 1 h; trabajo de retención 2 años (CU-157) | a los 61 min → 409 `AP-CU157-01` | integrationTest con reloj fijo | TODO — L1 |
 | H3.S1.M8 | Denuncia y moderación con rastro de lectura (CU-158) | doble denuncia → 409; operador sin permiso → 403 | webTest + integrationTest | TODO — L1 |
-| H3.S1.M9 | Rate limit de envío | el mensaje 31 del minuto → 429 `AP-CU152-06` | webTest | TODO — L1 |
+| H3.S1.M9 | Rate limit de envío | el mensaje 31 del minuto → 429 `AP-CU152-05` | webTest | TODO — L1 |
 
 ### H3.S2 — Tiempo real, reanudación y push (lote L2)
 **CA:** WebSocket por Kong autenticado con boleto de un uso; eventos ordenados por versión; reanudación sin pérdida ni duplicado; fan-out entre réplicas; push por notificaciones contra doble (A4).
