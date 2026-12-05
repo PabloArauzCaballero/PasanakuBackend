@@ -1,0 +1,30 @@
+H1.S2.M3 — CI del PR #657 (head 63b906661)
+
+== Runs del PR (evento pull_request): solo docs/ -> detectar-cambios no marca backend; los corredores quedan "skipped"
+47557740004  pull_request  CI                                         success
+47557739709  pull_request  Bóveda, esquema, semillas y despliegue     success
+
+== workflow_dispatch sobre la rama (CI con --all; mismo head) — run 47557737788
+$ gh api repos/.../actions/runs/47557737788/jobs --jq '.jobs[]|"\(.name): \(.conclusion)"'
+Detectar impacto del cambio: success
+La boveda y el esquema no divergen: success
+Formato, reglas propias y compilacion: success
+Base efimera, semillas y permisos: success
+Contratos y clientes generados: success
+bootJar y docker build, multietapa y sin root: success
+Punta a punta financiero — nucleo-financiero y outbox: success
+Los cinco corredores: success   (job 145794416259, 19:16:11Z -> 19:47:12Z)
+Dependencias, secretos e imagen: failure            <- paso "19b · escaneo de secretos" (gitleaks sobre todo el arbol)
+Dependencias vulnerables (OSV-Scanner) / osv-scan: failure   <- "OSV-Scanner failed without writing results"
+Frontend — Flutter y Angular (ADR-044): (en curso al escribir)
+
+Los cinco corredores, log del job:
+$ grep -c "header parser" job.log      -> 0
+> Task :servicios:nucleo-financiero:integrationTest   (sin FAILED)
+BUILD SUCCESSFUL
+
+Fallas del dispatch, clasificadas (no de este cambio; aparecen solo porque --all escanea todo):
+- gitleaks: hallazgos en apps/backoffice/.../operaciones.json, servicios/auditoria/.../catalogo-operaciones.json,
+  docs/trabajo/2026-11-20-..., 2026-12-01-..., 2026-12-02-..., 2026-12-03-..., CU80ProveedoresDePushTest.java.
+  $ grep -c "2026-12-05-ci-cu10" gitleaks.log -> 0
+- OSV-Scanner: el escaner no escribio resultados (fallo de la herramienta). En los push a dev estos jobs no corren.

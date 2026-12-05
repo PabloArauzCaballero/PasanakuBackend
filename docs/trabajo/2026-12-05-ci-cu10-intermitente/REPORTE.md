@@ -1,9 +1,9 @@
 # Reporte — CI: CU10ServidorRealTest intermitente
 
-> **AVANCE: 6 / 7 — 85,7 %.**
+> **AVANCE: 7 / 7 — 100,0 %.**
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/ci-cu10-intermitente` (desde `origin/dev` 8a2643b8b)
-- Peldaño de evidencia alcanzado: `TESTED` para el diagnóstico (reproducción dirigida + bucles + regresión del módulo). `VERIFIED` en CI pendiente de H1.S2.M3.
+- Peldaño de evidencia alcanzado: `VERIFIED` del diagnóstico (reproducción dirigida antes/después, 60 corridas reales en verde, regresión del módulo y «Los cinco corredores» de CI en verde). No es `REGRESSION_VERIFIED`: la corrida de CI con `--all` tuvo 2 rojos ajenos (gitleaks y OSV, ver abajo).
 - **Causa demostrada:** `herramientas/proveedor_simulado/servidor.py` (HTTP/1.0) cerraba el socket tras cada respuesta **sin anunciar `Connection: close`**; `java.net.http` devolvía la conexión al pool y el POST siguiente de `ProveedorPythonLocal.control()` salía por el socket ya cerrado → `HTTP/1.1 header parser received no bytes`. Clase `TEST_BUG` (doble de proveedor).
 - **Ya está corregida en `dev`** por a80f53c7b (PR #629, mergeado 2026-12-05T12:44:07Z). El job citado (145663018716, 11:50Z) corrió sobre `refs/pull/628/merge` con base ccf39e71f, **anterior** al arreglo. Este trabajo **no agrega código**: aporta la demostración independiente y la evidencia.
 - **Qué hacer con los PRs trabados:** traer `dev` a su rama (merge de `dev`) y re-correr CI; el merge-ref nuevo incluye el arreglo.
@@ -16,14 +16,11 @@
 | H1.S1.M3 | CU10+CU11 30 veces seguidas sobre `dev` | `evidencia/repro/bucle.sh 30` | PASS 30/30, 0 `header parser` — `evidencia/H1.S1.M3.txt` |
 | H1.S1.M4 | Idem bajo carga (8 procesos ocupados, 4 CPU, load 11) | `evidencia/repro/bucle.sh 30 … carga` | PASS 30/30, 0 `header parser` — `evidencia/H1.S1.M4.txt` |
 | H1.S2.M1 | Decisión respaldada: no hace falta código nuevo | ver evidencia | `evidencia/H1.S2.M1.txt` |
+| H1.S2.M3 | «Los cinco corredores» en verde en CI sobre el head del PR | `workflow_dispatch` CI run 47557737788, job 145794416259 | PASS, 0 `header parser` — `evidencia/H1.S2.M3.txt` |
 | H1.S2.M2 | Regresión del módulo como CI (Testcontainers) | `./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:integrationTest --rerun-tasks` | BUILD SUCCESSFUL, test 112/112, integrationTest 577/577 — `evidencia/H1.S2.M2.txt` |
 
 ## A medias
-### H1.S2.M3 — CI del PR en verde
-- Qué anda: PR abierto contra `dev`; workflow `CI` disparado por `workflow_dispatch` sobre la rama (corre `--all`, incluye «Los cinco corredores»).
-- Qué no anda: al escribir este reporte el resultado de CI todavía no estaba disponible.
-- Qué falta exactamente: que el run termine; si «Los cinco corredores» queda en verde, pasa a HECHO; si falla por CU10, la hipótesis no explica todo y se reabre H1.S1.
-- Dónde quedó: rama `claude/ci-cu10-intermitente`, solo cambios en `docs/trabajo/2026-12-05-ci-cu10-intermitente/`; compila (no hay código tocado).
+Ninguna.
 
 ## Pendiente
 Ninguna.
@@ -51,6 +48,7 @@ respuesta GET: HTTP_1_1 Connection=close | pares GET+POST: 2000 | IOException en
 - Tres corridas locales de regresión descartadas por `ENVIRONMENT` del arnés (detalle en `evidencia/H1.S2.M2.txt`).
 
 ## Riesgos residuales
+- En el run `workflow_dispatch` (`--all`) fallaron «Dependencias, secretos e imagen» (gitleaks marca archivos ajenos: catálogos JSON, informes de otros trabajos, `CU80ProveedoresDePushTest.java`; 0 hallazgos en esta carpeta) y «OSV-Scanner» (la herramienta no escribió resultados). Son ajenos a este cambio y no se tocaron. En los runs `pull_request` del PR, ambos workflows dieron `success`.
 - PRs con base de `dev` anterior a 2026-12-05T12:44Z siguen pudiendo fallar en CU10/CU11 hasta que traigan `dev`.
 - Si otra herramienta de prueba con `BaseHTTPRequestHandler` (HTTP/1.0) se consume con `java.net.http`, tiene la misma trampa; no se auditó el resto de `herramientas/`.
 - Fallos de CI ajenos observados (no tocados): `deep_link_test` iOS, `SalidasSensiblesBarridoTest`.
