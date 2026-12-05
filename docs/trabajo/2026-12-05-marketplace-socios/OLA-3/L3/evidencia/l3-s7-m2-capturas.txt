@@ -1,0 +1,145 @@
+# 24 capturas en evidencia/capturas/ (lista, conversacion con TEXTO/SISTEMA/IMAGEN/INSTANTANEA/AUDIO/UBICACION,
+# grabando, mapa) × 360x800, 768x1024, 1280x800 × claro/oscuro. Miradas en hojas de contacto.
+# Hallazgo visual (PRODUCT_BUG) corregido: en 768/1280 la burbuja (78 %) y la foto crecían sin tope; ahora burbuja ≤ 480 dp
+# y foto ≤ 288 dp. Goldens regenerados después del arreglo.
+# Observado y aceptado: sin red en pruebas el mapa muestra la grilla de reserva de flutter_map (también en oscuro);
+# emoji como caja (sin fuente de emoji en el entorno de prueba).
+$ (cd apps/movil && flutter test test/conversaciones/capturas_test.dart test/goldens/conversaciones)
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.6 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.2.0 available)
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart
+00:00 +0: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: (setUpAll)
+00:00 +0: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: lista · 360x800 · claro
+00:00 +1: /home/user/PasanakuBackend/apps/movil/test/goldens/conversaciones/conversaciones_golden_test.dart: lista · claro
+00:01 +2: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 360x800 · claro
+00:01 +3: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 360x800 · claro
+00:01 +4: /home/user/PasanakuBackend/apps/movil/test/goldens/conversaciones/conversaciones_golden_test.dart: conversacion · claro
+00:01 +5: /home/user/PasanakuBackend/apps/movil/test/goldens/conversaciones/conversaciones_golden_test.dart: conversacion · claro
+00:01 +6: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 360x800 · claro
+00:01 +7: /home/user/PasanakuBackend/apps/movil/test/goldens/conversaciones/conversaciones_golden_test.dart: conversacion · oscuro
+00:02 +8: /home/user/PasanakuBackend/apps/movil/test/goldens/conversaciones/conversaciones_golden_test.dart: conversacion · oscuro
+00:02 +9: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 360x800 · oscuro
+00:02 +10: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: grabando · 360x800 · oscuro
+00:02 +11: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 360x800 · oscuro
+00:02 +12: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: lista · 768x1024 · claro
+00:02 +13: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 768x1024 · claro
+00:02 +14: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: grabando · 768x1024 · claro
+00:03 +15: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 768x1024 · claro
+00:03 +16: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: lista · 768x1024 · oscuro
+00:03 +17: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 768x1024 · oscuro
+00:03 +18: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: grabando · 768x1024 · oscuro
+00:03 +19: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 768x1024 · oscuro
+00:03 +20: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: lista · 1280x800 · claro
+00:04 +21: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 1280x800 · claro
+00:04 +22: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: grabando · 1280x800 · claro
+00:04 +23: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 1280x800 · claro
+00:04 +24: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: lista · 1280x800 · oscuro
+00:04 +25: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 1280x800 · oscuro
+00:04 +26: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: grabando · 1280x800 · oscuro
+00:04 +27: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 1280x800 · oscuro
+00:05 +28: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: (tearDownAll)
+00:05 +28: All tests passed!
+EXIT=0
+$ (cd packages/diseno_flutter && flutter test test/goldens/chat test/widget/chat)
+  accessibility_tools 2.8.0 (3.0.0 available)
+  clock 1.1.2 (1.1.3 available)
+  crypto 3.0.7 (3.0.8 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  qr 3.0.2 (4.0.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+00:00 +0: loading /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/chat/chat_golden_test.dart
+00:00 +0: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/chat/chat_golden_test.dart: (setUpAll)
+00:00 +0: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/chat/chat_golden_test.dart: organismos del chat · claro
+00:00 +1: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: sin texto hay micrófono; con texto, enviar
+00:00 +2: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/chat/chat_golden_test.dart: organismos del chat · oscuro
+00:00 +3: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: mantener graba y soltar envía
+00:01 +4: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: deslizar a la izquierda cancela
+00:01 +5: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: sin mantener: tocar empieza, y hay cancelar y enviar con nombre
+00:01 +6: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: deshabilitada (bloqueada): no envía ni graba
+00:01 +7: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/selector_de_reacciones_test.dart: cada reacción se anuncia por su nombre y mide 48 dp
+00:01 +8: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/tarjeta_de_ubicacion_test.dart: dos salidas con nombre accesible y 48 dp; etiqueta y coordenadas
+00:01 +9: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/tarjeta_de_ubicacion_test.dart: dos salidas con nombre accesible y 48 dp; etiqueta y coordenadas
+00:02 +10: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: los no leídos se dicen con texto y el objetivo mide ≥ 48 dp
+00:02 +11: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: los no leídos se dicen con texto y el objetivo mide ≥ 48 dp
+00:02 +12: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: los no leídos se dicen con texto y el objetivo mide ≥ 48 dp
+00:03 +13: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/reproductor_de_audio_test.dart: se anuncia «Reproducir audio de 0:42» y alterna
+00:03 +14: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/reproductor_de_audio_test.dart: se anuncia «Reproducir audio de 0:42» y alterna
+00:03 +15: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/reproductor_de_audio_test.dart: se anuncia «Reproducir audio de 0:42» y alterna
+00:03 +16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/reproductor_de_audio_test.dart: reproduciendo: pausar y avance visible
+00:03 +17: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: el estado de envío se lee en palabras, no solo en color
+00:03 +18: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: el estado de envío se lee en palabras, no solo en color
+00:04 +19: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: borrado y retirado se dicen y no muestran contenido
+00:04 +20: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: reacciones con nombre accesible; mantener apretado abre acciones
+00:04 +21: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: no se envió → reintentar con objetivo de 48 dp
+00:04 +22: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: texto largo a 360 dp y letra x2 no desborda
+00:04 +23: All tests passed!
+EXIT=0

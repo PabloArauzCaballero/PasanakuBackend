@@ -55,7 +55,10 @@ class BurbujaDeMensaje extends StatelessWidget {
     final t = Tokens.of(context);
     final texto = Theme.of(context).textTheme;
     final r = retirado;
-    final ancho = MediaQuery.sizeOf(context).width * 0.78;
+    // 78 % en el teléfono, con tope en tablet y escritorio (no una línea de 1000 dp).
+    final proporcional = MediaQuery.sizeOf(context).width * 0.78;
+    const tope = Espacio.s7 * 10;
+    final ancho = proporcional < tope ? proporcional : tope;
     return Align(
       alignment: esMia ? Alignment.centerRight : Alignment.centerLeft,
       child: ConstrainedBox(
