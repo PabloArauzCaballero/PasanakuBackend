@@ -1,0 +1,34 @@
+# R0 #630 · hallazgo 8 (J2, J3, J4): la precondición en la escritura se observa sin el trigger
+## con el código del lote (misma corrida que r0-h6: CU141RechazosTest incluye laEscrituraYaFiltra)
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU141RechazosTest --no-daemon
+EXIT=0
+## mutante J2 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/ResenaDeCompraRepositorio.java) — se espera MUERTO (suite en rojo)
+-                         WHERE c.id = ?::uuid AND c.comprada_por = ?::uuid
++                         WHERE c.id = ?::uuid AND ?::uuid IS NOT NULL
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU141RechazosTest --no-daemon
+18 tests completed, 1 failed
+BUILD FAILED in 26s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza en la escritura misma (sin llegar al trigger) la reseña de una compra ajena o RETENIDA y la segunda respuesta: el repositorio devuelve falso sin excepción (regla 96.3.2) :: org.opentest4j.AssertionFailedError: [ajena y RETENIDA: cero filas, sin que la base tenga que rechazar]  Expecting value to be false but was true
+## mutante J2 revertido (git diff del archivo vacío)
+VEREDICTO J2: MUERTO
+## mutante J3 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/ResenaDeCompraRepositorio.java) — se espera MUERTO (suite en rojo)
+-                           AND c.estado IN ('ENTREGA_CONFIRMADA', 'PAGADA')
++                           AND true
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU141RechazosTest --no-daemon
+18 tests completed, 1 failed
+BUILD FAILED in 27s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza en la escritura misma (sin llegar al trigger) la reseña de una compra ajena o RETENIDA y la segunda respuesta: el repositorio devuelve falso sin excepción (regla 96.3.2) :: org.jooq.exception.DataAccessException: SQL [INSERT INTO publicidad.resena_compra     (id, compra_a_aliado_id, publicacion_comercial_id, socio_comercial_id, escrita_por,      estrellas_producto, estrellas_socio, texto, texto_filtrado, estado_moderacion,      clave_idempotencia, creada_en
+## mutante J3 revertido (git diff del archivo vacío)
+VEREDICTO J3: MUERTO
+## mutante J4 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/ResenaDeCompraRepositorio.java) — se espera MUERTO (suite en rojo)
+-                         WHERE id = ?::uuid AND respuesta_socio IS NULL
++                         WHERE id = ?::uuid
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU141RechazosTest --no-daemon
+18 tests completed, 1 failed
+BUILD FAILED in 26s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza en la escritura misma (sin llegar al trigger) la reseña de una compra ajena o RETENIDA y la segunda respuesta: el repositorio devuelve falso sin excepción (regla 96.3.2) :: org.jooq.exception.DataAccessException: SQL [UPDATE publicidad.resena_compra    SET respuesta_socio = ?, respondida_por = ?::uuid, respondida_en = ?::timestamptz,        clave_respuesta = ?, actualizada_en = ?::timestamptz  WHERE id = ?::uuid ]; ERROR: R-PUB-10: la respuesta de la re
+## mutante J4 revertido (git diff del archivo vacío)
+VEREDICTO J4: MUERTO

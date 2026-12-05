@@ -10,8 +10,14 @@ import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.Conflicto;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.CursorInvalido;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.RechazosDeLaBase;
+import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio;
+import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio.NuevaResena;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Function;
+import org.jooq.DSLContext;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -296,6 +302,37 @@ class CU141RechazosTest extends FixturaDeResenas {
                 .as("misma reseña y misma clave, otro representante ACTIVO del mismo socio")
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-06"));
         assertThat(resenasDeLaCompra(compra)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza en la escritura misma (sin llegar al trigger) la reseña de una compra ajena o RETENIDA y la segunda respuesta: el repositorio devuelve falso sin excepción (regla 96.3.2)")
+    void laEscrituraYaFiltra() {
+        var repositorio = new ResenaDeCompraRepositorio();
+        OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
+        UUID ajena = compra(fixtura.usuario(), "PAGADA");
+        UUID retenida = compra(comprador, "RETENIDA");
+        for (UUID compra : List.of(ajena, retenida)) {
+            var nueva = new NuevaResena(UUID.randomUUID(), compra, comprador, 5, 5, null, false, clave(), ahora);
+            assertThat(sinExcepcion(d -> repositorio.insertarSiCalifica(d, nueva)))
+                    .as("ajena y RETENIDA: cero filas, sin que la base tenga que rechazar")
+                    .isFalse();
+            assertThat(resenasDeLaCompra(compra)).isZero();
+        }
+        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 4, 4, null);
+        cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(representante));
+        assertThat(sinExcepcion(d -> repositorio.responder(d, r.resenaId(), "Otra", representante, clave(), ahora)))
+                .as("ya respondida: cero filas, sin que el trigger de inmutabilidad tenga que rechazar")
+                .isFalse();
+    }
+
+    /** Corre {@code trabajo} en una transaccion que se deshace; si la base rechaza, la prueba falla con esa causa. */
+    private boolean sinExcepcion(Function<DSLContext, Boolean> trabajo) {
+        return transaccion.execute(estado -> {
+            boolean r = trabajo.apply(dsl);
+            estado.setRollbackOnly();
+            return r;
+        });
     }
 
     private RuntimeException insertarResenaDirecto(UUID compra, UUID autor, String clave) {
