@@ -114,7 +114,7 @@ conflicto con `dev`, y la CI del head está toda en verde.
 
 | ID | Hallazgo R0 | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|---|
-| H2.S0.M1 | 4 (conflicto) | Merge `origin/dev` y `origin/claude/marketplace-ola2-plan` (#620 tras su R0), generados regenerados con su generador | `git merge-tree` sin conflicto con `dev`; build del portal exit 0 | `git merge` + `yarn workspace @aportaya/portal-socios build` | TODO |
+| H2.S0.M1 | 4 (conflicto) | Merge `origin/dev` y `origin/claude/marketplace-ola2-plan` (#620 tras su R0), generados regenerados con su generador | `git merge-tree` sin conflicto con `dev`; build del portal exit 0 | `git merge` + `yarn workspace @aportaya/portal-socios build` | HECHO ([evidencia](evidencia/h2s0m1-merge.txt)): sin conflictos; el doble de reseñas se adaptó al cliente de publicidad 1.5.0 |
 | H2.S1.M1 | 1 (ALTA) | Tendencia: `x` sobre todas las semanas, línea y área cortadas en cada hueco, rótulo «sin reseñas»; nivel límite en el doble | spec `grafico-de-tendencia` (un segmento por tramo, puntos equidistantes por semana) rojo antes, verde después | vitest `grafico-de-tendencia` | TODO |
 | H2.S1.M2 | 2 (ALTA) | Billetera: «Ver más» con `cursor` en movimientos y retiros; carga y error propios de la 2ª página sin perder la 1ª | spec 50+cursor → Ver más → página agregada; error 2ª página conserva la 1ª | vitest `billetera` | TODO |
 | H2.S1.M3 | 2 (ALTA) | Ventas, Productos, Reseñas y Sugerencias: «Ver más» con `cursor` | spec por lista: aparece con `proximoCursor`, agrega, error sin perder | vitest `ventas productos resenas sugerencias` | TODO |
