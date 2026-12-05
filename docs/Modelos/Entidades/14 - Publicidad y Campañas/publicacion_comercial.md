@@ -45,6 +45,7 @@ append_only: false
 | `ck_publicacion_comercial_stock` | CHECK | `stock_reservado`, `stock_total` |
 | `ck_publicacion_comercial_vigencia` | CHECK | `vigente_desde`, `vigente_hasta` |
 | `ix_publicacion_comercial_catalogo` | INDEX parcial | expresión |
+| `ix_publicacion_comercial_categoria_catalogo` | INDEX parcial | expresión |
 
 ## Claves foráneas salientes
 

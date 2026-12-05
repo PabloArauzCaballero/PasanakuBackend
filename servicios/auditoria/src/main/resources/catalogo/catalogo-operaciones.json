@@ -48322,7 +48322,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Las resenas PUBLICADAS de una publicacion, de la mas nueva a la mas vieja",
-    "explicacionNegocio": "Solo resenas PUBLICADAS de compradores verificados. El autor se muestra como nombre de pila e inicial del apellido, nunca su id ni su contacto. Una publicacion que no esta a la venta responde 404 igual que en `verPublicacionDeAliado`.",
+    "explicacionNegocio": "Solo resenas PUBLICADAS de compradores verificados. El autor se muestra como «Comprador verificado» (A10): nunca su nombre, su id ni su contacto. Una publicacion que no esta a la venta responde 404 igual que en `verPublicacionDeAliado`.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -48961,7 +48961,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Nombre de pila e inicial del apellido"
+          "descripcion": "«Comprador verificado» por defecto (A10); nunca el nombre"
         },
         {
           "nombre": "tipo",
@@ -49066,7 +49066,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Las sugerencias que recibio el socio (solo sus representantes ACTIVOS)",
-    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Las devueltas por primera vez pasan a LEIDA. El autor se muestra como nombre de pila e inicial del apellido.",
+    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Es una lectura sin efecto (1.4.0): no cambia el estado de ninguna sugerencia; marcarlas como leidas es `marcarSugerenciasLeidas`. El autor se muestra como «Comprador verificado» (A10).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -49142,6 +49142,98 @@
         {
           "codigo": "EXITO",
           "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-marcarSugerenciasLeidas",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/publicidad/socios/{socioId}/sugerencias/leidas",
+    "operationId": "marcarSugerenciasLeidas",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Un representante ACTIVO del socio marca como LEIDA una lista de sus sugerencias",
+    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Pasa a LEIDA solo las sugerencias RECIBIDA de ese socio que estan en la lista, con la precondicion en el UPDATE; un id ajeno, inexistente o ya LEIDA/OCULTA no cambia nada y no es error. Idempotente por estado: repetir la misma lista deja el mismo estado y responde 200 con `marcadas` = 0. Sin `Idempotency-Key`: no crea filas.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaSugerenciasLeidas",
+      "campos": [
+        {
+          "nombre": "sugerenciaIds",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sugerenciaIds de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaSugerenciasLeidas",
+      "campos": [
+        {
+          "nombre": "marcadas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantas pasaron de RECIBIDA a LEIDA en esta llamada"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "sugerenciaIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "payloadRespuesta": {
+      "marcadas": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `marcarSugerenciasLeidas`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
           "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
@@ -49454,7 +49546,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Nombre de pila e inicial del apellido; nunca el id ni el contacto"
+          "descripcion": "«Comprador verificado» por defecto (A10); nunca el nombre"
         },
         {
           "nombre": "estrellasProducto",
@@ -49582,7 +49674,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Un representante ACTIVO del socio responde la resena, una vez",
-    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio de la resena recibe 404. El texto pasa por el mismo filtro.",
+    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio de la resena recibe 404. El texto pasa por el mismo filtro. La `Idempotency-Key` se guarda con la respuesta (`resena_compra.clave_respuesta`, unica): la misma clave devuelve la misma respuesta; una clave ya usada en otra operacion → 422 AP-CU141-06. La respuesta es una sola y la base no deja editarla (R-PUB-10, A8). Codigos 422: AP-CU141-03 TEXTO_NO_PUBLICABLE · AP-CU141-06 CLAVE_DE_OTRA_OPERACION.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -49640,7 +49732,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Nombre de pila e inicial del apellido; nunca el id ni el contacto"
+          "descripcion": "«Comprador verificado» por defecto (A10); nunca el nombre"
         },
         {
           "nombre": "estrellasProducto",
@@ -49765,8 +49857,8 @@
     "operationId": "denunciarResena",
     "modulo": "src",
     "cu": null,
-    "proposito": "Cualquier participante denuncia una resena ajena; pasa a EN_REVISION",
-    "explicacionNegocio": "Una denuncia por persona y resena (R-PUB-10). Una resena que no existe o no esta visible responde 404.",
+    "proposito": "Un participante denuncia una resena ajena; la denuncia queda ABIERTA para moderacion",
+    "explicacionNegocio": "Crea una `denuncia_resena` ABIERTA para la bandeja de moderacion; la resena SIGUE PUBLICADA (y en los promedios) hasta que moderacion la resuelve (A11, 1.4.0): una denuncia sola no la saca de la tienda. Una denuncia por persona y resena (R-PUB-10). El autor no denuncia la propia (422 AP-CU141-07) y un representante ACTIVO del socio de la resena no denuncia las de su socio (422 AP-CU141-08). La `Idempotency-Key` se guarda con la denuncia (`denuncia_resena.clave_idempotencia`, unica): la misma clave devuelve la misma denuncia; una clave ya usada en otra operacion → 422 AP-CU141-06. Una resena que no existe o no esta visible responde 404.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

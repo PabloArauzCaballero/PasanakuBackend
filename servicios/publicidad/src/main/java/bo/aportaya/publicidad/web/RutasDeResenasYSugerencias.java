@@ -22,6 +22,7 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaDenuncia;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaResena;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaRespuestaResena;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaSugerencia;
+import bo.aportaya.publicidad.web.generado.modelo.EntradaSugerenciasLeidas;
 import bo.aportaya.publicidad.web.generado.modelo.MiCompra;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeMisCompras;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeResenas;
@@ -30,6 +31,7 @@ import bo.aportaya.publicidad.web.generado.modelo.PrecioDelCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.ResenaPublica;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaDenuncia;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaSugerencia;
+import bo.aportaya.publicidad.web.generado.modelo.SalidaSugerenciasLeidas;
 import java.math.RoundingMode;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
@@ -147,6 +149,14 @@ abstract class RutasDeResenasYSugerencias extends RutasDeLaTienda {
     public ResponseEntity<PaginaDeSugerencias> listarSugerenciasDelSocio(UUID socioId, Integer limite, String cursor) {
         return ResponseEntity.ok(
                 paginaDeSugerencias(cu142.getObject().delSocio(socioId, limite, cursor, sesionDeResenas.actual())));
+    }
+
+    /** 1.4.0 (R0 #613, hallazgo 9): marcar como leidas sale del GET a un POST idempotente por estado. */
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<SalidaSugerenciasLeidas> marcarSugerenciasLeidas(
+            UUID socioId, EntradaSugerenciasLeidas cuerpo) {
+        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
     }
 
     @Override

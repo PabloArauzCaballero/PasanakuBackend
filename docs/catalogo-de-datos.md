@@ -9632,7 +9632,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Qué es.** la denuncia de una reseña por parte de cualquier persona con sesión, con su motivo.
 
-**Para qué sirve**: el botón «Denunciar» de D8: una reseña denunciada pasa a `EN_REVISION` y entra a la bandeja de moderación; el socio no la puede borrar por su cuenta.
+**Para qué sirve**: el botón «Denunciar» de D8: la denuncia entra `ABIERTA` a la bandeja de moderación y la reseña **sigue `PUBLICADA`** hasta que moderación la resuelve (A11); el socio no la puede borrar por su cuenta ni denunciarla (sus representantes reciben 422 `AP-CU141-08`).
 
 **Por qué existe.** sin un registro por denunciante, una misma persona podría denunciar mil veces la misma reseña (UNIQUE por reseña y denunciante, R-PUB-10) y no habría evidencia de por qué se ocultó.
 
@@ -9641,6 +9641,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 - `motivo`: `OFENSIVA`, `DATOS_PERSONALES`, `FALSA`, `SPAM` u `OTRO`.
 - `detalle`: texto opcional de quien denuncia, filtrado igual que la reseña.
 - `estado`: `ABIERTA` hasta que moderación la resuelve `PROCEDENTE` o `DESCARTADA`.
+- `clave_idempotencia`: la `Idempotency-Key` de `denunciarResena`; repetirla devuelve la misma denuncia.
 - `creada_en`: cuándo se denunció.
 
 **Casos de uso que la nombran.** CU-141 Calificar y reseñar una compra
@@ -9655,6 +9656,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 | `motivo` | VARCHAR(20) | `OFENSIVA`, `DATOS_PERSONALES`, `FALSA`, `SPAM` u `OTRO`. | VARCHAR(20), obligatoria. | NINGUNA |
 | `detalle` | VARCHAR(500) | texto opcional de quien denuncia, filtrado igual que la reseña. | VARCHAR(500), opcional. | NINGUNA |
 | `estado` | VARCHAR(12) | `ABIERTA` hasta que moderación la resuelve `PROCEDENTE` o `DESCARTADA`. | VARCHAR(12), obligatoria. | NINGUNA |
+| `clave_idempotencia` | VARCHAR(100) | la `Idempotency-Key` de `denunciarResena`; repetirla devuelve la misma denuncia. | VARCHAR(100), obligatoria, restricción única. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | cuándo se denunció. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
 ### `espacio_publicitario`
@@ -9849,14 +9851,15 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 - `estrellas_producto` y `estrellas_socio`: de 1 a 5, enteros; el signo y el rango los fija la base.
 - `texto`: la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse.
 - `texto_filtrado`: verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica.
-- `estado_moderacion`: `PUBLICADA` al instante; `EN_REVISION` si la denuncian; `OCULTA` si moderación lo decide.
+- `estado_moderacion`: `PUBLICADA` al instante; `EN_REVISION` u `OCULTA` solo por decisión de moderación (una denuncia no la cambia, A11).
 - `respuesta_socio`, `respondida_por` y `respondida_en`: la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.
+- `clave_respuesta`: la `Idempotency-Key` de `responderResena`; repetirla devuelve la misma respuesta. Única entre las reseñas que la tienen; va junto con la respuesta (las cuatro columnas o ninguna) y, una vez escrita, no cambia (R-PUB-10).
 - `clave_idempotencia`: la clave del envío; repetirla devuelve la misma reseña.
 - `creada_en` y `actualizada_en`: cuándo se escribió y cuándo cambió su estado o su respuesta.
 
 **Casos de uso que la nombran.** CU-140 Explorar la tienda por categorías, búsqueda y filtros · CU-141 Calificar y reseñar una compra
 
-**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `compra_a_aliado`, `identidad.usuario`, `publicacion_comercial`, `socio_comercial`. La referencian `denuncia_resena`. Reglas nombradas: `ck_resena_compra_respuesta`.
+**Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `compra_a_aliado`, `identidad.usuario`, `publicacion_comercial`, `socio_comercial`. La referencian `denuncia_resena`. Reglas nombradas: `ck_resena_compra_respuesta`, `uq_resena_compra_clave_respuesta`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9869,10 +9872,11 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 | `estrellas_socio` | SMALLINT | de 1 a 5, enteros; el signo y el rango los fija la base. | SMALLINT, obligatoria. | NINGUNA |
 | `texto` | VARCHAR(1000) | la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse. | VARCHAR(1000), opcional. | NINGUNA |
 | `texto_filtrado` | BOOLEAN | verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica. | BOOLEAN, obligatoria. | NINGUNA |
-| `estado_moderacion` | VARCHAR(15) | `PUBLICADA` al instante; `EN_REVISION` si la denuncian; `OCULTA` si moderación lo decide. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
+| `estado_moderacion` | VARCHAR(15) | `PUBLICADA` al instante; `EN_REVISION` u `OCULTA` solo por decisión de moderación (una denuncia no la cambia, A11). | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `respuesta_socio` | VARCHAR(1000) | la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola. | VARCHAR(1000), opcional. | NINGUNA |
 | `respondida_por` | UUID | la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `respondida_en` | TIMESTAMPTZ | la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `clave_respuesta` | VARCHAR(100) | la `Idempotency-Key` de `responderResena`; repetirla devuelve la misma respuesta. Única entre las reseñas que la tienen; va junto con la respuesta (las cuatro columnas o ninguna) y, una vez escrita, no cambia (R-PUB-10). | VARCHAR(100), opcional, sensibilidad secreto. | SECRETO |
 | `clave_idempotencia` | VARCHAR(100) | la clave del envío; repetirla devuelve la misma reseña. | VARCHAR(100), obligatoria, restricción única. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | cuándo se escribió y cuándo cambió su estado o su respuesta. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `actualizada_en` | TIMESTAMPTZ | cuándo se escribió y cuándo cambió su estado o su respuesta. | TIMESTAMPTZ, obligatoria. | NINGUNA |
