@@ -25,7 +25,7 @@ Falsación: (a) con el servidor de ccf39e71f y el cierre demorado, GET+POST con 
 ## H1 — El intermitente de CU10 está diagnosticado con causa demostrada y cerrado
 **CA:** Dado `dev` actual, cuando CU10/CU11ServidorRealTest corren 30 veces seguidas y otras tantas bajo carga de CPU, entonces ninguna corrida falla; y dado el servidor previo al arreglo, la reproducción dirigida falla con el mismo error del CI.
 **DoD:** salidas antes/después en `evidencia/` · `./gradlew :servicios:nucleo-financiero:test integrationTest` exit 0 · CI del PR en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Causa raíz demostrada
 **CA:** la hipótesis H queda confirmada o refutada con un experimento que discrimina antes/después.
@@ -44,7 +44,7 @@ Falsación: (a) con el servidor de ccf39e71f y el cierre demorado, GET+POST con 
 |---|---|---|---|---|
 | H1.S2.M1 | Arreglo mínimo si M3/M4 muestran la causa viva; si no, se declara innecesario con evidencia | decisión respaldada por M2-M4 | diff o constancia en REPORTE | HECHO — sin código nuevo (evidencia/H1.S2.M1.txt) |
 | H1.S2.M2 | Regresión del módulo | exit 0 | `./gradlew :servicios:nucleo-financiero:test integrationTest` → BUILD SUCCESSFUL | HECHO (evidencia/H1.S2.M2.txt) |
-| H1.S2.M3 | PR a `dev` con CI verde | job «Los cinco corredores» success | `gh api .../check-runs` del head del PR | EN CURSO — esperando CI (PR + workflow_dispatch) |
+| H1.S2.M3 | PR a `dev` con CI verde | job «Los cinco corredores» success | `gh api .../check-runs` del head del PR | HECHO (evidencia/H1.S2.M3.txt) |
 
 ## Desvíos registrados
 - DoD de H1.S1: el archivo quedó como `evidencia/H1.S1.M2.txt` (no `repro-antes-despues.txt`).
