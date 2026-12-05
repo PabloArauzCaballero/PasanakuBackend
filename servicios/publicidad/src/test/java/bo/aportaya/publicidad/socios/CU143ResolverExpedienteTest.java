@@ -126,4 +126,44 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
                         socio))
                 .hasMessageContaining("ck_expediente_kyb_socio_cuatro_ojos");
     }
+
+    @Test
+    @DisplayName("Dado un expediente completo · Cuando su representante legal (que no lo abrió) intenta aprobarlo · "
+            + "Entonces recibe 403 AP-CU143-06 y el socio sigue POSTULADO (cuatro ojos, R0-641 #5)")
+    void elRepresentanteNoSeAprueba() {
+        UUID abre = usuario();
+        UUID socio = expedienteCompleto(abre);
+        UUID representante = UUID.fromString(
+                uno("SELECT representante_legal_id::text FROM publicidad.socio_comercial WHERE id = ?", socio));
+        assertThatThrownBy(() -> cu143.resolver(socio, "APROBAR", null, sesionDe(representante)))
+                .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
+                    assertThat(x.estado()).isEqualTo(403);
+                    assertThat(x.codigo()).isEqualTo("AP-CU143-06");
+                });
+        assertThat(uno("SELECT estado FROM publicidad.socio_comercial WHERE id = ?", socio))
+                .isEqualTo("POSTULADO");
+    }
+
+    @Test
+    @DisplayName("Dado un expediente completo · Cuando un usuario con vínculo ACTIVO con el socio intenta resolverlo · "
+            + "Entonces recibe 403 AP-CU143-06 (la condición va en la escritura, R0-641 #5)")
+    void unUsuarioDelSocioNoResuelve() {
+        UUID socio = expedienteCompleto(usuario());
+        UUID delSocio = usuario();
+        fixtura.execute(
+                """
+                INSERT INTO publicidad.representante_socio_comercial
+                    (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en)
+                VALUES (?, ?, ?, 'ACTIVO', 'VENTAS', ?, now())
+                """,
+                UUID.randomUUID(),
+                socio,
+                delSocio,
+                delSocio);
+        assertThatThrownBy(() -> cu143.resolver(socio, "RECHAZAR", "Prueba", sesionDe(delSocio)))
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU143-06"));
+        assertThat(uno("SELECT estado FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", socio))
+                .isEqualTo("EN_REVISION");
+    }
 }
