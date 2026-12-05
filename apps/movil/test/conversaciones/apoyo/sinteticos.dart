@@ -38,13 +38,17 @@ Mensaje mensajeSintetico(
   return mensajeDesde(base);
 }
 
-Conversacion conversacionCon({int ultimaVersion = 3, bool bloqueada = false}) {
+Conversacion conversacionCon({
+  int ultimaVersion = 3,
+  bool bloqueada = false,
+  bool bloqueadaPorElSocio = false,
+}) {
   final j = Map<String, Object?>.of(cuerpo('verConversacion'))
     ..['conversacionId'] = conversacionSintetica
     ..['nombreSocio'] = 'Ferretería Sintética'
     ..['ultimaVersion'] = ultimaVersion
     ..['bloqueadaPorMi'] = bloqueada
-    ..['bloqueadaPorElOtroLado'] = false
+    ..['bloqueadaPorElOtroLado'] = bloqueadaPorElSocio
     ..['noLeidos'] = 0;
   return conversacionDesde(j);
 }

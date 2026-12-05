@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/atomos/boton_icono.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
@@ -5,6 +6,7 @@ import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'estado/hilo.dart';
 import 'presentacion/burbuja_del_hilo.dart';
@@ -42,7 +44,16 @@ class PantallaDeConversacion extends ConsumerWidget {
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-              child: CabeceraDeSeccion(titulo: nombre),
+              child: CabeceraDeSeccion(
+                titulo: nombre,
+                accion: BotonIcono(
+                  icono: Icons.tune,
+                  etiqueta: TextosDelChat.ajustes,
+                  onPressed: () => context.push(
+                    '/conversaciones/${Uri.encodeComponent(conversacionId)}/ajustes',
+                  ),
+                ),
+              ),
             ),
             Expanded(
               child: EstadoDePantalla<EstadoDelHilo>(
