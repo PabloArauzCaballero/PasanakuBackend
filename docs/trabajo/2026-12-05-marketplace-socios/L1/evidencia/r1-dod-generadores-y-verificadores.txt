@@ -1,0 +1,69 @@
+# R1 #616 · generadores, verificadores y testBarrido sobre el head bbe6d47b0
+$ python3 -I scripts/generar_ddl.py
+sql/ generado: 375 tablas · 750 claves foráneas · 871 índices · 596 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0
+$ python3 -I scripts/catalogo_de_datos.py --escribir
+428 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+EXIT=0
+$ python3 -I scripts/inyectar_metadata.py
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4558 líneas, 375 tablas, 4090 columnas)
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+EXIT=0
+$ git status --porcelain   # (gradlew.bat solo fin de linea, restaurado antes)
+(fin status)
+$ python3 -I scripts/verificar_boveda.py
+          cifras vigentes: 121 casos de uso · 375 tablas · 349 entidades · 211 restricciones · 62 ADR
+
+TODO OK
+EXIT=0
+$ python3 scripts/verificar_criterios.py --servicio publicidad
+casos de uso implementados y verificados: 8
+pendientes de implementar (2): CU-141 (publicidad), CU-142 (publicidad)
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+$ python3 scripts/verificar_pruebas_web.py
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 16
+La capa web esta cubierta segun ADR-043.
+EXIT=0
+$ python3 scripts/verificar_seguridad.py
+  (1357 archivos revisados; 0 bloquean, 10 son aviso)
+
+TODO OK · 12 aviso(s)
+EXIT=0
+$ ./gradlew testBarrido --no-daemon -q   # 1.a corrida SIN BD_URL_ADMIN exportado (error mio de entorno)
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 39s
+EXIT=1
+# Clasificacion: ENVIRONMENT. Las 3 fallas eran generateJooq contra 127.0.0.1:5433 (el valor por defecto de
+# aportaya.jooq.gradle.kts:22) con «Connection refused»: ese bloque no exporto BD_URL_ADMIN. Re-corrida con la base pg-l1:
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku ./gradlew testBarrido --no-daemon
+> Task :plataforma:comun-dominio:testBarrido NO-SOURCE
+> Task :plataforma:comun-archivos:testBarrido NO-SOURCE
+> Task :plataforma:comun-datos:testBarrido NO-SOURCE
+> Task :plataforma:comun-pruebas:testBarrido UP-TO-DATE
+> Task :plataforma:comun-mensajeria:testBarrido UP-TO-DATE
+> Task :plataforma:comun-web:testBarrido UP-TO-DATE
+> Task :servicios:auditoria:testBarrido
+> Task :servicios:aportes:testBarrido
+> Task :servicios:entregas:testBarrido
+> Task :servicios:cumplimiento:testBarrido
+> Task :servicios:erp:testBarrido
+> Task :servicios:garantia:testBarrido
+> Task :servicios:grupos:testBarrido
+> Task :servicios:inversiones:testBarrido
+> Task :servicios:kyc:testBarrido
+> Task :servicios:identidad:testBarrido
+> Task :servicios:notificaciones:testBarrido
+> Task :servicios:publicidad:testBarrido
+> Task :servicios:organizador:testBarrido
+> Task :servicios:nucleo-financiero:testBarrido
+> Task :servicios:tarifas:testBarrido
+> Task :servicios:transparencia:testBarrido
+> Task :testBarrido
+BUILD SUCCESSFUL in 1m 32s
+EXIT=0
