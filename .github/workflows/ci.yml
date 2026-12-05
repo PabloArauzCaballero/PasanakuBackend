@@ -720,6 +720,15 @@ jobs:
         working-directory: apps/movil
         run: flutter test test/widget/pantalla_recargar_test.dart --timeout 60s
 
+      # DIAGNOSTICO (rama claude/celular-deep-link-intermitente, NO va al arreglo): las
+      # marcas [enlace-diag] se vuelcan SIEMPRE, tambien en verde, para comparar falla y exito.
+      - name: release-ios · diag enlace (siempre)
+        if: always()
+        run: |
+          xcrun simctl spawn "$SIMULADOR_UDID" log show --last 40m --style compact \
+            --predicate 'process == "Runner"' 2>/dev/null \
+            | grep -E 'enlace-diag|Enlace recibido|Failed to handle|Timeout waiting|UIOpenURLAction|runDartTest\(|PATROL_LOG .*"type":"test"' || true
+
       - name: release-ios · diagnostico de Xcode si falla Patrol
         if: failure() || cancelled()
         run: |
