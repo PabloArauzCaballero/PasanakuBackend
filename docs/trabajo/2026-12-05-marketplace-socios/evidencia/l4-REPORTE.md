@@ -1,6 +1,6 @@
 # Reporte — Lote L4 (H1.S1.M4) · Íconos 3D de categorías
 
-> **AVANCE: 5 / 6 — 83,3 %.**
+> **AVANCE: 5 / 6 — 83,3 %. CI del PR #614 en ROJO: el guard `scripts/ci/sin_capturas.sh` rechaza los 56 assets nuevos (no están en su allowlist). Fuera del alcance del lote; propuesta en el PR, decide Pablo.**
 
 - Fecha: 2026-12-05 · Plan: [l4-PLAN.md](./l4-PLAN.md) · Rama: `claude/mkt-iconos-3d` (desde `origin/dev` @ `045906ba5`)
 - Peldaño de evidencia: **RUNS + inspección visual** para los assets (el script corre y produce los 14 con las dimensiones y pesos pedidos; las hojas se miraron). **No hay `VERIFIED` en app**: ningún widget los consume todavía (eso es H1.S5.M1) y no se pudo correr Flutter.
@@ -13,7 +13,7 @@
 | L4.M2 | 14 masters 1080×1080 RGBA | `identify` | PASS · `l4-identify.txt` (14 × `1080x1080 srgba`) |
 | L4.M3 | 42 WebP 120/240/360; el @3x más pesado pesa 20 662 B (almacen), tope 61 440 B | `identify` + `stat -c %s` | PASS · 14/14 `PASS` en `l4-identify.txt`, 0 `FAIL` |
 | L4.M6 | Commit `91307c95a`, push y PR #614 a `dev` con comentario de hojas y evidencia | `gh api repos/.../pulls/614` | PASS · `l4-pr.txt` (`state=open merged=false`) |
-| L4.M4 | Hojas de contacto claro y oscuro, a 200 px y a 40 px | `identify` + inspección (abajo) | PASS · `l4-hoja-claro.png`, `l4-hoja-oscuro.png`, ampliación ×2 de la fila a 40 px en `l4-zoom-40px-*.png` |
+| L4.M4 | Hojas de contacto claro y oscuro, a 200 px y a 40 px | `identify` + inspección (abajo) | PASS · hojas publicadas en https://claude.ai/artifact/RdecDBcL56ffKHicFmxfrW (privada de Pablo). Los PNG de `evidencia/` están ignorados por `.gitignore` (`**/evidencia/**/*.png`) y no se versionan |
 
 ## A medias
 ### L4.M5 — Declaración en pubspec + LICENCIA.md
@@ -57,6 +57,11 @@ Render final (96 muestras, 1600 → 1080):
   - `servicios`: engranaje con tilde. Se entiende como «servicio/trabajo hecho», pero también puede leerse como «configuración». Es el más abstracto porque la categoría es abstracta; **lo dejo como decisión para Pablo** (alternativas: maletín, persona con casco, timbre de recepción).
 - **Claro vs oscuro**: en oscuro todo destaca bien (verdes y naranjas saturados sobre casi negro); la sombra de contacto se pierde sobre el fondo oscuro, lo que es esperable y no molesta. En claro (`crema`) la sombra ancla los objetos.
 - Nada salió ilegible, así que no se rehizo ninguno más después del render final.
+
+## Bloqueo de CI
+- `Detectar impacto del cambio` falla en `bash scripts/ci/sin_capturas.sh`: «el cambio agrega 56 captura(s)». Lo reproduje local con `bash scripts/ci/sin_capturas.sh origin/dev`, exit 1. Son los 42 WebP y los 14 masters PNG de `packages/diseno_flutter/assets/categorias/`: assets del producto que la allowlist del guard (goldens, appiconset, mipmap, web/icons, landing/assets) no contempla.
+- Lo destraba un cambio de una línea en `scripts/ci/` (sumar `^packages/diseno_flutter/assets/` a `ALLOWLIST`), o sacar los masters del repo y permitir solo los WebP. Es una decisión de **Pablo o de quien sea dueño del guard**: este lote no está autorizado a tocar `scripts/ci/`. La propuesta está en el comentario https://github.com/PabloArauzCaballero/PasanakuBackend/pull/614#issuecomment-7431841741.
+- Los otros checks del PR pasan: `Bóveda, seguridad, carriles y despliegue coherentes` y `Esquema, semillas y prueba de humo`. El resto quedó en *skipped* porque el job de impacto falló.
 
 ## No cubierto
 - Flutter: ni `flutter pub get` ni carga real del asset en un widget (no hay Flutter en el contenedor).
