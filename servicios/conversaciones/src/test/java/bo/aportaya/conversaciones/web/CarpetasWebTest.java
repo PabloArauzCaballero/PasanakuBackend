@@ -93,6 +93,20 @@ class CarpetasWebTest {
     }
 
     @Test
+    @DisplayName("R0 H-6 · nombre en blanco: 400 AP-VAL-01 con el campo nombre señalado, sin eco de lo escrito")
+    void nombreEnBlanco() throws Exception {
+        when(cu155.crear(eq(SOCIO), eq("   "), eq(0), any()))
+                .thenThrow(new ErroresDelChat.EntradaInvalida("nombre", "El nombre no puede quedar en blanco."));
+        mvc.perform(post(S + "/carpetas")
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nombre\":\"   \",\"orden\":0}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-01"))
+                .andExpect(jsonPath("$.detalle.nombre").value("El nombre no puede quedar en blanco."));
+    }
+
+    @Test
     @DisplayName("editar, borrar y mover: 200, 204, 409 AP-CU155-03 y 400 por esquema")
     void editarBorrarMover() throws Exception {
         when(cu155.editar(eq(SOCIO), eq(CARPETA), eq("Reclamos"), isNull(), any()))
