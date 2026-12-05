@@ -1,0 +1,49 @@
+{
+  "name": "@aportaya/chat-socios",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Bandeja de chats del socio con carpetas (marketplace, Ola 3 · L4). Contenedor BandejaDelSocioComponent (datos + socket aportaya.chat.v1) y vistas tontas hechas con @aportaya/ui. Se monta en apps/portal-socios (Ola 2) importando el contenedor en una ruta.",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "build": "echo 'chat-socios: se consume por alias de tsconfig; `yarn demo` construye la página de prueba'",
+    "typecheck": "tsc -p tsconfig.lib.json --noEmit && tsc -p tsconfig.spec.json --noEmit && tsc -p tsconfig.demo.json --noEmit",
+    "lint": "ng lint && python3 pruebas/verificar.py",
+    "test:front": "ng test --include='src/**/*.spec.ts' --exclude='src/**/*.a11y.spec.ts'",
+    "test:a11y": "ng test --include='src/**/*.a11y.spec.ts'",
+    "demo": "ng build demo",
+    "capturas": "ng build demo && node pruebas/capturas.mjs"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.1.0",
+    "@angular/core": "^22.1.0"
+  },
+  "dependencies": {
+    "@aportaya/tokens": "workspace:*",
+    "@aportaya/ui": "workspace:*"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.1.5",
+    "@angular/cdk": "^22.1.0",
+    "@angular/cli": "^22.1.5",
+    "@angular/common": "^22.1.0",
+    "@angular/compiler": "^22.1.0",
+    "@angular/compiler-cli": "^22.1.0",
+    "@angular/core": "^22.1.0",
+    "@angular/platform-browser": "^22.1.0",
+    "@angular/router": "^22.1.0",
+    "angular-eslint": "^22.5.0",
+    "axe-core": "^4.10.0",
+    "eslint": "^9.39.0",
+    "jsdom": "^28.0.0",
+    "ng-packagr": "^22.1.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.68.0",
+    "vitest": "^4.0.8",
+    "vitest-axe": "^0.1.0"
+  }
+}
