@@ -36,11 +36,24 @@ Ninguna microtarea. El **hito** H3.S4 queda `EN CURSO` en el PLAN a propósito: 
 | Montaje en `apps/portal-socios` | fuera de este lote (archivo de la Ola 2) | Que la Ola 2 agregue la ruta (línea exacta abajo) |
 | Blanco `chat-socios` en `scripts/verificar_frontend.py` | `DECISION_REQUIRED` de la orquestadora (archivo fuera de la lista L4) | Agregar el blanco y que el script rechace blancos desconocidos (A5) |
 
-Línea para la Ola 2 en `apps/portal-socios/src/app/app.routes.ts` (dentro de `children` del shell; el rol `chats` hay que sumarlo a `roles.ts` como ADMIN/ATENCIÓN; la autorización real la hace el servidor con 404):
+### Montaje en `apps/portal-socios` (hallazgo 8 de R0): las 6 ediciones del PR de montaje, verificadas
+
+La «línea exacta» anterior no alcanzaba. Se verificó en un worktree descartable (L4 + #637 @ `350507186` mergeado,
+nada empujado): con estas ediciones el portal **compila** (`typecheck` 0, `build` 0, chunk `bandeja-del-socio`) y sus
+**118 tests pasan**. Sin la 6.ª, 3 specs de `shell.spec.ts` fallan. Parche literal: [`evidencia/h3-s4-m18-montaje.patch`](evidencia/h3-s4-m18-montaje.patch);
+salidas: [`evidencia/h3-s4-m18-montaje.txt`](evidencia/h3-s4-m18-montaje.txt).
+
+1. `apps/portal-socios/package.json` → `"@aportaya/chat-socios": "workspace:*"` en `dependencies` (y `yarn install`, que actualiza `yarn.lock`).
+2. `apps/portal-socios/tsconfig.json` → en `paths`: `"@aportaya/chat-socios/*": ["./../../packages/chat-socios/src/*"]`.
+3. `apps/portal-socios/src/app/nucleo/roles.ts` → `Vista` suma `'chats'` y `MATRIZ` suma `chats: ['ADMIN', 'ATENCION']` (comodidad: el servidor decide con 404).
+4. `apps/portal-socios/src/app/nucleo/menu.ts` → en el grupo «Clientes»: `{ vista: 'chats', ruta: '/chats', texto: 'Chats con clientes', icono: 'mensaje' }` (`mensaje` existe en `packages/ui/src/icono/icono.ts:78`).
+5. `apps/portal-socios/src/app/app.routes.ts` → los imports `inject` (`@angular/core`), `SOCIO_DEL_PORTAL` (`@aportaya/chat-socios/dominio/puertos`) y `SocioActivo` (`./nucleo/socio-activo`), y dentro de `children` del shell:
 
 ```ts
 { path: 'chats', title: T('Chats con clientes'), canMatch: [paraRol('chats')], providers: [{ provide: SOCIO_DEL_PORTAL, useFactory: () => inject(SocioActivo).elegidoId() ?? '' }], loadComponent: () => import('@aportaya/chat-socios/bandeja-del-socio/bandeja-del-socio').then((m) => m.BandejaDelSocioComponent) },
 ```
+
+6. `apps/portal-socios/src/app/layout/shell.spec.ts` → sumar `'Chats con clientes'` después de `'Sugerencias'` en las tres listas esperadas del menú (ADMIN y ATENCIÓN). **Hallazgo nuevo de esta verificación**: R0 listaba 5 ediciones.
 
 `SOCIO_DEL_PORTAL` es un valor fijo al crear el componente: si la Ola 2 permite cambiar de socio sin salir de la ruta, la ruta tiene que recrearse (p. ej. `runGuardsAndResolvers: 'always'` o una clave en la URL `chats/:socioId`). Registrado como riesgo.
 
