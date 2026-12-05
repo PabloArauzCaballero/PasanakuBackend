@@ -10,6 +10,8 @@ import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
+import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios;
+import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -273,6 +275,32 @@ abstract class BaseDeSocios {
                         "ret-" + compraId,
                         contextoDe(usuario)))
                 .retencionId();
+    }
+
+    /** Una venta ya liberada al socio: retencion de la compra + pagarAlAliado (la acreditacion SOCIO_COMERCIAL). */
+    UUID ventaLiberada(UUID persona, UUID cuenta, UUID socio, String monto) {
+        UUID retencion = retenerCompra(persona, cuenta, monto, UUID.randomUUID(), Optional.of(socio));
+        var pago = pagoCU();
+        var servicio = comoServicio("SERVICIO_PUBLICIDAD");
+        return transaccion
+                .execute(t -> pago.pagar(retencion, "pago-" + retencion, servicio))
+                .transaccionId();
+    }
+
+    /** El doble de {@code publicidad.consultarRepresentacion} (regla 65): responde lo que diga la prueba. */
+    static final class RepresentacionDoble implements RepresentacionDeSocios {
+        final AtomicReference<Veredicto> veredicto = new AtomicReference<>(new Representa(RolDelSocio.ADMIN, "ACTIVO"));
+        final AtomicInteger consultas = new AtomicInteger();
+        final AtomicReference<RuntimeException> falla = new AtomicReference<>();
+
+        @Override
+        public Veredicto consultar(UUID socioId, UUID usuarioId) {
+            consultas.incrementAndGet();
+            if (falla.get() != null) {
+                throw falla.get();
+            }
+            return veredicto.get();
+        }
     }
 
     String codigo(Throwable e) {
