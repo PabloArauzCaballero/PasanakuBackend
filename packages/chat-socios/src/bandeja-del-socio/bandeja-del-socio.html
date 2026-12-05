@@ -31,7 +31,7 @@
       <section class="lista" aria-labelledby="ap-chat-titulo-lista">
         @if (disposicion() !== 'escritorio') {
           <details class="carpetas-plegables">
-            <summary>Carpeta: <strong>{{ nombreDelFiltro() }}</strong></summary>
+            <summary>Carpeta: <strong>{{ nombreDelFiltro() }}</strong><ap-icono nombre="chevronAbajo" tamano="s4" /></summary>
             <ng-container *ngTemplateOutlet="columnaDeCarpetas" />
           </details>
         }

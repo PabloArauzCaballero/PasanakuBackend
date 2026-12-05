@@ -44,7 +44,7 @@ import { SelectorDeReacciones } from './selector-de-reacciones'
           }
           @case ('UBICACION') {
             @if (mapa(); as enlace) {
-              <a class="mapa" [href]="enlace" target="_blank" rel="noopener noreferrer">Ver la ubicación en el mapa{{ m.ubicacion?.etiqueta ? ': ' + m.ubicacion?.etiqueta : '' }}<span class="sr"> (se abre en otra pestaña)</span></a>
+              <a class="mapa" [href]="enlace" target="_blank" rel="noopener noreferrer">Ver la ubicación en el mapa{{ m.ubicacion?.etiqueta ? ': ' + m.ubicacion.etiqueta : '' }}<span class="sr"> (se abre en otra pestaña)</span></a>
             } @else {
               <p class="respaldo">La ubicación compartida no es válida.</p>
             }

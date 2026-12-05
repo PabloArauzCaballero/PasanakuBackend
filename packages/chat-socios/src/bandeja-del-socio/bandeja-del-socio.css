@@ -10,9 +10,9 @@ h1 { font: var(--t-titulo-pantalla); letter-spacing: var(--t-titulo-pantalla-tra
 
 .pantalla { margin-top: var(--s5); }
 
-.bandeja { flex: 1; min-height: 0; display: grid; gap: 0; border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
-:host(.d-escritorio) .bandeja { grid-template-columns: minmax(calc(var(--s7) * 3), calc(var(--s7) * 4)) minmax(calc(var(--s7) * 5), calc(var(--s7) * 7)) minmax(0, 1fr); }
-:host(.d-tableta) .bandeja { grid-template-columns: minmax(calc(var(--s7) * 5), calc(var(--s7) * 6)) minmax(0, 1fr); }
+.bandeja { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); gap: 0; border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+:host(.d-escritorio) .bandeja { grid-template-columns: calc(var(--s7) * 6) minmax(calc(var(--s7) * 6), calc(var(--s7) * 7)) minmax(0, 1fr); }
+:host(.d-tableta) .bandeja { grid-template-columns: calc(var(--s7) * 6) minmax(0, 1fr); }
 :host(.d-telefono) .bandeja { grid-template-columns: minmax(0, 1fr); }
 /* En el teléfono se ve una cosa por vez: la lista, o la conversación abierta con su «Volver». */
 :host(.d-telefono) .bandeja.con-conversacion .lista { display: none; }
@@ -29,9 +29,13 @@ h1 { font: var(--t-titulo-pantalla); letter-spacing: var(--t-titulo-pantalla-tra
 .carpetas-plegables summary { display: flex; align-items: center; gap: var(--s1); min-height: var(--area-tactil); padding: 0 var(--s3); font: var(--t-cuerpo); color: var(--text-2); cursor: pointer; }
 .carpetas-plegables summary:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: calc(var(--borde-desfase) * -1); }
 .carpetas-plegables summary strong { color: var(--text); }
+.carpetas-plegables summary::-webkit-details-marker { display: none; }
+.carpetas-plegables summary ap-icono { margin-left: auto; transition: transform var(--mov-micro) ease-out; }
+.carpetas-plegables[open] summary ap-icono { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .carpetas-plegables summary ap-icono { transition: none; } }
 .carpetas-plegables[open] { padding-bottom: var(--s3); }
 .carpetas-plegables > ap-chat-lista-de-carpetas { padding: 0 var(--s2); }
 
-.conversacion { min-width: 0; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); }
+.conversacion { min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); }
 .conversacion > ap-estado-vacio { margin: auto 0; }
 .con-quien { font: var(--t-titulo-3); margin: 0; }

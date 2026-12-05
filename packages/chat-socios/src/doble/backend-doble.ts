@@ -115,7 +115,7 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
       return ok(conv.silencio)
     }
     if (resto === '/lectura') return ok({ conversacionId: conv.conversacionId, ultimaSecuenciaEntregada: conv.ultimaSecuencia, ultimaSecuenciaLeida: Number(cuerpo['hastaSecuencia']) })
-    if (resto.startsWith('/adjuntos/')) return ok({ url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"/>', venceEn: new Date(Date.now() + 300_000).toISOString() })
+    if (resto.startsWith('/adjuntos/')) return ok({ url: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="silver"/><path d="M40 170l70-80 50 55 40-35 80 60z" fill="gray"/></svg>', venceEn: new Date(Date.now() + 300_000).toISOString() })
     if (resto === '/eventos') return ok({ elementos: [], ultimaVersion: conv.ultimaVersion })
     const mr = /^\/mensajes\/([^/]+)\/(reaccion|borrado)$/.exec(resto)
     const mensaje = lista.find((x) => x.mensajeId === mr?.[1])
