@@ -1,6 +1,6 @@
 # Plan — MKT Ola 2 · L1: socios en publicidad (KYB, catálogo, usuarios, perfil, productos, ventas, analítica)
 
-- Fecha: 2026-12-05 · Repo: PasanakuBackend · Rama: `claude/mkt-ola2-L1-socios` (base `origin/claude/marketplace-ola2-plan`, PR #620 sin mergear)
+- Fecha: 2026-12-05 (relevo tras el corte de las 07:23 UTC: solo el PLAN había llegado a la rama; se rehace desde M0) · Repo: PasanakuBackend · Rama: `claude/mkt-ola2-L1-socios` (base `origin/claude/marketplace-ola2-plan`, PR #620 sin mergear)
 - Predecesor: orquestadora de la Ola 2 ([../PLAN.md](../PLAN.md), [../LOTES-OLA-2.md](../LOTES-OLA-2.md) §L1).
 - Resultado observable: las 37 operaciones `/socios/**` de `publicidad.yaml` 1.4.0 dejan de responder 501: el operador
   abre, documenta, criba y resuelve el expediente KYB (cuatro ojos); se importa el catálogo con vista previa por celda;
@@ -50,11 +50,11 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 ### H2.S0L1 — Base común del lote
 **CA:** el rol por socio se resuelve en un solo lugar y los errores del lote salen con su estado HTTP.
 **DoD:** `./gradlew :servicios:publicidad:test --tests '*socios*'` verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L1.M0 | `RolDelSocio`, `RolesDelSocio` (helper (socio, actor) → rol o 404), `ErrorDeSocio` + advice de errores, configuración | ATENCION no gestiona productos; sin vínculo → 404 | `test --tests '*RolDelSocioTest'` | TODO |
+| L1.M0 | `RolDelSocio`, `RolesDelSocio` (helper (socio, actor) → rol o 404), `ErrorDeSocio` + advice de errores, configuración | ATENCION no gestiona productos; sin vínculo → 404 | `test --tests '*RolDelSocioTest'` | HECHO (9/9, `evidencia/L1.M0-RolDelSocioTest.txt`) |
 
 ### H2.S1 — CU-143 expediente KYB
 **CA:** ver `../LOTES-OLA-2.md` §L1 (NIT repetido 409-01, clave 422-02, tipo real 422-03, > 10 MB 413, KYC 409-04, caída 503-08, faltantes 409-05, cuatro ojos 403-06).

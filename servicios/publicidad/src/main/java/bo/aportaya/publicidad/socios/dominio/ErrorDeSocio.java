@@ -1,0 +1,59 @@
+package bo.aportaya.publicidad.socios.dominio;
+
+import java.util.Map;
+import java.util.Objects;
+
+/**
+ * Un desenlace del portal o del expediente del socio que el contrato {@code publicidad.yaml} 1.4.0 fija con su estado
+ * HTTP propio: 404 (BOLA, sin contar si existe), 403 por rol, 409 por estado, 413 por tamano, 503 por dependencia caida.
+ * El 422 sigue siendo {@code ErrorDeNegocio}. El {@code detalle} lleva lo que el cliente necesita para actuar (el campo,
+ * los faltantes), nunca datos de una persona.
+ */
+public class ErrorDeSocio extends RuntimeException {
+
+    private static final long serialVersionUID = 1L;
+
+    private final int estado;
+    private final String codigo;
+    private final transient Map<String, Object> detalle;
+
+    public ErrorDeSocio(int estado, String codigo, String mensaje, Map<String, Object> detalle) {
+        super(mensaje);
+        this.estado = estado;
+        this.codigo = Objects.requireNonNull(codigo, "codigo");
+        this.detalle = Map.copyOf(Objects.requireNonNull(detalle, "detalle"));
+    }
+
+    public ErrorDeSocio(int estado, String codigo, String mensaje) {
+        this(estado, codigo, mensaje, Map.of());
+    }
+
+    /** El socio (o lo pedido dentro de el) no existe para quien pregunta: 404 sin contar por que. */
+    public static ErrorDeSocio noEncontrado() {
+        return new ErrorDeSocio(404, "AP-VAL-05", "No encontramos lo que buscas.");
+    }
+
+    public static ErrorDeSocio rolInsuficiente(String codigo) {
+        return new ErrorDeSocio(403, codigo, "Tu rol en este socio no permite esta accion.");
+    }
+
+    public static ErrorDeSocio conflicto(String codigo, String mensaje) {
+        return new ErrorDeSocio(409, codigo, mensaje);
+    }
+
+    public static ErrorDeSocio noDisponible(String codigo, String mensaje) {
+        return new ErrorDeSocio(503, codigo, mensaje);
+    }
+
+    public int estado() {
+        return estado;
+    }
+
+    public String codigo() {
+        return codigo;
+    }
+
+    public Map<String, Object> detalle() {
+        return detalle;
+    }
+}
