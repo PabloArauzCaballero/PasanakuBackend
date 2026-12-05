@@ -4548,11 +4548,15 @@ CREATE TRIGGER tg_carpeta_chat_socio_fijo
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_carpeta_del_socio();
 
 -- R-CHT-07 · boleto de tiempo real de un uso: consumido_en se escribe una vez y no vuelve a NULL;
--- el resto del boleto no cambia; vigencia maxima de 5 minutos desde la emision.
+-- el resto del boleto no cambia; vigencia maxima de 5 minutos desde la emision; no se consume ya
+-- vencido (R1 N-2: el CHECK solo relaciona las dos columnas, no el reloj).
 CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_un_uso() RETURNS trigger AS $$
 BEGIN
   IF OLD.consumido_en IS NOT NULL AND NEW.consumido_en IS DISTINCT FROM OLD.consumido_en THEN
     RAISE EXCEPTION 'R-CHT-07: el boleto % ya fue consumido', OLD.id;
+  END IF;
+  IF OLD.consumido_en IS NULL AND NEW.consumido_en IS NOT NULL AND now() > OLD.vence_en THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % ya vencio', OLD.id;
   END IF;
   IF NEW.usuario_id IS DISTINCT FROM OLD.usuario_id OR NEW.sesion_id IS DISTINCT FROM OLD.sesion_id
      OR NEW.hash_boleto IS DISTINCT FROM OLD.hash_boleto OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
@@ -4566,6 +4570,21 @@ DROP TRIGGER IF EXISTS tg_boleto_tiempo_real_un_uso ON conversaciones.boleto_tie
 CREATE TRIGGER tg_boleto_tiempo_real_un_uso
   BEFORE UPDATE ON conversaciones.boleto_tiempo_real
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_un_uso();
+
+-- R-CHT-07 · un boleto no se emite con fecha futura (R1 N-2): sin esto, emitido_en = now() + 365 dias
+-- con vence_en 5 min despues pasa el CHECK y deja un boleto valido por un ano. Margen de reloj: 5 s.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_emision() RETURNS trigger AS $$
+BEGIN
+  IF NEW.emitido_en > now() + interval '5 seconds' THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % no se emite con fecha futura', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_boleto_tiempo_real_emision ON conversaciones.boleto_tiempo_real;
+CREATE TRIGGER tg_boleto_tiempo_real_emision
+  BEFORE INSERT ON conversaciones.boleto_tiempo_real
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_emision();
 
 ALTER TABLE conversaciones.boleto_tiempo_real DROP CONSTRAINT IF EXISTS ck_boleto_tiempo_real_vigencia;
 ALTER TABLE conversaciones.boleto_tiempo_real

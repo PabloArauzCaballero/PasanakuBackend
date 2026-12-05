@@ -4329,7 +4329,7 @@ CREATE TRIGGER tg_sugerencia_socio_inmutable
 | R-CHT-04 | Los contadores de una conversación (última secuencia y última versión) y las posiciones de entrega y lectura de cada participante nunca retroceden | Orden y reanudación (ADR-071) · Regla 96.3.2 (precondición en la escritura) | [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] |
 | R-CHT-05 | Un adjunto se ata a un único mensaje, de la misma conversación y del mismo autor que lo subió, y una vez atado no cambia de mensaje | Regla 90.1.3 (objeto) · ADR-034 | [[CU-152 Enviar un mensaje al socio o al cliente]] |
 | R-CHT-06 | Una conversación sólo se guarda en una carpeta de su mismo socio, y una carpeta no cambia de socio | Regla 96.3.2 (precondición en la escritura) · 96.5.4 (sin cruce entre organizaciones) | [[CU-155 Organizar la bandeja del socio en carpetas]] |
-| R-CHT-07 | Un boleto de tiempo real se consume una sola vez, nunca vuelve a estar disponible y vence a más tardar 5 minutos después de emitido | ADR-071 (boleto de un uso) · Regla 90.1.11 | [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] |
+| R-CHT-07 | Un boleto de tiempo real se consume una sola vez, nunca vuelve a estar disponible, vence a más tardar 5 minutos después de emitido, no se consume ya vencido y no se emite con fecha futura (margen de reloj de 5 s) | ADR-071 (boleto de un uso) · Regla 90.1.11 | [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] |
 
 ```sql
 -- R-CHT-01 · el contenido de un mensaje no se modifica (MKT Ola 3, CU-152/CU-157). Solo cambian
@@ -4514,11 +4514,15 @@ CREATE TRIGGER tg_carpeta_chat_socio_fijo
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_carpeta_del_socio();
 
 -- R-CHT-07 · boleto de tiempo real de un uso: consumido_en se escribe una vez y no vuelve a NULL;
--- el resto del boleto no cambia; vigencia maxima de 5 minutos desde la emision.
+-- el resto del boleto no cambia; vigencia maxima de 5 minutos desde la emision; no se consume ya
+-- vencido (R1 N-2: el CHECK solo relaciona las dos columnas, no el reloj).
 CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_un_uso() RETURNS trigger AS $$
 BEGIN
   IF OLD.consumido_en IS NOT NULL AND NEW.consumido_en IS DISTINCT FROM OLD.consumido_en THEN
     RAISE EXCEPTION 'R-CHT-07: el boleto % ya fue consumido', OLD.id;
+  END IF;
+  IF OLD.consumido_en IS NULL AND NEW.consumido_en IS NOT NULL AND now() > OLD.vence_en THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % ya vencio', OLD.id;
   END IF;
   IF NEW.usuario_id IS DISTINCT FROM OLD.usuario_id OR NEW.sesion_id IS DISTINCT FROM OLD.sesion_id
      OR NEW.hash_boleto IS DISTINCT FROM OLD.hash_boleto OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
@@ -4531,6 +4535,20 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_boleto_tiempo_real_un_uso
   BEFORE UPDATE ON conversaciones.boleto_tiempo_real
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_un_uso();
+
+-- R-CHT-07 · un boleto no se emite con fecha futura (R1 N-2): sin esto, emitido_en = now() + 365 dias
+-- con vence_en 5 min despues pasa el CHECK y deja un boleto valido por un ano. Margen de reloj: 5 s.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_emision() RETURNS trigger AS $$
+BEGIN
+  IF NEW.emitido_en > now() + interval '5 seconds' THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % no se emite con fecha futura', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_boleto_tiempo_real_emision
+  BEFORE INSERT ON conversaciones.boleto_tiempo_real
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_emision();
 
 ALTER TABLE conversaciones.boleto_tiempo_real
   ADD CONSTRAINT ck_boleto_tiempo_real_vigencia

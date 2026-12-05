@@ -12,7 +12,7 @@ CREATE TEMP TABLE ctx AS SELECT gen_random_uuid() AS u1, gen_random_uuid() AS u2
        gen_random_uuid() AS adj, gen_random_uuid() AS adj2,
        gen_random_uuid() AS m3, gen_random_uuid() AS m4, gen_random_uuid() AS m5, gen_random_uuid() AS m6,
        gen_random_uuid() AS socio2, gen_random_uuid() AS carp_a, gen_random_uuid() AS carp_b,
-       gen_random_uuid() AS conv3, gen_random_uuid() AS b1, gen_random_uuid() AS b2;
+       gen_random_uuid() AS conv3, gen_random_uuid() AS b1, gen_random_uuid() AS b2, gen_random_uuid() AS b3, gen_random_uuid() AS b4;
 INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
 SELECT u1, 'PRB-CHT-1', 'Prueba', 'Uno', '+59170099901', 'ACTIVO', 'BASICO', 'es', 'America/La_Paz', now() FROM ctx
 UNION ALL SELECT u2, 'PRB-CHT-2', 'Prueba', 'Dos', '+59170099902', 'ACTIVO', 'BASICO', 'es', 'America/La_Paz', now() FROM ctx;
@@ -118,6 +118,14 @@ SELECT pg_temp.probar('R-CHT-07 extender la vigencia de un boleto sin usar', 'in
 SELECT pg_temp.probar('R-CHT-07 vigencia de 5 min y 1 s', 'límite', format($q$INSERT INTO boleto_tiempo_real (usuario_id, sesion_id, hash_boleto, emitido_en, vence_en) VALUES (%L,gen_random_uuid(),repeat('f',64),now(),now()+interval '5 minutes 1 second')$q$, u1), 'ck_boleto_tiempo_real_vigencia') FROM ctx;
 SELECT pg_temp.probar('R-CHT-07 vigencia de 365 días', 'inválido', format($q$INSERT INTO boleto_tiempo_real (usuario_id, sesion_id, hash_boleto, emitido_en, vence_en) VALUES (%L,gen_random_uuid(),repeat('1',64),now(),now()+interval '365 days')$q$, u1), 'ck_boleto_tiempo_real_vigencia') FROM ctx;
 SELECT pg_temp.probar('R-CHT-07 vencido al emitir', 'inválido', format($q$INSERT INTO boleto_tiempo_real (usuario_id, sesion_id, hash_boleto, emitido_en, vence_en) VALUES (%L,gen_random_uuid(),repeat('2',64),now(),now()-interval '1 day')$q$, u1), 'ck_boleto_tiempo_real_vigencia') FROM ctx;
+-- R1 N-2 · el boleto no se consume vencido ni se emite en el futuro
+SELECT pg_temp.probar('R-CHT-07 (R1 N-2) emitido en now()', 'correcto', format($q$INSERT INTO boleto_tiempo_real (usuario_id, sesion_id, hash_boleto, emitido_en, vence_en) VALUES (%L,gen_random_uuid(),repeat('3',64),now(),now()+interval '60 seconds')$q$, u1), 'ok') FROM ctx;
+SELECT pg_temp.probar('R-CHT-07 (R1 N-2) emitido en now() + 4 s (margen de reloj)', 'límite', format($q$INSERT INTO boleto_tiempo_real (usuario_id, sesion_id, hash_boleto, emitido_en, vence_en) VALUES (%L,gen_random_uuid(),repeat('4',64),now()+interval '4 seconds',now()+interval '64 seconds')$q$, u1), 'ok') FROM ctx;
+SELECT pg_temp.probar('R-CHT-07 (R1 N-2) emitido en now() + 6 s', 'límite', format($q$INSERT INTO boleto_tiempo_real (usuario_id, sesion_id, hash_boleto, emitido_en, vence_en) VALUES (%L,gen_random_uuid(),repeat('5',64),now()+interval '6 seconds',now()+interval '66 seconds')$q$, u1), 'fecha futura') FROM ctx;
+SELECT pg_temp.probar('R-CHT-07 (R1 N-2) emitido en now() + 365 días', 'inválido', format($q$INSERT INTO boleto_tiempo_real (usuario_id, sesion_id, hash_boleto, emitido_en, vence_en) VALUES (%L,gen_random_uuid(),repeat('6',64),now()+interval '365 days',now()+interval '365 days 5 minutes')$q$, u1), 'fecha futura') FROM ctx;
+SELECT pg_temp.probar('R-CHT-07 (R1 N-2) boleto vencido hace 1 s, sin consumir', 'correcto', format($q$INSERT INTO boleto_tiempo_real (id, usuario_id, sesion_id, hash_boleto, emitido_en, vence_en) VALUES (%L,%L,gen_random_uuid(),repeat('7',64),now()-interval '61 seconds',now()-interval '1 second')$q$, b3, u1), 'ok') FROM ctx;
+SELECT pg_temp.probar('R-CHT-07 (R1 N-2) consumir un boleto vencido', 'inválido', format($q$UPDATE boleto_tiempo_real SET consumido_en = now() WHERE id = %L AND consumido_en IS NULL$q$, b3), 'ya vencio') FROM ctx;
+SELECT pg_temp.probar('R-CHT-07 (R1 N-2) consumir en el instante exacto de vence_en', 'límite', format($q$INSERT INTO boleto_tiempo_real (id, usuario_id, sesion_id, hash_boleto, emitido_en, vence_en) VALUES (%L,%L,gen_random_uuid(),repeat('8',64),now()-interval '60 seconds',now()); UPDATE boleto_tiempo_real SET consumido_en = now() WHERE id = %L$q$, b4, u1, b4), 'ok') FROM ctx;
 SELECT pg_temp.probar('boleto con hash repetido', 'límite', format($q$INSERT INTO boleto_tiempo_real (usuario_id, sesion_id, hash_boleto, vence_en) VALUES (%L,gen_random_uuid(),repeat('c',64),now()+interval '60 seconds'), (%L,gen_random_uuid(),repeat('c',64),now()+interval '60 seconds')$q$, u1, u1), 'duplicate key') FROM ctx;
 
 -- Permisos del rol del servicio (regla 98.1.1: no ve publicidad; el feed es append-only)
