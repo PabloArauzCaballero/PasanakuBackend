@@ -391,9 +391,9 @@ local function huella(v) return ngx.md5(canonico(v)) end
 --     kong/plugins/{jwt,cors,correlation-id,response-transformer,request-termination}: 0; evidencia/H3.S2.M7.txt §R4.0).
 --     Fuentes: https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/upstreams.lua (healthchecks_config),
 --     https://github.com/Kong/kong/blob/3.9.1/kong/plugins/opentelemetry/schema.lua (traces_endpoint, logs_endpoint y el
---     `endpoint` viejo), https://github.com/Kong/kong/blob/3.9.1/kong/plugins/rate-limiting/schema.lua (redis y redis_*),
---     doc: https://developer.konghq.com/gateway/traffic-control/health-checks-circuit-breakers/ y
---     https://developer.konghq.com/plugins/opentelemetry/reference/.
+--     `endpoint` viejo), https://github.com/Kong/kong/blob/3.9.1/kong/plugins/rate-limiting/schema.lua (redis y redis_*) y
+--     https://github.com/Kong/kong/blob/3.9.1/kong/db/schema/entities/targets.lua; las cuatro iguales byte a byte a las de
+--     la imagen kong:3.9.1 (evidencia/H3.S2.M7.txt §R4.0).
 local HTTP_PATH_SALUD = "/actuator/health/readiness" -- generar_gateway.SALUD["active"]["http_path"]
 local HUELLAS_GLOBALES = { -- md5(canonico(plugin global emitido)), con cors.config.origins quitado
   ["request-transformer"] = "f84aa0243ccc9922a0a934956993602a",
