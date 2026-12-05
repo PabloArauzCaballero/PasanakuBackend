@@ -78,7 +78,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Retirar: solo ADMIN, oculto si `retirosHabilitados=false`, desafío step-up → evidencia → retiro con la misma clave; bloqueado al enviar | spec verde | vitest `retirar` | TODO |
+| H1.S4.M1 | Retirar: solo ADMIN, oculto si `retirosHabilitados=false`, desafío step-up → evidencia → retiro con la misma clave; bloqueado al enviar | spec verde | vitest `retirar` | HECHO ([evidencia](evidencia/h1s4m1-retirar.txt)) |
 
 ### H1.S5 — Analítica, reseñas y sugerencias (H2.S7.M4)
 
