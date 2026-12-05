@@ -56,23 +56,6 @@ class BilleterasDeSocioControllerWebTest {
     @Autowired
     private RetirosDeSocio retiros;
 
-    private static final String RETIRO = "{\"monto\":{\"monto\":\"300.00\",\"moneda\":\"BOB\"},"
-            + "\"evidenciaMfa\":\"step-up-sintetico-valido-0001\"}";
-
-    private static RetirosDeSocio.Solicitado solicitado() {
-        var cero = Dinero.cero(Moneda.BOB);
-        var monto = Dinero.de("300.00", Moneda.BOB);
-        return new RetirosDeSocio.Solicitado(
-                new bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo.SalidaRetiro(
-                        UUID.fromString("00000000-0000-4000-8000-0000000000ee"),
-                        "AUTORIZADA",
-                        cero,
-                        monto,
-                        UUID.fromString("00000000-0000-4000-8000-0000000000ef")),
-                monto,
-                "****1234");
-    }
-
     private static CuentaDelNegocio cuenta(String estado) {
         return new CuentaDelNegocio(
                 UUID.fromString("00000000-0000-4000-8000-0000000000dd"),
@@ -258,98 +241,5 @@ class BilleterasDeSocioControllerWebTest {
                         .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isBadRequest());
         org.mockito.Mockito.verifyNoInteractions(cuentaDelNegocio);
-    }
-
-    @Test
-    @DisplayName("CU-149 · retiro del ADMIN: 201 con costo 0.00, neto y destino enmascarado")
-    void retiroCreado() throws Exception {
-        when(retiros.solicitar(eq(SOCIO), any(), eq("step-up-sintetico-valido-0001"), any(), any()))
-                .thenReturn(solicitado());
-
-        mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
-                        .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000010")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(RETIRO)
-                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.estado").value("AUTORIZADA"))
-                .andExpect(jsonPath("$.costoRetiro.monto").value("0.00"))
-                .andExpect(jsonPath("$.montoNeto.monto").value("300.00"))
-                .andExpect(jsonPath("$.destinoEnmascarado").value("****1234"));
-    }
-
-    @Test
-    @DisplayName("CU-149 · retiro: VENTAS 403 AP-CU149-02; cuenta sin verificar 409 AP-CU149-03; sin step-up 422")
-    void retiroRechazos() throws Exception {
-        when(retiros.solicitar(eq(SOCIO), any(), any(), any(), any()))
-                .thenThrow(new ErrorDeSocio(HttpStatus.FORBIDDEN, CodigoError.de(149, 2), "rol"))
-                .thenThrow(new ErrorDeSocio(HttpStatus.CONFLICT, CodigoError.de(149, 3), "sin verificar"))
-                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(CodigoError.de(11, 2), "mfa"));
-        var pedido = post("/billeteras-de-socio/{id}/retiros", SOCIO)
-                .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000011")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(RETIRO)
-                .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"));
-
-        mvc.perform(pedido)
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.codigo").value("AP-CU149-02"));
-        mvc.perform(pedido)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU149-03"));
-        mvc.perform(pedido)
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU11-02"));
-    }
-
-    @Test
-    @DisplayName("CU-149 · retiro: sin evidenciaMfa en el cuerpo → 400 sin llegar al caso de uso; sin sesion 401")
-    void retiroInvalido() throws Exception {
-        mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
-                        .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000012")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"monto\":{\"monto\":\"300.00\",\"moneda\":\"BOB\"}}")
-                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
-                .andExpect(status().isBadRequest());
-        mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
-                        .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000012")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(RETIRO))
-                .andExpect(status().isUnauthorized());
-        org.mockito.Mockito.verifyNoInteractions(retiros);
-    }
-
-    @Test
-    @DisplayName("CU-149 · listar retiros: 200 con destino enmascarado y cursor; ATENCION 403 AP-CU148-01")
-    void listarRetiros() throws Exception {
-        var fila = new bo.aportaya.nucleofinanciero.socios.dominio.RetiroDelSocio(
-                UUID.fromString("00000000-0000-4000-8000-0000000000ee"),
-                "PAGADA",
-                new java.math.BigDecimal("300.00"),
-                new java.math.BigDecimal("0.00"),
-                new java.math.BigDecimal("300.00"),
-                "BOB",
-                Optional.of("****1234"),
-                OffsetDateTime.parse("2026-12-05T12:00:00Z"),
-                Optional.of(OffsetDateTime.parse("2026-12-05T13:00:00Z")));
-        when(retiros.listar(eq(SOCIO), eq(20), any(), any()))
-                .thenReturn(new RetirosDeSocio.Pagina(java.util.List.of(fila), Optional.of("cursor-r")))
-                .thenThrow(new ErrorDeSocio(HttpStatus.FORBIDDEN, CodigoError.de(148, 1), "rol"));
-        var pedido = get("/billeteras-de-socio/{id}/retiros", SOCIO).with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"));
-
-        mvc.perform(pedido)
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.items[0].estado").value("PAGADA"))
-                .andExpect(jsonPath("$.items[0].costoRetiro.monto").value("0.00"))
-                .andExpect(jsonPath("$.items[0].destinoEnmascarado").value("****1234"))
-                .andExpect(jsonPath("$.items[0].pagadoEn").exists())
-                .andExpect(jsonPath("$.proximoCursor").value("cursor-r"));
-        mvc.perform(pedido)
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.codigo").value("AP-CU148-01"));
-        mvc.perform(get("/billeteras-de-socio/{id}/retiros", SOCIO)
-                        .param("limite", "51")
-                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
-                .andExpect(status().isBadRequest());
     }
 }

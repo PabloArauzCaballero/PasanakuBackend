@@ -43,7 +43,8 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
 
     private final SesionDeLaPeticion sesion;
     // ObjectProvider y no el bean: la sabana de seguridad (SeguridadWebTest, fuera del lote L2) arma el contexto con
-    // TODOS los controladores y dobla a mano solo los casos de uso que conoce. Resolverlos al atender deja que la guardia
+    // TODOS los controladores y dobla a mano solo los casos de uso que conoce. Resolverlos al atender deja que la
+    // guardia
     // responda 401/403 sin que el contexto dependa de ellos; en produccion son los mismos singletons.
     private final ObjectProvider<ConsultarBilleteraDeSocio> billetera;
     private final ObjectProvider<CuentaDelNegocioDeSocio> cuentaDelNegocio;
@@ -87,7 +88,8 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<BilleteraDeSocio> consultarBilleteraDeSocio(UUID socioId) {
-        return ResponseEntity.ok(RespuestasDeSocio.billetera(billetera.getObject().consultar(socioId, sesion.actual())));
+        return ResponseEntity.ok(
+                RespuestasDeSocio.billetera(billetera.getObject().consultar(socioId, sesion.actual())));
     }
 
     @Override
@@ -102,22 +104,25 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeMovimientosDeSocio> listarMovimientosDeSocio(
             UUID socioId, LocalDate desde, LocalDate hasta, Integer limite, String cursor) {
-        var pagina = billetera.getObject().movimientos(
-                socioId,
-                Optional.ofNullable(desde).map(d -> d.atStartOfDay(BOLIVIA).toOffsetDateTime()),
-                Optional.ofNullable(hasta)
-                        .map(d -> d.plusDays(1).atStartOfDay(BOLIVIA).toOffsetDateTime()),
-                limite == null ? 50 : limite,
-                Optional.ofNullable(cursor),
-                sesion.actual());
+        var pagina = billetera
+                .getObject()
+                .movimientos(
+                        socioId,
+                        Optional.ofNullable(desde)
+                                .map(d -> d.atStartOfDay(BOLIVIA).toOffsetDateTime()),
+                        Optional.ofNullable(hasta)
+                                .map(d -> d.plusDays(1).atStartOfDay(BOLIVIA).toOffsetDateTime()),
+                        limite == null ? 50 : limite,
+                        Optional.ofNullable(cursor),
+                        sesion.actual());
         return ResponseEntity.ok(RespuestasDeSocio.movimientos(pagina, bo.aportaya.plataforma.dominio.Moneda.BOB));
     }
 
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeRetirosDeSocio> listarRetirosDeSocio(UUID socioId, Integer limite, String cursor) {
-        var pagina =
-                retiros.getObject().listar(socioId, limite == null ? 20 : limite, Optional.ofNullable(cursor), sesion.actual());
+        var pagina = retiros.getObject()
+                .listar(socioId, limite == null ? 20 : limite, Optional.ofNullable(cursor), sesion.actual());
         return ResponseEntity.ok(RespuestasDeSocio.retiros(pagina));
     }
 
@@ -127,14 +132,19 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     public ResponseEntity<CuentaBancariaDeSocio> registrarCuentaBancariaDeSocio(
             UUID socioId, UUID idempotencyKey, EntradaCuentaBancariaDeSocio entradaCuentaBancariaDeSocio) {
         var e = entradaCuentaBancariaDeSocio;
-        var cuenta = cuentaDelNegocio.getObject().registrar(
-                socioId,
-                new CuentaDelNegocioDeSocio.EntradaCuenta(
-                        e.getEntidadFinanciera(), e.getNumeroCuenta(), e.getTitularNombre(), e.getTitularDocumento()),
-                idempotencyKey.toString(),
-                quien(),
-                tokenDeQuienPide(),
-                sesion.actual());
+        var cuenta = cuentaDelNegocio
+                .getObject()
+                .registrar(
+                        socioId,
+                        new CuentaDelNegocioDeSocio.EntradaCuenta(
+                                e.getEntidadFinanciera(),
+                                e.getNumeroCuenta(),
+                                e.getTitularNombre(),
+                                e.getTitularDocumento()),
+                        idempotencyKey.toString(),
+                        quien(),
+                        tokenDeQuienPide(),
+                        sesion.actual());
         return ResponseEntity.ok(RespuestasDeSocio.cuenta(cuenta));
     }
 
@@ -144,12 +154,13 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
             UUID socioId, UUID idempotencyKey, EntradaRetiroDeSocio entradaRetiroDeSocio) {
         // D4: apagada, 409 AP-CU149-01 antes de llamar a nadie (el caso de uso lo vuelve a exigir: defensa en capas).
         bandera.getObject().exigir();
-        var solicitado = retiros.getObject().solicitar(
-                socioId,
-                MapeoDeBilletera.dinero(entradaRetiroDeSocio.getMonto()),
-                entradaRetiroDeSocio.getEvidenciaMfa(),
-                idempotencyKey.toString(),
-                sesion.actual());
+        var solicitado = retiros.getObject()
+                .solicitar(
+                        socioId,
+                        MapeoDeBilletera.dinero(entradaRetiroDeSocio.getMonto()),
+                        entradaRetiroDeSocio.getEvidenciaMfa(),
+                        idempotencyKey.toString(),
+                        sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(RespuestasDeSocio.retiro(solicitado, java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC)));
     }
@@ -160,7 +171,8 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
             UUID socioId, UUID idempotencyKey, EntradaVerificacionDeCuentaDeSocio entradaVerificacionDeCuentaDeSocio) {
         boolean verificar = entradaVerificacionDeCuentaDeSocio.getDecision()
                 == EntradaVerificacionDeCuentaDeSocio.DecisionEnum.VERIFICAR;
-        return ResponseEntity.ok(RespuestasDeSocio.cuenta(
-                cuentaDelNegocio.getObject().verificar(socioId, verificar, idempotencyKey.toString(), sesion.actual())));
+        return ResponseEntity.ok(RespuestasDeSocio.cuenta(cuentaDelNegocio
+                .getObject()
+                .verificar(socioId, verificar, idempotencyKey.toString(), sesion.actual())));
     }
 }

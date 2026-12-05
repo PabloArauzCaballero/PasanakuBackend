@@ -1,6 +1,5 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
-import bo.aportaya.nucleofinanciero.dominio.HuellaDePeticion;
 import bo.aportaya.nucleofinanciero.dominio.VigenciaDeRetencion;
 import bo.aportaya.nucleofinanciero.dominio.VigenciaDeRetencion.Motivo;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
@@ -80,7 +79,7 @@ public class CU13RetenerSaldo {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             exigirTitular(dsl, entrada.cuentaBilleteraId(), ctx);
-            String huella = huellaDe(entrada);
+            String huella = CuerpoDeRetencion.huella(entrada);
             var previa = idempotencia.buscar(dsl, ctx.usuarioId(), OPERACION, clave, huella);
             if (previa.isPresent()) {
                 var guardado = CuerpoDeRetencion.leer(previa.get());
@@ -102,32 +101,6 @@ public class CU13RetenerSaldo {
         });
     }
 
-    /**
-     * La huella de la peticion. El socio entra SOLO cuando viene (MKT Ola 2): una retencion de 1.9.0 reintentada con su
-     * misma clave conserva la huella que ya tenia guardada, y la misma clave con otro socio es otra peticion.
-     */
-    private static String huellaDe(EntradaRetencion entrada) {
-        if (entrada.socioComercialId().isEmpty()) {
-            return HuellaDePeticion.de(
-                    entrada.cuentaBilleteraId(),
-                    entrada.monto(),
-                    entrada.motivo(),
-                    entrada.transaccionOrigenId(),
-                    entrada.referenciaTipo(),
-                    entrada.referenciaId(),
-                    entrada.expiraEn());
-        }
-        return HuellaDePeticion.de(
-                entrada.cuentaBilleteraId(),
-                entrada.monto(),
-                entrada.motivo(),
-                entrada.transaccionOrigenId(),
-                entrada.referenciaTipo(),
-                entrada.referenciaId(),
-                entrada.expiraEn(),
-                entrada.socioComercialId());
-    }
-
     private void exigirTitular(DSLContext dsl, UUID cuentaId, ContextoSesion ctx) {
         var cuenta = cuentas.ver(dsl, cuentaId)
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 1), "Esa billetera no existe."));
@@ -139,14 +112,7 @@ public class CU13RetenerSaldo {
     public SalidaRetencion retenerDentroDe(DSLContext dsl, EntradaRetencion entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         Motivo motivo = Motivo.valueOf(entrada.motivo());
-        // AP-CU13-05 (MKT Ola 2, CU-148): el socio solo acompaña a la compra en la tienda; con otro motivo no hay venta
-        // que acreditarle, y aceptarlo dejaria un `porLiberar` del socio que nunca se le paga.
-        if (entrada.socioComercialId().isPresent() && motivo != Motivo.COMPRA_A_ALIADO) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(13, 5),
-                    "El socio solo acompaña a una retencion " + Motivo.COMPRA_A_ALIADO + ", no a una por " + motivo
-                            + ".");
-        }
+        CuerpoDeRetencion.exigirSocioSoloEnCompra(entrada); // AP-CU13-05 (MKT Ola 2, CU-148)
 
         var cuenta = cuentas.bloquear(dsl, entrada.cuentaBilleteraId())
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 1), "Esa billetera no existe."));
@@ -258,11 +224,8 @@ public class CU13RetenerSaldo {
                         "Esa retencion ya esta " + retencion.estado() + ": no admite mas operaciones.",
                         Map.of("estado", retencion.estado()));
             }
-            // H4.S2.M3: ReconciliacionDeRetiros (nucleo-financiero) cierra retenciones
-            // con un ContextoSesion.deSistema(...) cuyo usuarioId es un identificador
-            // de PROCESO, no una fila real de identidad.usuario — escribirlo en
-            // liberada_por (FK a identidad.usuario) violaria la restriccion. Mismo
-            // patron que CU24RegistrarAsiento.iniciadaPor: sistema, sin autor humano.
+            // H4.S2.M3: con un ContextoSesion.deSistema(...) el usuarioId es de PROCESO, no de identidad.usuario (FK de
+            // liberada_por): sistema, sin autor humano (mismo patron que CU24RegistrarAsiento.iniciadaPor).
             Optional<UUID> liberadaPor = ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId());
             if (!retenciones.cerrar(dsl, retencionId, estado, liberadaPor, ahora, porElTitular)) {
                 throw ReglasDeEjecucion.sinCierre(retenciones, dsl, retencion, porElTitular);
@@ -311,27 +274,16 @@ public class CU13RetenerSaldo {
             Optional<OffsetDateTime> expiraEn,
             Optional<UUID> socioComercialId) {
 
-        /**
-         * La forma de 1.9.0, sin socio: la usan los motivos que no son de la tienda y las pruebas existentes de CU-13
-         * (que siguen verdes sin tocarlas). Sin socio, {@code pagarAlAliado} acredita {@code OBLIGACION_ALIADOS}.
-         */
+        /** La forma de 1.9.0, sin socio (motivos ajenos a la tienda y pruebas de CU-13): acredita OBLIGACION_ALIADOS. */
         public EntradaRetencion(
-                UUID cuentaBilleteraId,
+                UUID cuenta,
                 Dinero monto,
                 String motivo,
-                Optional<UUID> transaccionOrigenId,
-                Optional<String> referenciaTipo,
-                Optional<UUID> referenciaId,
-                Optional<OffsetDateTime> expiraEn) {
-            this(
-                    cuentaBilleteraId,
-                    monto,
-                    motivo,
-                    transaccionOrigenId,
-                    referenciaTipo,
-                    referenciaId,
-                    expiraEn,
-                    Optional.empty());
+                Optional<UUID> origen,
+                Optional<String> tipo,
+                Optional<UUID> ref,
+                Optional<OffsetDateTime> expira) {
+            this(cuenta, monto, motivo, origen, tipo, ref, expira, Optional.empty());
         }
 
         public static EntradaRetencion simple(UUID cuentaId, Dinero monto, String motivo) {

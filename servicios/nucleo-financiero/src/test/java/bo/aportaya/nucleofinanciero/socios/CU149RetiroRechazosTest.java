@@ -1,0 +1,105 @@
+package bo.aportaya.nucleofinanciero.socios;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio.EntradaCuenta;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
+import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios.Representa;
+import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * H2.S6.M3–M5 (CU-149) contra PostgreSQL real: los rechazos del retiro del socio (segundo factor, saldo, cuenta del
+ * negocio no habilitada, rol y bandera) y la lista de retiros. Mismos dobles declarados que {@link CU149RetiroDelSocioTest}.
+ */
+class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
+
+    @Test
+    @DisplayName("invalido: sin step-up 422 AP-CU11-02; step-up invalido AP-CU11-07; mas que el disponible AP-CU11-01")
+    void segundoFactorYSaldo() {
+        cuentaLista();
+        assertThatThrownBy(() -> retirar(retirosCU, "10.00", null, "a1"))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU11-02"));
+        assertThatThrownBy(() -> retirar(retirosCU, "10.00", "jwt-ajeno-o-ya-usado-xxxxx", "a2"))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU11-07"));
+        assertThatThrownBy(() -> retirar("1000.01", "a3"))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU11-01"));
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE cuenta_billetera_id = ?",
+                        cuentaDelSocio))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("invalido: cuenta sin verificar 409 AP-CU149-03; en enfriamiento 422 AP-CU11-03; sin cuenta 409")
+    void cuentaDelNegocioNoHabilitada() {
+        assertThatThrownBy(() -> retirar("10.00", "b0"))
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU149-03"));
+
+        var operador = contextoDe(usuario());
+        transaccion.execute(t -> cuentaCU.registrar(
+                socio,
+                new EntradaCuenta("Banco Sintetico", numeroSintetico(), "Comercial Sintetica S.R.L.", "1020304050"),
+                UUID.randomUUID().toString(),
+                QuienOpera.OPERADOR,
+                "token-sintetico",
+                operador));
+        assertThatThrownBy(() -> retirar("10.00", "b1"))
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU149-03"));
+
+        transaccion.execute(
+                t -> cuentaCU.verificar(socio, true, UUID.randomUUID().toString(), contextoDe(usuario())));
+        assertThatThrownBy(() -> retirar("10.00", "b2"))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU11-03"));
+    }
+
+    @Test
+    @DisplayName("rol y bandera: VENTAS 403 AP-CU149-02; bandera apagada 409 AP-CU149-01 sin consultar a publicidad")
+    void rolYBandera() {
+        cuentaLista();
+        representacion.veredicto.set(new Representa(RolDelSocio.VENTAS, "ACTIVO"));
+        assertThatThrownBy(() -> retirar("10.00", "c1"))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU149-02"));
+
+        representacion.veredicto.set(new Representa(RolDelSocio.ADMIN, "ACTIVO"));
+        int antes = representacion.consultas.get();
+        assertThatThrownBy(() -> retirar(retiros(false), "10.00", STEP_UP_VALIDO, "c2"))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU149-01"));
+        assertThat(representacion.consultas.get()).isEqualTo(antes);
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.retencion_saldo WHERE cuenta_billetera_id = ?",
+                        cuentaDelSocio))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("M5 · listar: del mas nuevo al mas viejo, cursor estable; VENTAS ve; ATENCION 403 AP-CU148-01")
+    void listar() {
+        cuentaLista();
+        for (int i = 1; i <= 3; i++) {
+            retirar(i + "0.00", UUID.randomUUID().toString());
+        }
+        representacion.veredicto.set(new Representa(RolDelSocio.VENTAS, "ACTIVO"));
+        var p1 = transaccion.execute(t -> retirosCU.listar(socio, 2, Optional.empty(), admin));
+        var p2 = transaccion.execute(t -> retirosCU.listar(socio, 2, p1.proximoCursor(), admin));
+
+        assertThat(p1.items()).hasSize(2);
+        assertThat(p2.items()).hasSize(1);
+        assertThat(p2.proximoCursor()).isEmpty();
+        assertThat(p1.items().get(0).monto()).isEqualByComparingTo("30.00");
+        assertThat(p2.items().get(0).monto()).isEqualByComparingTo("10.00");
+        assertThat(p1.items().get(0).destinoEnmascarado().orElseThrow()).startsWith("****");
+        assertThat(p1.items().get(0).costo()).isEqualByComparingTo("0.00");
+
+        representacion.veredicto.set(new Representa(RolDelSocio.ATENCION, "ACTIVO"));
+        assertThatThrownBy(() -> transaccion.execute(t -> retirosCU.listar(socio, 2, Optional.empty(), admin)))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU148-01"));
+    }
+}
