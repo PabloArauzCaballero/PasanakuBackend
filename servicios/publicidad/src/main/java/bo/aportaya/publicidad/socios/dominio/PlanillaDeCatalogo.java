@@ -6,6 +6,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -32,8 +33,6 @@ public final class PlanillaDeCatalogo {
 
     /** El dia 0 de las fechas de Excel (con el 29/02/1900 que Excel cuenta: por eso 30/12 y no 31/12). */
     private static final LocalDate EPOCA_DE_EXCEL = LocalDate.of(1899, 12, 30);
-    /** 9999-12-31 en serie de Excel: lo que pasa de ahi no es una fecha. */
-    private static final BigDecimal SERIAL_MAXIMO = new BigDecimal(2_958_465);
 
     private PlanillaDeCatalogo() {}
 
@@ -199,10 +198,14 @@ public final class PlanillaDeCatalogo {
                     : valor;
         }
         if ("vigenteHasta".equals(nombre)) {
-            if (n.stripTrailingZeros().scale() > 0 || n.signum() <= 0 || n.compareTo(SERIAL_MAXIMO) > 0) {
+            if (n.stripTrailingZeros().scale() > 0 || n.signum() <= 0) {
                 return valor;
             }
-            return EPOCA_DE_EXCEL.plusDays(n.longValueExact()).toString();
+            try {
+                return EPOCA_DE_EXCEL.plusDays(n.longValueExact()).toString();
+            } catch (ArithmeticException | DateTimeException fueraDeCalendario) {
+                return valor; // no es una fecha: el validador la marca FORMATO
+            }
         }
         return n.stripTrailingZeros().scale() <= 0
                 ? n.toBigInteger().toString()

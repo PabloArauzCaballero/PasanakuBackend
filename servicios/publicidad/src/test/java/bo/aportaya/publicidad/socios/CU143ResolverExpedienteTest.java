@@ -128,8 +128,8 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("Dado un expediente completo · Cuando su representante legal (que no lo abrió) intenta aprobarlo · "
-            + "Entonces recibe 403 AP-CU143-06 y el socio sigue POSTULADO (cuatro ojos, R0-641 #5)")
+    @DisplayName(
+            "rechaza que el representante legal apruebe su propio expediente (403 AP-CU143-06, el socio sigue POSTULADO, R0-641 #5)")
     void elRepresentanteNoSeAprueba() {
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
@@ -145,8 +145,8 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("Dado un expediente completo · Cuando un usuario con vínculo ACTIVO con el socio intenta resolverlo · "
-            + "Entonces recibe 403 AP-CU143-06 (la condición va en la escritura, R0-641 #5)")
+    @DisplayName(
+            "rechaza que un usuario con vínculo ACTIVO con el socio resuelva su expediente (403 AP-CU143-06 en la escritura, R0-641 #5)")
     void unUsuarioDelSocioNoResuelve() {
         UUID socio = expedienteCompleto(usuario());
         UUID delSocio = usuario();

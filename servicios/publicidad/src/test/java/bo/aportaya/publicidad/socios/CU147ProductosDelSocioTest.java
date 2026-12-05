@@ -208,9 +208,8 @@ AND query LIKE 'UPDATE publicidad.publicacion_comercial p SET estado%'
     }
 
     @Test
-    @DisplayName("Dado un socio SUSPENDIDO con un producto PAUSADA y otro BORRADOR, ambos con la pieza APROBADA · "
-            + "Cuando el ADMIN intenta reanudar o publicar · Entonces recibe 422 AP-CU144-04 y nada cambia; "
-            + "retirar sí se admite (R0-641 #3)")
+    @DisplayName(
+            "rechaza publicar o reanudar productos de un socio SUSPENDIDO (422 AP-CU144-04, nada cambia); retirar sí se admite (R0-641 #3)")
     void socioSuspendidoNoPublica() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");

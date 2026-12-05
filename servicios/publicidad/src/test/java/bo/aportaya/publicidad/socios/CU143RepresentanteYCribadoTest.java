@@ -146,8 +146,7 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "Dado un expediente con el cribado limpio del representante A · Cuando se designa a otro representante B · "
-                    + "Entonces el cribado de A se invalida y aprobar da 409 AP-CU143-05 con CRIBADO (R0-641 #1)")
+            "rechaza aprobar con el cribado de un representante anterior: designar a otro invalida el cribado (409 AP-CU143-05 con CRIBADO, R0-641 #1)")
     void cambiarRepresentanteInvalidaElCribado() {
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
@@ -177,8 +176,8 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("Dado un expediente OBSERVADO por el operador con su motivo · Cuando llega un cribado limpio nuevo · "
-            + "Entonces sigue OBSERVADO con el motivo del operador (R0-641 #4)")
+    @DisplayName(
+            "rechaza que un cribado limpio nuevo levante la observación del operador: sigue OBSERVADO con su motivo (R0-641 #4)")
     void cribadoNoPisaLaObservacionDelOperador() {
         UUID abre = usuario();
         UUID socio = expedienteCompleto(abre);
