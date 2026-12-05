@@ -66,8 +66,10 @@ export const analitica = {
   } satisfies P<AnaliticaDelSocio>,
 }
 
+/** `texto`, `respuestaSocio` y `respondidaEn` son `string | null` en el contrato; el cliente generado los tipa opcionales (misma brecha). */
+const nulo = (v: string | null) => (v ?? SIN_PROMEDIO)
 const resena = (n: number, autor: string, e: number, texto: string | null, respuesta: string | null = null) => ({
-  resenaId: `c0ffee00-0000-4000-8000-00000000000${n}`, publicacionId: PUB_1, socioId: SOCIO_A, autor, estrellasProducto: e, estrellasSocio: e, texto, textoFiltrado: false, estado: 'PUBLICADA' as const, respuestaSocio: respuesta, respondidaEn: respuesta ? '2026-12-01T12:00:00Z' : null, creadaEn: `2026-11-2${n}T09:00:00Z`,
+  resenaId: `c0ffee00-0000-4000-8000-00000000000${n}`, publicacionId: PUB_1, socioId: SOCIO_A, autor, estrellasProducto: e, estrellasSocio: e, texto: nulo(texto), textoFiltrado: false, estado: 'PUBLICADA' as const, respuestaSocio: nulo(respuesta), respondidaEn: nulo(respuesta ? '2026-12-01T12:00:00Z' : null), creadaEn: `2026-11-2${n}T09:00:00Z`,
 })
 export const resenas = {
   ok: { items: [resena(1, 'Cliente A.', 5, 'Llegó rápido y bien embalado.'), resena(2, 'Cliente B.', 2, 'La caja llegó dañada.'), resena(3, 'Cliente C.', 4, null, 'Gracias por tu compra.')], resumen: analitica.ok.calificacionSocio, proximoCursor: null } satisfies P<PaginaDeResenas>,
