@@ -6,13 +6,13 @@ import {
   type DecisionDeVerificacion,
   type EnlaceDeFoto,
   type ExpedienteEnRevision,
-} from 'clientes/angular/identidad'
+} from 'clientes/angular/kyc'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 
 /**
  * CU-02 · el portal de riesgo: la cola de expedientes de identidad, sus fotos y la
- * decisión manual. Contrato real de `identidad`: `listarVerificaciones`,
+ * decisión manual. Contrato real de `kyc` (servido por el gateway en las mismas rutas `/identidad/verificaciones`): `listarVerificaciones`,
  * `verFotoDelExpediente` y `resolverVerificacion`.
  *
  * El HTTP vive acá y nunca en la pantalla (`scripts/verificar_frontend.py`: «sin red

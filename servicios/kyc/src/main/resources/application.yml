@@ -1,0 +1,97 @@
+# kyc — generado por scripts/nuevo_servicio.py
+# Si falta una clave, el proceso NO levanta y dice cual.
+# Config comun a todo perfil. Lo que varia por entorno (aportaya.entorno.productivo,
+# aportaya.cors.origenes) vive en application-{local,test,staging,production}.yml
+# (H3.S3.M1) — nunca acá, para que un service.yml no pueda "olvidarse" de activar
+# la guarda de produccion.
+spring:
+  servlet:
+    multipart:
+      # H4.S3.M4: las fotos del expediente llegan aca. El mismo tope que declara AmbitoArchivo.IDENTIDAD,
+      # como en identidad: rechazar en el borde evita leer ocho megas para despues decir que no.
+      max-file-size: 8MB
+      max-request-size: 10MB
+  application:
+    name: kyc
+  threads:
+    virtual:
+      enabled: true                 # ADR-015: la carga es de E/S, no reactiva
+  datasource:
+    url: ${BD_URL}                  # por PgBouncer, modo transaccion
+    username: svc_kyc
+    password: ${BD_CLAVE}
+    hikari:
+      maximum-pool-size: 5     # la SUMA de los catorce no supera max_connections
+      data-source-properties:
+        prepareThreshold: 0         # PgBouncer en modo transaccion
+  kafka:
+    bootstrap-servers: ${KAFKA_URL}
+
+aportaya:
+  esquema: kyc
+  outbox:                           # Q-02 (encargo PR3 §5): decidido, no literal en codigo
+    habilitado: true
+    intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
+    intentos-maximos: 10
+    backoff-base: PT1S
+    backoff-tope: PT5M
+    timeout-publicacion: PT10S
+  jwt:
+    jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
+    emisor: aportaya-identidad      # Q-05: iss unico
+    audiencia: aportaya             # Q-05: aud del token de acceso (global)
+    tolerancia: PT60S               # skew aceptado por JwtTimestampValidator
+  zona-horaria: America/La_Paz      # plazos habiles
+  seguridad:
+    # H4.S3.M4: la MISMA pimienta que identidad, a proposito. Los hashes de documento ya guardados
+    # (documento_identidad.hash_numero) se calcularon con ella: con otra, ni el duplicado ni el cotejo
+    # de titularidad encontrarian nada. Fuera de la base; si falta la variable, el proceso NO levanta.
+    pimienta: ${SEGURIDAD_PIMIENTA}
+  # El servidor de archivos, igual que en identidad (las fotos del expediente cambiaron de dueno, no de
+  # lugar, AMB-F1). En la columna va la clave del objeto, nunca una URL publica (ADR-034).
+  archivos:
+    url: ${ARCHIVOS_URL}
+    usuario: ${ARCHIVOS_USUARIO}
+    clave: ${ARCHIVOS_CLAVE}
+    bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
+  servicios:
+    # A quien se le pregunta por el titular (AMB-F10). Un servicio no lee la base de otro (invariante 11).
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
+  kyc:
+    identidad:
+      timeout: PT3S                 # tiempo maximo explicito de cada llamada a identidad (regla 98.2.1)
+      # Identidad de SERVICIO con la que kyc le pregunta a identidad (rol SERVICIO_KYC). Dos formas, secretas y
+      # por entorno, nunca en el repo: cuenta-servicio (entra por POST /sesiones y se renueva sola) o
+      # credencial-servicio (un token ya emitido; solo una prueba manual). Sin ninguna, lo que necesita al
+      # titular responde AP-CU01-13 y no sale ninguna peticion. Config a medias = no arranca.
+      credencial-servicio: ${KYC_CREDENCIAL_SERVICIO:}
+      cuenta-servicio:
+        telefono: ${KYC_SERVICIO_TELEFONO:}
+        clave: ${KYC_SERVICIO_CLAVE:}
+        factor-totp-semilla: ${KYC_SERVICIO_TOTP_SEMILLA:}
+  titularidad:
+    # CU-18: tope de verificaciones de titularidad (si/no) por actor y por minuto. SINTETICO: lo fija Seguridad con el
+    # trafico real de entregas; con N replicas el tope efectivo es N veces este. Mismo valor que tenia identidad.
+    consultas-por-minuto: 120
+  resiliencia:
+    # Circuit breaker del cliente hacia identidad (regla 98.2.3). Valores SINTETICOS del plan de resiliencia, los
+    # mismos que entregas: no salen de medir trafico real.
+    circuito:
+      ventana: 10
+      umbral-de-fallos: 50
+      espera-abierto: PT30S
+      llamadas-de-prueba: 3
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # F-05 (hallazgo de Pablo, carril PR5): ninguno de los catorce exponia
+        # /actuator/prometheus, asi que las anotaciones prometheus.io/scrape de
+        # generar_k8s.py no tenian nada que scrapear. /actuator entero esta
+        # bloqueado en el borde publico (NGINX, PR5.H3.S3.M1); esto es lo interno.
+        include: health,prometheus,info
+  endpoint:
+    health:
+      probes:
+        enabled: true               # readiness mira base y Kafka; liveness solo el proceso
