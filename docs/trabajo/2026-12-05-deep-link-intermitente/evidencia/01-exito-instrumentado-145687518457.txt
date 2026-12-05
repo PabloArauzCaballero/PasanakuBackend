@@ -1,0 +1,55 @@
+# Run 47520892313 · job 145687518457 · head 18fe744 · Release iOS SUCCESS (3/3)
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/145687518457/logs | grep -E "enlace-diag|Enlace recibido|UIOpenURLAction|runDartTest\(.*called"
+2026-12-05 14:05:08.917 Df Runner[59385:286cb] (Flutter) flutter: PatrolAppService.runDartTest(deep_link_test 01 URI de inicio abre la pantalla de unirse) called
+2026-12-05 14:05:08.950 Df Runner[59385:286cb] (Flutter) flutter: [enlace-diag] dart observer de alta · ciclo de vida inicial: AppLifecycleState.resumed
+2026-12-05 14:05:09.841 Df Runner[59385:286cb] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+2026-12-05 14:05:19.402 Df Runner[59533:288cf] (Flutter) flutter: PatrolAppService.runDartTest(deep_link_test 02 deep link con la app abierta navega sin reiniciar) called
+2026-12-05 14:05:19.451 Df Runner[59533:288cf] (Flutter) flutter: [enlace-diag] dart observer de alta · ciclo de vida inicial: null
+2026-12-05 14:05:21.848 Df Runner[59533:288cf] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+2026-12-05 14:05:21.858 Df Runner[59533:288cf] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+2026-12-05 14:05:21.886 Df Runner[59533:288cf] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+2026-12-05 14:05:21.886 Df Runner[59533:288cf] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+2026-12-05 14:05:28.071 Df Runner[59533:288cf] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+2026-12-05 14:05:28.081 Df Runner[59533:288cf] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+2026-12-05 14:05:36.873 Df Runner[60523:291df] (Flutter) flutter: PatrolAppService.runDartTest(deep_link_test 03 diag enlace en caliente repetido) called
+2026-12-05 14:05:37.073 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] dart observer de alta · ciclo de vida inicial: null
+2026-12-05 14:05:39.528 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] test iteracion 0 openUrl
+2026-12-05 14:05:39.791 Df Runner[60523:291df] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+2026-12-05 14:05:39.811 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+2026-12-05 14:05:39.811 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+2026-12-05 14:05:39.812 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+2026-12-05 14:05:42.600 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+2026-12-05 14:05:42.605 Df Runner[60523:291df] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+2026-12-05 14:05:42.956 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] test iteracion 0:ok:3427ms
+2026-12-05 14:05:43.265 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] test iteracion 1 openUrl
+2026-12-05 14:05:43.420 Df Runner[60523:291df] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+2026-12-05 14:05:43.424 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+2026-12-05 14:05:43.426 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+2026-12-05 14:05:43.435 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+2026-12-05 14:05:43.477 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+2026-12-05 14:05:43.532 Df Runner[60523:291df] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+2026-12-05 14:05:44.101 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] test iteracion 1:ok:836ms
+2026-12-05 14:05:44.396 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] test iteracion 2 openUrl
+2026-12-05 14:05:44.481 Df Runner[60523:291df] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+2026-12-05 14:05:44.482 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+2026-12-05 14:05:44.495 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+2026-12-05 14:05:44.495 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+2026-12-05 14:05:45.326 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+2026-12-05 14:05:45.328 Df Runner[60523:291df] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+2026-12-05 14:05:45.623 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] test iteracion 2:ok:1226ms
+2026-12-05 14:05:45.906 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] test iteracion 3 openUrl
+2026-12-05 14:05:46.064 Df Runner[60523:291df] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+2026-12-05 14:05:46.064 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+2026-12-05 14:05:46.065 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+2026-12-05 14:05:46.065 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+2026-12-05 14:05:46.766 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+2026-12-05 14:05:46.768 Df Runner[60523:291df] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+2026-12-05 14:05:47.030 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] test iteracion 3:ok:1124ms
+2026-12-05 14:05:47.414 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] test iteracion 4 openUrl
+2026-12-05 14:05:47.504 Df Runner[60523:291df] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+2026-12-05 14:05:47.505 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+2026-12-05 14:05:47.505 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+2026-12-05 14:05:47.505 Df Runner[60523:291df] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+2026-12-05 14:05:47.656 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+2026-12-05 14:05:47.664 Df Runner[60523:291df] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+2026-12-05 14:05:47.859 Df Runner[60523:291df] (Flutter) flutter: [enlace-diag] test iteracion 4:ok:445ms
