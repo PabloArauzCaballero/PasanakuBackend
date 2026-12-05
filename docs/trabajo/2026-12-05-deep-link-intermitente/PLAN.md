@@ -60,6 +60,44 @@
 | H1.S2.M5 | PR del arreglo (no draft) + cerrar PR draft + REPORTE.md | PR abierto, draft cerrado | `gh api repos/.../pulls/<n>` | TODO |
 | H1.S2.M6 | (agregada 2026-12-05, descubierta en el camino) Arreglo + instrumentación en la rama de diagnóstico: el enlace llega rápido aunque la cola BACKGROUND siga demorada | `03 diag` 5/5 ok y `dart didPushRouteInformation` a ≤1 s del nativo mientras `cola BACKGROUND corrio a +N ms` es grande | grep `enlace-diag` del job | TODO |
 
+## Sesión 2 — rama `claude/celular-deep-link-arreglo` (2026-12-05, tarea programada)
+
+- Punto de partida: `origin/dev` (`8a2643b8b`) + cherry-pick del arreglo nativo de #631 (`0fa803e50` → `ff2ed703d`). No se duplica ni se reescribe: se reutiliza.
+- Resultado observable (sesión 2): un enlace `aportaya://unirse/<codigo>` entregado por el SO con la app abierta llega a «Invitación al grupo» **también** si llega mientras la app todavía hidrata la sesión (antes de que exista el enrutador), y eso queda probado en Linux con `flutter test`.
+- Kill-test: `flutter test test/widget/enlace_en_caliente_test.dart` — el caso «enlace durante la hidratación» en rojo demuestra que NO está hecho.
+- IN: `apps/movil/lib/app.dart` (observador del enlace previo al enrutador), `apps/movil/test/widget/enlace_en_caliente_test.dart` (nuevo), este PLAN/REPORTE.
+- OUT: `SceneDelegate.swift` (se toma tal cual de #631), Patrol, `ci.yml`, logs del enlace (prohibido loguear el código; la rama NO incluye la instrumentación de #628), timeouts/reintentos/delays.
+- Ambigüedades:
+  - A3: el pedido dice «PR a dev» y ya existe #631 con el mismo arreglo nativo. Supuesto: este PR **contiene** el commit de #631 y lo amplía; se mergea uno solo (Pablo decide). Confirmar con Pablo.
+  - A4: el pedido pide reproducir la causa en Linux. La causa del rojo de CI (cola `QOS_CLASS_BACKGROUND` del engine iOS) es nativa y no corre en `flutter test`. Supuesto: en Linux se reproduce y prueba el **contrato Dart** (`flutter/navigation` → `pushRouteInformation`) que usa el arreglo nativo, en tres niveles (regla 65), más la carrera Dart demostrable (enlace antes del enrutador). La causa nativa queda demostrada por el log de CI de #628, no por Linux.
+
+## H2 — El enlace en caliente llega al enrutador por el contrato real, probado en Linux
+**CA:** Dado AportaYa abierto, cuando el SO entrega `pushRouteInformation` por `flutter/navigation` (el mismo mensaje que manda `SceneDelegate`), entonces la app muestra «Invitación al grupo», haya o no terminado de hidratar la sesión.
+**DoD:** `flutter test test/widget/enlace_en_caliente_test.dart` verde (salida en `evidencia/`) · `flutter analyze` sin issues nuevos · `flutter test` completo (incluye goldens) exit 0.
+**Estado:** TODO
+
+### H2.S1 — Reproducción (rojo) y arreglo (verde)
+**CA:** el test del enlace durante la hidratación falla en `dev` y pasa con el arreglo; los demás niveles pasan en ambos.
+**DoD:** salida literal del rojo y del verde.
+**Estado:** EN CURSO — falta el arreglo (M2)
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Test del contrato `flutter/navigation` en 3 niveles: correcto (portada → invitación), límite (mismo enlace dos veces; dos enlaces seguidos gana el último; enlace durante la hidratación), inválido (otro esquema / código mal formado no abre la invitación ni rompe) | el caso «durante la hidratación» falla sin arreglo; el resto pasa | `flutter test test/widget/enlace_en_caliente_test.dart` → 1 rojo, salida en `evidencia/10-rojo-sin-arreglo.txt` | HECHO — `+5 -1`, el único rojo es «durante la hidratación»: `Could not find a generator for route … in the _WidgetsAppState` (`evidencia/10`) |
+| H2.S1.M2 | Arreglo mínimo en `lib/app.dart`: un observador dado de alta antes que el `MaterialApp` de la apertura guarda el enlace que llega sin enrutador y lo usa como ubicación inicial; con enrutador, lo entrega a su `routeInformationProvider` | el test completo pasa | `flutter test test/widget/enlace_en_caliente_test.dart` → todos verdes, `evidencia/11-verde-con-arreglo.txt` | TODO |
+
+### H2.S2 — Regresión
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H2.S2.M1 | `flutter analyze` del paquete | sin issues | `flutter analyze` → `No issues found!` (`evidencia/12-analyze.txt`) | TODO |
+| H2.S2.M2 | `flutter test` completo, incluidos goldens | exit 0 | `flutter test` → `All tests passed!` (`evidencia/13-flutter-test.txt`) | TODO |
+
+## H3 — Entrega
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | PR (no draft) a `dev` + comentario en #628 enlazándolo | PR abierto y comentario publicado | `gh api repos/.../pulls/<n>` → `draft:false` | TODO |
+| H3.S1.M2 | Verificación en iPhone real (TestFlight) | Pablo ve la invitación al abrir el enlace con la app en segundo plano, 5/5 | pasos en REPORTE §Pendiente de verificación en dispositivo | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
