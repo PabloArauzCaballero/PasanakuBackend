@@ -112,6 +112,39 @@ contra backend SIMULADO hasta que L1/L2 publiquen sus operaciones.
 | L3.H4.M2 | Gates: `verificar_pruebas_web.py`, `verificar_criterios.py`, `verificar_boveda.py`, `verificar_seguridad.py` | EXIT=0 | comandos con salida en `evidencia/` | HECHO ([evidencia](evidencia/H4-M2-gates.txt): los 4 EXIT=0 tras corregir 3 patrones de seguridad de L3; regresión backoffice 1608/1609 con 1 rojo AJENO) |
 | L3.H4.M3 | REPORTE.md + PR a dev (sin merge) | AVANCE en la primera línea | `gh api …/pulls` muestra el PR | HECHO ([REPORTE](REPORTE.md); PR #639 a `dev`, no draft; aviso en #620) |
 
+## H5 — arreglos de la revisión R0 (FAIL sobre `7239714`, veredicto en #646)
+
+Relevo 3 (2026-12-05, sesión ARREGLADORA). Fuente: `veredictos/R0-639.md` de la rama `claude/mkt-rev-639` (#646).
+Merge (sin rebase): `origin/claude/marketplace-ola2-plan` (#620 tras sus arreglos R0) y después `origin/dev`: los
+dos sin conflictos (los 23 que vio R0 los resolvió #620 al mergear `dev`). Una microtarea por hallazgo; cada arreglo
+con una prueba que falla antes y pasa después. Archivos: los de «archivos L3»; lo que exige un archivo fuera de la
+lista queda como brecha con el cambio exacto.
+
+**CA:** cada hallazgo de R0 tiene su arreglo de raíz con prueba, o su brecha registrada con el cambio exacto y a quién
+le toca; la CI del head está toda verde y el PR no tiene conflicto con `dev`.
+**DoD:** `spotlessApply`, `testBarrido`, `verificar_criterios.py`, DoD de identidad y de cumplimiento, `yarn lint` y
+`yarn test` del backoffice, E2E `e2e/socios`; CI verde (`gh api …/check-runs`); comentario `## LISTO PARA R1` en #639.
+**Estado:** EN CURSO.
+
+| ID | Hallazgo R0 | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L3.H5.M0 | H15 (merge) | `git merge origin/claude/marketplace-ola2-plan` y `origin/dev` sin conflicto; empujado | `git merge-tree` sin conflictos / `git push` | HECHO (merges `Merge made by the 'ort' strategy.` ×2, sin conflictos) |
+| L3.H5.M1 | H1 · fundamento descartado | resolver deja UNA fila en `comun.bitacora_evento` (entidad `cribado_contraparte`, actor, correlación) con el fundamento en `valor_nuevo`, en la misma transacción | `integrationTest --tests '*CU143*'` PASS (prueba nueva roja antes) | TODO |
+| L3.H5.M2 | H2 · doble activo por defecto | sin `cumplimiento.cribado.doble.habilitado=true` el bean es una fuente que falla cerrado (503); el doble solo en local/pruebas | `test`/`webTest --tests '*Cribado*'` PASS | TODO |
+| L3.H5.M3 | H3 · clave no registrada con TOTP | invitar con clave K a quien ya tiene TOTP y reusar K con otro correo → 422 AP-CU145-08, sin rol nuevo | `integrationTest --tests '*CU145Invitar*'` PASS | TODO |
+| L3.H5.M4 | H4 · correo del backoffice al socio | el correo de `INVITACION_SOCIO` no menciona el backoffice; asunto propio del socio | `test`/`integrationTest --tests '*CU145*'` PASS | TODO |
+| L3.H5.M5 | H5 · aceptación sin rastro | completar con token de socio deja evento en `comun.bitacora_evento` con usuario, ip, agente y correlación | `integrationTest --tests '*CU145*Aceptacion*'` PASS | TODO |
+| L3.H5.M6 | H6 · coincidencia sin camino al oficial | brecha BLOQUEANTE registrada con el contrato exacto (listado de pendientes solo oficial + pantalla) y el REPORTE lo declara como camino inexistente | `grep -n "L3-A10" PLAN.md REPORTE.md` | TODO |
+| L3.H5.M7 | H7 · mutante I1 | intentos agotados → AP-CU09-04 (mata `intentos_fallidos < max_intentos → true`) | `integrationTest --tests '*CU145*Aceptacion*'` PASS + mutante muere | TODO |
+| L3.H5.M8 | H8 · reintento de resolver da 409 | mismo oficial y misma decisión → la ficha (200), sin segundo evento ni segunda bitácora; distinta → 409 | `integrationTest --tests '*CU143*'` PASS | TODO |
+| L3.H5.M9 | H9 · cotejo evadible | «Empresa Sintetica Restringida» y «Restringida Empresa Sintetica SRL» → COINCIDENCIA_POTENCIAL | `test --tests '*CotejoDeCribados*'` PASS | TODO |
+| L3.H5.M10 | H10 · default a localhost | sin `PORTAL_SOCIOS_URL` y fuera de `local` identidad no arranca; localhost fuera de local → rechazo | `test --tests '*UrlDelPortalDeSocios*'` PASS | TODO |
+| L3.H5.M11 | H11 · `::file-selector-button` | el selector sin espacio aplica (botón ≥ 24 px, tema oscuro) | `yarn lint` + capturas miradas | TODO |
+| L3.H5.M12 | H12 · E2E sin vigilar la red | un 4xx/5xx no esperado hace fallar el E2E | `yarn playwright test e2e/socios --workers=1` PASS | TODO |
+| L3.H5.M13 | H13 · matriz negativa incompleta | roles internos → 403 en las operaciones de ambos controladores | `webTest --tests '*Cribados*' '*UsuariosDeSocio*'` PASS | TODO |
+| L3.H5.M14 | H14 · lectura sin rastro y título del E2E | `consultarCribado` deja `ACCESO_DATOS` en la bitácora; el E2E prueba la navegación directa | `integrationTest --tests '*CU143*'` + E2E PASS | TODO |
+| L3.H5.M15 | H15 · CI y capturas | CI del head toda verde; capturas como artifact de CI o brecha registrada | `gh api …/commits/<sha>/check-runs` | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
