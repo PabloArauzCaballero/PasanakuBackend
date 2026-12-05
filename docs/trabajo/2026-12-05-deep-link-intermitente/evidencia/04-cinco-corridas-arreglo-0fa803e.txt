@@ -1,0 +1,44 @@
+# Release iOS (macOS) sobre el head del arreglo 0fa803e (PR #631) — run 47536650197, 5 intentos del job
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/145736638715 --jq '"\(.id) intento=\(.run_attempt) head=\(.head_sha[0:7]) \(.conclusion) \(.completed_at)"'
+145736638715 intento=1 head=0fa803e success 2026-12-05T16:48:21Z
+$ gh api .../jobs/145736638715/logs | grep -E 'deep link|Successful:|Failed:'
+✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (2s)
+✅ Successful: 2
+❌ Failed: 0
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/145748901009 --jq '"\(.id) intento=\(.run_attempt) head=\(.head_sha[0:7]) \(.conclusion) \(.completed_at)"'
+145748901009 intento=2 head=0fa803e success 2026-12-05T17:23:37Z
+$ gh api .../jobs/145748901009/logs | grep -E 'deep link|Successful:|Failed:'
+✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (3s)
+✅ Successful: 2
+❌ Failed: 0
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/145759758923 --jq '"\(.id) intento=\(.run_attempt) head=\(.head_sha[0:7]) \(.conclusion) \(.completed_at)"'
+145759758923 intento=3 head=0fa803e success 2026-12-05T18:03:23Z
+$ gh api .../jobs/145759758923/logs | grep -E 'deep link|Successful:|Failed:'
+✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (3s)
+✅ Successful: 2
+❌ Failed: 0
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/145771916903 --jq '"\(.id) intento=\(.run_attempt) head=\(.head_sha[0:7]) \(.conclusion) \(.completed_at)"'
+145771916903 intento=4 head=0fa803e success 2026-12-05T18:31:22Z
+$ gh api .../jobs/145771916903/logs | grep -E 'deep link|Successful:|Failed:'
+✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (2s)
+✅ Successful: 2
+❌ Failed: 0
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/145780673714 --jq '"\(.id) intento=\(.run_attempt) head=\(.head_sha[0:7]) \(.conclusion) \(.completed_at)"'
+145780673714 intento=5 head=0fa803e success 2026-12-05T19:03:16Z
+$ gh api .../jobs/145780673714/logs | grep -E 'deep link|Successful:|Failed:'
+✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (2s)
+✅ Successful: 2
+❌ Failed: 0
+
+$ gh api .../jobs/145726244357 (Frontend — dart analyze --fatal-infos + flutter test, mismo head)
+Frontend — Flutter y Angular (ADR-044) head=0fa803e success
