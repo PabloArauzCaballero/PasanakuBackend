@@ -1860,7 +1860,7 @@ La aceptación guarda IP, dispositivo, token de firma y hash de evidencia: eso e
 
 **Casos de uso que la nombran.** CU-143 Dar de alta un socio comercial con su expediente KYB
 
-**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_cribado_contraparte_resuelto`, `ck_cribado_contraparte_persona`.
+**Sistema.** Vive en el esquema `cumplimiento`; la escribe y la lee solo el servicio `cumplimiento` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `ck_cribado_contraparte_resuelto`, `ck_cribado_contraparte_persona`, `ck_cribado_contraparte_coincidencias_resultado`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
