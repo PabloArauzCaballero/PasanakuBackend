@@ -109,10 +109,15 @@ class CU71RechazosTest extends BaseDeTransparencia {
 
         // Se verifica al escribir: un puntaje nuevo sin sus partes no entra. Se cierra el vigente (lo unico que se le
         // puede hacer, R-REP-02) y se escribe otro por 100 puntos mas, sin componentes.
+        // El cierre usa greatest(now(), vigente_desde) y el nuevo arranca donde cierra el viejo: vigente_desde lo
+        // escribio el caso de uso con el reloj de la JVM y now() es el de la base. Si la base va atrasada mas de lo
+        // que separa las dos transacciones (~20 ms; paso con la VM de Docker Desktop), now() < vigente_desde y el
+        // tstzrange de ex_puntaje_vigente se invierte antes de que R-REP-03 llegue a hablar (H6.S1.M6).
         assertThat(rechazaAlConfirmar(
                         """
                         WITH cerrado AS (
-                            UPDATE transparencia.puntaje_reputacion SET vigente_hasta = now()
+                            UPDATE transparencia.puntaje_reputacion
+                               SET vigente_hasta = greatest(now(), vigente_desde)
                              WHERE id = ? RETURNING *)
                         INSERT INTO transparencia.puntaje_reputacion
                             (usuario_id, modelo_id, puntaje, nivel_confianza, indice_puntualidad,
@@ -122,7 +127,7 @@ class CU71RechazosTest extends BaseDeTransparencia {
                         SELECT usuario_id, modelo_id, puntaje + 100, nivel_confianza, indice_puntualidad,
                                tasa_incumplimiento, grupos_completados, grupos_abandonados,
                                incumplimientos_abiertos, antiguedad_meses, eventos_considerados,
-                               modelo_version, now(), now(), now() + interval '30 days'
+                               modelo_version, vigente_hasta, vigente_hasta, vigente_hasta + interval '30 days'
                           FROM cerrado
                         """,
                         salida.puntajeId()))
