@@ -30,11 +30,11 @@
 | L1-A4 | `carpeta_chat` tiene UNIQUE (socio, nombre) aun para inactivas | Crear con el nombre de una carpeta desactivada la reactiva (409 solo si está activa) | Pablo |
 | L1-A5 | MinIO real: la imagen (`quay.io`, Docker Hub, mirror) y el binario están bloqueados en este entorno (403/denied) | `AlmacenDeArchivos` contra un doble declarado en 3 niveles (regla 65); MinIO real queda **No cubierto** | Entorno / CI |
 | L1-A6 | Miembros del socio (Ola 2) y nombres (identidad) sin contrato | Réplica `miembro_socio_chat` lista (upsert por `version_origen`) + doble en perfiles local/test; nombres: doble que muestra «Cliente». La bandeja del socio queda verificada **solo contra el doble/réplica sembrada** | Ola 2 / identidad |
-| L1-A7 | La Ola 2 (#620) también numera CU-150 | No se renombra; se deja constancia en el REPORTE | Mergeadora |
+| L1-A7 | La Ola 2 (#620) también numera CU-150 | Resuelto por la orquestadora en R0 H-2: la Ola 3 usa CU-151…158 (la Ola 2 conserva 143…150). Este lote no renombra nada; constancia en el REPORTE | Mergeadora |
 | L1-A8 | RLS «denegar por omisión» en las tablas del módulo con `usuario_id` (participante, preferencia, reacción, oculto, miembro) | Cada caso de uso autoriza por objeto en la app y recién después escribe/lee con `Datos.comoSistema` (patrón de plataforma); prueba `rls` con `SET ROLE svc_conversaciones` | Pablo |
 
 ## H1 — Backend REST del chat (lote L1)
-**CA:** Dado un cliente con sesión y un socio ACTIVO, cuando usan las operaciones de CU-150, 151, 153–157, entonces
+**CA:** Dado un cliente con sesión y un socio ACTIVO, cuando usan las operaciones de CU-151, 152, 154–158, entonces
 cada una responde según el contrato 0.1.0, con autorización por objeto (404 ajeno), idempotencia y su evento de outbox.
 **DoD:** comandos «DoD» de L1 en LOTES-OLA-3.md con salida literal en `evidencia/` · PR a dev con CI.
 **Estado:** EN CURSO
@@ -45,15 +45,15 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 
 | ID | Microtarea (≙ OLA-3) | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L1.M1 | Iniciar/listar/ver conversación + acceso por objeto + cliente a publicidad (H3.S1.M1, CU-150) | 2.º inicio → mismo id (201/200); publicidad caída → 503 `AP-CU150-03` y 0 filas; ajeno → 404 | `./gradlew :servicios:conversaciones:integrationTest --tests '*CU150*' webTest` → verde | TODO |
-| L1.M2 | Enviar/listar mensajes texto y ubicación, idempotente, secuencia (H3.S1.M2, CU-151) | reintento = mismo `mensajeId`; 2 concurrentes → secuencias consecutivas | `integrationTest --tests '*CU151*'` → verde | TODO |
-| L1.M3 | Adjuntos: ámbito CHAT, tipo por contenido, subir/ver con URL temporal y rastro (H3.S1.M3) | `.exe` como `.jpg` → 422 `AP-CU151-03`; audio > 5 MB → 422 | `:plataforma:comun-archivos:test` + `integrationTest --tests '*CU151*'` → verde | TODO |
-| L1.M4 | Reacciones (H3.S1.M4, CU-153) | una por persona; quitar sin reacción → 204 sin evento | `integrationTest --tests '*CU153*'` → verde | TODO |
-| L1.M5 | Bandeja y carpetas del socio (H3.S1.M5, CU-154) | VENTAS → 404; cliente → 404; duplicada → 409 | `integrationTest --tests '*CU154*'` + `webTest` → verde | TODO |
-| L1.M6 | Bloqueo, silencio y visto (H3.S1.M6, CU-155) | bloqueada → enviar 409 `AP-CU151-01`; desbloquear ajeno → 409 `AP-CU155-01` | `integrationTest --tests '*CU155*'` → verde | TODO |
-| L1.M7 | Borrar para mí / para todos + `TrabajoDeRetencion` (H3.S1.M7, CU-156) | 61 min → 409 `AP-CU156-01`; retención purga sin borrar la fila | `integrationTest --tests '*CU156*'` → verde | TODO |
-| L1.M8 | Denuncia y moderación con rastro (H3.S1.M8, CU-157) | doble denuncia → 409; procedente → RETIRADO + evento | `integrationTest --tests '*CU157*'` + `webTest` → verde | TODO |
-| L1.M9 | Límite de envío por persona (H3.S1.M9) | 31.º del minuto → 429 `AP-CU151-05` con `Retry-After` | `integrationTest --tests '*CU151*'` + `webTest` → verde | TODO |
+| L1.M1 | Iniciar/listar/ver conversación + acceso por objeto + cliente a publicidad (H3.S1.M1, CU-151) | 2.º inicio → mismo id (201/200); publicidad caída → 503 `AP-CU151-03` y 0 filas; ajeno → 404 | `./gradlew :servicios:conversaciones:integrationTest --tests '*CU151*' webTest` → verde | TODO |
+| L1.M2 | Enviar/listar mensajes texto y ubicación, idempotente, secuencia (H3.S1.M2, CU-152) | reintento = mismo `mensajeId`; 2 concurrentes → secuencias consecutivas | `integrationTest --tests '*CU152*'` → verde | TODO |
+| L1.M3 | Adjuntos: ámbito CHAT, tipo por contenido, subir/ver con URL temporal y rastro (H3.S1.M3, CU-152) | `.exe` como `.jpg` → 422 `AP-CU152-03`; audio > 5 MB → 422 | `:plataforma:comun-archivos:test` + `integrationTest --tests '*CU152*'` → verde | TODO |
+| L1.M4 | Reacciones (H3.S1.M4, CU-154) | una por persona; quitar sin reacción → 204 sin evento | `integrationTest --tests '*CU154*'` → verde | TODO |
+| L1.M5 | Bandeja y carpetas del socio (H3.S1.M5, CU-155) | VENTAS → 404; cliente → 404; duplicada → 409 | `integrationTest --tests '*CU155*'` + `webTest` → verde | TODO |
+| L1.M6 | Bloqueo, silencio y visto (H3.S1.M6, CU-156) | bloqueada → enviar 409 `AP-CU152-01`; desbloquear ajeno → 409 `AP-CU156-01` | `integrationTest --tests '*CU156*'` → verde | TODO |
+| L1.M7 | Borrar para mí / para todos + `TrabajoDeRetencion` (H3.S1.M7, CU-157) | 61 min → 409 `AP-CU157-01`; retención purga sin borrar la fila | `integrationTest --tests '*CU157*'` → verde | TODO |
+| L1.M8 | Denuncia y moderación con rastro (H3.S1.M8, CU-158) | doble denuncia → 409; procedente → RETIRADO + evento | `integrationTest --tests '*CU158*'` + `webTest` → verde | TODO |
+| L1.M9 | Límite de envío por persona (H3.S1.M9, CU-152) | 31.º del minuto → 429 `AP-CU152-05` con `Retry-After` | `integrationTest --tests '*CU152*'` + `webTest` → verde | TODO |
 
 ### H1.S2 — Contratos generados, cableado y cierre
 **CA:** esquemas de eventos, compose, postman e inventario sin deriva; DoD completo de LOTES. **DoD:** salidas en `evidencia/`.
@@ -71,7 +71,7 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 | publicidad 1.3.0 (`SociosDelMarketplace`) | servidor HTTP local en la prueba del adaptador + doble en memoria en las de CU | socio ACTIVO con nombre y logo; producto del socio | producto de otro socio; logo nulo; lento > timeout | 404; 500; cuerpo ilegible; caído → `DependenciaNoDisponible` |
 | miembros del socio (Ola 2) | réplica `miembro_socio_chat` sembrada + `MiembrosDelSocioDeEnsayo` | ADMIN/ATENCION atienden | VENTAS no atiende; inactivo; versión vieja no pisa | no miembro → vacío |
 | nombres (identidad) | `NombresVisiblesDeEnsayo` | nombre configurado | desconocido → «Cliente» | id nulo → «Cliente» |
-| MinIO (`AlmacenDeArchivos`) | `AlmacenDeEnsayo` (pruebas) | guarda y da URL | imagen de 10 MB exactos; audio de 5 MB exactos | almacén caído → 503 `AP-CU151-07` |
+| MinIO (`AlmacenDeArchivos`) | `AlmacenDeEnsayo` (pruebas) | guarda y da URL | imagen de 10 MB exactos; audio de 5 MB exactos | almacén caído → 503 `AP-CU152-07` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
@@ -79,3 +79,9 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 | MinIO real inalcanzable en el entorno | adjuntos sin prueba contra almacén real | doble 3 niveles + No cubierto declarado |
 | L2 en paralelo consume `EnvioDeMensajes`/`AccesoAConversaciones` | contrato congelado | se implementan sin cambiar la firma |
 | Conflictos con la Ola 2 en compose | merge | regenerar con el script, nunca a mano |
+
+## Bitácora de relevos
+- 2026-12-05 07:23 UTC: la sesión anterior se cortó por límite de uso; solo había empujado este PLAN (59e799193).
+  Se retoma en la misma rama: `git merge origin/claude/marketplace-ola3-plan` (R0: CU renumerados a 151…158, kyc,
+  invariantes nuevas de retención y carpeta). Este PLAN se reescribió con la numeración nueva. Commit + push tras
+  cada microtarea.
