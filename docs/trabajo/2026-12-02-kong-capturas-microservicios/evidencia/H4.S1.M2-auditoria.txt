@@ -1,0 +1,160 @@
+# H4.S1.M2 ronda 2 — auditoría de citas HECHO (lote C, EJEC-C2). 2026-12-03T04:47:30Z sobre 7dfcefb69 + cambios de la ronda 2 en inventario/
+$ python3 -I docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H4.S1.M2-auditoria.py
+== Citas ruta:línea (deben contener el patrón) ==
+PASS  C1 nivel identidad: servicios/identidad/descriptor.yml:9-9 /nivel: N1/
+PASS  C1 nivel cumplimiento: servicios/cumplimiento/descriptor.yml:9-9 /nivel: N3/
+PASS  C1 min réplicas grupos: servicios/grupos/descriptor.yml:13-13 /min: 3/
+PASS  C1 ruta /usuarios/{id}/kyc: servicios/identidad/src/main/resources/openapi/identidad.yaml:1089-1091 /consultarNivelKyc/
+PASS  C1 transparencia llama /kyc: servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/clientes/IdentidadPorHttp.java:35-35 //kyc/
+PASS  C1 grupos llama /kyc: servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/clientes/PersonasPorHttp.java:25-25 //kyc/
+PASS  C1 readiness aportes: servicios/aportes/descriptor.yml:22-22 /readiness: /actuator/health/readiness/
+PASS  C1 PREFIJOS: scripts/modelo.py:199-199 /PREFIJOS = \{/
+PASS  C1 evento diligencia_observada: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU02ElevarDiligencia.java:113-113 /cumplimiento\.diligencia_observada/
+PASS  C1 evento diligencia_elevada: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU02ElevarDiligencia.java:159-159 /cumplimiento\.diligencia_elevada/
+PASS  C1 evento pep_declarado: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU03DeclararPep.java:149-149 /cumplimiento\.pep_declarado/
+PASS  C1 evento kyc_revisado: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU06RevisarConocimiento.java:164-164 /cumplimiento\.kyc_revisado/
+PASS  C1/F2 cumplimiento lee nivel de la billetera: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:114-117 /nucleo_financiero.*cuenta_billetera|nivel_debida_diligencia/
+PASS  F2 apertura fija SIMPLIFICADA: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/AperturaDeBilleteras.java:118-126 /"SIMPLIFICADA"/
+PASS  C1 ADR-058 VerificadorDeIdentidad: docs/Arquitectura/ADR-058 Integración con proveedores externos.md:56-56 /VerificadorDeIdentidad/
+PASS  C1 plugin servicio: servicios/aportes/build.gradle.kts:5-5 /id\("aportaya\.servicio"\)/
+PASS  C1 esqueleto generado: servicios/aportes/build.gradle.kts:1-1 /nuevo_servicio\.py/
+PASS  C3 sorteo publica grupos.sorteo_revelado: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU60Sortear.java:220-220 /grupos\.sorteo_revelado/
+PASS  C3 ADR-040 §4 átomo compartido: docs/Arquitectura/ADR-040 Fronteras de transparencia, reputación y riesgo.md:62-64 /átomos del sorteo viven en `plataforma/comun-dominio`/
+PASS  C1 ADR-029 denegar por omisión: docs/Arquitectura/ADR-029 Catálogo legible por todos los servicios.md:14-14 /denegar por omisi/
+PASS  M5 EntregaAutomatica por evento: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/EntregaAutomatica.java:19-19 /periodo_recaudado/
+PASS  M5 ADR-040 restriccion (86-95): docs/Arquitectura/ADR-040 Fronteras de transparencia, reputación y riesgo.md:86-95 /restriccion/
+PASS  C4 aportes.yaml ruta webhook: servicios/aportes/src/main/resources/openapi/aportes.yaml:309-309 //pagos/webhooks/\{proveedorCodigo\}/
+PASS  C4 aportes.yaml uq_webhook_idem: servicios/aportes/src/main/resources/openapi/aportes.yaml:321-321 /uq_webhook_idem/
+PASS  C3 cesion_derecho solo lectura: servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/CesionRepositorio.java:21-22 /select[\s\S]*name\("entregas", "cesion_derecho"\)/
+PASS  C5 descargo_participante en uso (CU25): servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU25DeclararIncumplimiento.java:190-190 /descargo_participante/
+PASS  C5 descargo_participante en uso (CU25 b): servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU25DeclararIncumplimiento.java:245-245 /descargo_participante/
+PASS  C5 descargo_participante en uso (repo): servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/ExpedienteRepositorio.java:188-188 /name\("garantia", "descargo_partic/
+PASS  C5 sancion_organizador en uso (CU93): servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU93SancionarOrganizador.java:107-107 /sancion_organizador/
+PASS  C5 apelacion_sancion_org en uso (CU93): servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU93SancionarOrganizador.java:229-229 /apelacion_sancion_org/
+PASS  C5 sancion_organizador INSERT: servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/DesempenoRepositorio.java:93-93 /insertInto.*"organizador", "sancion/
+PASS  C5 apelacion_sancion_org SELECT: servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/DesempenoRepositorio.java:138-138 /"organizador", "apelaci/
+PASS  C5 apelacion_sancion_org INSERT: servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/DesempenoRepositorio.java:163-163 /insertInto.*"organizador", "apelac/
+PASS  C4 aportes N1 4-10: servicios/aportes/descriptor.yml:9-14 /nivel: N1[\s\S]*min: 4[\s\S]*max: 10/
+PASS  C4 CU21 repositorios: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU21CobrarAporte.java:44-45 /ObligacionRepositorio obligaciones;[\s\S]*PagoRepositorio pagos;/
+PASS  C4 CU21 @Transactional: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU21CobrarAporte.java:58-58 /@Transactional/
+PASS  C4 CU21 registra pago: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU21CobrarAporte.java:103-103 /pagos\.registrar\(/
+PASS  C4 CU21 acredita obligación: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU21CobrarAporte.java:127-127 /obligaciones\.acreditar\(/
+PASS  C4 CU100 @Transactional: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU100RecibirWebhookPasarela.java:83-83 /@Transactional/
+PASS  C4 CU100 busca el pago por referencia: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU100RecibirWebhookPasarela.java:152-155 /pagos\.porReferenciaProveedor/
+PASS  C4 CU100 simplificación declarada: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU100RecibirWebhookPasarela.java:45-47 /CU21CobrarAporte\}? acredita de forma s/
+PASS  C4 ADR-058 RM-04 lo pide: docs/Arquitectura/ADR-058 Integración con proveedores externos.md:78-78 /RM-04.*comun-web/
+PASS  C4 ADR-055 E1 solo webhook cobra: docs/Arquitectura/ADR-055 Sin aprobaciones en el circuito.md:60-60 /E1.*webhook firmado/
+PASS  F3 disputa_pago SELECT: servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/DisputaPagoRepositorio.java:18-18 /name\("aportes", "disputa_pago"\)/
+PASS  F3 disputa_pago INSERT: servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/DisputaPagoRepositorio.java:42-42 /insertInto.*disputa_pago/
+PASS  F3 CU19 consulta disputa: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU19ReembolsarPago.java:258-258 /hayDisputaAbierta/
+PASS  C6 garantia → /reclamos: servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/EfectoDeReclamosPorHttp.java:33-33 /aportaya\.servicios\.cumplimiento/
+PASS  C6 organizador → /reclamos: servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/EfectoDeReclamosPorHttp.java:32-32 /aportaya\.servicios\.cumplimiento/
+PASS  C6 garantia consulta /reclamos/usuarios/{id}/efecto: servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/EfectoDeReclamosPorHttp.java:52-52 //reclamos/usuarios//
+PASS  C6 organizador consulta /reclamos/usuarios/{id}/efecto: servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/EfectoDeReclamosPorHttp.java:51-51 //reclamos/usuarios//
+PASS  C7 erp lee libro (Periodo): servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PeriodoRepositorio.java:162-163 /nucleo_financiero/
+PASS  C7 comentario vista materializada: servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PeriodoRepositorio.java:158-161 /vista materializada/
+PASS  C7 erp lee libro (Presupuesto): servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:134-136 /nucleo_financiero/
+PASS  C7 erp lee cuenta_contable: servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:193-193 /cuenta_contable/
+PASS  C7 grants svc_erp: sql/00_base/03_permisos.sql:27-31 /svc_erp/
+PASS  C7 ADR-014 única fusión: docs/Arquitectura/ADR-014 Arquitectura de servicios.md:61-71 /fusiona dos m/
+PASS  C7 erp N3: servicios/erp/descriptor.yml:9-9 /nivel: N3/
+PASS  C8 ADR-034 AlmacenDeArchivos: docs/Arquitectura/ADR-034 Almacenamiento de archivos.md:50-61 /AlmacenDeArchivos/
+PASS  C8 ADR-034 sin tabla de objetos: docs/Arquitectura/ADR-034 Almacenamiento de archivos.md:181-181 /no hay tabla de objetos/
+PASS  C9 tarifas N1: servicios/tarifas/descriptor.yml:9-9 /nivel: N1/
+PASS  C9 puerto SIN: servicios/tarifas/src/main/java/bo/aportaya/tarifas/dominio/puertos/ServicioDeImpuestos.java:8-12 /su caida no puede/
+PASS  F ADR-057 O4: docs/Arquitectura/ADR-057 Poder de compra · dónde vive el comercio aliado.md:65-80 /No se crea un servicio nuevo/
+PASS  F ADR-054 D1 vigente: docs/Arquitectura/ADR-054 Grupos sin organizador humano.md:85-85 /D1.*Existen grupos sin organizador humano/
+PASS  F ADR-054 D6 deja de regir: docs/Arquitectura/ADR-054 Grupos sin organizador humano.md:15-17 /D6 \(organizador[\s\S]*no existe/
+PASS  F ADR-055 E5 organizador no existe: docs/Arquitectura/ADR-055 Sin aprobaciones en el circuito.md:64-64 /E5.*organizador profesional no existe/
+PASS  H1 cumplimiento lee consumo_limite: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/LimiteRepositorio.java:84-84 /nucleo_financiero.*consumo_limite/
+PASS  H1 publicidad lee organizador (CU110): servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU110AltaDeAnunciante.java:177-177 /organizador/
+PASS  H1 publicidad lee organizador (Creativa): servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/CreativaRepositorio.java:94-94 /organizador/
+PASS  H2 entregas: consumo apagado y productor inexistente: servicios/entregas/src/main/resources/application.yml:57-59 /APAGADA por omision: los productores no existen/
+PASS  H2 grupos: derecho_cedido encendido: servicios/grupos/src/main/resources/application.yml:115-118 /CESION_CONSUMO_HABILITADO:true/
+PASS  H2 consumidor periodo_recaudado: servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/ConsumidorDePeriodoRecaudadoKafka.java:40-40 /aportaya\.aportes\.periodo_recaudado/
+PASS  H2 consumidor derecho_cedido: servicios/grupos/src/main/java/bo/aportaya/grupos/consumo/ConsumidorDeCesionesKafka.java:46-47 /aportaya\.entregas\.derecho_cedido/
+PASS  H3 garantia publica restriccion_levantada: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU27RestringirDeudor.java:146-146 /garantia\.restriccion_levantada/
+PASS  H3 ADR-040 restriccion.aplicada/levantada: docs/Arquitectura/ADR-040 Fronteras de transparencia, reputación y riesgo.md:89-90 /restriccion\.aplicada[\s\S]*restriccion\.levantada/
+PASS  H3 ADR-040 reputacion.recalculada: docs/Arquitectura/ADR-040 Fronteras de transparencia, reputación y riesgo.md:53-53 /reputacion\.recalculada/
+PASS  H3 ADR-040 la verificación no llama a grupos: docs/Arquitectura/ADR-040 Fronteras de transparencia, reputación y riesgo.md:56-60 /no llama a\s+`grupos`/
+PASS  H3 transparencia pide el paquete a grupos: servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/clientes/PaquetePorHttp.java:14-25 //grupos/sorteos/|paquete/
+PASS  H4 ADR-037 peor dependiente: docs/Arquitectura/ADR-037 Alta disponibilidad y balanceo.md:39-39 /peor dependiente/
+PASS  H4 aportes→grupos admisibilidad: dinero se rechaza: servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/HechosDeGruposPorHttp.java:1-40 /para dinero eso se rechaza/
+PASS  H5 borrador es infra del generador: scripts/generar_ddl.py:1295-1298 /Infraestructura del servicio, como la mensajeria: no es una entidad del modelo/
+PASS  H5 BORRADOR_COLUMNAS: scripts/generar_ddl.py:1270-1270 /BORRADOR_COLUMNAS = \[/
+PASS  H5 monto_mensual_estimado TEXT: scripts/generar_ddl.py:1284-1284 /"monto_mensual_estimado", "TEXT"/
+PASS  H5 el generador la invoca: scripts/generar_ddl.py:715-715 /escribir_infra_borradores\(\)/
+PASS  M4 aportes HechosDeGrupos: servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/HechosDeGruposPorHttp.java:23-23 /aportaya\.servicios\.grupos/
+PASS  M4 aportes Calendario: servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/CalendarioDelPeriodoPorHttp.java:33-33 /aportaya\.servicios\.grupos/
+PASS  M4 nf HechosPorHttp: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/clientes/HechosPorHttp.java:42-42 /aportaya\.servicios/
+PASS  M4 nf RecaudoDelDia: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/clientes/RecaudoDelDiaPorHttp.java:26-26 /aportaya\.servicios\.aportes/
+PASS  M4 nf Cotizador: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/CotizadorPorHttp.java:60-60 /aportaya\.servicios\.tarifas/
+PASS  M4 identidad Grupos: servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/clientes/GruposPorHttp.java:23-23 /aportaya\.servicios\.grupos/
+PASS  M4 identidad Organizador: servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/clientes/OrganizadorPorHttp.java:23-23 /aportaya\.servicios\.organizador/
+PASS  M4 grupos HechosPorHttp 8 destinos: servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/clientes/HechosPorHttp.java:46-53 /organizador[\s\S]*identidad/
+PASS  M4 grupos PrimerAporte: servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/clientes/PrimerAportePorHttp.java:32-32 /aportaya\.servicios\.aportes/
+PASS  M4 entregas Titular: servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/TitularPorHttp.java:45-45 /aportaya\.servicios\.identidad/
+PASS  M4 entregas MedidaDeCuenta: servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/MedidaDeCuentaPorHttp.java:33-33 /aportaya\.servicios\.identidad/
+PASS  M4 entregas Recaudo: servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/RecaudoPorHttp.java:38-38 /aportaya\.servicios\.aportes/
+PASS  M4 garantia Recaudo: servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/RecaudoPorHttp.java:36-36 /aportaya\.servicios\.aportes/
+PASS  M4 transparencia Paquete: servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/clientes/PaquetePorHttp.java:25-25 /aportaya\.servicios\.grupos/
+PASS  M4 transparencia Grupos: servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/clientes/GruposPorHttp.java:22-22 /aportaya\.servicios\.grupos/
+PASS  M4 transparencia Identidad: servicios/transparencia/src/main/java/bo/aportaya/transparencia/infraestructura/clientes/IdentidadPorHttp.java:27-27 /aportaya\.servicios\.identidad/
+PASS  M4 inversiones Libro: servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/clientes/LibroPorHttp.java:79-79 /aportaya\.servicios/
+PASS  M0 modelo.cargar: scripts/modelo.py:602-602 /def cargar/
+PASS  M0 esquema_de: scripts/modelo.py:185-185 /def esquema_de/
+PASS  M0 INFRA_MENSAJERIA: scripts/modelo.py:157-157 /INFRA_MENSAJERIA/
+PASS  M0 INFRA_ORQUESTADOR: scripts/modelo.py:167-167 /INFRA_ORQUESTADOR/
+PASS  M0 tablas_infra_de: scripts/modelo.py:177-177 /def tablas_infra_de/
+PASS  M0 esquema jOOQ aportes: servicios/aportes/build.gradle.kts:55-55 /esquema\.set/
+PASS  M1 LIBRO_CONTABLE: scripts/modelo.py:78-78 /LIBRO_CONTABLE/
+PASS  M1 PARTICIONADAS: scripts/modelo.py:358-358 /PARTICIONADAS/
+PASS  M6 comun INSERT: scripts/modelo.py:127-127 /COMPARTIDAS_ESCRITURA/
+PASS  M6 auditoria lee bitacora: scripts/modelo.py:138-139 /COMPARTIDAS_LECTURA|bitacora_evento\": \"auditoria/
+PASS  M3 catalogo escritor: scripts/modelo.py:101-101 /CATALOGO|catalogo/
+PASS  M0 listar_topicos regla: scripts/listar_topicos.py:30-30 /./
+PASS  M0 ADR-037 cuadro de niveles: docs/Arquitectura/ADR-037 Alta disponibilidad y balanceo.md:43-45 /N1[\s\S]*N3/
+
+== Consumidores citados en matriz §2 (la línea tiene @KafkaListener o topics) ==
+PASS  ConsumidorDeAportesAplicadosKafka.java:45
+PASS  ConsumidorDeAportesKafka.java:52
+PASS  ConsumidorDeAportesNoAplicadosKafka.java:44
+PASS  ConsumidorDeAsientosKafka.java:45
+PASS  ConsumidorDeCambiosDeAccesoKafka.java:76
+PASS  ConsumidorDeCesionesKafka.java:46
+PASS  ConsumidorDeGrupoIniciadoKafka.java:50
+PASS  ConsumidorDeGruposCreadosKafka.java:44
+PASS  ConsumidorDeGruposKafka.java:34
+PASS  ConsumidorDeIndicadoresKafka.java:40
+PASS  ConsumidorDePeriodoRecaudadoKafka.java:39
+PASS  ConsumidorDePeriodoRecaudadoKafka.java:40
+PASS  ConsumidorDePreciosCongeladosKafka.java:47
+PASS  ConsumidorDeReversosKafka.java:38
+PASS  ConsumidorDeRevocacionesKafka.java:41
+PASS  ConsumidorDeTurnosAsignadosKafka.java:36
+PASS  ConsumidorDeUsuariosKafka.java:33
+
+== Toda cita archivo:línea de matriz.md y propuesta.md resuelve a un archivo y está en rango ==
+citas archivo:línea distintas revisadas: 103
+
+== Ausencias (deben dar 0) ==
+PASS  F1 'webhook' en plataforma/comun-web (HEAD): git grep -il webhook HEAD -- plataforma/comun-web → 0 líneas
+PASS  F1 'webhook' en plataforma/comun-web (origin/dev): git grep -il webhook origin/dev -- plataforma/comun-web → 0 líneas
+PASS  F1 'webhook' en plataforma/comun-web (MVP): git grep -il webhook origin/claude/nice-mayer-29szbv -- plataforma/comun-web → 0 líneas
+PASS  F2 UPDATE de nivel_debida_diligencia (HEAD): git grep -nE set\(DSL\.field\("nivel_debida_diligencia HEAD -- servicios → 0 líneas
+PASS  F2 UPDATE de nivel_debida_diligencia (MVP): git grep -nE set\(DSL\.field\("nivel_debida_diligencia origin/claude/nice-mayer-29szbv -- servicios → 0 líneas
+PASS  F2 consumidor de eventos de diligencia fuera de cumplimiento (HEAD): git grep -lE diligencia_elevada|kyc_revisado|diligencia_observada HEAD -- :(glob)servicios/*/src/main/java/** :(exclude)servicios/cumplimiento/** → 0 líneas
+PASS  F2 consumidor de eventos de diligencia fuera de cumplimiento (MVP): git grep -lE diligencia_elevada|kyc_revisado|diligencia_observada origin/claude/nice-mayer-29szbv -- :(glob)servicios/*/src/main/java/** :(exclude)servicios/cumplimiento/** → 0 líneas
+PASS  H2 productor de aportes.periodo_recaudado en aportes (HEAD): git grep -n periodo_recaudado HEAD -- servicios/aportes/src/main → 0 líneas
+PASS  C3 escritura de entregas.cesion_derecho (HEAD): git grep -nE insertInto\(DSL\.table\(DSL\.name\("entregas", "cesion_derecho"|update\(DSL\.table\(DSL\.name\("entregas", "cesion_derecho" HEAD -- servicios → 0 líneas
+PASS  H2 productor de entregas.derecho_cedido en entregas (HEAD): git grep -n derecho_cedido HEAD -- servicios/entregas/src/main → 0 líneas
+
+== Presencias por servicio ==
+INFO  archivos Java main con 'webhook' por módulo (HEAD): {'servicios/aportes': 23, 'servicios/auditoria': 1, 'servicios/entregas': 1, 'servicios/notificaciones': 7, 'servicios/nucleo-financiero': 2}
+INFO  C2 alerta_monitoreo_lft: 4 archivos Java main la nombran: ['CU48CalibrarReglas.java', 'BandejasLftRepositorio.java', 'MonitoreoLftRepositorio.java', 'RevisionKycRepositorio.java']
+INFO  C6 reclamo_cliente: 3 archivos Java main la nombran: ['CU52AtenderReclamo.java', 'BandejaDeReclamosRepositorio.java', 'ReclamoRepositorio.java']
+INFO  F3 disputa_pago: 2 archivos Java main la nombran: ['CU19ReembolsarPago.java', 'DisputaPagoRepositorio.java']
+INFO  historia superficial: true
+
+fallas: 0
+exit=0
