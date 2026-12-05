@@ -13,7 +13,7 @@ import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo;
 import bo.aportaya.publicidad.socios.web.MapeoDeExpedientes;
 import bo.aportaya.publicidad.socios.web.MapeoDeImportaciones;
-import bo.aportaya.publicidad.web.generado.SociosApi;
+import bo.aportaya.publicidad.socios.web.RutasDelPortalDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.DocumentoDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaDecisionDeExpediente;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaExpedienteDeSocio;
@@ -45,12 +45,8 @@ import org.springframework.web.multipart.MultipartFile;
  * sabana de seguridad lo necesita para armar la sesion. Que un permiso alcance no autoriza el recurso: el lote resuelve
  * ademas el control a nivel de objeto (el rol del usuario EN ese socio) en cada pedido.
  */
-abstract class RutasDelExpedienteDeSocio implements SociosApi {
+abstract class RutasDelExpedienteDeSocio extends RutasDelPortalDelSocio {
 
-    private static final ResponseEntity<Object> PENDIENTE =
-            ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
-
-    SesionDeLaPeticion sesion;
     private ObjectProvider<CU143AltaDeSocioConKyb> cu143;
     private ObjectProvider<ExpedientesDeSocio> expedientes;
     private ObjectProvider<DocumentosDelExpediente> documentos;
@@ -229,11 +225,6 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
                         operador())));
     }
 
-    /** Si la sesion trae el permiso del operador: las rutas del portal lo admiten como alternativo (RolesDelSocio). */
-    boolean operador() {
-        return sesion.permisos().contains("PUBLICIDAD_ANUNCIANTES");
-    }
-
     /** Los bytes del archivo subido; si el contenedor no los entrega, 400 (nunca un 500). */
     static byte[] bytes(MultipartFile archivo) {
         try {
@@ -250,10 +241,5 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
             return servlet.getRequest().getRemoteAddr();
         }
         return "127.0.0.1";
-    }
-
-    @SuppressWarnings("unchecked")
-    static <T> ResponseEntity<T> todaviaNo() {
-        return (ResponseEntity<T>) PENDIENTE;
     }
 }

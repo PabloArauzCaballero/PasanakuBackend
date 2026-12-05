@@ -46,6 +46,9 @@
 | L1-A12 | 503 de CU-144 si el almacén no responde (el contrato no lo lista) | 503 AP-CU143-08 (DEPENDENCIA_NO_DISPONIBLE compartido) | Orquestadora |
 | L1-A13 | `imagen` obligatoria en la planilla (`pieza_creativa.url_recurso` es NOT NULL) | vacía → OBLIGATORIO | Orquestadora |
 | L1-A14 | `vigenteHasta` AAAA-MM-DD | vigente hasta el inicio del día siguiente en America/La_Paz; hoy o pasado → FUERA_DE_RANGO | — |
+| L1-A15 | Rutas del portal repartidas en `socios/web/RutasDelPortalDelSocio` (base abstracta) por el tope de 300 líneas | patrón `RutasDeLaTienda` | — |
+| L1-A16 | `UsuarioDelSocio.nombre` en la lista: publicidad no guarda el nombre (brecha L1-B9) | lista con «Nombre no disponible»; la invitación devuelve el nombre de pila e inicial que dio quien invitó; `correoEnmascarado` null | Orquestadora |
+| L1-A17 | Revocar el último vínculo con identidad caída | el vínculo queda REVOCADO (el portal ya da 404); repetir la revocación reintenta `revocarAccesoDeSocio` | Orquestadora |
 | L1-A4 | Numeración CU-150 compartida con la Ola 3 (#619) | Se usa CU-150 de esta ola sin renombrar; constancia en el REPORTE | Orquestadora |
 
 ## H2-L1 — Socios en publicidad
@@ -92,13 +95,13 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 
 ### H2.S3 — CU-145 usuarios del socio (lado publicidad)
 **CA:** primer ADMIN solo con socio ACTIVO y ≥ 1 publicación (409-02); VENTAS → 403-03; último ADMIN → 409-04; identidad caída → 503-05 sin vínculo.
-**DoD:** `CU145*Test` + `IdentidadPorHttpTest` (3 niveles) + webTest.
-**Estado:** TODO
+**DoD:** `CU145*Test` + `AccesosDeIdentidadPorHttpTest` (3 niveles) + webTest.
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S3.M4 | invitar, listar, cambiar rol, revocar, listarMisSocios | misma clave → un vínculo; último ADMIN → 409-04 (en la escritura) | CU145 | TODO |
-| H2.S3.M5 | `consultarRepresentacion` (solo `SERVICIO_NUCLEO_FINANCIERO`) | sin vínculo → 404 | webTest + CU145 | TODO |
+| H2.S3.M4 | invitar, listar, cambiar rol, revocar, listarMisSocios | misma clave → un vínculo; último ADMIN → 409-04 (en la escritura) | CU145 | HECHO (`evidencia/H2.S3.M4-M5-usuarios.txt`) |
+| H2.S3.M5 | `consultarRepresentacion` (solo `SERVICIO_NUCLEO_FINANCIERO`) | sin vínculo → 404 | webTest + CU145 | HECHO (`evidencia/H2.S3.M4-M5-usuarios.txt`) |
 
 ### H2.S4 — CU-146 perfil y CU-147 productos
 **CA:** protegido → 422-01 con el campo; desconocido → 400; publicar sin pieza aprobada → 409-02; carrera → una gana; ATENCION → 403-04.

@@ -2,30 +2,24 @@ package bo.aportaya.publicidad.web;
 
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
-import bo.aportaya.publicidad.web.generado.modelo.AnaliticaDelSocio;
-import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDeProducto;
-import bo.aportaya.publicidad.web.generado.modelo.EntradaEstadoDeProducto;
+import bo.aportaya.plataforma.web.traza.Traza;
+import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
+import bo.aportaya.publicidad.socios.web.MapeoDeUsuarios;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaInvitacionAlPortal;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPerfilDelSocio;
-import bo.aportaya.publicidad.web.generado.modelo.EntradaProductoDelSocio;
-import bo.aportaya.publicidad.web.generado.modelo.EntradaRespuestaResena;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaRolDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeMisSocios;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeUsuariosDelSocio;
-import bo.aportaya.publicidad.web.generado.modelo.PaginaDeProductosDelSocio;
-import bo.aportaya.publicidad.web.generado.modelo.PaginaDeResenas;
-import bo.aportaya.publicidad.web.generado.modelo.PaginaDeSugerencias;
-import bo.aportaya.publicidad.web.generado.modelo.PaginaDeVentasDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PerfilDelPortal;
-import bo.aportaya.publicidad.web.generado.modelo.ProductoDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.Representacion;
-import bo.aportaya.publicidad.web.generado.modelo.ResenaPublica;
 import bo.aportaya.publicidad.web.generado.modelo.UsuarioDelSocio;
-import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.multipart.MultipartFile;
 
 /**
  * MKT Ola 2 (CU-145 a CU-148 y CU-150): el portal del socio (perfil, usuarios, productos, ventas, analitica, resenas y
@@ -36,12 +30,12 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 public class SociosController extends RutasDelExpedienteDeSocio {
 
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<ProductoDelSocio> cambiarEstadoDeProducto(
-            UUID socioId, UUID publicacionId, UUID idempotencyKey, EntradaEstadoDeProducto entradaEstadoDeProducto) {
-        return todaviaNo();
+    private ObjectProvider<CU145UsuariosDelSocio> cu145;
+
+    /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
+    @Autowired
+    void conUsuarios(ObjectProvider<CU145UsuariosDelSocio> cu145) {
+        this.cu145 = cu145;
     }
 
     @Override
@@ -49,36 +43,26 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<UsuarioDelSocio> cambiarRolDeUsuarioDelSocio(
             UUID socioId, UUID representanteId, UUID idempotencyKey, EntradaRolDelSocio entradaRolDelSocio) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-145", "rol");
+        var v = cu145.getObject()
+                .cambiarRol(
+                        socioId, representanteId, entradaRolDelSocio.getRol().getValue(), sesion.actual(), operador());
+        return ResponseEntity.ok(MapeoDeUsuarios.usuario(v, Optional.empty()));
     }
 
     @Override
     @Permiso("SERVICIO_NUCLEO_FINANCIERO")
     public ResponseEntity<Representacion> consultarRepresentacion(UUID socioId, UUID usuarioId) {
-        return todaviaNo();
-    }
-
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<ProductoDelSocio> crearProductoDelSocio(
-            UUID socioId, UUID idempotencyKey, EntradaProductoDelSocio entradaProductoDelSocio) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-145", "representacion");
+        return ResponseEntity.ok(
+                MapeoDeUsuarios.representacion(cu145.getObject().representacion(socioId, usuarioId, sesion.actual())));
     }
 
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PerfilDelPortal> editarPerfilDelSocio(
             UUID socioId, UUID idempotencyKey, EntradaPerfilDelSocio entradaPerfilDelSocio) {
-        return todaviaNo();
-    }
-
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<ProductoDelSocio> editarProductoDelSocio(
-            UUID socioId, UUID publicacionId, UUID idempotencyKey, EntradaEdicionDeProducto entradaEdicionDeProducto) {
-        return todaviaNo();
+        return pendiente();
     }
 
     @Override
@@ -86,62 +70,32 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<UsuarioDelSocio> invitarUsuarioDelSocio(
             UUID socioId, UUID idempotencyKey, EntradaInvitacionAlPortal entradaInvitacionAlPortal) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-145", "invitar");
+        var u = cu145.getObject()
+                .invitar(
+                        socioId,
+                        entradaInvitacionAlPortal.getCorreo(),
+                        entradaInvitacionAlPortal.getNombre(),
+                        entradaInvitacionAlPortal.getRol().getValue(),
+                        idempotencyKey.toString(),
+                        sesion.actual(),
+                        operador());
+        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeUsuarios.usuario(u));
     }
 
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<ListaDeMisSocios> listarMisSocios() {
-        return todaviaNo();
-    }
-
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<PaginaDeProductosDelSocio> listarProductosDelSocio(
-            UUID socioId, String estado, Integer limite, String cursor) {
-        return todaviaNo();
-    }
-
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    public ResponseEntity<PaginaDeResenas> listarResenasDelPortal(
-            UUID socioId, Boolean sinResponder, Integer limite, String cursor) {
-        return todaviaNo();
-    }
-
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    public ResponseEntity<PaginaDeSugerencias> listarSugerenciasDelPortal(
-            UUID socioId, String estado, Integer limite, String cursor) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-145", "mios");
+        return ResponseEntity.ok(MapeoDeUsuarios.misSocios(cu145.getObject().misSocios(sesion.actual())));
     }
 
     @Override
     @Permiso("PORTAL_SOCIO")
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ListaDeUsuariosDelSocio> listarUsuariosDelSocio(UUID socioId) {
-        return todaviaNo();
-    }
-
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    public ResponseEntity<PaginaDeVentasDelSocio> listarVentasDelSocio(
-            UUID socioId, String estado, Integer limite, String cursor) {
-        return todaviaNo();
-    }
-
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    public ResponseEntity<Void> marcarSugerenciaLeida(UUID socioId, UUID sugerenciaId) {
-        return todaviaNo();
-    }
-
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    public ResponseEntity<ResenaPublica> responderResenaDesdeElPortal(
-            UUID socioId, UUID resenaId, UUID idempotencyKey, EntradaRespuestaResena entradaRespuestaResena) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-145", "listar");
+        return ResponseEntity.ok(MapeoDeUsuarios.lista(cu145.getObject().listar(socioId, sesion.actual(), operador())));
     }
 
     @Override
@@ -149,26 +103,15 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<UsuarioDelSocio> revocarUsuarioDelSocio(
             UUID socioId, UUID representanteId, UUID idempotencyKey) {
-        return todaviaNo();
-    }
-
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<ProductoDelSocio> subirImagenDeProducto(
-            UUID socioId, UUID publicacionId, UUID idempotencyKey, MultipartFile archivo) {
-        return todaviaNo();
-    }
-
-    @Override
-    @Permiso("PORTAL_SOCIO")
-    public ResponseEntity<AnaliticaDelSocio> verAnaliticaDelSocio(UUID socioId, LocalDate desde, LocalDate hasta) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-145", "revocar");
+        var v = cu145.getObject()
+                .revocar(socioId, representanteId, idempotencyKey.toString(), sesion.actual(), operador());
+        return ResponseEntity.ok(MapeoDeUsuarios.usuario(v, Optional.empty()));
     }
 
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PerfilDelPortal> verPerfilDelPortal(UUID socioId) {
-        return todaviaNo();
+        return pendiente();
     }
 }
