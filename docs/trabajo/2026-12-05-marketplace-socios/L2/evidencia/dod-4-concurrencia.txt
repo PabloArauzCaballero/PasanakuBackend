@@ -1,0 +1,6 @@
+# Prueba de concurrencia (DoD L2): dos calificarCompra en paralelo, misma compra, claves distintas
+# Prueba: CU141Test.dosCalificacionesSimultaneas (PostgreSQL 16 real, dos hilos con CountDownLatch)
+testcase: concurrencia: dos calificarCompra en paralelo con claves distintas sobre la misma compra dejan una sola reseña; la otra recibe 409 AP-CU141-02 (la UNIQUE de R-PUB-10 decide)
+clase: bo.aportaya.publicidad.CU141Test · tiempo: 0.101 s · resultado: PASS
+# Afirmaciones de la prueba: exactamente un resultado ResenaVista (el que el controlador devuelve como 201) y exactamente un Conflicto AP-CU141-02 (el que RutasDeResenasYSugerencias devuelve como 409, ver ResenasYSugerenciasWebTest «404 / 409 / 422 de calificarCompra»), y una sola fila en resena_compra.
+# No cubierto: la misma carrera por HTTP contra el proceso arrancado (ver REPORTE, No cubierto).

@@ -1,0 +1,77 @@
+package bo.aportaya.publicidad.infraestructura;
+
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.springframework.stereotype.Component;
+
+/**
+ * «Mis compras» (MKT Ola 1, CU-141, H1.S4.M6): las compras de quien tiene la sesion y nada mas. El filtro por
+ * {@code comprada_por} va en la consulta (BOLA a nivel de lista), de la mas nueva a la mas vieja con desempate por id
+ * para que la paginacion no repita ni pierda filas. Del socio se lee la razon social y el logo publicos, nunca su
+ * documento ni su contacto; de la compra, nunca la billetera ni la retencion (respuesta minima, regla 90.1.8).
+ */
+@Component
+public class MisComprasRepositorio {
+
+    private static final String DE_LA_PERSONA =
+            """
+            SELECT c.id, c.publicacion_comercial_id, c.socio_comercial_id, s.razon_social, s.logo_url, pc.titulo,
+                   CASE WHEN pc.tipo_recurso = 'IMAGEN' THEN pc.url_recurso END AS imagen_url,
+                   c.monto, c.moneda, c.estado, c.creada_en, r.id AS resena_id
+              FROM publicidad.compra_a_aliado c
+              JOIN publicidad.socio_comercial s ON s.id = c.socio_comercial_id
+              JOIN publicidad.publicacion_comercial p ON p.id = c.publicacion_comercial_id
+              JOIN publicidad.pieza_creativa pc ON pc.id = p.pieza_creativa_id
+              LEFT JOIN publicidad.resena_compra r ON r.compra_a_aliado_id = c.id
+             WHERE c.comprada_por = ?::uuid""";
+
+    public List<MiCompra> pagina(
+            DSLContext dsl, UUID persona, Optional<OffsetDateTime> antesDe, Optional<UUID> antesDeId, int n) {
+        var parametros = new ArrayList<Object>(List.of(persona));
+        String cursor = "";
+        if (antesDe.isPresent() && antesDeId.isPresent()) {
+            cursor = " AND (c.creada_en, c.id) < (?::timestamptz, ?::uuid)";
+            parametros.add(antesDe.get());
+            parametros.add(antesDeId.get());
+        }
+        parametros.add(n);
+        return dsl.fetch(DE_LA_PERSONA + cursor + " ORDER BY c.creada_en DESC, c.id DESC LIMIT ?", parametros.toArray())
+                .map(MisComprasRepositorio::compra);
+    }
+
+    private static MiCompra compra(Record f) {
+        return new MiCompra(
+                f.get("id", UUID.class),
+                f.get("publicacion_comercial_id", UUID.class),
+                f.get("socio_comercial_id", UUID.class),
+                f.get("razon_social", String.class),
+                Optional.ofNullable(f.get("logo_url", String.class)),
+                f.get("titulo", String.class),
+                Optional.ofNullable(f.get("imagen_url", String.class)),
+                f.get("monto", BigDecimal.class),
+                f.get("moneda", String.class).trim(),
+                f.get("estado", String.class),
+                f.get("creada_en", OffsetDateTime.class),
+                Optional.ofNullable(f.get("resena_id", UUID.class)));
+    }
+
+    public record MiCompra(
+            UUID id,
+            UUID publicacionId,
+            UUID socioId,
+            String nombreDelSocio,
+            Optional<String> logoDelSocio,
+            String titulo,
+            Optional<String> imagenUrl,
+            BigDecimal monto,
+            String moneda,
+            String estado,
+            OffsetDateTime creadaEn,
+            Optional<UUID> resenaId) {}
+}
