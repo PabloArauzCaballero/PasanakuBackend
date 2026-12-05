@@ -1,0 +1,20 @@
+# R1 #616 · head 7d3b16212 · BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku (PG16 desechable con aplicar.sql del head) · TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:testBarrido --continue --no-daemon
+> Task :servicios:publicidad:test
+> Task :servicios:publicidad:webTest
+> Task :servicios:publicidad:integrationTest
+> Task :servicios:publicidad:testBarrido
+BUILD SUCCESSFUL in 1m 41s
+EXIT=0
+# conteo de build/test-results/<tarea>/*.xml
+test: tests 40 · fallas 0 · errores 0 · omitidas 0
+   CursorDelCatalogoTest 12/0
+webTest: tests 49 · fallas 0 · errores 0 · omitidas 0
+   TiendaWebTest 9/0
+integrationTest: tests 102 · fallas 0 · errores 0 · omitidas 0
+   CU140DesempatesTest 2/0
+   CU140PerfilDelSocioTest 3/0
+   CU140RechazosTest 9/0
+   CU140TiendaTest 5/0
+testBarrido: tests 2 · fallas 0 · errores 0 · omitidas 0
+

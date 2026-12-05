@@ -1,0 +1,44 @@
+$ PG_CONTENEDOR=pgr1 OMITIR_GUARDA_DE_PERFIL=1 bash despliegue/ensayos/catalogo_aliados_test.sh   # corrida 1, sin la 27
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=3 
+[catalogo] cambios: 0 (idempotente)
+[catalogo] AVISO: faltan categorias de la semilla 27 (PR #622, borrador): 0 de 3 codigos; ofertas demo sin categoria: 5
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+$ PG_CONTENEDOR=pgr1 OMITIR_GUARDA_DE_PERFIL=1 bash despliegue/ensayos/catalogo_aliados_test.sh   # corrida 2, sin la 27 (idempotencia)
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=3 
+[catalogo] cambios: 0 (idempotente)
+[catalogo] AVISO: faltan categorias de la semilla 27 (PR #622, borrador): 0 de 3 codigos; ofertas demo sin categoria: 5
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+$ INSERT categoria_comercial ALMACEN/TECNOLOGIA/HOGAR (SINTETICAS, base desechable; simula que #622 entro)
+EXIT=0
+$ PG_CONTENEDOR=pgr1 OMITIR_GUARDA_DE_PERFIL=1 bash despliegue/ensayos/catalogo_aliados_test.sh   # corrida 3, con los 3 codigos
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] cambios: si (antes != despues)
+[catalogo] categorias de la demo: 3 de 3 codigos, ofertas demo sin categoria: 0
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+$ PG_CONTENEDOR=pgr1 OMITIR_GUARDA_DE_PERFIL=1 bash despliegue/ensayos/catalogo_aliados_test.sh   # corrida 4, con los 3 codigos (idempotencia)
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] cambios: 0 (idempotente)
+[catalogo] categorias de la demo: 3 de 3 codigos, ofertas demo sin categoria: 0
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+lineas mutadas: 1
+$ PG_CONTENEDOR=pgr1 OMITIR_GUARDA_DE_PERFIL=1 bash despliegue/ensayos/catalogo_aliados_test.sh   # MUTANTE: la semilla deja categoria_id NULL con los codigos presentes
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] cambios: 0 (idempotente)
+[catalogo] categorias de la demo: 3 de 3 codigos, ofertas demo sin categoria: 0
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+$ MUTANTE (corrige el anterior, que no cambiaba nada por el WHERE IS DISTINCT FROM): la oferta d5 apunta a un codigo inexistente -> su categoria queda NULL con los 3 codigos presentes. Lineas mutadas: 1
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=4 socios_con_descripcion_demo=3 
+[catalogo] cambios: si (antes != despues)
+ERROR: las 3 categorias existen y aun asi 1 ofertas demo quedaron sin categoria
+EXIT=6
