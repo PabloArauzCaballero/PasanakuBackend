@@ -163,3 +163,36 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 | Tope de 300 líneas del barrido | `testBarrido` rojo | controladores delgados; mapeo en `socios/web` |
 | `BilleteraDeCompras.retener` no trae el socio (no es de L1) | no se puede pasar por parámetro | `BilleteraPorHttp` lo lee de la compra por su id (dato propio de publicidad) |
 | Dependencias de otros lotes sin implementar | L1 bloqueado | dobles declarados en 3 niveles (regla 65) |
+
+## H3-L1 — Arreglos de la revisión R0 (veredicto FAIL sobre `4b0f0fc80`, `veredictos/R0-641.md` en #644)
+
+- Relevo 3 (ARREGLADORA R0, 2026-12-05): merge (no rebase) de `origin/claude/marketplace-ola2-plan` (#620 tras su R0,
+  `8a6e8ab2e`) y de `origin/dev` (`f6a5b889f`): ambos **sin conflictos**; `generar_ddl`, `generar_semillas` y
+  `catalogo_de_datos --escribir` sin diff. Commit `ffa1e43b0`.
+- Regla: cada hallazgo con un test que falla antes y pasa después; nada de debilitar tests ni tocar `scripts/ci/*`.
+
+**CA:** Dado el veredicto R0-641, cuando se aplican los arreglos, entonces cada hallazgo ALTA/MEDIA tiene su test
+dirigido en verde, la CI del head está toda verde y el PR no tiene conflicto con `dev`.
+**DoD:** tests dirigidos + `:servicios:publicidad:test webTest integrationTest testBarrido` + `spotlessApply` +
+`verificar_criterios --servicio publicidad` + CI de #641 verde; comentario `## LISTO PARA R1`.
+**Estado:** EN CURSO
+
+| ID | Hallazgo | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| R0.M0 | Merge #620 + dev; semilla 28 adaptada al trigger R-PUB-12 en INSERT (socio POSTULADO → expediente APROBADO → UPDATE a ACTIVO) y resuelta por un operador que no es el representante (hallazgo 5) | `aplicar.sql` + `sembrar_dev.sql` ×2 en PG16 EXIT=0 e idempotente | `generar_semillas.py` + psql PG16 ×2 | HECHO (`evidencia/R0.M0-semilla-28.txt`: 2 corridas `1|ACTIVO|1|3|3|2`) |
+| R0.M1 | #1 ALTA: cambiar el representante invalida el cribado (`cribado_id/resultado_cribado = NULL`, estado `EN_REVISION`) en el mismo UPDATE | aprobar tras cambiar el representante → 409 AP-CU143-05 con `CRIBADO` | `integrationTest --tests '*CU143RepresentanteYCribadoTest'` | HECHO (`evidencia/R0.M1-M4-M5-expediente.txt`) |
+| R0.M2 | #2 ALTA: bomba ZIP: contador global de bytes inflados (incluye entradas descartadas) + tope de entradas, en `VistaPreviaDeCatalogo` y `LibroXlsx` | entrada de alta compresión > tope → `PlanillaInvalida` (422) sin inflar todo | `test --tests '*LectorDePlanillaTest'` | TODO |
+| R0.M3 | #3: socio no ACTIVO no publica/reanuda productos, no confirma importación ni edita perfil (precondición en la escritura) | SUSPENDIDO → 422 AP-CU144-04 en las tres acciones | `integrationTest --tests '*CU147*' --tests '*CU144*' --tests '*CU146*'` | TODO |
+| R0.M4 | #4: un cribado limpio no pisa la observación del operador (`motivo_decision IS NOT NULL` conserva OBSERVADO) | OBSERVADO por operador + cribado nuevo → sigue OBSERVADO | `integrationTest --tests '*CU143RepresentanteYCribadoTest'` | HECHO (`evidencia/R0.M1-M4-M5-expediente.txt`) |
+| R0.M5 | #5: el representante legal no resuelve su propio expediente (403 AP-CU143-06, condición en el UPDATE) | representante aprueba → 403 | `integrationTest --tests '*CU143ResolverExpedienteTest'` | HECHO (`evidencia/R0.M1-M4-M5-expediente.txt`) |
+| R0.M6 | #6: revocar con identidad caída → 503 AP-CU145-05 (el vínculo queda REVOCADO; el reintento vuelve a llamar) | `identidad.revocar=false` → 503; reintento con identidad sana → 200 | `integrationTest --tests '*CU145*'` | TODO |
+| R0.M7 | #7: CSV con caracteres de control o UTF-8 inválido → `PlanillaInvalida` 422 (no 500) | NUL tras el byte 4096 → 422; Windows-1252 → 422 | `test --tests '*LectorDePlanillaTest'` | TODO |
+| R0.M8 | #8: `logoUrl` solo `https` con host; si no, 400 AP-VAL-01 `campo=logoUrl` | `javascript:`, `data:`, `http:` → 400 | `webTest --tests '*PerfilDelSocioWebTest'` | TODO |
+| R0.M9 | #9 (regla 91): si no se puede leer el socio de la compra, la retención NO se pide (falla cerrado; CU-139 compensa) | `SocioDeLaCompra` que lanza → no hay POST a nucleo y la retención falla | `test --tests '*BilleteraPorHttpSocioTest'` | TODO |
+| R0.M10 | #10 (98.2): MinIO con timeouts explícitos configurables + circuito | servidor que no responde → corta en el timeout y el almacén responde «no disponible» | `test --tests '*AlmacenDelSocioPorMinioTest'` | TODO |
+| R0.M11 | #11: celdas numéricas del XLSX (precio `<v>45</v>`, fecha serial) se aceptan | precio 45 → `45.00`; serial 46418 → fecha | `test --tests '*LectorDePlanillaTest'` | TODO |
+| R0.M12 | BAJA-1: un campo protegido junto a uno desconocido → 422 AP-CU146-01 (protegidos primero) | `{"otro":1,"razonSocial":"x"}` → 422 | `webTest --tests '*PerfilDelSocioWebTest'` | TODO |
+| R0.M13 | BAJA-2: descarga del documento con `Content-Disposition: attachment` y `nosniff` | cabeceras presentes | `webTest --tests '*DocumentoDeSocioWebTest'` | TODO |
+| R0.M14 | BAJA-3: bordes CU-144 (desborde de referencia de celda, índice de sharedStrings fuera de rango → error, tope de entradas del ZIP, categoría desactivada al confirmar) | cada borde con su test | `test --tests '*LectorDePlanillaTest'` + CU144 | TODO |
+| R0.M15 | BAJA-4: invitar a un usuario ya vinculado ACTIVO no manda la invitación de identidad | 409 AP-CU145-01 sin llamada a identidad | `integrationTest --tests '*CU145*'` | TODO |
+| R0.M16 | #12: gates locales (spotless, testBarrido, verificar_criterios, suite de publicidad) y CI del head verde; comentario `## LISTO PARA R1` | CI toda verde, sin conflicto | `gh pr checks 641` | TODO |

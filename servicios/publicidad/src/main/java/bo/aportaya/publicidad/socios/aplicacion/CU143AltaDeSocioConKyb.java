@@ -175,8 +175,8 @@ public class CU143AltaDeSocioConKyb {
             }
             throw ErrorDeSocio.conflicto("AP-CU143-07", "El expediente ya esta resuelto.");
         }
-        if (f.abiertoPor().equals(ctx.usuarioId())) {
-            throw ErrorDeSocio.rolInsuficiente("AP-CU143-06");
+        if (f.abiertoPor().equals(ctx.usuarioId()) || ctx.usuarioId().equals(f.representanteLegalId())) {
+            throw ErrorDeSocio.rolInsuficiente("AP-CU143-06"); // cuatro ojos: ni quien abrio ni el representante
         }
         if (!"APROBADO".equals(destino) && (motivo == null || motivo.isBlank())) {
             throw new ErrorDeSocio(

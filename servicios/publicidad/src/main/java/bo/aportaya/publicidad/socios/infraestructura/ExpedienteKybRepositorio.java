@@ -117,29 +117,54 @@ public class ExpedienteKybRepositorio {
                 .map(ExpedienteKybRepositorio::documento);
     }
 
+    /**
+     * Designa al representante. Si CAMBIA, el cribado anterior cubria a otra persona: se invalida en el mismo UPDATE
+     * ({@code cribado_id} y {@code resultado_cribado} a NULL) y el expediente vuelve a EN_REVISION, salvo que el operador
+     * lo haya OBSERVADO con su motivo (R0-641 #1). Re-designar a la misma persona no toca el cribado.
+     */
     public void designarRepresentante(DSLContext dsl, UUID socioId, UUID usuarioId, boolean kyc, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                UPDATE publicidad.expediente_kyb_socio e
+                   SET kyc_representante_aprobado = ?,
+                       cribado_id = CASE WHEN s.representante_legal_id IS DISTINCT FROM ?::uuid THEN NULL
+                                         ELSE e.cribado_id END,
+                       resultado_cribado = CASE WHEN s.representante_legal_id IS DISTINCT FROM ?::uuid THEN NULL
+                                                ELSE e.resultado_cribado END,
+                       estado = CASE WHEN s.representante_legal_id IS NOT DISTINCT FROM ?::uuid THEN e.estado
+                                     WHEN e.cribado_id IS NULL THEN e.estado
+                                     WHEN e.estado = 'OBSERVADO' AND e.motivo_decision IS NOT NULL THEN e.estado
+                                     ELSE 'EN_REVISION' END,
+                       actualizado_en = ?::timestamptz
+                  FROM publicidad.socio_comercial s
+                 WHERE s.id = e.socio_comercial_id AND e.socio_comercial_id = ?::uuid
+                   AND e.estado NOT IN ('APROBADO', 'RECHAZADO')
+                """,
+                kyc,
+                usuarioId,
+                usuarioId,
+                usuarioId,
+                ahora,
+                socioId);
         dsl.execute(
                 "UPDATE publicidad.socio_comercial SET representante_legal_id = ?::uuid WHERE id = ?::uuid",
                 usuarioId,
                 socioId);
-        dsl.execute(
-                """
-                UPDATE publicidad.expediente_kyb_socio SET kyc_representante_aprobado = ?, actualizado_en = ?::timestamptz
-                 WHERE socio_comercial_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
-                """,
-                kyc,
-                ahora,
-                socioId);
     }
 
-    /** Guarda el cribado y mueve el estado: limpio → EN_REVISION, con coincidencia → OBSERVADO. */
+    /**
+     * Guarda el cribado y mueve el estado: limpio → EN_REVISION, con coincidencia → OBSERVADO. Una observacion del
+     * OPERADOR ({@code motivo_decision} no nulo) no la levanta un cribado: sigue OBSERVADO (R0-641 #4).
+     */
     public int guardarCribado(DSLContext dsl, UUID socioId, UUID cribadoId, String resultado, OffsetDateTime ahora) {
         String estado =
                 "SIN_COINCIDENCIA".equals(resultado) || "DESCARTADA".equals(resultado) ? "EN_REVISION" : "OBSERVADO";
         return dsl.execute(
                 """
                 UPDATE publicidad.expediente_kyb_socio
-                   SET cribado_id = ?::uuid, resultado_cribado = ?, estado = ?, actualizado_en = ?::timestamptz
+                   SET cribado_id = ?::uuid, resultado_cribado = ?,
+                       estado = CASE WHEN estado = 'OBSERVADO' AND motivo_decision IS NOT NULL THEN estado ELSE ? END,
+                       actualizado_en = ?::timestamptz
                  WHERE socio_comercial_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
                 """,
                 cribadoId,
@@ -156,7 +181,9 @@ public class ExpedienteKybRepositorio {
         return dsl.execute(
                 """
                 UPDATE publicidad.expediente_kyb_socio
-                   SET resultado_cribado = ?, estado = ?, actualizado_en = ?::timestamptz
+                   SET resultado_cribado = ?,
+                       estado = CASE WHEN estado = 'OBSERVADO' AND motivo_decision IS NOT NULL THEN estado ELSE ? END,
+                       actualizado_en = ?::timestamptz
                  WHERE cribado_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
                 """,
                 resultado,
@@ -165,7 +192,10 @@ public class ExpedienteKybRepositorio {
                 cribadoId);
     }
 
-    /** La decision, con la precondicion en la escritura: no resuelto y otra persona que la que abrio. */
+    /**
+     * La decision, con la precondicion en la escritura: no resuelto, otra persona que la que abrio, y quien decide no es
+     * el representante legal del socio ni tiene un vinculo ACTIVO con el (cuatro ojos completo, R0-641 #5).
+     */
     public int resolver(DSLContext dsl, UUID socioId, String estado, String motivo, UUID quien, OffsetDateTime ahora) {
         return dsl.execute(
                 """
@@ -174,6 +204,12 @@ public class ExpedienteKybRepositorio {
                        actualizado_en = ?::timestamptz
                  WHERE socio_comercial_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
                    AND abierto_por <> ?::uuid
+                   AND NOT EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                                    WHERE s.id = expediente_kyb_socio.socio_comercial_id
+                                      AND s.representante_legal_id = ?::uuid)
+                   AND NOT EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial r
+                                    WHERE r.socio_comercial_id = expediente_kyb_socio.socio_comercial_id
+                                      AND r.usuario_id = ?::uuid AND r.estado = 'ACTIVO')
                 """,
                 estado,
                 motivo,
@@ -181,6 +217,8 @@ public class ExpedienteKybRepositorio {
                 ahora,
                 ahora,
                 socioId,
+                quien,
+                quien,
                 quien);
     }
 
