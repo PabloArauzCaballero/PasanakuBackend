@@ -175,10 +175,10 @@
   {
    "nombre": "organizador",
    "descripcion": "Organizador y Automatización. Administrar es un rol, no un negocio: el organizador no cobra ni custodia.",
-   "tablas": 16,
-   "tablasDeNegocio": 13,
-   "columnas": 154,
-   "relaciones": 16,
+   "tablas": 17,
+   "tablasDeNegocio": 14,
+   "columnas": 158,
+   "relaciones": 17,
    "appendOnly": 1,
    "conDatosPersonales": 0,
    "servicio": "organizador"
@@ -75735,6 +75735,86 @@
    ]
   },
   {
+   "tabla": "diligencia_reforzada_comprobada",
+   "esquema": "organizador",
+   "tipo": "NEGOCIO",
+   "modulo": "07",
+   "nombreModulo": "Organizador y Automatización",
+   "servicio": "organizador",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "La constancia local de que kyc confirmó, para una persona, la verificación que presentó como diligencia reforzada al postular.",
+    "negocio": "R-UIF-09: sin diligencia reforzada no se administra plata ajena. Desde que el expediente vive en kyc (H4.S3.M3), organizador no puede apuntar una FK a su tabla (regla 98.1.1). Antes de aceptar la postulación le pregunta a kyc y deja acá lo que le contestaron. solicitud_organizador.kyc_reforzado_id apunta a esta tabla, así que la base sigue rechazando un identificador que nadie comprobó.",
+    "porQue": "Sin ella, cualquier UUID pasaba como diligencia reforzada una vez cortada la FK: el control quedaba solo en el código y una escritura directa lo salteaba.\n\n- id: el identificador de la verificación en kyc, referencia lógica y no FK.\n- usuarioId: la persona para la que kyc dijo que la verificación es suya.\n- nivel: el nivel que informó kyc. Queda vacío en las filas heredadas de antes del corte.\n- comprobadaEn: cuándo se comprobó, o la fecha de la solicitud en las filas heredadas."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "el identificador de la verificación en kyc, referencia lógica y no FK.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la persona para la que kyc dijo que la verificación es suya.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "nivel",
+     "tipo": "VARCHAR(15)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el nivel que informó kyc. Queda vacío en las filas heredadas de antes del corte.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(15), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "comprobada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se comprobó, o la fecha de la solicitud en las filas heredadas.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "kyc_reforzado_id",
+      "tabla": "solicitud_organizador",
+      "esquema": "organizador",
+      "columnaDestino": "id",
+      "restriccion": "fk_solicitud_organizador_kyc_reforzado_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian solicitud_organizador.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "ejecucion_tarea",
    "esquema": "organizador",
    "tipo": "NEGOCIO",
@@ -77539,10 +77619,12 @@
      "tipo": "UUID",
      "nulable": true,
      "pk": false,
-     "negocio": "Identificador de referencia para el concepto de kyc reforzado en solicitud_organizador.",
+     "referencia": "diligencia_reforzada_comprobada",
+     "negocio": "Referencia por clave foránea a la entidad diligencia_reforzada_comprobada.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, opcional.",
-     "sensibilidad": "NINGUNA"
+     "sistema": "UUID, opcional, referencia a diligencia_reforzada_comprobada.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "organizador"
     },
     {
      "nombre": "puntaje_reputacion_al_solicitar",
@@ -77620,6 +77702,16 @@
       "obligatoria": true
      },
      {
+      "columna": "kyc_reforzado_id",
+      "tabla": "diligencia_reforzada_comprobada",
+      "esquema": "organizador",
+      "columnaDestino": "id",
+      "restriccion": "fk_solicitud_organizador_kyc_reforzado_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "revisada_por",
       "tabla": "usuario",
       "esquema": "identidad",
@@ -77632,7 +77724,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: uq_solicitud_organizador_pendiente, ck_solicitud_org_resuelta, ck_solicitud_org_rechazo_motivado.",
+   "sistema": "Vive en el esquema organizador; la escribe y la lee solo el servicio organizador (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de diligencia_reforzada_comprobada, identidad.usuario. Reglas nombradas: uq_solicitud_organizador_pendiente, ck_solicitud_org_resuelta, ck_solicitud_org_rechazo_motivado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

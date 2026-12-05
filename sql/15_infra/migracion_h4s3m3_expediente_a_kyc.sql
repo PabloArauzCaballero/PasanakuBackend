@@ -56,5 +56,16 @@ BEGIN
       RAISE EXCEPTION 'H4.S3.M3 %: % filas de identidad.% no quedaron en kyc.%', r.t, n_faltan, r.t, r.t;
     END IF;
   END LOOP;
+  IF to_regclass('organizador.solicitud_organizador') IS NOT NULL
+     AND to_regclass('organizador.diligencia_reforzada_comprobada') IS NOT NULL THEN
+    INSERT INTO organizador.diligencia_reforzada_comprobada (id, usuario_id, nivel, comprobada_en)
+    SELECT DISTINCT ON (s.kyc_reforzado_id) s.kyc_reforzado_id, s.usuario_id, NULL, s.fecha_solicitud
+      FROM organizador.solicitud_organizador s
+     WHERE s.kyc_reforzado_id IS NOT NULL
+     ORDER BY s.kyc_reforzado_id, s.fecha_solicitud
+    ON CONFLICT (id) DO NOTHING;
+    GET DIAGNOSTICS n_copiadas = ROW_COUNT;
+    RAISE NOTICE 'R-UIF-09 diligencia_reforzada_comprobada: heredadas=%', n_copiadas;
+  END IF;
   PERFORM set_config('row_security', rls_previo, true);
 END $h4s3m3$;

@@ -9138,6 +9138,28 @@ Un contenido se vuelve obligatorio en este modelo: **que administrar no se cobra
 | `ocurrida_en` | TIMESTAMPTZ | Marca temporal o fecha de ocurrida en `decision_habilitacion`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `correlacion_id` | UUID | Identificador de referencia para el concepto de correlacion en `decision_habilitacion`. | UUID, obligatoria. | NINGUNA |
 
+### `diligencia_reforzada_comprobada`
+
+**Qué es.** La constancia local de que `kyc` confirmó, para una persona, la verificación que presentó como diligencia reforzada al postular.
+
+**Para qué sirve.** R-UIF-09: sin diligencia reforzada no se administra plata ajena. Desde que el expediente vive en `kyc` (H4.S3.M3), organizador no puede apuntar una FK a su tabla (regla 98.1.1). Antes de aceptar la postulación le pregunta a `kyc` y deja acá lo que le contestaron. `solicitud_organizador.kyc_reforzado_id` apunta a esta tabla, así que la base sigue rechazando un identificador que nadie comprobó.
+
+**Por qué existe.** Sin ella, cualquier UUID pasaba como diligencia reforzada una vez cortada la FK: el control quedaba solo en el código y una escritura directa lo salteaba.
+
+- `id`: el identificador de la verificación en `kyc`, referencia lógica y no FK.
+- `usuarioId`: la persona para la que `kyc` dijo que la verificación es suya.
+- `nivel`: el nivel que informó `kyc`. Queda vacío en las filas heredadas de antes del corte.
+- `comprobadaEn`: cuándo se comprobó, o la fecha de la solicitud en las filas heredadas.
+
+**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian `solicitud_organizador`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | el identificador de la verificación en `kyc`, referencia lógica y no FK. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `usuario_id` | UUID | la persona para la que `kyc` dijo que la verificación es suya. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `nivel` | VARCHAR(15) | el nivel que informó `kyc`. Queda vacío en las filas heredadas de antes del corte. | VARCHAR(15), opcional. | NINGUNA |
+| `comprobada_en` | TIMESTAMPTZ | cuándo se comprobó, o la fecha de la solicitud en las filas heredadas. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `ejecucion_tarea`
 
 **Qué es.** El registro de cada ejecución: cuándo, con qué resultado, cuántos registros afectó.
@@ -9412,7 +9434,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 
 **Casos de uso que la nombran.** CU-90 Postular a organizador y habilitarse (`activarRolOrganizador`, `postularOrganizador`, `aprobarPostulacion`, `consultarHabilitacionBasica`, `aceptarHabilitacionBasica`, `habilitarOrganizador`)
 
-**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `uq_solicitud_organizador_pendiente`, `ck_solicitud_org_resuelta`, `ck_solicitud_org_rechazo_motivado`.
+**Sistema.** Vive en el esquema `organizador`; la escribe y la lee solo el servicio `organizador` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `diligencia_reforzada_comprobada`, `identidad.usuario`. Reglas nombradas: `uq_solicitud_organizador_pendiente`, `ck_solicitud_org_resuelta`, `ck_solicitud_org_rechazo_motivado`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -9420,7 +9442,7 @@ Sin comisión de por medio, `motivacion` gana peso en la evaluación: hay que en
 | `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, referencia a `usuario`, índice b-tree. | NINGUNA |
 | `motivacion` | TEXT | Atributo que representa motivacion en el modelo de `solicitud_organizador`. | TEXT, obligatoria. | NINGUNA |
 | `experiencia_declarada` | TEXT | Atributo que representa experiencia declarada en el modelo de `solicitud_organizador`. | TEXT, obligatoria. | NINGUNA |
-| `kyc_reforzado_id` | UUID | Identificador de referencia para el concepto de kyc reforzado en `solicitud_organizador`. | UUID, opcional. | NINGUNA |
+| `kyc_reforzado_id` | UUID | Referencia por clave foránea a la entidad `diligencia_reforzada_comprobada`. | UUID, opcional, referencia a `diligencia_reforzada_comprobada`. | NINGUNA |
 | `puntaje_reputacion_al_solicitar` | DECIMAL(6,2) | Atributo que representa puntaje reputacion al solicitar en el modelo de `solicitud_organizador`. | DECIMAL(6,2), obligatoria. | NINGUNA |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria. | NINGUNA |
 | `revisada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |

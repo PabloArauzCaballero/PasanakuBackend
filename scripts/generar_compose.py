@@ -144,6 +144,12 @@ DE_DESARROLLO = {
     "KYC_SERVICIO_TELEFONO": "",
     "KYC_SERVICIO_CLAVE": "",
     "KYC_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de organizador en identidad (rol SERVICIO_ORGANIZADOR, R-UIF-09, H4.S3.M4): con ella organizador
+    # le pregunta a kyc por la diligencia reforzada de quien postula (CU-90). Vacias en el repo: las pone quien opera el
+    # entorno; sin cuenta, CU-90 no acepta postulaciones (AP-CU90-07, falla cerrado).
+    "ORGANIZADOR_SERVICIO_TELEFONO": "",
+    "ORGANIZADOR_SERVICIO_CLAVE": "",
+    "ORGANIZADOR_SERVICIO_TOTP_SEMILLA": "",
     "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
     # El mismo literal que application-local.yml (en local el perfil lo ignora).
     "APORTAYA_CORS_ORIGENES": "http://localhost:4200",
@@ -328,6 +334,11 @@ DE_ENTORNO = {
     "KYC_SERVICIO_TELEFONO": "${KYC_SERVICIO_TELEFONO:-}",
     "KYC_SERVICIO_CLAVE": "${KYC_SERVICIO_CLAVE:-}",
     "KYC_SERVICIO_TOTP_SEMILLA": "${KYC_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de organizador en identidad (rol SERVICIO_ORGANIZADOR, R-UIF-09): se carga en Coolify, mismo
+    # patron (`${X:-}`). Vacias = sin cuenta: CU-90 no acepta postulaciones (falla cerrado).
+    "ORGANIZADOR_SERVICIO_TELEFONO": "${ORGANIZADOR_SERVICIO_TELEFONO:-}",
+    "ORGANIZADOR_SERVICIO_CLAVE": "${ORGANIZADOR_SERVICIO_CLAVE:-}",
+    "ORGANIZADOR_SERVICIO_TOTP_SEMILLA": "${ORGANIZADOR_SERVICIO_TOTP_SEMILLA:-}",
     "NUCLEO_FINANCIERO_URL": "http://nucleo-financiero:8080",
     # Solo la leen staging/production (application-<perfil>.yml): sin valor por omision y nunca
     # `*`; el servicio no arranca si falta. Con el perfil `local` no tiene efecto. No es un secreto.

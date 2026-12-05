@@ -48,7 +48,10 @@ class ArranqueTest {
         registro.add("ARCHIVOS_CLAVE", () -> "prueba");
     }
 
-    /** Las rutas de {@code openapi/kyc.yaml}: las diez que se mudaron de identidad y las cuatro internas. */
+    /**
+     * Las rutas de {@code openapi/kyc.yaml}: las diez que se mudaron de identidad, las cuatro internas del alta y la de
+     * diligencia reforzada que pregunta organizador (R-UIF-09).
+     */
     private static final java.util.List<String> RUTAS_DEL_CONTRATO = java.util.List.of(
             "/usuarios/verificaciones/correo/{verificacionId}/borrador",
             "/identidad/verificaciones",
@@ -62,7 +65,8 @@ class ArranqueTest {
             "/kyc/documentos/disponibilidad",
             "/kyc/altas/{usuarioId}/documento",
             "/kyc/borradores/consulta",
-            "/kyc/borradores/eliminacion");
+            "/kyc/borradores/eliminacion",
+            "/kyc/diligencias-reforzadas/comprobacion");
 
     @Autowired
     @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")

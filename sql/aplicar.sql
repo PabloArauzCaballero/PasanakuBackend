@@ -167,6 +167,7 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 --    módulo 07 — Organizador y Automatización
 \ir 10_tablas/07_organizador_automatizacion/organizador.sql
 \ir 10_tablas/07_organizador_automatizacion/solicitud_organizador.sql
+\ir 10_tablas/07_organizador_automatizacion/diligencia_reforzada_comprobada.sql
 \ir 10_tablas/07_organizador_automatizacion/decision_habilitacion.sql
 \ir 10_tablas/07_organizador_automatizacion/requisito_habilitacion.sql
 \ir 10_tablas/07_organizador_automatizacion/capacitacion_organizador.sql
