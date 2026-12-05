@@ -1,0 +1,43 @@
+# R1 #616 · head 7d3b16212 · PG16 real (aplicar.sql del head EXIT=0) · un mutante por vez, tres suites COMPLETAS (test+webTest+integrationTest) por mutante
+# base sin mutante: EXIT=0 · test 40/0 · webTest 49/0 · integrationTest 102/0
+$ python3 mut.py .
+M2 MEJOR_CALIFICADOS sin cantidad DESC: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140DesempatesTest.cuadre: con el mismo promedio, MEJOR_CALIFICADOS pone primero las de más reseñas y pagina 
+M3 huella sin calificacionMin: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140RechazosTest.rechaza AP-CU140-05: cursor de otro orden, de otros filtros, ilegible o junto con despuesDeF
+M4 ventas sin comoSistema: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140PerfilDelSocioTest.rls: con el rol real del servicio (svc_publicidad) y otra persona mirando, el perfil c
+M5 publicacionesActivas sin vigencia: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140PerfilDelSocioTest.cuadre: publicacionesActivas y la categoría principal cuentan solo lo que está a la ve
+M5b categoria principal sin vigencia: EXIT=0 tests=191 fallas=0 -> SOBREVIVE
+M6 huella sin categoria: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140RechazosTest.rechaza AP-CU140-05: cursor de otro orden, de otros filtros, ilegible o junto con despuesDeF
+M8 categoria principal desempate invertido: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140DesempatesTest.cuadre: si dos categorías empatan en publicaciones a la venta, la principal del socio es l
+M9 plazo con la ULTIMA ENTREGA: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140PerfilDelSocioTest.cuadre: el plazo de entrega promedio se mide hasta la PRIMERA operación ENTREGA de cad
+N1 cursor sin comparar huella: EXIT=1 tests=191 fallas=2 -> MUERE
+     CursorDelCatalogoTest.invalido: el cursor de otro orden o de otros filtros es AP-CU140-05
+     CU140RechazosTest.rechaza AP-CU140-05: cursor de otro orden, de otros filtros, ilegible o junto con despuesDeF
+N2 cursor sin comparar orden: EXIT=1 tests=191 fallas=2 -> MUERE
+     CursorDelCatalogoTest.invalido: el cursor de otro orden o de otros filtros es AP-CU140-05
+     CU140RechazosTest.rechaza AP-CU140-05: cursor de otro orden, de otros filtros, ilegible o junto con despuesDeF
+N3 LIKE sin escapar comodines: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140RechazosTest.rechaza los comodines de LIKE: «50%» y «a_b» buscan el texto literal; y la búsqueda también 
+N4 perfil de socio no ACTIVO: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140RechazosTest.Dado un socio SUSPENDIDO · Cuando alguien pide su perfil · Entonces recibe 404 igual que par
+N5 estrellas al socio sin PUBLICADA: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU138CatalogoDeAliadosTest.cuadre: la tarjeta de 1.1.0 es la misma fila que la de CU-140 y su calificación cue
+N6 PRECIO_ASC keyset con > -> >=: EXIT=1 tests=191 fallas=2 -> MUERE
+     CU140RechazosTest.rechaza AP-CU140-05: cursor de otro orden, de otros filtros, ilegible o junto con despuesDeF
+     CU140TiendaTest.cuadre: 45 ofertas con el mismo precio y la misma fecha se recorren de a 20 en los cuatro órde
+N7 ventas cuentan cualquier estado: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140TiendaTest.Dado un socio ACTIVO con dos compras entregadas y una reseña de 4 estrellas · Cuando el partic
+N8 catalogo con socio no ACTIVO: EXIT=1 tests=191 fallas=2 -> MUERE
+     CU140RechazosTest.rechaza R-PUB-04 y R-PUB-07: lo que no está a la venta no aparece ni buscándolo por su títul
+     CU138CatalogoDeAliadosTest.Dada una publicación en borrador, pausada o retirada, de un socio no ACTIVO o con l
+FIN
+
+# arreglo propuesto para M5b (worktree descartable, NO empujado): duplicar en CU140PerfilDelSocioTest.soloLoVigente la oferta VENCIDA de TECNOLOGIA (2 > 1 rompe el empate)
+prueba reforzada, sin mutante: EXIT=0
+prueba reforzada, con M5b: EXIT=1
