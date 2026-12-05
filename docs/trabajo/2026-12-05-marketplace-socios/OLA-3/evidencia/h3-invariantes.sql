@@ -68,6 +68,9 @@ SELECT pg_temp.probar('R-CHT-01 purga con denuncia ABIERTA', 'inválido', format
 SELECT pg_temp.probar('R-CHT-01 la denuncia se resuelve (PROCEDENTE)', 'correcto', format($q$UPDATE denuncia_mensaje SET estado = 'PROCEDENTE', resuelta_por = %L, resuelta_en = now() WHERE mensaje_chat_id = %L$q$, u1, m6), 'ok') FROM ctx;
 SELECT pg_temp.probar('R-CHT-01 purga con la denuncia ya resuelta', 'correcto', format($q$UPDATE mensaje_chat SET contenido_purgado_en = now(), texto = NULL WHERE id = %L$q$, m6), 'ok') FROM ctx;
 
+SELECT pg_temp.probar('R-CHT-01 (R1 N-1) denuncia sobre un mensaje ya purgado', 'inválido', format($q$INSERT INTO denuncia_mensaje (mensaje_chat_id, denunciada_por, motivo, estado) VALUES (%L,%L,'FRAUDE','ABIERTA')$q$, m4, u1), 'ya fue purgado y no admite denuncia') FROM ctx;
+SELECT pg_temp.probar('R-CHT-01 (R1 N-1) denuncia sobre un mensaje todavía sin purgar', 'correcto', format($q$INSERT INTO denuncia_mensaje (mensaje_chat_id, denunciada_por, motivo, estado) VALUES (%L,%L,'SPAM','ABIERTA')$q$, m5, u2), 'ok') FROM ctx;
+
 -- R-CHT-03 · feed append-only con versión única
 SELECT pg_temp.probar('R-CHT-03 evento versión 1', 'correcto', format($q$INSERT INTO evento_conversacion (conversacion_id, version, tipo, mensaje_chat_id, datos, ocurrido_en) VALUES (%L,1,'MENSAJE_NUEVO',%L,'{}',now())$q$, conv, m1), 'ok') FROM ctx;
 SELECT pg_temp.probar('R-CHT-03 versión repetida', 'límite', format($q$INSERT INTO evento_conversacion (conversacion_id, version, tipo, datos, ocurrido_en) VALUES (%L,1,'VISTO','{}',now())$q$, conv), 'duplicate key') FROM ctx;
