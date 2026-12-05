@@ -99,4 +99,32 @@ describe('Analítica y sentimiento (CU-150)', () => {
     expect(el.textContent).toContain('El período elegido no es válido')
     expect(el.textContent).not.toContain('texto del servidor')
   })
+
+  describe('números honestos (R0-637 H6 y H7)', () => {
+    const kpi = (el: HTMLElement, etiqueta: string) => el.querySelector(`ap-tarjeta-kpi[aria-label="${etiqueta}"]`)!.textContent!
+    const sinTexto = { ...analitica.ok, sentimiento: { positivas: 0, neutras: 0, negativas: 0 }, calificacionSocio: { ...analitica.ok.calificacionSocio, cantidad: 1 } }
+
+    it('H6: sin reseñas con texto, «Opiniones positivas» no dice 0 %: dice «—» y por qué', async () => {
+      const { el } = await montar(sinTexto)
+      expect(kpi(el, 'Opiniones positivas')).not.toContain('0 %')
+      expect(kpi(el, 'Opiniones positivas')).toContain('—')
+      expect(kpi(el, 'Opiniones positivas')).toContain('Todavía no hay reseñas con texto en el período')
+    })
+
+    it('H7: una sugerencia en singular', async () => {
+      const { el } = await montar({ ...analitica.ok, sugerencias: { recibidas: 1, sinLeer: 1, promedioEstrellas: '4.0' } })
+      expect(el.querySelector('a.sugerencias')!.textContent).toContain('1 sugerencia en el período')
+    })
+
+    it('H7: sin promedio dice «Sin calificaciones», nunca «— de 5»', async () => {
+      const { el } = await montar({ ...analitica.ok, calificacionProductos: { ...analitica.ok.calificacionProductos, promedio: null } })
+      expect(kpi(el, 'Calificación de productos')).toContain('Sin calificaciones')
+      expect(el.textContent).not.toContain('— de 5')
+    })
+
+    it('H7: ventas confirmadas con separador de miles (es-BO)', async () => {
+      const { el } = await montar({ ...analitica.ok, ventasConfirmadas: 123456789 })
+      expect(kpi(el, 'Ventas confirmadas')).toContain('123.456.789')
+    })
+  })
 })

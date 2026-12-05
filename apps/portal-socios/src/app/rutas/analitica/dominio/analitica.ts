@@ -1,5 +1,6 @@
 import type { AnaliticaDelSocio } from 'clientes/angular/publicidad'
 import type { NombreDeIcono } from '@aportaya/ui/icono/icono'
+import { formatearConteo } from '../../../nucleo/formatear-conteo'
 import type { Plano } from '../../../nucleo/plano'
 
 export type Analitica = Plano<AnaliticaDelSocio>
@@ -26,6 +27,12 @@ export function porcentajes(valores: readonly number[]): number[] {
 
 /** «4.3» → «4,3»; sin dato → «—». El promedio llega como cadena decimal del contrato y no se recalcula. */
 export const decimal = (v: string | null | undefined): string => (v ? v.replace('.', ',') : '—')
+
+/** «4,3 de 5»; sin promedio, «Sin calificaciones» (nunca «— de 5», R0-637 H7). */
+export const deCinco = (v: string | null | undefined): string => (v ? `${decimal(v)} de 5` : 'Sin calificaciones')
+
+/** Conteos con separador de miles del país (es-BO): «123.456.789». No es dinero: el dinero va con `ap-monto`. */
+export const entero = formatearConteo
 
 export function barrasDeSentimiento(a: Analitica): Barra[] {
   const s = a.sentimiento

@@ -10,7 +10,7 @@ import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { Barras } from './barras'
-import { barrasDeEstrellas, barrasDeSentimiento, barrasDeTerminos, decimal, PERIODOS, porcentajes, rangoDe, semanaCorta, sinActividad, type Analitica, type Barra } from './dominio/analitica'
+import { barrasDeEstrellas, barrasDeSentimiento, barrasDeTerminos, decimal, PERIODOS, porcentajes, rangoDe, semanaCorta, sinActividad, type Analitica, type Barra, deCinco, entero } from './dominio/analitica'
 import { GraficoDeTendencia } from './grafico-de-tendencia'
 import { PanelDeGrafico } from './panel-de-grafico'
 import { TablaAlternativa, type FilaAlternativa } from './tabla-alternativa'
@@ -35,10 +35,10 @@ const filasDe = (b: Barra[], conPct = true): FilaAlternativa[] => b.map((x) => (
       @if (analitica.hasValue()) {
         @let a = analitica.value();
         <div class="kpis">
-          <ap-tarjeta-kpi etiqueta="Calificación del negocio" [valor]="decimal(a.calificacionSocio.promedio) + ' de 5'" icono="estrella" tono="aviso" [pista]="cantidad(a.calificacionSocio.cantidad)" />
-          <ap-tarjeta-kpi etiqueta="Calificación de productos" [valor]="decimal(a.calificacionProductos.promedio) + ' de 5'" icono="paquete" tono="info" [pista]="cantidad(a.calificacionProductos.cantidad)" />
-          <ap-tarjeta-kpi etiqueta="Opiniones positivas" [valor]="positivas(a) + ' %'" icono="aprobar" tono="ok" [pista]="conOpinion(a) + ' reseñas con texto analizado'" />
-          <ap-tarjeta-kpi etiqueta="Ventas confirmadas" [valor]="'' + a.ventasConfirmadas" icono="entrega" pista="Entregas que el cliente confirmó." />
+          <ap-tarjeta-kpi etiqueta="Calificación del negocio" [valor]="deCinco(a.calificacionSocio.promedio)" icono="estrella" tono="aviso" [pista]="cantidad(a.calificacionSocio.cantidad)" />
+          <ap-tarjeta-kpi etiqueta="Calificación de productos" [valor]="deCinco(a.calificacionProductos.promedio)" icono="paquete" tono="info" [pista]="cantidad(a.calificacionProductos.cantidad)" />
+          <ap-tarjeta-kpi etiqueta="Opiniones positivas" [valor]="conOpinion(a) ? positivas(a) + ' %' : '—'" icono="aprobar" tono="ok" [pista]="conOpinion(a) ? cantidad(conOpinion(a)) + ' con texto analizado' : 'Todavía no hay reseñas con texto en el período.'" />
+          <ap-tarjeta-kpi etiqueta="Ventas confirmadas" [valor]="entero(a.ventasConfirmadas)" icono="entrega" pista="Entregas que el cliente confirmó." />
         </div>
 
         <div class="fila">
@@ -72,7 +72,7 @@ const filasDe = (b: Barra[], conPct = true): FilaAlternativa[] => b.map((x) => (
 
         <a class="sugerencias" routerLink="/sugerencias">
           <ap-icono nombre="bombilla" tamano="s5" />
-          <span><strong>{{ a.sugerencias.recibidas }} sugerencias</strong> en el período · {{ a.sugerencias.sinLeer }} sin leer@if (a.sugerencias.promedioEstrellas) { · {{ decimal(a.sugerencias.promedioEstrellas) }} de 5 }</span>
+          <span><strong>{{ entero(a.sugerencias.recibidas) }} {{ a.sugerencias.recibidas === 1 ? 'sugerencia' : 'sugerencias' }}</strong> en el período · {{ a.sugerencias.sinLeer }} sin leer@if (a.sugerencias.promedioEstrellas) { · {{ decimal(a.sugerencias.promedioEstrellas) }} de 5 }</span>
           <ap-icono nombre="chevronDerecha" tamano="s4" />
         </a>
         <ap-nota-de-vista etiqueta="Cómo se calcula">Contamos las reseñas publicadas y las sugerencias del período. El sentimiento sale de reglas sobre palabras (por ejemplo «llegó rápido» o «caja dañada»), sin inteligencia artificial, y el texto no sale de AportaYa.</ap-nota-de-vista>
@@ -114,8 +114,10 @@ export class VistaDeAnalitica {
   )
   protected readonly sinActividad = sinActividad
   protected readonly decimal = decimal
+  protected readonly deCinco = deCinco
+  protected readonly entero = entero
   protected readonly filasDe = filasDe
-  protected readonly cantidad = (n: number): string => `${n} ${n === 1 ? 'reseña' : 'reseñas'}`
+  protected readonly cantidad = (n: number): string => `${entero(n)} ${n === 1 ? 'reseña' : 'reseñas'}`
   protected readonly conOpinion = (a: Analitica): number => a.sentimiento.positivas + a.sentimiento.neutras + a.sentimiento.negativas
   protected readonly positivas = (a: Analitica): number => porcentajes([a.sentimiento.positivas, a.sentimiento.neutras, a.sentimiento.negativas])[0]!
 }
