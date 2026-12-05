@@ -4408,6 +4408,29 @@ CREATE TRIGGER tg_mensaje_chat_inmutable
   BEFORE UPDATE ON conversaciones.mensaje_chat
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_mensaje_inmutable();
 
+-- R-CHT-01 · la denuncia y la purga se serializan sobre la fila del mensaje (R1 N-1). Con READ
+-- COMMITTED el EXISTS de la purga no ve una denuncia sin confirmar, y la FK de la denuncia solo toma
+-- FOR KEY SHARE, compatible con el UPDATE de la purga. El FOR UPDATE de aca hace esperar a una de las
+-- dos: si la purga gano, la denuncia se rechaza; si gano la denuncia, la purga re-evalua el EXISTS
+-- con una instantanea nueva y se rechaza. Supuesto (ambiguedad R1-A1, a confirmar con Pablo): la
+-- denuncia sobre un mensaje ya purgado se rechaza, porque no queda evidencia que revisar.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_denuncia_bloquea_purga() RETURNS trigger AS $$
+DECLARE
+  v_purgado TIMESTAMPTZ;
+BEGIN
+  SELECT contenido_purgado_en INTO v_purgado FROM conversaciones.mensaje_chat
+   WHERE id = NEW.mensaje_chat_id FOR UPDATE;
+  IF v_purgado IS NOT NULL THEN
+    RAISE EXCEPTION 'R-CHT-01: el mensaje % ya fue purgado y no admite denuncia', NEW.mensaje_chat_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_denuncia_mensaje_bloquea_purga ON conversaciones.denuncia_mensaje;
+CREATE TRIGGER tg_denuncia_mensaje_bloquea_purga
+  BEFORE INSERT ON conversaciones.denuncia_mensaje
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_denuncia_bloquea_purga();
+
 -- R-CHT-01 · la retencion empieza despues del envio: un mensaje no nace ya vencido.
 ALTER TABLE conversaciones.mensaje_chat DROP CONSTRAINT IF EXISTS ck_mensaje_chat_retencion;
 ALTER TABLE conversaciones.mensaje_chat
