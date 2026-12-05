@@ -419,6 +419,14 @@ jobs:
         with:
           name: catalogo-capturas
           path: apps/web/capturas/*.png
+      # H6.S1.M10: el trace y el error-context de un e2e rojo de apps/web. Antes no se subian y
+      # el intermitente de Page.captureScreenshot quedo sin evidencia para diagnosticarlo.
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: web-e2e-reporte
+          path: .playwright/web/**
+          include-hidden-files: true
 
       # H5.S1.M3 (madre H8.S1.M3) -- el kill-test #2 de este carril: antes de esto,
       # el job `frontend` no corria NINGUN E2E del backoffice, y su
