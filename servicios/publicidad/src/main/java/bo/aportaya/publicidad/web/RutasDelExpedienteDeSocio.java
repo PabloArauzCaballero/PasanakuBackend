@@ -131,7 +131,9 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ExpedienteDeSocio> designarRepresentanteLegal(
             UUID socioId, UUID idempotencyKey, EntradaRepresentanteLegal entradaRepresentanteLegal) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-143", "representante");
+        return ResponseEntity.ok(MapeoDeExpedientes.expediente(cu143.getObject()
+                .designarRepresentante(socioId, entradaRepresentanteLegal.getUsuarioId(), sesion.actual())));
     }
 
     @Override
@@ -145,13 +147,21 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ExpedienteDeSocio> resolverExpedienteDeSocio(
             UUID socioId, UUID idempotencyKey, EntradaDecisionDeExpediente entradaDecisionDeExpediente) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-143", "resolver");
+        return ResponseEntity.ok(MapeoDeExpedientes.expediente(cu143.getObject()
+                .resolver(
+                        socioId,
+                        entradaDecisionDeExpediente.getDecision().getValue(),
+                        entradaDecisionDeExpediente.getMotivo(),
+                        sesion.actual())));
     }
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ExpedienteDeSocio> solicitarCribadoDeSocio(UUID socioId, UUID idempotencyKey) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-143", "cribado");
+        return ResponseEntity.ok(MapeoDeExpedientes.expediente(
+                cu143.getObject().solicitarCribado(socioId, idempotencyKey.toString(), sesion.actual())));
     }
 
     @Override

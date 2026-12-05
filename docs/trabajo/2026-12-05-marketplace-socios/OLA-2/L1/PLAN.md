@@ -40,6 +40,9 @@
 | L1-A6 | Rastro de lectura de un documento del socio: `registro_acceso_datos.usuario_afectado_id` es un usuario y el socio no lo es | Afectado = representante legal; sin representante, quien subió el documento | Cumplimiento |
 | L1-A7 | Código del 413 (el CU dice solo «413») | `AP-VAL-02` con `detalle.campo = archivo` | Orquestadora |
 | L1-A8 | `build.gradle.kts`/`gradle.lockfile` de publicidad: `libs.minio` + `compileOnly(spotbugs)` para el adaptador del almacén | Lockfile regenerado con `--write-locks` SOLO de publicidad | — |
+| L1-A9 | `designarRepresentanteLegal` con un usuario que identidad no conoce | 404 (el contrato: «el socio o el usuario no existen»), no 409-04 | — |
+| L1-A10 | `solicitarCribadoDeSocio` sin representante | 409 AP-CU143-05 con `faltantes=[REPRESENTANTE_LEGAL]` (contrato) | — |
+| L1-A11 | R-UIF-14 lo cumple cumplimiento (L3); en publicidad solo se prueba que el consumidor rechaza un resultado fuera de CONFIRMADA/DESCARTADA | — | Orquestadora |
 | L1-A4 | Numeración CU-150 compartida con la Ola 3 (#619) | Se usa CU-150 de esta ola sin renombrar; constancia en el REPORTE | Orquestadora |
 
 ## H2-L1 — Socios en publicidad
@@ -62,15 +65,15 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 ### H2.S1 — CU-143 expediente KYB
 **CA:** ver `../LOTES-OLA-2.md` §L1 (NIT repetido 409-01, clave 422-02, tipo real 422-03, > 10 MB 413, KYC 409-04, caída 503-08, faltantes 409-05, cuatro ojos 403-06).
 **DoD:** unitarios `TipoRealDeArchivo` + `CU143*Test` (PG real) + webTest.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | abrir / listar / ver expediente | NIT repetido → 409 AP-CU143-01; misma clave → mismo expediente | `integrationTest --tests '*CU143*'` | HECHO (8 integración + 8 web, `evidencia/H2.S1.M1-expediente.txt`) |
 | H2.S1.M2 | subir / descargar documento (tipo real, ≤ 10 MB, R-PUB-13, lectura auditada) | PDF renombrado → 422 AP-CU143-03; > 10 MB → 413 | `test --tests '*TipoRealDeArchivoTest'` + CU143 | HECHO (3 unit + 5 integración + 4 web, `evidencia/H2.S1.M2-documentos.txt`) |
-| H2.S1.M3 | designar representante con `consultarNivelKyc` (doble 3 niveles) | sin KYC → 409 AP-CU143-04; caído/timeout → 503 AP-CU143-08 | `test --tests '*KycPorHttpTest'` + CU143 | TODO |
-| H2.S1.M4 | cribado con `cribarContraparte` + consumidor idempotente de `cribado_resuelto` | COINCIDENCIA_POTENCIAL → OBSERVADO; evento repetido no duplica | `test --tests '*CribadoPorHttpTest'` + CU143 | TODO |
-| H2.S1.M5 | resolver con faltantes, cuatro ojos y R-PUB-12 | sin cribado limpio → 409-05 con faltantes; abridor → 403-06; aprobado → socio ACTIVO | CU143 + webTest | TODO |
+| H2.S1.M3 | designar representante con `consultarNivelKyc` (doble 3 niveles) | sin KYC → 409 AP-CU143-04; caído/timeout → 503 AP-CU143-08 | `test --tests '*ClientesDelExpedientePorHttpTest'` + CU143 | HECHO (`evidencia/H2.S1.M3-M5-representante-cribado-resolver.txt`) |
+| H2.S1.M4 | cribado con `cribarContraparte` + consumidor idempotente de `cribado_resuelto` | COINCIDENCIA_POTENCIAL → OBSERVADO; evento repetido no duplica | `test --tests '*ClientesDelExpedientePorHttpTest'` + CU143 | HECHO (`evidencia/H2.S1.M3-M5-representante-cribado-resolver.txt`; consumidor `ConsumidorDeCribadosKafka`) |
+| H2.S1.M5 | resolver con faltantes, cuatro ojos y R-PUB-12 | sin cribado limpio → 409-05 con faltantes; abridor → 403-06; aprobado → socio ACTIVO | CU143 + webTest | HECHO (`evidencia/H2.S1.M3-M5-representante-cribado-resolver.txt`) |
 
 ### H2.S2 — CU-144 carga de catálogo
 **CA:** precio `12,5` → error (fila, `precio`, `FORMATO`); confirmar con errores → 409-02; dos confirmaciones → una creación.

@@ -122,7 +122,7 @@ public class CU143AltaDeSocioConKyb {
         var nivel = kyc.nivelDe(usuarioId);
         switch (nivel.desenlace()) {
             case NO_DISPONIBLE -> throw dependenciaCaida();
-            case INEXISTENTE -> throw sinKyc();
+            case INEXISTENTE -> throw ErrorDeSocio.noEncontrado(); // el contrato: «el usuario no existe» → 404
             default -> {
                 if (!config.kycAlcanza(nivel.nivel())) {
                     throw sinKyc();
@@ -141,6 +141,13 @@ public class CU143AltaDeSocioConKyb {
 
     public ExpedientesDeSocio.Vista solicitarCribado(UUID socioId, String clave, ContextoSesion ctx) {
         Ficha f = tx.en(ctx, dsl -> abierto(expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado)));
+        if (f.representanteLegalId() == null) {
+            throw new ErrorDeSocio(
+                    409,
+                    "AP-CU143-05",
+                    "Antes del cribado hay que designar al representante legal.",
+                    Map.of("faltantes", List.of("REPRESENTANTE_LEGAL")));
+        }
         var resultado = cribado.cribar(
                         new CribadoDeCumplimiento.Pedido(socioId, f.razonSocial(), f.nit(), f.representanteLegalId()),
                         clave)

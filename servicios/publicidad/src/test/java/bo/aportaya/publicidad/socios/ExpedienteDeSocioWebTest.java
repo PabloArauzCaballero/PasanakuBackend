@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -188,5 +189,91 @@ class ExpedienteDeSocioWebTest {
         mvc.perform(get("/socios/expedientes/" + SOCIO).with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("AP-VAL-05"));
+    }
+
+    @Test
+    @DisplayName(
+            "designar representante: 200; sin KYC 409 AP-CU143-04; identidad caída 503 AP-CU143-08; desde el portal 403")
+    void designar() throws Exception {
+        UUID usuario = UUID.randomUUID();
+        String cuerpo = "{\"usuarioId\":\"" + usuario + "\"}";
+        when(cu143.designarRepresentante(eq(SOCIO), eq(usuario), any()))
+                .thenReturn(vista())
+                .thenThrow(ErrorDeSocio.conflicto("AP-CU143-04", "sin kyc"))
+                .thenThrow(ErrorDeSocio.noDisponible("AP-CU143-08", "caido"));
+        for (int i = 0; i < 3; i++) {
+            var r = mvc.perform(put("/socios/expedientes/" + SOCIO + "/representante-legal")
+                    .header("Idempotency-Key", UUID.randomUUID())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(cuerpo)
+                    .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")));
+            switch (i) {
+                case 0 -> r.andExpect(status().isOk());
+                case 1 ->
+                    r.andExpect(status().isConflict())
+                            .andExpect(jsonPath("$.codigo").value("AP-CU143-04"));
+                default ->
+                    r.andExpect(status().isServiceUnavailable())
+                            .andExpect(jsonPath("$.codigo").value("AP-CU143-08"));
+            }
+        }
+        mvc.perform(put("/socios/expedientes/" + SOCIO + "/representante-legal")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo)
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("cribado: 200 con el resultado; sin representante 409 AP-CU143-05; sin sesión 401")
+    void cribado() throws Exception {
+        when(cu143.solicitarCribado(eq(SOCIO), anyString(), any()))
+                .thenReturn(vista())
+                .thenThrow(new ErrorDeSocio(
+                        409, "AP-CU143-05", "falta", java.util.Map.of("faltantes", List.of("REPRESENTANTE_LEGAL"))));
+        mvc.perform(post("/socios/expedientes/" + SOCIO + "/cribado")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isOk());
+        mvc.perform(post("/socios/expedientes/" + SOCIO + "/cribado")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.detalle.faltantes[0]").value("REPRESENTANTE_LEGAL"));
+        mvc.perform(post("/socios/expedientes/" + SOCIO + "/cribado").header("Idempotency-Key", UUID.randomUUID()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("resolver: 200; quien abrió 403 AP-CU143-06; con faltantes 409 AP-CU143-05; decisión desconocida 400")
+    void resolver() throws Exception {
+        when(cu143.resolver(eq(SOCIO), eq("APROBAR"), isNull(), any()))
+                .thenReturn(vista())
+                .thenThrow(ErrorDeSocio.rolInsuficiente("AP-CU143-06"))
+                .thenThrow(new ErrorDeSocio(
+                        409, "AP-CU143-05", "falta", java.util.Map.of("faltantes", List.of("CRIBADO"))));
+        for (int i = 0; i < 3; i++) {
+            var r = mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
+                    .header("Idempotency-Key", UUID.randomUUID())
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content("{\"decision\":\"APROBAR\"}")
+                    .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")));
+            switch (i) {
+                case 0 -> r.andExpect(status().isOk());
+                case 1 ->
+                    r.andExpect(status().isForbidden())
+                            .andExpect(jsonPath("$.codigo").value("AP-CU143-06"));
+                default ->
+                    r.andExpect(status().isConflict())
+                            .andExpect(jsonPath("$.detalle.faltantes[0]").value("CRIBADO"));
+            }
+        }
+        mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"decision\":\"QUIZAS\"}")
+                        .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isBadRequest());
     }
 }

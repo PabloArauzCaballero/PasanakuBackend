@@ -44,6 +44,8 @@ abstract class BaseDeSocios {
     static ConfiguracionDeSocios config;
     static ExpedienteKybRepositorio expedientesRepo;
     static RolesDelSocio roles;
+    static DataSourceTransactionManager transacciones;
+    static Datos datos;
 
     DoblesDeSocios.Identidad identidad;
     DoblesDeSocios.Cumplimiento cumplimiento;
@@ -59,7 +61,9 @@ abstract class BaseDeSocios {
         DataSource fuente = new DriverManagerDataSource(c.getJdbcUrl(), c.getUsername(), c.getPassword());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         fixtura = DSL.using(fuente, SQLDialect.POSTGRES);
-        tx = new TransaccionDeSocios(new Datos(dsl), new DataSourceTransactionManager(fuente));
+        transacciones = new DataSourceTransactionManager(fuente);
+        datos = new Datos(dsl);
+        tx = new TransaccionDeSocios(datos, transacciones);
         config = new ConfiguracionDeSocios(List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"), "INTERMEDIO", "");
         expedientesRepo = new ExpedienteKybRepositorio();
         roles = new RolesDelSocio(new VinculosDelSocioRepositorio());
@@ -132,6 +136,24 @@ abstract class BaseDeSocios {
 
     static byte[] ejecutable() {
         return new byte[] {'M', 'Z', (byte) 0x90, 0, 3, 0, 0, 0, 4, 0, 0, 0};
+    }
+
+    /**
+     * Un expediente listo para decidir: los tres documentos obligatorios, un representante con KYC (el doble de
+     * identidad lo informa INTERMEDIO) y el cribado que fije el doble de cumplimiento. Devuelve el socio.
+     */
+    UUID expedienteCompleto(UUID operador) {
+        UUID socio = cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(operador))
+                .ficha()
+                .socioId();
+        for (String tipo : List.of("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE")) {
+            documentos.subir(socio, tipo, pdf(), UUID.randomUUID().toString(), sesionDe(operador));
+        }
+        UUID representante = usuario();
+        identidad.niveles.put(representante, "INTERMEDIO");
+        cu143.designarRepresentante(socio, representante, sesionDe(operador));
+        cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(operador));
+        return socio;
     }
 
     static int contar(String sql, Object... p) {
