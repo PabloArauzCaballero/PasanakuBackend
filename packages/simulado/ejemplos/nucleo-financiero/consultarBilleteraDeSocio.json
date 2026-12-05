@@ -1,0 +1,83 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarBilleteraDeSocio",
+  "metodo": "get",
+  "ruta": "/billeteras-de-socio/{socioId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "5c1e0000-0000-4000-8000-00000000a001",
+        "cuentaBilleteraId": "5c1e0000-0000-4000-8000-00000000b001",
+        "moneda": "BOB",
+        "disponible": {
+          "monto": "1250.50",
+          "moneda": "BOB"
+        },
+        "porLiberar": {
+          "monto": "340.00",
+          "moneda": "BOB"
+        },
+        "enRetiro": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "retirosHabilitados": true,
+        "calculadoEn": "2026-12-05T15:00:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "5c1e0000-0000-4000-8000-00000000a001",
+        "cuentaBilleteraId": null,
+        "moneda": "BOB",
+        "disponible": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "porLiberar": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "enRetiro": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "retirosHabilitados": false,
+        "calculadoEn": "2026-12-05T15:00:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "5c1e0000-0000-4000-8000-00000000a001",
+        "cuentaBilleteraId": "5c1e0000-0000-4000-8000-00000000b001",
+        "moneda": "BOB",
+        "disponible": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "porLiberar": {
+          "monto": "90.00",
+          "moneda": "BOB"
+        },
+        "enRetiro": {
+          "monto": "1250.50",
+          "moneda": "BOB"
+        },
+        "retirosHabilitados": true,
+        "calculadoEn": "2026-12-05T15:00:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-CU148-02",
+        "mensaje": "No pudimos confirmar tu acceso al socio en este momento. Volve a intentar en unos minutos.",
+        "detalle": {},
+        "trazaId": "traza-consultarBilleteraDeSocio-rechazo"
+      }
+    }
+  }
+}

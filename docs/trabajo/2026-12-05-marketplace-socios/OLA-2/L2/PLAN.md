@@ -76,7 +76,7 @@ no duplica; bandera apagada 409.
 ### H1.S3 — Cierre
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Ejemplos de `packages/simulado` de las siete operaciones | cada JSON valida contra su esquema del contrato | `python3 -I scripts/verificar_simulado*.py` (o el validador del paquete) EXIT 0 | TODO |
+| H1.S3.M1 | Ejemplos de `packages/simulado` de las siete operaciones | cada JSON valida contra su esquema del contrato | `python3 -I scripts/verificar_simulado*.py` (o el validador del paquete) EXIT 0 | HECHO — los 7 validan contra su esquema (vitest `ejemplos-contra-esquema`); la suite del paquete da EXIT=1 por UN rojo preexistente y ajeno (publicidad/listarCatalogoDeAliados, sin cambios en esta rama), [evidencia](evidencia/H1.S3.M1-simulado.txt) |
 | H1.S3.M2 | DoD de L2 completo: deriva, aplicar.sql, suites, gates, regla 91.6 | todas las salidas literales en `evidencia/` | comandos del bloque DoD de L2 | TODO |
 
 ## Riesgos y bloqueos previstos

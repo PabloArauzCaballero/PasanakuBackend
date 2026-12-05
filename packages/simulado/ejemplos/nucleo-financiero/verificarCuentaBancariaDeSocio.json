@@ -1,0 +1,78 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "verificarCuentaBancariaDeSocio",
+  "metodo": "post",
+  "ruta": "/billeteras-de-socio/{socioId}/cuenta-bancaria/verificacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
+        "moneda": "BOB",
+        "estadoVerificacion": "VERIFICADO",
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": "2026-12-06T11:00:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
+        "moneda": "BOB",
+        "estadoVerificacion": "RECHAZADO",
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": null
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
+        "moneda": "BOB",
+        "estadoVerificacion": "VERIFICADO",
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": "2026-12-06T11:00:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "instrumentoId": "dec071a8-ac3c-49e2-82fc-584a8afc9b8a",
+        "entidadFinanciera": "entidadFinanciera",
+        "enmascarado": "enmascarado",
+        "titularNombre": "titularNombre",
+        "moneda": "BOB",
+        "estadoVerificacion": "PENDIENTE",
+        "bloqueadoHasta": "2026-01-15T10:30:00Z",
+        "verificadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 403,
+      "cuerpo": {
+        "codigo": "AP-CU149-04",
+        "mensaje": "Quien registro la cuenta no puede verificarla: tiene que hacerlo otra persona.",
+        "detalle": {},
+        "trazaId": "traza-verificarCuentaBancariaDeSocio-rechazo"
+      }
+    }
+  }
+}
