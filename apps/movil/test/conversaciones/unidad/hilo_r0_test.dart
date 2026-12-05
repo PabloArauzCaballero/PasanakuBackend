@@ -121,4 +121,90 @@ void main() {
     await pumpEventQueue();
     expect(ahora().pendientes, isEmpty);
   });
+
+  group('R0-B: eventos que llegan mientras se carga por REST', () {
+    List<int> secuencias() => ahora().mensajes.map((m) => m.secuencia).toList();
+
+    test('correcto: la versión 4 durante la primera carga aparece', () async {
+      final espera = Completer<void>();
+      api.antesDeResponder = espera.future;
+      c.listen(hiloProvider(conversacionSintetica), (_, _) {});
+      await pumpEventQueue();
+      marcos.add(
+        MarcoEvento(
+          evento(4, TipoEvento.mensajeNuevo, mensaje: mensajeSintetico(3)),
+        ),
+      );
+      await pumpEventQueue();
+      api.antesDeResponder = null;
+      espera.complete();
+      await c.read(hiloProvider(conversacionSintetica).future);
+      await pumpEventQueue();
+      expect(secuencias(), [1, 2, 3]);
+    });
+
+    test('límite: lo ya incluido en la carga (versión <= ultimaVersion) no se '
+        'duplica', () async {
+      final espera = Completer<void>();
+      api.antesDeResponder = espera.future;
+      c.listen(hiloProvider(conversacionSintetica), (_, _) {});
+      await pumpEventQueue();
+      marcos.add(
+        MarcoEvento(
+          evento(3, TipoEvento.mensajeNuevo, mensaje: mensajeSintetico(2)),
+        ),
+      );
+      await pumpEventQueue();
+      api.antesDeResponder = null;
+      espera.complete();
+      await c.read(hiloProvider(conversacionSintetica).future);
+      await pumpEventQueue();
+      expect(secuencias(), [1, 2]);
+    });
+
+    test(
+      'correcto: la versión 4 durante recargar() tampoco se pierde',
+      () async {
+        await cargado();
+        final espera = Completer<void>();
+        api.antesDeResponder = espera.future;
+        final recarga = hilo().recargar();
+        await pumpEventQueue();
+        marcos.add(
+          MarcoEvento(
+            evento(4, TipoEvento.mensajeNuevo, mensaje: mensajeSintetico(3)),
+          ),
+        );
+        await pumpEventQueue();
+        api.antesDeResponder = null;
+        espera.complete();
+        await recarga;
+        await pumpEventQueue();
+        expect(secuencias(), [1, 2, 3]);
+      },
+    );
+
+    test('inválido: si la carga falla, el búfer se descarta y el próximo '
+        'intento empieza limpio', () async {
+      final espera = Completer<void>();
+      api
+        ..antesDeResponder = espera.future
+        ..falloGeneral = FalloDelChat.desde(estado: 503);
+      c.listen(hiloProvider(conversacionSintetica), (_, _) {});
+      await pumpEventQueue();
+      marcos.add(
+        MarcoEvento(
+          evento(4, TipoEvento.mensajeNuevo, mensaje: mensajeSintetico(3)),
+        ),
+      );
+      espera.complete();
+      await pumpEventQueue();
+      expect(c.read(hiloProvider(conversacionSintetica)).hasError, isTrue);
+      api
+        ..antesDeResponder = null
+        ..falloGeneral = null;
+      await hilo().recargar();
+      expect(secuencias(), [1, 2]);
+    });
+  });
 }

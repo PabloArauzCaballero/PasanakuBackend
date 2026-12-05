@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../dominio/bufer_de_carga.dart';
 import '../dominio/marcos.dart';
 import '../dominio/ordenador_de_eventos.dart';
 import '../dominio/reductor_del_hilo.dart';
@@ -26,6 +27,7 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
 
   OrdenadorDeEventos get _ordenador => ref.read(ordenadorDeEventosProvider);
   late ColaDeEnvio cola;
+  final _bufer = BuferDeCarga();
 
   @override
   Future<EstadoDelHilo> build() async {
@@ -48,14 +50,30 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
 
   Future<EstadoDelHilo> _cargar() async {
     final api = ref.read(apiDeConversacionesProvider);
-    final c = await api.verConversacion(id);
-    final p = await api.listarMensajes(id);
+    _bufer.abrir();
+    final ({Conversacion c, PaginaDeMensajes p}) r;
+    try {
+      r = (c: await api.verConversacion(id), p: await api.listarMensajes(id));
+    } catch (_) {
+      _bufer.descartar();
+      rethrow;
+    }
+    final (:c, :p) = r;
     _ordenador.fijar(id, c.ultimaVersion);
-    p.elementos.forEach(_confirmarEco);
-    _marcarLeido(c, p.elementos);
+    // Lo que llegó por el socket durante la carga y es posterior a ella.
+    final llegada = _bufer.cerrar(_ordenador);
+    var mensajes = p.elementos;
+    for (final e in llegada.aplicables) {
+      if (e.tipo == TipoEvento.mensajeNuevo) _confirmarEco(e.mensaje);
+      mensajes = aplicarEvento(mensajes, e);
+    }
+    final hueco = llegada.huecoDesde;
+    if (hueco != null) unawaited(Future(() => _pedirHueco(hueco)));
+    mensajes.forEach(_confirmarEco);
+    _marcarLeido(c, mensajes);
     return EstadoDelHilo(
       conversacion: c,
-      mensajes: p.elementos,
+      mensajes: mensajes,
       pendientes: cola.pendientes,
       hayAnteriores: p.hayAnteriores,
     );
@@ -88,7 +106,7 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
   void _alMarco(MarcoDelServidor marco) {
     switch (marco) {
       case MarcoEvento(:final evento) when evento.conversacionId == id:
-        _recibir(evento);
+        if (!_bufer.guardar(evento)) _recibir(evento);
       case MarcoResincronizar(:final conversacionId) when conversacionId == id:
         unawaited(recargar());
       default:
@@ -131,17 +149,7 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
     try {
       if (mia == r) {
         await api.quitarReaccion(id, m.mensajeId);
-        final sin = [
-          for (final x in m.reacciones)
-            if (!x.mia)
-              x
-            else if (x.cantidad > 1)
-              ConteoDeReaccion(x.reaccion, x.cantidad - 1, mia: false),
-        ];
-        _con(
-          (s) =>
-              s.con(mensajes: conMensaje(s.mensajes, m.con(reacciones: sin))),
-        );
+        _con((s) => s.con(mensajes: conMensaje(s.mensajes, sinMiReaccion(m))));
       } else {
         final nuevo = await api.reaccionar(id, m.mensajeId, r);
         _con((s) => s.con(mensajes: conMensaje(s.mensajes, nuevo)));

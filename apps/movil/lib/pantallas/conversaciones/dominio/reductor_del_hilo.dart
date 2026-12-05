@@ -39,6 +39,17 @@ List<Mensaje> conMensaje(List<Mensaje> lista, Mensaje m) {
   return [...otros, m]..sort((a, b) => a.secuencia.compareTo(b.secuencia));
 }
 
+/// El mensaje sin mi reacción (lo que queda después de quitarla).
+Mensaje sinMiReaccion(Mensaje m) => m.con(
+  reacciones: [
+    for (final x in m.reacciones)
+      if (!x.mia)
+        x
+      else if (x.cantidad > 1)
+        ConteoDeReaccion(x.reaccion, x.cantidad - 1, mia: false),
+  ],
+);
+
 int? _hasta(EventoDeConversacion e) {
   final v = e.datos['hastaSecuencia'];
   return v is int ? v : null;
