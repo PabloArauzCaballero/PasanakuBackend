@@ -1,0 +1,291 @@
+# H6.S1.M2 — regresion completa + yarn lint sobre origin/dev · REG-H6 (nube) · 2026-12-05
+# Commit verificado: e340e05e825bf1861876a1cbaffca81030d4e203 (head de origin/dev al arrancar = el pedido e340e05e8;
+#   "Merge pull request #606 claude/kong-b-error-borde"; trae Kong B #574, #602, #606)
+# Rol: solo verificar. No se toco codigo, PLAN.md ni REPORTE.md.
+
+## VEREDICTO
+Backend Gradle: 6178 tests, 1 rojo INTERMITENTE (TEST_BUG, abajo); pasa al re-correr (10/10 la clase, 366/0 grupos integrationTest completo).
+Gates Python: 19/19 exit 0, generadores gateados sin diff.
+Frontend: yarn lint exit 127 SOLO por falta de dart/flutter (ENVIRONMENT); sin Flutter: lint, typecheck, test:front, test:a11y y builds exit 0.
+Kong: construir_produccion.sh -> probar_guardia.sh con kong:3.9.1 (mirror.gcr.io) -> exit 0, 132 PASS / 0 FAIL.
+Peldaño: TESTED (backend y web); app Flutter BLOCKED (sin SDK en la nube).
+
+## Entorno
+- git checkout -f (gradlew.bat con fin de linea cambiado) · dockerd 29.9.3 · JDK 21.0.13 · Node 22.23.5 · yarn 4.18.0
+  (corepack no resuelve repo.yarnpkg.com -> COREPACK_NPM_REGISTRY=https://registry.npmjs.org) · NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt
+- Postgres 16 (mirror.gcr.io/library/postgres:16, tag postgres:16) en :5432, sql/aplicar.sql -> exit=0
+- env del CI: BD_URL_ADMIN=jdbc:postgresql://localhost:5432/pasanaku BD_USUARIO_ADMIN=pasanaku BD_CLAVE_ADMIN=pasanaku
+- Flutter/dart: NO disponible (which flutter dart -> nada). Declarado; no se instalo.
+
+## 1. Gradle
+$ ./gradlew build webTest integrationTest contractTest sagaTest testBarrido --continue
+  (intento 1 sin BD_URL_ADMIN: 16 x generateJooq "Connection to 127.0.0.1:5433 refused" -> ENVIRONMENT, error de setup propio, el
+   default del plugin es :5433 y el CI exporta :5432. Se re-corrio con el env del CI.)
+BUILD FAILED in 16m 21s
+375 actionable tasks: 188 executed, 187 up-to-date
+exit=1
+Unico rojo:
+CU64TitularYAcuerdoTest > concurrencia: dos pedidos simultaneos con el MISMO acuerdo traspasan UNA vez FAILED
+    java.lang.AssertionError: 
+    Expecting all elements of:
+      ["TRASPASADO", "AP-CU64-06"]
+    to match given predicate but this element did not:
+      "AP-CU64-06"
+        at bo.aportaya.grupos.CU64TitularYAcuerdoTest.mismoAcuerdoEnParalelo(CU64TitularYAcuerdoTest.java:170)
+> Task :servicios:grupos:integrationTest FAILED
+
+Conteo desde los XML de JUnit (build/test-results/<tarea>/TEST-*.xml), por modulo y tarea:
+modulo                                        tarea              tests fail err skip
+plataforma/comun-archivos                     test                   7    0   0    0
+plataforma/comun-datos                        integrationTest       10    0   0    0
+plataforma/comun-datos                        test                   2    0   0    0
+plataforma/comun-dominio                      test                  93    0   0    0
+plataforma/comun-mensajeria                   integrationTest       19    0   0    0
+plataforma/comun-mensajeria                   test                  32    0   0    0
+plataforma/comun-mensajeria                   testBarrido            2    0   0    0
+plataforma/comun-pruebas                      contractTest          20    0   0    0
+plataforma/comun-pruebas                      integrationTest       15    0   0    0
+plataforma/comun-pruebas                      test                  64    0   0    0
+plataforma/comun-pruebas                      testBarrido            7    0   0    0
+plataforma/comun-web                          contractTest           9    0   0    0
+plataforma/comun-web                          integrationTest       10    0   0    0
+plataforma/comun-web                          test                  52    0   0    0
+plataforma/comun-web                          testBarrido            3    0   0    0
+plataforma/comun-web                          webTest               68    0   0    0
+servicios/aportes                             contractTest           3    0   0    0
+servicios/aportes                             integrationTest      272    0   0    0
+servicios/aportes                             test                  97    0   0    0
+servicios/aportes                             testBarrido            4    0   0    0
+servicios/aportes                             webTest              130    0   0    0
+servicios/auditoria                           integrationTest       81    0   0    0
+servicios/auditoria                           test                  66    0   0    0
+servicios/auditoria                           testBarrido            2    0   0    0
+servicios/auditoria                           webTest               82    0   0    0
+servicios/cumplimiento                        integrationTest      367    0   0    0
+servicios/cumplimiento                        test                  24    0   0    0
+servicios/cumplimiento                        testBarrido            2    0   0    0
+servicios/cumplimiento                        webTest               99    0   0    0
+servicios/entregas                            contractTest           4    0   0    0
+servicios/entregas                            integrationTest      228    0   0    0
+servicios/entregas                            test                  68    0   0    0
+servicios/entregas                            testBarrido            2    0   0    0
+servicios/entregas                            webTest              111    0   0    0
+servicios/erp                                 integrationTest      123    0   0    0
+servicios/erp                                 test                   5    0   0    0
+servicios/erp                                 testBarrido            2    0   0    0
+servicios/erp                                 webTest               52    0   0    0
+servicios/garantia                            contractTest           6    0   0    0
+servicios/garantia                            integrationTest      122    0   0    0
+servicios/garantia                            test                  54    0   0    0
+servicios/garantia                            testBarrido            2    0   0    0
+servicios/garantia                            webTest               58    0   0    0
+servicios/grupos                              contractTest          10    0   0    0
+servicios/grupos                              integrationTest      366    1   0    0
+servicios/grupos                              test                 145    0   0    0
+servicios/grupos                              testBarrido            2    0   0    0
+servicios/grupos                              webTest              180    0   0    0
+servicios/identidad                           contractTest           4    0   0    0
+servicios/identidad                           integrationTest      329    0   0    0
+servicios/identidad                           test                 203    0   0    0
+servicios/identidad                           testBarrido            3    0   0    0
+servicios/identidad                           webTest              237    0   0    0
+servicios/inversiones                         contractTest          23    0   0    0
+servicios/inversiones                         integrationTest      157    0   0    0
+servicios/inversiones                         sagaTest               8    0   0    0
+servicios/inversiones                         test                  36    0   0    0
+servicios/inversiones                         testBarrido            2    0   0    0
+servicios/inversiones                         webTest               38    0   0    0
+servicios/notificaciones                      integrationTest      140    0   0    0
+servicios/notificaciones                      test                  89    0   0    0
+servicios/notificaciones                      testBarrido            2    0   0    0
+servicios/notificaciones                      webTest               47    0   0    0
+servicios/nucleo-financiero                   contractTest          12    0   0    0
+servicios/nucleo-financiero                   integrationTest      577    0   0    0
+servicios/nucleo-financiero                   test                 112    0   0    0
+servicios/nucleo-financiero                   testBarrido            4    0   0    0
+servicios/nucleo-financiero                   webTest              135    0   0    0
+servicios/organizador                         integrationTest      128    0   0    0
+servicios/organizador                         test                  15    0   0    0
+servicios/organizador                         testBarrido            2    0   0    0
+servicios/organizador                         webTest               55    0   0    0
+servicios/publicidad                          integrationTest       81    0   0    0
+servicios/publicidad                          test                  16    0   0    0
+servicios/publicidad                          testBarrido            2    0   0    0
+servicios/publicidad                          webTest               36    0   0    0
+servicios/tarifas                             integrationTest      158    0   0    0
+servicios/tarifas                             test                  23    0   0    0
+servicios/tarifas                             testBarrido            2    0   0    0
+servicios/tarifas                             webTest               66    0   0    0
+servicios/transparencia                       contractTest           4    0   0    0
+servicios/transparencia                       integrationTest      166    0   0    0
+servicios/transparencia                       test                  27    0   0    0
+servicios/transparencia                       testBarrido            2    0   0    0
+servicios/transparencia                       webTest               55    0   0    0
+TOTAL                                                             6178    1   0    0
+
+### Re-corrida del rojo (una vez)
+$ ./gradlew :servicios:grupos:integrationTest --tests 'bo.aportaya.grupos.CU64TitularYAcuerdoTest'
+BUILD SUCCESSFUL in 16s
+exit=0  -> TEST-...CU64TitularYAcuerdoTest.xml tests=10 failures=0 errors=0
+=> INTERMITENTE.
+### Clasificacion: TEST_BUG (intermitente, depende del entrelazado)
+- El test (CU64TitularYAcuerdoTest.java:167-169) solo acepta "TRASPASADO" o "AP-CU64-05" para el perdedor.
+- El caso de uso documenta otro codigo para ese entrelazado: docs/CasosDeUso/CU-64 Traspasar un cupo.md:189-193
+  "R11H9-02 · dos traspasos simultaneos del mismo cupo ... Entonces gana uno, el otro recibe AP-CU64-06".
+  Y el codigo lo implementa asi: CU64TraspasarCupo.java:223-233 (cupoCambioDeTitular -> noEsTitular() = AP-CU64-06
+  cuando el titular cambio entre la lectura y el bloqueo).
+- Lo observado ["TRASPASADO","AP-CU64-06"] es ese entrelazado: gana uno, el otro recibe 06. La invariante de dinero
+  (un solo traspaso) no llego a evaluarse en la corrida roja (la asercion de conteo esta despues, linea ~173);
+  en la re-corrida si paso.
+- Correccion propuesta para el dueño (no aplicada): aceptar tambien AP-CU64-06 en esa asercion, sin quitar la de conteo.
+  Confirmar con el dueño de grupos/CU-64 si 05 o 06 es lo esperado para el MISMO acuerdo (el gherkin habla de dos acuerdos).
+
+### Gates de grupos tras el rojo (--continue salto :servicios:grupos:check por depender del rojo)
+$ ./gradlew erroresCatalogo -> exit=0 · ./gradlew spotlessCheck -> exit=0
+$ ./gradlew :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest :servicios:grupos:contractTest :servicios:grupos:jacocoTestCoverageVerification :servicios:grupos:check
+BUILD SUCCESSFUL in 1m 28s · exit=0 · grupos integrationTest (completo) 366 tests 0 fallos
+(nota: un :servicios:grupos:check intermedio dio jacoco 0.37 < 0.76 porque el .exec era el de la re-corrida filtrada
+ de 10 tests; artefacto de la verificacion, no del producto: con los corredores completos el piso pasa.)
+
+## 2. Gates de Python (los de ci.yml)
+python3 scripts/generar_ddl.py && git diff --exit-code --stat	exit=0
+python3 scripts/verificar_boveda.py	exit=0
+python3 scripts/verificar_seguridad.py	exit=0
+python3 scripts/verificar_carriles.py	exit=0
+python3 scripts/verificar_maqueta.py	exit=0
+python3 scripts/verificar_criterios.py	exit=0
+python3 -I scripts/verificar_narrativas.py	exit=0
+python3 -I scripts/test_catalogo_de_datos.py	exit=0
+python3 -I scripts/catalogo_de_datos.py --escribir && git diff --exit-code --stat	exit=0
+python3 -I scripts/test_generar_gateway.py	exit=0
+python3 scripts/generar_gateway.py --verificar	exit=0
+python3 scripts/verificar_pruebas_web.py	exit=0
+python3 scripts/validar_flujos.py	exit=0
+python3 scripts/generar_k8s.py && git diff --exit-code --stat	exit=0
+python3 -I scripts/test_generar_compose.py	exit=0
+python3 scripts/generar_compose.py --coolify && git diff --exit-code --stat	exit=0
+python3 scripts/auditoria/verificar_limites_compose.py	exit=0
+python3 scripts/generar_postman.py && git diff --exit-code --stat	exit=0
+generar_catalogo_operaciones + diff	exit=0
+Resumen: 19 pasos, todos exit=0 (incluye verificar_seguridad, verificar_criterios, verificar_boveda, generar_gateway --verificar,
+generar_ddl/catalogo/k8s/compose/postman/catalogo_operaciones con git diff --exit-code vacio).
+
+## 3. Frontend (yarn, nunca npm/pnpm)
+$ yarn install --immutable -> exit=0
+(intento 1 sin clientes generados: typecheck/test/build rojos por "Cannot find module 'clientes/angular/...'" -> ENVIRONMENT,
+ error de setup propio: faltaba el paso f0 del CI. Se corrio ./gradlew generateOpenApiClients y se repitio todo.)
+./gradlew generateOpenApiClients --no-parallel --no-build-cache -q	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	############################################################################################
+############################################################################################	exit=0
+yarn workspace @aportaya/tokens build	exit=0
+yarn workspace @aportaya/simulado build	exit=0
+yarn lint	exit=127
+yarn turbo run lint --continue --filter=!@aportaya/diseno-flutter --filter=!@aportaya/movil	exit=0
+python3 scripts/verificar_frontend.py diseno	exit=0
+python3 scripts/verificar_frontend.py movil	exit=0
+yarn turbo run typecheck --continue --filter=!@aportaya/diseno-flutter --filter=!@aportaya/movil	exit=0
+yarn turbo run test:front --continue --filter=!@aportaya/diseno-flutter --filter=!@aportaya/movil	exit=0
+yarn turbo run test:a11y --continue --filter=!@aportaya/diseno-flutter --filter=!@aportaya/movil	exit=0
+yarn workspace @aportaya/backoffice build	exit=0
+yarn workspace @aportaya/web build	exit=0
+yarn lint (completo):
+@aportaya/diseno-flutter:lint: command not found: dart
+@aportaya/movil:lint: command not found: dart
+Failed:    @aportaya/diseno-flutter#lint
+=> exit 127 SOLO en @aportaya/diseno-flutter y @aportaya/movil (dart ausente) -> ENVIRONMENT / BLOCKED. La parte Python de su lint
+   (verificar_frontend.py diseno / movil, <=200 lineas) se corrio aparte: exit 0. El resto de los lint (incl. verificar_frontend.py
+   ui, tutoriales, web, backoffice): 8/8 tareas OK.
+Tests vitest:
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/simulado:test:front:       Tests  460 passed (460)
+@aportaya/ui:test:front:       Tests  233 passed (233)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/web:test:front:       Tests  74 passed (74)
+@aportaya/backoffice:test:front:       Tests  1569 passed (1569)
+@aportaya/ui:test:a11y:       Tests  9 passed (9)
+@aportaya/web:test:a11y:       Tests  8 passed (8)
+@aportaya/backoffice:test:a11y:       Tests  105 passed (105)
+Builds: backoffice y web exit 0; avisos de presupuesto (WARNING, no error):
+▲ [WARNING] ../../packages/ui/src/tabla-de-datos/tabla-de-datos.css exceeded maximum budget. Budget 4.00 kB was not met by 478 bytes with a total of 4.48 kB.
+▲ [WARNING] bundle initial exceeded maximum budget. Budget 500.00 kB was not met by 16.61 kB with a total of 516.61 kB.
+▲ [WARNING] src/app/rutas/configuracion/parametros/pantalla-de-parametros-financieros.scss exceeded maximum budget. Budget 6.00 kB was not met by 256 bytes with a total of 6.26 kB.
+No corrido: flutter analyze/test/goldens de diseno_flutter y movil (sin SDK), e2e Playwright de web/backoffice (f5/f6: fuera del pedido).
+
+### Observacion (no rojo del CI): deriva de artefactos generados no gateados
+Tras generateOpenApiClients + simulado build quedan diferencias contra lo commiteado (el CI no las chequea con git diff):
+ M clientes/dart/nucleo-financiero/lib/aportaya_cliente_nucleofinanciero.dart
+ M clientes/dart/organizador/lib/aportaya_cliente_organizador.dart
+ M packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json
+?? packages/simulado/ejemplos/aportes/consultarCuotasDelPeriodo.json
+?? packages/simulado/ejemplos/aportes/consultarMiObligacion.json
+?? packages/simulado/ejemplos/aportes/emitirAvisoDePagoSimulado.json
+?? packages/simulado/ejemplos/aportes/listarMisObligacionesAbiertas.json
+?? packages/simulado/ejemplos/entregas/consultarMiCuentaDeCobro.json
+?? packages/simulado/ejemplos/entregas/verificarCuentaDePrueba.json
+?? packages/simulado/ejemplos/entregas/verificarCuentaPorOperador.json
+?? packages/simulado/ejemplos/nucleo-financiero/consultarConsumoDeLimites.json
+?? packages/simulado/ejemplos/nucleo-financiero/consultarCuentasContables.json
+?? packages/simulado/ejemplos/nucleo-financiero/consultarSaldosDelPeriodo.json
+?? packages/simulado/ejemplos/nucleo-financiero/liberarRetencionDeCompra.json
+?? packages/simulado/ejemplos/nucleo-financiero/marcarEjecucionPendiente.json
+?? packages/simulado/ejemplos/nucleo-financiero/pagarAlAliado.json
+?? packages/simulado/ejemplos/organizador/consultarEstadoDeOrganizador.json
+?? packages/simulado/ejemplos/publicidad/cancelarCompra.json
+?? packages/simulado/ejemplos/publicidad/comprarAAliado.json
+?? packages/simulado/ejemplos/publicidad/confirmarEntregaDeCompra.json
+ .../lib/aportaya_cliente_nucleofinanciero.dart     |   8 ++
+ .../lib/aportaya_cliente_organizador.dart          |   1 +
+ .../identidad/asignarRolesUsuarioInterno.json      | 121 +--------------------
+ 3 files changed, 13 insertions(+), 117 deletions(-)
+Se restauraron (git checkout/clean) para no commitearlas. Clase DATA (artefactos generados desactualizados en dev).
+
+## 4. Kong
+$ despliegue/kong/construir_produccion.sh h6   (FROM kong:3.9.1 = mirror.gcr.io/library/kong:3.9.1 retagueado; llama a probar_guardia.sh)
+132 PASS · 0 FAIL
+GUARDIA OK: aportaya/kong:h6 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:h6 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+exit=0
+
+## Rojos y clase
+| Rojo | Clase | Intermitente | Evidencia |
+| grupos CU64TitularYAcuerdoTest.mismoAcuerdoEnParalelo | TEST_BUG | si (pasa en re-corrida) | arriba §1 |
+| yarn lint diseno-flutter/movil exit 127 | ENVIRONMENT | no | dart ausente en la nube |
+| generateJooq :5433 (intento 1) | ENVIRONMENT (setup propio, corregido) | — | §1 |
+| front sin clientes (intento 1) | ENVIRONMENT (setup propio, corregido) | — | §3 |
+| deriva clientes/dart + simulado/ejemplos | DATA (no gateado) | no | §3 |
+
+## No cubierto
+- Flutter (lint dart, analyze, test, goldens, a11y de la app): BLOCKED, sin SDK.
+- e2eTest, e2e Playwright, imagenes, smoke Postman, escaneos de seguridad (gitleaks/osv): fuera del pedido.
+- Base de semillas (job "base" del CI: semillas x2, verificaciones.sql): no corrido.
+- Otra microtarea en BLOQUEADO senalada por el candado blocker_gate (H9.S1.M5 de docs/trabajo/2026-12-04-corr-b-alta/PLAN.md):
+  ajena a este trabajo, no tocada.
