@@ -188,6 +188,19 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
         recalcularCon(puntajeCU, c);
         recalcularCon(replicaCon(corrido(Duration.ofSeconds(-1))), c);
 
+        // La sucesion queda a la vista en la salida de la prueba (evidencia de H6.S1.M8): sin el usuario, sin importes.
+        System.out.println(dsl.fetch(
+                        """
+                        SELECT row_number() OVER (ORDER BY vigente_desde, vigente_hasta NULLS LAST) AS n,
+                               vigente_desde, vigente_hasta,
+                               vigente_desde = lag(vigente_hasta) OVER (ORDER BY vigente_desde, vigente_hasta NULLS LAST)
+                                 AS empalma_con_anterior
+                          FROM transparencia.puntaje_reputacion WHERE usuario_id = ?
+                         ORDER BY n
+                        """,
+                        c.usuario())
+                .format());
+
         assertThat(contar(
                         "SELECT count(*)::int FROM transparencia.puntaje_reputacion WHERE usuario_id = ?", c.usuario()))
                 .isEqualTo(3);
@@ -227,7 +240,7 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
                         SELECT usuario_id, modelo_id, puntaje + 100, nivel_confianza, indice_puntualidad,
                                tasa_incumplimiento, grupos_completados, grupos_abandonados,
                                incumplimientos_abiertos, antiguedad_meses, eventos_considerados,
-                               modelo_version, ?, ?, ?::timestamptz + interval '30 days'
+                               modelo_version, ?::timestamptz, ?::timestamptz, ?::timestamptz + interval '30 days'
                           FROM transparencia.puntaje_reputacion WHERE id = ?
                         """,
                         cierre,
