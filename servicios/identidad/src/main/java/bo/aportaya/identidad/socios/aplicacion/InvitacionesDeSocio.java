@@ -1,7 +1,6 @@
 package bo.aportaya.identidad.socios.aplicacion;
 
 import bo.aportaya.identidad.aplicacion.EmisorDeInvitaciones;
-import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.identidad.socios.infraestructura.TokensDeInvitacionDeSocio;
@@ -111,10 +110,21 @@ public class InvitacionesDeSocio {
                         "Ese correo es de una persona del equipo interno: no puede ser usuario de un socio.");
             }
             asegurarRol(dsl, usuario, servicio.usuarioId(), ahora);
+            String origenDeLaTraza = servicio.traza().id();
             if (tieneTotpConfirmado(dsl, usuario)) {
+                // R0-H3: la clave queda tomada aunque no se emita credencial; si no, reusarla con otro correo
+                // invitaba a otra persona (AP-CU145-08 nunca saltaba).
+                tokens.registrarSinCredencial(
+                        dsl,
+                        usuario,
+                        TokensDeCuentaRepositorio.enmascarar(correo),
+                        clave,
+                        ahora,
+                        "0.0.0.0",
+                        "servicio-publicidad",
+                        correlacion(origenDeLaTraza));
                 return new Invitado(usuario, true, false);
             }
-            String origenDeLaTraza = servicio.traza().id();
             var emitido = tokens.emitir(
                     dsl,
                     usuario,
@@ -125,11 +135,7 @@ public class InvitacionesDeSocio {
                     "servicio-publicidad",
                     correlacion(origenDeLaTraza));
             emisor.enviarDespuesDelCommit(
-                    correo,
-                    portal.valor(),
-                    emitido.token(),
-                    AlcanceDeCuenta.deInvitacionDeSocio(),
-                    Duration.between(ahora, emitido.expiraEn()));
+                    correo, portal.valor(), emitido.token(), Duration.between(ahora, emitido.expiraEn()));
             return new Invitado(usuario, true, true);
         });
     }
@@ -174,7 +180,7 @@ public class InvitacionesDeSocio {
                     CLAVE_DE_OTRA_OPERACION,
                     "Esa clave de idempotencia ya se uso para invitar a otra persona: usa una clave nueva.");
         }
-        return new Invitado(previa.usuarioId(), true, true);
+        return new Invitado(previa.usuarioId(), true, previa.credencialEmitida());
     }
 
     private static Optional<UUID> usuarioPorCorreo(DSLContext dsl, String correo) {

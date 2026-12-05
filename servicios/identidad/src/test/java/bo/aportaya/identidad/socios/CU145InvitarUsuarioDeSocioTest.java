@@ -2,7 +2,9 @@ package bo.aportaya.identidad.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.identidad.infraestructura.PlantillaCorreoDeInvitacion;
 import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -165,5 +167,52 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
         assertThat(estadosDeTokensDeSocio(usuario)).containsExactly("INVALIDADO", "EMITIDO");
         assertThat(rolesVivos(usuario)).containsExactly("ANUNCIANTE");
         assertThat(correo.enlaces).hasSize(2);
+    }
+
+    // ---- R0 de #639
+
+    @Test
+    @DisplayName(
+            "R0-H3 · Dada una clave usada con alguien que ya tenia TOTP · Cuando se reusa con otro correo · Entonces"
+                    + " 422 AP-CU145-08 y la segunda persona no recibe ANUNCIANTE ni correo")
+    void claveTomadaAunqueNoHayaCredencial() {
+        String primera = correoNuevo();
+        UUID conTotp = usuario(primera);
+        totpConfirmado(conTotp);
+        String segunda = correoNuevo();
+        UUID otra = usuario(segunda);
+        UUID clave = UUID.randomUUID();
+        assertThat(invitar(clave, primera)).isEqualTo(new InvitacionesDeSocio.Invitado(conTotp, true, false));
+
+        assertThat(rechazoDeInvitar(clave, segunda)).isEqualTo("AP-CU145-08");
+        assertThat(rolesVivos(otra)).isEmpty();
+        assertThat(correo.enlaces).isEmpty();
+        // la misma clave con el mismo correo es el mismo pedido: mismo resultado, sin credencial
+        assertThat(invitar(clave, primera)).isEqualTo(new InvitacionesDeSocio.Invitado(conTotp, true, false));
+        // la fila que toma la clave nace INVALIDADA: nunca sirve como enlace
+        assertThat(estadosDeTokensDeSocio(conTotp)).containsExactly("INVALIDADO");
+    }
+
+    @Test
+    @DisplayName("R0-H4 · Cuando publicidad invita · Entonces el correo sale por el canal de SOCIO (portal), nunca con"
+            + " el texto del backoffice del personal interno")
+    void correoPorElCanalDeSocio() {
+        String correoDeLaPersona = correoNuevo();
+        usuario(correoDeLaPersona);
+        invitar(UUID.randomUUID(), correoDeLaPersona);
+        assertThat(correo.canales).containsExactly("SOCIO");
+    }
+
+    @Test
+    @DisplayName("R0-H4 · el asunto y el cuerpo del correo del socio no mencionan el backoffice y llevan el enlace")
+    void plantillaDeSocioSinBackoffice() {
+        String enlace = PORTAL + "/acceso/invitacion#token=abc";
+        assertThat(PlantillaCorreoDeInvitacion.asuntoDeSocio())
+                .containsIgnoringCase("portal de socios")
+                .doesNotContainIgnoringCase("backoffice");
+        assertThat(PlantillaCorreoDeInvitacion.htmlDeSocio(enlace, Duration.ofHours(72)))
+                .doesNotContainIgnoringCase("backoffice")
+                .contains(enlace)
+                .contains("72 horas");
     }
 }

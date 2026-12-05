@@ -139,4 +139,60 @@ class CU145AceptacionDeSocioTest extends BaseDeInvitacionDeSocio {
         assertThat(rechazoDeConsultar("token-inventado-que-no-existe-en-la-base"))
                 .isEqualTo("AP-CU09-04");
     }
+
+    // ---- R0 de #639
+
+    @Test
+    @DisplayName("R0-H5 · Cuando la persona acepta su invitacion de socio · Entonces queda UN evento en"
+            + " comun.bitacora_evento con el titular, la ip, el agente y la correlacion (sin token ni clave)")
+    void aceptacionConRastro() {
+        String token = invitarYTomarElToken();
+        var inicio = transaccion.execute(e -> aceptacion.iniciarFactor(token, origen()));
+        String codigo = CodigoTotp.de(inicio.semillaBase32(), Instant.now());
+        assertThat(completar(token, "una-clave-larga-del-socio-5", inicio.factorId(), codigo)
+                        .exito())
+                .isTrue();
+
+        var filas = dsl.fetch(
+                """
+                SELECT actor_usuario_id, actor_rol, origen, host(ip_origen) AS ip, agente_usuario, correlation_id,
+                       valor_nuevo::text AS nuevo
+                  FROM comun.bitacora_evento WHERE entidad = 'usuario' AND entidad_id = ?
+                """,
+                invitado);
+        assertThat(filas).hasSize(1);
+        var fila = filas.get(0);
+        assertThat(fila.get("actor_usuario_id", UUID.class)).isEqualTo(invitado);
+        assertThat(fila.get("actor_rol", String.class)).isEqualTo("TITULAR_DE_LA_CUENTA");
+        assertThat(fila.get("origen", String.class)).isEqualTo("API_PUBLICA");
+        assertThat(fila.get("ip", String.class)).isEqualTo("127.0.0.1");
+        assertThat(fila.get("agente_usuario", String.class)).isEqualTo("prueba");
+        assertThat(fila.get("correlation_id", UUID.class)).isNotNull();
+        assertThat(fila.get("nuevo", String.class))
+                .contains("INVITACION_SOCIO_ACEPTADA")
+                .doesNotContain(token)
+                .doesNotContain("una-clave-larga-del-socio-5");
+    }
+
+    @Test
+    @DisplayName("R0-H7 · Dada una invitacion de socio con los intentos AGOTADOS · Cuando se consulta, enrola o"
+            + " completa · Entonces AP-CU09-04 (mata el mutante I1 de la condicion de intentos)")
+    void intentosAgotados() {
+        String token = invitarYTomarElToken();
+        assertThat(rechazoDeConsultar(token)).isEqualTo("SIN RECHAZO");
+        dsl.execute(
+                """
+                UPDATE identidad.token_verificacion SET intentos_fallidos = max_intentos
+                WHERE usuario_id = ? AND proposito = 'INVITACION_SOCIO'
+                """,
+                invitado);
+
+        assertThat(rechazoDeConsultar(token)).isEqualTo("AP-CU09-04");
+        assertThat(rechazoDeIniciarFactor(token)).isEqualTo("AP-CU09-04");
+        assertThat(completar(token, "una-clave-larga-del-socio-6", null, "123456")
+                        .rechazo()
+                        .codigo()
+                        .valor())
+                .isEqualTo("AP-CU09-04");
+    }
 }
