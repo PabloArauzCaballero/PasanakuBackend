@@ -52,6 +52,9 @@
 | L1-B10 | `categoriaPrincipal` del perfil no tiene columna | se muestra derivada (la categoría más frecuente de sus productos no retirados); editarla → 400 AP-VAL-01 con el campo. Cambio exacto: `socio_comercial.categoria_principal_id UUID NULL` FK `categoria_comercial` | Orquestadora |
 | L1-B12 | El generador pone `@Size` sobre `URI` (`EntradaPerfilDelSocio.logoUrl`): todo PATCH del perfil daba 500 | validador `@Size` para `URI` registrado en `socios/web/ValidacionDelContratoDeSocios` (sin tocar contrato ni generados) | Orquestadora (generador) |
 | L1-A18 | PATCH del perfil sin `JsonNullable` | null = sin cambio (no se puede vaciar un campo por PATCH) | Orquestadora |
+| L1-B11 | `pieza_creativa.url_recurso` NOT NULL y el alta uno a uno llega sin imagen | se guarda el marcador `socios/sin-imagen` (imagenUrl null) hasta `subirImagenDeProducto`. Cambio exacto: `url_recurso` NULL mientras `estado_moderacion = PENDIENTE` | Orquestadora |
+| L1-A19 | Editar título/texto/imagen de un producto PUBLICADA | la pieza vuelve a PENDIENTE y el producto pasa a PAUSADA en la misma transacción (R-PUB-04); REANUDAR exige la pieza APROBADA | Producto (Pablo) |
+| L1-A20 | Transición de producto concurrente | precondición = el estado LEÍDO (`UPDATE … WHERE estado = <leído>`): de dos simultáneas gana una | — |
 | L1-A4 | Numeración CU-150 compartida con la Ola 3 (#619) | Se usa CU-150 de esta ola sin renombrar; constancia en el REPORTE | Orquestadora |
 
 ## H2-L1 — Socios en publicidad
@@ -109,13 +112,13 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 ### H2.S4 — CU-146 perfil y CU-147 productos
 **CA:** protegido → 422-01 con el campo; desconocido → 400; publicar sin pieza aprobada → 409-02; carrera → una gana; ATENCION → 403-04.
 **DoD:** `CU146*Test`, `CU147*Test` (concurrencia real), webTest.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S4.M1 | ver / editar perfil con lista blanca | `razonSocial` → 422 AP-CU146-01 | CU146 + webTest | HECHO (`evidencia/H2.S4.M1-perfil.txt`) |
-| H2.S4.M2 | listar / crear / editar / imagen de producto | ATENCION → 403-04; precio `BigDecimal` | CU147 | TODO |
-| H2.S4.M3 | cambiar estado con `UPDATE … WHERE estado` | sin aprobar → 409-02; carrera → una 409-01 | CU147 concurrencia | TODO |
+| H2.S4.M2 | listar / crear / editar / imagen de producto | ATENCION → 403-04; precio `BigDecimal` | CU147 | HECHO (`evidencia/H2.S4.M2-M3-productos.txt`) |
+| H2.S4.M3 | cambiar estado con `UPDATE … WHERE estado` | sin aprobar → 409-02; carrera → una 409-01 | CU147 concurrencia | HECHO (`evidencia/H2.S4.M2-M3-productos.txt`: `[PAUSADA, AP-CU147-01]` con la fila retenida hasta que ambos UPDATE esperan) |
 
 ### H2.S5 — ventas (CU-148, lado publicidad) y atribución de la retención
 **CA:** una fila por compra sin totales, comprador como nombre de pila e inicial; la retención lleva `socioComercialId`.

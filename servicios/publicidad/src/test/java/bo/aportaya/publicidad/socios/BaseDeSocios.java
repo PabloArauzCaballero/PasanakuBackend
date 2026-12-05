@@ -11,6 +11,7 @@ import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaEx
 import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
 import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU146PerfilDelSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CU147ProductosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
@@ -19,6 +20,7 @@ import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.ProductosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.UsuariosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.util.List;
@@ -62,6 +64,7 @@ abstract class BaseDeSocios {
     CU144CargarCatalogo cu144;
     CU145UsuariosDelSocio cu145;
     CU146PerfilDelSocio cu146;
+    CU147ProductosDelSocio cu147;
     DoblesDeSocios.Accesos accesos;
 
     @BeforeAll
@@ -110,6 +113,14 @@ abstract class BaseDeSocios {
         accesos = new DoblesDeSocios.Accesos();
         cu145 = new CU145UsuariosDelSocio(tx, roles, new UsuariosDelSocioRepositorio(), accesos, Reloj.delSistema());
         cu146 = new CU146PerfilDelSocio(tx, roles);
+        cu147 = new CU147ProductosDelSocio(
+                tx,
+                roles,
+                new ProductosDelSocioRepositorio(),
+                new ImportacionesRepositorio(),
+                expedientesRepo,
+                almacen,
+                Reloj.delSistema());
         cu144 = new CU144CargarCatalogo(
                 tx, roles, new ImportacionesRepositorio(), expedientesRepo, almacen, Reloj.delSistema());
     }
