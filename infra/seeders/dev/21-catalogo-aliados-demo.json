@@ -17,13 +17,14 @@
       "conflicto": [
         "id"
       ],
-      "comentario": "SINTETICO · tres aliados de demostración, ACTIVOS (como si Operaciones los hubiera verificado, CU-110).",
+      "comentario": "SINTETICO · tres aliados de demostración, ACTIVOS (como si Operaciones los hubiera verificado, CU-110). MKT Ola 1 (L1): descripción pública SINTÉTICA para la página del socio (CU-140); `actualizar` la completa en las bases ya sembradas sin tocar nada más.",
       "filas": [
         {
           "id": "c47a0000-0000-4000-8000-0000000000a1",
           "razon_social": "Aliado de demostración 1 · Almacén",
           "numero_documento": "DEMO-ALIADO-0001",
           "rubro": "Almacén",
+          "descripcion": "Aliado de DEMOSTRACIÓN: almacén de barrio con canastas y verduras. Texto sintético.",
           "email_contacto": "demo-aliado-1@ejemplo.invalid",
           "estado": "ACTIVO",
           "creado_en": {
@@ -35,6 +36,7 @@
           "razon_social": "Aliado de demostración 2 · Tecnología",
           "numero_documento": "DEMO-ALIADO-0002",
           "rubro": "Tecnología",
+          "descripcion": "Aliado de DEMOSTRACIÓN: tecnología para el hogar. Texto sintético.",
           "email_contacto": "demo-aliado-2@ejemplo.invalid",
           "estado": "ACTIVO",
           "creado_en": {
@@ -46,12 +48,16 @@
           "razon_social": "Aliado de demostración 3 · Hogar",
           "numero_documento": "DEMO-ALIADO-0003",
           "rubro": "Hogar",
+          "descripcion": "Aliado de DEMOSTRACIÓN: artículos de cocina y hogar. Texto sintético.",
           "email_contacto": "demo-aliado-3@ejemplo.invalid",
           "estado": "ACTIVO",
           "creado_en": {
             "$sql": "now()"
           }
         }
+      ],
+      "actualizar": [
+        "descripcion"
       ]
     },
     {
@@ -167,12 +173,16 @@
       "conflicto": [
         "id"
       ],
-      "comentario": "SINTETICO · lo que se ve en la Tienda: PUBLICADAS desde ayer, sin fin de vigencia. Precios de forma, no comerciales.",
+      "comentario": "SINTETICO · lo que se ve en la Tienda: PUBLICADAS desde ayer, sin fin de vigencia. Precios de forma, no comerciales. MKT Ola 1 (L1): cada oferta de demostración en su categoría de la tienda, referida por CÓDIGO del catálogo interno (semilla mínima 27, R-PUB-09); `actualizar` la asigna también en las bases ya sembradas.",
       "filas": [
         {
           "id": "c47a0000-0000-4000-8000-0000000000d1",
           "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a1",
           "pieza_creativa_id": "c47a0000-0000-4000-8000-0000000000c1",
+          "categoria_id": {
+            "$ref": "categoria_comercial",
+            "codigo": "ALMACEN"
+          },
           "precio": "85.00",
           "moneda": "BOB",
           "entrega_estimada_dias": 2,
@@ -189,6 +199,10 @@
           "id": "c47a0000-0000-4000-8000-0000000000d2",
           "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a1",
           "pieza_creativa_id": "c47a0000-0000-4000-8000-0000000000c2",
+          "categoria_id": {
+            "$ref": "categoria_comercial",
+            "codigo": "ALMACEN"
+          },
           "precio": "40.00",
           "moneda": "BOB",
           "entrega_estimada_dias": 1,
@@ -205,6 +219,10 @@
           "id": "c47a0000-0000-4000-8000-0000000000d3",
           "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a2",
           "pieza_creativa_id": "c47a0000-0000-4000-8000-0000000000c3",
+          "categoria_id": {
+            "$ref": "categoria_comercial",
+            "codigo": "TECNOLOGIA"
+          },
           "precio": "320.00",
           "moneda": "BOB",
           "entrega_estimada_dias": 5,
@@ -221,6 +239,10 @@
           "id": "c47a0000-0000-4000-8000-0000000000d4",
           "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a2",
           "pieza_creativa_id": "c47a0000-0000-4000-8000-0000000000c4",
+          "categoria_id": {
+            "$ref": "categoria_comercial",
+            "codigo": "TECNOLOGIA"
+          },
           "precio": "1250.00",
           "moneda": "BOB",
           "entrega_estimada_dias": 7,
@@ -237,6 +259,10 @@
           "id": "c47a0000-0000-4000-8000-0000000000d5",
           "socio_comercial_id": "c47a0000-0000-4000-8000-0000000000a3",
           "pieza_creativa_id": "c47a0000-0000-4000-8000-0000000000c5",
+          "categoria_id": {
+            "$ref": "categoria_comercial",
+            "codigo": "HOGAR"
+          },
           "precio": "460.50",
           "moneda": "BOB",
           "entrega_estimada_dias": 4,
@@ -249,6 +275,9 @@
             "$sql": "now()"
           }
         }
+      ],
+      "actualizar": [
+        "categoria_id"
       ]
     }
   ]

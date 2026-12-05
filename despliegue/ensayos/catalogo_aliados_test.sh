@@ -5,6 +5,8 @@
 # QUE HACE (y solo eso)
 #   · Aplica infra/seeders/dev/21-catalogo-aliados-demo.json (el SQL de abajo lo genera scripts/generar_semillas.py;
 #     no se edita): tres socios comerciales, sus anunciantes, cinco piezas APROBADAS y cinco publicaciones.
+#   · MKT Ola 1 (CU-140, lote L1): cada publicacion en su categoria de la tienda (por CODIGO del catalogo interno
+#     27-categorias-comerciales, que tiene que estar sembrado antes) y la descripcion publica de cada socio.
 #   · TODO es SINTETICO: «Aliado de demostracion N», documentos DEMO-ALIADO-, correos @ejemplo.invalid. Ningun
 #     comercio, producto ni precio existe. No hay compra: ningun flujo mueve saldo con estos precios.
 #   · No maneja secretos ni imprime ninguno.
@@ -14,7 +16,8 @@
 #   ssh root@161.97.85.216 'bash -s -- --estado'   < despliegue/ensayos/catalogo_aliados_test.sh   # solo lee
 #   ssh root@161.97.85.216 'bash -s -- --retirar'  < despliegue/ensayos/catalogo_aliados_test.sh   # las pasa a RETIRADA (no borra)
 #
-# IDEMPOTENTE: identificadores fijos y ON CONFLICT (id) DO NOTHING; la segunda corrida imprime «cambios: 0».
+# IDEMPOTENTE: identificadores fijos y ON CONFLICT (id); solo `categoria_id` (publicaciones) y `descripcion` (socios)
+# se actualizan, y solo si cambiaron (IS DISTINCT FROM). La segunda corrida imprime «cambios: 0».
 #
 # GUARDAS (abortan sin escribir nada; `--estado` y `--retirar` no las aplican)
 #   1. Perfil: el contenedor publicidad debe correr con el perfil `local` (el de TEST) y no con uno de produccion.
@@ -58,15 +61,16 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 -- Catálogo de aliados de DEMOSTRACIÓN para la pestaña Tienda de la app (CORR-C H4): tres socios comerciales, sus anunciantes, cinco piezas APROBADAS y cinco publicaciones PUBLICADAS. Todo es SINTÉTICO: ningún comercio, producto ni precio existe.
 -- GENERADO desde infra/seeders/dev/21-catalogo-aliados-demo.json — no editar a mano.
 
--- SINTETICO · tres aliados de demostración, ACTIVOS (como si Operaciones los hubiera verificado, CU-110).
+-- SINTETICO · tres aliados de demostración, ACTIVOS (como si Operaciones los hubiera verificado, CU-110). MKT Ola 1 (L1): descripción pública SINTÉTICA para la página del socio (CU-140); `actualizar` la completa en las bases ya sembradas sin tocar nada más.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO socio_comercial (id, razon_social, numero_documento, rubro, email_contacto, estado, creado_en) VALUES
-      ('c47a0000-0000-4000-8000-0000000000a1', 'Aliado de demostración 1 · Almacén', 'DEMO-ALIADO-0001', 'Almacén', 'demo-aliado-1@ejemplo.invalid', 'ACTIVO', now()),
-      ('c47a0000-0000-4000-8000-0000000000a2', 'Aliado de demostración 2 · Tecnología', 'DEMO-ALIADO-0002', 'Tecnología', 'demo-aliado-2@ejemplo.invalid', 'ACTIVO', now()),
-      ('c47a0000-0000-4000-8000-0000000000a3', 'Aliado de demostración 3 · Hogar', 'DEMO-ALIADO-0003', 'Hogar', 'demo-aliado-3@ejemplo.invalid', 'ACTIVO', now())
-    ON CONFLICT (id) DO NOTHING;
+    INSERT INTO socio_comercial (id, razon_social, numero_documento, rubro, descripcion, email_contacto, estado, creado_en) VALUES
+      ('c47a0000-0000-4000-8000-0000000000a1', 'Aliado de demostración 1 · Almacén', 'DEMO-ALIADO-0001', 'Almacén', 'Aliado de DEMOSTRACIÓN: almacén de barrio con canastas y verduras. Texto sintético.', 'demo-aliado-1@ejemplo.invalid', 'ACTIVO', now()),
+      ('c47a0000-0000-4000-8000-0000000000a2', 'Aliado de demostración 2 · Tecnología', 'DEMO-ALIADO-0002', 'Tecnología', 'Aliado de DEMOSTRACIÓN: tecnología para el hogar. Texto sintético.', 'demo-aliado-2@ejemplo.invalid', 'ACTIVO', now()),
+      ('c47a0000-0000-4000-8000-0000000000a3', 'Aliado de demostración 3 · Hogar', 'DEMO-ALIADO-0003', 'Hogar', 'Aliado de DEMOSTRACIÓN: artículos de cocina y hogar. Texto sintético.', 'demo-aliado-3@ejemplo.invalid', 'ACTIVO', now())
+    ON CONFLICT (id) DO UPDATE SET descripcion = EXCLUDED.descripcion
+      WHERE socio_comercial.descripcion IS DISTINCT FROM EXCLUDED.descripcion;
   END IF;
 END $siembra$;
 
@@ -96,17 +100,18 @@ BEGIN
   END IF;
 END $siembra$;
 
--- SINTETICO · lo que se ve en la Tienda: PUBLICADAS desde ayer, sin fin de vigencia. Precios de forma, no comerciales.
+-- SINTETICO · lo que se ve en la Tienda: PUBLICADAS desde ayer, sin fin de vigencia. Precios de forma, no comerciales. MKT Ola 1 (L1): cada oferta de demostración en su categoría de la tienda, referida por CÓDIGO del catálogo interno (semilla mínima 27, R-PUB-09); `actualizar` la asigna también en las bases ya sembradas.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO publicacion_comercial (id, socio_comercial_id, pieza_creativa_id, precio, moneda, entrega_estimada_dias, vigente_desde, vigente_hasta, estado, creada_en) VALUES
-      ('c47a0000-0000-4000-8000-0000000000d1', 'c47a0000-0000-4000-8000-0000000000a1', 'c47a0000-0000-4000-8000-0000000000c1', '85.00', 'BOB', 2, now() - interval '1 day', NULL, 'PUBLICADA', now()),
-      ('c47a0000-0000-4000-8000-0000000000d2', 'c47a0000-0000-4000-8000-0000000000a1', 'c47a0000-0000-4000-8000-0000000000c2', '40.00', 'BOB', 1, now() - interval '1 day', NULL, 'PUBLICADA', now()),
-      ('c47a0000-0000-4000-8000-0000000000d3', 'c47a0000-0000-4000-8000-0000000000a2', 'c47a0000-0000-4000-8000-0000000000c3', '320.00', 'BOB', 5, now() - interval '1 day', NULL, 'PUBLICADA', now()),
-      ('c47a0000-0000-4000-8000-0000000000d4', 'c47a0000-0000-4000-8000-0000000000a2', 'c47a0000-0000-4000-8000-0000000000c4', '1250.00', 'BOB', 7, now() - interval '1 day', NULL, 'PUBLICADA', now()),
-      ('c47a0000-0000-4000-8000-0000000000d5', 'c47a0000-0000-4000-8000-0000000000a3', 'c47a0000-0000-4000-8000-0000000000c5', '460.50', 'BOB', 4, now() - interval '1 day', NULL, 'PUBLICADA', now())
-    ON CONFLICT (id) DO NOTHING;
+    INSERT INTO publicacion_comercial (id, socio_comercial_id, pieza_creativa_id, categoria_id, precio, moneda, entrega_estimada_dias, vigente_desde, vigente_hasta, estado, creada_en) VALUES
+      ('c47a0000-0000-4000-8000-0000000000d1', 'c47a0000-0000-4000-8000-0000000000a1', 'c47a0000-0000-4000-8000-0000000000c1', (SELECT id FROM categoria_comercial WHERE codigo = 'ALMACEN'), '85.00', 'BOB', 2, now() - interval '1 day', NULL, 'PUBLICADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000d2', 'c47a0000-0000-4000-8000-0000000000a1', 'c47a0000-0000-4000-8000-0000000000c2', (SELECT id FROM categoria_comercial WHERE codigo = 'ALMACEN'), '40.00', 'BOB', 1, now() - interval '1 day', NULL, 'PUBLICADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000d3', 'c47a0000-0000-4000-8000-0000000000a2', 'c47a0000-0000-4000-8000-0000000000c3', (SELECT id FROM categoria_comercial WHERE codigo = 'TECNOLOGIA'), '320.00', 'BOB', 5, now() - interval '1 day', NULL, 'PUBLICADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000d4', 'c47a0000-0000-4000-8000-0000000000a2', 'c47a0000-0000-4000-8000-0000000000c4', (SELECT id FROM categoria_comercial WHERE codigo = 'TECNOLOGIA'), '1250.00', 'BOB', 7, now() - interval '1 day', NULL, 'PUBLICADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000d5', 'c47a0000-0000-4000-8000-0000000000a3', 'c47a0000-0000-4000-8000-0000000000c5', (SELECT id FROM categoria_comercial WHERE codigo = 'HOGAR'), '460.50', 'BOB', 4, now() - interval '1 day', NULL, 'PUBLICADA', now())
+    ON CONFLICT (id) DO UPDATE SET categoria_id = EXCLUDED.categoria_id
+      WHERE publicacion_comercial.categoria_id IS DISTINCT FROM EXCLUDED.categoria_id;
   END IF;
 END $siembra$;
 SQL_SEMILLA_CATALOGO
@@ -120,7 +125,9 @@ SQL_SEMILLA_CATALOGO
 $SP
 SELECT 'socios_demo=' || count(*) FROM publicidad.socio_comercial WHERE id::text LIKE '$PREFIJO%'
 UNION ALL SELECT 'publicadas_demo=' || count(*) FROM publicidad.publicacion_comercial WHERE id::text LIKE '$PREFIJO%' AND estado = 'PUBLICADA'
-UNION ALL SELECT 'retiradas_demo=' || count(*) FROM publicidad.publicacion_comercial WHERE id::text LIKE '$PREFIJO%' AND estado = 'RETIRADA';
+UNION ALL SELECT 'retiradas_demo=' || count(*) FROM publicidad.publicacion_comercial WHERE id::text LIKE '$PREFIJO%' AND estado = 'RETIRADA'
+UNION ALL SELECT 'con_categoria_demo=' || count(*) FROM publicidad.publicacion_comercial WHERE id::text LIKE '$PREFIJO%' AND categoria_id IS NOT NULL
+UNION ALL SELECT 'socios_con_descripcion_demo=' || count(*) FROM publicidad.socio_comercial WHERE id::text LIKE '$PREFIJO%' AND descripcion IS NOT NULL;
 SQL
   }
 

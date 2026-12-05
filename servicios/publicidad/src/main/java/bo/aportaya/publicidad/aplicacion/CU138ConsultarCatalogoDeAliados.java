@@ -3,6 +3,8 @@ package bo.aportaya.publicidad.aplicacion;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.publicidad.dominio.CalificacionAgregada;
+import bo.aportaya.publicidad.dominio.CursorDelCatalogo;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio.Publicacion;
 import java.math.BigDecimal;
@@ -20,6 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Solo lectura. Todavia no hay compra: el precio se muestra y ningun flujo mueve saldo con el
  * (la compra con retencion de 7 dias es el trabajo siguiente). El cursor llega validado de la web
  * (las dos mitades juntas o ninguna).
+ *
+ * <p>MKT Ola 1 (contrato 1.3.0): sin filtros nuevos el catalogo responde como en 1.1.0, y ademas trae la categoria, la
+ * calificacion (solo resenas PUBLICADAS) y el {@code proximoCursor} opaco de RECIENTES, para que la app pueda seguir
+ * paginando con el cursor de {@link CU140ExplorarLaTienda} sin cambiar de pagina a mitad de camino.
  */
 @Service
 public class CU138ConsultarCatalogoDeAliados {
@@ -44,7 +50,12 @@ public class CU138ConsultarCatalogoDeAliados {
         Optional<FilaDelCatalogo> ultima =
                 items.size() == limite ? Optional.of(items.get(items.size() - 1)) : Optional.empty();
         return new Pagina(
-                items, ultima.map(FilaDelCatalogo::publicadaDesde), ultima.map(FilaDelCatalogo::publicacionId));
+                items,
+                ultima.map(FilaDelCatalogo::publicadaDesde),
+                ultima.map(FilaDelCatalogo::publicacionId),
+                ultima.map(f -> CursorDelCatalogo.recientes(
+                                CursorDelCatalogo.HUELLA_SIN_FILTROS, f.publicadaDesde(), f.publicacionId())
+                        .codificar()));
     }
 
     @Transactional(readOnly = true)
@@ -54,7 +65,8 @@ public class CU138ConsultarCatalogoDeAliados {
                 .map(CU138ConsultarCatalogoDeAliados::fila);
     }
 
-    private static FilaDelCatalogo fila(Publicacion p) {
+    /** La fila tal como la ve la web; la comparte CU-140 para que las dos rutas devuelvan lo mismo. */
+    static FilaDelCatalogo fila(Publicacion p) {
         return new FilaDelCatalogo(
                 p.id(),
                 p.socioId(),
@@ -66,7 +78,11 @@ public class CU138ConsultarCatalogoDeAliados {
                 p.moneda(),
                 p.entregaEstimadaDias(),
                 p.vigenteDesde(),
-                Optional.ofNullable(p.vigenteHasta()));
+                Optional.ofNullable(p.vigenteHasta()),
+                Optional.ofNullable(p.logoDelSocio()),
+                Optional.ofNullable(p.categoriaCodigo())
+                        .map(codigo -> new CategoriaDeLaFila(codigo, p.categoriaNombre())),
+                p.calificacion());
     }
 
     private OffsetDateTime ahora() {
@@ -74,7 +90,12 @@ public class CU138ConsultarCatalogoDeAliados {
     }
 
     public record Pagina(
-            List<FilaDelCatalogo> items, Optional<OffsetDateTime> proximoFecha, Optional<UUID> proximoId) {}
+            List<FilaDelCatalogo> items,
+            Optional<OffsetDateTime> proximoFecha,
+            Optional<UUID> proximoId,
+            Optional<String> proximoCursor) {}
+
+    public record CategoriaDeLaFila(String codigo, String nombre) {}
 
     public record FilaDelCatalogo(
             UUID publicacionId,
@@ -87,5 +108,8 @@ public class CU138ConsultarCatalogoDeAliados {
             String moneda,
             int entregaEstimadaDias,
             OffsetDateTime publicadaDesde,
-            Optional<OffsetDateTime> vigenteHasta) {}
+            Optional<OffsetDateTime> vigenteHasta,
+            Optional<String> logoDelSocio,
+            Optional<CategoriaDeLaFila> categoria,
+            CalificacionAgregada calificacion) {}
 }
