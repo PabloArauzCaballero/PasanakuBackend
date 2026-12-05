@@ -14,3 +14,54 @@ $ ./gradlew :servicios:publicidad:test :servicios:publicidad:webTest :servicios:
 2026-12-05T00:14:13 servicios/publicidad/build/test-results/test/TEST-bo.aportaya.publicidad.infraestructura.BilleteraPorHttpTest.xml
 BilleteraPorHttpTest: tests="7" skipped="0" failures="0" errors="0"
 publicidad test 16 · webTest 36 · integrationTest 81 · 0 fallos, 0 errores, 0 skip
+
+## M8 — F1-bis: el UPDATE de cierre del titular excluye motivo = 'COMPRA_A_ALIADO'
+
+### ROJO (tests nuevos, producto sin el arreglo: árbol en de1dcb9e3)
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CierreDeCompraAAliado*' --tests '*PagoAlAliadoCarrera*'  → EXIT=1
+CU13CierreDeCompraAAliadoTest > rechaza que el titular cierre por /cierre una retención COMPRA_A_ALIADO, LIBERADA o EJECUTADA, antes y después de la confirmación (F1-bis): AP-CU13-05, saldos intactos y el aliado cobra FAILED
+    Expecting code to raise a throwable.
+CU13PagoAlAliadoCarreraTest > rechaza que el titular libere por /cierre una retención con la entrega ya confirmada (revisión F1 y F1-bis): AP-CU13-05 y el pago al aliado sigue asentando FAILED
+    expected: "AP-CU13-05"
+     but was: "AP-CU13-03"
+CU13PagoAlAliadoCarreraTest > concurrencia: sin la marca, la compra se puede cancelar (publicidad libera antes de la entrega) y el pago posterior responde AP-CU13-03 FAILED
+    Expecting code to raise a throwable.
+9 tests completed, 3 failed
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+BUILD FAILED in 19s
+
+### VERDE (con el arreglo)
+$ (mismo comando) → EXIT=0
+BUILD SUCCESSFUL in 21s
+CU13CierreDeCompraAAliadoTest: tests=5 failures=0 errors=0 skipped=0 · CU13PagoAlAliadoCarreraTest: tests=4 failures=0 errors=0 skipped=0
+F1BIS | publicidad libera sin marca -> LIBERADA | disponible/retenido 380.00/120.00 -> 500.00/0.00 | pago despues -> AP-CU13-03
+F1BIS | no regresion: titular /cierre DISPUTA -> LIBERADA, APORTE_PROGRAMADO -> EJECUTADA
+F1BIS | publicidad libera marcada -> AP-CU13-03; pago -> EJECUTADA asientos=1
+F1 | titular libera retencion marcada -> AP-CU13-05, retencion VIGENTE; pago -> 57b33753-f77f-4121-b4f1-7c2cccecc7a4 EJECUTADA
+CARRERA | vuelta 0 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+CARRERA | vuelta 1 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+CARRERA | vuelta 2 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+CARRERA | vuelta 3 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+CARRERA | vuelta 4 pago=AP-CU13-03 retencion=LIBERADA asientos=0
+(UUID sintéticos de la prueba; sin datos de personas)
+
+### MUTANTE: RetencionRepositorio.cerrar con DSL.noCondition() en lugar de motivo <> MOTIVO_DE_FLUJO_DUENO
+$ (mismo comando) → EXIT=1
+CU13CierreDeCompraAAliadoTest > rechaza que el titular cierre por /cierre una retención COMPRA_A_ALIADO, LIBERADA o EJECUTADA, antes y después de la confirmación (F1-bis): AP-CU13-05, saldos intactos y el aliado cobra FAILED
+    Expecting code to raise a throwable.
+CU13PagoAlAliadoCarreraTest > concurrencia: sin la marca, la compra se puede cancelar (publicidad libera antes de la entrega) y el pago posterior responde AP-CU13-03 FAILED
+    Expecting code to raise a throwable.
+9 tests completed, 2 failed
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+BUILD FAILED in 18s
+Mutante muerto. Archivo restaurado (grep -c 'ne(MOTIVO_DE_FLUJO_DUENO)' → 1).
+
+### Auditoría de rutas que cierran retenciones (grep ejecutar|liberar|cerrar|UPDATE retencion_saldo)
+- BilleteraController.cerrarRetencion (/cierre, titular, LIBERADA|EJECUTADA) → CU13RetenerSaldo.cerrar → cerrarDentroDe(porElTitular=true): el WHERE excluye COMPRA_A_ALIADO → AP-CU13-05.
+- CU13PagarAlAliado.pagar / .liberar → SERVICIO_PUBLICIDAD + deCompra (solo COMPRA_A_ALIADO): flujo dueño.
+- Vencimiento (RetencionRepositorio.vencerLasCaducadasDevolviendo): flujo dueño; respeta ejecucion_pendiente.
+- CU13LiberarRetencionDelMercado → SERVICIO_ENTREGAS y solo COMPRA_EN_MERCADO (AP-CU13-08 si no): no alcanza COMPRA_A_ALIADO.
+- CU13EjecutarConDestino.debitarInversion → SERVICIO_INVERSIONES + exigirEjecutable(INVERSION_VOLUNTARIA) (AP-CU13-05 si no).
+- CU17BloquearPorAutoridad (levantar) → solo la retención ORDEN_AUTORIDAD que creó el propio bloqueo.
+- ResolucionDeRetiro (ejecutar/liberar) → solo orden.retencionId(), creada por SolicitudDeRetiro.
+- No hay otro UPDATE sobre retencion_saldo en servicios/*/src/main (solo cerrar, vencer y marcar en RetencionRepositorio).

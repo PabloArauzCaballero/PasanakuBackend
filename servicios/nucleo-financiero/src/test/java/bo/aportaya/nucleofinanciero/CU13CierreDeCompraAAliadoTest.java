@@ -80,6 +80,67 @@ class CU13CierreDeCompraAAliadoTest extends BaseDePagoAlAliado {
         assertThat(estadoDe(retencion)).isEqualTo("VIGENTE");
     }
 
+    @Test
+    @DisplayName(
+            "rechaza que el titular cierre por /cierre una retención COMPRA_A_ALIADO, LIBERADA o EJECUTADA, antes y después de la confirmación (F1-bis): AP-CU13-05, saldos intactos y el aliado cobra")
+    void titularNoCierraUnaCompraConNingunDesenlace() {
+        for (boolean marcada : new boolean[] {false, true}) {
+            if (marcada) {
+                transaccion.execute(t -> {
+                    pagoCU.marcarEjecucionPendiente(retencion, publicidad);
+                    return null;
+                });
+            }
+            for (String desenlace : new String[] {"LIBERADA", "EJECUTADA"}) {
+                assertThatThrownBy(() -> transaccion.execute(t -> "LIBERADA".equals(desenlace)
+                                ? retencionCU.liberar(retencion, contextoDe(usuario))
+                                : retencionCU.ejecutar(retencion, contextoDe(usuario))))
+                        .isInstanceOf(ErrorDeNegocio.class)
+                        .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-05"))
+                        .hasMessageContaining("compra");
+                assertThat(estadoDe(retencion)).isEqualTo("VIGENTE");
+                assertThat(saldos()).containsExactly("380.00", "120.00");
+                System.out.println("F1BIS | titular /cierre " + desenlace + (marcada ? " con" : " sin")
+                        + " marca -> AP-CU13-05 | retencion VIGENTE | disponible/retenido "
+                        + String.join("/", saldos()));
+            }
+        }
+        var pago = pagar("pago-f1bis", retencion, publicidad);
+        assertThat(estadoDe(retencion)).isEqualTo("EJECUTADA");
+        assertThat(asientosDe(retencion)).isEqualTo(1);
+        assertThat(sistemaFx.sumas(pago.transaccionId())[0]).isEqualByComparingTo("120.00");
+        assertThat(saldos()).containsExactly("380.00", "0.00");
+        System.out.println("F1BIS | pago al aliado despues -> " + pago.transaccionId() + " EJECUTADA asientos="
+                + asientosDe(retencion) + " | disponible/retenido " + String.join("/", saldos()));
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia: una retención de otro motivo (DISPUTA, APORTE_PROGRAMADO) se sigue cerrando por /cierre del titular, LIBERADA y EJECUTADA (no regresión de F1-bis)")
+    void otrosMotivosSiguenCerrandosePorCierre() {
+        UUID aLiberar = retenerPorElTitular("DISPUTA", "10.00");
+        UUID aEjecutar = retenerPorElTitular("APORTE_PROGRAMADO", "20.00");
+
+        var liberada = transaccion.execute(t -> retencionCU.liberar(aLiberar, contextoDe(usuario)));
+        var ejecutada = transaccion.execute(t -> retencionCU.ejecutar(aEjecutar, contextoDe(usuario)));
+
+        assertThat(liberada.estado()).isEqualTo("LIBERADA");
+        assertThat(ejecutada.estado()).isEqualTo("EJECUTADA");
+        assertThat(estadoDe(aLiberar)).isEqualTo("LIBERADA");
+        assertThat(estadoDe(aEjecutar)).isEqualTo("EJECUTADA");
+        assertThat(estadoDe(retencion)).as("la de la compra no se toca").isEqualTo("VIGENTE");
+        System.out.println("F1BIS | no regresion: titular /cierre DISPUTA -> LIBERADA, APORTE_PROGRAMADO -> EJECUTADA");
+    }
+
+    UUID retenerPorElTitular(String motivo, String monto) {
+        return transaccion
+                .execute(t -> retencionCU.retener(
+                        EntradaRetencion.simple(cuenta, Dinero.de(monto, Moneda.BOB), motivo),
+                        "ret-" + motivo + "-" + UUID.randomUUID(),
+                        contextoDe(usuario)))
+                .retencionId();
+    }
+
     /** {disponible, retenido} de la billetera del comprador, como cadena con 2 decimales. */
     String[] saldos() {
         var f = dsl.fetchOne(
