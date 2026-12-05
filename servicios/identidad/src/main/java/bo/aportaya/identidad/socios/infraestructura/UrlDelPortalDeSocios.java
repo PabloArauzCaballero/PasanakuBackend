@@ -27,15 +27,16 @@ public class UrlDelPortalDeSocios {
     }
 
     UrlDelPortalDeSocios(String[] perfilesActivos, String url) {
-        boolean vacia = url == null || url.isBlank();
+        String limpia = url == null ? "" : url.trim();
+        boolean vacia = limpia.isEmpty();
         if (vacia && !soloLocal(perfilesActivos)) {
             throw new IllegalStateException(PROPIEDAD + " (PORTAL_SOCIOS_URL) es obligatoria fuera del perfil local:"
                     + " sin ella la invitacion del socio sale con un enlace roto. Fail closed (regla 90.3.4).");
         }
-        if (!vacia && !(url.startsWith("https://") || url.startsWith("http://"))) {
+        if (!vacia && !(limpia.startsWith("https://") || limpia.startsWith("http://"))) {
             throw new IllegalStateException(PROPIEDAD + " (PORTAL_SOCIOS_URL) tiene que ser una URL http(s) absoluta.");
         }
-        this.url = vacia ? "" : url.trim();
+        this.url = limpia;
     }
 
     public String valor() {
