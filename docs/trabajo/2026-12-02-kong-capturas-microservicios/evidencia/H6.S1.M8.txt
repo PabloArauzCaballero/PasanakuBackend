@@ -118,3 +118,15 @@ $ python3 scripts/verificar_seguridad.py   -> exit=0
 $ python3 scripts/verificar_boveda.py -> exit=0 · $ python3 scripts/verificar_carriles.py -> exit=0
 $ ./gradlew :servicios:transparencia:check :servicios:transparencia:integrationTest -> BUILD SUCCESSFUL, exit=0
   test 27/0 · integrationTest 172/0 · testBarrido 2/0
+
+== 7. CI del PR #654: gate «La boveda y el esquema no divergen» (verificar_criterios.py) en rojo (corregido)
+Rojo en CI (job 145790996875, head 64c831add): 6 FALLAS «CU-71 · transparencia: prueba sin criterio en la boveda».
+Causa: los @DisplayName del test nuevo no eran escenarios gherkin de CU-71 ni llevaban un prefijo admitido.
+Arreglo: misma convencion que R6-12 (CU03ConcurrenciaRolRealTest: «concurrencia: REV-6 R6-12 · …»): cinco casos
+pasan a «concurrencia: H6.S1.M8 · …» (dos replicas recalculando al mismo usuario) y el invalido a «rechaza por
+R-REP-03: H6.S1.M8 · …». No se toco la boveda ni el gate. Aserciones sin cambios.
+$ python3 scripts/generar_ddl.py -> exit=0 · verificar_boveda/seguridad/carriles/maqueta/criterios -> exit=0 (los 5)
+$ ./gradlew :servicios:transparencia:check :servicios:transparencia:integrationTest -> BUILD SUCCESSFUL, exit=0
+  test 27/0 · integrationTest 172/0 · testBarrido 2/0
+  (una corrida previa dio 28 initializationError por el daemon de Docker caido en el contenedor: ENVIRONMENT,
+   se relanzo dockerd y se repitio; no se cambio codigo entre ambas.)
