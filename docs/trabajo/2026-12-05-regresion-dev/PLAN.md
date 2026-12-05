@@ -22,7 +22,7 @@
 | H1.S2.M1 | Generadores sin deriva | `git status --porcelain` vacío tras los 3 generadores | `python3 scripts/generar_ddl.py; …; git status --porcelain` → vacío | HECHO (evidencia 07) |
 | H1.S3.M1 | Gates fuera de :test | testBarrido, verificar_criterios, verificar_boveda, verificar_pruebas_web exit 0 | comandos de ci.yml → exit 0 | HECHO (evidencia 08–09) |
 | H1.S4.M1 | test/webTest/integrationTest por servicio, uno a la vez | cada servicio exit 0 | `./gradlew :servicios:<s>:test webTest integrationTest` | HECHO (evidencia 12) |
-| H1.S5.M1 | Angular backoffice: yarn install/lint/test | exit 0 | `yarn install && yarn lint && yarn test` | TODO |
+| H1.S5.M1 | Angular backoffice: yarn install/lint/test | exit 0 | `yarn install && yarn lint && yarn test` | HECHO (evidencia 10, 11, 13, 13b) |
 | H1.S6.M1 | Flutter analyze/test en apps/movil y packages | exit 0 (si Flutter instalable) | `flutter analyze; flutter test` | TODO |
 | H1.S7.M1 | REPORTE.md + PR a dev | PR abierto no draft | `gh api repos/.../pulls` → número | TODO |
 

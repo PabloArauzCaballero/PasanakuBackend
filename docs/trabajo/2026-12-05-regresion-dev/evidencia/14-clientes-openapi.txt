@@ -1,0 +1,3 @@
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache
+BUILD SUCCESSFUL in 10s
+exit=0

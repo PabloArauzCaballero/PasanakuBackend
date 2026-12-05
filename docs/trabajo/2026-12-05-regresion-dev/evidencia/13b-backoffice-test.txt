@@ -1,0 +1,24 @@
+# corridas previas (evidencia arriba en este archivo, ver commit): 10 FAIL en entrada-estricta.spec.ts por ENOENT packages/simulado/generado/*.json -> ENVIRONMENT (faltaba el paso f0d de ci.yml)
+$ yarn workspace @aportaya/simulado build
+contratos convertidos desde /home/user/PasanakuBackend: aportes (23 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (26 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (37 rutas) · identidad (61 rutas) · inversiones (20 rutas) · kyc (14 rutas) · notificaciones (10 rutas) · nucleo-financiero (35 rutas) · organizador (24 rutas) · publicidad (31 rutas) · tarifas (16 rutas) · transparencia (22 rutas)
+ejemplos: 31 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 408 conservados (editados a mano, no se pisan) · 1 rechazos alineados al catalogo de errores
+simulado: 2177 ejemplos inyectados · 404 rutas en generado/prism/todos.yaml
+exit=0
+## corrida 1
+$ yarn workspace @aportaya/backoffice test:front
+ Test Files  214 passed (214)
+      Tests  1572 passed (1572)
+exit=0
+$ yarn workspace @aportaya/backoffice test:a11y
+ Test Files  49 passed (49)
+      Tests  105 passed (105)
+exit=0
+## corrida 2
+$ yarn workspace @aportaya/backoffice test:front
+ Test Files  214 passed (214)
+      Tests  1572 passed (1572)
+exit=0
+$ yarn workspace @aportaya/backoffice test:a11y
+ Test Files  49 passed (49)
+      Tests  105 passed (105)
+exit=0
