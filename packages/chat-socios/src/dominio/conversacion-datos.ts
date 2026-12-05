@@ -138,7 +138,15 @@ export class ConversacionDatos {
     }
   }
 
+  /**
+   * `idCliente` de mensajes propios ya confirmados por el servidor (respuesta o evento `MENSAJE_NUEVO`). Si la
+   * respuesta del envío se perdió pero el servidor sí lo guardó, el evento llega igual: la vista lo reconcilia
+   * con su intento en curso y no queda «no se pudo enviar» junto al mensaje ya visible (hallazgo 6 de R0).
+   */
+  readonly confirmados = signal<readonly string[]>([])
+
   private agregar(m: Mensaje): void {
+    if (m.esMio && m.idCliente && !this.confirmados().includes(m.idCliente)) this.confirmados.update((c) => [...c.slice(-49), m.idCliente as string])
     this.pagina.update((p) => {
       if (!p) return p
       const otros = p.elementos.filter((e) => e.mensajeId !== m.mensajeId)
