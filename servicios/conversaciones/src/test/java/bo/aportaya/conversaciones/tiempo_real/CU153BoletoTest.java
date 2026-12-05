@@ -172,4 +172,40 @@ class CU153BoletoTest extends BaseDeTiempoReal {
             return ahora;
         }
     }
+
+    @Test
+    @DisplayName(
+            "Concurrencia: dos boletos pedidos a la vez con uno libre bajo el tope — se emite uno y el otro da 429")
+    void elTopeEsAtomico() throws Exception {
+        var hilos = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            for (int ronda = 0; ronda < 15; ronda++) {
+                usuario = fixtura.usuario();
+                emitir();
+                emitir();
+                var largada = new java.util.concurrent.CyclicBarrier(2);
+                java.util.concurrent.Callable<Boolean> pedir = () -> {
+                    largada.await();
+                    try {
+                        emitir();
+                        return true;
+                    } catch (LimiteDeUsoExcedido limite) {
+                        return false;
+                    }
+                };
+                var a = hilos.submit(pedir);
+                var b = hilos.submit(pedir);
+                long emitidos = java.util.stream.Stream.of(a.get(), b.get())
+                        .filter(x -> x)
+                        .count();
+                assertThat(emitidos).as("ronda %d", ronda).isEqualTo(1);
+                assertThat(contar(
+                                "SELECT count(*) FROM conversaciones.boleto_tiempo_real WHERE usuario_id = ?", usuario))
+                        .as("ronda %d", ronda)
+                        .isEqualTo(3);
+            }
+        } finally {
+            hilos.shutdownNow();
+        }
+    }
 }

@@ -51,6 +51,7 @@ public class CU153EmitirBoleto {
         OffsetDateTime vence = ahora.plus(vigencia);
         datos.conContexto(ctx, dsl -> {
             // Una app que reconecta en bucle pide un boleto por intento: el tope corta el bucle, no al usuario.
+            boletos.bloquearEmision(dsl, ctx.usuarioId());
             if (boletos.emitidosDesde(dsl, ctx.usuarioId(), ahora.minusMinutes(1)) >= maximoPorMinuto) {
                 throw new LimiteDeUsoExcedido(Duration.ofMinutes(1));
             }
