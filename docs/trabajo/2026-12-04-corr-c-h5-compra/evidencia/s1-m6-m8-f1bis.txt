@@ -71,3 +71,12 @@ $ ./gradlew :servicios:nucleo-financiero:{test,webTest,integrationTest} :servici
 BUILD SUCCESSFUL in 4m 6s
 nucleo-financiero test 112 · webTest 135 (134 + 1 de liberacion-de-compra) · integrationTest 577 (572 + 5 de CU13CierreDeCompraAAliadoTest) · 0 fallos, 0 errores, 0 skip
 publicidad test 16 · webTest 36 · integrationTest 81 · 0 fallos (UP-TO-DATE en esta corrida: su código no cambió desde la corrida fresca de M7, de1dcb9e3)
+
+## M9 — CI de 3ebec98a3: ROJO en «Formato, reglas propias y compilacion» (job 145462635755)
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 
+    Expecting empty but was: ["main/java/bo/aportaya/nucleofinanciero/aplicacion/CU13RetenerSaldo.java  311 lineas (limite 300)"]
+Clase: PRODUCT_BUG de estructura (gate testBarrido, reproducible). Causa: el cambio de M8 llevó CU13RetenerSaldo.java a 311 líneas. Arreglo: la elección del código de error tras 0 filas pasa a ReglasDeEjecucion.sinCierre; el WHERE no cambia. CU13RetenerSaldo.java → 295 líneas.
+$ ./gradlew :servicios:{nucleo-financiero,publicidad}:spotlessCheck :servicios:{nucleo-financiero,publicidad}:check -x test -x jacocoTestCoverageVerification -x jacocoTestReport -x integrationTest -x webTest → EXIT=0 (testBarrido de los dos corrió y pasó)
+$ ./gradlew :servicios:nucleo-financiero:{test,webTest,integrationTest,contractTest,sagaTest,jacocoTestCoverageVerification} :servicios:publicidad:{test,webTest,integrationTest} --continue → EXIT=0, BUILD SUCCESSFUL in 4m 12s
+núcleo test 112 · webTest 135 · integrationTest 577 · contractTest 12 · sagaTest NO-SOURCE · pisos de cobertura OK · publicidad 16 · 36 · 81 · 0 fallos, 0 errores, 0 skip
