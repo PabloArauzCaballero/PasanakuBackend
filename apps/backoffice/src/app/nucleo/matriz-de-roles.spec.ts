@@ -48,6 +48,7 @@ const ESPERADO: Record<string, string[]> = {
   SERVICIO_IDENTIDAD: [],
   SERVICIO_INVERSIONES: [],
   SERVICIO_KYC: [],
+  SERVICIO_ORGANIZADOR: [],
   SERVICIO_PUBLICIDAD: [],
   // Roles internos de Atlas adaptados a Pasanaku (H6):
   INTERNAL_IDENTITY_ADMIN: ['sistemas'],

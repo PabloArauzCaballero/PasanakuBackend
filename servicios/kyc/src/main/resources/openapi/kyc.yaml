@@ -479,6 +479,31 @@ paths:
         '403':
           description: No es la identidad de servicio de identidad
 
+  /kyc/diligencias-reforzadas/comprobacion:
+    post:
+      operationId: comprobarDiligenciaReforzada
+      summary: "[INTERNA · SOLO organizador] Si una verificacion existe, esta aprobada y es de esa persona"
+      description: >-
+        R-UIF-09 (decision de Pablo 2026-12-04, H4.S3.M4): desde el corte la FK de organizador a la verificacion ya no
+        existe (98.1.1), y organizador le pregunta a kyc antes de aceptar una postulacion (CU-90). Contesta solo lo que
+        hace falta para decidir: si existe, si esta APROBADA, si es de la persona indicada y el nivel. Ningun dato
+        personal ni el documento. Los dos identificadores viajan en el cuerpo. Exige la identidad de servicio
+        SERVICIO_ORGANIZADOR; cualquier otra sesion recibe 403.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeDiligenciaReforzada' }
+      responses:
+        '200':
+          description: Lo que kyc sabe de esa verificacion (existe = false si no hay ninguna con ese id)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DiligenciaReforzada' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es la identidad de servicio de organizador
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -685,6 +710,34 @@ components:
       required: [verificacionId]
       properties:
         verificacionId: { type: string, format: uuid }
+    ConsultaDeDiligenciaReforzada:
+      type: object
+      additionalProperties: false
+      required: [verificacionId, usuarioId]
+      properties:
+        verificacionId: { type: string, format: uuid }
+        usuarioId:
+          type: string
+          format: uuid
+          description: la persona que presenta esa verificacion como suya
+    DiligenciaReforzada:
+      type: object
+      additionalProperties: false
+      required: [existe, aprobada, delTitular]
+      description: >-
+        Solo hechos para decidir. Si no existe, aprobada y delTitular son false y no hay nivel.
+      properties:
+        existe: { type: boolean }
+        aprobada:
+          type: boolean
+          description: el estado de la verificacion es APROBADA
+        delTitular:
+          type: boolean
+          description: la verificacion es de la persona indicada en usuarioId
+        nivel:
+          type: string
+          enum: [NINGUNO, BASICO, INTERMEDIO, AVANZADO]
+          description: el nivel solicitado de la verificacion; ausente si no existe
     ConsultaDeBorrador:
       type: object
       additionalProperties: false

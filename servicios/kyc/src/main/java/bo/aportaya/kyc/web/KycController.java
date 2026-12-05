@@ -2,15 +2,19 @@ package bo.aportaya.kyc.web;
 
 import bo.aportaya.kyc.aplicacion.BorradoresDelAlta;
 import bo.aportaya.kyc.aplicacion.DocumentosDelAlta;
+import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
 import bo.aportaya.kyc.web.generado.KycApi;
 import bo.aportaya.kyc.web.generado.modelo.BorradorDelAlta;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeBorrador;
+import bo.aportaya.kyc.web.generado.modelo.ConsultaDeDiligenciaReforzada;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeDocumento;
+import bo.aportaya.kyc.web.generado.modelo.DiligenciaReforzada;
 import bo.aportaya.kyc.web.generado.modelo.DisponibilidadDeDocumento;
 import bo.aportaya.kyc.web.generado.modelo.DocumentoDelAlta;
 import bo.aportaya.kyc.web.generado.modelo.DocumentoResumido;
 import bo.aportaya.kyc.web.generado.modelo.VerificacionAbierta;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
@@ -18,9 +22,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * H4.S3.M4 (AMB-F5, AMB-F11) · las operaciones INTERNAS de kyc ({@code /kyc/...}): las llama solo identidad, con su
- * credencial de servicio ({@code SERVICIO_IDENTIDAD}). Cualquier otra sesion recibe 403 y la falta de token 401, antes
- * de tocar nada (la guardia de permiso decide primero).
+ * H4.S3.M4 (AMB-F5, AMB-F11) · las operaciones INTERNAS de kyc ({@code /kyc/...}): las del alta las llama solo
+ * identidad, con su credencial de servicio ({@code SERVICIO_IDENTIDAD}); la de diligencia reforzada (R-UIF-09) solo
+ * organizador ({@code SERVICIO_ORGANIZADOR}). Cualquier otra sesion recibe 403 y la falta de token 401, antes de tocar
+ * nada (la guardia de permiso decide primero).
  *
  * <p>Ninguna lleva datos de personas en la URL (regla 90.2.2): el documento viaja hasheado y cifrado en el cuerpo, y el
  * correo del borrador tambien en el cuerpo. La unica ruta con identificador es la del alta, y es un UUID.
@@ -30,10 +35,18 @@ public class KycController implements KycApi {
 
     private final DocumentosDelAlta documentos;
     private final BorradoresDelAlta borradores;
+    private final LecturasDelExpediente lecturas;
+    private final SesionDeLaPeticion sesion;
 
-    public KycController(DocumentosDelAlta documentos, BorradoresDelAlta borradores) {
+    public KycController(
+            DocumentosDelAlta documentos,
+            BorradoresDelAlta borradores,
+            LecturasDelExpediente lecturas,
+            SesionDeLaPeticion sesion) {
         this.documentos = documentos;
         this.borradores = borradores;
+        this.lecturas = lecturas;
+        this.sesion = sesion;
     }
 
     /** Si el documento esta libre, ANTES de que identidad cree la cuenta (AMB-F11). */
@@ -88,5 +101,23 @@ public class KycController implements KycApi {
         Traza.marcarCasoDeUso("CU-01", "eliminar-borrador");
         borradores.eliminar(cuerpo.getCorreo(), Traza.actual());
         return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * R-UIF-09 (H4.S3.M4, decision de Pablo 2026-12-04): organizador pregunta, antes de aceptar una postulacion, si la
+     * verificacion que presenta la persona existe, esta APROBADA, es suya y de que nivel. Solo booleanos y el nivel.
+     */
+    @Override
+    @Permiso("SERVICIO_ORGANIZADOR")
+    public ResponseEntity<DiligenciaReforzada> comprobarDiligenciaReforzada(ConsultaDeDiligenciaReforzada cuerpo) {
+        Traza.marcarCasoDeUso("CU-90", "diligencia-reforzada");
+        var salida = new DiligenciaReforzada(false, false, false);
+        lecturas.hechosDe(cuerpo.getVerificacionId(), sesion.actual()).ifPresent(h -> {
+            salida.setExiste(true);
+            salida.setAprobada(h.aprobada());
+            salida.setDelTitular(h.de(cuerpo.getUsuarioId()));
+            salida.setNivel(h.nivel() == null ? null : DiligenciaReforzada.NivelEnum.fromValue(h.nivel()));
+        });
+        return ResponseEntity.ok(salida);
     }
 }
