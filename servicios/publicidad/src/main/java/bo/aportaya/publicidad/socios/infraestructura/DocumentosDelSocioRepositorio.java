@@ -18,24 +18,28 @@ import org.springframework.stereotype.Component;
 @Component
 public class DocumentosDelSocioRepositorio {
 
-    private static final String COLUMNAS =
-            "id, socio_comercial_id, tipo, clave_objeto, tipo_contenido, tamano_bytes, huella_sha256, estado, creado_en, "
-                    + "subido_por";
-
     public record Guardado(UUID socioId, Documento documento, UUID subidoPor) {}
 
     public Optional<Guardado> porClave(DSLContext dsl, String clave) {
         return dsl.fetchOptional(
-                        "SELECT " + COLUMNAS
-                                + " FROM publicidad.documento_socio_comercial WHERE clave_idempotencia = ?",
+                        """
+                        SELECT id, socio_comercial_id, tipo, clave_objeto, tipo_contenido, tamano_bytes, huella_sha256,
+                               estado, creado_en, subido_por
+                          FROM publicidad.documento_socio_comercial
+                         WHERE clave_idempotencia = ?
+                        """,
                         clave)
                 .map(DocumentosDelSocioRepositorio::guardado);
     }
 
     public Optional<Guardado> deSocio(DSLContext dsl, UUID socioId, UUID documentoId) {
         return dsl.fetchOptional(
-                        "SELECT " + COLUMNAS + " FROM publicidad.documento_socio_comercial"
-                                + " WHERE id = ?::uuid AND socio_comercial_id = ?::uuid",
+                        """
+                        SELECT id, socio_comercial_id, tipo, clave_objeto, tipo_contenido, tamano_bytes, huella_sha256,
+                               estado, creado_en, subido_por
+                          FROM publicidad.documento_socio_comercial
+                         WHERE id = ?::uuid AND socio_comercial_id = ?::uuid
+                        """,
                         documentoId,
                         socioId)
                 .map(DocumentosDelSocioRepositorio::guardado);

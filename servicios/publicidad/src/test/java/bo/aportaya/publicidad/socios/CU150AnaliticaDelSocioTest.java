@@ -134,17 +134,25 @@ class CU150AnaliticaDelSocioTest extends BaseDeSocios {
         UUID r = resena(socio, pub, 2, "tarde", "PUBLICADA");
         UUID ventas = vinculado(socio, "VENTAS");
         UUID atencion = vinculado(socio, "ATENCION");
-        assertThatThrownBy(() -> cu150.responder(socio, r, "Gracias, lo revisamos", portal(ventas)))
+        assertThatThrownBy(() -> cu150.responder(
+                        socio, r, "Gracias, lo revisamos", UUID.randomUUID().toString(), portal(ventas)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU150-02"));
-        assertThatThrownBy(() -> cu150.responder(socio, r, "Escribinos a ventas@ejemplo.bo", portal(atencion)))
+        assertThatThrownBy(() -> cu150.responder(
+                        socio,
+                        r,
+                        "Escribinos a ventas@ejemplo.bo",
+                        UUID.randomUUID().toString(),
+                        portal(atencion)))
                 .isInstanceOf(ErrorDeNegocio.class);
-        var respondida = cu150.responder(socio, r, "Gracias, lo revisamos", portal(atencion));
+        String clave = UUID.randomUUID().toString();
+        var respondida = cu150.responder(socio, r, "Gracias, lo revisamos", clave, portal(atencion));
         assertThat(respondida.respuesta()).isEqualTo("Gracias, lo revisamos");
-        assertThat(cu150.responder(socio, r, "Gracias, lo revisamos", portal(atencion))
+        assertThat(cu150.responder(socio, r, "Gracias, lo revisamos", clave, portal(atencion))
                         .id())
                 .isEqualTo(r);
-        assertThatThrownBy(() -> cu150.responder(socio, r, "Otra respuesta", portal(atencion)))
+        assertThatThrownBy(() -> cu150.responder(
+                        socio, r, "Otra respuesta", UUID.randomUUID().toString(), portal(atencion)))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.codigo()).isEqualTo("AP-CU141-04"));
         assertThat(cu150.resenas(socio, true, 10, null, portal(atencion)).items())

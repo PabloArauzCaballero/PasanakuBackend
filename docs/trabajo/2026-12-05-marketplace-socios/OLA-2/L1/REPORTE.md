@@ -88,6 +88,8 @@ Dinero (regla 91): este lote no genera asientos ni mueve fondos. Los importes qu
 - Los gates encontraron dos defectos reales y se corrigieron: un puerto de `dominio` dependía de jOOQ (movido a `aplicacion`) y dos archivos pasaban de 300 líneas (separados `LibroXlsx` y `VistaPreviaDeCatalogo`).
 - Dos pruebas se corrigieron por `TEST_BUG` con causa demostrada: la carrera de CU-147 no garantizaba solapamiento (ahora retiene la fila y espera por condición en `pg_stat_activity`), y dos dobles web esperaban `limite=null` cuando el contrato aplica su valor por omisión.
 
+- **Tras la primera CI del PR #641** (head `ffa1e43`, ya con la orquestadora y `dev` integradas por otra sesión): el guardián `verificar_seguridad.py` marcó «SQL concatenado» en concatenaciones de literales SQL (sin entrada externa) del repositorio de documentos y de seis pruebas; se pasaron a bloques de texto. El merge además trajo `resena_compra.clave_respuesta`, que el CHECK exige al responder: el adaptador transitorio de CU-141 ahora guarda la `Idempotency-Key` (misma clave = misma respuesta, otra clave = 409 AP-CU141-04). Suite completa de nuevo en verde: `evidencia/L1-CI641-correccion.txt`.
+
 ## Riesgos residuales
 
 - Objetos huérfanos en el almacén si dos subidas con la misma clave compiten o si la transacción falla después de subir (sin fila que los nombre; el barrido de huérfanos es de plataforma).

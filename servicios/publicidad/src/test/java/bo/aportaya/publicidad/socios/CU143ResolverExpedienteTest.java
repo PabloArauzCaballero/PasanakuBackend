@@ -32,8 +32,10 @@ class CU143ResolverExpedienteTest extends BaseDeSocios {
         assertThat(contar("SELECT count(*) FROM publicidad.anunciante WHERE socio_comercial_id = ?", socio))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*) FROM publicidad.evento_dominio WHERE agregado_id = ?"
-                                + " AND tipo = 'publicidad.socio_comercial_activado'",
+                        """
+                        SELECT count(*) FROM publicidad.evento_dominio WHERE agregado_id = ?
+                        AND tipo = 'publicidad.socio_comercial_activado'
+                        """,
                         socio))
                 .isEqualTo(1);
         // La misma decision repetida es idempotente: no duplica el evento ni el anunciante.
