@@ -243,4 +243,26 @@ class CU144CargarCatalogoTest extends BaseDeSocios {
         System.out.println("IDEMPOTENCIA | cargarImportacionDeCatalogo x2 misma clave -> "
                 + una.cabecera().id() + " / " + otra.cabecera().id());
     }
+
+    @Test
+    @DisplayName("Dada una importación LISTA de un socio que después quedó SUSPENDIDO · Cuando el ADMIN la confirma · "
+            + "Entonces recibe 422 AP-CU144-04, la importación sigue LISTA y no se crea nada (R0-641 #3)")
+    void socioSuspendidoNoConfirma() {
+        UUID socio = socioNuevo();
+        UUID admin = vinculado(socio, "ADMIN");
+        UUID id = cu144.cargar(
+                        socio, tresFilas(), tresImagenes(), UUID.randomUUID().toString(), portal(admin), false)
+                .cabecera()
+                .id();
+        fixtura.execute("UPDATE publicidad.socio_comercial SET estado = 'SUSPENDIDO' WHERE id = ?", socio);
+        assertThatThrownBy(() -> cu144.confirmar(socio, id, portal(admin), false))
+                .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
+                    assertThat(x.estado()).isEqualTo(422);
+                    assertThat(x.codigo()).isEqualTo("AP-CU144-04");
+                });
+        assertThat(uno("SELECT estado FROM publicidad.importacion_catalogo WHERE id = ?", id))
+                .isEqualTo("LISTA");
+        assertThat(contar("SELECT count(*) FROM publicidad.publicacion_comercial WHERE socio_comercial_id = ?", socio))
+                .isZero();
+    }
 }

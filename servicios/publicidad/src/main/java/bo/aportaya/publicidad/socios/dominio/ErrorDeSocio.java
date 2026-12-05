@@ -37,6 +37,11 @@ public class ErrorDeSocio extends RuntimeException {
         return new ErrorDeSocio(403, codigo, "Tu rol en este socio no permite esta accion.");
     }
 
+    /** 422 AP-CU144-04 SOCIO_NO_OPERABLE: el socio no esta en un estado que admita la accion (R0-641 #3). */
+    public static ErrorDeSocio noOperable() {
+        return new ErrorDeSocio(422, "AP-CU144-04", "El socio no puede hacer esto en su estado actual.");
+    }
+
     public static ErrorDeSocio conflicto(String codigo, String mensaje) {
         return new ErrorDeSocio(409, codigo, mensaje);
     }
