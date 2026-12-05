@@ -12,6 +12,7 @@ import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { GrupoRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { crearApiDelSocio } from '../../nucleo/api-del-socio'
+import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import type { Plano } from '../../nucleo/plano'
@@ -28,7 +29,7 @@ import { InvitacionDeUsuario } from './invitacion-de-usuario'
 @Component({
   selector: 'ap-vista-de-usuarios',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, Dialogo, DialogoDeConfirmacion, EstadoDePantalla, Fecha, GrupoRadio, InvitacionDeUsuario, TablaDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, Dialogo, DialogoDeConfirmacion, EstadoDePantalla, Fecha, GrupoRadio, InvitacionDeUsuario, TablaDeDatos, ErrorDeLectura],
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Cuenta" titulo="Usuarios" descripcion="Quiénes entran al portal de tu negocio y qué puede hacer cada uno." />
@@ -36,6 +37,7 @@ import { InvitacionDeUsuario } from './invitacion-de-usuario'
     </div>
     @if (aviso(); as a) { <ap-alerta [tono]="a.tono">{{ a.texto }}</ap-alerta> }
     <ap-estado-de-pantalla [recurso]="usuarios" [vacio]="sinItems" mensajeVacio="Todavía no hay otras personas en el portal. Invitá a quien atiende tus ventas o tus reseñas." accionVacio="Invitar persona" (actuarEnVacio)="invitando.set(true)" etiquetaDeCarga="Cargando los usuarios" (reintentar)="usuarios.reload()">
+      <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="usuarios.reload()" /></ng-template>
       <ap-tabla-de-datos titulo="Usuarios del portal" [tituloVisible]="false" [columnas]="columnas" [filas]="filas()" [identidad]="porId" [cabecera]="true" textoRegistros="Personas">
         <ng-template #celda let-u let-c="columna">
           @switch (c.clave) {

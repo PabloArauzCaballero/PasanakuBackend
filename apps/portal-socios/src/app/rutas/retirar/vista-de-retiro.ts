@@ -13,6 +13,7 @@ import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pant
 import { Monto } from '@aportaya/ui/monto/monto'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import type { Plano } from '../../nucleo/plano'
+import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ComprobanteDeRetiro } from './comprobante-de-retiro'
@@ -29,7 +30,7 @@ type Billetera = Plano<BilleteraDeSocio>
 @Component({
   selector: 'ap-vista-de-retiro',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, BarraDePasos, Boton, CabeceraDePagina, CampoMonto, CampoOTP, ComprobanteDeRetiro, CuentaEnmascarada, EstadoDePantalla, Monto, RouterLink, TarjetaKPI],
+  imports: [Alerta, BarraDePasos, Boton, CabeceraDePagina, CampoMonto, CampoOTP, ComprobanteDeRetiro, CuentaEnmascarada, EstadoDePantalla, Monto, RouterLink, TarjetaKPI, ErrorDeLectura],
   providers: [FlujoDeRetiro],
   template: `
     <ap-cabecera-de-pagina eyebrow="Dinero" titulo="Retirar" descripcion="Pasá tu saldo disponible a la cuenta del negocio. Te pedimos el código de tu aplicación de autenticación para confirmarlo." />
@@ -37,6 +38,7 @@ type Billetera = Plano<BilleteraDeSocio>
       <ap-alerta tono="info">Los retiros todavía no están habilitados para tu negocio, o tu rol no puede retirar. Si creés que es un error, escribinos.</ap-alerta>
     } @else {
       <ap-estado-de-pantalla [recurso]="billetera" etiquetaDeCarga="Cargando tu saldo" mensajeVacio="Todavía no hay billetera para este negocio." (reintentar)="billetera.reload()">
+        <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="billetera.reload()" /></ng-template>
         @if (billetera.hasValue()) {
           @let b = billetera.value();
           <div class="resumen">

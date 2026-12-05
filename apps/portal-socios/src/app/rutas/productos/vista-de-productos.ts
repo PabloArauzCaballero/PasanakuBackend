@@ -21,6 +21,7 @@ import { GATEWAY } from '../../nucleo/gateway'
 import type { Plano } from '../../nucleo/plano'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_PRODUCTO, LIMITE_DE_LISTA, MODERACION, rotuloDe } from '../comun/estados'
+import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { VerMas } from '../comun/ver-mas'
 import { accionesDe, TEXTO_DE_EXITO, type AccionPosible, type Producto } from './dominio/productos'
 import { FormularioDeProducto } from './formulario-de-producto'
@@ -39,7 +40,7 @@ const FILTROS: Segmento[] = [
 @Component({
   selector: 'ap-vista-de-productos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeConfirmacion, EstadoDePantalla, FormularioDeProducto, Icono, Monto, RouterLink, SelectorSegmentado, TablaDeDatos, VerMas],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeConfirmacion, EstadoDePantalla, FormularioDeProducto, Icono, Monto, RouterLink, SelectorSegmentado, TablaDeDatos, VerMas, ErrorDeLectura],
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Negocio" titulo="Productos" descripcion="Lo que vendés en la tienda: precio, stock y si está a la venta." />
@@ -51,6 +52,7 @@ const FILTROS: Segmento[] = [
     <ap-selector-segmentado etiqueta="Mostrar productos" [segmentos]="filtros" [(elegido)]="estado" />
     @if (aviso(); as a) { <ap-alerta [tono]="a.tono">{{ a.texto }}</ap-alerta> }
     <ap-estado-de-pantalla [recurso]="productos" [vacio]="sinItems" [motivoVacio]="estado() ? 'porFiltro' : 'sinDatos'" [mensajeVacio]="mensajeVacio()" [accionVacio]="estado() ? undefined : 'Crear tu primer producto'" (actuarEnVacio)="abrir(null)" etiquetaDeCarga="Cargando los productos" (reintentar)="productos.reload()">
+      <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="productos.reload()" /></ng-template>
       <ap-tabla-de-datos titulo="Productos del negocio" [tituloVisible]="false" [columnas]="columnas" [filas]="filas()" [identidad]="porId" [cabecera]="true" textoRegistros="Productos">
         <ng-template #celda let-p let-c="columna">
           @switch (c.clave) {

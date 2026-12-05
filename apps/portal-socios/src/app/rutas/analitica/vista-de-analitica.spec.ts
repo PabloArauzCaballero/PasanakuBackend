@@ -92,7 +92,10 @@ describe('Analítica y sentimiento (CU-150)', () => {
     fallar(pedido(ctrl, 'GET', RUTA), 501, NO_IMPLEMENTADO)
     await estabilizar()
     expect(el.textContent).toContain('todavía no está disponible')
-    ;[...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Volver a intentar'))!.click()
+    // R0-637 H8: un 501 no se arregla repitiendo; la salida es otra vista.
+    expect([...el.querySelectorAll('button')].some((b) => b.textContent?.includes('Volver a intentar'))).toBe(false)
+    expect(el.querySelector('a[href="/resenas"]')?.textContent).toContain('Ir a Reseñas')
+    ;[...el.querySelectorAll('ap-selector-segmentado')[0]!.querySelectorAll('button')].find((b) => b.textContent?.includes('12 meses'))!.click()
     await estabilizar()
     fallar(pedido(ctrl, 'GET', RUTA), 400, error('AP-CU150-01'))
     await estabilizar()

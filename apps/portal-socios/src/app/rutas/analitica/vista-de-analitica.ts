@@ -8,6 +8,7 @@ import { NotaDeVista } from '@aportaya/ui/nota-de-vista/nota-de-vista'
 import { SelectorSegmentado } from '@aportaya/ui/selector-segmentado/selector-segmentado'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import { SocioActivo } from '../../nucleo/socio-activo'
+import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { Barras } from './barras'
 import { barrasDeEstrellas, barrasDeSentimiento, barrasDeTerminos, decimal, PERIODOS, porcentajes, rangoDe, semanaCorta, sinActividad, type Analitica, type Barra, deCinco, entero } from './dominio/analitica'
@@ -25,13 +26,14 @@ const filasDe = (b: Barra[], conPct = true): FilaAlternativa[] => b.map((x) => (
 @Component({
   selector: 'ap-vista-de-analitica',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Barras, CabeceraDePagina, EstadoDePantalla, GraficoDeTendencia, Icono, NotaDeVista, PanelDeGrafico, RouterLink, SelectorSegmentado, TablaAlternativa, TarjetaKPI],
+  imports: [Barras, CabeceraDePagina, EstadoDePantalla, GraficoDeTendencia, Icono, NotaDeVista, PanelDeGrafico, RouterLink, SelectorSegmentado, TablaAlternativa, TarjetaKPI, ErrorDeLectura],
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Tu negocio" titulo="Analítica y sentimiento" [descripcion]="'Qué opinan tus clientes de ' + (nombre() || 'tu negocio') + ' y cómo viene cambiando.'" />
       <ap-selector-segmentado etiqueta="Período" [segmentos]="periodos" [(elegido)]="dias" />
     </div>
     <ap-estado-de-pantalla [recurso]="analitica" [vacio]="sinActividad" [mensajeVacio]="mensajeVacio()" [accionVacio]="dias() === '365' ? undefined : 'Ver los últimos 12 meses'" (actuarEnVacio)="dias.set('365')" etiquetaDeCarga="Cargando la analítica" (reintentar)="analitica.reload()">
+      <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" [alternativa]="{ ruta: '/resenas', texto: 'Ir a Reseñas' }" (reintentar)="analitica.reload()" /></ng-template>
       @if (analitica.hasValue()) {
         @let a = analitica.value();
         <div class="kpis">

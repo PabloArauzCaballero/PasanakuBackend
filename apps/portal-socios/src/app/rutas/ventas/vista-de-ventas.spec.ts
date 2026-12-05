@@ -66,7 +66,10 @@ describe('Ventas (CU-148)', () => {
     fallar(pedido(ctrl, 'GET', RUTA), 403, error('AP-CU148-01'))
     await estabilizar()
     expect(el.textContent).toContain('Tu rol no puede ver las ventas')
-    ;[...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Volver a intentar'))!.click()
+    // R0-637 H8: repetir un 403 da lo mismo; se ofrece otra salida, no «Volver a intentar».
+    expect([...el.querySelectorAll('button')].some((b) => b.textContent?.includes('Volver a intentar'))).toBe(false)
+    expect(el.querySelector('a[href="/analitica"]')).not.toBeNull()
+    ;[...el.querySelector('ap-selector-segmentado')!.querySelectorAll('button')].find((b) => b.textContent?.includes('Retenidas'))!.click()
     await estabilizar()
     fallar(pedido(ctrl, 'GET', RUTA), 501, NO_IMPLEMENTADO)
     await estabilizar()

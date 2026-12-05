@@ -9,6 +9,7 @@ import { Campo } from '@aportaya/ui/campo/campo'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
 import { crearApiDelSocio } from '../../nucleo/api-del-socio'
+import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-de-campo'
@@ -28,10 +29,11 @@ const EDITABLES: readonly Editable[] = ['descripcion', 'rubro', 'emailContacto',
 @Component({
   selector: 'ap-vista-de-perfil',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AreaDeTexto, Boton, CabeceraDePagina, Campo, EstadoDePantalla, SeccionClaveValor],
+  imports: [Alerta, AreaDeTexto, Boton, CabeceraDePagina, Campo, EstadoDePantalla, SeccionClaveValor, ErrorDeLectura],
   template: `
     <ap-cabecera-de-pagina eyebrow="Cuenta" titulo="Perfil del negocio" descripcion="Lo que ven tus clientes en la tienda y los datos legales con los que operás." />
     <ap-estado-de-pantalla [recurso]="perfil" etiquetaDeCarga="Cargando el perfil" mensajeVacio="Todavía no hay un perfil para este negocio." (reintentar)="perfil.reload()">
+      <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="perfil.reload()" /></ng-template>
       @if (perfil.hasValue()) {
         <div class="columnas">
           <form class="tarjeta" novalidate aria-labelledby="titulo-publico" (submit)="$event.preventDefault(); guardar()">

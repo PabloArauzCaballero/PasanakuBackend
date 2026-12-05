@@ -75,6 +75,12 @@ export function mensajeDeTiempoAgotado(escritura: boolean): string {
     : 'La respuesta tardó demasiado. Probá de nuevo en un momento.'
 }
 
+/**
+ * ¿Sirve «Volver a intentar» una lectura? No ante 403/404 (el rol no alcanza o no existe) ni 501 (todavía no está
+ * implementado): repetir da lo mismo (R0-637 H8). Sí ante red, plazo, 409, 429 y 5xx.
+ */
+export const sirveReintentar = (e: Pick<ErrorTraducido, 'estado'>): boolean => ![403, 404, 501].includes(e.estado ?? -1)
+
 /** ¿No sabemos si la escritura llegó? (sin red, plazo vencido, 5xx). Lo escrito se conserva y reintentar es seguro. */
 export function sinConfirmar(e: ErrorTraducido): boolean {
   return !!(e.sinConexion || e.tiempoAgotado || (e.estado ?? 0) === 0 || (e.estado ?? 0) >= 500)
