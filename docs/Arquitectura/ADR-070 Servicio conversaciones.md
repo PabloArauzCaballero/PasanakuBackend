@@ -5,7 +5,7 @@ tags:
   - marketplace
   - tiempo-real
 titulo: "ADR-070 — Servicio conversaciones: el chat cliente ↔ socio del marketplace es un servicio propio"
-estado: aceptada
+estado: propuesta
 fecha: 2026-12-05
 ---
 
