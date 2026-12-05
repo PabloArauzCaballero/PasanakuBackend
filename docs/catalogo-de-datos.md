@@ -1493,7 +1493,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Qué es.** El hilo único entre un cliente y un socio comercial. Hay a lo sumo uno por par (cliente, socio).
 
-**Para qué sirve.** Que el cliente encuentre siempre la misma conversación con un socio, la inicie desde la tienda o desde un producto (CU-150), y que el socio la ordene en sus carpetas (CU-154).
+**Para qué sirve.** Que el cliente encuentre siempre la misma conversación con un socio, la inicie desde la tienda o desde un producto (CU-151), y que el socio la ordene en sus carpetas (CU-155).
 
 **Por qué existe.** Es la raíz de autorización: quien no es el cliente ni un miembro que atiende del socio no ve nada de lo que cuelga de ella (404, sin contar por qué).
 
@@ -1519,7 +1519,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Qué es.** La denuncia de un mensaje por quien lo recibió, con su motivo y su resolución por un moderador.
 
-**Para qué sirve.** Denunciar acoso, fraude o datos personales y que una persona de la plataforma decida (D16, CU-157).
+**Para qué sirve.** Denunciar acoso, fraude o datos personales y que una persona de la plataforma decida (D16, CU-158).
 
 **Por qué existe.** Retirar un mensaje afecta a quien lo escribió: pasa por una decisión registrada con quién y cuándo, no por un contador automático (regla 91.4 por analogía).
 
@@ -1555,7 +1555,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Qué es.** El registro ordenado de todo lo que cambió en una conversación: mensaje nuevo, borrado, retirado, reacción, entregado, visto.
 
-**Para qué sirve.** Que la app y el portal reanuden después de un corte desde la última versión que conocían, sin perder ni duplicar nada (entrega «exactamente una vez percibida», CU-152).
+**Para qué sirve.** Que la app y el portal reanuden después de un corte desde la última versión que conocían, sin perder ni duplicar nada (entrega «exactamente una vez percibida», CU-153).
 
 **Por qué existe.** El socket no es entrega garantizada; la versión por conversación sí lo es. Sin este feed, reanudar exigiría recargar todo.
 
@@ -1603,7 +1603,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Qué es.** Un mensaje de texto, imagen, instantánea, audio, ubicación o de sistema, con su secuencia dentro de la conversación.
 
-**Para qué sirve.** El corazón del chat (CU-151). La secuencia da el orden; el `id_cliente` hace que un reintento del celular no duplique el mensaje.
+**Para qué sirve.** El corazón del chat (CU-152). La secuencia da el orden; el `id_cliente` hace que un reintento del celular no duplique el mensaje.
 
 **Por qué existe.** Es la evidencia de lo que se dijo: se conserva 2 años para disputas (D16) aunque se borre «para todos», y por eso su contenido no se modifica nunca (R-CHT-01).
 
@@ -1632,7 +1632,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Qué es.** La marca de que una persona borró un mensaje «para mí».
 
-**Para qué sirve.** «Borrar para mí siempre» (D16, CU-156).
+**Para qué sirve.** «Borrar para mí siempre» (D16, CU-157).
 
 **Por qué existe.** Borrar para mí no cambia el mensaje para el otro lado ni para la evidencia; es una preferencia de vista de una persona.
 
@@ -1669,7 +1669,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Qué es.** El estado de una persona dentro de una conversación: su lado, hasta dónde le llegó, hasta dónde leyó, si la silenció y si apagó el «visto» ahí.
 
-**Para qué sirve.** Mostrar «entregado» y «visto», contar no leídos, silenciar avisos y apagar el visto de forma selectiva (A3, CU-155).
+**Para qué sirve.** Mostrar «entregado» y «visto», contar no leídos, silenciar avisos y apagar el visto de forma selectiva (A3, CU-156).
 
 **Por qué existe.** Del lado del socio atienden varias personas: el estado de lectura es de cada una, no del socio. Sin esta fila no se puede saber qué vio cada quien.
 
@@ -1709,7 +1709,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Qué es.** La reacción de una persona a un mensaje, de una lista cerrada.
 
-**Para qué sirve.** Reaccionar como en cualquier mensajería (CU-153).
+**Para qué sirve.** Reaccionar como en cualquier mensajería (CU-154).
 
 **Por qué existe.** Una reacción no es un mensaje: no tiene secuencia ni retención propia.
 

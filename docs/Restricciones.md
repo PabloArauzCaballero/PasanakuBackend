@@ -4292,14 +4292,14 @@ CREATE TRIGGER tg_sugerencia_socio_elegible
 
 | Código | Regla | Obliga | Se verifica en |
 | --- | --- | --- | --- |
-| R-CHT-01 | El contenido de un mensaje (autor, lado, tipo, texto, ubicación, secuencia, id de cliente y fecha de envío) no se modifica: solo cambian la moderación, el borrado para todos y la purga por retención, que vacía el contenido una sola vez | Evidencia para disputas (D16) · Regla 91.2 (invariante en la base) | [[CU-151 Enviar un mensaje al socio o al cliente]] · [[CU-156 Borrar un mensaje]] |
-| R-CHT-02 | El contenido de un mensaje es coherente con su tipo: texto con texto, ubicación con latitud y longitud dentro de rango, imagen/instantánea/audio sin ubicación, sistema con texto; un mensaje purgado no tiene contenido | Integridad del modelo · D10 | [[CU-151 Enviar un mensaje al socio o al cliente]] |
-| R-CHT-03 | El feed de eventos de una conversación es append-only y su versión es única por conversación | Entrega exactamente una vez percibida (ADR-071) | [[CU-152 Recibir mensajes en tiempo real y reanudar tras un corte]] |
-| R-CHT-04 | Los contadores de una conversación (última secuencia y última versión) y las posiciones de entrega y lectura de cada participante nunca retroceden | Orden y reanudación (ADR-071) · Regla 96.3.2 (precondición en la escritura) | [[CU-152 Recibir mensajes en tiempo real y reanudar tras un corte]] |
-| R-CHT-05 | Un adjunto se ata a un único mensaje, de la misma conversación y del mismo autor que lo subió, y una vez atado no cambia de mensaje | Regla 90.1.3 (objeto) · ADR-034 | [[CU-151 Enviar un mensaje al socio o al cliente]] |
+| R-CHT-01 | El contenido de un mensaje (autor, lado, tipo, texto, ubicación, secuencia, id de cliente y fecha de envío) no se modifica: solo cambian la moderación, el borrado para todos y la purga por retención, que vacía el contenido una sola vez | Evidencia para disputas (D16) · Regla 91.2 (invariante en la base) | [[CU-152 Enviar un mensaje al socio o al cliente]] · [[CU-157 Borrar un mensaje]] |
+| R-CHT-02 | El contenido de un mensaje es coherente con su tipo: texto con texto, ubicación con latitud y longitud dentro de rango, imagen/instantánea/audio sin ubicación, sistema con texto; un mensaje purgado no tiene contenido | Integridad del modelo · D10 | [[CU-152 Enviar un mensaje al socio o al cliente]] |
+| R-CHT-03 | El feed de eventos de una conversación es append-only y su versión es única por conversación | Entrega exactamente una vez percibida (ADR-071) | [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] |
+| R-CHT-04 | Los contadores de una conversación (última secuencia y última versión) y las posiciones de entrega y lectura de cada participante nunca retroceden | Orden y reanudación (ADR-071) · Regla 96.3.2 (precondición en la escritura) | [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] |
+| R-CHT-05 | Un adjunto se ata a un único mensaje, de la misma conversación y del mismo autor que lo subió, y una vez atado no cambia de mensaje | Regla 90.1.3 (objeto) · ADR-034 | [[CU-152 Enviar un mensaje al socio o al cliente]] |
 
 ```sql
--- R-CHT-01 · el contenido de un mensaje no se modifica (MKT Ola 3, CU-151/CU-156). Solo cambian
+-- R-CHT-01 · el contenido de un mensaje no se modifica (MKT Ola 3, CU-152/CU-157). Solo cambian
 -- estado_moderacion, borrado_para_todos_en (una vez) y la purga por retencion, que vacia texto y
 -- ubicacion junto con contenido_purgado_en (una vez). Todo calificado con su esquema.
 CREATE OR REPLACE FUNCTION conversaciones.fn_cht_mensaje_inmutable() RETURNS trigger AS $$

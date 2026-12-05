@@ -16,7 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * El esqueleto de la orquestadora de la Ola 3 (H3.S0.M6), operaciones REST del lote L2 (CU-152): cada una existe,
+ * El esqueleto de la orquestadora de la Ola 3 (H3.S0.M6), operaciones REST del lote L2 (CU-153): cada una existe,
  * exige su permiso y, con sesion valida, responde 501 sin efecto. L2 reemplaza cada fila por las pruebas de su caso
  * de uso a medida que lo implementa; ninguna fila se borra sin su reemplazo (regla 80.5.5).
  */

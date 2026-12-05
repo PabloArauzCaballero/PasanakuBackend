@@ -2,13 +2,13 @@
 tags:
   - caso-uso
   - modulo/17-conversaciones
-codigo: CU-154
+codigo: CU-155
 criticidad: baja
 actores: [Socio comercial]
 normas: [Pedido literal de Pablo (carpetas solo para el socio), D14 (roles del socio)]
 ---
 
-# CU-154 — Organizar la bandeja del socio en carpetas
+# CU-155 — Organizar la bandeja del socio en carpetas
 
 > **Objetivo.** Que el equipo del socio ordene su bandeja en carpetas compartidas, sin que el cliente lo vea.
 
@@ -31,9 +31,9 @@ normas: [Pedido literal de Pablo (carpetas solo para el socio), D14 (roles del s
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 2a | Ya existe una carpeta con ese nombre en el socio | 409 `AP-CU154-01` |
-| 2b | El socio ya tiene 30 carpetas activas | 422 `AP-CU154-02` |
-| 3a | La carpeta está desactivada o es de otro socio | 409 `AP-CU154-03` |
+| 2a | Ya existe una carpeta con ese nombre en el socio | 409 `AP-CU155-01` |
+| 2b | El socio ya tiene 30 carpetas activas | 422 `AP-CU155-02` |
+| 3a | La carpeta está desactivada o es de otro socio | 409 `AP-CU155-03` |
 | 1a | La persona es miembro VENTAS, no es miembro o es el cliente | 404 (el cliente no sabe que existen carpetas) |
 | 1b | Filtro o cursor inválido | 400 de validación del contrato |
 | — | Sin sesión / con un rol que no es participante | 401 / 403 |
@@ -48,15 +48,15 @@ normas: [Pedido literal de Pablo (carpetas solo para el socio), D14 (roles del s
 Operaciones (`PARTICIPANTE` + miembro ADMIN/ATENCIÓN del socio): `listarBandejaDelSocio` (`GET /conversaciones/socios/{socioId}/bandeja`), `listarCarpetasDelSocio`, `crearCarpeta` (`GET`/`POST /conversaciones/socios/{socioId}/carpetas`), `editarCarpeta`, `borrarCarpeta` (`PATCH`/`DELETE …/carpetas/{carpetaId}`) y `moverConversacionACarpeta` (`PUT /conversaciones/{conversacionId}/carpeta`).
 
 ```ts
-export const EntradaCU154 = z.object({
+export const EntradaCU155 = z.object({
   nombre: z.string().trim().min(1).max(40),
   orden: z.number().int().min(0).max(999),
 }).strict()
 
-export const ErroresCU154 = {
-  CARPETA_DUPLICADA: 'AP-CU154-01',
-  LIMITE_DE_CARPETAS: 'AP-CU154-02',
-  CARPETA_NO_DISPONIBLE: 'AP-CU154-03',
+export const ErroresCU155 = {
+  CARPETA_DUPLICADA: 'AP-CU155-01',
+  LIMITE_DE_CARPETAS: 'AP-CU155-02',
+  CARPETA_NO_DISPONIBLE: 'AP-CU155-03',
 } as const
 ```
 
@@ -73,7 +73,7 @@ export const ErroresCU154 = {
 | Átomo | `RolQueAtiende` | ADMIN y ATENCIÓN sí; VENTAS no (D14, C1) |
 | Molécula | `CarpetaRepositorio` | Únicos por socio y nombre; desactivación lógica |
 | Molécula | `MiembrosDelSocio` | Puerto sobre la réplica; doble en tres niveles hasta la Ola 2 |
-| Organismo | `CU154OrganizarBandeja` | Bandeja, carpetas y movimiento con la precondición en la escritura |
+| Organismo | `CU155OrganizarBandeja` | Bandeja, carpetas y movimiento con la precondición en la escritura |
 | Página | Bandeja del portal del socio | Panel de carpetas, lista y conversación |
 
 ## Eventos, trabajos y permisos
@@ -99,7 +99,7 @@ Ninguna `R-CHT` propia: la unicidad la da `UNIQUE (socio_comercial_id, nombre)`;
 ```gherkin
 Dado un miembro ATENCION del socio
 Cuando crea la carpeta Pedidos dos veces
-Entonces la segunda vez recibe 409 AP-CU154-01
+Entonces la segunda vez recibe 409 AP-CU155-01
 
 Dado un miembro VENTAS del socio
 Cuando pide la bandeja del socio
@@ -112,4 +112,4 @@ Entonces recibe 404 y no ve ninguna
 
 ## Ver también
 
-[[CU-150 Iniciar una conversación con un socio]] · [[CU-151 Enviar un mensaje al socio o al cliente]] · [[CU-152 Recibir mensajes en tiempo real y reanudar tras un corte]] · [[CU-153 Reaccionar a un mensaje]] · [[CU-155 Bloquear, silenciar y apagar el visto]] · [[CU-156 Borrar un mensaje]] · [[CU-157 Denunciar un mensaje y moderarlo]] · [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]]
+[[CU-151 Iniciar una conversación con un socio]] · [[CU-152 Enviar un mensaje al socio o al cliente]] · [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] · [[CU-154 Reaccionar a un mensaje]] · [[CU-156 Bloquear, silenciar y apagar el visto]] · [[CU-157 Borrar un mensaje]] · [[CU-158 Denunciar un mensaje y moderarlo]] · [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]]

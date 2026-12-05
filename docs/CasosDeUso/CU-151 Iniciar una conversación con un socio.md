@@ -2,20 +2,20 @@
 tags:
   - caso-uso
   - modulo/17-conversaciones
-codigo: CU-150
+codigo: CU-151
 criticidad: media
 actores: [Participante, Socio comercial]
 normas: [D2, D9 de Pablo (2026-12-05), Regla 90.1.3 (objeto), Regla 98.2 (dependencias)]
 ---
 
-# CU-150 — Iniciar una conversación con un socio
+# CU-151 — Iniciar una conversación con un socio
 
 > **Objetivo.** Que un cliente le escriba a un socio desde su tienda o desde un producto, y que siempre caiga en la misma conversación con ese socio. Sin chat entre clientes (D2).
 
 ## Actores y disparador
 
 - **Actor principal:** el participante (cliente).
-- **Actor secundario:** los miembros `ADMIN` o `ATENCION` del socio, que la ven en su bandeja ([[CU-154 Organizar la bandeja del socio en carpetas]]).
+- **Actor secundario:** los miembros `ADMIN` o `ATENCION` del socio, que la ven en su bandeja ([[CU-155 Organizar la bandeja del socio en carpetas]]).
 - **Disparador:** «Escribir al socio» en la página del socio o en el detalle de un producto (Ola 1).
 
 ## Precondiciones
@@ -36,9 +36,9 @@ normas: [D2, D9 de Pablo (2026-12-05), Regla 90.1.3 (objeto), Regla 98.2 (depend
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1a | El socio no existe o no está `ACTIVO` | 404, nada se crea |
-| 1b | La persona es miembro de ese socio | 422 `AP-CU150-01`: no se escribe a sí mismo |
-| 2a | El producto no es de ese socio o no está publicado | 422 `AP-CU150-02` |
-| 2b | Publicidad no responde o el circuito está abierto | 503 `AP-CU150-03`, nada se crea (falla cerrado) |
+| 1b | La persona es miembro de ese socio | 422 `AP-CU151-01`: no se escribe a sí mismo |
+| 2a | El producto no es de ese socio o no está publicado | 422 `AP-CU151-02` |
+| 2b | Publicidad no responde o el circuito está abierto | 503 `AP-CU151-03`, nada se crea (falla cerrado) |
 | 3a | Dos inicios simultáneos del mismo par | Una sola conversación; el segundo recibe la misma (200) |
 | — | La conversación no existe o la persona no es su cliente ni un miembro ADMIN/ATENCIÓN del socio | 404, sin contar por qué (BOLA) |
 | — | Sin sesión / con un rol que no es participante | 401 / 403 |
@@ -53,15 +53,15 @@ normas: [D2, D9 de Pablo (2026-12-05), Regla 90.1.3 (objeto), Regla 98.2 (depend
 Operaciones (todas `PARTICIPANTE`): `iniciarConversacion` (`POST /conversaciones`), `listarMisConversaciones` (`GET /conversaciones`) y `verConversacion` (`GET /conversaciones/{conversacionId}`).
 
 ```ts
-export const EntradaCU150 = z.object({
+export const EntradaCU151 = z.object({
   socioId: z.string().uuid(),
   publicacionId: z.string().uuid().optional(),
 }).strict()
 
-export const ErroresCU150 = {
-  NO_SE_ESCRIBE_A_SI_MISMO: 'AP-CU150-01',
-  PUBLICACION_DE_OTRO_SOCIO: 'AP-CU150-02',
-  SOCIO_NO_VERIFICABLE: 'AP-CU150-03',
+export const ErroresCU151 = {
+  NO_SE_ESCRIBE_A_SI_MISMO: 'AP-CU151-01',
+  PUBLICACION_DE_OTRO_SOCIO: 'AP-CU151-02',
+  SOCIO_NO_VERIFICABLE: 'AP-CU151-03',
 } as const
 ```
 
@@ -78,7 +78,7 @@ export const ErroresCU150 = {
 | Átomo | `ParDeConversacion` | Cliente + socio; rechaza al miembro del propio socio |
 | Molécula | `ConversacionRepositorio` | `INSERT … ON CONFLICT (cliente_id, socio_comercial_id) DO NOTHING` y relectura |
 | Molécula | `SociosPorHttp` | Puerto `SociosDelMarketplace` contra publicidad, con timeout y breaker |
-| Organismo | `CU150IniciarConversacion` | Verifica, crea o devuelve, agrega el mensaje de contexto |
+| Organismo | `CU151IniciarConversacion` | Verifica, crea o devuelve, agrega el mensaje de contexto |
 | Página | Botón «Escribir al socio» y lista de chats en `apps/movil` | Entrada y bandeja del cliente |
 
 ## Eventos, trabajos y permisos
@@ -90,7 +90,7 @@ export const ErroresCU150 = {
 ## Interfaz
 
 - **App:** botón «Escribir al socio» en la página del socio y en el producto; abre la conversación. Lista «Mensajes» con no leídos, último mensaje y hora; vacío que orienta («Escribile a un socio desde la tienda»).
-- **Portal del socio:** la conversación aparece en la bandeja ([[CU-154 Organizar la bandeja del socio en carpetas]]).
+- **Portal del socio:** la conversación aparece en la bandeja ([[CU-155 Organizar la bandeja del socio en carpetas]]).
 
 ## Restricciones aplicables
 
@@ -109,11 +109,11 @@ Entonces recibe la misma conversación y existe una sola
 
 Dado un participante que inicia desde un producto de otro socio
 Cuando pide iniciar la conversación
-Entonces recibe 422 AP-CU150-02 y no se crea nada
+Entonces recibe 422 AP-CU151-02 y no se crea nada
 
 Dado que publicidad no responde
 Cuando un participante inicia una conversación
-Entonces recibe 503 AP-CU150-03 y no se crea nada
+Entonces recibe 503 AP-CU151-03 y no se crea nada
 
 Dado un participante que no es parte de una conversación
 Cuando pide ver esa conversación
@@ -122,4 +122,4 @@ Entonces recibe 404
 
 ## Ver también
 
-[[CU-151 Enviar un mensaje al socio o al cliente]] · [[CU-152 Recibir mensajes en tiempo real y reanudar tras un corte]] · [[CU-153 Reaccionar a un mensaje]] · [[CU-154 Organizar la bandeja del socio en carpetas]] · [[CU-155 Bloquear, silenciar y apagar el visto]] · [[CU-156 Borrar un mensaje]] · [[CU-157 Denunciar un mensaje y moderarlo]] · [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]]
+[[CU-152 Enviar un mensaje al socio o al cliente]] · [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] · [[CU-154 Reaccionar a un mensaje]] · [[CU-155 Organizar la bandeja del socio en carpetas]] · [[CU-156 Bloquear, silenciar y apagar el visto]] · [[CU-157 Borrar un mensaje]] · [[CU-158 Denunciar un mensaje y moderarlo]] · [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]]

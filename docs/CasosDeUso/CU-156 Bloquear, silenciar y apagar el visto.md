@@ -2,13 +2,13 @@
 tags:
   - caso-uso
   - modulo/17-conversaciones
-codigo: CU-155
+codigo: CU-156
 criticidad: media
 actores: [Participante, Socio comercial]
 normas: [Pedido literal de Pablo (bloquear, silenciar, apagar el visto), A3, C3]
 ---
 
-# CU-155 — Bloquear, silenciar y apagar el visto
+# CU-156 — Bloquear, silenciar y apagar el visto
 
 > **Objetivo.** Que cada lado bloquee la conversación, la silencie y apague el «visto» por conversación o en todas.
 
@@ -23,7 +23,7 @@ normas: [Pedido literal de Pablo (bloquear, silenciar, apagar el visto), A3, C3]
 
 ## Flujo principal
 
-1. `bloquearConversacion` marca el bloqueo del lado de la persona (`bloqueada_por_cliente_en` o `bloqueada_por_socio_en`) y emite `CONVERSACION_ACTUALIZADA`; `desbloquearConversacion` lo levanta. Bloquear impide enviar y reaccionar a los dos lados ([[CU-151 Enviar un mensaje al socio o al cliente]]); el historial sigue visible.
+1. `bloquearConversacion` marca el bloqueo del lado de la persona (`bloqueada_por_cliente_en` o `bloqueada_por_socio_en`) y emite `CONVERSACION_ACTUALIZADA`; `desbloquearConversacion` lo levanta. Bloquear impide enviar y reaccionar a los dos lados ([[CU-152 Enviar un mensaje al socio o al cliente]]); el historial sigue visible.
 2. `cambiarPreferenciasDeConversacion` fija `silencio` ∈ {`OCHO_HORAS`, `UNA_SEMANA`, `SIEMPRE`, `NINGUNO`} y `vistoDesactivado` de la persona en esa conversación.
 3. `cambiarPreferenciasDeChat` fija `vistoDesactivadoGlobal`; `verPreferenciasDeChat` lo devuelve.
 4. El visto efectivo es recíproco (C3): si cualquiera de los dos lo apagó, nadie emite ni recibe `VISTO`.
@@ -33,8 +33,8 @@ normas: [Pedido literal de Pablo (bloquear, silenciar, apagar el visto), A3, C3]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 1a | Bloquear una conversación que ya bloqueó la persona | 200, sin cambio (idempotente) |
-| 1b | Desbloquear un bloqueo que puso el otro lado | 409 `AP-CU155-01`: cada lado levanta solo el suyo |
-| 2a | Duración de silencio fuera de la lista | 422 `AP-CU155-02` |
+| 1b | Desbloquear un bloqueo que puso el otro lado | 409 `AP-CU156-01`: cada lado levanta solo el suyo |
+| 2a | Duración de silencio fuera de la lista | 422 `AP-CU156-02` |
 | 1c | Un miembro VENTAS intenta bloquear | 404 |
 | — | La conversación no existe o la persona no es su cliente ni un miembro ADMIN/ATENCIÓN del socio | 404, sin contar por qué (BOLA) |
 | — | Sin sesión / con un rol que no es participante | 401 / 403 |
@@ -48,14 +48,14 @@ normas: [Pedido literal de Pablo (bloquear, silenciar, apagar el visto), A3, C3]
 Operaciones (`PARTICIPANTE`): `bloquearConversacion`, `desbloquearConversacion` (`PUT`/`DELETE /conversaciones/{conversacionId}/bloqueo`), `cambiarPreferenciasDeConversacion` (`PUT /conversaciones/{conversacionId}/preferencias`), `verPreferenciasDeChat` y `cambiarPreferenciasDeChat` (`GET`/`PUT /conversaciones/preferencias`).
 
 ```ts
-export const EntradaCU155 = z.object({
+export const EntradaCU156 = z.object({
   silencio: z.enum(['NINGUNO', 'OCHO_HORAS', 'UNA_SEMANA', 'SIEMPRE']).optional(),
   vistoDesactivado: z.boolean().optional(),
 }).strict()
 
-export const ErroresCU155 = {
-  BLOQUEO_DEL_OTRO_LADO: 'AP-CU155-01',
-  SILENCIO_INVALIDO: 'AP-CU155-02',
+export const ErroresCU156 = {
+  BLOQUEO_DEL_OTRO_LADO: 'AP-CU156-01',
+  SILENCIO_INVALIDO: 'AP-CU156-02',
 } as const
 ```
 
@@ -70,7 +70,7 @@ export const ErroresCU155 = {
 | --- | --- | --- |
 | Átomo | `VistoEfectivo` | Recíproco: global o por conversación, de cualquiera de los dos lados |
 | Molécula | `PreferenciasRepositorio` | Participante y preferencia global con la precondición en la escritura |
-| Organismo | `CU155GestionarPrivacidad` | Bloqueo, silencio y visto |
+| Organismo | `CU156GestionarPrivacidad` | Bloqueo, silencio y visto |
 | Página | Menú de la conversación y ajustes de chat | App y portal |
 
 ## Eventos, trabajos y permisos
@@ -96,7 +96,7 @@ export const ErroresCU155 = {
 ```gherkin
 Dado un socio que bloqueó una conversación
 Cuando el cliente intenta desbloquearla
-Entonces recibe 409 AP-CU155-01 y sigue bloqueada
+Entonces recibe 409 AP-CU156-01 y sigue bloqueada
 
 Dado un cliente con el visto apagado en todas sus conversaciones
 Cuando el socio lee sus mensajes
@@ -104,9 +104,9 @@ Entonces el cliente no recibe VISTO y el socio tampoco ve cuándo lee el cliente
 
 Dado un participante que pide silenciar por dos días
 Cuando envía la preferencia
-Entonces recibe 422 AP-CU155-02
+Entonces recibe 422 AP-CU156-02
 ```
 
 ## Ver también
 
-[[CU-150 Iniciar una conversación con un socio]] · [[CU-151 Enviar un mensaje al socio o al cliente]] · [[CU-152 Recibir mensajes en tiempo real y reanudar tras un corte]] · [[CU-153 Reaccionar a un mensaje]] · [[CU-154 Organizar la bandeja del socio en carpetas]] · [[CU-156 Borrar un mensaje]] · [[CU-157 Denunciar un mensaje y moderarlo]] · [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]]
+[[CU-151 Iniciar una conversación con un socio]] · [[CU-152 Enviar un mensaje al socio o al cliente]] · [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] · [[CU-154 Reaccionar a un mensaje]] · [[CU-155 Organizar la bandeja del socio en carpetas]] · [[CU-157 Borrar un mensaje]] · [[CU-158 Denunciar un mensaje y moderarlo]] · [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]]

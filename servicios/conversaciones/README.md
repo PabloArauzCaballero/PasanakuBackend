@@ -20,14 +20,14 @@ Modulo 17 de la boveda — Conversaciones del marketplace.
 
 | CU | Nombre | Estado |
 | --- | --- | --- |
-| CU-150 | Iniciar una conversación con un socio | 501 · lote L1 |
-| CU-151 | Enviar un mensaje al socio o al cliente | 501 · lote L1 |
-| CU-152 | Recibir mensajes en tiempo real y reanudar tras un corte | 501 · lote L2 |
-| CU-153 | Reaccionar a un mensaje | 501 · lote L1 |
-| CU-154 | Organizar la bandeja del socio en carpetas | 501 · lote L1 |
-| CU-155 | Bloquear, silenciar y apagar el visto | 501 · lote L1 |
-| CU-156 | Borrar un mensaje | 501 · lote L1 |
-| CU-157 | Denunciar un mensaje y moderarlo | 501 · lote L1 |
+| CU-151 | Iniciar una conversación con un socio | 501 · lote L1 |
+| CU-152 | Enviar un mensaje al socio o al cliente | 501 · lote L1 |
+| CU-153 | Recibir mensajes en tiempo real y reanudar tras un corte | 501 · lote L2 |
+| CU-154 | Reaccionar a un mensaje | 501 · lote L1 |
+| CU-155 | Organizar la bandeja del socio en carpetas | 501 · lote L1 |
+| CU-156 | Bloquear, silenciar y apagar el visto | 501 · lote L1 |
+| CU-157 | Borrar un mensaje | 501 · lote L1 |
+| CU-158 | Denunciar un mensaje y moderarlo | 501 · lote L1 |
 
 ## Eventos que emite
 

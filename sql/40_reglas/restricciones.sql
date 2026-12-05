@@ -4325,7 +4325,7 @@ CREATE TRIGGER tg_sugerencia_socio_elegible
 -- R-CHT — Conversaciones del marketplace
 -- ---------------------------------------------------------------------
 
--- R-CHT-01 · el contenido de un mensaje no se modifica (MKT Ola 3, CU-151/CU-156). Solo cambian
+-- R-CHT-01 · el contenido de un mensaje no se modifica (MKT Ola 3, CU-152/CU-157). Solo cambian
 -- estado_moderacion, borrado_para_todos_en (una vez) y la purga por retencion, que vacia texto y
 -- ubicacion junto con contenido_purgado_en (una vez). Todo calificado con su esquema.
 CREATE OR REPLACE FUNCTION conversaciones.fn_cht_mensaje_inmutable() RETURNS trigger AS $$

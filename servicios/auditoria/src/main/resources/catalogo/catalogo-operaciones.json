@@ -6025,7 +6025,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "El cliente inicia (o recupera) su conversacion con un socio",
-    "explicacionNegocio": "Una conversacion por par (cliente, socio): la segunda vez devuelve la misma con 200. Verifica el socio en publicidad con timeout; si no responde, 503 AP-CU150-03 y nada se crea. Desde un producto agrega un mensaje SISTEMA de contexto.",
+    "explicacionNegocio": "Una conversacion por par (cliente, socio): la segunda vez devuelve la misma con 200. Verifica el socio en publicidad con timeout; si no responde, 503 AP-CU151-03 y nada se crea. Desde un producto agrega un mensaje SISTEMA de contexto.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

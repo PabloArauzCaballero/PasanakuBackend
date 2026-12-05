@@ -617,7 +617,7 @@
         },
         {
           "codigo": "CONVERSACIONES_MODERAR",
-          "descripcion": "Resolver denuncias de mensajes del chat del marketplace; ve solo el mensaje denunciado (CU-157, ADR-070)",
+          "descripcion": "Resolver denuncias de mensajes del chat del marketplace; ve solo el mensaje denunciado (CU-158, ADR-070)",
           "recurso": "mensaje_chat",
           "accion": "MODERAR",
           "requiere_mfa": false,

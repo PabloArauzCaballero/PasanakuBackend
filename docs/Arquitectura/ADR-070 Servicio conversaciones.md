@@ -41,7 +41,7 @@ o crear `conversaciones`.
 
    | Necesita | Dueño | Cómo | Si no responde |
    |---|---|---|---|
-   | Que el socio exista y esté ACTIVO, y su nombre público (al iniciar) | publicidad | `GET /publicidad/socios/{socioId}` (1.3.0, ya en el contrato) con timeout 2 s y circuit breaker | 503 `AP-CU150-03`, nada se crea (falla cerrado) |
+   | Que el socio exista y esté ACTIVO, y su nombre público (al iniciar) | publicidad | `GET /publicidad/socios/{socioId}` (1.3.0, ya en el contrato) con timeout 2 s y circuit breaker | 503 `AP-CU151-03`, nada se crea (falla cerrado) |
    | Que el producto de origen exista (opcional) | publicidad | `GET /publicidad/catalogo/{publicacionId}` | se inicia sin contexto de producto y se declara |
    | Quién atiende los chats del socio (ADMIN/ATENCIÓN, D14) | publicidad (Ola 2) | **réplica** `miembro_socio_chat` por evento (contrato a publicar por la Ola 2); mientras tanto puerto `MiembrosDelSocio` contra un doble en 3 niveles (regla 65) | sin réplica, el socio no ve la bandeja (falla cerrado); desfase tolerable 60 s con alerta |
    | Nombre visible del cliente (nombre de pila + inicial) | identidad | puerto `NombresVisibles`; contrato a definir con identidad, doble mientras tanto | se muestra «Cliente» y se declara |
