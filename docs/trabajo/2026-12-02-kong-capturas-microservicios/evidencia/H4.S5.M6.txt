@@ -1,0 +1,13 @@
+
+## 2026-12-05 — Respaldo verificado previo a aplicar el contract en TEST (OK de Pablo, condicionado a respaldo)
+Operó pasanaku-49 en el VPS de TEST; transcripción de su informe (salida literal en su scratchpad):
+1) pg_dump -Fc de la base `pasanaku` (TEST) a las 16:41Z, sin autodespliegue en curso (último: «listo en 9a287e6» 11:31):
+   /opt/aportaya/respaldos/pasanaku-test-20261205T1641Z-pre609.dump · 5 558 284 bytes
+   sha256 e55bcc48afb7c7175439d61267007c3f02e5ccea14b2cc6c97f9535dc1cf6d33
+2) Restauración en contenedor descartable postgres:16 (--network none): 23 roles con `pg_dumpall --roles-only --no-role-passwords`,
+   luego `pg_restore --exit-on-error` → exit=0; contenedor eliminado.
+   Restaurada = TEST: 483 tablas; auditoria 22; cumplimiento 53.
+   Filas (auditoria = cumplimiento): regla_cumplimiento 11 · lista_restrictiva_externa 5 · reporte_operacion_sospechosa 0 ·
+   alerta_cumplimiento 0 · coincidencia_lista 0.
+3) `evidencia/H4.S5.M6.h-conteo-test-por-contenido.sql` en TEST (sesión default_transaction_read_only=on) y en la restaurada:
+   las 5 tablas con aud_menos_cum = 0 y cum_menos_aud = 0, idéntico en ambas. Solo conteos, sin datos personales.
