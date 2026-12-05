@@ -187,6 +187,15 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - REV-F5 dio PASS en #601 (R-UIF-09 + integración).
   - REV-I7 dio FAIL en #609 (F-1, posible pérdida de datos con exit 0). Lo corrige EJEC-I8 porque pasanaku-49 está con H3.S4.M4.
   - REG-H6: un solo rojo, intermitente, `CU64TitularYAcuerdoTest.mismoAcuerdoEnParalelo`. No se aceptó «pasa al re-correrlo» como cierre (regla 80.5.3): EJEC-H6 está demostrando la causa.
+- **2026-12-05 — #601 (kyc separado de identidad) en dev; #605 pasado a dev; dos intermitentes ajenos en la CI.**
+  - #601 entró a dev (`bf9a49887`) después del PASS de REV-F5. El espejo de dev quedó sincronizado (`009a8cdc9`).
+  - La primera CI de #601 dio 2 rojos, ambos en módulos que el PR no toca (el diff no incluye `servicios/nucleo-financiero` ni `apps/movil`):
+    - `nucleo-financiero` `CU11ServidorRealTest` (corte antes de llegar): `IOException: HTTP/1.1 header parser received no bytes` desde `ProveedorPythonLocal.control`.
+    - Release iOS: `deep_link_test 02` no vio «Invitación al grupo».
+  - Al relanzar solo los jobs fallidos, los dos pasaron (17 pass, 2 skip). Se registran como **intermitentes sin causa demostrada**, fuera del alcance de Kong. Por la regla 80.5.3 se consideran bugs hasta demostrar lo contrario: hace falta asignarles dueño (núcleo financiero y app).
+  - #605 se pasó a dev e integró dev (`6c0dc44a0`). Hubo dos conflictos y se resolvieron por unión: los imports de `LecturasDelExpediente` y las rondas de `veredictos/F.md`. La compilación local de kyc no corrió porque `generateJooq` necesita una base en :5433; queda en manos de la CI.
+  - EJEC-H6 clasificó el intermitente de CU-64 como TEST_BUG con evidencia: PR #617, sin PRODUCT_BUG y con dos tests deterministas nuevos.
+  - EJEC-I8 corrigió F-1 en #609 (`8b887c6fd`). Lo re-revisa REV-I9 en la nube (`trig_01L3WRmyQoy5h9kR7Cvw6Z86`).
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
