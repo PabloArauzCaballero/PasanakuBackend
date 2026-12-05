@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 37 — 21,6 %.**
+> **AVANCE: 19 / 47 — 40,4 %.**
 
 # Reporte — Ola 3 del marketplace: chat cliente ↔ socio (orquestadora)
 
@@ -7,6 +7,10 @@
 - Peldaño de evidencia alcanzado: **H3.S0 (orquestadora) en `TESTED`** — esquema aplicado e invariantes probadas en
   PostgreSQL 16 real, esqueleto compilado y arrancado con pruebas dirigidas en verde. La CI del PR se registra en
   H3.S0.M9. Las subtareas H3.S1–H3.S5 (lotes) están en `UNKNOWN`: no se empezaron.
+- **Arreglos R0 (H3.S6, 2026-12-05):** veredicto R0 FAIL sobre `3fd76d94c` → H-1…H-9 aplicados en commits propios
+  (`6f6fd61c2` merge de `dev`, `bffd7d8d9`, `e9eff6ecd`, `017ff5424`, `087ee236c`); esquema e invariantes en `VERIFIED`
+  contra PostgreSQL 16 real (72 PASS / 0 FAIL, 18/18 mutantes muertos); servicio y contratos en `TESTED`; H-7 es
+  documental (lo ejercita L2). CI de GitHub sobre `3d9511d4e`: 14 success / 5 skipped / 0 rojos (un intermitente preexistente de `nucleo-financiero` clasificado y re-ejecutado).
 - Cálculo del avance: `python3 .claude/hooks/plan_status.py --path …/OLA-3/PLAN.md` → `evidencia/h3-avance.txt`.
 
 ## Completado
@@ -14,7 +18,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H3.S0.M1 | ADR-070 (servicio, justificación 98.7) y ADR-071 (protocolo WebSocket), indexados en `_Arquitectura.md` | `python3 -I scripts/verificar_boveda.py` | PASS, 0 fallas · `evidencia/h3-verificar-boveda.txt` |
-| H3.S0.M2 | CU-150…157 con 13 secciones, ≥ 4 flujos alternativos, errores correlativos y ≥ 3 escenarios gherkin; índice (129 CU) | `python3 -I scripts/verificar_boveda.py` | PASS, 0 fallas · `evidencia/h3-verificar-boveda.txt` |
+| H3.S0.M2 | CU-151…158 con 13 secciones, ≥ 4 flujos alternativos, errores correlativos y ≥ 3 escenarios gherkin; índice (129 CU) | `python3 -I scripts/verificar_boveda.py` | PASS, 0 fallas · `evidencia/h3-verificar-boveda.txt` |
 | H3.S0.M3 | Modelo `17_conversaciones.{puml,md}` (12 tablas), `modelo.py` (módulo 17, esquema, prefijo, FK, append-only), R-CHT-01…05 en `Restricciones.md`, DDL regenerado | `python3 scripts/generar_ddl.py && git diff --exit-code -- sql/ scripts/ despliegue/` | PASS, «Sin pendientes», EXIT=0 sin diff · `evidencia/h3-deriva.txt` |
 | H3.S0.M4 | Esquema aplicado en PostgreSQL 16 real; R-CHT y unicidades en tres niveles | `psql -f aplicar.sql` · `psql -f evidencia/h3-invariantes.sql` | PASS, EXIT=0 · 44 PASS / 0 FAIL · `evidencia/h3-esquema-aplicar.txt`, `evidencia/h3-invariantes-resultado.txt` |
 | H3.S0.M5 | Contrato `conversaciones.yaml` 0.1.0 (27 operaciones, códigos de error en el encabezado) y `protocolo/tiempo-real-v1.md`; interfaz de servidor generada | `./gradlew :servicios:conversaciones:compileJava` | PASS, EXIT=0 · `evidencia/h3-esqueleto-gradle.txt` |
@@ -22,14 +26,22 @@
 | H3.S0.M7 | Cableado generado: Kong (16 servicios), compose de Coolify, catálogo de operaciones y de datos, postman, inventario, metadata, carriles; permiso `CONVERSACIONES_MODERAR` sembrado | `generar_gateway.py --verificar`, `test_generar_gateway.py`, `verificar_limites_compose.py`, `inventario_endpoints.py --check`, `verificar_carriles.py`, `verificar_pruebas_web.py`, `verificar_seguridad.py` | PASS, todos EXIT=0 · `evidencia/h3-cableado-kong-compose.txt`, `evidencia/h3-cableado-catalogos.txt`, `evidencia/h3-gates-ci-locales.txt` |
 | H3.S0.M8 | `LOTES-OLA-3.md`: L1–L4 con archivos exactos, contratos entre lotes (puertos y eventos), CA, DoD y prompt completo | script de «Verificación de disjunción» | PASS: `{'L1': 36, 'L2': 25, 'L3': 19, 'L4': 4} repetidos: {} … cruce con la Ola 1: []` · `evidencia/h3-s0-m8-disjuncion.txt` |
 
+| H3.S6.M1 | H-1: `origin/dev` (con `kyc`, módulo 16) mergeado sin rebase; 28 conflictos: fuentes por unión, generados regenerados; `PREFIJOS`/matriz a 17 | generadores + `:plataforma:comun-pruebas:contractTest` | PASS, EXIT=0 sin diff; contractTest 22/22 · `evidencia/r0-arreglos-h1-merge.txt`, `evidencia/r0-arreglos-regresion.txt` |
+| H3.S6.M2 | H-2: CU-150…157 → CU-151…158 y `AP-CU15n-xx` +1 (la Ola 2 conserva CU-143…150) | `git grep -nE "CU-?150\|AP-CU150"` · `verificar_boveda/criterios/narrativas` | PASS: sólo quedan el texto de la decisión y dos notas de evidencia; verificadores EXIT=0 · `evidencia/r0-arreglos-h2-renumeracion.txt` |
+| H3.S6.M3 | H-3: `./--verificar` y `errores-reglas.properties` fuera del repo | `git ls-files \| grep -c "^--\|^errores-reglas"` | PASS → 0 · `evidencia/r0-arreglos-h3-h4-h9.txt` |
+| H3.S6.M4 | H-4: ADR-071 y PLAN con los códigos del contrato (`AP-CU152-01/03/04/05`) | `git grep -n "AP-CU152-0"` | PASS · `evidencia/r0-arreglos-h3-h4-h9.txt` |
+| H3.S6.M5 | H-5: purga sólo con `retener_hasta` vencido y sin denuncia `ABIERTA`; `ck_mensaje_chat_retencion` | `psql -f h3-invariantes.sql` + mutantes M12–M14 | PASS: 72/0; 3 mutantes muertos · `evidencia/r0-arreglos-h5-h6-h8-invariantes.txt` |
+| H3.S6.M6 | H-6: R-CHT-06, conversación sólo en carpeta del mismo socio; carpeta no cambia de socio | ídem + M15–M16 | PASS · ídem |
+| H3.S6.M7 | H-7: autorización por conversación en cada marco y evento; `AP-RT-02` con `escribiendo`; cierre 4403; CA en H3.S2.M2 | `verificar_boveda.py`, `verificar_seguridad.py` | PASS (documental; runtime en L2) · `evidencia/r0-arreglos-h7-autorizacion-marcos.txt` |
+| H3.S6.M8 | H-8: R-CHT-07, boleto de un uso y vigencia ≤ 5 min | `psql -f h3-invariantes.sql` + M17–M18 | PASS · `evidencia/r0-arreglos-h5-h6-h8-invariantes.txt` |
+| H3.S6.M9 | H-9: ADR-070/071 `estado: propuesta` | `verificar_boveda.py` (y mutante `borrador` → FALLA) | PASS · `evidencia/r0-arreglos-h3-h4-h9.txt` |
+
+| H3.S6.M10 | Regresión local del servicio, contratos y verificadores; CI del head R0 sin rojos atribuibles; aviso a L1–L4 | `./gradlew :servicios:conversaciones:test webTest integrationTest` · `contractTest` · check-runs | PASS: 5/5 · 60/60 · 2/2 · 22/22; CI 14 success / 0 rojos · `evidencia/r0-arreglos-regresion.txt`, `evidencia/r0-arreglos-ci.txt`, `evidencia/r0-arreglos-avisos-lotes.txt` |
+| H3.S0.M9 | PR #619 contra `dev`, MERGEABLE, CI sin rojos atribuibles | check-runs del head | PASS · `evidencia/r0-arreglos-ci.txt` |
+
 ## A medias
 
-### H3.S0.M9 — PR a dev con CI esperada
-- Qué anda: PR #619 abierto contra `dev` con todo lo de arriba; la sesión está suscripta a su actividad.
-- Qué no anda: la CI todavía no terminó al escribir este reporte; no hay veredicto.
-- Qué falta exactamente: esperar los checks, clasificar cada rojo (regla 80.4) y corregir los atribuibles a este
-  cambio; registrar el resultado en `evidencia/h3-ci.txt` y pasar M9 a `HECHO` solo con la CI sin rojos reales.
-- Dónde quedó: rama `claude/marketplace-ola3-plan`, compila, pruebas dirigidas en verde.
+Ninguna.
 
 ## Pendiente
 
@@ -43,7 +55,24 @@
 | H3.S5.M2 | TODO | Pantalla de moderación de denuncias en el backoffice (fuera del tope de cuatro lotes; el backend queda en L1) |
 | H3.S5.M3 | TODO | TestFlight de la Ola 3, después de L1–L4 en TEST |
 
-## Evidencia
+## Evidencia (arreglos R0)
+
+```text
+$ git merge --no-commit origin/dev            → 28 CONFLICT; resueltos (fuentes por unión, generados regenerados)
+$ python3 scripts/generar_ddl.py               → sql/ generado: 387 tablas · 772 claves foráneas · 909 índices · 616 CHECK · Sin pendientes
+$ python3 -I scripts/verificar_boveda.py       → TODO OK · 129 CU · 387 tablas · 349 entidades · 218 restricciones · 64 ADR
+$ psql -f evidencia/h3-invariantes.sql         →  pass | fail  =  72 | 0
+$ python3 mutantes.py (M1–M18)                 → mutantes vivos: 0 de 18
+$ ./gradlew :servicios:conversaciones:spotlessCheck test webTest  → BUILD SUCCESSFUL · 5/5 · 6+48+6 = 60/60
+$ ./gradlew :servicios:conversaciones:integrationTest :plataforma:comun-pruebas:contractTest → BUILD SUCCESSFUL · ArranqueTest 2/2 · contractTest 22/22
+$ python3 -I scripts/verificar_criterios.py / verificar_narrativas.py → EXIT=0 / EXIT=0
+```
+
+Índice R0: `r0-arreglos-h1-merge.txt` · `r0-arreglos-h2-renumeracion.txt` · `r0-arreglos-h3-h4-h9.txt` ·
+`r0-arreglos-h5-h6-h8-invariantes.txt` · `r0-arreglos-h7-autorizacion-marcos.txt` · `r0-arreglos-regresion.txt` ·
+`r0-arreglos-ci.txt` · `r0-arreglos-avisos-lotes.txt`.
+
+## Evidencia (orquestadora)
 
 ```text
 $ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/ scripts/ despliegue/   # 2.a corrida
@@ -91,7 +120,26 @@ EXIT=0
 - `registrar_esquemas.py extraer --verificar` da 3 derivas de `nucleo_financiero`: **preexistentes** (las mismas en
   `origin/claude/marketplace-ola1-plan`), fuera de alcance. Conversaciones todavía no emite eventos.
 
+- **R0:** H-7 no tiene superficie ejecutable en este PR (esqueleto 501); queda verificado sólo como texto de contrato.
+  El comportamiento («miembro desactivado → 0 eventos», 4403) lo tiene que demostrar L2.
+- **R0:** las invariantes nuevas se probaron como `pasanaku` (dueño), igual que las anteriores; el trabajo de retención
+  real (L1) todavía no existe para ejercitarlas por el servicio.
+- **R0:** los lotes L1–L4 no tienen PR abierto: el aviso de renumeración y contratos se dejó como comentario en el commit
+  de cabeza de cada rama, no en un PR.
+
 ## Desvíos del plan
+
+- **R0 · subtarea `H3.S6` (no `H3.S0R`):** `plan_status.py` sólo cuenta IDs `H<n>.S<n>.M<n>`.
+- **R0 · H-6 con trigger (R-CHT-06) y no con FK compuesta:** `generar_ddl.py` no emite FK compuestas; el veredicto
+  admite las dos vías. El trigger también impide que una carpeta cambie de socio.
+- **R0 · H-9:** `verificar_boveda.py` sólo aceptaba `aceptada|rechazada|superada`; se agregó `propuesta` (y a la
+  plantilla de `decisiones-adr`). Probado en tres niveles (propuesta OK, aceptada OK, `borrador` FALLA).
+- **R0 · evidencias viejas renumeradas:** `h3-cableado-catalogos.txt` y `h3-gates-ci-locales.txt` llevan una nota al
+  principio que declara que sus números de CU se cambiaron después de la corrida; el resto es literal.
+- **R0 · datos del script de invariantes:** los teléfonos sintéticos pasaron a `+5917009990x` (los `+5917000000x` ya
+  los usan semillas de `dev`) y cinco casos de unicidad/contenido usan `retener_hasta = now() + 730 días` para no
+  chocar con el nuevo `ck_mensaje_chat_retencion` antes que con el control que prueban (TEST_BUG, sin debilitar).
+- **R0 · cifras:** 387 tablas y 218 restricciones en README, planes y `docs/Seguridad.md` (lo exigen los verificadores).
 
 - **Prefijo de restricciones `R-CHT` en vez de `R-CON`:** `R-CON` ya existía (Consumidor financiero). Se corrigió en el
   modelo, la ficha, el PLAN y `Restricciones.md` antes del primer commit.
@@ -105,9 +153,14 @@ EXIT=0
 
 ## Riesgos residuales
 
-- **Choque de generados con #596 (`kyc`, módulo 16):** `sql/00_base`, `15_infra`, `aplicar.sql`, `kong*.yml`, compose,
-  catálogos y `RutaEnPrefijoContratoTest` (este PR lo deja en 16; con `kyc` serán 17). Quien mergea segundo regenera
-  con los scripts; nunca a mano.
+- **Choque de generados con #596 (`kyc`):** resuelto en R0 (merge de `dev`, 17 servicios). Vuelve a pasar con cada
+  PR que mergee a `dev` antes que este (#613 de la Ola 1 incluido): regenerar, nunca a mano.
+- **Intermitente preexistente `CU11ServidorRealTest.rechazoDelProveedor`** (`nucleo-financiero`): el simulador respondió
+  `OPERACION_NO_ENCONTRADA` 404 al resolver una orden recién despachada (carrera despacho→simulador). No es de este PR; en
+  local pasa 3/3 y en `dev` está verde. Queda para el dueño de `nucleo-financiero` (regla 80.5.3: sin reintentos para taparlo).
+- **Ola 2 (#620) y la numeración:** si la Ola 2 usa algún CU ≥ 151 antes de mergear, vuelve a chocar; hoy reserva
+  CU-143…150.
+- **Lotes L1–L4 ya arrancados sobre el head viejo:** tienen que mergear esta rama y renumerar lo propio (aviso dejado).
 - **Contrato de miembros del socio (Ola 2) inexistente:** la autorización del lado del socio corre contra un doble;
   hasta que la Ola 2 publique el evento de miembros con rol y versión, la bandeja del socio no puede declararse verificada.
 - **Tokens de dispositivo:** viven en `identidad.dispositivo`; `notificaciones` no puede leerlos (98.1.1). L2 tiene que
@@ -120,7 +173,7 @@ EXIT=0
 
 | # | Decisión o supuesto | Confirma |
 |---|---|---|
-| Reservas | Módulo 17, CU-150…159, ADR-070/071, prefijo `R-CHT` (para no chocar con `kyc` y la Ola 2) | Pablo / orquestadora Ola 2 |
+| Reservas | Módulo 17, CU-151…159, ADR-070/071, prefijo `R-CHT` (para no chocar con `kyc` y la Ola 2) | Pablo / orquestadora Ola 2 |
 | C1 | Atienden chats ADMIN y ATENCIÓN; VENTAS no | Pablo / Ola 2 |
 | C2 | Carpetas del socio, compartidas por su equipo | Pablo |
 | C3 | Visto apagado recíproco | Pablo |
@@ -131,4 +184,6 @@ EXIT=0
 | C8 | 30 mensajes y 10 adjuntos por minuto | Pablo |
 | C9 | Imagen JPEG/PNG/WebP ≤ 10 MB; audio M4A/AAC/Ogg ≤ 5 MB y ≤ 5 min | Pablo |
 | C10 | Mapa con teselas OSM y atribución; ubicación `DECIMAL(8,5)` | Pablo |
-| ADR | ADR-070 y ADR-071 quedan `aceptada` con «pendiente de confirmación de Pablo», como ADR-061/062/063 | Pablo |
+| ADR | ADR-070 y ADR-071 quedan en `propuesta` hasta la confirmación de Pablo (R0 H-9, decisión de la coordinadora) | Pablo |
+| R0-H2 | La Ola 2 conserva CU-143…150; la Ola 3 pasa a CU-151…158 (decisión de la coordinadora) | Coordinadora / Pablo |
+| R0-H5 | La retención sigue siendo configuración (C5): la base no fija los 730 días, exige que la purga respete el `retener_hasta` que se grabó al enviar y que no haya denuncia abierta | Legal |

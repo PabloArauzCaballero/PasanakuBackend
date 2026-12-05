@@ -15,7 +15,7 @@ public interface SociosDelMarketplace {
     /**
      * El socio si existe y esta ACTIVO; vacio si no existe o no esta activo (el que llama responde 404).
      *
-     * @throws DependenciaNoDisponible si publicidad no respondio (falla cerrado, AP-CU150-03)
+     * @throws DependenciaNoDisponible si publicidad no respondio (falla cerrado, AP-CU151-03)
      */
     Optional<SocioVisible> socioActivo(UUID socioId);
 

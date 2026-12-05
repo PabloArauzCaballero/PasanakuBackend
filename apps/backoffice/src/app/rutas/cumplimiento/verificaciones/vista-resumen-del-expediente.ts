@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 import { formatearDia, formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
-import type { ExpedienteEnRevision } from 'clientes/angular/identidad'
+import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { carpetaDelExpediente, vencimientoDe } from '../dominio/cu02-expedientes'
 import { caraEnPalabras, documentoEnPalabras, estadoEnPalabras, explicacionDelEstado, fotosEnNumeros, fotosFaltantes, tiempoEnCola, vencimientoEnPalabras } from '../dominio/cu02-presentacion'
 import { textosVerificaciones } from './textos-verificaciones'
