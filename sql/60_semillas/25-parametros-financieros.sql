@@ -1,5 +1,5 @@
 -- Catálogo cerrado de parámetros financieros del modelo A + D (F3.S8.M2, CU-132). Solo códigos y unidades: SIN VALORES.
--- GENERADO desde seeders/minimos/25-parametros-financieros.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/25-parametros-financieros.json — no editar a mano.
 
 -- Parámetros financieros: código, unidad y si van por nivel. Sin valores.
 INSERT INTO parametro_financiero (codigo, descripcion, unidad, por_nivel) VALUES

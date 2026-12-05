@@ -1,0 +1,1680 @@
+# GENERADO por scripts/generar_gateway.py — no editar a mano (ADR-060).
+#
+# Kong Gateway OSS 3.9.1, DB-less. Un service + upstream por servicio de
+# scripts/modelo.py -> PREFIJOS, una route por prefijo real, una route por cada
+# operacion `@Publico` del codigo (sin `jwt`), y `rate-limiting` en las rutas de
+# RUTAS_SENSIBLES. La clave publica de identidad y los origenes de CORS del entorno
+# desplegado los inyecta la imagen al arrancar (despliegue/kong/inyectar.lua).
+_format_version: '3.0'
+_transform: true
+services:
+- name: aportes
+  protocol: http
+  host: aportes.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: aportes--aportes
+    paths:
+    - ~/api/v1(?<camino>/aportes(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--conciliacion
+    paths:
+    - ~/api/v1(?<camino>/conciliacion(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--pagos
+    paths:
+    - ~/api/v1(?<camino>/pagos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--qr
+    paths:
+    - ~/api/v1(?<camino>/qr(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--publico--recibirwebhookpasarela
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/pagos/webhooks/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+  - name: aportes--simulador--qr-simulador-avisos-de-pago
+    paths:
+    - ~/api/v1(?<camino>/qr/simulador/avisos\-de\-pago)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 150
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--simulador--qr-simulador-grupos-grupoid-avisos-de-pago
+    paths:
+    - ~/api/v1(?<camino>/qr/simulador/grupos/[^/]+/avisos\-de\-pago)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 150
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--simulador--qr-simulador-grupos-grupoid-pagos
+    paths:
+    - ~/api/v1(?<camino>/qr/simulador/grupos/[^/]+/pagos)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 150
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--simulador--qr-simulador-pagos-pagoid
+    paths:
+    - ~/api/v1(?<camino>/qr/simulador/pagos/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 150
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: aportes--simulador--qr-simulador-pagos-pagoid-aviso
+    paths:
+    - ~/api/v1(?<camino>/qr/simulador/pagos/[^/]+/aviso)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 150
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+- name: auditoria
+  protocol: http
+  host: auditoria.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: auditoria--auditoria
+    paths:
+    - ~/api/v1(?<camino>/auditoria(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: auditoria--indicadores
+    paths:
+    - ~/api/v1(?<camino>/indicadores(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: auditoria--reportes
+    paths:
+    - ~/api/v1(?<camino>/reportes(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+- name: cumplimiento
+  protocol: http
+  host: cumplimiento.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: cumplimiento--cumplimiento
+    paths:
+    - ~/api/v1(?<camino>/cumplimiento(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: cumplimiento--licencia
+    paths:
+    - ~/api/v1(?<camino>/licencia(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: cumplimiento--reclamos
+    paths:
+    - ~/api/v1(?<camino>/reclamos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: cumplimiento--uif
+    paths:
+    - ~/api/v1(?<camino>/uif(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: cumplimiento--publico--listarcontratosvigentes
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/cumplimiento/contratos/vigentes)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+- name: entregas
+  protocol: http
+  host: entregas.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: entregas--cuentas-bancarias
+    paths:
+    - ~/api/v1(?<camino>/cuentas\-bancarias(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: entregas--desembolsos
+    paths:
+    - ~/api/v1(?<camino>/desembolsos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: entregas--entregas
+    paths:
+    - ~/api/v1(?<camino>/entregas(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+- name: erp
+  protocol: http
+  host: erp.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: erp--erp
+    paths:
+    - ~/api/v1(?<camino>/erp(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+- name: garantia
+  protocol: http
+  host: garantia.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: garantia--cobranza
+    paths:
+    - ~/api/v1(?<camino>/cobranza(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: garantia--garantia
+    paths:
+    - ~/api/v1(?<camino>/garantia(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: garantia--incumplimientos
+    paths:
+    - ~/api/v1(?<camino>/incumplimientos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+- name: grupos
+  protocol: http
+  host: grupos.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: grupos--acuerdos
+    paths:
+    - ~/api/v1(?<camino>/acuerdos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: grupos--grupos
+    paths:
+    - ~/api/v1(?<camino>/grupos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: grupos--turnos
+    paths:
+    - ~/api/v1(?<camino>/turnos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: grupos--publico--consultarpaquetedelsorteo
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/grupos/sorteos/[^/]+/paquete)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+- name: identidad
+  protocol: http
+  host: identidad.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: identidad--cuenta
+    paths:
+    - ~/api/v1(?<camino>/cuenta(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--cuentas-servicio
+    paths:
+    - ~/api/v1(?<camino>/cuentas\-servicio(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: identidad--identidad
+    paths:
+    - ~/api/v1(?<camino>/identidad(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: identidad--permisos
+    paths:
+    - ~/api/v1(?<camino>/permisos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: identidad--roles
+    paths:
+    - ~/api/v1(?<camino>/roles(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: identidad--sesion
+    paths:
+    - ~/api/v1(?<camino>/sesion(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: identidad--sesiones
+    paths:
+    - ~/api/v1(?<camino>/sesiones(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--usuarios
+    paths:
+    - ~/api/v1(?<camino>/usuarios(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--usuarios-internos
+    paths:
+    - ~/api/v1(?<camino>/usuarios\-internos(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: identidad--publico--actualizarfechaexpiraciondocumento
+    methods:
+    - PUT
+    paths:
+    - ~/api/v1(?<camino>/usuarios/[^/]+/documento/fecha\-expiracion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--autenticar
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/sesiones)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--completarinvitacion
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/invitacion/completar)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--confirmarverificacioncorreo
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/usuarios/verificaciones/correo/[^/]+/confirmacion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--consultarestadodeverificacion
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/usuarios/[^/]+/verificacion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--consultarinvitacion
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/invitacion/consultar)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--guardarborradoronboarding
+    methods:
+    - PUT
+    paths:
+    - ~/api/v1(?<camino>/usuarios/verificaciones/correo/[^/]+/borrador)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--iniciarfactordeinvitacion
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/invitacion/factor)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--pedirrecuperacion
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/cuenta/recuperaciones)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--registrarusuario
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/usuarios)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--renovarsesion
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/sesion/refrescar)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+  - name: identidad--publico--solicitarverificacioncorreo
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/usuarios/verificaciones/correo)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: identidad--publico--subirdocumento
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/usuarios/[^/]+/documentos)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+    plugins:
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+- name: inversiones
+  protocol: http
+  host: inversiones.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: inversiones--inversiones
+    paths:
+    - ~/api/v1(?<camino>/inversiones(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+- name: notificaciones
+  protocol: http
+  host: notificaciones.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: notificaciones--notificaciones
+    paths:
+    - ~/api/v1(?<camino>/notificaciones(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: notificaciones--publico--procesarrespuestaentrante
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/notificaciones/webhooks/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+- name: nucleo-financiero
+  protocol: http
+  host: nucleo-financiero.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: nucleo-financiero--billetera
+    paths:
+    - ~/api/v1(?<camino>/billetera(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: nucleo-financiero--billetera-retiros
+    paths:
+    - ~/api/v1(?<camino>/billetera/retiros(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 200
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: nucleo-financiero--billetera-transferencias
+    paths:
+    - ~/api/v1(?<camino>/billetera/transferencias(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 200
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+    - name: rate-limiting
+      config:
+        second: 10
+        policy: redis
+        limit_by: ip
+        fault_tolerant: false
+        hide_client_headers: false
+        redis:
+          host: aportaya-redis
+          port: 6379
+          timeout: 1000
+  - name: nucleo-financiero--contabilidad
+    paths:
+    - ~/api/v1(?<camino>/contabilidad(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: nucleo-financiero--custodia
+    paths:
+    - ~/api/v1(?<camino>/custodia(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: nucleo-financiero--puntos-atencion
+    paths:
+    - ~/api/v1(?<camino>/puntos\-atencion(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: nucleo-financiero--recargas-de-prueba
+    paths:
+    - ~/api/v1(?<camino>/recargas\-de\-prueba(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+- name: organizador
+  protocol: http
+  host: organizador.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: organizador--automatizacion
+    paths:
+    - ~/api/v1(?<camino>/automatizacion(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: organizador--organizadores
+    paths:
+    - ~/api/v1(?<camino>/organizadores(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+- name: publicidad
+  protocol: http
+  host: publicidad.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: publicidad--anunciantes
+    paths:
+    - ~/api/v1(?<camino>/anunciantes(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: publicidad--campanas
+    paths:
+    - ~/api/v1(?<camino>/campanas(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: publicidad--publicidad
+    paths:
+    - ~/api/v1(?<camino>/publicidad(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+- name: tarifas
+  protocol: http
+  host: tarifas.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: tarifas--comisiones
+    paths:
+    - ~/api/v1(?<camino>/comisiones(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: tarifas--facturas
+    paths:
+    - ~/api/v1(?<camino>/facturas(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: tarifas--tarifas
+    paths:
+    - ~/api/v1(?<camino>/tarifas(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+- name: transparencia
+  protocol: http
+  host: transparencia.upstream
+  port: 8080
+  connect_timeout: 3000
+  read_timeout: 15000
+  write_timeout: 15000
+  retries: 2
+  routes:
+  - name: transparencia--publico
+    paths:
+    - ~/api/v1(?<camino>/publico(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: transparencia--reputacion
+    paths:
+    - ~/api/v1(?<camino>/reputacion(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: transparencia--verificar
+    paths:
+    - ~/api/v1(?<camino>/verificar(?:/.*)?)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 100
+    plugins:
+    - name: jwt
+      config:
+        key_claim_name: kid
+        claims_to_verify:
+        - exp
+        header_names:
+        - authorization
+        uri_param_names: []
+        cookie_names: []
+        run_on_preflight: false
+  - name: transparencia--publico--listarbloques
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/publico/grupos/[^/]+/bloques)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+  - name: transparencia--publico--verificarcadena
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/publico/grupos/[^/]+/verificacion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+  - name: transparencia--publico--verificarcertificado
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/verificar/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+  - name: transparencia--publico--verificarsorteo
+    methods:
+    - GET
+    paths:
+    - ~/api/v1(?<camino>/publico/sorteos/[^/]+/verificacion)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
+upstreams:
+- name: aportes.upstream
+  algorithm: round-robin
+  healthchecks: &id001
+    active:
+      type: http
+      http_path: /actuator/health/readiness
+      timeout: 2
+      concurrency: 10
+      healthy:
+        interval: 5
+        successes: 2
+        http_statuses:
+        - 200
+      unhealthy:
+        interval: 2
+        http_failures: 2
+        tcp_failures: 2
+        timeouts: 2
+        http_statuses:
+        - 429
+        - 404
+        - 500
+        - 501
+        - 502
+        - 503
+        - 504
+        - 505
+    passive:
+      type: http
+      healthy:
+        successes: 5
+      unhealthy:
+        http_failures: 3
+        tcp_failures: 1
+        timeouts: 3
+        http_statuses:
+        - 500
+        - 502
+        - 503
+        - 504
+  targets:
+  - target: aportes:8080
+    weight: 100
+  - target: aportes-2:8080
+    weight: 100
+- name: auditoria.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: auditoria:8080
+    weight: 100
+- name: cumplimiento.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: cumplimiento:8080
+    weight: 100
+- name: entregas.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: entregas:8080
+    weight: 100
+- name: erp.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: erp:8080
+    weight: 100
+- name: garantia.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: garantia:8080
+    weight: 100
+- name: grupos.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: grupos:8080
+    weight: 100
+- name: identidad.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: identidad:8080
+    weight: 100
+- name: inversiones.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: inversiones:8080
+    weight: 100
+- name: notificaciones.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: notificaciones:8080
+    weight: 100
+- name: nucleo-financiero.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: nucleo-financiero:8080
+    weight: 100
+- name: organizador.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: organizador:8080
+    weight: 100
+- name: publicidad.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: publicidad:8080
+    weight: 100
+- name: tarifas.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: tarifas:8080
+    weight: 100
+- name: transparencia.upstream
+  algorithm: round-robin
+  healthchecks: *id001
+  targets:
+  - target: transparencia:8080
+    weight: 100
+routes:
+- name: gateway--version
+  paths:
+  - ~/api/v1(?<camino>/version)$
+  methods:
+  - GET
+  regex_priority: 300
+  plugins:
+  - name: request-termination
+    config:
+      status_code: 200
+      content_type: application/json
+      body: '{"servicio":"gateway","estado":"en linea"}'
+consumers:
+- username: aportaya-identidad
+plugins:
+- name: request-transformer
+  config:
+    replace:
+      uri: $(uri_captures.camino)
+- name: pre-function
+  config:
+    access:
+    - 'local v = kong.request.get_headers()["x-request-id"]
+
+      if v == nil then return end
+
+      if type(v) == "string" and ((#v == 36 and v:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$")) or (#v == 32 and v:match("^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$")))
+      then return end
+
+      kong.service.request.clear_header("X-Request-Id")'
+- name: correlation-id
+  config:
+    header_name: X-Request-Id
+    generator: uuid
+    echo_downstream: true
+- name: post-function
+  config:
+    header_filter:
+    - 'local e = ({[502] = {"AP-BOR-01", "No pudimos completar tu pedido por un problema de comunicación. Volvé a intentar en unos minutos."}, [503] = {"AP-BOR-02", "Este servicio no está disponible en
+      este momento. Volvé a intentar en unos minutos."}, [504] = {"AP-BOR-03", "El servicio tardó demasiado en responder. Antes de repetir la operación, revisá si ya quedó registrada."}})[kong.response.get_status()]
+
+      if e == nil or kong.response.get_source() == "service" then return end
+
+      local t = kong.response.get_header("X-Request-Id")
+
+      if type(t) ~= "string" or not ((#t == 36 and t:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$")) or (#t == 32 and t:match("^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$")))
+      then t = nil end
+
+      kong.ctx.plugin.cuerpo = ''{"codigo":"'' .. e[1] .. ''","mensaje":"'' .. e[2] .. ''"'' .. (t and ('',"trazaId":"'' .. t .. ''"'') or '''') .. ''}''
+
+      kong.response.clear_header("Content-Length")
+
+      kong.response.set_header("Content-Type", "application/json; charset=utf-8")'
+    body_filter:
+    - 'local c = kong.ctx.plugin.cuerpo
+
+      if c == nil then return end
+
+      if kong.response.get_raw_body() ~= nil then kong.response.set_raw_body(c) end'
+- name: cors
+  config:
+    origins:
+    - ^http://localhost:4200$
+    methods:
+    - GET
+    - POST
+    - PUT
+    - PATCH
+    - DELETE
+    - OPTIONS
+    headers:
+    - Authorization
+    - Content-Type
+    - X-Request-Id
+    exposed_headers:
+    - X-Request-Id
+    credentials: false
+    max_age: 600
+- name: rate-limiting
+  config:
+    second: 100
+    policy: local
+    limit_by: ip
+- name: response-transformer
+  config:
+    add:
+      headers:
+      - X-Content-Type-Options:nosniff
+      - X-Frame-Options:DENY
+      - Referrer-Policy:no-referrer
+      - Cache-Control:no-store
+- name: opentelemetry
+  config:
+    traces_endpoint: http://otel-collector:4318/v1/traces
+    resource_attributes:
+      service.name: kong
+    propagation:
+      extract:
+      - w3c
+      inject:
+      - preserve
+      default_format: w3c

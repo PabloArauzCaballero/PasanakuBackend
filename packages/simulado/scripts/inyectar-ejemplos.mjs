@@ -71,7 +71,7 @@ for (const archivo of readdirSync(GENERADO).filter((a) => a.endsWith('.json'))) 
   const conPrefijo = prefijarRefs(documento, servicio)
   // El prefijo del gateway (/api/v1) se escribe en cada ruta, y asi los tres clientes
   // apuntan a http://localhost:4010/api/v1
-  // igual que a produccion (una sola base URL, planes/10 §3).
+  // igual que a produccion (una sola base URL, docs/planes/10 §3).
   const prefijo = (conPrefijo.servers?.[0]?.url ?? '').replace(/\/$/, '')
   for (const [ruta, ops] of Object.entries(conPrefijo.paths ?? {})) {
     const completa = `${prefijo}${ruta}`

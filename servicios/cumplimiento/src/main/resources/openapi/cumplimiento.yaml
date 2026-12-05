@@ -105,7 +105,7 @@
 #   AP-CU94-07  FILTRO_DE_LISTADO_INVALIDO · cursor a medias (carril A · H9)
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
-# planes/informes/carril-3C.md:
+# docs/planes/informes/carril-3C.md:
 #   · CU-41 crea el registro ANTES de pedir la declaracion (pasos 4 y 5). La base solo
 #     admite el orden inverso: `ck_operelev_declaracion` no deja escribir un PCC-01 sin
 #     origen y destino, y la tabla es append-only, asi que tampoco se completa despues.

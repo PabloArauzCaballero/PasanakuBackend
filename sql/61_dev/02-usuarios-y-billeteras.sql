@@ -1,5 +1,5 @@
 -- Seis personas de prueba con su ciclo completo de identidad, debida diligencia y billetera.
--- GENERADO desde seeders/dev/02-usuarios-y-billeteras.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/02-usuarios-y-billeteras.json — no editar a mano.
 
 DO $siembra$
 BEGIN

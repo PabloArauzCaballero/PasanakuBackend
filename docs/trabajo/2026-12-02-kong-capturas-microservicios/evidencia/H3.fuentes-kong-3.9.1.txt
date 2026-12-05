@@ -1,0 +1,263 @@
+# Fuentes de verificación de Kong Gateway OSS 3.9.1 (lote B)
+# Fecha: 2026-12-03T02:02:38Z
+
+## Intento contra docs.konghq.com / developer.konghq.com (exigido por EJECUTOR.md §5)
+$ curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://docs.konghq.com/gateway/3.9.x/
+000
+$ curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://developer.konghq.com/plugins/jwt/reference/
+000
+→ 000 = el host NO resuelve desde esta sesión de nube (red restringida). BLOCKED para la doc web.
+→ Sustituto de igual o mayor autoridad para la versión fijada: el CÓDIGO del tag 3.9.1 (los schema.lua son
+  los que Kong usa para validar la config; la doc web se genera de ellos).
+
+## Fuente 1: imagen oficial kong:3.9.1 (Docker Hub, library/kong)
+RepoDigests=[kong@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c]
+3.9.1
+
+## Fuente 2: código del tag 3.9.1 en GitHub (raw)
+https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/plugins/jwt/schema.lua -> HTTP 200
+https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/plugins/jwt/daos.lua -> HTTP 200
+https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/plugins/rate-limiting/schema.lua -> HTTP 200
+https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/plugins/correlation-id/schema.lua -> HTTP 200
+https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/plugins/cors/schema.lua -> HTTP 200
+https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/plugins/opentelemetry/schema.lua -> HTTP 200
+https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/plugins/request-termination/schema.lua -> HTTP 200
+https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/plugins/response-transformer/schema.lua -> HTTP 200
+https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/db/schema/entities/upstreams.lua -> HTTP 200
+https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/tools/redis/schema.lua -> HTTP 200
+URLs de doc que corresponden (no alcanzables desde esta sesión; a re-verificar por el revisor con red):
+  https://docs.konghq.com/hub/kong-inc/jwt/configuration/
+  https://docs.konghq.com/hub/kong-inc/rate-limiting/configuration/
+  https://docs.konghq.com/hub/kong-inc/correlation-id/configuration/
+  https://docs.konghq.com/hub/kong-inc/cors/configuration/
+  https://docs.konghq.com/hub/kong-inc/opentelemetry/configuration/
+  https://docs.konghq.com/hub/kong-inc/request-termination/configuration/
+  https://docs.konghq.com/hub/kong-inc/response-transformer/configuration/
+  https://docs.konghq.com/gateway/3.9.x/reference/configuration/  (headers, proxy_listen, router_flavor, nginx_proxy_*)
+  https://docs.konghq.com/gateway/3.9.x/how-kong-works/health-checks/
+
+## Extractos literales de la imagen kong:3.9.1 (lo que se usa)
+--- plugins/jwt/schema.lua
+7:    { consumer = typedefs.no_consumer },
+8:    { protocols = typedefs.protocols_http },
+9:    { config = {
+12:          { uri_param_names = {
+16:              default = { "jwt" },
+18:          { cookie_names = {
+22:              default = {}
+24:          { key_claim_name = { description = "The name of the claim in which the key identifying the secret must be passed. The plugin will attempt to read this claim 
+25:          { secret_is_base64 = { description = "If true, the plugin assumes the credential’s secret to be base64 encoded. You will need to create a base64-encoded se
+26:          { claims_to_verify = {
+31:                one_of = { "exp", "nbf" },
+33:          { anonymous = { description = "An optional string (consumer UUID or username) value to use as an “anonymous” consumer if authentication fails.", type = "
+34:          { run_on_preflight = { description = "A boolean value that indicates whether the plugin should run (and try to authenticate) on OPTIONS preflight requests. I
+35:          { maximum_expiration = {
+38:            default = 0,
+41:          { header_names = {
+45:            default = { "authorization" },
+47:          { realm = { description = "When authentication fails the plugin sends `WWW-Authenticate` header with `realm` attribute value.", type = "string", required = f
+53:    { conditional = {
+--- plugins/jwt/daos.lua
+23:      { id = typedefs.uuid },
+24:      { created_at = typedefs.auto_timestamp_s },
+25:      { consumer = { type = "foreign", reference = "consumers", required = true, on_delete = "cascade", }, },
+26:      { key = { type = "string", required = false, unique = true, auto = true }, },
+27:      { secret = { type = "string", auto = true }, },
+28:      { rsa_public_key = { type = "string" }, },
+29:      { algorithm = {
+31:          default = "HS256",
+48:      { tags = typedefs.tags },
+51:      { conditional = { if_field = "algorithm",
+--- plugins/rate-limiting/schema.lua
+52:    default = "local",
+54:    one_of = {
+62:    default = "local",
+64:    one_of = {
+76:    { protocols = typedefs.protocols_http },
+77:    { config = {
+80:          { second = { description = "The number of HTTP requests that can be made per second.", type = "number", gt = 0 }, },
+81:          { minute = { description = "The number of HTTP requests that can be made per minute.", type = "number", gt = 0 }, },
+82:          { hour = { description = "The number of HTTP requests that can be made per hour.", type = "number", gt = 0 }, },
+83:          { day = { description = "The number of HTTP requests that can be made per day.", type = "number", gt = 0 }, },
+84:          { month = { description = "The number of HTTP requests that can be made per month.", type = "number", gt = 0 }, },
+85:          { year = { description = "The number of HTTP requests that can be made per year.", type = "number", gt = 0 }, },
+86:          { limit_by = { description = "The entity that is used when aggregating the limits.", type = "string",
+87:              default = "consumer",
+88:              one_of = { "consumer", "credential", "ip", "service", "header", "path" },
+90:          { header_name = typedefs.header_name },
+91:          { path = typedefs.path },
+92:          { policy = policy },
+93:          { fault_tolerant = { description = "A boolean value that determines if the requests should be proxied even if Kong has troubles connecting a third-party data
+94:          { redis = redis_schema.config_schema },
+95:          { hide_client_headers = { description = "Optionally hide informative response headers.", type = "boolean", required = true, default = false }, },
+96:          { error_code = { description = "Set a custom error code to return when the rate limit is exceeded.", type = "number", default = 429, gt = 0 }, },
+97:          { error_message = { description = "Set a custom error message to return when the rate limit is exceeded.", type = "string", default = "API rate limit exceede
+98:          { sync_rate = { description = "How often to sync counter data to the central data store. A value of -1 results in synchronous behavior.", type = "number", re
+103:          { redis_host = {
+113:          { redis_port = {
+123:          { redis_password = {
+134:          { redis_username = {
+144:          { redis_ssl = {
+154:          { redis_ssl_verify = {
+164:          { redis_server_name = {
+174:          { redis_timeout = {
+184:          { redis_database = {
+199:    { at_least_one_of = { "config.second", "config.minute", "config.hour", "config.day", "config.month", "config.year" } },
+200:    { conditional = {
+204:    { conditional = {
+208:    { conditional = {
+212:    { conditional = {
+216:    { conditional = {
+--- tools/redis/schema.lua
+9:            { host = typedefs.host },
+10:            { port = typedefs.port({ default = 6379 }), },
+11:            { timeout = typedefs.timeout { default = DEFAULT_TIMEOUT } },
+12:            { username = { description = "Username to use for Redis connections. If undefined, ACL authentication won't be performed. This requires Redis v6.0.0+. To b
+15:            { password = { description = "Password to use for Redis connections. If undefined, no AUTH commands are sent to Redis.", type = "string",
+20:            { database = { description = "Database to use for the Redis connection when using the `redis` strategy", type = "integer",
+21:                default = 0
+23:            { ssl = { description = "If set to true, uses SSL to connect to Redis.",
+26:                default = false
+28:            { ssl_verify = { description = "If set to true, verifies the validity of the server SSL certificate. If setting this parameter, also configure `lua_ssl_tru
+31:                default = false
+33:            { server_name = typedefs.sni { required = false } }
+--- plugins/correlation-id/schema.lua
+7:    { protocols = typedefs.protocols_http },
+8:    { config = {
+11:          { header_name = { description = "The HTTP header name to use for the correlation ID.", type = "string", default = "Kong-Request-ID" }, },
+12:          { generator = { description = "The generator to use for the correlation ID. Accepted values are `uuid`, `uuid#counter`, and `tracker`. See [Generators](#gene
+13:                          type = "string", default = "uuid#counter", required = true, one_of = { "uuid", "uuid#counter", "tracker" }, }, },
+14:          { echo_downstream = { description = "Whether to echo the header back to downstream (the client).", type = "boolean", required = true, default = false, }, },
+--- plugins/cors/schema.lua
+29:    { consumer = typedefs.no_consumer },
+30:    { protocols = typedefs.protocols_http },
+31:    { config = {
+34:          { origins = { description = "List of allowed domains for the `Access-Control-Allow-Origin` header. If you want to allow all origins, add `*` as a single valu
+39:          { headers = { description = "Value for the `Access-Control-Allow-Headers` header.", type = "array", elements = { type = "string" }, }, },
+40:          { exposed_headers = { description = "Value for the `Access-Control-Expose-Headers` header. If not specified, no custom headers are exposed.", type = "array",
+41:          { methods =  { description = "'Value for the `Access-Control-Allow-Methods` header. Available options include `GET`, `HEAD`, `PUT`, `PATCH`, `POST`, `DELETE`
+42:              default = METHODS,
+47:          { max_age = { description = "Indicates how long the results of the preflight request can be cached, in `seconds`.", type = "number" }, },
+48:          { credentials = { description = "Flag to determine whether the `Access-Control-Allow-Credentials` header should be sent with `true` as the value.", type = "b
+49:          { private_network = { description = "Flag to determine whether the `Access-Control-Allow-Private-Network` header should be sent with `true` as the value.", t
+50:          { preflight_continue = { description = "A boolean value that instructs the plugin to proxy the `OPTIONS` preflight request to the Upstream service.", type = 
+--- plugins/opentelemetry/schema.lua
+34:    { protocols = typedefs.protocols_http }, -- TODO: support stream mode
+35:    { config = {
+38:        { traces_endpoint = typedefs.url { referenceable = true } }, -- OTLP/HTTP
+39:        { logs_endpoint = typedefs.url { referenceable = true } },
+40:        { headers = { description = "The custom headers to be added in the HTTP request sent to the OTLP server. This setting is useful for adding the authentication h
+47:        { resource_attributes = resource_attributes },
+48:        { queue = typedefs.queue {
+49:          default = {
+53:        { batch_span_count = {
+59:              old_default = 200 }, }, },
+60:        { batch_flush_delay = {
+66:              old_default = 3, }, }, },
+67:        { connect_timeout = typedefs.timeout { default = 1000 } },
+68:        { send_timeout = typedefs.timeout { default = 5000 } },
+69:        { read_timeout = typedefs.timeout { default = 5000 } },
+70:        { http_response_header_for_traceid = { description = "Specifies a custom header for the `trace_id`. If set, the plugin sets the corresponding header in the res
+72:              default = nil }},
+73:        { header_type = { description = "All HTTP requests going through the plugin are tagged with a tracing HTTP request. This property codifies what kind of tracing
+78:                old_default = "preserve" },
+80:              default = "preserve",
+81:              one_of = { "preserve", "ignore", "b3", "b3-single", "w3c", "jaeger", "ot", "aws", "gcp", "datadog" } } },
+82:        { sampling_rate = {
+87:          default = nil,
+89:        { propagation = typedefs.propagation {
+90:          default = {
+96:        { at_least_one_of = {
+--- plugins/request-termination/schema.lua
+12:    { protocols = typedefs.protocols_http },
+13:    { config = {
+16:          { status_code = { description = "The response code to send. Must be an integer between 100 and 599.", type = "integer",
+18:            default = 503,
+21:          { message = { description = "The message to send, if using the default response generator.", type = "string" }, },
+22:          { content_type = { description = "Content type of the raw response configured with `config.body`.", type = "string" }, },
+23:          { body = { description = "The raw response body to send. This is mutually exclusive with the `config.message` field.", type = "string" }, },
+24:          { echo = { description = "When set, the plugin will echo a copy of the request back to the client. The main usecase for this is debugging. It can be combined
+25:          { trigger = typedefs.header_name }
+--- plugins/response-transformer/schema.lua
+26:  default = {},
+34:  default = {},
+43:    { json = string_array },
+44:    { headers = string_array },
+52:    { json = colon_string_array },
+53:    { json_types = { description = "List of JSON type names. Specify the types of the JSON values returned when appending\nJSON properties. Each string element can be 
+54:      default = {},
+58:        one_of = { "boolean", "number", "string" }
+61:    { headers = colon_string_array },
+67:  default = {},
+76:    { json = colon_string_array },
+77:    { headers = colon_headers_array }
+85:    { protocols = typedefs.protocols_http },
+86:    { config = {
+89:          { remove = string_record },
+91:          { replace = colon_string_record },
+92:          { add = colon_string_record },
+93:          { append = colon_string_record },
+--- db/schema/entities/upstreams.lua
+35:  default = "none",
+36:  one_of = { "none", "consumer", "ip", "header", "cookie", "path", "query_arg", "uri_capture" }
+66:  one_of = { "tcp", "http", "https", "grpc", "grpcs" },
+67:  default = "http",
+73:  default = true,
+79:  default = 0,
+155:      default = nil
+160:      def = typ{ default = default, required = required }
+162:      def = { type = "record", fields = gen_fields(default), default = default }
+181:    { id = typedefs.uuid, },
+182:    { created_at = typedefs.auto_timestamp_s },
+183:    { name = { description = "This is a hostname, which must be equal to the host of a Service.",type = "string", required = true, unique = true, custom_validator = v
+184:    { updated_at = typedefs.auto_timestamp_s },
+185:    { algorithm = { description = "Which load balancing algorithm to use.", type = "string",
+186:        default = "round-robin",
+187:        one_of = { "consistent-hashing", "least-connections", "round-robin", "latency" },
+189:    { hash_on = hash_on },
+190:    { hash_fallback = hash_on },
+191:    { hash_on_header = typedefs.header_name, },
+192:    { hash_fallback_header = typedefs.header_name, },
+193:    { hash_on_cookie = typedefs.cookie_name{ description = "The cookie name to take the value from as hash input."}, },
+194:    { hash_on_cookie_path = typedefs.path{ default = "/", }, },
+195:    { hash_on_query_arg = simple_param },
+196:    { hash_fallback_query_arg = simple_param },
+197:    { hash_on_uri_capture = simple_param },
+198:    { hash_fallback_uri_capture = simple_param },
+199:    { slots = { description = "The number of slots in the load balancer algorithm.", type = "integer", default = 10000, between = { 10, 2^16 }, }, },
+200:    { healthchecks = { description = "The array of healthchecks.", type = "record",
+201:        default = healthchecks_defaults,
+204:    { tags = typedefs.tags },
+205:    { host_header = typedefs.host_with_optional_port },
+206:    { client_certificate = { description = "If set, the certificate to be used as client certificate while TLS handshaking to the upstream server.", type = "foreign",
+207:    { use_srv_name =  { description = "If set, the balancer will use SRV hostname.", type = "boolean", default = false, }, },
+211:    { conditional = {
+215:    { conditional = {
+221:    { conditional = {
+225:    { conditional = {
+231:    { conditional = {
+233:      then_field = "hash_fallback", then_match = { one_of = { "none" }, },
+237:    { conditional = {
+239:      then_field = "hash_fallback", then_match = { one_of = { "none" }, },
+243:    { conditional = {
+245:      then_field = "hash_fallback", then_match = { one_of = { "none", "ip",
+251:    { conditional = {
+253:      then_field = "hash_fallback", then_match = { one_of = { "none", "consumer",
+--- plugins/rate-limiting/handler.lua (fault_tolerant y Retry-After)
+  local usage, stop, err = get_usage(conf, identifier, current_timestamp, limits)
+  if err then
+    if not fault_tolerant then
+      return error(err)
+    end
+
+31:local RETRY_AFTER         = "Retry-After"
+196:        pdk_rl_store_response_header(ngx_ctx, RETRY_AFTER, reset)
+--- /etc/kong/kong.conf.default
+91:#tracing_instrumentations = off             # Comma-separated list of tracing instrumentations this node should load.
+111:#tracing_sampling_rate = 0.01               # Tracing instrumentation sampling rate.
+451:#proxy_listen = 0.0.0.0:8000 reuseport backlog=16384, 0.0.0.0:8443 http2 ssl reuseport backlog=16384
+581:#admin_listen = 127.0.0.1:8001 reuseport backlog=16384, 127.0.0.1:8444 http2 ssl reuseport backlog=16384
+867:#headers = server_tokens, latency_tokens, X-Kong-Request-Id
+1216:#database = postgres             # Determines the database (or no database) for
+1345:#declarative_config =           # The path to the declarative configuration
+1713:#router_flavor = traditional_compatible

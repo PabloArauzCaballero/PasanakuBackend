@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
  * <p><b>Los datos salen del token, no de una cabecera.</b> Cada servicio valida la
  * firma contra el JWKS de identidad; lo que llega en una cabecera del gateway no se
  * cree, porque quien alcance la red interna puede escribir cualquier cabecera
- * (ADR-024, y el punto 5 de los cinco errores de planes/02 §2.1).
+ * (ADR-024, y el punto 5 de los cinco errores de docs/planes/02 §2.1).
  *
  * <p>La ausencia de sesion es un <b>defecto</b> y no un caso: no se cae al usuario del
  * sistema. Un trabajo programado usa {@code ContextoSesion.deSistema}, que es un rol

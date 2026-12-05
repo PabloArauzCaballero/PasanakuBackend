@@ -143,7 +143,7 @@ correos personales y sin tocar la base a mano:
 | `SINT-E2E-B` | invitado | `+59170009102` (`70009102`) | `PARTICIPANTE` |
 
 Más un otorgante `SINT-E2E-0` (suspendido, sin credencial) que solo firma las asignaciones de rol.
-Son **sintéticas y declaradas** (`seeders/dev/17-usuarios-e2e-sinteticos.json`:
+Son **sintéticas y declaradas** (`infra/seeders/dev/17-usuarios-e2e-sinteticos.json`:
 `apto_produccion=false`, procedencia «inventado para este repositorio», correos `@example.invalid`).
 Lo que simulan sin que haya pasado: el nivel de verificación `BASICO` de A y B (no hay documento ni
 decisión de una persona detrás) y la habilitación de A como organizador `APRENDIZ` (no hubo
@@ -201,7 +201,7 @@ corrida (la sonda): si una cuenta queda bloqueada, se espera la media hora; no s
 Medido contra la imagen real de identidad (`evidencia/carril-S/21-login-clave-equivocada.log`). Es
 comportamiento del servicio, no de las cuentas, y queda anotado, no corregido.
 
-**No existen en producción.** Viven en `seeders/dev/` (nunca en `minimos/`): `sembrar_dev.sql` aborta
+**No existen en producción.** Viven en `infra/seeders/dev/` (nunca en `minimos/`): `sembrar_dev.sql` aborta
 sin `app.entorno = 'dev'`, y `sembrar_test.sh` y `arrancar_totp_test.sh` abortan si identidad no corre con
 el perfil `local` (el de TEST). Producción no corre ninguno de ellos.
 
@@ -210,7 +210,7 @@ el perfil `local` (el de TEST). Producción no corre ninguno de ellos.
 **Por qué.** Con las cuentas de arriba A pasa todas las precondiciones de «crear grupo», pero TEST
 responde `422 AP-CU20-04` («El servicio no está habilitado en este momento»): `GET
 /licencia/alcance?servicio=GRUPO_PASANAKU` dice `habilitado:false, via:NINGUNA` porque la licencia se siembra
-`EN_TRAMITE` a propósito (R-LIC-01, CU-46; `seeders/minimos/08-gobierno-y-licencia.json`). No es un defecto:
+`EN_TRAMITE` a propósito (R-LIC-01, CU-46; `infra/seeders/minimos/08-gobierno-y-licencia.json`). No es un defecto:
 es la regla funcionando, y sin licencia el recorrido «A crea grupo e invita, B acepta» no se puede hacer.
 
 **Qué se hace (y qué NO).** Se abre la **segunda puerta** del propio modelo: un `entorno_prueba_regulado`
@@ -221,7 +221,7 @@ CERTIFICADO_ADECUACION / EN_TRAMITE`, sin número de resolución, y no se invent
 La respuesta pasa a `habilitado:true, via:SANDBOX`, con los límites de la fila. BILLETERA, RECARGA, RETIRO y
 TRANSFERENCIA_P2P siguen denegados.
 
-**Es sintético y declarado** (`seeders/dev/18-licencia-sandbox-test.json`: `apto_produccion=false`,
+**Es sintético y declarado** (`infra/seeders/dev/18-licencia-sandbox-test.json`: `apto_produccion=false`,
 procedencia «sandbox de TEST: no es una licencia ASFI», el campo `alcance` de la fila lleva la misma
 leyenda). Lo que simula sin que haya pasado: que cumplimiento haya autorizado un entorno de prueba regulado
 (no hay solicitud, resolución, garantía ni informes). Los límites (50 usuarios, 50000.00) están para cumplir
@@ -245,7 +245,7 @@ una sesión real: `GET /licencia/alcance?servicio=GRUPO_PASANAKU`.
 **Guardas** (abortan sin escribir): (1) identidad, cumplimiento y grupos deben correr con el perfil `local`
 y ninguno con un perfil de producción; (2) si la base trae `app.entorno`, no puede ser de producción; (3) si
 ya existe una licencia `OTORGADA` no se mezcla un sandbox sintético con una real; (4) debe existir la
-licencia sembrada de la que cuelga. Además vive en `seeders/dev/`: `sembrar_dev.sql` (que lo incluye) aborta
+licencia sembrada de la que cuelga. Además vive en `infra/seeders/dev/`: `sembrar_dev.sql` (que lo incluye) aborta
 sin `app.entorno = 'dev'` y `minimos/` no lo contiene, así que producción no lo recibe.
 
 ## Invitar por ENLACE y abrir el grupo a inscripciones en TEST (carril P, 2026-10-11)
@@ -255,7 +255,7 @@ Los tres de código viajan en el despliegue; falta una acción en el VPS **que n
 
 1. **Política de token versionada.** `canal=ENLACE` (el de la app) daba `500 AP-INT-01` porque la fila de
    `identidad.politica_token` de TEST no lo permitía y la siembra es `DO NOTHING`. La corrección es una **versión
-   nueva** de la política (`seeders/minimos/13-politicas-de-token.json`, `vigente_desde` 2026-10-11), no un `UPDATE`.
+   nueva** de la política (`infra/seeders/minimos/13-politicas-de-token.json`, `vigente_desde` 2026-10-11), no un `UPDATE`.
    Las bases nuevas la reciben solas; **TEST ya poblada la recibe con**
    `ssh root@161.97.85.216 'bash -s' < despliegue/ensayos/politica_invitacion_test.sh` (idempotente; `--estado` solo lee;
    falla si la política vigente no permite ENLACE).
@@ -279,10 +279,10 @@ Los tres de código viajan en el despliegue; falta una acción en el VPS **que n
 
 **Por qué.** Toda transacción de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo)
 dispara al confirmar `tg_movimiento_umbrales_uif`, que convierte a dólares con `fn_fx_a_usd` y **rechaza el COMMIT** si
-no hay tipo de cambio BOB→USD (R-UIF-04). La base de TEST no trae ninguno: el único del repo vive en `seeders/dev/01`.
+no hay tipo de cambio BOB→USD (R-UIF-04). La base de TEST no trae ninguno: el único del repo vive en `infra/seeders/dev/01`.
 Reproducido contra PostgreSQL real en `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/h1-rojo-uif.txt`.
 
-**Qué se hace.** `despliegue/ensayos/tipo_cambio_test.sh` aplica `seeders/dev/20-tipo-cambio-test.json`: **una** fila
+**Qué se hace.** `despliegue/ensayos/tipo_cambio_test.sh` aplica `infra/seeders/dev/20-tipo-cambio-test.json`: **una** fila
 BOB→USD con fecha 2026-01-01, el mismo valor sintético de las semillas de dev (`MANUAL`, **no es del BCB**). Cubre toda
 operación posterior (`fn_fx_a_usd` toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
 perfil `local` y la base sin marca de producción. **Nunca en producción**, que necesita la carga real con procedencia.
@@ -527,7 +527,7 @@ declara con valor por omision). El unico modo que acepta un perfil productivo es
 **`APORTAYA_CORS_ORIGENES`** (nueva en el compose, gateway y servicios): solo la leen los perfiles
 `staging`/`production`; con `local` no tiene efecto. Hoy no hay que cargarla. Pero **TEST no puede pasar a
 `production` todavia**: `nucleo-financiero` no arranca (no existe un `ProveedorDeRetiro` fuera de `local`/`test`,
-`ProveedorDeRetiroLocal.java:38`; `evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
+`ProveedorDeRetiroLocal.java:38`; `docs/evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
 
 **Credencial de `svc_inversiones`.** El rol nace `NOLOGIN` y el servicio no puede conectarse
 hasta que tenga clave. El compose ahora le pasa al trabajo de esquema `ROLES_CLAVE: ${BD_CLAVE}`
@@ -538,7 +538,7 @@ tienen clave (no rota los que ya la tienen). No hay variable nueva que cargar.
 
 El 503 del intento anterior tuvo una causa mas profunda que las claves: **el trabajo de esquema
 fallaba sobre la base de TEST** y, por `service_completed_successfully`, no arrancaba ningun
-servicio (`evidencia/carril-D3/FASE1.md`):
+servicio (`docs/evidencia/carril-D3/FASE1.md`):
 
 ```
 psql:/sql/10_tablas/02_grupos_turnos/invitacion.sql:34: ERROR:  column "consumidor_id" of relation "grupos.invitacion" does not exist
@@ -579,7 +579,8 @@ VPS y `pg_restore --list` sobre el archivo (un respaldo que no se lee no es resp
 97.3.6). Anotar el sha desplegado hoy: es el destino del revert.
 
 **Etapa 3 · imagen del esquema y del gateway.** Construir `aportaya/esquema:test` y
-`aportaya/gateway:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema`).
+`aportaya/kong:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema` y
+`docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong`).
 Verificar `docker image inspect aportaya/esquema:test`. Correr el trabajo de esquema **solo**, a mano,
 contra la base real y leer su salida: debe terminar `esquema: listo`, con la lista de columnas
 agregadas y `roles svc_* con credencial: 15 de 15`.

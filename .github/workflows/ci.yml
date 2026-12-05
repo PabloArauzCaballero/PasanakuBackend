@@ -1,4 +1,4 @@
-# Los 19 pasos de planes/00 §6, en ese orden y todos bloqueantes.
+# Los 19 pasos de docs/planes/00 §6, en ese orden y todos bloqueantes.
 #
 # En la Fase 0 varios corren sobre lo que existe (poco), pero TIENEN que existir en
 # el archivo desde ahora: un paso que se agrega "despues" nunca se agrega.
@@ -180,6 +180,21 @@ jobs:
           python3 -I scripts/catalogo_de_datos.py --escribir
           git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
 
+      # ADR-060: la config de Kong (despliegue/kong/*.yml) y la colección de humo (postman/kong/) se generan de
+      # scripts/modelo.py. Un prefijo nuevo sin regenerar dejaría a Kong sin su route; `kong config parse` valida
+      # el resultado con el mismo Kong que se despliega (DB-less, sin base ni red).
+      - name: 6k · generar_gateway.py — Kong al día con el modelo y parseable
+        run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -I scripts/test_generar_gateway.py
+          python3 scripts/generar_gateway.py --verificar
+          for config in kong.yml kong.test.yml kong.desplegado.yml; do
+            docker run --rm -v "$PWD/despliegue/kong:/k:ro" -e KONG_DATABASE=off kong:3.9.1 kong config parse "/k/$config"
+          done
+          # H3.S2.M6 (ronda 7): la imagen de produccion se construye SIN --build-arg y se verifica por dentro: su
+          # /opt/aportaya/kong.yml tiene que ser kong.desplegado.yml byte a byte (falla cerrado por el artefacto real).
+          despliegue/kong/construir_produccion.sh ci
+
       # `verificar_pruebas_web.py` lee los contratos con PyYAML, que el runner no trae:
       # el paso moria con ModuleNotFoundError antes de verificar nada. El workflow de la
       # boveda ya lo instalaba; este no.
@@ -200,6 +215,9 @@ jobs:
 
       - name: 6h · límites efectivos de CPU/RAM y presupuestos TEST en Compose
         run: |
+          python3 -m pip install --quiet pyyaml
+          # H3.S2.M9 (P-F6-1): todo valor de entorno sale como texto de YAML (fechas, booleanos, ceros a la izquierda).
+          python3 -I scripts/test_generar_compose.py
           python3 scripts/generar_compose.py --coolify
           python3 scripts/auditoria/verificar_limites_compose.py
           git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/
@@ -419,7 +437,7 @@ jobs:
           name: backoffice-e2e-reporte
           path: .playwright/backoffice/**
       # H1.S2.M1 (trabajo 2026-12-02-kong-capturas-microservicios): las capturas no se versionan.
-      # Los E2E del backoffice las escriben en evidencia/, docs/trabajo/**/evidencia/ y
+      # Los E2E del backoffice las escriben en docs/evidencia/, docs/trabajo/**/evidencia/ y
       # .playwright/backoffice/visual/ (oculta: de ahí include-hidden-files) y el REPORTE enlaza este
       # artifact. Se excluye la carpeta cuyas PNG son referencias golden versionadas (pedido P-A1).
       # actions/upload-artifact v7.0.2 verificado en su repo oficial (action.yml: node24; inputs name,
@@ -430,7 +448,7 @@ jobs:
         with:
           name: backoffice-capturas-${{ github.sha }}
           path: |
-            evidencia/**/*.png
+            docs/evidencia/**/*.png
             docs/trabajo/**/evidencia/**/*.png
             .playwright/backoffice/visual/**/*.png
             !docs/trabajo/2026-10-11-alta-atlas-sesion-premium/**
@@ -618,7 +636,7 @@ jobs:
   # H3 completo (madre H6.S3, decision D-A5). Gate de capabilities ANTES de
   # compilar; simulador con las pruebas de enlace profundo y doble envio;
   # build de IPA con el numero de corrida; firma y subida CONDICIONADAS a que
-  # existan los cinco secretos (entregables/secretos-ios.md) -- sin ellos, paso
+  # existan los cinco secretos (docs/entregables/secretos-ios.md) -- sin ellos, paso
   # salteado con mensaje explicito, nunca fingiendo que subio (Q-L2).
   release-ios:
     name: Release iOS (macOS)
@@ -748,7 +766,7 @@ jobs:
           path: apps/movil/build/ios/archive/Runner.xcarchive
           if-no-files-found: error
 
-      # Firma y subida CONDICIONADAS a los cinco secretos (entregables/secretos-ios.md).
+      # Firma y subida CONDICIONADAS a los cinco secretos (docs/entregables/secretos-ios.md).
       # `secrets.IOS_CERTIFICADO_DISTRIBUCION_P12` es el primero de los cinco: si
       # falta ese, faltan todos (se cargan juntos) -- gatear por uno solo evita
       # repetir la misma condicion cinco veces.
@@ -809,7 +827,7 @@ jobs:
         env:
           IOS_TIENE_SECRETOS: ${{ secrets.IOS_CERTIFICADO_DISTRIBUCION_P12 != '' }}
         run: |
-          echo "Sin los cinco secretos de firma de iOS cargados (ver entregables/secretos-ios.md)."
+          echo "Sin los cinco secretos de firma de iOS cargados (ver docs/entregables/secretos-ios.md)."
           echo "El IPA de esta corrida quedo SIN FIRMAR, publicado como artefacto para inspeccionar."
           echo "Paso de firma/subida SALTEADO explicitamente -- NUNCA se finge que se subio (Q-L2)."
 
@@ -1085,7 +1103,6 @@ jobs:
           name: sbom-${{ github.sha }}
           path: |
             servicios/*/build/reports/sbom/*-bom.json
-            plataforma/gateway/build/reports/sbom/*-bom.json
           if-no-files-found: error
 
   # 19c · dependencias vulnerables. Job aparte porque el workflow reusable de

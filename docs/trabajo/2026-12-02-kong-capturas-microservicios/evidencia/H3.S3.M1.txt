@@ -1,0 +1,95 @@
+# H3.S3.M1 — upstream por servicio, algoritmo declarado, healthchecks activos y pasivos (2026-12-03T02:33:09Z)
+# Admin API solo en 127.0.0.1:8001 del contenedor: se consulta desde su namespace de red (docker run --network container:aportaya-gateway).
+
+$ wget -qO- http://127.0.0.1:8001/upstreams | upstreams cargados en Kong
+15 upstreams: ['aportes.upstream', 'auditoria.upstream', 'cumplimiento.upstream', 'entregas.upstream', 'erp.upstream', 'garantia.upstream', 'grupos.upstream', 'identidad.upstream', 'inversiones.upstream', 'notificaciones.upstream', 'nucleo-financiero.upstream', 'organizador.upstream', 'publicidad.upstream', 'tarifas.upstream', 'transparencia.upstream']
+
+$ wget -qO- http://127.0.0.1:8001/upstreams/aportes.upstream   # algoritmo y healthchecks que Kong REPORTA
+{
+ "algorithm": "least-connections",
+ "healthchecks": {
+  "active": {
+   "concurrency": 10,
+   "headers": null,
+   "healthy": {
+    "http_statuses": [
+     200
+    ],
+    "interval": 5,
+    "successes": 2
+   },
+   "http_path": "/actuator/health/readiness",
+   "https_sni": null,
+   "https_verify_certificate": true,
+   "timeout": 2,
+   "type": "http",
+   "unhealthy": {
+    "http_failures": 2,
+    "http_statuses": [
+     429,
+     404,
+     500,
+     501,
+     502,
+     503,
+     504,
+     505
+    ],
+    "interval": 2,
+    "tcp_failures": 2,
+    "timeouts": 2
+   }
+  },
+  "passive": {
+   "healthy": {
+    "http_statuses": [
+     200,
+     201,
+     202,
+     203,
+     204,
+     205,
+     206,
+     207,
+     208,
+     226,
+     300,
+     301,
+     302,
+     303,
+     304,
+     305,
+     306,
+     307,
+     308
+    ],
+    "successes": 5
+   },
+   "type": "http",
+   "unhealthy": {
+    "http_failures": 3,
+    "http_statuses": [
+     500,
+     502,
+     503,
+     504
+    ],
+    "tcp_failures": 3,
+    "timeouts": 3
+   }
+  },
+  "threshold": 0
+ }
+}
+
+$ wget -qO- http://127.0.0.1:8001/upstreams/aportes.upstream/health
+aportes:8080 HEALTHY [('172.19.0.9', 'HEALTHY')]
+aportes-2:8080 HEALTHY [('172.19.0.10', 'HEALTHY')]
+$ wget -qO- http://127.0.0.1:8001/upstreams/identidad.upstream/health
+identidad:8080 HEALTHY
+
+# Upstreams de servicios NO levantados en esta sesión (sin contenedor): Kong los reporta, sin dirección resuelta:
+grupos:8080 DNS_ERROR
+
+# Por qué least-connections: ADR-059 §9. Fuente de los campos: db/schema/entities/upstreams.lua del tag 3.9.1.
+# Doc (no alcanzable): https://docs.konghq.com/gateway/3.9.x/how-kong-works/health-checks/

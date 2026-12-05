@@ -1,5 +1,5 @@
 -- Por dónde entra el dinero: instrumentos de fondeo verificados, un punto de atención en efectivo, la cuenta de billetera del fondo de garantía y las seis recargas que financian el grupo.
--- GENERADO desde seeders/dev/06-instrumentos-y-recargas.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/06-instrumentos-y-recargas.json — no editar a mano.
 
 -- El fondo de garantía tiene cuenta propia: no es del grupo ni del organizador (ck_cuenta_titularidad exige titular nulo para este tipo).
 DO $siembra$

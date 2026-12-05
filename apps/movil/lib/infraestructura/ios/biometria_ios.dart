@@ -11,7 +11,7 @@ import '../../dominio/puertos/biometria.dart';
 ///
 /// Falta `local_auth` (o equivalente) en `pubspec.yaml` para resolver esto de
 /// verdad: no se agrega sin decidirlo (regla 90.4.2) — ver
-/// `entregables/decision-conectividad.md` §Biometría para la nota completa y la
+/// `docs/entregables/decision-conectividad.md` §Biometría para la nota completa y la
 /// deuda declarada.
 class BiometriaIos implements Biometria {
   const BiometriaIos();

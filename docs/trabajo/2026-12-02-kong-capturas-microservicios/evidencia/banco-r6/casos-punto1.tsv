@@ -1,0 +1,16 @@
+# Punto 1a: los dos caminos exactos de REV-B5 «Que destraba» 1, con 4 metodos
+GET	/api/v1%2Fqr%2Fsimulador
+POST	/api/v1%2Fqr%2Fsimulador
+HEAD	/api/v1%2Fqr%2Fsimulador
+OPTIONS	/api/v1%2Fqr%2Fsimulador
+GET	/api/v1%2fqr/simulador
+POST	/api/v1%2fqr/simulador
+HEAD	/api/v1%2fqr/simulador
+OPTIONS	/api/v1%2fqr/simulador
+# Punto 1b: las 6 variantes de recorrido de REV-B5 §3
+POST	/api/v1/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-0000000000e6
+POST	/api/v1/qr/x/%2e%2e;/simulador/pagos/00000000-0000-4000-8000-0000000000e6
+POST	/api/v1/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-0000000000e6
+POST	/api/v1/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-0000000000e6
+POST	/api/v1/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-0000000000e6
+POST	/api/v1/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-0000000000e6

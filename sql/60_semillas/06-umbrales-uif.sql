@@ -1,5 +1,5 @@
 -- Umbrales de registro y reporte a la Unidad de Investigaciones Financieras.
--- GENERADO desde seeders/minimos/06-umbrales-uif.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/06-umbrales-uif.json — no editar a mano.
 
 -- Artículo 52 — Formulario PCC-01 (declaración de origen y destino)
 INSERT INTO umbral_reporte_uif (formulario, inciso, concepto_operacion, es_acumulado, umbral_usd, ventana_dias_calendario, exige_declaracion_origen_destino, reinicia_tras_superar, base_normativa, vigente_desde, activo) VALUES
