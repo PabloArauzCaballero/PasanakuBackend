@@ -2,7 +2,8 @@
 -- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H4S5M6 (scripts/modelo.py),
 -- y solo despues del conteo en TEST. Corre DESPUES de la migracion: compara cada fila de origen POR CONTENIDO
 -- (EXCEPT) y, si una falta o difiere, aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes
--- que padres.
+-- que padres. Antes de comparar toma LOCK EXCLUSIVE de las cinco (F-2 de REV-I9) y lo mantiene hasta el DROP:
+-- todo corre en la transaccion unica de aplicar.sql. Si no obtiene un lock en 20s aborta sin borrar nada.
 -- REVERSA: restaurar las tablas desde el respaldo previo (pg_dump -t auditoria.<tabla>) y apagar la bandera.
 
 DO $h4s5m6c$
@@ -12,8 +13,24 @@ DECLARE
   n_sin_par BIGINT;
   n_distintas BIGINT;
   rls_previo TEXT := current_setting('row_security');
+  lock_previo TEXT := current_setting('lock_timeout');
 BEGIN
   PERFORM set_config('row_security', 'off', true);
+  -- 0.a pasada (F-2 de REV-I9): LOCK EXCLUSIVE de las cinco, en el orden de borrado (hijas antes que
+  -- padres) para que dos despliegues no se crucen. Espera a quien tenga una escritura sin confirmar, asi
+  -- la comparacion ve lo confirmado, y nadie mas escribe hasta el DROP: el lock dura hasta el COMMIT de
+  -- aplicar.sql (transaccion unica). Las lecturas siguen. lock_timeout acotado: detras de una transaccion
+  -- larga el despliegue aborta (exit != 0, ROLLBACK, nada borrado) en lugar de quedar colgado.
+  PERFORM set_config('lock_timeout', '20s', true);
+  FOREACH t IN ARRAY ARRAY['coincidencia_lista', 'alerta_cumplimiento', 'reporte_operacion_sospechosa', 'lista_restrictiva_externa', 'regla_cumplimiento'] LOOP
+    CONTINUE WHEN to_regclass(format('auditoria.%I', t)) IS NULL;
+    BEGIN
+      EXECUTE format('LOCK TABLE auditoria.%I IN EXCLUSIVE MODE', t);
+    EXCEPTION WHEN lock_not_available THEN
+      RAISE EXCEPTION 'H4.S5.M6 contract %: sin lock sobre auditoria.% en % (hay una transaccion abierta sobre ella); '
+        'no se borra nada', t, t, current_setting('lock_timeout');
+    END;
+  END LOOP;
   -- 1.a pasada: se comparan las cinco ANTES de borrar ninguna, POR CONTENIDO y no solo por `id`
   -- (F-1 de REV-I7): un UPDATE sobre la tabla vieja despues del migrate no llega a la nueva, y
   -- comparar por `id` lo daba por copiado. Una sola fila de origen sin su gemela exacta aborta todo.
@@ -49,5 +66,6 @@ BEGIN
     EXECUTE format('DROP TABLE auditoria.%I', t);
     RAISE NOTICE 'H4.S5.M6 contract %: auditoria.% eliminada (0 filas distintas)', t, t;
   END LOOP;
+  PERFORM set_config('lock_timeout', lock_previo, true);
   PERFORM set_config('row_security', rls_previo, true);
 END $h4s5m6c$;
