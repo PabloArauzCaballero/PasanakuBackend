@@ -35,9 +35,14 @@ class ApiFalsa implements ApiDeConversaciones {
   /// Si no es `null`, toda operación espera esto antes de responder (cargando).
   Future<void>? antesDeResponder;
 
+  /// Fallos de una llamada concreta (por su nombre en [llamadas]); se consumen.
+  final fallosPorLlamada = <String, FalloDelChat>{};
+
   Future<T> _r<T>(String nombre, T Function() valor) async {
     llamadas.add(nombre);
     await antesDeResponder;
+    final unaVez = fallosPorLlamada.remove(nombre);
+    if (unaVez != null) throw unaVez;
     final f = falloGeneral;
     if (f != null) throw f;
     return valor();
@@ -75,11 +80,21 @@ class ApiFalsa implements ApiDeConversaciones {
   Future<Conversacion> iniciarConversacion(String s, {String? publicacionId}) =>
       _r('iniciarConversacion', () => _conversacion);
 
+  /// Páginas de la lista por `cursor` (`null` = la primera). Si está vacío se
+  /// usa [lista] o el ejemplo del simulado.
+  final paginasDeLista = <String?, PaginaDeConversaciones>{};
+
+  /// Páginas del hilo por `antesDeSecuencia` (`null` = la más nueva).
+  final paginasDeMensajes = <int?, PaginaDeMensajes>{};
+
   @override
   Future<PaginaDeConversaciones> listarMisConversaciones({String? cursor}) =>
       _r(
-        'listarMisConversaciones',
+        cursor == null
+            ? 'listarMisConversaciones'
+            : 'listarMisConversaciones:$cursor',
         () =>
+            paginasDeLista[cursor] ??
             lista ??
             PaginaDeConversaciones([
               for (final c
@@ -100,8 +115,13 @@ class ApiFalsa implements ApiDeConversaciones {
     int? antesDeSecuencia,
     int? despuesDeSecuencia,
   }) => _r(
-    'listarMensajes',
-    () => mensajes ?? paginaDeMensajesDesde(cuerpo('listarMensajes')),
+    antesDeSecuencia == null
+        ? 'listarMensajes'
+        : 'listarMensajes:antes=$antesDeSecuencia',
+    () =>
+        paginasDeMensajes[antesDeSecuencia] ??
+        mensajes ??
+        paginaDeMensajesDesde(cuerpo('listarMensajes')),
   );
 
   @override

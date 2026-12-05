@@ -13,6 +13,7 @@ import '../alianzas/rutas_de_la_tienda.dart';
 import 'dominio/api_de_conversaciones.dart';
 import 'estado/proveedores.dart';
 import 'presentacion/hoja_de_visto_global.dart';
+import 'presentacion/pagina_siguiente.dart';
 import 'presentacion/resumen.dart';
 import 'textos.dart';
 
@@ -59,7 +60,11 @@ class PantallaDeMensajes extends ConsumerWidget {
                 reintentar: () => ref.invalidate(listaDeChatsProvider),
                 exito: (p) => RefreshIndicator(
                   onRefresh: () => ref.refresh(listaDeChatsProvider.future),
-                  child: _Lista(p.elementos, ahora ?? DateTime.now()),
+                  child: _Lista(
+                    p,
+                    ahora ?? DateTime.now(),
+                    alFinal: ref.read(listaDeChatsProvider.notifier).cargarMas,
+                  ),
                 ),
               ),
             ),
@@ -71,18 +76,28 @@ class PantallaDeMensajes extends ConsumerWidget {
 }
 
 class _Lista extends StatelessWidget {
-  const _Lista(this.chats, this.ahora);
-  final List<Conversacion> chats;
+  const _Lista(this.pagina, this.ahora, {required this.alFinal});
+  final PaginaDeConversaciones pagina;
   final DateTime ahora;
+  final Future<FalloDelChat?> Function() alFinal;
 
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
+    final chats = pagina.elementos;
+    final hayMas = pagina.proximoCursor != null;
     return ListView.separated(
       padding: const EdgeInsets.only(bottom: Espacio.s6),
-      itemCount: chats.length,
+      itemCount: chats.length + (hayMas ? 1 : 0),
       separatorBuilder: (_, _) => Divider(height: 1, color: t.border),
       itemBuilder: (context, i) {
+        if (i == chats.length) {
+          return PaginaSiguiente(
+            key: ValueKey(pagina.proximoCursor),
+            cargar: alFinal,
+            etiqueta: TextosDelChat.cargandoMasChats,
+          );
+        }
         final c = chats[i];
         return FilaDeChat(
           nombre: c.nombreSocio,

@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'estado/hilo.dart';
 import 'presentacion/burbuja_del_hilo.dart';
 import 'presentacion/hoja_de_acciones.dart';
+import 'presentacion/pagina_siguiente.dart';
 import 'textos.dart';
 
 /// El hilo de una conversación con sus cuatro estados (regla 95.2). Los mensajes
@@ -66,6 +67,9 @@ class PantallaDeConversacion extends ConsumerWidget {
                 reintentar: () => ref.invalidate(hiloProvider(conversacionId)),
                 exito: (s) => _Mensajes(
                   estado: s,
+                  alTope: ref
+                      .read(hiloProvider(conversacionId).notifier)
+                      .cargarAnteriores,
                   contenido: contenido,
                   alTocarLargo: (m) => _acciones(context, ref, m),
                   alReintentar: (id) => ref
@@ -103,12 +107,14 @@ class _Mensajes extends StatelessWidget {
     required this.estado,
     required this.alTocarLargo,
     required this.alReintentar,
+    required this.alTope,
     this.contenido,
   });
 
   final EstadoDelHilo estado;
   final void Function(Mensaje) alTocarLargo;
   final void Function(String idCliente) alReintentar;
+  final Future<FalloDelChat?> Function() alTope;
   final ContenidoDe? contenido;
 
   @override
@@ -118,7 +124,8 @@ class _Mensajes extends StatelessWidget {
     return ListView.separated(
       reverse: true,
       padding: const EdgeInsets.all(Espacio.s4),
-      itemCount: ms.length + ps.length,
+      // Con `reverse`, el último ítem queda arriba: ahí se piden los anteriores.
+      itemCount: ms.length + ps.length + (estado.hayAnteriores ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: Espacio.s2),
       itemBuilder: (context, i) {
         if (i < ps.length) {
@@ -126,6 +133,13 @@ class _Mensajes extends StatelessWidget {
           return burbujaPendiente(
             p,
             onReintentar: () => alReintentar(p.idCliente),
+          );
+        }
+        if (i == ms.length + ps.length) {
+          return PaginaSiguiente(
+            key: ValueKey(ms.firstOrNull?.secuencia),
+            cargar: alTope,
+            etiqueta: TextosDelChat.cargandoAnteriores,
           );
         }
         final m = ms[ms.length - 1 - (i - ps.length)];
