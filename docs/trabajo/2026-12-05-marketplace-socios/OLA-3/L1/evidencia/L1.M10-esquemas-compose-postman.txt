@@ -1,0 +1,34 @@
+$ python3 scripts/registrar_esquemas.py extraer
+sitios `new EventoDominio(` leidos=245 · resueltos=245 · descartes=0 · tipos sin payload estable=52
+extraer: 229 esquemas escritos en contratos/esquemas-eventos, 52 tipos sin payload estable
+(el extractor tambien borra/crea 3 esquemas de nucleo_financiero que NO son de este lote: se restauraron con git checkout y no se commitean)
+
+$ python3 scripts/registrar_esquemas.py extraer --verificar
+DERIVA nucleo_financiero.pago_a_aliado_asentado
+DERIVA nucleo_financiero.retencion_ejecutada
+DERIVA nucleo_financiero.retencion_liberada
+sitios `new EventoDominio(` leidos=245 · resueltos=245 · descartes=0 · tipos sin payload estable=52
+extraer --verificar: 229 esquemas en el codigo, 230 en disco, 3 con deriva
+EXIT=1 · las 3 DERIVA son de nucleo_financiero y existen igual en origin/claude/marketplace-ola3-plan (preexistentes, fuera del lote). Ninguna DERIVA en conversaciones.*
+
+$ ls contratos/esquemas-eventos/conversaciones.*
+contratos/esquemas-eventos/conversaciones.conversacion_iniciada.json
+contratos/esquemas-eventos/conversaciones.evento_publicado.json
+contratos/esquemas-eventos/conversaciones.mensaje_denunciado.json
+contratos/esquemas-eventos/conversaciones.mensaje_recibido.json
+
+$ python3 scripts/generar_compose.py --coolify && git diff --stat
+ docker-compose.coolify.yml | 4 ++++
+ 1 file changed, 4 insertions(+)
+$ python3 scripts/auditoria/verificar_limites_compose.py
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+EXIT=0
+
+$ python3 scripts/generar_postman.py && git status --short postman/
+(sin cambios: las colecciones salen del contrato 0.1.0 y de los @Permiso, que este lote no cambia)
+DERIVA nucleo_financiero.pago_a_aliado_asentado
+DERIVA nucleo_financiero.retencion_ejecutada
+DERIVA nucleo_financiero.retencion_liberada
+sitios `new EventoDominio(` leidos=241 · resueltos=241 · descartes=0 · tipos sin payload estable=52
+extraer --verificar: 225 esquemas en el codigo, 226 en disco, 3 con deriva
+BASE_EXIT=1   <- la MISMA corrida en un worktree de origin/claude/marketplace-ola3-plan (sin L1): las 3 derivas ya estaban.
