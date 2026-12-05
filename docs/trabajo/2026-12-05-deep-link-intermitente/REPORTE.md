@@ -1,6 +1,6 @@
 # Reporte — Deep link intermitente con la app abierta (iOS «en caliente»)
 
-> **AVANCE: 13 / 16 — 81,3 %.**
+> **AVANCE: 13 / 16 — 81,2 %.**
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md)
 - Rama(s): `claude/celular-deep-link-intermitente` (PR #628, draft, diagnóstico, NO MERGEAR) · `claude/celular-deep-link-en-caliente` (PR #631, arreglo nativo) · `claude/celular-deep-link-arreglo` (esta sesión: arreglo nativo de #631 + arreglo Dart + test en Linux)
