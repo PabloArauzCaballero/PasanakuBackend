@@ -1,0 +1,22 @@
+### SEGUNDA corrida
+$ cd sql && psql -v ON_ERROR_STOP=1 -f aplicar.sql
+ fn_seg_aplicar_rls 
+--------------------
+ 
+(1 row)
+
+exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/sembrar.sql
+exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/61_dev/sembrar_dev.sql
+ ?column? 
+----------
+        1
+(1 row)
+
+ ?column? 
+----------
+        1
+(1 row)
+
+exit=0

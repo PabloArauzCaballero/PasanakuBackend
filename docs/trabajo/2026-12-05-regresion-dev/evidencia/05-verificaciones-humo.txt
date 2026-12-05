@@ -1,0 +1,20 @@
+$ psql -f sql/50_verificacion/verificaciones.sql
+----
+(0 rows)
+
+ id 
+----
+(0 rows)
+
+ modelo_id | codigo | hasta | siguiente | desde 
+-----------+--------+-------+-----------+-------
+(0 rows)
+
+ id | estado | lineas | debe | haber 
+----+--------+--------+------+-------
+(0 rows)
+
+exit=0
+$ psql -f sql/50_verificacion/prueba_humo.sql | grep -c OK / FALLA
+exit=0
+OK=166 FALLA=0
