@@ -1,0 +1,10 @@
+== r11-15-format-2-1 (log de Kong)
+  - in entry 2 of 'routes':
+    in 'paths':
+      - in entry 1 of 'paths': should start with: / (fixed path) or ~/ (regex path)
+      - in entry 2 of 'paths': should start with: / (fixed path) or ~/ (regex path)
+--
+== r11-03c-target-ipv6-mapeada (log de Kong)
+2026/12/05 00:49:41 [error] 1#0: init_by_lua error: /usr/local/share/lua/5.1/kong/init.lua:731: error parsing declarative config file /tmp/kong-aportaya/kong.json:
+    in 'targets':
+      - in entry 1 of 'targets':
