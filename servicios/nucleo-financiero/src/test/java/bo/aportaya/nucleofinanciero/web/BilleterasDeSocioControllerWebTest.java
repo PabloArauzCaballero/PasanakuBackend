@@ -318,4 +318,38 @@ class BilleterasDeSocioControllerWebTest {
                 .andExpect(status().isUnauthorized());
         org.mockito.Mockito.verifyNoInteractions(retiros);
     }
+
+    @Test
+    @DisplayName("CU-149 · listar retiros: 200 con destino enmascarado y cursor; ATENCION 403 AP-CU148-01")
+    void listarRetiros() throws Exception {
+        var fila = new bo.aportaya.nucleofinanciero.socios.dominio.RetiroDelSocio(
+                UUID.fromString("00000000-0000-4000-8000-0000000000ee"),
+                "PAGADA",
+                new java.math.BigDecimal("300.00"),
+                new java.math.BigDecimal("0.00"),
+                new java.math.BigDecimal("300.00"),
+                "BOB",
+                Optional.of("****1234"),
+                OffsetDateTime.parse("2026-12-05T12:00:00Z"),
+                Optional.of(OffsetDateTime.parse("2026-12-05T13:00:00Z")));
+        when(retiros.listar(eq(SOCIO), eq(20), any(), any()))
+                .thenReturn(new RetirosDeSocio.Pagina(java.util.List.of(fila), Optional.of("cursor-r")))
+                .thenThrow(new ErrorDeSocio(HttpStatus.FORBIDDEN, CodigoError.de(148, 1), "rol"));
+        var pedido = get("/billeteras-de-socio/{id}/retiros", SOCIO).with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"));
+
+        mvc.perform(pedido)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].estado").value("PAGADA"))
+                .andExpect(jsonPath("$.items[0].costoRetiro.monto").value("0.00"))
+                .andExpect(jsonPath("$.items[0].destinoEnmascarado").value("****1234"))
+                .andExpect(jsonPath("$.items[0].pagadoEn").exists())
+                .andExpect(jsonPath("$.proximoCursor").value("cursor-r"));
+        mvc.perform(pedido)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-CU148-01"));
+        mvc.perform(get("/billeteras-de-socio/{id}/retiros", SOCIO)
+                        .param("limite", "51")
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isBadRequest());
+    }
 }
