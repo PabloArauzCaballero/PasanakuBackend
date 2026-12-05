@@ -59,7 +59,7 @@ o participante las lea), sino **minimización y borrado**:
   agregada; la medición no necesita la identidad, solo el conteo.
 - Falta una **política de retención/anonimización** para esas dos tablas y para
   `tercero_comercial.numero_documento` (documento de una contraparte). Esto es exactamente el
-  tema abierto **«datos personales en eventos y copias»** de `planes/20` §8 (borrado del
+  tema abierto **«datos personales en eventos y copias»** de `docs/planes/20` §8 (borrado del
   titular vs. tablas retenidas); se resuelve con ese ADR, no acá.
 
 **Resto de controles bajo el esquema por servicio:** los invariantes de P0–P2 (append-only por

@@ -35,7 +35,7 @@ public final class CadenaDeBloques {
      * anterior, que es lo unico que la base acepta.
      *
      * <p>No es una preferencia de numeracion: esta declarado como hueco en
-     * {@code planes/informes/carril-3B.md} y hay una prueba que demuestra el rechazo.
+     * {@code docs/planes/informes/carril-3B.md} y hay una prueba que demuestra el rechazo.
      */
     public static final long PRIMER_NUMERO = 2;
 

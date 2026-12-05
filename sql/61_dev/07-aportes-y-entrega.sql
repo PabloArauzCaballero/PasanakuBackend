@@ -1,5 +1,5 @@
 -- El camino feliz completo del período 1: fondo de garantía constituido, seis aportes acreditados, comisión con sus impuestos, entrega autorizada por una persona y ejecutada por otra, y factura emitida.
--- GENERADO desde seeders/dev/07-aportes-y-entrega.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/07-aportes-y-entrega.json — no editar a mano.
 
 -- Constitución del fondo de garantía: Bs 100 por participante desde su saldo
 DO $siembra$

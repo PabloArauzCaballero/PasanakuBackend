@@ -64,7 +64,7 @@ append_only: false
 
 ## Notas del modelo
 
-> Catalogo de aliados (M16 sobre M14, planes/21 §1.1):
+> Catalogo de aliados (M16 sobre M14, docs/planes/21 §1.1):
 > lo que un socio comercial ACTIVO ofrece con precio.
 > Titulo, texto e imagen son los de su pieza_creativa
 > APROBADA: la moderacion previa vale tambien aca.

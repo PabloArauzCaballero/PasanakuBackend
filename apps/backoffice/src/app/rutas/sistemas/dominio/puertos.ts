@@ -11,7 +11,7 @@ import { InjectionToken } from '@angular/core'
  * HUECO DECLARADO (heredado de la antigua `datos-simulados.ts`): no existe un contrato
  * OpenAPI real de "indicadores"/"tablero" para el backoffice de sistemas — buscado en
  * `servicios/erp/src/main/resources/openapi/erp.yaml` y en `docs/CasosDeUso/CU-98*.md`,
- * ninguno expone esto como API. Ver `entregables/brecha-observabilidad.md` para la
+ * ninguno expone esto como API. Ver `docs/entregables/brecha-observabilidad.md` para la
  * propuesta, marcada como propuesta y no como contrato (Q-J2).
  */
 
@@ -64,7 +64,7 @@ export type ErrorFuenteNoDisponible = {
   readonly trazaId?: string
 }
 
-/** Con `motivo`, la pantalla dice qué falta en concreto (ver `entregables/brecha-observabilidad.md`). */
+/** Con `motivo`, la pantalla dice qué falta en concreto (ver `docs/entregables/brecha-observabilidad.md`). */
 export function errorFuenteNoDisponible(motivo?: string): ErrorFuenteNoDisponible {
   return {
     tipo: 'fuente-no-disponible',

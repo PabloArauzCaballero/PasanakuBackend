@@ -4,7 +4,7 @@
 # de 6 digitos que llega por correo a un buzon que nadie lee (evidencia/carril-H2).
 #
 # QUE HACE (y solo eso)
-#   · Aplica seeders/dev/17-usuarios-e2e-sinteticos.json (el SQL de abajo lo genera scripts/generar_semillas.py;
+#   · Aplica infra/seeders/dev/17-usuarios-e2e-sinteticos.json (el SQL de abajo lo genera scripts/generar_semillas.py;
 #     no se edita): 3 usuarios sinteticos, sus roles, su segundo factor, la habilitacion de A como organizador
 #     y su contrato de organizador SINTETICO (R-ORG-02 lo exige para crear un grupo).
 #   · Les pone credencial: Argon2id de `contrasena + pimienta`, igual que Argon2Hasheador. La pimienta se lee
@@ -152,12 +152,12 @@ SQL
   echo "[sembrar] antes:   $antes"
 
   # 1) usuarios, roles, factor y organizador (SQL generado)
-# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde seeders/dev/17-usuarios-e2e-sinteticos.json
+# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/dev/17-usuarios-e2e-sinteticos.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_E2E' || true
 SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Dos cuentas SINTETICAS de prueba para recorrer de punta a punta «A organiza e invita, B acepta o rechaza» contra TEST: A (organizador habilitado) y B (invitado), mas un otorgante sin acceso que solo existe para firmar las asignaciones de rol.
--- GENERADO desde seeders/dev/17-usuarios-e2e-sinteticos.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/17-usuarios-e2e-sinteticos.json — no editar a mano.
 
 -- SINTETICO · apto_produccion=false. Tres personas inventadas. nivel_kyc BASICO en A y B es una asignacion de la semilla, no el resultado de una verificacion (ver advertencia).
 DO $siembra$

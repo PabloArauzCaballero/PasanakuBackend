@@ -4,7 +4,7 @@ import { PERMISOS_QUE_ABREN_PERSONAL } from '../rutas/sistemas/personal-y-acceso
  * **Qué permiso real abre cada sección del backoffice.**
  *
  * Las secciones se protegen con `ver:<seccion>`, un nombre que el carril B inventó
- * mientras no existía el catálogo de permisos (planes/informes/carril-B.md). El catálogo
+ * mientras no existía el catálogo de permisos (docs/planes/informes/carril-B.md). El catálogo
  * ya existe —`sql/60_semillas/10-roles-y-permisos.sql`— y el token de `identidad` trae
  * esos códigos, no los `ver:*`. Sin esta traducción, un operador con sesión abierta veía
  * el menú vacío.

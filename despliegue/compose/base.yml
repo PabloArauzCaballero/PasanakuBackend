@@ -4,7 +4,7 @@
 #
 #   docker compose -f despliegue/compose/base.yml --profile base up -d --wait
 #
-# Ningun servicio publica puerto. La unica entrada publica es NGINX.
+# Ningun servicio publica puerto. La unica entrada publica es Kong (servicio `gateway`, ADR-060).
 name: aportaya
 
 networks:
@@ -46,7 +46,7 @@ services:
     # propio (no de este repo) en 5433: no se toca el contenedor ajeno, se cambia
     # el puerto publicado del lado de aportaya-postgres. Default sin cambios: 5433.
     # Los que no publican puerto son los servicios de aplicacion: la unica entrada
-    # publica sigue siendo NGINX.
+    # publica sigue siendo el gateway (Kong, ADR-060).
     ports:
       - "127.0.0.1:${APORTAYA_PG_PORT:-5433}:5432"
     volumes:
@@ -257,48 +257,59 @@ services:
       timeout: 5s
       retries: 12
 
-  # El gateway va en `base` y no en un perfil aparte por una razon practica: NGINX
-  # sin gateway no lleva a ningun lado, y un carril que prueba su servicio a traves
-  # de la entrada publica necesita los dos. No tiene logica de negocio ni toca la
-  # base — si algun dia la toca, es el monolito volviendo por la puerta de atras.
+  # El gateway va en `base` y no en un perfil aparte por una razon practica: un carril que
+  # prueba su servicio a traves de la entrada publica lo necesita. ADR-060: es Kong Gateway OSS
+  # 3.9.1 DB-less (reemplaza a Spring Cloud Gateway y al NGINX de borde, AMB-3). Se sigue llamando
+  # `gateway` y sirve en 8080 dentro de la red: los fronts y las apps no cambian. Sin logica de
+  # negocio ni base: la config la genera scripts/generar_gateway.py.
   gateway:
     build:
-      context: ../..
-      dockerfile: despliegue/Dockerfile
+      context: ../kong
       args:
-        SERVICIO: gateway
-        MODULO: plataforma
-    image: aportaya/gateway:local
+        CONFIG: kong.yml
+    image: aportaya/kong:local
     container_name: aportaya-gateway
     profiles: [base, dinero, todo]
     networks: [interna]
-    # H2.S4.M3: mismo endurecimiento que los 14 servicios (generar_compose.py).
+    init: true                # reapea el bucle de sincronizacion del JWKS (arrancar.sh)
+    stop_signal: SIGQUIT      # apagado graceful de NGINX/Kong (ADR-060 A-16)
     read_only: true
     tmpfs:
       - /tmp
-    environment:
-      SPRING_PROFILES_ACTIVE: local
-      SPRING_DATA_REDIS_HOST: redis
-      SPRING_DATA_REDIS_PORT: "6379"
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/liveness || exit 1"]
-      interval: 10s
-      timeout: 3s
-      retries: 12
-      start_period: 30s
-
-  nginx:
-    image: nginx:1.27-alpine
-    container_name: aportaya-nginx
-    profiles: [base, dinero, todo]
-    networks: [interna]
     ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ../nginx/aportaya.conf:/etc/nginx/conf.d/default.conf:ro
+      - "80:8080"
+    environment:
+      APORTAYA_ENTORNO: local
+      JWKS_URI: http://identidad:8080/.well-known/jwks.json
+      KONG_JWKS_ESPERA: "0"          # en `base` identidad puede no estar: arranca y se sincroniza sola
+      KONG_JWKS_INTERVALO: "15"
+      KONG_PREFIX: /tmp/kong          # read_only: el prefix (nginx.conf, sockets, pids) va al tmpfs
+      KONG_PROXY_LISTEN: 0.0.0.0:8080
+      KONG_ADMIN_LISTEN: 127.0.0.1:8001
+      KONG_STATUS_LISTEN: 0.0.0.0:8100
+      KONG_HEADERS: "off"
+      KONG_TRUSTED_IPS: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      KONG_REAL_IP_HEADER: X-Forwarded-For
+      KONG_REAL_IP_RECURSIVE: "on"
+      KONG_NGINX_HTTP_CLIENT_MAX_BODY_SIZE: 12m
+      KONG_UPSTREAM_KEEPALIVE_IDLE_TIMEOUT: "15"
+      KONG_DNS_RESOLVER: 127.0.0.11
+      # El DNS de Docker responde TTL 600 y Kong cachea un NXDOMAIN 30 s: una replica que nace
+      # despues que Kong, o que vuelve con otra IP, tardaria eso en entrar (observado: DNS_ERROR).
+      KONG_DNS_VALID_TTL: "5"
+      KONG_DNS_NOT_FOUND_TTL: "5"
+      KONG_TRACING_INSTRUMENTATIONS: request
+      KONG_TRACING_SAMPLING_RATE: "1.0"
+      # Una linea por peticion: el id de correlacion y la replica que la atendio. Sin IP, sin
+      # query string ni cuerpos (regla 90.2.1). `$$` es el `$` literal para compose.
+      KONG_NGINX_HTTP_LOG_FORMAT: >-
+        aportaya '$$time_iso8601 $$request_method $$uri $$status rid=$$http_x_request_id
+        arriba=$$upstream_addr t=$$request_time'
+      KONG_PROXY_ACCESS_LOG: /dev/stdout aportaya
+      KONG_PROXY_ERROR_LOG: /dev/stderr
     healthcheck:
-      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/nginx-vivo || exit 1"]
+      test: ["CMD", "kong", "health"]
       interval: 5s
       timeout: 3s
-      retries: 10
+      retries: 12
+      start_period: 10s

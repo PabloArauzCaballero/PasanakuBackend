@@ -31,7 +31,7 @@ part 'rutas_operacion.dart';
 /// `identidad` (M1): un archivo por pantalla, todo registrado acá, nada en el
 /// shell. Las de más carga de datos (grupo, turno, entrega, aporte con lectura
 /// propia) no tienen `GET` en ningún contrato real todavía — quedan documentadas
-/// como hueco en `planes/informes/carril-M3.md` y no están acá porque no hay nada
+/// como hueco en `docs/planes/informes/carril-M3.md` y no están acá porque no hay nada
 /// real que mostrar sin inventar la forma de una respuesta (regla cero).
 final List<RouteBase> rutasPasanaku = [
   GoRoute(

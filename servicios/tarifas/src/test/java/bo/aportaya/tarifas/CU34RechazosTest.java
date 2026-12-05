@@ -148,7 +148,7 @@ class CU34RechazosTest extends BaseDeTarifas {
         // **No cubre INSERT**, asi que agregar un concepto NUEVO a un tarifario ya
         // vigente si entra. La prueba lo deja escrito en vez de afirmar lo contrario:
         // un concepto colado despues de publicar cobra algo que el tarifario publicado
-        // no anunciaba. Esta en planes/informes/carril-2B.md como H-8.
+        // no anunciaba. Esta en docs/planes/informes/carril-2B.md como H-8.
         UUID otroHecho = fixtura.hechoGenerador("OTRO-" + corto());
         assertThat(rechazaLaBase(
                         """

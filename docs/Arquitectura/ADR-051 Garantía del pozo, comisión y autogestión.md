@@ -171,7 +171,7 @@ nueva y explícita.
 ### 4. Límite por operación (D-16)
 
 Sin un tope fijo en el código. La operación se limita por el catálogo por nivel (`limite_operativo_billetera`,
-`seeders/minimos/03-limites-operativos.json`, marcado `PROVISIONAL`). **Consecuencia:** mientras Legal no
+`infra/seeders/minimos/03-limites-operativos.json`, marcado `PROVISIONAL`). **Consecuencia:** mientras Legal no
 confirme el instrumento y el salario vigente, ninguna operación de billetera/QR con dinero real queda
 habilitada por este ADR.
 
@@ -181,7 +181,7 @@ habilitada por este ADR.
 |---|---|---|
 | Cargo de comisión como operación separada tras el pozo completo (hoy `CU22EntregarPozoCompleto` no cobra comisión) + cargo pendiente | `entregas` + `tarifas` + `nucleo-financiero` | **No implementado** |
 | Retirar de producción `CU22LiquidarEntrega` y `CU23CubrirIncumplimiento` (marcar legado, versionar el retiro) | `entregas`, `garantia` | **No implementado**; sigue publicado |
-| Reconciliar el seed `seeders/minimos/04-tarifario.json` («deducido de la entrega», «Se descuenta de la bolsa…») con el cargo separado | `tarifas` (fuera de `docs/`) | **Pendiente**: el seed todavía dice «deducido» |
+| Reconciliar el seed `infra/seeders/minimos/04-tarifario.json` («deducido de la entrega», «Se descuenta de la bolsa…») con el cargo separado | `tarifas` (fuera de `docs/`) | **Pendiente**: el seed todavía dice «deducido» |
 | Prueba que cierre la comisión (hoy no hay) | `entregas` | **Pendiente** |
 | La columna `es_autogestionado` y el comentario del trigger R-ORG-02 (`docs/Restricciones.md`, «grupo autogestionado: no hay organizador que deba contrato») siguen en el modelo; retirarlos es un cambio de esquema | lane de modelo/esquema | **Pendiente**; este ADR no toca `docs/entidades/*.puml` |
 

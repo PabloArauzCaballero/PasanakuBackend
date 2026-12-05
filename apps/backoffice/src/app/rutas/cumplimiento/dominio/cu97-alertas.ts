@@ -12,7 +12,7 @@ import type { Factor } from '@aportaya/ui/panel-de-factores/panel-de-factores'
  * **Contrato pendiente:** `cumplimiento.yaml` no declara una ruta para consultar
  * alertas tempranas ni el detalle de una alerta (CU-97 no tiene operación HTTP en el
  * contrato real, a diferencia de CU-46/54/55 que sí la tienen). Se declara como hueco
- * — ver `planes/informes/carril-B2.md` — y esta pantalla trabaja sobre el tipo de
+ * — ver `docs/planes/informes/carril-B2.md` — y esta pantalla trabaja sobre el tipo de
  * dominio propio, listo para conectarse el día que el contrato exista.
  */
 export type AlertaDeRiesgo = {

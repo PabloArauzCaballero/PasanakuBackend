@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Las reglas propias del frontend como barrido de texto (planes/10 §6).
+"""Las reglas propias del frontend como barrido de texto (docs/planes/10 §6).
 
     python3 scripts/verificar_frontend.py diseno|ui|movil|backoffice|web|todo
 

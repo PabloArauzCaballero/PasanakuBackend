@@ -21,19 +21,19 @@ Se completan **antes** de cualquier otra cosa. Si falta uno, se pregunta y se pa
 
 | Dato | De dónde sale | Ejemplo |
 | --- | --- | --- |
-| `SERVICIO` | `planes/07` §3, tabla de la ola | `tarifas` |
+| `SERVICIO` | `docs/planes/07` §3, tabla de la ola | `tarifas` |
 | `ESQUEMA` · `ROL` | el servicio, con guion bajo | `tarifas` · `svc_tarifas` |
-| `CU` | `planes/07` §3, columna CU | `30–36` |
-| `OLA` · `CARRIL` | `planes/07` §3 | `2` · `B` |
+| `CU` | `docs/planes/07` §3, columna CU | `30–36` |
+| `OLA` · `CARRIL` | `docs/planes/07` §3 | `2` · `B` |
 | `RAMA` | fórmula fija | `<usuario>/feature/carril-2B-tarifas` |
 
-**Si sos carril de frontend**, los datos son otros y salen de `planes/16` §2 y de tu ficha en `planes/18`:
+**Si sos carril de frontend**, los datos son otros y salen de `docs/planes/16` §2 y de tu ficha en `docs/planes/18`:
 
 | Dato | De dónde sale | Ejemplo |
 | --- | --- | --- |
 | `MUNDO` | la ficha | `Flutter` (carriles `M*`, `F0-M`, `F1-M`) · `Angular` (`B*`, `W*`, `F0-B`, `F0-W`, `F1-W`) |
-| `DOMINIO` | `planes/16` §2 | `billetera` → `apps/movil/lib/pantallas/billetera/` · `operacion` → `apps/backoffice/src/app/rutas/operacion/` |
-| `PANTALLAS` | `planes/22` §2 o §3, tu bloque | la lista con ruta, organismos y delta |
+| `DOMINIO` | `docs/planes/16` §2 | `billetera` → `apps/movil/lib/pantallas/billetera/` · `operacion` → `apps/backoffice/src/app/rutas/operacion/` |
+| `PANTALLAS` | `docs/planes/22` §2 o §3, tu bloque | la lista con ruta, organismos y delta |
 | `CU` · `CARRIL` · `RAMA` | igual que arriba | `10–19, 30–33, 57` · `M2` · `<usuario>/feature/carril-M2-billetera` |
 
 ---
@@ -49,7 +49,7 @@ Se completan **antes** de cualquier otra cosa. Si falta uno, se pregunta y se pa
 | 2 | `docs/CasosDeUso/CU-<NN> *.md` — **todos los del carril, enteros** | todo | Es la especificación. **No se resume ni se saltea** |
 | 3 | `docs/Restricciones.md` — **solo** los `R-XXX-nn` que citan esos CU | grep | Qué rechaza la base |
 | 4 | Las skills de §4 | — | Cómo se escribe |
-| 5 | `planes/<documento de tu fase>.md` — **solo tu sección** | 1 sección | Alcance y gate |
+| 5 | `docs/planes/<documento de tu fase>.md` — **solo tu sección** | 1 sección | Alcance y gate |
 
 **Lo que NO se lee al arrancar:** el plan maestro entero, los otros documentos de
 fase, los ADR completos, los CU de otros carriles. Si hace falta un ADR, esta skill
@@ -71,7 +71,7 @@ grep -A3 -E '^\| `(R-TAR-01|R-TAR-02)`' docs/Restricciones.md
 servicios/<SERVICIO>/**              TODO: build.gradle.kts, application.yml,
                                      openapi/, las 4 capas, trabajos/, pruebas,
                                      descriptor.yml, README.md
-planes/informes/carril-<CARRIL>.md   tu informe
+docs/planes/informes/carril-<CARRIL>.md   tu informe
 despliegue/compose/<SERVICIO>.yml    solo si necesitás un auxiliar
 ```
 
@@ -83,12 +83,12 @@ completo.** Si creés que sí, la respuesta está en §7.
 ```
 apps/<producto>/…/<DOMINIO>/**       tus pantallas, tu rutas.dart / <dominio>.routes.ts, tu dominio/, tu textos.*, pruebas y goldens
 packages/simulado/ejemplos/<servicio>/CU-NN.json   solo los CU cuyo ejemplo creás primero
-planes/informes/carril-<CARRIL>.md   tu informe (plantilla: planes/informes/_plantilla-frontend.md)
+docs/planes/informes/carril-<CARRIL>.md   tu informe (plantilla: docs/planes/informes/_plantilla-frontend.md)
 ```
 
 No tocás `packages/tokens`, `packages/ui`, `packages/diseno_flutter`, `clientes/angular`,
 `clientes/dart`, los shells (`navegacion/`, `proveedores/`, `infraestructura/`, `nucleo/`,
-`layout/`, `app.routes.ts`), `pubspec.*`, `angular.json`. Detalle en `planes/16` §4.
+`layout/`, `app.routes.ts`), `pubspec.*`, `angular.json`. Detalle en `docs/planes/16` §4.
 
 ### Solo lectura — tocarlo es un rechazo automático
 
@@ -117,7 +117,7 @@ No tocás `packages/tokens`, `packages/ui`, `packages/diseno_flutter`, `clientes
 | Corrección (5) | `errores-api` · `idempotencia-reintentos` · `seguridad-sesion-rls` · `seguridad-aplicacion` · `pruebas-cu` |
 | Cierre (3) | `observabilidad` · `git-flujo` · `definicion-de-terminado` |
 
-**Más las propias del carril**, según la tabla normativa de `planes/19` §2. Y esta
+**Más las propias del carril**, según la tabla normativa de `docs/planes/19` §2. Y esta
 skill, `arrancar-carril`, que la carga **todo** carril antes que ninguna otra.
 
 Si sos carril de backend, tu servicio tiene un `descriptor.yml` y vos lo poseés:
@@ -152,7 +152,7 @@ python3 scripts/generar_k8s.py                     # tu descriptor cierra contra
 OpenAPI y se prueba con dobles.
 
 **Si sos carril de frontend**, tu bloque es otro y no necesita Docker
-(`planes/16 Carriles de frontend.md` §8): `yarn install --immutable`,
+(`docs/planes/16 Carriles de frontend.md` §8): `yarn install --immutable`,
 `./gradlew generateOpenApiClients`, `yarn dev:mock` (Prism), y según el mundo
 `flutter pub get && yarn dev:movil` (Flutter 3.44.8, la de `.fvmrc`; con `fvm` o en el PATH — skill `movil-flutter`) o
 `yarn dev:backoffice` / `yarn dev:web` (Angular, skill `web-angular`). Tu gate es
@@ -215,7 +215,7 @@ prueba, marcado `[MICRO]`, hacia `dev`. **No esperás**: seguís con lo que no d
 declarás el supuesto por escrito en tu informe. **Un supuesto silencioso es el
 defecto más caro de este proyecto.**
 
-Los doce invariantes de `planes/00` §1, condensados — si tu código viola uno, está mal
+Los doce invariantes de `docs/planes/00` §1, condensados — si tu código viola uno, está mal
 aunque pase las pruebas:
 
 | # | En una línea |

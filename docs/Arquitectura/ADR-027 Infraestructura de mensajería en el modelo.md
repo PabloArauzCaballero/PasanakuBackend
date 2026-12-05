@@ -14,7 +14,7 @@ fecha: 2026-08-18
 [[ADR-018 Outbox transaccional y mensajería]] decidió que todo efecto externo sale
 por un outbox escrito en la misma transacción, que un relevo publica en Kafka y que
 todo consumidor es idempotente. Pero el modelo no tiene el sustrato: el saneamiento
-del 2026-08-18 (`planes/20` §1.1)
+del 2026-08-18 (`docs/planes/20` §1.1)
 encontró que `evento_dominio` existe **una sola vez**, en el esquema `comun`,
 append-only y con `SELECT` reservado a `rol_auditor` — el relevo, que necesita
 `SELECT … FOR UPDATE SKIP LOCKED` y un `UPDATE` de estado, es imposible con esos
@@ -97,4 +97,4 @@ infraestructura.
 
 ## Ver también
 
-[[ADR-018 Outbox transaccional y mensajería]] · [[ADR-017 Propiedad de datos por servicio]] · [[ADR-028 Mecánica de saga]] · `planes/20 · Saneamiento del plan` · [[_Arquitectura]]
+[[ADR-018 Outbox transaccional y mensajería]] · [[ADR-017 Propiedad de datos por servicio]] · [[ADR-028 Mecánica de saga]] · `docs/planes/20 · Saneamiento del plan` · [[_Arquitectura]]

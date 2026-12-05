@@ -1,5 +1,5 @@
 -- Quién puede administrar un grupo, cómo se arman los grupos nuevos y qué hace sola la plataforma. Tres catálogos que deciden accesos y efectos, y por eso son dato configurable y no constantes en el código.
--- GENERADO desde seeders/minimos/17-organizador-y-emparejamiento.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/17-organizador-y-emparejamiento.json — no editar a mano.
 
 -- Requisitos acumulativos por nivel: para ser SENIOR hay que cumplir además todo lo de ESTANDAR. `valor_minimo` es el umbral medible; sin fila no hay nivel, y sin nivel no se crea grupo.
 INSERT INTO requisito_habilitacion (codigo, descripcion, tipo, valor_minimo, es_obligatorio, nivel_requerido, activo) VALUES

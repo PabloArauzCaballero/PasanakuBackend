@@ -1,0 +1,15 @@
+== r11-09 KONG_NGINX_PROXY_CLIENT_BODY_BUFFER_SIZE con un location inyectado (config generada, guardia intacta)
+kong running (version=200)
+POST /r11 -> HTTP 404
+eco:
+POST /api/v1/qr/simulador/pagos/<uuid> -> HTTP 404 (borde intacto)
+== r11-09b KONG_ERROR_TEMPLATE_HTML (archivo local; no abre conexiones)
+21:error_template_html = NONE
+22:error_template_json = NONE
+23:error_template_xml = NONE
+== r11-09 (2a pasada) location con sus fases Lua vacias
+kong running (version=200)
+POST /r11 -> HTTP 200
+eco:
+LLEGO POST /qr/simulador/pagos/<uuid> ua=curl/8.5.0
+POST /api/v1/qr/simulador/pagos/<uuid> -> HTTP 404 (borde intacto)

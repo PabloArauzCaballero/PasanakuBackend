@@ -1,0 +1,29 @@
+diff --git a/build.gradle.kts b/build.gradle.kts
+index c8e43feb..93b0ba79 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -11,10 +11,10 @@ val modulosJava = subprojects.filter {
+ val servicios = subprojects.filter { it.path.startsWith(":servicios:") }
+ // H2.S6.M2: los modulos que aplican aportaya.servicio (y por lo tanto tienen la
+ // tarea cyclonedxBom, configurada en buildSrc/aportaya.servicio.gradle.kts:29) --
+-// los 14 servicios mas el gateway. Los modulos de plataforma/ que son solo
++// los servicios (el gateway es Kong desde ADR-059, sin modulo Gradle). Los modulos de plataforma/ que son solo
+ // libreria (aportaya.libreria) no la tienen: agregarla sobre modulosJava entero
+ // rompe con "task cyclonedxBom not found".
+-val desplegables = servicios + listOf(project(":plataforma:gateway"))
++val desplegables = servicios
+ 
+ fun agregar(nombre: String, descripcion: String, proyectos: List<Project> = modulosJava) {
+     val existente = tasks.names.contains(nombre)
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 475cacb0..8ff65b71 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -45,7 +45,6 @@ listOf(
+     // aparte, dos de ellos van a poner una URL publica en la columna.
+     "comun-archivos",
+     "comun-pruebas",
+-    "gateway",
+ ).forEach { include(":plataforma:$it") }
+ 
+ // servicios/ — BARRIDO. Un directorio con build.gradle.kts es un servicio.

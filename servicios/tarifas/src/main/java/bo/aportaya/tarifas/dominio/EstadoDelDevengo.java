@@ -17,7 +17,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
  *
  * <p><b>Hueco declarado:</b> el CU-31 dice «{@code devengo_comision.estado='COBRADO'}»
  * y el CU-33 «{@code estado='DEVUELTO'}». La DDL no lo permite. Manda la DDL; el
- * desvio esta en {@code planes/informes/carril-2B.md}.
+ * desvio esta en {@code docs/planes/informes/carril-2B.md}.
  */
 public final class EstadoDelDevengo {
 

@@ -41,7 +41,7 @@
 #   AP-CU114-03  EMISION_FISCAL_FALLIDA      · el SIN rechazo o no respondio el comprobante
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
-# planes/informes/carril-3E-publicidad.md:
+# docs/planes/informes/carril-3E-publicidad.md:
 #   · CU-114 describe emitir el comprobante fiscal y crear la cuenta por cobrar DENTRO
 #     de la transaccion. Las dos tablas viven en otros esquemas (invariante 11) y
 #     pedirlas por red seria una llamada dentro de la transaccion (invariante 6). Como

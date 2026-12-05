@@ -1,0 +1,29 @@
+## B7 mutantes de H3.S2.M6 (worktree descartable de HEAD + cambios de la ronda 5) — 2026-12-03T14:23:47Z
+### 0. Sin mutar
+Ran 23 tests in 25.664s
+OK
+### A. Dockerfile con ARG CONFIG=kong.yml (falla en abierto)
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador (__main__.GenerarGatewayTest.test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador)
+Ran 23 tests in 24.968s
+FAILED (failures=1)
+### B. build de produccion con el artefacto de TEST (construir_produccion.sh CONFIG=kong.test.yml)
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador (__main__.GenerarGatewayTest.test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador)
+Ran 23 tests in 25.898s
+FAILED (failures=1)
+### C. TEST construye sin CONFIG explicita (construir_imagenes.sh, cae en el default)
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador (__main__.GenerarGatewayTest.test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador)
+Ran 23 tests in 25.985s
+FAILED (failures=1)
+### D. Un guion nuevo publica aportaya/kong:1.4.0 con kong.yml
+FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador (__main__.GenerarGatewayTest.test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador)
+Ran 23 tests in 25.044s
+FAILED (failures=1)
+### E. Bloqueo sin (?i) ni %2f (el de la ronda 4)
+280:    return f"~{PREFIJO_PUBLICO}(?<camino>{re.escape(prefijo)}(?:/.*)?)$"
+FAIL: test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas (__main__.GenerarGatewayTest.test_el_bloqueo_de_produccion_cubre_mayusculas_y_variantes_codificadas)
+FAIL: test_lo_versionado_esta_al_dia (__main__.GenerarGatewayTest.test_lo_versionado_esta_al_dia)
+Ran 23 tests in 26.084s
+FAILED (failures=2)
+### F. Sin mutar otra vez
+Ran 23 tests in 25.206s
+OK

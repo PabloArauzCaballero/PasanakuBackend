@@ -1,5 +1,5 @@
 -- Plan de cuentas mínimo. El saldo de los usuarios es pasivo exigible (2.1.x), nunca patrimonio.
--- GENERADO desde seeders/minimos/01-plan-de-cuentas.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/01-plan-de-cuentas.json — no editar a mano.
 
 -- Jerarquía en la propia tabla: una sentencia por fila para que cada
 -- hija vea a su madre ya insertada.
