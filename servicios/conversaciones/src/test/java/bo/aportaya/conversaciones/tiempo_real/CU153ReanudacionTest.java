@@ -80,7 +80,7 @@ class CU153ReanudacionTest extends BaseDeTiempoReal {
 
     @Test
     @DisplayName(
-            "Escenario: corte a mitad de una rafaga de 100 — la reanudacion entrega 100, 0 perdidos, 0 duplicados, en orden")
+            "Reintento: corte a mitad de una rafaga de 100 — la reanudacion entrega 100, 0 perdidos, 0 duplicados, en orden")
     void cortaYReanuda() {
         rafaga(100);
         var antesDelCorte = listar(cliente, 0, 50);
@@ -96,7 +96,7 @@ class CU153ReanudacionTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Limite: version igual a la ultima → pagina vacia con ultimaVersion (nada que reanudar)")
+    @DisplayName("Evento duplicado: version igual a la ultima → pagina vacia con ultimaVersion (nada que reanudar)")
     void alDia() {
         rafaga(3);
         var pagina = enTransaccion(() -> feed.listar(contextoDe(cliente), conversacion, 3, 200));
@@ -105,7 +105,7 @@ class CU153ReanudacionTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: version fuera del feed (faltan mas que el tope) → AP-CU153-02")
+    @DisplayName("Rechaza: version fuera del feed (faltan mas que el tope) → AP-CU153-02")
     void faltanDemasiados() {
         feed = nuevoFeed(5);
         rafaga(7);
@@ -114,7 +114,7 @@ class CU153ReanudacionTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: el primer evento que falta es mas viejo que la ventana de 30 dias → AP-CU153-02")
+    @DisplayName("Rechaza: el primer evento que falta es mas viejo que la ventana de 30 dias → AP-CU153-02")
     void fueraDeLaVentana() {
         fixtura.eventoViejo(conversacion, "ENTREGADO", "{\"lado\":\"SOCIO\",\"hastaSecuencia\":0}", 31);
         rafaga(1);
@@ -123,7 +123,7 @@ class CU153ReanudacionTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Invalido: conversacion ajena o inexistente → 404 igual (BOLA)")
+    @DisplayName("Rechaza: conversacion ajena o inexistente → 404 igual (BOLA)")
     void ajena() {
         rafaga(1);
         UUID otro = fixtura.usuario();
@@ -133,7 +133,7 @@ class CU153ReanudacionTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Invalido: miembro pasado a VENTAS ya no lee el feed; el acceso caido falla cerrado")
+    @DisplayName("Rechaza: miembro pasado a VENTAS ya no lee el feed; el acceso caido falla cerrado")
     void sinAccesoVigente() {
         rafaga(1);
         assertThat(listar(miembro, 0, 10)).hasSize(1);
@@ -145,7 +145,7 @@ class CU153ReanudacionTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: el mensaje del evento depende de quien mira — idCliente solo para el autor")
+    @DisplayName("Rechaza: idCliente para quien no es el autor — el mensaje del evento depende de quien mira")
     void vistaPorEspectador() {
         rafaga(1);
         var delCliente = listar(cliente, 0, 1).get(0).mensaje();
@@ -159,7 +159,7 @@ class CU153ReanudacionTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Limite: carpetaId viaja solo hacia el lado del socio")
+    @DisplayName("Rechaza: carpetaId hacia el lado del cliente — viaja solo hacia el lado del socio")
     void carpetaSoloAlSocio() {
         fixtura.eventoViejo(
                 conversacion,
@@ -175,5 +175,23 @@ class CU153ReanudacionTest extends BaseDeTiempoReal {
         return dslFixtura
                 .fetchOne("SELECT socio_comercial_id FROM conversaciones.conversacion WHERE id = ?", conv)
                 .get(0, UUID.class);
+    }
+
+    @Test
+    @DisplayName("Rechaza: una segunda fila del feed con la misma version (R-CHT-03, version unica y append-only)")
+    void versionUnicaEnElFeed() {
+        rafaga(1);
+        assertThatThrownBy(() -> dslFixtura.execute(
+                        """
+                        INSERT INTO conversaciones.evento_conversacion
+                            (id, conversacion_id, version, tipo, datos, ocurrido_en)
+                        VALUES (gen_random_uuid(), ?, 1, 'CONVERSACION_ACTUALIZADA', '{}'::jsonb, now())
+                        """,
+                        conversacion))
+                .hasMessageContaining("uq_evento_conversacion_conversacion_id_version");
+        assertThat(contar(
+                        "SELECT count(*) FROM conversaciones.evento_conversacion WHERE conversacion_id = ?",
+                        conversacion))
+                .isEqualTo(1);
     }
 }

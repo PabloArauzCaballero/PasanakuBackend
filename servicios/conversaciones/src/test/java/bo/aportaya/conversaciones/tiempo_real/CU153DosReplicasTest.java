@@ -174,7 +174,8 @@ class CU153DosReplicasTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: un mensaje guardado en la replica A llega al socket conectado en la replica B")
+    @DisplayName(
+            "Concurrencia: dos replicas — un mensaje guardado en la replica A llega al socket conectado en la replica B")
     void deUnaReplicaALaOtra() throws Exception {
         try (var enB = conectado(replicaB, miembro, 0);
                 var enA = conectado(replicaA, cliente, 0)) {
@@ -190,7 +191,7 @@ class CU153DosReplicasTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: latencia envio→evento entre replicas con 50 mensajes (p95 medido, relevo PT1S)")
+    @DisplayName("Concurrencia: dos replicas — latencia envio→evento con 50 mensajes (p95 medido, relevo PT1S)")
     void latenciaEntreReplicas() throws Exception {
         List<Long> milis = new ArrayList<>();
         try (var enB = conectado(replicaB, miembro, 0);
@@ -215,7 +216,7 @@ class CU153DosReplicasTest extends BaseDeTiempoReal {
     }
 
     @Test
-    @DisplayName("Escenario: con Kafka caido el envio se guarda y la reanudacion completa; al volver, llega en vivo")
+    @DisplayName("Reintento: con Kafka caido el envio se guarda y la reanudacion completa; al volver, no se duplica")
     void kafkaCaido() throws Exception {
         String broker = BaseDePrueba.kafka().getContainerId();
         var docker = DockerClientFactory.instance().client();

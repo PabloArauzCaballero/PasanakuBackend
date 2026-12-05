@@ -39,7 +39,7 @@ class CU153ArranqueDelSocketTest {
 
     @Test
     @DisplayName(
-            "Escenario: sin JWT el upgrade llega al socket (101 con aportaya.chat.v1) y un boleto invalido cierra 4401")
+            "Rechaza: un boleto invalido con el contexto entero — sin JWT el upgrade llega al socket (101) y se cierra 4401")
     void elUpgradeLlegaAlSocket() throws Exception {
         try (var c = ClienteDeSocket.conectar(puerto, "aportaya.chat.v1")) {
             assertThat(c.protocoloAceptado()).isEqualTo("aportaya.chat.v1");

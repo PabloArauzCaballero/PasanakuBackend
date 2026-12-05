@@ -16,9 +16,6 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
@@ -42,23 +39,16 @@ public class ManejadorDelChat extends TextWebSocketHandler {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(ManejadorDelChat.class);
     private static final String CONEXION = "aportaya.conexion";
-    private static final int LIMITE_DE_ENVIO_MS = 10_000;
-    private static final int LIMITE_DE_COLA_BYTES = 512 * 1024;
 
     private final CU153AutenticarSocket autenticacion;
     private final AutorizacionEnVivo autorizacion;
     private final EnvioPorSocket envio;
     private final ObjectProvider<LecturaEnVivo> lectura;
     private final SocketsEnVivo sockets;
-    private final Duration autenticarEn;
-    private final Duration pingCada;
-    private final Duration revalidarCada;
     private final int maximoReanudar;
-    private final ScheduledExecutorService reloj = Executors.newScheduledThreadPool(2, r -> {
-        Thread hilo = new Thread(r, "socket-chat-latido");
-        hilo.setDaemon(true);
-        return hilo;
-    });
+    private final Duration envioMaximo;
+    private final int colaMaximaBytes;
+    private final LatidosDelSocket latidos;
 
     public ManejadorDelChat(
             CU153AutenticarSocket autenticacion,
@@ -66,19 +56,21 @@ public class ManejadorDelChat extends TextWebSocketHandler {
             EnvioPorSocket envio,
             ObjectProvider<LecturaEnVivo> lectura,
             SocketsEnVivo sockets,
-            @Value("${aportaya.conversaciones.tiempo-real.autenticar-en}") Duration autenticarEn,
-            @Value("${aportaya.conversaciones.tiempo-real.ping-cada}") Duration pingCada,
-            @Value("${aportaya.conversaciones.tiempo-real.revalidar-sesion-cada}") Duration revalidarCada,
-            @Value("${aportaya.conversaciones.tiempo-real.max-reanudar}") int maximoReanudar) {
+            LatidosDelSocket latidos,
+            @Value("${aportaya.conversaciones.tiempo-real.max-reanudar}") int maximoReanudar,
+            // Backpressure por socket (skill realtime-websockets §6): un cliente que no drena en este tiempo o acumula
+            // mas que esto se desconecta con 1008 y reanuda. Configuracion tecnica, no regulatoria.
+            @Value("${aportaya.conversaciones.tiempo-real.envio-maximo:PT10S}") Duration envioMaximo,
+            @Value("${aportaya.conversaciones.tiempo-real.cola-maxima-bytes:524288}") int colaMaximaBytes) {
         this.autenticacion = autenticacion;
         this.autorizacion = autorizacion;
         this.envio = envio;
         this.lectura = lectura;
         this.sockets = sockets;
-        this.autenticarEn = autenticarEn;
-        this.pingCada = pingCada;
-        this.revalidarCada = revalidarCada;
+        this.latidos = latidos;
         this.maximoReanudar = maximoReanudar;
+        this.envioMaximo = envioMaximo;
+        this.colaMaximaBytes = colaMaximaBytes;
     }
 
     @Override
@@ -87,17 +79,10 @@ public class ManejadorDelChat extends TextWebSocketHandler {
             sesion.close(CloseStatus.PROTOCOL_ERROR);
             return;
         }
-        ConexionEnVivo conexion = new ConexionEnVivo(sesion, LIMITE_DE_ENVIO_MS, LIMITE_DE_COLA_BYTES);
+        ConexionEnVivo conexion = new ConexionEnVivo(sesion, (int) envioMaximo.toMillis(), colaMaximaBytes);
         sesion.getAttributes().put(CONEXION, conexion);
         sockets.abrir(conexion);
-        conexion.programada(reloj.schedule(
-                () -> {
-                    if (!conexion.autenticada()) {
-                        conexion.cerrar(ConexionEnVivo.SIN_AUTENTICAR);
-                    }
-                },
-                autenticarEn.toMillis(),
-                TimeUnit.MILLISECONDS));
+        latidos.plazoParaAutenticar(conexion);
     }
 
     @Override
@@ -168,37 +153,8 @@ public class ManejadorDelChat extends TextWebSocketHandler {
         for (Marcos.Reanudar r : reanudar) {
             sockets.reanudar(conexion, r.conversacionId(), r.version());
         }
-        programarLatidos(conexion);
+        latidos.programar(conexion);
         BITACORA.info("socket {} autenticado; reanuda {} conversaciones", conexion.id(), reanudar.size());
-    }
-
-    private void programarLatidos(ConexionEnVivo conexion) {
-        conexion.programada(reloj.scheduleAtFixedRate(
-                () -> {
-                    if (conexion.pingsSinPong() >= 2) {
-                        conexion.cerrar(CloseStatus.GOING_AWAY);
-                        return;
-                    }
-                    conexion.enviar(Marcos.ping(conexion.siguientePing()));
-                },
-                pingCada.toMillis(),
-                pingCada.toMillis(),
-                TimeUnit.MILLISECONDS));
-        conexion.programada(reloj.scheduleAtFixedRate(
-                () -> {
-                    if (!autenticacion.sesionVigente(conexion.sesionId())) {
-                        conexion.cerrar(ConexionEnVivo.BOLETO_INVALIDO);
-                        return;
-                    }
-                    try {
-                        sockets.revisarAcceso(conexion);
-                    } catch (RuntimeException caido) {
-                        BITACORA.debug("revalidacion del socket {} fallo", conexion.id());
-                    }
-                },
-                revalidarCada.toMillis(),
-                revalidarCada.toMillis(),
-                TimeUnit.MILLISECONDS));
     }
 
     private void enviar(ConexionEnVivo conexion, Marcos.Entrante entrante) {
@@ -293,6 +249,5 @@ public class ManejadorDelChat extends TextWebSocketHandler {
     @PreDestroy
     void apagar() {
         sockets.apagar();
-        reloj.shutdownNow();
     }
 }
