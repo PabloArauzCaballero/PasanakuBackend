@@ -1,0 +1,92 @@
+# H6.S1.M2-cu64 — intermitente CU64TitularYAcuerdoTest.mismoAcuerdoEnParalelo · EJEC-H6 · 2026-12-05
+# Base: origin/dev ee240a5be · rama claude/kong-h6-cu64-intermitente · worktree /private/tmp/pk-cu64
+# Origen: regresion completa sobre dev (rama claude/kong-h6-regresion, evidencia/H6.S1.M2.txt §1): el perdedor
+#   recibio AP-CU64-06 y la asercion (CU64TitularYAcuerdoTest.java:170) solo aceptaba TRASPASADO o AP-CU64-05.
+# Datos sinteticos (fixtura de pruebas). Sin datos de personas.
+
+## 1. Causa (regla 80.5.3: demostrada, no supuesta)
+Pasos de CU64TraspasarCupo.ejecutar (servicios/grupos/.../aplicacion/CU64TraspasarCupo.java), cada pedido en su transaccion,
+READ COMMITTED, titularQueLlama = saliente, MISMO acuerdo y MISMO entrante:
+  L73-75  lee el cupo SIN bloqueo
+  L85-87  si quien llama ya no es el titular -> noEsTitular() = AP-CU64-06
+  L91-96  reintento: el mismo acuerdo ya traspaso -> devuelve ese traspaso
+  L102-116 el acuerdo tiene que estar APROBADO -> si no, ACUERDO_REQUERIDO = AP-CU64-05
+  L142-144 bloquea el cupo (SELECT ... FOR UPDATE)
+  L147-153 bajo el bloqueo: si el mismo acuerdo ya traspaso -> devuelve ese traspaso
+  L154-155 / L165-169 / L183-185  (titular cambiado -> 06; acuerdo ya no APROBADO -> 05)
+
+Entrelazados posibles (A gana; B es el otro):
+  E1 B lee cupo, reintento y acuerdo ANTES del commit de A -> espera en L143 -> L150 ve el traspaso de A -> TRASPASADO (mismo id)
+  E2 B lee el cupo antes y el reintento (L93) despues del commit -> TRASPASADO (mismo id)
+  E3 B lee cupo y reintento antes, y el acuerdo (L104) despues: ya EJECUTADO -> AP-CU64-05
+  E4 B lee el cupo (L74) DESPUES del commit de A: participante = entrante -> L86 -> AP-CU64-06   <- la corrida roja
+  L154-155, L165-169 y L183-185 son inalcanzables con el mismo acuerdo: L150 los precede bajo el bloqueo (ver mutacion, §3).
+En ningun entrelazado hay escritura del perdedor: el 05 y el 06 se lanzan antes de escribir (E3, E4) o dentro de la
+transaccion que se deshace. Invariantes (1 traspaso, titular = entrante, acuerdo EJECUTADO) no se violan -> NO es PRODUCT_BUG.
+
+Nota sobre la clasificacion del revisor: cito CU64TraspasarCupo.java:223-233 (cupoCambioDeTitular, llamado en L155/L185).
+Para el MISMO acuerdo ese camino es inalcanzable; el 06 observado sale de L86 (noEsTitular, antes del bloqueo).
+
+## 2. Lo que dice el requisito
+docs/CasosDeUso/CU-64 Traspasar un cupo.md
+  :103 NO_ES_TITULAR 'AP-CU64-06' · :114 "NO_ES_TITULAR | Quien pide el traspaso no tiene el cupo"
+  :102 ACUERDO_REQUERIDO 'AP-CU64-05' · :113 "... no hay acuerdo aprobado"
+  :190-194 R11H9-02 (DOS acuerdos): "gana uno, el otro recibe AP-CU64-06"
+No hay gherkin para el MISMO acuerdo. Lo que define el codigo para cada entrelazado es la condicion literal de la tabla de
+errores (:113-114): en E4 quien pide ya no tiene el cupo (06); en E3 el acuerdo ya no esta aprobado (05).
+Comportamiento existente coherente: CU64TraspasoConcurrenteTest.secuencialTambienSeRechaza (dos acuerdos, uno despues del otro
+-> 06) y el controlador, que tras el traspaso no encuentra al saliente (ConsultasRepositorio.java:206 estado = 'ACTIVO') y
+responde 06 por GruposController.java:198-199. El reintento HTTP con la MISMA clave lo responde la capa de idempotencia.
+Clasificacion: TEST_BUG. El test suponia (comentario L166-167 original) que un pedido posterior "es un reintento y recibe el
+mismo traspaso"; el producto y el contrato dicen 06.
+Ambiguedad residual (para el dueño de grupos/CU-64, no resuelta aca): los comentarios de CU64TraspasarCupo.java:89-90 y
+GruposController.java:205-210 hablan de que el reintento con el mismo acuerdo "devuelve el original", pero para el TITULAR
+(titularQueLlama presente) L86 corre antes que L93, asi que un pedido nuevo (otra clave) del ex titular recibe 06. Si
+producto quiere que reciba el traspaso original, es un cambio de producto; hoy el CU no lo pide.
+
+## 3. Cambio (solo tests)
+- CU64TitularYAcuerdoTest.mismoAcuerdoEnParalelo: acepta TRASPASADO | AP-CU64-05 | AP-CU64-06 (los dos codigos del contrato);
+  se mantienen contains("TRASPASADO"), conteo traspaso_cupo = 1, titular = entrante y acuerdo EJECUTADO. DisplayName sin cambio.
+- CU64TraspasoConcurrenteTest (dos tests nuevos, deterministas):
+  * mismoAcuerdoSeCruzan (E1): un tercero toma FOR UPDATE del cupo; A y B leen sin el commit del otro y quedan esperando;
+    se suelta recien cuando pg_stat_activity muestra a los dos pids con wait_event_type='Lock' (espera por condicion con
+    tope de 30 s, misma tecnica que aportes/CU19CarreraConReversaTest). Espera: los dos TRASPASADO, 1 traspaso, 1 republicacion.
+  * mismoAcuerdoLlegaDespues (E4): secuencial; el segundo recibe AP-CU64-06; 1 traspaso, titular entrante, 1 republicacion.
+  E3 (05) NO se cubre de forma determinista: exige que el commit de A caiga entre dos lecturas del producto (L93 y L105) sin
+  bloqueo entre ellas; forzarlo pide un gancho en el producto, fuera de alcance. Queda cubierto solo por la carrera aleatoria.
+
+Sensibilidad (mutacion temporal, revertida con git checkout; git status solo muestra los 2 tests):
+$ (L150: if (previo.isPresent()) -> if (false && previo.isPresent())) ./gradlew :servicios:grupos:integrationTest --tests '...CU64TraspasoConcurrenteTest.mismoAcuerdoSeCruzan'
+BUILD FAILED · exit=1
+  Expecting actual: ["TRASPASADO", "AP-CU64-06"] to contain exactly (and in same order): ["TRASPASADO", "TRASPASADO"]
+=> el test determinista ejercita de verdad el camino L147-153 (sin el, el perdedor cae en L155 -> 06).
+
+## 4. Entorno
+Postgres 16 efimero (docker postgres:16, contenedor ejec-h6-cu64-pg, 127.0.0.1:55480, puerto verificado libre con lsof),
+sql/aplicar.sql -> exit=0. BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55480/pasanaku (como el CI, otro puerto).
+integrationTest usa Testcontainers (BaseDePrueba). Gradle de a uno con /private/tmp/pasanaku-gradle.lock.
+
+## 5. DoD
+### 5.1 Las dos clases, 20 corridas seguidas (--rerun, XML de JUnit leido en cada corrida)
+$ for i in 1..20: ./gradlew :servicios:grupos:integrationTest --rerun --tests '...CU64TitularYAcuerdoTest' --tests '...CU64TraspasoConcurrenteTest'
+corrida 1 exit=0 | CU64TitularYAcuerdoTest tests=10 skip=0 fail=0 err=0 | CU64TraspasoConcurrenteTest tests=9 skip=0 fail=0 err=0
+... (identicas 2..19)
+corrida 20 exit=0 | CU64TitularYAcuerdoTest tests=10 skip=0 fail=0 err=0 | CU64TraspasoConcurrenteTest tests=9 skip=0 fail=0 err=0
+Conteo: 20/20 corridas exit=0; 380 ejecuciones de test, 0 fallos, 0 errores, 0 omitidos.
+
+### 5.2 Modulo completo
+$ ./gradlew :servicios:grupos:check :servicios:grupos:integrationTest
+BUILD SUCCESSFUL in 5m 22s · exit=0
+XML de JUnit de servicios/grupos (build/test-results/<tarea>):
+  test 145 tests 0 fail 0 err 0 skip · webTest 180/0/0/0 · integrationTest 368/0/0/0 (366 de la regresion + 2 nuevos)
+
+### 5.3 verificar_criterios / testBarrido
+$ python3 scripts/verificar_criterios.py -> exit=0 · "Sin divergencias entre la boveda y el codigo."
+$ ./gradlew :servicios:grupos:testBarrido
+BUILD SUCCESSFUL in 4s · exit=0 · 33 actionable tasks: 33 up-to-date (ya corrido por el paso anterior con estas entradas)
+  testBarrido 2 tests 0 fail 0 err 0 skip
+
+## No cubierto
+- E3 (AP-CU64-05) determinista (ver §3). E2 no tiene test propio.
+- Camino HTTP completo (controlador) con dos pedidos simultaneos: no ejercitado; solo el caso de uso contra Postgres real.
+- Regresion completa del repo: no re-corrida (solo el modulo grupos).
