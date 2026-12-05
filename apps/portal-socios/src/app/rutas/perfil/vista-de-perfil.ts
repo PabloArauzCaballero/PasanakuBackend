@@ -59,7 +59,7 @@ const EDITABLES: readonly Editable[] = ['descripcion', 'rubro', 'emailContacto',
     :host { display: grid; gap: var(--s5); }
     .columnas { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--s5); align-items: start; }
     .tarjeta { display: grid; gap: var(--s4); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
-    h2 { margin: 0; font: var(--t-titulo-seccion); color: var(--text); }
+    h2 { margin: 0; font: var(--t-titulo-3); color: var(--text); }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s3); }
     @media (max-width: 64rem) { .columnas { grid-template-columns: minmax(0, 1fr); } }
   `,

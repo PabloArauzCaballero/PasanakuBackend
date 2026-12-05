@@ -103,7 +103,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
     .cuenta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: var(--s4); padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     .cuenta ap-alerta { flex-basis: 100%; }
     .bloque { display: grid; gap: var(--s3); }
-    h2 { margin: 0; font: var(--t-titulo-seccion); color: var(--text); }
+    h2 { margin: 0; font: var(--t-titulo-3); color: var(--text); }
     .cuenta h2 { flex-basis: 100%; }
   `,
 })

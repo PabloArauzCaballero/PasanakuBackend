@@ -1,0 +1,25 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/rutas/productos/**/*.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/rutas/productos/vista-de-productos.spec.ts > Productos (CU-147) > cargando → esqueleto 135ms
+ ✓  portal-socios  src/app/rutas/productos/vista-de-productos.spec.ts > Productos (CU-147) > datos: estado y moderación con texto (no solo color), precio con el componente de dinero y motivo de rechazo 70ms
+ ✓  portal-socios  src/app/rutas/productos/vista-de-productos.spec.ts > Productos (CU-147) > las acciones salen del estado: PUBLICADA pausa, PAUSADA reanuda, y Publicar se bloquea con su motivo si moderación no aprobó 54ms
+ ✓  portal-socios  src/app/rutas/productos/vista-de-productos.spec.ts > Productos (CU-147) > publicar manda la acción con Idempotency-Key y bloquea todas las acciones mientras viaja (sin doble envío) 65ms
+ ✓  portal-socios  src/app/rutas/productos/vista-de-productos.spec.ts > Productos (CU-147) > retirar pide confirmación antes de enviar; un 409 explica que cambió y recarga la lista 56ms
+ ✓  portal-socios  src/app/rutas/productos/vista-de-productos.spec.ts > Productos (CU-147) > vacío orienta con la acción de crear; error 501 → «todavía no disponible» 65ms
+ ✓  portal-socios  src/app/rutas/productos/vista-de-productos.spec.ts > Productos (CU-147) > alta: faltas en su campo sin llamar al servidor; luego POST con precio como cadena decimal 65ms
+ ✓  portal-socios  src/app/rutas/productos/vista-de-productos.spec.ts > Productos (CU-147) > AP-CU147-03 vuelve al campo Categoría y lo escrito se conserva 55ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios lint
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  8 passed (8)
+      Tests  60 passed (60)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [4.764 seconds]
+exit=0
