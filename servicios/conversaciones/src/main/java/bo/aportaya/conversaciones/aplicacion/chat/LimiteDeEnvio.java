@@ -15,6 +15,11 @@ import org.springframework.stereotype.Component;
  * El limite de envio por persona (C8, AP-CU152-05): mensajes y adjuntos por minuto, de configuracion. Se cuenta en la
  * BASE (los envios de la persona en la ultima ventana), asi vale igual con varias replicas y sin estado en memoria.
  * {@code Retry-After} = lo que falta para que el mas viejo de la ventana salga de ella.
+ *
+ * <p>Contar y escribir es un check-then-act (regla 96.3.1): cada {@code exigir*} toma primero un candado consultivo de
+ * transaccion POR PERSONA, asi dos pedidos concurrentes de la misma persona (en la misma conversacion o en otras) se
+ * serializan y el segundo cuenta la fila que el primero escribio. Por eso el llamador escribe en la MISMA transaccion
+ * en la que llamo a {@code exigir*} (R0 H-2). Orden de candados: la conversacion primero, la persona despues.
  */
 @Component
 public class LimiteDeEnvio {
@@ -40,11 +45,21 @@ public class LimiteDeEnvio {
         this.adjuntosPorMinuto = adjuntosPorMinuto;
     }
 
+    /**
+     * Serializa los envios de mensajes de la persona hasta el fin de la transaccion. Lo usa tambien la busqueda del
+     * {@code idCliente} (R0 H-7), que tiene que ver el mensaje que otra transaccion de la misma persona acaba de escribir.
+     */
+    public void serializarMensajes(DSLContext dsl, UUID autor) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "chat-mensajes:" + autor);
+    }
+
     public void exigirMensaje(DSLContext dsl, UUID autor, OffsetDateTime ahora) {
+        serializarMensajes(dsl, autor);
         exigir(mensajes.enviadosDesde(dsl, autor, ahora.minus(VENTANA)), mensajesPorMinuto, ahora);
     }
 
     public void exigirAdjunto(DSLContext dsl, UUID autor, OffsetDateTime ahora) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "chat-adjuntos:" + autor);
         exigir(adjuntos.subidosDesde(dsl, autor, ahora.minus(VENTANA)), adjuntosPorMinuto, ahora);
     }
 

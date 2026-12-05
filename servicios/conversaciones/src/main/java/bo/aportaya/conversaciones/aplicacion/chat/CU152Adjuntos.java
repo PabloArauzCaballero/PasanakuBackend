@@ -19,6 +19,8 @@ import java.io.ByteArrayInputStream;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -26,14 +28,19 @@ import org.springframework.stereotype.Service;
 /**
  * CU-152 · subir un adjunto (foto, instantanea o audio) y verlo con URL temporal (ADR-034).
  *
- * <p>Orden: (1) en una transaccion corta, la autorizacion por objeto, el bloqueo y el limite de adjuntos; (2) FUERA de
- * toda transaccion, el tipo por los primeros bytes (nunca la extension ni el Content-Type), los topes de configuracion
- * (C9) y el guardado en MinIO con clave opaca y SHA-256; (3) la fila PENDIENTE. Si MinIO no responde: 503 AP-CU152-07 y
- * no hay fila. Un reintento deja un objeto PENDIENTE huerfano que la retencion da de baja a las 24 h (contrato).
+ * <p>Orden: (1) en una transaccion corta, la autorizacion por objeto, el bloqueo y un primer control del limite de
+ * adjuntos (corta lo secuencial sin tocar MinIO); (2) FUERA de toda transaccion, el tipo por los primeros bytes (nunca la
+ * extension ni el Content-Type), los topes de configuracion (C9) y el guardado en MinIO con clave opaca y SHA-256; (3) la
+ * fila PENDIENTE, en la MISMA transaccion que vuelve a contar bajo el candado de la persona (R0 H-2: sin eso, 25 subidas
+ * concurrentes pasaban las 25 con tope 10). Si el segundo conteo rechaza, el objeto ya subido se da de baja en el almacen
+ * y no hay fila. Si MinIO no responde: 503 AP-CU152-07 y no hay fila. Un reintento deja un objeto PENDIENTE huerfano que
+ * la retencion da de baja a las 24 h (contrato).
  * El nombre del archivo nunca se guarda ni se registra (regla 90.2.1).
  */
 @Service
 public class CU152Adjuntos {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(CU152Adjuntos.class);
 
     /** Lo que llega de la ruta: el tamano declarado y el contenido. */
     public record ArchivoSubido(long bytes, byte[] contenido) {}
@@ -93,20 +100,36 @@ public class CU152Adjuntos {
         Integer duracion = tipo.startsWith("audio/") ? duracionMs : null;
         ArchivoGuardado guardado = guardar(conversacionId, archivo);
         UUID id = UUID.randomUUID();
-        return tx.ejecutar(ctx, dsl -> {
-            adjuntos.insertar(
-                    dsl,
-                    id,
-                    conversacionId,
-                    actor,
-                    guardado.clave().toString(),
-                    tipo,
-                    archivo.bytes(),
-                    guardado.hashSha256(),
-                    duracion,
-                    tx.ahora());
-            return new VistaAdjunto(id, tipo, archivo.bytes(), duracion, null, null, "PENDIENTE");
-        });
+        try {
+            return tx.ejecutar(ctx, dsl -> {
+                limite.exigirAdjunto(dsl, actor, tx.ahora());
+                adjuntos.insertar(
+                        dsl,
+                        id,
+                        conversacionId,
+                        actor,
+                        guardado.clave().toString(),
+                        tipo,
+                        archivo.bytes(),
+                        guardado.hashSha256(),
+                        duracion,
+                        tx.ahora());
+                return new VistaAdjunto(id, tipo, archivo.bytes(), duracion, null, null, "PENDIENTE");
+            });
+        } catch (ErroresDelChat.LimiteDeEnvio fueraDelTope) {
+            darDeBaja(guardado);
+            throw fueraDelTope;
+        }
+    }
+
+    /** Compensacion: el objeto subido que no quedo registrado se da de baja; nunca se sirve porque no tiene fila. */
+    private void darDeBaja(ArchivoGuardado guardado) {
+        try {
+            almacenDisponible().marcarDeBaja(guardado.clave(), "fuera del limite de adjuntos");
+        } catch (RuntimeException caida) {
+            // Queda como objeto huerfano, igual que un reintento: sin fila nadie lo puede pedir. Sin clave en el log.
+            BITACORA.warn("adjunto del chat fuera del limite: el almacen no lo dio de baja");
+        }
     }
 
     /** URL de 5 minutos solo para participantes; la lectura deja rastro (regla 90.2.7). */
