@@ -20,7 +20,7 @@
           "descripcion": "Llego un mensaje nuevo en una conversacion del marketplace",
           "categoria": "SOPORTE",
           "es_obligatorio": false,
-          "prioridad": "MEDIA",
+          "prioridad": "NORMAL",
           "es_transaccional": false,
           "permite_agrupacion": true,
           "ventana_deduplicacion_min": 0,

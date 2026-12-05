@@ -3,7 +3,7 @@
 
 -- Un mensaje nuevo en una conversacion del marketplace. No es marketing ni seguridad: la persona lo puede silenciar (por conversacion en conversaciones, o por categoria aca).
 INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, prioridad, es_transaccional, permite_agrupacion, ventana_deduplicacion_min, canales_permitidos, cadena_respaldo, activo) VALUES
-  ('CHAT_MENSAJE_NUEVO', 'Llego un mensaje nuevo en una conversacion del marketplace', 'SOPORTE', FALSE, 'MEDIA', FALSE, TRUE, 0, 'IN_APP,PUSH', 'PUSH', TRUE)
+  ('CHAT_MENSAJE_NUEVO', 'Llego un mensaje nuevo en una conversacion del marketplace', 'SOPORTE', FALSE, 'NORMAL', FALSE, TRUE, 0, 'IN_APP,PUSH', 'PUSH', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- PUSH sin proveedor de plantillas (id_plantilla_proveedor nulo, como TICKET_ACTUALIZADO_PUSH): APROBADA porque el texto es fijo y no lleva datos de nadie.
