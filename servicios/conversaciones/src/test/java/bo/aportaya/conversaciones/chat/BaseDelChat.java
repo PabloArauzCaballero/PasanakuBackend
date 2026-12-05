@@ -7,11 +7,13 @@ import bo.aportaya.conversaciones.aplicacion.chat.CU151IniciarConversacion;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
 import bo.aportaya.conversaciones.aplicacion.chat.CU154Reaccionar;
+import bo.aportaya.conversaciones.aplicacion.chat.CU155Carpetas;
 import bo.aportaya.conversaciones.aplicacion.chat.FeedDeLaConversacion;
 import bo.aportaya.conversaciones.aplicacion.chat.LimiteDeEnvio;
 import bo.aportaya.conversaciones.aplicacion.chat.TransaccionDelChat;
 import bo.aportaya.conversaciones.dominio.RolDeSocio;
 import bo.aportaya.conversaciones.infraestructura.chat.AdjuntoRepositorio;
+import bo.aportaya.conversaciones.infraestructura.chat.CarpetaRepositorio;
 import bo.aportaya.conversaciones.infraestructura.chat.ConversacionRepositorio;
 import bo.aportaya.conversaciones.infraestructura.chat.EventosDelChat;
 import bo.aportaya.conversaciones.infraestructura.chat.MensajeRepositorio;
@@ -69,6 +71,7 @@ abstract class BaseDelChat {
     AlmacenDeEnsayo almacen;
     CU152Adjuntos cuAdjuntos;
     CU154Reaccionar cu154;
+    CU155Carpetas cu155;
 
     @BeforeAll
     static void armarBase() {
@@ -113,6 +116,7 @@ abstract class BaseDelChat {
                 Duration.ofMinutes(5),
                 Duration.ofMinutes(5));
         cu154 = new CU154Reaccionar(tx, acceso, mensajes, reacciones, feed, vistas);
+        cu155 = new CU155Carpetas(tx, acceso, new CarpetaRepositorio(), conversaciones, feed, vistas, 30);
     }
 
     static MensajeAEnviar texto(String texto) {

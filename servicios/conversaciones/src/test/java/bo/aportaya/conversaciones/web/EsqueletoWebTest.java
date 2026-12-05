@@ -50,7 +50,13 @@ class EsqueletoWebTest {
             "listarMensajes",
             "verAdjunto",
             "reaccionarAMensaje",
-            "quitarReaccion");
+            "quitarReaccion",
+            "listarBandejaDelSocio",
+            "listarCarpetasDelSocio",
+            "crearCarpeta",
+            "editarCarpeta",
+            "borrarCarpeta",
+            "moverConversacionACarpeta");
 
     static List<Operacion> pendientes() {
         return operaciones().stream()
