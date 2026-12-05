@@ -85,7 +85,7 @@ type Billetera = Plano<BilleteraDeSocio>
   `,
   styles: `
     :host { display: grid; gap: var(--s4); }
-    .resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: var(--s4); margin-bottom: var(--s4); }
+    .resumen { --columna-minima-resumen: 16rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--columna-minima-resumen)), 1fr)); gap: var(--s4); margin-bottom: var(--s4); }
     .destino { display: grid; gap: var(--s2); align-content: start; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     .tarjeta { display: grid; gap: var(--s4); max-width: calc(var(--s7) * 9); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     h2 { margin: 0; font: var(--t-titulo-3); color: var(--text); }
