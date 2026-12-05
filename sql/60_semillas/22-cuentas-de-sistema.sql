@@ -1,5 +1,5 @@
 -- Cuentas de sistema que los servicios necesitan para operar: custodia de inversion, ingresos de la plataforma, puente de custodia, fondo de garantia, y el mapeo SINTETICO de las cuentas logicas de garantia (CAJA_EMPRESA, RESERVA_RESPALDO, POZO_GRUPO) y de entregas (DESEMBOLSO_CONFIRMADO) a cuentas del plan, por moneda.
--- GENERADO desde seeders/minimos/22-cuentas-de-sistema.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/22-cuentas-de-sistema.json — no editar a mano.
 
 -- SINTETICO · apto_produccion=false. Arbol 9 (solo BOB y USD): cada cuenta es de UNA moneda (R-CTB-10). El mapeo logica->codigo vive en la configuracion de nucleo-financiero (aportaya.contabilidad.cuentas-logicas.<LOGICA>.<MONEDA>), no aca.
 -- Jerarquía en la propia tabla: una sentencia por fila para que cada

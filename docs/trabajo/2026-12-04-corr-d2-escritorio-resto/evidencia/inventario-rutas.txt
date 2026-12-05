@@ -1,0 +1,39 @@
+# Inventario de rutas fuera del shell (dev @ e01b749e0)
+
+$ git grep -n "path:" -- lib/pantallas/identidad/rutas_de_entrada.dart lib/pantallas/notificaciones/rutas.dart; sed -n 142,160p lib/pantallas/pasanaku/rutas.dart; grep -n "rutaDe" lib/navegacion/rutas.dart
+pantallas/identidad/rutas_de_entrada.dart:39:    path: '/identidad/mfa',
+pantallas/identidad/rutas_de_entrada.dart:44:    path: '/portada',
+pantallas/identidad/rutas_de_entrada.dart:54:    path: '/tour',
+pantallas/identidad/rutas_de_entrada.dart:63:    path: '/ingreso',
+pantallas/identidad/rutas_de_entrada.dart:73:    path: '/registro',
+pantallas/identidad/rutas_de_entrada.dart:83:    path: '/registro/pautas',
+pantallas/identidad/rutas_de_entrada.dart:93:    path: '/registro/camara',
+pantallas/identidad/rutas_de_entrada.dart:101:    path: '/registro/prueba-de-vida',
+pantallas/identidad/rutas_de_entrada.dart:110:    path: '/registro/subida',
+pantallas/identidad/rutas_de_entrada.dart:117:    path: '/registro/estado',
+pantallas/identidad/rutas_de_entrada.dart:128:    path: '/identidad/contrato',
+pantallas/identidad/rutas_de_entrada.dart:135:    path: '/identidad/bienvenida',
+pantallas/notificaciones/rutas.dart:9:    path: '/notificaciones/bandeja',
+    path: '/pasanaku/escanear',
+    path: '/pasanaku/unirse/:codigo',
+      final codigo = state.pathParameters['codigo']!;
+117:        path: rutaDeVerificacionDeSesion,
+126:        path: rutaDeIdentidadRequerida,
+133:        path: rutaDeVerificarIdentidad,
+
+$ sed -n 20,34p lib/navegacion/escritorio/shell_a_la_vista.dart (lo que ya tiene escritorio)
+const _deArribaConEscritorio = ['/notificaciones/', '/alianzas/'];
+
+/// ¿Lo que está a la vista tiene versión de escritorio? El shell, o una de las rutas de
+/// arriba que la tienen.
+bool rutaConEscritorio(GoRouter enrutador) {
+  final coincidencias = enrutador.routerDelegate.currentConfiguration.matches;
+  if (coincidencias.isEmpty) return false;
+  final ultima = coincidencias.last;
+  if (ultima is ShellRouteMatch) return true;
+  // La ubicación de la ruta a la vista (también si se apiló con `push`: la `uri` de la
+  // lista sigue siendo la de abajo).
+  final camino = Uri.parse(ultima.matchedLocation).path;
+  return camino == rutaDeIdentidadRequerida ||
+      _deArribaConEscritorio.any(camino.startsWith);
+}

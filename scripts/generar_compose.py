@@ -141,7 +141,7 @@ DE_DESARROLLO = {
     # El mismo literal que application-local.yml (en local el perfil lo ignora).
     "APORTAYA_CORS_ORIGENES": "http://localhost:4200",
     # Nucleo-financiero · consumo de asientos de garantia (D5). En desarrollo queda APAGADO; el mapeo de
-    # cuentas logicas es SINTETICO (arbol 9 de seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false).
+    # cuentas logicas es SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "false",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
@@ -319,7 +319,7 @@ DE_ENTORNO = {
     # `*`; el servicio no arranca si falta. Con el perfil `local` no tiene efecto. No es un secreto.
     "APORTAYA_CORS_ORIGENES": "${APORTAYA_CORS_ORIGENES}",
     # Nucleo-financiero · consumo de asientos de garantia (D5), ENCENDIDO en TEST con un mapeo SINTETICO de
-    # cuentas logicas (arbol 9 de seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false). Cada valor
+    # cuentas logicas (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false). Cada valor
     # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar con esto
     # mientras CUENTAS_LOGICAS_APTO_PRODUCCION no sea true (GuardiaDeCuentasLogicas).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}",

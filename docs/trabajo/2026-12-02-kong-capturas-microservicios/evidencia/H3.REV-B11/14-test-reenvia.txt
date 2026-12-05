@@ -1,0 +1,12 @@
+== kong.test.yml (targets al eco, sin jwt) con APORTAYA_ENTORNO=test
+kong running (version=200)
+POST /api/v1/qr/simulador/pagos/<uuid>/aviso -> HTTP 200
+POST /api/v1/qr/simulador/avisos-de-pago -> HTTP 200
+POST /api/v1/cuentas-bancarias/<uuid>/verificacion-de-prueba -> HTTP 200
+eco:
+LLEGO POST /qr/simulador/pagos/<uuid>/aviso ua=curl/8.5.0
+LLEGO POST /qr/simulador/avisos-de-pago ua=curl/8.5.0
+LLEGO POST /cuentas-bancarias/<uuid>/verificacion-de-prueba ua=curl/8.5.0
+== kong.test.yml (targets al eco, sin jwt) con APORTAYA_ENTORNO=produccion
+kong estado=exited exit=4
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--simulador--qr-simulador-avisos-de-pago' nombra la ruta solo-TEST 'simulador'. Solo APORTAYA_ENT

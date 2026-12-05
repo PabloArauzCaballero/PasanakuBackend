@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.dominio.VigenciaDeRetencion.Motivo;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.Retencion;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -30,6 +31,7 @@ final class ReglasDeEjecucion {
 
     static final String SERVICIO_ENTREGAS = "SERVICIO_ENTREGAS";
     static final String SERVICIO_INVERSIONES = "SERVICIO_INVERSIONES";
+    static final String SERVICIO_PUBLICIDAD = "SERVICIO_PUBLICIDAD";
 
     private ReglasDeEjecucion() {}
 
@@ -38,6 +40,22 @@ final class ReglasDeEjecucion {
         if (!ctx.esSistema() && !servicioEsperado.equals(ctx.rol())) {
             throw new ErrorDeNegocio(codigo, "Esta operacion solo la ejecuta el servicio " + servicioEsperado + ".");
         }
+    }
+
+    /**
+     * Por que el {@code UPDATE} de cierre toco 0 filas (lo decidio el {@code WHERE}; esto solo elige el codigo). Revision
+     * F1-bis: para el titular, una retencion de compra a un aliado responde AP-CU13-05 — se cancela desde la compra.
+     */
+    static ErrorDeNegocio sinCierre(
+            RetencionRepositorio retenciones, DSLContext dsl, Retencion retencion, boolean porElTitular) {
+        if (porElTitular && RetencionRepositorio.MOTIVO_DE_FLUJO_DUENO.equals(retencion.motivo())) {
+            return new ErrorDeNegocio(
+                    CodigoError.de(13, 5),
+                    "Esa retencion es de una compra en la tienda de aliados: se cancela desde la compra, no desde la"
+                            + " billetera.",
+                    Map.of("motivo", retencion.motivo()));
+        }
+        return new ErrorDeNegocio(CodigoError.de(13, 3), retenciones.motivoDeNoCierre(dsl, retencion.id()));
     }
 
     /**

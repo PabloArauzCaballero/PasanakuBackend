@@ -1,5 +1,5 @@
 -- Catálogo de definiciones de indicadores de los tableros por rol (CU-98): fórmula, fuente, familia, dueño y mínimo de casos. SIN metas: las metas son una decisión de negocio que se fija antes del período.
--- GENERADO desde seeders/minimos/23-indicadores-tableros.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/23-indicadores-tableros.json — no editar a mano.
 
 -- vigente_desde 2025-01-01: la versión v1 rige también para el relleno de los últimos 13 meses. Cambiar una fórmula = versión nueva, nunca editar esta (CU-98 §6).
 INSERT INTO definicion_indicador (codigo, version, familia, dueno_familia, sentido_meta, formula, fuente, minimo_casos, vigente_desde) VALUES

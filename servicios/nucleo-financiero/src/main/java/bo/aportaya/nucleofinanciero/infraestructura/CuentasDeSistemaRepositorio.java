@@ -30,6 +30,14 @@ public class CuentasDeSistemaRepositorio {
     }
 
     /**
+     * Lo que se le debe a los comercios aliados por entregas confirmadas, hasta su liquidacion (CORR-C H5). Una
+     * activa por moneda (R-BIL-25); el reparto por aliado lo lleva {@code publicidad} en la compra.
+     */
+    public Optional<UUID> obligacionConAliados(DSLContext dsl, Moneda moneda) {
+        return unicaActiva(dsl, "OBLIGACION_ALIADOS", moneda);
+    }
+
+    /**
      * Donde van los cargos de la plataforma. Si hubiera mas de una activa no se elige una:
      * repartir ingresos entre dos cuentas «por las dudas» es el error que esta consulta evita.
      */

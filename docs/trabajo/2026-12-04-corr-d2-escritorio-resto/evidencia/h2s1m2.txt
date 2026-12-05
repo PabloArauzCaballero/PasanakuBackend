@@ -1,0 +1,5 @@
+$ flutter test test/widget/escritorio_resto_test.dart --plain-name "con menú"
+00:01 +6: All tests passed!  (escanear, verificar, sesion/verificacion × 1280 con menú y ≤720 · 412 sin menú y 412 de ancho)
+
+Kill-test: con shell_a_la_vista.dart de origin/dev, las 3 pruebas «a 1280»:
+00:01 +0 -3: Some tests failed.

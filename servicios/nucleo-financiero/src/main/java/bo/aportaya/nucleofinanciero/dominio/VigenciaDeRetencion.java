@@ -25,7 +25,12 @@ public final class VigenciaDeRetencion {
         /** La que aparta el importe de una orden de inversion hasta que se debita o se libera. */
         INVERSION_VOLUNTARIA,
         /** La del comprador de un derecho en el mercado, hasta que se paga al vendedor o se libera. */
-        COMPRA_EN_MERCADO;
+        COMPRA_EN_MERCADO,
+        /**
+         * La de una compra en la tienda de aliados (CORR-C H5): se ejecuta a favor de la obligacion con aliados
+         * cuando el aliado confirma la entrega, o se libera sola al vencer.
+         */
+        COMPRA_A_ALIADO;
 
         /** La unica que puede vivir sin fecha de fin. */
         public boolean puedeSerIndefinida() {
