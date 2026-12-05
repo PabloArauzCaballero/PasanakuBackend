@@ -227,9 +227,9 @@ def almacen():
 
 
 def tecnologia():
-    cuerpo = caja((1.15, 0.16, 2.1), (0, 0, 1.05), bisel=0.16, material=mat("ink", 0.3, 0.5))
+    cuerpo = caja((1.15, 0.16, 2.1), (0, 0, 1.05), bisel=0.16, material=mat("slate", 0.3, 0.5))
     caja((1.0, 0.02, 1.86), (0, -0.08, 1.05), bisel=0.1, material=mat("g500", 0.25, 0.6))
-    caja((0.3, 0.02, 0.06), (0, -0.095, 1.86), bisel=0.03, material=mat("ink"))
+    caja((0.3, 0.02, 0.06), (0, -0.095, 1.86), bisel=0.03, material=mat("slate"))
     colores = ["o400", "white", "g300", "crema", "o300", "g200"]
     for i, c in enumerate(colores):
         fila, col = divmod(i, 2)
@@ -297,16 +297,32 @@ def moda_calzado():
     # cuello: curva hacia abajo entre (0.45,1.0) y (-0.45,1.0)
     cuello = [(0.45 * math.cos(t), 1.0 - 0.32 * math.sin(t))
               for t in [k * math.pi / 16 for k in range(1, 16)]]
-    contorno([redondear(remera, 0.18) + cuello], 0.38, bisel=0.12, pos=(0, 0, 1.15),
+    contorno([redondear(remera + cuello, 0.18)], 0.38, bisel=0.12, pos=(0, 0, 1.15),
              material=mat("o500"))
-    toro(0.47, 0.06, (0, -0.02, 2.04), rot=(90, 0, 0), material=mat("o700"))
-    for s in (-1, 1):  # franjas en las mangas
-        caja((0.08, 0.5, 0.42), (s * 1.02, 0, 1.33), rot=(0, s * -62, 0), bisel=0.03,
+    # ribete del cuello: banda que sigue el escote, apoyada en la cara frontal (no sobresale del borde)
+    ribete = ([(0.45 * math.cos(t), 1.0 - 0.32 * math.sin(t)) for t in [k * math.pi / 24 for k in range(25)]]
+              + [(0.6 * math.cos(t), 1.0 - 0.47 * math.sin(t))
+                 for t in [math.pi - k * math.pi / 24 for k in range(25)]])
+    contorno([ribete], 0.06, bisel=0.02, pos=(0, -0.3, 1.13), material=mat("o700"))
+    for s in (-1, 1):  # franjas en las mangas, sobre la cara frontal
+        caja((0.1, 0.08, 0.42), (s * 1.02, -0.31, 1.33), rot=(0, s * -62, 0), bisel=0.03,
              material=mat("crema"))
-    # percha
-    gancho = mat("slate", 0.3, 0.4, 0.3)
-    toro(0.16, 0.04, (0, 0, 2.45), rot=(90, 0, 0), material=gancho)
-    cilindro(0.04, 0.25, (0, 0, 2.2), material=gancho)
+    # zapatilla al pie: «calzado» (perfil lateral extruido; la punta mira a +X)
+    perfil = [(-0.64, 0.0), (0.62, 0.0), (0.74, 0.12), (0.66, 0.27), (0.3, 0.36), (-0.02, 0.5),
+              (-0.16, 0.66), (-0.34, 0.56), (-0.56, 0.68), (-0.7, 0.4)]
+    zapa = [contorno([redondear(perfil, 0.1)], 0.5, bisel=0.06, pos=(0, 0, 0.16),
+                     material=mat("g500"))]
+    zapa.append(caja((1.62, 0.7, 0.2), (0.04, 0, 0.1), bisel=0.08, material=mat("crema")))  # suela
+    for k in range(2):  # dos franjas laterales en diagonal
+        zapa.append(caja((0.09, 0.66, 0.34), (-0.12 + k * 0.17, 0, 0.42), rot=(0, -28, 0), bisel=0.03,
+                         material=mat("crema")))
+    zapa.append(caja((0.32, 0.4, 0.06), (-0.36, 0, 0.74), bisel=0.03, material=mat("g800")))  # boca
+    for k in range(3):  # cordones
+        zapa.append(caja((0.08, 0.44, 0.08), (0.24 - k * 0.15, 0, 0.58 + k * 0.08),
+                         rot=(0, -30, 0), bisel=0.03, material=mat("white")))
+    for o in zapa:
+        o.location += Vector((0.95, -0.7, 0))
+    girar(zapa, (0, 0, 14), pivote=(0.95, -0.7, 0))
 
 
 def educacion_libreria():
@@ -314,7 +330,7 @@ def educacion_libreria():
     caja((1.78, 1.1, 0.28), (0.04, 0, 0.17), bisel=0.03, material=mat("crema"))
     caja((1.7, 1.12, 0.3), (0.05, 0.02, 0.5), rot=(0, 0, 8), bisel=0.06, material=mat("o500"))
     caja((1.58, 1.02, 0.24), (0.09, 0.02, 0.5), rot=(0, 0, 8), bisel=0.03, material=mat("white"))
-    tinta = mat("ink", 0.35, 0.4)
+    tinta = mat("slate", 0.35, 0.4)
     cilindro(0.5, 0.42, (0, 0, 0.88), bisel=0.06, material=tinta)
     caja((1.7, 1.7, 0.1), (0, 0, 1.12), rot=(0, 0, 45), bisel=0.04, material=tinta)
     esfera(0.08, (0, 0, 1.2), material=mat("o400"))
@@ -350,7 +366,7 @@ def mascotas():
 
 def deportes():
     pelota = mat("o500", 0.45, 0.2)
-    costura = mat("ink", 0.5, 0.1)
+    costura = mat("slate", 0.5, 0.1)
     r = 0.85
     esfera(r, (0.35, 0.35, r), material=pelota)
     c = Vector((0.35, 0.35, r))
@@ -424,7 +440,7 @@ def movilidad_repuestos():
         piezas.append(caja((ancho, 0.98, 0.34), (x, 0, 1.05), bisel=0.1, material=vidrio))
     piezas.append(caja((0.08, 0.98, 0.34), (0.44, 0, 1.0), rot=(0, -25, 0), bisel=0.03,
                        material=vidrio))
-    goma, llanta = mat("ink", 0.55, 0.1), mat("crema", 0.3, 0.5)
+    goma, llanta = mat("slate", 0.55, 0.1), mat("crema", 0.3, 0.5)
     for x in (-0.65, 0.65):
         for y in (-0.5, 0.5):
             piezas.append(cilindro(0.3, 0.22, (x, y, 0.3), rot=(90, 0, 0), bisel=0.08,

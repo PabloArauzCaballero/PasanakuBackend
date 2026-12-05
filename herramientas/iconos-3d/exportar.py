@@ -1,6 +1,7 @@
 """Recorta y centra los renders de modelar.py, deriva los WebP del contrato y arma las hojas de contacto.
 
-    python3 herramientas/iconos-3d/exportar.py renders <carpeta_renders>   # render 1600 → maestro → WebP
+    python3 herramientas/iconos-3d/exportar.py renders <carpeta_renders> [clave...]   # render 1600 → maestro → WebP
+                                                       (con claves: solo esas se re-encuadran y se derivan)
     python3 herramientas/iconos-3d/exportar.py maestros                    # maestro versionado → WebP
 
 Salida («Contrato de assets de los íconos 3D», docs/trabajo/2026-12-05-marketplace-socios/LOTES-OLA-1.md),
@@ -22,8 +23,9 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 RAIZ = Path(__file__).resolve().parents[2]
-PALETA = json.loads((RAIZ / "packages/tokens/tokens.json").read_text(encoding="utf-8"))["primitivas"]
-PALETA = PALETA.get("color", PALETA)
+_TOKENS = json.loads((RAIZ / "packages/tokens/tokens.json").read_text(encoding="utf-8"))
+PALETA = _TOKENS["primitivas"].get("color", _TOKENS["primitivas"])
+ROLES = _TOKENS["roles"]
 # Las 14 icono_clave, en el orden de la semilla infra/seeders/minimos/27-categorias-comerciales.json.
 ORDEN = ["almacen", "tecnologia", "hogar", "salud_farmacia", "belleza_cuidado", "moda_calzado",
          "educacion_libreria", "bebes_ninos", "mascotas", "deportes", "ferreteria_construccion",
@@ -83,7 +85,8 @@ def webp(img: Image.Image, destino: Path, lado: int) -> int:
 
 
 def hex_(nombre: str) -> tuple[int, int, int]:
-    h = PALETA[nombre].lstrip("#")
+    """Primitiva por nombre (`crema`) o hex de un rol de tokens.json (`#07130D`)."""
+    h = (nombre if nombre.startswith("#") else PALETA[nombre]).lstrip("#")
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
@@ -115,8 +118,8 @@ def hoja(masters: dict[str, Image.Image], fondo, tinta, destino: Path) -> None:
     lienzo.convert("RGB").save(destino)
 
 
-def derivar(masters: dict[str, Image.Image]) -> None:
-    for clave in ORDEN:
+def derivar(masters: dict[str, Image.Image], claves: list[str]) -> None:
+    for clave in claves:
         for carpeta, lado in DENSIDADES.items():
             destino = ASSETS / carpeta / f"{clave}.webp"
             peso = webp(masters[clave], destino, lado)
@@ -124,21 +127,26 @@ def derivar(masters: dict[str, Image.Image]) -> None:
                 raise SystemExit(f"{destino} pesa {peso} B > {TOPE} B")
             print(f"{destino.relative_to(RAIZ)}\t{lado}px\t{peso} B")
     hoja(masters, hex_("crema"), hex_("ink"), EVIDENCIA / "hoja-claro.png")
-    hoja(masters, (0x07, 0x13, 0x0D), (0xEA, 0xF3, 0xED), EVIDENCIA / "hoja-oscuro.png")
+    oscuro = ROLES["oscuro"]  # mismo fondo y texto que el tema oscuro de la app
+    hoja(masters, hex_(oscuro["bg"]), hex_(oscuro["text"]), EVIDENCIA / "hoja-oscuro.png")
 
 
-def main(modo: str, renders: Path | None) -> None:
+def main(modo: str, renders: Path | None, claves: list[str]) -> None:
+    desconocidas = sorted(set(claves) - set(ORDEN))
+    if desconocidas:
+        raise SystemExit(f"claves desconocidas: {desconocidas}")
+    claves = claves or ORDEN
     if modo == "renders":
         MAESTROS.mkdir(parents=True, exist_ok=True)
-        for clave in ORDEN:
+        for clave in claves:
             encuadrar(Image.open(renders / f"{clave}.png").convert("RGBA")).save(
                 MAESTROS / f"{clave}.png", optimize=True)
     elif modo != "maestros":
         raise SystemExit(__doc__)
-    derivar({clave: Image.open(MAESTROS / f"{clave}.png").convert("RGBA") for clave in ORDEN})
+    derivar({clave: Image.open(MAESTROS / f"{clave}.png").convert("RGBA") for clave in ORDEN}, claves)
 
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         raise SystemExit(__doc__)
-    main(sys.argv[1], Path(sys.argv[2]) if len(sys.argv) > 2 else None)
+    main(sys.argv[1], Path(sys.argv[2]) if len(sys.argv) > 2 else None, sys.argv[3:])
