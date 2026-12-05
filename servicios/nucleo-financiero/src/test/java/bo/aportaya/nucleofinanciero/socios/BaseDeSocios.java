@@ -136,8 +136,10 @@ abstract class BaseDeSocios {
     /** La politica vigente: la cuenta del socio la toma al abrirse (sin politica no hay plazo de retencion). */
     UUID politica() {
         var vigente = dslFixtura.fetchOptional(
-                "SELECT id FROM nucleo_financiero.politica_billetera WHERE moneda = 'BOB' AND vigente_desde <= now()"
-                        + " ORDER BY vigente_desde DESC, codigo LIMIT 1");
+                """
+                SELECT id FROM nucleo_financiero.politica_billetera WHERE moneda = 'BOB' AND vigente_desde <= now()
+                ORDER BY vigente_desde DESC, codigo LIMIT 1
+                """);
         if (vigente.isPresent()) {
             return vigente.get().get(0, UUID.class);
         }

@@ -62,8 +62,10 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
     UUID cuentaDelSocio(UUID socioId) {
         return dslFixtura
                 .fetchOne(
-                        "SELECT id FROM nucleo_financiero.cuenta_billetera WHERE tipo = 'SOCIO_COMERCIAL'"
-                                + " AND socio_comercial_id = ? AND estado <> 'CERRADA'",
+                        """
+                        SELECT id FROM nucleo_financiero.cuenta_billetera WHERE tipo = 'SOCIO_COMERCIAL'
+                        AND socio_comercial_id = ? AND estado <> 'CERRADA'
+                        """,
                         socioId)
                 .get(0, UUID.class);
     }
