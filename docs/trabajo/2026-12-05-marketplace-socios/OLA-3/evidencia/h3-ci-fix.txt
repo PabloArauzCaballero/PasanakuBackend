@@ -1,0 +1,14 @@
+$ python3 scripts/generar_k8s.py
+prod  → despliegue/k8s/generado/prod: 16 servicios · 45 procesos en reposo · 84 en el pico
+conexiones en el pico: 710 de 1000 que acepta PgBouncer
+total: 38 archivos generados · reglas de ADR-037 verificadas
+EXIT=0
+$ python3 scripts/generar_compose.py --coolify && python3 scripts/auditoria/verificar_limites_compose.py && git diff --stat -- docker-compose.coolify.yml despliegue/coolify
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+$ psql -d humo (recién creada) -f aplicar.sql && psql -d humo -f 50_verificacion/prueba_humo.sql | grep -c FALLA
+psql:50_verificacion/prueba_humo.sql:99: ERROR:  R-BIL-01: transacción 33333333-3333-3333-3333-333333333333 descuadrada (D=0.00, C=100.00)
+CONTEXT:  PL/pgSQL function fn_bil_transaccion_cuadrada() line 9 at RAISE
+OK=165 FALLA=0
+OK    · R-AUD-01 UPDATE sobre movimiento_billetera → rechazado
+OK    · R-AUD-01 DELETE sobre transaccion_billetera → rechazado
+OK    · R-AUD-01 las 63 tablas append-only están selladas

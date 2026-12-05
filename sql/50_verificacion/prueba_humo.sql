@@ -170,10 +170,12 @@ $q$);
 -- 60 → 61 al sellar verificacion_cuenta_destino, la decision del operador sobre una cuenta destino, EJEC10 P-25
 -- (EJEC10 H19, R10-41: nice-mayer corrigio a 57 sin las cuatro de entregas; unidas, 61);
 -- 61 → 62 al sellar calificacion_turno, la foto de la calificación que fija el orden de cobro al
--- iniciar el grupo, R-GRP-21, ADR-059 (EJEC10 integración 25: nice-mayer 58 + las cuatro de entregas).
-SELECT CASE WHEN count(*) = 62
-            THEN 'OK    · R-AUD-01 las 62 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 62 tablas selladas' END
+-- iniciar el grupo, R-GRP-21, ADR-059 (EJEC10 integración 25: nice-mayer 58 + las cuatro de entregas);
+-- 62 → 63 al sellar conversaciones.evento_conversacion, el feed que se reanuda tras un corte, R-CHT-03, ADR-071
+-- (MKT Ola 3). Con kyc (#596) no cambia: su módulo 16 no trae tablas append-only.
+SELECT CASE WHEN count(*) = 63
+            THEN 'OK    · R-AUD-01 las 63 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 63 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
