@@ -104,7 +104,7 @@ la ficha del expediente con documentos (progreso y tipo real), representante, cr
 ## H4 — cierre
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L3.H4.M1 | Ejemplos del simulado de identidad y cumplimiento (5 archivos de la lista) | validan contra el esquema | `yarn workspace @aportaya/simulado test` (o el validador del paquete) EXIT=0 | TODO |
+| L3.H4.M1 | Ejemplos del simulado de identidad y cumplimiento (5 archivos de la lista) | validan contra el esquema | `yarn vitest run pruebas/ejemplos-contra-esquema.spec.ts` (paquete simulado) EXIT=0 | HECHO ([evidencia](evidencia/H4-M1-simulado-dod.txt): los 5 validan, 409/409; `test:front` completo tiene 1 rojo AJENO en publicidad/listarCatalogoDeAliados) |
 | L3.H4.M2 | Gates: `verificar_pruebas_web.py`, `verificar_criterios.py`, `verificar_boveda.py`, `verificar_seguridad.py` | EXIT=0 | comandos con salida en `evidencia/` | TODO |
 | L3.H4.M3 | REPORTE.md + PR a dev (sin merge) | AVANCE en la primera línea | `gh api …/pulls` muestra el PR | TODO |
 
