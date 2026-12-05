@@ -17,7 +17,8 @@ import org.springframework.stereotype.Component;
  * compra filtrada por id, comprador y estado entregado, y producto y socio se copian de la compra. Si la compra no
  * califica, se insertan cero filas; el trigger de R-PUB-10 lo vuelve a exigir por si alguien escribe sin pasar por
  * aca. La UNIQUE por compra y la de la clave deciden entre dos envios simultaneos ({@code ON CONFLICT DO NOTHING}:
- * el segundo no inserta, no revienta). Responder y pasar a revision son {@code UPDATE} con la precondicion adentro.
+ * el segundo no inserta, no revienta). Responder es un {@code UPDATE} con la precondicion adentro; denunciar no
+ * cambia el estado de la resena (A11, contrato 1.4.0).
  *
  * <p>Las columnas por las que se lista y se agrega salen de una lista blanca ({@link Ambito}), nunca de la entrada.
  */
@@ -27,6 +28,13 @@ public class ResenaDeCompraRepositorio {
     public Optional<Resena> porClave(DSLContext dsl, String clave) {
         return Optional.ofNullable(
                         dsl.fetchOne("SELECT * FROM publicidad.resena_compra WHERE clave_idempotencia = ?", clave))
+                .map(ResenaDeCompraRepositorio::resena);
+    }
+
+    /** La resena cuya respuesta se escribio con esa clave (1.4.0, {@code clave_respuesta} unica). */
+    public Optional<Resena> porClaveDeRespuesta(DSLContext dsl, String clave) {
+        return Optional.ofNullable(
+                        dsl.fetchOne("SELECT * FROM publicidad.resena_compra WHERE clave_respuesta = ?", clave))
                 .map(ResenaDeCompraRepositorio::resena);
     }
 
@@ -72,38 +80,29 @@ public class ResenaDeCompraRepositorio {
                 == 1;
     }
 
-    /** La unica respuesta del socio: solo si todavia no tiene. */
-    public boolean responder(DSLContext dsl, UUID resenaId, String texto, UUID representante, OffsetDateTime ahora) {
+    /** La unica respuesta del socio, con su clave: solo si todavia no tiene (la base ademas no deja editarla). */
+    public boolean responder(
+            DSLContext dsl, UUID resenaId, String texto, UUID representante, String clave, OffsetDateTime ahora) {
         return dsl.execute(
                         """
                         UPDATE publicidad.resena_compra
                            SET respuesta_socio = ?, respondida_por = ?::uuid, respondida_en = ?::timestamptz,
-                               actualizada_en = ?::timestamptz
+                               clave_respuesta = ?, actualizada_en = ?::timestamptz
                          WHERE id = ?::uuid AND respuesta_socio IS NULL
                         """,
                         texto,
                         representante,
                         ahora,
+                        clave,
                         ahora,
                         resenaId)
                 == 1;
     }
 
-    /** PUBLICADA → EN_REVISION; si ya no estaba publicada no cambia nada. */
-    public boolean pasarARevision(DSLContext dsl, UUID resenaId, OffsetDateTime ahora) {
-        return dsl.execute(
-                        """
-                        UPDATE publicidad.resena_compra SET estado_moderacion = 'EN_REVISION', actualizada_en = ?::timestamptz
-                         WHERE id = ?::uuid AND estado_moderacion = 'PUBLICADA'
-                        """,
-                        ahora,
-                        resenaId)
-                == 1;
-    }
-
-    public Optional<Denuncia> denuncia(DSLContext dsl, UUID denunciaId) {
+    /** La denuncia que se registro con esa clave (1.4.0, {@code clave_idempotencia} unica). */
+    public Optional<Denuncia> denunciaPorClave(DSLContext dsl, String clave) {
         return Optional.ofNullable(
-                        dsl.fetchOne("SELECT * FROM publicidad.denuncia_resena WHERE id = ?::uuid", denunciaId))
+                        dsl.fetchOne("SELECT * FROM publicidad.denuncia_resena WHERE clave_idempotencia = ?", clave))
                 .map(ResenaDeCompraRepositorio::denuncia);
     }
 
@@ -115,12 +114,16 @@ public class ResenaDeCompraRepositorio {
                 .map(ResenaDeCompraRepositorio::denuncia);
     }
 
-    /** La denuncia ABIERTA; la UNIQUE (resena, denunciante) decide entre dos envios: el segundo no inserta. */
+    /**
+     * La denuncia ABIERTA con su clave; las UNIQUE (resena, denunciante) y de la clave deciden entre dos envios: el
+     * segundo no inserta. La resena NO cambia de estado (A11): sigue PUBLICADA hasta que moderacion resuelve.
+     */
     public boolean denunciar(DSLContext dsl, Denuncia d, OffsetDateTime ahora) {
         return dsl.execute(
                         """
-                        INSERT INTO publicidad.denuncia_resena (id, resena_compra_id, denunciada_por, motivo, detalle, estado, creada_en)
-                        VALUES (?::uuid, ?::uuid, ?::uuid, ?, ?, 'ABIERTA', ?::timestamptz)
+                        INSERT INTO publicidad.denuncia_resena
+                            (id, resena_compra_id, denunciada_por, motivo, detalle, estado, clave_idempotencia, creada_en)
+                        VALUES (?::uuid, ?::uuid, ?::uuid, ?, ?, 'ABIERTA', ?, ?::timestamptz)
                         ON CONFLICT DO NOTHING
                         """,
                         d.id(),
@@ -128,6 +131,7 @@ public class ResenaDeCompraRepositorio {
                         d.denunciadaPor(),
                         d.motivo(),
                         d.detalle(),
+                        d.clave(),
                         ahora)
                 == 1;
     }
@@ -201,6 +205,7 @@ public class ResenaDeCompraRepositorio {
                 Optional.ofNullable(f.get("respondida_por", UUID.class)),
                 Optional.ofNullable(f.get("respondida_en", OffsetDateTime.class)),
                 f.get("clave_idempotencia", String.class),
+                Optional.ofNullable(f.get("clave_respuesta", String.class)),
                 f.get("creada_en", OffsetDateTime.class));
     }
 
@@ -211,7 +216,8 @@ public class ResenaDeCompraRepositorio {
                 f.get("denunciada_por", UUID.class),
                 f.get("motivo", String.class),
                 f.get("detalle", String.class),
-                f.get("estado", String.class));
+                f.get("estado", String.class),
+                f.get("clave_idempotencia", String.class));
     }
 
     /** Lo que se inserta. {@code texto} ya viene filtrado; nunca el original. */
@@ -241,7 +247,9 @@ public class ResenaDeCompraRepositorio {
             Optional<UUID> respondidaPor,
             Optional<OffsetDateTime> respondidaEn,
             String clave,
+            Optional<String> claveRespuesta,
             OffsetDateTime creadaEn) {}
 
-    public record Denuncia(UUID id, UUID resenaId, UUID denunciadaPor, String motivo, String detalle, String estado) {}
+    public record Denuncia(
+            UUID id, UUID resenaId, UUID denunciadaPor, String motivo, String detalle, String estado, String clave) {}
 }

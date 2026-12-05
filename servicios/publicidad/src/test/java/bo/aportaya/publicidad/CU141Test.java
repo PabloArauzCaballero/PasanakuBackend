@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.publicidad.aplicacion.CU141CalificarCompra.EntradaResena;
 import bo.aportaya.publicidad.aplicacion.CU141CalificarCompra.ResenaVista;
 import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio.AutoresPublicos;
-import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio.NombreDePersona;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.CompraPropia;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.Conflicto;
 import java.util.ArrayList;
@@ -63,7 +62,7 @@ class CU141Test extends FixturaDeResenas {
 
     @Test
     @DisplayName(
-            "Dada una reseña publicada · Cuando una persona la denuncia dos veces · Entonces hay una sola denuncia, la reseña queda EN_REVISION y la segunda recibe 409 AP-CU141-05")
+            "Dada una reseña publicada · Cuando una persona la denuncia dos veces · Entonces hay una sola denuncia ABIERTA, la reseña sigue PUBLICADA y la segunda recibe 409 AP-CU141-05")
     void denunciaDosVeces() {
         ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 2, 2, "No me gustó");
         UUID vecino = fixtura.usuario();
@@ -75,39 +74,51 @@ class CU141Test extends FixturaDeResenas {
 
         assertThat(d.estado()).isEqualTo("ABIERTA");
         assertThat(denunciasDe(r.resenaId())).isEqualTo(1);
-        assertThat(estadoDeResena(r.resenaId())).isEqualTo("EN_REVISION");
-        assertThat(cu141.deLaPublicacion(oferta, null, null, contextoDe(vecino))
-                        .pagina()
-                        .items())
-                .as("la denunciada sale de la tienda")
-                .noneMatch(x -> x.resenaId().equals(r.resenaId()));
+        assertThat(estadoDeResena(r.resenaId())).isEqualTo("PUBLICADA");
+        var tienda = cu141.deLaPublicacion(oferta, null, null, contextoDe(vecino));
+        assertThat(tienda.pagina().items())
+                .as("A11: la denunciada sigue en la tienda hasta que moderación resuelve")
+                .anyMatch(x -> x.resenaId().equals(r.resenaId()));
+        assertThat(tienda.resumen().cantidad()).as("y sigue en el promedio").isEqualTo(1);
     }
 
     @Test
-    @DisplayName("reintento: la misma clave de denuncia devuelve la misma denuncia y no crea otra fila")
+    @DisplayName(
+            "reintento: la misma clave de denuncia devuelve la misma denuncia y no crea otra fila (clave guardada, 1.4.0)")
     void denunciaRepetidaConLaMismaClave() {
         ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 3, 3, null);
         UUID vecino = fixtura.usuario();
         String clave = clave();
         var primera = cu141.denunciar(r.resenaId(), clave, "SPAM", "parece copiada", contextoDe(vecino));
         var segunda = cu141.denunciar(r.resenaId(), clave, "SPAM", "parece copiada", contextoDe(vecino));
+        var conDatos =
+                cu141.denunciar(r.resenaId(), clave(), "OTRO", "llamame al 71234567", contextoDe(fixtura.usuario()));
 
         assertThat(segunda.denunciaId()).isEqualTo(primera.denunciaId());
-        assertThat(denunciasDe(r.resenaId())).isEqualTo(1);
+        assertThat(denunciasDe(r.resenaId())).isEqualTo(2);
+        assertThat(contar(
+                        "SELECT count(*) FROM publicidad.denuncia_resena WHERE id = ?::uuid AND detalle LIKE '%71234567%'",
+                        conDatos.denunciaId()))
+                .as("el detalle se guarda filtrado")
+                .isZero();
     }
 
     @Test
     @DisplayName(
-            "reintento: el representante ACTIVO responde una vez, repetir la misma respuesta la devuelve igual y otra distinta recibe 409 AP-CU141-04")
+            "reintento: el representante ACTIVO responde una vez; la misma clave devuelve la misma respuesta y otra clave recibe 409 AP-CU141-04")
     void responderUnaVez() {
         ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 4, 5, "Bien");
-        var respondida = cu141.responder(r.resenaId(), clave(), "¡Gracias por tu compra!", contextoDe(representante));
-        var repetida = cu141.responder(r.resenaId(), clave(), "¡Gracias por tu compra!", contextoDe(representante));
+        String clave = clave();
+        var respondida = cu141.responder(r.resenaId(), clave, "¡Gracias por tu compra!", contextoDe(representante));
+        var repetida = cu141.responder(r.resenaId(), clave, "¡Gracias por tu compra!", contextoDe(representante));
 
         assertThat(respondida.respuestaSocio()).contains("¡Gracias por tu compra!");
         assertThat(respondida.respondidaEn()).isPresent();
         assertThat(repetida.respondidaEn()).isEqualTo(respondida.respondidaEn());
-        assertThatThrownBy(() -> cu141.responder(r.resenaId(), clave(), "Otra cosa", contextoDe(representante)))
+        assertThat(contar("SELECT count(*) FROM publicidad.resena_compra WHERE clave_respuesta = ?", clave))
+                .isEqualTo(1);
+        assertThatThrownBy(() ->
+                        cu141.responder(r.resenaId(), clave(), "¡Gracias por tu compra!", contextoDe(representante)))
                 .isInstanceOf(Conflicto.class)
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-04"));
     }
@@ -121,8 +132,8 @@ class CU141Test extends FixturaDeResenas {
         UUID eva = fixtura.usuario();
         calificar(compra(ana, "PAGADA"), ana, 5, 3, "Excelente");
         calificar(compra(luis, "ENTREGA_CONFIRMADA"), luis, 4, 5, null);
-        ResenaVista denunciada = calificar(compra(eva, "PAGADA"), eva, 1, 1, "Malo");
-        cu141.denunciar(denunciada.resenaId(), clave(), "FALSA", null, contextoDe(comprador));
+        ResenaVista enRevision = calificar(compra(eva, "PAGADA"), eva, 1, 1, "Malo");
+        moderar(enRevision.resenaId(), "EN_REVISION");
 
         var dePublicacion = cu141.deLaPublicacion(oferta, null, null, contextoDe(comprador));
         assertThat(dePublicacion.pagina().items()).hasSize(2);
@@ -141,23 +152,18 @@ class CU141Test extends FixturaDeResenas {
 
     @Test
     @DisplayName(
-            "cuadre: el autor sale como nombre de pila e inicial del apellido, y anónimo si el doble de identidad no lo sabe o no responde (tres niveles)")
+            "cuadre: el autor sale siempre como «Comprador verificado» en reseñas y sugerencias, nunca su nombre ni su id (A10)")
     void autorPublico() {
         UUID ana = fixtura.usuario();
-        UUID luis = fixtura.usuario();
-        UUID eva = fixtura.usuario();
-        nombres.conocidos.put(ana, new NombreDePersona("Ana María", "pérez Soliz"));
-        nombres.conocidos.put(luis, new NombreDePersona("  Luis ", null));
-        nombres.caidos.add(eva);
+        ResenaVista r = calificar(compra(ana, "PAGADA"), ana, 5, 5, null);
+        var s = cu142.sugerir(socio, clave(), sugerencia("Más variedad"), contextoDe(ana));
 
-        assertThat(calificar(compra(ana, "PAGADA"), ana, 5, 5, null).autor()).isEqualTo("Ana P.");
-        assertThat(calificar(compra(luis, "PAGADA"), luis, 5, 5, null).autor()).isEqualTo("Luis");
-        assertThat(calificar(compra(eva, "PAGADA"), eva, 5, 5, null).autor())
-                .isEqualTo(AutoresPublicos.SIN_NOMBRE_PUBLICO);
-        assertThat(calificar(compra(comprador, "PAGADA"), comprador, 5, 5, null).autor())
-                .isEqualTo(AutoresPublicos.SIN_NOMBRE_PUBLICO);
-        assertThat(AutoresPublicos.publico(java.util.Optional.of(new NombreDePersona(" ", "Rojas"))))
-                .isEqualTo(AutoresPublicos.SIN_NOMBRE_PUBLICO);
+        assertThat(r.autor()).isEqualTo(AutoresPublicos.COMPRADOR_VERIFICADO).doesNotContain(ana.toString());
+        assertThat(s.autor()).isEqualTo(AutoresPublicos.COMPRADOR_VERIFICADO);
+        assertThat(cu141.delSocio(socio, null, null, contextoDe(comprador))
+                        .pagina()
+                        .items())
+                .allMatch(x -> AutoresPublicos.COMPRADOR_VERIFICADO.equals(x.autor()));
     }
 
     @Test

@@ -7,8 +7,6 @@ import bo.aportaya.publicidad.aplicacion.CU141CalificarCompra.EntradaResena;
 import bo.aportaya.publicidad.aplicacion.CU141CalificarCompra.ResenaVista;
 import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio;
 import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio.EntradaSugerencia;
-import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio.NombreDePersona;
-import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio.NombreDelAutor;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras;
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.MisComprasRepositorio;
@@ -16,11 +14,6 @@ import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio;
 import bo.aportaya.publicidad.infraestructura.SugerenciaAlSocioRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,31 +22,25 @@ import org.junit.jupiter.api.BeforeEach;
  * Armado comun de las pruebas de CU-141 y CU-142 (MKT Ola 1, lote L2) contra PostgreSQL real (Testcontainers).
  *
  * <p>Las compras se insertan DIRECTAMENTE en el estado que cada prueba necesita: el camino que las lleva a ese estado
- * (retener, confirmar, pagar) ya lo prueban CU139*Test, y repetirlo aca solo agregaria ruido. El nombre del autor lo da
- * el DOBLE DECLARADO {@link DobleDeNombres} del puerto {@link NombreDelAutor} (brecha AMB-L2-1: el nombre vive en
- * identidad y publicidad no lo tiene), en tres niveles: correcto, limite e invalido (regla 65). Datos SINTETICOS.
+ * (retener, confirmar, pagar) ya lo prueban CU139*Test, y repetirlo aca solo agregaria ruido. Datos SINTETICOS.
  */
 abstract class FixturaDeResenas extends BaseDeCompras {
 
     private static final AtomicInteger RELOJ_DE_COMPRAS = new AtomicInteger();
 
-    DobleDeNombres nombres;
     CU141CalificarCompra cu141;
     CU142SugerirAlSocio cu142;
     ConsultarMisCompras misCompras;
 
     @BeforeEach
     void prepararResenas() {
-        nombres = new DobleDeNombres();
         var datos = new Datos(dsl);
         var transacciones = transaccion.getTransactionManager();
         var resenas = new ResenaDeCompraRepositorio();
         var sugerencias = new SugerenciaAlSocioRepositorio();
         var compras = new CompraAAliadoRepositorio();
-        cu141 = new CU141CalificarCompra(
-                datos, resenas, sugerencias, compras, transacciones, Reloj.delSistema(), nombres);
-        cu142 = new CU142SugerirAlSocio(
-                datos, sugerencias, resenas, compras, transacciones, Reloj.delSistema(), nombres);
+        cu141 = new CU141CalificarCompra(datos, resenas, sugerencias, compras, transacciones, Reloj.delSistema());
+        cu142 = new CU142SugerirAlSocio(datos, sugerencias, resenas, compras, transacciones, Reloj.delSistema());
         misCompras = new ConsultarMisCompras(datos, new MisComprasRepositorio(), transacciones);
     }
 
@@ -132,26 +119,12 @@ abstract class FixturaDeResenas extends BaseDeCompras {
                 .get(0, String.class);
     }
 
-    int denunciasDe(UUID resena) {
-        return contar("SELECT count(*) FROM publicidad.denuncia_resena WHERE resena_compra_id = ?", resena);
+    /** Lo que hara la bandeja de moderacion (Ola 2): sacar una resena de la tienda. La denuncia sola no lo hace (A11). */
+    void moderar(UUID resena, String estado) {
+        dslFixtura.execute("UPDATE publicidad.resena_compra SET estado_moderacion = ? WHERE id = ?", estado, resena);
     }
 
-    /**
-     * DOBLE DECLARADO del puerto {@link NombreDelAutor} (no es identidad). Tres niveles: {@code conocidos} devuelve el
-     * nombre (correcto y limite, segun lo que se cargue), los que no estan devuelven vacio, y {@code caidos} lanza
-     * como lo haria un servicio que no responde (invalido).
-     */
-    static final class DobleDeNombres implements NombreDelAutor {
-
-        final Map<UUID, NombreDePersona> conocidos = new HashMap<>();
-        final Set<UUID> caidos = new HashSet<>();
-
-        @Override
-        public Optional<NombreDePersona> de(UUID usuarioId) {
-            if (caidos.contains(usuarioId)) {
-                throw new IllegalStateException("identidad no responde (doble)");
-            }
-            return Optional.ofNullable(conocidos.get(usuarioId));
-        }
+    int denunciasDe(UUID resena) {
+        return contar("SELECT count(*) FROM publicidad.denuncia_resena WHERE resena_compra_id = ?", resena);
     }
 }

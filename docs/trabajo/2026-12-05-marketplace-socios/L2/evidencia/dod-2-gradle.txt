@@ -1,26 +1,31 @@
+# DoD de L2 sobre el contrato 1.4.0 y el esquema con clave_respuesta / denuncia_resena.clave_idempotencia
 $ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
-$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:jacocoTestCoverageVerification --no-daemon ; echo EXIT=$?
-> Task :servicios:publicidad:spotlessApply UP-TO-DATE
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:jacocoTestCoverageVerification --rerun --no-daemon ; echo EXIT=$?
+> Task :servicios:publicidad:spotlessApply
 > Task :servicios:publicidad:test
 > Task :servicios:publicidad:webTest UP-TO-DATE
 > Task :servicios:publicidad:integrationTest
 > Task :servicios:publicidad:jacocoTestCoverageVerification
-BUILD SUCCESSFUL in 1m 2s
+BUILD SUCCESSFUL in 1m 3s
 EXIT=0
 
-# webTest salio UP-TO-DATE (mismos insumos que la corrida verde anterior); se fuerza de nuevo:
 $ ./gradlew :servicios:publicidad:webTest --rerun --no-daemon ; echo EXIT=$?
 > Task :servicios:publicidad:webTest
-BUILD SUCCESSFUL in 23s
+BUILD SUCCESSFUL in 24s
 EXIT=0
 
-# totales por corredor (build/test-results):
+# totales por corredor:
 test: clases=7 tests=38 skipped=0 failures=0 errors=0
-webTest: clases=9 tests=51 skipped=0 failures=0 errors=0
-integrationTest: clases=22 tests=115 skipped=0 failures=0 errors=0
+webTest: clases=9 tests=52 skipped=0 failures=0 errors=0
+integrationTest: clases=22 tests=118 skipped=0 failures=0 errors=0
 
-# integrationTest de L2:
-TEST-bo.aportaya.publicidad.CU141RechazosTest.xml: tests="13" skipped="0" failures="0" errors="0"
+# pruebas de L2:
+TEST-bo.aportaya.publicidad.CU141RechazosTest.xml: tests="15" skipped="0" failures="0" errors="0"
 TEST-bo.aportaya.publicidad.CU141Test.xml: tests="10" skipped="0" failures="0" errors="0"
 TEST-bo.aportaya.publicidad.CU142RechazosTest.xml: tests="7" skipped="0" failures="0" errors="0"
-TEST-bo.aportaya.publicidad.CU142Test.xml: tests="4" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.CU142Test.xml: tests="5" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.MisComprasWebTest.xml: tests="8" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.ResenasYSugerenciasWebTest.xml: tests="7" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.dominio.FiltroDeTextoTest$Correcto.xml: tests="5" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.dominio.FiltroDeTextoTest$Invalido.xml: tests="9" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.dominio.FiltroDeTextoTest$Limite.xml: tests="5" skipped="0" failures="0" errors="0"

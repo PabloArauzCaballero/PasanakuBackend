@@ -20,27 +20,26 @@ import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio.Denuncia
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio.NuevaResena;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio.Resena;
 import bo.aportaya.publicidad.infraestructura.SugerenciaAlSocioRepositorio;
-import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import org.jooq.DSLContext;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-141 · Calificar y resenar una compra (MKT Ola 1, decision D8): califica quien recibio la compra, una vez; el socio
- * responde una vez; cualquier otra persona denuncia una vez. Organismo con la transaccion; la elegibilidad la decide la
- * ESCRITURA ({@link ResenaDeCompraRepositorio}) y la vuelve a exigir la base (R-PUB-10).
+ * responde una vez; otra persona que no es el autor ni representa al socio denuncia una vez, y la denuncia va a
+ * moderacion sin sacar la resena de la tienda (A11, contrato 1.4.0). Organismo con la transaccion; la elegibilidad la
+ * decide la ESCRITURA ({@link ResenaDeCompraRepositorio}) y la vuelve a exigir la base (R-PUB-10).
  *
- * <p><b>Idempotencia.</b> La clave de la resena se guarda ({@code clave_idempotencia} UNIQUE). La denuncia no tiene
- * columna de clave: su id se DERIVA de la clave, asi que repetirla devuelve la misma denuncia. La respuesta tampoco: se
- * reconoce por su contenido (mismo representante, mismo texto). Las dos son brechas del esquema registradas en el
- * reporte del lote L2. El texto original nunca se loguea ni se guarda: solo el filtrado (regla 90.2.1).
+ * <p><b>Idempotencia.</b> Cada operacion guarda su clave en una columna UNICA (1.4.0): la resena en
+ * {@code clave_idempotencia}, la respuesta en {@code clave_respuesta}, la denuncia en
+ * {@code denuncia_resena.clave_idempotencia}. La misma clave devuelve lo mismo; la de otra operacion es 422
+ * {@code AP-CU141-06}. El texto original nunca se loguea ni se guarda: solo el filtrado (regla 90.2.1).
  */
 @Service
 public class CU141CalificarCompra {
@@ -52,10 +51,7 @@ public class CU141CalificarCompra {
     private final TransactionTemplate escritura;
     private final TransactionTemplate lectura;
     private final Reloj reloj;
-    private final AutoresPublicos autores;
 
-    /** Sin contrato con identidad todavia (brecha AMB-L2-1): el autor se muestra como «Comprador verificado». */
-    @Autowired
     public CU141CalificarCompra(
             Datos datos,
             ResenaDeCompraRepositorio resenas,
@@ -63,17 +59,6 @@ public class CU141CalificarCompra {
             CompraAAliadoRepositorio compras,
             PlatformTransactionManager transacciones,
             Reloj reloj) {
-        this(datos, resenas, sugerencias, compras, transacciones, reloj, CU142SugerirAlSocio.NombreDelAutor.SIN_NOMBRE);
-    }
-
-    public CU141CalificarCompra(
-            Datos datos,
-            ResenaDeCompraRepositorio resenas,
-            SugerenciaAlSocioRepositorio sugerencias,
-            CompraAAliadoRepositorio compras,
-            PlatformTransactionManager transacciones,
-            Reloj reloj,
-            CU142SugerirAlSocio.NombreDelAutor nombres) {
         this.datos = datos;
         this.resenas = resenas;
         this.sugerencias = sugerencias;
@@ -81,7 +66,6 @@ public class CU141CalificarCompra {
         this.escritura = new TransactionTemplate(transacciones);
         this.lectura = ConsultarMisCompras.soloLectura(transacciones);
         this.reloj = reloj;
-        this.autores = new AutoresPublicos(nombres);
     }
 
     // ------------------------------------------------------------------ calificar
@@ -119,7 +103,7 @@ public class CU141CalificarCompra {
                     .map(otra -> mismaCalificacion(otra, compraId, ctx))
                     .orElseThrow(CU141CalificarCompra::yaCalificada);
         });
-        return autores.vista(r);
+        return AutoresPublicos.vista(r);
     }
 
     private static Resena mismaCalificacion(Resena r, UUID compraId, ContextoSesion ctx) {
@@ -133,45 +117,43 @@ public class CU141CalificarCompra {
 
     public ResenaVista responder(UUID resenaId, String clave, String texto, ContextoSesion ctx) {
         Resena r = escribir(ctx, dsl -> {
-            exigirClaveLibre(dsl, clave);
-            if (resenas.porClave(dsl, clave).isPresent()) {
-                throw otraOperacion();
+            Optional<Resena> previa = resenas.porClaveDeRespuesta(dsl, clave);
+            if (previa.isPresent()) {
+                return mismaRespuesta(previa.get(), resenaId, ctx);
             }
-            Resena resena = resenas.ver(dsl, resenaId)
+            exigirClaveLibre(dsl, clave);
+            resenas.ver(dsl, resenaId)
                     .filter(x -> compras.representa(dsl, ctx.usuarioId(), x.socioId()))
                     .orElseThrow(NoEncontrado::new);
             String filtrado = ConsultarMisCompras.publicable(texto, 141).texto();
-            if (resenas.responder(dsl, resenaId, filtrado, ctx.usuarioId(), ahora())) {
+            if (resenas.responder(dsl, resenaId, filtrado, ctx.usuarioId(), clave, ahora())) {
                 return resenas.ver(dsl, resenaId).orElseThrow();
             }
-            boolean mismaRespuesta =
-                    resena.respondidaPor().filter(ctx.usuarioId()::equals).isPresent()
-                            && resena.respuestaSocio().filter(filtrado::equals).isPresent();
-            if (!mismaRespuesta) {
-                throw new Conflicto(CodigoError.de(141, 4), "Esta resena ya tiene respuesta del socio.");
-            }
-            return resena;
+            // Cero filas: ya tenia respuesta, o un envio simultaneo con ESTA clave gano.
+            return resenas.porClaveDeRespuesta(dsl, clave)
+                    .map(otra -> mismaRespuesta(otra, resenaId, ctx))
+                    .orElseThrow(CU141CalificarCompra::yaRespondida);
         });
-        return autores.vista(r);
+        return AutoresPublicos.vista(r);
+    }
+
+    private static Resena mismaRespuesta(Resena r, UUID resenaId, ContextoSesion ctx) {
+        if (!r.id().equals(resenaId)
+                || r.respondidaPor().filter(ctx.usuarioId()::equals).isEmpty()) {
+            throw otraOperacion();
+        }
+        return r;
     }
 
     // ------------------------------------------------------------------ denunciar
 
     public DenunciaVista denunciar(UUID resenaId, String clave, String motivo, String detalle, ContextoSesion ctx) {
-        UUID denunciaId = denunciaDe(clave);
         Denuncia d = escribir(ctx, dsl -> {
-            Optional<Denuncia> previa = resenas.denuncia(dsl, denunciaId);
+            Optional<Denuncia> previa = resenas.denunciaPorClave(dsl, clave);
             if (previa.isPresent()) {
-                if (!previa.get().resenaId().equals(resenaId)
-                        || !previa.get().denunciadaPor().equals(ctx.usuarioId())) {
-                    throw otraOperacion();
-                }
-                return previa.get();
+                return mismaDenuncia(previa.get(), resenaId, ctx);
             }
-            if (resenas.porClave(dsl, clave).isPresent()
-                    || sugerencias.porClave(dsl, clave).isPresent()) {
-                throw otraOperacion();
-            }
+            exigirClaveLibre(dsl, clave);
             Resena resena = resenas.ver(dsl, resenaId).orElseThrow(NoEncontrado::new);
             if (resenas.denunciaDe(dsl, resenaId, ctx.usuarioId()).isPresent()) {
                 throw yaDenunciada();
@@ -182,18 +164,34 @@ public class CU141CalificarCompra {
             if (resena.escritaPor().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(141, 7), "No podes denunciar tu propia resena.");
             }
-            String limpio = ConsultarMisCompras.publicableOpcional(detalle)
-                    .filter(f -> !f.vacio())
-                    .map(FiltroDeTexto.Resultado::texto)
-                    .orElse(null);
-            var nueva = new Denuncia(denunciaId, resenaId, ctx.usuarioId(), motivo, limpio, "ABIERTA");
-            if (!resenas.denunciar(dsl, nueva, ahora())) {
-                throw yaDenunciada();
+            if (compras.representa(dsl, ctx.usuarioId(), resena.socioId())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(141, 8), "No podes denunciar las resenas del socio que representas.");
             }
-            resenas.pasarARevision(dsl, resenaId, ahora());
-            return nueva;
+            // El detalle es opcional y no es publico: si el filtro no deja nada se guarda vacio, no es un error.
+            String limpio = detalle == null || detalle.isBlank()
+                    ? null
+                    : Optional.of(FiltroDeTexto.filtrar(detalle))
+                            .filter(f -> !f.vacio())
+                            .map(FiltroDeTexto.Resultado::texto)
+                            .orElse(null);
+            var nueva = new Denuncia(UUID.randomUUID(), resenaId, ctx.usuarioId(), motivo, limpio, "ABIERTA", clave);
+            if (resenas.denunciar(dsl, nueva, ahora())) {
+                return nueva;
+            }
+            // Cero filas: ya la habia denunciado, o un envio simultaneo con ESTA clave gano.
+            return resenas.denunciaPorClave(dsl, clave)
+                    .map(otra -> mismaDenuncia(otra, resenaId, ctx))
+                    .orElseThrow(CU141CalificarCompra::yaDenunciada);
         });
         return new DenunciaVista(d.id(), d.resenaId(), d.estado());
+    }
+
+    private static Denuncia mismaDenuncia(Denuncia d, UUID resenaId, ContextoSesion ctx) {
+        if (!d.resenaId().equals(resenaId) || !d.denunciadaPor().equals(ctx.usuarioId())) {
+            throw otraOperacion();
+        }
+        return d;
     }
 
     // ------------------------------------------------------------------ listar
@@ -225,22 +223,19 @@ public class CU141CalificarCompra {
             }
             var filas = resenas.publicadas(dsl, ambito, id, desde.map(Cursor::fecha), desde.map(Cursor::id), n + 1);
             var pagina = Pagina.de(filas, n, r -> new Cursor(lista, r.creadaEn(), r.id()))
-                    .mapear(autores::vista);
+                    .mapear(AutoresPublicos::vista);
             return new ResenasConResumen(pagina, resenas.agregado(dsl, ambito, id));
         });
     }
 
-    /** La clave no puede ser la de una sugerencia ni la de una denuncia. */
-    private void exigirClaveLibre(DSLContext dsl, String clave) {
-        if (sugerencias.porClave(dsl, clave).isPresent()
-                || resenas.denuncia(dsl, denunciaDe(clave)).isPresent()) {
+    /** La clave no puede ser la de ninguna otra operacion de CU-141 ni de CU-142 (una clave, una operacion). */
+    void exigirClaveLibre(DSLContext dsl, String clave) {
+        if (resenas.porClave(dsl, clave).isPresent()
+                || resenas.porClaveDeRespuesta(dsl, clave).isPresent()
+                || resenas.denunciaPorClave(dsl, clave).isPresent()
+                || sugerencias.porClave(dsl, clave).isPresent()) {
             throw otraOperacion();
         }
-    }
-
-    /** El id de la denuncia nace de la clave: repetirla da la misma denuncia (la tabla no tiene columna de clave). */
-    public static UUID denunciaDe(String clave) {
-        return UUID.nameUUIDFromBytes(("denuncia:" + clave).getBytes(StandardCharsets.UTF_8));
     }
 
     private <T> T escribir(ContextoSesion ctx, Function<DSLContext, T> trabajo) {
@@ -261,6 +256,10 @@ public class CU141CalificarCompra {
 
     static Conflicto yaCalificada() {
         return new Conflicto(CodigoError.de(141, 2), "Esta compra ya tiene su resena.");
+    }
+
+    static Conflicto yaRespondida() {
+        return new Conflicto(CodigoError.de(141, 4), "Esta resena ya tiene respuesta del socio.");
     }
 
     static Conflicto yaDenunciada() {

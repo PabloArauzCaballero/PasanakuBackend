@@ -1,0 +1,49 @@
+{
+  "servicio": "publicidad",
+  "operacion": "marcarSugerenciasLeidas",
+  "metodo": "post",
+  "ruta": "/publicidad/socios/{socioId}/sugerencias/leidas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "marcadas": 2
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "marcadas": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "marcadas": 0
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "marcadas": 0
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-VAL-05",
+        "mensaje": "No existe o no esta disponible.",
+        "trazaId": "traza-marcarSugerenciasLeidas-rechazo"
+      }
+    }
+  }
+}

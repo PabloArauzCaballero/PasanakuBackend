@@ -61,12 +61,15 @@ class ResenasYSugerenciasWebTest {
     private static final String DENUNCIA = "{\"motivo\":\"OFENSIVA\"}";
     private static final String RESPUESTA = "{\"texto\":\"Gracias\"}";
 
-    /** Las nueve rutas: metodo, ruta y cuerpo (null en las lecturas). */
+    /** Las diez rutas: metodo, ruta y cuerpo (null en las lecturas). Las cuatro primeras exigen Idempotency-Key. */
     private static final List<String[]> RUTAS = List.of(
             new String[] {"POST", "/publicidad/compras/" + ID + "/resena", RESENA},
             new String[] {"POST", "/publicidad/resenas/" + ID + "/respuesta", RESPUESTA},
             new String[] {"POST", "/publicidad/resenas/" + ID + "/denuncia", DENUNCIA},
             new String[] {"POST", "/publicidad/socios/" + ID + "/sugerencias", SUGERENCIA},
+            new String[] {
+                "POST", "/publicidad/socios/" + ID + "/sugerencias/leidas", "{\"sugerenciaIds\":[\"" + ID + "\"]}"
+            },
             new String[] {"GET", "/publicidad/catalogo/" + ID + "/resenas", null},
             new String[] {"GET", "/publicidad/socios/" + ID + "/resenas", null},
             new String[] {"GET", "/publicidad/socios/" + ID + "/sugerencias", null},
@@ -108,7 +111,7 @@ class ResenasYSugerenciasWebTest {
                 ID,
                 ID,
                 ID,
-                "Ana P.",
+                "Comprador verificado",
                 5,
                 4,
                 Optional.of("Rico ***"),
@@ -137,12 +140,18 @@ class ResenasYSugerenciasWebTest {
         return pedir("POST", ruta, cuerpo, true);
     }
 
+    private void esperar(String ruta, String cuerpo, int estado, String codigo) throws Exception {
+        post(ruta, cuerpo)
+                .andExpect(status().is(estado))
+                .andExpect(jsonPath("$.codigo").value(codigo));
+    }
+
     private ResultActions get(String ruta) throws Exception {
         return pedir("GET", ruta, null, false);
     }
 
     @Test
-    @DisplayName("401 sin sesión y 403 con otro rol en las nueve rutas: ningún caso de uso se llama")
+    @DisplayName("401 sin sesión y 403 con otro rol en las diez rutas: ningún caso de uso se llama")
     void matrizDeAcceso() throws Exception {
         for (String[] r : RUTAS) {
             var sinSesion = MockMvcRequestBuilders.request(HttpMethod.valueOf(r[0]), r[1])
@@ -184,7 +193,7 @@ class ResenasYSugerenciasWebTest {
         post("/publicidad/compras/" + ID + "/resena", RESENA)
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.resenaId").value(ID.toString()))
-                .andExpect(jsonPath("$.autor").value("Ana P."))
+                .andExpect(jsonPath("$.autor").value("Comprador verificado"))
                 .andExpect(jsonPath("$.texto").value("Rico ***"))
                 .andExpect(jsonPath("$.textoFiltrado").value(true))
                 .andExpect(jsonPath("$.estado").value("PUBLICADA"))
@@ -197,24 +206,18 @@ class ResenasYSugerenciasWebTest {
     void calificarRechazos() throws Exception {
         String ruta = "/publicidad/compras/" + ID + "/resena";
         doThrow(new NoEncontrado()).when(cu141).calificar(any(), anyString(), any(), any());
-        post(ruta, RESENA)
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.codigo").value("AP-VAL-05"));
+        esperar(ruta, RESENA, 404, "AP-VAL-05");
         for (int n : new int[] {1, 2}) {
             doThrow(new Conflicto(CodigoError.de(141, n), "conflicto"))
                     .when(cu141)
                     .calificar(any(), anyString(), any(), any());
-            post(ruta, RESENA)
-                    .andExpect(status().isConflict())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU141-0" + n));
+            esperar(ruta, RESENA, 409, "AP-CU141-0" + n);
         }
         for (int n : new int[] {3, 6}) {
             doThrow(new ErrorDeNegocio(CodigoError.de(141, n), "regla"))
                     .when(cu141)
                     .calificar(any(), anyString(), any(), any());
-            post(ruta, RESENA)
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU141-0" + n));
+            esperar(ruta, RESENA, 422, "AP-CU141-0" + n);
         }
     }
 
@@ -233,9 +236,7 @@ class ResenasYSugerenciasWebTest {
         doThrow(new Conflicto(CodigoError.de(141, 4), "ya"))
                 .when(cu141)
                 .responder(any(), anyString(), anyString(), any());
-        post(ruta, RESPUESTA)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU141-04"));
+        esperar(ruta, RESPUESTA, 409, "AP-CU141-04");
         doThrow(new ErrorDeNegocio(CodigoError.de(141, 3), "vacio"))
                 .when(cu141)
                 .responder(any(), anyString(), anyString(), any());
@@ -243,7 +244,7 @@ class ResenasYSugerenciasWebTest {
     }
 
     @Test
-    @DisplayName("201 denunciarResena ABIERTA; 404 si no está visible; 409 AP-CU141-05; 422 AP-CU141-07")
+    @DisplayName("201 denunciarResena ABIERTA; 404 si no está visible; 409 AP-CU141-05; 422 AP-CU141-07 y 08")
     void denunciar() throws Exception {
         String ruta = "/publicidad/resenas/" + ID + "/denuncia";
         when(cu141.denunciar(eq(ID), eq(CLAVE), eq("OFENSIVA"), isNull(), any()))
@@ -256,15 +257,15 @@ class ResenasYSugerenciasWebTest {
         doThrow(new Conflicto(CodigoError.de(141, 5), "ya"))
                 .when(cu141)
                 .denunciar(any(), anyString(), anyString(), any(), any());
-        post(ruta, DENUNCIA)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU141-05"));
+        esperar(ruta, DENUNCIA, 409, "AP-CU141-05");
         doThrow(new ErrorDeNegocio(CodigoError.de(141, 7), "propia"))
                 .when(cu141)
                 .denunciar(any(), anyString(), anyString(), any(), any());
-        post(ruta, DENUNCIA)
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU141-07"));
+        esperar(ruta, DENUNCIA, 422, "AP-CU141-07");
+        doThrow(new ErrorDeNegocio(CodigoError.de(141, 8), "del socio"))
+                .when(cu141)
+                .denunciar(any(), anyString(), anyString(), any(), any());
+        esperar(ruta, DENUNCIA, 422, "AP-CU141-08");
     }
 
     @Test
@@ -280,16 +281,12 @@ class ResenasYSugerenciasWebTest {
         doThrow(new NoEncontrado()).when(cu142).sugerir(any(), anyString(), any(), any());
         post(ruta, SUGERENCIA).andExpect(status().isNotFound());
         doThrow(new Conflicto(CodigoError.de(142, 1), "no")).when(cu142).sugerir(any(), anyString(), any(), any());
-        post(ruta, SUGERENCIA)
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.codigo").value("AP-CU142-01"));
+        esperar(ruta, SUGERENCIA, 409, "AP-CU142-01");
         for (int n : new int[] {2, 3}) {
             doThrow(new ErrorDeNegocio(CodigoError.de(142, n), "regla"))
                     .when(cu142)
                     .sugerir(any(), anyString(), any(), any());
-            post(ruta, SUGERENCIA)
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU142-0" + n));
+            esperar(ruta, SUGERENCIA, 422, "AP-CU142-0" + n);
         }
     }
 }
