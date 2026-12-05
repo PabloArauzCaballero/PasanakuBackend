@@ -16,15 +16,17 @@ import org.junit.jupiter.api.Test;
  */
 class VentasDelSocioRepositorioTest extends BaseDeSocios {
 
-    static void compra(UUID socio, UUID publicacion, String estado, String motivo, String monto) {
+    static UUID compra(UUID socio, UUID publicacion, String estado, String motivo, String monto) {
         UUID comprador = usuario();
+        UUID id = UUID.randomUUID();
         fixtura.execute(
                 """
                 INSERT INTO publicidad.compra_a_aliado
-                    (publicacion_comercial_id, socio_comercial_id, comprada_por, cuenta_billetera_id, retencion_id, monto,
+                    (id, publicacion_comercial_id, socio_comercial_id, comprada_por, cuenta_billetera_id, retencion_id, monto,
                      moneda, estado, clave_idempotencia, motivo_cierre, actualizada_en)
-                VALUES (?, ?, ?, ?, ?, ?::numeric, 'BOB', ?, ?, ?, now())
+                VALUES (?, ?, ?, ?, ?, ?, ?::numeric, 'BOB', ?, ?, ?, now())
                 """,
+                id,
                 publicacion,
                 socio,
                 comprador,
@@ -34,6 +36,18 @@ class VentasDelSocioRepositorioTest extends BaseDeSocios {
                 estado,
                 UUID.randomUUID().toString(),
                 motivo);
+        return id;
+    }
+
+    @Test
+    @DisplayName(
+            "H2.S5.M5: el socio de la compra se lee de la base para atribuir la retención; una compra inexistente no da socio")
+    void socioDeLaCompra() {
+        UUID socio = socioActivoConProducto();
+        UUID compra = compra(socio, productoSintetico(socio, "PUBLICADA", "APROBADA"), "RETENIDA", null, "10.00");
+        var lector = new bo.aportaya.publicidad.socios.infraestructura.SocioDeLaCompraRepositorio(tx);
+        assertThat(lector.de(compra)).contains(socio);
+        assertThat(lector.de(UUID.randomUUID())).isEmpty();
     }
 
     @Test

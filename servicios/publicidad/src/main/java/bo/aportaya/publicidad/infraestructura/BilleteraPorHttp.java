@@ -3,6 +3,7 @@ package bo.aportaya.publicidad.infraestructura;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras;
+import bo.aportaya.publicidad.socios.dominio.SocioDeLaCompra;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -11,6 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
@@ -38,14 +40,32 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
 
     private final ClienteConCircuito cliente;
     private final CredencialDeServicio servicio;
+    private final SocioDeLaCompra socioDeLaCompra;
 
+    /** Sin atribucion al socio (pruebas previas a la Ola 2). */
+    public BilleteraPorHttp(
+            RestClient.Builder constructor,
+            String urlDeNucleo,
+            ConfiguracionDeCircuito circuito,
+            CredencialDeServicio servicio) {
+        this(constructor, urlDeNucleo, circuito, servicio, SocioDeLaCompra.ninguno());
+    }
+
+    /**
+     * MKT Ola 2 (H2.S5.M5, CU-148): la retencion de una compra nueva lleva {@code socioComercialId} (opcional en
+     * {@code EntradaRetencion} de nucleo 1.10.0) para que nucleo la atribuya a la cuenta del socio. El socio se lee de
+     * la compra, dato propio de publicidad; si no se puede leer, la retencion sale igual sin el campo (como antes).
+     */
+    @Autowired
     public BilleteraPorHttp(
             RestClient.Builder constructor,
             @Value("${aportaya.servicios.nucleo-financiero}") String urlDeNucleo,
             ConfiguracionDeCircuito circuito,
-            CredencialDeServicio servicio) {
+            CredencialDeServicio servicio,
+            SocioDeLaCompra socioDeLaCompra) {
         this.cliente = new ClienteConCircuito(constructor, urlDeNucleo, "nucleo-financiero", circuito);
         this.servicio = servicio;
+        this.socioDeLaCompra = socioDeLaCompra;
     }
 
     @Override
@@ -56,13 +76,14 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
             UUID compraId,
             OffsetDateTime expiraEn,
             String clave) {
-        Map<String, Object> cuerpo = Map.of(
+        Map<String, Object> cuerpo = new java.util.LinkedHashMap<>(Map.of(
                 "cuentaBilleteraId", cuentaBilleteraId.toString(),
                 "monto", Map.of("monto", monto.toPlainString(), "moneda", moneda),
                 "motivo", "COMPRA_A_ALIADO",
                 "referenciaTipo", "COMPRA_A_ALIADO",
                 "referenciaId", compraId.toString(),
-                "expiraEn", expiraEn.toString());
+                "expiraEn", expiraEn.toString()));
+        socioDelPedido(compraId).ifPresent(s -> cuerpo.put("socioComercialId", s.toString()));
         return llamar(
                 rest -> rest.post()
                         .uri("/billetera/retenciones")
@@ -74,6 +95,14 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
                 r -> Respuesta.hecho(
                         UUID.fromString(r.path("retencionId").asText()),
                         OffsetDateTime.parse(r.path("expiraEn").asText())));
+    }
+
+    private Optional<UUID> socioDelPedido(UUID compraId) {
+        try {
+            return socioDeLaCompra.de(compraId);
+        } catch (RuntimeException noSePudoLeer) {
+            return Optional.empty(); // sin atribucion: la retencion no depende de esto
+        }
     }
 
     @Override
