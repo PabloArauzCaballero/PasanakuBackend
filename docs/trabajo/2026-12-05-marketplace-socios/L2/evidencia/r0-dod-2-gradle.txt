@@ -1,0 +1,16 @@
+# head 892dd9a07
+$ ./gradlew testBarrido :servicios:publicidad:spotlessApply :servicios:publicidad:spotlessCheck :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:jacocoTestCoverageVerification --rerun --no-daemon
+> Task :servicios:publicidad:testClasses
+> Task :servicios:publicidad:testBarrido
+> Task :servicios:publicidad:spotlessCheck
+> Task :servicios:publicidad:test
+> Task :testBarrido
+> Task :servicios:publicidad:webTest
+> Task :servicios:publicidad:integrationTest
+> Task :servicios:publicidad:jacocoTestCoverageVerification
+BUILD SUCCESSFUL in 2m 55s
+EXIT=0
+# totales por corredor:
+test: clases=7 tests=38 skipped=0 failures=0 errors=0
+webTest: clases=9 tests=52 skipped=0 failures=0 errors=0
+integrationTest: clases=22 tests=122 skipped=0 failures=0 errors=0

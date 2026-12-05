@@ -38,6 +38,16 @@
 | H1.S7.M5 | 10 ejemplos del simulado (se suma `marcarSugerenciasLeidas.json`; autor A10) | `node validar-ejemplos.mjs …` contra 1.4.0 | PASS 39 / FAIL 0 · `h1-s7-m5-simulado-140.txt` |
 | H1.S7.M6 | DoD de L2 completo sobre 1.4.0 (base nueva con el esquema nuevo) | los mismos de H1.S6.M1 | todos EXIT=0 · `dod-1…4` (vigentes) |
 | H1.S7.M7 | Rojo de CI «Bóveda, seguridad, carriles y despliegue coherentes»: 7 sitios con SQL concatenado (prohibición 2) pasan a sentencias completas y fijas (enum `Ambito` con la sentencia entera; cursor opcional por bind) | `python3 scripts/verificar_seguridad.py` + gradle `--rerun-tasks` | ANTES 1 FALLA · DESPUÉS 0; test 38 · webTest 52 · integrationTest 118 · `h1-s7-m7-sql-concatenado.txt`, `dod-2-gradle.txt` |
+| H1.S8.M1 | R0 #630 H1: la rama trae `dev` (#613 y #609) sin conflictos y los tres generadores no dejan diff | `git merge origin/dev` + generadores + `git status --short` | PASS · `evidencia/r0-h1-merge-dev.txt` (commit `685f54b8a`) |
+| H1.S8.M2 | R0 #630 H5: siete dígitos sin sigla se enmascaran (prueba de límite) | `test --tests '*FiltroDeTextoTest'` + mutante F1 | PASS; F1 MUERTO · `evidencia/r0-h5-filtro-7-digitos.txt` |
+| H1.S8.M3 | R0 #630 H3: B no recupera la denuncia de A con la clave de A (AP-CU141-06) | `integrationTest --tests '*CU141RechazosTest'` + mutante J22 | PASS; J22 MUERTO · `evidencia/r0-h3-clave-denuncia-ajena.txt` |
+| H1.S8.M4 | R0 #630 H4: CU-142 rechaza las claves de una denuncia y de una respuesta (AP-CU142-02) | `integrationTest --tests '*CU142RechazosTest'` + mutantes J15, J15b | PASS; ambos MUERTOS · `evidencia/r0-h4-claves-cu142.txt` |
+| H1.S8.M5 | R0 #630 H6: reintento de calificar por otra persona y de responder por otro representante ACTIVO → AP-CU141-06 | `integrationTest --tests '*CU141RechazosTest'` + mutantes J17, J24 | PASS; ambos MUERTOS · `evidencia/r0-h6-reintento-otro-actor.txt` |
+| H1.S8.M6 | R0 #630 H7: una sugerencia OCULTA no le sale al socio y su autor la sigue viendo | `integrationTest --tests '*CU142Test'` + mutante J20 | PASS; J20 MUERTO · `evidencia/r0-h7-oculta-no-sale.txt` |
+| H1.S8.M7 | R0 #630 H8: `insertarSiCalifica` (ajena, RETENIDA) y `responder` (ya respondida) devuelven `false` sin excepción: la precondición vive en la escritura | `integrationTest --tests '*CU141RechazosTest'` + mutantes J2, J3, J4 | PASS; los tres MUERTOS · `evidencia/r0-h8-escritura-filtra.txt` |
+| H1.S8.M8 | R0 #630 H9: las referencias `archivo:línea` de `seguridad.md` apuntan al control (revalidadas tras `0c186e006`) | `sed -n` de cada referencia | PASS · `evidencia/r0-h9-referencias.txt` |
+| H1.S8.M9 | R0 #630 H2: brecha de contrato registrada (AMB-L2-12) | — | registrada como AMB-L2-12 (ver «Decisiones y ambigüedades») |
+| H1.S8.M10 | DoD de L2 completo tras los arreglos | `generar_ddl.py` + `git diff --exit-code sql/`, `aplicar.sql`, gradle (spotless, test, webTest, integrationTest, cobertura, `--rerun`), 4 verificadores | todos EXIT=0 · `evidencia/r0-dod-1…3` (integrationTest 122/0, con `testBarrido`) · 9 mutantes MUERTOS sobre el código integrado: `r0-mutantes-head-final.txt` |
 
 ## A medias
 
@@ -68,7 +78,9 @@
 | `h1-s2-m1-mutante-bola.txt` | rojo esperado al quitar el filtro BOLA y restauración (corrida sobre 1.3.0) |
 | `h1-s4-webtest.txt` | primer rojo de la capa web y su clasificación (TEST_BUG) |
 | `h1-s5-m1-simulado.txt` / `h1-s7-m5-simulado-140.txt` + `validar-ejemplos.mjs` | validación de los ejemplos (1.3.0 y 1.4.0) y el validador |
-| `seguridad.md` | reporte de seguridad (regla 90.6) actualizado a 1.4.0 |
+| `seguridad.md` | reporte de seguridad (regla 90.6) actualizado a 1.4.0; referencias revalidadas por R0 #630 H9 |
+| `r0-h1…h9-*.txt` | un archivo por hallazgo de R0 #630: corrida con el código del lote y cada mutante (MUERTO = suite en rojo), con la prueba que falla |
+| `r0-dod-1…3-*.txt` | DoD completo de L2 tras los arreglos de R0 #630 (vigente) |
 
 ```text
 $ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:jacocoTestCoverageVerification --rerun --no-daemon
@@ -78,6 +90,13 @@ BUILD SUCCESSFUL
 test: clases=7 tests=38 skipped=0 failures=0 errors=0
 webTest: clases=9 tests=52 skipped=0 failures=0 errors=0
 integrationTest: clases=22 tests=118 skipped=0 failures=0 errors=0
+
+# tras los arreglos de R0 #630 (r0-dod-2-gradle.txt):
+BUILD SUCCESSFUL in 2m 55s
+EXIT=0
+test: clases=7 tests=38 skipped=0 failures=0 errors=0
+webTest: clases=9 tests=52 skipped=0 failures=0 errors=0
+integrationTest: clases=22 tests=122 skipped=0 failures=0 errors=0
 
 $ python3 scripts/verificar_criterios.py --servicio publicidad
 Sin divergencias entre la boveda y el codigo.
@@ -125,7 +144,8 @@ verificó sin diff (`dod-1`).
 
 ## Riesgos residuales
 
-- **Ids repetidos en `marcarSugerenciasLeidas`**: el contrato dice 400 por repetidos (`uniqueItems`), pero el modelo
+- **Ids repetidos en `marcarSugerenciasLeidas`** (R0 #630, hallazgo 2; AMB-L2-12): reproducido por la revisora (200 en vez de 400).
+  El contrato dice 400 por repetidos (`uniqueItems`), pero el modelo
   generado los recibe como `Set<UUID>` y Jackson los deduplica en silencio. El efecto es inocuo (idempotente por
   estado), pero no es el 400 del contrato. Rechazarlo exige configurar el deserializador fuera de la lista de L2: queda
   para la orquestadora.
@@ -158,3 +178,4 @@ verificó sin diff (`dod-1`).
 | AMB-L2-9 | Las sugerencias `OCULTA` no se muestran al socio; en «mis sugerencias» la persona ve las suyas en cualquier estado | Pablo |
 | AMB-L2-10 | Ejemplos del simulado con datos SINTÉTICOS (socio «Café de Caranavi S.R.L.», URL `cdn.ejemplo.bo`), no reales | — |
 | AMB-L2-11 | El detalle de una denuncia que queda vacío tras el filtro se guarda vacío (no es error: el contrato no declara 422-03 ahí) | Pablo |
+| AMB-L2-12 | Ids repetidos en `marcarSugerenciasLeidas` (R0 #630, hallazgo 2): el contrato 1.4.0 promete 400, el modelo generado (`Set<UUID>` por `uniqueItems`) los deduplica → 200. Arreglarlo exige cambiar `publicidad.yaml` (congelado, dueña #613): o documentar «los repetidos cuentan una vez», o generar `List` y rechazar en L2 con 400 `AP-VAL-02`. **Supuesto:** se mantiene el 200 (idempotente, sin daño de datos) hasta que decida la dueña del contrato; L2 no agrega una prueba que fije un comportamiento contrario al contrato | Pablo / dueña del contrato (#613) |
