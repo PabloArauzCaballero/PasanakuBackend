@@ -82,7 +82,7 @@ y `LOTES-OLA-2.md` con cuatro lotes disjuntos y su prompt.
 | H2.S0.M9 | Controladores 501 transitorios con `@Permiso` (4 servicios) | los 4 servicios compilan | `./gradlew :servicios:{publicidad,nucleo-financiero,identidad,cumplimiento}:compileJava` EXIT=0 | HECHO — `evidencia/h2-gradle-web.txt` (compila y webTest 532/0), `h2-gradle-test.txt`, `h2-integration.txt` |
 | H2.S0.M10 | Postman, catálogo de operaciones y de datos regenerados; gates locales de la CI | sin diff tras regenerar | guiones de la CI EXIT=0 | HECHO — `evidencia/h2-gates-ci-locales.txt` (21 guiones EXIT=0) |
 | H2.S0.M11 | `LOTES-OLA-2.md`: L1–L4 con archivos exactos, CA, DoD y prompt | ningún archivo en dos lotes ni en LOTES-OLA-1 | script de disjunción → 0 repetidos | HECHO — `evidencia/h2-s0-m11-disjuncion.txt` (0 choques entre lotes ni con la Ola 1) |
-| H2.S0.M12 | PR a dev «MKT Ola 2: contratos, modelo y CU (orquestadora)» con CI esperada | CI sin rojos atribuibles | `gh api …/check-runs` pegado | EN CURSO — falta: PR abierto, CI esperada y comentario final |
+| H2.S0.M12 | PR a dev «MKT Ola 2: contratos, modelo y CU (orquestadora)» con CI esperada | CI sin rojos atribuibles | `gh api …/check-runs` pegado | HECHO — PR #620, CI verde completa en `2ba993ae2`, mergeable clean · `evidencia/h2-ci.txt` |
 
 ### H2.S8 — Arreglos de la revisión R0 de #620 (veredicto FAIL: `veredictos/R0-620.md` en `claude/mkt-rev-620`)
 **CA:** Dado el veredicto R0 (H1–H3 bloqueantes, H4–H7 MEDIA), cuando la ejecutora de arreglos termina, entonces cada

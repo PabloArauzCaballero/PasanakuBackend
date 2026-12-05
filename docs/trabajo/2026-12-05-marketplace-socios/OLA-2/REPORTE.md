@@ -1,6 +1,6 @@
 # Reporte — Ola 2 del marketplace: orquestadora (contrato primero)
 
-> **AVANCE: 21 / 60 — 35,0 %.** (microtareas HECHO / total del [PLAN.md](./PLAN.md) de la Ola 2; las 38 de H2.S1–H2.S7 son de los lotes L1–L4; H2.S8 son los arreglos de la revisión R0 de #620.)
+> **AVANCE: 22 / 60 — 36,7 %.** (microtareas HECHO / total del [PLAN.md](./PLAN.md) de la Ola 2; las 38 de H2.S1–H2.S7 son de los lotes L1–L4; H2.S8 son los arreglos de la revisión R0 de #620.)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Lotes: [LOTES-OLA-2.md](./LOTES-OLA-2.md) · Rama: `claude/marketplace-ola2-plan`
   → PR #620 a `dev`. Ola 1 (#613) y #609 ya están en `dev`: la rama los trae por **merge** de `origin/dev` (`978ffb386`).
@@ -45,6 +45,7 @@
 | H2.S0.M9 | Controladores 501 transitorios con `@Permiso`/`@PermisoAlternativo` en los 4 servicios + matriz web mínima; los 4 compilan | `./gradlew …spotlessCheck compileTestJava testBarrido webTest` | EXIT=0 · webTest 532/0 · `evidencia/h2-gradle-web.txt`, `h2-gradle-test.txt`, `h2-integration.txt` |
 | H2.S0.M10 | Guiones de la CI en local sobre el árbol final | 21 guiones | 21 × EXIT=0 · `evidencia/h2-gates-ci-locales.txt` |
 | H2.S0.M11 | `LOTES-OLA-2.md`: L1–L4 con archivos exactos, CA, DoD y prompt completo; propiedades y compose de TEST declarados por la orquestadora para que ningún lote toque despliegue | `python3 -I evidencia/h2-s0-m11-disjuncion.py` | 0 choques entre lotes ni contra la Ola 1 · `evidencia/h2-s0-m11-disjuncion.txt` |
+| H2.S0.M12 | PR #620 a `dev` con la CI verde completa (sin merge: lo hace la mergeadora) | `gh api …/commits/2ba993ae2/check-runs` | 12 success · 6 skipped por diseño · mergeable clean · `evidencia/h2-ci.txt` |
 | H2.S8.M1 | Merge de `origin/dev`; conflictos de fuente resueltos a mano, generados regenerados; versiones de contrato que chocaban con dev: identidad 1.4.0, publicidad 1.5.0 | generadores + `git status --porcelain` | PASS — limpio; `evidencia/r1-gates-locales.txt` |
 | H2.S8.M2 | H1: R-BIL-35 rige en base existente | `r1-deriva-existente.sh sql` + `h2-invariantes.sql` | PASS — R-BIL-35 5/5 en vacía y existente; `evidencia/r1-h1-indice-nnd.txt` |
 | H2.S8.M3 | H2: CHECK de columna agregada en base existente | `r1-deriva-existente.sh sql` | PASS — `diff EXIT=0`, invariantes 37/0 en las dos; `evidencia/r1-h2-check-agregada.txt` |
@@ -58,11 +59,7 @@
 
 ## A medias
 
-### H2.S0.M12 — PR a dev con CI esperada
-- Qué anda: rama empujada y PR abierto (ver comentario final del PR con SHAs).
-- Qué no anda: al escribir esto la CI no había terminado.
-- Qué falta exactamente: esperar la CI, corregir los rojos atribuibles y dejar el comentario final con SHAs, CI y lotes.
-- Dónde quedó: rama `claude/marketplace-ola2-plan`; compila y las suites locales de arriba están en verde.
+Ninguna.
 
 ## Pendiente
 
@@ -102,6 +99,7 @@ Todo en `evidencia/` de esta carpeta (texto; no hay capturas: esta sesión no ti
 | `r1-gates-locales.txt` | 16 guiones de la CI EXIT=0, generadores sin diff, `aplicar.sql` dos veces y semillas 2.ª corrida 0 INSERT con filas |
 | `r1-gradle.txt` | `test`, `webTest` e `integrationTest` de los 4 servicios sobre el head arreglado |
 | `h2-s0-m11-disjuncion.py` / `.txt` | Lotes disjuntos: L1 45, L2 20, L3 24, L4 6 entradas; 0 choques entre sí y con L1–L4 de la Ola 1 |
+| `h2-ci.txt` | Check-runs del PR #620 en `2ba993ae2`: verde completa; rojos corregidos en el camino y el E2E con re-ejecución |
 
 ```text
 $ psql -f evidencia/h2-invariantes.sql
@@ -167,6 +165,7 @@ BUILD SUCCESSFUL · publicidad 46/0 · nucleo-financiero 142/0 · identidad 240/
 | Números CU-143…150 / ADR-065 también tomados por la Ola 3 (en paralelo) | verificador en rojo al mergear la segunda | Reservados en PLAN y LOTES (A2-9); renumera la segunda en entrar |
 | Bóveda de entidades ajenas desfasada en la base (11 entidades sin nota ni caso de uso: `evidencia_step_up_consumida`, `evidencia_step_up_entrega`, `solicitud_recuperacion_acceso`, `pedido_refondeo`, `puja_subasta`, `subasta_cupo`, `turno_del_grupo`, `verificacion_cuenta_destino`, `desbloqueo_etapa`, `etapa`, `disponibilidad_servicio_dia`) | la próxima sesión que regenere la bóveda completa la encuentra en rojo | Fuera de alcance (regla 00 §3): registrado acá para sus dueños |
 | Clave basura preexistente en `publicidad.yaml` (Ola 1): `AliadoDelCatalogo.logoUrl` tiene una coma dentro de un mapa de flujo y crea la propiedad `si lo tiene` | un cliente estricto podría generar un campo raro | Avisar a la orquestadora de la Ola 1; no se tocó (archivo de la Ola 1) |
+| E2E `catalogo-gobierno.e2e.ts:151` (backoffice, `aportes/pago`, fuera del diff): `Promise.all(document.getAnimations().map(a => a.finished))` rechaza con `AbortError` si una animación se cancela; falló una vez en #620 y pasó en la única re-ejecución | rojo intermitente en cualquier PR | Hipótesis (no demostrada): la espera del test no tolera animaciones canceladas; la corrección (`Promise.allSettled`) es del dueño del backoffice, fuera de alcance |
 | Retiro de billetera sin instrucción automática al proveedor en producción (`validar_flujos` H8-01) | un retiro del socio quedaría AUTORIZADO sin pagarse fuera de TEST | Hereda el hueco de CU-11 (F3.S5.M2); L2 lo declara; además la bandera está apagada en producción |
 | `PORTAL_SOCIOS_URL` vacía en TEST si nadie la carga en Coolify | enlaces de invitación rotos | L3 hace que identidad no arranque con la URL vacía fuera de local (CA de L3) |
 | Consulta sincrónica nucleo → publicidad para autorizar | si publicidad cae, el socio no ve su saldo | Falla cerrado declarado (503) — preferible a mostrar o mover dinero sin saber quién pide (98.2.4) |
