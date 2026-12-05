@@ -2,6 +2,7 @@ package bo.aportaya.identidad.socios.infraestructura;
 
 import java.util.Arrays;
 import java.util.Locale;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
@@ -22,6 +23,8 @@ public class UrlDelPortalDeSocios {
 
     private final String url;
 
+    // Dos constructores: sin @Autowired, Spring busca uno sin argumentos y el contexto no levanta.
+    @Autowired
     public UrlDelPortalDeSocios(Environment entorno, @Value("${" + PROPIEDAD + ":}") String url) {
         this(entorno.getActiveProfiles(), url);
     }
