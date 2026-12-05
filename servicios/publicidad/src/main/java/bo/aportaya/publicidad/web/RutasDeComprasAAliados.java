@@ -6,7 +6,6 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.EntradaCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
-import bo.aportaya.publicidad.web.generado.PublicidadApi;
 import bo.aportaya.publicidad.web.generado.modelo.PrecioDelCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaCompra;
 import java.math.BigDecimal;
@@ -21,8 +20,11 @@ import org.springframework.http.ResponseEntity;
  * CU-139 · compra con retencion en la tienda de aliados (CORR-C H5), aparte de {@link PublicidadController} (al limite
  * de largo del barrido). Traduce y delega. El control a nivel de objeto vive en el caso de uso: quien compra cancela;
  * solo el representante del socio confirma la entrega. La identidad sale del token, nunca del cuerpo.
+ *
+ * <p>MKT Ola 1: hereda las rutas de resenas y sugerencias (lote L2) y, por debajo, las de la tienda (lote L1), cada
+ * grupo en su archivo para que los lotes no compartan ninguno.
  */
-abstract class RutasDeComprasAAliados implements PublicidadApi {
+abstract class RutasDeComprasAAliados extends RutasDeResenasYSugerencias {
 
     private SesionDeLaPeticion sesionDeCompras;
     private ObjectProvider<CU139ComprarAAliado> cu139;

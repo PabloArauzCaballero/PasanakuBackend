@@ -68,6 +68,8 @@ package "Anunciantes" {
     - rubro: String
     - emailContacto: String
     - telefonoContacto: String
+    - logoUrl: String <<NULL, publico>>
+    - descripcion: String <<NULL, publica>>
     - estado: String <<POSTULADO | ACTIVO | SUSPENDIDO | DADO_DE_BAJA>>
     - verificadoPor: UUID
     - creadoEn: DateTime
@@ -216,6 +218,7 @@ package "Creatividad y moderacion" {
     - id: UUID
     - socioComercialId: UUID
     - piezaCreativaId: UUID
+    - categoriaId: UUID <<NULL hasta asignarla; MKT Ola 1>>
     - precio: Decimal
     - moneda: String
     - entregaEstimadaDias: Integer
@@ -249,6 +252,62 @@ package "Creatividad y moderacion" {
     --
     + confirmarEntrega()
     + liberar(motivo)
+  }
+
+  class CategoriaComercial <<AR>> {
+    - id: UUID
+    - codigo: String <<concepto codificado, estable>>
+    - nombre: String
+    - orden: Integer
+    - iconoClave: String
+    - activa: Boolean
+    - creadaEn: DateTime
+  }
+
+  class ResenaCompra <<AR>> {
+    - id: UUID
+    - compraAAliadoId: UUID <<una por compra>>
+    - publicacionComercialId: UUID
+    - socioComercialId: UUID
+    - escritaPor: UUID
+    - estrellasProducto: Integer <<1..5>>
+    - estrellasSocio: Integer <<1..5>>
+    - texto: String
+    - textoFiltrado: Boolean
+    - estadoModeracion: String <<PUBLICADA | EN_REVISION | OCULTA>>
+    - respuestaSocio: String
+    - respondidaPor: UUID
+    - respondidaEn: DateTime
+    - claveIdempotencia: String
+    - creadaEn: DateTime
+    - actualizadaEn: DateTime
+    --
+    + responder(representante, texto)
+    + ocultar(motivo)
+  }
+
+  class DenunciaResena {
+    - id: UUID
+    - resenaCompraId: UUID
+    - denunciadaPor: UUID
+    - motivo: String <<OFENSIVA | DATOS_PERSONALES | FALSA | SPAM | OTRO>>
+    - detalle: String
+    - estado: String <<ABIERTA | PROCEDENTE | DESCARTADA>>
+    - creadaEn: DateTime
+  }
+
+  class SugerenciaSocio <<AR>> {
+    - id: UUID
+    - socioComercialId: UUID
+    - compraAAliadoId: UUID <<la compra que la habilita>>
+    - sugeridaPor: UUID
+    - tipo: String <<PRODUCTO | MEJORA | OTRO>>
+    - estrellas: Integer <<1..5>>
+    - texto: String
+    - textoFiltrado: Boolean
+    - estado: String <<RECIBIDA | LEIDA | OCULTA>>
+    - claveIdempotencia: String
+    - creadaEn: DateTime
   }
 
   class RepresentanteSocioComercial {
@@ -430,6 +489,8 @@ entity "socio_comercial" as sociocom {
   razon_social : VARCHAR(150)
   numero_documento : VARCHAR(30) <<UQ>>
   rubro : VARCHAR(60) <<NULL>>
+  logo_url : VARCHAR(500) <<NULL>>
+  descripcion : VARCHAR(600) <<NULL>>
   email_contacto : VARCHAR(120)
   telefono_contacto : VARCHAR(20) <<NULL>>
   estado : VARCHAR(15) <<CK, IDX>>
@@ -525,6 +586,7 @@ entity "publicacion_comercial" as pubcom {
   --
   # socio_comercial_id : UUID <<FK, IDX>>
   # pieza_creativa_id : UUID <<FK, IDX>>
+  # categoria_id : UUID <<FK, IDX, NULL>>
   precio : DECIMAL(14,2) <<CK: > 0>>
   moneda : CHAR(3)
   entrega_estimada_dias : SMALLINT <<CK: > 0>>
@@ -563,6 +625,65 @@ entity "representante_socio_comercial" as repsoc {
   estado : VARCHAR(10) <<CK>>
   # registrado_por : UUID <<FK>>
   creado_en : TIMESTAMPTZ
+}
+
+entity "categoria_comercial" as catcom {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(40) <<UQ>>
+  nombre : VARCHAR(60)
+  orden : SMALLINT <<CK: >= 0>>
+  icono_clave : VARCHAR(60)
+  activa : BOOLEAN
+  creada_en : TIMESTAMPTZ
+}
+
+entity "resena_compra" as rescom {
+  * id : UUID <<PK>>
+  --
+  # compra_a_aliado_id : UUID <<FK, UQ>>
+  # publicacion_comercial_id : UUID <<FK, IDX>>
+  # socio_comercial_id : UUID <<FK, IDX>>
+  # escrita_por : UUID <<FK, IDX>>
+  estrellas_producto : SMALLINT <<CK: 1-5>>
+  estrellas_socio : SMALLINT <<CK: 1-5>>
+  texto : VARCHAR(1000) <<NULL>>
+  texto_filtrado : BOOLEAN
+  estado_moderacion : VARCHAR(15) <<CK, IDX>>
+  respuesta_socio : VARCHAR(1000) <<NULL>>
+  # respondida_por : UUID <<FK, NULL>>
+  respondida_en : TIMESTAMPTZ <<NULL>>
+  clave_respuesta : VARCHAR(100) <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  creada_en : TIMESTAMPTZ
+  actualizada_en : TIMESTAMPTZ
+}
+
+entity "denuncia_resena" as denres {
+  * id : UUID <<PK>>
+  --
+  # resena_compra_id : UUID <<FK, IDX>>
+  # denunciada_por : UUID <<FK>>
+  motivo : VARCHAR(20) <<CK>>
+  detalle : VARCHAR(500) <<NULL>>
+  estado : VARCHAR(12) <<CK>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  creada_en : TIMESTAMPTZ
+}
+
+entity "sugerencia_socio" as sugsoc {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  # compra_a_aliado_id : UUID <<FK, IDX>>
+  # sugerida_por : UUID <<FK, IDX>>
+  tipo : VARCHAR(10) <<CK>>
+  estrellas : SMALLINT <<CK: 1-5>>
+  texto : VARCHAR(1000)
+  texto_filtrado : BOOLEAN
+  estado : VARCHAR(10) <<CK, IDX>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  creada_en : TIMESTAMPTZ
 }
 
 entity "compra_a_aliado_operacion" as compaliop {
@@ -657,6 +778,13 @@ pubcom ||--o{ compali : "se compra en"
 sociocom ||--o{ compali : "cobra"
 compali ||--o{ compaliop : "se opera con"
 sociocom ||--o{ repsoc : "lo representa"
+catcom |o--o{ pubcom : "clasifica"
+compali ||--o| rescom : "se califica en"
+pubcom ||--o{ rescom : "recibe"
+sociocom ||--o{ rescom : "recibe"
+rescom ||--o{ denres : "se denuncia en"
+sociocom ||--o{ sugsoc : "recibe"
+compali ||--o{ sugsoc : "habilita"
 
 note bottom of pubcom
   Catalogo de aliados (M16 sobre M14, docs/planes/21 §1.1):
@@ -679,6 +807,31 @@ note bottom of compali
   un UPDATE con la precondicion en el WHERE (R-PUB-08).
   clave_idempotencia UNIQUE: el doble envio devuelve la
   misma compra. El organizador no aparece (RN-18).
+end note
+
+note bottom of catcom
+  MKT Ola 1 (H1.S1): concepto codificado de las
+  categorias de la tienda. codigo es estable y es la
+  clave del icono 3D (icono_clave). Catalogo INTERNO
+  propuesto, pendiente del OK de Pablo (A1, D7).
+  publicacion_comercial.categoria_id nace NULL
+  (expandir; R-PUB-09).
+end note
+
+note bottom of rescom
+  MKT Ola 1 (H1.S4, D8): una resena por compra
+  (UNIQUE compra_a_aliado_id). Solo quien compro y
+  solo con la entrega confirmada: el trigger de
+  R-PUB-10 lo exige en la escritura. Se publica al
+  instante con el filtro automatico; la denuncia la
+  manda a EN_REVISION. Producto y socio copian los de
+  la compra (no los elige quien escribe).
+end note
+
+note bottom of sugsoc
+  MKT Ola 1 (H1.S4, D1): sugerencia cliente -> socio
+  con 1..5 estrellas. La habilita una compra entregada
+  del mismo socio y de quien sugiere (R-PUB-11).
 end note
 
 note bottom of repsoc

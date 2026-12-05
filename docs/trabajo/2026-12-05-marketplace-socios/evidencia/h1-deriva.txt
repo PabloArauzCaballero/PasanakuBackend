@@ -1,0 +1,2 @@
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/   (sobre el commit 911b7ff3d)
+EXIT=0 (sin diferencias)
