@@ -14,3 +14,8 @@ GRADLE_EXIT=0
 
 $ python3 scripts/verificar_criterios.py --servicio publicidad
 Sin divergencias entre la boveda y el codigo.
+
+Tras integrar los arreglos R0 de otra sesion (5678d2f6c): verificar_seguridad.py volvio a marcar CU143RepresentanteYCribadoTest.java:158 y :186 (SQL concatenado); convertidos a bloques de texto.
+$ python3 scripts/verificar_seguridad.py -> EXIT=0
+$ ./gradlew :servicios:publicidad:spotlessApply test webTest integrationTest testBarrido (con R0 integrado) -> BUILD SUCCESSFUL, GRADLE_EXIT=0
+$ ./gradlew :servicios:publicidad:integrationTest --tests '*CU143*' (tras la conversion) -> EXIT=0
