@@ -85,8 +85,10 @@ final class FixturaDeConversaciones {
 
     void apagarVisto(UUID conversacion, UUID usuario) {
         dsl.execute(
-                "UPDATE conversaciones.participante_conversacion SET visto_desactivado = true, actualizado_en = now()"
-                        + " WHERE conversacion_id = ? AND usuario_id = ?",
+                """
+                UPDATE conversaciones.participante_conversacion SET visto_desactivado = true, actualizado_en = now()
+                WHERE conversacion_id = ? AND usuario_id = ?
+                """,
                 conversacion,
                 usuario);
     }
@@ -104,8 +106,10 @@ final class FixturaDeConversaciones {
     /** Lleva el evento {@code version} de la conversacion fuera de la ventana del feed (sin borrar: append-only). */
     void eventoViejo(UUID conversacion, String tipo, String datos, int diasAtras) {
         long version = dsl.fetchOne(
-                        "UPDATE conversaciones.conversacion SET ultima_version = ultima_version + 1 WHERE id = ?"
-                                + " RETURNING ultima_version",
+                        """
+                        UPDATE conversaciones.conversacion SET ultima_version = ultima_version + 1 WHERE id = ?
+                        RETURNING ultima_version
+                        """,
                         conversacion)
                 .get(0, Long.class);
         dsl.execute(

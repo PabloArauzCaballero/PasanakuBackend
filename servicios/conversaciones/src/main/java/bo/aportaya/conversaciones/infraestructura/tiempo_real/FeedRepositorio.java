@@ -15,8 +15,10 @@ public class FeedRepositorio {
 
     public Optional<Cabecera> cabecera(DSLContext dsl, UUID conversacionId) {
         Record fila = dsl.fetchOne(
-                "SELECT cliente_id, socio_comercial_id, ultima_version, ultima_secuencia"
-                        + " FROM conversaciones.conversacion WHERE id = ?",
+                """
+                SELECT cliente_id, socio_comercial_id, ultima_version, ultima_secuencia
+                FROM conversaciones.conversacion WHERE id = ?
+                """,
                 conversacionId);
         return Optional.ofNullable(fila)
                 .map(f -> new Cabecera(

@@ -63,16 +63,20 @@ class CU153LecturaTest extends BaseDeTiempoReal {
     private List<String> tiposDelFeed() {
         return dslFixtura
                 .fetch(
-                        "SELECT tipo FROM conversaciones.evento_conversacion WHERE conversacion_id = ?"
-                                + " AND tipo IN ('ENTREGADO', 'VISTO') ORDER BY version",
+                        """
+                        SELECT tipo FROM conversaciones.evento_conversacion WHERE conversacion_id = ?
+                        AND tipo IN ('ENTREGADO', 'VISTO') ORDER BY version
+                        """,
                         conversacion)
                 .map(r -> r.get(0, String.class));
     }
 
     private long outboxDeLectura() {
         return contar(
-                "SELECT count(*) FROM conversaciones.evento_dominio WHERE agregado_id = ?"
-                        + " AND payload->>'tipoEvento' IN ('ENTREGADO', 'VISTO')",
+                """
+                SELECT count(*) FROM conversaciones.evento_dominio WHERE agregado_id = ?
+                AND payload->>'tipoEvento' IN ('ENTREGADO', 'VISTO')
+                """,
                 conversacion);
     }
 
@@ -88,8 +92,10 @@ class CU153LecturaTest extends BaseDeTiempoReal {
         assertThat(outboxDeLectura()).isEqualTo(2);
         assertThat(dslFixtura
                         .fetchOne(
-                                "SELECT datos->>'lado', (datos->>'hastaSecuencia')::int FROM"
-                                        + " conversaciones.evento_conversacion WHERE conversacion_id = ? AND tipo = 'VISTO'",
+                                """
+                                SELECT datos->>'lado', (datos->>'hastaSecuencia')::int FROM
+                                conversaciones.evento_conversacion WHERE conversacion_id = ? AND tipo = 'VISTO'
+                                """,
                                 conversacion)
                         .intoArray())
                 .containsExactly("SOCIO", 5);

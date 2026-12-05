@@ -28,8 +28,10 @@ public class LecturaRepositorio {
      */
     public Avance avanzar(DSLContext dsl, UUID conversacionId, UUID usuarioId, String lado, long hasta) {
         Record antes = dsl.fetchOne(
-                "SELECT ultima_secuencia_entregada, ultima_secuencia_leida FROM conversaciones.participante_conversacion"
-                        + " WHERE conversacion_id = ? AND usuario_id = ? FOR UPDATE",
+                """
+                SELECT ultima_secuencia_entregada, ultima_secuencia_leida FROM conversaciones.participante_conversacion
+                WHERE conversacion_id = ? AND usuario_id = ? FOR UPDATE
+                """,
                 conversacionId,
                 usuarioId);
         long entregadaAntes = antes == null ? 0 : antes.get(0, Long.class);
@@ -73,8 +75,10 @@ public class LecturaRepositorio {
     /** Un evento nuevo del feed con la version siguiente de la conversacion (ya bloqueada). */
     public Publicado registrarEvento(DSLContext dsl, UUID conversacionId, String tipo, String datosJson) {
         Record c = dsl.fetchOne(
-                "UPDATE conversaciones.conversacion SET ultima_version = ultima_version + 1 WHERE id = ?"
-                        + " RETURNING ultima_version, cliente_id, socio_comercial_id, now()",
+                """
+                UPDATE conversaciones.conversacion SET ultima_version = ultima_version + 1 WHERE id = ?
+                RETURNING ultima_version, cliente_id, socio_comercial_id, now()
+                """,
                 conversacionId);
         long version = c.get(0, Long.class);
         OffsetDateTime ahora = c.get(3, OffsetDateTime.class);

@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * Push del chat (Ola 3, L2, H3.S2.M7) contra PostgreSQL real: consumidor de {@code mensaje_recibido} → CU-80 por PUSH con
  * la plantilla de la SEMILLA 31 real (sql/60_semillas/31-plantillas-del-chat.sql) → CU-83 → {@link EnrutadorDePush} →
  * {@link ProveedorDePush}. El proveedor es un DOBLE DECLARADO en tres niveles (regla 65; FCM/APNs no existen todavia,
- * A4): entregado, token invalido y no disponible. Tokens y usuarios SINTETICOS.
+ * A4): entregado, tokenSintetico invalido y no disponible. Tokens y usuarios SINTETICOS.
  */
 class PushDelChatResilienciaTest extends BaseDePushDelChat {
 
@@ -30,7 +30,7 @@ class PushDelChatResilienciaTest extends BaseDePushDelChat {
                 .isTrue();
         despacharCola();
 
-        assertThat(pushesA(token)).isEqualTo(1);
+        assertThat(pushesA(tokenSintetico)).isEqualTo(1);
         var aviso = PROVEEDOR.avisos.get(0);
         assertThat(aviso.titulo()).isEqualTo("AportaYa");
         assertThat(aviso.cuerpo()).isEqualTo("Tenés una novedad en la app.");
@@ -54,7 +54,7 @@ class PushDelChatResilienciaTest extends BaseDePushDelChat {
                 .isFalse();
         despacharCola();
         despacharCola();
-        assertThat(pushesA(token)).isEqualTo(1);
+        assertThat(pushesA(tokenSintetico)).isEqualTo(1);
     }
 
     @Test
@@ -64,7 +64,7 @@ class PushDelChatResilienciaTest extends BaseDePushDelChat {
         consumidor.procesar(UUID.randomUUID(), UUID.randomUUID(), mensaje(mensajeId));
         consumidor.procesar(UUID.randomUUID(), UUID.randomUUID(), mensaje(mensajeId));
         despacharCola();
-        assertThat(pushesA(token)).isEqualTo(1);
+        assertThat(pushesA(tokenSintetico)).isEqualTo(1);
     }
 
     @Test
@@ -76,19 +76,20 @@ class PushDelChatResilienciaTest extends BaseDePushDelChat {
                     (id, identificador, canal, motivo, categoria, activa, agregado_en, permanente)
                 VALUES (gen_random_uuid(), ?, 'PUSH', 'SOLICITUD_LEGAL', 'SOPORTE', true, now(), false)
                 """,
-                token);
+                tokenSintetico);
         consumidor.procesar(UUID.randomUUID(), UUID.randomUUID(), mensaje(UUID.randomUUID()));
         despacharCola();
-        assertThat(pushesA(token)).isZero();
+        assertThat(pushesA(tokenSintetico)).isZero();
     }
 
     @Test
-    @DisplayName("Escenario: token invalido — el canal queda NO_ALCANZABLE y el siguiente mensaje ya no lo intenta")
+    @DisplayName(
+            "Escenario: tokenSintetico invalido — el canal queda NO_ALCANZABLE y el siguiente mensaje ya no lo intenta")
     void tokenInvalido() {
         PROVEEDOR.responder.set(ProveedorDePush.Estado.TOKEN_INVALIDO);
         consumidor.procesar(UUID.randomUUID(), UUID.randomUUID(), mensaje(UUID.randomUUID()));
         despacharCola();
-        assertThat(pushesA(token)).isEqualTo(1);
+        assertThat(pushesA(tokenSintetico)).isEqualTo(1);
         assertThat(estadoDelCanal()).isEqualTo("NO_ALCANZABLE");
 
         consumidor.procesar(UUID.randomUUID(), UUID.randomUUID(), mensaje(UUID.randomUUID()));
@@ -97,13 +98,13 @@ class PushDelChatResilienciaTest extends BaseDePushDelChat {
             despacharCola();
         }
         // El primer envio agota su tope (sin reintento infinito) y el segundo mensaje ni se encola por PUSH.
-        assertThat(pushesA(token)).isLessThanOrEqualTo(MAX_INTENTOS);
+        assertThat(pushesA(tokenSintetico)).isLessThanOrEqualTo(MAX_INTENTOS);
         assertThat(dslFixtura.fetchCount(
                         DSL.table(DSL.name("notificaciones", "cola_envio")).as("c"),
                         DSL.field("c.envio_id")
                                 .in(DSL.select(DSL.field("id"))
                                         .from(DSL.table(DSL.name("notificaciones", "envio_notificacion")))
-                                        .where(DSL.field("destinatario").eq(token)))))
+                                        .where(DSL.field("destinatario").eq(tokenSintetico)))))
                 .isZero();
     }
 
@@ -118,14 +119,14 @@ class PushDelChatResilienciaTest extends BaseDePushDelChat {
             RELOJ.adelantar(Duration.ofHours(2));
             vueltas.incrementAndGet();
         }
-        assertThat(pushesA(token)).isEqualTo(MAX_INTENTOS);
+        assertThat(pushesA(tokenSintetico)).isEqualTo(MAX_INTENTOS);
         assertThat(estadoDelCanal()).isEqualTo("ACTIVO");
         assertThat(dslFixtura.fetchCount(
                         DSL.table(DSL.name("notificaciones", "cola_muerta")).as("m"),
                         DSL.field("m.envio_id")
                                 .in(DSL.select(DSL.field("id"))
                                         .from(DSL.table(DSL.name("notificaciones", "envio_notificacion")))
-                                        .where(DSL.field("destinatario").eq(token)))))
+                                        .where(DSL.field("destinatario").eq(tokenSintetico)))))
                 .isEqualTo(1);
     }
 

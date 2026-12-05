@@ -71,10 +71,10 @@ abstract class RutasDeTiempoReal extends RutasDeModeracion {
         return ResponseEntity.status(HttpStatus.CREATED).body(salida);
     }
 
+    // `limite` nunca llega nulo: el contrato fija default 200 y 1..500 (lo aplica la interfaz generada).
     @Override
     @Permiso("PARTICIPANTE")
     @SuppressWarnings({"unchecked", "rawtypes"})
-    // `limite` nunca llega nulo: el contrato fija default 200 y 1..500 (lo aplica la interfaz generada).
     public ResponseEntity<PaginaDeEventos> listarEventosDeConversacion(
             UUID conversacionId, Long desdeVersion, Integer limite) {
         Traza.marcarCasoDeUso("CU-153", conversacionId.toString());

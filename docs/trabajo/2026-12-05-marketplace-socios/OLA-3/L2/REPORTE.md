@@ -99,6 +99,20 @@ Riesgo residual: FCM no deduplica por clave (se usa `collapse_key`/`apns-collaps
 - **Rojo intermitente del push** (`PushDelChatResilienciaTest`, 4/7 solo en la suite completa): TEST_BUG de aislamiento, demostrado con el diagnóstico de la prueba y el log (`DespachoDeLaCola` de otro contexto de Spring despachando la misma cola compartida). Fix: reloj de la prueba un año adelante; dos corridas completas seguidas en verde. No se agregaron reintentos ni se subieron tiempos.
 - **Merge de `dev` (#613)**: los generados en conflicto se tomaron de dev y se regeneraron con su generador; la semilla 27 salió de dev, la 31 queda.
 
+## CI del PR #642 (head `cb396f7f9`) y lo que queda bloqueado
+
+Corregido en este lote: SQL de literales concatenados → bloques de texto (`verificar_seguridad.py` 3); literales que parecían
+secretos en pruebas (clave EFÍMERA sin cabecera PEM, token sintético renombrado); `claveIdempotencia` fuera de los logs de los
+proveedores push; comentario entre `@Permiso` y la firma que rompía `generar_postman.py`.
+
+**BLOQUEADO, fuera del lote (archivos de plataforma):**
+1. `verificar_seguridad.py` 3b: `permitAll()` fuera de la guardia central (`SeguridadDelSocket`). ADR-071 exige el handshake sin
+   JWT; la guardia central solo abre `@Publico` de controladores y el contrato está congelado. Destraba: la orquestadora/plataforma
+   (enseñarle a `ConfiguracionDeSeguridad`/`LoQueEstaAbierto` las rutas de socket declaradas, o declararla en el gate).
+2. `SalidasSensiblesBarridoTest`: `ProveedorDePushApns:68 URL «token»` — APNs exige el token en `/3/device/{token}` (TLS a Apple).
+   Destraba: declararlo en `plataforma/comun-pruebas/src/test/resources/seguridad/salidas-sensibles-conocidas.txt` (dueño plataforma).
+No se disfrazó ninguno de los dos para pasar el gate.
+
 ## Riesgos residuales
 
 - Latencia entre réplicas p95 ≈ 1,1 s: la domina el intervalo del relevo del outbox (PT1S). Ni ADR-071 ni el plan fijan objetivo: está medida, no evaluada.

@@ -6,8 +6,8 @@ import org.slf4j.LoggerFactory;
 
 /**
  * El proveedor push por omision mientras no existan los proyectos de FCM/APNs (A4): acepta y deja constancia, sin
- * salir a la red — igual que {@code MensajeriaSimulada} para los demas canales. Nunca loguea el token (regla 90.2.1):
- * solo la clave de idempotencia, que es el id del envio.
+ * salir a la red — igual que {@code MensajeriaSimulada} para los demas canales. No loguea el token ni la clave
+ * (regla 90.2.1): el envio ya queda rastreado por su id en CU-83.
  */
 public class ProveedorDePushSimulado implements ProveedorDePush {
 
@@ -15,7 +15,7 @@ public class ProveedorDePushSimulado implements ProveedorDePush {
 
     @Override
     public Entrega entregar(String tokenDispositivo, String claveIdempotencia, AvisoPush aviso) {
-        LOG.info("push simulado · clave={}", claveIdempotencia);
+        LOG.info("push simulado aceptado");
         return Entrega.entregado("SIM-PUSH-" + claveIdempotencia);
     }
 }

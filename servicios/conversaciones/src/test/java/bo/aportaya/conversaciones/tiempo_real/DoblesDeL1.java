@@ -76,8 +76,10 @@ final class DoblesDeL1 {
         @Override
         public Optional<RolDeSocio> rolActivo(UUID socioId, UUID usuarioId) {
             return Optional.ofNullable(dsl.fetchOne(
-                            "SELECT rol FROM conversaciones.miembro_socio_chat"
-                                    + " WHERE socio_comercial_id = ? AND usuario_id = ? AND activo",
+                            """
+                            SELECT rol FROM conversaciones.miembro_socio_chat
+                            WHERE socio_comercial_id = ? AND usuario_id = ? AND activo
+                            """,
                             socioId,
                             usuarioId))
                     .map(r -> RolDeSocio.valueOf(r.get(0, String.class)));
@@ -86,8 +88,10 @@ final class DoblesDeL1 {
         @Override
         public List<UUID> sociosQueAtiende(UUID usuarioId) {
             return dsl.fetch(
-                            "SELECT socio_comercial_id FROM conversaciones.miembro_socio_chat"
-                                    + " WHERE usuario_id = ? AND activo AND rol IN ('ADMIN', 'ATENCION')",
+                            """
+                            SELECT socio_comercial_id FROM conversaciones.miembro_socio_chat
+                            WHERE usuario_id = ? AND activo AND rol IN ('ADMIN', 'ATENCION')
+                            """,
                             usuarioId)
                     .map(r -> r.get(0, UUID.class));
         }
@@ -119,14 +123,18 @@ final class DoblesDeL1 {
 
         private MensajeGuardado guardar(UUID actor, UUID conversacionId, MensajeAEnviar m, Lado lado) {
             Record conv = dsl.fetchOne(
-                    "SELECT cliente_id, socio_comercial_id, bloqueada_por_cliente_en IS NOT NULL"
-                            + " OR bloqueada_por_socio_en IS NOT NULL FROM conversaciones.conversacion"
-                            + " WHERE id = ? FOR UPDATE",
+                    """
+                    SELECT cliente_id, socio_comercial_id, bloqueada_por_cliente_en IS NOT NULL
+                    OR bloqueada_por_socio_en IS NOT NULL FROM conversaciones.conversacion
+                    WHERE id = ? FOR UPDATE
+                    """,
                     conversacionId);
             Record previo = dsl.fetchOne(
-                    "SELECT m.id, m.secuencia, e.version FROM conversaciones.mensaje_chat m"
-                            + " JOIN conversaciones.evento_conversacion e ON e.mensaje_chat_id = m.id"
-                            + " AND e.tipo = 'MENSAJE_NUEVO' WHERE m.autor_id = ? AND m.id_cliente = ?",
+                    """
+                    SELECT m.id, m.secuencia, e.version FROM conversaciones.mensaje_chat m
+                    JOIN conversaciones.evento_conversacion e ON e.mensaje_chat_id = m.id
+                    AND e.tipo = 'MENSAJE_NUEVO' WHERE m.autor_id = ? AND m.id_cliente = ?
+                    """,
                     actor,
                     m.idCliente());
             if (previo != null) {
@@ -137,9 +145,11 @@ final class DoblesDeL1 {
                 throw new ErrorDeNegocio(CodigoError.de(152, 1), "La conversacion esta bloqueada");
             }
             Record contadores = dsl.fetchOne(
-                    "UPDATE conversaciones.conversacion SET ultima_secuencia = ultima_secuencia + 1,"
-                            + " ultima_version = ultima_version + 1, ultimo_mensaje_en = now() WHERE id = ?"
-                            + " RETURNING ultima_secuencia, ultima_version",
+                    """
+                    UPDATE conversaciones.conversacion SET ultima_secuencia = ultima_secuencia + 1,
+                    ultima_version = ultima_version + 1, ultimo_mensaje_en = now() WHERE id = ?
+                    RETURNING ultima_secuencia, ultima_version
+                    """,
                     conversacionId);
             long secuencia = contadores.get(0, Long.class);
             long version = contadores.get(1, Long.class);
