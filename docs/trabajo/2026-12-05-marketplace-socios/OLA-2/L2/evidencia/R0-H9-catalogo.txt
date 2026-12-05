@@ -1,0 +1,20 @@
+# H2.S1.M8 · H9 de R0-636 · limites del catalogo que la base de L2 dejaba insertados
+## ANTES (prueba determinista nueva: ciclo de vida completo de BaseDeRetiroDeSocio)
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*AislamientoDeCatalogoDeSocioTest'
+integrationTest AislamientoDeCatalogoDeSocioTest: tests=1 failures=1 errors=0 skipped=0
+   FALLA aislamiento: tras una prueba del retiro del socio, el catalogo de limites queda como estaba -> org.opentest4j.AssertionFailedError: [limites que la prueba dejo en el catalogo]  | expected: 0 |  but was: 3
+
+## DESPUES (@AfterEach limpiarLimites borra solo los ids que inserto la prueba y sus consumos)
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*AislamientoDeCatalogoDeSocioTest' --tests '*CU149RetiroRechazosTest' --tests '*CU11AprobacionIdempotenciaTest' --tests '*CU149RetiroDelSocioTest' --tests '*AislamientoTransaccionalDeSocioTest'
+EXIT=0
+integrationTest CU11AprobacionIdempotenciaTest: tests=6 failures=0 errors=0 skipped=0
+integrationTest AislamientoDeCatalogoDeSocioTest: tests=1 failures=0 errors=0 skipped=0
+integrationTest AislamientoTransaccionalDeSocioTest: tests=3 failures=0 errors=0 skipped=0
+integrationTest CU149RetiroDelSocioTest: tests=4 failures=0 errors=0 skipped=0
+integrationTest CU149RetiroRechazosTest: tests=5 failures=0 errors=0 skipped=0
+2026-12-05T19:46:53.220Z CU11AprobacionIdempotenciaTest
+2026-12-05T19:47:01.974Z socios.AislamientoDeCatalogoDeSocioTest
+2026-12-05T19:47:02.378Z socios.AislamientoTransaccionalDeSocioTest
+2026-12-05T19:47:03.729Z socios.CU149RetiroDelSocioTest
+2026-12-05T19:47:05.630Z socios.CU149RetiroRechazosTest
+Orden de las clases en esa JVM (timestamp): CU-11 corrio primero; el orden cruzado (L2 antes de CU-11) lo cubre la prueba determinista. No cubierto: la corrida de la suite completa en orden inverso.
