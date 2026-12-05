@@ -135,6 +135,29 @@ deslizar para cancelar, tope 5 min; reproductor con avance; permiso denegado exp
 | L3.S7.M3 | DoD completo del lote: format, analyze --fatal-infos, tests, gate `verificar_frontend.py` | todo EXIT=0 | comandos del DoD de L3 | HECHO (`evidencia/l3-s7-m3-dod.txt`: format, analyze --fatal-infos, 158 tests de `test/conversaciones`, 21 de `test/widget/chat`, gates `movil` y `diseno`, todo EXIT=0) |
 | L3.S7.M4 | REPORTE + PR a `dev` «MKT Ola 3 · L3: el chat en la app» | PR abierto, no draft, sin merge | `gh api repos/.../pulls` | HECHO (PR #640 a `dev`, no draft, sin merge; aviso en #619) |
 
+### S9 = arreglos de la revisión R0 (veredicto FAIL en #640 / PR #648, head revisado `b2e8497e6`)
+
+**CA del bloque:** los hallazgos 1 a 7 arreglados de raíz con un test que falla antes y pasa después; 8 a 11 arreglados
+o registrados con razón; PR sin conflicto con `dev`; CI del nuevo head toda verde (incluida «App — goldens (Linux)»).
+**DoD del bloque:** `flutter analyze`, `flutter test` en `apps/movil` y `packages/diseno_flutter`, goldens Linux,
+`testBarrido` y `verificar_criterios`, `gh pr checks 640` en verde; comentario `## LISTO PARA R1` en #640.
+
+| ID | Hallazgo R0 | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L3.S9.M0 | Merge `origin/dev` + `origin/claude/marketplace-ola3-plan` | merge sin conflictos pendientes; generados regenerados, no a mano | `git merge` + `git diff --check` + `pub get --enforce-lockfile` | TODO |
+| L3.S9.M1 | 1 (ALTA) capturas en `test/` contra PNG ignorados | `flutter test test/conversaciones` en checkout limpio sin «non-existent file» | `flutter test test/conversaciones` EXIT=0 en árbol limpio | TODO |
+| L3.S9.M2 | 2 (ALTA) `ExcludeSemantics` tapa el contenido de la burbuja | dentro de la burbuja hay ≥1 nodo «Reproducir audio» y la ubicación es alcanzable | `flutter test test/widget/chat` (test nuevo audio+ubicación) | TODO |
+| L3.S9.M3 | 3 (ALTA) eco del socket con mismo `idCliente` no saca el pendiente | tras POST caído + `mensajeNuevo` propio: `pendientes=0`, una sola burbuja, reintento cortado | `flutter test test/conversaciones/estado` (R0-A) | TODO |
+| L3.S9.M4 | 4 (MEDIA) cola y borrador se pierden al salir del hilo | al volver al hilo el envío 409 sigue en la cola y el borrador está | `flutter test test/conversaciones` (R0-D) | TODO |
+| L3.S9.M5 | 5 (MEDIA) evento durante `_cargar` se pierde | evento recibido durante la carga aparece después de cargar (`secuencias=[1,2,3]`) | `flutter test test/conversaciones/estado` (R0-B) | TODO |
+| L3.S9.M6 | 6 (MEDIA) sin paginación | lista e hilo piden la página anterior por cursor al llegar al tope; test de 3 páginas | `flutter test test/conversaciones` (paginación) | TODO |
+| L3.S9.M7 | 7 (MEDIA) permisos y errores: cámara negada, motivo del fallo, «Editar», 413 | cámara negada → aviso con Ajustes y cámara trasera; burbuja fallida muestra motivo, «Reintentar» solo si reintentable, «Editar» recupera; 413 → `adjuntoNoAdmitido` | `flutter test test/conversaciones` (tests nuevos) | TODO |
+| L3.S9.M8 | 8 (BAJA) vigilancia de ping | 60 s sin marco → cierre 4000 y reconexión | `flutter test test/conversaciones` (canal) | TODO |
+| L3.S9.M9 | 9 (BAJA) adaptador REST a mano | test que parsea TODOS los ejemplos del simulado | `flutter test test/conversaciones` (contrato) | TODO |
+| L3.S9.M10 | 10 (BAJA) justificación de dependencias sin tamaño ni superficie | tabla con tamaño, licencia y superficie por dependencia en el REPORTE | revisión del REPORTE | TODO |
+| L3.S9.M11 | 11 (BAJA) burbujas no se espejan en RTL | burbujas usan `AlignmentDirectional`/`BorderRadiusDirectional`; test RTL | `flutter test test/widget/chat` (RTL) | TODO |
+| L3.S9.M12 | Verificación local completa + CI verde + comentario `LISTO PARA R1` | todo EXIT=0 y checks verdes | analyze, tests, goldens, testBarrido, verificar_criterios, `gh pr checks` | TODO |
+
 ### S8 = fuera del lote (declarado)
 
 | ID | Microtarea | Estado |
