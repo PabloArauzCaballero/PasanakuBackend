@@ -63,6 +63,7 @@
             <ap-boton variante="enlace" icono="flechaIzquierda" (pulsado)="abrir(null)">Volver a la bandeja</ap-boton>
           }
           <h2 class="con-quien">{{ c.nombreCliente }}</h2>
+          <ap-chat-conversacion-abierta [nombreCliente]="c.nombreCliente" />
         } @else {
           <ap-estado-vacio titulo="Elegí una conversación" explicacion="Abrí un chat de la lista para leerlo y responder." />
         }
