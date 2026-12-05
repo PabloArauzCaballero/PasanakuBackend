@@ -1,0 +1,340 @@
+{
+  "descripcion": "Socio comercial de DEMOSTRACIÓN para el portal de socios (MKT Ola 2, lote L1): un socio ACTIVO con su expediente KYB APROBADO (cuatro ojos), tres documentos, sus usuarios ADMIN, VENTAS y ATENCION y dos productos (uno PUBLICADA con pieza APROBADA y uno BORRADOR con pieza PENDIENTE). Todo es SINTÉTICO.",
+  "entorno": "dev",
+  "sintetico": true,
+  "apto_produccion": false,
+  "procedencia": {
+    "fuente": "Inventado para este repositorio como dato de demostración (reglas 97.4 y 97.6). No corresponde a ningún comercio, persona, NIT, matrícula ni producto real.",
+    "obtenido": "2026-12-05",
+    "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
+    "autor": "MKT Ola 2 · lote L1 (L1.M20)"
+  },
+  "advertencia": "SOLO DEV Y TEST. La razón social dice «de demostración», el NIT y la matrícula llevan el prefijo DEMO-SOCIO-, los correos usan el dominio reservado .invalid y los teléfonos son de la serie sintética +591700092xx. Los documentos y la imagen apuntan a claves de objeto que no existen en ningún almacén: la descarga responde 503/404, que es lo esperado en una demo sin MinIO. El cribado es un identificador inventado (no hay cribado real en cumplimiento). El nivel KYC COMPLETO del ADMIN es una asignación de la semilla, no el resultado de una verificación. Sin credenciales: el acceso al portal lo da la invitación de identidad (lote L3).",
+  "nota": "Identificadores estables (prefijo 5a5d0000-) y ON CONFLICT DO NOTHING: la segunda corrida no inserta nada. El socio se inserta ACTIVO (el trigger de R-PUB-12 vigila el UPDATE de estado, no el alta) y su expediente APROBADO cumple los CHECK de R-PUB-12 (cribado limpio, KYC, resuelto por OTRO operador).",
+  "bloques": [
+    {
+      "tabla": "usuario",
+      "conflicto": [
+        "codigo_publico"
+      ],
+      "comentario": "SINTETICO · apto_produccion=false. Cuatro personas inventadas: los tres usuarios del portal y un operador de publicidad para el cuatro ojos del expediente.",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-000000000001",
+          "codigo_publico": "SINT-SOC-ADM",
+          "nombres": "Admin",
+          "apellidos": "Socio Sintetico",
+          "telefono_e164": "+59170009200",
+          "correo": "sint-soc-adm@example.invalid",
+          "fecha_nacimiento": "1990-01-01",
+          "estado": "ACTIVO",
+          "nivel_kyc": "COMPLETO",
+          "idioma": "es-BO",
+          "zona_horaria": "America/La_Paz",
+          "fecha_registro": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-000000000002",
+          "codigo_publico": "SINT-SOC-VEN",
+          "nombres": "Ventas",
+          "apellidos": "Socio Sintetico",
+          "telefono_e164": "+59170009201",
+          "correo": "sint-soc-ven@example.invalid",
+          "fecha_nacimiento": "1990-01-01",
+          "estado": "ACTIVO",
+          "nivel_kyc": "BASICO",
+          "idioma": "es-BO",
+          "zona_horaria": "America/La_Paz",
+          "fecha_registro": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-000000000003",
+          "codigo_publico": "SINT-SOC-ATE",
+          "nombres": "Atencion",
+          "apellidos": "Socio Sintetico",
+          "telefono_e164": "+59170009202",
+          "correo": "sint-soc-ate@example.invalid",
+          "fecha_nacimiento": "1990-01-01",
+          "estado": "ACTIVO",
+          "nivel_kyc": "BASICO",
+          "idioma": "es-BO",
+          "zona_horaria": "America/La_Paz",
+          "fecha_registro": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-000000000004",
+          "codigo_publico": "SINT-SOC-OPE",
+          "nombres": "Operador",
+          "apellidos": "Publicidad Sintetico",
+          "telefono_e164": "+59170009203",
+          "correo": "sint-soc-ope@example.invalid",
+          "fecha_nacimiento": "1990-01-01",
+          "estado": "ACTIVO",
+          "nivel_kyc": "BASICO",
+          "idioma": "es-BO",
+          "zona_horaria": "America/La_Paz",
+          "fecha_registro": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "socio_comercial",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · un socio de demostración ACTIVO con representante legal.",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "razon_social": "Socio de demostración · Portal",
+          "numero_documento": "DEMO-SOCIO-0001",
+          "rubro": "Hogar",
+          "descripcion": "Comercio SINTÉTICO de demostración del portal de socios.",
+          "email_contacto": "demo-socio-1@ejemplo.invalid",
+          "matricula_seprec": "DEMO-SOCIO-SEPREC-0001",
+          "domicilio_legal": "Dirección de demostración, La Paz",
+          "representante_legal_id": "5a5d0000-0000-4000-8000-000000000001",
+          "estado": "ACTIVO",
+          "verificado_por": "5a5d0000-0000-4000-8000-000000000004",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "anunciante",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · el anunciante del socio (lo crea la aprobación del expediente).",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000000b1",
+          "tipo": "SOCIO_COMERCIAL",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "razon_social_facturacion": "Socio de demostración · Portal",
+          "estado": "ACTIVO",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "expediente_kyb_socio",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · expediente APROBADO: abierto por el operador sintético y resuelto por el ADMIN sintético (cuatro ojos, R-PUB-12).",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000000e1",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "estado": "APROBADO",
+          "cribado_id": "5a5d0000-0000-4000-8000-0000000000f1",
+          "resultado_cribado": "SIN_COINCIDENCIA",
+          "kyc_representante_aprobado": true,
+          "abierto_por": "5a5d0000-0000-4000-8000-000000000004",
+          "resuelto_por": "5a5d0000-0000-4000-8000-000000000001",
+          "resuelto_en": {
+            "$sql": "now()"
+          },
+          "clave_idempotencia": "demo-socio-expediente-001",
+          "creado_en": {
+            "$sql": "now()"
+          },
+          "actualizado_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "documento_socio_comercial",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · los tres documentos obligatorios VIGENTES; la clave de objeto no existe en ningún almacén y la huella es de forma.",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000000d1",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "tipo": "NIT",
+          "clave_objeto": "socios/demo/documentos/nit.pdf",
+          "tipo_contenido": "application/pdf",
+          "tamano_bytes": 1024,
+          "huella_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "estado": "VIGENTE",
+          "subido_por": "5a5d0000-0000-4000-8000-000000000004",
+          "clave_idempotencia": "demo-socio-documento-001",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000000d2",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "tipo": "MATRICULA_SEPREC",
+          "clave_objeto": "socios/demo/documentos/matricula_seprec.pdf",
+          "tipo_contenido": "application/pdf",
+          "tamano_bytes": 1024,
+          "huella_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "estado": "VIGENTE",
+          "subido_por": "5a5d0000-0000-4000-8000-000000000004",
+          "clave_idempotencia": "demo-socio-documento-002",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000000d3",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "tipo": "PODER_REPRESENTANTE",
+          "clave_objeto": "socios/demo/documentos/poder_representante.pdf",
+          "tipo_contenido": "application/pdf",
+          "tamano_bytes": 1024,
+          "huella_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "estado": "VIGENTE",
+          "subido_por": "5a5d0000-0000-4000-8000-000000000004",
+          "clave_idempotencia": "demo-socio-documento-003",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "representante_socio_comercial",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · los tres usuarios del portal con su rol.",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000000c1",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "usuario_id": "5a5d0000-0000-4000-8000-000000000001",
+          "estado": "ACTIVO",
+          "rol": "ADMIN",
+          "registrado_por": "5a5d0000-0000-4000-8000-000000000004",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000000c2",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "usuario_id": "5a5d0000-0000-4000-8000-000000000002",
+          "estado": "ACTIVO",
+          "rol": "VENTAS",
+          "registrado_por": "5a5d0000-0000-4000-8000-000000000004",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000000c3",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "usuario_id": "5a5d0000-0000-4000-8000-000000000003",
+          "estado": "ACTIVO",
+          "rol": "ATENCION",
+          "registrado_por": "5a5d0000-0000-4000-8000-000000000004",
+          "creado_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "pieza_creativa",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · una pieza APROBADA y una PENDIENTE de moderación (CU-112).",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-000000000091",
+          "anunciante_id": "5a5d0000-0000-4000-8000-0000000000b1",
+          "titulo": "Taza de demostración",
+          "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
+          "url_recurso": "https://imagenes.ejemplo.invalid/demo/socio-taza.png",
+          "tipo_recurso": "IMAGEN",
+          "estado_moderacion": "APROBADA",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-000000000092",
+          "anunciante_id": "5a5d0000-0000-4000-8000-0000000000b1",
+          "titulo": "Jarra de demostración",
+          "texto": "Producto SINTÉTICO de demostración: no existe ni se vende.",
+          "url_recurso": "socios/sin-imagen",
+          "tipo_recurso": "IMAGEN",
+          "estado_moderacion": "PENDIENTE",
+          "creada_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "publicacion_comercial",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · un producto PUBLICADA y uno BORRADOR, en BOB (precio de forma, no un parámetro comercial).",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-000000000081",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "pieza_creativa_id": "5a5d0000-0000-4000-8000-000000000091",
+          "categoria_id": {
+            "$sql": "(SELECT id FROM categoria_comercial WHERE codigo = 'HOGAR')"
+          },
+          "precio": "45.00",
+          "moneda": "BOB",
+          "entrega_estimada_dias": 3,
+          "vigente_desde": {
+            "$sql": "now() - interval '1 day'"
+          },
+          "vigente_hasta": null,
+          "estado": "PUBLICADA",
+          "stock_total": 20,
+          "creada_en": {
+            "$sql": "now()"
+          }
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-000000000082",
+          "socio_comercial_id": "5a5d0000-0000-4000-8000-0000000000a1",
+          "pieza_creativa_id": "5a5d0000-0000-4000-8000-000000000092",
+          "categoria_id": {
+            "$sql": "(SELECT id FROM categoria_comercial WHERE codigo = 'HOGAR')"
+          },
+          "precio": "60.50",
+          "moneda": "BOB",
+          "entrega_estimada_dias": 5,
+          "vigente_desde": {
+            "$sql": "now()"
+          },
+          "vigente_hasta": null,
+          "estado": "BORRADOR",
+          "stock_total": null,
+          "creada_en": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    }
+  ]
+}
