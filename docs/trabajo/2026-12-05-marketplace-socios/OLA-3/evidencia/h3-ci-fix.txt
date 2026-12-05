@@ -24,3 +24,6 @@ catalogo de errores: 328 restricciones -> 172 reglas · errores-restricciones.pr
 mensajes de regla: 212 · errores-reglas.properties
 BUILD SUCCESSFUL in 20s
 EXIT=0
+$ ./gradlew :plataforma:comun-pruebas:contractTest --no-daemon   # «Los cinco corredores» paso 15 (falló en CI sobre 578fd322a)
+BUILD SUCCESSFUL in 48s
+EXIT=0
