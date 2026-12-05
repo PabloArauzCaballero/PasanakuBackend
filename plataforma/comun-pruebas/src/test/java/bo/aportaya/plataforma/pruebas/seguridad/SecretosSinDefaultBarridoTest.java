@@ -65,7 +65,13 @@ class SecretosSinDefaultBarridoTest {
                     "grupos: vacia = sin token emitido hacia transparencia (solo prueba manual); sin cuenta de servicio los ingresos fallan cerrados (EtapasPorHttp)"),
             Map.entry(
                     "GRUPOS_SERVICIO_CLAVE",
-                    "grupos: OPCIONAL por diseno: vacia = sin cuenta de servicio SERVICIO_GRUPOS (no se lee la etapa ajena, altas e ingresos fallan cerrados); con telefono o factor y sin ella el servicio NO arranca (CredencialDeServicioConfigurada)"));
+                    "grupos: OPCIONAL por diseno: vacia = sin cuenta de servicio SERVICIO_GRUPOS (no se lee la etapa ajena, altas e ingresos fallan cerrados); con telefono o factor y sin ella el servicio NO arranca (CredencialDeServicioConfigurada)"),
+            Map.entry(
+                    "KYC_CREDENCIAL_SERVICIO",
+                    "kyc: vacia = sin token emitido hacia identidad (solo prueba manual); sin cuenta de servicio lo que necesita al titular responde AP-CU01-13 y no sale ninguna peticion (falla cerrado)"),
+            Map.entry(
+                    "KYC_SERVICIO_CLAVE",
+                    "kyc: OPCIONAL por diseno: vacia = sin cuenta de servicio SERVICIO_KYC (falla cerrado, AP-CU01-13); con telefono o factor y sin ella el servicio NO arranca (ConfiguracionDeCredencialDeServicio -> CredencialDeServicioConfigurada)"));
 
     @Test
     @DisplayName(

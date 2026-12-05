@@ -468,7 +468,9 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(login["methods"], ["POST"])
         self.assertEqual(_camino(login, "/api/v1/sesiones"), "/sesiones")
         self.assertIsNone(_camino(login, "/api/v1/sesiones/otra"))
-        documentos = publicas["identidad--publico--subirdocumento"]
+        # H4.S3.M4: subirDocumento se muda con el expediente a kyc, con el mismo camino publico (98.1.3).
+        self.assertNotIn("identidad--publico--subirdocumento", publicas)
+        documentos = publicas["kyc--publico--subirdocumento"]
         self.assertEqual(_camino(documentos, "/api/v1/usuarios/abc/documentos"), "/usuarios/abc/documentos")
         self.assertIsNone(_camino(documentos, "/api/v1/usuarios/a/b/documentos"))
         for nombre, r in publicas.items():
@@ -500,6 +502,91 @@ class GenerarGatewayTest(unittest.TestCase):
         _, retiros = self.rutas["nucleo-financiero--billetera-retiros"]
         _, billetera = self.rutas["nucleo-financiero--billetera"]
         self.assertGreater(retiros["regex_priority"], billetera["regex_priority"])
+
+    # --- H4.S3.M4: prefijos de un servicio debajo del prefijo de otro (kyc bajo identidad) -------------------
+    def test_cada_operacion_de_cada_contrato_llega_a_su_dueno(self):
+        # Gana una sola route (traditional_compatible no desempata por created_at) y es la del servicio que
+        # declara la operacion. En produccion las rutas solo-de-test (el simulador y la verificacion de prueba,
+        # despliegue/kong/rutas-solo-test.yml) las corta el bloqueo 404 a proposito (H3.S2.M6, H3.S2.M7); ese
+        # bloqueo lo prueban sus propias pruebas de abajo.
+        solo_test = {(r["servicio"], r["camino"]) for r in gg.RUTAS_SOLO_TEST}
+        for entorno, config in (("local", self.local), ("test", self.test), ("produccion", self.desplegado)):
+            for servicio in PREFIJOS:
+                for contrato in sorted((gg.SERVICIOS / gg.anfitrion(servicio)).glob("src/main/resources/openapi/*.yaml")):
+                    for camino, metodos in (gg.yaml.safe_load(contrato.read_text(encoding="utf-8")).get("paths") or {}).items():
+                        if entorno == "produccion" and any(
+                                s == servicio and (camino == c or camino.startswith(c + "/")) for s, c in solo_test):
+                            continue
+                        for metodo, op in metodos.items():
+                            if not (isinstance(op, dict) and "operationId" in op):
+                                continue
+                            url = gg.PREFIJO_PUBLICO + _camino_ejemplo(camino)
+                            dueno, r = self._ganadora(config, url, metodo.upper())
+                            self.assertEqual(dueno, gg.anfitrion(servicio), (entorno, metodo, camino, r["name"]))
+
+    def test_kyc_gana_sus_sub_rutas_e_identidad_conserva_las_vecinas(self):
+        uuid = "00000000-0000-4000-8000-000000000000"
+        for camino in (f"/usuarios/{uuid}/documentos", f"/usuarios/{uuid}/documento/fecha-expiracion",
+                       f"/usuarios/{uuid}/verificacion", f"/usuarios/{uuid}/titularidad/verificacion",
+                       f"/usuarios/verificaciones/correo/{uuid}/borrador", "/identidad/verificaciones",
+                       f"/identidad/verificaciones/{uuid}/fotos/frente/contenido", "/kyc/borradores/consulta"):
+            # Por metodo: una operacion publica (subirDocumento, POST) tiene su route propia, tambien de kyc.
+            for metodo in gg.CORS_METODOS:
+                servicio, _ = self._ganadora(self.local, gg.PREFIJO_PUBLICO + camino, metodo)
+                self.assertEqual(servicio, "kyc", (camino, metodo))
+        # Limite e invalido: lo que solo se parece a una sub-ruta de kyc sigue en identidad.
+        for camino in (f"/usuarios/{uuid}/kyc", "/usuarios/yo/perfil", "/usuarios/titulares/consulta",
+                       f"/usuarios/verificaciones/correo/{uuid}/confirmacion", f"/usuarios/{uuid}/documentosX",
+                       f"/usuarios/{uuid}/verificaciones", "/usuarios//documentos", "/identidad/participantes/busquedas",
+                       f"/identidad/medidas-cuenta/{uuid}", f"/identidad/contactos/grupos/{uuid}/integrantes/{uuid}",
+                       "/identidad/verificacionesX", "/usuarios-internos"):
+            for metodo in gg.CORS_METODOS:
+                servicio, _ = self._ganadora(self.local, gg.PREFIJO_PUBLICO + camino, metodo)
+                self.assertEqual(servicio, "identidad", (camino, metodo))
+        # Las sub-rutas de kyc que vivian bajo `/usuarios` (sensible) conservan el corte por tasa.
+        for nombre, (servicio, r) in self.rutas.items():
+            if servicio == "kyc" and "/usuarios" in r["paths"][0]:
+                self.assertIn("rate-limiting", _plugins(r), nombre)
+
+    def test_prefijo_con_parametro_es_un_segmento(self):
+        route = {"paths": [gg._regex_prefijo("/usuarios/{usuarioId}/documentos")]}
+        # Correcto.
+        self.assertEqual(_camino(route, "/api/v1/usuarios/abc/documentos"), "/usuarios/abc/documentos")
+        self.assertEqual(_camino(route, "/api/v1/usuarios/abc/documentos/1"), "/usuarios/abc/documentos/1")
+        # Limite: el parametro de un solo caracter; la barra final.
+        self.assertEqual(_camino(route, "/api/v1/usuarios/a/documentos"), "/usuarios/a/documentos")
+        self.assertEqual(_camino(route, "/api/v1/usuarios/a/documentos/"), "/usuarios/a/documentos/")
+        # Invalido: parametro vacio, dos segmentos, sufijo pegado, el nombre literal del parametro no es especial.
+        for url in ("/api/v1/usuarios//documentos", "/api/v1/usuarios/a/b/documentos",
+                    "/api/v1/usuarios/a/documentosX", "/usuarios/a/documentos"):
+            self.assertIsNone(_camino(route, url), url)
+        self.assertNotIn("{", route["paths"][0])
+        # Un prefijo sin parametro queda igual que antes.
+        self.assertEqual(gg._regex_prefijo("/aportes"), "~/api/v1(?<camino>/aportes(?:/.*)?)$")
+
+    def test_prioridad_del_prefijo_anidado_con_modelo_sintetico(self):
+        # Modelo sintetico (no es el real): `b` tiene sub-rutas debajo de los prefijos de `a`.
+        prefijos = {"a": ["/x", "/x-y", "/z"], "b": ["/b", "/x/{id}/hoja", "/z/w"], "c": ["/q/r"]}
+        sensibles = {"a": ["/x", "/z/sub"]}
+        # Correcto: anidado bajo otro servicio, por encima del general y del sub-prefijo sensible.
+        self.assertTrue(gg.anidado_bajo_otro("b", "/x/{id}/hoja", prefijos))
+        self.assertTrue(gg.anidado_bajo_otro("b", "/z/w", prefijos))
+        self.assertEqual(gg.prioridad_de_prefijo("b", "/x/{id}/hoja", prefijos, sensibles), gg.PRIORIDAD_ANIDADA)
+        self.assertGreater(gg.PRIORIDAD_ANIDADA, gg.PRIORIDAD_SENSIBLE)
+        self.assertLess(gg.PRIORIDAD_ANIDADA, gg.PRIORIDAD_PUBLICA)
+        # Limite: el mismo prefijo, un prefijo que solo comparte el comienzo del texto, y el sub-prefijo
+        # sensible del propio servicio (no es de otro): no son anidados.
+        self.assertFalse(gg.anidado_bajo_otro("a", "/x", prefijos))
+        self.assertFalse(gg.anidado_bajo_otro("a", "/x-y", prefijos))
+        self.assertEqual(gg.prioridad_de_prefijo("a", "/z/sub", prefijos, sensibles), gg.PRIORIDAD_SENSIBLE)
+        self.assertEqual(gg.prioridad_de_prefijo("a", "/x", prefijos, sensibles), gg.PRIORIDAD_GENERAL)
+        # Invalido: nadie cubre un prefijo propio ni uno sin vecino.
+        self.assertFalse(gg.anidado_bajo_otro("b", "/b", prefijos))
+        self.assertFalse(gg.anidado_bajo_otro("c", "/q/r", prefijos))
+        self.assertEqual(gg.prioridad_de_prefijo("c", "/q/r", prefijos, sensibles), gg.PRIORIDAD_GENERAL)
+        # `{param}` del general acepta cualquier segmento; un segmento distinto no.
+        self.assertTrue(gg._cubre("/u/{id}", "/u/1/h"))
+        self.assertFalse(gg._cubre("/u/{id}/h", "/u/1/g/x"))
 
     def test_replicas_solo_en_local(self):
         targets = {u["name"]: [t["target"] for t in u["targets"]] for u in self.local["upstreams"]}
@@ -839,7 +926,9 @@ class GenerarGatewayTest(unittest.TestCase):
                 if destino.rstrip("/") == "/opt/aportaya/kong.yml":
                     escritores.append((instruccion, fuentes))
                 elif destino.rstrip("/").rstrip(".").rstrip("/") in ("/opt/aportaya", "/opt", ""):
-                    self.assertTrue(set(fuentes) <= {"inyectar.lua", "arrancar.sh", "rutas-solo-test.yml"}, (instruccion, args))
+                    # salud.sh (H3.S4.M7): el healthcheck del proxy; no lee ni lleva config, y construir_produccion.sh lo compara.
+                    self.assertTrue(set(fuentes) <= {"inyectar.lua", "arrancar.sh", "rutas-solo-test.yml", "salud.sh"},
+                                    (instruccion, args))
                 else:
                     self.assertFalse(destino.startswith("/opt/aportaya"), (instruccion, args))
         self.assertEqual(escritores, [("COPY", ["${CONFIG}"])], "un solo COPY ${CONFIG} a /opt/aportaya/kong.yml")

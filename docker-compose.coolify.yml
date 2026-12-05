@@ -101,8 +101,10 @@ services:
         arriba=$$upstream_addr t=$$request_time'
       KONG_PROXY_ACCESS_LOG: /dev/stdout aportaya
       KONG_PROXY_ERROR_LOG: /dev/stderr
+    # H3.S4.M7: el healthcheck prueba el PROXY de :8080 (GET /api/v1/version, respuesta del propio Kong), no
+    # solo el master: con `kong health` el gateway seguia healthy con los workers muertos y Traefik en 502.
     healthcheck:
-      test: ["CMD", "kong", "health"]
+      test: ["CMD", "/opt/aportaya/salud.sh"]
       interval: 10s
       timeout: 3s
       retries: 12
@@ -278,6 +280,7 @@ services:
       URL_APORTES: "http://aportes:8080"
       URL_GRUPOS: "http://grupos:8080"
       URL_IDENTIDAD: "http://identidad:8080"
+      URL_KYC: "http://kyc:8080"
       URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
@@ -502,6 +505,7 @@ services:
       NOTIFICATION_EMAIL_PROVIDER: "${NOTIFICATION_EMAIL_PROVIDER}"
       PORTAL_SOCIOS_URL: "${PORTAL_SOCIOS_URL:-}"
       SEGURIDAD_PIMIENTA: "${SEGURIDAD_PIMIENTA}"
+      URL_KYC: "http://kyc:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
       METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
@@ -558,6 +562,61 @@ services:
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
       NUCLEO_FINANCIERO_URL: "http://nucleo-financiero:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
+      TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
+      SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 18
+      start_period: 60s
+    networks: [interna]
+
+  kyc:
+    image: aportaya/kyc:test
+    pull_policy: never
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.5"
+          memory: 512m
+    cpus: "0.5"
+    mem_limit: 512m
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      esquema:
+        condition: service_completed_successfully
+      entregas:
+        condition: service_healthy
+      erp:
+        condition: service_healthy
+      garantia:
+        condition: service_healthy
+      grupos:
+        condition: service_healthy
+    environment:
+      APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
+      ARCHIVOS_BUCKET: "aportaya-archivos"
+      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_URL: "http://minio:9000"
+      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
+      BD_CLAVE: "${BD_CLAVE}"
+      BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
+      KAFKA_URL: "kafka:9092"
+      KYC_CREDENCIAL_SERVICIO: "${KYC_CREDENCIAL_SERVICIO:-}"
+      KYC_SERVICIO_CLAVE: "${KYC_SERVICIO_CLAVE:-}"
+      KYC_SERVICIO_TELEFONO: "${KYC_SERVICIO_TELEFONO:-}"
+      KYC_SERVICIO_TOTP_SEMILLA: "${KYC_SERVICIO_TOTP_SEMILLA:-}"
+      SEGURIDAD_PIMIENTA: "${SEGURIDAD_PIMIENTA}"
       URL_IDENTIDAD: "http://identidad:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
@@ -675,8 +734,9 @@ services:
       KAFKA_URL: "kafka:9092"
       NUCLEO_STEP_UP_EXIGIDO_DESDE: "${NUCLEO_STEP_UP_EXIGIDO_DESDE}"
       QR_INTERNO_CLAVE: "${QR_INTERNO_CLAVE}"
+      SOCIOS_RETIROS_DICTAMEN_L11: "${SOCIOS_RETIROS_DICTAMEN_L11:-false}"
       SOCIOS_RETIROS_ENFRIAMIENTO: "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}"
-      SOCIOS_RETIROS_HABILITADOS: "${SOCIOS_RETIROS_HABILITADOS:-true}"
+      SOCIOS_RETIROS_HABILITADOS: "${SOCIOS_RETIROS_HABILITADOS:-false}"
       URL_APORTES: "http://aportes:8080"
       URL_ENTREGAS: "http://entregas:8080"
       URL_GRUPOS: "http://grupos:8080"
@@ -712,20 +772,25 @@ services:
     depends_on:
       esquema:
         condition: service_completed_successfully
-      entregas:
+      inversiones:
         condition: service_healthy
-      erp:
+      kyc:
         condition: service_healthy
-      garantia:
+      notificaciones:
         condition: service_healthy
-      grupos:
+      nucleo-financiero:
         condition: service_healthy
     environment:
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
+      ORGANIZADOR_SERVICIO_CLAVE: "${ORGANIZADOR_SERVICIO_CLAVE:-}"
+      ORGANIZADOR_SERVICIO_TELEFONO: "${ORGANIZADOR_SERVICIO_TELEFONO:-}"
+      ORGANIZADOR_SERVICIO_TOTP_SEMILLA: "${ORGANIZADOR_SERVICIO_TOTP_SEMILLA:-}"
       URL_CUMPLIMIENTO: "http://cumplimiento:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_KYC: "http://kyc:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
       METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
@@ -759,11 +824,11 @@ services:
         condition: service_completed_successfully
       inversiones:
         condition: service_healthy
+      kyc:
+        condition: service_healthy
       notificaciones:
         condition: service_healthy
       nucleo-financiero:
-        condition: service_healthy
-      organizador:
         condition: service_healthy
     environment:
       BD_CLAVE: "${BD_CLAVE}"
@@ -809,11 +874,11 @@ services:
         condition: service_completed_successfully
       inversiones:
         condition: service_healthy
+      kyc:
+        condition: service_healthy
       notificaciones:
         condition: service_healthy
       nucleo-financiero:
-        condition: service_healthy
-      organizador:
         condition: service_healthy
     environment:
       BD_CLAVE: "${BD_CLAVE}"
@@ -855,11 +920,11 @@ services:
         condition: service_completed_successfully
       inversiones:
         condition: service_healthy
+      kyc:
+        condition: service_healthy
       notificaciones:
         condition: service_healthy
       nucleo-financiero:
-        condition: service_healthy
-      organizador:
         condition: service_healthy
     environment:
       BASE_URL_PUBLICA: "${BASE_URL_PUBLICA}"

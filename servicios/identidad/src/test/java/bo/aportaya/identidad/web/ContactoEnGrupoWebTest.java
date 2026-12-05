@@ -20,7 +20,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /** Perfil del integrante (2026-10-21): el telefono de alguien, solo para quien comparte su grupo. */
-@PruebaWeb(VerificacionesController.class)
+@PruebaWeb(IdentidadController.class)
 @MockitoBean(
         types = {
             bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante.class,
@@ -38,9 +38,6 @@ class ContactoEnGrupoWebTest {
 
     @MockitoBean
     private ConsultarContactoEnGrupo contactos;
-
-    @MockitoBean
-    private bo.aportaya.identidad.aplicacion.CU02RevisarExpediente revision;
 
     @Test
     @DisplayName("contacto · 200: quien comparte el grupo ve el telefono, y nada mas de la cuenta")

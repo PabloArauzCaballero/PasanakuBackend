@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS publicidad.resena_compra (
   respuesta_socio                    VARCHAR(1000),
   respondida_por                     UUID,
   respondida_en                      TIMESTAMPTZ,
+  clave_respuesta                    VARCHAR(100),
   clave_idempotencia                 VARCHAR(100) NOT NULL,
   creada_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
   actualizada_en                     TIMESTAMPTZ NOT NULL,
@@ -37,10 +38,11 @@ COMMENT ON COLUMN publicidad.resena_compra.estrellas_producto IS 'de 1 a 5, ente
 COMMENT ON COLUMN publicidad.resena_compra.estrellas_socio IS 'de 1 a 5, enteros; el signo y el rango los fija la base.';
 COMMENT ON COLUMN publicidad.resena_compra.texto IS 'la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse.';
 COMMENT ON COLUMN publicidad.resena_compra.texto_filtrado IS 'verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica.';
-COMMENT ON COLUMN publicidad.resena_compra.estado_moderacion IS 'PUBLICADA al instante; EN_REVISION si la denuncian; OCULTA si moderación lo decide.';
+COMMENT ON COLUMN publicidad.resena_compra.estado_moderacion IS 'PUBLICADA al instante; EN_REVISION u OCULTA solo por decisión de moderación (una denuncia no la cambia, A11).';
 COMMENT ON COLUMN publicidad.resena_compra.respuesta_socio IS 'la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.';
 COMMENT ON COLUMN publicidad.resena_compra.respondida_por IS 'la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.';
 COMMENT ON COLUMN publicidad.resena_compra.respondida_en IS 'la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.';
+COMMENT ON COLUMN publicidad.resena_compra.clave_respuesta IS 'la Idempotency-Key de responderResena; repetirla devuelve la misma respuesta. Única entre las reseñas que la tienen; va junto con la respuesta (las cuatro columnas o ninguna) y, una vez escrita, no cambia (R-PUB-10).';
 COMMENT ON COLUMN publicidad.resena_compra.clave_idempotencia IS 'la clave del envío; repetirla devuelve la misma reseña.';
 COMMENT ON COLUMN publicidad.resena_compra.creada_en IS 'cuándo se escribió y cuándo cambió su estado o su respuesta.';
 COMMENT ON COLUMN publicidad.resena_compra.actualizada_en IS 'cuándo se escribió y cuándo cambió su estado o su respuesta.';

@@ -3,7 +3,6 @@ package bo.aportaya.nucleofinanciero;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
-import java.net.ServerSocket;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -16,6 +15,7 @@ import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 /**
  * El proveedor ficticio de {@code herramientas/proveedor_simulado}, como proceso real.
@@ -31,25 +31,34 @@ import java.util.UUID;
 final class ProveedorPythonLocal implements AutoCloseable {
 
     private static final ObjectMapper JSON = new ObjectMapper();
+    /** La linea que el servidor imprime recien despues de tomar el puerto (servidor.py, main). */
+    private static final Pattern ESCUCHA = Pattern.compile("Proveedor SIMULADO en 127\\.0\\.0\\.1:(\\d+);");
 
     final String apiKey = secreto();
     final String controlKey = secreto();
     final String firma = secreto();
     private final Path baseDeDatos;
     private final Path registro;
-    private final int puerto;
+    /**
+     * 0 hasta el primer arranque: el puerto lo elige el sistema operativo al hacer bind el propio
+     * servidor. Elegirlo aca con un {@code ServerSocket(0)} y soltarlo dejaba una ventana en la
+     * que otro socket podia tomarlo ({@code Address already in use} al arrancar). Los rearranques
+     * vuelven al mismo puerto porque el adaptador ya tiene esa URL.
+     */
+    private int puerto;
+
     private final HttpClient http = HttpClient.newHttpClient();
     private Process proceso;
 
     ProveedorPythonLocal(Path directorio) throws IOException {
         this.baseDeDatos = directorio.resolve("proveedor.sqlite");
         this.registro = directorio.resolve("proveedor.log");
-        try (var libre = new ServerSocket(0)) {
-            this.puerto = libre.getLocalPort();
-        }
     }
 
     URI url() {
+        if (puerto == 0) {
+            throw new IllegalStateException("El proveedor ficticio todavia no arranco: no tiene puerto.");
+        }
         return URI.create("http://127.0.0.1:" + puerto);
     }
 
@@ -77,6 +86,15 @@ final class ProveedorPythonLocal implements AutoCloseable {
             if (!this.proceso.isAlive()) {
                 throw new IllegalStateException(
                         "El proveedor ficticio termino al arrancar: " + Files.readString(registro));
+            }
+            if (puerto == 0) {
+                var escucha = ESCUCHA.matcher(registro());
+                if (escucha.find()) {
+                    puerto = Integer.parseInt(escucha.group(1));
+                } else {
+                    Thread.sleep(100);
+                    continue;
+                }
             }
             try {
                 if (get("/health", null).statusCode() == 200) {
