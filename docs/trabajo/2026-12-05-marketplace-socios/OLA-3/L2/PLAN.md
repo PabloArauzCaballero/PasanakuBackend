@@ -50,7 +50,7 @@ eventos faltantes en orden y los nuevos en vivo; con un boleto reusado se cierra
 | H3.S2.M5 | `marcarLectura` (REST y marco `leido`): `GREATEST`, `ENTREGADO` siempre, `VISTO` solo sin visto apagado, `evento_conversacion` + outbox | visto apagado → el otro lado no recibe `VISTO`; fuera de rango → 422 `AP-CU153-03` | `integrationTest --tests '*CU153Lectura*'` + `webTest --tests '*TiempoRealWebTest*'` | HECHO ([evidencia](evidencia/H3.S2.M5.txt)) |
 | H3.S2.M6 | Kong: route exacta `/conversaciones/tiempo-real` sin `jwt`, con `rate-limiting` por IP; timeouts ≥ 75 s para conversaciones; humo | `generar_gateway.py --verificar` y `test_generar_gateway.py` verdes; upgrade 101 por Kong real y 4401 sin boleto | `python3 scripts/test_generar_gateway.py` + humo contra Kong 3.9.1 en docker | HECHO ([evidencia](evidencia/H3.S2.M6.txt)) |
 | H3.S2.M7 | Push: `ConsumidorDeMensajesDeChatKafka` → CU-80 (PUSH, `CHAT_MENSAJE_NUEVO`), semilla 31, puerto `ProveedorDePush` (FCM/APNs tras bandera + doble 3 niveles) | duplicado → un push; silenciada → ninguno; token inválido → canal marcado, sin reintento infinito; proveedor caído → reintento con tope | `./gradlew :servicios:notificaciones:test integrationTest --tests '*chat*'` + `generar_semillas.py` ×2 | HECHO ([evidencia](evidencia/H3.S2.M7.txt)) |
-| H3.S2.M8 | DoD de cierre del lote (gates, 98.8, p95, seguridad 90.6), REPORTE, PR a `dev` | todos los comandos DoD con salida literal en `evidencia/` | ver `REPORTE.md` | HECHO ([gradle](evidencia/H3.S2.M8-dod-gradle.txt), [python](evidencia/H3.S2.M8-dod-python.txt), [seguridad](evidencia/H3.S2.M8-seguridad.txt)) |
+| H3.S2.M8 | DoD de cierre del lote (gates, 98.8, p95, seguridad 90.6), REPORTE, PR a `dev` | todos los comandos DoD con salida literal en `evidencia/` | ver `REPORTE.md` | A MEDIAS — local en verde; la CI del head anterior estaba roja (R0 h.1 y 2, ya arreglados); se cierra con la CI del head nuevo ([gradle](evidencia/H3.S2.M8-dod-gradle.txt), [python](evidencia/H3.S2.M8-dod-python.txt), [seguridad](evidencia/H3.S2.M8-seguridad.txt)) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
@@ -84,7 +84,7 @@ ni nada de `scripts/ci/`) y `plataforma/comun-pruebas/src/test/resources/segurid
 tiene una prueba que falla sin el arreglo y pasa con él.
 **DoD:** `spotlessApply`, `testBarrido`, `verificar_criterios.py`, suites de conversaciones y notificaciones en verde;
 `gh pr checks 642` sin rojos propios.
-**Estado:** EN CURSO
+**Estado:** EN CURSO — falta H3.S2.R11 (CI del head) y H3.S2.R9b (BLOQUEADO, DECISION_REQUIRED)
 
 | ID | Hallazgo | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -98,5 +98,5 @@ tiene una prueba que falla sin el arreglo y pasa con él.
 | H3.S2.R8 | 8 · BAJA · marco binario cierra 1003 | un marco binario da `error AP-RT-01` y cuenta como inválido | prueba nueva (1003 antes) | HECHO ([evidencia](evidencia/R0-arreglos-R3-R8.txt)) |
 | H3.S2.R9a | 9 · BAJA · tope de emisión de boletos no atómico | dos emisiones concurrentes con el tope a uno → 1 emitida y 1 429 (15 rondas) | `integrationTest --tests '*CU153BoletoTest*'` (roja antes: ronda 1 emitió 2) | HECHO ([evidencia](evidencia/R0-arreglos-R9.txt)) |
 | H3.S2.R9b | 9 · BAJA · `boleto_tiempo_real` sin purga | boletos consumidos o vencidos hace > 1 día se purgan por lote | prueba del trabajo de purga | BLOQUEADO — `DECISION_REQUIRED`: `svc_conversaciones` no tiene DELETE sobre la tabla (sql/00_base/03_permisos.sql:17); conceder el permiso es un cambio de esquema fuera del lote. Destraba: orquestadora/Pablo (ver evidencia R9) |
-| H3.S2.R10 | 10 · BAJA · REPORTE abre con 100 % y la CI roja | la primera línea del REPORTE refleja el avance calculado y el estado de la CI | lectura de `REPORTE.md` línea 3 contra `gh pr checks 642` | TODO |
+| H3.S2.R10 | 10 · BAJA · REPORTE abre con 100 % y la CI roja | la primera línea del REPORTE refleja el avance calculado y el estado de la CI | lectura de `REPORTE.md` línea 3 contra `gh pr checks 642` | HECHO (línea 3 de [REPORTE](REPORTE.md)) |
 | H3.S2.R11 | Cierre: gates locales, CI del head, comentario «LISTO PARA R1» | CI toda verde y sin conflicto | `gh pr checks 642` | TODO |
