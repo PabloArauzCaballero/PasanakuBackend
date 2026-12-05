@@ -3,6 +3,8 @@ package bo.aportaya.conversaciones.web;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -18,6 +20,7 @@ import bo.aportaya.conversaciones.aplicacion.chat.CU151IniciarConversacion;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
 import bo.aportaya.conversaciones.aplicacion.chat.CU154Reaccionar;
+import bo.aportaya.conversaciones.aplicacion.chat.CU157BorrarMensaje;
 import bo.aportaya.conversaciones.aplicacion.chat.Vistas;
 import bo.aportaya.conversaciones.dominio.Lado;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
@@ -64,6 +67,9 @@ class MensajesWebTest {
 
     @MockitoBean
     private CU154Reaccionar cu154;
+
+    @MockitoBean
+    private CU157BorrarMensaje cu157;
 
     static Vistas.VistaMensaje vista(boolean repetido, String tipo, BigDecimal lat, BigDecimal lon) {
         return new Vistas.VistaMensaje(
@@ -289,5 +295,41 @@ class MensajesWebTest {
         mvc.perform(delete(ruta).with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
                 .andExpect(status().isNoContent());
         mvc.perform(delete(ruta)).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("borrar: 204; 409 AP-CU157-01 y AP-CU157-03; 422 AP-CU157-02; 404 ajena; 400 con un alcance invalido")
+    void borrar() throws Exception {
+        String ruta = "/conversaciones/" + C + "/mensajes/" + M + "/borrado";
+        doNothing()
+                .doThrow(ErroresDelChat.fueraDeLaVentana())
+                .doThrow(ErroresDelChat.enRevision())
+                .doThrow(ErroresDelChat.soloElAutor())
+                .doThrow(ErroresDelChat.noEncontrado())
+                .when(cu157)
+                .borrar(eq(C), eq(M), eq("PARA_TODOS"), any());
+        var pedido = post(ruta)
+                .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"alcance\":\"PARA_TODOS\"}");
+        mvc.perform(pedido).andExpect(status().isNoContent());
+        mvc.perform(pedido)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("AP-CU157-01"));
+        mvc.perform(pedido)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("AP-CU157-03"));
+        mvc.perform(pedido)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU157-02"));
+        mvc.perform(pedido).andExpect(status().isNotFound());
+        mvc.perform(post(ruta)
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"alcance\":\"PARA_EL_OTRO\"}"))
+                .andExpect(status().isBadRequest());
+        doThrow(new IllegalStateException("no deberia llegar")).when(cu157).borrar(any(), any(), eq("PARA_MI"), any());
+        mvc.perform(post(ruta).contentType(MediaType.APPLICATION_JSON).content("{\"alcance\":\"PARA_MI\"}"))
+                .andExpect(status().isUnauthorized());
     }
 }

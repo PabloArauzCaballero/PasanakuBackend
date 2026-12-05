@@ -61,7 +61,8 @@ class EsqueletoWebTest {
             "desbloquearConversacion",
             "cambiarPreferenciasDeConversacion",
             "verPreferenciasDeChat",
-            "cambiarPreferenciasDeChat");
+            "cambiarPreferenciasDeChat",
+            "borrarMensaje");
 
     static List<Operacion> pendientes() {
         return operaciones().stream()

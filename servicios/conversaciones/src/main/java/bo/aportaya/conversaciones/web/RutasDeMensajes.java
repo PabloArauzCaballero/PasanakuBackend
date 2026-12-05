@@ -5,6 +5,7 @@ import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos.ArchivoSubido;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
 import bo.aportaya.conversaciones.aplicacion.chat.CU154Reaccionar;
+import bo.aportaya.conversaciones.aplicacion.chat.CU157BorrarMensaje;
 import bo.aportaya.conversaciones.dominio.chat.ContenidoDeMensaje;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
 import bo.aportaya.conversaciones.web.chat.MapeoDeChat;
@@ -31,22 +32,25 @@ import org.springframework.web.multipart.MultipartFile;
  * implementa solo sus rutas, sin tocar las de otro (regla 70.4.9). Mismo patron de cadena que publicidad
  * ({@code RutasDeResenasYSugerencias}): el controlador final hereda todas; las dependencias entran por setter.
  *
- * <p>Las que todavia responden 501 son de microtareas abiertas del lote. Nunca se registra el contenido.
+ * <p>Nunca se registra el contenido de un mensaje ni el nombre de un archivo (regla 90.2.1).
  */
 abstract class RutasDeMensajes extends RutasDeConversaciones {
 
     private ObjectProvider<CU152EnviarMensaje> cu152;
     private ObjectProvider<CU152Adjuntos> adjuntos;
     private ObjectProvider<CU154Reaccionar> cu154;
+    private ObjectProvider<CU157BorrarMensaje> cu157;
 
     @Autowired
     void conMensajes(
             ObjectProvider<CU152EnviarMensaje> cu152,
             ObjectProvider<CU152Adjuntos> adjuntos,
-            ObjectProvider<CU154Reaccionar> cu154) {
+            ObjectProvider<CU154Reaccionar> cu154,
+            ObjectProvider<CU157BorrarMensaje> cu157) {
         this.cu152 = cu152;
         this.adjuntos = adjuntos;
         this.cu154 = cu154;
+        this.cu157 = cu157;
     }
 
     /** La IP de quien pide, para el rastro de lectura (regla 90.2.7); nunca se registra en un log. */
@@ -133,6 +137,9 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Void> borrarMensaje(UUID conversacionId, UUID mensajeId, EntradaBorrado entradaBorrado) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-157", mensajeId.toString());
+        cu157.getObject()
+                .borrar(conversacionId, mensajeId, entradaBorrado.getAlcance().getValue(), sesion().actual());
+        return ResponseEntity.noContent().build();
     }
 }

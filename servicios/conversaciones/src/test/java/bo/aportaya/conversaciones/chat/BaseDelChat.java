@@ -9,8 +9,10 @@ import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
 import bo.aportaya.conversaciones.aplicacion.chat.CU154Reaccionar;
 import bo.aportaya.conversaciones.aplicacion.chat.CU155Carpetas;
 import bo.aportaya.conversaciones.aplicacion.chat.CU156BloqueoYPreferencias;
+import bo.aportaya.conversaciones.aplicacion.chat.CU157BorrarMensaje;
 import bo.aportaya.conversaciones.aplicacion.chat.FeedDeLaConversacion;
 import bo.aportaya.conversaciones.aplicacion.chat.LimiteDeEnvio;
+import bo.aportaya.conversaciones.aplicacion.chat.RetencionDelChat;
 import bo.aportaya.conversaciones.aplicacion.chat.TransaccionDelChat;
 import bo.aportaya.conversaciones.dominio.RolDeSocio;
 import bo.aportaya.conversaciones.infraestructura.chat.AdjuntoRepositorio;
@@ -74,6 +76,8 @@ abstract class BaseDelChat {
     CU154Reaccionar cu154;
     CU155Carpetas cu155;
     CU156BloqueoYPreferencias cu156;
+    CU157BorrarMensaje cu157;
+    RetencionDelChat retencion;
 
     @BeforeAll
     static void armarBase() {
@@ -120,6 +124,9 @@ abstract class BaseDelChat {
         cu154 = new CU154Reaccionar(tx, acceso, mensajes, reacciones, feed, vistas);
         cu155 = new CU155Carpetas(tx, acceso, new CarpetaRepositorio(), conversaciones, feed, vistas, 30);
         cu156 = new CU156BloqueoYPreferencias(tx, acceso, conversaciones, participantes, feed, vistas);
+        cu157 = new CU157BorrarMensaje(tx, acceso, mensajes, feed, Duration.ofHours(1));
+        retencion = new RetencionDelChat(
+                tx, mensajes, adjuntos, AlmacenDeEnsayo.proveedor(almacen), 2, Duration.ofHours(24));
     }
 
     static MensajeAEnviar texto(String texto) {
