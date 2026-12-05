@@ -176,6 +176,11 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - **H6.S1.M1 HECHO:** índice de veredictos en `evidencia/H6.S1.M1.txt`.
   - #570 (inventario de C, solo docs, CI en verde) mergeado a dev (`045906ba5`); espejo sincronizado (`cdd4f756a`).
   - EJEC-F10 integra dev en #601 (ronda 3: conflictos en generados, conteos de planes y `test_generar_gateway.py`).
+- **04:10 UTC:**
+  - EJEC-F10 cerró las rondas 1 a 3 de #601: R-UIF-09 con llamada a kyc y falla cerrada; integración con dev, con probar_guardia 133/0. REV-F5 lo revisa en la nube.
+  - pasanaku-49 entregó #608 (guía de re-clonado), mergeada a dev (`ee240a5be`), y #609 (contract AML), que pasa a REV-I7 en la nube.
+  - Promoción de Kong a test: **#612** abierto por EJEC-P1.
+  - **Pendiente del OK de Pablo:** llevar #609 a test borra 5 tablas en TEST. El respaldo verificado es `respaldo_h4s5m6_20261205T0123Z.dump`.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
