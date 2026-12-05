@@ -7,7 +7,9 @@ import '../../../dominio/puertos/ubicacion_del_dispositivo.dart';
 import '../../../infraestructura/grabadora_de_audio_record.dart';
 import '../../../infraestructura/ubicacion_geolocator.dart';
 import '../datos/api_de_conversaciones_dio.dart';
+import '../dominio/mapas.dart';
 import '../dominio/reproduccion.dart';
+import '../infraestructura/abridor_url_launcher.dart';
 import '../infraestructura/reproductor_just_audio.dart';
 import '../dominio/api_de_conversaciones.dart';
 
@@ -55,3 +57,10 @@ final urlDeAdjuntoProvider = FutureProvider.autoDispose
 final ubicacionDelDispositivoProvider = Provider<UbicacionDelDispositivo>(
   (_) => UbicacionGeolocator(),
 );
+
+final abridorDeMapasProvider = Provider<AbridorDeMapas>(
+  (_) => const AbridorUrlLauncher(),
+);
+
+/// `false` en pruebas y capturas (sin red): el mapa se pinta sin teselas.
+final teselasDelMapaProvider = Provider<bool>((_) => true);

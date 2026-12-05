@@ -38,6 +38,7 @@ D4 completas: `pasanaku-diseno`, `pasanaku-app-movil-ux`, `pasanaku-movimiento`,
 | B4 | El gate `verificar_frontend.py movil` prohíbe `toStringAsFixed` y `double.parse` en `apps/movil/lib`. | Latitud y longitud se formatean y leen con aritmética entera de 5 decimales (C10): el dominio nunca guarda `double`. |
 | B6 | `tiempo-real-v1.md` dice que con 4429 se «reconecta después del tiempo indicado» sin fijar dónde viaja ese tiempo. | El motivo del cierre trae los segundos como entero; si no se puede leer, el autómata espera el tope (30 s). Confirmar con L2. |
 | B7 | La tabla de cierres incluye 4403 (sin acceso) y el autómata de S1.M4 no lo tenía. | Se agregó el estado `sinAcceso` (no reconecta sola) en S1.M5, con su prueba; la evidencia de S1.M4 se re-corrió en `l3-s1-m5-canal.txt`. |
+| B8 | Centro del mapa sin GPS ni punto: no está fijado en el contrato ni en D10. | La Paz (`-16.50000, -68.15000`). Confirmar con producto. |
 | B5 | Ventana de «borrar para todos»: 1 h configurable (D16, A2). | La app muestra el tiempo restante con 1 h; si el servidor responde `AP-CU157-01` (FUERA_DE_LA_VENTANA), manda el servidor. |
 
 ## H3.S3 — El chat del cliente en la app (hito del lote)
@@ -112,7 +113,7 @@ deslizar para cancelar, tope 5 min; reproductor con avance; permiso denegado exp
 |---|---|---|---|---|
 | L3.S5.M1 | Organismo `TarjetaDeUbicacion` (vista previa inyectada, etiqueta, coordenadas, abrir en…) | dos acciones con nombre accesible | `flutter test test/widget/chat/tarjeta_de_ubicacion_test.dart` (diseno) | HECHO (`evidencia/l3-s5-m1-tarjeta.txt`) |
 | L3.S5.M2 | Puerto `UbicacionDelDispositivo` + adaptador `geolocator` | permiso denegado → `null` con motivo, nunca lanza | `flutter test test/conversaciones/unidad/ubicacion_test.dart` | HECHO (`evidencia/l3-s5-m2-ubicacion.txt`) |
-| L3.S5.M3 | Pantalla «Enviar ubicación» con `flutter_map` (teselas OSM, atribución, User-Agent propio) | sin GPS → el mapa centrado por omisión y punto elegible | `flutter test test/conversaciones/widget/ubicacion_test.dart` | TODO |
+| L3.S5.M3 | Pantalla «Enviar ubicación» con `flutter_map` (teselas OSM, atribución, User-Agent propio) | sin GPS → el mapa centrado por omisión y punto elegible | `flutter test test/conversaciones/widget/ubicacion_test.dart` | HECHO (`evidencia/l3-s5-m3-mapa.txt`; incluye la tarjeta en la burbuja y «Abrir en Google Maps») |
 
 ### S6 = H3.S3.M6 — Preferencias: bloquear, silenciar, visto (conversación y global), denunciar
 **CA:** los interruptores muestran lo que devuelve el servidor; si falla, vuelven al valor anterior y lo dicen.
