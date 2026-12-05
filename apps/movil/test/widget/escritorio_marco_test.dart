@@ -123,7 +123,7 @@ void main() {
   );
 
   testWidgets(
-    'con el enrutador real: avisos con menú; el alta al marco; sin romper el cuadro',
+    'con el enrutador real: avisos con menú; el alta en columna; sin romper el cuadro',
     (t) async {
       t.view.physicalSize = const Size(1280, 800);
       t.view.devicePixelRatio = 1;
@@ -157,10 +157,11 @@ void main() {
       await t.pumpAndSettle();
       expect(t.takeException(), isNull);
 
-      // El alta (contrato) sigue en el marco de teléfono.
+      // CORR-D2: el alta (contrato) sale del marco a la columna de entrada, sin menú.
       router.go('/identidad/contrato');
       await t.pumpAndSettle();
-      expect(rutaConEscritorio(router), isFalse);
+      expect(composicionDe(router), ComposicionDeEscritorio.entrada);
+      expect(rutaConEscritorio(router), isTrue);
       expect(find.byType(MenuLateral), findsNothing);
     },
   );
