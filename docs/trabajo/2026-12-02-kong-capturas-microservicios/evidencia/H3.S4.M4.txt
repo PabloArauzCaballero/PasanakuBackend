@@ -22,7 +22,7 @@ docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.ym
 #    NOTA 2026-12-05 (H3.S4.M6): el supuesto de la linea anterior era FALSO. La variable existia en
 #    Coolify pero VACIA: el gateway Spring, con PERFIL_SPRING=local, la ignoraba. Kong la exige no vacia
 #    en todo entorno, quedo en bucle de reinicio y la API de TEST se cayo. Valor exigido y chequeo
-#    previo al despliegue: despliegue/TEST.md (seccion de APORTAYA_CORS_ORIGENES) y evidencia/H3.S4.M5.txt.
+#    previo al despliegue: despliegue/TEST.md (seccion de APORTAYA_CORS_ORIGENES) y evidencia/H3.S4.M6.txt.
 #    Sin ella Kong NO arranca (guarda de inyectar.lua, igual que ConfiguracionCors).
 
 # 2. Redeploy de la aplicación aportaya-api en Coolify (o: docker compose -f docker-compose.coolify.yml up -d gateway)
