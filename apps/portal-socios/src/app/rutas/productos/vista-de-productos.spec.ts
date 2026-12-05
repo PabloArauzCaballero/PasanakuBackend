@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
 import { configurar, estabilizar, fallar, pedido, socioFijo } from '../../../../pruebas/entorno'
+import { CURSOR_2, paginado, verMas } from '../../../../pruebas/cursor'
 import { error, NO_IMPLEMENTADO, PUB_1, PUB_2, SOCIO_A } from '../../../../pruebas/doble/comunes'
 import { categorias, productoCreado, productos } from '../../../../pruebas/doble/publicidad'
 import { VistaDeProductos } from './vista-de-productos'
@@ -142,5 +143,17 @@ describe('Productos (CU-147)', () => {
     expect(categoria.textContent).toContain('Esa categoría no existe o no está activa')
     const id = [...el.querySelectorAll('label')].find((l) => l.textContent?.trim().startsWith('Título'))!.getAttribute('for')!
     expect(el.querySelector<HTMLInputElement>(`#${id}`)!.value).toBe('Juego de ollas premium')
+  })
+
+  it('con cursor (R0-637 H2): el producto 51 se alcanza con «Ver más productos»', async () => {
+    const p = paginado(productos.ok, 'publicacionId', 'e0e00000-0000-4000-8000-000000000051')
+    const { ctrl, el } = await montar(p.primera)
+    verMas(el, 'Ver más productos')!.click()
+    await estabilizar()
+    const req = pedido(ctrl, 'GET', RUTA)
+    expect(req.request.urlWithParams).toContain(`cursor=${CURSOR_2}`)
+    req.flush(p.segunda)
+    await estabilizar()
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(4)
   })
 })

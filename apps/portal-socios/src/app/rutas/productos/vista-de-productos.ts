@@ -13,6 +13,7 @@ import type { Opcion } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { SelectorSegmentado, type Segmento } from '@aportaya/ui/selector-segmentado/selector-segmentado'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
+import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import { crearApiDelSocio } from '../../nucleo/api-del-socio'
 import { ClaveDeOperacion } from '../../nucleo/clave-de-operacion'
 import type { ErrorTraducido } from '../../nucleo/errores'
@@ -20,6 +21,7 @@ import { GATEWAY } from '../../nucleo/gateway'
 import type { Plano } from '../../nucleo/plano'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_PRODUCTO, LIMITE_DE_LISTA, MODERACION, rotuloDe } from '../comun/estados'
+import { VerMas } from '../comun/ver-mas'
 import { accionesDe, TEXTO_DE_EXITO, type AccionPosible, type Producto } from './dominio/productos'
 import { FormularioDeProducto } from './formulario-de-producto'
 
@@ -37,7 +39,7 @@ const FILTROS: Segmento[] = [
 @Component({
   selector: 'ap-vista-de-productos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeConfirmacion, EstadoDePantalla, FormularioDeProducto, Icono, Monto, RouterLink, SelectorSegmentado, TablaDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeConfirmacion, EstadoDePantalla, FormularioDeProducto, Icono, Monto, RouterLink, SelectorSegmentado, TablaDeDatos, VerMas],
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Negocio" titulo="Productos" descripcion="Lo que vendés en la tienda: precio, stock y si está a la venta." />
@@ -77,7 +79,7 @@ const FILTROS: Segmento[] = [
           }
         </ng-template>
       </ap-tabla-de-datos>
-      @if (hayMas()) { <ap-alerta tono="info">Mostramos los {{ limite }} productos más recientes. Filtrá por estado para encontrar otros.</ap-alerta> }
+      <ap-ver-mas texto="Ver más productos" [hayMas]="mas.hayMas()" [cargando]="mas.cargando()" [error]="mas.error()" (pedir)="mas.cargar()" />
     </ap-estado-de-pantalla>
 
     <ap-formulario-de-producto [producto]="elegido()" [categorias]="opcionesDeCategoria()" [(abierto)]="formularioAbierto" (guardado)="alGuardar($event)" />
@@ -103,13 +105,12 @@ export class VistaDeProductos {
   private readonly gateway = inject(GATEWAY)
   private readonly clave = new ClaveDeOperacion()
   protected readonly filtros = FILTROS
-  protected readonly limite = LIMITE_DE_LISTA
   protected readonly estado = signal('')
   readonly productos = httpResource<Pagina>(() => this.url('/productos', { estado: this.estado(), limite: LIMITE_DE_LISTA }))
   readonly categorias = httpResource<Plano<ListaDeCategorias>>(() => `${this.gateway}/publicidad/categorias`)
 
-  protected readonly filas = computed<Producto[]>(() => (this.productos.hasValue() ? this.productos.value().items : []))
-  protected readonly hayMas = computed(() => this.productos.hasValue() && !!this.productos.value().proximoCursor)
+  protected readonly mas = crearMasPorCursor<Producto>(this.productos, (cursor) => this.url('/productos', { estado: this.estado(), limite: LIMITE_DE_LISTA, cursor }))
+  protected readonly filas = this.mas.items
   protected readonly opcionesDeCategoria = computed<Opcion[]>(() => (this.categorias.hasValue() ? this.categorias.value().items.map((c) => ({ valor: c.codigo, texto: c.nombre })) : []))
   protected readonly elegido = signal<Producto | null>(null)
   protected readonly formularioAbierto = signal(false)

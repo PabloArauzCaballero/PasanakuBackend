@@ -1,7 +1,6 @@
 import { httpResource } from '@angular/common/http'
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
 import type { PaginaDeVentasDelSocio } from 'clientes/angular/publicidad'
-import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
@@ -10,9 +9,11 @@ import { Monto } from '@aportaya/ui/monto/monto'
 import { NotaDeVista } from '@aportaya/ui/nota-de-vista/nota-de-vista'
 import { SelectorSegmentado, type Segmento } from '@aportaya/ui/selector-segmentado/selector-segmentado'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
+import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import type { Plano } from '../../nucleo/plano'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_VENTA, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
+import { VerMas } from '../comun/ver-mas'
 
 type Pagina = Plano<PaginaDeVentasDelSocio>
 type Venta = Pagina['items'][number]
@@ -33,7 +34,7 @@ const FILTROS: Segmento[] = [
 @Component({
   selector: 'ap-vista-de-ventas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, CabeceraDePagina, ChipEstado, EstadoDePantalla, Fecha, Monto, NotaDeVista, SelectorSegmentado, TablaDeDatos],
+  imports: [CabeceraDePagina, ChipEstado, EstadoDePantalla, Fecha, Monto, NotaDeVista, SelectorSegmentado, TablaDeDatos, VerMas],
   template: `
     <ap-cabecera-de-pagina eyebrow="Negocio" titulo="Ventas" descripcion="Cada compra de tus clientes y en qué punto está su dinero." />
     <ap-selector-segmentado etiqueta="Mostrar ventas" [segmentos]="filtros" [(elegido)]="estado" />
@@ -49,7 +50,7 @@ const FILTROS: Segmento[] = [
           }
         </ng-template>
       </ap-tabla-de-datos>
-      @if (hayMas()) { <ap-alerta tono="info">Mostramos las {{ limite }} ventas más recientes. Filtrá por estado para encontrar otras.</ap-alerta> }
+      <ap-ver-mas texto="Ver más ventas" [hayMas]="mas.hayMas()" [cargando]="mas.cargando()" [error]="mas.error()" (pedir)="mas.cargar()" />
       <ap-nota-de-vista etiqueta="Qué significa cada estado">«Pago retenido»: el cliente pagó y el dinero se libera cuando confirma la entrega. «Liberada»: ya está en tu billetera.</ap-nota-de-vista>
     </ap-estado-de-pantalla>
   `,
@@ -59,11 +60,10 @@ const FILTROS: Segmento[] = [
 export class VistaDeVentas {
   private readonly url = crearUrlDelSocio()
   protected readonly filtros = FILTROS
-  protected readonly limite = LIMITE_DE_LISTA
   protected readonly estado = signal('')
   readonly ventas = httpResource<Pagina>(() => this.url('/ventas', { estado: this.estado(), limite: LIMITE_DE_LISTA }))
-  protected readonly filas = computed<Venta[]>(() => (this.ventas.hasValue() ? this.ventas.value().items : []))
-  protected readonly hayMas = computed(() => this.ventas.hasValue() && !!this.ventas.value().proximoCursor)
+  protected readonly mas = crearMasPorCursor<Venta>(this.ventas, (cursor) => this.url('/ventas', { estado: this.estado(), limite: LIMITE_DE_LISTA, cursor }))
+  protected readonly filas = this.mas.items
   protected readonly sinVentas = (p: Pagina): boolean => p.items.length === 0
   protected readonly porId = (v: Venta): string => v.compraId
   protected readonly rotulo = (e: string) => rotuloDe(ESTADO_DE_VENTA, e)
