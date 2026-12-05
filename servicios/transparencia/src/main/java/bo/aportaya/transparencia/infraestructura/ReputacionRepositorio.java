@@ -188,10 +188,9 @@ public class ReputacionRepositorio {
     }
 
     /**
-     * Cierra la vigencia del puntaje vigente (R-REP-02, CU-71): {@code vigente_hasta = ahora}. No se borra nada: el
-     * puntaje anterior y sus componentes quedan como historia, con su {@code modelo_id}, para explicar el orden de
-     * cobro y responder un reclamo. El nuevo se escribe con {@code vigente_desde = ahora}, asi que los rangos
-     * {@code [desde, hasta)} no se pisan ({@code ex_puntaje_vigente}).
+     * Cierra la vigencia del puntaje vigente (R-REP-02, CU-71), como {@link #cerrarVigenciaParaRecalcular}. No se
+     * borra nada: el anterior y sus componentes quedan como historia, con su {@code modelo_id}, para explicar el orden
+     * de cobro y responder un reclamo; los rangos {@code [desde, hasta)} no se pisan ({@code ex_puntaje_vigente}).
      *
      * <p>La condicion {@code vigente_hasta IS NULL} va en la escritura (regla 96.3.2): si otro recalculo ya la cerro,
      * esta no toca nada y el INSERT siguiente choca con {@code uq_puntaje_reputacion_vigente} en vez de dejar dos
@@ -204,14 +203,9 @@ public class ReputacionRepositorio {
     }
 
     /**
-     * Cierra el vigente y devuelve el instante en que quedo cerrado, que es donde arranca el puntaje nuevo (H6.S1.M8).
-     *
-     * <p>El cierre es {@code max(reloj, vigente_desde)}, el mismo criterio que R6-12 en cumplimiento
-     * ({@code CalificacionRiesgoRepositorio.instanteDeCambio}). Si el vigente lo escribio otra replica con el reloj
-     * adelantado (o hubo un salto de NTP hacia atras), cerrarlo con este reloj daria {@code vigente_hasta <
-     * vigente_desde}: {@code ex_puntaje_vigente} rechaza el rango invertido («range lower bound…») y el recalculo se
-     * pierde. El maximo se toma en la escritura, contra el valor de la fila, no con un SELECT previo (regla 96.3.2).
-     * Abrir el nuevo en el instante devuelto deja la sucesion de vigencias sin huecos ni solapes.
+     * Cierra el vigente en {@code max(reloj, vigente_desde)} y devuelve ese instante, donde arranca el nuevo (H6.S1.M8,
+     * criterio de R6-12 en cumplimiento). Si otra replica con el reloj adelantado lo escribio, cerrarlo con este reloj
+     * invertia el rango de {@code ex_puntaje_vigente} y el recalculo se perdia. El maximo va en la escritura (96.3.2).
      *
      * @return el {@code vigente_hasta} escrito, o vacio si no habia vigente (primera vez, u otro recalculo ya lo cerro)
      */
