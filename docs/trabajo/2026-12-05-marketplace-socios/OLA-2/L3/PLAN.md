@@ -15,6 +15,15 @@
   sirve en `completarInvitacion`; o `resolverCribado` resuelve dos veces; o la ficha del backoffice no muestra un
   error del servidor junto a su campo.
 
+## Relevo (2026-12-05, segunda sesión)
+
+La primera sesión se cortó a las 07:23 UTC por el límite de uso. Quedó empujado `05a5af06b` (código de producción de
+H1 y H2, sin pruebas). La segunda sesión retoma desde ahí: `git merge origin/claude/marketplace-ola2-plan` fue un
+no-op (la orquestadora no tenía commits nuevos: `dac2ad16b` ya era ancestro). Lo perdido (pruebas, backoffice,
+ejemplos, evidencia) se rehace. Commit + push tras CADA microtarea. El backoffice (H3) y los ejemplos (H4.M1) los hace
+un subagente con lote disjunto (`apps/backoffice/**` y `packages/simulado/ejemplos/**` de la lista); la sesión
+principal hace backend + docs.
+
 ## Alcance
 
 - IN: exactamente los archivos de «archivos L3» de `../LOTES-OLA-2.md`.
@@ -32,6 +41,7 @@
 | L3-A3 | «con coincidencias → alerta (CU-44)»: `alerta_monitoreo_lft` exige `usuario_id` y `regla_monitoreo_id` NOT NULL y una empresa no es usuario | La fila `cribado_contraparte` en `COINCIDENCIA_POTENCIAL` es el pendiente del oficial (consultable); no se inventa regla ni usuario. Cambio que haría falta: regla de monitoreo sembrada «cribado de contraparte» y `usuario_id` nullable o tabla de alertas de contraparte | Cumplimiento / orquestadora |
 | L3-A4 | Falta `contratos/esquemas-eventos/cumplimiento.cribado_resuelto.json` | Se publica por outbox con `{cribadoId, referenciaId, resultado}` (lo que dice el contrato); el esquema lo agrega la orquestadora | Orquestadora |
 | L3-A5 | `FuenteDeListas`: no hay tabla de registros de listas (A2-11) | Doble DECLARADO en tres niveles (simulacion-65: aceptado = sin coincidencia, limite = coincidencia exacta y difusa normalizada, invalido = lista no disponible → falla cerrado con 503) | Cumplimiento |
+| L3-A7 | `invitarUsuarioDeSocio` con un correo SIN cuenta: el contrato dice «crea o reusa», pero `identidad.usuario` exige teléfono E.164 y fecha de nacimiento (R-SEG-18) que el contrato 1.3.0 no transporta | **DECISION_REQUIRED.** No se inventan datos (regla 00 §2): responde `501` sin escribir nada y publicidad lo trata como dependencia no disponible. Opciones: que el contrato transporte teléfono y fecha, o que la base admita cuentas de socio sin esos campos | Pablo / orquestadora |
 | L3-A6 | Las pantallas del backoffice consumen operaciones de publicidad y nucleo que implementan L1 y L2 | Se programa contra el contrato con un doble declarado en tres niveles en el E2E (simulacion-65: aceptado, limite, invalido), etiquetado «backend simulado» | — (regla 65) |
 
 ## H1 — identidad: credenciales del socio (CU-145 lado identidad)
@@ -45,7 +55,7 @@ consultar/iniciar factor/completar (TOTP obligatorio) y vencido/usado/otro prop�
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L3.H1.M1 (H2.S3.M1) | `InvitacionesDeSocio` + `UsuariosDeSocioController.invitarUsuarioDeSocio`; `AlcanceDeCuenta.SOCIO`; URL base por propósito en `EmisorDeInvitaciones`; arranque falla con URL vacía fuera de local | misma clave → mismo usuario y 1 correo; interno → 422 AP-CU145-07; otra invitación → 422 AP-CU145-08 | `integrationTest --tests '*CU145*'` PASS | TODO |
+| L3.H1.M1 (H2.S3.M1) | `InvitacionesDeSocio` + `UsuariosDeSocioController.invitarUsuarioDeSocio`; `AlcanceDeCuenta.SOCIO`; URL base por propósito en `EmisorDeInvitaciones`; arranque falla con URL vacía fuera de local | misma clave → mismo usuario y 1 correo; interno → 422 AP-CU145-07; otra invitación → 422 AP-CU145-08 | `integrationTest --tests '*CU145Invitar*'` + `test --tests '*UrlDelPortalDeSocios*'` PASS | HECHO ([evidencia](evidencia/H1-M1-cu145-invitar.txt): 8/8 + 4/4) |
 | L3.H1.M2 (H2.S3.M2) | Aceptación con `INVITACION_SOCIO` (consultar / iniciar factor / completar con TOTP) | token vencido, usado u otro propósito → rechazo AP-CU09-04 | `integrationTest --tests '*CU145*Aceptacion*'` PASS | TODO |
 | L3.H1.M3 (H2.S3.M3) | `revocarAccesoDeSocio` | revoca ANUNCIANTE y cierra sesiones; 2.ª vez 204; inexistente 404 | `integrationTest --tests '*CU145*Revoc*'` PASS | TODO |
 | L3.H1.M4 | Matriz web completa de `UsuariosDeSocioControllerWebTest` | sin token 401, persona 403, servicio 201/204, entrada inválida 400 | `webTest --tests '*UsuariosDeSocio*'` PASS | TODO |
