@@ -11,7 +11,7 @@ docs/Arquitectura/ADR-071 Protocolo de tiempo real de conversaciones.md:149:- [ 
 docs/trabajo/2026-12-05-marketplace-socios/OLA-3/LOTES-OLA-3.md:294:  sobre una conversación ajena → `error AP-RT-02` (igual que inexistente); cada `evento`/`escribiendo` S→C se autoriza
 docs/trabajo/2026-12-05-marketplace-socios/OLA-3/LOTES-OLA-3.md:295:  contra el participante o la réplica de miembros vigente; miembro ATENCIÓN desactivado o pasado a VENTAS → **0 eventos**
 docs/trabajo/2026-12-05-marketplace-socios/OLA-3/LOTES-OLA-3.md:296:  tras el cambio de réplica, y sin otra conversación → cierre 4403.
-docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:96:| H3.S0R.M7 | H-7: autorización por conversación en cada marco C→S y cada evento S→C; `AP-RT-02` cubre `escribiendo`; caso en H3.S2.M2 | texto en ADR-071 §2/§6 y 
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:96:| H3.S6.M7 | H-7: autorización por conversación en cada marco C→S y cada evento S→C; `AP-RT-02` cubre `escribiendo`; caso en H3.S2.M2 | texto en ADR-071 §2/§6 y 
 docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:124:| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009; `escribie
 servicios/conversaciones/src/main/resources/protocolo/tiempo-real-v1.md:21:en ese momento contra el participante de la conversación o, del lado del socio, contra la réplica vigente de miembros
 servicios/conversaciones/src/main/resources/protocolo/tiempo-real-v1.md:22:(`miembro_socio_chat`: `activo` y rol `ADMIN` o `ATENCION`). Una conversación ajena o inexistente → `error AP-RT-02`
