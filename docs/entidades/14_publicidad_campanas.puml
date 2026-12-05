@@ -70,11 +70,48 @@ package "Anunciantes" {
     - telefonoContacto: String
     - logoUrl: String <<NULL, publico>>
     - descripcion: String <<NULL, publica>>
+    - matriculaSeprec: String <<NULL, protegido; MKT Ola 2>>
+    - domicilioLegal: String <<NULL, protegido; MKT Ola 2>>
+    - representanteLegalId: UUID <<NULL, usuario con KYC; protegido>>
     - estado: String <<POSTULADO | ACTIVO | SUSPENDIDO | DADO_DE_BAJA>>
     - verificadoPor: UUID
     - creadoEn: DateTime
     --
     + activar(usuarioId)
+  }
+
+  class ExpedienteKybSocio <<AR>> {
+    - id: UUID
+    - socioComercialId: UUID <<uno por socio>>
+    - estado: String <<BORRADOR | EN_REVISION | OBSERVADO | APROBADO | RECHAZADO>>
+    - cribadoId: UUID <<referencia por valor a cumplimiento>>
+    - resultadoCribado: String <<SIN_COINCIDENCIA | COINCIDENCIA_POTENCIAL | CONFIRMADA | DESCARTADA>>
+    - kycRepresentanteAprobado: Boolean
+    - motivoDecision: String
+    - abiertoPor: UUID
+    - resueltoPor: UUID <<distinto de abiertoPor>>
+    - resueltoEn: DateTime
+    - claveIdempotencia: String
+    - creadoEn: DateTime
+    - actualizadoEn: DateTime
+    --
+    + aprobar(operador)
+    + observar(operador, motivo)
+    + rechazar(operador, motivo)
+  }
+
+  class DocumentoSocioComercial {
+    - id: UUID
+    - socioComercialId: UUID
+    - tipo: String <<NIT | MATRICULA_SEPREC | PODER_REPRESENTANTE | OTRO>>
+    - claveObjeto: String <<MinIO, bucket privado (ADR-034)>>
+    - tipoContenido: String
+    - tamanoBytes: Integer
+    - huellaSha256: String
+    - estado: String <<VIGENTE | REEMPLAZADO>>
+    - subidoPor: UUID
+    - claveIdempotencia: String
+    - creadoEn: DateTime
   }
 
   class Anunciante <<AR>> {
@@ -315,7 +352,48 @@ package "Creatividad y moderacion" {
     - socioComercialId: UUID
     - usuarioId: UUID
     - estado: String <<ACTIVO | REVOCADO>>
+    - rol: String <<ADMIN | VENTAS | ATENCION>>
     - registradoPor: UUID
+    - creadoEn: DateTime
+  }
+
+  class ImportacionCatalogo <<AR>> {
+    - id: UUID
+    - socioComercialId: UUID
+    - formato: String <<CSV | XLSX>>
+    - estado: String <<CON_ERRORES | LISTA | CONFIRMADA | DESCARTADA>>
+    - claveObjetoPlanilla: String
+    - claveObjetoImagenes: String
+    - filasTotal: Integer
+    - filasValidas: Integer
+    - filasConError: Integer
+    - cargadaPor: UUID
+    - confirmadaPor: UUID
+    - confirmadaEn: DateTime
+    - claveIdempotencia: String
+    - creadaEn: DateTime
+    - actualizadaEn: DateTime
+    --
+    + confirmar(actor)
+    + descartar(actor)
+  }
+
+  class FilaImportacionCatalogo {
+    - id: UUID
+    - importacionCatalogoId: UUID
+    - numeroFila: Integer
+    - datos: Json
+    - errores: Json <<lista de {columna, codigo, mensaje}>>
+    - estado: String <<VALIDA | CON_ERROR | CREADA>>
+    - publicacionComercialId: UUID
+  }
+
+  class TerminoSentimiento {
+    - id: UUID
+    - termino: String <<normalizado sin acentos ni mayusculas>>
+    - polaridad: String <<POSITIVA | NEGATIVA>>
+    - peso: Integer <<1..3>>
+    - activo: Boolean
     - creadoEn: DateTime
   }
 
@@ -493,6 +571,9 @@ entity "socio_comercial" as sociocom {
   descripcion : VARCHAR(600) <<NULL>>
   email_contacto : VARCHAR(120)
   telefono_contacto : VARCHAR(20) <<NULL>>
+  matricula_seprec : VARCHAR(30) <<UQ, NULL>>
+  domicilio_legal : VARCHAR(250) <<NULL>>
+  # representante_legal_id : UUID <<FK, NULL, M1>>
   estado : VARCHAR(15) <<CK, IDX>>
   # verificado_por : UUID <<FK, NULL>>
   creado_en : TIMESTAMPTZ
@@ -623,7 +704,80 @@ entity "representante_socio_comercial" as repsoc {
   # socio_comercial_id : UUID <<FK, IDX>>
   # usuario_id : UUID <<FK, IDX>>
   estado : VARCHAR(10) <<CK>>
+  rol : VARCHAR(10) <<CK, NULL>>
   # registrado_por : UUID <<FK>>
+  creado_en : TIMESTAMPTZ
+}
+
+entity "expediente_kyb_socio" as expkyb {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, UQ>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  cribado_id : UUID <<NULL, polimorfica>>
+  resultado_cribado : VARCHAR(25) <<CK, NULL>>
+  kyc_representante_aprobado : BOOLEAN
+  motivo_decision : VARCHAR(500) <<NULL>>
+  # abierto_por : UUID <<FK>>
+  # resuelto_por : UUID <<FK, NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  creado_en : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
+}
+
+entity "documento_socio_comercial" as docsoc {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  tipo : VARCHAR(25) <<CK>>
+  clave_objeto : VARCHAR(300) <<UQ>>
+  tipo_contenido : VARCHAR(60)
+  tamano_bytes : INTEGER <<CK: > 0>>
+  huella_sha256 : CHAR(64)
+  estado : VARCHAR(12) <<CK>>
+  # subido_por : UUID <<FK>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  creado_en : TIMESTAMPTZ
+}
+
+entity "importacion_catalogo" as impcat {
+  * id : UUID <<PK>>
+  --
+  # socio_comercial_id : UUID <<FK, IDX>>
+  formato : VARCHAR(5) <<CK>>
+  estado : VARCHAR(12) <<CK, IDX>>
+  clave_objeto_planilla : VARCHAR(300)
+  clave_objeto_imagenes : VARCHAR(300) <<NULL>>
+  filas_total : INTEGER <<CK: >= 0>>
+  filas_validas : INTEGER <<CK: >= 0>>
+  filas_con_error : INTEGER <<CK: >= 0>>
+  # cargada_por : UUID <<FK>>
+  # confirmada_por : UUID <<FK, NULL>>
+  confirmada_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  creada_en : TIMESTAMPTZ
+  actualizada_en : TIMESTAMPTZ
+}
+
+entity "fila_importacion_catalogo" as filimp {
+  * id : UUID <<PK>>
+  --
+  # importacion_catalogo_id : UUID <<FK, IDX>>
+  numero_fila : INTEGER <<UQ+importacion_catalogo_id>>
+  datos : JSONB
+  errores : JSONB <<NULL>>
+  estado : VARCHAR(10) <<CK>>
+  # publicacion_comercial_id : UUID <<FK, NULL>>
+}
+
+entity "termino_sentimiento" as termsen {
+  * id : UUID <<PK>>
+  --
+  termino : VARCHAR(60) <<UQ>>
+  polaridad : VARCHAR(10) <<CK>>
+  peso : SMALLINT <<CK: 1-3>>
+  activo : BOOLEAN
   creado_en : TIMESTAMPTZ
 }
 
@@ -783,6 +937,11 @@ sociocom ||--o{ rescom : "recibe"
 rescom ||--o{ denres : "se denuncia en"
 sociocom ||--o{ sugsoc : "recibe"
 compali ||--o{ sugsoc : "habilita"
+sociocom ||--o| expkyb : "se verifica con"
+sociocom ||--o{ docsoc : "respalda con"
+sociocom ||--o{ impcat : "carga"
+impcat ||--|{ filimp : "contiene"
+pubcom |o--o{ filimp : "nace de"
 
 note bottom of pubcom
   Catalogo de aliados (M16 sobre M14, docs/planes/21 §1.1):
@@ -838,6 +997,32 @@ note bottom of repsoc
   confirma: el control a nivel de objeto (BOLA) compara el
   socio de la compra con el del representante ACTIVO.
   UNIQUE (socio_comercial_id, usuario_id) (R-PUB-08).
+  MKT Ola 2 (CU-145, D14): rol del usuario en el
+  portal del socio (ADMIN | VENTAS | ATENCION). NULL
+  = representante anterior a la Ola 2, sin portal.
+end note
+
+note bottom of expkyb
+  MKT Ola 2 (CU-143, D11): expediente KYB del socio.
+  El socio pasa a ACTIVO solo con el expediente
+  APROBADO (R-PUB-12, trigger). Quien lo abre no lo
+  aprueba. cribado_id apunta por valor al cribado de
+  cumplimiento (sin FK entre servicios, ADR-017).
+  Los documentos viven en MinIO (ADR-034); aca solo
+  la clave del objeto y su huella.
+end note
+
+note bottom of impcat
+  MKT Ola 2 (CU-144, D12): planilla CSV/XLSX con
+  vista previa. Cada fila guarda sus errores por
+  celda; nada se crea hasta confirmar. CONFIRMADA y
+  DESCARTADA son terminales (R-PUB-14).
+end note
+
+note bottom of termsen
+  MKT Ola 2 (CU-150, D3): terminos del sentimiento
+  por reglas. Catalogo INTERNO PROPUESTO por Claude,
+  administrable; no es un lexico oficial (A2-7).
 end note
 
 note top of anunc

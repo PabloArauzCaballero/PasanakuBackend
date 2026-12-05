@@ -143,6 +143,11 @@ DE_DESARROLLO = {
     # Nucleo-financiero · consumo de asientos de garantia (D5). En desarrollo queda APAGADO; el mapeo de
     # cuentas logicas es SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json, apto_produccion=false).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "false",
+    # MKT Ola 2 (CU-149, D4): el retiro del socio, APAGADO en desarrollo (se prende a mano para probar). Portal del socio
+    # (CU-145): a donde apunta el enlace de la invitacion; en desarrollo, el `ng serve` de apps/portal-socios.
+    "SOCIOS_RETIROS_HABILITADOS": "false",
+    "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
+    "PORTAL_SOCIOS_URL": "http://localhost:4300",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
     "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "9.1.02",
@@ -323,6 +328,12 @@ DE_ENTORNO = {
     # se puede pisar desde Coolify sin tocar el repo; el perfil `production` se niega a arrancar con esto
     # mientras CUENTAS_LOGICAS_APTO_PRODUCCION no sea true (GuardiaDeCuentasLogicas).
     "CONSUMO_DE_ASIENTOS_HABILITADO": "${CONSUMO_DE_ASIENTOS_HABILITADO:-true}",
+    # MKT Ola 2 (CU-149, D4): retiros del socio ENCENDIDOS en TEST; el perfil de produccion los deja apagados (default
+    # false del application.yml) hasta el dictamen L-11. El enfriamiento (D15, A2-2) se puede pisar desde Coolify.
+    "SOCIOS_RETIROS_HABILITADOS": "${SOCIOS_RETIROS_HABILITADOS:-true}",
+    "SOCIOS_RETIROS_ENFRIAMIENTO": "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}",
+    # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
+    "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",

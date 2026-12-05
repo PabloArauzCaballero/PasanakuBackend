@@ -121,6 +121,16 @@ COLUMNAS_AGREGADAS = {
     # socio o un operador los cargue: la pagina del socio orienta sin logo ni descripcion.
     ("socio_comercial", "logo_url"),
     ("socio_comercial", "descripcion"),
+    # 2026-12-05 · MKT Ola 2 (CU-143/145/148/149): expediente KYB del socio, rol del usuario del
+    # socio en el portal, y el socio en la billetera (cuenta, retencion de la compra y cuenta del
+    # negocio). Todas NULL: las filas de antes no las tienen (expandir, regla 97.3.5).
+    ("socio_comercial", "matricula_seprec"),
+    ("socio_comercial", "domicilio_legal"),
+    ("socio_comercial", "representante_legal_id"),
+    ("representante_socio_comercial", "rol"),
+    ("cuenta_billetera", "socio_comercial_id"),
+    ("retencion_saldo", "socio_comercial_id"),
+    ("instrumento_fondeo", "socio_comercial_id"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),

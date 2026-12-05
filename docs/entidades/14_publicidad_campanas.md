@@ -284,6 +284,125 @@ es una conversación privada con el socio. La habilita una compra entregada del 
 - `clave_idempotencia`: la clave del envío.
 - `creada_en`: cuándo se envió.
 
+## Socios: expediente KYB, catálogo y sentimiento (MKT Ola 2)
+
+Lo que hace falta para que un socio comercial sea dado de alta por Operaciones con su paquete KYB
+(D11), cargue su catálogo (D12), tenga usuarios con roles en su portal (D14) y reciba un tablero de
+sentimiento por reglas (D3). Decisión de diseño en [[ADR-065 Socios · saldo por socio, roles y portal]].
+
+En `socio_comercial` se agregan, todas `NULL` para las filas de antes:
+
+- `matricula_seprec`: la matrícula de comercio del SEPREC; única. Dato protegido: el socio no la edita.
+- `domicilio_legal`: el domicilio que figura en el expediente. Protegido.
+- `representante_legal_id`: el usuario (M1) que firma por el socio, con KYC aprobado. Protegido.
+
+En `representante_socio_comercial` se agrega `rol` (`ADMIN`, `VENTAS`, `ATENCION`): qué puede hacer
+ese usuario en el portal. `NULL` es un representante anterior a la Ola 2, sin acceso al portal.
+
+### `expediente_kyb_socio`
+
+**Qué es**: el expediente de debida diligencia de la empresa (KYB) y de su representante (KYP), uno
+por socio.
+
+**Para qué sirve**: reúne el estado de la verificación —documentos, KYC del representante, cribado en
+listas— y la decisión de Operaciones; el socio pasa a `ACTIVO` solo con el expediente `APROBADO`
+(R-PUB-12).
+
+**Por qué debe existir**: `socio_comercial.verificado_por` decía quién, pero no con qué evidencia ni
+contra qué listas. Sin el expediente, activar un socio era un clic sin respaldo.
+
+- `socio_comercial_id`: el socio; uno por socio.
+- `estado`: `BORRADOR`, `EN_REVISION`, `OBSERVADO`, `APROBADO` o `RECHAZADO`.
+- `cribado_id`: el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).
+- `resultado_cribado`: `SIN_COINCIDENCIA`, `COINCIDENCIA_POTENCIAL`, `CONFIRMADA` o `DESCARTADA`.
+- `kyc_representante_aprobado`: si identidad informó el KYC del representante legal aprobado.
+- `motivo_decision`: por qué se observó o rechazó; sin datos personales.
+- `abierto_por`: el operador que abrió el expediente.
+- `resuelto_por`: el operador que decidió; distinto de quien lo abrió (segregación de funciones).
+- `resuelto_en`: cuándo se decidió.
+- `clave_idempotencia`: la clave del alta; reintentar devuelve el mismo expediente.
+- `creado_en`: cuándo se abrió.
+- `actualizado_en`: el último cambio de estado.
+
+### `documento_socio_comercial`
+
+**Qué es**: un documento del expediente (NIT, matrícula, poder del representante u otro) guardado en
+el almacén de archivos privado.
+
+**Para qué sirve**: que Operaciones lo revise y quede la huella de qué se presentó.
+
+**Por qué debe existir**: el archivo vive en MinIO (ADR-034); la base guarda solo la clave del objeto,
+su tipo real y su huella, para probar que no cambió.
+
+- `socio_comercial_id`: el socio dueño del documento.
+- `tipo`: `NIT`, `MATRICULA_SEPREC`, `PODER_REPRESENTANTE` u `OTRO`.
+- `clave_objeto`: la clave del objeto en el bucket privado; única.
+- `tipo_contenido`: el tipo real detectado por el servidor, no el que dijo el navegador.
+- `tamano_bytes`: el tamaño; mayor que cero.
+- `huella_sha256`: la huella del contenido.
+- `estado`: `VIGENTE` o `REEMPLAZADO` (un documento nuevo del mismo tipo reemplaza al anterior).
+- `subido_por`: quién lo subió.
+- `clave_idempotencia`: la clave de la subida.
+- `creado_en`: cuándo se subió.
+
+### `importacion_catalogo`
+
+**Qué es**: una carga masiva del catálogo de un socio desde una planilla CSV o XLSX, con un ZIP de
+imágenes opcional.
+
+**Para qué sirve**: mostrar una vista previa con los errores de cada celda antes de crear nada, y
+crear las publicaciones recién al confirmar (D12).
+
+**Por qué debe existir**: cargar decenas de productos uno por uno es inviable; cargarlos sin vista
+previa publica errores. CONFIRMADA y DESCARTADA son terminales (R-PUB-14).
+
+- `socio_comercial_id`: el socio del catálogo.
+- `formato`: `CSV` o `XLSX`.
+- `estado`: `CON_ERRORES`, `LISTA`, `CONFIRMADA` o `DESCARTADA`.
+- `clave_objeto_planilla`: la planilla en el almacén privado.
+- `clave_objeto_imagenes`: el ZIP de imágenes, si lo hubo.
+- `filas_total`: filas leídas.
+- `filas_validas`: filas sin errores.
+- `filas_con_error`: filas con al menos un error.
+- `cargada_por`: quién subió la planilla.
+- `confirmada_por`: quién la confirmó.
+- `confirmada_en`: cuándo se confirmó.
+- `clave_idempotencia`: la clave de la carga.
+- `creada_en`: cuándo se cargó.
+- `actualizada_en`: el último cambio de estado.
+
+### `fila_importacion_catalogo`
+
+**Qué es**: una fila de la planilla, con lo leído y sus errores por celda.
+
+**Para qué sirve**: la vista previa y, al confirmar, el vínculo con la publicación que nació de ella.
+
+**Por qué debe existir**: los errores se muestran asociados a su celda; un error genérico de «la
+planilla está mal» no le dice a nadie qué corregir.
+
+- `importacion_catalogo_id`: la importación.
+- `numero_fila`: el número de fila en la planilla; único dentro de la importación.
+- `datos`: los valores leídos de la fila.
+- `errores`: la lista de errores por columna (código y mensaje).
+- `estado`: `VALIDA`, `CON_ERROR` o `CREADA`.
+- `publicacion_comercial_id`: la publicación creada al confirmar.
+
+### `termino_sentimiento`
+
+**Qué es**: un término con polaridad y peso para el sentimiento por reglas (D3).
+
+**Para qué sirve**: que el tablero del socio clasifique reseñas y sugerencias como positivas o
+negativas sin mandar el texto a ningún proveedor externo.
+
+**Por qué debe existir**: el sentimiento se calcula con reglas explicables y administrables. Es un
+catálogo **interno propuesto**, no un léxico oficial (A2-7).
+
+- `termino`: el término normalizado (sin acentos ni mayúsculas); único.
+- `polaridad`: `POSITIVA` o `NEGATIVA`.
+- `peso`: de 1 a 3.
+- `activo`: si se usa en el cálculo.
+- `creado_en`: cuándo se agregó.
+
 ## Entrega y facturación
 
 | Tabla | Qué es |

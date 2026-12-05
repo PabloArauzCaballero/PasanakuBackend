@@ -127,7 +127,7 @@ ALTER TABLE nucleo_financiero.evidencia_mfa_consumida
 ALTER TABLE nucleo_financiero.instrumento_fondeo DROP CONSTRAINT IF EXISTS fk_instrumento_fondeo_usuario_id;
 ALTER TABLE nucleo_financiero.instrumento_fondeo
   ADD CONSTRAINT fk_instrumento_fondeo_usuario_id
-  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE nucleo_financiero.movimiento_billetera DROP CONSTRAINT IF EXISTS fk_movimiento_billetera_cuenta_billetera_id;
 ALTER TABLE nucleo_financiero.movimiento_billetera

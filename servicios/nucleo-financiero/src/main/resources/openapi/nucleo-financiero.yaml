@@ -36,11 +36,17 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 1.9.0
+  version: 1.10.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    1.10.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-148, CU-149; ADR-065), aditivo: prefijo propio `/billeteras-de-socio`
+    con la billetera por socio (cuenta SOCIO_COMERCIAL calculada del mayor), sus movimientos, la cuenta bancaria del
+    negocio (instrumento de fondeo del socio, enfriamiento configurable) y el retiro del socio sobre el flujo de CU-11,
+    detras de la bandera `aportaya.socios.retiros.habilitados`. `EntradaRetencion` suma `socioComercialId` opcional;
+    `pagarAlAliado` acredita la cuenta del socio cuando la retencion lo trae. Ninguna operacion existente cambia.
 
     1.9.0 (2026-12-04) · COMPRA A UN ALIADO (CORR-C H5, CU-139), aditivo: motivo de retencion `COMPRA_A_ALIADO`;
     `marcarEjecucionPendiente` y `pagarAlAliado`, solo `SERVICIO_PUBLICIDAD`. `retencion_liberada` agrega `motivo`,
@@ -1341,6 +1347,261 @@ paths:
   #   AP-CU51-08 RECAUDO_NO_DISPONIBLE  · aportes no informo el recaudo: no se cierra a ciegas
   #   AP-CU51-04 DIA_YA_CERRADO         · reintento sobre un dia ya cerrado
 
+  # =====================================================================================================
+  # MKT OLA 2 · BILLETERA Y RETIROS DEL SOCIO (1.10.0, aditivo). Prefijo propio `/billeteras-de-socio`
+  # (modelo.PREFIJOS) para que el servidor genere `BilleterasDeSocioApi` aparte (ADR-065). Autorizacion en
+  # CADA pedido: permiso PORTAL_SOCIO + `publicidad.consultarRepresentacion(socioId, actor)` con timeout de 2 s;
+  # sin respuesta → 503 AP-CU148-02 (falla cerrado: nunca se muestra saldo ni se retira sin saber quien pide).
+  # Quien no representa al socio → 404. El operador registra y verifica la cuenta del negocio durante el KYB
+  # con el mismo permiso del alta del socio (PUBLICIDAD_ANUNCIANTES); no se crea un permiso nuevo.
+  #
+  # CU-148 · Consultar las ventas y la billetera del socio
+  #   AP-CU148-01  ROL_INSUFICIENTE             · ATENCION no ve la billetera
+  #   AP-CU148-02  REPRESENTACION_NO_VERIFICABLE · publicidad no respondio: no se muestra nada (falla cerrado)
+  #
+  # CU-149 · Retirar el saldo del socio (reusa SolicitudDeRetiro de CU-11 y sus codigos AP-CU11-01/02/03/07/13)
+  #   AP-CU149-01  RETIROS_DESHABILITADOS       · bandera `aportaya.socios.retiros.habilitados` apagada (prod hasta L-11, D4)
+  #   AP-CU149-02  ROL_INSUFICIENTE             · solo ADMIN retira y cambia la cuenta (D14)
+  #   AP-CU149-03  CUENTA_DEL_NEGOCIO_NO_VERIFICADA · la cuenta no esta VERIFICADO
+  #   AP-CU149-04  VERIFICA_QUIEN_REGISTRO      · cuatro ojos: quien registro la cuenta no la verifica
+  #   AP-CU149-05  TITULAR_NO_ES_EL_SOCIO       · el titular declarado no coincide con la razon social y el NIT del socio
+  # =====================================================================================================
+
+  /billeteras-de-socio/{socioId}:
+    get:
+      operationId: consultarBilleteraDeSocio      # CU-148 (1.10.0)
+      summary: Saldo disponible (liberado), por liberar y en retiro del socio, desde el mayor
+      description: >-
+        `disponible` = saldo de la cuenta SOCIO_COMERCIAL calculado de `movimiento_billetera` menos retenciones
+        vigentes de ESA cuenta (la misma formula de `consultarSaldo`, regla 91.1.5). `porLiberar` = suma de las
+        retenciones VIGENTES con motivo COMPRA_A_ALIADO cuyo `socio_comercial_id` es el socio (compras aun no
+        liberadas, 7 dias). `enRetiro` = retenciones de retiros en curso de la cuenta del socio. Nunca un SUM sobre
+        las compras de publicidad. ADMIN y VENTAS; ATENCION → 403 AP-CU148-01. Sin cuenta todavia: ceros.
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+      responses:
+        '200':
+          description: Billetera del socio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BilleteraDeSocio' }
+        '404': { description: No representa al socio (o no existe) }
+        '403':
+          description: Sin PORTAL_SOCIO · AP-CU148-01 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billeteras-de-socio/{socioId}/movimientos:
+    get:
+      operationId: listarMovimientosDeSocio       # CU-148 (1.10.0)
+      summary: Los movimientos de la cuenta del socio (acreditaciones por venta, retiros, reversas), paginados
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+        - { name: desde, in: query, required: false, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: false, schema: { type: string, format: date } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: cursor, in: query, required: false, schema: { type: string, maxLength: 200 } }
+      responses:
+        '200':
+          description: Del mas nuevo al mas viejo, desempate por id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMovimientosDeSocio' }
+        '404': { description: No representa al socio (o no existe) }
+        '403':
+          description: Sin PORTAL_SOCIO · AP-CU148-01 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billeteras-de-socio/{socioId}/cuenta-bancaria:
+    get:
+      operationId: consultarCuentaBancariaDeSocio # CU-149 (1.10.0)
+      summary: La cuenta del negocio registrada (enmascarada), su verificacion y su enfriamiento
+      description: >-
+        ADMIN del socio, el operador (PUBLICIDAD_ANUNCIANTES) o `SERVICIO_PUBLICIDAD` (lo consulta al aprobar el
+        expediente KYB). Respuesta minima: nunca el numero completo.
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+      responses:
+        '200':
+          description: La cuenta vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaBancariaDeSocio' }
+        '404': { description: 'Sin cuenta registrada, o no representa al socio' }
+        '403': { description: Sin permiso o rol distinto de ADMIN }
+        '503':
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    put:
+      operationId: registrarCuentaBancariaDeSocio # CU-149 (1.10.0)
+      summary: Registra o cambia la cuenta del negocio; queda PENDIENTE y en enfriamiento
+      description: >-
+        El operador durante el KYB, o el ADMIN del socio despues. Guarda el numero cifrado y su hash (nunca en claro,
+        nunca en logs), el titular debe ser la razon social con el NIT del socio (AP-CU149-05). Registrar o cambiar
+        fija `bloqueado_hasta = ahora + aportaya.socios.retiros.enfriamiento` (72 h por defecto, D15) y deja la cuenta
+        PENDIENTE de verificacion. La misma cuenta no se registra para dos socios (R-BIL-35 → 409 AP-CU11-04).
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCuentaBancariaDeSocio' }
+      responses:
+        '200':
+          description: Registrada (o la misma respuesta si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaBancariaDeSocio' }
+        '404': { description: No representa al socio (o no existe) }
+        '409':
+          description: AP-CU11-04 TITULAR_NO_COINCIDE (cuenta de otro socio)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU149-05 TITULAR_NO_ES_EL_SOCIO · AP-CU11-13 la clave ya identifica otra operacion
+        '403':
+          description: AP-CU149-02 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billeteras-de-socio/{socioId}/cuenta-bancaria/verificacion:
+    post:
+      operationId: verificarCuentaBancariaDeSocio # CU-149 (1.10.0)
+      summary: El operador verifica (o rechaza) la titularidad de la cuenta del negocio
+      description: >-
+        Solo operador con PUBLICIDAD_ANUNCIANTES, distinto de quien registro la cuenta (403 AP-CU149-04). Verificar NO
+        acorta el enfriamiento: el retiro igual espera `bloqueado_hasta` (regla 91.3.3).
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaVerificacionDeCuentaDeSocio' }
+      responses:
+        '200':
+          description: Verificada o rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentaBancariaDeSocio' }
+        '404': { description: Sin cuenta registrada }
+        '403':
+          description: Sin permiso · AP-CU149-04 VERIFICA_QUIEN_REGISTRO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billeteras-de-socio/{socioId}/retiros:
+    post:
+      operationId: solicitarRetiroDeSocio         # CU-149 (1.10.0)
+      summary: El ADMIN retira saldo liberado a la cuenta verificada del negocio, con segundo factor y sin comision
+      description: >-
+        Reusa `SolicitudDeRetiro` (CU-11): retencion primero, orden despues; el proveedor se instruye fuera de la
+        transaccion. Con la bandera `aportaya.socios.retiros.habilitados` apagada → 409 AP-CU149-01 sin efecto
+        (produccion hasta L-11; TEST la prende, D4). Solo ADMIN (otro rol → 403 AP-CU149-02). `evidenciaMfa`: el JWT de
+        step-up de identidad, de un solo uso (sin el → 422 AP-CU11-02; ajeno o usado → AP-CU11-07). Solo saldo
+        disponible (AP-CU11-01); cuenta VERIFICADO (AP-CU149-03) y fuera del enfriamiento (AP-CU11-03). Sin comision
+        ni minimo (D15, configurables). La misma `Idempotency-Key` devuelve la misma orden; dos pedidos simultaneos
+        por el total → uno pasa y el otro AP-CU11-01.
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRetiroDeSocio' }
+      responses:
+        '201':
+          description: Orden creada y saldo retenido (o la misma si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RetiroDeSocio' }
+        '404': { description: No representa al socio (o no existe) }
+        '409':
+          description: AP-CU149-01 RETIROS_DESHABILITADOS · AP-CU149-03 CUENTA_DEL_NEGOCIO_NO_VERIFICADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU11-01 SALDO_INSUFICIENTE · AP-CU11-02 MFA_REQUERIDO · AP-CU11-03 INSTRUMENTO_EN_ENFRIAMIENTO
+          # AP-CU11-07 MFA_INVALIDO · AP-CU11-13 clave de otra operacion
+        '403':
+          description: Sin PORTAL_SOCIO · AP-CU149-02 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+    get:
+      operationId: listarRetirosDeSocio           # CU-149 (1.10.0)
+      summary: Los retiros del socio con su estado (ADMIN y VENTAS)
+      parameters:
+        - $ref: '#/components/parameters/SocioIdDeBilletera'
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: cursor, in: query, required: false, schema: { type: string, maxLength: 200 } }
+      responses:
+        '200':
+          description: Del mas nuevo al mas viejo, desempate por id
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeRetirosDeSocio' }
+        '404': { description: No representa al socio (o no existe) }
+        '403':
+          description: AP-CU148-01 ROL_INSUFICIENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: AP-CU148-02 REPRESENTACION_NO_VERIFICABLE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -1350,6 +1611,12 @@ components:
       description: >-
         Toda operacion con efecto la exige. La red duplica; reintentar tiene que ser
         seguro, y la clave se valida ANTES de escribir (invariante 7).
+      schema: { type: string, format: uuid }
+    SocioIdDeBilletera:
+      name: socioId
+      in: path
+      required: true
+      description: El socio comercial (id de publicidad, por valor). Nunca el NIT ni la cuenta (regla 90.2.2).
       schema: { type: string, format: uuid }
   schemas:
     SalidaExtracto:
@@ -1819,6 +2086,13 @@ components:
         referenciaTipo: { type: string, maxLength: 30 }
         referenciaId:   { type: string, format: uuid }
         expiraEn:       { type: string, format: date-time }
+        socioComercialId:
+          type: string
+          format: uuid
+          description: >-
+            1.10.0 (MKT Ola 2, aditivo y opcional): el socio de la compra retenida. Solo con motivo COMPRA_A_ALIADO;
+            con otro motivo → 422 AP-CU13-05. Con el, `pagarAlAliado` acredita la cuenta SOCIO_COMERCIAL del socio y
+            `porLiberar` del portal sale de las retenciones (regla 91.1.5). Sin el, se acredita OBLIGACION_ALIADOS como en 1.9.0.
     SalidaRetencion:
       type: object
       additionalProperties: false
@@ -2097,6 +2371,96 @@ components:
         id: { type: string, format: uuid }
         codigo: { type: string, maxLength: 20 }
         esCuentaDeMovimiento: { type: boolean }
+    # ---- MKT Ola 2 · billetera y retiros del socio (1.10.0) --------------------------------------------
+    BilleteraDeSocio:
+      type: object
+      additionalProperties: false
+      required: [socioId, moneda, disponible, porLiberar, enRetiro, retirosHabilitados, calculadoEn]
+      properties:
+        socioId: { type: string, format: uuid }
+        cuentaBilleteraId: { type: [string, 'null'], format: uuid, description: null hasta la primera venta liberada }
+        moneda: { type: string, enum: [BOB] }
+        disponible: { $ref: '#/components/schemas/Dinero' }
+        porLiberar: { $ref: '#/components/schemas/Dinero' }
+        enRetiro: { $ref: '#/components/schemas/Dinero' }
+        retirosHabilitados: { type: boolean, description: La bandera del entorno (D4); el portal oculta el boton si es false }
+        cuentaBancaria: { oneOf: [ { $ref: '#/components/schemas/CuentaBancariaDeSocio' }, { type: 'null' } ] }
+        calculadoEn: { type: string, format: date-time }
+    MovimientoDeSocio:
+      type: object
+      additionalProperties: false
+      required: [movimientoId, tipo, importe, saldoDespues, creadoEn]
+      properties:
+        movimientoId: { type: string, format: uuid }
+        tipo: { type: string, enum: [VENTA_LIBERADA, RETIRO, REVERSA, AJUSTE] }
+        importe: { $ref: '#/components/schemas/Dinero' }
+        saldoDespues: { $ref: '#/components/schemas/Dinero' }
+        compraId: { type: [string, 'null'], format: uuid }
+        ordenRetiroId: { type: [string, 'null'], format: uuid }
+        creadoEn: { type: string, format: date-time }
+    PaginaDeMovimientosDeSocio:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/MovimientoDeSocio' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    CuentaBancariaDeSocio:
+      type: object
+      additionalProperties: false
+      required: [instrumentoId, entidadFinanciera, enmascarado, titularNombre, moneda, estadoVerificacion]
+      properties:
+        instrumentoId: { type: string, format: uuid }
+        entidadFinanciera: { type: string, maxLength: 60 }
+        enmascarado: { type: string, maxLength: 30 }
+        titularNombre: { type: string, maxLength: 120 }
+        moneda: { type: string, enum: [BOB] }
+        estadoVerificacion: { type: string, enum: [PENDIENTE, VERIFICADO, RECHAZADO, VENCIDO] }
+        bloqueadoHasta: { type: [string, 'null'], format: date-time, description: Fin del enfriamiento (72 h por defecto) }
+        verificadoEn: { type: [string, 'null'], format: date-time }
+    EntradaCuentaBancariaDeSocio:
+      type: object
+      additionalProperties: false
+      required: [entidadFinanciera, numeroCuenta, titularNombre, titularDocumento]
+      properties:
+        entidadFinanciera: { type: string, minLength: 2, maxLength: 60 }
+        numeroCuenta: { type: string, pattern: '^\d{6,20}$', writeOnly: true, description: Viaja solo en el cuerpo; se guarda cifrado y con hash }
+        titularNombre: { type: string, minLength: 2, maxLength: 120 }
+        titularDocumento: { type: string, pattern: '^\d{5,15}$', description: El NIT del socio }
+    EntradaVerificacionDeCuentaDeSocio:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [VERIFICAR, RECHAZAR] }
+        motivo: { type: [string, 'null'], maxLength: 300 }
+    EntradaRetiroDeSocio:
+      type: object
+      additionalProperties: false
+      required: [monto, evidenciaMfa]
+      properties:
+        monto: { $ref: '#/components/schemas/Importe' }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096, description: 'JWT de step-up de identidad, de un solo uso' }
+    RetiroDeSocio:
+      type: object
+      additionalProperties: false
+      required: [ordenRetiroId, estado, monto, costoRetiro, montoNeto, solicitadoEn]
+      properties:
+        ordenRetiroId: { type: string, format: uuid }
+        estado: { type: string, enum: [PENDIENTE, EN_REVISION, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA] }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        costoRetiro: { $ref: '#/components/schemas/Dinero' }
+        montoNeto: { $ref: '#/components/schemas/Dinero' }
+        destinoEnmascarado: { type: [string, 'null'], maxLength: 30 }
+        solicitadoEn: { type: string, format: date-time }
+        pagadoEn: { type: [string, 'null'], format: date-time }
+    PaginaDeRetirosDeSocio:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/RetiroDeSocio' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
   responses:
     Retirada:
       description: >-
