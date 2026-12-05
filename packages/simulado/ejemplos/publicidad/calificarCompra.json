@@ -1,0 +1,94 @@
+{
+  "servicio": "publicidad",
+  "operacion": "calificarCompra",
+  "metodo": "post",
+  "ruta": "/publicidad/compras/{compraId}/resena",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "resenaId": "5e7a0000-0000-4000-8000-000000000101",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Ana P.",
+        "estrellasProducto": 5,
+        "estrellasSocio": 4,
+        "texto": "Muy rico y llegó a tiempo.",
+        "textoFiltrado": false,
+        "estado": "PUBLICADA",
+        "respuestaSocio": null,
+        "respondidaEn": null,
+        "creadaEn": "2026-12-03T14:20:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "resenaId": "5e7a0000-0000-4000-8000-000000000104",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Comprador verificado",
+        "estrellasProducto": 5,
+        "estrellasSocio": 5,
+        "texto": null,
+        "textoFiltrado": false,
+        "estado": "PUBLICADA",
+        "respuestaSocio": null,
+        "respondidaEn": null,
+        "creadaEn": "2026-12-03T14:20:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "resenaId": "5e7a0000-0000-4000-8000-000000000102",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Luis",
+        "estrellasProducto": 4,
+        "estrellasSocio": 5,
+        "texto": "Buen café, escribime al ***",
+        "textoFiltrado": true,
+        "estado": "PUBLICADA",
+        "respuestaSocio": null,
+        "respondidaEn": null,
+        "creadaEn": "2026-12-03T14:20:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "resenaId": "5e7a0000-0000-4000-8000-000000000101",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "socioId": "5e7a0000-0000-4000-8000-000000000002",
+        "autor": "Ana P.",
+        "estrellasProducto": 5,
+        "estrellasSocio": 4,
+        "texto": "Muy rico y llegó a tiempo.",
+        "textoFiltrado": false,
+        "estado": "PUBLICADA",
+        "respuestaSocio": null,
+        "respondidaEn": null,
+        "creadaEn": "2026-12-03T14:20:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 409,
+      "cuerpo": {
+        "codigo": "AP-CU141-01",
+        "mensaje": "Esta compra todavia no se entrego: no se puede calificar.",
+        "detalle": {},
+        "trazaId": "traza-calificarCompra-rechazo"
+      }
+    }
+  }
+}

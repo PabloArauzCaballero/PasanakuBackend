@@ -1,0 +1,247 @@
+package bo.aportaya.publicidad.infraestructura;
+
+import bo.aportaya.publicidad.dominio.CalificacionAgregada;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.Record;
+import org.springframework.stereotype.Component;
+
+/**
+ * {@code resena_compra} y {@code denuncia_resena} (MKT Ola 1, CU-141, R-PUB-10).
+ *
+ * <p>La elegibilidad va EN LA ESCRITURA (regla 96.3.2): la resena se inserta con un {@code INSERT ... SELECT} desde la
+ * compra filtrada por id, comprador y estado entregado, y producto y socio se copian de la compra. Si la compra no
+ * califica, se insertan cero filas; el trigger de R-PUB-10 lo vuelve a exigir por si alguien escribe sin pasar por
+ * aca. La UNIQUE por compra y la de la clave deciden entre dos envios simultaneos ({@code ON CONFLICT DO NOTHING}:
+ * el segundo no inserta, no revienta). Responder y pasar a revision son {@code UPDATE} con la precondicion adentro.
+ *
+ * <p>Las columnas por las que se lista y se agrega salen de una lista blanca ({@link Ambito}), nunca de la entrada.
+ */
+@Component
+public class ResenaDeCompraRepositorio {
+
+    public Optional<Resena> porClave(DSLContext dsl, String clave) {
+        return Optional.ofNullable(
+                        dsl.fetchOne("SELECT * FROM publicidad.resena_compra WHERE clave_idempotencia = ?", clave))
+                .map(ResenaDeCompraRepositorio::resena);
+    }
+
+    public Optional<Resena> ver(DSLContext dsl, UUID resenaId) {
+        return Optional.ofNullable(dsl.fetchOne("SELECT * FROM publicidad.resena_compra WHERE id = ?::uuid", resenaId))
+                .map(ResenaDeCompraRepositorio::resena);
+    }
+
+    public Optional<Resena> porCompra(DSLContext dsl, UUID compraId) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        "SELECT * FROM publicidad.resena_compra WHERE compra_a_aliado_id = ?::uuid", compraId))
+                .map(ResenaDeCompraRepositorio::resena);
+    }
+
+    /**
+     * Inserta la resena PUBLICADA solo si la compra es de {@code actor} y esta entregada. Devuelve falso si no se
+     * inserto nada (no califica, ya tiene resena o la clave ya se uso): quien llama averigua cual.
+     */
+    public boolean insertarSiCalifica(DSLContext dsl, NuevaResena n) {
+        return dsl.execute(
+                        """
+                        INSERT INTO publicidad.resena_compra
+                            (id, compra_a_aliado_id, publicacion_comercial_id, socio_comercial_id, escrita_por,
+                             estrellas_producto, estrellas_socio, texto, texto_filtrado, estado_moderacion,
+                             clave_idempotencia, creada_en, actualizada_en)
+                        SELECT ?::uuid, c.id, c.publicacion_comercial_id, c.socio_comercial_id, c.comprada_por,
+                               ?, ?, ?, ?, 'PUBLICADA', ?, ?::timestamptz, ?::timestamptz
+                          FROM publicidad.compra_a_aliado c
+                         WHERE c.id = ?::uuid AND c.comprada_por = ?::uuid
+                           AND c.estado IN ('ENTREGA_CONFIRMADA', 'PAGADA')
+                        ON CONFLICT DO NOTHING
+                        """,
+                        n.id(),
+                        n.estrellasProducto(),
+                        n.estrellasSocio(),
+                        n.texto(),
+                        n.textoFiltrado(),
+                        n.clave(),
+                        n.ahora(),
+                        n.ahora(),
+                        n.compraId(),
+                        n.actor())
+                == 1;
+    }
+
+    /** La unica respuesta del socio: solo si todavia no tiene. */
+    public boolean responder(DSLContext dsl, UUID resenaId, String texto, UUID representante, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.resena_compra
+                           SET respuesta_socio = ?, respondida_por = ?::uuid, respondida_en = ?::timestamptz,
+                               actualizada_en = ?::timestamptz
+                         WHERE id = ?::uuid AND respuesta_socio IS NULL
+                        """,
+                        texto,
+                        representante,
+                        ahora,
+                        ahora,
+                        resenaId)
+                == 1;
+    }
+
+    /** PUBLICADA → EN_REVISION; si ya no estaba publicada no cambia nada. */
+    public boolean pasarARevision(DSLContext dsl, UUID resenaId, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.resena_compra SET estado_moderacion = 'EN_REVISION', actualizada_en = ?::timestamptz
+                         WHERE id = ?::uuid AND estado_moderacion = 'PUBLICADA'
+                        """,
+                        ahora,
+                        resenaId)
+                == 1;
+    }
+
+    public Optional<Denuncia> denuncia(DSLContext dsl, UUID denunciaId) {
+        return Optional.ofNullable(
+                        dsl.fetchOne("SELECT * FROM publicidad.denuncia_resena WHERE id = ?::uuid", denunciaId))
+                .map(ResenaDeCompraRepositorio::denuncia);
+    }
+
+    public Optional<Denuncia> denunciaDe(DSLContext dsl, UUID resenaId, UUID denunciante) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        "SELECT * FROM publicidad.denuncia_resena WHERE resena_compra_id = ?::uuid AND denunciada_por = ?::uuid",
+                        resenaId,
+                        denunciante))
+                .map(ResenaDeCompraRepositorio::denuncia);
+    }
+
+    /** La denuncia ABIERTA; la UNIQUE (resena, denunciante) decide entre dos envios: el segundo no inserta. */
+    public boolean denunciar(DSLContext dsl, Denuncia d, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        INSERT INTO publicidad.denuncia_resena (id, resena_compra_id, denunciada_por, motivo, detalle, estado, creada_en)
+                        VALUES (?::uuid, ?::uuid, ?::uuid, ?, ?, 'ABIERTA', ?::timestamptz)
+                        ON CONFLICT DO NOTHING
+                        """,
+                        d.id(),
+                        d.resenaId(),
+                        d.denunciadaPor(),
+                        d.motivo(),
+                        d.detalle(),
+                        ahora)
+                == 1;
+    }
+
+    /** Las PUBLICADAS del ambito, de la mas nueva a la mas vieja con desempate por id. */
+    public List<Resena> publicadas(
+            DSLContext dsl, Ambito ambito, UUID id, Optional<OffsetDateTime> antesDe, Optional<UUID> antesDeId, int n) {
+        var parametros = new ArrayList<Object>(List.of(id));
+        String cursor = "";
+        if (antesDe.isPresent() && antesDeId.isPresent()) {
+            cursor = " AND (creada_en, id) < (?::timestamptz, ?::uuid)";
+            parametros.add(antesDe.get());
+            parametros.add(antesDeId.get());
+        }
+        parametros.add(n);
+        return dsl.fetch(
+                        "SELECT * FROM publicidad.resena_compra WHERE estado_moderacion = 'PUBLICADA' AND "
+                                + ambito.columna
+                                + " = ?::uuid"
+                                + cursor
+                                + " ORDER BY creada_en DESC, id DESC LIMIT ?",
+                        parametros.toArray())
+                .map(ResenaDeCompraRepositorio::resena);
+    }
+
+    /** El agregado de estrellas del ambito contando SOLO las PUBLICADAS (las en revision u ocultas no suman). */
+    public CalificacionAgregada agregado(DSLContext dsl, Ambito ambito, UUID id) {
+        String e = ambito.estrellas;
+        Record f = dsl.fetchOne(
+                "SELECT count(*) FILTER (WHERE " + e + " = 1) AS uno, count(*) FILTER (WHERE " + e + " = 2) AS dos,"
+                        + " count(*) FILTER (WHERE " + e + " = 3) AS tres, count(*) FILTER (WHERE " + e
+                        + " = 4) AS cuatro,"
+                        + " count(*) FILTER (WHERE " + e + " = 5) AS cinco FROM publicidad.resena_compra"
+                        + " WHERE estado_moderacion = 'PUBLICADA' AND " + ambito.columna + " = ?::uuid",
+                id);
+        return new CalificacionAgregada(
+                f.get("uno", Long.class),
+                f.get("dos", Long.class),
+                f.get("tres", Long.class),
+                f.get("cuatro", Long.class),
+                f.get("cinco", Long.class));
+    }
+
+    /** Lista blanca de por donde se lista y que estrellas se agregan: la publicacion (producto) o el socio. */
+    public enum Ambito {
+        PUBLICACION("publicacion_comercial_id", "estrellas_producto"),
+        SOCIO("socio_comercial_id", "estrellas_socio");
+
+        private final String columna;
+        private final String estrellas;
+
+        Ambito(String columna, String estrellas) {
+            this.columna = columna;
+            this.estrellas = estrellas;
+        }
+    }
+
+    private static Resena resena(Record f) {
+        return new Resena(
+                f.get("id", UUID.class),
+                f.get("compra_a_aliado_id", UUID.class),
+                f.get("publicacion_comercial_id", UUID.class),
+                f.get("socio_comercial_id", UUID.class),
+                f.get("escrita_por", UUID.class),
+                f.get("estrellas_producto", Integer.class),
+                f.get("estrellas_socio", Integer.class),
+                Optional.ofNullable(f.get("texto", String.class)),
+                f.get("texto_filtrado", Boolean.class),
+                f.get("estado_moderacion", String.class),
+                Optional.ofNullable(f.get("respuesta_socio", String.class)),
+                Optional.ofNullable(f.get("respondida_por", UUID.class)),
+                Optional.ofNullable(f.get("respondida_en", OffsetDateTime.class)),
+                f.get("clave_idempotencia", String.class),
+                f.get("creada_en", OffsetDateTime.class));
+    }
+
+    private static Denuncia denuncia(Record f) {
+        return new Denuncia(
+                f.get("id", UUID.class),
+                f.get("resena_compra_id", UUID.class),
+                f.get("denunciada_por", UUID.class),
+                f.get("motivo", String.class),
+                f.get("detalle", String.class),
+                f.get("estado", String.class));
+    }
+
+    /** Lo que se inserta. {@code texto} ya viene filtrado; nunca el original. */
+    public record NuevaResena(
+            UUID id,
+            UUID compraId,
+            UUID actor,
+            int estrellasProducto,
+            int estrellasSocio,
+            String texto,
+            boolean textoFiltrado,
+            String clave,
+            OffsetDateTime ahora) {}
+
+    public record Resena(
+            UUID id,
+            UUID compraId,
+            UUID publicacionId,
+            UUID socioId,
+            UUID escritaPor,
+            int estrellasProducto,
+            int estrellasSocio,
+            Optional<String> texto,
+            boolean textoFiltrado,
+            String estado,
+            Optional<String> respuestaSocio,
+            Optional<UUID> respondidaPor,
+            Optional<OffsetDateTime> respondidaEn,
+            String clave,
+            OffsetDateTime creadaEn) {}
+
+    public record Denuncia(UUID id, UUID resenaId, UUID denunciadaPor, String motivo, String detalle, String estado) {}
+}

@@ -1,0 +1,72 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarMisSugerencias",
+  "metodo": "get",
+  "ruta": "/publicidad/sugerencias/mias",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "sugerenciaId": "5e7a0000-0000-4000-8000-000000000401",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Ana P.",
+            "tipo": "PRODUCTO",
+            "estrellas": 5,
+            "texto": "Traigan café molido en bolsa de medio kilo.",
+            "textoFiltrado": false,
+            "estado": "RECIBIDA",
+            "creadaEn": "2026-12-03T14:20:00Z"
+          },
+          {
+            "sugerenciaId": "5e7a0000-0000-4000-8000-000000000402",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Comprador verificado",
+            "tipo": "MEJORA",
+            "estrellas": 2,
+            "texto": "Avisen antes de llegar al ***",
+            "textoFiltrado": true,
+            "estado": "RECIBIDA",
+            "creadaEn": "2026-12-03T14:20:00Z"
+          }
+        ],
+        "proximoCursor": "c3VnZXJlbmNpYXMtc29jaW98MjAyNi0xMi0wM1QxNDoyMFp8NWU3YQ"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": null
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "sugerenciaId": "5e7a0000-0000-4000-8000-000000000402",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Comprador verificado",
+            "tipo": "MEJORA",
+            "estrellas": 2,
+            "texto": "Avisen antes de llegar al ***",
+            "textoFiltrado": true,
+            "estado": "RECIBIDA",
+            "creadaEn": "2026-12-03T14:20:00Z"
+          }
+        ],
+        "proximoCursor": null
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU140-05",
+        "mensaje": "Ese cursor no corresponde a esta lista.",
+        "trazaId": "traza-listarMisSugerencias-rechazo"
+      }
+    }
+  }
+}

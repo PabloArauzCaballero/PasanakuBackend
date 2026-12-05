@@ -1,0 +1,34 @@
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:webTest --no-daemon -q ; echo EXIT=$?
+EXIT=0
+
+# resultados JUnit (build/test-results/webTest):
+TEST-bo.aportaya.publicidad.web.CatalogoDeAliadosWebTest.xml: tests="7" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.CompraAAliadoWebTest.xml: tests="9" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.MisComprasWebTest.xml: tests="7" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.PublicidadControllerWebTest$Entrega.xml: tests="3" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.PublicidadControllerWebTest$Liquidacion.xml: tests="4" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.PublicidadControllerWebTest$SeparacionDePermisos.xml: tests="3" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.PublicidadListadosWebTest.xml: tests="5" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.ResenasYSugerenciasWebTest.xml: tests="7" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.publicidad.web.SeguridadWebTest.xml: tests="6" skipped="0" failures="0" errors="0"
+
+# pruebas de L2
+  - "200: la persona es la del token; el límite y el cursor llegan al caso de uso tal cual"
+  - "200: mis compras con monto como cadena, socio público, puedeCalificar y cursor; sin billetera ni retención"
+  - "400 AP-CU140-05: un cursor que no es de esta lista"
+  - "200 las sugerencias del socio y las propias; 404 a quien no representa al socio"
+  - "400: límite fuera de 1..50 no llega al caso de uso"
+  - "401 sin sesión y 403 con otro rol: no se consulta nada"
+  - "200 las reseñas de publicación y socio con su resumen (promedio como cadena, distribución); 404; 400 cursor"
+  - "200 responderResena; 404 a quien no representa; 409 AP-CU141-04 si ya tiene respuesta; 422 AP-CU141-03"
+  - "201 sugerirAlSocio; 404 socio no activo; 409 AP-CU142-01 sin compra entregada; 422 AP-CU142-02 y 03"
+  - "201 calificarCompra: la reseña ya filtrada, el autor como texto y sin el id de quien escribió"
+  - "401 sin sesión y 403 con otro rol en las nueve rutas: ningún caso de uso se llama"
+  - "400: sin Idempotency-Key, con un campo no declarado o fuera de rango, ninguna escritura llega al caso de uso"
+  - "404 / 409 / 422 de calificarCompra con el código del contrato, nunca un 500"
+  - "201 denunciarResena ABIERTA; 404 si no está visible; 409 AP-CU141-05; 422 AP-CU141-07"
+
+# Primer intento (rojo) y su clasificacion (regla 80.4): 7 fallas, TEST_BUG en las dos clases nuevas:
+#  1) re-stub con when(mock.metodo()) invocaba el stub previo que ya lanzaba NoEncontrado -> doThrow().when()
+#  2) 500 por NullPointerException en RutasDeResenasYSugerencias.listarMisCompras: el doble devolvia null porque el stub esperaba limite=null y el contrato manda default 20 -> stub con eq(20)
+#  Ninguna asercion se debilito.

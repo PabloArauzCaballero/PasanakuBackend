@@ -1,0 +1,114 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarResenasDeSocio",
+  "metodo": "get",
+  "ruta": "/publicidad/socios/{socioId}/resenas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "resenaId": "5e7a0000-0000-4000-8000-000000000101",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Ana P.",
+            "estrellasProducto": 5,
+            "estrellasSocio": 4,
+            "texto": "Muy rico y llegó a tiempo.",
+            "textoFiltrado": false,
+            "estado": "PUBLICADA",
+            "respuestaSocio": null,
+            "respondidaEn": null,
+            "creadaEn": "2026-12-03T14:20:00Z"
+          },
+          {
+            "resenaId": "5e7a0000-0000-4000-8000-000000000102",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Luis",
+            "estrellasProducto": 4,
+            "estrellasSocio": 5,
+            "texto": "Buen café, escribime al ***",
+            "textoFiltrado": true,
+            "estado": "PUBLICADA",
+            "respuestaSocio": null,
+            "respondidaEn": null,
+            "creadaEn": "2026-12-03T14:20:00Z"
+          }
+        ],
+        "resumen": {
+          "promedio": "4.5",
+          "cantidad": 2,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 1,
+            "5": 1
+          }
+        },
+        "proximoCursor": "cmVzZW5hcy1zb2Npb3wyMDI2LTEyLTAzVDE0OjIwWnw1ZTdh"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "resumen": {
+          "promedio": null,
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "proximoCursor": null
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "resenaId": "5e7a0000-0000-4000-8000-000000000103",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socioId": "5e7a0000-0000-4000-8000-000000000002",
+            "autor": "Comprador verificado",
+            "estrellasProducto": 3,
+            "estrellasSocio": 3,
+            "texto": null,
+            "textoFiltrado": false,
+            "estado": "PUBLICADA",
+            "respuestaSocio": "¡Gracias por tu compra!",
+            "respondidaEn": "2026-12-04T09:05:00Z",
+            "creadaEn": "2026-12-03T14:20:00Z"
+          }
+        ],
+        "resumen": {
+          "promedio": "2.0",
+          "cantidad": 2,
+          "distribucion": {
+            "1": 1,
+            "2": 0,
+            "3": 1,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "proximoCursor": null
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU140-05",
+        "mensaje": "Ese cursor no corresponde a esta lista.",
+        "trazaId": "traza-listarResenasDeSocio-rechazo"
+      }
+    }
+  }
+}
