@@ -1,0 +1,21 @@
+# H1.S2.M5 — listarRetirosDeSocio (CU-149) · 2026-12-05T15:49:19Z
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests "*BilleterasDeSocioControllerWebTest" --no-daemon → EXIT=0
+
+== bo.aportaya.nucleofinanciero.web.BilleterasDeSocioControllerWebTest tests=15 skipped=0 failures=0 errors=0
+  PASS CU-148 · movimientos: 200 paginado; sin PORTAL_SOCIO 403 y no llega al caso de uso
+  PASS sin sesion: la billetera del socio responde 401
+  PASS participante sin PORTAL_SOCIO: 403
+  PASS BFLA: el usuario del portal no verifica la cuenta del negocio
+  PASS CU-149 · el operador verifica la cuenta del negocio: 200 con el estado, sin el numero
+  PASS BFLA: el operador no retira por el socio
+  PASS permiso alternativo: SERVICIO_PUBLICIDAD consulta la cuenta del negocio como SERVICIO (sin publicidad)
+  PASS CU-148 · ATENCION 403 AP-CU148-01; otro socio 404; publicidad caida 503 AP-CU148-02 sin importes
+  PASS CU-149 · retiro: VENTAS 403 AP-CU149-02; cuenta sin verificar 409 AP-CU149-03; sin step-up 422
+  PASS CU-149 · registrar: numero fuera del patron → 400 y no llega al caso de uso; sin clave → 400
+  PASS CU-148 · ADMIN/VENTAS: 200 con disponible, por liberar y en retiro como cadena con moneda
+  PASS CU-149 · registrar: el ADMIN del portal llega como PORTAL; VENTAS 403 AP-CU149-02; titular ajeno 422
+  PASS CU-149 · retiro del ADMIN: 201 con costo 0.00, neto y destino enmascarado
+  PASS CU-149 · listar retiros: 200 con destino enmascarado y cursor; ATENCION 403 AP-CU148-01
+  PASS CU-149 · retiro: sin evidenciaMfa en el cuerpo → 400 sin llegar al caso de uso; sin sesion 401
+
+Integracion: CU149RetiroDelSocioTest "M5 · listar: del mas nuevo al mas viejo, cursor estable; VENTAS ve; ATENCION 403 AP-CU148-01" PASS (8/8, ver H1.S2.M3-retiro-del-socio.txt).
