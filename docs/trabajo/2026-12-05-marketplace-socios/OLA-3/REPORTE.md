@@ -1,4 +1,4 @@
-> **AVANCE: 17 / 47 — 36,2 %.** (H3.S6.M10 y H3.S0.M9 esperan la CI de GitHub del head `087ee236c`)
+> **AVANCE: 19 / 47 — 40,4 %.**
 
 # Reporte — Ola 3 del marketplace: chat cliente ↔ socio (orquestadora)
 
@@ -10,7 +10,7 @@
 - **Arreglos R0 (H3.S6, 2026-12-05):** veredicto R0 FAIL sobre `3fd76d94c` → H-1…H-9 aplicados en commits propios
   (`6f6fd61c2` merge de `dev`, `bffd7d8d9`, `e9eff6ecd`, `017ff5424`, `087ee236c`); esquema e invariantes en `VERIFIED`
   contra PostgreSQL 16 real (72 PASS / 0 FAIL, 18/18 mutantes muertos); servicio y contratos en `TESTED`; H-7 es
-  documental (lo ejercita L2). El cierre de H3.S6.M10 depende de la CI de GitHub del head nuevo.
+  documental (lo ejercita L2). CI de GitHub sobre `3d9511d4e`: 14 success / 5 skipped / 0 rojos (un intermitente preexistente de `nucleo-financiero` clasificado y re-ejecutado).
 - Cálculo del avance: `python3 .claude/hooks/plan_status.py --path …/OLA-3/PLAN.md` → `evidencia/h3-avance.txt`.
 
 ## Completado
@@ -36,14 +36,12 @@
 | H3.S6.M8 | H-8: R-CHT-07, boleto de un uso y vigencia ≤ 5 min | `psql -f h3-invariantes.sql` + M17–M18 | PASS · `evidencia/r0-arreglos-h5-h6-h8-invariantes.txt` |
 | H3.S6.M9 | H-9: ADR-070/071 `estado: propuesta` | `verificar_boveda.py` (y mutante `borrador` → FALLA) | PASS · `evidencia/r0-arreglos-h3-h4-h9.txt` |
 
+| H3.S6.M10 | Regresión local del servicio, contratos y verificadores; CI del head R0 sin rojos atribuibles; aviso a L1–L4 | `./gradlew :servicios:conversaciones:test webTest integrationTest` · `contractTest` · check-runs | PASS: 5/5 · 60/60 · 2/2 · 22/22; CI 14 success / 0 rojos · `evidencia/r0-arreglos-regresion.txt`, `evidencia/r0-arreglos-ci.txt`, `evidencia/r0-arreglos-avisos-lotes.txt` |
+| H3.S0.M9 | PR #619 contra `dev`, MERGEABLE, CI sin rojos atribuibles | check-runs del head | PASS · `evidencia/r0-arreglos-ci.txt` |
+
 ## A medias
 
-### H3.S0.M9 — PR a dev con CI esperada
-- Qué anda: PR #619 abierto contra `dev` con todo lo de arriba; la sesión está suscripta a su actividad.
-- Qué no anda: la CI todavía no terminó al escribir este reporte; no hay veredicto.
-- Qué falta exactamente: esperar los checks, clasificar cada rojo (regla 80.4) y corregir los atribuibles a este
-  cambio; registrar el resultado en `evidencia/h3-ci.txt` y pasar M9 a `HECHO` solo con la CI sin rojos reales.
-- Dónde quedó: rama `claude/marketplace-ola3-plan`, compila, pruebas dirigidas en verde.
+Ninguna.
 
 ## Pendiente
 
@@ -157,6 +155,9 @@ EXIT=0
 
 - **Choque de generados con #596 (`kyc`):** resuelto en R0 (merge de `dev`, 17 servicios). Vuelve a pasar con cada
   PR que mergee a `dev` antes que este (#613 de la Ola 1 incluido): regenerar, nunca a mano.
+- **Intermitente preexistente `CU11ServidorRealTest.rechazoDelProveedor`** (`nucleo-financiero`): el simulador respondió
+  `OPERACION_NO_ENCONTRADA` 404 al resolver una orden recién despachada (carrera despacho→simulador). No es de este PR; en
+  local pasa 3/3 y en `dev` está verde. Queda para el dueño de `nucleo-financiero` (regla 80.5.3: sin reintentos para taparlo).
 - **Ola 2 (#620) y la numeración:** si la Ola 2 usa algún CU ≥ 151 antes de mergear, vuelve a chocar; hoy reserva
   CU-143…150.
 - **Lotes L1–L4 ya arrancados sobre el head viejo:** tienen que mergear esta rama y renumerar lo propio (aviso dejado).

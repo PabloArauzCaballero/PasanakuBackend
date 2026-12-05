@@ -58,7 +58,7 @@ capturas 3 viewports × 2 temas · E2E contra TEST.
 deriva aplicado en PostgreSQL 16 real, el contrato 0.1.0, el esqueleto que compila y arranca con 501, el cableado
 generado sin diff, y `LOTES-OLA-3.md` con lotes disjuntos.
 **DoD:** comandos de cada microtarea con salida literal en `evidencia/` · CI del PR sin rojos reales.
-**Estado:** EN CURSO — M1–M8 HECHO; M9 (PR y CI) en curso
+**Estado:** HECHO — M1–M9 HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ generado sin diff, y `LOTES-OLA-3.md` con lotes disjuntos.
 | H3.S0.M6 | Esqueleto `servicios/conversaciones` (nuevo_servicio.py + rutas 501 + SeguridadWebTest) | compila y arranca; cada operación responde 501 con sesión y 401 sin ella | `compileJava` EXIT=0 · `test webTest` verdes · arranque con `/actuator/health` UP | HECHO — `evidencia/h3-esqueleto-gradle.txt` (54 webTest + 5 arquitectura + 2 barrido) · `evidencia/h3-esqueleto-arranque.txt` (ArranqueTest 2/2, sondas 200 UP) |
 | H3.S0.M7 | Cableado generado: Kong, compose, catálogos, postman, simulado, metadata, carriles | generadores `--verificar` sin diff | salidas de `generar_gateway.py --verificar`, `verificar_limites_compose.py`, `verificar_carriles.py` | HECHO — `evidencia/h3-cableado-kong-compose.txt` · `evidencia/h3-cableado-catalogos.txt` · `evidencia/h3-gates-ci-locales.txt` |
 | H3.S0.M8 | `LOTES-OLA-3.md`: L1–L4 con archivos exactos, CA, DoD y prompt | 0 archivos repetidos entre lotes | script de disjunción → `repetidos: {}` | HECHO — `evidencia/h3-s0-m8-disjuncion.txt` (0 repetidos, 0 cruces con la Ola 1) |
-| H3.S0.M9 | PR a dev con CI esperada y comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | TODO |
+| H3.S0.M9 | PR a dev con CI esperada y comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | HECHO — PR #619 MERGEABLE; CI del head R0 sin rojos atribuibles (`evidencia/r0-arreglos-ci.txt`) |
 
 ### H3.S6 — Arreglos R0 (veredicto FAIL sobre el head `3fd76d94c`)
 Insumo: `origin/claude/mkt-rev-619:docs/trabajo/2026-12-05-marketplace-socios/veredictos/R0-619.md`.
@@ -83,7 +83,7 @@ el PR #619 es MERGEABLE y la CI de GitHub sobre el head nuevo termina sin rojos 
 **DoD:** `verificar_boveda` EXIT 0 · `generar_ddl` sin diff · invariantes R-CHT (H-5/H-6/H-8) en tres niveles con mutantes
 muertos · `:servicios:conversaciones:test webTest integrationTest` verdes · `verificar_criterios`/`verificar_narrativas`
 verdes · `mergeable_state` ≠ `dirty` · check-runs del head pegados · evidencia en `evidencia/r0-arreglos-*.txt`.
-**Estado:** EN CURSO — M1–M9 HECHO; M10 (CI del head nuevo) en curso
+**Estado:** HECHO — M1–M10 HECHO (pendiente revisión R1)
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -96,7 +96,7 @@ verdes · `mergeable_state` ≠ `dirty` · check-runs del head pegados · eviden
 | H3.S6.M7 | H-7: autorización por conversación en cada marco C→S y cada evento S→C; `AP-RT-02` cubre `escribiendo`; caso en H3.S2.M2 | texto en ADR-071 §2/§6 y protocolo | `git grep -n "escribiendo" ` en ADR-071 y `tiempo-real-v1.md` · `verificar_boveda.py` EXIT 0 | HECHO — `evidencia/r0-arreglos-h7-autorizacion-marcos.txt` (verificar_boveda/seguridad EXIT=0; runtime lo cierra L2) |
 | H3.S6.M8 | H-8: boleto de tiempo real de un uso y vigencia ≤ 5 min en la base | re-armar → rechazo; vence 365 d o vencido al emitir → rechazo; 5 min exactos → acepta | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | HECHO — `evidencia/r0-arreglos-h5-h6-h8-invariantes.txt` (R-CHT-07; M17–M18 muertos) |
 | H3.S6.M9 | H-9: ADR-070/071 `estado: propuesta` | encabezado = cuerpo | `git grep -n "^estado:" ADR-070/071` → propuesta · `verificar_boveda.py` EXIT 0 | HECHO — `evidencia/r0-arreglos-h3-h4-h9.txt` (propuesta → OK; mutante «borrador» → FALLA) |
-| H3.S6.M10 | Regresión del servicio, verificadores y CI del head nuevo; aviso a L1–L4 y comentario «LISTO PARA R1» | todo verde | `:servicios:conversaciones:test webTest integrationTest` · `verificar_criterios.py` · `verificar_narrativas.py` · check-runs | EN CURSO — local verde (`evidencia/r0-arreglos-regresion.txt`); falta la CI de GitHub del head y el comentario LISTO PARA R1 |
+| H3.S6.M10 | Regresión del servicio, verificadores y CI del head nuevo; aviso a L1–L4 y comentario «LISTO PARA R1» | todo verde | `:servicios:conversaciones:test webTest integrationTest` · `verificar_criterios.py` · `verificar_narrativas.py` · check-runs | HECHO — local verde (`evidencia/r0-arreglos-regresion.txt`); CI de `3d9511d4e`: 14 success / 5 skipped / 0 rojos tras re-ejecutar un intermitente preexistente no atribuible (`evidencia/r0-arreglos-ci.txt`); comentario LISTO PARA R1 en #619 |
 
 ### H3.S1 — Conversaciones REST, adjuntos, moderación y retención (lote L1)
 **CA:** las operaciones REST de CU-151, 152, 154, 155, 156, 157 y 158 implementadas con autorización por objeto, idempotencia y adjuntos validados.

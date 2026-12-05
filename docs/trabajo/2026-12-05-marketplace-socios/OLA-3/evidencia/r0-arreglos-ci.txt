@@ -42,3 +42,10 @@ CU11ServidorRealTest > Dada una orden despachada que el proveedor real rechaza �
   $ ./gradlew :servicios:nucleo-financiero:integrationTest --tests CU11ServidorRealTest --rerun → BUILD SUCCESSFUL · tests=5 failures=0
 Clase: fallo intermitente PREEXISTENTE de nucleo-financiero (carrera despacho→simulador), NO atribuible a este PR. Fuera de alcance: se registra como riesgo, no se toca el test ni se agregan reintentos.
 Acción: re-ejecución sólo del job fallido para tener veredicto sobre este head (gh api -X POST …/actions/runs/47512543293/rerun-failed-jobs).
+
+## Re-ejecución del job fallido
+$ gh api repos/…/actions/runs/47512543293/jobs  (Los cinco corredores)
+completed success
+145661889772 success https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47512543293/job/145661889772
+
+$ resumen de check-runs del head 3d9511d4e → ["skipped:5","success:14"] (0 rojos)
