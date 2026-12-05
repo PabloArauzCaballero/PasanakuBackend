@@ -2,7 +2,7 @@ import { provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { axe } from 'vitest-axe'
 import { describe, expect, it } from 'vitest'
-import { ExpedienteEnRevisionEstadoEnum, type ExpedienteEnRevision } from 'clientes/angular/identidad'
+import { ExpedienteEnRevisionEstadoEnum, type ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { VencimientoDelDocumento } from './vencimiento-del-documento'
 
 /** Un documento vencido: el caso marcado, que tiene que leerse igual de bien. */
