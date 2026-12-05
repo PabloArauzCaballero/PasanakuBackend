@@ -181,6 +181,12 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - pasanaku-49 entregó #608 (guía de re-clonado), mergeada a dev (`ee240a5be`), y #609 (contract AML), que pasa a REV-I7 en la nube.
   - Promoción de Kong a test: **#612** abierto por EJEC-P1.
   - **Pendiente del OK de Pablo:** llevar #609 a test borra 5 tablas en TEST. El respaldo verificado es `respaldo_h4s5m6_20261205T0123Z.dump`.
+- **2026-12-05 — #612 (Kong E+B) en test, REV-I7 FAIL en #609 e intermitente en la regresión.**
+  - #612 entró a test (`447a9fdba`) con la CI en verde (17 pass, 2 saltados que solo corren en main) y el espejo de test quedó sincronizado (`d04bf2d7d`).
+  - EJEC-P1 resolvió tres conflictos: el número de ADR en el plan maestro (62), `14_publicidad_campanas.md` (quedó la versión de test) y `catalogo-datos.json` (regenerado).
+  - REV-F5 dio PASS en #601 (R-UIF-09 + integración).
+  - REV-I7 dio FAIL en #609 (F-1, posible pérdida de datos con exit 0). Lo corrige EJEC-I8 porque pasanaku-49 está con H3.S4.M4.
+  - REG-H6: un solo rojo, intermitente, `CU64TitularYAcuerdoTest.mismoAcuerdoEnParalelo`. No se aceptó «pasa al re-correrlo» como cierre (regla 80.5.3): EJEC-H6 está demostrando la causa.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
