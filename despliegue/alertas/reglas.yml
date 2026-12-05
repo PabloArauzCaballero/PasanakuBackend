@@ -106,7 +106,7 @@ reglas:
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:
-  esquemas: [aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones,
+  esquemas: [aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones,
              notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia]
   condicion: >-
     (estado = 'PENDIENTE' AND ocurrido_en < now() - make_interval(mins => :cola_minutos))
