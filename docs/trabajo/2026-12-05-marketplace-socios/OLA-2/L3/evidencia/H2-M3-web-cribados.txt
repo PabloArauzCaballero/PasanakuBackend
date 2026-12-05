@@ -1,0 +1,16 @@
+$ ./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:webTest --tests '*Cribados*' --no-daemon -q
+EXIT=0
+
+<testsuite name="bo.aportaya.cumplimiento.web.CribadosControllerWebTest" tests="12" skipped="0" failures="0" errors="0"
+testcase name="sin sesion: cribar, consultar y resolver responden 401"
+testcase name="entrada fuera del contrato (sin NIT, NIT con letras, campo no declarado, sin Idempotency-Key): 400 sin cribar"
+testcase name="un participante, un ANUNCIANTE del portal u otro servicio no tocan cribados: 403"
+testcase name="el oficial de cumplimiento no pide cribados (los pide publicidad): 403"
+testcase name="resolucion fuera del contrato (decision SIN_COINCIDENCIA, fundamento corto, sin Idempotency-Key): 400 sin resolver"
+testcase name="listas no disponibles: 503 con Retry-After y sin cuerpo de negocio (falla cerrado)"
+testcase name="ya resuelta: 409 AP-CU143-10; sin coincidencias: 409 AP-CU143-11; inexistente: 404"
+testcase name="consultar: publicidad y el oficial leen 200; inexistente 404"
+testcase name="SERVICIO_PUBLICIDAD criba: 201 con resultado, cantidad y versiones; sin nombre ni NIT en la respuesta"
+testcase name="un operador de publicidad (persona) no criba ni consulta por la via de servicio: 403"
+testcase name="BFLA: SERVICIO_PUBLICIDAD no resuelve (no puede declararse limpio): 403"
+testcase name="el oficial resuelve: 200 con DESCARTADA y resueltoEn; el fundamento no vuelve en la respuesta"

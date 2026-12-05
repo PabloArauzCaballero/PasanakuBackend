@@ -72,13 +72,15 @@ solo cribado; nombre con acentos/mayúsculas que coincide → COINCIDENCIA_POTEN
 no se guardan nombres ni NIT; el oficial resuelve una vez (otra vez → 409 AP-CU143-10; SIN_COINCIDENCIA → 409
 AP-CU143-11) y sale `cumplimiento.cribado_resuelto` por outbox; la respuesta no trae el motivo.
 **DoD:** `./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest --no-daemon` EXIT=0.
-**Estado:** TODO
+**Estado:** HECHO ([evidencia](evidencia/H2-dod-cumplimiento.txt)). Desvío D1: para que levanten las sábanas de contexto
+completo se agregaron 3 `@MockitoBean` (los CU-143) en `web/AutorizacionNegativaWebTest.java` y `web/SeguridadWebTest.java`
+de cumplimiento, fuera de la lista: cambio mínimo, sin tocar sus aserciones.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | L3.H2.M1 | Átomo `NombreNormalizado` + puerto `FuenteDeListas` con doble declarado en 3 niveles | «Ñandú S.R.L.» = «nandu srl»; lista caída → excepción de indisponibilidad | `test --tests '*CotejoDeCribados*'` PASS | HECHO ([evidencia](evidencia/H2-M1-cotejo.txt): 14/14) |
 | L3.H2.M2 (H2.S1.M6) | `CU143CribarContraparte`, `consultarCribado`, `resolverCribado` (R-UIF-14 en la escritura, outbox) | misma clave → mismo cribado; doble resolución → 409 AP-CU143-10 | `integrationTest --tests '*CU143*'` PASS en PG real | HECHO ([evidencia](evidencia/H2-M2-cu143-cribado.txt): 15/15) |
-| L3.H2.M3 | Matriz web completa de `CribadosControllerWebTest` | sin token 401; persona cribar → 403; oficial resuelve 200; publicidad resuelve → 403 | `webTest --tests '*Cribados*'` PASS | TODO |
+| L3.H2.M3 | Matriz web completa de `CribadosControllerWebTest` | sin token 401; persona cribar → 403; oficial resuelve 200; publicidad resuelve → 403 | `webTest --tests '*Cribados*'` PASS | HECHO ([evidencia](evidencia/H2-M3-web-cribados.txt): 12/12; DoD del hito en [H2-dod](evidencia/H2-dod-cumplimiento.txt): test 38, webTest 111, integrationTest 382, 0 fallos) |
 
 ## H3 — backoffice: alta del socio (pantallas de CU-143, CU-144, CU-145)
 **CA:** Dado un operador con `PUBLICIDAD_ANUNCIANTES`, cuando abre «Socios», entonces ve la bandeja con 4 estados,
