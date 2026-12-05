@@ -1,4 +1,4 @@
-> **AVANCE: 24 / 53 — 45,3 %.**
+> **AVANCE: 25 / 53 — 47,2 %.**
 
 # Reporte — Ola 3 del marketplace: chat cliente ↔ socio (orquestadora)
 
@@ -49,13 +49,10 @@
 | H3.S7.M3 | N-3: salida literal restaurada en `h3-cableado-catalogos.txt` y `h3-gates-ci-locales.txt` | `diff <(git show 3fd76d94c:…) <(tail -n +2 …)` | PASS: IDENTICO · `evidencia/r1-arreglos-n3-evidencia-literal.txt` |
 | H3.S7.M4 | N-4: multipart 10 MB / 11 MB y caso 10 MB + 1 B → 422 en LOTES L1 y DoD de H3.S1.M3 | `grep -n max-file-size LOTES-OLA-3.md PLAN.md` | PASS · `evidencia/r1-arreglos-n4-multipart.txt` |
 
+| H3.S7.M5 | Regresión local del servicio, contratos, verificadores y generadores; CI del head R1 sin rojos | `:servicios:conversaciones:test webTest integrationTest` · `contractTest` · check-runs | PASS: 5/5 · 60/60 · 2/2 · 22/22; humo 0 FALLA en base nueva; CI `0e8f38a1a` 14 success / 5 skipped / 0 rojos · `evidencia/r1-arreglos-regresion.txt`, `evidencia/r1-arreglos-ci.txt` |
 ## A medias
 
-### H3.S7.M5 — Regresión y CI del head R1
-- Qué anda: regresión local en verde (`evidencia/r1-arreglos-regresion.txt`): servicio 5/5 · 60/60 · 2/2, contractTest 22/22, pytest gateway 35, verificadores y generadores sin diff, `prueba_humo` 0 FALLA en base nueva.
-- Qué no anda: nada observado en rojo.
-- Qué falta exactamente: la CI de GitHub del head con estos arreglos y el comentario «LISTO PARA R2» en #619.
-- Dónde quedó: rama `claude/marketplace-ola3-plan`, compila, sin cambios sin commitear.
+Ninguna.
 
 ## Pendiente
 
@@ -139,7 +136,7 @@ M20 boleto: sin tg_boleto_tiempo_real_emision: pass|fail = 79|2 → MUERTO
 M21 denuncia: sin tg_denuncia_mensaje_bloquea_purga: pass|fail = 80|1 → MUERTO
 ```
 Índice: `r1-arreglos-merge.txt` · `r1-arreglos-n1-carrera.txt` · `r1-arreglos-n2-boleto.txt` ·
-`r1-arreglos-n3-evidencia-literal.txt` · `r1-arreglos-n4-multipart.txt` · `r1-arreglos-regresion.txt` (· `r1-arreglos-ci.txt` al cerrar M5).
+`r1-arreglos-n3-evidencia-literal.txt` · `r1-arreglos-n4-multipart.txt` · `r1-arreglos-regresion.txt` · `r1-arreglos-ci.txt`.
 
 ## No cubierto
 
@@ -163,6 +160,7 @@ M21 denuncia: sin tg_denuncia_mensaje_bloquea_purga: pass|fail = 80|1 → MUERTO
 - **R1:** la prueba de carrera N-1 corre con `psql` como superusuario, no con el rol `svc_conversaciones` ni a través del servicio
   (el servicio es esqueleto 501; el endpoint de denuncia es de L1). El `FOR UPDATE` exige `UPDATE` sobre `mensaje_chat`, que
   `svc_conversaciones` tiene; no se ejercitó con ese rol.
+- **R1:** el candado `blocker_gate` señala `H9.S1.M5` de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md` (BLOQUEADO). Es un trabajo ajeno que entró con el merge de `dev` (`ce8de62fe`); está fuera del alcance de este lote y no se tocó.
 - **R1:** N-4 no se ejecutó: `application.yml` es del lote L1; quedó el pedido exacto en LOTES y en el DoD de H3.S1.M3.
 - **R1:** `prueba_humo.sql` no es re-ejecutable sobre la misma base (27 `duplicate key` en una segunda corrida); se
   verificó sobre una base nueva (0 FALLA). Preexistente, no se tocó.
