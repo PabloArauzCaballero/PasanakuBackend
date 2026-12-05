@@ -9,6 +9,7 @@ import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
+import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
@@ -17,6 +18,7 @@ import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.UsuariosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.util.List;
 import java.util.UUID;
@@ -57,6 +59,8 @@ abstract class BaseDeSocios {
     CU143AltaDeSocioConKyb cu143;
     DocumentosDelExpediente documentos;
     CU144CargarCatalogo cu144;
+    CU145UsuariosDelSocio cu145;
+    DoblesDeSocios.Accesos accesos;
 
     @BeforeAll
     static void armarBase() {
@@ -101,6 +105,8 @@ abstract class BaseDeSocios {
                 Reloj.delSistema());
         documentos = new DocumentosDelExpediente(
                 tx, expedientesRepo, new DocumentosDelSocioRepositorio(), almacen, Reloj.delSistema());
+        accesos = new DoblesDeSocios.Accesos();
+        cu145 = new CU145UsuariosDelSocio(tx, roles, new UsuariosDelSocioRepositorio(), accesos, Reloj.delSistema());
         cu144 = new CU144CargarCatalogo(
                 tx, roles, new ImportacionesRepositorio(), expedientesRepo, almacen, Reloj.delSistema());
     }
@@ -169,6 +175,41 @@ abstract class BaseDeSocios {
         cu143.designarRepresentante(socio, representante, sesionDe(operador));
         cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(operador));
         return socio;
+    }
+
+    /** Un socio ACTIVO (expediente aprobado con cuatro ojos) con una publicacion BORRADOR insertada por la fixtura. */
+    UUID socioActivoConProducto() {
+        UUID socio = expedienteCompleto(usuario());
+        cu143.resolver(socio, "APROBAR", null, sesionDe(usuario()));
+        productoSintetico(socio, "BORRADOR", "PENDIENTE");
+        return socio;
+    }
+
+    /** Una pieza y su publicacion (fixtura SINTETICA) con ese estado y esa moderacion. Devuelve la publicacion. */
+    static UUID productoSintetico(UUID socio, String estado, String moderacion) {
+        UUID anunciante = fixtura.fetchOne("SELECT id FROM publicidad.anunciante WHERE socio_comercial_id = ?", socio)
+                .get(0, UUID.class);
+        UUID pieza = UUID.randomUUID();
+        UUID publicacion = UUID.randomUUID();
+        fixtura.execute(
+                """
+                INSERT INTO publicidad.pieza_creativa (id, anunciante_id, titulo, texto, url_recurso, tipo_recurso, estado_moderacion)
+                VALUES (?, ?, 'Producto de prueba', 'Sintetico', 'socios/prueba/productos/x', 'IMAGEN', ?)
+                """,
+                pieza,
+                anunciante,
+                moderacion);
+        fixtura.execute(
+                """
+                INSERT INTO publicidad.publicacion_comercial
+                    (id, socio_comercial_id, pieza_creativa_id, precio, moneda, entrega_estimada_dias, vigente_desde, estado)
+                VALUES (?, ?, ?, 45.00, 'BOB', 3, now(), ?)
+                """,
+                publicacion,
+                socio,
+                pieza,
+                estado);
+        return publicacion;
     }
 
     /** Un socio recien abierto (POSTULADO) por un operador sintetico. */
