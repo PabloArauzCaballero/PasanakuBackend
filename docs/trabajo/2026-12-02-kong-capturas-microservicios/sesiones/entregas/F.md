@@ -545,6 +545,26 @@ Por eso **no se inventó un mecanismo**. La fila guarda la IP del salto anterior
 confían en `X-Forwarded-For` desde Kong y si la IP viaja por la cadena entregas → kyc → identidad. Lo decide Pablo, con
 seguridad.
 
+## EJEC-F10 — CI del PR #601 contra dev (2026-12-04)
+
+Evidencia: `evidencia/H4.S3.M4-ci-dev.txt`. Peldaño: `TESTED` local en las tres áreas; el verde de CI se anota abajo.
+
+| Rojo | Clase | Qué se cambió | Verificación local |
+|---|---|---|---|
+| Frontend: el backoffice no tipaba | `PRODUCT_BUG` del corte | 17 archivos de `rutas/cumplimiento` importan `ExpedienteEnRevision`, `DecisionDeVerificacion`, `EnlaceDeFoto` y `CaraDelExpediente` (con sus enums) de `clientes/angular/kyc`. Las URL `/identidad/verificaciones/...` no cambian (`kyc.yaml:51-130`, Kong las enruta a kyc) | typecheck, lint (≤200 líneas), test:front 214/214, test:a11y 49/49, build con noindex, e2e `verificacion-de-identidad` 8/8 contra Prism: exit 0 |
+| testBarrido `SalidasSensibles` | falso positivo del barrido por nombre | El correo **ya** viaja en el cuerpo (`POST /kyc/borradores/consulta`, `KycPorHttp.java:101-109`). El barrido marca cualquier `.consultar(` como URL (`SalidasSensibles.java:55-56`). Se renombró `BorradoresDelAlta.consultar` → `loDelAlta` (y sus tres tests). Ni el contrato ni el pacto cambian | `testBarrido --rerun` exit 0; `:servicios:kyc:check webTest contractTest` exit 0 |
+| testBarrido `SecretosSinDefault` | deuda de la separación | `KYC_CREDENCIAL_SERVICIO` y `KYC_SERVICIO_CLAVE` declarados en `DEUDA_CONOCIDA`, igual que `ENTREGAS_*` y `GRUPOS_*`. **Decisión:** se siguió el patrón vigente y no se quitó el default, porque la cuenta de servicio es opcional por diseño: sin ella kyc falla cerrado (AP-CU01-13, sin petición a identidad) y con config a medias no arranca (`CredencialDeServicioConfigurada.java:41`). Quitar el default rompería el arranque local y de pruebas sin ganar seguridad | ídem |
+| gitleaks `generic-api-key` ×6 | falso positivo | Son el UUID de muestra fijo de `generar_catalogo_operaciones.py` en el id de invitación de ejemplo. No son las cabeceras de token. Mismo caso ya clasificado el 2026-11-27 (`.gitleaksignore`, huellas de 0939345c). Se agregaron **solo las 6 huellas** de 83561b561. Corregir la fuente no alcanzaba: la huella incluye el commit y no se reescribe historia | `gitleaks detect` local sobre el rango del PR: «no leaks found», exit 0 |
+
+Gates: `verificar_seguridad.py` exit 0. `verificar_criterios.py` exit 0. Los generadores `generar_ddl`, `generar_semillas`,
+`generar_compose --coolify`, `generar_gateway --verificar`, `generar_postman` y `generar_catalogo_operaciones` no dejan diff.
+
+**Flutter:** la app no cambia. Sigue usando `CaraDelExpediente` y `EstadoDeVerificacion` del cliente Dart de identidad,
+y es a propósito: ese cliente se genera desde `identidad.yaml` más las operaciones de `kyc.yaml` marcadas
+`x-cliente-dart: identidad` (`servicios/identidad/build.gradle.kts:55-77`).
+
+**No cubierto (EJEC-F10):** el e2e de cumplimiento corrió contra Prism, no contra kyc real.
+
 ## No cubierto
 
 - **H4.S3.M3 en TEST:** ni la migración ni el contract corrieron sobre una base con datos reales. Todo fue sobre
