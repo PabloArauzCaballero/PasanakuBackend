@@ -30,12 +30,26 @@ aportaya:
   servicios:
     # A quien se le pregunta (invariante 11). H13.S1.M6: un reclamo en curso no es una sancion firme.
     cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
+    # R-UIF-09 (H4.S3.M4): la diligencia reforzada la contesta kyc por contrato; la FK hacia su tabla no existe (98.1.1).
+    # Llamada directa entre servicios, no por Kong (AMB-F12).
+    kyc: ${URL_KYC:http://kyc:8080}
+    # Donde organizador entra con su cuenta de servicio (ADR-024, unico emisor).
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
   organizador:
+    kyc:
+      timeout: PT3S                 # tiempo maximo explicito de cada llamada a kyc (regla 98.2.1)
+      # Identidad de SERVICIO con que organizador pregunta por la diligencia reforzada (rol SERVICIO_ORGANIZADOR,
+      # regla 98.6). Vacia = sin credencial: CU-90 no acepta postulaciones (AP-CU90-07, falla cerrado). A medias el
+      # servicio NO arranca. El vacio es la ausencia de credencial, no un secreto por omision (regla 90.3.4).
+      cuenta-servicio:
+        telefono: ${ORGANIZADOR_SERVICIO_TELEFONO:}
+        clave: ${ORGANIZADOR_SERVICIO_CLAVE}
+        factor-totp-semilla: ${ORGANIZADOR_SERVICIO_TOTP_SEMILLA:}
     # Con lo que arranca un aprendiz. Sube por evaluacion de desempeno, no por pedido.
     limite-inicial-de-grupos: 2
     limite-inicial-de-monto: 30000.00

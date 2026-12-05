@@ -2,10 +2,6 @@ package bo.aportaya.identidad.web;
 
 import bo.aportaya.identidad.aplicacion.BuscarPorTelefono;
 import bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario;
-import bo.aportaya.identidad.aplicacion.CU02ActualizarFechaExpiracion;
-import bo.aportaya.identidad.aplicacion.CU02ConsultarEstadoDeVerificacion;
-import bo.aportaya.identidad.aplicacion.CU02GuardarFotoDelExpediente;
-import bo.aportaya.identidad.aplicacion.CU02RevisarExpediente;
 import bo.aportaya.identidad.aplicacion.CU04Autenticar;
 import bo.aportaya.identidad.aplicacion.ConfirmarVerificacionCorreo;
 import bo.aportaya.identidad.aplicacion.ConsultarNivelKyc;
@@ -14,7 +10,6 @@ import bo.aportaya.identidad.aplicacion.EmitirTokenDeInvitacion;
 import bo.aportaya.identidad.aplicacion.RenovarSesion;
 import bo.aportaya.identidad.aplicacion.SolicitarVerificacionCorreo;
 import bo.aportaya.identidad.aplicacion.ValidarTokenDeInvitacion;
-import bo.aportaya.identidad.aplicacion.VerificarTitularidad;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.SabanaDeSeguridadWeb;
 import org.springframework.context.annotation.Import;
@@ -79,18 +74,6 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.identidad.aplicacion.ConsumirInvitacion consumirInvitacion;
 
     @MockitoBean
-    private CU02RevisarExpediente revisarExpediente;
-
-    @MockitoBean
-    private CU02GuardarFotoDelExpediente guardarFoto;
-
-    @MockitoBean
-    private CU02ConsultarEstadoDeVerificacion estadoDeVerificacion;
-
-    @MockitoBean
-    private CU02ActualizarFechaExpiracion actualizarFechaExpiracion;
-
-    @MockitoBean
     private BuscarPorTelefono buscarPorTelefono;
 
     @MockitoBean
@@ -106,16 +89,24 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private bo.aportaya.identidad.aplicacion.ActivarRolOrganizador activarRolOrganizador;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.GuardarBorradorOnboarding guardarBorrador;
+    private bo.aportaya.identidad.aplicacion.ConsultarMiPerfil consultarMiPerfil;
+
+    // H4.S3.M4: el alta firma el token de las fotos (AMB-F4) y kyc le pide a identidad titulares y la comprobacion del
+    // correo. Sin doblarlos el contexto no levanta.
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.EmitirTokenDeAlta tokenDeAlta;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.ConsultarMiPerfil consultarMiPerfil;
+    private bo.aportaya.identidad.aplicacion.ConsultarTitulares consultarTitulares;
+
+    @MockitoBean
+    private OperadorQueOrigina operadorQueOrigina;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ComprobarVerificacionDeCorreo comprobarCorreo;
 
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU07FotoDePerfil fotoDePerfil;
-
-    @MockitoBean
-    private bo.aportaya.identidad.aplicacion.CU02IniciarVerificacion iniciarVerificacion;
 
     @MockitoBean
     private CU04Autenticar cu04Autenticar;
@@ -131,9 +122,6 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private ValidarTokenDeInvitacion validarTokenDeInvitacion;
-
-    @MockitoBean
-    private VerificarTitularidad verificarTitularidad;
 
     @MockitoBean
     private ConsultarNivelKyc consultarNivelKyc;

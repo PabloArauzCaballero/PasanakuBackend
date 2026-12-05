@@ -13,16 +13,16 @@ normas: [Política comercial interna, Regla 90.1.3 (objeto), Regla 90.2.1 (datos
 > **Objetivo.** Que las estrellas de la Tienda sean de compradores verificados: quien recibió una
 > compra (`ENTREGA_CONFIRMADA` o `PAGADA`) califica el producto y al socio de 1 a 5 y escribe una
 > reseña opcional, **una vez por compra**; la reseña se publica al instante con el filtro
-> automático (groserías y datos personales enmascarados), cualquiera la puede denunciar y el
-> socio la puede responder una vez. Decisión D8 de Pablo (2026-12-05). Es la puerta de entrada:
+> automático (groserías y datos personales enmascarados), otro participante la puede denunciar
+> (la denuncia va a moderación y la reseña sigue publicada, A11) y el socio la puede responder una vez. Decisión D8 de Pablo (2026-12-05). Es la puerta de entrada:
 > «Mis compras» lista lo que la persona compró y si todavía puede calificar.
 
 ## Actores y disparador
 
 - **Actor principal:** el participante que compró (califica, reseña, denuncia, ve «Mis compras»).
 - **Actor secundario:** un [[representante_socio_comercial]] `ACTIVO` del socio (responde).
-- **Moderador:** resuelve las denuncias (la bandeja es la Ola 2; hoy la denuncia pasa la reseña a
-  `EN_REVISION` y la saca de la tienda).
+- **Moderador:** resuelve las denuncias (la bandeja es la Ola 2). La denuncia **no** saca la reseña
+  de la tienda: sigue `PUBLICADA` hasta que moderación la pasa a `EN_REVISION` u `OCULTA` (A11).
 
 ## Precondiciones
 
@@ -42,9 +42,12 @@ normas: [Política comercial interna, Regla 90.1.3 (objeto), Regla 90.2.1 (datos
    la elegibilidad en la escritura.
 4. La reseña aparece en la publicación (`listarResenasDePublicacion`) y en el socio
    (`listarResenasDeSocio`), y entra en los promedios de [[CU-140 Explorar la tienda por categorías, búsqueda y filtros]].
-5. Un representante activo del socio responde una vez (`responderResena`, filtrado igual).
-6. Cualquier participante denuncia una reseña ajena (`denunciarResena`, una vez por persona): se
-   crea la [[denuncia_resena]] y la reseña pasa a `EN_REVISION`, fuera de la tienda.
+5. Un representante activo del socio responde una vez (`responderResena`, filtrado igual); la
+   `Idempotency-Key` queda en `clave_respuesta` y la respuesta no se edita (R-PUB-10, A8).
+6. Un participante que no es el autor ni representa al socio denuncia la reseña
+   (`denunciarResena`, una vez por persona): se crea la [[denuncia_resena]] `ABIERTA` con su
+   `clave_idempotencia` para la bandeja de moderación. **La reseña sigue `PUBLICADA`** y en los
+   promedios hasta que moderación la resuelve (A11: supuesto conservador hasta que Pablo confirme).
 
 ## Flujos alternativos
 
@@ -60,6 +63,7 @@ normas: [Política comercial interna, Regla 90.1.3 (objeto), Regla 90.2.1 (datos
 | 5b | La reseña ya tiene respuesta | 409 `AP-CU141-04` |
 | 6a | La misma persona denuncia otra vez | 409 `AP-CU141-05` |
 | 6b | El autor denuncia su propia reseña | 422 `AP-CU141-07` |
+| 6c | Un representante `ACTIVO` del socio de la reseña la denuncia | 422 `AP-CU141-08`; no se crea denuncia (A11: el socio no saca de la tienda las reseñas que no le gustan) |
 | — | Sin sesión / con otro rol | 401 / 403 |
 
 ## Postcondiciones
@@ -68,7 +72,7 @@ normas: [Política comercial interna, Regla 90.1.3 (objeto), Regla 90.2.1 (datos
 - El texto guardado ya está filtrado: el original con datos personales no se guarda ni se loguea
   (regla 90.2.1).
 
-## Contrato · `openapi/publicidad.yaml` 1.3.0
+## Contrato · `openapi/publicidad.yaml` 1.4.0
 
 Operaciones (aditivas, todas `PARTICIPANTE`; las de escritura con `Idempotency-Key`):
 `listarMisCompras` (`GET /publicidad/compras/mias`), `calificarCompra`
@@ -76,8 +80,9 @@ Operaciones (aditivas, todas `PARTICIPANTE`; las de escritura con `Idempotency-K
 (`GET /publicidad/catalogo/{publicacionId}/resenas`), `listarResenasDeSocio`
 (`GET /publicidad/socios/{socioId}/resenas`), `responderResena`
 (`POST /publicidad/resenas/{resenaId}/respuesta`) y `denunciarResena`
-(`POST /publicidad/resenas/{resenaId}/denuncia`). La reseña pública muestra el nombre de pila y la
-inicial del apellido del autor, nunca su id ni su contacto.
+(`POST /publicidad/resenas/{resenaId}/denuncia`). La reseña pública muestra al autor como
+«Comprador verificado» (A10): nunca su nombre, su id ni su contacto; el nombre solo podría
+mostrarse con consentimiento explícito guardado, que hoy no existe.
 
 ```ts
 export const EntradaCU141 = z.object({
@@ -94,6 +99,7 @@ export const ErroresCU141 = {
   RESENA_YA_DENUNCIADA: 'AP-CU141-05',
   CLAVE_DE_OTRA_OPERACION: 'AP-CU141-06',
   NO_SE_DENUNCIA_LA_PROPIA: 'AP-CU141-07',
+  NO_SE_DENUNCIA_LA_DEL_SOCIO_QUE_REPRESENTA: 'AP-CU141-08',
 } as const
 ```
 
@@ -106,6 +112,7 @@ export const ErroresCU141 = {
 | `RESENA_YA_DENUNCIADA` | La persona ya denunció esa reseña |
 | `CLAVE_DE_OTRA_OPERACION` | La clave ya identifica otra reseña, respuesta o denuncia |
 | `NO_SE_DENUNCIA_LA_PROPIA` | El autor intenta denunciar su propia reseña |
+| `NO_SE_DENUNCIA_LA_DEL_SOCIO_QUE_REPRESENTA` | Un representante `ACTIVO` del socio de la reseña intenta denunciarla |
 
 ## Descomposición atómica
 
@@ -128,13 +135,13 @@ export const ErroresCU141 = {
 - **App:** «Mis compras» con el botón «Calificar» solo en las entregadas sin reseña; hoja con dos
   filas de estrellas accesibles (producto y socio), texto opcional con contador, botón bloqueado
   mientras se envía; la reseña propia se ve publicada al volver. Menú «Denunciar» en cada reseña
-  ajena.
+  ajena; tras denunciar, la reseña sigue visible y la app confirma «La revisará moderación».
 - **Portal del socio (Ola 2):** responder desde el portal; hoy se expone por API.
 
 ## Restricciones aplicables
 
 `R-PUB-10` (una reseña por compra entregada, de quien compró, inmutable en autor y compra; una
-denuncia por persona) · `R-PUB-08` (la compra cambia de estado con precondición).
+respuesta, no editable, con su clave única; una denuncia por persona, con su clave única) · `R-PUB-08` (la compra cambia de estado con precondición).
 
 ## Evidencia que deja
 
@@ -161,7 +168,11 @@ Entonces el teléfono aparece enmascarado y textoFiltrado es verdadero
 
 Dada una reseña publicada
 Cuando una persona la denuncia dos veces
-Entonces hay una sola denuncia, la reseña queda EN_REVISION y la segunda recibe 409 AP-CU141-05
+Entonces hay una sola denuncia ABIERTA, la reseña sigue PUBLICADA y la segunda recibe 409 AP-CU141-05
+
+Dada una reseña publicada de un socio
+Cuando un representante activo de ese socio la denuncia
+Entonces recibe 422 AP-CU141-08, no se crea denuncia y la reseña sigue PUBLICADA
 ```
 
 ## Ver también

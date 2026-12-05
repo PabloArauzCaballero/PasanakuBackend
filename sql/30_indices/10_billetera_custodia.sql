@@ -88,6 +88,14 @@ CREATE INDEX IF NOT EXISTS ix_instrumento_fondeo_usuario_id
 CREATE INDEX IF NOT EXISTS ix_instrumento_fondeo_socio_comercial_id
   ON nucleo_financiero.instrumento_fondeo (socio_comercial_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'nucleo_financiero' AND c.relname = 'uq_instrumento_fondeo_usuario_id_hash_identificador'
+               AND NOT i.indnullsnotdistinct) THEN
+    DROP INDEX nucleo_financiero.uq_instrumento_fondeo_usuario_id_hash_identificador;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_instrumento_fondeo_usuario_id_hash_identificador
   ON nucleo_financiero.instrumento_fondeo (usuario_id, hash_identificador) NULLS NOT DISTINCT;
 
