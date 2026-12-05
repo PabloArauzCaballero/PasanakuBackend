@@ -55,6 +55,9 @@ CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_socio_comercial_id
 CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_pieza_creativa_id
   ON publicidad.publicacion_comercial (pieza_creativa_id);
 
+CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_categoria_id
+  ON publicidad.publicacion_comercial (categoria_id);
+
 CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_estado
   ON publicidad.publicacion_comercial (estado);
 
@@ -81,6 +84,48 @@ CREATE INDEX IF NOT EXISTS ix_representante_socio_comercial_socio_comercial_id
 
 CREATE INDEX IF NOT EXISTS ix_representante_socio_comercial_usuario_id
   ON publicidad.representante_socio_comercial (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_categoria_comercial_codigo
+  ON publicidad.categoria_comercial (codigo);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resena_compra_compra_a_aliado_id
+  ON publicidad.resena_compra (compra_a_aliado_id);
+
+CREATE INDEX IF NOT EXISTS ix_resena_compra_publicacion_comercial_id
+  ON publicidad.resena_compra (publicacion_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_resena_compra_socio_comercial_id
+  ON publicidad.resena_compra (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_resena_compra_escrita_por
+  ON publicidad.resena_compra (escrita_por);
+
+CREATE INDEX IF NOT EXISTS ix_resena_compra_estado_moderacion
+  ON publicidad.resena_compra (estado_moderacion);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resena_compra_clave_idempotencia
+  ON publicidad.resena_compra (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_denuncia_resena_resena_compra_id
+  ON publicidad.denuncia_resena (resena_compra_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_denuncia_resena_clave_idempotencia
+  ON publicidad.denuncia_resena (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_sugerencia_socio_socio_comercial_id
+  ON publicidad.sugerencia_socio (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_sugerencia_socio_compra_a_aliado_id
+  ON publicidad.sugerencia_socio (compra_a_aliado_id);
+
+CREATE INDEX IF NOT EXISTS ix_sugerencia_socio_sugerida_por
+  ON publicidad.sugerencia_socio (sugerida_por);
+
+CREATE INDEX IF NOT EXISTS ix_sugerencia_socio_estado
+  ON publicidad.sugerencia_socio (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_sugerencia_socio_clave_idempotencia
+  ON publicidad.sugerencia_socio (clave_idempotencia);
 
 CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_operacion_compra_a_aliado_id
   ON publicidad.compra_a_aliado_operacion (compra_a_aliado_id);

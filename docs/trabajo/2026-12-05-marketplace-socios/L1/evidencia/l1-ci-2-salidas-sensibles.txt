@@ -1,0 +1,21 @@
+# CI del PR #616 sobre 8e197df80: «Formato, reglas propias y compilacion» FALLA en :plataforma:comun-pruebas:testBarrido
+# (SalidasSensiblesBarridoTest: CursorDelCatalogo.java:61 ERROR «claves» — el mensaje de una excepcion interpolaba orden.claves()).
+# Clase: PRODUCT_BUG propio. Reproducido local:
+$ ./gradlew :plataforma:comun-pruebas:testBarrido   # antes
+SalidasSensiblesBarridoTest > barrido: ninguna salida nueva lleva PII ni credenciales; la deuda conocida esta declarada y vigente FAILED
+    Expecting empty but was: ["servicios/publicidad/src/main/java/bo/aportaya/publicidad/dominio/CursorDelCatalogo.java:61  ERROR  «claves»"]
+> Task :plataforma:comun-pruebas:testBarrido FAILED
+EXIT=1
+
+# Arreglo: el valor va a una variable local «columnas» y el mensaje dice «ordena por N columnas».
+$ ./gradlew :plataforma:comun-pruebas:testBarrido   # despues
+BUILD SUCCESSFUL in 13s
+EXIT=0
+
+# Pasos del job «Formato, reglas propias y compilacion» (ci.yml) corridos local sobre todo el monorepo:
+$ ./gradlew spotlessCheck  -> EXIT=0
+$ ./gradlew testBarrido  -> EXIT=0
+$ ./gradlew erroresCatalogo  -> EXIT=0
+$ ./gradlew :servicios:publicidad:check :servicios:publicidad:integrationTest :servicios:publicidad:jacocoTestReport :servicios:publicidad:jacocoTestCoverageVerification
+BUILD SUCCESSFUL in 1m 2s
+cobertura publicidad: lineas 0.9037 (piso 0.81) · ramas 0.778 (piso 0.73)

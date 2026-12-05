@@ -4210,6 +4210,148 @@ CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_pendientes
   ON compra_a_aliado (actualizada_en)
   WHERE estado IN ('PENDIENTE_RETENCION', 'ENTREGA_CONFIRMADA');
 
+-- R-PUB-09 · categorías de la tienda (MKT Ola 1, CU-140): concepto codificado estable y la
+-- búsqueda normalizada. Las extensiones van al esquema public, a la vista de todos los roles.
+-- La expresión indexada es EXACTAMENTE la que tiene que usar la consulta (`normalizar_busqueda(...)
+-- LIKE '%' || normalizar_busqueda(:q) || '%'`): otra expresión no usa el índice.
+ALTER TABLE publicidad.categoria_comercial DROP CONSTRAINT IF EXISTS ck_categoria_comercial_codigo;
+ALTER TABLE publicidad.categoria_comercial
+  ADD CONSTRAINT ck_categoria_comercial_codigo CHECK (codigo ~ '^[A-Z][A-Z0-9_]{1,39}$');
+
+ALTER TABLE publicidad.categoria_comercial DROP CONSTRAINT IF EXISTS ck_categoria_comercial_icono;
+ALTER TABLE publicidad.categoria_comercial
+  ADD CONSTRAINT ck_categoria_comercial_icono CHECK (icono_clave ~ '^[a-z][a-z0-9_]{1,59}$');
+
+CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;
+
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;
+
+CREATE OR REPLACE FUNCTION publicidad.normalizar_busqueda(texto TEXT) RETURNS TEXT AS $$
+  SELECT lower(public.unaccent('public.unaccent'::regdictionary, coalesce(texto, '')))
+$$ LANGUAGE sql IMMUTABLE PARALLEL SAFE;
+
+CREATE INDEX IF NOT EXISTS ix_pieza_creativa_busqueda
+  ON publicidad.pieza_creativa USING gin (publicidad.normalizar_busqueda(titulo || ' ' || coalesce(texto, '')) public.gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS ix_socio_comercial_busqueda
+  ON publicidad.socio_comercial USING gin (publicidad.normalizar_busqueda(razon_social) public.gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_categoria_catalogo
+  ON publicidad.publicacion_comercial (categoria_id, vigente_desde DESC, id DESC)
+  WHERE estado = 'PUBLICADA';
+
+-- R-PUB-10 · reseña de una compra (MKT Ola 1, CU-141): la elegibilidad se verifica en la
+-- escritura, no en un `if` previo. Todo calificado con su esquema: una función no puede
+-- depender del search_path de la conexión que escribe. Cuentan como entregadas ENTREGA_CONFIRMADA y PAGADA.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_resena_elegible() RETURNS trigger AS $$
+DECLARE
+  v_comprador UUID;
+  v_estado TEXT;
+  v_publicacion UUID;
+  v_socio UUID;
+BEGIN
+  SELECT comprada_por, estado, publicacion_comercial_id, socio_comercial_id
+    INTO v_comprador, v_estado, v_publicacion, v_socio
+    FROM publicidad.compra_a_aliado WHERE id = NEW.compra_a_aliado_id;
+  IF v_comprador IS DISTINCT FROM NEW.escrita_por
+     OR v_estado IS NULL OR v_estado NOT IN ('ENTREGA_CONFIRMADA', 'PAGADA')
+     OR v_publicacion IS DISTINCT FROM NEW.publicacion_comercial_id
+     OR v_socio IS DISTINCT FROM NEW.socio_comercial_id THEN
+    RAISE EXCEPTION
+      'R-PUB-10: la compra % no habilita esta resena', NEW.compra_a_aliado_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_resena_compra_elegible ON publicidad.resena_compra;
+CREATE TRIGGER tg_resena_compra_elegible
+  BEFORE INSERT ON publicidad.resena_compra
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_resena_elegible();
+
+-- A8 (una respuesta, no editable): una vez escrita, la respuesta del socio, quién, cuándo y su
+-- clave no cambian (hallazgo 7 de R0 #613).
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_resena_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
+     OR NEW.escrita_por IS DISTINCT FROM OLD.escrita_por
+     OR NEW.publicacion_comercial_id IS DISTINCT FROM OLD.publicacion_comercial_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.clave_idempotencia IS DISTINCT FROM OLD.clave_idempotencia THEN
+    RAISE EXCEPTION 'R-PUB-10: la resena % no cambia de compra ni de autor', OLD.id;
+  END IF;
+  IF OLD.respuesta_socio IS NOT NULL
+     AND (NEW.respuesta_socio, NEW.respondida_por, NEW.respondida_en, NEW.clave_respuesta)
+         IS DISTINCT FROM (OLD.respuesta_socio, OLD.respondida_por, OLD.respondida_en, OLD.clave_respuesta) THEN
+    RAISE EXCEPTION 'R-PUB-10: la respuesta de la resena % es una sola y no se edita', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_resena_compra_inmutable ON publicidad.resena_compra;
+CREATE TRIGGER tg_resena_compra_inmutable
+  BEFORE UPDATE ON publicidad.resena_compra
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_resena_inmutable();
+
+-- La respuesta viaja con su Idempotency-Key (responderResena): las cuatro columnas juntas o ninguna,
+-- y la clave es única entre las reseñas que la tienen (hallazgo 3 de R0 #613).
+ALTER TABLE publicidad.resena_compra DROP CONSTRAINT IF EXISTS ck_resena_compra_respuesta;
+ALTER TABLE publicidad.resena_compra
+  ADD CONSTRAINT ck_resena_compra_respuesta CHECK (
+      (respuesta_socio IS NULL AND respondida_por IS NULL AND respondida_en IS NULL AND clave_respuesta IS NULL)
+   OR (respuesta_socio IS NOT NULL AND respondida_por IS NOT NULL AND respondida_en IS NOT NULL
+       AND clave_respuesta IS NOT NULL));
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resena_compra_clave_respuesta
+  ON publicidad.resena_compra (clave_respuesta)
+  WHERE clave_respuesta IS NOT NULL;
+
+ALTER TABLE publicidad.denuncia_resena DROP CONSTRAINT IF EXISTS uq_denuncia_resena_denunciante;
+ALTER TABLE publicidad.denuncia_resena
+  ADD CONSTRAINT uq_denuncia_resena_denunciante UNIQUE (resena_compra_id, denunciada_por);
+
+-- R-PUB-11 · sugerencia al socio (MKT Ola 1, CU-142): la habilita una compra entregada del
+-- mismo socio y de quien sugiere.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sugerencia_elegible() RETURNS trigger AS $$
+DECLARE
+  v_comprador UUID;
+  v_estado TEXT;
+  v_socio UUID;
+BEGIN
+  SELECT comprada_por, estado, socio_comercial_id
+    INTO v_comprador, v_estado, v_socio
+    FROM publicidad.compra_a_aliado WHERE id = NEW.compra_a_aliado_id;
+  IF v_comprador IS DISTINCT FROM NEW.sugerida_por
+     OR v_estado IS NULL OR v_estado NOT IN ('ENTREGA_CONFIRMADA', 'PAGADA')
+     OR v_socio IS DISTINCT FROM NEW.socio_comercial_id THEN
+    RAISE EXCEPTION
+      'R-PUB-11: la compra % no habilita esta sugerencia', NEW.compra_a_aliado_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_sugerencia_socio_elegible ON publicidad.sugerencia_socio;
+CREATE TRIGGER tg_sugerencia_socio_elegible
+  BEFORE INSERT ON publicidad.sugerencia_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_elegible();
+
+-- La sugerencia solo cambia de estado (LEIDA, OCULTA): un UPDATE no puede eludir R-PUB-11
+-- cambiando la compra, el socio, el autor o la clave (hallazgo 4 de R0 #613).
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sugerencia_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.sugerida_por IS DISTINCT FROM OLD.sugerida_por
+     OR NEW.clave_idempotencia IS DISTINCT FROM OLD.clave_idempotencia THEN
+    RAISE EXCEPTION 'R-PUB-11: la sugerencia % no cambia de compra, socio, autor ni clave', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_sugerencia_socio_inmutable ON publicidad.sugerencia_socio;
+CREATE TRIGGER tg_sugerencia_socio_inmutable
+  BEFORE UPDATE ON publicidad.sugerencia_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_inmutable();
+
 
 -- ---------------------------------------------------------------------
 -- R-INV — Inversiones voluntarias
