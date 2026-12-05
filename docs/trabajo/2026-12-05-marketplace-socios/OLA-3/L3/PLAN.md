@@ -85,7 +85,7 @@ retirado por moderación»; reacciones accesibles; borrar para mí / para todos 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | L3.S3.M1 | Organismo `BurbujaDeMensaje` (texto + pie de estado en palabras, borrado/retirado, reacciones) | estado legible sin color | `flutter test test/widget/chat/burbuja_test.dart` (diseno) | HECHO (`evidencia/l3-s3-m1-burbuja.txt`) |
-| L3.S3.M2 | Organismo `SelectorDeReacciones` (6, cada una con nombre accesible, ≥ 48 dp) | `ME_GUSTA` se anuncia «Me gusta» | `flutter test test/widget/chat/selector_de_reacciones_test.dart` (diseno) | TODO |
+| L3.S3.M2 | Organismo `SelectorDeReacciones` (6, cada una con nombre accesible, ≥ 48 dp) | `ME_GUSTA` se anuncia «Me gusta» | `flutter test test/widget/chat/selector_de_reacciones_test.dart` (diseno) | HECHO (`evidencia/l3-s3-m2-reacciones.txt`; corrige además la acción tap de `FilaDeChat` para el lector) |
 | L3.S3.M3 | Estado del hilo (Riverpod) que une REST + socket + cola de envío | evento en vivo aparece; hueco se pide | `flutter test test/conversaciones/unidad/hilo_test.dart` | TODO |
 | L3.S3.M4 | Pantalla de conversación (cuatro estados) + hoja de acciones del mensaje (reaccionar, borrar con tiempo restante, denunciar) | borrar para todos dice «te quedan N min» | `flutter test test/conversaciones/widget/conversacion_test.dart` | TODO |
 
