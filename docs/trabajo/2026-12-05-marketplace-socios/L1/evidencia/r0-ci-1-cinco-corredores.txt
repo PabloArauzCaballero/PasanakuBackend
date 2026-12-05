@@ -1,0 +1,50 @@
+# R0 #616 · CI sobre f903f930e: 1 rojo, «Los cinco corredores» (job 145655380246, run 47513122460).
+## Salida literal del job (recorte)
+
+CU11ServidorRealTest > Dado el proveedor real que muere con la orden pendiente · Cuando se resuelve la orden con el proveedor caído y luego vuelve con su archivo · Entonces caído el resultado es desconocido y el dinero sigue retenido · Y al volver se resuelve sin segundo envío: una operación y un débito FAILED
+    java.io.IOException: HTTP/1.1 header parser received no bytes
+        at java.net.http/jdk.internal.net.http.HttpClientImpl.send(HttpClientImpl.java:970)
+        at java.net.http/jdk.internal.net.http.HttpClientFacade.send(HttpClientFacade.java:133)
+        at bo.aportaya.nucleofinanciero.ProveedorPythonLocal.control(ProveedorPythonLocal.java:101)
+        at bo.aportaya.nucleofinanciero.ProveedorPythonLocal.resolver(ProveedorPythonLocal.java:115)
+        at bo.aportaya.nucleofinanciero.CU11ServidorRealTest.reinicioConLaOrdenPendiente(CU11ServidorRealTest.java:102)
+
+        Caused by:
+        java.io.IOException: HTTP/1.1 header parser received no bytes
+            at java.net.http/jdk.internal.net.http.common.Utils.wrapWithExtraDetail(Utils.java:412)
+
+
+577 tests completed, 1 failed
+> Task :servicios:nucleo-financiero:integrationTest
+
+> Task :servicios:nucleo-financiero:integrationTest FAILED
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1796470271135.json
+
+FAILURE: Build failed with an exception.
+152 actionable tasks: 20 executed, 132 up-to-date
+
+* What went wrong:
+Execution failed for task ':servicios:nucleo-financiero:integrationTest'.
+> There were failing tests. See the report at: file:///home/runner/work/PasanakuBackend/PasanakuBackend/servicios/nucleo-financiero/build/reports/tests/integrationTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 11m 10s
+##[error]Process completed with exit code 1.
+
+## Clasificacion (regla 80.4)
+- Prueba: servicios/nucleo-financiero CU11ServidorRealTest.reinicioConLaOrdenPendiente (ProveedorPythonLocal.control:101).
+$ git diff --stat origin/dev HEAD -- servicios/nucleo-financiero herramientas plataforma buildSrc
+(vacio: el modulo es identico a dev; L1 no lo toca)
+- Mismo job en dev deb486156: success (145588656722); en el head anterior de L1 c6250e1ed: success (145569878900).
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU11ServidorRealTest" (1 + 5 con --rerun-tasks)
+corrida 0: BUILD SUCCESSFUL in 25s · CU11ServidorRealTest 5 tests 0 fallas
+corrida 1: BUILD SUCCESSFUL in 51s EXIT=0
+corrida 2: BUILD SUCCESSFUL in 54s EXIT=0
+corrida 3: BUILD SUCCESSFUL in 55s EXIT=0
+corrida 4: BUILD SUCCESSFUL in 55s EXIT=0
+corrida 5: BUILD SUCCESSFUL in 58s EXIT=0
+- NO REPRODUCIDO en 6 corridas locales. Clase: sin reproduccion no se afirma; se registra como fallo intermitente FUERA de L1 (nucleo-financiero).
+- Hipotesis (sin demostrar): el proveedor Python se mata (destroyForcibly) y se relanza en el mismo puerto; el HttpClient de la prueba reusa una conexion keep-alive al proceso muerto -> «header parser received no bytes»/«Broken pipe». Dueno: nucleo-financiero.
+- Accion: re-ejecutar SOLO el job fallido (no se toca la prueba, no se agregan reintentos ni timeouts).

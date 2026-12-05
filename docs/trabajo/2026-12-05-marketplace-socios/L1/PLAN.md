@@ -31,7 +31,7 @@
 **CA:** Dado el catálogo sembrado, cuando un participante busca, filtra, ordena y abre la página de un socio,
 entonces recibe exactamente lo que el contrato 1.3.0 y el CU-140 prometen, y los rechazos con su código.
 **DoD:** los comandos de «DoD» de L1 en `LOTES-OLA-1.md` con salida literal en `L1/evidencia/` + PR a dev con CI verde.
-**Estado:** EN CURSO — R0 de la revisora FAIL; arreglos en H1.S6
+**Estado:** HECHO (lote) — arreglos R0 en H1.S6, PR #616 con CI verde y MERGEABLE; espera R1, sin merge
 
 ### H1.S1 — Átomos de dominio (orden y cursor)
 **CA:** el orden se elige de una lista blanca y el cursor es opaco y atado al orden/filtros.
@@ -90,7 +90,7 @@ la semilla de demo no depende de la semilla 27 (#622, draft); el PR integra #613
 **DoD:** por microtarea, la prueba nueva verde con el código real y ROJA con su mutante (salida literal en
 `evidencia/r0-*.txt`); al final `:servicios:publicidad:test webTest integrationTest` verdes, `verificar_boveda`,
 `verificar_criterios --servicio publicidad`, `verificar_pruebas_web` EXIT=0, PR #616 MERGEABLE y CI verde sobre el head nuevo.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -103,7 +103,7 @@ la semilla de demo no depende de la semilla 27 (#622, draft); el PR integra #613
 | L1.S6.M7 | R0-8: la demo NO exige la semilla 27 (sin ella, ofertas sin categoría DECLARADO y el ensayo avisa); con los 3 códigos presentes, el ensayo FALLA si una oferta demo queda sin categoría | sin la 27: AVISO y EXIT=0; con la 27: 5/5; mutante → EXIT≠0 | `generar_semillas.py` + `sembrar.sql`/`sembrar_dev.sql` dos veces en PG16 + consulta `categoria_id IS NULL` = 0 | HECHO — `evidencia/r0-semilla-demo-sin-27.txt` (sin la 27: AVISO y 5 sin categoría, 2.ª corrida «cambios: 0»; con la 27: 5/5; mutante HOGAR_X → EXIT=6) |
 | L1.S6.M8 | R0-1: `git merge origin/claude/marketplace-ola1-plan` (#613 @ LISTO PARA R1) y `git merge origin/dev`; generados regenerados con sus generadores; L1 adaptado a `publicidad.yaml` 1.4.0 | sin marcadores de conflicto; `generar_ddl`/`generar_boveda`/clientes sin diff | `git diff --check` + generadores + `git status --porcelain` vacío | HECHO — merge `8e6a6dced` (#613) y `f0948577a` (dev); `evidencia/r0-dod-esquema-y-deriva.txt`, `r0-simulado-contra-1.4.0.txt` |
 | L1.S6.M9 | DoD completo sobre el head integrado | todo EXIT=0 | 3 suites gradle + 3 verificadores, salida en `evidencia/r0-dod-*.txt` | HECHO — `evidencia/r0-dod-gradle.txt`, `r0-dod-verificadores.txt`, `r0-dod-semillas.txt`, `r0-mutantes-head-integrado.txt` |
-| L1.S6.M10 | PR #616 MERGEABLE y CI de GitHub verde sobre el head nuevo; comentario hallazgo→commit→evidencia | `mergeable: true`, check-runs sin rojos | `gh api …/pulls/616` + `…/check-runs` pegados | EN CURSO — falta el resultado de la CI sobre el head empujado |
+| L1.S6.M10 | PR #616 MERGEABLE y CI de GitHub verde sobre el head nuevo; comentario hallazgo→commit→evidencia | `mergeable: true`, check-runs sin rojos | `gh api …/pulls/616` + `…/check-runs` pegados | HECHO — CI sobre `f903f930e`: 18 check-runs, 12 success, 6 skipped, 0 failure (tras re-ejecutar el job fallido); PR MERGEABLE/clean · `evidencia/r0-ci.txt`, `r0-ci-1-cinco-corredores.txt` |
 
 ## Desvíos registrados durante la ejecución
 - `testBarrido` (tope de 300 líneas) falló con `CU140ExplorarLaTienda` (328) y `CU140TiendaTest` (464): PRODUCT_BUG
