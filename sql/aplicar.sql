@@ -9,7 +9,7 @@ BEGIN;
 -- el SQL escrito a mano que viene despues (restricciones, semillas,
 -- prueba de humo), que referencia las tablas por nombre simple.
 -- Los 307 nombres de tabla son unicos, asi que resuelve sin ambiguedad.
-SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 
 -- 1) Base
 \ir 00_base/00_extensiones.sql
@@ -34,8 +34,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/intento_autenticacion.sql
 \ir 10_tablas/01_identidad_usuarios/bloqueo_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/restriccion_usuario.sql
-\ir 10_tablas/01_identidad_usuarios/documento_identidad.sql
-\ir 10_tablas/01_identidad_usuarios/verificacion_kyc.sql
 \ir 10_tablas/01_identidad_usuarios/alcance_invitacion.sql
 \ir 10_tablas/01_identidad_usuarios/referencia_personal.sql
 \ir 10_tablas/01_identidad_usuarios/rol.sql
@@ -169,6 +167,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 --    módulo 07 — Organizador y Automatización
 \ir 10_tablas/07_organizador_automatizacion/organizador.sql
 \ir 10_tablas/07_organizador_automatizacion/solicitud_organizador.sql
+\ir 10_tablas/07_organizador_automatizacion/diligencia_reforzada_comprobada.sql
 \ir 10_tablas/07_organizador_automatizacion/decision_habilitacion.sql
 \ir 10_tablas/07_organizador_automatizacion/requisito_habilitacion.sql
 \ir 10_tablas/07_organizador_automatizacion/capacitacion_organizador.sql
@@ -408,6 +407,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/15_inversiones/conciliacion_interes.sql
 \ir 10_tablas/15_inversiones/distribucion_interes.sql
 \ir 10_tablas/15_inversiones/corrida_trabajo.sql
+--    módulo 16 — KYC y expediente de identidad
+\ir 10_tablas/16_kyc/documento_identidad.sql
+\ir 10_tablas/16_kyc/verificacion_kyc.sql
 --    módulo 17 — Conversaciones del marketplace
 \ir 10_tablas/17_conversaciones/conversacion.sql
 \ir 10_tablas/17_conversaciones/participante_conversacion.sql
@@ -445,6 +447,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 -- 2d) Borradores de onboarding incompleto.
 \ir 15_infra/borradores.sql
 
+-- 2d') H4.S3.M3: expediente de identidad a kyc (copia idempotente, antes de las FK).
+\ir 15_infra/migracion_h4s3m3_expediente_a_kyc.sql
+
 -- 3) Claves foráneas (después de todas las tablas)
 \ir 20_claves/01_identidad_usuarios.sql
 \ir 20_claves/02_grupos_turnos.sql
@@ -461,6 +466,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 20_claves/13_contabilidad_erp.sql
 \ir 20_claves/14_publicidad_campanas.sql
 \ir 20_claves/15_inversiones.sql
+\ir 20_claves/16_kyc.sql
 \ir 20_claves/17_conversaciones.sql
 
 -- 4) Índices y unicidad
@@ -479,6 +485,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 30_indices/13_contabilidad_erp.sql
 \ir 30_indices/14_publicidad_campanas.sql
 \ir 30_indices/15_inversiones.sql
+\ir 30_indices/16_kyc.sql
 \ir 30_indices/17_conversaciones.sql
 
 -- 5) Sellado de las tablas append-only
