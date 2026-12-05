@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/organismos/chat/fila_de_chat.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../comun.dart';
@@ -26,6 +27,13 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('3'), findsOneWidget);
+    expect(
+      t
+          .getSemantics(find.bySemanticsLabel(RegExp('Ferretería')))
+          .getSemanticsData()
+          .hasAction(SemanticsAction.tap),
+      isTrue,
+    );
     expect(t.getSize(find.byType(FilaDeChat)).height, greaterThanOrEqualTo(48));
     await t.tap(find.byType(FilaDeChat));
     expect(tocada, isTrue);

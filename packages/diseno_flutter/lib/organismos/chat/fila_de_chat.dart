@@ -53,6 +53,7 @@ class FilaDeChat extends StatelessWidget {
     return Semantics(
       button: onTap != null,
       label: _etiqueta,
+      onTap: onTap,
       excludeSemantics: true,
       child: HundidoAlTocar(
         activo: onTap != null,
