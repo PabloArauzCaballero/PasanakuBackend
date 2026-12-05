@@ -95,7 +95,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 |---|---|---|---|---|
 | H1.S6.M1 | E2E «backend simulado» (un worker): invitación, productos, importación, billetera, retiro con 2º factor, analítica | pasan | `yarn workspace @aportaya/portal-socios test:e2e` | HECHO ([evidencia](evidencia/h1s6m1-e2e.txt)) |
 | H1.S6.M2 | axe por vista (0 serias) + teclado en Productos y Retirar | pasan | `… test:e2e -g "accesibilidad"` | HECHO ([evidencia](evidencia/h1s6m2-accesibilidad.txt)) |
-| H1.S6.M3 | Capturas 3 viewports × 2 temas × (datos, vacío, error), MIRADAS | revisadas | `… test:e2e -g "capturas"` + inspección | TODO |
+| H1.S6.M3 | Capturas 3 viewports × 2 temas × (datos, vacío, error), MIRADAS | revisadas | `… test:e2e -g "capturas"` + inspección | HECHO ([evidencia](evidencia/h1s6m3-capturas.md)) |
 | H1.S6.M4 | REPORTE.md + PR a `dev` | PR abierto, CI verde | `gh api` del PR | TODO |
 
 ## Riesgos y bloqueos previstos
