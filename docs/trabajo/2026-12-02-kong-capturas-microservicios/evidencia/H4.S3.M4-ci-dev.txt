@@ -92,3 +92,21 @@ $ python3 scripts/generar_ddl.py; generar_semillas.py; generar_compose.py --cool
 exit=0 en los seis · git status: sin diff en archivos versionados (solo artefactos de clientes/simulado generados localmente, no commiteados)
 $ python3 scripts/test_generar_gateway.py
 Ran 28 tests ... OK · exit=0 (con -I falla localmente por ModuleNotFoundError: yaml, el PyYAML local esta en el site de usuario: ENVIRONMENT, no del cambio)
+
+## 4 · Segunda vuelta de CI (run 47455557747, head bb6328007)
+Verdes: Formato, reglas propias y compilacion · Dependencias, secretos e imagen (gitleaks) · Contratos · bootJar/docker.
+Rojo: Frontend, en app · pruebas. Salida de CI:
+PathNotFoundException: Cannot open file, path = '/home/runner/work/PasanakuBackend/PasanakuBackend/packages/simulado/ejemplos/identidad/consultarEstadoDeVerificacion.json' (OS Error: No such file or directory, errno = 2)
+##[error]1317 tests passed, 1 failed.
+Causa (PRODUCT_BUG del corte): 27e86564b movio el ejemplo a packages/simulado/ejemplos/kyc/ y estado_de_verificacion_test.dart lo seguia leyendo de identidad/. Fix: ejemplo('kyc', ...).
+$ (apps/movil) flutter test test/unidad/estado_de_verificacion_test.dart
+00:00 +9: All tests passed!
+exit=0
+$ yarn workspace @aportaya/diseno-flutter build && yarn workspace @aportaya/movil build && yarn workspace @aportaya/movil typecheck
+Analyzing movil... No issues found! · exit=0
+$ (apps/movil) yarn test:front   # en la Mac
+02:34 +1304 -14: Some tests failed.
+  14 rojos en la Mac: goldens y capturas (paso_capturas, pautas_publicas_golden, ilustracion_de_pauta_golden, h4_ci_icono_visual,
+  componentes_de_fase, nota_de_custodia_visible x6) y motivo_de_salida_en_ingreso x2. Clase ENVIRONMENT: los goldens se generan en
+  Linux (pasanaku-flutter-linux:3.44.8), no en Mac. En la CI Linux del mismo arbol salieron 1317 verdes y 1 rojo, el que se corrigio arriba.
+  No se tocaron esos tests.
