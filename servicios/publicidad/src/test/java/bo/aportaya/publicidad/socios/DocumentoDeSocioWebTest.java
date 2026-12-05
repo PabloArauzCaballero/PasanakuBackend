@@ -141,4 +141,17 @@ class DocumentoDeSocioWebTest {
         mvc.perform(get(RUTA + "/" + DOC + "/contenido").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    @DisplayName("descargar: el documento sale como adjunto (Content-Disposition: attachment, nombre armado por el "
+            + "servidor) y con X-Content-Type-Options: nosniff, para que el navegador no lo interprete (R0-641 BAJA-2)")
+    void descargarComoAdjunto() throws Exception {
+        when(documentos.descargar(eq(SOCIO), eq(DOC), anyString(), any()))
+                .thenReturn(new DocumentosDelExpediente.Contenido(BaseDeSocios.pdf(), "application/pdf"));
+        mvc.perform(get(RUTA + "/" + DOC + "/contenido")
+                        .with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", "attachment; filename=\"documento-" + DOC + ".pdf\""))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+    }
 }

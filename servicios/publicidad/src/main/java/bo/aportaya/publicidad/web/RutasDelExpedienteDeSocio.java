@@ -119,9 +119,21 @@ abstract class RutasDelExpedienteDeSocio extends RutasDelPortalDelSocio {
             UUID socioId, UUID documentoId) {
         Traza.marcarCasoDeUso("CU-143", "documento");
         var contenido = documentos.getObject().descargar(socioId, documentoId, ipDeOrigen(), sesion.actual());
+        String extension =
+                switch (contenido.tipoContenido()) {
+                    case "application/pdf" -> "pdf";
+                    case "image/jpeg" -> "jpg";
+                    case "image/png" -> "png";
+                    default -> "bin";
+                };
+        // Adjunto con nombre armado por el servidor y nosniff: el navegador no lo interpreta (R0-641 BAJA-2).
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(contenido.tipoContenido()))
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"documento-" + documentoId + "." + extension + "\"")
+                .header("X-Content-Type-Options", "nosniff")
                 .body(new ByteArrayResource(contenido.datos()));
     }
 
