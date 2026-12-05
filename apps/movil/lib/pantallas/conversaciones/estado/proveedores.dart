@@ -5,6 +5,8 @@ import '../../../proveedores/sesion.dart';
 import '../../../dominio/puertos/grabadora_de_audio.dart';
 import '../../../infraestructura/grabadora_de_audio_record.dart';
 import '../datos/api_de_conversaciones_dio.dart';
+import '../dominio/reproduccion.dart';
+import '../infraestructura/reproductor_just_audio.dart';
 import '../dominio/api_de_conversaciones.dart';
 
 /// El puerto REST del chat sobre el `Dio` de la app. Las pruebas lo reemplazan por
@@ -33,3 +35,16 @@ final conversacionProvider = FutureProvider.autoDispose
 final grabadoraDeAudioProvider = Provider<GrabadoraDeAudio>(
   (_) => GrabadoraDeAudioRecord(),
 );
+
+/// Un reproductor nuevo por audio (just_audio); las pruebas dan un doble.
+final fabricaDeReproductorProvider = Provider<ReproductorDeAudios Function()>(
+  (_) => ReproductorJustAudio.new,
+);
+
+/// URL temporal (5 min) de un adjunto. Se pide al verlo, nunca se guarda.
+final urlDeAdjuntoProvider = FutureProvider.autoDispose
+    .family<Uri, ({String conversacionId, String adjuntoId})>(
+      (ref, a) => ref
+          .watch(apiDeConversacionesProvider)
+          .verAdjunto(a.conversacionId, a.adjuntoId),
+    );
