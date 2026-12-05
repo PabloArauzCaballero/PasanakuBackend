@@ -196,11 +196,11 @@ public class CU13RetenerSaldo {
      * todavia no existe — un instante en que la plata no esta ni retenida ni gastada.
      */
     public SalidaCierre liberarDentroDe(DSLContext dsl, UUID retencionId, ContextoSesion ctx) {
-        return cerrarDentroDe(dsl, retencionId, "LIBERADA", "nucleo_financiero.retencion_liberada", ctx);
+        return cerrarDentroDe(dsl, retencionId, "LIBERADA", "nucleo_financiero.retencion_liberada", ctx, false);
     }
 
     public SalidaCierre ejecutarDentroDe(DSLContext dsl, UUID retencionId, ContextoSesion ctx) {
-        return cerrarDentroDe(dsl, retencionId, "EJECUTADA", "nucleo_financiero.retencion_ejecutada", ctx);
+        return cerrarDentroDe(dsl, retencionId, "EJECUTADA", "nucleo_financiero.retencion_ejecutada", ctx, false);
     }
 
     private SalidaCierre cerrar(UUID retencionId, String estado, String evento, ContextoSesion ctx) {
@@ -213,16 +213,7 @@ public class CU13RetenerSaldo {
         });
     }
 
-    private SalidaCierre cerrarDentroDe(
-            DSLContext dsl, UUID retencionId, String estado, String evento, ContextoSesion ctx) {
-        return cerrarDentroDe(dsl, retencionId, estado, evento, ctx, false);
-    }
-
-    /**
-     * {@code porElTitular}: el cierre de {@code /cierre}. Su {@code UPDATE} excluye las retenciones
-     * {@code COMPRA_A_ALIADO} (revision F1-bis), que solo cierra su flujo dueno; el codigo de error se elige despues de
-     * que el {@code UPDATE} toco 0 filas, la decision la toma el {@code WHERE}.
-     */
+    /** {@code porElTitular}: el de {@code /cierre}; su UPDATE excluye las COMPRA_A_ALIADO (revision F1-bis). */
     private SalidaCierre cerrarDentroDe(
             DSLContext dsl, UUID retencionId, String estado, String evento, ContextoSesion ctx, boolean porElTitular) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
@@ -246,14 +237,7 @@ public class CU13RetenerSaldo {
             // patron que CU24RegistrarAsiento.iniciadaPor: sistema, sin autor humano.
             Optional<UUID> liberadaPor = ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId());
             if (!retenciones.cerrar(dsl, retencionId, estado, liberadaPor, ahora, porElTitular)) {
-                if (porElTitular && RetencionRepositorio.MOTIVO_DE_FLUJO_DUENO.equals(retencion.motivo())) {
-                    throw new ErrorDeNegocio(
-                            CodigoError.de(13, 5),
-                            "Esa retencion es de una compra en la tienda de aliados: se cancela desde la compra, no"
-                                    + " desde la billetera.",
-                            Map.of("motivo", retencion.motivo()));
-                }
-                throw new ErrorDeNegocio(CodigoError.de(13, 3), retenciones.motivoDeNoCierre(dsl, retencionId));
+                throw ReglasDeEjecucion.sinCierre(retenciones, dsl, retencion, porElTitular);
             }
 
             outbox.emitir(
