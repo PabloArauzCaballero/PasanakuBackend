@@ -1,0 +1,14 @@
+# H6.S1.M2 — regresion b (REG-H6b, nube) sobre origin/dev · 2026-12-05
+# Commit verificado: 3dce9d7464957845b0f3b4a94665931794343bdc (head de origin/dev al arrancar = el pedido 3dce9d746;
+#   "Merge pull request #629 claude/kong-h6-nucleo-intermitente"; trae #601, #605, #617, #626, #627, #629 sobre e340e05e8)
+# Rol: solo verificar. Mismos comandos que REG-H6 (evidencia/H6.S1.M2.txt de claude/kong-h6-regresion) para comparar conteos.
+# No se toco codigo, PLAN.md ni REPORTE.md. Ninguna base compartida ni el VPS: Postgres efimero local en el contenedor.
+
+## ESTADO: PARCIAL (en curso) — se completa abajo
+
+## Entorno
+- git checkout -f -B claude/kong-h6-regresion-b origin/dev · dockerd 29.9.3 · JDK 21 · Node 22.23.5
+- Postgres 16 (mirror.gcr.io/library/postgres:16 --network host, tag postgres:16) en :5432; sql/aplicar.sql -> exit=0
+- env del CI: BD_URL_ADMIN=jdbc:postgresql://localhost:5432/pasanaku BD_USUARIO_ADMIN=pasanaku BD_CLAVE_ADMIN=pasanaku
+- kong:3.9.1 = mirror.gcr.io/library/kong:3.9.1 retagueado
+- Flutter/dart: NO disponible (fuera de alcance, lo corre la Mac).
