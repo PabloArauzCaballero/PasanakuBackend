@@ -1,0 +1,25 @@
+== gates locales (head 15402a1cc)
+$ python3 scripts/generar_ddl.py -> EXIT=0 · sql/ generado: 381 tablas · 763 claves foráneas · 891 índices · 613 CHECK · Sin pendientes a nivel de datos.
+$ git diff --exit-code -- sql/ -> EXIT=0
+$ python3 scripts/verificar_boveda.py -> EXIT=0 · TODO OK
+$ python3 scripts/verificar_criterios.py -> EXIT=0 · Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_seguridad.py -> EXIT=0 · TODO OK · 12 aviso(s)
+$ python3 scripts/verificar_carriles.py -> EXIT=0 · TODO OK (con avisos)
+$ python3 scripts/verificar_maqueta.py -> EXIT=0 · TODO OK
+$ python3 -I scripts/verificar_narrativas.py -> EXIT=0 · Sin fallas.
+$ python3 -I scripts/test_catalogo_de_datos.py -> EXIT=0 · OK
+$ python3 scripts/verificar_contratos_limites.py -> EXIT=0 · Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+$ python3 -I scripts/test_generar_gateway.py -> EXIT=0 · OK
+$ python3 scripts/generar_gateway.py --verificar -> EXIT=0 · 
+$ python3 scripts/verificar_pruebas_web.py -> EXIT=0 · La capa web esta cubierta segun ADR-043.
+$ python3 scripts/validar_flujos.py -> EXIT=0 · Sin fallas.
+$ python3 -I scripts/test_generar_compose.py -> EXIT=0 · OK
+$ python3 scripts/auditoria/verificar_limites_compose.py -> EXIT=0 · Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+$ python3 -I docs/trabajo/2026-12-05-marketplace-socios/OLA-2/evidencia/h2-s0-m11-disjuncion.py -> EXIT=0 · choques: 0
+$ catalogo_de_datos --escribir + generar_compose --coolify + generar_postman + generar_catalogo_operaciones; git status --porcelain -> '?? docs/trabajo/2026-12-05-marketplace-socios/OLA-2/evidencia/r1-gates-locales.txt '
+
+== semillas dos veces (base nueva 'semillas')
+aplicar EXIT=0
+aplicar (2.a) EXIT=0
+sembrar 1.a: sentencias INSERT con filas = 127
+sembrar 2.a EXIT=0 · sentencias INSERT con filas = 0
