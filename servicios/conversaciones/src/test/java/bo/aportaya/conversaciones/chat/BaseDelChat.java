@@ -8,6 +8,7 @@ import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
 import bo.aportaya.conversaciones.aplicacion.chat.CU154Reaccionar;
 import bo.aportaya.conversaciones.aplicacion.chat.CU155Carpetas;
+import bo.aportaya.conversaciones.aplicacion.chat.CU156BloqueoYPreferencias;
 import bo.aportaya.conversaciones.aplicacion.chat.FeedDeLaConversacion;
 import bo.aportaya.conversaciones.aplicacion.chat.LimiteDeEnvio;
 import bo.aportaya.conversaciones.aplicacion.chat.TransaccionDelChat;
@@ -72,6 +73,7 @@ abstract class BaseDelChat {
     CU152Adjuntos cuAdjuntos;
     CU154Reaccionar cu154;
     CU155Carpetas cu155;
+    CU156BloqueoYPreferencias cu156;
 
     @BeforeAll
     static void armarBase() {
@@ -117,6 +119,7 @@ abstract class BaseDelChat {
                 Duration.ofMinutes(5));
         cu154 = new CU154Reaccionar(tx, acceso, mensajes, reacciones, feed, vistas);
         cu155 = new CU155Carpetas(tx, acceso, new CarpetaRepositorio(), conversaciones, feed, vistas, 30);
+        cu156 = new CU156BloqueoYPreferencias(tx, acceso, conversaciones, participantes, feed, vistas);
     }
 
     static MensajeAEnviar texto(String texto) {
