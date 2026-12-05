@@ -72,7 +72,7 @@ generado sin diff, y `LOTES-OLA-3.md` con lotes disjuntos.
 | H3.S0.M8 | `LOTES-OLA-3.md`: L1–L4 con archivos exactos, CA, DoD y prompt | 0 archivos repetidos entre lotes | script de disjunción → `repetidos: {}` | HECHO — `evidencia/h3-s0-m8-disjuncion.txt` (0 repetidos, 0 cruces con la Ola 1) |
 | H3.S0.M9 | PR a dev con CI esperada y comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | TODO |
 
-### H3.S0R — Arreglos R0 (veredicto FAIL sobre el head `3fd76d94c`)
+### H3.S6 — Arreglos R0 (veredicto FAIL sobre el head `3fd76d94c`)
 Insumo: `origin/claude/mkt-rev-619:docs/trabajo/2026-12-05-marketplace-socios/veredictos/R0-619.md`.
 Decisiones de la coordinadora (2026-12-05): H-2 → la Ola 2 conserva CU-143…CU-150; la Ola 3 se renumera **en bloque**
 CU-150…157 → **CU-151…158** (+1 en archivos, índice, `AP-CU15x-nn`, gherkin, contrato, ADR, PLAN, LOTES y generados).
@@ -83,20 +83,20 @@ el PR #619 es MERGEABLE y la CI de GitHub sobre el head nuevo termina sin rojos 
 **DoD:** `verificar_boveda` EXIT 0 · `generar_ddl` sin diff · invariantes R-CHT (H-5/H-6/H-8) en tres niveles con mutantes
 muertos · `:servicios:conversaciones:test webTest integrationTest` verdes · `verificar_criterios`/`verificar_narrativas`
 verdes · `mergeable_state` ≠ `dirty` · check-runs del head pegados · evidencia en `evidencia/r0-arreglos-*.txt`.
-**Estado:** EN CURSO
+**Estado:** EN CURSO — M1–M9 HECHO; M10 (CI del head nuevo) en curso
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S0R.M1 | H-1: merge de `origin/dev`; generados regenerados con sus generadores; `PREFIJOS` = 17 en las pruebas de contrato | merge sin marcadores; generadores sin diff; pruebas de contrato verdes | `git diff --check` · `generar_ddl.py`/`generar_gateway.py --verificar`/`generar_compose.py --coolify` sin diff · `:plataforma:comun-pruebas:contractTest` | TODO |
-| H3.S0R.M2 | H-2: renumeración CU-150…157 → CU-151…158 y `AP-CU15x-nn` → +1 | 0 referencias a CU-150/`AP-CU150` en la rama; numeración de la Ola 2 intacta | `git grep -n "CU-150\|AP-CU150"` → sólo el texto de este bloque H3.S0R · `verificar_boveda.py` EXIT 0 | TODO |
-| H3.S0R.M3 | H-3: quitar `--verificar` y `errores-reglas.properties` de la raíz | 0 archivos | `git ls-files \| grep -c "^--\|^errores-reglas"` → 0 | TODO |
-| H3.S0R.M4 | H-4: códigos de error de ADR-071 y PLAN alineados al contrato | 4 reemplazos (con la numeración nueva) | `git grep -n "AP-CU152-0"` en ADR-071 y PLAN coincide con `conversaciones.yaml` | TODO |
-| H3.S0R.M5 | H-5: purga sólo con `retener_hasta` vencido y sin denuncia ABIERTA; `CHECK (retener_hasta > enviado_en)` | purga 1 s antes → rechazo; en el instante exacto → acepta; con denuncia abierta → rechazo | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | TODO |
-| H3.S0R.M6 | H-6: carpeta de una conversación sólo del mismo socio (FK compuesta en el modelo) | `UPDATE` a carpeta de otro socio → rechazo | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | TODO |
-| H3.S0R.M7 | H-7: autorización por conversación en cada marco C→S y cada evento S→C; `AP-RT-02` cubre `escribiendo`; caso en H3.S2.M2 | texto en ADR-071 §2/§6 y protocolo | `git grep -n "escribiendo" ` en ADR-071 y `tiempo-real-v1.md` · `verificar_boveda.py` EXIT 0 | TODO |
-| H3.S0R.M8 | H-8: boleto de tiempo real de un uso y vigencia ≤ 5 min en la base | re-armar → rechazo; vence 365 d o vencido al emitir → rechazo; 5 min exactos → acepta | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | TODO |
-| H3.S0R.M9 | H-9: ADR-070/071 `estado: propuesta` | encabezado = cuerpo | `git grep -n "^estado:" ADR-070/071` → propuesta · `verificar_boveda.py` EXIT 0 | TODO |
-| H3.S0R.M10 | Regresión del servicio, verificadores y CI del head nuevo; aviso a L1–L4 y comentario «LISTO PARA R1» | todo verde | `:servicios:conversaciones:test webTest integrationTest` · `verificar_criterios.py` · `verificar_narrativas.py` · check-runs | TODO |
+| H3.S6.M1 | H-1: merge de `origin/dev`; generados regenerados con sus generadores; `PREFIJOS` = 17 en las pruebas de contrato | merge sin marcadores; generadores sin diff; pruebas de contrato verdes | `git diff --check` · `generar_ddl.py`/`generar_gateway.py --verificar`/`generar_compose.py --coolify` sin diff · `:plataforma:comun-pruebas:contractTest` | HECHO — `evidencia/r0-arreglos-h1-merge.txt` (28 conflictos resueltos; generadores EXIT=0 sin diff) · contractTest 22/22 en `evidencia/r0-arreglos-regresion.txt` |
+| H3.S6.M2 | H-2: renumeración CU-150…157 → CU-151…158 y `AP-CU15x-nn` → +1 | 0 referencias a CU-150/`AP-CU150` en la rama; numeración de la Ola 2 intacta | `git grep -n "CU-150\|AP-CU150"` → sólo el texto de este bloque H3.S6 · `verificar_boveda.py` EXIT 0 | HECHO — `evidencia/r0-arreglos-h2-renumeracion.txt` (0 refs a CU-150 fuera de la decisión; verificar_boveda/criterios/narrativas EXIT=0) |
+| H3.S6.M3 | H-3: quitar `--verificar` y `errores-reglas.properties` de la raíz | 0 archivos | `git ls-files \| grep -c "^--\|^errores-reglas"` → 0 | HECHO — `evidencia/r0-arreglos-h3-h4-h9.txt` (`grep -c` → 0) |
+| H3.S6.M4 | H-4: códigos de error de ADR-071 y PLAN alineados al contrato | 4 reemplazos (con la numeración nueva) | `git grep -n "AP-CU152-0"` en ADR-071 y PLAN coincide con `conversaciones.yaml` | HECHO — `evidencia/r0-arreglos-h3-h4-h9.txt` (ADR-071 y PLAN = contrato) |
+| H3.S6.M5 | H-5: purga sólo con `retener_hasta` vencido y sin denuncia ABIERTA; `CHECK (retener_hasta > enviado_en)` | purga 1 s antes → rechazo; en el instante exacto → acepta; con denuncia abierta → rechazo | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | HECHO — `evidencia/r0-arreglos-h5-h6-h8-invariantes.txt` (72 PASS / 0 FAIL; M12–M14 muertos) |
+| H3.S6.M6 | H-6: carpeta de una conversación sólo del mismo socio (FK compuesta en el modelo) | `UPDATE` a carpeta de otro socio → rechazo | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | HECHO — `evidencia/r0-arreglos-h5-h6-h8-invariantes.txt` (trigger R-CHT-06; M15–M16 muertos) |
+| H3.S6.M7 | H-7: autorización por conversación en cada marco C→S y cada evento S→C; `AP-RT-02` cubre `escribiendo`; caso en H3.S2.M2 | texto en ADR-071 §2/§6 y protocolo | `git grep -n "escribiendo" ` en ADR-071 y `tiempo-real-v1.md` · `verificar_boveda.py` EXIT 0 | HECHO — `evidencia/r0-arreglos-h7-autorizacion-marcos.txt` (verificar_boveda/seguridad EXIT=0; runtime lo cierra L2) |
+| H3.S6.M8 | H-8: boleto de tiempo real de un uso y vigencia ≤ 5 min en la base | re-armar → rechazo; vence 365 d o vencido al emitir → rechazo; 5 min exactos → acepta | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | HECHO — `evidencia/r0-arreglos-h5-h6-h8-invariantes.txt` (R-CHT-07; M17–M18 muertos) |
+| H3.S6.M9 | H-9: ADR-070/071 `estado: propuesta` | encabezado = cuerpo | `git grep -n "^estado:" ADR-070/071` → propuesta · `verificar_boveda.py` EXIT 0 | HECHO — `evidencia/r0-arreglos-h3-h4-h9.txt` (propuesta → OK; mutante «borrador» → FALLA) |
+| H3.S6.M10 | Regresión del servicio, verificadores y CI del head nuevo; aviso a L1–L4 y comentario «LISTO PARA R1» | todo verde | `:servicios:conversaciones:test webTest integrationTest` · `verificar_criterios.py` · `verificar_narrativas.py` · check-runs | EN CURSO — local verde (`evidencia/r0-arreglos-regresion.txt`); falta la CI de GitHub del head y el comentario LISTO PARA R1 |
 
 ### H3.S1 — Conversaciones REST, adjuntos, moderación y retención (lote L1)
 **CA:** las operaciones REST de CU-151, 152, 154, 155, 156, 157 y 158 implementadas con autorización por objeto, idempotencia y adjuntos validados.

@@ -1,5 +1,5 @@
 -- H3.S0.M4 · invariantes R-CHT-01..05 contra PostgreSQL 16 real, en tres niveles (correcto, límite, inválido).
--- R0 (H3.S0R.M5/M6/M8): + retención y denuncia en la purga (R-CHT-01), carpeta del mismo socio (R-CHT-06) y
+-- R0 (H3.S6.M5/M6/M8): + retención y denuncia en la purga (R-CHT-01), carpeta del mismo socio (R-CHT-06) y
 -- boleto de un uso con vigencia ≤ 5 min (R-CHT-07).
 -- Datos SINTÉTICOS (usuarios «Prueba Uno/Dos», teléfonos +5917009990x ficticios: los +5917000000x ya los usan semillas de dev); todo dentro de BEGIN … ROLLBACK.
 \set ON_ERROR_STOP on

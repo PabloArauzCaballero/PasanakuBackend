@@ -30,10 +30,10 @@ total: 40 archivos generados · reglas de ADR-037 verificadas
 ## generar_catalogo_operaciones
 ok
 
-$ git grep -n -E "CU-?150|AP-CU150"   (se esperan sólo las notas de evidencia y el bloque H3.S0R del PLAN que describe la decisión)
+$ git grep -n -E "CU-?150|AP-CU150"   (se esperan sólo las notas de evidencia y el bloque H3.S6 del PLAN que describe la decisión)
 docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:77:Decisiones de la coordinadora (2026-12-05): H-2 → la Ola 2 conserva CU-143…CU-150; la Ola 3 se r
 docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:78:CU-150…157 → **CU-151…158** (+1 en archivos, índice, `AP-CU15x-nn`, gherkin, contrato, ADR, P
-docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:91:| H3.S0R.M2 | H-2: renumeración CU-150…157 → CU-151…158 y `AP-CU15x-nn` → +1 | 0 referencia
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:91:| H3.S6.M2 | H-2: renumeración CU-150…157 → CU-151…158 y `AP-CU15x-nn` → +1 | 0 referencia
 docs/trabajo/2026-12-05-marketplace-socios/OLA-3/evidencia/h3-cableado-catalogos.txt:1:# NOTA R0 H-2 (2026-12-05): los numeros de CU de este archivo se renumera
 docs/trabajo/2026-12-05-marketplace-socios/OLA-3/evidencia/h3-gates-ci-locales.txt:1:# NOTA R0 H-2 (2026-12-05): los numeros de CU de este archivo se renumeraro
 
