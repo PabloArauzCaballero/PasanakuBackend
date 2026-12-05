@@ -592,6 +592,15 @@
           "exige_motivo": false
         },
         {
+          "codigo": "CONVERSACIONES_MODERAR",
+          "descripcion": "Resolver denuncias de mensajes del chat del marketplace; ve solo el mensaje denunciado (CU-157, ADR-070)",
+          "recurso": "mensaje_chat",
+          "accion": "MODERAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": true
+        },
+        {
           "codigo": "RECLAMO_ATENDER",
           "descripcion": "Atender y responder reclamos",
           "recurso": "reclamo_cliente",
@@ -1592,6 +1601,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PUBLICIDAD_MODERAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "MODERADOR_CONTENIDO"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CONVERSACIONES_MODERAR"
           }
         },
         {

@@ -39,7 +39,7 @@
 | C3 | «Apagar el visto» (A3) ¿es recíproco? | Sí, como en las mensajerías conocidas: quien lo apaga no emite ni recibe «visto»; «entregado» siempre viaja | Pablo |
 | C4 | ¿El push lleva el texto del mensaje? | **No.** El payload pasa por Google/Apple (regla 90.2.4): «Tenés un mensaje nuevo» + ruta; el contenido se lee en la app | Pablo / legal |
 | C5 | Retención 2 años y borrar para todos 1 h (D16) | Parámetros de configuración (`aportaya.conversaciones.retencion-dias: 730`, `ventana-borrado-para-todos: PT1H`), no constantes ni CHECK; «borrar para todos» oculta a ambos pero conserva el contenido para disputas hasta la retención | Legal |
-| C6 | ¿Quién modera las denuncias? | Operador con permiso nuevo `MODERAR_CONVERSACIONES`; ve **solo** el mensaje denunciado y su contexto inmediato, y la lectura queda en `registro_acceso_datos` | Pablo / cumplimiento |
+| C6 | ¿Quién modera las denuncias? | Operador con permiso nuevo `CONVERSACIONES_MODERAR`; ve **solo** el mensaje denunciado y su contexto inmediato, y la lectura queda en `registro_acceso_datos` | Pablo / cumplimiento |
 | C7 | Nombre visible del cliente para el socio | Nombre de pila + inicial del apellido (como CU-141). Lo resuelve identidad; hasta tener contrato, puerto `NombresVisibles` contra un doble | Pablo / orquestadora identidad |
 | C8 | Límite de envío | 30 mensajes/min y 10 adjuntos/min por persona (configurables) + `rate-limiting` de Kong en el prefijo | Pablo |
 | C9 | Tipos y tamaños de adjunto | Imagen/instantánea JPEG, PNG, WebP ≤ 10 MB; audio AAC/M4A u Ogg/Opus ≤ 5 MB y ≤ 5 min | Pablo |
