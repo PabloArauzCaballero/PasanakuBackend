@@ -99,6 +99,22 @@ class ComposeGeneradoTest(unittest.TestCase):
         local = dict(((s, v), x) for s, v, x in self._entornos("local"))
         self.assertIsNone(local[("identidad", "JWT_CLAVE_FIRMA")])
 
+    def test_retiros_del_socio_apagados_por_omision_en_coolify(self):
+        # H3 de R0 #620: TEST y produccion comparten docker-compose.coolify.yml; con `:-true` la variable pisaba el
+        # false del application.yml y los retiros del socio quedaban encendidos en produccion (D4, ADR-065 §2).
+        import re
+        vistos = 0
+        for servicio, variable, valor in self._entornos("coolify"):
+            if variable in ("SOCIOS_RETIROS_HABILITADOS", "SOCIOS_RETIROS_DICTAMEN_L11"):
+                vistos += 1
+                with self.subTest(servicio=servicio, variable=variable):
+                    m = re.fullmatch(r"\$\{" + variable + r":-([^}]*)\}", valor or "")
+                    self.assertIsNotNone(m, f"{variable} sin valor por omision explicito: {valor!r}")
+                    self.assertEqual(m.group(1), "false")
+        self.assertGreater(vistos, 0, "nucleo-financiero debe recibir SOCIOS_RETIROS_HABILITADOS")
+        local = dict(((s, v), x) for s, v, x in self._entornos("local"))
+        self.assertEqual(local[("nucleo-financiero", "SOCIOS_RETIROS_HABILITADOS")], "false")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

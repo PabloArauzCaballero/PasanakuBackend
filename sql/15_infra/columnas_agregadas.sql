@@ -34,6 +34,8 @@ COMMENT ON COLUMN entregas.deduccion_entrega.clave_idempotencia IS 'Clave que vu
 ALTER TABLE entregas.fondeo_entrega ADD COLUMN IF NOT EXISTS fondeada_por UUID;
 COMMENT ON COLUMN entregas.fondeo_entrega.fondeada_por IS 'FK, NULL';
 ALTER TABLE entregas.incidencia_entrega ADD COLUMN IF NOT EXISTS origen VARCHAR(10);
+ALTER TABLE entregas.incidencia_entrega DROP CONSTRAINT IF EXISTS ck_incidencia_entrega_origen;
+ALTER TABLE entregas.incidencia_entrega ADD CONSTRAINT ck_incidencia_entrega_origen CHECK (origen IN ('PERSONA', 'SISTEMA'));
 COMMENT ON COLUMN entregas.incidencia_entrega.origen IS 'CK: PERSONA|SISTEMA, NULL';
 ALTER TABLE entregas.orden_desembolso ADD COLUMN IF NOT EXISTS anulada_en TIMESTAMPTZ;
 COMMENT ON COLUMN entregas.orden_desembolso.anulada_en IS 'NULL';
@@ -76,6 +78,8 @@ ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS stock_rese
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS stock_total INTEGER;
 COMMENT ON COLUMN publicidad.publicacion_comercial.stock_total IS 'NULL';
 ALTER TABLE publicidad.representante_socio_comercial ADD COLUMN IF NOT EXISTS rol VARCHAR(10);
+ALTER TABLE publicidad.representante_socio_comercial DROP CONSTRAINT IF EXISTS ck_representante_socio_comercial_rol;
+ALTER TABLE publicidad.representante_socio_comercial ADD CONSTRAINT ck_representante_socio_comercial_rol CHECK (rol IN ('ADMIN', 'ATENCION', 'VENTAS'));
 COMMENT ON COLUMN publicidad.representante_socio_comercial.rol IS 'CK, NULL';
 ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS descripcion VARCHAR(600);
 COMMENT ON COLUMN publicidad.socio_comercial.descripcion IS 'el texto corto con el que el socio se presenta a los compradores. Opcional, público, sin datos de contacto (el filtro de la Ola 2 lo revisa al editarse).';

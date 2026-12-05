@@ -85,6 +85,14 @@ CREATE INDEX IF NOT EXISTS ix_desbloqueo_etapa_estado
 CREATE INDEX IF NOT EXISTS ix_metrica_grupo_grupo_id
   ON transparencia.metrica_grupo (grupo_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'transparencia' AND c.relname = 'uq_metrica_grupo_grupo_id_periodo_id_codigo'
+               AND NOT i.indnullsnotdistinct) THEN
+    DROP INDEX transparencia.uq_metrica_grupo_grupo_id_periodo_id_codigo;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_metrica_grupo_grupo_id_periodo_id_codigo
   ON transparencia.metrica_grupo (grupo_id, periodo_id, codigo) NULLS NOT DISTINCT;
 

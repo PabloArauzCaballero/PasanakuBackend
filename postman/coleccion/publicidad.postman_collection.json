@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · publicidad",
-    "description": "# AportaYa · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**66 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · publicidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**67 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -515,7 +515,7 @@
             }
           ]
         },
-        "description": "## Las resenas PUBLICADAS de una publicacion, de la mas nueva a la mas vieja\n\nSolo resenas PUBLICADAS de compradores verificados. El autor se muestra como nombre de pila e inicial del apellido, nunca su id ni su contacto. Una publicacion que no esta a la venta responde 404 igual que en `verPublicacionDeAliado`.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarResenasDePublicacion` |\n| **Ruta** | `GET /api/v1/publicidad/catalogo/{publicacionId}/resenas` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `400`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU140-05` | Cursor invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Las resenas PUBLICADAS de una publicacion, de la mas nueva a la mas vieja\n\nSolo resenas PUBLICADAS de compradores verificados. El autor se muestra como «Comprador verificado» (A10): nunca su nombre, su id ni su contacto. Una publicacion que no esta a la venta responde 404 igual que en `verPublicacionDeAliado`.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarResenasDePublicacion` |\n| **Ruta** | `GET /api/v1/publicidad/catalogo/{publicacionId}/resenas` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `400`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU140-05` | Cursor invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -926,7 +926,95 @@
             }
           ]
         },
-        "description": "## Las sugerencias que recibio el socio (solo sus representantes ACTIVOS)\n\nBOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Las devueltas por primera vez pasan a LEIDA. El autor se muestra como nombre de pila e inicial del apellido.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarSugerenciasDelSocio` |\n| **Ruta** | `GET /api/v1/publicidad/socios/{socioId}/sugerencias` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `400`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU140-05` | Cursor invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Las sugerencias que recibio el socio (solo sus representantes ACTIVOS)\n\nBOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Es una lectura sin efecto (1.4.0): no cambia el estado de ninguna sugerencia; marcarlas como leidas es `marcarSugerenciasLeidas`. El autor se muestra como «Comprador verificado» (A10).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `listarSugerenciasDelSocio` |\n| **Ruta** | `GET /api/v1/publicidad/socios/{socioId}/sugerencias` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `400`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU140-05` | Cursor invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 400, 401, 403, 404];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "marcarSugerenciasLeidas · Un representante ACTIVO del socio marca como LEIDA una lista de sus sugerencias",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/publicidad/socios/:socioId/sugerencias/leidas",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "publicidad",
+            "socios",
+            ":socioId",
+            "sugerencias",
+            "leidas"
+          ],
+          "variable": [
+            {
+              "key": "socioId",
+              "value": "{{socioId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Un representante ACTIVO del socio marca como LEIDA una lista de sus sugerencias\n\nBOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Pasa a LEIDA solo las sugerencias RECIBIDA de ese socio que estan en la lista, con la precondicion en el UPDATE; un id ajeno, inexistente o ya LEIDA/OCULTA no cambia nada y no es error. Idempotente por estado: repetir la misma lista deja el mismo estado y responde 200 con `marcadas` = 0. Sin `Idempotency-Key`: no crea filas.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `marcarSugerenciasLeidas` |\n| **Ruta** | `POST /api/v1/publicidad/socios/{socioId}/sugerencias/leidas` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `400`, `404`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sugerenciaIds\": [\n    \"{{sugerenciaIds}}\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       },
       "response": [],
       "event": [
@@ -1251,7 +1339,7 @@
             }
           ]
         },
-        "description": "## Un representante ACTIVO del socio responde la resena, una vez\n\nBOLA: quien no es representante ACTIVO del socio de la resena recibe 404. El texto pasa por el mismo filtro.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `responderResena` |\n| **Ruta** | `POST /api/v1/publicidad/resenas/{resenaId}/respuesta` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU141-04` | Resena ya respondida |\n| `AP-CU141-03` | Texto no publicable |\n| `AP-CU141-06` | Clave de otra operacion |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Un representante ACTIVO del socio responde la resena, una vez\n\nBOLA: quien no es representante ACTIVO del socio de la resena recibe 404. El texto pasa por el mismo filtro. La `Idempotency-Key` se guarda con la respuesta (`resena_compra.clave_respuesta`, unica): la misma clave devuelve la misma respuesta; una clave ya usada en otra operacion → 422 AP-CU141-06. La respuesta es una sola y la base no deja editarla (R-PUB-10, A8). Codigos 422: AP-CU141-03 TEXTO_NO_PUBLICABLE · AP-CU141-06 CLAVE_DE_OTRA_OPERACION.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `responderResena` |\n| **Ruta** | `POST /api/v1/publicidad/resenas/{resenaId}/respuesta` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU141-03` | Texto no publicable |\n| `AP-CU141-06` | Clave de otra operacion |\n| `AP-CU141-04` | Resena ya respondida |\n| `AP-CU141-03` | Texto no publicable |\n| `AP-CU141-06` | Clave de otra operacion |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"texto\": \"texto-de-prueba\"\n}",
@@ -1306,7 +1394,7 @@
       ]
     },
     {
-      "name": "denunciarResena · Cualquier participante denuncia una resena ajena; pasa a EN_REVISION",
+      "name": "denunciarResena · Un participante denuncia una resena ajena; la denuncia queda ABIERTA para moderacion",
       "request": {
         "method": "POST",
         "header": [
@@ -1343,7 +1431,7 @@
             }
           ]
         },
-        "description": "## Cualquier participante denuncia una resena ajena; pasa a EN_REVISION\n\nUna denuncia por persona y resena (R-PUB-10). Una resena que no existe o no esta visible responde 404.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `denunciarResena` |\n| **Ruta** | `POST /api/v1/publicidad/resenas/{resenaId}/denuncia` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU141-05` | Resena ya denunciada |\n| `AP-CU141-06` | Clave de otra operacion |\n| `AP-CU141-07` | No se denuncia la propia |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Un participante denuncia una resena ajena; la denuncia queda ABIERTA para moderacion\n\nCrea una `denuncia_resena` ABIERTA para la bandeja de moderacion; la resena SIGUE PUBLICADA (y en los promedios) hasta que moderacion la resuelve (A11, 1.4.0): una denuncia sola no la saca de la tienda. Una denuncia por persona y resena (R-PUB-10). El autor no denuncia la propia (422 AP-CU141-07) y un representante ACTIVO del socio de la resena no denuncia las de su socio (422 AP-CU141-08). La `Idempotency-Key` se guarda con la denuncia (`denuncia_resena.clave_idempotencia`, unica): la misma clave devuelve la misma denuncia; una clave ya usada en otra operacion → 422 AP-CU141-06. Una resena que no existe o no esta visible responde 404.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `denunciarResena` |\n| **Ruta** | `POST /api/v1/publicidad/resenas/{resenaId}/denuncia` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU141-05` | Resena ya denunciada |\n| `AP-CU141-06` | Clave de otra operacion |\n| `AP-CU141-07` | No se denuncia la propia |\n| `AP-CU141-08` | No se denuncia la del socio que representa |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivo\": \"OFENSIVA\",\n  \"detalle\": \"detalle-de-prueba\"\n}",
@@ -5722,6 +5810,10 @@
     },
     {
       "key": "sugerenciaId",
+      "value": ""
+    },
+    {
+      "key": "sugerenciaIds",
       "value": ""
     },
     {

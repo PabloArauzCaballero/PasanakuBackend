@@ -1,4 +1,4 @@
-import { CaraDelExpediente, ExpedienteEnRevisionEstadoEnum, type ExpedienteEnRevision } from 'clientes/angular/identidad'
+import { CaraDelExpediente, ExpedienteEnRevisionEstadoEnum, type ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { vencimientoDe } from './cu02-expedientes'
 
 /**

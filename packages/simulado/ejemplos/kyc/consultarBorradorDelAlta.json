@@ -1,0 +1,134 @@
+{
+  "servicio": "kyc",
+  "operacion": "consultarBorradorDelAlta",
+  "metodo": "post",
+  "ruta": "/kyc/borradores/consulta",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "borrador": {
+          "correo": "persona@ejemplo.bo",
+          "telefonoE164": "+59164444444",
+          "nombres": "nombres",
+          "apellidos": "apellidos",
+          "fechaNacimiento": "2026-01-15",
+          "tipoDocumento": "CI",
+          "numeroDocumento": "numeroDocumento",
+          "lugarExpedicion": "lugar",
+          "fechaExpiracion": "2026-01-15",
+          "actividadEconomica": "actividadE",
+          "detalleActividad": "detalleActividad",
+          "origenDeFondos": "origenDeFondos",
+          "detalleOrigen": "detalleOrigen",
+          "montoMensualEstimado": "montoMensualEstimado",
+          "pasoPendiente": "cuenta"
+        },
+        "documento": {
+          "tipo": "tipo",
+          "lugarExpedicion": "lugarExpedicion",
+          "fechaExpiracion": "2026-01-15"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "borrador": {
+          "correo": "persona@ejemplo.bo",
+          "telefonoE164": "+59160000000",
+          "nombres": "nombres",
+          "apellidos": "apellidos",
+          "fechaNacimiento": "2026-01-15",
+          "tipoDocumento": "CI",
+          "numeroDocumento": "numeroDocumento",
+          "lugarExpedicion": "lugar",
+          "fechaExpiracion": "2026-01-15",
+          "actividadEconomica": "actividadE",
+          "detalleActividad": "detalleActividad",
+          "origenDeFondos": "origenDeFondos",
+          "detalleOrigen": "detalleOrigen",
+          "montoMensualEstimado": "montoMensualEstimado",
+          "pasoPendiente": "cuenta"
+        },
+        "documento": {
+          "tipo": "tipo",
+          "lugarExpedicion": "lugarExpedicion",
+          "fechaExpiracion": "2026-01-15"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "borrador": {
+          "correo": "persona@ejemplo.bo",
+          "telefonoE164": "+59164444444",
+          "nombres": "nombres",
+          "apellidos": "apellidos",
+          "fechaNacimiento": "2026-01-15",
+          "tipoDocumento": "CI",
+          "numeroDocumento": "numeroDocumento",
+          "lugarExpedicion": "lugar",
+          "fechaExpiracion": "2026-01-15",
+          "actividadEconomica": "actividadE",
+          "detalleActividad": "detalleActividad",
+          "origenDeFondos": "origenDeFondos",
+          "detalleOrigen": "detalleOrigen",
+          "montoMensualEstimado": "montoMensualEstimado",
+          "pasoPendiente": "cuenta"
+        },
+        "documento": {
+          "tipo": "tipo",
+          "lugarExpedicion": "lugarExpedicion",
+          "fechaExpiracion": "2026-01-15"
+        }
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "borrador": {
+          "correo": "persona@ejemplo.bo",
+          "telefonoE164": "+59164444444",
+          "nombres": "nombres",
+          "apellidos": "apellidos",
+          "fechaNacimiento": "2026-01-15",
+          "tipoDocumento": "CI",
+          "numeroDocumento": "numeroDocumento",
+          "lugarExpedicion": "lugar",
+          "fechaExpiracion": "2026-01-15",
+          "actividadEconomica": "actividadE",
+          "detalleActividad": "detalleActividad",
+          "origenDeFondos": "origenDeFondos",
+          "detalleOrigen": "detalleOrigen",
+          "montoMensualEstimado": "montoMensualEstimado",
+          "pasoPendiente": "cuenta"
+        },
+        "documento": {
+          "tipo": "tipo",
+          "lugarExpedicion": "lugarExpedicion",
+          "fechaExpiracion": "2026-01-15"
+        }
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU01-08",
+        "mensaje": "Expediente ya resuelto",
+        "detalle": {},
+        "trazaId": "traza-consultarBorradorDelAlta-rechazo"
+      }
+    }
+  }
+}
