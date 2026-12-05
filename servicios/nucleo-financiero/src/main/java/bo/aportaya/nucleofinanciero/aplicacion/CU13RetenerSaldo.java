@@ -80,14 +80,7 @@ public class CU13RetenerSaldo {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             exigirTitular(dsl, entrada.cuentaBilleteraId(), ctx);
-            String huella = HuellaDePeticion.de(
-                    entrada.cuentaBilleteraId(),
-                    entrada.monto(),
-                    entrada.motivo(),
-                    entrada.transaccionOrigenId(),
-                    entrada.referenciaTipo(),
-                    entrada.referenciaId(),
-                    entrada.expiraEn());
+            String huella = huellaDe(entrada);
             var previa = idempotencia.buscar(dsl, ctx.usuarioId(), OPERACION, clave, huella);
             if (previa.isPresent()) {
                 var guardado = CuerpoDeRetencion.leer(previa.get());
@@ -109,6 +102,32 @@ public class CU13RetenerSaldo {
         });
     }
 
+    /**
+     * La huella de la peticion. El socio entra SOLO cuando viene (MKT Ola 2): una retencion de 1.9.0 reintentada con su
+     * misma clave conserva la huella que ya tenia guardada, y la misma clave con otro socio es otra peticion.
+     */
+    private static String huellaDe(EntradaRetencion entrada) {
+        if (entrada.socioComercialId().isEmpty()) {
+            return HuellaDePeticion.de(
+                    entrada.cuentaBilleteraId(),
+                    entrada.monto(),
+                    entrada.motivo(),
+                    entrada.transaccionOrigenId(),
+                    entrada.referenciaTipo(),
+                    entrada.referenciaId(),
+                    entrada.expiraEn());
+        }
+        return HuellaDePeticion.de(
+                entrada.cuentaBilleteraId(),
+                entrada.monto(),
+                entrada.motivo(),
+                entrada.transaccionOrigenId(),
+                entrada.referenciaTipo(),
+                entrada.referenciaId(),
+                entrada.expiraEn(),
+                entrada.socioComercialId());
+    }
+
     private void exigirTitular(DSLContext dsl, UUID cuentaId, ContextoSesion ctx) {
         var cuenta = cuentas.ver(dsl, cuentaId)
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 1), "Esa billetera no existe."));
@@ -120,6 +139,14 @@ public class CU13RetenerSaldo {
     public SalidaRetencion retenerDentroDe(DSLContext dsl, EntradaRetencion entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         Motivo motivo = Motivo.valueOf(entrada.motivo());
+        // AP-CU13-05 (MKT Ola 2, CU-148): el socio solo acompaña a la compra en la tienda; con otro motivo no hay venta
+        // que acreditarle, y aceptarlo dejaria un `porLiberar` del socio que nunca se le paga.
+        if (entrada.socioComercialId().isPresent() && motivo != Motivo.COMPRA_A_ALIADO) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(13, 5),
+                    "El socio solo acompaña a una retencion " + Motivo.COMPRA_A_ALIADO + ", no a una por " + motivo
+                            + ".");
+        }
 
         var cuenta = cuentas.bloquear(dsl, entrada.cuentaBilleteraId())
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(13, 1), "Esa billetera no existe."));
@@ -154,6 +181,7 @@ public class CU13RetenerSaldo {
                 entrada.referenciaTipo(),
                 entrada.referenciaId(),
                 expira,
+                entrada.socioComercialId(),
                 ahora);
 
         outbox.emitir(
@@ -280,7 +308,31 @@ public class CU13RetenerSaldo {
             Optional<UUID> transaccionOrigenId,
             Optional<String> referenciaTipo,
             Optional<UUID> referenciaId,
-            Optional<OffsetDateTime> expiraEn) {
+            Optional<OffsetDateTime> expiraEn,
+            Optional<UUID> socioComercialId) {
+
+        /**
+         * La forma de 1.9.0, sin socio: la usan los motivos que no son de la tienda y las pruebas existentes de CU-13
+         * (que siguen verdes sin tocarlas). Sin socio, {@code pagarAlAliado} acredita {@code OBLIGACION_ALIADOS}.
+         */
+        public EntradaRetencion(
+                UUID cuentaBilleteraId,
+                Dinero monto,
+                String motivo,
+                Optional<UUID> transaccionOrigenId,
+                Optional<String> referenciaTipo,
+                Optional<UUID> referenciaId,
+                Optional<OffsetDateTime> expiraEn) {
+            this(
+                    cuentaBilleteraId,
+                    monto,
+                    motivo,
+                    transaccionOrigenId,
+                    referenciaTipo,
+                    referenciaId,
+                    expiraEn,
+                    Optional.empty());
+        }
 
         public static EntradaRetencion simple(UUID cuentaId, Dinero monto, String motivo) {
             return new EntradaRetencion(
