@@ -1,6 +1,7 @@
 // Helpers compartidos por los siete recorridos de F12.1. Estado: LEEME.md.
 import 'package:aportaya_movil/app.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -74,6 +75,13 @@ void _altaDelObservadorDeDiagnostico() {
   if (_observadorDadoDeAlta) return;
   _observadorDadoDeAlta = true;
   WidgetsBinding.instance.addObserver(_ObservadorDeEnlaces());
+  const BasicMessageChannel<String>(
+    'bo.aportaya/diag_enlace',
+    StringCodec(),
+  ).setMessageHandler((mensaje) async {
+    debugPrint('[enlace-diag] dart ping nativo recibido: $mensaje');
+    return null;
+  });
   debugPrint(
     '[enlace-diag] dart observer de alta · ciclo de vida inicial: '
     '${WidgetsBinding.instance.lifecycleState}',

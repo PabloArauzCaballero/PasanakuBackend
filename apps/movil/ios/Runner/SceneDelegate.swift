@@ -20,7 +20,27 @@ class SceneDelegate: FlutterSceneDelegate {
       "[enlace-diag] nativo raiz=%@ engine=%@ mismaEscena=%@ estadoEscena=%ld",
       raiz == nil ? "no-flutter" : "flutter", engine == nil ? "nil" : "ok",
       escenaDelEngine === scene ? "si" : "no", scene.activationState.rawValue)
+    let t0 = CACurrentMediaTime()
     super.scene(scene, openURLContexts: URLContexts)
     NSLog("[enlace-diag] nativo super.scene(openURLContexts:) devolvio")
+    // Mismo salto que FlutterEngine.waitForFirstFrame (cola global QOS_CLASS_BACKGROUND).
+    DispatchQueue.global(qos: .background).async {
+      let ms = Int((CACurrentMediaTime() - t0) * 1000)
+      NSLog("[enlace-diag] nativo cola BACKGROUND corrio a +%ld ms", ms)
+      DispatchQueue.main.async {
+        NSLog("[enlace-diag] nativo main tras BACKGROUND a +%ld ms", Int((CACurrentMediaTime() - t0) * 1000))
+      }
+    }
+    DispatchQueue.global(qos: .userInitiated).async {
+      NSLog("[enlace-diag] nativo cola USER_INITIATED corrio a +%ld ms", Int((CACurrentMediaTime() - t0) * 1000))
+    }
+    // Ping directo a Dart sin pasar por la cola BACKGROUND.
+    if let mensajero = engine?.binaryMessenger {
+      FlutterBasicMessageChannel(
+        name: "bo.aportaya/diag_enlace", binaryMessenger: mensajero,
+        codec: FlutterStringCodec.sharedInstance()
+      ).sendMessage("ping")
+      NSLog("[enlace-diag] nativo ping enviado a Dart")
+    }
   }
 }
