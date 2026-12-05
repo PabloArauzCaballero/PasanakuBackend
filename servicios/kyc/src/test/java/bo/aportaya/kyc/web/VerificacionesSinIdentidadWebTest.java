@@ -44,7 +44,7 @@ class VerificacionesSinIdentidadWebTest {
     @Test
     @DisplayName("la cola sin identidad es 422 AP-CU01-13, nunca un 500")
     void colaSinIdentidad() throws Exception {
-        when(revision.cola(any(), any())).thenThrow(SIN_IDENTIDAD);
+        when(revision.cola(any(), any(), any())).thenThrow(SIN_IDENTIDAD);
 
         String cuerpo = mvc.perform(
                         get("/identidad/verificaciones").with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
@@ -59,7 +59,7 @@ class VerificacionesSinIdentidadWebTest {
     @Test
     @DisplayName("la decision queda escrita; si despues no se puede leer al titular, 422 AP-CU01-13 y no un 500")
     void decisionSinIdentidadParaLaRespuesta() throws Exception {
-        when(revision.expediente(eq(VERIFICACION), any())).thenThrow(SIN_IDENTIDAD);
+        when(revision.expediente(eq(VERIFICACION), any(), any())).thenThrow(SIN_IDENTIDAD);
 
         mvc.perform(post("/identidad/verificaciones/{id}/decision", VERIFICACION)
                         .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER"))

@@ -48,7 +48,7 @@ public class VerificacionesController implements IdentidadApi {
     @Override
     @Permiso("VERIFICACION_RESOLVER")
     public ResponseEntity<List<ExpedienteEnRevision>> listarVerificaciones(String estado) {
-        List<ExpedienteEnRevision> cola = revision.cola(estado, sesion.actual()).stream()
+        List<ExpedienteEnRevision> cola = revision.cola(estado, ip(), sesion.actual()).stream()
                 .map(this::aSalida)
                 .toList();
         return ResponseEntity.ok(cola);
@@ -67,7 +67,7 @@ public class VerificacionesController implements IdentidadApi {
         if (!CARAS.contains(cara)) {
             throw new ErrorDeDominio("La cara del documento no existe: " + cara);
         }
-        var enlace = revision.foto(verificacionId, cara, sesion.actual());
+        var enlace = revision.foto(verificacionId, cara, ip(), sesion.actual());
         return ResponseEntity.ok(new EnlaceDeFoto().url(enlace.url()).vigenteHasta(enlace.vigenteHasta()));
     }
 
@@ -83,7 +83,7 @@ public class VerificacionesController implements IdentidadApi {
         if (!CARAS.contains(cara)) {
             throw new ErrorDeDominio("La cara del documento no existe: " + cara);
         }
-        var contenido = revision.contenido(verificacionId, cara, sesion.actual());
+        var contenido = revision.contenido(verificacionId, cara, ip(), sesion.actual());
         return ResponseEntity.ok()
                 .contentType(org.springframework.http.MediaType.parseMediaType(
                         contenido.tipoMime() == null ? "application/octet-stream" : contenido.tipoMime()))
@@ -99,7 +99,7 @@ public class VerificacionesController implements IdentidadApi {
     public ResponseEntity<ExpedienteEnRevision> resolverVerificacion(
             UUID verificacionId, UUID idempotencyKey, DecisionDeVerificacion cuerpo) {
         revision.resolver(verificacionId, cuerpo.getDecision().getValue(), cuerpo.getMotivo(), sesion.actual());
-        return ResponseEntity.ok(aSalida(revision.expediente(verificacionId, sesion.actual())));
+        return ResponseEntity.ok(aSalida(revision.expediente(verificacionId, ip(), sesion.actual())));
     }
 
     private ExpedienteEnRevision aSalida(ExpedienteDeIdentidad e) {
@@ -118,5 +118,13 @@ public class VerificacionesController implements IdentidadApi {
                 .documentoVigente(revision.documentoVigente(e));
         e.fotos().forEach(f -> salida.addFotosItem(CaraDelExpediente.fromValue(f)));
         return salida;
+    }
+
+    /** Desde donde se lee: va a la bitacora de lectura (regla 90.2.7), nunca al log. Patron de entregas. */
+    private static String ip() {
+        return ((org.springframework.web.context.request.ServletRequestAttributes)
+                        org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
+                .getRequest()
+                .getRemoteAddr();
     }
 }

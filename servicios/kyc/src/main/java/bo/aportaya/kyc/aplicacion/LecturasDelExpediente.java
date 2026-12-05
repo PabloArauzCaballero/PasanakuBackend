@@ -2,10 +2,15 @@ package bo.aportaya.kyc.aplicacion;
 
 import bo.aportaya.kyc.dominio.ExpedienteDeIdentidad;
 import bo.aportaya.kyc.dominio.HechosDeVerificacion;
+import bo.aportaya.kyc.infraestructura.RegistroDeAccesoRepositorio;
 import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.kyc.infraestructura.RevisionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,12 +29,47 @@ public class LecturasDelExpediente {
 
     private final RevisionRepositorio revisiones;
     private final RegistroRepositorio registros;
+    private final RegistroDeAccesoRepositorio accesos;
     private final Datos datos;
+    private final Reloj reloj;
 
-    public LecturasDelExpediente(RevisionRepositorio revisiones, RegistroRepositorio registros, Datos datos) {
+    public LecturasDelExpediente(
+            RevisionRepositorio revisiones,
+            RegistroRepositorio registros,
+            RegistroDeAccesoRepositorio accesos,
+            Datos datos,
+            Reloj reloj) {
         this.revisiones = revisiones;
         this.registros = registros;
+        this.accesos = accesos;
         this.datos = datos;
+        this.reloj = reloj;
+    }
+
+    /**
+     * H4.S3.M5 (regla 90.2.7) · el rastro de una lectura del expediente: una fila por persona cuyo expediente se mostro,
+     * con quien lo leyo. Se une a la transaccion de la lectura si la hay (las fotos) o abre una corta (la cola, que llama
+     * a identidad sin transaccion abierta); en los dos casos ANTES de devolver los datos: si el rastro no se puede
+     * escribir, la respuesta no sale.
+     */
+    @Transactional
+    public void registrarLectura(
+            UUID consultor,
+            Collection<UUID> afectados,
+            String operacion,
+            String justificacion,
+            String ip,
+            ContextoSesion ctx) {
+        if (afectados.isEmpty()) {
+            return;
+        }
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        datos.conContexto(ctx, dsl -> {
+            for (UUID afectado : afectados) {
+                accesos.registrar(dsl, consultor, afectado, operacion, justificacion, ip, ahora);
+            }
+            return null;
+        });
     }
 
     @Transactional(readOnly = true)
