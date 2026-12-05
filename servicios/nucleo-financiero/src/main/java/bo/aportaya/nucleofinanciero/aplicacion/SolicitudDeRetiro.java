@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites.EntradaLimites;
+import bo.aportaya.nucleofinanciero.dominio.CondicionesDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.CondicionesDeRetiro.Veredicto;
 import bo.aportaya.nucleofinanciero.dominio.CostoDeOperacion;
 import bo.aportaya.nucleofinanciero.dominio.EstadoDeRetiro;
@@ -28,7 +29,7 @@ import java.util.UUID;
  *
  * <p>Retencion primero, orden despues: al reves, entre una y otra la persona podria gastar el mismo saldo.
  */
-final class SolicitudDeRetiro {
+public final class SolicitudDeRetiro {
 
     private static final String CONCEPTO = "RETIRO";
     private static final String MOTIVO_RETENCION = "COMISION_PENDIENTE";
@@ -45,7 +46,7 @@ final class SolicitudDeRetiro {
     private final Counter retirosRechazados;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
-    SolicitudDeRetiro(
+    public SolicitudDeRetiro(
             Datos datos,
             CuentaBilleteraRepositorio cuentas,
             OrdenRetiroRepositorio ordenes,
@@ -67,6 +68,65 @@ final class SolicitudDeRetiro {
         this.retirosAutorizados = retirosAutorizados;
         this.retirosRechazados = retirosRechazados;
     }
+
+    /**
+     * MKT Ola 2 (CU-149, D15): el retiro del saldo del SOCIO, con la misma secuencia que el de la persona —idempotencia
+     * por (cuenta, clave), condiciones duras, limites, retencion primero y orden despues— sobre la cuenta
+     * {@code SOCIO_COMERCIAL} y la cuenta del negocio. Quien llama ya autorizo al ADMIN por publicidad (la cuenta no es
+     * de ninguna persona, por eso corre con el rol de sistema) y paso la bandera.
+     *
+     * <p>Diferencias con el de la persona, y nada mas: el titular se compara por socio (la cuenta del negocio es del
+     * mismo socio y su titular coincide con la razon social y el NIT), y una cuenta del negocio que no esta VERIFICADO se
+     * rechaza con AP-CU149-03 antes de las condiciones duras (la persona recibe AP-CU11-03 en ese caso).
+     */
+    public CU11RetirarSaldo.SalidaRetiro solicitarDeSocio(
+            CU11RetirarSaldo.EntradaRetiro entrada, UUID socioId, DestinoDelSocio destino, ContextoSesion ctx) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    var cuenta = cuentas.bloquear(dsl, entrada.cuentaBilleteraId())
+                            .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(11, 1), "Esa billetera no existe."));
+                    ordenes.bloquearIdempotencia(dsl, cuenta.id(), entrada.claveIdempotencia());
+                    var yaExiste = ordenes.porClaveIdempotencia(dsl, cuenta.id(), entrada.claveIdempotencia());
+                    if (yaExiste.isPresent()) {
+                        var orden = ordenes.ver(dsl, yaExiste.get()).orElseThrow();
+                        ReglasDeRetiro.exigirMismaSolicitud(orden, entrada);
+                        return new CU11RetirarSaldo.SalidaRetiro(
+                                orden.id(),
+                                orden.estado(),
+                                orden.costo(),
+                                orden.neto(),
+                                orden.retencionId().orElse(null));
+                    }
+                    if (!destino.verificada()) {
+                        throw new ErrorDeNegocio(
+                                CodigoError.de(149, 3),
+                                "La cuenta del negocio todavia no esta verificada por un operador.");
+                    }
+                    Veredicto veredicto = CondicionesDeRetiro.evaluar(
+                            new CondicionesDeRetiro.Situacion(
+                                    entrada.mfaVerificado(),
+                                    entrada.evidenciaMfaProvista(),
+                                    cuenta.disponible(),
+                                    entrada.monto(),
+                                    socioId.equals(destino.socioId()) && destino.titularCoincide(),
+                                    destino.verificada(),
+                                    destino.bloqueadoHasta(),
+                                    ordenes.hayBloqueoDeAutoridad(dsl, cuenta.id()),
+                                    ordenes.encajeCumplido(dsl, cuenta.moneda().name())),
+                            ahora);
+                    if (!veredicto.permitido()) {
+                        retirosRechazados.increment();
+                        throw new ErrorDeNegocio(CodigosDeRetiro.de(veredicto.codigo()), veredicto.motivo());
+                    }
+                    return retenerYOrdenar(dsl, cuenta, entrada, destino.bloqueadoHasta(), ctx, ahora);
+                }));
+    }
+
+    /** Lo que el retiro del socio sabe de su cuenta del negocio (de {@code instrumento_fondeo}). */
+    public record DestinoDelSocio(
+            UUID socioId, boolean verificada, boolean titularCoincide, Optional<OffsetDateTime> bloqueadoHasta) {}
 
     CU11RetirarSaldo.SalidaRetiro solicitar(CU11RetirarSaldo.EntradaRetiro entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
@@ -111,66 +171,77 @@ final class SolicitudDeRetiro {
                 throw new ErrorDeNegocio(CodigosDeRetiro.de(veredicto.codigo()), veredicto.motivo());
             }
 
-            limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx);
-
-            Dinero neto = CostoDeOperacion.netoDeRetiro(entrada.monto(), entrada.costo());
-
-            // H3.S1.M2 (AMB-5, Q-02): por debajo del umbral, AUTORIZADA automatica en
-            // la MISMA transaccion de creacion — nunca PENDIENTE→PAGADA directo. Por
-            // encima, EN_REVISION hasta que un segundo aprobador (H3.S2) la mueva.
-            EstadoDeRetiro estadoInicial =
-                    entrada.requiereDobleAprobacion() ? EstadoDeRetiro.EN_REVISION : EstadoDeRetiro.AUTORIZADA;
-
-            // El orden importa: la retencion ANTES de la orden. Al reves, entre una y
-            // otra la persona podria gastar el mismo saldo en otra operacion.
-            var retencion = retenciones.retenerDentroDe(
-                    dsl,
-                    new EntradaRetencion(
-                            cuenta.id(),
-                            entrada.monto(),
-                            MOTIVO_RETENCION,
-                            Optional.empty(),
-                            Optional.of("ORDEN_RETIRO"),
-                            Optional.empty(),
-                            Optional.empty()),
-                    ctx);
-
-            UUID ordenId = ordenes.crear(
-                    dsl,
-                    cuenta.id(),
-                    entrada.instrumentoDestinoId(),
-                    retencion.retencionId(),
-                    ctx.usuarioId(),
-                    entrada.monto(),
-                    entrada.costo(),
-                    neto,
-                    entrada.mfaVerificado(),
-                    entrada.requiereDobleAprobacion(),
-                    instrumento.bloqueadoHasta(),
-                    entrada.claveIdempotencia(),
-                    estadoInicial.name(),
-                    entrada.cotizacionId(),
-                    ahora);
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "nucleo_financiero.retiro_solicitado",
-                            "orden_retiro",
-                            ordenId,
-                            Map.of(
-                                    "cuentaBilleteraId", cuenta.id().toString(),
-                                    "monto", entrada.monto().toString(),
-                                    "neto", neto.toString()),
-                            UUID.fromString(ctx.traza().id())));
-
-            retirosSolicitados.increment();
-            if (estadoInicial == EstadoDeRetiro.AUTORIZADA) {
-                retirosAutorizados.increment();
-            }
-
-            return new CU11RetirarSaldo.SalidaRetiro(
-                    ordenId, estadoInicial.name(), entrada.costo(), neto, retencion.retencionId());
+            return retenerYOrdenar(dsl, cuenta, entrada, instrumento.bloqueadoHasta(), ctx, ahora);
         });
+    }
+
+    /** Limites, retencion primero, orden despues, evento y metricas: igual para la persona y para el socio. */
+    private CU11RetirarSaldo.SalidaRetiro retenerYOrdenar(
+            org.jooq.DSLContext dsl,
+            CuentaBilleteraRepositorio.Cuenta cuenta,
+            CU11RetirarSaldo.EntradaRetiro entrada,
+            Optional<OffsetDateTime> enfriamientoHasta,
+            ContextoSesion ctx,
+            OffsetDateTime ahora) {
+        limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx);
+
+        Dinero neto = CostoDeOperacion.netoDeRetiro(entrada.monto(), entrada.costo());
+
+        // H3.S1.M2 (AMB-5, Q-02): por debajo del umbral, AUTORIZADA automatica en
+        // la MISMA transaccion de creacion — nunca PENDIENTE→PAGADA directo. Por
+        // encima, EN_REVISION hasta que un segundo aprobador (H3.S2) la mueva.
+        EstadoDeRetiro estadoInicial =
+                entrada.requiereDobleAprobacion() ? EstadoDeRetiro.EN_REVISION : EstadoDeRetiro.AUTORIZADA;
+
+        // El orden importa: la retencion ANTES de la orden. Al reves, entre una y
+        // otra la persona podria gastar el mismo saldo en otra operacion.
+        var retencion = retenciones.retenerDentroDe(
+                dsl,
+                new EntradaRetencion(
+                        cuenta.id(),
+                        entrada.monto(),
+                        MOTIVO_RETENCION,
+                        Optional.empty(),
+                        Optional.of("ORDEN_RETIRO"),
+                        Optional.empty(),
+                        Optional.empty()),
+                ctx);
+
+        UUID ordenId = ordenes.crear(
+                dsl,
+                cuenta.id(),
+                entrada.instrumentoDestinoId(),
+                retencion.retencionId(),
+                ctx.usuarioId(),
+                entrada.monto(),
+                entrada.costo(),
+                neto,
+                entrada.mfaVerificado(),
+                entrada.requiereDobleAprobacion(),
+                enfriamientoHasta,
+                entrada.claveIdempotencia(),
+                estadoInicial.name(),
+                entrada.cotizacionId(),
+                ahora);
+
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.retiro_solicitado",
+                        "orden_retiro",
+                        ordenId,
+                        Map.of(
+                                "cuentaBilleteraId", cuenta.id().toString(),
+                                "monto", entrada.monto().toString(),
+                                "neto", neto.toString()),
+                        UUID.fromString(ctx.traza().id())));
+
+        retirosSolicitados.increment();
+        if (estadoInicial == EstadoDeRetiro.AUTORIZADA) {
+            retirosAutorizados.increment();
+        }
+
+        return new CU11RetirarSaldo.SalidaRetiro(
+                ordenId, estadoInicial.name(), entrada.costo(), neto, retencion.retencionId());
     }
 }

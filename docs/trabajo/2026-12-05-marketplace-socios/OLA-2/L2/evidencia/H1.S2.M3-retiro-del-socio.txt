@@ -1,0 +1,6 @@
+# H1.S2.M3 — retiro del socio (CU-149) sobre SolicitudDeRetiro · 2026-12-05T15:46:46Z
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU149RetiroDelSocioTest" --no-daemon → EXIT=0 (PG 16 real). Rojos previos: TEST_BUG x3 (puente duplicada en fixture; instruirPago sin transaccion de prueba como hacen CU11*Test) y ENTORNO/DATA (base de prueba sin catalogo de limites: fixture copiada de infra/seeders/minimos/03-limites-operativos.json RETIRO/ESTANDAR).
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU11*" --no-daemon → EXIT=0 · regresion CU-11 sin tocar sus pruebas: 14 clases, 86 tests, 0 failures, 0 errors
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests "*BilleterasDeSocioControllerWebTest" --no-daemon → EXIT=0
+
+Dobles (regla 65): RepresentacionDoble, DatosDelSocioDoble, SegundoFactor (lambda: solo 'step-up-sintetico-valido-0001'), ProveedorDeRetiroLocal (doble de CU-11, rechaza 666.66). Sin instruccion real al proveedor (H8-01).

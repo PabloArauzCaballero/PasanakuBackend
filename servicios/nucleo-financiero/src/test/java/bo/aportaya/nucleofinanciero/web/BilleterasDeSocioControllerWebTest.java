@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ErrorDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.dominio.SaldoDeSocio;
@@ -38,7 +39,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * matriz completa de su caso de uso (BOLA por socio, roles ADMIN/VENTAS/ATENCION, idempotencia, errores del contrato).
  */
 @PruebaWeb(BilleterasDeSocioController.class)
-@MockitoBean(types = {ConsultarBilleteraDeSocio.class, CuentaDelNegocioDeSocio.class})
+@MockitoBean(types = {ConsultarBilleteraDeSocio.class, CuentaDelNegocioDeSocio.class, RetirosDeSocio.class})
 class BilleterasDeSocioControllerWebTest {
 
     @Autowired
@@ -49,6 +50,26 @@ class BilleterasDeSocioControllerWebTest {
 
     @Autowired
     private CuentaDelNegocioDeSocio cuentaDelNegocio;
+
+    @Autowired
+    private RetirosDeSocio retiros;
+
+    private static final String RETIRO = "{\"monto\":{\"monto\":\"300.00\",\"moneda\":\"BOB\"},"
+            + "\"evidenciaMfa\":\"step-up-sintetico-valido-0001\"}";
+
+    private static RetirosDeSocio.Solicitado solicitado() {
+        var cero = Dinero.cero(Moneda.BOB);
+        var monto = Dinero.de("300.00", Moneda.BOB);
+        return new RetirosDeSocio.Solicitado(
+                new bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo.SalidaRetiro(
+                        UUID.fromString("00000000-0000-4000-8000-0000000000ee"),
+                        "AUTORIZADA",
+                        cero,
+                        monto,
+                        UUID.fromString("00000000-0000-4000-8000-0000000000ef")),
+                monto,
+                "****1234");
+    }
 
     private static CuentaDelNegocio cuenta(String estado) {
         return new CuentaDelNegocio(
@@ -235,5 +256,64 @@ class BilleterasDeSocioControllerWebTest {
                         .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isBadRequest());
         org.mockito.Mockito.verifyNoInteractions(cuentaDelNegocio);
+    }
+
+    @Test
+    @DisplayName("CU-149 · retiro del ADMIN: 201 con costo 0.00, neto y destino enmascarado")
+    void retiroCreado() throws Exception {
+        when(retiros.solicitar(eq(SOCIO), any(), eq("step-up-sintetico-valido-0001"), any(), any()))
+                .thenReturn(solicitado());
+
+        mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
+                        .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000010")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(RETIRO)
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estado").value("AUTORIZADA"))
+                .andExpect(jsonPath("$.costoRetiro.monto").value("0.00"))
+                .andExpect(jsonPath("$.montoNeto.monto").value("300.00"))
+                .andExpect(jsonPath("$.destinoEnmascarado").value("****1234"));
+    }
+
+    @Test
+    @DisplayName("CU-149 · retiro: VENTAS 403 AP-CU149-02; cuenta sin verificar 409 AP-CU149-03; sin step-up 422")
+    void retiroRechazos() throws Exception {
+        when(retiros.solicitar(eq(SOCIO), any(), any(), any(), any()))
+                .thenThrow(new ErrorDeSocio(HttpStatus.FORBIDDEN, CodigoError.de(149, 2), "rol"))
+                .thenThrow(new ErrorDeSocio(HttpStatus.CONFLICT, CodigoError.de(149, 3), "sin verificar"))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(CodigoError.de(11, 2), "mfa"));
+        var pedido = post("/billeteras-de-socio/{id}/retiros", SOCIO)
+                .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000011")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(RETIRO)
+                .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO"));
+
+        mvc.perform(pedido)
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.codigo").value("AP-CU149-02"));
+        mvc.perform(pedido)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("AP-CU149-03"));
+        mvc.perform(pedido)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU11-02"));
+    }
+
+    @Test
+    @DisplayName("CU-149 · retiro: sin evidenciaMfa en el cuerpo → 400 sin llegar al caso de uso; sin sesion 401")
+    void retiroInvalido() throws Exception {
+        mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
+                        .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000012")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"monto\":{\"monto\":\"300.00\",\"moneda\":\"BOB\"}}")
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
+                        .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000012")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(RETIRO))
+                .andExpect(status().isUnauthorized());
+        org.mockito.Mockito.verifyNoInteractions(retiros);
     }
 }
