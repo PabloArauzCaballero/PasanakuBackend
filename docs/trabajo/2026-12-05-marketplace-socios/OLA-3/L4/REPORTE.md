@@ -1,6 +1,6 @@
 # Reporte — Ola 3 · L4: bandeja del socio con carpetas (Angular)
 
-> **AVANCE: 8 / 8 — 100 %.** Todo verificado **contra el doble declarado** de L1/L2 (regla 65), no contra TEST: el hito queda en `VERIFIED_FUNCTIONAL` + prueba visual contra el doble, **no** en `REGRESSION_VERIFIED` (falta la integración real; ver «No cubierto»).
+> **AVANCE: 9 / 9 — 100 %.** Todo verificado **contra el doble declarado** de L1/L2 (regla 65), no contra TEST: el hito queda en `VERIFIED_FUNCTIONAL` + prueba visual contra el doble, **no** en `REGRESSION_VERIFIED` (falta la integración real; ver «No cubierto»).
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola3-L4-portal` · PR: #633 (a `dev`, no draft; aviso en #619)
 - Sesiones: tres. Las dos primeras se cortaron por límite de uso (07:23 y 14:36 UTC) después de empujar M0–M2 y M7; la tercera (relevo 2) hizo M3–M6. Nada se rehízo: todo lo previo estaba empujado.
@@ -21,6 +21,7 @@
 | H3.S4.M4 | axe sin violaciones en claro y oscuro (bandeja datos/vacía/sin permiso/error/30 carpetas, conversación, selector, diálogos «Mover a…», borrar y bloquear); foco devuelto a quien abrió «Mover a…»; «Mover a…» sin arrastrar; historial `role="log"` enfocable | `… test:a11y --reporters=verbose` | PASS 18/18 + control negativo de axe — [evidencia](evidencia/h3-s4-m4-a11y.txt) |
 | H3.S4.M5 | Página de prueba (`demo/`) y 60 capturas: 3 viewports × 2 temas × 10 estados, **miradas**; 5 defectos visuales encontrados y corregidos | `yarn demo && node pruebas/capturas.mjs <dir>` | PASS: «60 capturas», «consola: 0 errores» — [evidencia](evidencia/h3-s4-m5-capturas.txt) |
 | H3.S4.M6 | Este reporte, PLAN al día y PR #633 a `dev` (no draft) | `python3 .claude/hooks/plan_status.py --path …/L4/PLAN.md` + `gh api …/pulls/633` | PASS — [evidencia](evidencia/h3-s4-m6-cierre.txt) |
+| H3.S4.M8 | Rojo de CI del PR (job de seguridad): `Math.random` en el jitter del backoff reemplazado por `crypto.getRandomValues` | `python3 scripts/verificar_seguridad.py` | PASS: antes `FALLA … puertos.ts:41 — aleatoriedad no criptográfica`, después `TODO OK` — [evidencia](evidencia/h3-s4-m8-ci-seguridad.txt) |
 
 ## A medias
 
@@ -86,6 +87,8 @@ TODO OK                                                  ← exit 0 SIN revisar 
 - La CI del PR: se registra en el comentario del PR de la orquestadora cuando termine.
 
 ## Desvíos del plan
+
+- La CI del PR encontró `Math.random` (prohibición 6 de `verificar_seguridad.py`) en código de M1; se agregó H3.S4.M8. Ese verificador no estaba en el DoD de L4 y no se había corrido localmente.
 
 - `H3.S4.M1R` se renumeró a `H3.S4.M7`: `plan_status.py` la contaba como duplicado de M1. El commit `e4337e784` la nombra «M1R».
 - `repo.yarnpkg.com` está bloqueado por la política de red del entorno (403 del proxy): corepack no pudo bajar yarn. Se usó **yarn 4.18.0** (la versión de `packageManager`) desde el paquete `@yarnpkg/cli-dist` del registro npm. `yarn install` no cambió `yarn.lock`.

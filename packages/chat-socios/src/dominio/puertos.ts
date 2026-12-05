@@ -38,7 +38,8 @@ export const PROGRAMADOR = new InjectionToken<Programador>('PROGRAMADOR', {
       const id = setTimeout(accion, ms)
       return () => clearTimeout(id)
     },
-    azar: () => Math.random(),
+    // Jitter del backoff: no es secreto, pero la casa no usa azar no criptográfico (verificar_seguridad.py, prohibición 6).
+    azar: () => crypto.getRandomValues(new Uint32Array(1))[0]! / 2 ** 32,
   }),
 })
 

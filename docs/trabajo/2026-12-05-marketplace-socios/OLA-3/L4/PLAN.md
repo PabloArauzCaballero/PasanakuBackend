@@ -70,6 +70,7 @@ en `evidencia/`; capturas 3 viewports × 2 temas inspeccionadas (fuera del repo,
 | H3.S4.M4 | Accesibilidad: axe en claro y oscuro sobre bandeja y conversación, teclado en «Mover a…» y en el modal | 0 violaciones; el foco vuelve a quien abrió el diálogo | `yarn workspace @aportaya/chat-socios test:a11y` → verde | HECHO — [evidencia](evidencia/h3-s4-m4-a11y.txt) (18/18: axe claro+oscuro en 7 vistas y diálogos, foco restaurado, teclado; contraste en M5) |
 | H3.S4.M5 | Página de prueba del paquete + capturas 3 viewports × 2 temas (bandeja, conversación, vacío, error, sin permiso) inspeccionadas | capturas sin recortes ni contraste roto, consola sin errores | `node pruebas/capturas.mjs` → lista de PNG + «consola: 0 errores» | HECHO — [evidencia](evidencia/h3-s4-m5-capturas.txt) (60 capturas inspeccionadas, consola 0 errores; 5 defectos visuales hallados y corregidos) |
 | H3.S4.M6 | Reporte, PR a `dev` y CI | REPORTE con AVANCE en la primera línea; PR abierto, no draft | `python3 .claude/hooks/plan_status.py` + URL del PR | HECHO — PR #633 (no draft) · [evidencia](evidencia/h3-s4-m6-cierre.txt) |
+| H3.S4.M8 | Rojo de CI del PR #633: `verificar_seguridad.py` prohíbe `Math.random` (jitter del backoff en `puertos.ts`) → `crypto.getRandomValues` | el verificador de seguridad sale exit 0 y la suite del paquete sigue en verde | `python3 scripts/verificar_seguridad.py` → `TODO OK` | HECHO — [evidencia](evidencia/h3-s4-m8-ci-seguridad.txt) |
 
 ### Doble declarado (regla 65) — contrato de L1 (REST 0.1.0) y L2 (`aportaya.chat.v1`)
 
