@@ -26,8 +26,8 @@ Las **22 tablas** de este módulo. Justificación de negocio en [[14_publicidad_
 | [[compra_a_aliado]] | 15 | 3 | 3 |
 | [[representante_socio_comercial]] | 6 | 3 | 0 |
 | [[categoria_comercial]] | 7 | 0 | 1 |
-| [[resena_compra]] | 16 | 5 | 1 |
-| [[denuncia_resena]] | 7 | 2 | 0 |
+| [[resena_compra]] | 17 | 5 | 1 |
+| [[denuncia_resena]] | 8 | 2 | 0 |
 | [[sugerencia_socio]] | 11 | 3 | 0 |
 | [[compra_a_aliado_operacion]] | 5 | 1 | 0 |
 | [[revision_creativa]] | 6 | 2 | 0 |

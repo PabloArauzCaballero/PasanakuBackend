@@ -36,8 +36,9 @@ normas: [Política comercial interna, Regla 90.2.1 (datos personales), Regla 91.
    [[CU-141 Calificar y reseñar una compra]] y guarda la [[sugerencia_socio]] `RECIBIDA`; el
    trigger de R-PUB-11 vuelve a verificar la elegibilidad en la escritura.
 3. La persona ve sus sugerencias en `listarMisSugerencias`.
-4. Un representante activo del socio las lista con `listarSugerenciasDelSocio`; la primera
-   lectura las marca `LEIDA`.
+4. Un representante activo del socio las lista con `listarSugerenciasDelSocio` (lectura sin
+   efecto) y marca las que abrió con `marcarSugerenciasLeidas` (lista de ids; `RECIBIDA` → `LEIDA`
+   con la precondición en el UPDATE, idempotente por estado: repetirla no cambia nada).
 
 ## Flujos alternativos
 
@@ -48,20 +49,23 @@ normas: [Política comercial interna, Regla 90.2.1 (datos personales), Regla 91.
 | 2b | La misma `Idempotency-Key` repetida | La misma sugerencia (201), sin otra fila |
 | 2c | La clave ya identifica otra operación | 422 `AP-CU142-02` |
 | 2d | El texto queda vacío después de filtrar | 422 `AP-CU142-03` |
-| 4a | Lista alguien que no es representante activo del socio | 404 (BOLA) |
+| 4a | Lista o marca alguien que no es representante activo del socio | 404 (BOLA) |
+| 4b | Marca ids ajenos, inexistentes o ya `LEIDA` | 200 con `marcadas` = 0 para esos; no cambian |
 | — | Sin sesión / con otro rol | 401 / 403 |
 
 ## Postcondiciones
 
-- La sugerencia no aparece en la Tienda: es privada entre el cliente y el socio. El socio ve el
-  nombre de pila y la inicial del apellido de quien sugiere, nunca su contacto.
+- La sugerencia no aparece en la Tienda: es privada entre el cliente y el socio. El socio ve a quien
+  sugiere como «Comprador verificado» (A10): nunca su nombre, su id ni su contacto.
 
-## Contrato · `openapi/publicidad.yaml` 1.3.0
+## Contrato · `openapi/publicidad.yaml` 1.4.0
 
 Operaciones (aditivas, todas `PARTICIPANTE`): `sugerirAlSocio`
 (`POST /publicidad/socios/{socioId}/sugerencias`, con `Idempotency-Key`), `listarMisSugerencias`
-(`GET /publicidad/sugerencias/mias`) y `listarSugerenciasDelSocio`
-(`GET /publicidad/socios/{socioId}/sugerencias`, solo representante activo).
+(`GET /publicidad/sugerencias/mias`), `listarSugerenciasDelSocio`
+(`GET /publicidad/socios/{socioId}/sugerencias`, solo representante activo, sin efecto) y
+`marcarSugerenciasLeidas` (`POST /publicidad/socios/{socioId}/sugerencias/leidas`, 1.4.0, solo
+representante activo, idempotente por estado).
 
 ```ts
 export const EntradaCU142 = z.object({
@@ -96,7 +100,7 @@ export const ErroresCU142 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `publicidad.sugerencia_recibida` (outbox; la consume la analítica de la Ola 2) | — | `PARTICIPANTE` · representante `ACTIVO` del socio para listar las del socio |
+| `publicidad.sugerencia_recibida` (outbox; la consume la analítica de la Ola 2) | — | `PARTICIPANTE` · representante `ACTIVO` del socio para listar y marcar leídas las del socio |
 
 ## Interfaz
 
@@ -127,6 +131,10 @@ Entonces recibe 409 AP-CU142-01 y no se crea nada
 Dado un participante que no representa al socio
 Cuando pide las sugerencias del socio
 Entonces recibe 404 y no ve ninguna
+
+Dado un representante activo del socio con dos sugerencias RECIBIDA
+Cuando las lista dos veces y después las marca leídas dos veces
+Entonces el listado no cambia su estado, la primera marca devuelve 2 y la segunda 0
 ```
 
 ## Ver también
