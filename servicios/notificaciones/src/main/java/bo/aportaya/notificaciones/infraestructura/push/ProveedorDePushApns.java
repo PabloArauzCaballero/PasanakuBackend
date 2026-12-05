@@ -81,13 +81,10 @@ public class ProveedorDePushApns implements ProveedorDePush {
             if (r.statusCode() == 410 || (r.statusCode() == 400 && r.body().contains("BadDeviceToken"))) {
                 return Entrega.tokenInvalido();
             }
-            LOG.info("APNs no acepto el push {}: HTTP {}", claveIdempotencia, r.statusCode());
+            LOG.info("APNs no acepto el push: HTTP {}", r.statusCode());
             return Entrega.noDisponible();
         } catch (IOException | RuntimeException caido) {
-            LOG.info(
-                    "APNs no respondio para el push {}: {}",
-                    claveIdempotencia,
-                    caido.getClass().getSimpleName());
+            LOG.info("APNs no respondio: {}", caido.getClass().getSimpleName());
             return Entrega.noDisponible();
         } catch (InterruptedException interrumpido) {
             Thread.currentThread().interrupt();

@@ -80,13 +80,10 @@ public class ProveedorDePushFcm implements ProveedorDePush {
             if (r.statusCode() == 404 || (r.statusCode() == 400 && r.body().contains("registration token"))) {
                 return Entrega.tokenInvalido();
             }
-            LOG.info("FCM no acepto el push {}: HTTP {}", claveIdempotencia, r.statusCode());
+            LOG.info("FCM no acepto el push: HTTP {}", r.statusCode());
             return Entrega.noDisponible();
         } catch (IOException | RuntimeException caido) {
-            LOG.info(
-                    "FCM no respondio para el push {}: {}",
-                    claveIdempotencia,
-                    caido.getClass().getSimpleName());
+            LOG.info("FCM no respondio: {}", caido.getClass().getSimpleName());
             return Entrega.noDisponible();
         } catch (InterruptedException interrumpido) {
             Thread.currentThread().interrupt();

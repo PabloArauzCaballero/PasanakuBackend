@@ -239,8 +239,10 @@ class CU153DosReplicasTest extends BaseDeTiempoReal {
                     long limite = System.nanoTime() + Duration.ofSeconds(60).toNanos();
                     while (pendientes > 0 && System.nanoTime() < limite) {
                         pendientes = contar(
-                                "SELECT count(*) FROM conversaciones.evento_dominio WHERE agregado_id = ?"
-                                        + " AND estado <> 'PUBLICADO'",
+                                """
+                                SELECT count(*) FROM conversaciones.evento_dominio WHERE agregado_id = ?
+                                AND estado <> 'PUBLICADO'
+                                """,
                                 conversacion);
                         Thread.sleep(200);
                     }

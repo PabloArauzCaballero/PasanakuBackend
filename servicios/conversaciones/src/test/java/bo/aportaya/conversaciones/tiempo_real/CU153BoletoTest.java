@@ -151,8 +151,10 @@ class CU153BoletoTest extends BaseDeTiempoReal {
         autentica(boleto);
 
         assertThatThrownBy(() -> dslFixtura.execute(
-                        "UPDATE conversaciones.boleto_tiempo_real SET consumido_en = now() + interval '1 second'"
-                                + " WHERE hash_boleto = ?",
+                        """
+                        UPDATE conversaciones.boleto_tiempo_real SET consumido_en = now() + interval '1 second'
+                        WHERE hash_boleto = ?
+                        """,
                         Boleto.hashDe(boleto)))
                 .hasMessageContaining("R-CHT-07");
     }

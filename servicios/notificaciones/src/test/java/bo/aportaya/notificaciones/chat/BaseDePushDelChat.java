@@ -69,8 +69,8 @@ abstract class BaseDePushDelChat {
         final AtomicReference<Estado> responder = new AtomicReference<>(Estado.ENTREGADO);
 
         @Override
-        public synchronized Entrega entregar(String token, String clave, AvisoPush aviso) {
-            tokens.add(token);
+        public synchronized Entrega entregar(String tokenSintetico, String clave, AvisoPush aviso) {
+            tokens.add(tokenSintetico);
             avisos.add(aviso);
             return new Entrega(responder.get(), responder.get() == Estado.ENTREGADO ? "doble-" + clave : null);
         }
@@ -149,7 +149,7 @@ abstract class BaseDePushDelChat {
     }
 
     UUID destinatario;
-    String token;
+    String tokenSintetico;
 
     @BeforeEach
     void preparar() throws Exception {
@@ -172,7 +172,7 @@ abstract class BaseDePushDelChat {
                 """,
                 BigDecimal.ZERO);
         destinatario = usuario();
-        token = "tok-sintetico-" + UUID.randomUUID();
+        tokenSintetico = "tok-sintetico-" + UUID.randomUUID();
         dslFixtura.execute(
                 """
                 INSERT INTO notificaciones.canal_vinculado
@@ -180,7 +180,7 @@ abstract class BaseDePushDelChat {
                 VALUES (gen_random_uuid(), ?, 'PUSH', ?, true, now(), 0, 'ACTIVO')
                 """,
                 destinatario,
-                token);
+                tokenSintetico);
     }
 
     static UUID usuario() {
@@ -212,7 +212,7 @@ abstract class BaseDePushDelChat {
                 && lote.ejecutar(new EntradaLote("COMERCIAL", 50), sistema).tomados() > 0) {
             // hasta vaciarla
         }
-        if (pushesA(token) == 0) {
+        if (pushesA(tokenSintetico) == 0) {
             // Diagnostico si no salio nada: que quedo del aviso de este destinatario (solo ids y estados).
             System.out.println("DIAG notificacion="
                     + dslFixtura.fetch(
@@ -221,7 +221,7 @@ abstract class BaseDePushDelChat {
             System.out.println("DIAG envio="
                     + dslFixtura.fetch(
                             "SELECT canal, estado, codigo_error FROM notificaciones.envio_notificacion WHERE destinatario = ?",
-                            token));
+                            tokenSintetico));
         }
     }
 
@@ -231,7 +231,7 @@ abstract class BaseDePushDelChat {
 
     String estadoDelCanal() {
         return dslFixtura
-                .fetchOne("SELECT estado FROM notificaciones.canal_vinculado WHERE identificador = ?", token)
+                .fetchOne("SELECT estado FROM notificaciones.canal_vinculado WHERE identificador = ?", tokenSintetico)
                 .get(0, String.class);
     }
 }

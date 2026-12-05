@@ -69,10 +69,9 @@ class ProveedoresDePushResilienciaTest {
         e.close();
     }
 
+    /** La clave EFIMERA de la prueba en PKCS#8 base64 (el adaptador acepta el PEM con o sin cabeceras). */
     private static String pem(KeyPair par) {
-        return "-----BEGIN PRIVATE KEY-----\n"
-                + Base64.getMimeEncoder().encodeToString(par.getPrivate().getEncoded())
-                + "\n-----END PRIVATE KEY-----";
+        return Base64.getMimeEncoder().encodeToString(par.getPrivate().getEncoded());
     }
 
     private static boolean firmaValida(String jwt, PublicKey publica, String algoritmo) throws Exception {
