@@ -1,0 +1,9 @@
+Kill-test de la regresion Python de #629 (test_servidor_adverso.test_toda_respuesta_anuncia_que_cierra_la_conexion)
+== contra servidor.py de ccf39e71f:
+      4 AssertionError: None != 'close'
+      1 FAIL: test_toda_respuesta_anuncia_que_cierra_la_conexion (herramientas.proveedor_simulado.test_servidor_adverso.ServidorAdversoTest.test_toda_respuesta_anuncia_que_cierra_la_conexion) (ruta='/control/estado')
+      1 FAIL: test_toda_respuesta_anuncia_que_cierra_la_conexion (herramientas.proveedor_simulado.test_servidor_adverso.ServidorAdversoTest.test_toda_respuesta_anuncia_que_cierra_la_conexion) (ruta='/control/fallo')
+      1 FAIL: test_toda_respuesta_anuncia_que_cierra_la_conexion (herramientas.proveedor_simulado.test_servidor_adverso.ServidorAdversoTest.test_toda_respuesta_anuncia_que_cierra_la_conexion) (ruta='/health')
+      1 FAIL: test_toda_respuesta_anuncia_que_cierra_la_conexion (herramientas.proveedor_simulado.test_servidor_adverso.ServidorAdversoTest.test_toda_respuesta_anuncia_que_cierra_la_conexion) (ruta='/no-existe')
+FAILED (failures=4)
+== contra servidor.py de HEAD: Ran 1 test ... OK
