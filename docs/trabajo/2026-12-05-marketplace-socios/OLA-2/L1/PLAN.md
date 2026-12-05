@@ -78,11 +78,11 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 ### H2.S2 — CU-144 carga de catálogo
 **CA:** precio `12,5` → error (fila, `precio`, `FORMATO`); confirmar con errores → 409-02; dos confirmaciones → una creación.
 **DoD:** unitarios `LectorDePlanilla`/`ValidadorDeFila` + `CU144*Test` con concurrencia.
-**Estado:** TODO
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | plantilla CSV y XLSX | encabezados = columnas del contrato | webTest + `LectorDePlanillaTest` (lee su propia plantilla) | TODO |
+| H2.S2.M1 | plantilla CSV y XLSX | encabezados = columnas del contrato | webTest + `LectorDePlanillaTest` (lee su propia plantilla) | HECHO (5 unit + 3 web, `evidencia/H2.S2.M1-plantilla.txt`; XLSX sin dependencia nueva: ZIP + StAX sin DTD) |
 | H2.S2.M2 | cargar con validación por celda | `12,5` → CON_ERROR en `precio` | `test --tests '*ValidadorDeFilaTest'` + CU144 | TODO |
 | H2.S2.M3 | ver importación paginada | filas por número con sus errores | CU144 | TODO |
 | H2.S2.M4 | confirmar / descartar (R-PUB-14, precondición en la escritura) | 409-02; carrera → una sola creación | CU144 concurrencia | TODO |
