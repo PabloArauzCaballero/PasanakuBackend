@@ -1,0 +1,24 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/rutas/resenas/**/*.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/rutas/resenas/vista-de-resenas.spec.ts > Reseñas (CU-150) > cargando → esqueleto 70ms
+ ✓  portal-socios  src/app/rutas/resenas/vista-de-resenas.spec.ts > Reseñas (CU-150) > datos: resumen con coma decimal, estrellas con nombre accesible, respuesta publicada y reseña sin texto explicada 50ms
+ ✓  portal-socios  src/app/rutas/resenas/vista-de-resenas.spec.ts > Reseñas (CU-150) > «Sin responder» pide sinResponder=true al servidor 47ms
+ ✓  portal-socios  src/app/rutas/resenas/vista-de-resenas.spec.ts > Reseñas (CU-150) > responder: vacío se marca en el campo; luego POST con Idempotency-Key, bloqueado mientras viaja 65ms
+ ✓  portal-socios  src/app/rutas/resenas/vista-de-resenas.spec.ts > Reseñas (CU-150) > AP-CU141-03 vuelve al campo de la respuesta y lo escrito se conserva 47ms
+ ✓  portal-socios  src/app/rutas/resenas/vista-de-resenas.spec.ts > Reseñas (CU-150) > VENTAS lee pero no responde: no hay botón y se le explica 24ms
+ ✓  portal-socios  src/app/rutas/resenas/vista-de-resenas.spec.ts > Reseñas (CU-150) > vacío orienta; 501 → «todavía no disponible» 28ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios lint
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  13 passed (13)
+      Tests  97 passed (97)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [5.630 seconds]
+exit=0
