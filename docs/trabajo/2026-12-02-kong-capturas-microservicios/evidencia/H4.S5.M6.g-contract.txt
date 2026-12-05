@@ -10,7 +10,10 @@ sql/15_infra/contract_h4s5m6_aml_auditoria.sql y lo engancha en aplicar.sql just
 Con la bandera apagada el generador no emite nada: `python3 scripts/generar_ddl.py && git status --short sql` → vacío.
 
 ## Pasos EXACTOS para el orquestador (en este orden)
-1) Conteo en TEST, solo lectura, con el usuario que aplica el esquema (row_security=off: si una política
+1) [REEMPLAZADO 2026-12-05 por F-1 de REV-I7: la consulta de abajo compara solo por `id` y no ve un UPDATE en
+   auditoria después del migrate. Usar la consulta POR CONTENIDO (EXCEPT en los dos sentidos) de
+   evidencia/H4.S5.M6.h-conteo-test-por-contenido.sql; precondición: aud_menos_cum = 0 en las cinco.]
+   Conteo en TEST, solo lectura, con el usuario que aplica el esquema (row_security=off: si una política
    ocultara filas, la consulta FALLA en vez de contar de menos):
 
    psql "$TEST_URL" -v ON_ERROR_STOP=1 -c "SET row_security = off" -c "

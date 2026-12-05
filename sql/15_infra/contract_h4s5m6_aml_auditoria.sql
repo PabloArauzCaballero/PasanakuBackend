@@ -1,24 +1,43 @@
 -- H4.S5.M6 · CONTRACT: quita las tablas AML, listas y ROS del esquema `auditoria`.
 -- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H4S5M6 (scripts/modelo.py),
--- y solo despues del conteo en TEST. Corre DESPUES de la migracion: vuelve a contar faltantes y, si hay uno,
--- aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes que padres.
+-- y solo despues del conteo en TEST. Corre DESPUES de la migracion: compara cada fila de origen POR CONTENIDO
+-- (EXCEPT) y, si una falta o difiere, aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes
+-- que padres.
 -- REVERSA: restaurar las tablas desde el respaldo previo (pg_dump -t auditoria.<tabla>) y apagar la bandera.
 
 DO $h4s5m6c$
 DECLARE
   t TEXT;
-  n_faltan BIGINT;
+  cols TEXT;
+  n_sin_par BIGINT;
+  n_distintas BIGINT;
   rls_previo TEXT := current_setting('row_security');
 BEGIN
   PERFORM set_config('row_security', 'off', true);
-  -- 1.a pasada: se cuentan las cinco ANTES de borrar ninguna. Una sola con faltantes aborta todo.
+  -- 1.a pasada: se comparan las cinco ANTES de borrar ninguna, POR CONTENIDO y no solo por `id`
+  -- (F-1 de REV-I7): un UPDATE sobre la tabla vieja despues del migrate no llega a la nueva, y
+  -- comparar por `id` lo daba por copiado. Una sola fila de origen sin su gemela exacta aborta todo.
+  -- Si la nueva cambio legitimamente despues del migrate tambien aborta: lo decide una persona.
   FOREACH t IN ARRAY ARRAY['coincidencia_lista', 'alerta_cumplimiento', 'reporte_operacion_sospechosa', 'lista_restrictiva_externa', 'regla_cumplimiento'] LOOP
     CONTINUE WHEN to_regclass(format('auditoria.%I', t)) IS NULL;
-    EXECUTE format('SELECT count(*) FROM auditoria.%1$I o '
-                   'WHERE NOT EXISTS (SELECT 1 FROM cumplimiento.%1$I d WHERE d.id = o.id)', t) INTO n_faltan;
-    IF n_faltan > 0 THEN
-      RAISE EXCEPTION 'H4.S5.M6 contract %: % filas de auditoria.% no estan en cumplimiento.%; no se borra nada',
-        t, n_faltan, t, t;
+    -- Todas las columnas del ORIGEN, en su orden. Una que no exista en el destino es un dato que se
+    -- perderia con el DROP: se cuenta y aborta.
+    SELECT string_agg(quote_ident(o.column_name), ', ' ORDER BY o.ordinal_position),
+           count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM information_schema.columns c
+                                              WHERE c.table_schema = 'cumplimiento' AND c.table_name = t
+                                                AND c.column_name = o.column_name))
+      INTO cols, n_sin_par
+      FROM information_schema.columns o
+     WHERE o.table_schema = 'auditoria' AND o.table_name = t;
+    IF n_sin_par > 0 THEN
+      RAISE EXCEPTION 'H4.S5.M6 contract %: % columnas de auditoria.% no existen en cumplimiento.%; no se borra nada',
+        t, n_sin_par, t, t;
+    END IF;
+    EXECUTE format('SELECT count(*) FROM (SELECT %2$s FROM auditoria.%1$I '
+                   'EXCEPT SELECT %2$s FROM cumplimiento.%1$I) x', t, cols) INTO n_distintas;
+    IF n_distintas > 0 THEN
+      RAISE EXCEPTION 'H4.S5.M6 contract %: % filas de auditoria.% no estan iguales en cumplimiento.% '
+        '(faltan o cambiaron despues del migrate); no se borra nada', t, n_distintas, t, t;
     END IF;
   END LOOP;
   -- 2.a pasada: hijas antes que padres, sin CASCADE.
@@ -28,7 +47,7 @@ BEGIN
       CONTINUE;
     END IF;
     EXECUTE format('DROP TABLE auditoria.%I', t);
-    RAISE NOTICE 'H4.S5.M6 contract %: auditoria.% eliminada (0 faltantes)', t, t;
+    RAISE NOTICE 'H4.S5.M6 contract %: auditoria.% eliminada (0 filas distintas)', t, t;
   END LOOP;
   PERFORM set_config('row_security', rls_previo, true);
 END $h4s5m6c$;
