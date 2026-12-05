@@ -1,0 +1,142 @@
+package bo.aportaya.conversaciones.chat;
+
+import bo.aportaya.conversaciones.aplicacion.chat.AccesoPorBase;
+import bo.aportaya.conversaciones.aplicacion.chat.ArmadoDeVistas;
+import bo.aportaya.conversaciones.aplicacion.chat.CU151IniciarConversacion;
+import bo.aportaya.conversaciones.aplicacion.chat.FeedDeLaConversacion;
+import bo.aportaya.conversaciones.aplicacion.chat.TransaccionDelChat;
+import bo.aportaya.conversaciones.dominio.RolDeSocio;
+import bo.aportaya.conversaciones.infraestructura.chat.AdjuntoRepositorio;
+import bo.aportaya.conversaciones.infraestructura.chat.ConversacionRepositorio;
+import bo.aportaya.conversaciones.infraestructura.chat.EventosDelChat;
+import bo.aportaya.conversaciones.infraestructura.chat.MensajeRepositorio;
+import bo.aportaya.conversaciones.infraestructura.chat.MiembrosDelSocioPorReplica;
+import bo.aportaya.conversaciones.infraestructura.chat.NombresVisiblesProvisorios;
+import bo.aportaya.conversaciones.infraestructura.chat.ParticipanteRepositorio;
+import bo.aportaya.conversaciones.infraestructura.chat.ReaccionRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.UUID;
+import javax.sql.DataSource;
+import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+
+/**
+ * El armado del chat contra PostgreSQL REAL (Testcontainers, esquema de {@code sql/}), con las piezas construidas a
+ * mano. Publicidad es el DOBLE DECLARADO {@link SociosDeEnsayo}; los miembros del socio, la REPLICA real
+ * {@code miembro_socio_chat} sembrada por la prueba (la Ola 2 todavia no publica su evento, L1-A6). Datos SINTETICOS.
+ */
+abstract class BaseDelChat {
+
+    static DSLContext dsl;
+    static DSLContext dslFixtura;
+    static DataSourceTransactionManager transacciones;
+
+    RelojDeEnsayo reloj;
+    SociosDeEnsayo socios;
+    TransaccionDelChat tx;
+    ConversacionRepositorio conversaciones;
+    ParticipanteRepositorio participantes;
+    MensajeRepositorio mensajes;
+    ReaccionRepositorio reacciones;
+    AdjuntoRepositorio adjuntos;
+    EventosDelChat eventos;
+    MiembrosDelSocioPorReplica miembros;
+    AccesoPorBase acceso;
+    ArmadoDeVistas vistas;
+    FeedDeLaConversacion feed;
+    CU151IniciarConversacion cu151;
+
+    @BeforeAll
+    static void armarBase() {
+        var contenedor = BaseDePrueba.contenedor();
+        DataSource fuente = new DriverManagerDataSource(
+                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        transacciones = new DataSourceTransactionManager(fuente);
+    }
+
+    @BeforeEach
+    void armarChat() {
+        reloj = new RelojDeEnsayo();
+        socios = new SociosDeEnsayo();
+        tx = new TransaccionDelChat(new Datos(dsl), transacciones, reloj);
+        conversaciones = new ConversacionRepositorio();
+        participantes = new ParticipanteRepositorio();
+        mensajes = new MensajeRepositorio();
+        reacciones = new ReaccionRepositorio();
+        adjuntos = new AdjuntoRepositorio();
+        eventos = new EventosDelChat();
+        miembros = new MiembrosDelSocioPorReplica(dsl, transacciones);
+        acceso = new AccesoPorBase(dsl, conversaciones, miembros, transacciones);
+        vistas = new ArmadoDeVistas(mensajes, reacciones, adjuntos, participantes, new NombresVisiblesProvisorios());
+        feed = new FeedDeLaConversacion(conversaciones, mensajes, adjuntos, participantes, miembros, eventos, 730);
+        cu151 = new CU151IniciarConversacion(
+                tx, acceso, socios, conversaciones, participantes, mensajes, feed, eventos, vistas);
+    }
+
+    // ------------------------------------------------------------------ apoyo
+
+    static ContextoSesion como(UUID usuario) {
+        return ContextoSesion.de(
+                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+    }
+
+    private static final java.util.concurrent.atomic.AtomicLong TELEFONO =
+            new java.util.concurrent.atomic.AtomicLong(70_000_000L + (System.nanoTime() % 9_000_000L));
+
+    /** Una persona SINTETICA en identidad (las FK del chat apuntan a identidad.usuario). */
+    static UUID usuario() {
+        UUID id = UUID.randomUUID();
+        dslFixtura.execute(
+                "INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, fecha_nacimiento,"
+                        + " estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES (?, ?, 'Chat', 'Prueba', ?,"
+                        + " DATE '1990-01-01', 'ACTIVO', 'COMPLETO', 'es', 'America/La_Paz', now())",
+                id,
+                "CHT-" + id.toString().substring(0, 8),
+                "+591" + TELEFONO.incrementAndGet());
+        return id;
+    }
+
+    /** Siembra la replica de miembros como lo haria el evento de la Ola 2. */
+    void miembro(UUID socio, UUID usuario, RolDeSocio rol, boolean activo) {
+        dslFixtura.execute(
+                "INSERT INTO conversaciones.miembro_socio_chat (id, socio_comercial_id, usuario_id, rol, activo,"
+                        + " version_origen, actualizado_en) VALUES (gen_random_uuid(), ?, ?, ?, ?, 1, now())",
+                socio,
+                usuario,
+                rol.name(),
+                activo);
+    }
+
+    /** Una conversacion iniciada por {@code cliente} con un socio nuevo atendido por {@code atencion}. */
+    UUID conversacion(UUID cliente, UUID atencion) {
+        UUID socio = socios.socio("Socio de prueba", "https://cdn.ejemplo.invalid/logo.png");
+        miembro(socio, atencion, RolDeSocio.ATENCION, true);
+        return cu151.iniciar(socio, null, como(cliente)).conversacionId();
+    }
+
+    int contar(String consulta, Object... parametros) {
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
+    }
+
+    OffsetDateTime ahora() {
+        return OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
+    }
+
+    static String codigo(Throwable e) {
+        return ((ErrorDeNegocio) e).codigo().valor();
+    }
+}
