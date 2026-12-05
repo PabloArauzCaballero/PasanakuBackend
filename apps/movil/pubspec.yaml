@@ -77,6 +77,25 @@ dependencies:
   # teléfono, sin mandar la imagen a nadie. Plugin de google_ml_kit_flutter (MIT);
   # exige iOS 15.5 (el Podfile y el proyecto se subieron de 15.0).
   google_mlkit_face_detection: ^0.15.1
+  # Chat del cliente (MKT Ola 3 · L3, regla 90.4.2; justificación completa en
+  # docs/trabajo/2026-12-05-marketplace-socios/OLA-3/L3/REPORTE.md):
+  # - web_socket_channel: el canal en vivo `aportaya.chat.v1` con subprotocolo (ADR-071).
+  #   Paquete del equipo de Dart (BSD-3).
+  web_socket_channel: ^3.0.3
+  # - flutter_map + latlong2: mapa con teselas de OpenStreetMap y atribución visible (D10,
+  #   C10), sin clave ni proveedor pago. BSD-3 / Apache-2.0. LatLng solo en la vista: el
+  #   dominio guarda la coordenada como texto de 5 decimales.
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  # - record: grabar el audio (mantener para grabar, ≤ 5 min) en AAC/m4a. BSD-3.
+  record: ^7.2.0
+  # - just_audio: reproducir el audio recibido desde la URL temporal del adjunto. MIT.
+  just_audio: ^0.10.6
+  # - geolocator: «Mi ubicación» por GPS con el estado del permiso. MIT (Baseflow).
+  geolocator: ^14.0.1
+  # - url_launcher: «Abrir en Google Maps / Apple Maps». Ya era transitiva; del equipo
+  #   de Flutter (BSD-3).
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
