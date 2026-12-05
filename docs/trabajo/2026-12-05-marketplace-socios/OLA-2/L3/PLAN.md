@@ -1,0 +1,94 @@
+# Plan — MKT Ola 2 · L3: credenciales del socio, cribado y alta en el backoffice
+
+- Fecha: 2026-12-05 · Repo: PasanakuBackend · Rama: `claude/mkt-ola2-L3-identidad-cumplimiento-backoffice`
+  (base `origin/claude/marketplace-ola2-plan`, PR #620 sin mergear) · PR a `dev` sin merge.
+- Predecesor: orquestadora de la Ola 2 ([../PLAN.md](../PLAN.md), [../LOTES-OLA-2.md](../LOTES-OLA-2.md) «Prompt L3»).
+- Cierra del plan de la ola: **H2.S1.M6, H2.S1.M7, H2.S2.M5, H2.S3.M1, H2.S3.M2, H2.S3.M3**.
+- Resultado observable: (a) publicidad (`SERVICIO_PUBLICIDAD`) invita al usuario del socio en identidad y la persona
+  recibe UN correo con enlace al portal de socios (token `INVITACION_SOCIO`, 72 h, un uso, en el fragmento); con ese
+  enlace enrola TOTP y define su clave; publicidad le puede revocar el acceso. (b) cumplimiento coteja una empresa
+  contra las listas (doble declarado) y el oficial resuelve la coincidencia una sola vez. (c) un operador con
+  `PUBLICIDAD_ANUNCIANTES` ve en el backoffice la bandeja y la ficha del expediente KYB, sube documentos, pide el
+  cribado, registra/verifica la cuenta del negocio, decide, importa el catálogo con vista previa por celda y envía
+  credenciales al primer ADMIN.
+- Kill-test: `invitarUsuarioDeSocio` repetido con la misma clave manda dos correos; o un token `INVITACION_SOCIO` no
+  sirve en `completarInvitacion`; o `resolverCribado` resuelve dos veces; o la ficha del backoffice no muestra un
+  error del servidor junto a su campo.
+
+## Alcance
+
+- IN: exactamente los archivos de «archivos L3» de `../LOTES-OLA-2.md`.
+- OUT: todo lo demás, aunque se vea roto. En particular (fuera de la lista): `TokensDeCuentaRepositorio`
+  (filtro de propósitos en `VIGENTE`), `contratos/esquemas-eventos/**` (falta `cumplimiento.cribado_resuelto.json`),
+  los `*.yaml` de contrato, `sql/**`, los ejemplos del simulado de publicidad y de nucleo-financiero (son de L1/L2),
+  `apps/backoffice/src/app/rutas/acceso/**` (la pantalla de invitación del backoffice no cambia).
+
+### Ambigüedades y brechas registradas (supuesto → a quién confirmar)
+
+| # | Pregunta / brecha | Supuesto tomado | Confirma |
+|---|---|---|---|
+| L3-A1 | El contrato de identidad dice `aportaya.portal-socios.url`; el prompt y `application.yml` usan `aportaya.acceso.url-portal-socios` | Se usa la propiedad que YA existe en `application.yml` (`aportaya.acceso.url-portal-socios`); el texto del contrato es descriptivo | Orquestadora |
+| L3-A2 | `TokensDeCuentaRepositorio.VIGENTE` filtra los tres propósitos de operador y no está en la lista de L3 | Se agrega en `identidad/socios/` una lectura propia del token vivo `INVITACION_SOCIO` (misma firma HMAC con pimienta, mismas condiciones) y `InvitacionesDeCuenta` la consulta cuando la del operador no encuentra. Cambio exacto que haría falta: agregar `'INVITACION_SOCIO'` al `IN (...)` de `VIGENTE` | Orquestadora |
+| L3-A3 | «con coincidencias → alerta (CU-44)»: `alerta_monitoreo_lft` exige `usuario_id` y `regla_monitoreo_id` NOT NULL y una empresa no es usuario | La fila `cribado_contraparte` en `COINCIDENCIA_POTENCIAL` es el pendiente del oficial (consultable); no se inventa regla ni usuario. Cambio que haría falta: regla de monitoreo sembrada «cribado de contraparte» y `usuario_id` nullable o tabla de alertas de contraparte | Cumplimiento / orquestadora |
+| L3-A4 | Falta `contratos/esquemas-eventos/cumplimiento.cribado_resuelto.json` | Se publica por outbox con `{cribadoId, referenciaId, resultado}` (lo que dice el contrato); el esquema lo agrega la orquestadora | Orquestadora |
+| L3-A5 | `FuenteDeListas`: no hay tabla de registros de listas (A2-11) | Doble DECLARADO en tres niveles (simulacion-65: aceptado = sin coincidencia, limite = coincidencia exacta y difusa normalizada, invalido = lista no disponible → falla cerrado con 503) | Cumplimiento |
+| L3-A6 | Las pantallas del backoffice consumen operaciones de publicidad y nucleo que implementan L1 y L2 | Se programa contra el contrato con un doble declarado en tres niveles en el E2E (simulacion-65: aceptado, limite, invalido), etiquetado «backend simulado» | — (regla 65) |
+
+## H1 — identidad: credenciales del socio (CU-145 lado identidad)
+**CA:** Dado `SERVICIO_PUBLICIDAD`, cuando invita dos veces con la misma clave, entonces hay un solo usuario con
+`ANUNCIANTE` y un solo correo con enlace `…/acceso/invitacion#token=…` al portal; una persona → 403 AP-CU145-06;
+correo de personal interno → 422 AP-CU145-07; clave de otra invitación → 422 AP-CU145-08; el token sirve para
+consultar/iniciar factor/completar (TOTP obligatorio) y vencido/usado/otro propósito → AP-CU09-04; revocar quita
+`ANUNCIANTE` y cierra sesiones, idempotente; con la URL del portal vacía fuera de local, identidad no arranca.
+**DoD:** `./gradlew :servicios:identidad:spotlessApply :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest --no-daemon` EXIT=0 (salida en `evidencia/`).
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L3.H1.M1 (H2.S3.M1) | `InvitacionesDeSocio` + `UsuariosDeSocioController.invitarUsuarioDeSocio`; `AlcanceDeCuenta.SOCIO`; URL base por propósito en `EmisorDeInvitaciones`; arranque falla con URL vacía fuera de local | misma clave → mismo usuario y 1 correo; interno → 422 AP-CU145-07; otra invitación → 422 AP-CU145-08 | `integrationTest --tests '*CU145*'` PASS | TODO |
+| L3.H1.M2 (H2.S3.M2) | Aceptación con `INVITACION_SOCIO` (consultar / iniciar factor / completar con TOTP) | token vencido, usado u otro propósito → rechazo AP-CU09-04 | `integrationTest --tests '*CU145*Aceptacion*'` PASS | TODO |
+| L3.H1.M3 (H2.S3.M3) | `revocarAccesoDeSocio` | revoca ANUNCIANTE y cierra sesiones; 2.ª vez 204; inexistente 404 | `integrationTest --tests '*CU145*Revoc*'` PASS | TODO |
+| L3.H1.M4 | Matriz web completa de `UsuariosDeSocioControllerWebTest` | sin token 401, persona 403, servicio 201/204, entrada inválida 400 | `webTest --tests '*UsuariosDeSocio*'` PASS | TODO |
+
+## H2 — cumplimiento: cribado de contrapartes (CU-143 lado cumplimiento)
+**CA:** Dado `SERVICIO_PUBLICIDAD`, cuando pide `cribarContraparte` dos veces con la misma clave, entonces hay un
+solo cribado; nombre con acentos/mayúsculas que coincide → COINCIDENCIA_POTENCIAL; lista no disponible → 503 sin fila;
+no se guardan nombres ni NIT; el oficial resuelve una vez (otra vez → 409 AP-CU143-10; SIN_COINCIDENCIA → 409
+AP-CU143-11) y sale `cumplimiento.cribado_resuelto` por outbox; la respuesta no trae el motivo.
+**DoD:** `./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest --no-daemon` EXIT=0.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L3.H2.M1 | Átomo `NombreNormalizado` + puerto `FuenteDeListas` con doble declarado en 3 niveles | «Ñandú S.R.L.» = «nandu srl»; lista caída → excepción de indisponibilidad | `test --tests '*cribados*'` PASS | TODO |
+| L3.H2.M2 (H2.S1.M6) | `CU143CribarContraparte`, `consultarCribado`, `resolverCribado` (R-UIF-14 en la escritura, outbox) | misma clave → mismo cribado; doble resolución → 409 AP-CU143-10 | `integrationTest --tests '*CU143*'` PASS en PG real | TODO |
+| L3.H2.M3 | Matriz web completa de `CribadosControllerWebTest` | sin token 401; persona cribar → 403; oficial resuelve 200; publicidad resuelve → 403 | `webTest --tests '*Cribados*'` PASS | TODO |
+
+## H3 — backoffice: alta del socio (pantallas de CU-143, CU-144, CU-145)
+**CA:** Dado un operador con `PUBLICIDAD_ANUNCIANTES`, cuando abre «Socios», entonces ve la bandeja con 4 estados,
+la ficha del expediente con documentos (progreso y tipo real), representante, cribado, cuenta del negocio
+(registrar/verificar), faltantes y decisión con motivo; la importación con vista previa por celda (ícono + texto); y
+«Enviar credenciales»; errores del servidor junto a su campo, datos preservados, doble envío bloqueado, claro/oscuro.
+**DoD:** `yarn workspace @aportaya/backoffice lint && … test && … build` EXIT=0 · `python3 scripts/verificar_frontend.py backoffice` EXIT=0 · E2E Playwright (1 worker) etiquetado «backend simulado» · capturas 3 viewports × 2 temas MIRADAS.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L3.H3.M1 (H2.S1.M7) | Bandeja + ficha del expediente (documentos, representante, cribado, cuenta del negocio, decisión) + rutas + menú | 4 estados; 409 con `detalle.faltantes` se listan; error 422 en su campo | `yarn workspace @aportaya/backoffice test` PASS | TODO |
+| L3.H3.M2 (H2.S2.M5) | Importación de catálogo: subir, vista previa por celda, confirmar/descartar | error de celda con ícono y texto; confirmar con errores bloqueado | `yarn workspace @aportaya/backoffice test` PASS | TODO |
+| L3.H3.M3 | «Enviar credenciales» (primer ADMIN) | 409 AP-CU145-02 explicado; doble clic → un pedido | `yarn workspace @aportaya/backoffice test` PASS | TODO |
+| L3.H3.M4 | E2E del alta completa contra doble («backend simulado») + capturas 3×2 | E2E PASS; capturas miradas | `yarn playwright test e2e/socios --workers=1` PASS | TODO |
+
+## H4 — cierre
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L3.H4.M1 | Ejemplos del simulado de identidad y cumplimiento (5 archivos de la lista) | validan contra el esquema | `yarn workspace @aportaya/simulado test` (o el validador del paquete) EXIT=0 | TODO |
+| L3.H4.M2 | Gates: `verificar_pruebas_web.py`, `verificar_criterios.py`, `verificar_boveda.py`, `verificar_seguridad.py` | EXIT=0 | comandos con salida en `evidencia/` | TODO |
+| L3.H4.M3 | REPORTE.md + PR a dev (sin merge) | AVANCE en la primera línea | `gh api …/pulls` muestra el PR | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| L1/L2 no implementados (publicidad, nucleo) | el backoffice no se puede probar contra el real | doble declarado en 3 niveles (L3-A6), etiquetado «backend simulado» |
+| Brechas L3-A2/A3/A4 fuera de la lista | código paralelo pequeño | declaradas con el cambio exacto para la orquestadora |
+| Subagente del backoffice en paralelo | choque de archivos | lote disjunto: el subagente solo escribe `apps/backoffice/**` de la lista; la sesión principal solo backend + docs |
