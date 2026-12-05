@@ -1,0 +1,143 @@
+# Reporte — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
+
+> **AVANCE: __HECHO__ / 10 — __PCT__ %.**
+
+- Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L2-billetera` (desde `origin/claude/marketplace-ola2-plan`, PR #620)
+- Relevos: la sesión 1 empujó solo el PLAN; la sesión 2 cerró H1.S1.M1–M2 y dejó M3 en WIP (`da9a10a14`); esta sesión (relevo 2)
+  retomó desde ahí (merge de la orquestadora: ya al día) con commit + push tras cada microtarea.
+- Peldaño de evidencia alcanzado: **__PELDANO__** — verificado en PostgreSQL 16 real contra **dobles declarados** de publicidad
+  (`consultarRepresentacion`, razón social + NIT), del segundo factor y del proveedor de retiros (regla 65). No verificado contra L1
+  real ni en TEST.
+
+## Completado
+
+| ID | Qué se logró (observable) | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 (H2.S5.M1) | La retención `COMPRA_A_ALIADO` guarda `socioComercialId`; con otro motivo → 422 `AP-CU13-05` | `integrationTest --tests '*CU148RetencionConSocioTest'` | PASS 4/4 · [evidencia](evidencia/H1.S1.M1-retencion-con-socio.txt) |
+| H1.S1.M2 (H2.S5.M2) | `pagarAlAliado` con socio abre/encuentra la cuenta `SOCIO_COMERCIAL` (ON CONFLICT, R-BIL-34) y la acredita por precio − comisión; sin socio, como antes | `integrationTest --tests '*CU148PagoAlSocioTest' --tests '*CU13PagoAlAliado*'` | PASS 7/7 + CU-139 13/13 · [evidencia](evidencia/H1.S1.M2-pago-al-socio.txt) |
+| H1.S1.M3 (H2.S5.M3) | Billetera del socio desde el libro (disponible, por liberar, en retiro) y movimientos paginados; ADMIN/VENTAS ven, ATENCIÓN 403 `AP-CU148-01`, sin vínculo 404, publicidad caída 503 `AP-CU148-02` sin números | `test --tests '*SaldoDeSocioTest' --tests '*RepresentacionPorHttpTest'` · `integrationTest --tests '*CU148BilleteraDeSocioTest'` · `webTest` | PASS 3 + 4 + 6 + web · [evidencia](evidencia/H1.S1.M3-billetera-del-socio.txt) |
+| H1.S2.M1 (H2.S6.M1) | Cuenta del negocio sobre `instrumento_fondeo`: HMAC-SHA256 con pimienta + enmascarado (el número no queda en ninguna columna), titular = razón social + NIT (422 `AP-CU149-05`), PENDIENTE + enfriamiento 72 h, misma cuenta en otro socio 409 `AP-CU11-04`, idempotente | `integrationTest --tests '*CU149CuentaDelNegocioTest'` | PASS 11/11 · [evidencia](evidencia/H1.S2.M1-M2-cuenta-del-negocio.txt) |
+| H1.S2.M2 (H2.S6.M2) | Verificación por un operador distinto de quien registró (403 `AP-CU149-04`; sin rastro → 403, falla cerrado); verificar no acorta el enfriamiento; decidir una cuenta ya decidida 409 `AP-CU149-03` | mismo comando | PASS (casos `M2 ·`) |
+| H1.S2.M3 (H2.S6.M3) | Retiro del ADMIN reusando `SolicitudDeRetiro` con costo 0.00: AUTORIZADA → instruido → PAGADA con asiento cuadrado; misma clave → misma orden; dos por el total → uno; sin step-up 422 `AP-CU11-02`; inválido `AP-CU11-07`; enfriamiento `AP-CU11-03`; sin verificar 409 `AP-CU149-03`; VENTAS 403 `AP-CU149-02` | `integrationTest --tests '*CU149RetiroDelSocioTest'` + regresión `--tests '*CU11*'` | PASS 8/8 · CU-11 86/86 sin tocar · [evidencia](evidencia/H1.S2.M3-retiro-del-socio.txt) |
+| H1.S2.M4 (H2.S6.M4) | Bandera `aportaya.socios.retiros.habilitados`: apagada → 409 `AP-CU149-01` sin llegar al caso de uso ni a publicidad; encendida → 201 | `test --tests '*BanderaDeRetirosDeSocioTest'` · `webTest --tests '*RetirosConBandera*'` | PASS 3 + 1 + 1 · [evidencia](evidencia/H1.S2.M4-bandera.txt) |
+| H1.S2.M5 (H2.S6.M5) | Lista de retiros del socio, del más nuevo al más viejo, desempate por id, cursor estable, destino enmascarado | `integrationTest` (caso `M5 ·`) + `webTest` | PASS · [evidencia](evidencia/H1.S2.M5-listar-retiros.txt) |
+| H1.S3.M1 | Los 7 ejemplos de `packages/simulado` validan contra su esquema | `vitest run pruebas/ejemplos-contra-esquema.spec.ts …` | PASS los 7 (1 rojo ajeno preexistente, ver No cubierto) · [evidencia](evidencia/H1.S3.M1-simulado.txt) |
+__FILA_S3M2__
+
+## A medias
+
+__A_MEDIAS__
+
+## Pendiente
+
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| Verificación contra publicidad real (L1) | BLOQUEADO por dependencia (simulado en tres niveles, regla 65) | L1 mergeado y desplegado en TEST: repetir CU-148/149 contra `consultarRepresentacion`, `verExpedienteDeSocio` y `verPerfilDelPortal` reales |
+| Instrucción al proveedor de una orden AUTORIZADA en producción (H8-01) | Fuera de alcance (F3.S5.M2) | Heredado de CU-11: el retiro del socio queda AUTORIZADA hasta que alguien la instruya |
+
+## Evidencia — regla 91.6 (los cinco puntos)
+
+1. **Asientos** (debe/haber y suma, libro `movimiento_billetera`):
+   ```text
+   ASIENTO | pagarAlAliado con socio, comision 0 | 1 USUARIO DEBE 120.00 | 2 SOCIO_COMERCIAL HABER 120.00 | SUMA debe=120.00 haber=120.00
+   ASIENTO | pagarAlAliado con socio y comision | 1 USUARIO DEBE 33.35 | 2 SOCIO_COMERCIAL HABER 32.52 | 3 PLATAFORMA_INGRESOS HABER 0.83 | SUMA debe=33.35 haber=33.35
+   ASIENTO | retiro del socio PAGADO 300.00 costo 0.00 | 1 SOCIO_COMERCIAL DEBE 300.00 | 2 PUENTE_CUSTODIA HABER 300.00 | SUMA debe=300.00 haber=300.00
+   ```
+2. **Idempotencia** (la misma operación dos veces, sin segundo efecto):
+   ```text
+   IDEMPOTENCIA | pagarAlAliado con socio x3 (misma clave, misma clave, otra clave) -> id 2fd7497c-… las tres veces | transacciones del hecho = 1 | saldo del socio = 80.00
+   IDEMPOTENCIA | registrarCuentaBancariaDeSocio x2 misma clave -> fd4916b9-… = fd4916b9-… | filas del socio = 1
+   IDEMPOTENCIA | solicitarRetiroDeSocio x2 misma clave -> orden 80b792c4-… = 80b792c4-… | ordenes=1 retenciones=1 | disponible=900.00
+   CONCURRENCIA | dos retiros simultaneos de 1000.00 sobre 1000.00 -> aprobados=1 | el otro=[AP-CU11-01] | disponible=0.00
+   CARRERA | dos pagarAlAliado simultaneos de un socio sin cuenta -> cuentas SOCIO_COMERCIAL = 1 | saldo = 25.00
+   ```
+3. **Cuadre** (consulta pegada):
+   ```text
+   CUADRE | consulta libro: SELECT COALESCE(SUM(CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END), 0) FROM nucleo_financiero.movimiento_billetera m JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id WHERE c.tipo IN ('SOCIO_COMERCIAL', 'OBLIGACION_ALIADOS')
+   CUADRE | libro SOCIO_COMERCIAL+OBLIGACION_ALIADOS: antes=0 despues=163.35 delta=163.35 | esperado 120.00 + 33.35 + 10.00 = 163.35 | comprador 1000.00 - 163.35 = 836.65
+   CUADRE | consulta mayor: SELECT COALESCE(SUM(haber - debe), 0) FROM nucleo_financiero.movimiento_contable WHERE cuenta_id = ? | antes=0 despues=0 delta=0
+   CUADRE | billetera del socio disponible=150.50 = formula consultarSaldo del libro 150.50 | porLiberar=45.00 (esperado 45.00)
+   CUADRE | socio: 1000.00 vendido - 300.00 retirado = libro 700.00 = billetera disponible 700.00
+   ```
+   El cuadre contra el **mayor contable** (`movimiento_contable` de la cuenta contable de la obligación) **no se pudo demostrar**:
+   `pagarAlAliado` no asienta en `movimiento_contable` dentro de su transacción y la fixture de prueba no siembra la cuenta
+   contable de `OBLIGACION_ALIADOS` (DATA). Queda en No cubierto.
+4. **Reversa**:
+   ```text
+   REVERSA | proveedor rechaza 666.66 -> orden RECHAZADA, retencion LIBERADA, asientos del retiro=0 (nada que contra-asentar), disponible vuelve a 1000.00
+   ```
+   El contra-asiento de un retiro **ya pagado** no existe en CU-11 (no hay transición PAGADA → REVERSADA implementada): no cubierto.
+5. **Redondeo**: HALF_EVEN a 2 decimales en la comisión que informa tarifas; el residuo queda del lado del aliado; un tercer
+   decimal no entra al libro.
+   ```text
+   REDONDEO | precio 33.35, comision cruda 0.83375 -> HALF_EVEN 0.83 | al socio 32.52 + comision 0.83 = 33.35 exacto (residuo del lado del aliado) | Dinero.de(0.005) se rechaza: no entra un tercer decimal al libro
+   ```
+6. **Caída** (DoD de L2): publicidad apagada de verdad (puerto cerrado) → 503 sin números.
+   ```text
+   CAIDA | publicidad apagada de verdad (127.0.0.1:38147 cerrado) -> 503 SERVICE_UNAVAILABLE AP-CU148-02 | la billetera no lee ningun numero antes de este control
+   CAIDA | publicidad (doble) no responde -> 503 AP-CU148-02 sin importes en el cuerpo
+   ```
+
+## Evidencia — DoD de L2
+
+__DOD__
+
+## Seguridad (regla 90.6)
+
+| Amenaza | Control (dónde) | Prueba | Resultado | Riesgo residual |
+|---|---|---|---|---|
+| BOLA: ver o retirar el saldo de otro socio con `PORTAL_SOCIO` | `AccesoDeSocio.exigir` pregunta a publicidad en cada pedido, antes de la transacción (`socios/aplicacion/AccesoDeSocio.java`) | `CU148BilleteraDeSocioTest`, `CU149RetiroDelSocioTest`, web 404 | PASS | Depende de que L1 implemente `consultarRepresentacion` igual que el doble |
+| Publicidad caída interpretada como "autorizado" | `NoVerificable` → 503 `AP-CU148-02`; excepción del adaptador → 503 | `RepresentacionPorHttpTest` (500, lento, cuerpo de otro socio, rol desconocido, sin credencial, puerto cerrado) | PASS | — |
+| Cambio de cuenta + retiro inmediato (91.3.3) | `bloqueado_hasta = ahora + 72 h` al registrar/cambiar; verificar no lo acorta; trigger `tg_retiro_instrumento` | `CU149CuentaDelNegocioTest`, `CU149RetiroDelSocioTest` (AP-CU11-03) | PASS | El enfriamiento es configurable (A2-2) |
+| Misma persona registra y verifica | rastro en `respuesta_idempotente` (B-L2-1); sin rastro → 403 | `M2 · cuatro ojos`, `M2 · sin rastro` | PASS | El rastro vence a los 72 h + 90 días; columna `registrado_por` pedida (B-L2-1) |
+| Número de cuenta en claro | HMAC con pimienta + `****NNNN`; `toString` de la entrada lo enmascara; nunca en logs | `registraElOperador` (ninguna columna contiene el número) | PASS | Sin número cifrado no se puede instruir el pago real (B-L2-1) |
+| Retiro con la bandera apagada | `BanderaDeRetirosDeSocio.exigir` en el controlador y en el caso de uso | `RetirosConBanderaApagadaWebTest`, `rol y bandera` | PASS | — |
+| Doble envío / reintento | `uq_retiro_idem` + candado de idempotencia de `SolicitudDeRetiro`; `respuesta_idempotente` en registrar/verificar | idempotencia y concurrencia pegadas arriba | PASS | — |
+
+## No cubierto
+
+- **Contra publicidad real (L1)**: todo CU-148/149 se verificó contra dobles declarados (regla 65). Pendiente repetir en TEST.
+- **Cuadre contra el mayor contable** (`movimiento_contable`): ver punto 3; solo se demostró sobre el libro de billetera.
+- **Contra-asiento de un retiro ya PAGADO**: CU-11 no implementa PAGADA → REVERSADA; el caso de reversa ejercitado es el
+  rechazo del proveedor antes del pago (sin asiento que revertir).
+- **Instrucción real al proveedor** (H8-01): se probó hasta AUTORIZADA → `instruirPago` con `ProveedorDeRetiroLocal` → PAGADA.
+- **Despliegue**: sin `URL_PUBLICIDAD`, `URL_IDENTIDAD`, cuenta de servicio ni `SOCIOS_CUENTAS_PIMIENTA` en el compose (B-L2-3) la
+  billetera responde 503 y registrar la cuenta responde 503 en TEST.
+- **Simulado**: `pruebas/catalogo-de-errores.spec.ts` tiene 1 rojo preexistente y ajeno a L2 (`publicidad/listarCatalogoDeAliados →
+  AP-CU110-01`, archivo sin cambios en esta rama).
+- `solicitadoEn` de la respuesta 201 del retiro es la hora de la respuesta, no la columna `solicitada_en` de la orden (en un replay
+  puede diferir unos segundos; la lista sí devuelve la columna).
+
+## Desvíos del plan
+
+- `SolicitudDeRetiro` pasó a `public` y ganó `solicitarDeSocio` + `retenerYOrdenar` (extracción sin cambio de comportamiento del
+  camino de la persona; regresión CU-11 86/86). Motivo: `ReglasDeRetiro` (fuera de alcance) compara `usuarioId` y daría NPE con una
+  cuenta de socio; la rama del socio evalúa `CondicionesDeRetiro` con el titular por socio.
+- El controlador exige la bandera antes del caso de uso (además del chequeo adentro) para que el webTest con la propiedad en los dos
+  valores sea significativo.
+- Pruebas nuevas en `src/test/.../socios/` (incluidos dos `*WebTest` de la bandera) porque la lista de L2 solo admite ese paquete y
+  `BilleterasDeSocioControllerWebTest`.
+- Los límites de RETIRO/ESTANDAR de la prueba se copian de la semilla `infra/seeders/minimos/03-limites-operativos.json` (la base de
+  Testcontainers no trae catálogo).
+- Entorno: yarn 4.18.0 desde el registro npm (`@yarnpkg/cli-dist`), porque corepack no alcanza `repo.yarnpkg.com` por el proxy.
+
+## Riesgos residuales y deuda
+
+- El rastro de quién registró la cuenta vive en `respuesta_idempotente` (B-L2-1) con vencimiento propio; si alguien purga esa tabla
+  por `expira_en`, la verificación se niega (falla cerrado, no abre).
+- Códigos de error **no declarados** en el contrato 1.10.0: `AP-CU148-03` (404 no representa / sin cuenta) y `AP-CU148-04` (cursor
+  ilegible, 422). El contrato declara el 404 sin código. A confirmar con la orquestadora.
+- Sin pimienta configurada, registrar responde 503 con el código `AP-CU148-02` (el más cercano del contrato).
+
+## Decisiones y ambigüedades
+
+| # | Tema | Supuesto tomado | Confirmar con |
+|---|---|---|---|
+| A-L2-1 | 403 vs 404 para VENTAS/ATENCIÓN en retiro | Manda el CU/contrato: 403 con código | Orquestadora |
+| A-L2-2 | Nivel de diligencia de la cuenta SOCIO_COMERCIAL | `ESTANDAR` (límites RETIRO/ESTANDAR) | Cumplimiento |
+| A-L2-3 | Umbral de doble aprobación del retiro del socio | El de CU-11 (`aportaya.retiro.doble-aprobacion-desde`) | Pablo / Cumplimiento |
+| B-L2-1 | `instrumento_fondeo` sin `registrado_por` ni número cifrado | Rastro en `respuesta_idempotente`; solo hash + enmascarado. Cambio pedido: `registrado_por UUID NULL FK identidad.usuario`, `numero_cifrado TEXT NULL` | Orquestadora (PR de esquema) |
+| B-L2-2 | `consultarRepresentacion` no trae razón social ni NIT | Se piden a `verExpedienteDeSocio`/`verPerfilDelPortal` con el token de quien opera | Orquestadora / L1 |
+| B-L2-3 | Compose sin URLs, cuenta de servicio ni pimienta | Defaults de red; sin credencial/pimienta → 503 | Despachadora |
+| A-L2-4 | Cambiar la cuenta del negocio | La anterior queda `VENCIDO` y no principal (no se borra); re-registrar la misma vuelve a PENDIENTE y a enfriamiento | Orquestadora |
+| A-L2-5 | Códigos `AP-CU148-03` / `AP-CU148-04` | Ver Riesgos | Orquestadora |

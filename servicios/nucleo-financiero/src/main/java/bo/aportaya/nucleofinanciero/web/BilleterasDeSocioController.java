@@ -22,6 +22,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -41,17 +42,20 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     private static final ZoneId BOLIVIA = ZoneId.of("America/La_Paz");
 
     private final SesionDeLaPeticion sesion;
-    private final ConsultarBilleteraDeSocio billetera;
-    private final CuentaDelNegocioDeSocio cuentaDelNegocio;
-    private final RetirosDeSocio retiros;
-    private final BanderaDeRetirosDeSocio bandera;
+    // ObjectProvider y no el bean: la sabana de seguridad (SeguridadWebTest, fuera del lote L2) arma el contexto con
+    // TODOS los controladores y dobla a mano solo los casos de uso que conoce. Resolverlos al atender deja que la guardia
+    // responda 401/403 sin que el contexto dependa de ellos; en produccion son los mismos singletons.
+    private final ObjectProvider<ConsultarBilleteraDeSocio> billetera;
+    private final ObjectProvider<CuentaDelNegocioDeSocio> cuentaDelNegocio;
+    private final ObjectProvider<RetirosDeSocio> retiros;
+    private final ObjectProvider<BanderaDeRetirosDeSocio> bandera;
 
     public BilleterasDeSocioController(
             SesionDeLaPeticion sesion,
-            ConsultarBilleteraDeSocio billetera,
-            CuentaDelNegocioDeSocio cuentaDelNegocio,
-            RetirosDeSocio retiros,
-            BanderaDeRetirosDeSocio bandera) {
+            ObjectProvider<ConsultarBilleteraDeSocio> billetera,
+            ObjectProvider<CuentaDelNegocioDeSocio> cuentaDelNegocio,
+            ObjectProvider<RetirosDeSocio> retiros,
+            ObjectProvider<BanderaDeRetirosDeSocio> bandera) {
         this.sesion = sesion;
         this.billetera = billetera;
         this.cuentaDelNegocio = cuentaDelNegocio;
@@ -83,7 +87,7 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<BilleteraDeSocio> consultarBilleteraDeSocio(UUID socioId) {
-        return ResponseEntity.ok(RespuestasDeSocio.billetera(billetera.consultar(socioId, sesion.actual())));
+        return ResponseEntity.ok(RespuestasDeSocio.billetera(billetera.getObject().consultar(socioId, sesion.actual())));
     }
 
     @Override
@@ -91,14 +95,14 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @PermisoAlternativo({"PUBLICIDAD_ANUNCIANTES", "SERVICIO_PUBLICIDAD"})
     public ResponseEntity<CuentaBancariaDeSocio> consultarCuentaBancariaDeSocio(UUID socioId) {
         return ResponseEntity.ok(
-                RespuestasDeSocio.cuenta(cuentaDelNegocio.consultar(socioId, quien(), sesion.actual())));
+                RespuestasDeSocio.cuenta(cuentaDelNegocio.getObject().consultar(socioId, quien(), sesion.actual())));
     }
 
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeMovimientosDeSocio> listarMovimientosDeSocio(
             UUID socioId, LocalDate desde, LocalDate hasta, Integer limite, String cursor) {
-        var pagina = billetera.movimientos(
+        var pagina = billetera.getObject().movimientos(
                 socioId,
                 Optional.ofNullable(desde).map(d -> d.atStartOfDay(BOLIVIA).toOffsetDateTime()),
                 Optional.ofNullable(hasta)
@@ -113,7 +117,7 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeRetirosDeSocio> listarRetirosDeSocio(UUID socioId, Integer limite, String cursor) {
         var pagina =
-                retiros.listar(socioId, limite == null ? 20 : limite, Optional.ofNullable(cursor), sesion.actual());
+                retiros.getObject().listar(socioId, limite == null ? 20 : limite, Optional.ofNullable(cursor), sesion.actual());
         return ResponseEntity.ok(RespuestasDeSocio.retiros(pagina));
     }
 
@@ -123,7 +127,7 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     public ResponseEntity<CuentaBancariaDeSocio> registrarCuentaBancariaDeSocio(
             UUID socioId, UUID idempotencyKey, EntradaCuentaBancariaDeSocio entradaCuentaBancariaDeSocio) {
         var e = entradaCuentaBancariaDeSocio;
-        var cuenta = cuentaDelNegocio.registrar(
+        var cuenta = cuentaDelNegocio.getObject().registrar(
                 socioId,
                 new CuentaDelNegocioDeSocio.EntradaCuenta(
                         e.getEntidadFinanciera(), e.getNumeroCuenta(), e.getTitularNombre(), e.getTitularDocumento()),
@@ -139,8 +143,8 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     public ResponseEntity<RetiroDeSocio> solicitarRetiroDeSocio(
             UUID socioId, UUID idempotencyKey, EntradaRetiroDeSocio entradaRetiroDeSocio) {
         // D4: apagada, 409 AP-CU149-01 antes de llamar a nadie (el caso de uso lo vuelve a exigir: defensa en capas).
-        bandera.exigir();
-        var solicitado = retiros.solicitar(
+        bandera.getObject().exigir();
+        var solicitado = retiros.getObject().solicitar(
                 socioId,
                 MapeoDeBilletera.dinero(entradaRetiroDeSocio.getMonto()),
                 entradaRetiroDeSocio.getEvidenciaMfa(),
@@ -157,6 +161,6 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
         boolean verificar = entradaVerificacionDeCuentaDeSocio.getDecision()
                 == EntradaVerificacionDeCuentaDeSocio.DecisionEnum.VERIFICAR;
         return ResponseEntity.ok(RespuestasDeSocio.cuenta(
-                cuentaDelNegocio.verificar(socioId, verificar, idempotencyKey.toString(), sesion.actual())));
+                cuentaDelNegocio.getObject().verificar(socioId, verificar, idempotencyKey.toString(), sesion.actual())));
     }
 }
