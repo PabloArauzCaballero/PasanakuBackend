@@ -1,0 +1,120 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verAnaliticaDelSocio",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/analitica",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-12-05",
+        "hasta": "2026-12-05",
+        "calificacionSocio": {
+          "promedio": "4.5",
+          "cantidad": 2,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 1,
+            "5": 1
+          }
+        },
+        "calificacionProductos": {
+          "promedio": "4.5",
+          "cantidad": 2,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 1,
+            "5": 1
+          }
+        },
+        "sentimiento": {
+          "positivas": 1,
+          "neutras": 1,
+          "negativas": 1
+        },
+        "tendencia": [
+          {
+            "semana": "2026-11-30",
+            "resenas": 2,
+            "promedio": "4.5",
+            "positivas": 1,
+            "negativas": 0
+          }
+        ],
+        "terminosFrecuentes": [
+          {
+            "termino": "excelente",
+            "polaridad": "POSITIVA",
+            "menciones": 1
+          }
+        ],
+        "sugerencias": {
+          "recibidas": 1,
+          "sinLeer": 1,
+          "promedioEstrellas": "4.0"
+        },
+        "ventasConfirmadas": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-12-05",
+        "hasta": "2026-12-05",
+        "calificacionSocio": {
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "calificacionProductos": {
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "sentimiento": {
+          "positivas": 0,
+          "neutras": 0,
+          "negativas": 0
+        },
+        "tendencia": [],
+        "terminosFrecuentes": [],
+        "sugerencias": {
+          "recibidas": 0,
+          "sinLeer": 0
+        },
+        "ventasConfirmadas": 0
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU150-01",
+        "mensaje": "Ejemplo sintético del rechazo",
+        "detalle": {},
+        "trazaId": "traza-verAnaliticaDelSocio-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      }
+    }
+  }
+}

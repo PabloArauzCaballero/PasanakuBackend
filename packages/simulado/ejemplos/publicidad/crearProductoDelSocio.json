@@ -1,0 +1,63 @@
+{
+  "servicio": "publicidad",
+  "operacion": "crearProductoDelSocio",
+  "metodo": "post",
+  "ruta": "/socios/{socioId}/productos",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "publicacionId": "419be38a-9534-5590-99c3-e24cd10943f6",
+        "titulo": "Taza de demostración",
+        "texto": "Texto sintético de demostración",
+        "precio": {
+          "monto": "45.00",
+          "moneda": "BOB"
+        },
+        "stock": 1,
+        "stockReservado": 0,
+        "entregaEstimadaDias": 1,
+        "categoria": "Ejemplo sintético",
+        "estado": "BORRADOR",
+        "estadoModeracion": "EN_REVISION",
+        "creadaEn": "2026-12-05T12:00:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "publicacionId": "419be38a-9534-5590-99c3-e24cd10943f6",
+        "titulo": "Taza de demostración",
+        "texto": "Texto sintético de demostración",
+        "precio": {
+          "monto": "45.00",
+          "moneda": "BOB"
+        },
+        "stock": 0,
+        "stockReservado": 0,
+        "entregaEstimadaDias": 1,
+        "categoria": "Ejemplo sintético",
+        "estado": "BORRADOR",
+        "estadoModeracion": "EN_REVISION",
+        "creadaEn": "2026-12-05T12:00:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU147-03",
+        "mensaje": "Ejemplo sintético del rechazo",
+        "detalle": {},
+        "trazaId": "traza-crearProductoDelSocio-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      }
+    }
+  }
+}
