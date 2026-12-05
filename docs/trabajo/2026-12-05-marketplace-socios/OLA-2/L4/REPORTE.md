@@ -35,7 +35,7 @@
 
 ### H1.S0.M4 — Job del portal en CI
 - Qué anda: el job `portal-socios` está en `.github/workflows/ci.yml` (clientes OpenAPI, yarn, lint, rutas, vitest, build, E2E + axe + capturas, artifacts `portal-socios-capturas` y, si falla, `portal-socios-informe-e2e`). El YAML parsea; los mismos comandos pasan en local ([regresión](evidencia/regresion-final.txt)).
-- Qué no anda / no se sabe: todavía no corrió en GitHub.
+- Qué no anda / no se sabe: todavía no corrió en GitHub: #637 está en conflicto con `dev`, heredado de #620 (27 archivos de contratos, SQL, modelo, Postman y generados de la orquestadora; ninguno de L4). Se probó `git merge origin/dev` y se abortó para no tocar archivos ajenos. Avisado en #637.
 - Qué falta exactamente: ver en #637 el check `Portal del socio — lint, test, build, E2E y capturas` y corregir rojos reales.
 - Dónde quedó: `.github/workflows/ci.yml` en la rama, empujado.
 
@@ -49,6 +49,7 @@
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | Despliegue del portal en TEST | fuera de L4 (lo hace la orquestadora) | build listo: `yarn workspace @aportaya/portal-socios build` exit 0 |
+| CI de #637 (H1.S0.M4) | BLOQUEADO por conflicto heredado de #620 con `dev` | la orquestadora mergea `dev` en #620 (o se mergea #620); luego L4 mergea esa rama |
 | Verificación contra el backend real de la Ola 2 | BLOQUEADO por dependencia (L1–L3 sin desplegar; hoy 501) | L1–L3 en TEST; repetir el E2E sin `page.route` |
 
 ## Evidencia

@@ -53,7 +53,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 | H1.S0.M1 | Workspace `@aportaya/portal-socios` (Angular 22, standalone, zoneless) que compila | build exit 0 | `yarn workspace @aportaya/portal-socios build` → exit 0 | HECHO ([evidencia](evidencia/h1s0m1-build.txt)) |
 | H1.S0.M2 | Núcleo: sesión en memoria, gateway por meta, interceptores (traza, errores, sesión+refresco, idempotencia), catálogo de errores, socio activo y matriz de roles | vitest núcleo verde | `yarn workspace @aportaya/portal-socios test` → pasan | HECHO ([evidencia](evidencia/h1s0m2-nucleo-vitest.txt)) |
 | H1.S0.M3 | `verificar_frontend.py portal-socios` y `verificar_rutas_frontend.py` cubren el portal | ambos TODO OK | los dos comandos → `TODO OK` | HECHO ([evidencia](evidencia/h1s0m3-verificadores.txt)) |
-| H1.S0.M4 | Job del portal en `ci.yml` (lint, test, build, E2E, capturas como artifact) | job verde en el PR | `gh api …/check-runs` → `success` | EN CURSO — job escrito y empujado; falta ver su corrida en el PR |
+| H1.S0.M4 | Job del portal en `ci.yml` (lint, test, build, E2E, capturas como artifact) | job verde en el PR | `gh api …/check-runs` → `success` | BLOQUEADO — job escrito y empujado; la CI no corre: #637 hereda el conflicto de #620 con `dev` (27 archivos de la orquestadora, ninguno de L4). Destraba: la orquestadora mergea `dev` en #620 (o #620 se mergea); luego L4 mergea #620. No es simulable: es la propia corrida de CI (regla 65 no aplica) |
 
 ### H1.S1 — Acceso y shell (H2.S4.M4)
 
