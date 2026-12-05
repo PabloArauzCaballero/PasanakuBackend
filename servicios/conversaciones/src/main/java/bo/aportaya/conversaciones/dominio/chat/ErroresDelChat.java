@@ -55,6 +55,15 @@ public final class ErroresDelChat {
         }
     }
 
+    /** 400 AP-VAL-02: parametros de consulta que el contrato no admite juntos. */
+    public static final class ConsultaInvalida extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
+        public ConsultaInvalida(String mensaje) {
+            super(mensaje);
+        }
+    }
+
     public static NoEncontrado noEncontrado() {
         return new NoEncontrado();
     }

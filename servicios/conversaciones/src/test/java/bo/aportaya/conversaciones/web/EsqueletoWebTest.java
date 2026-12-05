@@ -42,8 +42,8 @@ class EsqueletoWebTest {
     }
 
     /** Las que el lote L1 ya implemento: su prueba vive en el WebTest de su area (regla 80.5.5, sin borrar filas). */
-    static final java.util.Set<String> IMPLEMENTADAS =
-            java.util.Set.of("iniciarConversacion", "listarMisConversaciones", "verConversacion");
+    static final java.util.Set<String> IMPLEMENTADAS = java.util.Set.of(
+            "iniciarConversacion", "listarMisConversaciones", "verConversacion", "enviarMensaje", "listarMensajes");
 
     static List<Operacion> pendientes() {
         return operaciones().stream()

@@ -1,9 +1,12 @@
 package bo.aportaya.conversaciones.chat;
 
+import bo.aportaya.conversaciones.aplicacion.EnvioDeMensajes.MensajeAEnviar;
 import bo.aportaya.conversaciones.aplicacion.chat.AccesoPorBase;
 import bo.aportaya.conversaciones.aplicacion.chat.ArmadoDeVistas;
 import bo.aportaya.conversaciones.aplicacion.chat.CU151IniciarConversacion;
+import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
 import bo.aportaya.conversaciones.aplicacion.chat.FeedDeLaConversacion;
+import bo.aportaya.conversaciones.aplicacion.chat.LimiteDeEnvio;
 import bo.aportaya.conversaciones.aplicacion.chat.TransaccionDelChat;
 import bo.aportaya.conversaciones.dominio.RolDeSocio;
 import bo.aportaya.conversaciones.infraestructura.chat.AdjuntoRepositorio;
@@ -57,6 +60,8 @@ abstract class BaseDelChat {
     ArmadoDeVistas vistas;
     FeedDeLaConversacion feed;
     CU151IniciarConversacion cu151;
+    LimiteDeEnvio limite;
+    CU152EnviarMensaje cu152;
 
     @BeforeAll
     static void armarBase() {
@@ -85,6 +90,17 @@ abstract class BaseDelChat {
         feed = new FeedDeLaConversacion(conversaciones, mensajes, adjuntos, participantes, miembros, eventos, 730);
         cu151 = new CU151IniciarConversacion(
                 tx, acceso, socios, conversaciones, participantes, mensajes, feed, eventos, vistas);
+        limite = new LimiteDeEnvio(mensajes, adjuntos, 30, 10);
+        cu152 = new CU152EnviarMensaje(tx, acceso, mensajes, participantes, feed, limite, vistas);
+    }
+
+    static MensajeAEnviar texto(String texto) {
+        return new MensajeAEnviar(UUID.randomUUID(), "TEXTO", texto, null, null, null, null);
+    }
+
+    /** Un texto de {@code autor} en la conversacion; devuelve su id. */
+    UUID enviarTexto(UUID conversacion, UUID autor, String texto) {
+        return cu152.enviarComo(conversacion, texto(texto), como(autor)).mensajeId();
     }
 
     // ------------------------------------------------------------------ apoyo
