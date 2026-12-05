@@ -113,7 +113,7 @@ public class CuentaDelNegocioDeSocio {
             acceso.exigir(socioId, ctx, SOLO_ADMIN, ROL_INSUFICIENTE);
         }
         String hash = huella.de(entrada.numeroCuenta()).orElseThrow(ErrorDeSocio::noVerificable);
-        switch (datosDelSocio.consultar(socioId, quien, token)) {
+        switch (datosDelSocioSinFallar(socioId, quien, token)) {
             case DatosDelSocio.NoVerificable nv -> throw ErrorDeSocio.noVerificable();
             case DatosDelSocio.NoExiste ne -> throw ErrorDeSocio.noRepresenta();
             case DatosDelSocio.Identificado socio -> {
@@ -205,6 +205,18 @@ public class CuentaDelNegocioDeSocio {
                     ahora);
             return cuentas.porId(dsl, cuenta.id()).orElseThrow();
         }));
+    }
+
+    /**
+     * El circuito {@code datosDelSocio} ya traduce la falla a {@code NoVerificable}; esto cubre al adaptador sin proxy o
+     * una excepcion que se escape: nunca se toma como «coincide» ni termina en 500 (falla cerrado, 503).
+     */
+    private DatosDelSocio.Respuesta datosDelSocioSinFallar(UUID socioId, QuienOpera quien, String token) {
+        try {
+            return datosDelSocio.consultar(socioId, quien, token);
+        } catch (RuntimeException sinRespuesta) {
+            return new DatosDelSocio.NoVerificable(sinRespuesta.getClass().getSimpleName());
+        }
     }
 
     /** El veredicto del step-up del usuario del socio, consultado FUERA de la transaccion (consume el {@code jti}). */

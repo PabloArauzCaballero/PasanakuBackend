@@ -67,6 +67,10 @@ class RepresentacionPorHttpTest {
             }
             intercambio.close();
         });
+        // Un hilo por pedido: sin esto el pedido lento deja en cola a los siguientes, que vencen por timeout y pasan
+        // por
+        // la razon equivocada (asi sobrevivia el mutante M6 de R0 #636).
+        servidor.setExecutor(java.util.concurrent.Executors.newCachedThreadPool());
         servidor.start();
     }
 
@@ -132,7 +136,8 @@ class RepresentacionPorHttpTest {
     }
 
     @Test
-    @DisplayName("invalido: 500, lento, otro socio, rol desconocido y sin credencial terminan en 503 AP-CU148-02")
+    @DisplayName(
+            "invalido: 500, lento, otro socio, otra persona, rol desconocido y sin credencial terminan en 503 AP-CU148-02")
     void invalido() {
         String noVerificable = HttpStatus.SERVICE_UNAVAILABLE + " AP-CU148-02";
 
@@ -144,6 +149,10 @@ class RepresentacionPorHttpTest {
         assertThat(acceso(cliente())).isEqualTo(noVerificable);
 
         respuesta.set(new Respuesta(200, cuerpo(UUID.randomUUID(), PERSONA, "ADMIN", "ACTIVO"), 0));
+        assertThat(acceso(cliente())).isEqualTo(noVerificable);
+
+        // H10 · M6: la representacion de OTRA persona en el MISMO socio no autoriza a quien pide (BOLA).
+        respuesta.set(new Respuesta(200, cuerpo(SOCIO, UUID.randomUUID(), "ADMIN", "ACTIVO"), 0));
         assertThat(acceso(cliente())).isEqualTo(noVerificable);
 
         respuesta.set(new Respuesta(200, cuerpo(SOCIO, PERSONA, "DUENO", "ACTIVO"), 0));
