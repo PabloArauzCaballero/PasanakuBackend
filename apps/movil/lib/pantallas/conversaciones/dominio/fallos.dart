@@ -1,3 +1,7 @@
+import 'package:aportaya_diseno/errores.dart';
+
+import '../textos.dart';
+
 /// Lo que un fallo de red o del servidor sabe de su estado HTTP. El conductor del
 /// canal lo usa para distinguir «sesión vencida» (401) de «sin red» (`null`).
 abstract interface class ConEstadoHttp {
@@ -57,12 +61,13 @@ const Map<String, MotivoDelFallo> _porCodigo = {
 };
 
 /// El único error que sale del adaptador REST del chat.
-class FalloDelChat implements Exception, ConEstadoHttp {
+class FalloDelChat implements Exception, ConEstadoHttp, ErrorPresentable {
   const FalloDelChat(
     this.motivo, {
     this.estadoHttp,
     this.codigo,
     this.reintentarEn,
+    this.trazaId,
   });
 
   /// Traduce estado + código del contrato. `estado == null` es «no llegó».
@@ -70,6 +75,7 @@ class FalloDelChat implements Exception, ConEstadoHttp {
     int? estado,
     String? codigo,
     Duration? reintentarEn,
+    String? trazaId,
   }) {
     final motivo = switch ((estado, _porCodigo[codigo])) {
       (null, _) => MotivoDelFallo.sinRed,
@@ -85,6 +91,7 @@ class FalloDelChat implements Exception, ConEstadoHttp {
       estadoHttp: estado,
       codigo: codigo,
       reintentarEn: reintentarEn,
+      trazaId: trazaId,
     );
   }
 
@@ -97,6 +104,16 @@ class FalloDelChat implements Exception, ConEstadoHttp {
 
   /// De `Retry-After` en un 429.
   final Duration? reintentarEn;
+
+  /// Traza del servidor para soporte (no es dato personal).
+  @override
+  final String? trazaId;
+
+  @override
+  String get mensaje => mensajeDelFallo(motivo, reintentarEn: reintentarEn);
+
+  @override
+  bool get sinConexion => motivo == MotivoDelFallo.sinRed;
 
   @override
   String toString() => 'FalloDelChat($motivo, $estadoHttp, $codigo)';

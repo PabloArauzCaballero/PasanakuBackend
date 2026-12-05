@@ -1,0 +1,21 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../dominio/cliente.dart';
+import '../../../proveedores/sesion.dart';
+import '../datos/api_de_conversaciones_dio.dart';
+import '../dominio/api_de_conversaciones.dart';
+
+/// El puerto REST del chat sobre el `Dio` de la app. Las pruebas lo reemplazan por
+/// el doble declarado (`ApiFalsa`).
+final apiDeConversacionesProvider = Provider<ApiDeConversaciones>(
+  (ref) => ApiDeConversacionesDio(ref.watch(dioProvider)),
+);
+
+/// La lista «Mensajes». Se rehace al cambiar de sesión: otra persona no ve los
+/// chats de la anterior.
+final listaDeChatsProvider = FutureProvider.autoDispose<PaginaDeConversaciones>(
+  (ref) {
+    ref.watch(generacionDeSesionProvider);
+    return ref.watch(apiDeConversacionesProvider).listarMisConversaciones();
+  },
+);
