@@ -28,7 +28,7 @@
 | L3.H3.M4 | E2E del alta completa contra backend SIMULADO (aceptado/límite/inválido, consola limpia) + 24 capturas 3 viewports × 2 temas MIRADAS | `yarn playwright test e2e/socios --workers=1 --retries=0` | PASS 15/15 · [e2e](evidencia/H3-M4-e2e-socios.txt) · [visual](evidencia/H3-M4-visual-socios.md) |
 | L3.H4.M1 | Los 5 ejemplos del simulado validan contra su esquema | `yarn vitest run pruebas/ejemplos-contra-esquema.spec.ts` | PASS 409/409 · [evidencia](evidencia/H4-M1-simulado-dod.txt) |
 | L3.H4.M2 | Gates `verificar_pruebas_web`, `verificar_criterios`, `verificar_boveda`, `verificar_seguridad` | los 4 scripts | EXIT=0 (seguridad tras corregir 3 patrones de L3) · [evidencia](evidencia/H4-M2-gates.txt) |
-| L3.H4.M3 | Este REPORTE y el PR a `dev` (sin merge) | `gh api repos/…/pulls` | ver «Evidencia» al pie |
+| L3.H4.M3 | Este REPORTE y el PR a `dev` (sin merge) | `gh api repos/…/pulls` | PR #639 (abierto, base `dev`, no draft); aviso en #620 |
 
 ## A medias
 
