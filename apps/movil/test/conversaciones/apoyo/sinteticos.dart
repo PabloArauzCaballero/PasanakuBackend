@@ -61,14 +61,17 @@ Conversacion conversacionCon({
   int ultimaVersion = 3,
   bool bloqueada = false,
   bool bloqueadaPorElSocio = false,
+  String nombre = 'Ferretería Sintética',
+  int noLeidos = 0,
+  String id = conversacionSintetica,
 }) {
   final j = Map<String, Object?>.of(cuerpo('verConversacion'))
-    ..['conversacionId'] = conversacionSintetica
-    ..['nombreSocio'] = 'Ferretería Sintética'
+    ..['conversacionId'] = id
+    ..['nombreSocio'] = nombre
     ..['ultimaVersion'] = ultimaVersion
     ..['bloqueadaPorMi'] = bloqueada
     ..['bloqueadaPorElOtroLado'] = bloqueadaPorElSocio
-    ..['noLeidos'] = 0;
+    ..['noLeidos'] = noLeidos;
   return conversacionDesde(j);
 }
 
