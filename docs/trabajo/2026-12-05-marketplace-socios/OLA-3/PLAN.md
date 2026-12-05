@@ -58,18 +58,18 @@ capturas 3 viewports × 2 temas · E2E contra TEST.
 deriva aplicado en PostgreSQL 16 real, el contrato 0.1.0, el esqueleto que compila y arranca con 501, el cableado
 generado sin diff, y `LOTES-OLA-3.md` con lotes disjuntos.
 **DoD:** comandos de cada microtarea con salida literal en `evidencia/` · CI del PR sin rojos reales.
-**Estado:** EN CURSO
+**Estado:** EN CURSO — M1–M8 HECHO; M9 (PR y CI) en curso
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S0.M1 | ADR-070 «Servicio conversaciones» (justificación 98.7) y ADR-071 «Protocolo de tiempo real», indexados | 6 secciones, índice al día | `python3 -I scripts/verificar_boveda.py` → 0 fallas | TODO |
-| H3.S0.M2 | CU-150…157 con flujos, errores `AP-CU15x-nn` y gherkin; índice `_CasosDeUso.md` | verificador de bóveda sin fallas | `python3 -I scripts/verificar_boveda.py` → 0 fallas | TODO |
-| H3.S0.M3 | Modelo `17_conversaciones.puml/.md` + `modelo.py` (MODULOS, FOCO, ESQUEMA, PREFIJOS) + R-CHT en `Restricciones.md` | DDL generado, sin pendientes | `python3 scripts/generar_ddl.py` → «Sin pendientes»; 2.ª corrida sin diff | TODO |
-| H3.S0.M4 | Aplicar el esquema en PostgreSQL 16 real y probar las R-CHT | aplicar EXIT=0; invariantes PASS | `psql -f aplicar.sql` EXIT=0 · `evidencia/h3-invariantes.sql` | TODO |
-| H3.S0.M5 | Contrato `conversaciones.yaml` 0.1.0 + protocolo de tiempo real | lint OK, clientes generados | `./gradlew :servicios:conversaciones:generarClientes` EXIT=0 | TODO |
-| H3.S0.M6 | Esqueleto `servicios/conversaciones` (nuevo_servicio.py + rutas 501 + SeguridadWebTest) | compila y arranca; cada operación responde 501 con sesión y 401 sin ella | `compileJava` EXIT=0 · `test webTest` verdes · arranque con `/actuator/health` UP | TODO |
-| H3.S0.M7 | Cableado generado: Kong, compose, catálogos, postman, simulado, metadata, carriles | generadores `--verificar` sin diff | salidas de `generar_gateway.py --verificar`, `verificar_limites_compose.py`, `verificar_carriles.py` | TODO |
-| H3.S0.M8 | `LOTES-OLA-3.md`: L1–L4 con archivos exactos, CA, DoD y prompt | 0 archivos repetidos entre lotes | script de disjunción → `repetidos: {}` | TODO |
+| H3.S0.M1 | ADR-070 «Servicio conversaciones» (justificación 98.7) y ADR-071 «Protocolo de tiempo real», indexados | 6 secciones, índice al día | `python3 -I scripts/verificar_boveda.py` → 0 fallas | HECHO — `evidencia/h3-verificar-boveda.txt` (0 fallas) |
+| H3.S0.M2 | CU-150…157 con flujos, errores `AP-CU15x-nn` y gherkin; índice `_CasosDeUso.md` | verificador de bóveda sin fallas | `python3 -I scripts/verificar_boveda.py` → 0 fallas | HECHO — `evidencia/h3-verificar-boveda.txt` (0 fallas, 129 CU) |
+| H3.S0.M3 | Modelo `17_conversaciones.puml/.md` + `modelo.py` (MODULOS, FOCO, ESQUEMA, PREFIJOS) + R-CHT en `Restricciones.md` | DDL generado, sin pendientes | `python3 scripts/generar_ddl.py` → «Sin pendientes»; 2.ª corrida sin diff | HECHO — `evidencia/h3-deriva.txt` (2.ª corrida sin diff, «Sin pendientes») |
+| H3.S0.M4 | Aplicar el esquema en PostgreSQL 16 real y probar las R-CHT | aplicar EXIT=0; invariantes PASS | `psql -f aplicar.sql` EXIT=0 · `evidencia/h3-invariantes.sql` | HECHO — `evidencia/h3-esquema-aplicar.txt` (EXIT=0) · `evidencia/h3-invariantes-resultado.txt` (44 PASS / 0 FAIL) |
+| H3.S0.M5 | Contrato `conversaciones.yaml` 0.1.0 + protocolo de tiempo real | lint OK, clientes generados | `./gradlew :servicios:conversaciones:generarClientes` EXIT=0 | HECHO — contrato 0.1.0 + `protocolo/tiempo-real-v1.md`; interfaz generada en `compileJava` (`evidencia/h3-esqueleto-gradle.txt`) |
+| H3.S0.M6 | Esqueleto `servicios/conversaciones` (nuevo_servicio.py + rutas 501 + SeguridadWebTest) | compila y arranca; cada operación responde 501 con sesión y 401 sin ella | `compileJava` EXIT=0 · `test webTest` verdes · arranque con `/actuator/health` UP | HECHO — `evidencia/h3-esqueleto-gradle.txt` (54 webTest + 5 arquitectura + 2 barrido) · `evidencia/h3-esqueleto-arranque.txt` (ArranqueTest 2/2, sondas 200 UP) |
+| H3.S0.M7 | Cableado generado: Kong, compose, catálogos, postman, simulado, metadata, carriles | generadores `--verificar` sin diff | salidas de `generar_gateway.py --verificar`, `verificar_limites_compose.py`, `verificar_carriles.py` | HECHO — `evidencia/h3-cableado-kong-compose.txt` · `evidencia/h3-cableado-catalogos.txt` · `evidencia/h3-gates-ci-locales.txt` |
+| H3.S0.M8 | `LOTES-OLA-3.md`: L1–L4 con archivos exactos, CA, DoD y prompt | 0 archivos repetidos entre lotes | script de disjunción → `repetidos: {}` | HECHO — `evidencia/h3-s0-m8-disjuncion.txt` (0 repetidos, 0 cruces con la Ola 1) |
 | H3.S0.M9 | PR a dev con CI esperada y comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | TODO |
 
 ### H3.S1 — Conversaciones REST, adjuntos, moderación y retención (lote L1)
