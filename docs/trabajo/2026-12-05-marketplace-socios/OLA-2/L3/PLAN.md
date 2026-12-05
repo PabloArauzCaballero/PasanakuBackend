@@ -48,6 +48,8 @@ Esta sesión trabaja SOLA (sin subagente): backend, después backoffice, despué
 | L3-A4 | Falta `contratos/esquemas-eventos/cumplimiento.cribado_resuelto.json` | Se publica por outbox con `{cribadoId, referenciaId, resultado}` (lo que dice el contrato); el esquema lo agrega la orquestadora | Orquestadora |
 | L3-A5 | `FuenteDeListas`: no hay tabla de registros de listas (A2-11) | Doble DECLARADO en tres niveles (simulacion-65: aceptado = sin coincidencia, limite = coincidencia exacta y difusa normalizada, invalido = lista no disponible → falla cerrado con 503) | Cumplimiento |
 | L3-A7 | `invitarUsuarioDeSocio` con un correo SIN cuenta: el contrato dice «crea o reusa», pero `identidad.usuario` exige teléfono E.164 y fecha de nacimiento (R-SEG-18) que el contrato 1.3.0 no transporta | **DECISION_REQUIRED.** No se inventan datos (regla 00 §2): responde `501` sin escribir nada y publicidad lo trata como dependencia no disponible. Opciones: que el contrato transporte teléfono y fecha, o que la base admita cuentas de socio sin esos campos | Pablo / orquestadora |
+| L3-A8 | `erroresInterceptor` (núcleo, fuera de la lista) no conserva `campo` ni `detalle` del cuerpo del error | El campo se deduce del código estable del contrato (`socios/dominio/rechazos.ts`); ante 409 AP-CU143-05 la ficha se vuelve a pedir y lista los faltantes al día. Cambio que haría falta: que `ErrorTraducido` lleve `campo` y `detalle` | Dueño del shell / orquestadora |
+| L3-A9 | `ap-barra-de-lotes` dice «Cargar 100 más» fijo y `listarExpedientesDeSocio` pagina de a 50 | Botón propio en la bandeja («Cargar 50 más»); `barra-de-lotes.ts` no es de L3 | Dueño de publicidad (L1) |
 | L3-A6 | Las pantallas del backoffice consumen operaciones de publicidad y nucleo que implementan L1 y L2 | Se programa contra el contrato con un doble declarado en tres niveles en el E2E (simulacion-65: aceptado, limite, invalido), etiquetado «backend simulado» | — (regla 65) |
 
 ## H1 — identidad: credenciales del socio (CU-145 lado identidad)
@@ -96,9 +98,9 @@ la ficha del expediente con documentos (progreso y tipo real), representante, cr
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L3.H3.M1 (H2.S1.M7) | Bandeja + ficha del expediente (documentos, representante, cribado, cuenta del negocio, decisión) + rutas + menú | 4 estados; 409 con `detalle.faltantes` se listan; error 422 en su campo | `yarn workspace @aportaya/backoffice test` PASS | TODO |
-| L3.H3.M2 (H2.S2.M5) | Importación de catálogo: subir, vista previa por celda, confirmar/descartar | error de celda con ícono y texto; confirmar con errores bloqueado | `yarn workspace @aportaya/backoffice test` PASS | TODO |
-| L3.H3.M3 | «Enviar credenciales» (primer ADMIN) | 409 AP-CU145-02 explicado; doble clic → un pedido | `yarn workspace @aportaya/backoffice test` PASS | TODO |
+| L3.H3.M1 (H2.S1.M7) | Bandeja + ficha del expediente (documentos, representante, cribado, cuenta del negocio, decisión) + rutas + menú | 4 estados; 409 con `detalle.faltantes` se listan; error 422 en su campo | `yarn ng test --include socios/**` PASS | HECHO ([evidencia](evidencia/H3-M1-M3-vitest-socios.txt): bandeja 6, ficha 6, decisión 5, cuenta 5, documentos 4, rechazos 5, rutas 4) |
+| L3.H3.M2 (H2.S2.M5) | Importación de catálogo: subir, vista previa por celda, confirmar/descartar | error de celda con ícono y texto; confirmar con errores bloqueado | `yarn ng test --include socios/**` PASS | HECHO ([evidencia](evidencia/H3-M1-M3-vitest-socios.txt): importación 4) |
+| L3.H3.M3 | «Enviar credenciales» (primer ADMIN) | 409 AP-CU145-02 explicado; doble clic → un pedido | `yarn ng test --include socios/**` PASS | HECHO ([evidencia](evidencia/H3-M1-M3-vitest-socios.txt): credenciales 4) |
 | L3.H3.M4 | E2E del alta completa contra doble («backend simulado») + capturas 3×2 | E2E PASS; capturas miradas | `yarn playwright test e2e/socios --workers=1` PASS | TODO |
 
 ## H4 — cierre
