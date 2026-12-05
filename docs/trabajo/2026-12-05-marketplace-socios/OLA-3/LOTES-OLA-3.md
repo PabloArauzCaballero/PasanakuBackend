@@ -290,6 +290,10 @@ Repo PasanakuBackend. Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 
 - Corte a mitad de una ráfaga de 100 mensajes y reanudación con `reanudar` → 100 eventos aplicados, 0 perdidos,
   0 duplicados, en orden de versión; versión fuera del feed → `resincronizar` / 409 `AP-CU153-02`.
 - Mensaje guardado en la réplica A llega al socket conectado en la réplica B (fan-out por Kafka con grupo por réplica).
+- Autorización por conversación en cada marco y en cada evento (R0 H-7, ADR-071 §2): `enviar`, `leido` y `escribiendo`
+  sobre una conversación ajena → `error AP-RT-02` (igual que inexistente); cada `evento`/`escribiendo` S→C se autoriza
+  contra el participante o la réplica de miembros vigente; miembro ATENCIÓN desactivado o pasado a VENTAS → **0 eventos**
+  tras el cambio de réplica, y sin otra conversación → cierre 4403.
 - Kafka apagado: los envíos se guardan; al volver, la reanudación completa (regla 98.8).
 - `VISTO` solo si ninguno apagó el visto (global o por conversación); `ENTREGADO` siempre (C3).
 - Kong: ruta exacta `/conversaciones/tiempo-real` sin `jwt`, con `rate-limiting`; el `Upgrade` llega al servicio
