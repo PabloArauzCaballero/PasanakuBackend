@@ -39,10 +39,12 @@ class CU147ProductosDelSocioTest extends BaseDeSocios {
         assertThat(p.estado()).isEqualTo("PUBLICADA");
         // Lo que lista la tienda: PUBLICADA, pieza APROBADA y vigente.
         assertThat(contar(
-                        "SELECT count(*) FROM publicidad.publicacion_comercial p JOIN publicidad.pieza_creativa c"
-                                + " ON c.id = p.pieza_creativa_id WHERE p.id = ? AND p.estado = 'PUBLICADA'"
-                                + " AND c.estado_moderacion = 'APROBADA' AND p.vigente_desde <= now()"
-                                + " AND (p.vigente_hasta IS NULL OR p.vigente_hasta > now())",
+                        """
+                        SELECT count(*) FROM publicidad.publicacion_comercial p JOIN publicidad.pieza_creativa c
+                        ON c.id = p.pieza_creativa_id WHERE p.id = ? AND p.estado = 'PUBLICADA'
+                        AND c.estado_moderacion = 'APROBADA' AND p.vigente_desde <= now()
+                        AND (p.vigente_hasta IS NULL OR p.vigente_hasta > now())
+                        """,
                         producto))
                 .isEqualTo(1);
     }
@@ -102,8 +104,11 @@ class CU147ProductosDelSocioTest extends BaseDeSocios {
             }
         }));
         largada.countDown();
-        while (contar("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'"
-                        + " AND query LIKE 'UPDATE publicidad.publicacion_comercial p SET estado%'")
+        while (contar(
+                        """
+SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'
+AND query LIKE 'UPDATE publicidad.publicacion_comercial p SET estado%'
+""")
                 < 2) {
             Thread.onSpinWait();
         }

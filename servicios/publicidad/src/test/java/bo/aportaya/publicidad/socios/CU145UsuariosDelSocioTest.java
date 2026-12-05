@@ -34,8 +34,10 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         assertThat(otra.vinculo().id()).isEqualTo(una.vinculo().id());
         assertThat(una.nombre()).contains("Persona P.");
         assertThat(contar(
-                        "SELECT count(*) FROM publicidad.representante_socio_comercial WHERE socio_comercial_id = ?"
-                                + " AND rol = 'ADMIN' AND estado = 'ACTIVO'",
+                        """
+                        SELECT count(*) FROM publicidad.representante_socio_comercial WHERE socio_comercial_id = ?
+                        AND rol = 'ADMIN' AND estado = 'ACTIVO'
+                        """,
                         socio))
                 .isEqualTo(1);
         assertThat(accesos.correosEnviados).hasSize(1);
@@ -134,8 +136,10 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
         hilos.shutdown();
         assertThat(salidas).containsExactlyInAnyOrder("VENTAS", "AP-CU145-04");
         assertThat(contar(
-                        "SELECT count(*) FROM publicidad.representante_socio_comercial WHERE socio_comercial_id = ?"
-                                + " AND rol = 'ADMIN' AND estado = 'ACTIVO'",
+                        """
+                        SELECT count(*) FROM publicidad.representante_socio_comercial WHERE socio_comercial_id = ?
+                        AND rol = 'ADMIN' AND estado = 'ACTIVO'
+                        """,
                         socio))
                 .isEqualTo(1);
         System.out.println("CONCURRENCIA | cambiarRolDeUsuarioDelSocio x2 ADMIN->VENTAS en paralelo -> " + salidas);
