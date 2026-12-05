@@ -48,7 +48,7 @@ entra a una conversación y usa cada tipo de mensaje y cada preferencia, entonce
 devuelve, en vivo, con los cuatro estados por vista, en claro y oscuro, con objetivos ≥ 48 dp y sin perder lo escrito.
 **DoD:** los comandos de «DoD» de L3 en `LOTES-OLA-3.md` con salida literal en `evidencia/`; goldens Linux; capturas
 3 viewports × 2 temas miradas; REPORTE con «No cubierto» (todo lo verificado solo contra el doble).
-**Estado:** EN CURSO
+**Estado:** HECHO para M1–M6 del lote (29/30; H3.S3.M7 PENDIENTE, Ola 1)
 
 ### S1 = H3.S3.M1 — Puerto y cliente de conversaciones (REST + socket con reanudación)
 **CA:** el hilo aplica los eventos en orden de versión, pide el hueco, descarta repetidos; el socket pide boleto
