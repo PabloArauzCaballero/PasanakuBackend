@@ -247,7 +247,7 @@ void main() {
   );
 
   testWidgets(
-    'detalle: precio, aliado, imagen de respaldo y «Comprar» apagado con su motivo',
+    'detalle: precio, aliado, imagen de respaldo y «Comprar con mi saldo» habilitado',
     (t) async {
       final semantica = t.ensureSemantics();
       final (:dio, :adaptador) = dioSimulado();
@@ -277,11 +277,9 @@ void main() {
       final comprar = t.widget<Boton>(
         find.byKey(const ValueKey('tienda-comprar')),
       );
-      expect(comprar.onPressed, isNull, reason: 'sin compra en este build');
-      expect(
-        comprar.motivoDeBloqueo,
-        'Muy pronto vas a poder comprar con tu saldo',
-      );
+      // CORR-C H5: la compra con saldo ya existe (CU-139); su flujo lo prueba compra_test.dart.
+      expect(comprar.onPressed, isNotNull);
+      expect(comprar.motivoDeBloqueo, isNull);
       semantica.dispose();
     },
   );

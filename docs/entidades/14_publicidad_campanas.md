@@ -120,6 +120,9 @@ reutiliza.
 | Tabla | Qué es |
 | --- | --- |
 | `publicacion_comercial` | Lo que un socio comercial ACTIVO ofrece en la tienda de la app, con precio en bolivianos. |
+| `compra_a_aliado` | Una compra de una persona a un aliado, pagada con saldo que queda retenido hasta la entrega. |
+| `compra_a_aliado_operacion` | La clave de idempotencia de cada confirmación de entrega o cancelación de una compra. |
+| `representante_socio_comercial` | Qué usuario actúa en nombre de un socio comercial (confirma las entregas). |
 
 **Para qué sirve**: es la tienda de aliados de la app (decisión de Pablo D1-b,
 2026-12-04): la persona ve qué ofrece cada aliado y cuánto cuesta. El título, el
@@ -136,10 +139,49 @@ se retira sin volver a moderar). Es la primera tabla de `CommercialPublication`
 (M16, `docs/planes/21 …` §1.1), apoyada en M14 como pide ese plan.
 
 **A nivel de sistema**: lectura para participantes con sesión
-(`listarCatalogoDeAliados`, `verPublicacionDeAliado`, [[CU-138 Consultar el catálogo de aliados]]). Todavía **no** hay
-compra: el precio se muestra, pero ningún flujo mueve saldo con él (la compra
-con retención de 7 días es el trabajo siguiente). Los aliados de TEST son
+(`listarCatalogoDeAliados`, `verPublicacionDeAliado`, [[CU-138 Consultar el catálogo de aliados]]). La compra
+([[CU-139 Comprar a un aliado con saldo retenido]]) reserva stock (`stock_total` NULL = sin tope,
+`stock_reservado` nunca lo supera, R-PUB-08). Los aliados de TEST son
 **sintéticos de demostración** (`infra/seeders/dev/`), nunca comercios reales.
+
+### `compra_a_aliado`
+
+**Qué es**: la compra de una oferta de la tienda por una persona, con su estado
+(`PENDIENTE_RETENCION → RETENIDA → ENTREGA_CONFIRMADA → PAGADA`, o `LIBERADA` / `RECHAZADA`
+/ `PAGO_FALLIDO`), el precio fijado por el servidor y su moneda.
+
+**Para qué sirve**: orquesta la saga de CU-139 desde `publicidad` y atribuye cada pago al
+aliado que corresponde, cosa que el libro no hace (núcleo acredita una sola obligación con
+aliados por moneda). La plata **no pasa por acá**: `cuenta_billetera_id`, `retencion_id` y
+`transaccion_pago_id` son referencias lógicas a `nucleo_financiero`, sin clave foránea
+(regla 98.1.1).
+
+**Por qué debe existir**: sin ella, un doble envío crearía dos retenciones
+(`clave_idempotencia` UNIQUE lo impide), la carrera «confirma vs. vence» no tendría un lugar
+donde resolverse con la precondición en el `UPDATE`, y el stock se devolvería más de una vez.
+
+### `compra_a_aliado_operacion`
+
+**Qué es**: una fila por cada confirmación de entrega o cancelación pedida con su
+`Idempotency-Key`.
+
+**Para qué sirve**: que repetir la misma operación con la misma clave devuelva lo mismo, y que
+la misma clave usada para otra compra se rechace (AP-CU139-08).
+
+**Por qué debe existir**: la clave de la compra identifica la compra, no las operaciones
+posteriores; sin esta tabla la confirmación no sería idempotente por su propia clave.
+
+### `representante_socio_comercial`
+
+**Qué es**: el vínculo entre un usuario y el socio comercial al que representa, `ACTIVO` o
+`REVOCADO`, con quién lo registró.
+
+**Para qué sirve**: es el control a nivel de objeto (BOLA) de la confirmación de entrega:
+solo un representante activo del socio dueño de la compra la confirma; cualquier otra persona
+recibe 404.
+
+**Por qué debe existir**: el modelo no tenía cómo decir qué persona actúa por un comercio;
+confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.
 
 ## Entrega y facturación
 

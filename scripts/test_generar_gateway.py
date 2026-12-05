@@ -47,6 +47,34 @@ def _camino(route, url):
     return None
 
 
+def _desplazar_32(valor, bits):
+    """`bit.lshift(valor, bits)` de LuaJIT sobre un NUMERO: aritmetica de 32 bits (cuenta mod 32, resultado con signo)
+    que despues `bit.bor` extiende con signo a 64 bits al combinarlo con un uint64."""
+    x = (int(valor) << (bits & 31)) & 0xFFFFFFFF
+    return (x - (1 << 32) if x & 0x80000000 else x) & 0xFFFFFFFFFFFFFFFF
+
+
+def _prioridad_kong(route):
+    """`get_priority` de Kong 3.9.1 para una route http del router `traditional_compatible` (el default):
+    https://github.com/Kong/kong/blob/3.9.1/kong/router/transform.lua (igual byte a byte al de la imagen). Lo fija
+    test_la_prioridad_modelada_es_la_de_kong_3_9_1 con valores sacados de la imagen. Como Kong, no admite regex y
+    planos (o planos de distinto largo) en la misma route: el router los parte antes; el generador no los mezcla."""
+    vacio = lambda v: not v  # noqa: E731  (None, [] o {}: is_empty_field)
+    peso = sum(not vacio(route.get(k)) for k in ("sources", "destinations", "methods", "hosts"))
+    cabeceras = len(route.get("headers") or {})
+    peso += (cabeceras > 0) + (not vacio(route.get("snis"))) + (not vacio(route.get("paths")))
+    hosts = route.get("hosts")
+    solo_host_plano = isinstance(hosts, list) and not any("*" in h for h in hosts)
+    caminos = route.get("paths") or []
+    regex = bool(caminos) and caminos[0].startswith("~")
+    if any(c.startswith("~") != regex or (not regex and len(c) != len(caminos[0])) for c in caminos):
+        raise ValueError(f"route con paths de distinto grupo: {route.get('name')}")
+    largo = 0 if regex or not caminos else len(caminos[0])
+    return (_desplazar_32(peso, 61) | (1 << 60 if solo_host_plano else 0) | (1 << 51 if regex else 0)
+            | _desplazar_32(min(cabeceras, 255), 52) | _desplazar_32(route.get("regex_priority", 0) if regex else 0, 19)
+            | (largo & 0x7FFFF))
+
+
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 # H3.S2.M6, ronda 8 (REV-B7 punto 2): el inventario recorre TODO el repositorio (`git ls-files` con los no
 # rastreados que git no ignora), no una lista de carpetas: un `Makefile` o un `compose.*.yaml` en la raiz entraban por
@@ -440,7 +468,9 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(login["methods"], ["POST"])
         self.assertEqual(_camino(login, "/api/v1/sesiones"), "/sesiones")
         self.assertIsNone(_camino(login, "/api/v1/sesiones/otra"))
-        documentos = publicas["identidad--publico--subirdocumento"]
+        # H4.S3.M4: subirDocumento se muda con el expediente a kyc, con el mismo camino publico (98.1.3).
+        self.assertNotIn("identidad--publico--subirdocumento", publicas)
+        documentos = publicas["kyc--publico--subirdocumento"]
         self.assertEqual(_camino(documentos, "/api/v1/usuarios/abc/documentos"), "/usuarios/abc/documentos")
         self.assertIsNone(_camino(documentos, "/api/v1/usuarios/a/b/documentos"))
         for nombre, r in publicas.items():
@@ -472,6 +502,91 @@ class GenerarGatewayTest(unittest.TestCase):
         _, retiros = self.rutas["nucleo-financiero--billetera-retiros"]
         _, billetera = self.rutas["nucleo-financiero--billetera"]
         self.assertGreater(retiros["regex_priority"], billetera["regex_priority"])
+
+    # --- H4.S3.M4: prefijos de un servicio debajo del prefijo de otro (kyc bajo identidad) -------------------
+    def test_cada_operacion_de_cada_contrato_llega_a_su_dueno(self):
+        # Gana una sola route (traditional_compatible no desempata por created_at) y es la del servicio que
+        # declara la operacion. En produccion las rutas solo-de-test (el simulador y la verificacion de prueba,
+        # despliegue/kong/rutas-solo-test.yml) las corta el bloqueo 404 a proposito (H3.S2.M6, H3.S2.M7); ese
+        # bloqueo lo prueban sus propias pruebas de abajo.
+        solo_test = {(r["servicio"], r["camino"]) for r in gg.RUTAS_SOLO_TEST}
+        for entorno, config in (("local", self.local), ("test", self.test), ("produccion", self.desplegado)):
+            for servicio in PREFIJOS:
+                for contrato in sorted((gg.SERVICIOS / gg.anfitrion(servicio)).glob("src/main/resources/openapi/*.yaml")):
+                    for camino, metodos in (gg.yaml.safe_load(contrato.read_text(encoding="utf-8")).get("paths") or {}).items():
+                        if entorno == "produccion" and any(
+                                s == servicio and (camino == c or camino.startswith(c + "/")) for s, c in solo_test):
+                            continue
+                        for metodo, op in metodos.items():
+                            if not (isinstance(op, dict) and "operationId" in op):
+                                continue
+                            url = gg.PREFIJO_PUBLICO + _camino_ejemplo(camino)
+                            dueno, r = self._ganadora(config, url, metodo.upper())
+                            self.assertEqual(dueno, gg.anfitrion(servicio), (entorno, metodo, camino, r["name"]))
+
+    def test_kyc_gana_sus_sub_rutas_e_identidad_conserva_las_vecinas(self):
+        uuid = "00000000-0000-4000-8000-000000000000"
+        for camino in (f"/usuarios/{uuid}/documentos", f"/usuarios/{uuid}/documento/fecha-expiracion",
+                       f"/usuarios/{uuid}/verificacion", f"/usuarios/{uuid}/titularidad/verificacion",
+                       f"/usuarios/verificaciones/correo/{uuid}/borrador", "/identidad/verificaciones",
+                       f"/identidad/verificaciones/{uuid}/fotos/frente/contenido", "/kyc/borradores/consulta"):
+            # Por metodo: una operacion publica (subirDocumento, POST) tiene su route propia, tambien de kyc.
+            for metodo in gg.CORS_METODOS:
+                servicio, _ = self._ganadora(self.local, gg.PREFIJO_PUBLICO + camino, metodo)
+                self.assertEqual(servicio, "kyc", (camino, metodo))
+        # Limite e invalido: lo que solo se parece a una sub-ruta de kyc sigue en identidad.
+        for camino in (f"/usuarios/{uuid}/kyc", "/usuarios/yo/perfil", "/usuarios/titulares/consulta",
+                       f"/usuarios/verificaciones/correo/{uuid}/confirmacion", f"/usuarios/{uuid}/documentosX",
+                       f"/usuarios/{uuid}/verificaciones", "/usuarios//documentos", "/identidad/participantes/busquedas",
+                       f"/identidad/medidas-cuenta/{uuid}", f"/identidad/contactos/grupos/{uuid}/integrantes/{uuid}",
+                       "/identidad/verificacionesX", "/usuarios-internos"):
+            for metodo in gg.CORS_METODOS:
+                servicio, _ = self._ganadora(self.local, gg.PREFIJO_PUBLICO + camino, metodo)
+                self.assertEqual(servicio, "identidad", (camino, metodo))
+        # Las sub-rutas de kyc que vivian bajo `/usuarios` (sensible) conservan el corte por tasa.
+        for nombre, (servicio, r) in self.rutas.items():
+            if servicio == "kyc" and "/usuarios" in r["paths"][0]:
+                self.assertIn("rate-limiting", _plugins(r), nombre)
+
+    def test_prefijo_con_parametro_es_un_segmento(self):
+        route = {"paths": [gg._regex_prefijo("/usuarios/{usuarioId}/documentos")]}
+        # Correcto.
+        self.assertEqual(_camino(route, "/api/v1/usuarios/abc/documentos"), "/usuarios/abc/documentos")
+        self.assertEqual(_camino(route, "/api/v1/usuarios/abc/documentos/1"), "/usuarios/abc/documentos/1")
+        # Limite: el parametro de un solo caracter; la barra final.
+        self.assertEqual(_camino(route, "/api/v1/usuarios/a/documentos"), "/usuarios/a/documentos")
+        self.assertEqual(_camino(route, "/api/v1/usuarios/a/documentos/"), "/usuarios/a/documentos/")
+        # Invalido: parametro vacio, dos segmentos, sufijo pegado, el nombre literal del parametro no es especial.
+        for url in ("/api/v1/usuarios//documentos", "/api/v1/usuarios/a/b/documentos",
+                    "/api/v1/usuarios/a/documentosX", "/usuarios/a/documentos"):
+            self.assertIsNone(_camino(route, url), url)
+        self.assertNotIn("{", route["paths"][0])
+        # Un prefijo sin parametro queda igual que antes.
+        self.assertEqual(gg._regex_prefijo("/aportes"), "~/api/v1(?<camino>/aportes(?:/.*)?)$")
+
+    def test_prioridad_del_prefijo_anidado_con_modelo_sintetico(self):
+        # Modelo sintetico (no es el real): `b` tiene sub-rutas debajo de los prefijos de `a`.
+        prefijos = {"a": ["/x", "/x-y", "/z"], "b": ["/b", "/x/{id}/hoja", "/z/w"], "c": ["/q/r"]}
+        sensibles = {"a": ["/x", "/z/sub"]}
+        # Correcto: anidado bajo otro servicio, por encima del general y del sub-prefijo sensible.
+        self.assertTrue(gg.anidado_bajo_otro("b", "/x/{id}/hoja", prefijos))
+        self.assertTrue(gg.anidado_bajo_otro("b", "/z/w", prefijos))
+        self.assertEqual(gg.prioridad_de_prefijo("b", "/x/{id}/hoja", prefijos, sensibles), gg.PRIORIDAD_ANIDADA)
+        self.assertGreater(gg.PRIORIDAD_ANIDADA, gg.PRIORIDAD_SENSIBLE)
+        self.assertLess(gg.PRIORIDAD_ANIDADA, gg.PRIORIDAD_PUBLICA)
+        # Limite: el mismo prefijo, un prefijo que solo comparte el comienzo del texto, y el sub-prefijo
+        # sensible del propio servicio (no es de otro): no son anidados.
+        self.assertFalse(gg.anidado_bajo_otro("a", "/x", prefijos))
+        self.assertFalse(gg.anidado_bajo_otro("a", "/x-y", prefijos))
+        self.assertEqual(gg.prioridad_de_prefijo("a", "/z/sub", prefijos, sensibles), gg.PRIORIDAD_SENSIBLE)
+        self.assertEqual(gg.prioridad_de_prefijo("a", "/x", prefijos, sensibles), gg.PRIORIDAD_GENERAL)
+        # Invalido: nadie cubre un prefijo propio ni uno sin vecino.
+        self.assertFalse(gg.anidado_bajo_otro("b", "/b", prefijos))
+        self.assertFalse(gg.anidado_bajo_otro("c", "/q/r", prefijos))
+        self.assertEqual(gg.prioridad_de_prefijo("c", "/q/r", prefijos, sensibles), gg.PRIORIDAD_GENERAL)
+        # `{param}` del general acepta cualquier segmento; un segmento distinto no.
+        self.assertTrue(gg._cubre("/u/{id}", "/u/1/h"))
+        self.assertFalse(gg._cubre("/u/{id}/h", "/u/1/g/x"))
 
     def test_replicas_solo_en_local(self):
         targets = {u["name"]: [t["target"] for t in u["targets"]] for u in self.local["upstreams"]}
@@ -537,16 +652,176 @@ class GenerarGatewayTest(unittest.TestCase):
         self.assertEqual(gg.SALIDA_HUMO.read_text(encoding="utf-8"), gg.emitir_humo())
 
     # --- H3.S2.M6: la pasarela simulada solo fuera de produccion ---------------------------------
-    def _ganadora(self, config, url):
-        """La route que Kong elige para `url`: entre las que matchean, la de mayor regex_priority."""
+    def _ganadora(self, config, url, metodo=None):
+        """La route que Kong 3.9.1 elige para `url`: entre las que matchean (path y, si la route tiene `methods`, el
+        metodo), la de mayor prioridad REAL del router (_prioridad_kong, no `regex_priority` crudo: H3.S2.M7 ronda 3,
+        punto 4 de EJEC-B11). Sin `metodo`, la ganadora tiene que ser la MISMA para todos los metodos de CORS: una route
+        con `methods` le gana a la que no los tiene aunque su regex_priority sea menor."""
+        if metodo is None:
+            ganadoras = {m: self._ganadora(config, url, m) for m in gg.CORS_METODOS}
+            nombres = {m: r["name"] for m, (_, r) in ganadoras.items()}
+            self.assertEqual(len(set(nombres.values())), 1, (url, nombres))
+            return next(iter(ganadoras.values()))
         candidatas = [(s["name"], r) for s in config["services"] for r in s["routes"]]
-        candidatas += [(None, r) for r in config["routes"]]
-        matchean = [(svc, r) for svc, r in candidatas if _camino(r, url) is not None]
-        self.assertTrue(matchean, url)
-        mejor = max(r["regex_priority"] for _, r in matchean)
-        ganadoras = [(svc, r) for svc, r in matchean if r["regex_priority"] == mejor]
-        self.assertEqual(len(ganadoras), 1, (url, [r["name"] for _, r in ganadoras]))
+        candidatas += [(r.get("service"), r) for r in config["routes"]]
+        matchean = [(svc, r) for svc, r in candidatas
+                    if _camino(r, url) is not None and (not r.get("methods") or metodo in r["methods"])]
+        self.assertTrue(matchean, (url, metodo))
+        mejor = max(_prioridad_kong(r) for _, r in matchean)
+        ganadoras = [(svc, r) for svc, r in matchean if _prioridad_kong(r) == mejor]
+        self.assertEqual(len(ganadoras), 1, (url, metodo, [r["name"] for _, r in ganadoras]))
         return ganadoras[0]
+
+    def test_error_del_borde_con_el_contrato_de_la_casa(self):
+        # H3.S2.M8: 502, 503 y 504 que genera Kong salen como ErrorApi ({codigo, mensaje, trazaId}) con codigos
+        # estables AP-BOR-0n, en los tres artefactos, y el servicio que responde su propio 5xx no se toca.
+        self.assertEqual({s: c for s, (c, _) in gg.ERRORES_DEL_BORDE.items()},
+                         {502: "AP-BOR-01", 503: "AP-BOR-02", 504: "AP-BOR-03"})
+        for estado, (codigo, mensaje) in gg.ERRORES_DEL_BORDE.items():
+            # se concatenan en un literal Lua y en JSON sin escapar: nada que rompa ninguno de los dos
+            self.assertFalse(set(mensaje) & set('"\\\n\''), (estado, mensaje))
+            self.assertIn(f'[{estado}] = {{"{codigo}", "{mensaje}"}}', gg.ERROR_DEL_BORDE_ENCABEZADO)
+            self.assertNotRegex(mensaje.lower(), r"kong|upstream|peer|balancer|nginx", mensaje)
+        self.assertIn('kong.response.get_source() == "service" then return end', gg.ERROR_DEL_BORDE_ENCABEZADO)
+        self.assertIn('kong.response.get_header("X-Request-Id")', gg.ERROR_DEL_BORDE_ENCABEZADO)
+        for config in (self.local, self.test, self.desplegado):
+            nombres = [p["name"] for p in config["plugins"]]
+            self.assertEqual(nombres.count("post-function"), 1)
+            # despues de correlation-id en el archivo (el orden real lo fija la PRIORITY: -1000 < 100001)
+            self.assertGreater(nombres.index("post-function"), nombres.index("correlation-id"))
+
+    def test_error_del_borde_valida_el_traza_id_como_el_pre_function(self):
+        # El trazaId se concatena en JSON: solo pasa un UUID o 32 hex (los dos patrones Lua del pre-function).
+        patrones = re.findall(r't:match\("(\^[^"]+\$)"\)', gg.ERROR_DEL_BORDE_ENCABEZADO)
+        self.assertEqual(patrones, re.findall(r'v:match\("(\^[^"]+\$)"\)', gg.VALIDAR_X_REQUEST_ID))
+        regex = [re.compile(p.replace("%x", "[0-9a-fA-F]").replace("%-", "-")) for p in patrones]
+        def pasa(v): return any(r.match(v) for r in regex)
+        self.assertTrue(pasa(gg.UUID_DE_PRUEBA))              # correcto
+        self.assertTrue(pasa("0b1c2d3e00004000800000000000beef"))  # limite: 32 hex
+        for malo in ['x"}', gg.UUID_DE_PRUEBA + '"', "", "0" * 33, '<script>alert(1)</script>']:  # invalido
+            self.assertFalse(pasa(malo), malo)
+
+    def test_la_lista_blanca_de_la_guardia_admite_lo_que_emite_el_generador(self):
+        # H3.S2.M7, ronda 3: en produccion inyectar.lua solo admite el request-transformer global con ESTA uri y el
+        # pre-function global con ESTE codigo (por huella). Si el generador cambia alguno, la imagen de produccion no
+        # arranca: este test lo avisa antes, sin Docker.
+        import hashlib
+        guardia = (RAIZ / "despliegue/kong/inyectar.lua").read_text(encoding="utf-8")
+        uri = re.search(r'^local URI_GLOBAL = "([^"]*)"$', guardia, re.M).group(1)
+        huella = re.search(r'^local HUELLA_PRE_FUNCTION = "([0-9a-f]{32})"', guardia, re.M).group(1)
+        globales = {p["name"]: p for p in self.desplegado["plugins"]}
+        self.assertEqual(globales["request-transformer"], {"name": "request-transformer", "config": {"replace": {"uri": uri}}})
+        self.assertEqual(globales["pre-function"], {"name": "pre-function", "config": {"access": [gg.VALIDAR_X_REQUEST_ID]}})
+        self.assertEqual(hashlib.md5(gg.VALIDAR_X_REQUEST_ID.encode("utf-8")).hexdigest(), huella)
+        # H3.S2.M8: el post-function global del error del borde, con ESTE codigo en ESTAS dos fases (por huella).
+        huellas = dict(re.findall(r'^  (header_filter|body_filter) = "([0-9a-f]{32})"', guardia, re.M))
+        self.assertEqual(globales["post-function"], {"name": "post-function", "config": {
+            "header_filter": [gg.ERROR_DEL_BORDE_ENCABEZADO], "body_filter": [gg.ERROR_DEL_BORDE_CUERPO]}})
+        self.assertEqual(huellas, {
+            "header_filter": hashlib.md5(gg.ERROR_DEL_BORDE_ENCABEZADO.encode("utf-8")).hexdigest(),
+            "body_filter": hashlib.md5(gg.ERROR_DEL_BORDE_CUERPO.encode("utf-8")).hexdigest()})
+        # Todo plugin que emite el generador (global, de service o de route) esta en la lista blanca de la guardia.
+        bloque = re.search(r"^local PLUGINS_SIN_CAMINO = \{(.*?)\}", guardia, re.M | re.S).group(1)
+        libres = set(re.findall(r'\["([a-z-]+)"\]|\b([a-z]+) = true', bloque))
+        libres = {a or b for a, b in libres}
+        emitidos = {p["name"] for p in self.desplegado["plugins"]}
+        emitidos |= {p["name"] for s in self.desplegado["services"] for x in [s, *s["routes"]] for p in x.get("plugins", [])}
+        emitidos |= {p["name"] for r in self.desplegado["routes"] for p in r.get("plugins", [])}
+        self.assertLessEqual(emitidos, libres | {"request-transformer", "pre-function", "post-function"}, emitidos - libres)
+        # Toda route que reenvia: strip_path false, sin path_handling, y paths ~/api/v1(?<camino>...)$.
+        for s in self.desplegado["services"]:
+            self.assertFalse({"path", "url"} & set(s), s["name"])
+            for r in s["routes"]:
+                self.assertIs(r["strip_path"], False, r["name"])
+                self.assertNotIn("path_handling", r, r["name"])
+                for p in r["paths"]:
+                    self.assertTrue(p.startswith("~" + gg.PREFIJO_PUBLICO + "(?<camino>") and p.endswith(")$"), (r["name"], p))
+
+    def test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador(self):
+        # H3.S2.M7, ronda 4 (Z1, Z2 de REV-B10): en produccion inyectar.lua solo admite los plugins globales que emite el
+        # generador (por huella canonica, sin cors.config.origins), el healthcheck activo a ESTE camino y redis con ESTE
+        # destino. Si el generador cambia alguno, la imagen de produccion no arranca: este test lo avisa sin Docker.
+        import hashlib
+
+        def canonico(v):  # la misma serializacion que `canonico` de inyectar.lua
+            if v is None:
+                return "n"
+            if isinstance(v, bool):
+                return "T" if v else "F"
+            if isinstance(v, (int, float)):
+                return "d" + format(float(v), ".17g")
+            if isinstance(v, str):
+                return f"s{len(v.encode('utf-8'))}:" + v
+            if isinstance(v, list) or (isinstance(v, dict) and not v):
+                return "[" + ",".join(canonico(x) for x in v) + "]"
+            return "{" + ",".join(canonico(k) + "=" + canonico(v[k]) for k in sorted(v, key=lambda k: k.encode("utf-8"))) + "}"
+
+        def huella(v):
+            return hashlib.md5(canonico(v).encode("utf-8")).hexdigest()
+
+        guardia = (RAIZ / "despliegue/kong/inyectar.lua").read_text(encoding="utf-8")
+        bloque = re.search(r"^local HUELLAS_GLOBALES = \{(.*?)^\}", guardia, re.M | re.S).group(1)
+        esperadas = dict(re.findall(r'^\s*\["([a-z-]+)"\] = "([0-9a-f]{32})",', bloque, re.M))
+        emitidas = {}
+        for p in self.desplegado["plugins"]:
+            if p["name"] == "cors":
+                p = {**p, "config": {k: v for k, v in p["config"].items() if k != "origins"}}
+            self.assertNotIn(p["name"], emitidas, "plugin global repetido")
+            emitidas[p["name"]] = huella(p)
+        self.assertEqual(emitidas, esperadas)
+        self.assertEqual(re.search(r'^local HUELLA_REDIS = "([0-9a-f]{32})"', guardia, re.M).group(1), huella(gg.REDIS))
+        camino = re.search(r'^local HTTP_PATH_SALUD = "([^"]*)"', guardia, re.M).group(1)
+        for u in self.desplegado["upstreams"]:
+            self.assertEqual(u["healthchecks"]["active"]["http_path"], camino, u["name"])
+            for t in u["targets"]:
+                self.assertRegex(t["target"], r"^[\w.\-\[\]:]+$", u["name"])
+        # Fuera de global, el generador no emite opentelemetry, y todo rate-limiting con redis usa gg.REDIS.
+        for s in self.desplegado["services"]:
+            for x in [s, *s["routes"]]:
+                for p in x.get("plugins", []):
+                    self.assertNotEqual(p["name"], "opentelemetry", x["name"])
+                    if p["name"] == "rate-limiting":
+                        self.assertFalse([k for k in p["config"] if k.startswith("redis_")], x["name"])
+                        self.assertEqual(p["config"].get("redis", gg.REDIS), gg.REDIS, x["name"])
+        # El caso que tiene que fallar: una huella de otel con otro traces_endpoint no es la esperada.
+        otel = next(p for p in self.desplegado["plugins"] if p["name"] == "opentelemetry")
+        cambiado = {**otel, "config": {**otel["config"], "traces_endpoint": "http://aportes.upstream:8080/qr/s%69mulador"}}
+        self.assertNotEqual(huella(cambiado), esperadas["opentelemetry"])
+
+    def test_la_prioridad_modelada_es_la_de_kong_3_9_1(self):
+        # Valores de `require("kong.router.transform").get_priority(route)` en la imagen kong:3.9.1 (evidencia
+        # H3.S2.M7.txt §R3.4). Fijan el modelo: el peso de match (methods, hosts, headers...) va por encima de
+        # regex_priority; regex_priority se corre 19 bits en 32 (4096 -> casi la maxima, 8192 -> 0, -1 -> la maxima);
+        # las partes se combinan con OR (headers_count << 20 se pisa con regex_priority << 19).
+        referencia = [
+            ({"paths": ["~/x"], "regex_priority": 400}, 2251800560271360),
+            ({"paths": ["~/x"], "regex_priority": 410}, 2251800565514240),
+            ({"paths": ["~/x"], "regex_priority": 100, "methods": ["POST"]}, 2251800939855872),
+            ({"paths": ["~/x"], "regex_priority": 300, "methods": ["GET"]}, 2251801044713472),
+            ({"paths": ["~/x"], "regex_priority": 0}, 2251800350556160),
+            ({"paths": ["~/x"], "regex_priority": 4095}, 2251801960644608),
+            ({"paths": ["~/x"], "regex_priority": 4096}, 18446744072098938880),
+            ({"paths": ["~/x"], "regex_priority": 8192}, 2251800350556160),
+            ({"paths": ["~/x"], "regex_priority": -1}, 18446744073709027328),
+            ({"paths": ["/api/v1/qr"], "regex_priority": 999}, 536870922),
+            ({"paths": ["~/x"], "hosts": ["a.b"], "regex_priority": 0}, 1155173305494274048),
+            ({"paths": ["~/x"], "hosts": ["*.b"], "regex_priority": 0}, 2251800887427072),
+            ({"paths": ["~/x"], "headers": {"x": ["1"], "y": ["2"]}, "regex_priority": 5}, 2251800890048512),
+            ({"paths": ["~/x"], "headers": {"x": ["1"]}, "regex_priority": 0}, 2251800888475648),
+            ({"methods": ["GET"]}, 536870912),
+        ]
+        for route, esperado in referencia:
+            self.assertEqual(_prioridad_kong(route), esperado, route)
+        # Y _ganadora la usa: una route con methods y regex_priority 0 le gana a la terminadora del borde (400), que es
+        # justo lo que el modelo crudo de regex_priority decia al reves (Y4 de la ronda 2).
+        config = {"services": [{"name": "aportes", "routes": [
+                      {"name": "y4", "paths": ["~/api/v1(?<camino>/qr/s[i]mulador/.*)$"], "methods": ["POST"], "regex_priority": 0}]}],
+                  "routes": [r for r in self.desplegado["routes"] if r["name"] == "gateway--simulador-fuera-de-produccion"]}
+        url = gg.PREFIJO_PUBLICO + "/qr/simulador/pagos/U"
+        self.assertEqual(self._ganadora(config, url, "POST")[1]["name"], "y4")
+        self.assertEqual(self._ganadora(config, url, "GET")[1]["name"], "gateway--simulador-fuera-de-produccion")
+        with self.assertRaises(AssertionError):  # sin metodo: la ganadora depende del metodo
+            self._ganadora(config, url)
 
     def _urls_del_simulador(self):
         caminos = gg.caminos_del_simulador()
@@ -605,7 +880,8 @@ class GenerarGatewayTest(unittest.TestCase):
         # vacio, que reemplaza al global para esa route.
         cortan = [r for r in self.desplegado["routes"] if _plugins(r).get("request-termination", {}).get("status_code") == 404]
         self.assertEqual({r["name"] for r in cortan},
-                         {"gateway--simulador-fuera-de-produccion", "gateway--separadores-codificados-fuera-de-produccion"})
+                         {"gateway--simulador-fuera-de-produccion", "gateway--separadores-codificados-fuera-de-produccion",
+                          "gateway--verificacion-de-prueba-fuera-de-produccion"})
         for r in cortan:
             self.assertIn("request-transformer", _plugins(r), r["name"])
             self.assertEqual(_plugins(r)["request-transformer"], {}, r["name"])
@@ -650,7 +926,9 @@ class GenerarGatewayTest(unittest.TestCase):
                 if destino.rstrip("/") == "/opt/aportaya/kong.yml":
                     escritores.append((instruccion, fuentes))
                 elif destino.rstrip("/").rstrip(".").rstrip("/") in ("/opt/aportaya", "/opt", ""):
-                    self.assertTrue(set(fuentes) <= {"inyectar.lua", "arrancar.sh"}, (instruccion, args))
+                    # salud.sh (H3.S4.M7): el healthcheck del proxy; no lee ni lleva config, y construir_produccion.sh lo compara.
+                    self.assertTrue(set(fuentes) <= {"inyectar.lua", "arrancar.sh", "rutas-solo-test.yml", "salud.sh"},
+                                    (instruccion, args))
                 else:
                     self.assertFalse(destino.startswith("/opt/aportaya"), (instruccion, args))
         self.assertEqual(escritores, [("COPY", ["${CONFIG}"])], "un solo COPY ${CONFIG} a /opt/aportaya/kong.yml")
@@ -691,6 +969,46 @@ class GenerarGatewayTest(unittest.TestCase):
                 self.assertIn("--simulador--", r["name"], url)
                 self.assertIn("jwt", _plugins(r), url)
             self.assertTrue(any("--simulador--" in n for n in nombres))
+
+    # --- H3.S2.M7: toda ruta solo-TEST (no solo el simulador) queda fuera del borde de produccion ---------------
+    def test_produccion_corta_cada_ruta_solo_test_y_test_la_reenvia(self):
+        self.assertGreaterEqual({r["nombre"] for r in gg.RUTAS_SOLO_TEST}, {"simulador", "verificacion-de-prueba"})
+        uuid = "00000000-0000-4000-8000-000000000000"
+        for ruta in gg.RUTAS_SOLO_TEST:
+            camino = _camino_ejemplo(ruta["camino"])
+            ultimo = camino.rsplit("/", 1)
+            variantes = [camino, camino + "/", camino + "/x", camino.upper(), camino.replace("/", "//", 1),
+                         camino + ".json", camino + ";x=1", camino.replace("/", "%2F"),
+                         # `%2576` = `v` doblemente codificada en el ultimo segmento (Kong no decodifica `%25`).
+                         ultimo[0] + "/%25" + format(ord(ultimo[1][0]), "x") + ultimo[1][1:]]
+            for v in variantes:
+                servicio, r = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + v)
+                self.assertIsNone(servicio, (v, r["name"]))
+                self.assertEqual(_plugins(r)["request-termination"]["status_code"], 404, v)
+            # Ninguna route que reenvia la nombra en produccion (el chequeo de texto de la guardia).
+            for s in self.desplegado["services"]:
+                for r in s["routes"]:
+                    self.assertNotIn(ruta["marca"], gg.yaml.safe_dump(r).lower(), (ruta["nombre"], r["name"]))
+            # En local y test la ruta llega a su servicio, con jwt.
+            for config in (self.local, self.test):
+                servicio, r = self._ganadora(config, gg.PREFIJO_PUBLICO + camino)
+                self.assertEqual(servicio, ruta["servicio"], (ruta["nombre"], r["name"]))
+                self.assertIn("jwt", _plugins(r), r["name"])
+        # Lo vecino de entregas sigue llegando: el bloqueo no se come /cuentas-bancarias.
+        for camino in ("/cuentas-bancarias", "/cuentas-bancarias/mia", f"/cuentas-bancarias/{uuid}",
+                       f"/cuentas-bancarias/{uuid}/verificacion-de-pruebas", f"/cuentas-bancarias/{uuid}/verificacion"):
+            servicio, _ = self._ganadora(self.desplegado, gg.PREFIJO_PUBLICO + camino)
+            self.assertEqual(servicio, "entregas", camino)
+
+    def test_una_ruta_solo_test_que_el_contrato_no_declara_no_se_genera(self):
+        original = gg.RUTAS_SOLO_TEST
+        try:
+            gg.RUTAS_SOLO_TEST = original + [{"nombre": "x", "servicio": "entregas", "camino": "/no-existe-de-prueba",
+                                              "marca": "no-existe", "sondas": []}]
+            with self.assertRaises(SystemExit):
+                gg.configuracion("produccion")
+        finally:
+            gg.RUTAS_SOLO_TEST = original
 
     def test_el_simulador_sale_del_contrato_de_aportes(self):
         caminos = gg.caminos_del_simulador()
