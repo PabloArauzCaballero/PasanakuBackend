@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.socios.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.socios.dominio.CuentaDelNegocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.DatosDelSocio;
@@ -19,6 +20,7 @@ import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.HexFormat;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,6 +36,12 @@ import org.springframework.transaction.support.TransactionTemplate;
  * social con el NIT del socio, que dice publicidad con el token de quien pide (422 AP-CU149-05). Queda PENDIENTE y en
  * enfriamiento ({@code aportaya.socios.retiros.enfriamiento}); la misma cuenta en otro socio → 409 AP-CU11-04 (R-BIL-35).
  *
+ * <p>Cuando registra o cambia la cuenta un usuario del socio (el ADMIN del portal), exige el step-up de identidad de un
+ * solo uso, el mismo verificador que el retiro: sin evidencia → 422 AP-CU11-02; ajena, vencida o usada → 422
+ * AP-CU11-07, y la cuenta no cambia (H7 de R0 #620). Se verifica fuera de la transaccion y se decide adentro, despues
+ * de la idempotencia: el reintento con la misma clave devuelve lo ya registrado aunque el {@code jti} ya se haya
+ * consumido. El operador del KYB no la envia.
+ *
  * <p>Verificar: un operador DISTINTO de quien registro (cuatro ojos, 403 AP-CU149-04). No acorta el enfriamiento.
  *
  * <p>Toda llamada a publicidad va ANTES de la transaccion (invariante 6, ADR-022): los metodos no llevan
@@ -46,6 +54,8 @@ public class CuentaDelNegocioDeSocio {
     static final String OPERACION_VERIFICAR = "VERIFICAR_CUENTA_SOCIO";
     private static final CodigoError ROL_INSUFICIENTE = CodigoError.de(149, 2);
     private static final CodigoError CLAVE_DE_OTRA_OPERACION = CodigoError.de(11, 13);
+    private static final CodigoError MFA_REQUERIDO = CodigoError.de(11, 2);
+    private static final CodigoError MFA_INVALIDO = CodigoError.de(11, 7);
     /** El rastro de quien registro vive mas que el enfriamiento: la verificacion puede llegar dias despues. */
     private static final Duration RASTRO_EXTRA = Duration.ofDays(90);
 
@@ -54,6 +64,7 @@ public class CuentaDelNegocioDeSocio {
     private final TransactionTemplate lectura;
     private final AccesoDeSocio acceso;
     private final DatosDelSocio datosDelSocio;
+    private final SegundoFactor segundoFactor;
     private final CuentaDelNegocioRepositorio cuentas;
     private final HuellaDeCuenta huella;
     private final RegistroDeIdempotencia idempotencia;
@@ -65,6 +76,7 @@ public class CuentaDelNegocioDeSocio {
             PlatformTransactionManager transacciones,
             AccesoDeSocio acceso,
             DatosDelSocio datosDelSocio,
+            SegundoFactor segundoFactor,
             CuentaDelNegocioRepositorio cuentas,
             HuellaDeCuenta huella,
             RegistroDeIdempotencia idempotencia,
@@ -76,6 +88,7 @@ public class CuentaDelNegocioDeSocio {
         this.lectura.setReadOnly(true);
         this.acceso = acceso;
         this.datosDelSocio = datosDelSocio;
+        this.segundoFactor = segundoFactor;
         this.cuentas = cuentas;
         this.huella = huella;
         this.idempotencia = idempotencia;
@@ -112,6 +125,7 @@ public class CuentaDelNegocioDeSocio {
                 }
             }
         }
+        Optional<CodigoError> sinStepUp = quien == QuienOpera.PORTAL ? stepUp(entrada, ctx) : Optional.empty();
         String huellaPedido = sha256(socioId + "|" + entrada.entidadFinanciera().strip() + "|" + hash + "|"
                 + entrada.titularNombre().strip() + "|"
                 + entrada.titularDocumento().strip());
@@ -128,6 +142,13 @@ public class CuentaDelNegocioDeSocio {
                 UUID id = UUID.fromString(previa.get().replaceAll(".*\"instrumentoId\"\\s*:\\s*\"([^\"]+)\".*", "$1"));
                 return cuentas.porId(dsl, id).orElseThrow();
             }
+            sinStepUp.ifPresent(codigo -> {
+                throw new ErrorDeNegocio(
+                        codigo,
+                        codigo.equals(MFA_REQUERIDO)
+                                ? "Confirma el cambio de la cuenta del negocio con tu segundo factor (evidenciaMfa)."
+                                : "La confirmacion de segundo factor no es valida, vencio o ya se uso: pedi una nueva.");
+            });
             cuentas.turnarse(dsl, socioId);
             OffsetDateTime hasta = ahora.plus(enfriamiento);
             UUID id = cuentas.registrar(
@@ -186,6 +207,15 @@ public class CuentaDelNegocioDeSocio {
         }));
     }
 
+    /** El veredicto del step-up del usuario del socio, consultado FUERA de la transaccion (consume el {@code jti}). */
+    private Optional<CodigoError> stepUp(EntradaCuenta entrada, ContextoSesion ctx) {
+        String evidencia = entrada.evidenciaMfa();
+        if (evidencia == null || evidencia.isBlank()) {
+            return Optional.of(MFA_REQUERIDO);
+        }
+        return segundoFactor.verificado(ctx.usuarioId(), evidencia) ? Optional.empty() : Optional.of(MFA_INVALIDO);
+    }
+
     static String sha256(String texto) {
         try {
             return HexFormat.of()
@@ -195,13 +225,27 @@ public class CuentaDelNegocioDeSocio {
         }
     }
 
-    /** {@code numeroCuenta} viaja solo aca: no se registra, no se loguea, no se devuelve. */
+    /**
+     * {@code numeroCuenta} y {@code evidenciaMfa} viajan solo aca: no se registran, no se loguean, no se devuelven.
+     * {@code evidenciaMfa} es nula cuando registra el operador del KYB.
+     */
     public record EntradaCuenta(
-            String entidadFinanciera, String numeroCuenta, String titularNombre, String titularDocumento) {
+            String entidadFinanciera,
+            String numeroCuenta,
+            String titularNombre,
+            String titularDocumento,
+            String evidenciaMfa) {
+
+        /** Lo que registra el operador del KYB: sin step-up. */
+        public EntradaCuenta(
+                String entidadFinanciera, String numeroCuenta, String titularNombre, String titularDocumento) {
+            this(entidadFinanciera, numeroCuenta, titularNombre, titularDocumento, null);
+        }
 
         @Override
         public String toString() {
-            return "EntradaCuenta[entidadFinanciera=" + entidadFinanciera + ", numeroCuenta=****]";
+            return "EntradaCuenta[entidadFinanciera=" + entidadFinanciera + ", numeroCuenta=****, evidenciaMfa="
+                    + (evidenciaMfa == null ? "null" : "****") + "]";
         }
     }
 }

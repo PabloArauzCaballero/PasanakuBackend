@@ -62,7 +62,12 @@ class AislamientoTransaccionalDeSocioTest extends BaseDeRetiroDeSocio {
 
         var registrada = cu.registrar(
                 socio,
-                new EntradaCuenta("Banco Sintetico", numeroSintetico(), "Comercial Sintetica S.R.L.", "1020304050"),
+                new EntradaCuenta(
+                        "Banco Sintetico",
+                        numeroSintetico(),
+                        "Comercial Sintetica S.R.L.",
+                        "1020304050",
+                        STEP_UP_VALIDO),
                 UUID.randomUUID().toString(),
                 QuienOpera.PORTAL,
                 "token-sintetico",
