@@ -78,6 +78,11 @@ class FiltroDeTextoTest {
         @DisplayName("seis dígitos pasan; siete con separadores y prefijo internacional se enmascaran")
         void bordeDeDigitos() {
             assertThat(FiltroDeTexto.filtrar("pedido 123456").filtrado()).isFalse();
+            var siete = FiltroDeTexto.filtrar("llamá al 2245678");
+            assertThat(siete.texto())
+                    .as("siete dígitos seguidos sin sigla (un fijo o un carnet) ya se enmascaran")
+                    .isEqualTo("llamá al ***");
+            assertThat(siete.filtrado()).isTrue();
             assertThat(FiltroDeTexto.filtrar("+591 7 123-4567").texto()).isEqualTo("***");
             assertThat(FiltroDeTexto.filtrar("(2) 244-1234").texto()).isEqualTo("***");
         }
