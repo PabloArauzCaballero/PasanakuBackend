@@ -7,8 +7,7 @@ class SceneDelegate: FlutterSceneDelegate {
   // log del simulador cuándo UIKit entrega la URL a la escena y si la raíz es el
   // FlutterViewController con engine en esta misma escena. Solo esquema y host: el resto
   // del enlace de invitación lleva un secreto.
-  @objc(scene:openURLContexts:)
-  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+  override func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
     for contexto in URLContexts {
       NSLog(
         "[enlace-diag] nativo escena openURLContexts %@://%@",
@@ -21,11 +20,7 @@ class SceneDelegate: FlutterSceneDelegate {
       "[enlace-diag] nativo raiz=%@ engine=%@ mismaEscena=%@ estadoEscena=%ld",
       raiz == nil ? "no-flutter" : "flutter", engine == nil ? "nil" : "ok",
       escenaDelEngine === scene ? "si" : "no", scene.activationState.rawValue)
-    if let proveedor = (self as AnyObject) as? FlutterSceneLifeCycleProvider {
-      proveedor.sceneLifeCycleDelegate.scene(scene, openURLContexts: URLContexts)
-      NSLog("[enlace-diag] nativo entregado al sceneLifeCycleDelegate")
-    } else {
-      NSLog("[enlace-diag] nativo SIN FlutterSceneLifeCycleProvider")
-    }
+    super.scene(scene, openURLContexts: URLContexts)
+    NSLog("[enlace-diag] nativo super.scene(openURLContexts:) devolvio")
   }
 }
