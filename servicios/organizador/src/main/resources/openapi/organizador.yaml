@@ -16,6 +16,7 @@
 #   AP-CU90-04  SOLICITUD_DUPLICADA    · quien aprueba no puede ser quien postulo (R-SEG-04)
 #   AP-CU90-05  CAPACITACION_PENDIENTE · no cumple requisitos, o falta capacitacion vigente
 #   AP-CU90-06  CONTRATO_SIN_FIRMAR    · aca: falta la diligencia reforzada (R-UIF-09)
+#   AP-CU90-07  DEPENDIENTE_NO_DISPONIBLE · kyc no respondio: la diligencia reforzada no se pudo comprobar (falla cerrado)
 #
 # CU-91 · Firmar y rescindir el contrato de organizador
 #   AP-CU91-01  TOKEN_INVALIDO         · el contrato o el organizador no existen
@@ -168,6 +169,9 @@ paths:
         Un organizador administra la plata de otros: la habilitacion es la ultima
         puerta antes de que alguien tenga acceso al fondo de un grupo entero. Los
         requisitos son catalogo, y un obligatorio SIN DATO no se da por cumplido.
+        R-UIF-09 (H4.S3.M4): antes de aceptar, organizador le pregunta a kyc si kycReforzadoId existe, esta
+        aprobada y es de quien postula; si no, 422 AP-CU90-06. Si kyc no responde, 422 AP-CU90-07 y no se
+        registra nada (falla cerrado).
       requestBody:
         required: true
         content:

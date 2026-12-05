@@ -97,6 +97,9 @@ aportaya:
       # hasta el dictamen L-11; el compose de TEST lo enciende. Las reglas son configuracion a confirmar con
       # Cumplimiento (A2-2): enfriamiento tras registrar o cambiar la cuenta del negocio, sin comision ni minimo.
       habilitados: ${SOCIOS_RETIROS_HABILITADOS:false}
+      # Con el perfil `production`, encender los retiros exige declarar que el dictamen L-11 existe: sin esto el
+      # servicio no arranca (GuardiaDeRetirosDeSocio, hallazgo H3 de R0 #620). En TEST no se mira.
+      dictamen-l11: ${SOCIOS_RETIROS_DICTAMEN_L11:false}
       enfriamiento: ${SOCIOS_RETIROS_ENFRIAMIENTO:PT72H}
       minimo: "0.00"
       comision: "0.00"

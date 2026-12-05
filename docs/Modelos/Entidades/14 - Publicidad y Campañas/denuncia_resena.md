@@ -6,7 +6,7 @@ tabla: denuncia_resena
 clase: DenunciaResena
 modulo: "14 — Publicidad y Campañas"
 clave_primaria: [id]
-columnas: 7
+columnas: 8
 fk_salientes: 2
 fk_entrantes: 0
 append_only: false
@@ -26,7 +26,16 @@ append_only: false
 | `motivo` | VARCHAR(20) | — | no | CK |
 | `detalle` | VARCHAR(500) | — | sí | NULL |
 | `estado` | VARCHAR(12) | — | no | CK |
+| `clave_idempotencia` | VARCHAR(100) | UQ | no | UQ |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `uq_denuncia_resena_denunciante` | UNIQUE | `resena_compra_id`, `denunciada_por` |
 
 ## Claves foráneas salientes
 
