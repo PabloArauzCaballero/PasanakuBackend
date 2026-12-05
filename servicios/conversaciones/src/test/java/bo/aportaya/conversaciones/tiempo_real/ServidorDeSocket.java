@@ -61,10 +61,13 @@ final class ServidorDeSocket implements AutoCloseable {
         Class<?>[] fuentes = new Class<?>[extras.length + 1];
         fuentes[0] = Replica.class;
         System.arraycopy(extras, 0, fuentes, 1, extras.length);
+        // Como argumentos de linea de comando: ganan sobre application.yml (las default properties no).
+        String[] argumentos = todas.entrySet().stream()
+                .map(e -> "--" + e.getKey() + "=" + e.getValue())
+                .toArray(String[]::new);
         var contexto = new SpringApplicationBuilder(fuentes)
                 .web(WebApplicationType.SERVLET)
-                .properties(todas)
-                .run();
+                .run(argumentos);
         return new ServidorDeSocket(contexto);
     }
 
