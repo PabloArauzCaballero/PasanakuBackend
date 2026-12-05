@@ -27,6 +27,7 @@ export type PaginaDeMensajes = Literal<Contrato.PaginaDeMensajes>
 export type PreferenciasDeConversacion = Literal<Contrato.PreferenciasDeConversacion>
 export type Reaccion = Literal<Contrato.Reaccion>
 export type Silencio = Literal<Contrato.Silencio>
+export type Ubicacion = Literal<Contrato.Ubicacion>
 
 /** Filtro de la columna de carpetas: «Todas», «Sin carpeta» o una carpeta propia del socio. */
 export type FiltroDeCarpeta = { readonly tipo: 'TODAS' } | { readonly tipo: 'SIN_CARPETA' } | { readonly tipo: 'CARPETA'; readonly carpetaId: string }

@@ -10,9 +10,11 @@ import { carpetasSinteticas, conversacionesSinteticas, mensajesSinteticos, uuid 
  *  - correcto: bandeja, 3 carpetas, mensajes de los seis tipos, mutaciones que responden 2xx.
  *  - límite:   `vacia` (bandeja y carpetas vacías), `tope` (30 carpetas: crear → 422 AP-CU155-02).
  *  - inválido: `ventas` (404 en bandeja y carpetas), `caida` (status 0, red caída), nombre repetido →
- *              409 AP-CU155-01, enviar en conversación bloqueada → 409 AP-CU152-01.
+ *              409 AP-CU155-01, enviar en conversación bloqueada → 409 AP-CU152-01, y `fallas` para tirar
+ *              la red (status 0) en una sola operación: leer mensajes, enviar o cambiar preferencias.
  */
 export type Escenario = 'correcto' | 'vacia' | 'tope' | 'ventas' | 'caida'
+export type Falla = 'leerMensajes' | 'enviar' | 'preferencias'
 
 export interface BackendDoble {
   readonly interceptor: HttpInterceptorFn
@@ -20,6 +22,8 @@ export interface BackendDoble {
   readonly carpetas: Carpeta[]
   readonly conversaciones: Conversacion[]
   readonly mensajes: Map<string, Mensaje[]>
+  /** Operaciones que fallan con red caída mientras estén en el conjunto. */
+  readonly fallas: Set<Falla>
 }
 
 const error = (status: number, codigo?: string): Observable<never> =>
@@ -31,6 +35,7 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
   const conversaciones = escenario === 'vacia' ? [] : conversacionesSinteticas()
   const mensajes = new Map(conversaciones.map((c) => [c.conversacionId, mensajesSinteticos(c.conversacionId)]))
   const llamadas: string[] = []
+  const fallas = new Set<Falla>()
   let siguiente = 100
 
   const responder = (req: HttpRequest<unknown>): Observable<HttpResponse<unknown>> => {
@@ -79,6 +84,8 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
     const resto = m[2] ?? ''
     const lista = mensajes.get(conv.conversacionId) ?? []
     if (resto === '' && req.method === 'GET') return ok({ ...conv })
+    if (resto === '/mensajes' && fallas.has(req.method === 'GET' ? 'leerMensajes' : 'enviar')) return error(0)
+    if (resto === '/preferencias' && fallas.has('preferencias')) return error(0)
     if (resto === '/mensajes' && req.method === 'GET') return ok({ elementos: [...lista], hayAnteriores: false, hayPosteriores: false })
     if (resto === '/mensajes' && req.method === 'POST') {
       if (conv.bloqueadaPorMi || conv.bloqueadaPorElOtroLado) return error(409, 'AP-CU152-01')
@@ -114,6 +121,11 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
     const mensaje = lista.find((x) => x.mensajeId === mr?.[1])
     if (!mr || !mensaje) return error(404)
     if (mr[2] === 'borrado') {
+      if (cuerpo['alcance'] === 'PARA_MI') {
+        lista.splice(lista.indexOf(mensaje), 1)
+        return ok(null, 204)
+      }
+      if (!mensaje.esMio) return error(403, 'AP-CU157-02')
       mensaje.estado = 'BORRADO_PARA_TODOS'
       delete mensaje.texto
       return ok(null, 204)
@@ -124,5 +136,5 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
     return req.method === 'PUT' ? ok({ ...mensaje }) : ok(null, 204)
   }
 
-  return { interceptor: (req) => responder(req), llamadas, carpetas, conversaciones, mensajes }
+  return { interceptor: (req) => responder(req), llamadas, carpetas, conversaciones, mensajes, fallas }
 }
