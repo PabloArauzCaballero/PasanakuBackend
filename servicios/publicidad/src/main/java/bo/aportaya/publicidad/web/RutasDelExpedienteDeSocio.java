@@ -6,7 +6,9 @@ import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaExpediente;
+import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.web.MapeoDeExpedientes;
 import bo.aportaya.publicidad.web.generado.SociosApi;
 import bo.aportaya.publicidad.web.generado.modelo.DocumentoDeSocio;
@@ -16,11 +18,17 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaRepresentanteLegal;
 import bo.aportaya.publicidad.web.generado.modelo.ExpedienteDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ImportacionDeCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeExpedientes;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -42,16 +50,19 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     SesionDeLaPeticion sesion;
     private ObjectProvider<CU143AltaDeSocioConKyb> cu143;
     private ObjectProvider<ExpedientesDeSocio> expedientes;
+    private ObjectProvider<DocumentosDelExpediente> documentos;
 
     /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
     @Autowired
     void conExpediente(
             SesionDeLaPeticion sesion,
             ObjectProvider<CU143AltaDeSocioConKyb> cu143,
-            ObjectProvider<ExpedientesDeSocio> expedientes) {
+            ObjectProvider<ExpedientesDeSocio> expedientes,
+            ObjectProvider<DocumentosDelExpediente> documentos) {
         this.sesion = sesion;
         this.cu143 = cu143;
         this.expedientes = expedientes;
+        this.documentos = documentos;
     }
 
     @Override
@@ -93,7 +104,12 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<org.springframework.core.io.Resource> descargarDocumentoDeSocio(
             UUID socioId, UUID documentoId) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-143", "documento");
+        var contenido = documentos.getObject().descargar(socioId, documentoId, ipDeOrigen(), sesion.actual());
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(contenido.tipoContenido()))
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(new ByteArrayResource(contenido.datos()));
     }
 
     @Override
@@ -142,7 +158,10 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<DocumentoDeSocio> subirDocumentoDeSocio(
             UUID socioId, UUID idempotencyKey, String tipo, MultipartFile archivo) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-143", "documento");
+        var documento =
+                documentos.getObject().subir(socioId, tipo, bytes(archivo), idempotencyKey.toString(), sesion.actual());
+        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeExpedientes.documento(documento));
     }
 
     @Override
@@ -159,6 +178,24 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     public ResponseEntity<ImportacionDeCatalogo> verImportacionDeCatalogo(
             UUID socioId, UUID importacionId, Boolean soloConErrores, Integer limite, String cursor) {
         return todaviaNo();
+    }
+
+    /** Los bytes del archivo subido; si el contenedor no los entrega, 400 (nunca un 500). */
+    static byte[] bytes(MultipartFile archivo) {
+        try {
+            return archivo == null ? new byte[0] : archivo.getBytes();
+        } catch (java.io.IOException ilegible) {
+            throw new ErrorDeSocio(400, "AP-VAL-02", "No pudimos leer el archivo enviado.", Map.of("campo", "archivo"));
+        }
+    }
+
+    /** La IP de quien pide, para el rastro de lectura (regla 90.2.7); detras del gateway la pone el proxy. */
+    static String ipDeOrigen() {
+        var atributos = RequestContextHolder.getRequestAttributes();
+        if (atributos instanceof ServletRequestAttributes servlet) {
+            return servlet.getRequest().getRemoteAddr();
+        }
+        return "127.0.0.1";
     }
 
     @SuppressWarnings("unchecked")

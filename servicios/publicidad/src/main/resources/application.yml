@@ -16,6 +16,12 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+  servlet:
+    multipart:
+      # MKT Ola 2 L1: el mayor archivo del contrato es el ZIP de imagenes del catalogo (50 MB, CU-144); cada caso de uso
+      # vuelve a exigir SU tope (documento 10 MB → 413). Por encima de esto, 413 antes de llegar al caso de uso.
+      max-file-size: 50MB
+      max-request-size: 60MB
 
 aportaya:
   esquema: publicidad
@@ -51,6 +57,13 @@ aportaya:
         telefono: ${PUBLICIDAD_SERVICIO_TELEFONO:}
         clave: ${PUBLICIDAD_SERVICIO_CLAVE}
         factor-totp-semilla: ${PUBLICIDAD_SERVICIO_TOTP_SEMILLA:}
+  # MKT Ola 2 L1 (L1-B2/B7): el almacen privado del socio usa la MISMA conexion que AlmacenS3Adaptador. Vacio = sin
+  # almacen: subir o leer un documento, una planilla o una imagen falla cerrado con 503 (no hay secreto por omision).
+  archivos:
+    url: ${ARCHIVOS_URL:}
+    usuario: ${ARCHIVOS_USUARIO:}
+    clave: ${ARCHIVOS_CLAVE:}
+    bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
   socios:
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,
