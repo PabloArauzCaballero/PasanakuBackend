@@ -1,4 +1,4 @@
-> **AVANCE: 25 / 25 — 100,0 %.** Arreglos del R0 (FAIL) de #616 aplicados: hallazgos 2–8 con pruebas que matan sus mutantes; #613 (LISTO PARA R1, `e3a663707`) y `dev` (`deb486156`) mergeadas; PR MERGEABLE y CI verde sobre `f903f930e` tras re-ejecutar un job con un fallo intermitente FUERA de L1 (`nucleo-financiero`, no reproducido en 6 corridas locales). Sin merge.
+> **AVANCE: 28 / 29 — 96,6 %.** Arreglos del R1 (FAIL) de #616: hallazgo 1 (la categoría principal sin protección de vigencia) arreglado con M5b, M5c y M5d muertos en las tres suites; hallazgo 2 (disjunción vieja) re-corrida y corregida; `dev` (con #613 y #609) mergeada sin conflictos. Falta L1.S7.M4: la CI del head nuevo. Sin merge.
 
 # Reporte — MKT Ola 1 · L1: búsqueda, filtros y página del socio
 
@@ -38,6 +38,9 @@
 | L1.S6.M8 | R0-1: merge de #613 (limpio) y de `dev` (10 conflictos, todos derivados: catálogo y metadata regenerados con sus generadores; cifra de tablas 374→375 según `verificar_boveda`) | `generar_ddl`/`generar_semillas`/`catalogo_de_datos --escribir`/`generar_catalogo_operaciones`/`generar_postman`/`generar_compose`/`generar_gateway --verificar` | PASS · sin diff tras regenerar; ejemplos del simulado válidos contra 1.4.0 (`r0-simulado-contra-1.4.0.txt`) |
 | L1.S6.M10 | PR #616 MERGEABLE (clean) y CI de GitHub verde sobre `f903f930e`: 12 success, 6 skipped, 0 failure | `gh api …/pulls/616` + `…/check-runs` | PASS tras re-ejecutar «Los cinco corredores» · `evidencia/r0-ci.txt`, `r0-ci-1-cinco-corredores.txt` |
 | L1.S6.M9 | DoD sobre el head integrado `f0948577a` | gradle 3 suites + testBarrido + 4 verificadores + aplicar + semillas ×2 | PASS · test 40/0, webTest 49/0, integrationTest 102/0 · `r0-dod-*.txt` |
+| L1.S7.M1 | R1-1: `soloLoVigente` carga DOS ofertas de cada clase excluida (vencida, futura, pieza PENDIENTE) en TECNOLOGIA; si `CATEGORIA_PRINCIPAL` pierde cualquiera de sus tres condiciones, TECNOLOGIA (2) le gana a ALMACEN (1) | `python3 -I evidencia/r1-mutantes.py . suite` y `. completo` | PASS · base 191/0; **M5b, M5c y M5d MUEREN** en `CU140PerfilDelSocioTest.soloLoVigente` · `evidencia/r1-mutantes.txt` |
+| L1.S7.M2 | R1-2: disjunción re-corrida sobre el head: 53 archivos, 2 fuera de la lista (`CU140DesempatesTest`, `CU140PerfilDelSocioTest`, desvío R0 declarado; solo existen en esta rama) | `git log --no-merges --name-only HEAD ^origin/dev` contra `archivos L1` | PASS · `evidencia/r1-disjuncion-archivos.txt`; la de R0 quedó marcada como superada |
+| L1.S7.M3 | `git merge origin/dev` (@ `8a2643b8b`, ya con #613 y #609) sin conflictos; DoD sobre el head integrado | 3 suites gradle + generadores + 4 verificadores + testBarrido | PASS · test 40/0 · webTest 49/0 · integrationTest 102/0; generadores sin diff, `git status` limpio · `evidencia/r1-dod-gradle.txt`, `r1-dod-generadores-y-verificadores.txt` |
 
 ## A medias
 
@@ -47,6 +50,7 @@ ninguna
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
+| L1.S7.M4 | EN CURSO | Que termine la CI de GitHub del head empujado; se pega en `evidencia/r1-ci.txt` y se comenta «LISTO PARA R2» en #616. |
 | — | ninguna | El merge no es de este lote: lo hace la mergeadora tras la revisora ultra estricta. |
 
 ## Evidencia
@@ -55,6 +59,10 @@ ninguna
 
 | Archivo | Qué demuestra |
 |---|---|
+| `r1-mutantes.py` / `r1-mutantes.txt` | R1-1: M5b (sin `vigente_hasta`), M5c (sin `vigente_desde`) y M5d (sin `APROBADA`) en `CATEGORIA_PRINCIPAL`, cada uno contra la prueba dirigida y contra las tres suites completas (191 tests): los tres MUEREN; el fuente queda restaurado |
+| `r1-disjuncion-archivos.txt` | R1-2: 53 archivos tocados por L1, 2 fuera de la lista, declarados |
+| `r1-dod-gradle.txt` | spotlessCheck + test 40/0 + webTest 49/0 + integrationTest 102/0 sobre el head con `dev` mergeada |
+| `r1-dod-generadores-y-verificadores.txt` | `generar_ddl`, `catalogo_de_datos --escribir`, `inyectar_metadata` sin diff; 4 verificadores EXIT=0; testBarrido EXIT=0 (1.ª corrida en rojo por ENVIRONMENT: faltó exportar `BD_URL_ADMIN`, clasificado y re-corrido) |
 | `l1-s5-m1-deriva-y-aplicar.txt` | `generar_ddl.py` sin diff en `sql/` (salvo el dev 21 de la lista) y `aplicar.sql` EXIT=0 en PostgreSQL 16 |
 | `l1-s5-m1-gradle.txt` | spotless + test 39/0 + webTest 49/0 + integrationTest 97/0 + testBarrido 2/0, clases dirigidas y los dos mutantes muertos |
 | `l1-s5-m1-verificadores.txt` | `verificar_pruebas_web` (23 divergencias antes y después: L1 no agrega), `verificar_criterios` (CU-140 verificado), `verificar_boveda` TODO OK, semillas solo dev 21 |
@@ -104,6 +112,10 @@ BUILD SUCCESSFUL in 14s
 
 ## No cubierto
 
+- **R1**: sobre el head nuevo solo se re-corrieron los mutantes de `CATEGORIA_PRINCIPAL` (M5b, M5c, M5d); los otros 15
+  de la tabla de R1-616 no se volvieron a correr (la única línea de código cambiada en R1 es la prueba `soloLoVigente`).
+- **R1**: agregar las dos clases nuevas al bloque «archivos L1» de `LOTES-OLA-1.md` es de la orquestadora (archivo
+  fuera del lote); L1 lo deja declarado como desvío.
 - **HTTP real contra TEST**: los endpoints no se ejercitaron desplegados. La web se probó con MockMvc y el caso de
   uso doblado (los 400 AP-CU140-0x de la web vienen de un doble que lanza `FiltroInvalido`; la validación real la
   prueban CU140RechazosTest contra PostgreSQL real).
@@ -123,6 +135,8 @@ BUILD SUCCESSFUL in 14s
 
 ## Desvíos del plan
 
+- R1-1: el veredicto proponía duplicar solo la oferta vencida. Se duplicaron las tres clases excluidas: con una sola
+  futura o una sola PENDIENTE, los mutantes hermanos M5c y M5d también empataban 1 a 1 y sobrevivían por el desempate.
 - `testBarrido` (300 líneas) falló tras la primera corrida verde: `CU140ExplorarLaTienda` 328 y `CU140TiendaTest`
   464 líneas. Clase: PRODUCT_BUG propio. Se repartió dentro de la lista L1 y se re-ejecutó todo el DoD (los números de
   arriba son de después del reparto; integrationTest bajó de 98 a 97 porque el escenario gherkin «orden=PRECIO» se

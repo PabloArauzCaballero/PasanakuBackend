@@ -10,3 +10,16 @@ M5d categoria principal sin APROBADA: EXIT=1 tests=3 fallas=1 -> MUERE
      CU140PerfilDelSocioTest.cuadre: publicacionesActivas y la categoría principal cuentan solo lo que está a la venta ahora 
 git diff del fuente tras restaurar: (vacio)
 EXIT=0
+
+# --- modo completo (las tres suites por mutante, como R1-616) sobre el head bbe6d47b0 ---
+$ python3 -I docs/trabajo/2026-12-05-marketplace-socios/L1/evidencia/r1-mutantes.py . completo
+# modo=completo
+BASE sin mutante: EXIT=0 tests=191 fallas=0
+M5b categoria principal sin vigente_hasta: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140PerfilDelSocioTest.cuadre: publicacionesActivas y la categoría principal cuentan solo lo que está a la venta ahora 
+M5c categoria principal sin vigente_desde: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140PerfilDelSocioTest.cuadre: publicacionesActivas y la categoría principal cuentan solo lo que está a la venta ahora 
+M5d categoria principal sin APROBADA: EXIT=1 tests=191 fallas=1 -> MUERE
+     CU140PerfilDelSocioTest.cuadre: publicacionesActivas y la categoría principal cuentan solo lo que está a la venta ahora 
+git diff del fuente tras restaurar: (vacio)
+EXIT=0
