@@ -25,6 +25,7 @@ class BurbujaDeMensaje extends StatelessWidget {
     required this.esMia,
     required this.hora,
     this.texto,
+    this.descripcion,
     this.contenido,
     this.retirado,
     this.estado,
@@ -36,6 +37,10 @@ class BurbujaDeMensaje extends StatelessWidget {
   final bool esMia;
   final String hora;
   final String? texto;
+
+  /// Qué es el [contenido] en palabras («Audio de 0:42», «Foto», «Ubicación»):
+  /// el lector de pantalla lo dice en la etiqueta de la burbuja.
+  final String? descripcion;
   final Widget? contenido;
   final ContenidoRetirado? retirado;
   final EstadoDeEnvio? estado;
@@ -45,7 +50,7 @@ class BurbujaDeMensaje extends StatelessWidget {
 
   String get _etiqueta => [
     esMia ? 'Vos' : 'Socio',
-    retirado?.texto ?? texto ?? '',
+    if (retirado == null) ...[?descripcion, ?texto] else retirado!.texto,
     hora,
     if (estado != null) estado!.texto,
   ].where((p) => p.isNotEmpty).join('. ');
@@ -69,6 +74,7 @@ class BurbujaDeMensaje extends StatelessWidget {
               : CrossAxisAlignment.start,
           children: [
             Semantics(
+              container: true,
               label: _etiqueta,
               onLongPressHint: onAcciones == null ? null : 'ver acciones',
               child: GestureDetector(
@@ -92,33 +98,40 @@ class BurbujaDeMensaje extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(Espacio.s3),
-                    child: ExcludeSemantics(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (r != null)
-                            Text(
+                    // Solo el texto y el pie quedan fuera del árbol (ya están en la
+                    // etiqueta); el contenido (audio, mapa) se alcanza con el lector.
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (r != null)
+                          ExcludeSemantics(
+                            child: Text(
                               r.texto,
                               style: texto.bodyMedium?.copyWith(
                                 color: t.text3,
                                 fontStyle: FontStyle.italic,
                               ),
-                            )
-                          else ...[
-                            ?contenido,
-                            if (contenido != null && this.texto != null)
-                              const SizedBox(height: Espacio.s2),
-                            if (this.texto != null)
-                              Text(
+                            ),
+                          )
+                        else ...[
+                          if (contenido != null)
+                            Semantics(container: true, child: contenido),
+                          if (contenido != null && this.texto != null)
+                            const SizedBox(height: Espacio.s2),
+                          if (this.texto != null)
+                            ExcludeSemantics(
+                              child: Text(
                                 this.texto!,
                                 style: texto.bodyLarge?.copyWith(color: t.text),
                               ),
-                          ],
-                          const SizedBox(height: Espacio.s1),
-                          PieDeBurbuja(hora: hora, estado: estado),
+                            ),
                         ],
-                      ),
+                        const SizedBox(height: Espacio.s1),
+                        ExcludeSemantics(
+                          child: PieDeBurbuja(hora: hora, estado: estado),
+                        ),
+                      ],
                     ),
                   ),
                 ),

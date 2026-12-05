@@ -44,6 +44,7 @@ Widget burbujaDeMensaje(
     texto: esTexto
         ? m.texto
         : (m.texto ?? (armado == null ? resumenSinVos(m) : null)),
+    descripcion: armado == null ? null : resumenSinVos(m),
     contenido: armado,
     retirado: retirado,
     estado: _envio(m),
