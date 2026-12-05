@@ -5,6 +5,12 @@ import { codigoDe, mensajeDe } from './errores'
 import type { Adjunto, Conversacion, EntradaMensaje, EventoDeConversacion, Mensaje, PaginaDeEventos, PaginaDeMensajes, PreferenciasDeConversacion, Reaccion, Resultado, Silencio } from './modelo'
 import { GATEWAY_DE_CHAT } from './puertos'
 
+/** Lo escrito en una conversación y, si hubo, el intento de envío que lo lleva (`idCliente` reusado en el reintento). */
+export interface Borrador {
+  readonly texto: string
+  readonly intento: { readonly idCliente: string; readonly texto: string } | null
+}
+
 /**
  * La conversación abierta en la bandeja (CU-152, 153, 154, 156, 157). Lee con `httpResource`;
  * escribe con `HttpClient`. Enviar es idempotente por `idCliente` (UUID generado antes del primer
@@ -26,6 +32,23 @@ export class ConversacionDatos {
   readonly conversacion = httpResource<Conversacion>(() => (this.conversacionId() ? this.ruta() : undefined))
   readonly pagina = httpResource<PaginaDeMensajes>(() => (this.conversacionId() ? { url: this.ruta('/mensajes'), params: { limite: '50' } } : undefined))
   readonly mensajes = computed<Mensaje[]>(() => (this.pagina.hasValue() ? (this.pagina.value()?.elementos ?? []) : []))
+
+  /**
+   * Borrador por conversación, con el intento de envío en curso (su `idCliente`). Vive en el servicio y no en
+   * la vista: si la vista se recrea (volver a la bandeja en el teléfono, cambiar de conversación y regresar), lo
+   * escrito no se pierde (regla 95.3.3) y un reintento del mismo texto reusa el mismo `idCliente`.
+   */
+  private readonly borradores = new Map<string, Borrador>()
+
+  borradorDe(conversacionId: string | null): Borrador {
+    return (conversacionId && this.borradores.get(conversacionId)) || { texto: '', intento: null }
+  }
+
+  guardarBorrador(conversacionId: string | null, borrador: Borrador): void {
+    if (!conversacionId) return
+    if (borrador.texto === '' && !borrador.intento) this.borradores.delete(conversacionId)
+    else this.borradores.set(conversacionId, borrador)
+  }
 
   abrir(conversacionId: string | null): void {
     this.conversacionId.set(conversacionId)

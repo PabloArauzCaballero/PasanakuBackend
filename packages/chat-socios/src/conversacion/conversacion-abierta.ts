@@ -60,16 +60,22 @@ export class ConversacionAbierta {
   private leidoHasta = 0
 
   constructor() {
-    // Cambió de conversación: lo escrito en otra no se arrastra.
+    // Cambió de conversación: lo escrito en otra no se arrastra; se recupera lo que esta ya tenía escrito.
     effect(() => {
-      this.datos.conversacionId()
+      const id = this.datos.conversacionId()
       untracked(() => {
-        this.borrador.set('')
+        const guardado = this.datos.borradorDe(id)
+        this.borrador.set(guardado.texto)
+        this.intento = guardado.intento
         this.errorDeEnvio.set(undefined)
         this.aviso.set(null)
-        this.intento = null
         this.leidoHasta = 0
       })
+    })
+    // Cada cambio del borrador se guarda en su conversación (sobrevive a que esta vista se destruya).
+    effect(() => {
+      const texto = this.borrador()
+      untracked(() => this.datos.guardarBorrador(this.datos.conversacionId(), { texto, intento: this.intento }))
     })
     // Adjuntos: se pide la URL temporal de cada uno (5 min) y se cachea por adjunto.
     effect(() => {
@@ -87,15 +93,23 @@ export class ConversacionAbierta {
 
   protected async enviar(texto: string): Promise<void> {
     if (this.enviando()) return
+    const conversacionId = this.datos.conversacionId()
     if (!this.intento || this.intento.texto !== texto) this.intento = { idCliente: crypto.randomUUID(), texto }
     this.enviando.set(true)
     this.errorDeEnvio.set(undefined)
+    const intento = this.intento
     try {
-      const r = await this.datos.enviar({ tipo: 'TEXTO', texto }, this.intento.idCliente)
+      const r = await this.datos.enviar({ tipo: 'TEXTO', texto }, intento.idCliente)
+      if (this.datos.conversacionId() !== conversacionId) {
+        // La persona cambió de conversación mientras salía: el resultado se guarda en la de origen, no en la abierta.
+        this.datos.guardarBorrador(conversacionId, r.ok ? { texto: '', intento: null } : { texto, intento })
+        return
+      }
       if (r.ok) {
         this.intento = null
         this.borrador.set('')
       } else this.errorDeEnvio.set(r.mensaje)
+      this.datos.guardarBorrador(conversacionId, { texto: this.borrador(), intento: this.intento })
     } finally {
       this.enviando.set(false)
     }
