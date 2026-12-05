@@ -82,6 +82,25 @@ class CU142Test extends FixturaDeResenas {
 
     @Test
     @DisplayName(
+            "cuadre: una sugerencia OCULTA (moderación) no le sale al socio y su autor la sigue viendo en «Mis sugerencias»")
+    void ocultaNoLeSaleAlSocio() {
+        compra(comprador, "PAGADA");
+        SugerenciaVista visible = cu142.sugerir(socio, clave(), sugerencia("Visible"), contextoDe(comprador));
+        SugerenciaVista oculta = cu142.sugerir(socio, clave(), sugerencia("Oculta"), contextoDe(comprador));
+        // Lo que hara la bandeja de moderacion (Ola 2): sacarla del socio. Por SQL desde la fixtura.
+        dslFixtura.execute(
+                "UPDATE publicidad.sugerencia_socio SET estado = 'OCULTA' WHERE id = ?", oculta.sugerenciaId());
+
+        assertThat(cu142.delSocio(socio, null, null, contextoDe(representante)).items())
+                .extracting(SugerenciaVista::sugerenciaId)
+                .containsExactly(visible.sugerenciaId());
+        assertThat(cu142.mias(null, null, contextoDe(comprador)).items())
+                .extracting(SugerenciaVista::sugerenciaId)
+                .containsExactlyInAnyOrder(visible.sugerenciaId(), oculta.sugerenciaId());
+    }
+
+    @Test
+    @DisplayName(
             "cuadre: marcar leídas solo cambia las RECIBIDA de ese socio; ids ajenos, inexistentes o de otro socio no cambian y no son error")
     void marcarSoloLasDelSocio() {
         compra(comprador, "PAGADA");
