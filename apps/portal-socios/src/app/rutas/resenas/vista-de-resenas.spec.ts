@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
 import { configurar, estabilizar, fallar, pedido, socioFijo } from '../../../../pruebas/entorno'
+import { CURSOR_2, paginado, verMas } from '../../../../pruebas/cursor'
 import { error, NO_IMPLEMENTADO, SOCIO_A } from '../../../../pruebas/doble/comunes'
 import { resenas } from '../../../../pruebas/doble/publicidad'
 import type { Rol } from '../../nucleo/roles'
@@ -100,5 +101,17 @@ describe('Reseñas (CU-150)', () => {
     fallar(pedido(otro.ctrl, 'GET', RUTA), 501, NO_IMPLEMENTADO)
     await estabilizar()
     expect(otro.el.textContent).toContain('todavía no está disponible')
+  })
+
+  it('con cursor (R0-637 H2): «Ver más reseñas» agrega la página siguiente', async () => {
+    const p = paginado(resenas.ok, 'resenaId', 'c0ffee00-0000-4000-8000-000000000051')
+    const { ctrl, el } = await montar(p.primera)
+    verMas(el, 'Ver más reseñas')!.click()
+    await estabilizar()
+    const req = pedido(ctrl, 'GET', RUTA)
+    expect(req.request.urlWithParams).toContain(`cursor=${CURSOR_2}`)
+    req.flush(p.segunda)
+    await estabilizar()
+    expect(el.querySelectorAll('ap-tarjeta-de-resena')).toHaveLength(4)
   })
 })

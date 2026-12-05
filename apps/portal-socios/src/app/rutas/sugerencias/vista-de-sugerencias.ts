@@ -9,11 +9,13 @@ import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pant
 import { Estrellas } from '@aportaya/ui/estrellas/estrellas'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { SelectorSegmentado, type Segmento } from '@aportaya/ui/selector-segmentado/selector-segmentado'
+import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import { crearApiDelSocio } from '../../nucleo/api-del-socio'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import type { Plano } from '../../nucleo/plano'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { LIMITE_DE_LISTA } from '../comun/estados'
+import { VerMas } from '../comun/ver-mas'
 
 type Pagina = Plano<PaginaDeSugerencias>
 type Sugerencia = Pagina['items'][number]
@@ -27,7 +29,7 @@ const TIPO: Readonly<Record<string, string>> = { PRODUCTO: 'Pide un producto', M
 @Component({
   selector: 'ap-vista-de-sugerencias',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, Estrellas, Fecha, SelectorSegmentado],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, Estrellas, Fecha, SelectorSegmentado, VerMas],
   template: `
     <ap-cabecera-de-pagina eyebrow="Clientes" titulo="Sugerencias" descripcion="Ideas que tus clientes te dejan: productos que buscan y mejoras que proponen." />
     <ap-selector-segmentado etiqueta="Mostrar sugerencias" [segmentos]="filtros" [(elegido)]="estado" />
@@ -55,7 +57,7 @@ const TIPO: Readonly<Record<string, string>> = { PRODUCTO: 'Pide un producto', M
           </li>
         }
       </ul>
-      @if (hayMas()) { <ap-alerta tono="info">Mostramos las {{ limite }} sugerencias más recientes.</ap-alerta> }
+      <ap-ver-mas texto="Ver más sugerencias" [hayMas]="mas.hayMas()" [cargando]="mas.cargando()" [error]="mas.error()" (pedir)="mas.cargar()" />
     </ap-estado-de-pantalla>
   `,
   styles: `
@@ -75,11 +77,10 @@ export class VistaDeSugerencias {
   private readonly url = crearUrlDelSocio()
   private readonly api = crearApiDelSocio()
   protected readonly filtros = FILTROS
-  protected readonly limite = LIMITE_DE_LISTA
   protected readonly estado = signal('RECIBIDA')
   readonly sugerencias = httpResource<Pagina>(() => this.url('/sugerencias', { estado: this.estado(), limite: LIMITE_DE_LISTA }))
-  protected readonly items = computed<Sugerencia[]>(() => (this.sugerencias.hasValue() ? this.sugerencias.value().items : []))
-  protected readonly hayMas = computed(() => this.sugerencias.hasValue() && !!this.sugerencias.value().proximoCursor)
+  protected readonly mas = crearMasPorCursor<Sugerencia>(this.sugerencias, (cursor) => this.url('/sugerencias', { estado: this.estado(), limite: LIMITE_DE_LISTA, cursor }))
+  protected readonly items = this.mas.items
   protected readonly marcando = signal<string | null>(null)
   protected readonly error = signal<string | null>(null)
   protected readonly sinItems = (p: Pagina): boolean => p.items.length === 0

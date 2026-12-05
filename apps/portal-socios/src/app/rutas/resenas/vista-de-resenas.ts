@@ -5,11 +5,13 @@ import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { SelectorSegmentado, type Segmento } from '@aportaya/ui/selector-segmentado/selector-segmentado'
+import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import type { Plano } from '../../nucleo/plano'
 import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { decimal } from '../analitica/dominio/analitica'
 import { LIMITE_DE_LISTA } from '../comun/estados'
+import { VerMas } from '../comun/ver-mas'
 import { TarjetaDeResena, type Resena } from './tarjeta-de-resena'
 
 type Pagina = Plano<PaginaDeResenas>
@@ -22,7 +24,7 @@ const FILTROS: Segmento[] = [{ valor: '', texto: 'Todas' }, { valor: 'si', texto
 @Component({
   selector: 'ap-vista-de-resenas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, CabeceraDePagina, EstadoDePantalla, SelectorSegmentado, TarjetaDeResena],
+  imports: [Alerta, CabeceraDePagina, EstadoDePantalla, SelectorSegmentado, TarjetaDeResena, VerMas],
   template: `
     <ap-cabecera-de-pagina eyebrow="Clientes" titulo="Reseñas" descripcion="Lo que tus clientes cuentan después de comprar, y lo que les respondés." />
     <div class="barra">
@@ -35,7 +37,7 @@ const FILTROS: Segmento[] = [{ valor: '', texto: 'Todas' }, { valor: 'si', texto
       <ul class="lista">
         @for (r of items(); track r.resenaId) { <li><ap-tarjeta-de-resena [resena]="r" [puedeResponder]="puedeResponder()" (respondida)="alResponder($event)" /></li> }
       </ul>
-      @if (hayMas()) { <ap-alerta tono="info">Mostramos las {{ limite }} reseñas más recientes.</ap-alerta> }
+      <ap-ver-mas texto="Ver más reseñas" [hayMas]="mas.hayMas()" [cargando]="mas.cargando()" [error]="mas.error()" (pedir)="mas.cargar()" />
     </ap-estado-de-pantalla>
   `,
   styles: `
@@ -51,12 +53,11 @@ export class VistaDeResenas {
   private readonly url = crearUrlDelSocio()
   private readonly socio = inject(SocioActivo)
   protected readonly filtros = FILTROS
-  protected readonly limite = LIMITE_DE_LISTA
   protected readonly sinResponder = signal('')
   readonly resenas = httpResource<Pagina>(() => this.url('/resenas', { sinResponder: this.sinResponder() === 'si', limite: LIMITE_DE_LISTA }))
-  protected readonly items = computed<Resena[]>(() => (this.resenas.hasValue() ? this.resenas.value().items : []))
+  protected readonly mas = crearMasPorCursor<Resena>(this.resenas, (cursor) => this.url('/resenas', { sinResponder: this.sinResponder() === 'si', limite: LIMITE_DE_LISTA, cursor }))
+  protected readonly items = this.mas.items
   protected readonly resumen = computed(() => (this.resenas.hasValue() && this.resenas.value().resumen.cantidad ? this.resenas.value().resumen : null))
-  protected readonly hayMas = computed(() => this.resenas.hasValue() && !!this.resenas.value().proximoCursor)
   protected readonly puedeResponder = computed(() => this.socio.rol() !== 'VENTAS')
   protected readonly aviso = signal<string | null>(null)
   protected readonly sinItems = (p: Pagina): boolean => p.items.length === 0

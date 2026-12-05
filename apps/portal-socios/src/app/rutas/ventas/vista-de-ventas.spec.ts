@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
 import { configurar, estabilizar, fallar, pedido, socioFijo } from '../../../../pruebas/entorno'
+import { CURSOR_2, paginado, verMas } from '../../../../pruebas/cursor'
 import { error, NO_IMPLEMENTADO, SOCIO_A } from '../../../../pruebas/doble/comunes'
 import { ventas } from '../../../../pruebas/doble/publicidad'
 import { VistaDeVentas } from './vista-de-ventas'
@@ -53,11 +54,11 @@ describe('Ventas (CU-148)', () => {
     expect(el.textContent).toContain('Todavía no tenés ventas')
   })
 
-  it('con más páginas lo dice', async () => {
+  it('con más páginas lo dice y ofrece seguir (R0-637 H2: ya no alcanza con avisar)', async () => {
     const { ctrl, el } = await montar()
     pedido(ctrl, 'GET', RUTA).flush({ ...ventas.ok, proximoCursor: 'c2' })
     await estabilizar()
-    expect(el.textContent).toContain('Mostramos las 50 ventas más recientes')
+    expect(verMas(el, 'Ver más ventas')).toBeDefined()
   })
 
   it('403 AP-CU148-01 se explica; 501 «todavía no disponible»', async () => {
@@ -70,5 +71,20 @@ describe('Ventas (CU-148)', () => {
     fallar(pedido(ctrl, 'GET', RUTA), 501, NO_IMPLEMENTADO)
     await estabilizar()
     expect(el.textContent).toContain('todavía no está disponible')
+  })
+
+  it('con cursor (R0-637 H2): «Ver más ventas» pide la página siguiente y la agrega', async () => {
+    const { ctrl, el } = await montar()
+    const p = paginado(ventas.ok, 'compraId', 'b1a2c3d4-0000-4000-8000-000000000051')
+    pedido(ctrl, 'GET', RUTA).flush(p.primera)
+    await estabilizar()
+    verMas(el, 'Ver más ventas')!.click()
+    await estabilizar()
+    const req = pedido(ctrl, 'GET', RUTA)
+    expect(req.request.urlWithParams).toContain(`cursor=${CURSOR_2}`)
+    req.flush(p.segunda)
+    await estabilizar()
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(4)
+    expect(verMas(el, 'Ver más ventas')).toBeUndefined()
   })
 })

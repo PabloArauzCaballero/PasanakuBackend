@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
 import { configurar, estabilizar, fallar, pedido, socioFijo } from '../../../../pruebas/entorno'
+import { CURSOR_2, paginado, verMas } from '../../../../pruebas/cursor'
 import { NO_IMPLEMENTADO, SOCIO_A } from '../../../../pruebas/doble/comunes'
 import { sugerencias } from '../../../../pruebas/doble/publicidad'
 import { VistaDeSugerencias } from './vista-de-sugerencias'
@@ -69,5 +70,17 @@ describe('Sugerencias (CU-150)', () => {
     fallar(pedido(otro.ctrl, 'GET', RUTA), 501, NO_IMPLEMENTADO)
     await estabilizar()
     expect(otro.el.textContent).toContain('todavía no está disponible')
+  })
+
+  it('con cursor (R0-637 H2): «Ver más sugerencias» agrega la página siguiente', async () => {
+    const p = paginado(sugerencias.ok, 'sugerenciaId', 'd00d0000-0000-4000-8000-000000000051')
+    const { ctrl, el } = await montar(p.primera)
+    verMas(el, 'Ver más sugerencias')!.click()
+    await estabilizar()
+    const req = pedido(ctrl, 'GET', RUTA)
+    expect(req.request.urlWithParams).toContain(`cursor=${CURSOR_2}`)
+    req.flush(p.segunda)
+    await estabilizar()
+    expect(el.querySelectorAll('li')).toHaveLength(3)
   })
 })
