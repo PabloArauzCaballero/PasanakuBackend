@@ -30,6 +30,7 @@ MODULOS = {
     "13": ("Contabilidad Financiera y ERP", "13_contabilidad_erp"),
     "14": ("Publicidad y Campañas", "14_publicidad_campanas"),
     "15": ("Inversiones voluntarias", "15_inversiones"),
+    "16": ("KYC y expediente de identidad", "16_kyc"),
 }
 
 FOCO = {
@@ -48,6 +49,7 @@ FOCO = {
     "13": "Que cerrar un mes no dependa de un Excel armado a mano",
     "14": "Que un partner se anuncie dentro de la app sin inventar un segundo cobro",
     "15": "Que una inversion voluntaria nunca prometa rentabilidad ni duplique el saldo",
+    "16": "Que el expediente de identidad lo revise una persona y que el login no dependa de el",
 }
 
 # --- esquema de base por servicio (ADR-017) --------------------------------
@@ -69,6 +71,9 @@ ESQUEMA = {
     "13": "erp",
     "14": "publicidad",
     "15": "inversiones",
+    # H4.S3 (docs/trabajo/2026-12-02-kong-capturas-microservicios): `kyc` sale de identidad. Desde H4.S3.M3
+    # tiene el expediente (documento_identidad, verificacion_kyc y borrador_onboarding; MUDANZA_H4S3M3).
+    "16": "kyc",
 }
 
 # La UNICA excepcion, y esta enumerada a proposito (ADR-014, ADR-017): el libro
@@ -164,6 +169,30 @@ MUDANZA_H4S5M6 = (
 # DROP TABLE auditoria.<tabla> SIN CASCADE (si algo todavia depende de ella, falla).
 CONTRAER_H4S5M6 = False
 
+# --- H4.S3.M3 · mudanza identidad -> kyc (expand -> migrate -> contract, regla 97.3.5) ---
+# El expediente sale de identidad (docs/trabajo/2026-12-02-kong-capturas-microservicios, AMB-F6: solo estas
+# tres tablas). documento_identidad y verificacion_kyc se declaran en el modulo 16 (docs/entidades/16_kyc.puml);
+# borrador_onboarding no es entidad del modelo y la emite generar_ddl.py (BORRADOR_ESQUEMA). Sobre una base que
+# ya las tenia en `identidad`, `15_infra/migracion_h4s3m3_expediente_a_kyc.sql` copia sus filas (idempotente por
+# clave primaria) y quita las dos FK que entraban desde otros esquemas (98.1.1: pasan a referencia logica).
+# Orden de copia: padres antes que hijas. Cada entrada: (tabla, columnas de la clave primaria).
+MUDANZA_H4S3M3_ORIGEN = "identidad"
+MUDANZA_H4S3M3 = (
+    ("documento_identidad", ("id",)),
+    ("verificacion_kyc", ("id",)),             # -> documento_identidad
+    ("borrador_onboarding", ("correo",)),
+)
+# FK que entraban a las tablas mudadas desde otro esquema. En una base nueva el generador ya no las emite; en una
+# base existente siguen apuntando a la copia de `identidad` y rechazarian toda verificacion nueva de kyc: la
+# migracion las quita por nombre. (esquema.tabla, nombre de la restriccion).
+FK_CORTADAS_H4S3M3 = (
+    ("organizador.solicitud_organizador", "fk_solicitud_organizador_kyc_reforzado_id"),
+    ("cumplimiento.debida_diligencia", "fk_debida_diligencia_verificacion_kyc_id"),
+)
+# CONTRACT de la mudanza. Apagado a proposito, como CONTRAER_H4S5M6: se enciende recien con el conteo en TEST
+# (origen = destino, 0 faltantes en las tres) y con el codigo de identidad ya sin lecturas de estas tablas.
+CONTRAER_H4S3M3 = False
+
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
 # servicio (mismo mecanismo de plantilla que APPEND_ONLY): no viven en ningun
@@ -240,6 +269,14 @@ PREFIJOS = {
     "erp":               ["/erp"],
     "publicidad":        ["/publicidad", "/campanas", "/anunciantes"],
     "inversiones":       ["/inversiones"],
+    # H4.S3.M4: el expediente y su revision del backoffice salen de identidad con las MISMAS rutas publicas
+    # (98.1.3: ningun cliente cambia). Por eso kyc es dueno de sub-rutas que viven debajo de `/identidad` y de
+    # `/usuarios`; los nombres de parametro son los de kyc.yaml. En Kong gana la mas especifica
+    # (generar_gateway.py, PRIORIDAD_ANIDADA). `/kyc` son sus rutas internas (identidad -> kyc durante el alta).
+    "kyc":               ["/kyc", "/identidad/verificaciones", "/usuarios/{usuarioId}/documentos",
+                          "/usuarios/{usuarioId}/documento/fecha-expiracion", "/usuarios/{usuarioId}/verificacion",
+                          "/usuarios/{usuarioId}/titularidad/verificacion",
+                          "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
 }
 
 # Las UNICAS rutas sin sesion de todo el sistema. Que tengan un solo dueno es lo
@@ -263,6 +300,11 @@ RUTAS_PUBLICAS = ["/publico", "/verificar"]
 RUTAS_SENSIBLES = {
     "identidad":         ["/sesiones", "/usuarios", "/cuenta"],  # login, registro, invitacion y recuperacion de acceso (GU-C)
     "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias"],
+    # H4.S3.M4: las rutas de kyc que estaban bajo `/usuarios` de identidad (sensible) conservan el mismo corte
+    # por tasa; las de `/identidad/verificaciones` (backoffice) y `/kyc` (internas) no lo tenian y no lo ganan.
+    "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
+                          "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
+                          "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
 }
 
 # H3.S3 (ADR-060): cuantas replicas de cada servicio ve Kong como `targets` de su
@@ -566,6 +608,9 @@ POR_MODULO = {
     # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11).
     ("11", "parametro_id"): "parametro_financiero",
     ("04", "regla_id"): "regla_entrega", ("07", "regla_id"): "regla_automatizacion",
+    # R-UIF-09 (H4.S3.M4, EJEC-F10): la verificacion es de kyc (98.1.1); la FK apunta a la constancia LOCAL de que kyc
+    # la confirmo para esa persona, que organizador escribe antes de la solicitud.
+    ("07", "kyc_reforzado_id"): "diligencia_reforzada_comprobada",
     # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
     ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",

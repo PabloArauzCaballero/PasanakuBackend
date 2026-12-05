@@ -204,11 +204,6 @@ ALTER TABLE cumplimiento.debida_diligencia
   ADD CONSTRAINT fk_debida_diligencia_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE cumplimiento.debida_diligencia DROP CONSTRAINT IF EXISTS fk_debida_diligencia_verificacion_kyc_id;
-ALTER TABLE cumplimiento.debida_diligencia
-  ADD CONSTRAINT fk_debida_diligencia_verificacion_kyc_id
-  FOREIGN KEY (verificacion_kyc_id) REFERENCES identidad.verificacion_kyc (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
 ALTER TABLE cumplimiento.declaracion_origen_fondos DROP CONSTRAINT IF EXISTS fk_declaracion_origen_fondos_transaccion_id;
 ALTER TABLE cumplimiento.declaracion_origen_fondos
   ADD CONSTRAINT fk_declaracion_origen_fondos_transaccion_id

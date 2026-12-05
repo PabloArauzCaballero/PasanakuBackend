@@ -1,0 +1,33 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "kyc.verificacion_resuelta",
+  "description": "Carga de aportaya.kyc.verificacion_resuelta. Extraido de: servicios/kyc/src/main/java/bo/aportaya/kyc/aplicacion/AvisoDeVerificacionResuelta.java",
+  "type": "object",
+  "properties": {
+    "decision": {
+      "type": "string"
+    },
+    "nivelKyc": {
+      "type": "string"
+    },
+    "resueltaEn": {},
+    "revisadaPor": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    },
+    "verificacionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "decision",
+    "nivelKyc",
+    "resueltaEn",
+    "revisadaPor",
+    "usuarioId",
+    "verificacionId"
+  ],
+  "additionalProperties": false
+}
