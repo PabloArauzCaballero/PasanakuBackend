@@ -4,12 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo.EntradaTraspaso;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.locks.LockSupport;
+import java.util.function.BooleanSupplier;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.RepeatedTest;
@@ -23,6 +29,8 @@ import org.junit.jupiter.api.Test;
  * dos conexiones, un pestillo para soltarlos a la vez. Datos sintéticos.
  */
 class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
+
+    private static final Duration TOPE = Duration.ofSeconds(30);
 
     private UUID acuerdoAprobado(UUID grupo, UUID cupo, UUID entrante) {
         UUID id = UUID.randomUUID();
@@ -161,5 +169,123 @@ class CU64TraspasoConcurrenteTest extends BaseDeCU64 {
 
         assertThat(titularDelCupo(e.cupo())).isEqualTo(x);
         assertThat(republicacionesDelCupo(e.grupo(), e.cupo())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("concurrencia · MISMO acuerdo, los dos leen antes del commit: el segundo espera el bloqueo del cupo y "
+            + "recibe el mismo traspaso; queda 1 traspaso")
+    void mismoAcuerdoSeCruzan() throws Exception {
+        Escenario e = escenarioConTurno();
+        UUID ax = acuerdoAprobado(e.grupo(), e.cupo(), e.entrante());
+        var pids = new ConcurrentLinkedQueue<Integer>();
+        var hilos = Executors.newFixedThreadPool(3);
+        try {
+            // Un tercero tiene el cupo bloqueado: los dos pedidos leen el cupo y el acuerdo sin el commit del otro y
+            // quedan esperando en bloquearCupo. Se suelta recien cuando Postgres dice que los dos esperan un candado.
+            var bloqueado = new CountDownLatch(1);
+            var soltar = new CountDownLatch(1);
+            var tercero = hilos.submit(() -> transaccion.execute(t -> {
+                dsl.execute("SELECT 1 FROM grupos.cupo WHERE id = ? FOR UPDATE", e.cupo());
+                bloqueado.countDown();
+                esperar(soltar);
+                return null;
+            }));
+            esperar(bloqueado);
+            var a = hilos.submit(() -> intentoConPid(e, ax, pids));
+            var b = hilos.submit(() -> intentoConPid(e, ax, pids));
+            hastaQue(() -> pids.size() == 2 && esperandoCandado(pids) == 2);
+            soltar.countDown();
+            tercero.get(30, TimeUnit.SECONDS);
+
+            assertThat(List.of(a.get(30, TimeUnit.SECONDS), b.get(30, TimeUnit.SECONDS)))
+                    .containsExactly("TRASPASADO", "TRASPASADO");
+        } finally {
+            hilos.shutdownNow();
+        }
+        assertThat(dsl.fetchCount(
+                        DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
+                .isEqualTo(1);
+        assertThat(titularDelCupo(e.cupo())).isEqualTo(e.entrante());
+        assertThat(republicacionesDelCupo(e.grupo(), e.cupo())).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza · MISMO acuerdo, el segundo lee el cupo despues del commit del primero: AP-CU64-06 porque "
+            + "el saliente ya no es titular; queda 1 traspaso")
+    void mismoAcuerdoLlegaDespues() throws Exception {
+        Escenario e = escenarioConTurno();
+        UUID ax = acuerdoAprobado(e.grupo(), e.cupo(), e.entrante());
+        var listo = new CountDownLatch(0);
+
+        assertThat(intento(listo, e, e.entrante(), ax, Optional.of(e.saliente())))
+                .isEqualTo("TRASPASADO");
+        assertThat(intento(listo, e, e.entrante(), ax, Optional.of(e.saliente())))
+                .isEqualTo("AP-CU64-06");
+
+        assertThat(dsl.fetchCount(
+                        DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(e.cupo())))
+                .isEqualTo(1);
+        assertThat(titularDelCupo(e.cupo())).isEqualTo(e.entrante());
+        assertThat(republicacionesDelCupo(e.grupo(), e.cupo())).isEqualTo(1);
+    }
+
+    /** El intento del titular, anotando el pid de su conexion para esperar por condicion en pg_stat_activity. */
+    private String intentoConPid(Escenario e, UUID acuerdo, ConcurrentLinkedQueue<Integer> pids) {
+        try {
+            transaccion.execute(t -> {
+                pids.add(dsl.fetchOne("SELECT pg_backend_pid()").get(0, Integer.class));
+                return traspasar.ejecutar(
+                        new EntradaTraspaso(
+                                e.cupo(),
+                                e.entrante(),
+                                "Me mudo a otra ciudad",
+                                true,
+                                "COMPLETO",
+                                kycMinimoDe(e.grupo()),
+                                100,
+                                0,
+                                false,
+                                true,
+                                Optional.of(acuerdo),
+                                Optional.of(e.grupo()),
+                                Optional.of(e.saliente())),
+                        contexto());
+            });
+            return "TRASPASADO";
+        } catch (ErrorDeNegocio error) {
+            return error.codigo().toString();
+        }
+    }
+
+    private int esperandoCandado(ConcurrentLinkedQueue<Integer> pids) {
+        var lista = new ArrayList<>(pids);
+        return dslFixtura
+                .fetchOne(
+                        "SELECT count(*)::int FROM pg_stat_activity WHERE pid IN (?, ?) AND wait_event_type = 'Lock'",
+                        lista.get(0),
+                        lista.get(1))
+                .get(0, Integer.class);
+    }
+
+    private static void esperar(CountDownLatch latch) {
+        try {
+            if (!latch.await(TOPE.toSeconds(), TimeUnit.SECONDS)) {
+                throw new IllegalStateException("la otra transaccion no llego a su punto en " + TOPE);
+            }
+        } catch (InterruptedException ex) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    /** Espera por condicion con tope; no es una espera por tiempo fijo. */
+    private static void hastaQue(BooleanSupplier condicion) {
+        Instant limite = Instant.now().plus(TOPE);
+        while (!condicion.getAsBoolean()) {
+            if (Instant.now().isAfter(limite)) {
+                throw new IllegalStateException("la condicion no se cumplio en " + TOPE);
+            }
+            LockSupport.parkNanos(Duration.ofMillis(20).toNanos());
+        }
     }
 }

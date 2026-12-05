@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Aprovisiona en TEST las CUENTAS DE SERVICIO con que grupos, entregas, inversiones y garantia entran a identidad.
+# Aprovisiona en TEST las CUENTAS DE SERVICIO con que grupos, entregas, inversiones, garantia, kyc y organizador entran a identidad.
 #
 # POR QUE EXISTE
 #   Cada uno de esos servicios pide su credencial a identidad con POST /sesiones (CredencialPorLogin, comun-web):
@@ -9,8 +9,8 @@
 #   esas cuentas en TEST: este guion las crea una vez, sin datos de personas.
 #
 # QUE HACE (y solo eso)
-#   Para cada servicio pedido (por omision: grupos entregas inversiones garantia):
-#   · Si el rol SERVICIO_<SERVICIO> no existe en identidad.rol, se salta (garantia llega con L1-M07).
+#   Para cada servicio pedido (por omision: grupos entregas inversiones garantia kyc organizador):
+#   · Si el rol SERVICIO_<SERVICIO> no existe en identidad.rol, se salta (garantia llega con L1-M07; kyc con H4.S3.M4).
 #   · Si NO existe la cuenta (codigo publico fijo, abajo) ni su archivo de secretos: genera una clave de 256 bits y una
 #     semilla TOTP de 160 bits, escribe el archivo y crea, en UNA transaccion: el usuario (ACTIVO, telefono sintetico NO
 #     ASIGNABLE), su credencial argon2id con la pimienta de identidad, la asignacion GLOBAL del rol y el TOTP ya
@@ -48,7 +48,7 @@
 #
 # Fuera de TEST no sirve ni debe correrse: aborta si identidad no corre con el perfil `local`.
 
-POR_OMISION=(grupos entregas inversiones garantia)
+POR_OMISION=(grupos entregas inversiones garantia kyc organizador)
 
 # servicio -> codigo publico (<= 12) · telefono SINTETICO NO ASIGNABLE (en Bolivia ningun numero empieza con 0 despues
 # del +591; cumple el patron ^\+591\d{8}$ del login) · prefijo de variables · rol.
@@ -58,6 +58,11 @@ cuenta_de() {
     entregas)    echo "SVCENTREGAS +59100009002 ENTREGAS SERVICIO_ENTREGAS" ;;
     inversiones) echo "SVCINVERSION +59100009003 INVERSIONES SERVICIO_INVERSIONES" ;;
     garantia)    echo "SVCGARANTIA +59100009004 GARANTIA SERVICIO_GARANTIA" ;;
+    # H4.S3.M4: kyc le pide a identidad el titular del expediente y comprueba el correo del alta. El siguiente libre
+    # del mismo rango sintetico. SERVICIO_IDENTIDAD no tiene cuenta: identidad se emite su propio token.
+    kyc)         echo "SVCKYC +59100009005 KYC SERVICIO_KYC" ;;
+    # R-UIF-09 (H4.S3.M4): organizador le pregunta a kyc por la diligencia reforzada de quien postula (CU-90).
+    organizador) echo "SVCORGANIZA +59100009006 ORGANIZADOR SERVICIO_ORGANIZADOR" ;;
     *) return 1 ;;
   esac
 }
@@ -67,7 +72,7 @@ OTORGANTE_TELEFONO=+59100009000
 uso() {
   echo "uso: ssh <host> 'bash -s [-- SERVICIO ...]' < aprovisionar_cuentas_servicio_test.sh   crea o completa (idempotente)"
   echo "     ssh <host> 'bash -s -- --estado'      < aprovisionar_cuentas_servicio_test.sh   informa, no escribe"
-  echo "     SERVICIO: grupos | entregas | inversiones | garantia"
+  echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador"
 }
 
 # Genera o reusa clave y semilla, y produce el hash y el cifrado. Todo entra por ENTORNO y sale por stdout como
@@ -250,7 +255,7 @@ SQL
 # El compose de Coolify puede declarar las variables con valor literal vacio: entonces lo cargado en Coolify no llega.
 avisar_compose() {
   local c pre
-  for c in $(docker ps --format '{{.Names}}' | grep -E '^(grupos|entregas|inversiones|garantia)-' || true); do
+  for c in $(docker ps --format '{{.Names}}' | grep -E '^(grupos|entregas|inversiones|garantia|kyc)-' || true); do
     pre="$(printf '%s' "${c%%-*}" | tr '[:lower:]' '[:upper:]')"
     if [ -z "$(docker exec "$c" printenv "${pre}_SERVICIO_TELEFONO" 2>/dev/null)" ]; then
       echo "[aviso] ${c%%-*}: el contenedor NO recibe ${pre}_SERVICIO_TELEFONO. Si docker-compose.coolify.yml la declara vacia," \

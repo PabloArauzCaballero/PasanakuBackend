@@ -59,6 +59,11 @@ def crear_servidor(
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Pasanaku-Simulado", "true")
+            # El servidor habla HTTP/1.0 y cierra el socket tras cada respuesta. Sin decirlo, un
+            # cliente HTTP/1.1 (java.net.http lo hace: solo mira esta cabecera) devuelve la conexion
+            # a su pool y el pedido siguiente sale por un socket ya cerrado: "header parser received
+            # no bytes", una de cada tantas corridas segun quien gane la carrera con el FIN.
+            self.send_header("Connection", "close")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
             self.wfile.write(raw)
