@@ -9,6 +9,7 @@ import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaEx
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.PlanillaDeCatalogo;
 import bo.aportaya.publicidad.socios.web.MapeoDeExpedientes;
 import bo.aportaya.publicidad.web.generado.SociosApi;
 import bo.aportaya.publicidad.web.generado.modelo.DocumentoDeSocio;
@@ -116,7 +117,18 @@ abstract class RutasDelExpedienteDeSocio implements SociosApi {
     @Permiso("PORTAL_SOCIO")
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<org.springframework.core.io.Resource> descargarPlantillaDeCatalogo(String formato) {
-        return todaviaNo();
+        Traza.marcarCasoDeUso("CU-144", "plantilla");
+        boolean xlsx = "XLSX".equals(formato);
+        if (!xlsx && !"CSV".equals(formato)) {
+            throw new ErrorDeSocio(400, "AP-VAL-01", "Formato desconocido.", Map.of("campo", "formato"));
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(xlsx ? PlanillaDeCatalogo.TIPO_XLSX : "text/csv;charset=UTF-8"))
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"plantilla-catalogo." + (xlsx ? "xlsx" : "csv") + "\"")
+                .body(new ByteArrayResource(
+                        xlsx ? PlanillaDeCatalogo.plantillaXlsx() : PlanillaDeCatalogo.plantillaCsv()));
     }
 
     @Override
