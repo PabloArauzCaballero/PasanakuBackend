@@ -3,6 +3,9 @@ package bo.aportaya.publicidad.socios.web;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
+import bo.aportaya.plataforma.web.traza.Traza;
+import bo.aportaya.publicidad.socios.aplicacion.CU147ProductosDelSocio;
+import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
 import bo.aportaya.publicidad.web.generado.SociosApi;
 import bo.aportaya.publicidad.web.generado.modelo.AnaliticaDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDeProducto;
@@ -17,6 +20,7 @@ import bo.aportaya.publicidad.web.generado.modelo.ProductoDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ResenaPublica;
 import java.time.LocalDate;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,11 +39,23 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
             ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
 
     protected SesionDeLaPeticion sesion;
+    private ObjectProvider<CU147ProductosDelSocio> cu147;
+    private ObjectProvider<ConfiguracionDeSocios> configuracion;
 
-    /** Por setter: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
+    /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
     @Autowired
-    public void conSesion(SesionDeLaPeticion sesion) {
+    public void conSesion(
+            SesionDeLaPeticion sesion,
+            ObjectProvider<CU147ProductosDelSocio> cu147,
+            ObjectProvider<ConfiguracionDeSocios> configuracion) {
         this.sesion = sesion;
+        this.cu147 = cu147;
+        this.configuracion = configuracion;
+    }
+
+    private String urlImagenes() {
+        var c = configuracion.getIfAvailable();
+        return c == null ? "" : c.urlImagenes();
     }
 
     /** Si la sesion trae el permiso del operador: las rutas del portal lo admiten como alternativo (RolesDelSocio). */
@@ -52,7 +68,15 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ProductoDelSocio> cambiarEstadoDeProducto(
             UUID socioId, UUID publicacionId, UUID idempotencyKey, EntradaEstadoDeProducto entradaEstadoDeProducto) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-147", "estado");
+        var p = cu147.getObject()
+                .cambiarEstado(
+                        socioId,
+                        publicacionId,
+                        entradaEstadoDeProducto.getAccion().getValue(),
+                        sesion.actual(),
+                        operador());
+        return ResponseEntity.ok(MapeoDeProductos.producto(p, urlImagenes()));
     }
 
     @Override
@@ -60,7 +84,15 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ProductoDelSocio> crearProductoDelSocio(
             UUID socioId, UUID idempotencyKey, EntradaProductoDelSocio entradaProductoDelSocio) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-147", "crear");
+        var p = cu147.getObject()
+                .crear(
+                        socioId,
+                        MapeoDeProductos.datos(entradaProductoDelSocio),
+                        idempotencyKey.toString(),
+                        sesion.actual(),
+                        operador());
+        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeProductos.producto(p, urlImagenes()));
     }
 
     @Override
@@ -68,7 +100,15 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ProductoDelSocio> editarProductoDelSocio(
             UUID socioId, UUID publicacionId, UUID idempotencyKey, EntradaEdicionDeProducto entradaEdicionDeProducto) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-147", "editar");
+        var p = cu147.getObject()
+                .editar(
+                        socioId,
+                        publicacionId,
+                        MapeoDeProductos.datos(entradaEdicionDeProducto),
+                        sesion.actual(),
+                        operador());
+        return ResponseEntity.ok(MapeoDeProductos.producto(p, urlImagenes()));
     }
 
     @Override
@@ -76,7 +116,9 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<PaginaDeProductosDelSocio> listarProductosDelSocio(
             UUID socioId, String estado, Integer limite, String cursor) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-147", "listar");
+        return ResponseEntity.ok(MapeoDeProductos.pagina(
+                cu147.getObject().listar(socioId, estado, limite, cursor, sesion.actual(), operador()), urlImagenes()));
     }
 
     @Override
@@ -118,7 +160,15 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
     @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ProductoDelSocio> subirImagenDeProducto(
             UUID socioId, UUID publicacionId, UUID idempotencyKey, MultipartFile archivo) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-147", "imagen");
+        byte[] datos;
+        try {
+            datos = archivo == null ? new byte[0] : archivo.getBytes();
+        } catch (java.io.IOException ilegible) {
+            datos = new byte[0];
+        }
+        var p = cu147.getObject().imagen(socioId, publicacionId, datos, sesion.actual(), operador());
+        return ResponseEntity.ok(MapeoDeProductos.producto(p, urlImagenes()));
     }
 
     @Override
