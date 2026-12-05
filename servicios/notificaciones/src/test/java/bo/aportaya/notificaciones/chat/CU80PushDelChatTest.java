@@ -165,20 +165,17 @@ class CU80PushDelChatTest {
                 .normalize();
         dslFixtura.execute("SET search_path TO notificaciones, public");
         dslFixtura.execute(Files.readString(semilla, StandardCharsets.UTF_8));
-        if (dslFixtura.fetchCount(
-                        DSL.table(DSL.name("notificaciones", "proveedor_mensajeria")),
-                        DSL.field("codigo").eq("PUSH_APP"))
-                == 0) {
-            dslFixtura.execute(
-                    """
-                    INSERT INTO notificaciones.proveedor_mensajeria
-                        (id, codigo, nombre, canales_soportados, url_base, referencia_credenciales,
-                         costo_por_mensaje, limite_mensajes_por_segundo, prioridad, activo, salud_porcentaje)
-                    VALUES (gen_random_uuid(), 'PUSH_APP', 'Push de la app', 'PUSH', 'https://push.test',
-                            'secreto/ref', ?, 10, 1, true, 100)
-                    """,
-                    BigDecimal.ZERO);
-        }
+        // El contenedor es compartido: otra clase pudo dejar PUSH_APP inactivo o con la salud baja.
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.proveedor_mensajeria
+                    (id, codigo, nombre, canales_soportados, url_base, referencia_credenciales,
+                     costo_por_mensaje, limite_mensajes_por_segundo, prioridad, activo, salud_porcentaje)
+                VALUES (gen_random_uuid(), 'PUSH_APP', 'Push de la app', 'PUSH', 'https://push.test',
+                        'secreto/ref', ?, 10, 1, true, 100)
+                ON CONFLICT (codigo) DO UPDATE SET activo = true, salud_porcentaje = 100
+                """,
+                BigDecimal.ZERO);
         destinatario = usuario();
         token = "tok-sintetico-" + UUID.randomUUID();
         dslFixtura.execute(
@@ -214,7 +211,23 @@ class CU80PushDelChatTest {
     private void despacharCola() {
         ContextoSesion sistema = ContextoSesion.de(
                 destinatario, "SISTEMA", new Traza(UUID.randomUUID().toString()));
-        lote.ejecutar(new EntradaLote("COMERCIAL", 50), sistema);
+        // Drena la particion: otras clases del modulo comparten el contenedor y pueden dejar envios en la cola.
+        int vueltas = 0;
+        while (vueltas++ < 100
+                && lote.ejecutar(new EntradaLote("COMERCIAL", 50), sistema).tomados() > 0) {
+            // hasta vaciarla
+        }
+        if (pushesA(token) == 0) {
+            // Diagnostico si no salio nada: que quedo del aviso de este destinatario (solo ids y estados).
+            System.out.println("DIAG notificacion="
+                    + dslFixtura.fetch(
+                            "SELECT estado, clave_deduplicacion FROM notificaciones.notificacion WHERE usuario_id = ?",
+                            destinatario));
+            System.out.println("DIAG envio="
+                    + dslFixtura.fetch(
+                            "SELECT canal, estado, codigo_error FROM notificaciones.envio_notificacion WHERE destinatario = ?",
+                            token));
+        }
     }
 
     private int pushesA(String t) {

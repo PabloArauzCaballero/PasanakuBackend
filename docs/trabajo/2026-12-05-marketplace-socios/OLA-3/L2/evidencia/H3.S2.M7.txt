@@ -1,0 +1,38 @@
+H3.S2.M7 — push del chat en notificaciones (relevo 2, 2026-12-05)
+FCM/APNs = A4 DECISION_REQUIRED: el proveedor es DOBLE DECLARADO en tres niveles (CU80PushDelChatTest) y los adaptadores
+reales FCM HTTP v1 / APNs HTTP/2 se ejercitan contra un DOBLE HTTP local (CU80ProveedoresDePushTest). Nada contra FCM/APNs reales.
+
+$ python3 scripts/generar_semillas.py && python3 scripts/generar_semillas.py && git diff --stat -- sql/   (2.a corrida)
+segunda corrida: SIN CAMBIOS respecto de la primera (diff vacio)
+
+Fallos encontrados y corregidos en esta microtarea:
+1) DATA (semilla propia): ERROR: new row for relation "evento_notificable" violates check constraint "ck_evento_notificable_prioridad"
+   (prioridad MEDIA; el CHECK admite ALTA|BAJA|CRITICA|NORMAL). generar_semillas.py no valida CHECKs: lo encontro la prueba que aplica
+   el SQL REAL de la semilla 31. Fix en el JSON (NORMAL) y regenerado.
+2) TEST_BUG (aislamiento): 4/7 de CU80PushDelChatTest fallaban SOLO en la suite completa del modulo (expected: 1 but was: 0),
+   incluida la primera de la clase. Contenedor compartido: la particion COMERCIAL con envios de otras clases y/o PUSH_APP dejado
+   en otro estado. Fix: PUSH_APP con ON CONFLICT ... salud 100 y CU-83 drenando la particion. No se demostro cual de las dos era
+   la causa (se aplicaron juntas); la suite completa quedo en verde.
+
+$ ./gradlew :servicios:notificaciones:spotlessApply :servicios:notificaciones:integrationTest --tests '*chat*'
+chat.CU80ProveedoresDePushTest tests="6" skipped="0" failures="0" errors="0"
+testcase name="APNs · entregado: 200 con apns-id, JWT ES256 valido, tema y collapse id"
+testcase name="FCM · token invalido: 404 UNREGISTERED → TOKEN_INVALIDO; el acceso OAuth se reusa"
+testcase name="FCM · no disponible: 503 y tiempo agotado → NO_DISPONIBLE (CU-83 reintenta con tope)"
+testcase name="FCM · entregado: 200 con el nombre del mensaje, JWT RS256 valido y la clave como collapse_key"
+testcase name="APNs · no disponible: 503 → NO_DISPONIBLE; servidor apagado → NO_DISPONIBLE"
+testcase name="APNs · token invalido: 410 Unregistered y 400 BadDeviceToken → TOKEN_INVALIDO"
+chat.CU80PushDelChatTest tests="7" skipped="0" failures="0" errors="0"
+testcase name="Escenario: un mensaje nuevo llega por push al destinatario, sin texto ni nombre"
+testcase name="Escenario: el mismo evento consumido dos veces deja un solo push (idempotente por event_id)"
+testcase name="Escenario: token invalido — el canal queda NO_ALCANZABLE y el siguiente mensaje ya no lo intenta"
+testcase name="Escenario: quien silencio los avisos de la categoria no recibe push"
+testcase name="Escenario: una carga con mas de 20 destinatarios o sin el tipo del sobre se rechaza (no se adivina)"
+testcase name="Escenario: proveedor caido — CU-83 reintenta con backoff y para en el tope (cola muerta)"
+testcase name="Escenario: el mismo mensaje republicado con otro event_id tampoco avisa dos veces"
+
+$ ./gradlew :servicios:notificaciones:test :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest (modulo entero)
+test tests 89 skipped 0 failures 0 errors 0      (corrida previa al fix de aislamiento; el fix solo toca chat/)
+webTest tests 47 skipped 0 failures 0 errors 0
+BUILD SUCCESSFUL in 1m 46s
+integrationTest tests 153 skipped 0 failures 0 errors 0
