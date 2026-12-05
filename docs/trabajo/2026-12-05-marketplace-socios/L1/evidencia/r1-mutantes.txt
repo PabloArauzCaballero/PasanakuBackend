@@ -1,0 +1,12 @@
+# R1 #616 hallazgo 1 · head local aea1e6a41 + prueba reforzada · PG16 real (pg-l1, --network host), datos SINTETICOS
+$ python3 -I docs/trabajo/2026-12-05-marketplace-socios/L1/evidencia/r1-mutantes.py . suite
+# modo=suite
+BASE sin mutante: EXIT=0 tests=3 fallas=0
+M5b categoria principal sin vigente_hasta: EXIT=1 tests=3 fallas=1 -> MUERE
+     CU140PerfilDelSocioTest.cuadre: publicacionesActivas y la categoría principal cuentan solo lo que está a la venta ahora 
+M5c categoria principal sin vigente_desde: EXIT=1 tests=3 fallas=1 -> MUERE
+     CU140PerfilDelSocioTest.cuadre: publicacionesActivas y la categoría principal cuentan solo lo que está a la venta ahora 
+M5d categoria principal sin APROBADA: EXIT=1 tests=3 fallas=1 -> MUERE
+     CU140PerfilDelSocioTest.cuadre: publicacionesActivas y la categoría principal cuentan solo lo que está a la venta ahora 
+git diff del fuente tras restaurar: (vacio)
+EXIT=0
