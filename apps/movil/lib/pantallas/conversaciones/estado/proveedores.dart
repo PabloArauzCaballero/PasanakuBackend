@@ -19,3 +19,10 @@ final listaDeChatsProvider = FutureProvider.autoDispose<PaginaDeConversaciones>(
     return ref.watch(apiDeConversacionesProvider).listarMisConversaciones();
   },
 );
+
+/// El encabezado de un hilo (`verConversacion`).
+final conversacionProvider = FutureProvider.autoDispose
+    .family<Conversacion, String>((ref, id) {
+      ref.watch(generacionDeSesionProvider);
+      return ref.watch(apiDeConversacionesProvider).verConversacion(id);
+    });

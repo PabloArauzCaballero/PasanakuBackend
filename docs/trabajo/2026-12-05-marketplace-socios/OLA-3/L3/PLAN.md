@@ -69,12 +69,13 @@ nuevo por intento, reconecta con backoff con jitter y reanuda; el envío reusa s
 ### S2 = H3.S3.M2 — Lista de chats y entrada «Escribir al socio»
 **CA:** lista con no leídos, último mensaje y hora; cuatro estados; `BotonEscribirAlSocio` inicia (o reusa) y navega.
 **DoD:** `flutter test test/conversaciones/widget/lista_test.dart test/conversaciones/widget/boton_escribir_test.dart`.
+**Estado:** HECHO (`evidencia/l3-s2-m3-boton.txt` corre toda `widget/`).
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | L3.S2.M1 | Organismo `FilaDeChat` (avatar, nombre, último mensaje, hora, no leídos con texto) | semántica dice «3 sin leer»; ≥ 48 dp | `cd packages/diseno_flutter && flutter test test/widget/chat/fila_de_chat_test.dart` | HECHO (`evidencia/l3-s2-m1-fila.txt`) |
 | L3.S2.M2 | Pantalla «Mensajes» con cargando/datos/vacío/error y ruta `/conversaciones` | los cuatro estados se ven | `flutter test test/conversaciones/widget/lista_test.dart` | HECHO (`evidencia/l3-s2-m2-lista.txt`; además `FalloDelChat` es `ErrorPresentable` con traza, y se quitó del comentario de `coordenada.dart` el nombre que el gate `movil` marcaba) |
-| L3.S2.M3 | `BotonEscribirAlSocio` + ruta `/conversaciones/:id` + enchufe en `navegacion/rutas.dart` | toca → `iniciarConversacion` → navega; error → mensaje accionable | `flutter test test/conversaciones/widget/boton_escribir_test.dart` | TODO |
+| L3.S2.M3 | `BotonEscribirAlSocio` + ruta `/conversaciones/:id` + enchufe en `navegacion/rutas.dart` | toca → `iniciarConversacion` → navega; error → mensaje accionable | `flutter test test/conversaciones/widget/boton_escribir_test.dart` | HECHO (`evidencia/l3-s2-m3-boton.txt`; el hilo por ahora resuelve solo su encabezado, S3.M4 lo completa) |
 
 ### S3 = H3.S3.M3 — Conversación: burbujas, estados, reacciones, borrar
 **CA:** burbujas con estado en texto (enviando/enviado/entregado/visto/no se envió), «Mensaje eliminado» y «Mensaje
@@ -140,6 +141,9 @@ deslizar para cancelar, tope 5 min; reproductor con avance; permiso denegado exp
 - 2026-12-05 07:23 UTC: la sesión anterior se cortó por el límite de uso; quedaron empujados S0 y S1.M1–M4. Relevo:
   `git merge origin/claude/marketplace-ola3-plan` (R0, sin conflictos, `d07fe783e`) y se sigue desde L3.S1.M5.
   Desde acá, commit + push tras cada microtarea.
+- Entorno: para que `dart analyze lib` compile hace falta `./gradlew generateOpenApiClients --no-parallel` + `bash
+  apps/movil/scripts/generar-clientes.sh`. Regenerar deja modificados dos barriles versionados ajenos al lote
+  (`clientes/dart/{nucleo-financiero,organizador}/lib/*.dart`): **no** se commitean (fuera de lista); se avisa en el REPORTE.
 - 2026-12-05 (relevo 2, tras los cortes de 07:23 y 14:36 UTC): rama retomada desde `origin/claude/mkt-ola3-L3-app`
   (`b43d59d7b`, S1.M1–M5 empujadas); `git merge origin/claude/marketplace-ola3-plan` → «Already up to date».
   Entorno nuevo: Flutter 3.44.8 instalado en `/opt/flutter`; `repo.yarnpkg.com` responde 403 en el proxy, así que los
