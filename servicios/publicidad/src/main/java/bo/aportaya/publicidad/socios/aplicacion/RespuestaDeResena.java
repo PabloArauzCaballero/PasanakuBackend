@@ -15,5 +15,6 @@ public interface RespuestaDeResena {
         NO_EXISTE
     }
 
-    Desenlace responder(org.jooq.DSLContext dsl, UUID socioId, UUID resenaId, String texto, UUID quien);
+    /** {@code clave}: la Idempotency-Key de la respuesta; la misma clave sobre la misma reseña es la misma respuesta. */
+    Desenlace responder(org.jooq.DSLContext dsl, UUID socioId, UUID resenaId, String texto, UUID quien, String clave);
 }

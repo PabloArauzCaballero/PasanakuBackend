@@ -104,7 +104,7 @@ class AnaliticaDelSocioWebTest {
                 .andExpect(jsonPath("$.resumen.promedio").value("5.0"))
                 .andExpect(jsonPath("$.items[0].autor").value("Cliente de AportaYa"))
                 .andExpect(jsonPath("$.items[0].escritaPor").doesNotExist());
-        when(cu150.responder(eq(SOCIO), eq(r.id()), anyString(), any()))
+        when(cu150.responder(eq(SOCIO), eq(r.id()), anyString(), anyString(), any()))
                 .thenThrow(ErrorDeSocio.rolInsuficiente("AP-CU150-02"))
                 .thenThrow(ErrorDeSocio.conflicto("AP-CU141-04", "ya"));
         String[] codigos = {"AP-CU150-02", "AP-CU141-04"};

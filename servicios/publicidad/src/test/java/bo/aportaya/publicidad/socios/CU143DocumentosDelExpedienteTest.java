@@ -53,8 +53,10 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
         assertThat(segundo.tipoContenido()).isEqualTo("image/png");
         assertThat(segundo.huella()).hasSize(64);
         assertThat(contar(
-                        "SELECT count(*) FROM publicidad.documento_socio_comercial"
-                                + " WHERE socio_comercial_id = ? AND tipo = 'OTRO' AND estado = 'VIGENTE'",
+                        """
+                        SELECT count(*) FROM publicidad.documento_socio_comercial
+                        WHERE socio_comercial_id = ? AND tipo = 'OTRO' AND estado = 'VIGENTE'
+                        """,
                         socio))
                 .isEqualTo(2);
         // La base lo exige sola: un segundo NIT VIGENTE escrito por fuera del caso de uso choca con el indice parcial.
@@ -132,8 +134,10 @@ class CU143DocumentosDelExpedienteTest extends BaseDeSocios {
         assertThat(leido.datos()).isEqualTo(pdf());
         assertThat(leido.tipoContenido()).isEqualTo("application/pdf");
         assertThat(contar(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                + " AND tipo_dato = 'DOCUMENTO_IDENTIDAD' AND operacion = 'LECTURA'",
+                        """
+                        SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?
+                        AND tipo_dato = 'DOCUMENTO_IDENTIDAD' AND operacion = 'LECTURA'
+                        """,
                         revisor))
                 .isEqualTo(1);
         assertThatThrownBy(() -> documentos.descargar(otroSocio, doc.id(), "10.0.0.7", sesionDe(revisor)))

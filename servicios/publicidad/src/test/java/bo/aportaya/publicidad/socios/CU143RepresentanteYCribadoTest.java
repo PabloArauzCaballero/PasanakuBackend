@@ -155,8 +155,10 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         identidad.niveles.put(otro, "INTERMEDIO");
         cu143.designarRepresentante(socio, otro, sesionDe(abre));
         assertThat(uno(
-                        "SELECT coalesce(cribado_id::text, '-') || '|' || coalesce(resultado_cribado, '-') || '|' || estado"
-                                + " FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?",
+                        """
+                        SELECT coalesce(cribado_id::text, '-') || '|' || coalesce(resultado_cribado, '-') || '|' || estado
+                        FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?
+                        """,
                         socio))
                 .isEqualTo("-|-|EN_REVISION");
         assertThatThrownBy(() -> cu143.resolver(socio, "APROBAR", null, sesionDe(usuario())))
@@ -183,8 +185,10 @@ class CU143RepresentanteYCribadoTest extends BaseDeSocios {
         cu143.resolver(socio, "OBSERVAR", "Falta aclarar el domicilio", sesionDe(usuario()));
         cu143.solicitarCribado(socio, UUID.randomUUID().toString(), sesionDe(abre));
         assertThat(uno(
-                        "SELECT estado || '|' || motivo_decision || '|' || resultado_cribado"
-                                + " FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?",
+                        """
+                        SELECT estado || '|' || motivo_decision || '|' || resultado_cribado
+                        FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?
+                        """,
                         socio))
                 .isEqualTo("OBSERVADO|Falta aclarar el domicilio|SIN_COINCIDENCIA");
     }

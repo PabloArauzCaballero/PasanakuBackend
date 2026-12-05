@@ -168,7 +168,12 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
         Traza.marcarCasoDeUso("CU-150", "responder");
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(MapeoDeAnalitica.resena(cu150.getObject()
-                        .responder(socioId, resenaId, entradaRespuestaResena.getTexto(), sesion.actual())));
+                        .responder(
+                                socioId,
+                                resenaId,
+                                entradaRespuestaResena.getTexto(),
+                                idempotencyKey.toString(),
+                                sesion.actual())));
     }
 
     @Override
