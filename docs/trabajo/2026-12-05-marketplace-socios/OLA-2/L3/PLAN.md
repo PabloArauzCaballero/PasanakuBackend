@@ -94,7 +94,9 @@ la ficha del expediente con documentos (progreso y tipo real), representante, cr
 (registrar/verificar), faltantes y decisión con motivo; la importación con vista previa por celda (ícono + texto); y
 «Enviar credenciales»; errores del servidor junto a su campo, datos preservados, doble envío bloqueado, claro/oscuro.
 **DoD:** `yarn workspace @aportaya/backoffice lint && … test && … build` EXIT=0 · `python3 scripts/verificar_frontend.py backoffice` EXIT=0 · E2E Playwright (1 worker) etiquetado «backend simulado» · capturas 3 viewports × 2 temas MIRADAS.
-**Estado:** TODO
+**Estado:** A MEDIAS a nivel hito: M1–M4 HECHO (lint, vitest de socios, build, E2E y capturas en verde), pero `test:front`
+completo tiene 1 rojo AJENO (`nucleo/matriz-de-roles.spec.ts`, rol ANUNCIANTE sembrado por la orquestadora) y todo corre
+contra backend SIMULADO hasta que L1/L2 publiquen sus operaciones.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -107,7 +109,7 @@ la ficha del expediente con documentos (progreso y tipo real), representante, cr
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | L3.H4.M1 | Ejemplos del simulado de identidad y cumplimiento (5 archivos de la lista) | validan contra el esquema | `yarn vitest run pruebas/ejemplos-contra-esquema.spec.ts` (paquete simulado) EXIT=0 | HECHO ([evidencia](evidencia/H4-M1-simulado-dod.txt): los 5 validan, 409/409; `test:front` completo tiene 1 rojo AJENO en publicidad/listarCatalogoDeAliados) |
-| L3.H4.M2 | Gates: `verificar_pruebas_web.py`, `verificar_criterios.py`, `verificar_boveda.py`, `verificar_seguridad.py` | EXIT=0 | comandos con salida en `evidencia/` | TODO |
+| L3.H4.M2 | Gates: `verificar_pruebas_web.py`, `verificar_criterios.py`, `verificar_boveda.py`, `verificar_seguridad.py` | EXIT=0 | comandos con salida en `evidencia/` | HECHO ([evidencia](evidencia/H4-M2-gates.txt): los 4 EXIT=0 tras corregir 3 patrones de seguridad de L3; regresión backoffice 1608/1609 con 1 rojo AJENO) |
 | L3.H4.M3 | REPORTE.md + PR a dev (sin merge) | AVANCE en la primera línea | `gh api …/pulls` muestra el PR | TODO |
 
 ## Riesgos y bloqueos previstos
