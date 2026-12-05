@@ -100,4 +100,23 @@ void main() {
     );
     expect(find.byTooltip('Reproducir audio de 0:42'), findsOneWidget);
   });
+
+  testWidgets('R0 #2: el botón del audio es alcanzable con lector dentro de la '
+      'burbuja, y la burbuja dice que es un audio', (t) async {
+    final h = t.ensureSemantics();
+    await montar(t);
+    expect(
+      t.getSemantics(find.byTooltip('Reproducir audio de 0:42')),
+      containsSemantics(
+        tooltip: 'Reproducir audio de 0:42',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    expect(
+      find.bySemanticsLabel(RegExp(r'^Socio\. Audio de 0:42\. ')),
+      findsOneWidget,
+    );
+    h.dispose();
+  });
 }
