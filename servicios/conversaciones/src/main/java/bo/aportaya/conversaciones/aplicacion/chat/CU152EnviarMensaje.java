@@ -15,6 +15,7 @@ import bo.aportaya.plataforma.dominio.Traza;
 import java.util.Map;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.jooq.exception.IntegrityConstraintViolationException;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +29,8 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class CU152EnviarMensaje implements EnvioDeMensajes {
+
+    private static final String UNICO_AUTOR_ID_CLIENTE = "uq_mensaje_chat_autor_id_id_cliente";
 
     private final TransaccionDelChat tx;
     private final AccesoPorBase acceso;
@@ -74,9 +77,28 @@ public class CU152EnviarMensaje implements EnvioDeMensajes {
         var contenido = ContenidoDeMensaje.validar(
                 m.tipo(), m.texto(), m.adjuntoId(), m.latitud(), m.longitud(), m.etiquetaUbicacion());
         UUID actor = ctx.usuarioId();
+        try {
+            return enviarEnTransaccion(conversacionId, m, contenido, actor, ctx);
+        } catch (IntegrityConstraintViolationException e) {
+            // Defensa: el candado por persona ya serializa este caso; si igual llega la violacion del UNIQUE
+            // (autor, id_cliente), es el mismo desenlace que el reintento en otra conversacion (R0 H-7).
+            if (String.valueOf(e.getMessage()).contains(UNICO_AUTOR_ID_CLIENTE)) {
+                throw ErroresDelChat.idClienteDeOtroMensaje();
+            }
+            throw e;
+        }
+    }
+
+    private VistaMensaje enviarEnTransaccion(
+            UUID conversacionId, MensajeAEnviar m, ContenidoDeMensaje contenido, UUID actor, ContextoSesion ctx) {
         return tx.ejecutar(ctx, dsl -> {
             var ahora = tx.ahora();
             Participacion p = acceso.exigirBloqueando(dsl, actor, conversacionId);
+            // El idCliente es unico por persona, no por conversacion: el candado de la persona (tomado DESPUES del de
+            // la
+            // conversacion, el orden de LimiteDeEnvio) hace que esta busqueda vea lo que otra conversacion acaba de
+            // guardar con el mismo idCliente (R0 H-7).
+            limite.serializarMensajes(dsl, actor);
             var previo = mensajes.porAutorYIdCliente(dsl, actor, m.idCliente());
             if (previo.isPresent()) {
                 return repetido(dsl, p, actor, previo.get(), conversacionId);
