@@ -55,7 +55,7 @@ class EstadoDeVerificacionWebTestComplemento {
     }
 
     private void existeElExpediente(String estado, String motivo) {
-        when(estadoDeVerificacion.ejecutar(eq(USUARIO), any()))
+        when(estadoDeVerificacion.ejecutar(eq(USUARIO), any(), any()))
                 .thenReturn(new ExpedienteDeIdentidad(
                         UUID.fromString("dddddddd-0000-4000-8000-000000000001"),
                         USUARIO,
@@ -72,7 +72,7 @@ class EstadoDeVerificacionWebTestComplemento {
     @Test
     @DisplayName("CU-02 · 422 cuando todavia no existe un expediente para su titular")
     void sinExpedienteEs422() throws Exception {
-        when(estadoDeVerificacion.ejecutar(eq(USUARIO), any()))
+        when(estadoDeVerificacion.ejecutar(eq(USUARIO), any(), any()))
                 .thenThrow(new ErrorDeDominio("Todavia no hay un expediente abierto para esa persona"));
 
         mvc.perform(get("/usuarios/{id}/verificacion", USUARIO).header("Token-De-Alta", tokenDeAltaDe(USUARIO)))

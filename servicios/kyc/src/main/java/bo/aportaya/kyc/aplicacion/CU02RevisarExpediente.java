@@ -51,6 +51,13 @@ public class CU02RevisarExpediente {
     /** Lo que dura el enlace de una foto. Corto: es evidencia personal, no una imagen publica. */
     public static final Duration VIGENCIA_DEL_ENLACE = Duration.ofMinutes(10);
 
+    /** El {@code por que} de cada fila de la bitacora de lectura (≥10 caracteres, {@code ck_acceso_justificacion}). */
+    static final String JUSTIFICACION_COLA = "CU-02: cola de verificacion del portal de riesgo";
+
+    static final String JUSTIFICACION_EXPEDIENTE = "CU-02: expediente devuelto al decidir la verificacion";
+
+    static final String JUSTIFICACION_FOTO = "CU-02: foto del expediente en el portal de riesgo, cara ";
+
     private final LecturasDelExpediente lecturas;
     private final RevisionRepositorio revisiones;
     private final ResolucionRepositorio resoluciones;
@@ -79,22 +86,35 @@ public class CU02RevisarExpediente {
         this.reloj = reloj;
     }
 
-    /** La cola, con los datos de contacto que da identidad. Sin transaccion: la llamada a identidad va afuera. */
-    public List<ExpedienteDeIdentidad> cola(String estado, ContextoSesion ctx) {
+    /**
+     * La cola, con los datos de contacto que da identidad. Sin transaccion: la llamada a identidad va afuera.
+     *
+     * <p>H4.S3.M5 (90.2.7): cada expediente que se MUESTRA deja su fila de {@code BUSQUEDA} en la bitacora de lectura,
+     * antes de devolver la cola. Los que no se muestran (titular desconocido para identidad) no se leyeron.
+     */
+    public List<ExpedienteDeIdentidad> cola(String estado, String ip, ContextoSesion ctx) {
         List<ExpedienteDeIdentidad> expedientes = lecturas.enEstado(estado, ctx);
         if (expedientes.isEmpty()) {
             return expedientes;
         }
         Map<UUID, Titular> deIdentidad = titulares.de(
                 expedientes.stream().map(ExpedienteDeIdentidad::usuarioId).toList());
-        return expedientes.stream()
+        List<ExpedienteDeIdentidad> cola = expedientes.stream()
                 .map(e -> conTitular(e, deIdentidad.get(e.usuarioId())))
                 .filter(Objects::nonNull)
                 .toList();
+        lecturas.registrarLectura(
+                ctx.usuarioId(),
+                cola.stream().map(ExpedienteDeIdentidad::usuarioId).distinct().toList(),
+                "BUSQUEDA",
+                JUSTIFICACION_COLA,
+                ip,
+                ctx);
+        return cola;
     }
 
-    /** Un expediente con su titular: lo que devuelve la decision. */
-    public ExpedienteDeIdentidad expediente(UUID verificacionId, ContextoSesion ctx) {
+    /** Un expediente con su titular: lo que devuelve la decision. Deja su fila de {@code LECTURA} (90.2.7). */
+    public ExpedienteDeIdentidad expediente(UUID verificacionId, String ip, ContextoSesion ctx) {
         ExpedienteDeIdentidad expediente =
                 lecturas.porId(verificacionId, ctx).orElseThrow(() -> new ErrorDeDominio("Ese expediente no existe"));
         ExpedienteDeIdentidad completo = conTitular(
@@ -102,6 +122,8 @@ public class CU02RevisarExpediente {
         if (completo == null) {
             throw new ErrorDeDominio("El titular de ese expediente ya no existe");
         }
+        lecturas.registrarLectura(
+                ctx.usuarioId(), List.of(completo.usuarioId()), "LECTURA", JUSTIFICACION_EXPEDIENTE, ip, ctx);
         return completo;
     }
 
@@ -119,18 +141,36 @@ public class CU02RevisarExpediente {
      * navegador, que no resuelve {@code minio:9000}. Abrir el almacen al mundo para
      * que cargue una imagen seria exactamente lo que el ADR-034 prohibe.
      */
-    @Transactional(readOnly = true)
-    public ContenidoAlmacenado contenido(UUID verificacionId, String cara, ContextoSesion ctx) {
-        String clave = datos.conContexto(ctx, dsl -> revisiones.claveDeFoto(dsl, verificacionId, cara));
+    @Transactional
+    public ContenidoAlmacenado contenido(UUID verificacionId, String cara, String ip, ContextoSesion ctx) {
+        String clave = claveConRastro(verificacionId, cara, ip, ctx);
         return almacen.leer(ClaveObjeto.de(clave));
     }
 
-    @Transactional(readOnly = true)
-    public Enlace foto(UUID verificacionId, String cara, ContextoSesion ctx) {
-        String clave = datos.conContexto(ctx, dsl -> revisiones.claveDeFoto(dsl, verificacionId, cara));
+    @Transactional
+    public Enlace foto(UUID verificacionId, String cara, String ip, ContextoSesion ctx) {
+        String clave = claveConRastro(verificacionId, cara, ip, ctx);
         return new Enlace(
                 almacen.urlTemporal(ClaveObjeto.de(clave), VIGENCIA_DEL_ENLACE),
                 reloj.ahora().atOffset(ZoneOffset.UTC).plus(VIGENCIA_DEL_ENLACE));
+    }
+
+    /**
+     * La clave de la foto y, en la MISMA transaccion, su fila de {@code LECTURA} en la bitacora (90.2.7): ver la cedula
+     * o la cara de alguien es leer su dato personal mas sensible. Si la clave no existe no hubo lectura y no se
+     * registra nada (el {@code ErrorDeDominio} de {@link RevisionRepositorio#claveDeFoto} sale antes).
+     */
+    private String claveConRastro(UUID verificacionId, String cara, String ip, ContextoSesion ctx) {
+        String[] clave = new String[1];
+        UUID titular = datos.conContexto(ctx, dsl -> {
+            clave[0] = revisiones.claveDeFoto(dsl, verificacionId, cara);
+            return revisiones
+                    .porId(dsl, verificacionId)
+                    .map(ExpedienteDeIdentidad::usuarioId)
+                    .orElseThrow();
+        });
+        lecturas.registrarLectura(ctx.usuarioId(), List.of(titular), "LECTURA", JUSTIFICACION_FOTO + cara, ip, ctx);
+        return clave[0];
     }
 
     @Transactional

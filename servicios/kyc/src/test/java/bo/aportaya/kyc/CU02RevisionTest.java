@@ -5,6 +5,7 @@ import static bo.aportaya.kyc.ExpedientesDePrueba.clave;
 import static bo.aportaya.kyc.ExpedientesDePrueba.contexto;
 import static bo.aportaya.kyc.ExpedientesDePrueba.expediente;
 import static bo.aportaya.kyc.ExpedientesDePrueba.expedienteCompleto;
+import static bo.aportaya.kyc.ExpedientesDePrueba.persona;
 import static bo.aportaya.kyc.ExpedientesDePrueba.usuario;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -15,6 +16,7 @@ import static org.mockito.Mockito.when;
 import bo.aportaya.kyc.aplicacion.AvisoDeVerificacionResuelta;
 import bo.aportaya.kyc.aplicacion.CU02RevisarExpediente;
 import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
+import bo.aportaya.kyc.infraestructura.RegistroDeAccesoRepositorio;
 import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.kyc.infraestructura.ResolucionRepositorio;
 import bo.aportaya.kyc.infraestructura.RevisionRepositorio;
@@ -56,6 +58,9 @@ class CU02RevisionTest {
     private static RevisionRepositorio repositorio;
     private static final ObjectMapper JSON = new ObjectMapper();
 
+    /** La IP de la peticion, que va a la bitacora de lectura (H4.S3.M5). Sintetica. */
+    static final String IP = "192.0.2.10";
+
     @BeforeAll
     static void armar() {
         var contenedor = BaseDePrueba.contenedor();
@@ -71,7 +76,12 @@ class CU02RevisionTest {
             DSLContext dsl, TitularesEnMemoria titulares, AlmacenDeArchivos almacen, Reloj reloj) {
         var datos = new Datos(dsl);
         return new CU02RevisarExpediente(
-                new LecturasDelExpediente(new RevisionRepositorio(), new RegistroRepositorio(), datos),
+                new LecturasDelExpediente(
+                        new RevisionRepositorio(),
+                        new RegistroRepositorio(),
+                        new RegistroDeAccesoRepositorio(),
+                        datos,
+                        reloj),
                 new RevisionRepositorio(),
                 new ResolucionRepositorio(),
                 new AvisoDeVerificacionResuelta(new Outbox("kyc")),
@@ -84,7 +94,7 @@ class CU02RevisionTest {
     @Test
     void colaDistingueFotosCargadasDeRellenosYFiltraPorEstado() {
         var titulares = new TitularesEnMemoria();
-        UUID usuario = titulares.conocido(usuario(), "Ana", "Quispe", "ana@example.test");
+        UUID usuario = titulares.conocido(persona(), "Ana", "Quispe", "ana@example.test");
         UUID verificacion = expediente(usuario, "PENDIENTE", true);
         String reverso = clave(usuario, "reverso");
         dsl.execute(
@@ -94,12 +104,12 @@ class CU02RevisionTest {
                 usuario);
         String selfie = clave(usuario, "selfie");
         dsl.execute("UPDATE kyc.verificacion_kyc SET url_selfie = ? WHERE id = ?", selfie, verificacion);
-        UUID sinDocumento = titulares.conocido(usuario(), "Luis", "Mamani");
+        UUID sinDocumento = titulares.conocido(persona(), "Luis", "Mamani");
         UUID otraVerificacion = expediente(sinDocumento, "EN_REVISION", false);
         var caso = caso(dsl, titulares, mock(AlmacenDeArchivos.class), Reloj.delSistema());
-        ContextoSesion revisor = contexto(usuario());
+        ContextoSesion revisor = contexto(persona());
 
-        var pendientes = transaccion.execute(e -> caso.cola("PENDIENTE", revisor));
+        var pendientes = transaccion.execute(e -> caso.cola("PENDIENTE", IP, revisor));
         var fila = pendientes.stream()
                 .filter(it -> it.verificacionId().equals(verificacion))
                 .findFirst()
@@ -110,7 +120,7 @@ class CU02RevisionTest {
         assertThat(fila.fotos()).containsExactly("REVERSO", "SELFIE");
         assertThat(pendientes).noneMatch(it -> it.verificacionId().equals(otraVerificacion));
 
-        var todos = transaccion.execute(e -> caso.cola(null, revisor));
+        var todos = transaccion.execute(e -> caso.cola(null, IP, revisor));
         assertThat(todos)
                 .anyMatch(it -> it.verificacionId().equals(otraVerificacion)
                         && it.documento() == null
@@ -136,13 +146,13 @@ class CU02RevisionTest {
     @Test
     void colaPideLosTitularesEnUnSoloLoteYDescartaLosQueIdentidadNoConoce() {
         var titulares = new TitularesEnMemoria();
-        UUID conocido = titulares.conocido(usuario(), "Rosa", "Condori");
+        UUID conocido = titulares.conocido(persona(), "Rosa", "Condori");
         UUID vConocido = expediente(conocido, "EN_REVISION", true);
         UUID vHuerfano = expediente(usuario(), "EN_REVISION", true);
         var caso = caso(dsl, titulares, mock(AlmacenDeArchivos.class), Reloj.delSistema());
-        ContextoSesion revisor = contexto(usuario());
+        ContextoSesion revisor = contexto(persona());
 
-        var cola = transaccion.execute(e -> caso.cola("EN_REVISION", revisor));
+        var cola = transaccion.execute(e -> caso.cola("EN_REVISION", IP, revisor));
 
         assertThat(cola).anyMatch(it -> it.verificacionId().equals(vConocido));
         assertThat(cola).noneMatch(it -> it.verificacionId().equals(vHuerfano));
@@ -150,7 +160,7 @@ class CU02RevisionTest {
         assertThat(titulares.pedidos().get(0)).contains(conocido);
 
         titulares.caer();
-        assertThatThrownBy(() -> transaccion.execute(e -> caso.cola("EN_REVISION", revisor)))
+        assertThatThrownBy(() -> transaccion.execute(e -> caso.cola("EN_REVISION", IP, revisor)))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
@@ -158,7 +168,7 @@ class CU02RevisionTest {
 
     @Test
     void fotoYContenidoSoloLeenLaClaveVerificadaDelExpediente() {
-        UUID usuario = usuario();
+        UUID usuario = persona();
         UUID verificacion = expediente(usuario, "PENDIENTE", true);
         String anverso = clave(usuario, "anverso");
         dsl.execute("UPDATE kyc.documento_identidad SET url_anverso = ? WHERE usuario_id = ?", anverso, usuario);
@@ -168,15 +178,15 @@ class CU02RevisionTest {
         when(almacen.leer(objeto))
                 .thenReturn(new ContenidoAlmacenado(new ByteArrayInputStream(new byte[] {1}), 1, "image/jpeg"));
         var caso = caso(dsl, new TitularesEnMemoria(), almacen, Reloj.fijo(Instant.parse("2026-09-24T12:00:00Z")));
-        ContextoSesion contexto = contexto(usuario());
+        ContextoSesion contexto = contexto(persona());
 
-        var enlace = transaccion.execute(estado -> caso.foto(verificacion, "ANVERSO", contexto));
+        var enlace = transaccion.execute(estado -> caso.foto(verificacion, "ANVERSO", IP, contexto));
         assertThat(enlace.url()).isEqualTo("https://foto-temporal");
         assertThat(enlace.vigenteHasta().toInstant()).isEqualTo(Instant.parse("2026-09-24T12:10:00Z"));
-        var contenido = transaccion.execute(estado -> caso.contenido(verificacion, "ANVERSO", contexto));
+        var contenido = transaccion.execute(estado -> caso.contenido(verificacion, "ANVERSO", IP, contexto));
         assertThat(contenido.bytes()).isEqualTo(1);
         verify(almacen).leer(objeto);
-        assertThatThrownBy(() -> transaccion.execute(estado -> caso.foto(verificacion, "REVERSO", contexto)))
+        assertThatThrownBy(() -> transaccion.execute(estado -> caso.foto(verificacion, "REVERSO", IP, contexto)))
                 .isInstanceOf(ErrorDeDominio.class)
                 .hasMessageContaining("no esta cargada");
     }
@@ -184,9 +194,9 @@ class CU02RevisionTest {
     @Test
     void resolverRegistraRevisorYMotivoYRechazaDecisionesIncompletas() {
         var titulares = new TitularesEnMemoria();
-        UUID titular = titulares.conocido(usuario(), "Ana", "Quispe");
+        UUID titular = titulares.conocido(persona(), "Ana", "Quispe");
         UUID verificacion = expediente(titular, "PENDIENTE", false);
-        UUID revisor = usuario();
+        UUID revisor = persona();
         ContextoSesion contexto = contexto(revisor);
         var caso =
                 caso(dsl, titulares, mock(AlmacenDeArchivos.class), Reloj.fijo(Instant.parse("2026-09-24T12:00:00Z")));
@@ -201,7 +211,7 @@ class CU02RevisionTest {
             caso.resolver(verificacion, "RECHAZAR", "Foto ilegible", contexto);
             return null;
         });
-        var rechazado = transaccion.execute(e -> caso.cola("RECHAZADA", contexto)).stream()
+        var rechazado = transaccion.execute(e -> caso.cola("RECHAZADA", IP, contexto)).stream()
                 .filter(it -> it.verificacionId().equals(verificacion))
                 .findFirst()
                 .orElseThrow();
@@ -240,13 +250,13 @@ class CU02RevisionTest {
      */
     @Test
     void aprobarElExpedienteActivaAlUsuarioPendienteYRechazarNo() throws Exception {
-        UUID aprobado = usuario();
-        UUID rechazado = usuario();
+        UUID aprobado = persona();
+        UUID rechazado = persona();
         // Aprobar exige las cinco fotos y un documento vigente (AP-CU01-09/10/11); rechazar no exige nada de eso.
         UUID vAprobada = expedienteCompleto(aprobado, "2030-01-01");
         UUID vRechazada = expediente(rechazado, "EN_REVISION", false);
         dsl.execute("UPDATE kyc.verificacion_kyc SET nivel_solicitado = 'AVANZADO' WHERE id = ?", vAprobada);
-        UUID revisor = usuario();
+        UUID revisor = persona();
         ContextoSesion contexto = contexto(revisor);
         var caso = caso(
                 dsl,
