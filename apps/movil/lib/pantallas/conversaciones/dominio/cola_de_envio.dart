@@ -86,6 +86,13 @@ class ColaDeEnvio {
     return p?.entrada;
   }
 
+  /// El servidor ya tiene este envío: llegó su eco (por el canal en vivo o por
+  /// REST) con el mismo `idCliente`. Sale de la cola y su reintento se corta,
+  /// aunque el POST todavía no haya respondido o haya respondido con un fallo.
+  void confirmadoPorEco(String idCliente) {
+    if (_pendientes.remove(idCliente) != null) _publicar();
+  }
+
   Future<void> _intentar(String idCliente) async {
     while (true) {
       final p = _pendientes[idCliente];
@@ -97,6 +104,8 @@ class ColaDeEnvio {
         if (!_confirmados.isClosed) _confirmados.add(m);
         return;
       } on FalloDelChat catch (f) {
+        // Ya confirmado por eco (o recuperado para editar): nada que reintentar.
+        if (!_pendientes.containsKey(idCliente)) return;
         final intentos = p.intentos + 1;
         if (!f.motivo.reintentable || intentos >= maxAutomaticos) {
           _poner(EnvioPendiente(p.entrada, fallo: f, intentos: intentos));

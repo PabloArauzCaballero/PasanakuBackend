@@ -29,7 +29,11 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
   @override
   Future<EstadoDelHilo> build() async {
     final api = ref.watch(apiDeConversacionesProvider);
-    cola = ColaDeEnvio(conversacionId: id, api: api);
+    cola = ColaDeEnvio(
+      conversacionId: id,
+      api: api,
+      esperar: ref.watch(esperaDeReintentoProvider),
+    );
     final subs = [
       cola.cambios.listen((p) => _con((e) => e.con(pendientes: p))),
       cola.confirmados.listen(
@@ -51,6 +55,7 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
     final c = await api.verConversacion(id);
     final p = await api.listarMensajes(id);
     _ordenador.fijar(id, c.ultimaVersion);
+    p.elementos.forEach(_confirmarEco);
     _marcarLeido(c, p.elementos);
     return EstadoDelHilo(
       conversacion: c,
@@ -58,6 +63,14 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
       pendientes: cola.pendientes,
       hayAnteriores: p.hayAnteriores,
     );
+  }
+
+  /// Un mensaje mío con `idCliente` ya está en el servidor: deja de ser pendiente.
+  void _confirmarEco(Mensaje? m) {
+    final idCliente = m?.idCliente;
+    if (m != null && m.esMio && idCliente != null) {
+      cola.confirmadoPorEco(idCliente);
+    }
   }
 
   void _marcarLeido(Conversacion c, List<Mensaje> ms) {
@@ -89,6 +102,7 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
   void _recibir(EventoDeConversacion evento) {
     final llegada = _ordenador.recibir(evento);
     for (final e in llegada.aplicables) {
+      if (e.tipo == TipoEvento.mensajeNuevo) _confirmarEco(e.mensaje);
       _con((s) => s.con(mensajes: aplicarEvento(s.mensajes, e)));
       if (e.tipo == TipoEvento.mensajeNuevo && e.mensaje?.esMio == false) {
         _marcarLeido(state.value!.conversacion, [e.mensaje!]);

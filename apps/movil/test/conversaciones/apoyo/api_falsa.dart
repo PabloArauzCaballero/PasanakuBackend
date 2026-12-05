@@ -56,10 +56,14 @@ class ApiFalsa implements ApiDeConversaciones {
     return mensajeDesde(j);
   }
 
+  /// Si no es `null`, `enviarMensaje` espera esto antes de responder.
+  Future<void>? antesDeEnviar;
+
   @override
   Future<Mensaje> enviarMensaje(String c, EntradaMensaje e) async {
     llamadas.add('enviarMensaje');
     enviados.add(e);
+    await antesDeEnviar;
     final f = respuestasDeEnvio.isEmpty
         ? null
         : respuestasDeEnvio.removeFirst();
