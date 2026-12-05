@@ -111,15 +111,13 @@ public class BilleteraDeSocioRepositorio {
                                 DSL.val(despuesDe.get().registradoEn()),
                                 DSL.val(despuesDe.get().id()))));
             }
-            return dsl.select(
-                            id,
-                            DSL.field("m.sentido", String.class),
-                            DSL.field("m.monto", BigDecimal.class),
-                            DSL.field("m.saldo_disponible_posterior", BigDecimal.class),
-                            registrado,
-                            DSL.field("t.tipo", String.class),
-                            DSL.field("t.origen_id", UUID.class),
-                            DSL.field("r.referencia_id", UUID.class))
+            var sentido = DSL.field("m.sentido", String.class);
+            var monto = DSL.field("m.monto", BigDecimal.class);
+            var posterior = DSL.field("m.saldo_disponible_posterior", BigDecimal.class);
+            var tipo = DSL.field("t.tipo", String.class);
+            var origen = DSL.field("t.origen_id", UUID.class);
+            var compra = DSL.field("r.referencia_id", UUID.class);
+            return dsl.select(id, sentido, monto, posterior, registrado, tipo, origen, compra)
                     .from(DSL.table(DSL.name(ESQUEMA, "movimiento_billetera")).as("m"))
                     .join(DSL.table(DSL.name(ESQUEMA, "transaccion_billetera")).as("t"))
                     .on(DSL.field("t.id", UUID.class).eq(DSL.field("m.transaccion_id", UUID.class)))
@@ -132,13 +130,13 @@ public class BilleteraDeSocioRepositorio {
                     .limit(limite + 1)
                     .fetch(f -> new MovimientoDeSocio(
                             f.get(id),
-                            f.get("sentido", String.class),
-                            f.get("monto", BigDecimal.class),
-                            f.get("saldo_disponible_posterior", BigDecimal.class),
+                            f.get(sentido),
+                            f.get(monto),
+                            f.get(posterior),
                             f.get(registrado),
-                            f.get("tipo", String.class),
-                            f.get("origen_id", UUID.class),
-                            Optional.ofNullable(f.get("referencia_id", UUID.class))));
+                            f.get(tipo),
+                            f.get(origen),
+                            Optional.ofNullable(f.get(compra))));
         });
     }
 }
