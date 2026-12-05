@@ -1,6 +1,6 @@
 # Reporte — Deep link intermitente con la app abierta (iOS «en caliente»)
 
-> **AVANCE: 12 / 16 — 75,0 %.**
+> **AVANCE: 13 / 16 — 81,3 %.**
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md)
 - Rama(s): `claude/celular-deep-link-intermitente` (PR #628, draft, diagnóstico, NO MERGEAR) · `claude/celular-deep-link-en-caliente` (PR #631, arreglo nativo) · `claude/celular-deep-link-arreglo` (esta sesión: arreglo nativo de #631 + arreglo Dart + test en Linux)
@@ -45,11 +45,11 @@ El arreglo nativo lo vuelve más probable, no menos: `isDisplayingFlutterUI` ya 
 | H2.S1.M2 | Arreglo Dart: el test completo en verde | mismo comando | PASS `+6: All tests passed!` — `evidencia/11` |
 | H2.S2.M1 | Formato y análisis sin issues | `dart format --set-exit-if-changed`, `dart analyze --fatal-infos`, `flutter analyze` | PASS — `evidencia/12` |
 | H2.S2.M2 | Suites de CI en verde, incluidos goldens | `flutter test <front>` / `test/goldens` / `test/a11y` | PASS `+1337` / `+294` / `+6` — `evidencia/13` |
-| H3.S1.M1 | PR (no draft) a `dev` y comentario en #628 | `gh api repos/…/pulls/<n>` | ver §Evidencia (se completa al publicar) |
+| H3.S1.M1 | PR #656 (no draft) a `dev` y comentario en #628 | `gh api repos/pabloarauzcaballero/pasanakubackend/pulls/656 --jq .draft` | PASS `false` · comentario `#issuecomment-7443703839` |
 
 ## A medias
 ### H1.S2.M5 — PR del arreglo + cerrar el draft
-- Qué anda: hay dos PR abiertos no draft con el mismo arreglo nativo: #631 y el de esta rama, que además trae el arreglo Dart y el test.
+- Qué anda: hay dos PR abiertos no draft con el mismo arreglo nativo: #631 y #656 (esta rama), que además trae el arreglo Dart y el test.
 - Qué no anda: #628 sigue abierto. Esta sesión tenía orden de comentar en #628, no de cerrarlo.
 - Qué falta exactamente: Pablo elige qué PR mergea (A3). Después se cierran #628 y el PR que sobre.
 - Dónde quedó: ramas en `origin`. Compilan. Sin cambios locales pendientes.
