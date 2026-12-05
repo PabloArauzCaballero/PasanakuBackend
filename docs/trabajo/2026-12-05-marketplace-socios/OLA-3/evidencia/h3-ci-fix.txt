@@ -12,3 +12,15 @@ OK=165 FALLA=0
 OK    · R-AUD-01 UPDATE sobre movimiento_billetera → rechazado
 OK    · R-AUD-01 DELETE sobre transaccion_billetera → rechazado
 OK    · R-AUD-01 las 63 tablas append-only están selladas
+$ grep guava servicios/conversaciones/gradle.lockfile   # tras quitar las configuraciones spotless-* (como los demas servicios)
+com.google.guava:failureaccess:1.0.3=productionRuntimeClasspath,runtimeClasspath,testRuntimeClasspath
+com.google.guava:guava:33.7.2-jre=productionRuntimeClasspath,runtimeClasspath,testRuntimeClasspath
+com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava=productionRuntimeClasspath,runtimeClasspath,testRuntimeClasspath
+$ ./gradlew :servicios:conversaciones:spotlessCheck :servicios:conversaciones:compileJava :servicios:conversaciones:webTest :servicios:conversaciones:cyclonedxBom --no-daemon
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :plataforma:comun-web:erroresCatalogo
+catalogo de errores: 328 restricciones -> 172 reglas · errores-restricciones.properties
+mensajes de regla: 212 · errores-reglas.properties
+BUILD SUCCESSFUL in 20s
+EXIT=0
