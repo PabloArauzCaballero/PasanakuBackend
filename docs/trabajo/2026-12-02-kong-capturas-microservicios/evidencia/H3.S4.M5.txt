@@ -1,3 +1,68 @@
+# H3.S4.M5 — merge de la tanda 2 (origin/claude/nice-mayer-29szbv @ e028d4479) y Kong regenerado (EJEC-B6, 2026-12-03)
+
+$ python3 scripts/generar_gateway.py
+despliegue/kong/kong.yml — 15 servicios, 77 routes, 16 targets
+despliegue/kong/kong.test.yml — 15 servicios, 77 routes, 15 targets
+despliegue/kong/kong.desplegado.yml — 15 servicios, 73 routes, 15 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+
+$ python3 scripts/generar_gateway.py --verificar; echo exit=$?
+exit=0
+
+$ git diff bb825f5ae --stat -- scripts/modelo.py   (PREFIJOS/RUTAS_SENSIBLES/REPLICAS_GATEWAY no cambian con la tanda 2: solo append-only y enums)
+ scripts/modelo.py | 30 +++++++++++++++++++++++++++++-
+ 1 file changed, 29 insertions(+), 1 deletion(-)
+0
+
+## Altas y bajas de la lista del MVP (lote-B.md «Insumo del MVP»), contra la config GENERADA (ganadora = mayor regex_priority, como el router de Kong)
+$ python3 -I altas_bajas.py .   (script en el scratchpad; criterio ALTA: el camino esta en el contrato del servicio y la route ganadora es de ese servicio con jwt; BAJA: el camino ya no esta en ningun contrato y Kong no tiene route propia — llega por prefijo al servicio, que responde 410/404)
+## kong.test.yml
+PASS ALTA /cuentas-bancarias/{cuentaId}/verificacion-operador        contrato=('entregas', ['POST']) -> route=entregas--cuentas-bancarias svc=entregas plugins=['jwt']
+PASS ALTA /entregas/mi-cobro                                         contrato=('entregas', ['GET']) -> route=entregas--entregas svc=entregas plugins=['jwt']
+PASS ALTA /entregas/{entregaId}                                      contrato=('entregas', ['GET']) -> route=entregas--entregas svc=entregas plugins=['jwt']
+PASS ALTA /desembolsos/estado-de-las-firmas                          contrato=('entregas', ['GET']) -> route=entregas--desembolsos svc=entregas plugins=['jwt']
+PASS ALTA /desembolsos/{ordenId}/anulacion                           contrato=('entregas', ['POST']) -> route=entregas--desembolsos svc=entregas plugins=['jwt']
+PASS ALTA /entregas/{entregaId}/refondeo                             contrato=('entregas', ['POST']) -> route=entregas--entregas svc=entregas plugins=['jwt']
+PASS ALTA /billetera/retiros/{ordenId}                               contrato=('nucleo-financiero', ['GET']) -> route=nucleo-financiero--billetera-retiros svc=nucleo-financiero plugins=['jwt', 'rate-limiting']
+PASS ALTA /reputacion/calificaciones/de-personas                     contrato=('transparencia', ['GET']) -> route=transparencia--reputacion svc=transparencia plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/sorteo                                   contrato=NO ESTA -> route=grupos--grupos svc=grupos plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/sorteo/revelacion                        contrato=NO ESTA -> route=grupos--grupos svc=grupos plugins=['jwt']
+PASS BAJA /turnos/permutas                                           contrato=NO ESTA -> route=grupos--turnos svc=grupos plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/subastabilidad            contrato=NO ESTA -> route=grupos--grupos svc=grupos plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/elegibilidad-para-subasta                contrato=NO ESTA -> route=grupos--grupos svc=grupos plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta     contrato=NO ESTA -> route=grupos--grupos svc=grupos plugins=['jwt']
+## kong.desplegado.yml
+PASS ALTA /cuentas-bancarias/{cuentaId}/verificacion-operador        contrato=('entregas', ['POST']) -> route=entregas--cuentas-bancarias svc=entregas plugins=['jwt']
+PASS ALTA /entregas/mi-cobro                                         contrato=('entregas', ['GET']) -> route=entregas--entregas svc=entregas plugins=['jwt']
+PASS ALTA /entregas/{entregaId}                                      contrato=('entregas', ['GET']) -> route=entregas--entregas svc=entregas plugins=['jwt']
+PASS ALTA /desembolsos/estado-de-las-firmas                          contrato=('entregas', ['GET']) -> route=entregas--desembolsos svc=entregas plugins=['jwt']
+PASS ALTA /desembolsos/{ordenId}/anulacion                           contrato=('entregas', ['POST']) -> route=entregas--desembolsos svc=entregas plugins=['jwt']
+PASS ALTA /entregas/{entregaId}/refondeo                             contrato=('entregas', ['POST']) -> route=entregas--entregas svc=entregas plugins=['jwt']
+PASS ALTA /billetera/retiros/{ordenId}                               contrato=('nucleo-financiero', ['GET']) -> route=nucleo-financiero--billetera-retiros svc=nucleo-financiero plugins=['jwt', 'rate-limiting']
+PASS ALTA /reputacion/calificaciones/de-personas                     contrato=('transparencia', ['GET']) -> route=transparencia--reputacion svc=transparencia plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/sorteo                                   contrato=NO ESTA -> route=grupos--grupos svc=grupos plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/sorteo/revelacion                        contrato=NO ESTA -> route=grupos--grupos svc=grupos plugins=['jwt']
+PASS BAJA /turnos/permutas                                           contrato=NO ESTA -> route=grupos--turnos svc=grupos plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/subastabilidad            contrato=NO ESTA -> route=grupos--grupos svc=grupos plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/elegibilidad-para-subasta                contrato=NO ESTA -> route=grupos--grupos svc=grupos plugins=['jwt']
+PASS BAJA /grupos/{grupoId}/cupos/{cupoId}/traspasos-por-subasta     contrato=NO ESTA -> route=grupos--grupos svc=grupos plugins=['jwt']
+fallas=0
+exit=0
+
+$ kong config parse (kong:3.9.1)
+parse successful
+exit=0 kong.yml
+parse successful
+exit=0 kong.test.yml
+parse successful
+exit=0 kong.desplegado.yml
+
+
+# ============================================================================================
+# OJO: el PLAN tiene DOS filas con el ID H3.S4.M5. Lo de arriba es la del rebase/tanda 2 (EJEC-B6).
+# Lo de abajo es la de APORTAYA_CORS_ORIGENES (incidente del 2026-12-05).
+# ============================================================================================
+
 # H3.S4.M5 — chequeo fail-closed de APORTAYA_CORS_ORIGENES (2026-12-05, EJEC-B16)
 # Corrido en la Mac desde /private/tmp/kong-h3s4m5 (bash 3.2.57(1)-release); cwd /private/tmp a proposito (tiene archivos: un '*' expandido se veria).
 
