@@ -19,19 +19,37 @@ import org.springframework.stereotype.Component;
 @Component
 public class PerfilDeSocioRepositorio {
 
-    /** Lo del socio que esta a la venta (mismas condiciones que el catalogo); {@code %s} = un JOIN fijo o nada. */
-    private static final String VIDRIERA =
+    /** Cuantas publicaciones del socio estan a la venta ahora: las mismas condiciones que el catalogo. */
+    private static final String A_LA_VENTA_DEL_SOCIO =
             """
-            FROM publicidad.publicacion_comercial p
-            %s
-            JOIN publicidad.pieza_creativa c
-              ON c.id = p.pieza_creativa_id AND c.estado_moderacion = 'APROBADA'
-            JOIN publicidad.anunciante a
-              ON a.id = c.anunciante_id AND a.estado = 'ACTIVO' AND a.socio_comercial_id = p.socio_comercial_id
-           WHERE p.socio_comercial_id = ?::uuid
-             AND p.estado = 'PUBLICADA'
-             AND p.vigente_desde <= ?::timestamptz
-             AND (p.vigente_hasta IS NULL OR p.vigente_hasta > ?::timestamptz)""";
+            SELECT count(*) AS n
+              FROM publicidad.publicacion_comercial p
+              JOIN publicidad.pieza_creativa c
+                ON c.id = p.pieza_creativa_id AND c.estado_moderacion = 'APROBADA'
+              JOIN publicidad.anunciante a
+                ON a.id = c.anunciante_id AND a.estado = 'ACTIVO' AND a.socio_comercial_id = p.socio_comercial_id
+             WHERE p.socio_comercial_id = ?::uuid
+               AND p.estado = 'PUBLICADA'
+               AND p.vigente_desde <= ?::timestamptz
+               AND (p.vigente_hasta IS NULL OR p.vigente_hasta > ?::timestamptz)""";
+
+    /** La categoria con mas publicaciones a la venta; desempata el orden del carrusel y el codigo. */
+    private static final String CATEGORIA_PRINCIPAL =
+            """
+            SELECT cat.codigo, cat.nombre
+              FROM publicidad.publicacion_comercial p
+              JOIN publicidad.pieza_creativa c
+                ON c.id = p.pieza_creativa_id AND c.estado_moderacion = 'APROBADA'
+              JOIN publicidad.anunciante a
+                ON a.id = c.anunciante_id AND a.estado = 'ACTIVO' AND a.socio_comercial_id = p.socio_comercial_id
+              JOIN publicidad.categoria_comercial cat ON cat.id = p.categoria_id
+             WHERE p.socio_comercial_id = ?::uuid
+               AND p.estado = 'PUBLICADA'
+               AND p.vigente_desde <= ?::timestamptz
+               AND (p.vigente_hasta IS NULL OR p.vigente_hasta > ?::timestamptz)
+             GROUP BY cat.codigo, cat.nombre, cat.orden
+             ORDER BY count(*) DESC, cat.orden, cat.codigo
+             LIMIT 1""";
 
     /** El socio, solo si esta ACTIVO: inexistente y no ACTIVO dan lo mismo (404 igual, sin contar por que). */
     public Optional<Socio> activo(DSLContext dsl, UUID socioId) {
@@ -101,17 +119,8 @@ public class PerfilDeSocioRepositorio {
      * mas de ellas (desempate por el orden del carrusel y el codigo); vacia si ninguna tiene categoria.
      */
     public Vidriera vidriera(DSLContext dsl, UUID socioId, OffsetDateTime ahora) {
-        long activas = dsl.fetchOne("SELECT count(*) AS n " + VIDRIERA.formatted(""), socioId, ahora, ahora)
-                .get("n", Long.class);
-        var principal = Optional.ofNullable(dsl.fetchOne(
-                        "SELECT cat.codigo, cat.nombre "
-                                + VIDRIERA.formatted(
-                                        "JOIN publicidad.categoria_comercial cat ON cat.id = p.categoria_id")
-                                + " GROUP BY cat.codigo, cat.nombre, cat.orden"
-                                + " ORDER BY count(*) DESC, cat.orden, cat.codigo LIMIT 1",
-                        socioId,
-                        ahora,
-                        ahora))
+        long activas = dsl.fetchOne(A_LA_VENTA_DEL_SOCIO, socioId, ahora, ahora).get("n", Long.class);
+        var principal = Optional.ofNullable(dsl.fetchOne(CATEGORIA_PRINCIPAL, socioId, ahora, ahora))
                 .map(f -> new CategoriaPrincipal(f.get("codigo", String.class), f.get("nombre", String.class)));
         return new Vidriera(activas, principal);
     }

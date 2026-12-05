@@ -51,6 +51,7 @@ ninguna
 | `l1-s4-semilla-demo-dos-corridas.txt` | Semilla 21 sobre base vieja → asigna 5 categorías y 3 descripciones; 2.ª corrida «cambios: 0» |
 | `l1-s4-m2-simulado-contra-esquema.txt` | Ejemplos válidos contra `publicidad.yaml` 1.3.0 y el control negativo |
 | `l1-disjuncion-archivos.txt` | Todo archivo tocado está en «archivos L1» |
+| `l1-ci-1-seguridad-sql-concatenado.txt` | Rojo de CI reproducido, arreglado, y los 7 verificadores + gradle en verde después |
 
 ```text
 $ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest --no-daemon
@@ -84,6 +85,11 @@ BUILD SUCCESSFUL in 14s
   464 líneas. Clase: PRODUCT_BUG propio. Se repartió dentro de la lista L1 y se re-ejecutó todo el DoD (los números de
   arriba son de después del reparto; integrationTest bajó de 98 a 97 porque el escenario gherkin «orden=PRECIO» se
   fusionó con la prueba vigilada de CU140RechazosTest).
+- CI del PR sobre `8e197df80`: «Bóveda, seguridad, carriles y despliegue coherentes» falló por `verificar_seguridad.py`
+  (prohibición 2, SQL concatenado) en `PerfilDeSocioRepositorio` y `FixturaDeLaTienda`. Concatenaba solo constantes,
+  pero el gate es por patrón: PRODUCT_BUG propio, se reescribió con SQL completo en constantes y se re-verificó
+  (`evidencia/l1-ci-1-seguridad-sql-concatenado.txt`). No se corrió `verificar_seguridad.py` antes del primer push:
+  no está en la lista del DoD de L1 y debió agregarse.
 - `PublicidadController` (en la lista) no se tocó: no hizo falta.
 - Se usaron, además, `CU138CatalogoDeAliadosTest` (en la lista) para las dos pruebas de compatibilidad 1.1.0 ↔ CU-140.
 

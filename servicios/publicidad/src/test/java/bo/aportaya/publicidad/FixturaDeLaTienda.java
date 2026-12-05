@@ -64,7 +64,7 @@ final class FixturaDeLaTienda {
                 "NIT-TIENDA-" + n,
                 "contacto-" + n + "@ejemplo.invalid",
                 estado);
-        creadas.push(new String[] {"socio_comercial", id.toString()});
+        creadas.push(new String[] {"DELETE FROM publicidad.socio_comercial WHERE id = ?", id.toString()});
         UUID anunciante = UUID.randomUUID();
         dsl.execute(
                 """
@@ -74,7 +74,7 @@ final class FixturaDeLaTienda {
                 """,
                 anunciante,
                 id);
-        creadas.push(new String[] {"anunciante", anunciante.toString()});
+        creadas.push(new String[] {"DELETE FROM publicidad.anunciante WHERE id = ?", anunciante.toString()});
         return id;
     }
 
@@ -93,7 +93,7 @@ final class FixturaDeLaTienda {
                 titulo,
                 texto,
                 moderacion);
-        creadas.push(new String[] {"pieza_creativa", id.toString()});
+        creadas.push(new String[] {"DELETE FROM publicidad.pieza_creativa WHERE id = ?", id.toString()});
         return id;
     }
 
@@ -131,7 +131,7 @@ final class FixturaDeLaTienda {
                 entregaDias,
                 desde,
                 hasta);
-        creadas.push(new String[] {"publicacion_comercial", id.toString()});
+        creadas.push(new String[] {"DELETE FROM publicidad.publicacion_comercial WHERE id = ?", id.toString()});
         return id;
     }
 
@@ -155,7 +155,11 @@ final class FixturaDeLaTienda {
                 estado,
                 "tienda-" + id,
                 creada);
-        creadas.push(new String[] {"compra_a_aliado", id.toString()});
+        creadas.push(new String[] {"DELETE FROM publicidad.compra_a_aliado WHERE id = ?", id.toString()});
+        creadas.push(new String[] {
+            "DELETE FROM publicidad.compra_a_aliado_operacion WHERE compra_a_aliado_id = ?", id.toString()
+        });
+        creadas.push(new String[] {"DELETE FROM publicidad.resena_compra WHERE compra_a_aliado_id = ?", id.toString()});
         if (hastaLaEntrega != null) {
             dsl.execute(
                     """
@@ -193,17 +197,11 @@ final class FixturaDeLaTienda {
         resena(compra(publicacionId, "PAGADA", creada, Duration.ofHours(1)), estrellasProducto, 5, "PUBLICADA");
     }
 
-    /** Borra lo creado, de lo mas nuevo a lo mas viejo (resenas y operaciones antes que sus compras). */
+    /** Borra lo creado con su DELETE fijo, de lo mas nuevo a lo mas viejo (resenas y operaciones antes que la compra). */
     void limpiar() {
         while (!creadas.isEmpty()) {
             String[] fila = creadas.pop();
-            UUID id = UUID.fromString(fila[1]);
-            if ("compra_a_aliado".equals(fila[0])) {
-                dsl.execute("DELETE FROM publicidad.resena_compra WHERE compra_a_aliado_id = ?", id);
-                dsl.execute("DELETE FROM publicidad.compra_a_aliado_operacion WHERE compra_a_aliado_id = ?", id);
-            }
-            // fila[0] es siempre uno de los nombres fijos de esta clase, nunca entrada.
-            dsl.execute("DELETE FROM publicidad." + fila[0] + " WHERE id = ?", id);
+            dsl.execute(fila[0], UUID.fromString(fila[1]));
         }
     }
 
