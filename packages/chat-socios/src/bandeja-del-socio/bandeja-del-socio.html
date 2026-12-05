@@ -1,0 +1,92 @@
+<header class="cabecera">
+  <h1>Chats con clientes</h1>
+  @if (estado() !== 'sinPermiso') {
+    <p class="en-vivo" [class.alerta]="textoDelSocket[tiempoReal.estado()].alerta" role="status">
+      <span class="marca" aria-hidden="true"></span>{{ textoDelSocket[tiempoReal.estado()].texto }}
+    </p>
+  }
+</header>
+
+@if (aviso(); as a) {
+  <ap-alerta class="aviso" [tono]="a.tono">{{ a.texto }}</ap-alerta>
+}
+
+@switch (estado()) {
+  @case ('sinPermiso') {
+    <ap-estado-vacio
+      class="pantalla"
+      motivo="porPermiso"
+      titulo="No podés ver los chats de este negocio"
+      explicacion="Los chats con clientes los ven las personas con rol Administración o Atención. Pedile ese rol a quien administra el negocio en el portal."
+    />
+  }
+  @default {
+    <div class="bandeja" [class.con-conversacion]="elegida() !== null">
+      @if (disposicion() === 'escritorio') {
+        <aside class="carpetas">
+          <ng-container *ngTemplateOutlet="columnaDeCarpetas" />
+        </aside>
+      }
+
+      <section class="lista" aria-labelledby="ap-chat-titulo-lista">
+        @if (disposicion() !== 'escritorio') {
+          <details class="carpetas-plegables">
+            <summary>Carpeta: <strong>{{ nombreDelFiltro() }}</strong></summary>
+            <ng-container *ngTemplateOutlet="columnaDeCarpetas" />
+          </details>
+        }
+        <div class="barra">
+          <h2 id="ap-chat-titulo-lista">{{ nombreDelFiltro() }}</h2>
+          <ap-boton variante="fantasma" tamano="sm" [presionado]="datos.soloNoLeidas()" (pulsado)="datos.soloNoLeidas.set(!datos.soloNoLeidas())">Solo sin leer</ap-boton>
+        </div>
+        @switch (estado()) {
+          @case ('cargando') { <ap-esqueleto forma="lineas" [lineas]="6" etiqueta="Cargando conversaciones" /> }
+          @case ('error') {
+            <ap-estado-de-error titulo="No se pudieron cargar los chats." mensaje="Revisá tu conexión y volvé a intentar. Lo que ya estaba cargado no se pierde." (reintentar)="datos.recargar()" />
+          }
+          @case ('vacio') {
+            @if (hayFiltro()) {
+              <ap-estado-vacio motivo="porFiltro" titulo="No hay conversaciones acá" explicacion="Con esta carpeta o con «Solo sin leer» no aparece ninguna." accionPropia="Ver todas" (actuar)="quitarFiltros()" />
+            } @else {
+              <ap-estado-vacio titulo="Todavía no tenés chats" explicacion="Cuando un cliente te escriba desde el marketplace, la conversación aparece acá." />
+            }
+          }
+          @default {
+            <ap-chat-lista-de-conversaciones [conversaciones]="datos.conversaciones()" [carpetas]="datos.carpetasOrdenadas()" [elegida]="elegida()" [etiqueta]="'Conversaciones en ' + nombreDelFiltro()" (abrir)="abrir($event)" (mover)="errorDelDialogo.set(undefined); moviendo.set($event)" />
+          }
+        }
+      </section>
+
+      <section class="conversacion" aria-label="Conversación abierta">
+        @if (elegidaCompleta(); as c) {
+          @if (disposicion() === 'telefono') {
+            <ap-boton variante="enlace" icono="flechaIzquierda" (pulsado)="abrir(null)">Volver a la bandeja</ap-boton>
+          }
+          <h2 class="con-quien">{{ c.nombreCliente }}</h2>
+        } @else {
+          <ap-estado-vacio titulo="Elegí una conversación" explicacion="Abrí un chat de la lista para leerlo y responder." />
+        }
+      </section>
+    </div>
+  }
+}
+
+<ng-template #columnaDeCarpetas>
+  @if (datos.carpetas.error() && !datos.sinPermiso()) {
+    <ap-estado-de-error titulo="No se pudieron cargar las carpetas." mensaje="Las conversaciones se siguen viendo en «Todas»." [anunciar]="false" (reintentar)="datos.carpetas.reload()" />
+  } @else if (datos.carpetas.isLoading() && !datos.carpetas.hasValue()) {
+    <ap-esqueleto forma="lineas" [lineas]="4" etiqueta="Cargando carpetas" />
+  } @else {
+    <ap-chat-lista-de-carpetas [carpetas]="datos.carpetasOrdenadas()" [filtro]="datos.filtro()" [noLeidosTotales]="datos.noLeidosTotales()" [enElTope]="datos.enElTope()" (elegir)="elegirFiltro($event)" (crear)="abrirDialogoDeCarpeta()" (renombrar)="abrirDialogoDeCarpeta($event)" (borrar)="errorDelDialogo.set(undefined); borrando.set($event)" />
+  }
+</ng-template>
+
+@if (editando(); as e) {
+  <ap-chat-dialogo-de-carpeta [abierto]="true" (abiertoChange)="!$event && editando.set(null)" [nombreActual]="e.carpeta?.nombre" [cargando]="enCurso()" [error]="errorDelDialogo()" (guardar)="guardarCarpeta($event)" />
+}
+@if (borrando(); as b) {
+  <ap-dialogo-de-confirmacion [abierto]="true" (abiertoChange)="!$event && borrando.set(null)" [titulo]="'Borrar la carpeta «' + b.nombre + '»'" descripcion="Las conversaciones de esta carpeta no se borran: pasan a «Sin carpeta»." textoDeConfirmar="Borrar la carpeta" [destructivo]="true" [cargando]="enCurso()" (confirmar)="borrarCarpeta()" />
+}
+@if (moviendo(); as m) {
+  <ap-chat-dialogo-mover [abierto]="true" (abiertoChange)="!$event && moviendo.set(null)" [nombreCliente]="m.nombreCliente" [carpetas]="datos.carpetasOrdenadas()" [carpetaActual]="m.carpetaId" [cargando]="enCurso()" [error]="errorDelDialogo()" (mover)="mover($event)" />
+}
