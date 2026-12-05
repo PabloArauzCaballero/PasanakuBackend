@@ -40102,7 +40102,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Libera o ejecuta una retencion",
-    "explicacionNegocio": "[CONTRATO] Una retencion se cierra una sola vez. Si otra operacion la cerro primero, la segunda no la vuelve a cerrar: se responde `RETENCION_YA_EJECUTADA`, que no es una falla sino concurrencia sana.",
+    "explicacionNegocio": "[CONTRATO] Una retencion se cierra una sola vez. Si otra operacion la cerro primero, la segunda no la vuelve a cerrar: se responde `RETENCION_YA_EJECUTADA`, que no es una falla sino concurrencia sana. Las retenciones `COMPRA_A_ALIADO` NO se cierran por aca, con ningun desenlace (AP-CU13-05 `MOTIVO_INCOMPATIBLE`, 1.9.0, revision F1-bis): las cierra su flujo dueno (`pagarAlAliado`, `liberarRetencionDeCompra` o el vencimiento).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -40516,6 +40516,134 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `pagarAlAliado`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-liberarRetencionDeCompra",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/billetera/retenciones/{retencionId}/liberacion-de-compra",
+    "operationId": "liberarRetencionDeCompra",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Devuelve al comprador el saldo de una compra a un aliado que se cancelo antes de la entrega",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403 aunque tenga `BILLETERA_OPERAR`) cuando la persona cancela su compra RETENIDA (CORR-C H5, revision F1-bis). Es el UNICO cierre manual de una retencion `COMPRA_A_ALIADO`: el titular no la cierra por `cerrarRetencion` (AP-CU13-05), porque el destino de esa plata lo decide el flujo de la compra. Solo retenciones `COMPRA_A_ALIADO` (AP-CU13-05 si no) y solo LIBERA: la plata vuelve a su dueno, nunca va a otro. Con la entrega ya confirmada (`ejecucion_pendiente`) se rechaza con AP-CU13-03: solo se puede pagar. Una retencion ya cerrada responde AP-CU13-03 con su estado. Sin cuerpo.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_liberarRetencionDeCompra",
+      "campos": [
+        {
+          "nombre": "retencionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro retencionId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaCierreRetencion",
+      "campos": [
+        {
+          "nombre": "retencionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo retencionId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 20",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "saldoDisponible",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoDisponible de la operación"
+        },
+        {
+          "nombre": "saldoRetenido",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldoRetenido de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "retencionId": "ejemplo-uuid",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "retencionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "Ejemplo de texto",
+      "saldoDisponible": {
+        "monto": {},
+        "moneda": {}
+      },
+      "saldoRetenido": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `liberarRetencionDeCompra`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

@@ -1,0 +1,90 @@
+package bo.aportaya.nucleofinanciero;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * CU-13 / CU-139 · quien cierra una retencion {@code COMPRA_A_ALIADO} (revision F1-bis, CORR-C H5.S1.M6–M8): solo su
+ * flujo dueno — {@code publicidad} por {@code liberarRetencionDeCompra} o {@code pagarAlAliado}, o el vencimiento.
+ * Contra Postgres real. Las salidas «F1BIS |» son la evidencia.
+ */
+class CU13CierreDeCompraAAliadoTest extends BaseDePagoAlAliado {
+
+    @Test
+    @DisplayName(
+            "concurrencia: publicidad libera (cancela) una retención de compra sin la entrega confirmada: LIBERADA, la plata vuelve y se publica retencion_liberada")
+    void publicidadLiberaSinMarca() {
+        String[] antes = saldos();
+        var salida = transaccion.execute(t -> pagoCU.liberar(retencion, publicidad));
+
+        assertThat(salida.estado()).isEqualTo("LIBERADA");
+        assertThat(estadoDe(retencion)).isEqualTo("LIBERADA");
+        assertThat(saldos()[1]).isEqualTo("0.00");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.evento_dominio WHERE tipo='nucleo_financiero.retencion_liberada' AND agregado_id=?",
+                        retencion))
+                .isEqualTo(1);
+        assertThatThrownBy(() -> pagar("pago-cancelada", retencion, publicidad))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-03"));
+        assertThat(asientosDe(retencion)).isZero();
+        System.out.println("F1BIS | publicidad libera sin marca -> LIBERADA | disponible/retenido " + antes[0] + "/"
+                + antes[1] + " -> " + String.join("/", saldos()) + " | pago despues -> AP-CU13-03");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza que publicidad libere una retención con la entrega confirmada: AP-CU13-03 y el pago al aliado sigue asentando")
+    void publicidadNoLiberaUnaMarcada() {
+        transaccion.execute(t -> {
+            pagoCU.marcarEjecucionPendiente(retencion, publicidad);
+            return null;
+        });
+        assertThatThrownBy(() -> transaccion.execute(t -> pagoCU.liberar(retencion, publicidad)))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-03"));
+        assertThat(estadoDe(retencion)).isEqualTo("VIGENTE");
+        var pago = pagar("pago-marcada", retencion, publicidad);
+        assertThat(sistemaFx.sumas(pago.transaccionId())[0]).isEqualByComparingTo("120.00");
+        System.out.println(
+                "F1BIS | publicidad libera marcada -> AP-CU13-03; pago -> EJECUTADA asientos=" + asientosDe(retencion));
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza la liberación de compra para otro motivo (AP-CU13-05) y si la pide un usuario final u otro servicio (AP-CU13-09)")
+    void soloComprasYSoloPublicidad() {
+        UUID disputa = transaccion
+                .execute(t -> retencionCU.retener(
+                        EntradaRetencion.simple(cuenta, Dinero.de("10.00", Moneda.BOB), "DISPUTA"),
+                        "ret-disputa-" + UUID.randomUUID(),
+                        contextoDe(usuario)))
+                .retencionId();
+        assertThatThrownBy(() -> transaccion.execute(t -> pagoCU.liberar(disputa, publicidad)))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-05"));
+        assertThat(estadoDe(disputa)).isEqualTo("VIGENTE");
+
+        for (var quien : new bo.aportaya.plataforma.dominio.ContextoSesion[] {
+            contextoDe(usuario), comoServicio("SERVICIO_ENTREGAS")
+        }) {
+            assertThatThrownBy(() -> transaccion.execute(t -> pagoCU.liberar(retencion, quien)))
+                    .isInstanceOf(ErrorDeNegocio.class)
+                    .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-09"));
+        }
+        assertThat(estadoDe(retencion)).isEqualTo("VIGENTE");
+    }
+
+    /** {disponible, retenido} de la billetera del comprador, como cadena con 2 decimales. */
+    String[] saldos() {
+        var f = dsl.fetchOne(
+                "SELECT saldo_disponible::text, saldo_retenido::text FROM nucleo_financiero.cuenta_billetera WHERE id=?",
+                cuenta);
+        return new String[] {f.get(0, String.class), f.get(1, String.class)};
+    }
+}

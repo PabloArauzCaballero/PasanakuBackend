@@ -17,7 +17,7 @@
 ## H5 — Compra con retención (build siguiente)
 **CA:** Dado un participante con saldo, cuando compra una publicación, entonces su saldo queda retenido 7 días; si el aliado confirma la entrega se le paga, y si no, la retención se libera sola.
 **DoD:** evidencia completa de las reglas 91.6 y 98.8 en `evidencia/`; regresión de `nucleo-financiero`, `publicidad` y app; `yarn lint`; PR draft a `dev` sin merge.
-**Estado:** HECHO a nivel de plan (11/11); peldaño TESTED — el ensayo con los servicios levantados queda pendiente fuera del plan (ver REPORTE)
+**Estado:** EN CURSO — reabierto por F1-bis (ronda 2 de la revisión): H5.S1.M6–M9; peldaño TESTED — el ensayo con los servicios levantados queda pendiente fuera del plan (ver REPORTE)
 
 ### H5.S0 — Modelo y contrato (lo que faltaba en el plan original)
 **CA:** el esquema y los contratos admiten la compra sin romper a ningún consumidor (cambios aditivos).
@@ -32,7 +32,7 @@
 ### H5.S1 — Compra (microtareas del plan original, tal cual)
 **CA:** la compra retiene, paga una sola vez y libera una sola vez.
 **DoD:** los tests de abajo en verde contra base real (Testcontainers).
-**Estado:** HECHO
+**Estado:** EN CURSO (M6–M9 por F1-bis)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -41,6 +41,10 @@
 | H5.S1.M3 | Confirmación de entrega (BOLA) con marca `ejecucion_pendiente` + evento `retencion_liberada` | carrera resuelta, stock devuelto una vez | test de concurrencia + reloj + evento repetido (publicidad y núcleo) | HECHO (núcleo: `evidencia/s1-m2-nucleo-pago-al-aliado.txt` reloj + carrera; publicidad: concurrencia y evento repetido en `evidencia/s1-m1-m3-publicidad-compra.txt`) |
 | H5.S1.M4 | Botón «Comprar con mi saldo» con hoja de confirmación (reemplaza el botón apagado) | doble envío bloqueado | test de widget `flutter test test/alianzas/` (goldens Linux: job de CI «App — goldens (Linux)») | HECHO (`evidencia/s1-m4-app.txt`: 18/18 widget, doble envío → 1 POST; peldaño VERIFIED_FUNCTIONAL_ONLY: goldens Linux y capturas por viewport/tema los juzga la CI) |
 | H5.S1.M5 | F1 de la revisión independiente (`evidencia/REVISION.md`): una retención con `ejecucion_pendiente` no se puede LIBERAR por ninguna ruta (precondición en el `UPDATE`), solo ejecutar | dado un titular que libera una retención marcada → rechazo AP-CU13-03 y el pago al aliado sigue asentando | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*PagoAlAliado*'` con el caso nuevo en verde | HECHO (rojo sin el arreglo y verde con él, regresión de núcleo completa: `evidencia/s1-m5-f1-liberacion-marcada.txt`) |
+| H5.S1.M6 | Núcleo: ruta de servicio para el flujo dueño de la cancelación, `POST /billetera/retenciones/{id}/liberacion-de-compra` (`liberarRetencionDeCompra`, `SERVICIO_PUBLICIDAD`; solo `COMPRA_A_ALIADO` → si no AP-CU13-05; solo LIBERA y respeta `ejecucion_pendiente` → AP-CU13-03) en el contrato 1.9.0 (todavía no liberado: aditivo dentro de este PR) | publicidad libera una retención de compra sin marca → LIBERADA y evento `retencion_liberada`; con marca → AP-CU13-03; otro motivo → AP-CU13-05; sesión de usuario → 403 | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CierreDeCompraAAliado*' :servicios:nucleo-financiero:webTest --tests '*PagoAlAliadoWeb*'` en verde; Postman y catálogo de operaciones regenerados sin diff pendiente | HECHO (`evidencia/s1-m6-m8-f1bis.txt`: 3/3 integración + 5/5 web) |
+| H5.S1.M7 | Publicidad: `BilleteraPorHttp.liberar` (cancelación de la compra) deja de llamar `/cierre` con el token de la persona y usa `liberacion-de-compra` con la credencial de servicio | la cancelación llama a la ruta nueva con `Bearer` de servicio; sin credencial → `NO_DISPONIBLE` | `./gradlew :servicios:publicidad:test --tests '*BilleteraPorHttp*'` + `:servicios:publicidad:{test,webTest,integrationTest}` en verde | TODO |
+| H5.S1.M8 | F1-bis de la revisión (ronda 2): ninguna retención `COMPRA_A_ALIADO` se cierra por `/cierre` del titular, con NINGÚN desenlace. Precondición en la escritura: el `UPDATE` de `RetencionRepositorio.cerrar` que corre para el titular lleva `motivo <> 'COMPRA_A_ALIADO'`; 0 filas → 422 `AP-CU13-05 MOTIVO_INCOMPATIBLE` (código existente, texto que encaja) | titular con LIBERADA o EJECUTADA, antes o después de la marca → AP-CU13-05, saldos sin cambio, y el pago al aliado y el vencimiento siguen funcionando; una retención de otro motivo se sigue cerrando por `/cierre` | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CierreDeCompraAAliado*' --tests '*PagoAlAliadoCarrera*'` ROJO sin el arreglo y VERDE con él; mutante que quita la condición → cae un test | TODO |
+| H5.S1.M9 | Regresión de los dos servicios + CI del PR + comentario «CORRECTORA: F1-bis corregido» en #604 | todo verde | `./gradlew :servicios:nucleo-financiero:{test,webTest,integrationTest} :servicios:publicidad:{test,webTest,integrationTest} --continue` con conteos; check-runs del head | TODO |
 
 ### H5.S2 — Cliente, autorización negativa y evidencia
 **CA:** la app consume el contrato generado; nadie fuera del titular/aliado/servicio puede operar una compra.

@@ -119,6 +119,21 @@ class PagoAlAliadoWebTest {
 
     private static final String PAGO = "/billetera/retenciones/{id}/pago-a-aliado";
     private static final String MARCA = "/billetera/retenciones/{id}/ejecucion-pendiente";
+    private static final String LIBERACION = "/billetera/retenciones/{id}/liberacion-de-compra";
+
+    @Test
+    @DisplayName("200: SERVICIO_PUBLICIDAD libera (cancela) la retención de una compra; responde el cierre")
+    void liberaElServicio() throws Exception {
+        when(pagoAlAliado.liberar(eq(RETENCION), any()))
+                .thenReturn(new CU13RetenerSaldo.SalidaCierre(
+                        RETENCION, "LIBERADA", Dinero.de("500.00", Moneda.BOB), Dinero.cero(Moneda.BOB)));
+        mvc.perform(post(LIBERACION, RETENCION)
+                        .header("Idempotency-Key", CLAVE)
+                        .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.retencionId").value(RETENCION.toString()))
+                .andExpect(jsonPath("$.estado").value("LIBERADA"));
+    }
 
     @Test
     @DisplayName(
@@ -144,7 +159,7 @@ class PagoAlAliadoWebTest {
 
     @Test
     @DisplayName(
-            "403: participante con BILLETERA_OPERAR, tesorería y otro servicio no pagan ni marcan; el caso de uso no se invoca")
+            "403: participante con BILLETERA_OPERAR, tesorería y otro servicio no pagan, no marcan ni liberan; el caso de uso no se invoca")
     void otrosNo() throws Exception {
         for (var quien : new org.springframework.test.web.servlet.request.RequestPostProcessor[] {
             Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR", "BILLETERA_VER"),
@@ -155,15 +170,21 @@ class PagoAlAliadoWebTest {
                     .andExpect(status().isForbidden());
             mvc.perform(post(MARCA, RETENCION).header("Idempotency-Key", CLAVE).with(quien))
                     .andExpect(status().isForbidden());
+            mvc.perform(post(LIBERACION, RETENCION)
+                            .header("Idempotency-Key", CLAVE)
+                            .with(quien))
+                    .andExpect(status().isForbidden());
         }
         verifyNoInteractions(pagoAlAliado);
     }
 
     @Test
-    @DisplayName("401: sin token no se paga ni se marca")
+    @DisplayName("401: sin token no se paga, no se marca ni se libera")
     void sinToken() throws Exception {
         mvc.perform(post(PAGO, RETENCION).header("Idempotency-Key", CLAVE)).andExpect(status().isUnauthorized());
         mvc.perform(post(MARCA, RETENCION).header("Idempotency-Key", CLAVE)).andExpect(status().isUnauthorized());
+        mvc.perform(post(LIBERACION, RETENCION).header("Idempotency-Key", CLAVE))
+                .andExpect(status().isUnauthorized());
         verifyNoInteractions(pagoAlAliado);
     }
 }
