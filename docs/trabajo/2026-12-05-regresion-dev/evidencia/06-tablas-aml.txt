@@ -1,0 +1,11 @@
+$ psql -tAc "SELECT table_schema||'.'||table_name FROM information_schema.tables WHERE table_name IN ('coincidencia_lista','alerta_cumplimiento','reporte_operacion_sospechosa','lista_restrictiva_externa','regla_cumplimiento') ORDER BY 1"
+cumplimiento.alerta_cumplimiento
+cumplimiento.coincidencia_lista
+cumplimiento.lista_restrictiva_externa
+cumplimiento.regla_cumplimiento
+cumplimiento.reporte_operacion_sospechosa
+$ psql -tAc "SELECT table_schema||'.'||table_name FROM information_schema.tables WHERE table_name IN ('categoria_comercial','denuncia_resena','resena_compra','sugerencia_socio') ORDER BY 1"
+publicidad.categoria_comercial
+publicidad.denuncia_resena
+publicidad.resena_compra
+publicidad.sugerencia_socio
