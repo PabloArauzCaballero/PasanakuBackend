@@ -36,7 +36,7 @@ página del socio, «Mis compras», calificar y sugerir, entonces cada vista res
 orienta y error accionable, en claro y oscuro, con movimiento reducido respetado.
 **DoD:** los comandos de «DoD» de L3 en LOTES-OLA-1.md con salida literal en `evidencia/`; goldens Linux verdes en el
 job «App — goldens (Linux)»; capturas 3 viewports × 2 temas miradas.
-**Estado:** EN CURSO
+**Estado:** HECHO contra el doble (el E2E contra TEST es de H1.S5.M6, tras L1/L2)
 
 ### H1.S0 — Entorno
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -79,7 +79,7 @@ cadena, estrellas y socio tocable.
 |---|---|---|---|---|
 | L3.S5.M1 | Goldens de tienda, socio, Mis compras y calificar en 360×800, 768×1024, 1280×800 × claro/oscuro, MIRADOS | sin desbordes; legibles en los dos temas | `flutter test test/goldens/alianzas` | HECHO |
 | L3.S5.M2 | Gates de la app: format, analyze, pruebas de la app completas, barrido de reglas | todo EXIT=0 | `dart format --set-exit-if-changed lib test && dart analyze --fatal-infos && yarn test:front && python3 scripts/verificar_frontend.py movil` | HECHO |
-| L3.S5.M3 | PR a `dev` con CI verde (incluye «App — goldens (Linux)»), sin merge | checks en verde | `gh api .../check-runs` | EN CURSO — falta la CI del PR |
+| L3.S5.M3 | PR a `dev` con CI verde (incluye «App — goldens (Linux)»), sin merge | checks en verde | `gh api .../check-runs` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

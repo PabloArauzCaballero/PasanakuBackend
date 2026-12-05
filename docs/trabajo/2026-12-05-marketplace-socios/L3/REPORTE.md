@@ -1,6 +1,6 @@
 # Reporte — L3 · la tienda nueva en la app (Ola 1 del marketplace)
 
-> **AVANCE: 13 / 14 — 92,9 %.** (falta L3.S5.M3: CI del PR en verde; se actualiza al terminar la CI)
+> **AVANCE: 14 / 14 — 100,0 %.** (contra el doble del contrato 1.3.0; CI del PR #618 en verde)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola1-L3-app` (base `origin/claude/marketplace-ola1-plan` @ `70e287c7d`)
 - Peldaño de evidencia alcanzado: **`TESTED` contra un DOBLE del contrato 1.3.0 + prueba visual** (24 capturas miradas).
@@ -24,6 +24,7 @@
 | L3.S4.M2 | Hoja de calificar: sin estrellas no se manda; doble toque = 1 POST; cuerpo exacto; 422 AP-CU141-03 al campo con lo escrito intacto; 409 AP-CU141-01/02 y 404 explicados; tras 503 el reintento usa la MISMA `Idempotency-Key` | `flutter test test/alianzas/calificar_test.dart` | PASS |
 | L3.S4.M3 | Hoja de sugerir: tipo, estrellas y texto viajan; texto vacío se marca; 409 AP-CU142-01 explicado; 422 AP-CU142-03 al campo | mismo archivo | PASS |
 | L3.S5.M1 | 24 goldens de pantalla (tienda, socio, Mis compras, calificar × 360×800, 768×1024, 1280×800 × claro/oscuro) con fuentes reales, mirados uno por uno | `flutter test test/goldens/alianzas` | PASS (dentro de las 318 de [l3-s5-m2-regresion-app.txt](evidencia/l3-s5-m2-regresion-app.txt)) |
+| L3.S5.M3 | PR #618 a `dev` con la CI completa en verde en `a269af3a3`, incluido «App — goldens (Linux)» (el árbitro) y el simulador iOS; sin merge | `gh api …/commits/a269af3a3/check-runs` | PASS · [l3-s5-m3-ci-pr618.txt](evidencia/l3-s5-m3-ci-pr618.txt) |
 | L3.S5.M2 | Gates: format, analyze `--fatal-infos`, barrido de reglas propias, suites completas de la app y del paquete, scripts de la CI | ver evidencia | PASS · [l3-dod-app.txt](evidencia/l3-dod-app.txt), [l3-s5-m2-regresion-app.txt](evidencia/l3-s5-m2-regresion-app.txt), [l3-s5-m2-regresion-diseno.txt](evidencia/l3-s5-m2-regresion-diseno.txt) |
 
 ## A medias
@@ -32,7 +33,6 @@ Ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| L3.S5.M3 | EN CURSO | La CI del PR (incluido «App — goldens (Linux)»). Se actualiza esta fila con el resultado. |
 | (H1.S5.M5 del PLAN compartido) E2E contra TEST | TODO | L1 y L2 desplegados en TEST. Lo corre la mergeadora en H1.S5.M6. |
 
 ## Evidencia
@@ -51,9 +51,13 @@ $ python3 scripts/verificar_{boveda,seguridad,carriles,maqueta,criterios}.py · 
 $ disjunción: 78 archivos cambiados, fuera de «archivos L3»: []
 ```
 Índice de `evidencia/`: `l3-s0-m1-entorno.txt`, `l3-s1-moleculas-widget.txt`, `l3-s1-m3-goldens-moleculas.txt`,
-`l3-dod-app.txt`, `l3-s5-m2-regresion-app.txt`, `l3-s5-m2-regresion-diseno.txt`, `l3-disjuncion.txt`. Las capturas son
+`l3-dod-app.txt`, `l3-s5-m2-regresion-app.txt`, `l3-s5-m2-regresion-diseno.txt`, `l3-disjuncion.txt`, `l3-s5-m3-ci-pr618.txt`. Las capturas son
 los goldens versionados en `apps/movil/test/goldens/alianzas/imagenes/` (24) y
 `packages/diseno_flutter/test/goldens/goldens/{carrusel_de_categorias,estrellas}/` (4).
+
+- Artifact de capturas: **ninguno aparte** — las capturas de la prueba visual son las goldens de test versionadas bajo
+  `*/goldens/` (permitidas por la regla 95.7.1 y por `scripts/ci/sin_capturas.sh`, que da OK), comparadas en verde por el
+  job «App — goldens (Linux)»: https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145577487967
 
 ### Doble declarado (regla 65) — tres niveles ejercitados
 `apps/movil/test/alianzas/doble_de_la_tienda.dart`: respuestas con la forma exacta de los esquemas 1.3.0, datos SINTÉTICOS.
