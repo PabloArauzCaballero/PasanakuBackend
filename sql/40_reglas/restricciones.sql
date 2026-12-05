@@ -4400,7 +4400,8 @@ ALTER TABLE publicidad.expediente_kyb_socio
 
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_socio_activo_con_expediente() RETURNS trigger AS $$
 BEGIN
-  IF NEW.estado = 'ACTIVO' AND OLD.estado IS DISTINCT FROM 'ACTIVO'
+  -- INSERT incluido (hallazgo H4 de R0 #620): en un INSERT, OLD es NULL y cuenta como «no era ACTIVO».
+  IF NEW.estado = 'ACTIVO' AND (TG_OP = 'INSERT' OR OLD.estado IS DISTINCT FROM 'ACTIVO')
      AND EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e WHERE e.socio_comercial_id = NEW.id)
      AND NOT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
                       WHERE e.socio_comercial_id = NEW.id AND e.estado = 'APROBADO') THEN
@@ -4411,8 +4412,38 @@ END $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS tg_socio_comercial_activo_con_expediente ON publicidad.socio_comercial;
 CREATE TRIGGER tg_socio_comercial_activo_con_expediente
-  BEFORE UPDATE OF estado ON publicidad.socio_comercial
+  BEFORE INSERT OR UPDATE OF estado ON publicidad.socio_comercial
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_socio_activo_con_expediente();
+
+-- R-PUB-12 · el otro lado (hallazgo H4 de R0 #620): APROBADO y RECHAZADO son terminales (CU-143 6c,
+-- AP-CU143-07) y la decision no se reescribe; y un socio ACTIVO no puede tener un expediente que no
+-- este APROBADO (un expediente nuevo sobre un socio ya activo, o uno que deja de estar aprobado).
+-- Reverificar a un socio activo exige suspenderlo antes, en la misma transaccion (A2-R1-1).
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_kyb_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.estado IN ('APROBADO', 'RECHAZADO')
+     AND (NEW.estado, NEW.socio_comercial_id, NEW.cribado_id, NEW.resultado_cribado,
+          NEW.kyc_representante_aprobado, NEW.motivo_decision, NEW.abierto_por, NEW.resuelto_por,
+          NEW.resuelto_en, NEW.clave_idempotencia)
+         IS DISTINCT FROM
+         (OLD.estado, OLD.socio_comercial_id, OLD.cribado_id, OLD.resultado_cribado,
+          OLD.kyc_representante_aprobado, OLD.motivo_decision, OLD.abierto_por, OLD.resuelto_por,
+          OLD.resuelto_en, OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-PUB-12: el expediente % ya esta %; la decision no cambia', OLD.id, OLD.estado;
+  END IF;
+  IF NEW.estado <> 'APROBADO'
+     AND EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                  WHERE s.id = NEW.socio_comercial_id AND s.estado = 'ACTIVO') THEN
+    RAISE EXCEPTION 'R-PUB-12: el socio % esta ACTIVO; su expediente no puede quedar %',
+          NEW.socio_comercial_id, NEW.estado;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_expediente_kyb_socio_coherente ON publicidad.expediente_kyb_socio;
+CREATE TRIGGER tg_expediente_kyb_socio_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.expediente_kyb_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_expediente_kyb_coherente();
 
 -- R-PUB-13 · un documento vigente por tipo y socio: el nuevo reemplaza al anterior (OTRO admite varios).
 CREATE UNIQUE INDEX IF NOT EXISTS uq_documento_socio_comercial_vigente

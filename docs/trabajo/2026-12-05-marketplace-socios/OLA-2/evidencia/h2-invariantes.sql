@@ -7,7 +7,8 @@ CREATE TEMP TABLE r(caso text, nivel text, resultado text);
 CREATE TEMP TABLE ctx AS SELECT
   (SELECT id FROM identidad.usuario ORDER BY id LIMIT 1) AS u1,
   (SELECT id FROM identidad.usuario ORDER BY id OFFSET 1 LIMIT 1) AS u2,
-  gen_random_uuid() AS s1, gen_random_uuid() AS s2, gen_random_uuid() AS s3;
+  gen_random_uuid() AS s1, gen_random_uuid() AS s2, gen_random_uuid() AS s3,
+  gen_random_uuid() AS s4, gen_random_uuid() AS s5;
 INSERT INTO publicidad.socio_comercial (id, razon_social, numero_documento, email_contacto, estado)
 SELECT s1, 'Socio sintetico Uno SRL', 'SINT-0001', 'uno@ejemplo.invalid', 'POSTULADO' FROM ctx
 UNION ALL SELECT s2, 'Socio sintetico Dos SRL', 'SINT-0002', 'dos@ejemplo.invalid', 'POSTULADO' FROM ctx
@@ -32,7 +33,18 @@ SELECT pg_temp.probar('R-PUB-12 aprueba quien lo abrió (cuatro ojos)', 'inváli
 SELECT pg_temp.probar('R-PUB-12 aprobar con cribado DESCARTADA (límite) y otro operador', 'límite', format($q$UPDATE publicidad.expediente_kyb_socio SET estado='APROBADO', resultado_cribado='DESCARTADA', kyc_representante_aprobado=true, resuelto_por=%L, resuelto_en=now() WHERE socio_comercial_id=%L$q$, u2, s1), 'ok') FROM ctx;
 SELECT pg_temp.probar('R-PUB-12 activar socio con expediente APROBADO', 'correcto', format($q$UPDATE publicidad.socio_comercial SET estado='ACTIVO' WHERE id=%L$q$, s1), 'ok') FROM ctx;
 SELECT pg_temp.probar('R-PUB-12 socio SIN expediente sigue el camino viejo de CU-110 (expandir)', 'límite', format($q$UPDATE publicidad.socio_comercial SET estado='ACTIVO' WHERE id=%L$q$, s3), 'ok') FROM ctx;
-SELECT pg_temp.probar('R-PUB-12 segundo expediente del mismo socio', 'inválido', format($q$INSERT INTO publicidad.expediente_kyb_socio (socio_comercial_id, estado, abierto_por, clave_idempotencia, actualizado_en) VALUES (%L,'BORRADOR',%L,'kyb-2',now())$q$, s1, u1), 'duplicate key') FROM ctx;
+
+-- R-PUB-12 · R1 de #620 (H4): terminalidad y socio ACTIVO solo con expediente APROBADO -------------
+SELECT pg_temp.probar('R-PUB-12 expediente APROBADO -> RECHAZADO con socio ACTIVO (MU2)', 'inválido', format($q$UPDATE publicidad.expediente_kyb_socio SET estado='RECHAZADO', motivo_decision='x' WHERE socio_comercial_id=%L$q$, s1), 'R-PUB-12') FROM ctx;
+SELECT pg_temp.probar('R-PUB-12 reescribir quién aprobó un expediente APROBADO', 'inválido', format($q$UPDATE publicidad.expediente_kyb_socio SET resuelto_por=%L WHERE socio_comercial_id=%L$q$, u1, s1), 'R-PUB-12') FROM ctx;
+SELECT pg_temp.probar('R-PUB-12 tocar solo actualizado_en de un APROBADO (límite)', 'límite', format($q$UPDATE publicidad.expediente_kyb_socio SET actualizado_en=now() WHERE socio_comercial_id=%L$q$, s1), 'ok') FROM ctx;
+SELECT pg_temp.probar('R-PUB-12 socio nace ACTIVO sin expediente (camino viejo, límite)', 'límite', format($q$INSERT INTO publicidad.socio_comercial (id, razon_social, numero_documento, email_contacto, estado) VALUES (%L,'Socio sintetico Cinco SRL','SINT-0005','cinco@ejemplo.invalid','ACTIVO')$q$, s5), 'ok') FROM ctx;
+SELECT pg_temp.probar('R-PUB-12 socio nace ACTIVO y se le abre expediente BORRADOR (MU1)', 'inválido', format($q$INSERT INTO publicidad.socio_comercial (id, razon_social, numero_documento, email_contacto, estado) VALUES (%L,'Socio sintetico Cuatro SRL','SINT-0004','cuatro@ejemplo.invalid','ACTIVO'); INSERT INTO publicidad.expediente_kyb_socio (socio_comercial_id, estado, abierto_por, clave_idempotencia, actualizado_en) VALUES (%L,'BORRADOR',%L,'kyb-mu1',now())$q$, s4, s4, u1), 'R-PUB-12') FROM ctx;
+SELECT pg_temp.probar('R-PUB-12 expediente BORRADOR para un socio ya ACTIVO (s3)', 'inválido', format($q$INSERT INTO publicidad.expediente_kyb_socio (socio_comercial_id, estado, abierto_por, clave_idempotencia, actualizado_en) VALUES (%L,'BORRADOR',%L,'kyb-s3',now())$q$, s3, u1), 'R-PUB-12') FROM ctx;
+SELECT pg_temp.probar('R-PUB-12 expediente BORRADOR para un socio POSTULADO (s2)', 'correcto', format($q$INSERT INTO publicidad.expediente_kyb_socio (socio_comercial_id, estado, abierto_por, clave_idempotencia, actualizado_en) VALUES (%L,'BORRADOR',%L,'kyb-s2',now())$q$, s2, u1), 'ok') FROM ctx;
+-- (R1 #620: sobre s2, POSTULADO; sobre s1, ACTIVO, el trigger de coherencia lo corta antes del UNIQUE)
+SELECT pg_temp.probar('R-PUB-12 segundo expediente del mismo socio', 'inválido', format($q$INSERT INTO publicidad.expediente_kyb_socio (socio_comercial_id, estado, abierto_por, clave_idempotencia, actualizado_en) VALUES (%L,'BORRADOR',%L,'kyb-2',now())$q$, s2, u1), 'duplicate key') FROM ctx;
+SELECT pg_temp.probar('R-PUB-12 RECHAZADO es terminal (s2: RECHAZADO -> EN_REVISION)', 'inválido', format($q$UPDATE publicidad.expediente_kyb_socio SET estado='RECHAZADO', motivo_decision='sintetico', resuelto_por=%L, resuelto_en=now() WHERE socio_comercial_id=%L; UPDATE publicidad.expediente_kyb_socio SET estado='EN_REVISION' WHERE socio_comercial_id=%L$q$, u2, s2, s2), 'R-PUB-12') FROM ctx;
 
 -- R-PUB-13 ---------------------------------------------------------------------------------
 SELECT pg_temp.probar('R-PUB-13 primer NIT vigente', 'correcto', format($q$INSERT INTO publicidad.documento_socio_comercial (socio_comercial_id, tipo, clave_objeto, tipo_contenido, tamano_bytes, huella_sha256, estado, subido_por, clave_idempotencia) VALUES (%L,'NIT','socios/s1/nit-1.pdf','application/pdf',1,repeat('a',64),'VIGENTE',%L,'doc-1')$q$, s2, u1), 'ok') FROM ctx;
