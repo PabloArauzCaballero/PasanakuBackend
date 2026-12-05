@@ -22,6 +22,15 @@ abstract final class TextosDelChat {
   static const borrarParaMi = 'Borrar para mí';
   static const borrarParaTodos = 'Borrar para todos';
   static const denunciar = 'Denunciar';
+  static const galeria = 'Foto de la galería';
+  static const camara = 'Sacar una foto';
+  static const ahoraNo = 'Ahora no';
+  static const abrirAjustes = 'Abrir Ajustes';
+  static const sinMicrofono = 'Falta el permiso del micrófono';
+  static const sinMicrofonoDetalle =
+      'Para grabar un audio, AportaYa necesita el micrófono. Podés activarlo en Ajustes, o escribir tu mensaje.';
+  static const reintentar = 'Reintentar';
+  static String grabando(String transcurrido) => '$transcurrido de 5:00';
   static const cargandoHilo = 'Cargando la conversación';
   static const hiloVacio = 'Todavía no hay mensajes';
   static const hiloVacioDetalle =

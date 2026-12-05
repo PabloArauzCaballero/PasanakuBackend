@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 
+import 'composicion_del_hilo.dart';
 import 'pantalla_de_conversacion.dart';
 import 'pantalla_de_mensajes.dart';
 
@@ -14,7 +15,12 @@ final List<RouteBase> rutasConversaciones = [
   GoRoute(
     path: '/conversaciones/:id',
     name: 'conversaciones.hilo',
-    builder: (context, state) =>
-        PantallaDeConversacion(conversacionId: state.pathParameters['id']!),
+    builder: (context, state) {
+      final id = state.pathParameters['id']!;
+      return PantallaDeConversacion(
+        conversacionId: id,
+        composicion: ComposicionDelHilo(conversacionId: id),
+      );
+    },
   ),
 ];

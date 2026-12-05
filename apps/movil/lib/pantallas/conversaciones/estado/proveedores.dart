@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../dominio/cliente.dart';
 import '../../../proveedores/sesion.dart';
+import '../../../dominio/puertos/grabadora_de_audio.dart';
+import '../../../infraestructura/grabadora_de_audio_record.dart';
 import '../datos/api_de_conversaciones_dio.dart';
 import '../dominio/api_de_conversaciones.dart';
 
@@ -26,3 +28,8 @@ final conversacionProvider = FutureProvider.autoDispose
       ref.watch(generacionDeSesionProvider);
       return ref.watch(apiDeConversacionesProvider).verConversacion(id);
     });
+
+/// El micrófono (plugin `record`); las pruebas lo reemplazan por un doble.
+final grabadoraDeAudioProvider = Provider<GrabadoraDeAudio>(
+  (_) => GrabadoraDeAudioRecord(),
+);

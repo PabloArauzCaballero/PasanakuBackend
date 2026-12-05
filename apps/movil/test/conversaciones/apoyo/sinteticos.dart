@@ -43,7 +43,9 @@ Conversacion conversacionCon({int ultimaVersion = 3, bool bloqueada = false}) {
     ..['conversacionId'] = conversacionSintetica
     ..['nombreSocio'] = 'Ferretería Sintética'
     ..['ultimaVersion'] = ultimaVersion
-    ..['bloqueadaPorMi'] = bloqueada;
+    ..['bloqueadaPorMi'] = bloqueada
+    ..['bloqueadaPorElOtroLado'] = false
+    ..['noLeidos'] = 0;
   return conversacionDesde(j);
 }
 
