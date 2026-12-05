@@ -1,4 +1,4 @@
-> **AVANCE: 14 / 15 — 93,3 %.** Falta solo L1.S5.M2 (CI del PR a dev).
+> **AVANCE: 15 / 15 — 100,0 %.** PR #616 a dev con CI verde en `c6250e1ed`; sin merge (mergeadora tras la revisora).
 
 # Reporte — MKT Ola 1 · L1: búsqueda, filtros y página del socio
 
@@ -25,6 +25,7 @@
 | L1.S4.M1 | Semilla de demo 21: `categoria_id` por código + descripción SINTÉTICA, con `actualizar` (bases ya sembradas) | `bash despliegue/ensayos/catalogo_aliados_test.sh` ×2 | PASS · corrida 2 «cambios: 0» · `evidencia/l1-s4-semilla-demo-dos-corridas.txt` |
 | L1.S4.M2 | 4 ejemplos del simulado (ok, vacío, adverso/límite, rechazo) válidos contra 1.3.0 | `python3 -I validar_ejemplos.py …` | PASS 15/15; control negativo FALLA · `evidencia/l1-s4-m2-simulado-contra-esquema.txt` |
 | L1.S4.M3 | Ensayo de TEST: reporta `con_categoria_demo` y `socios_con_descripcion_demo` | `bash -n` + 2 corridas | PASS |
+| L1.S5.M2 | PR #616 a dev con CI verde (12 success, 6 skipped condicionales, 0 failure) | `gh api …/commits/c6250e1ed/check-runs` | PASS · `evidencia/l1-s5-m2-ci.txt` |
 | L1.S5.M1 | DoD de L1: sin deriva, `aplicar.sql` EXIT=0, gradle test/webTest/integrationTest/testBarrido, 3 verificadores, semillas, disjunción | ver Evidencia | PASS · 33 archivos, 0 fuera de la lista L1 |
 
 ## A medias
@@ -35,7 +36,7 @@ ninguna
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| L1.S5.M2 | EN CURSO | La CI del PR a dev; se corrigen los rojos reales. Merge: la mergeadora tras la revisora (no esta sesión). |
+| — | ninguna | El merge no es de este lote: lo hace la mergeadora tras la revisora ultra estricta. |
 
 ## Evidencia
 
@@ -52,6 +53,7 @@ ninguna
 | `l1-s4-m2-simulado-contra-esquema.txt` | Ejemplos válidos contra `publicidad.yaml` 1.3.0 y el control negativo |
 | `l1-disjuncion-archivos.txt` | Todo archivo tocado está en «archivos L1» |
 | `l1-ci-1-seguridad-sql-concatenado.txt` | Rojo de CI reproducido, arreglado, y los 7 verificadores + gradle en verde después |
+| `l1-s5-m2-ci.txt` | Check-runs del PR sobre `c6250e1ed`: 0 failure |
 | `l1-ci-2-salidas-sensibles.txt` | Segundo rojo de CI (barrido de salidas sensibles), arreglado; spotless/testBarrido/erroresCatalogo del monorepo y cobertura del servicio sobre el piso |
 
 ```text
