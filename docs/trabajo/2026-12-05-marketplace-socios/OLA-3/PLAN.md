@@ -114,7 +114,7 @@ check-runs del head pegados · evidencia en `evidencia/r1-arreglos-*.txt`.
 | H3.S7.M1 | N-1: la denuncia toma `FOR UPDATE` sobre el mensaje (`tg_denuncia_mensaje_bloquea_purga`) y se serializa con la purga | dos conexiones, ambos órdenes: nunca `purgado=true` con denuncia ABIERTA; sin el trigger, FAIL | `bash evidencia/r1-n1-carrera-purga-denuncia.sh` EXIT 0 · `MUTANTE=1 …` EXIT 1 · `h3-invariantes.sql` 0 FAIL | HECHO — `evidencia/r1-arreglos-n1-carrera.txt` (2 órdenes PASS; mutante FAIL en los dos; invariantes 74 PASS / 0 FAIL). Supuesto R1-A1 (denuncia sobre mensaje purgado se rechaza) a confirmar con Pablo |
 | H3.S7.M2 | N-2: el boleto no se consume vencido ni se emite en el futuro | consumo tras `vence_en` → rechazo; `emitido_en` +1 día → rechazo; `emitido_en = now()` → acepta | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | HECHO — `evidencia/r1-arreglos-n2-boleto.txt` (81 PASS / 0 FAIL; M19, M20 y M21 muertos con `r1-mutantes.py`) |
 | H3.S7.M3 | N-3: evidencia literal restaurada (`h3-cableado-catalogos.txt`, `h3-gates-ci-locales.txt`) | las líneas coinciden con `3fd76d94c` | `diff <(git show 3fd76d94c:<ruta>) <ruta>` → solo la nota | HECHO — `evidencia/r1-arreglos-n3-evidencia-literal.txt` (los dos archivos IDENTICOS a 3fd76d94c salvo la nota de la línea 1) |
-| H3.S7.M4 | N-4: multipart 10 MB / 11 MB en el lote L1 y en el DoD de H3.S1.M3 | `grep multipart` en LOTES y PLAN ≥ 1 | `grep -n "max-file-size" LOTES-OLA-3.md PLAN.md` | TODO |
+| H3.S7.M4 | N-4: multipart 10 MB / 11 MB en el lote L1 y en el DoD de H3.S1.M3 | `grep multipart` en LOTES y PLAN ≥ 1 | `grep -n "max-file-size" LOTES-OLA-3.md PLAN.md` | HECHO — `evidencia/r1-arreglos-n4-multipart.txt` (texto en LOTES L1 y DoD de H3.S1.M3; `application.yml` es de L1, se le avisa en #638) |
 | H3.S7.M5 | Regresión del servicio, gates y CI del head nuevo; comentario «LISTO PARA R2» | todo verde | `:servicios:conversaciones:test webTest integrationTest` · `verificar_*` · check-runs | TODO |
 
 ### H3.S1 — Conversaciones REST, adjuntos, moderación y retención (lote L1)
@@ -125,7 +125,7 @@ check-runs del head pegados · evidencia en `evidencia/r1-arreglos-*.txt`.
 |---|---|---|---|---|
 | H3.S1.M1 | Iniciar conversación idempotente por (cliente, socio) con contexto de producto (CU-151) | 2.º inicio devuelve la misma; socio inexistente → 404 | integrationTest | TODO — L1 |
 | H3.S1.M2 | Enviar mensaje texto/ubicación con `idCliente` idempotente y secuencia por conversación (CU-152) | reintento = mismo `mensajeId`; 2 envíos concurrentes → secuencias 1 y 2 | integrationTest de concurrencia | TODO — L1 |
-| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152) | `.exe` renombrado a `.jpg` → 422 `AP-CU152-03` | integrationTest con MinIO (Testcontainers) | TODO — L1 |
+| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152); `spring.servlet.multipart.max-file-size: 10MB` y `max-request-size: 11MB` (R1 N-4) | `.exe` renombrado a `.jpg` → 422 `AP-CU152-03`; imagen de 10 MB llega a la validación y se acepta; 10 MB + 1 B → 422 `AP-CU152-03` (no 413/500) | integrationTest con MinIO (Testcontainers) con los tres tamaños | TODO — L1 |
 | H3.S1.M4 | Reacciones (CU-154) | una por persona y mensaje; cambiar reemplaza | webTest + integrationTest | TODO — L1 |
 | H3.S1.M5 | Carpetas del socio (CU-155) | cliente → 403/404; VENTAS → 404 | webTest matriz | TODO — L1 |
 | H3.S1.M6 | Bloquear, silenciar y visto por conversación y global (CU-156) | bloqueada → enviar 409 `AP-CU152-01` | integrationTest | TODO — L1 |
