@@ -47,6 +47,8 @@ info:
     negocio (instrumento de fondeo del socio, enfriamiento configurable) y el retiro del socio sobre el flujo de CU-11,
     detras de la bandera `aportaya.socios.retiros.habilitados`. `EntradaRetencion` suma `socioComercialId` opcional;
     `pagarAlAliado` acredita la cuenta del socio cuando la retencion lo trae. Ninguna operacion existente cambia.
+    Revision R0 de #620 (todavia 1.10.0, sin publicar): `EntradaCuentaBancariaDeSocio` suma `evidenciaMfa` (opcional
+    en el esquema, obligatoria si registra un usuario del socio).
 
     1.9.0 (2026-12-04) · COMPRA A UN ALIADO (CORR-C H5, CU-139), aditivo: motivo de retencion `COMPRA_A_ALIADO`;
     `marcarEjecucionPendiente` y `pagarAlAliado`, solo `SERVICIO_PUBLICIDAD`. `retencion_liberada` agrega `motivo`,
@@ -1365,6 +1367,7 @@ paths:
   #   AP-CU149-03  CUENTA_DEL_NEGOCIO_NO_VERIFICADA · la cuenta no esta VERIFICADO
   #   AP-CU149-04  VERIFICA_QUIEN_REGISTRO      · cuatro ojos: quien registro la cuenta no la verifica
   #   AP-CU149-05  TITULAR_NO_ES_EL_SOCIO       · el titular declarado no coincide con la razon social y el NIT del socio
+  #   registrarCuentaBancariaDeSocio por un usuario del socio exige step-up: AP-CU11-02 / AP-CU11-07 (H7 de R0 #620)
   # =====================================================================================================
 
   /billeteras-de-socio/{socioId}:
@@ -1461,6 +1464,11 @@ paths:
         nunca en logs), el titular debe ser la razon social con el NIT del socio (AP-CU149-05). Registrar o cambiar
         fija `bloqueado_hasta = ahora + aportaya.socios.retiros.enfriamiento` (72 h por defecto, D15) y deja la cuenta
         PENDIENTE de verificacion. La misma cuenta no se registra para dos socios (R-BIL-35 → 409 AP-CU11-04).
+        Cambiar la cuenta destino es el acto mas sensible del flujo (regla 91.3.3; H7 de R0 #620): cuando quien
+        registra es un usuario del socio (ADMIN del portal), `evidenciaMfa` es obligatoria, el mismo JWT de step-up de
+        identidad, de un solo uso, que exige `solicitarRetiroDeSocio` (sin ella → 422 AP-CU11-02 MFA_REQUERIDO; ajena,
+        vencida o ya usada → 422 AP-CU11-07 MFA_INVALIDO), y la cuenta no cambia. El operador durante el KYB no la
+        envia (su registro lo verifica otro operador, AP-CU149-04).
       parameters:
         - $ref: '#/components/parameters/SocioIdDeBilletera'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1484,6 +1492,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU149-05 TITULAR_NO_ES_EL_SOCIO · AP-CU11-13 la clave ya identifica otra operacion
+          # AP-CU11-02 MFA_REQUERIDO (usuario del socio sin evidenciaMfa) · AP-CU11-07 MFA_INVALIDO (1.10.0, H7 R0 #620)
         '403':
           description: AP-CU149-02 ROL_INSUFICIENTE
           content:
@@ -2427,6 +2436,13 @@ components:
         numeroCuenta: { type: string, pattern: '^\d{6,20}$', writeOnly: true, description: Viaja solo en el cuerpo; se guarda cifrado y con hash }
         titularNombre: { type: string, minLength: 2, maxLength: 120 }
         titularDocumento: { type: string, pattern: '^\d{5,15}$', description: El NIT del socio }
+        evidenciaMfa:
+          type: [string, 'null']
+          minLength: 20
+          maxLength: 4096
+          description: >-
+            JWT de step-up de identidad, de un solo uso (mismo esquema que en EntradaRetiroDeSocio). Obligatoria cuando
+            registra un usuario del socio (AP-CU11-02 / AP-CU11-07); el operador del KYB no la envia.
     EntradaVerificacionDeCuentaDeSocio:
       type: object
       additionalProperties: false

@@ -45933,7 +45933,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Registra o cambia la cuenta del negocio; queda PENDIENTE y en enfriamiento",
-    "explicacionNegocio": "El operador durante el KYB, o el ADMIN del socio despues. Guarda el numero cifrado y su hash (nunca en claro, nunca en logs), el titular debe ser la razon social con el NIT del socio (AP-CU149-05). Registrar o cambiar fija `bloqueado_hasta = ahora + aportaya.socios.retiros.enfriamiento` (72 h por defecto, D15) y deja la cuenta PENDIENTE de verificacion. La misma cuenta no se registra para dos socios (R-BIL-35 → 409 AP-CU11-04).",
+    "explicacionNegocio": "El operador durante el KYB, o el ADMIN del socio despues. Guarda el numero cifrado y su hash (nunca en claro, nunca en logs), el titular debe ser la razon social con el NIT del socio (AP-CU149-05). Registrar o cambiar fija `bloqueado_hasta = ahora + aportaya.socios.retiros.enfriamiento` (72 h por defecto, D15) y deja la cuenta PENDIENTE de verificacion. La misma cuenta no se registra para dos socios (R-BIL-35 → 409 AP-CU11-04). Cambiar la cuenta destino es el acto mas sensible del flujo (regla 91.3.3; H7 de R0 #620): cuando quien registra es un usuario del socio (ADMIN del portal), `evidenciaMfa` es obligatoria, el mismo JWT de step-up de identidad, de un solo uso, que exige `solicitarRetiroDeSocio` (sin ella → 422 AP-CU11-02 MFA_REQUERIDO; ajena, vencida o ya usada → 422 AP-CU11-07 MFA_INVALIDO), y la cuenta no cambia. El operador durante el KYB no la envia (su registro lo verifica otro operador, AP-CU149-04).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -45980,6 +45980,16 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^\\d{5,15}$",
           "descripcion": "El NIT del socio"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "JWT de step-up de identidad, de un solo uso (mismo esquema que en EntradaRetiroDeSocio). Obligatoria cuando registra un usuario del socio (AP-CU11-02 / AP-CU11-07); el operador del KYB no la envia."
         }
       ]
     },
@@ -46048,7 +46058,8 @@
       "entidadFinanciera": "Ejemplo de texto",
       "numeroCuenta": "Ejemplo de texto",
       "titularNombre": "Ejemplo de texto",
-      "titularDocumento": "Ejemplo de texto"
+      "titularDocumento": "Ejemplo de texto",
+      "evidenciaMfa": "valor"
     },
     "payloadRespuesta": {
       "instrumentoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -54609,7 +54620,7 @@
           "nombre": "nit",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^\\d{5,15}$",
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{5,15}$; Máx: 15",
           "descripcion": "NIT del negocio (solo digitos)"
         },
         {

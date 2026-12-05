@@ -294,6 +294,7 @@ Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 10, 20 plan, 30 eviden
 - Cuenta del negocio: titular ≠ razón social+NIT del socio → 422 `AP-CU149-05`; registrar o cambiar →
   `bloqueado_hasta = ahora + aportaya.socios.retiros.enfriamiento`; verifica quien registró → 403 `AP-CU149-04`; la
   misma cuenta para otro socio → 409 `AP-CU11-04` (R-BIL-35).
+- Cuenta del negocio: el ADMIN del socio la registra o cambia sin step-up → 422 `AP-CU11-02` y la cuenta no cambia (H7 R0 #620).
 - Retiro: bandera apagada → 409 `AP-CU149-01` sin efecto; VENTAS → 403 `AP-CU149-02`; sin step-up → 422 `AP-CU11-02`;
   en enfriamiento → 422 `AP-CU11-03`; cuenta sin verificar → 409 `AP-CU149-03`; costo 0.00; misma clave → misma orden;
   dos retiros simultáneos por el total → uno.
@@ -348,6 +349,9 @@ nucleo-financiero. Repo PasanakuBackend. Seguí AGENTS.md y TODAS las reglas de 
      pimienta como el instrumento de la persona, R-SEG-01; titular = razón social + NIT del socio, que pedís a publicidad
      por contrato o recibís del operador y validás), verificación por otro operador, enfriamiento configurable; retiro
      reusando SolicitudDeRetiro de CU-11 con costo 0 (D15), step-up de un solo uso, bandera, idempotencia.
+     R0 #620 H7: registrarCuentaBancariaDeSocio hecho por un usuario del socio (ADMIN del portal) también exige
+     `evidenciaMfa` (mismo verificador y mismo consumo de un solo uso que el retiro): sin ella 422 AP-CU11-02, inválida
+     422 AP-CU11-07, y la cuenta no cambia. El operador del KYB no la envía.
      OJO (validar_flujos H8-01): hoy nadie instruye al proveedor una orden AUTORIZADA en producción; el retiro del socio
      hereda ese hueco — no lo arregles acá (es F3.S5.M2), declaralo en tu REPORTE y probá el flujo hasta AUTORIZADA y la
      confirmación con el doble del proveedor que ya usa CU-11.
