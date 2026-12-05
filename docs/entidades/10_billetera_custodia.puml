@@ -60,6 +60,7 @@ package "Cuentas de billetera" {
     SUSPENSO_NO_IDENTIFICADO
     LIQUIDACION_PROVEEDOR
     CUSTODIA_INVERSION
+    OBLIGACION_ALIADOS
   }
 
   enum EstadoBilletera {
@@ -155,6 +156,7 @@ package "Libro de movimientos (append-only)" {
     RESCATE_INVERSION
     COMPRA_EN_MERCADO
     RECARGO_MORA
+    COMPRA_A_ALIADO
   }
 
   enum EstadoTransaccion {
@@ -212,11 +214,12 @@ package "Libro de movimientos (append-only)" {
     - id: UUID
     - cuentaBilleteraId: UUID
     - transaccionOrigenId: UUID
-    - motivo: String <<APORTE_PROGRAMADO | ENTREGA_EN_CURSO | DISPUTA | ORDEN_AUTORIDAD | ANTIFRAUDE | COMISION_PENDIENTE | INVERSION_VOLUNTARIA | COMPRA_EN_MERCADO>>
+    - motivo: String <<APORTE_PROGRAMADO | ENTREGA_EN_CURSO | DISPUTA | ORDEN_AUTORIDAD | ANTIFRAUDE | COMISION_PENDIENTE | INVERSION_VOLUNTARIA | COMPRA_EN_MERCADO | COMPRA_A_ALIADO>>
     - monto: Decimal
     - estado: String <<VIGENTE | LIBERADA | EJECUTADA | VENCIDA>>
     - expiraEn: DateTime
     - liberadaEn: DateTime
+    - ejecucionPendiente: Boolean <<CORR-C H5: el vencimiento no la libera>>
     --
     + ejecutar(transaccion)
     + liberar(motivo)
@@ -709,6 +712,7 @@ entity "retencion_saldo" as reten {
   monto : DECIMAL(16,2) <<CK: > 0>>
   estado : VARCHAR(12) <<CK, IDX>>
   expira_en : TIMESTAMPTZ <<NULL, IDX>>
+  ejecucion_pendiente : BOOLEAN
   creada_en : TIMESTAMPTZ
   liberada_en : TIMESTAMPTZ <<NULL>>
 }

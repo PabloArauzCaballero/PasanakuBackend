@@ -36,10 +36,18 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 1.8.0
+  version: 1.9.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.9.0 (2026-12-04) · COMPRA A UN ALIADO (CORR-C H5, CU-139), aditivo: motivo de retencion `COMPRA_A_ALIADO`;
+    `marcarEjecucionPendiente` y `pagarAlAliado`, solo `SERVICIO_PUBLICIDAD`. `retencion_liberada` agrega `motivo`,
+    `referenciaTipo`, `referenciaId` y `cerradaEn`, y se publica tambien al vencer. `pagarAlTercero` sigue en 410. Revision F1-bis (antes de liberarse 1.9.0): `cerrarRetencion` rechaza
+    las retenciones `COMPRA_A_ALIADO` con AP-CU13-05 en cualquier desenlace, y su cancelacion la pide `publicidad` por
+    `liberarRetencionDeCompra` (nueva, solo `SERVICIO_PUBLICIDAD`). Ningun consumidor de `cerrarRetencion` usaba ese
+    motivo fuera de `publicidad`, que cambia en el mismo PR.
 
 
     1.1.0 (2026-11-21) · RETIRO DEL PAGO DE COMPRAS DEL MERCADO DE TURNOS (D-L2-1: la cesion y la subasta de
@@ -338,6 +346,9 @@ paths:
         [CONTRATO] Una retencion se cierra una sola vez. Si otra operacion la cerro
         primero, la segunda no la vuelve a cerrar: se responde
         `RETENCION_YA_EJECUTADA`, que no es una falla sino concurrencia sana.
+        Las retenciones `COMPRA_A_ALIADO` NO se cierran por aca, con ningun desenlace
+        (AP-CU13-05 `MOTIVO_INCOMPATIBLE`, 1.9.0, revision F1-bis): las cierra su flujo
+        dueno (`pagarAlAliado`, `liberarRetencionDeCompra` o el vencimiento).
       parameters:
         - name: retencionId
           in: path
@@ -357,7 +368,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaCierreRetencion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU13-03 RETENCION_YA_EJECUTADA
+          # AP-CU13-03 RETENCION_YA_EJECUTADA · AP-CU13-05 MOTIVO_INCOMPATIBLE (retencion COMPRA_A_ALIADO)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -399,6 +410,98 @@ paths:
         '410':
           $ref: '#/components/responses/Retirada'
           # AP-CU13-10 OPERACION_RETIRADA
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/ejecucion-pendiente:
+    post:
+      operationId: marcarEjecucionPendiente     # CU-13 / CU-139
+      summary: Impide que el vencimiento libere una retencion de compra cuya entrega ya se confirmo
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403)
+        ANTES de `pagarAlAliado`, cuando el aliado confirma la entrega (REV-C R-C-04a). Solo retenciones
+        `COMPRA_A_ALIADO` vigentes; repetirla no cambia nada. Sin cuerpo.
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '204':
+          description: Marcada (o ya lo estaba)
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 RETENCION_YA_EJECUTADA (o liberada) · AP-CU13-05 MOTIVO_INCOMPATIBLE · AP-CU13-09 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/pago-a-aliado:
+    post:
+      operationId: pagarAlAliado                # CU-13 / CU-139
+      summary: Ejecuta la retencion de una compra a un aliado y la asienta a favor de la obligacion con aliados
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`) cuando el aliado confirma la entrega.
+        NO lleva cuerpo: el importe es exactamente lo retenido y la comision la informa `tarifas` (hecho generador
+        `COMPRA_A_ALIADO`; sin concepto = 0). Si `tarifas` no responde no se paga (AP-CU13-11). En una sola
+        transaccion: la retencion pasa a `EJECUTADA` y el asiento debita la billetera de la persona por el precio y
+        acredita la obligacion con aliados por `precio - comision` (y los ingresos por la comision, si no es 0).
+        Redondeo HALF_EVEN a 2 decimales; el residuo queda del lado del aliado. Idempotente por `Idempotency-Key` y
+        por retencion (R-BIL-24): la repetida devuelve la misma transaccion sin otro asiento.
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Pagada (o la misma respuesta si se repite). Sin saldos de la persona (respuesta minima).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaPagoAlAliado' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 RETENCION_YA_EJECUTADA (o liberada: la compra vencio) · AP-CU13-04 CLAVE_DE_OTRA_OPERACION
+          # AP-CU13-05 MOTIVO_INCOMPATIBLE · AP-CU13-06 · AP-CU13-07 CUENTA_DE_SISTEMA_NO_CONFIGURADA
+          # AP-CU13-09 SOLO_SERVICIO · AP-CU13-11 COMISION_NO_DISPONIBLE
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /billetera/retenciones/{retencionId}/liberacion-de-compra:
+    post:
+      operationId: liberarRetencionDeCompra     # CU-13 / CU-139
+      summary: Devuelve al comprador el saldo de una compra a un aliado que se cancelo antes de la entrega
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `publicidad` (`SERVICIO_PUBLICIDAD`; una sesion de usuario final recibe 403
+        aunque tenga `BILLETERA_OPERAR`) cuando la persona cancela su compra RETENIDA (CORR-C H5, revision F1-bis). Es
+        el UNICO cierre manual de una retencion `COMPRA_A_ALIADO`: el titular no la cierra por `cerrarRetencion`
+        (AP-CU13-05), porque el destino de esa plata lo decide el flujo de la compra. Solo retenciones `COMPRA_A_ALIADO`
+        (AP-CU13-05 si no) y solo LIBERA: la plata vuelve a su dueno, nunca va a otro. Con la entrega ya confirmada
+        (`ejecucion_pendiente`) se rechaza con AP-CU13-03: solo se puede pagar. Una retencion ya cerrada responde
+        AP-CU13-03 con su estado. Sin cuerpo.
+      parameters:
+        - name: retencionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Liberada, con el saldo resultante del comprador
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCierreRetencion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU13-03 RETENCION_YA_EJECUTADA (o entrega ya confirmada) · AP-CU13-05 MOTIVO_INCOMPATIBLE
+          # AP-CU13-09 SOLO_SERVICIO
         '401':
           $ref: '#/components/responses/NoAutenticado'
         '403':
@@ -1763,6 +1866,15 @@ components:
         transaccionId:   { type: string, format: uuid }
         saldoDisponible: { $ref: '#/components/schemas/Dinero' }
         saldoRetenido:   { $ref: '#/components/schemas/Dinero' }
+    SalidaPagoAlAliado:
+      type: object
+      additionalProperties: false
+      required: [transaccionId, retencionId, montoAlAliado, comision]
+      properties:
+        transaccionId: { type: string, format: uuid }
+        retencionId:   { type: string, format: uuid }
+        montoAlAliado: { $ref: '#/components/schemas/Dinero' }
+        comision:      { $ref: '#/components/schemas/Dinero' }
     EntradaAcreditacionRescate:
       type: object
       additionalProperties: false

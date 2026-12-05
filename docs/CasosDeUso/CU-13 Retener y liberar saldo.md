@@ -83,6 +83,7 @@ export const ErroresCU13 = {
   DESTINATARIO_INVALIDO: 'AP-CU13-08',
   SOLO_SERVICIO: 'AP-CU13-09',
   OPERACION_RETIRADA: 'AP-CU13-10',
+  COMISION_NO_DISPONIBLE: 'AP-CU13-11',
 } as const
 ```
 
@@ -98,6 +99,7 @@ export const ErroresCU13 = {
 | `DESTINATARIO_INVALIDO` | La oferta no se pudo confirmar con `entregas`, no es la de la retención, o el vendedor es el comprador o no tiene billetera |
 | `SOLO_SERVICIO` | Quien llama no es la identidad de servicio que esta operación exige |
 | `OPERACION_RETIRADA` | Se pidió pagar una compra del mercado de turnos, retirado con la cesión (D-L2-1): 410 sin efecto |
+| `COMISION_NO_DISPONIBLE` | `tarifas` no respondió la comisión de una compra a un aliado: no se paga sin saber el reparto (falla cerrado, CORR-C H5) |
 
 ## Descomposición atómica
 
@@ -175,4 +177,4 @@ Entonces AP-CU13-08 y no se toca
 
 ## Ver también
 
-[[CU-12 Transferir saldo entre billeteras]] (rescate de inversión) · [[CU-14 Reversar una transacción]] (el débito y el pago se compensan con el espejo) · [[CU-11 Retirar saldo]] · [[CU-22 Liquidar y entregar el fondo]] · [[CU-17 Bloquear saldo por orden de autoridad]]
+[[CU-12 Transferir saldo entre billeteras]] (rescate de inversión) · [[CU-14 Reversar una transacción]] (el débito y el pago se compensan con el espejo) · [[CU-11 Retirar saldo]] · [[CU-22 Liquidar y entregar el fondo]] · [[CU-17 Bloquear saldo por orden de autoridad]] · [[CU-139 Comprar a un aliado con saldo retenido]] (motivo `COMPRA_A_ALIADO`)

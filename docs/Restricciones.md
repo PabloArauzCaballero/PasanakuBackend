@@ -428,9 +428,9 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-17 | Una cuenta de destino por titular y número, y una sola principal | ASFI seguridad · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
 | R-BIL-19 | El reintento devuelve la primera respuesta, no un error de unicidad | Idempotencia extremo a extremo | [[CU-10 Recargar saldo]] |
 | R-BIL-20 | La partida doble también cuadra en moneda | Integridad del dinero | [[CU-12 Transferir saldo entre billeteras]] |
-| R-BIL-24 | Una orden de inversión se debita una sola vez, un rescate se acredita una sola vez y una compra del mercado se paga una sola vez | Integridad del dinero · idempotencia | [[CU-13 Retener y liberar saldo]] |
-| R-BIL-25 | Hay una sola cuenta de custodia de inversión activa por moneda | Integridad del dinero | [[CU-13 Retener y liberar saldo]] |
-| R-BIL-26 | Una retención de inversión o de compra del mercado nombra la orden u oferta que la motiva | Trazabilidad | [[CU-13 Retener y liberar saldo]] |
+| R-BIL-24 | Una orden de inversión se debita una sola vez, un rescate se acredita una sola vez y una compra del mercado o a un aliado se paga una sola vez | Integridad del dinero · idempotencia | [[CU-13 Retener y liberar saldo]] |
+| R-BIL-25 | Hay una sola cuenta de custodia de inversión, y una sola de obligación con aliados, activa por moneda | Integridad del dinero | [[CU-13 Retener y liberar saldo]] |
+| R-BIL-26 | Una retención de inversión, de compra del mercado o de compra a un aliado nombra la orden, oferta o compra que la motiva | Trazabilidad | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-27 | El reverso lo pide una persona y lo autoriza otra, cada una desde su token; una sola solicitud viva por transacción | Cuatro ojos reales (R-SEG-04, P-13) | [[CU-14 Reversar una transacción]] |
 | R-BIL-28 | Un reembolso por pago y clave de idempotencia: reintentar la solicitud no crea otra | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 | R-BIL-29 | Reembolso, disputa, conciliación, excepción de conciliación, extracto bancario, cierre diario, liquidación de ingresos, entorno de prueba regulado, reclamo de cliente, reporte regulatorio y límite de monto del organizador llevan su moneda ISO-4217 al lado del importe; y toda columna de moneda que la aplicación convierte a su enumerado está en el dominio BOB/USD (R7-26) | Ningún importe sin moneda (regla 91.1.2) | [[CU-19 Reembolsar un pago y atender una disputa]] |
@@ -684,6 +684,9 @@ CREATE UNIQUE INDEX uq_tx_rescate_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'RESCATE_INVERSION';
 CREATE UNIQUE INDEX uq_tx_compra_mercado_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_EN_MERCADO';
+-- CORR-C H5 · una compra a un aliado (su retencion) se paga una sola vez.
+CREATE UNIQUE INDEX uq_tx_compra_aliado_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_A_ALIADO';
 
 -- R-BIL-25 · una custodia de inversion activa por moneda
 --
@@ -692,11 +695,16 @@ CREATE UNIQUE INDEX uq_tx_compra_mercado_origen
 CREATE UNIQUE INDEX uq_cuenta_custodia_inversion_moneda
   ON cuenta_billetera (moneda)
   WHERE tipo = 'CUSTODIA_INVERSION' AND estado <> 'CERRADA';
+-- CORR-C H5 · una obligacion con aliados activa por moneda: lo que se debe a los
+-- comercios por entregas confirmadas, hasta su liquidacion (mismo criterio que la custodia).
+CREATE UNIQUE INDEX uq_cuenta_obligacion_aliados_moneda
+  ON cuenta_billetera (moneda)
+  WHERE tipo = 'OBLIGACION_ALIADOS' AND estado <> 'CERRADA';
 
 -- R-BIL-26 · una retencion de inversion o de compra nombra lo que la motiva
 ALTER TABLE retencion_saldo
   ADD CONSTRAINT ck_retencion_referencia_motivo CHECK (
-      motivo NOT IN ('INVERSION_VOLUNTARIA', 'COMPRA_EN_MERCADO')
+      motivo NOT IN ('INVERSION_VOLUNTARIA', 'COMPRA_EN_MERCADO', 'COMPRA_A_ALIADO')
       OR (referencia_tipo IS NOT NULL AND referencia_id IS NOT NULL)
   );
 
@@ -4044,6 +4052,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-05 | Quien sube una pieza creativa no la modera | Segregación de funciones | [[CU-112 Moderar una pieza creativa]] |
 | R-PUB-06 | Un período de facturación por cuenta publicitaria | Trazabilidad del ingreso | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-07 | Una publicación del catálogo de aliados tiene vigencia coherente, precio en bolivianos (la moneda del contrato del catálogo) y un orden de listado estable | Regla 91.1.2 (importe con moneda) · 96.6.2 (orden determinista) | CORR-C H4 · `CatalogoDeAliadosTest` |
+| R-PUB-08 | Una compra a un aliado se identifica por su clave de idempotencia, reserva stock sin pasarse del total y cambia de estado con la precondición en la escritura | Regla 91.1.4 (idempotencia) · 96.3.2 (precondición en la escritura) | CORR-C H5 · `CompraAAliadoTest` |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -4146,6 +4155,26 @@ ALTER TABLE publicacion_comercial
 CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_catalogo
   ON publicacion_comercial (vigente_desde DESC, id DESC)
   WHERE estado = 'PUBLICADA';
+
+-- R-PUB-08 · compra a un aliado (CORR-C H5): stock coherente, la compra nunca pasa
+-- del total, y el cierre unico lo da el UPDATE ... WHERE estado = <el esperado>.
+ALTER TABLE publicacion_comercial
+  ADD CONSTRAINT ck_publicacion_comercial_stock CHECK (
+      stock_reservado >= 0 AND (stock_total IS NULL OR stock_reservado <= stock_total));
+
+ALTER TABLE compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_moneda CHECK (moneda = 'BOB');
+
+ALTER TABLE compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_retenida CHECK (
+      estado IN ('PENDIENTE_RETENCION', 'RECHAZADA') OR retencion_id IS NOT NULL);
+
+ALTER TABLE representante_socio_comercial
+  ADD CONSTRAINT uq_representante_socio_usuario UNIQUE (socio_comercial_id, usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_pendientes
+  ON compra_a_aliado (actualizada_en)
+  WHERE estado IN ('PENDIENTE_RETENCION', 'ENTREGA_CONFIRMADA');
 ```
 
 ---
