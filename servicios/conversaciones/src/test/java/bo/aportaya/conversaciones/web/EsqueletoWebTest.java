@@ -1,5 +1,6 @@
 package bo.aportaya.conversaciones.web;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -8,16 +9,18 @@ import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * El esqueleto de la orquestadora de la Ola 3 (H3.S0.M6): cada operacion del contrato 0.1.0 existe, exige su
- * permiso y, con sesion valida, responde 501 sin efecto. Cada lote reemplaza las filas de sus operaciones por las
+ * El esqueleto de la orquestadora de la Ola 3 (H3.S0.M6), operaciones del lote L1: cada una existe, exige su
+ * permiso y, con sesion valida, responde 501 sin efecto. Las del lote L2 viven en EsqueletoDeTiempoRealWebTest. Cada lote reemplaza las filas de sus operaciones por las
  * pruebas de su caso de uso a medida que las implementa; ninguna fila se borra sin su reemplazo (regla 80.5.5).
  */
 @PruebaWeb(ConversacionesController.class)
@@ -63,8 +66,6 @@ class EsqueletoWebTest {
                 new Operacion("quitarReaccion", HttpMethod.DELETE, M + "/reaccion", null, p),
                 new Operacion("borrarMensaje", HttpMethod.POST, M + "/borrado", "{\"alcance\":\"PARA_MI\"}", p),
                 new Operacion("denunciarMensaje", HttpMethod.POST, M + "/denuncia", "{\"motivo\":\"SPAM\"}", p),
-                new Operacion("marcarLectura", HttpMethod.POST, C + "/lectura", "{\"hastaSecuencia\":0}", p),
-                new Operacion("listarEventosDeConversacion", HttpMethod.GET, C + "/eventos?desdeVersion=0", null, p),
                 new Operacion("moverConversacionACarpeta", HttpMethod.PUT, C + "/carpeta", JSON_VACIO, p),
                 new Operacion("bloquearConversacion", HttpMethod.PUT, C + "/bloqueo", null, p),
                 new Operacion("desbloquearConversacion", HttpMethod.DELETE, C + "/bloqueo", null, p),
@@ -81,8 +82,6 @@ class EsqueletoWebTest {
                         "/conversaciones/preferencias",
                         "{\"vistoDesactivadoGlobal\":true}",
                         p),
-                new Operacion(
-                        "emitirBoletoDeTiempoReal", HttpMethod.POST, "/conversaciones/tiempo-real/boletos", null, p),
                 new Operacion("listarBandejaDelSocio", HttpMethod.GET, S + "/bandeja", null, p),
                 new Operacion("listarCarpetasDelSocio", HttpMethod.GET, S + "/carpetas", null, p),
                 new Operacion(
@@ -119,5 +118,20 @@ class EsqueletoWebTest {
             pedido.contentType(MediaType.APPLICATION_JSON).content(op.cuerpo());
         }
         mvc.perform(pedido).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("501: subirAdjunto (multipart) existe con su permiso y todavia no guarda nada")
+    void subirAdjuntoRespondeNoImplementada() throws Exception {
+        var archivo = new MockMultipartFile("archivo", "foto.jpg", "image/jpeg", new byte[] {(byte) 0xFF, (byte) 0xD8});
+        mvc.perform(multipart(C + "/adjuntos").file(archivo).with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isNotImplemented());
+    }
+
+    @Test
+    @DisplayName("401: subirAdjunto sin sesion no llega a la ruta")
+    void subirAdjuntoSinSesion() throws Exception {
+        var archivo = new MockMultipartFile("archivo", "foto.jpg", "image/jpeg", new byte[] {(byte) 0xFF, (byte) 0xD8});
+        mvc.perform(multipart(C + "/adjuntos").file(archivo)).andExpect(status().isUnauthorized());
     }
 }
