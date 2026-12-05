@@ -68,7 +68,7 @@ public class KycController implements KycApi {
     @Permiso("SERVICIO_IDENTIDAD")
     public ResponseEntity<BorradorDelAlta> consultarBorradorDelAlta(ConsultaDeBorrador cuerpo) {
         Traza.marcarCasoDeUso("CU-01", "consultar-borrador");
-        var loDelAlta = borradores.consultar(cuerpo.getCorreo(), cuerpo.getUsuarioId(), Traza.actual());
+        var loDelAlta = borradores.loDelAlta(cuerpo.getCorreo(), cuerpo.getUsuarioId(), Traza.actual());
         var salida = new BorradorDelAlta();
         loDelAlta.borrador().ifPresent(b -> salida.setBorrador(MapeoDelBorrador.aModelo(b)));
         loDelAlta.documento().ifPresent(d -> {

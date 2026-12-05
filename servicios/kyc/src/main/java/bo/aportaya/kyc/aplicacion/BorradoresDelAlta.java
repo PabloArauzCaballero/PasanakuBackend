@@ -49,7 +49,7 @@ public class BorradoresDelAlta {
     }
 
     @Transactional(readOnly = true)
-    public LoDelAlta consultar(String correo, UUID usuarioId, String trazaId) {
+    public LoDelAlta loDelAlta(String correo, UUID usuarioId, String trazaId) {
         return datos.conContexto(
                 contexto(trazaId),
                 dsl -> new LoDelAlta(

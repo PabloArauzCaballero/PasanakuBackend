@@ -57,7 +57,7 @@ class BorradorOnboardingRepositorioTest {
     @Test
     @DisplayName("consultar · sin borrador ni documento no devuelve nada")
     void sinBorradorNiDocumento() {
-        var lo = tx.execute(s -> borradores.consultar("inexistente@example.com", UUID.randomUUID(), "traza"));
+        var lo = tx.execute(s -> borradores.loDelAlta("inexistente@example.com", UUID.randomUUID(), "traza"));
 
         assertThat(lo.borrador()).isEmpty();
         assertThat(lo.documento()).isEmpty();
@@ -78,7 +78,7 @@ class BorradorOnboardingRepositorioTest {
                 AHORA,
                 AHORA.plusDays(7));
 
-        var lo = tx.execute(s -> borradores.consultar(correoUnico, null, "traza"));
+        var lo = tx.execute(s -> borradores.loDelAlta(correoUnico, null, "traza"));
 
         assertThat(lo.borrador()).isPresent();
         assertThat(lo.borrador().get().nombres()).isEqualTo("Ana");
@@ -97,7 +97,7 @@ class BorradorOnboardingRepositorioTest {
                 AHORA.minusDays(10),
                 AHORA.minusDays(1));
 
-        var lo = tx.execute(s -> borradores.consultar(correoUnico, null, "traza"));
+        var lo = tx.execute(s -> borradores.loDelAlta(correoUnico, null, "traza"));
 
         assertThat(lo.borrador()).isEmpty();
     }
@@ -111,7 +111,7 @@ class BorradorOnboardingRepositorioTest {
                 "UPDATE kyc.documento_identidad SET fecha_expiracion = DATE '2031-01-31' WHERE usuario_id = ?",
                 usuario);
 
-        var lo = tx.execute(s -> borradores.consultar("sin-borrador@example.com", usuario, "traza"));
+        var lo = tx.execute(s -> borradores.loDelAlta("sin-borrador@example.com", usuario, "traza"));
 
         assertThat(lo.documento()).isPresent();
         assertThat(lo.documento().get().tipo()).isEqualTo("CI");
