@@ -87,6 +87,11 @@ SELECT pg_temp.probar('sobrescribir una respuesta ya escrita', 'inválido', $q$U
 SELECT pg_temp.probar('cambiar la clave de una respuesta ya escrita', 'inválido', $q$UPDATE resena_compra SET clave_respuesta = 'resp-otra' WHERE clave_idempotencia = 'r1'$q$, 'R-PUB-10');
 SELECT pg_temp.probar('borrar una respuesta ya escrita', 'inválido', $q$UPDATE resena_compra SET respuesta_socio = NULL, respondida_por = NULL, respondida_en = NULL, clave_respuesta = NULL WHERE clave_idempotencia = 'r1'$q$, 'R-PUB-10');
 
+-- R1-613 hallazgo 2: la respuesta no se edita aunque solo cambie quien o cuando respondio
+SELECT pg_temp.probar('cambiar solo quien respondio', 'inválido', format($q$UPDATE resena_compra SET respondida_por = %L WHERE clave_idempotencia = 'r1'$q$, u1), 'R-PUB-10') FROM ctx;
+SELECT pg_temp.probar('cambiar solo cuando se respondio', 'inválido', $q$UPDATE resena_compra SET respondida_en = now() - interval '1 day' WHERE clave_idempotencia = 'r1'$q$, 'R-PUB-10');
+SELECT pg_temp.probar('respuesta sin respondida_en', 'inválido', format($q$UPDATE resena_compra SET respuesta_socio = 'Hola', respondida_por = %L, clave_respuesta = 'resp-9' WHERE clave_idempotencia = 'r2'$q$, u2), 'ck_resena_compra_respuesta') FROM ctx;
+
 -- R-PUB-10 · denuncia: una por persona y reseña, con su clave
 SELECT pg_temp.probar('denuncia de una reseña', 'correcto', format($q$INSERT INTO denuncia_resena (resena_compra_id, denunciada_por, motivo, estado, clave_idempotencia) SELECT id, %L, 'SPAM', 'ABIERTA', 'd1' FROM resena_compra WHERE clave_idempotencia = 'r1'$q$, u2), 'ok') FROM ctx;
 SELECT pg_temp.probar('misma persona denuncia dos veces', 'límite', format($q$INSERT INTO denuncia_resena (resena_compra_id, denunciada_por, motivo, estado, clave_idempotencia) SELECT id, %L, 'FALSA', 'ABIERTA', 'd2' FROM resena_compra WHERE clave_idempotencia = 'r1'$q$, u2), 'uq_denuncia_resena_denunciante') FROM ctx;
