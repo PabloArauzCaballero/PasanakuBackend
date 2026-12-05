@@ -206,6 +206,24 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     }
 
     @Test
+    @DisplayName("rechaza la misma clave con otro titular u otro NIT de la misma cuenta: 422 AP-CU11-13 (H10 · M8)")
+    void mismaClaveOtroTitular() {
+        String clave = UUID.randomUUID().toString();
+        String numero = numeroSintetico();
+        var primera = registrar(numero, clave, QuienOpera.OPERADOR, operador);
+
+        assertThatThrownBy(() -> registrar(
+                        cuentaCU, numero, "COMERCIAL SINTETICA S.R.L.", NIT, clave, QuienOpera.OPERADOR, operador))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU11-13"));
+        assertThatThrownBy(
+                        () -> registrar(cuentaCU, numero, RAZON, "10 2030 4050", clave, QuienOpera.OPERADOR, operador))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU11-13"));
+        assertThat(cuentaCU.consultar(socio, QuienOpera.OPERADOR, operador).id())
+                .isEqualTo(primera.id());
+        assertThat(filasDelSocio()).isEqualTo(1);
+    }
+
+    @Test
     @DisplayName("limite: cambiar la cuenta deja la anterior VENCIDO y no principal; la nueva vuelve a enfriamiento")
     void cambiarLaCuenta() {
         var vieja = registrar(numeroSintetico(), UUID.randomUUID().toString(), QuienOpera.OPERADOR, operador);
@@ -237,6 +255,12 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
         assertThatThrownBy(() -> registrar(numeroSintetico(), "p2", QuienOpera.PORTAL, admin))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU148-02"));
         assertThat(filasDelSocio()).isZero();
+
+        datosDelSocio.falla.set(new IllegalStateException("doble: publicidad respondio 500"));
+        assertThatThrownBy(() -> registrarDesdeElPortal(numeroSintetico(), "p4", stepUp()))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU148-02"));
+        assertThat(filasDelSocio()).isZero();
+        datosDelSocio.falla.set(null);
 
         datosDelSocio.respuesta.set(new Identificado(RAZON, NIT));
         assertThat(registrarDesdeElPortal(numeroSintetico(), "p3", stepUp()).estadoVerificacion())
