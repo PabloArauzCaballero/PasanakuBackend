@@ -815,6 +815,7 @@ ALTER TABLE publicidad.pieza_creativa ALTER COLUMN texto DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN categoria_id DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN stock_total DROP NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ALTER COLUMN vigente_hasta DROP NOT NULL;
+ALTER TABLE publicidad.resena_compra ALTER COLUMN clave_respuesta DROP NOT NULL;
 ALTER TABLE publicidad.resena_compra ALTER COLUMN respondida_en DROP NOT NULL;
 ALTER TABLE publicidad.resena_compra ALTER COLUMN respondida_por DROP NOT NULL;
 ALTER TABLE publicidad.resena_compra ALTER COLUMN respuesta_socio DROP NOT NULL;
