@@ -1,4 +1,4 @@
-> **AVANCE: 65 / 92 — 70,7 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
+> **AVANCE: 66 / 92 — 71,7 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
@@ -222,6 +222,11 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - H3.S4.M7 (workers de Kong) → PR #627, con evidencia en la Mac usando los mismos límites que TEST.
   - H3.S4.M6 (CORS) → PR #626.
   - Los dos se incorporan a #621 antes de mergearlo.
+- **2026-12-05 — #626, #627 y #629 en dev, incorporados a #621. Tercer intermitente ajeno en la CI.**
+  - #627 (workers de Kong + `salud.sh`), #626 (chequeo de CORS) y #629 (intermitente de `nucleo-financiero`) están en dev, con el espejo sincronizado y su cherry-pick en #621. #621 = dev + las huellas de gitleaks del cherry-pick.
+  - H6.S1.M5: causa demostrada. `herramientas/proveedor_simulado/servidor.py` cerraba el socket sin mandar `Connection: close`, y `java.net.http` reusaba la conexión cerrada. TEST_BUG en el doble; el cliente de producción no se tocó. 20/20 en local y la CI de #629 en verde.
+  - La CI de #621 dio otro rojo ajeno: `apps/web` e2e `invitacion.e2e.ts:71`, `page.screenshot: Protocol error (Page.captureScreenshot)`. Ninguno de los PR promovidos toca `apps/web`. Queda registrado como intermitente de entorno de Chromium, **sin causa demostrada y sin dueño asignado**. El cherry-pick de #629 vuelve a correr la CI entera.
+  - REV-I11 se cortó por el límite de uso de la cuenta antes de dar veredicto. Se relanzó como REV-I11b (`trig_01GkKyz2TKTCEgcM4baHh76E`).
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
