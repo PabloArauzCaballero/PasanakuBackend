@@ -97,7 +97,7 @@ deslizar para cancelar, tope 5 min; reproductor con avance; permiso denegado exp
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L3.S4.M1 | Organismo `BarraDeComposicion` (texto, adjuntar, enviar o micrófono, gesto de grabar) | mantener → grabar, soltar → enviar, deslizar → cancelar | `flutter test test/widget/chat/barra_de_composicion_test.dart` (diseno) | TODO |
+| L3.S4.M1 | Organismo `BarraDeComposicion` (texto, adjuntar, enviar o micrófono, gesto de grabar) | mantener → grabar, soltar → enviar, deslizar → cancelar | `flutter test test/widget/chat/barra_de_composicion_test.dart` (diseno) | HECHO (`evidencia/l3-s4-m1-barra.txt`) |
 | L3.S4.M2 | Organismo `ReproductorDeAudio` (tonto: reproducir/pausa, avance, duración) | semántica «Reproducir audio de 0:42» | `flutter test test/widget/chat/reproductor_de_audio_test.dart` (diseno) | TODO |
 | L3.S4.M3 | Puerto `GrabadoraDeAudio` + adaptador `record` + tope 5 min; reproducción `just_audio` detrás de puerto | a los 5 min corta y envía; sin permiso → aviso | `flutter test test/conversaciones/unidad/grabacion_test.dart` | TODO |
 | L3.S4.M4 | Envío de imagen/instantánea/audio (subir → enviar), 422 adjunto y aviso de permiso con Ajustes | 422 → mensaje accionable, adjunto conservado | `flutter test test/conversaciones/widget/adjuntos_test.dart` | TODO |
