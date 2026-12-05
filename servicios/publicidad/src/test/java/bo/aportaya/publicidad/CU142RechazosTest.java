@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.publicidad.aplicacion.CU141CalificarCompra.EntradaResena;
+import bo.aportaya.publicidad.aplicacion.CU141CalificarCompra.ResenaVista;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.Conflicto;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.CursorInvalido;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
@@ -171,5 +172,61 @@ class CU142RechazosTest extends FixturaDeResenas {
         assertThat(RechazosDeLaBase.traducir(crudo))
                 .isInstanceOf(Conflicto.class)
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU142-01"));
+    }
+
+    // ------------------------------------------------------------------ R-PUB-10 en la base (CU-141), junto a R-PUB-11
+
+    @Test
+    @DisplayName(
+            "rechaza en la base una reseña de una compra RETENIDA aunque se saltee la aplicación (R-PUB-10) y la traduce a 409 AP-CU141-01, nunca a un 500")
+    void laBaseExigeLaElegibilidadDeLaResena() {
+        UUID compra = compra(comprador, "RETENIDA");
+        RuntimeException crudo = insertarResenaDirecto(compra, comprador, clave());
+        assertThat(raizDe(crudo)).contains("R-PUB-10");
+        assertThat(RechazosDeLaBase.traducir(crudo))
+                .isInstanceOf(Conflicto.class)
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-01"));
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza en la base la segunda reseña de una compra y la segunda denuncia de una persona (UNIQUE de R-PUB-10) con 409 AP-CU141-02 y AP-CU141-05")
+    void laBaseExigeLaUnicidad() {
+        UUID compra = compra(comprador, "PAGADA");
+        ResenaVista r = calificar(compra, comprador, 5, 5, null);
+        RuntimeException segunda = insertarResenaDirecto(compra, comprador, clave());
+        assertThat(codigo(RechazosDeLaBase.traducir(segunda))).isEqualTo("AP-CU141-02");
+
+        UUID vecino = fixtura.usuario();
+        cu141.denunciar(r.resenaId(), clave(), "SPAM", null, contextoDe(vecino));
+        RuntimeException otraDenuncia = capturar(
+                """
+                INSERT INTO publicidad.denuncia_resena
+                    (id, resena_compra_id, denunciada_por, motivo, estado, clave_idempotencia, creada_en)
+                VALUES (gen_random_uuid(), ?, ?, 'SPAM', 'ABIERTA', ?, now())
+                """,
+                r.resenaId(),
+                vecino,
+                clave());
+        assertThat(codigo(RechazosDeLaBase.traducir(otraDenuncia))).isEqualTo("AP-CU141-05");
+        RuntimeException noEsDeLaBase = new IllegalStateException("otra cosa");
+        assertThat(RechazosDeLaBase.traducir(noEsDeLaBase)).isSameAs(noEsDeLaBase);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza en la base editar una respuesta ya escrita aunque se saltee la aplicación (R-PUB-10, A8) y la traduce a 409 AP-CU141-04")
+    void laRespuestaNoSeEdita() {
+        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 4, 4, null);
+        cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(representante));
+        RuntimeException crudo = capturar(
+                "UPDATE publicidad.resena_compra SET respuesta_socio = 'Otra cosa' WHERE id = ?", r.resenaId());
+        assertThat(raizDe(crudo)).contains("R-PUB-10");
+        assertThat(RechazosDeLaBase.traducir(crudo))
+                .isInstanceOf(Conflicto.class)
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-04"));
+        RuntimeException otraClave =
+                capturar("UPDATE publicidad.resena_compra SET clave_respuesta = ? WHERE id = ?", clave(), r.resenaId());
+        assertThat(codigo(RechazosDeLaBase.traducir(otraClave))).isEqualTo("AP-CU141-04");
     }
 }
