@@ -26,6 +26,14 @@ public class BoletoRepositorio {
                 .execute();
     }
 
+    /**
+     * Serializa la emision de UNA persona hasta el fin de la transaccion (regla 96.3.1, R0 de #642 hallazgo 9): sin
+     * esto, dos pedidos simultaneos cuentan el mismo numero y los dos insertan (21 con el tope en 20).
+     */
+    public void bloquearEmision(DSLContext dsl, UUID usuarioId) {
+        dsl.fetch("SELECT pg_advisory_xact_lock(hashtext(?))", "boleto_tiempo_real:" + usuarioId);
+    }
+
     /** Cuantos boletos pidio la persona desde {@code desde} (tope de emision, 429). */
     public int emitidosDesde(DSLContext dsl, UUID usuarioId, OffsetDateTime desde) {
         return dsl.fetchCount(
