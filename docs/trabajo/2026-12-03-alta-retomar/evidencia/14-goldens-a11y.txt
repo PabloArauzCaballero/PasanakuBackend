@@ -1,0 +1,482 @@
+$ flutter test test/goldens --timeout 60s
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.6 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+57 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart
+00:00 +0: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: (setUpAll)
+00:00 +0: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · claro
+00:00 +1: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · claro
+00:01 +2: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · claro
+00:01 +3: /home/user/alta-retomar/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · claro · 412 dp · texto 130 %
+00:01 +4: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · tableta · claro
+00:01 +5: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · tableta · claro
+00:01 +6: /home/user/alta-retomar/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · claro · 600 dp · texto 130 %
+00:01 +7: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · escritorio · claro
+00:01 +8: /home/user/alta-retomar/apps/movil/test/goldens/h10_prueba_vida_visual_test.dart: prueba de vida inicial · oscuro · 600 dp · texto 130 %
+00:01 +9: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · movil · oscuro
+00:01 +10: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · tableta · oscuro
+00:01 +11: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: escanear · cámara denegada · escritorio · oscuro
+00:01 +12: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_escanear_golden_test.dart: (tearDownAll)
+00:02 +12: /home/user/alta-retomar/apps/movil/test/goldens/transiciones_golden_test.dart: (setUpAll)
+00:02 +12: /home/user/alta-retomar/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:03 +13: /home/user/alta-retomar/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:04 +14: /home/user/alta-retomar/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:04 +15: /home/user/alta-retomar/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:04 +16: /home/user/alta-retomar/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:04 +17: /home/user/alta-retomar/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:04 +18: /home/user/alta-retomar/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:04 +19: /home/user/alta-retomar/apps/movil/test/goldens/transiciones_golden_test.dart: portada → ingreso: el fundido no superpone las pantallas
+00:05 +20: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · oscuro · 360 dp · texto 130 %
+00:05 +21: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · claro · 412 dp · texto 130 %
+00:05 +22: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · claro · 412 dp · texto 130 %
+00:05 +23: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 3 · claro · 412 dp · texto 130 %
+00:05 +24: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · claro · 412 dp · texto 130 %
+00:05 +25: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · oscuro · 412 dp · texto 130 %
+00:06 +26: /home/user/alta-retomar/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · claro · 360 dp · texto 130 %
+00:06 +27: /home/user/alta-retomar/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · claro · 360 dp · texto 130 %
+00:06 +28: /home/user/alta-retomar/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · claro · 360 dp · texto 130 %
+00:06 +29: /home/user/alta-retomar/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · claro · 360 dp · texto 130 %
+00:06 +30: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · claro · 600 dp · texto 130 %
+00:06 +31: /home/user/alta-retomar/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · error-red · claro · 360 dp · texto 130 %
+00:06 +32: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · claro · 600 dp · texto 130 %
+00:07 +33: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · claro · 600 dp · texto 130 %
+00:07 +34: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · claro · 600 dp · texto 130 %
+00:07 +35: /home/user/alta-retomar/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · claro · 412 dp · texto 130 %
+00:07 +36: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 3 · claro · 600 dp · texto 130 %
+00:07 +37: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 3 · claro · 600 dp · texto 130 %
+00:07 +38: /home/user/alta-retomar/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · en-curso · oscuro · 412 dp · texto 130 %
+00:07 +39: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · claro · 600 dp · texto 130 %
+00:07 +40: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · claro · 600 dp · texto 130 %
+00:07 +41: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · claro · 600 dp · texto 130 %
+00:07 +42: /home/user/alta-retomar/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · error-red · claro · 600 dp · texto 130 %
+00:07 +43: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · oscuro · 600 dp · texto 130 %
+00:07 +44: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 1 · oscuro · 600 dp · texto 130 %
+00:07 +45: /home/user/alta-retomar/apps/movil/test/goldens/h10_subida_visual_test.dart: subida · error-red · oscuro · 600 dp · texto 130 %
+00:07 +46: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 2 · oscuro · 600 dp · texto 130 %
+00:08 +47: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 3 · oscuro · 600 dp · texto 130 %
+00:08 +48: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: tour · lámina 4 · oscuro · 600 dp · texto 130 %
+00:08 +49: /home/user/alta-retomar/apps/movil/test/goldens/h10_tour_visual_test.dart: (tearDownAll)
+00:08 +49: /home/user/alta-retomar/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: (setUpAll)
+00:08 +49: /home/user/alta-retomar/apps/movil/test/goldens/h8_perfil_oscuro_test.dart: perfil oscuro · 360 px · texto 130 %
+00:10 +50: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 360 dp · texto 130 %
+00:10 +51: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · claro · 360 dp · texto 130 %
+00:10 +52: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:11 +53: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:11 +54: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:11 +55: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:11 +55: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:11 +56: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 360 dp · texto 130 %
+00:11 +57: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 412 dp · texto 130 %
+00:12 +58: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · oscuro · 360 dp · texto 130 %
+00:12 +59: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · claro · 412 dp · texto 130 %
+00:12 +60: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 412 dp · texto 130 %
+00:12 +61: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:12 +62: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 412 dp · texto 130 %
+00:12 +63: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · claro · 600 dp · texto 130 %
+00:12 +64: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · oscuro · 412 dp · texto 130 %
+00:12 +65: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_correo_visual_test.dart: alta correo inicial · oscuro · 600 dp · texto 130 %
+00:12 +66: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · oscuro · 412 dp · texto 130 %
+00:12 +67: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:13 +68: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · principal · claro · 600 dp · texto 130 %
+00:13 +69: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · cargando · claro · 600 dp · texto 130 %
+00:13 +70: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · claro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:13 +71: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+00:13 +72: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+00:13 +73: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+00:14 +73: /home/user/alta-retomar/apps/movil/test/goldens/h10_ingreso_visual_test.dart: ingreso · error · oscuro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:14 +74: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro
+00:14 +75: /home/user/alta-retomar/apps/movil/test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro
+00:14 +76: /home/user/alta-retomar/apps/movil/test/goldens/h10_perfil_visual_test.dart: (setUpAll)
+00:15 +76: /home/user/alta-retomar/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · claro · 360 dp · texto 130 %
+00:16 +77: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+00:16 +78: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+00:16 +79: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+00:16 +80: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+00:17 +81: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 360 dp · texto 130 %
+00:17 +82: /home/user/alta-retomar/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · oscuro · 600 dp · texto 130 %
+00:17 +83: /home/user/alta-retomar/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil inicial · oscuro · 600 dp · texto 130 %
+00:17 +84: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · claro · 360 dp · texto 130 %
+00:17 +85: /home/user/alta-retomar/apps/movil/test/goldens/h10_perfil_visual_test.dart: perfil: fila de contraseña mientras se hunde al tocar
+00:17 +86: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 360 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:17 +87: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · oscuro · 360 dp · texto 130 %
+00:17 +88: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · cargando · oscuro · 360 dp · texto 130 %
+00:17 +89: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · oscuro · 360 dp · texto 130 %
+00:17 +90: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 360 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:17 +91: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 412 dp · texto 130 %
+00:18 +92: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:18 +93: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:18 +94: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:18 +94: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 412 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:18 +95: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:18 +96: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:18 +97: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:19 +98: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:19 +98: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 412 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:19 +99: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 360 dp · texto 130 %
+00:19 +100: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 600 dp · texto 130 %
+00:19 +101: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · claro · 600 dp · texto 130 %
+00:19 +102: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 412 dp · texto 130 %
+00:19 +103: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 412 dp · texto 130 %
+00:19 +104: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · claro · 600 dp · texto 130 %
+00:19 +105: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · claro · 600 dp · texto 130 %
+00:19 +106: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 600 dp · texto 130 %
+00:19 +106: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · claro · 600 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:19 +107: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_actividad_visual_test.dart: alta actividad vacía · claro · 600 dp · texto 130 %
+00:19 +108: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · oscuro · 600 dp · texto 130 %
+00:19 +109: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · principal · oscuro · 600 dp · texto 130 %
+00:19 +110: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · cargando · oscuro · 600 dp · texto 130 %
+00:19 +111: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · vacio · oscuro · 600 dp · texto 130 %
+00:20 +112: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: billetera · error · oscuro · 600 dp · texto 130 %
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 503 codigo=AP-GW-503 traza=h10-traza-503
+00:20 +113: /home/user/alta-retomar/apps/movil/test/goldens/h10_billetera_visual_test.dart: (tearDownAll)
+00:20 +113: /home/user/alta-retomar/apps/movil/test/goldens/h10_portada_visual_test.dart: (setUpAll)
+00:20 +113: /home/user/alta-retomar/apps/movil/test/goldens/h10_portada_visual_test.dart: portada principal · claro · 412 dp · texto 130 %
+00:21 +114: /home/user/alta-retomar/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:21 +115: /home/user/alta-retomar/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:21 +116: /home/user/alta-retomar/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:21 +117: /home/user/alta-retomar/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: centro de ayuda · oscuro · 360 px · texto 130 %
+00:22 +118: /home/user/alta-retomar/apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart: (tearDownAll)
+00:22 +118: /home/user/alta-retomar/apps/movil/test/goldens/h10_candado_visual_test.dart: (setUpAll)
+00:22 +118: /home/user/alta-retomar/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 360 dp · texto 130 %
+00:23 +119: /home/user/alta-retomar/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:23 +120: /home/user/alta-retomar/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 360 dp · texto 130 %
+00:23 +121: /home/user/alta-retomar/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 412 dp · texto 130 %
+00:24 +122: /home/user/alta-retomar/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 412 dp · texto 130 %
+00:24 +123: /home/user/alta-retomar/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 412 dp · texto 130 %
+00:24 +124: /home/user/alta-retomar/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · oscuro · 412 dp · texto 130 %
+00:24 +125: /home/user/alta-retomar/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · oscuro · 412 dp · texto 130 %
+00:24 +126: /home/user/alta-retomar/apps/movil/test/goldens/h10_camara_visual_test.dart: cámara concedida · claro · 600 dp · texto 130 %
+00:24 +127: /home/user/alta-retomar/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 600 dp · texto 130 %
+00:24 +128: /home/user/alta-retomar/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · claro · 600 dp · texto 130 %
+00:24 +129: /home/user/alta-retomar/apps/movil/test/goldens/h10_candado_visual_test.dart: candado inicial · oscuro · 600 dp · texto 130 %
+00:24 +130: /home/user/alta-retomar/apps/movil/test/goldens/h10_candado_visual_test.dart: (tearDownAll)
+00:25 +130: /home/user/alta-retomar/apps/movil/test/goldens/h8_tour_oscuro_test.dart: (setUpAll)
+00:25 +130: /home/user/alta-retomar/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:26 +131: /home/user/alta-retomar/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:26 +132: /home/user/alta-retomar/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:26 +133: /home/user/alta-retomar/apps/movil/test/goldens/h8_tour_oscuro_test.dart: cuatro láminas del tour oscuro · 360 px · texto 130 %
+00:26 +134: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · oscuro · 412 dp · texto 130 %
+00:26 +135: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · claro · 600 dp · texto 130 %
+00:26 +136: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: alta contrato previo · oscuro · 600 dp · texto 130 %
+00:26 +137: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_contrato_visual_test.dart: (tearDownAll)
+00:27 +137: /home/user/alta-retomar/apps/movil/test/goldens/h8_subida_oscura_test.dart: (setUpAll)
+00:27 +137: /home/user/alta-retomar/apps/movil/test/goldens/h8_subida_oscura_test.dart: subida del expediente · oscuro · 360 px · texto 130 %
+00:28 +138: /home/user/alta-retomar/apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart: bienvenida oscura · 360 px · texto 130 %
+00:28 +139: /home/user/alta-retomar/apps/movil/test/goldens/h8_subida_oscura_test.dart: fallo de red y reintento · oscuro · 360 px · texto 130 %
+00:28 +140: /home/user/alta-retomar/apps/movil/test/goldens/h8_subida_oscura_test.dart: (tearDownAll)
+00:28 +140: /home/user/alta-retomar/apps/movil/test/goldens/h8_alta_oscura_test.dart: (setUpAll)
+00:29 +140: /home/user/alta-retomar/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:30 +141: /home/user/alta-retomar/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:30 +142: /home/user/alta-retomar/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:30 +143: /home/user/alta-retomar/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:30 +144: /home/user/alta-retomar/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:30 +145: /home/user/alta-retomar/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:30 +146: /home/user/alta-retomar/apps/movil/test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 %
+00:31 +147: /home/user/alta-retomar/apps/movil/test/goldens/h8_alta_oscura_test.dart: (tearDownAll)
+00:31 +147: /home/user/alta-retomar/apps/movil/test/goldens/h8_break_ui_test.dart: (setUpAll)
+00:31 +147: /home/user/alta-retomar/apps/movil/test/goldens/h8_break_ui_test.dart: alta · nombre de 60 caracteres con tildes y ñ · 200 %
+00:32 +148: /home/user/alta-retomar/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: portada oscura · 360 px · texto 130 %
+00:32 +149: /home/user/alta-retomar/apps/movil/test/goldens/h8_break_ui_test.dart: alta · correo de 150 caracteres · 200 %
+00:32 +150: /home/user/alta-retomar/apps/movil/test/goldens/h8_break_ui_test.dart: alta · correo de 150 caracteres · 200 %
+00:33 +151: /home/user/alta-retomar/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: MFA oscuro inicial · 360 px · texto 130 %
+00:33 +152: /home/user/alta-retomar/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · saldo 9.999.999,99 y vacíos · 200 %
+00:33 +152: /home/user/alta-retomar/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: MFA código rechazado · oscuro · 360 px · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:33 +153: /home/user/alta-retomar/apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart: MFA código rechazado · oscuro · 360 px · texto 130 %
+00:33 +154: /home/user/alta-retomar/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · saldo cero y vacíos · 200 % · oscuro
+00:33 +155: /home/user/alta-retomar/apps/movil/test/goldens/h8_break_ui_test.dart: billetera · 40 movimientos · 200 %
+00:34 +156: /home/user/alta-retomar/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:34 +157: /home/user/alta-retomar/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 360 dp · texto 130 %
+00:35 +158: /home/user/alta-retomar/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · lista · claro · 360 dp · texto 130 %
+00:35 +159: /home/user/alta-retomar/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart: pose frontal oscura · 360 px · texto 130 %
+00:36 +160: /home/user/alta-retomar/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart: pose frontal oscura · 360 px · texto 130 %
+00:36 +161: /home/user/alta-retomar/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart: pose frontal oscura · 360 px · texto 130 %
+00:36 +162: /home/user/alta-retomar/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart: pose frontal oscura · 360 px · texto 130 %
+00:36 +163: /home/user/alta-retomar/apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart: pose frontal oscura · 360 px · texto 130 %
+00:36 +164: /home/user/alta-retomar/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · oscuro · 412 dp · texto 130 %
+00:36 +165: /home/user/alta-retomar/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · lista · oscuro · 412 dp · texto 130 %
+00:36 +166: /home/user/alta-retomar/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · claro · 600 dp · texto 130 %
+00:36 +167: /home/user/alta-retomar/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · lista · claro · 600 dp · texto 130 %
+00:37 +168: /home/user/alta-retomar/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · inicio · oscuro · 600 dp · texto 130 %
+00:37 +169: /home/user/alta-retomar/apps/movil/test/goldens/h10_ayuda_visual_test.dart: ayuda · lista · oscuro · 600 dp · texto 130 %
+00:37 +170: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: (setUpAll)
+00:37 +170: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 360 dp · texto 130 %
+00:38 +171: /home/user/alta-retomar/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:38 +172: /home/user/alta-retomar/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:38 +172: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:38 +173: /home/user/alta-retomar/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:39 +174: /home/user/alta-retomar/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:39 +175: /home/user/alta-retomar/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso oscuro · 360 px · texto 130 %
+00:39 +176: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 360 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:39 +177: /home/user/alta-retomar/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+00:39 +178: /home/user/alta-retomar/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+00:39 +179: /home/user/alta-retomar/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=traza-sintetica
+00:39 +179: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:39 +180: /home/user/alta-retomar/apps/movil/test/goldens/h8_ingreso_oscuro_test.dart: ingreso rechaza credenciales · oscuro · 360 px · texto 130 %
+00:39 +181: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · oscuro · 412 dp · texto 130 %
+00:39 +182: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · cargando · oscuro · 412 dp · texto 130 %
+00:40 +183: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 412 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:40 +184: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · claro · 600 dp · texto 130 %
+00:40 +185: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · cargando · claro · 600 dp · texto 130 %
+00:40 +186: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · claro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:40 +187: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · principal · oscuro · 600 dp · texto 130 %
+00:40 +188: /home/user/alta-retomar/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: (setUpAll)
+00:40 +188: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · cargando · oscuro · 600 dp · texto 130 %
+00:40 +189: /home/user/alta-retomar/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+00:40 +189: /home/user/alta-retomar/apps/movil/test/goldens/h10_mfa_visual_test.dart: MFA · error · oscuro · 600 dp · texto 130 %
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-sintetica
+00:41 +190: /home/user/alta-retomar/apps/movil/test/goldens/h8_verificacion_oscura_test.dart: estado de verificación · oscuro · 360 px · texto 130 %
+00:41 +191: /home/user/alta-retomar/apps/movil/test/goldens/h8_camara_identidad_permiso_oscuro_test.dart: permiso de identidad EstadoDePermiso.denegado · oscuro · 360 · texto 130 %
+00:42 +192: /home/user/alta-retomar/apps/movil/test/goldens/h8_camara_identidad_permiso_oscuro_test.dart: permiso de identidad EstadoDePermiso.denegadoParaSiempre · oscuro · 360 · texto 130 %
+00:42 +193: /home/user/alta-retomar/apps/movil/test/goldens/h10_texto_200_test.dart: (setUpAll)
+00:42 +193: /home/user/alta-retomar/apps/movil/test/goldens/h8_camara_identidad_permiso_oscuro_test.dart: (tearDownAll)
+00:42 +193: /home/user/alta-retomar/apps/movil/test/goldens/h10_texto_200_test.dart: ingreso · sistema al 200 %
+00:43 +194: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+00:44 +195: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 360 dp · texto 130 %
+00:44 +196: /home/user/alta-retomar/apps/movil/test/goldens/h10_texto_200_test.dart: billetera · saldo alto · sistema al 200 %
+00:44 +197: /home/user/alta-retomar/apps/movil/test/goldens/h10_texto_200_test.dart: billetera · saldo alto · sistema al 200 %
+00:44 +198: /home/user/alta-retomar/apps/movil/test/goldens/h10_texto_200_test.dart: billetera · saldo alto · sistema al 200 %
+00:44 +199: /home/user/alta-retomar/apps/movil/test/goldens/h10_texto_200_test.dart: billetera · saldo alto · sistema al 200 %
+00:44 +200: /home/user/alta-retomar/apps/movil/test/goldens/h10_texto_200_test.dart: billetera · saldo alto · sistema al 200 %
+00:44 +201: /home/user/alta-retomar/apps/movil/test/goldens/h10_texto_200_test.dart: billetera · saldo alto · sistema al 200 %
+00:44 +202: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · en-revision · oscuro · 360 dp · texto 130 %
+00:44 +203: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · sesion-en-revision · oscuro · 360 dp · texto 130 %
+00:44 +204: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · aprobada · oscuro · 360 dp · texto 130 %
+00:44 +205: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · rechazada · oscuro · 360 dp · texto 130 %
+00:44 +206: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · claro · 412 dp · texto 130 %
+00:44 +207: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · en-revision · claro · 412 dp · texto 130 %
+00:44 +208: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · sesion-en-revision · claro · 412 dp · texto 130 %
+00:44 +209: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · aprobada · claro · 412 dp · texto 130 %
+00:45 +210: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · rechazada · claro · 412 dp · texto 130 %
+00:45 +211: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · pendiente · oscuro · 412 dp · texto 130 %
+00:45 +212: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · en-revision · oscuro · 412 dp · texto 130 %
+00:45 +213: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: (setUpAll)
+00:45 +213: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · sesion-en-revision · oscuro · 412 dp · texto 130 %
+00:45 +214: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:45 +215: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:45 +216: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:45 +217: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:45 +218: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:45 +219: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:45 +220: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:45 +221: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:45 +222: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:46 +223: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:46 +224: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-360
+00:46 +225: /home/user/alta-retomar/apps/movil/test/goldens/h10_verificacion_visual_test.dart: verificación · aprobada · oscuro · 600 dp · texto 130 %
+00:46 +226: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado oscuro-360
+00:46 +227: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado oscuro-360
+00:46 +228: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-412
+00:46 +229: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado oscuro-412
+00:46 +230: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado claro-tablet
+00:46 +231: /home/user/alta-retomar/apps/movil/test/goldens/h1_candado_visual_test.dart: candado oscuro-desktop
+00:47 +232: /home/user/alta-retomar/apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart: mi estado con deuda · oscuro · 360 px · texto 130 %
+00:48 +233: /home/user/alta-retomar/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 360 dp · texto 130 %
+00:48 +234: /home/user/alta-retomar/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 360 dp · texto 130 %
+00:48 +235: /home/user/alta-retomar/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 360 dp · texto 130 %
+00:48 +236: /home/user/alta-retomar/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 360 dp · texto 130 %
+00:48 +237: /home/user/alta-retomar/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · oscuro · 360 dp · texto 130 %
+00:48 +238: /home/user/alta-retomar/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 412 dp · texto 130 %
+00:48 +239: /home/user/alta-retomar/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · oscuro · 412 dp · texto 130 %
+00:48 +240: /home/user/alta-retomar/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · claro · 600 dp · texto 130 %
+00:49 +241: /home/user/alta-retomar/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: bienvenida principal · oscuro · 600 dp · texto 130 %
+00:49 +242: /home/user/alta-retomar/apps/movil/test/goldens/h10_bienvenida_visual_test.dart: (tearDownAll)
+00:49 +242: /home/user/alta-retomar/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: (setUpAll)
+00:49 +242: /home/user/alta-retomar/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · claro · 360 dp · texto 130 %
+00:50 +243: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:50 +244: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:50 +245: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:50 +246: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:50 +247: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:50 +248: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:50 +249: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:50 +250: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 360 dp · texto 130 %
+00:50 +251: /home/user/alta-retomar/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · oscuro · 412 dp · texto 130 %
+00:51 +252: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 360 dp · texto 130 %
+00:51 +253: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 360 dp · texto 130 %
+00:51 +254: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 360 dp · texto 130 %
+00:51 +255: /home/user/alta-retomar/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · oscuro · 412 dp · texto 130 %
+00:51 +256: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 412 dp · texto 130 %
+00:51 +257: /home/user/alta-retomar/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · claro · 600 dp · texto 130 %
+00:51 +258: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 412 dp · texto 130 %
+00:51 +259: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 412 dp · texto 130 %
+00:51 +260: /home/user/alta-retomar/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · cargando · claro · 600 dp · texto 130 %
+00:51 +261: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 600 dp · texto 130 %
+00:51 +262: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · claro · 600 dp · texto 130 %
+00:51 +263: /home/user/alta-retomar/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · principal-deuda · oscuro · 600 dp · texto 130 %
+00:51 +264: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 600 dp · texto 130 %
+00:51 +265: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 600 dp · texto 130 %
+00:51 +266: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_documento_visual_test.dart: alta documento inicial · oscuro · 600 dp · texto 130 %
+00:51 +267: /home/user/alta-retomar/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: mi estado · error-parcial · oscuro · 600 dp · texto 130 %
+00:52 +268: /home/user/alta-retomar/apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart: (tearDownAll)
+00:52 +268: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: (setUpAll)
+00:52 +268: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 360 dp · texto 130 %
+00:54 +269: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 360 dp · texto 130 %
+00:54 +270: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 412 dp · texto 130 %
+00:54 +271: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 412 dp · texto 130 %
+00:54 +272: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+00:54 +273: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+00:54 +274: /home/user/alta-retomar/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: (tearDownAll)
+00:54 +274: All tests passed!
+EXIT 0
+$ flutter test test/a11y --timeout 60s
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.6 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+57 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/alta-retomar/apps/movil/test/a11y/tutoriales_a11y_test.dart
+00:00 +0: /home/user/alta-retomar/apps/movil/test/a11y/tutoriales_a11y_test.dart: el globo del tutorial, sobre la pantalla real, cumple las guías
+00:00 +1: /home/user/alta-retomar/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: la pantalla de saldo cumple las guías de accesibilidad de Flutter
+00:01 +2: /home/user/alta-retomar/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: la pantalla de saldo cumple las guías de accesibilidad de Flutter
+00:01 +3: /home/user/alta-retomar/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: el estado de error también: el botón de reintento se alcanza y se lee
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 401 codigo=AP-CU04-01 traza=t
+00:02 +4: /home/user/alta-retomar/apps/movil/test/a11y/reducir_movimiento_test.dart: el helper central convierte cualquier animación en cero
+00:02 +5: /home/user/alta-retomar/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:02 +6: All tests passed!
+EXIT 0

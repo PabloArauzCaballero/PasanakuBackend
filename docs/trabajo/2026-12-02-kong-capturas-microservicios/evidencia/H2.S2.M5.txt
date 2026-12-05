@@ -1,0 +1,153 @@
+# H2.S2.M5 — seeders/ -> infra/seeders/ (EJEC-E5, rama claude/kong-e-seeders, apilada sobre #597 + merge de origin/dev)
+# HEAD del arbol medido: 301a00cfc (+ cambios de trabajo sin commitear: 1 archivos)
+
+## 1. Kill-test E5 (excluye solo sql/ y despliegue/) sobre esta rama
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M5-kill-test-e5.py
+== Parte A: referencias vivas a rutas viejas = 0 (historicas excluidas: 4075; solo-contenedor excluidas: 349)
+
+== Parte B: 26 lineas suben niveles; 12 a la raiz, 14 internas, 0 MAL
+
+== Casos testigo (tienen que aparecer hoy)
+   CIEGO      [A] F1 cd sql en ci.yml: 
+   ENCONTRADO [B] F2 compose ../..: despliegue/compose/base.yml:56
+   ENCONTRADO [B] F2 crear-topicos ../..: despliegue/host/crear-topicos.sh:21
+   CIEGO      [A] resolve("sql") raiz por carpeta: 
+   CIEGO      [A] Path.of("seeders"): 
+   CIEGO      [A] COPY bd bd: 
+   CIEGO      [A] COPY sql /sql (origen del repo): 
+   CIEGO      [A] CODEOWNERS /sql/: 
+   CIEGO      [A] $RAIZ/evidencia: 
+
+RESULTADO: parteA=0 parteB_mal=0 testigos_ciegos=7
+exit=0
+
+## 2. El mismo kill-test contra un export de la rama ANTES de mover (commit 75d92aacf): no esta ciego
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M5-kill-test-e5.py --raiz <export de 75d92aacf>
+== Parte A: referencias vivas a rutas viejas = 274 (historicas excluidas: 4075; solo-contenedor excluidas: 349)
+   con barra: 266
+   linea propia: 1
+   nombre suelto: 7
+
+== Parte B: 26 lineas suben niveles; 12 a la raiz, 14 internas, 0 MAL
+
+== Casos testigo (tienen que aparecer hoy)
+   CIEGO      [A] F1 cd sql en ci.yml: 
+   ENCONTRADO [B] F2 compose ../..: despliegue/compose/base.yml:56
+   ENCONTRADO [B] F2 crear-topicos ../..: despliegue/host/crear-topicos.sh:21
+   CIEGO      [A] resolve("sql") raiz por carpeta: 
+   ENCONTRADO [A] Path.of("seeders"): servicios/identidad/src/test/java/bo/aportaya/identidad/SegregacionDeFuncionesTest.java:29
+   CIEGO      [A] COPY bd bd: 
+   CIEGO      [A] COPY sql /sql (origen del repo): 
+   CIEGO      [A] CODEOWNERS /sql/: 
+   CIEGO      [A] $RAIZ/evidencia: 
+
+RESULTADO: parteA=274 parteB_mal=0 testigos_ciegos=6
+exit=1
+
+## 3. Kill-test ORIGINAL de #594 (H2.S2.M4-kill-test.py, incluye sql/, despliegue/ y el patron Gradle :bd) sobre esta rama
+# Falla a proposito: sql/ y despliegue/ no se mueven (AMB-E3, AMB-E6) y :bd se conserva (AMB-E2).
+# Lo que importa: los testigos de lo YA movido (Path.of("seeders"), COPY bd bd, $RAIZ/evidencia) quedan CIEGO = reescritos.
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py
+== Parte A: referencias vivas a rutas viejas = 2055 (historicas excluidas: 11876; solo-contenedor excluidas: 12)
+   Gradle :bd: 43
+   PROGRESO/PENDIENTES: 1
+   anclada /x/: 5
+   con barra: 1952
+   desde variable: 23
+   directorio de trabajo (cd, context:, cwd:, --project-dir, -f…): 5
+   nombre suelto: 15
+   relativa ../: 11
+   solo-contenedor (no se reescriben): .agents/skills/boveda-modelo/SKILL.md:112, .agents/skills/boveda-modelo/SKILL.md:113, .claude/skills/boveda-modelo/SKILL.md:112, .claude/skills/boveda-modelo/SKILL.md:113, despliegue/aplicar-esquema.sh:45, despliegue/aplicar-esquema.sh:108, despliegue/aplicar-esquema.sh:111, scripts/generar_k8s.py:400, servicios/auditoria/src/test/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoTest.java:70, servicios/auditoria/src/test/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoTest.java:96, servicios/auditoria/src/test/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoTest.java:121, sql/README.md:47
+
+== Parte B: 26 lineas suben niveles; 12 a la raiz, 14 internas, 0 MAL
+
+== Casos testigo (tienen que aparecer hoy)
+   ENCONTRADO [A] F1 cd sql en ci.yml: .github/workflows/ci.yml:114, .github/workflows/ci.yml:250, .github/workflows/ci.yml:861, .github/workflows/ci.yml:931, .github/workflows/ci.yml:1046
+   ENCONTRADO [B] F2 compose ../..: despliegue/compose/base.yml:56
+   ENCONTRADO [B] F2 crear-topicos ../..: despliegue/host/crear-topicos.sh:21
+   ENCONTRADO [A] resolve("sql") raiz por carpeta: plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/BaseDePrueba.java:87, plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/BaseDePrueba.java:125
+   CIEGO      [A] Path.of("seeders"): 
+   CIEGO      [A] COPY bd bd: 
+   ENCONTRADO [A] COPY sql /sql (origen del repo): despliegue/Dockerfile.esquema:19
+   ENCONTRADO [A] CODEOWNERS /sql/: .github/CODEOWNERS:31
+   CIEGO      [A] $RAIZ/evidencia: 
+
+RESULTADO: parteA=2055 parteB_mal=0 testigos_ciegos=3
+exit=1
+# lineas de la parte A que nombran seeders/ sin infra/ delante (01-comparacion-archivos.md es la foto con SHA-256, historica en E4):
+  39  docs/auditoria-recursos/01-comparacion-archivos.md
+
+## 4. Autotests
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py --autotest
+AUTOTEST: 16/16 PASS
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M5-kill-test-e5.py --autotest   (los FAIL son sql/ y carga, excluidos por diseno igual que en la variante E4, que da 9/16)
+   FAIL A ve COPY sql /sql (origen)
+   FAIL A ve context: ./sql
+   FAIL A ve --project-dir carga
+   FAIL A ve cd sql &&
+   FAIL A ve $REPO/sql aunque la linea tenga :/repo/sql
+AUTOTEST: 11/16 PASS
+
+## 5. Reescritura en seco (ya aplicada: tiene que dar 0)
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M5-reescribir.py
+TOTAL: 0 reemplazos en 0 archivos (en seco)
+
+## 6. Generadores sin deriva (pasos 5, 6i y 8 de ci.yml)
+$ python3 scripts/generar_semillas.py -> exit=0
+$ python3 scripts/generar_ddl.py -> exit=0
+$ python3 -I scripts/catalogo_de_datos.py --escribir -> exit=0
+$ python3 scripts/generar_compose.py --coolify -> exit=0
+$ git diff --exit-code -- sql/ docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/ docker-compose.coolify.yml despliegue/coolify/
+exit=0
+
+## 7. Gates en Python que leen seeders
+$ python3 scripts/verificar_seguridad.py -> exit=0
+$ python3 scripts/verificar_pruebas_web.py -> exit=0
+$ python3 scripts/verificar_carriles.py -> exit=0
+$ python3 scripts/verificar_maqueta.py -> exit=0
+$ python3 scripts/verificar_narrativas.py -> exit=0
+$ python3 scripts/verificar_boveda.py -> exit=0
+# verificar_boveda dio 2 FALLAS en la primera corrida de CI (run 47372359669) por 32 notas de boveda agregadas por
+# error en 75d92aacf; se quitaron en 301a00cfc y docs/Modelos queda = origin/dev salvo la linea planes/21.
+$ git diff --stat origin/dev -- docs/Modelos docs/Index.md
+ .../14 - Publicidad y Campa\303\261as/publicacion_comercial.md"         | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+ .../14 - Publicidad y Campa\303\261as/publicacion_comercial.md"         | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+## 9. Gradle (un solo build; pgrep -fl GradleWrapperMain vacio antes de lanzar)
+$ ./gradlew projects :bd:generarSemillas --console=plain   (generarSemillas = python3 scripts/generar_semillas.py, no necesita base)
++--- Project ':bd'
+project ':bd' - /infra/bd
+> Task :bd:generarSemillas
+total: 7820 filas de semilla · validadas contra el modelo
+BUILD SUCCESSFUL in 880ms
+exit=0
+
+## 10. docker compose config -q (solo config, no se levanta nada)
+# Docker version 29.6.2, build dfc4efb; Docker Compose version v5.3.1
+$ python3 scripts/generar_compose.py   (genera despliegue/compose/servicios.yml, ignorado)
+compose perfil `todo`: 15 servicios -> despliegue/compose/servicios.yml
+exit=0
+$ docker compose -f docker-compose.coolify.yml config -q
+exit=0 (advertencias de variable sin definir: 62)
+$ docker compose -f despliegue/compose/base.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+$ docker compose -f despliegue/coolify/backoffice.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+$ docker compose -f despliegue/coolify/movil.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+$ docker compose -f despliegue/coolify/web.yml config -q
+exit=0 (advertencias de variable sin definir: 2)
+$ docker compose -f despliegue/ensayos/arranque/infra.yml config -q
+exit=0 (advertencias de variable sin definir: 10)
+$ docker compose -f docker-compose.coolify.yml -f despliegue/ensayos/arranque/servicios.override.yml config -q
+exit=0 (advertencias de variable sin definir: 62)
+(GRAFANA_ADMIN_PASSWORD=relleno-de-validacion solo para la interpolacion)
+$ docker compose -f despliegue/compose/base.yml -f despliegue/observabilidad/compose.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+$ docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+$ docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml -f despliegue/kong/replicas.yml config -q
+exit=0 (advertencias de variable sin definir: 0)
+RESULTADO: fallas=0

@@ -45,7 +45,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 R = pathlib.Path(__file__).resolve().parent.parent
 SERVICIOS = R / "servicios"
-CATALOGO = R / "seeders/minimos/10-roles-y-permisos.json"
+CATALOGO = R / "infra/seeders/minimos/10-roles-y-permisos.json"
 
 # Controladores sin matriz propia todavia. SOLO PUEDE ACHICARSE.
 # Cada linea es trabajo pendiente con nombre y apellido, no una exencion.
@@ -82,7 +82,7 @@ ESTADO = {"OK": "200", "CREATED": "201", "ACCEPTED": "202", "NO_CONTENT": "204"}
 # hoy el cliente usa. Hasta que se decida, la lista impide que crezca.
 DIVERGENCIA_DE_ESTADO = {
     "aportes": ["cobrarAporte", "solicitarReembolso", "registrarDisputa"],
-    "entregas": ["registrarCuentaDestino", "emitirOrdenDesembolso", "anotarRespuestaDesembolso"],
+    "entregas": ["anotarRespuestaDesembolso"],  # EJEC10: emitirOrdenDesembolso declara su 200; 2.9.0 registrarCuentaDestino tambien (P-25b)
     "garantia": [
         "devolverFondo",
         "iniciarDisolucion",
@@ -219,7 +219,7 @@ def main():
                 if codigo not in catalogo:
                     fallas.append(
                         f"{servicio}/{nombre}: @Permiso(\"{codigo}\") no esta en el catalogo "
-                        f"(seeders/minimos/10-roles-y-permisos.json): el endpoint queda "
+                        f"(infra/seeders/minimos/10-roles-y-permisos.json): el endpoint queda "
                         f"inalcanzable para todos"
                     )
 

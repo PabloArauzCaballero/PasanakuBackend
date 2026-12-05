@@ -34,28 +34,24 @@
 ### H1.S1 — Dominio y esquema
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `ReglasDeRolPersonalizado` (código `[A-Z0-9_]`, no `SERVICIO_`, sin colisión con sistema, solo GLOBAL, ≥1 permiso, sin par incompatible, `exigeCuatroOjos` por riesgo) | Rechaza cada regla violada y acepta el caso válido | test unitario `ReglasDeRolPersonalizadoTest` (correcto/límite/inválido) | TODO |
-| H1.S1.M2 | `.puml` + DDL: `rol.creado_por/creado_en/retirado_en`, tabla `solicitud_cambio_rol` (cuatro ojos), índices con nombre | `generar_ddl.py` sin diff y deriva en verde | `python3 scripts/generar_ddl.py && git diff --exit-code sql` | TODO |
+| H1.S1.M1 | `ReglasDeRolPersonalizado` (código `[A-Z0-9_]`, no `SERVICIO_`, sin colisión con sistema, solo GLOBAL, ≥1 permiso, sin par incompatible, `exigeCuatroOjos` por riesgo) | Rechaza cada regla violada y acepta el caso válido | test unitario `ReglasDeRolPersonalizadoTest` (correcto/límite/inválido) | HECHO |
+| H1.S1.M2 | `.puml` + DDL: `rol.creado_por/creado_en/retirado_en`, tabla `solicitud_cambio_rol` (cuatro ojos), índices con nombre | `generar_ddl.py` sin diff y deriva en verde | `python3 scripts/generar_ddl.py && git diff --exit-code sql` | HECHO |
 ### H1.S2 — Casos de uso y contrato
-| H1.S2.M1 | Casos de uso crear/editar/retirar con step-up+motivo+outbox | evento por cada acción | test de integración (CI) | TODO |
-| H1.S2.M2 | Aprobación a cuatro ojos (otro operador, no el proponente) | proponente≠aprobador | test CU | TODO |
-| H1.S2.M3 | Operaciones nuevas en `identidad.yaml` + controlador + permisos | `openapi validate` y `inventario_endpoints --check` | scripts | TODO |
-
+| H1.S2.M1 | Casos de uso crear/editar/retirar con step-up+motivo+outbox | evento por cada acción | test de integración (CI) | HECHO |
+| H1.S2.M2 | Aprobación a cuatro ojos (otro operador, no el proponente) | proponente≠aprobador | test CU | HECHO |
+| H1.S2.M3 | Operaciones nuevas en `identidad.yaml` + controlador + permisos | `openapi validate` y `inventario_endpoints --check` | scripts | HECHO |
 ## H2 — Cuentas de servicio (GU-18)
 **CA:** Dado un operador con step-up, cuando da de alta una cuenta de servicio, entonces recibe la credencial una sola vez (en la BD queda solo el hash), con permisos del rol `SERVICIO_*` acotado y vencimiento; rotar y revocar exigen step-up+motivo y dejan bitácora; el valor jamás se loguea ni se devuelve de nuevo.
-| H2.S1.M1 | Esquema `cuenta_servicio` + `.puml`/DDL | deriva en verde | generar_ddl | TODO |
-| H2.S1.M2 | Alta/rotación/revocación/listado (casos de uso + controlador) | CA arriba | test CI | TODO |
-| H2.S1.M3 | Dobles de tres niveles de `EvidenciaDeStepUp` (regla 65) mientras #516 no esté en dev | correcto/límite/inválido | test | TODO |
-
+| H2.S1.M1 | Esquema `cuenta_servicio` + `.puml`/DDL | deriva en verde | generar_ddl | HECHO |
+| H2.S1.M2 | Alta/rotación/revocación/listado (casos de uso + controlador) | CA arriba | test CI | HECHO |
+| H2.S1.M3 | Dobles de tres niveles de `EvidenciaDeStepUp` (regla 65) mientras #516 no esté en dev | correcto/límite/inválido | test | DESCARTADO |
 ## H3 — Backoffice
-| H3.S1.M1 | Roles internos: crear/editar/retirar (regla 95: 4 estados, formularios, a11y) | capturas 390/834/1440 × claro/oscuro vistas | playwright + inspección | TODO |
-| H3.S1.M2 | Cuentas de servicio bajo «Personal y accesos» (solo agrego mi entrada) | idem | idem | TODO |
-
+| H3.S1.M1 | Roles internos: crear/editar/retirar (regla 95: 4 estados, formularios, a11y) | capturas 390/834/1440 × claro/oscuro vistas | playwright + inspección | HECHO |
+| H3.S1.M2 | Cuentas de servicio bajo «Personal y accesos» (solo agrego mi entrada) | idem | idem | HECHO |
 ## H4 — Casos de uso, gates y entrega
-| H4.S1.M1 | CU nuevos (primero buscar equivalente) con errores correlativos | `verificar_boveda` | script | TODO |
-| H4.S1.M2 | Gates: criterios, seguridad, carriles, contratos_limites, inventario, postman | todos en verde | scripts | TODO |
-| H4.S1.M3 | PR a dev, CI verde, aviso a sesión principal | — | CI | TODO |
-
+| H4.S1.M1 | CU nuevos (primero buscar equivalente) con errores correlativos | `verificar_boveda` | script | HECHO |
+| H4.S1.M2 | Gates: criterios, seguridad, carriles, contratos_limites, inventario, postman | todos en verde | scripts | HECHO |
+| H4.S1.M3 | PR a dev, CI verde, aviso a sesión principal | — | CI | HECHO |
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|

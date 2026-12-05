@@ -1,5 +1,5 @@
 -- Roles y permisos base del control de accesos (M1), con los de contabilidad ERP (M13) y publicidad (M14).
--- GENERADO desde seeders/minimos/10-roles-y-permisos.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/10-roles-y-permisos.json — no editar a mano.
 
 INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) VALUES
   ('ADMIN_PLATAFORMA', 'Administrador de plataforma', 'GLOBAL', TRUE, 'SISTEMAS', 'Superadministrador con acceso de bootstrap y soporte a la plataforma'),
@@ -12,9 +12,15 @@ INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) 
   ('PUNTO_RECLAMO', 'Responsable del Punto de Reclamo', 'GLOBAL', TRUE, 'CUMPLIMIENTO', 'Responsable del Punto de Reclamo ASFI y atención en segunda instancia'),
   ('TESORERIA', 'Tesorería y conciliación', 'GLOBAL', TRUE, 'FINANZAS', 'Tesorería, conciliación de custodia bancaria y desembolsos'),
   ('SERVICIO_ENTREGAS', 'Identidad de servicio: entregas (pagos del mercado)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: entregas y liquidación automática'),
-  ('SERVICIO_GRUPOS', 'Identidad de servicio: grupos (lee etapas de reputación)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: grupos consulta la etapa de quien entra a un grupo, nunca el puntaje'),
+  ('SERVICIO_GRUPOS', 'Identidad de servicio: grupos (lee etapas de reputación)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: grupos consulta la etapa de quien entra a un grupo y, al iniciarlo, la calificacion de cada integrante para fijar el orden de cobro (ADR-059); solo la muestra a su titular'),
   ('SERVICIO_GARANTIA', 'Identidad de servicio: garantia (lee el recaudo del periodo)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: garantia consulta el recaudo del pozo en aportes (F1.L1.M07), nunca con el token de una persona'),
   ('SERVICIO_INVERSIONES', 'Identidad de servicio: inversiones (debita y acredita)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: inversiones y fondos voluntarios'),
+  ('SERVICIO_CUMPLIMIENTO', 'Identidad de servicio: cumplimiento (lee consumo de límites)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: cumplimiento consulta el consumo de límites de una billetera en nucleo-financiero (H4.S5.M2), nunca con el token de una persona'),
+  ('SERVICIO_ERP', 'Identidad de servicio: erp (lee saldos del libro)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: erp consulta los saldos del periodo y las cuentas contables en nucleo-financiero (H4.S5.M1), nunca con el token de una persona'),
+  ('SERVICIO_PUBLICIDAD', 'Identidad de servicio: publicidad (estado del organizador)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: publicidad consulta el estado de un organizador en organizador (H4.S5.M3), nunca con el token de una persona'),
+  ('SERVICIO_KYC', 'Identidad de servicio: kyc (titular y correo del alta)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: kyc le pide a identidad el nombre y el contacto del titular de un expediente y comprueba una verificacion de correo del alta (H4.S3.M4), nunca con el token de una persona'),
+  ('SERVICIO_IDENTIDAD', 'Identidad de servicio: identidad (rutas internas de kyc)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: identidad se emite a si misma un token de vida corta, a nombre del proceso de sistema, para llamar a las rutas internas /kyc del alta CU-01 (H4.S3.M4); ninguna cuenta de persona lo porta'),
+  ('SERVICIO_ORGANIZADOR', 'Identidad de servicio: organizador (diligencia en kyc)', 'GLOBAL', TRUE, 'SISTEMAS', 'Identidad de servicio: organizador le pregunta a kyc si la verificacion que presenta quien postula (CU-90) existe, esta aprobada y es suya (R-UIF-09, H4.S3.M4), nunca con el token de una persona'),
   ('CONTABILIDAD', 'Contabilidad', 'GLOBAL', TRUE, 'FINANZAS', 'Jefatura contable, ERP, balances, proveedores y estados financieros'),
   ('ORGANIZADOR', 'Organizador de grupo', 'GRUPO', TRUE, 'OPERACIONES', 'Organizador de grupo de pasanaku'),
   ('PARTICIPANTE', 'Participante de grupo', 'GRUPO', TRUE, 'OPERACIONES', 'Participante regular de grupo de pasanaku'),
@@ -257,8 +263,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'GOBIERNO_SESIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'GOBIERNO_SESIONAR')),
   ((SELECT id FROM rol WHERE codigo = 'RESPONSABLE_RIESGOS'), (SELECT id FROM permiso WHERE codigo = 'GOBIERNO_SESIONAR')),
-  ((SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER')),
-  ((SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER')),
+  ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'LEGAL_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'OFICIAL_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'LEGAL_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'MODERADOR_CONTENIDO'), (SELECT id FROM permiso WHERE codigo = 'MODERACION')),
@@ -308,3 +314,11 @@ DELETE FROM rol_permiso
 DELETE FROM rol_permiso
  WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OPERADOR_PUBLICIDAD')
    AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'PUBLICIDAD_APROBAR_CAMPANA');
+
+-- P-12 (decisión de Pablo, 2026-12-02): el descargo de un incumplimiento (CU-25) lo resuelve CUMPLIMIENTO desde el backoffice; ni el organizador ni operaciones ni cobranza. Cobranza resolviendo la defensa contra su propia gestión de cobro es un conflicto de funciones. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).
+DELETE FROM rol_permiso
+ WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'OPERATIONS_MANAGER')
+   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');
+DELETE FROM rol_permiso
+ WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER')
+   AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');

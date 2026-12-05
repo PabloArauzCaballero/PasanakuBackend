@@ -60,7 +60,7 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[acuerdo]] | `grupo_id` | 02 | [[acuerdo.grupo_id → grupo]] |
-| [[alerta_cumplimiento]] | `grupo_id` | ↗ 09 | [[alerta_cumplimiento.grupo_id → grupo]] |
+| [[alerta_cumplimiento]] | `grupo_id` | ↗ 12 | [[alerta_cumplimiento.grupo_id → grupo]] |
 | [[alerta_temprana]] | `grupo_id` | ↗ 08 | [[alerta_temprana.grupo_id → grupo]] |
 | [[asiento_contable]] | `grupo_id` | ↗ 03 | [[asiento_contable.grupo_id → grupo]] |
 | [[asignacion_tarifario]] | `grupo_id` | ↗ 11 | [[asignacion_tarifario.grupo_id → grupo]] |

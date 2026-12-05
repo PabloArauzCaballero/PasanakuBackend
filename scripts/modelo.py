@@ -30,6 +30,7 @@ MODULOS = {
     "13": ("Contabilidad Financiera y ERP", "13_contabilidad_erp"),
     "14": ("Publicidad y Campañas", "14_publicidad_campanas"),
     "15": ("Inversiones voluntarias", "15_inversiones"),
+    "16": ("KYC y expediente de identidad", "16_kyc"),
 }
 
 FOCO = {
@@ -48,6 +49,7 @@ FOCO = {
     "13": "Que cerrar un mes no dependa de un Excel armado a mano",
     "14": "Que un partner se anuncie dentro de la app sin inventar un segundo cobro",
     "15": "Que una inversion voluntaria nunca prometa rentabilidad ni duplique el saldo",
+    "16": "Que el expediente de identidad lo revise una persona y que el login no dependa de el",
 }
 
 # --- esquema de base por servicio (ADR-017) --------------------------------
@@ -69,6 +71,9 @@ ESQUEMA = {
     "13": "erp",
     "14": "publicidad",
     "15": "inversiones",
+    # H4.S3 (docs/trabajo/2026-12-02-kong-capturas-microservicios): `kyc` sale de identidad. Desde H4.S3.M3
+    # tiene el expediente (documento_identidad, verificacion_kyc y borrador_onboarding; MUDANZA_H4S3M3).
+    "16": "kyc",
 }
 
 # La UNICA excepcion, y esta enumerada a proposito (ADR-014, ADR-017): el libro
@@ -140,6 +145,53 @@ COMPARTIDAS_LECTURA = {
 }
 
 ESQUEMA_COMUN = "comun"
+
+# --- H4.S5.M6 · mudanza auditoria -> cumplimiento (expand -> migrate -> contract) ---
+# Las tablas AML, de listas y el ROS nacieron en el modulo 09 (esquema `auditoria`), pero su unico
+# dueno de negocio es cumplimiento (la FK de caso_investigacion_lft al ROS cruzaba esquemas). Desde
+# H4.S5.M6 el modelo las declara en el 12 y el generador las crea en `cumplimiento`. Sobre una base
+# que ya tenia las de `auditoria`, `15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql` copia sus filas
+# (idempotente, por `id`). El orden es el de las claves foraneas: padres antes que hijas.
+# El CONTRACT (DROP de las de `auditoria`) NO lo emite el generador: se corre una vez, a mano del
+# orquestador, despues del conteo en TEST. Al contraer, esta constante y la migracion se retiran.
+MUDANZA_H4S5M6_ORIGEN = "auditoria"
+MUDANZA_H4S5M6 = (
+    "regla_cumplimiento",
+    "lista_restrictiva_externa",
+    "reporte_operacion_sospechosa",
+    "alerta_cumplimiento",        # -> regla_cumplimiento, reporte_operacion_sospechosa
+    "coincidencia_lista",         # -> lista_restrictiva_externa
+)
+# CONTRACT de la mudanza. Apagado a proposito: solo se enciende DESPUES del conteo en TEST
+# (origen = destino y 0 faltantes en las cinco tablas; consulta en la entrega I6 de H4.S5.M6).
+# Encendido, generar_ddl.py emite 15_infra/contract_h4s5m6_aml_auditoria.sql: por cada tabla,
+# en orden inverso de FK, vuelve a contar faltantes y aborta aplicar.sql si hay uno; si no,
+# DROP TABLE auditoria.<tabla> SIN CASCADE (si algo todavia depende de ella, falla).
+CONTRAER_H4S5M6 = True
+
+# --- H4.S3.M3 · mudanza identidad -> kyc (expand -> migrate -> contract, regla 97.3.5) ---
+# El expediente sale de identidad (docs/trabajo/2026-12-02-kong-capturas-microservicios, AMB-F6: solo estas
+# tres tablas). documento_identidad y verificacion_kyc se declaran en el modulo 16 (docs/entidades/16_kyc.puml);
+# borrador_onboarding no es entidad del modelo y la emite generar_ddl.py (BORRADOR_ESQUEMA). Sobre una base que
+# ya las tenia en `identidad`, `15_infra/migracion_h4s3m3_expediente_a_kyc.sql` copia sus filas (idempotente por
+# clave primaria) y quita las dos FK que entraban desde otros esquemas (98.1.1: pasan a referencia logica).
+# Orden de copia: padres antes que hijas. Cada entrada: (tabla, columnas de la clave primaria).
+MUDANZA_H4S3M3_ORIGEN = "identidad"
+MUDANZA_H4S3M3 = (
+    ("documento_identidad", ("id",)),
+    ("verificacion_kyc", ("id",)),             # -> documento_identidad
+    ("borrador_onboarding", ("correo",)),
+)
+# FK que entraban a las tablas mudadas desde otro esquema. En una base nueva el generador ya no las emite; en una
+# base existente siguen apuntando a la copia de `identidad` y rechazarian toda verificacion nueva de kyc: la
+# migracion las quita por nombre. (esquema.tabla, nombre de la restriccion).
+FK_CORTADAS_H4S3M3 = (
+    ("organizador.solicitud_organizador", "fk_solicitud_organizador_kyc_reforzado_id"),
+    ("cumplimiento.debida_diligencia", "fk_debida_diligencia_verificacion_kyc_id"),
+)
+# CONTRACT de la mudanza. Apagado a proposito, como CONTRAER_H4S5M6: se enciende recien con el conteo en TEST
+# (origen = destino, 0 faltantes en las tres) y con el codigo de identidad ya sin lecturas de estas tablas.
+CONTRAER_H4S3M3 = False
 
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
@@ -217,6 +269,14 @@ PREFIJOS = {
     "erp":               ["/erp"],
     "publicidad":        ["/publicidad", "/campanas", "/anunciantes"],
     "inversiones":       ["/inversiones"],
+    # H4.S3.M4: el expediente y su revision del backoffice salen de identidad con las MISMAS rutas publicas
+    # (98.1.3: ningun cliente cambia). Por eso kyc es dueno de sub-rutas que viven debajo de `/identidad` y de
+    # `/usuarios`; los nombres de parametro son los de kyc.yaml. En Kong gana la mas especifica
+    # (generar_gateway.py, PRIORIDAD_ANIDADA). `/kyc` son sus rutas internas (identidad -> kyc durante el alta).
+    "kyc":               ["/kyc", "/identidad/verificaciones", "/usuarios/{usuarioId}/documentos",
+                          "/usuarios/{usuarioId}/documento/fecha-expiracion", "/usuarios/{usuarioId}/verificacion",
+                          "/usuarios/{usuarioId}/titularidad/verificacion",
+                          "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
 }
 
 # Las UNICAS rutas sin sesion de todo el sistema. Que tengan un solo dueno es lo
@@ -240,6 +300,20 @@ RUTAS_PUBLICAS = ["/publico", "/verificar"]
 RUTAS_SENSIBLES = {
     "identidad":         ["/sesiones", "/usuarios", "/cuenta"],  # login, registro, invitacion y recuperacion de acceso (GU-C)
     "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias"],
+    # H4.S3.M4: las rutas de kyc que estaban bajo `/usuarios` de identidad (sensible) conservan el mismo corte
+    # por tasa; las de `/identidad/verificaciones` (backoffice) y `/kyc` (internas) no lo tenian y no lo ganan.
+    "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
+                          "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
+                          "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
+}
+
+# H3.S3 (ADR-060): cuantas replicas de cada servicio ve Kong como `targets` de su
+# `upstream` en la maquina de desarrollo. El que no esta, tiene una. La replica 1 es el
+# contenedor del servicio (`aportes:8080`); la N es `aportes-N:8080`, que declara
+# despliegue/kong/replicas.yml. En el stack desplegado cada servicio tiene una sola
+# replica hasta que generar_compose.py declare mas (pedido en sesiones/pedidos/B.md).
+REPLICAS_GATEWAY = {
+    "aportes": 2,
 }
 
 
@@ -301,6 +375,8 @@ APPEND_ONLY = {
     "alta_grupo",
     "decision_habilitacion",
     "snapshot_sorteo",
+    # ADR-059 · la calificación con la que se asignó el orden de cobro no se reescribe (R-GRP-21).
+    "calificacion_turno",
     "sustitucion_administrador",
     # Un indicador corregido entra como fila nueva, con la version de definicion
     # con que se recalculo: pisarlo con UPDATE borraria la serie que CU-98 promete
@@ -317,9 +393,24 @@ APPEND_ONLY = {
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",
+    # R9-04 (B-08): la foto congelada del puntaje respalda un certificado (hash_contenido). El codigo solo la
+    # INSERTA (SnapshotRepositorio.tomarSnapshot); retocarla con UPDATE la volveria una foto que miente.
+    "snapshot_reputacion",
+    # R9-08: el desglose de cada puntaje es la unica copia de las mediciones con que se calculo (vienen del cuerpo
+    # HTTP de CU-71). El codigo solo lo INSERTA (ReputacionRepositorio.guardarPuntaje); retocarlo reescribe la
+    # explicacion del orden de cobro de su momento.
+    "componente_score",
     # GU-11 (lote B): el jti de la evidencia step-up de los actos de gobierno de accesos, una sola vez
     # entre replicas y reinicios (decision de Pablo 2026-11-24); un UPDATE o DELETE lo volveria reusable.
     "evidencia_step_up_consumida",
+    # EJEC10 (B-20): el jti de la evidencia step-up de autorizar una entrega o emitir su orden de desembolso.
+    "evidencia_step_up_entrega",
+    # EJEC10 (R10-05): cada pedido de refondeo con su Idempotency-Key; un reintento no vuelve a escribir.
+    "pedido_refondeo",
+    # EJEC10 (P-25): la decision del operador sobre la titularidad de una cuenta destino; se corrige con otra cuenta.
+    "verificacion_cuenta_destino",
+    # EJEC10 (B-12, B3): cada transicion de una entrega es un hecho; se corrige con otra fila, nunca con UPDATE.
+    "historial_estado_entrega",
     "registro_operacion_relevante", "evento_riesgo_operativo",
     "acta_comite",
     # --- M13: contabilidad financiera y ERP ---
@@ -372,7 +463,11 @@ CK_AMPLIADOS = {
     # 2026-10-16: segundo factor por correo para participantes.
     "factor_mfa": ["tipo"],
     # 2026-10-16: el recargo por mora cobrado va al fondo de garantia (tableros-por-rol, H1.S2.M0d).
-    "transaccion_billetera": ["tipo"],
+    # 2026-12-04: CORR-C H5 — compra a un aliado (tipo y origen del pago), su retencion y la
+    # obligacion con aliados. Sin estas entradas la base ya aplicada no acepta los valores nuevos.
+    "transaccion_billetera": ["tipo", "origen_tipo"],
+    "retencion_saldo": ["motivo"],
+    "cuenta_billetera": ["tipo"],
     "movimiento_fondo": ["tipo"],
     # 2026-11-21: F1.S1.M3 (ANF-DINERO-001). CHECK de importe no negativo agregado a
     # tablas que ya existen: sin esta entrada, CREATE TABLE IF NOT EXISTS no lo lleva a
@@ -387,6 +482,16 @@ CK_AMPLIADOS = {
     # ficha del participante y el correo como datos cuya lectura deja rastro.
     "bloqueo_cuenta": ["motivo"],
     "registro_acceso_datos": ["tipo_dato"],
+    # 2026-12-02: EJEC10 (R10-18) — RETENIDA, la orden en vuelo cuya cuenta destino dejo de estar apta, y la
+    # incidencia que la acompana. Sin estas entradas la base ya aplicada no acepta los valores nuevos.
+    "orden_desembolso": ["estado"],
+    "incidencia_entrega": ["tipo"],
+    # 2026-12-02: EJEC10 (R10-21) — el acto ANULAR_DESEMBOLSO tambien consume su evidencia step-up; sin esta entrada la
+    # base ya aplicada rechazaba el jti con un 500.
+    "evidencia_step_up_entrega": ["acto"],
+    # 2026-12-02: EJEC10 (R10-27, P-25b) — EN_REVISION, la cuenta RECHAZADA cuyo titular pidio revision. Sin esta entrada
+    # la base ya aplicada no acepta el estado nuevo.
+    "cuenta_bancaria_beneficiario": ["estado_verificacion"],
 }
 
 # CHECK de enumerado que se ESTRECHO despues de que existieran bases: un valor sale del
@@ -420,6 +525,7 @@ OVERRIDES = {
     "asiento_contable_id": "asiento_contable", "asiento_reversa_id": "asiento_contable",
     "cuenta_id": "cuenta_contable", "cuenta_contable_id": "cuenta_contable",
     "cuenta_destino_id": "cuenta_bancaria_beneficiario",
+    "revisa_a_id": "verificacion_cuenta_destino",
     "extracto_id": "extracto_bancario", "documento_id": "documento_identidad",
     "kyc_reforzado_id": "verificacion_kyc", "rotado_de_id": "token_verificacion",
     "token_id": "token_verificacion", "token_firma_id": "token_verificacion",
@@ -502,7 +608,11 @@ POR_MODULO = {
     # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11).
     ("11", "parametro_id"): "parametro_financiero",
     ("04", "regla_id"): "regla_entrega", ("07", "regla_id"): "regla_automatizacion",
-    ("09", "regla_id"): "regla_cumplimiento",
+    # R-UIF-09 (H4.S3.M4, EJEC-F10): la verificacion es de kyc (98.1.1); la FK apunta a la constancia LOCAL de que kyc
+    # la confirmo para esa persona, que organizador escribe antes de la solicitud.
+    ("07", "kyc_reforzado_id"): "diligencia_reforzada_comprobada",
+    # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
+    ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",
     ("08", "politica_id"): "politica_sancion",
     # token_verificacion.politica_id apunta a la política de tokens del propio
@@ -512,6 +622,9 @@ POR_MODULO = {
     # a plantilla_mensaje (M05): el override global de "plantilla_id" es para
     # notificaciones.
     ("13", "plantilla_id"): "asiento_plantilla",
+    # MKT Ola 1 (H1.S1.M2): publicacion_comercial.categoria_id apunta al catalogo de
+    # categorias de la tienda (M14), no a una categoria de activo fijo (M13).
+    ("14", "categoria_id"): "categoria_comercial",
 }
 
 ACTOR_A_USUARIO = re.compile(

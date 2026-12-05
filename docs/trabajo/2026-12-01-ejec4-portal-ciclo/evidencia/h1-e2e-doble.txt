@@ -1,0 +1,19 @@
+[WebServer] ▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+[WebServer] 
+[WebServer]     /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[WebServer]       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+[WebServer]          ╵                      ~~~~~
+[WebServer] 
+[WebServer] 
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/mesa-de-entrega.e2e.ts:52:5 › correcto · fondear → autorizar → emitir, con confirmación, clave de idempotencia y sin paso de ejecutar (4.5s)
+  ✓  2 [chromium] › e2e/mesa-de-entrega.e2e.ts:102:5 › límite · sin respuesta el botón queda bloqueado durante el envío, se conserva lo escrito y el reintento lleva la MISMA clave (2.9s)
+  ✓  3 [chromium] › e2e/mesa-de-entrega.e2e.ts:132:5 › inválido · 422 del contrato va al campo y 403 se dice en castellano, nunca el error crudo (2.8s)
+  ✓  4 [chromium] › e2e/retiro-aprobacion.e2e.ts:49:5 › correcto: por enlace directo se ve lo que se decide y se confirma con el neto antes de registrar (2.7s)
+  ✓  5 [chromium] › e2e/retiro-aprobacion.e2e.ts:72:5 › inválido: una orden que ya no está en revisión no se puede decidir (2.0s)
+  ✓  6 [chromium] › e2e/retiro-aprobacion.e2e.ts:83:5 › límite: la orden en la última página se encuentra siguiendo el cursor (1.5s)
+  ✓  7 [chromium] › e2e/retiro-aprobacion.e2e.ts:90:5 › límite: una bandeja que no termina dentro del tope (10 páginas) no se da por inexistente: «no se pudo ubicar» (1.8s)
+
+  7 passed (51.7s)

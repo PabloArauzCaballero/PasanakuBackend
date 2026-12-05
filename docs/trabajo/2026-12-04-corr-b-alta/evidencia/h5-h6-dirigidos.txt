@@ -1,0 +1,439 @@
+$ flutter test --reporter expanded test/widget/visor_sin_aumento_test.dart test/identidad/repetir_contrasena_test.dart test/identidad/paso_contrasena_test.dart test/identidad/retomar_alta_test.dart test/widget/pantalla_camara_de_respaldo_test.dart test/widget/prueba_de_vida_test.dart test/widget/silueta_de_cara_test.dart
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.4 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.1.0 available)
+Got dependencies!
+57 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart
+00:00 +0: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: correcto un cuadro 9:16 en un iPhone (390×763) no se estira: conserva 9:16 y ocupa todo el ancho
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: <390>
+  Actual: <337.5>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart:50:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart line 50
+The test description was:
+  un cuadro 9:16 en un iPhone (390×763) no se estira: conserva 9:16 y ocupa todo el ancho
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +0 -1: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: correcto un cuadro 9:16 en un iPhone (390×763) no se estira: conserva 9:16 y ocupa todo el ancho [E]
+  Test failed. See exception logs above.
+  The test description was: un cuadro 9:16 en un iPhone (390×763) no se estira: conserva 9:16 y ocupa todo el ancho
+  
+00:00 +0 -1: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: correcto la proporción vertical sale del tamaño apaisado del plugin
+00:00 +1 -1: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: límite si la caja ya tiene la proporción del cuadro, lo llena
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: Size:<Size(360.0, 640.0)>
+  Actual: _DebugSize:<Size(337.5, 600.0)>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart:66:7)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart line 66
+The test description was:
+  si la caja ya tiene la proporción del cuadro, lo llena
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:00 +1 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: límite si la caja ya tiene la proporción del cuadro, lo llena [E]
+  Test failed. See exception logs above.
+  The test description was: si la caja ya tiene la proporción del cuadro, lo llena
+  
+00:00 +1 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: límite sin tamaño informado se usa 3:4, la del sensor
+00:00 +2 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: inválido un cuadro apaisado en una caja vertical se contiene, no se agranda ni se recorta
+00:00 +3 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: guías sobre la cámara el carnet ocupa a lo sumo el 76 % del ancho (antes 86 %); la tarjeta del carrusel no cambia
+00:00 +4 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: guías el óvalo del rostro ocupa a lo sumo el 42 % del ancho (antes 49 %) y sigue siendo más ancho que el mínimo del juez
+00:01 +5 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/repetir_contrasena_test.dart: la regla correcto: iguales, sin error
+00:01 +6 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/repetir_contrasena_test.dart: la regla límite: vacía pide repetirla; distinta por una mayúscula no pasa
+00:01 +7 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/repetir_contrasena_test.dart: la regla inválido: con un espacio de más tampoco coincide
+00:01 +8 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 muestra los dos campos, cada uno con su ojo
+00:02 +9 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 si no coinciden no avanza y el error va en «Repetí la contraseña», que queda enfocado
+00:02 +10 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:02 +11 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:03 +11 -2: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 iguales: avanza
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: ['/usuarios/verificaciones/correo']
+  Actual: [
+            '/usuarios/verificaciones/correo',
+            '/usuarios/verificaciones/correo/dddddddd-0000-4000-8000-0000000000c1/borrador'
+          ]
+   Which: at location [1] is [
+            '/usuarios/verificaciones/correo',
+            '/usuarios/verificaciones/correo/dddddddd-0000-4000-8000-0000000000c1/borrador'
+          ] which longer than expected
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure>.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/repetir_contrasena_test.dart:181:11)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/repetir_contrasena_test.dart line 181
+The test description was:
+  iguales: avanza
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:03 +11 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:03 +11 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 iguales: avanza [E]
+  Test failed. See exception logs above.
+  The test description was: iguales: avanza
+  
+00:03 +12 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:03 +13 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:03 +14 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:03 +14 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo correcto: correo con cuenta → cuentaExistente
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-cuenta
+00:03 +15 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:03 +16 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:03 +16 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo límite: el mismo código sobre otro campo no es «cuenta con ese correo»
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-tel
+00:03 +17 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:03 +17 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo inválido: tope de códigos (AP-CU01-08) no se confunde
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-08 traza=t-tope
+00:03 +18 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:04 +19 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/retomar_alta_test.dart: la contraseña se elige al final cuando se retomó correcto: sin clave, el contrato la pide primero y con una válida muestra el contrato
+00:04 +20 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/retomar_alta_test.dart: la contraseña se elige al final cuando se retomó correcto: sin clave, el contrato la pide primero y con una válida muestra el contrato
+00:04 +21 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/retomar_alta_test.dart: la contraseña se elige al final cuando se retomó correcto: sin clave, el contrato la pide primero y con una válida muestra el contrato
+00:05 +21 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: la contraseña se pide dos veces y cada una se puede ver
+
+Warning: A call to tap() with finder "Found 1 widget with widget matching predicate (ignoring all but last): [
+  RawTooltip-[LabeledGlobalKey<RawTooltipState>#94520]("Mostrar contraseña", hover delay: 0:00:00.000000, touch delay: 0:00:01.500000, dismiss delay: 0:00:00.100000, triggerMode: TooltipTriggerMode.longPress, enableFeedback: true, positionDelegate: Closure: (TooltipPositionContext) => Offset from Function '_getDefaultPositionDelegate@1084220820':., state: RawTooltipState#f4cc5),
+]" derived an Offset (Offset(743.0, 579.5)) that would not hit test on the specified widget.
+Maybe the widget is actually off-screen, or another widget is obscuring it, or the widget cannot receive pointer events.
+The finder corresponds to this RenderBox: _RenderLayoutSurrogateProxyBox#d5b2a relayoutBoundary=up38
+The hit test result at that offset is: HitTestResult(RenderPointerListener#3b9d9@Offset(743.0, 579.5), RenderSemanticsGestureHandler#c8e49@Offset(743.0, 579.5), RenderPointerListener#0bbf7@Offset(743.0, 579.5), _RenderScrollSemantics#17902@Offset(743.0, 579.5), RenderClipRect#bb39b@Offset(743.0, 579.5), RenderCustomMultiChildLayoutBox#8a674@Offset(743.0, 579.5), _RenderInkFeatures#69245@Offset(743.0, 579.5), RenderPhysicalModel#398ae@Offset(743.0, 579.5), RenderSemanticsAnnotations#e0218@Offset(743.0, 579.5), RenderRepaintBoundary#a9ee8@Offset(743.0, 579.5), RenderIgnorePointer#cb6c5@Offset(743.0, 579.5), RenderOpacity#92c9b@Offset(743.0, 579.5), RenderRepaintBoundary#21241@Offset(743.0, 579.5), RenderSemanticsAnnotations#e3b4d@Offset(743.0, 579.5), RenderOffstage#988db@Offset(743.0, 579.5), RenderSemanticsAnnotations#e4145@Offset(743.0, 579.5), _RenderTheater#c8f87@Offset(743.0, 579.5), RenderAbsorbPointer#88700@Offset(743.0, 579.5), RenderPointerListener#84302@Offset(743.0, 579.5), RenderSemanticsAnnotations#0f513@Offset(743.0, 579.5), RenderCustomPaint#ba3a2@Offset(743.0, 579.5), RenderSemanticsAnnotations#424b3@Offset(743.0, 579.5), RenderSemanticsAnnotations#ad694@Offset(743.0, 579.5), RenderSemanticsAnnotations#d1e78@Offset(743.0, 579.5), RenderTapRegionSurface#8cc1e@Offset(743.0, 579.5), RenderSemanticsAnnotations#82188@Offset(743.0, 579.5), RenderSemanticsAnnotations#a20a3@Offset(743.0, 579.5), HitTestEntry<HitTestTarget>#2357a(_ReusableRenderView#29a8a), HitTestEntry<HitTestTarget>#c8a87(<AutomatedTestWidgetsFlutterBinding>))
+#0      WidgetController._getElementPoint (package:flutter_test/src/controller.dart:2165:25)
+#1      WidgetController.getCenter (package:flutter_test/src/controller.dart:1947:12)
+#2      WidgetController.tap (package:flutter_test/src/controller.dart:1080:7)
+#3      main.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart:147:18)
+<asynchronous suspension>
+#4      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#5      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+#6      StackZoneSpecification._registerCallback.<anonymous closure> (package:stack_trace/src/stack_zone_specification.dart:114:42)
+<asynchronous suspension>
+To silence this warning, pass "warnIfMissed: false" to "tap()".
+To make this warning fatal, set WidgetController.hitTestWarningShouldBeFatal to true.
+
+00:05 +22 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:05 +22 -3: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: la contraseña se pide dos veces y cada una se puede ver
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: false
+  Actual: <true>
+
+When the exception was thrown, this was the stack:
+#4      main.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart:149:5)
+<asynchronous suspension>
+#5      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#6      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided one frame from package:stack_trace)
+
+This was caught by the test expectation on the following line:
+  file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart line 149
+The test description was:
+  la contraseña se pide dos veces y cada una se puede ver
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:05 +22 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:05 +22 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: la contraseña se pide dos veces y cada una se puede ver [E]
+  Test failed. See exception logs above.
+  The test description was: la contraseña se pide dos veces y cada una se puede ver
+  
+00:05 +23 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:05 +24 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/pantalla_camara_de_respaldo_test.dart: el carnet usa visor a pantalla completa con marco ID-1 y consejos superpuestos
+00:05 +25 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:06 +26 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:06 +27 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:06 +28 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:06 +29 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:06 +29 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/silueta_de_cara_test.dart: golden de las tres poses en tema claro y oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_claro_frente.png": Pixel test failed, 2.56%, 3076px diff detected.
+Failure feedback can be found at
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_claro_izquierda.png": Pixel test failed, 3.03%, 3642px diff detected.
+Failure feedback can be found at
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_claro_derecha.png": Pixel test failed, 3.03%, 3641px diff detected.
+Failure feedback can be found at
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_oscuro_frente.png": Pixel test failed, 2.56%, 3076px diff detected.
+Failure feedback can be found at
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +30 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:07 +30 -4: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/silueta_de_cara_test.dart: golden de las tres poses en tema claro y oscuro
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_oscuro_izquierda.png": Pixel test failed, 3.03%, 3642px diff detected.
+Failure feedback can be found at
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following assertion was thrown while running async test code:
+Golden "goldens/silueta_oscuro_derecha.png": Pixel test failed, 3.03%, 3641px diff detected.
+Failure feedback can be found at
+/Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/failures
+
+When the exception was thrown, this was the stack:
+#0      LocalFileComparator.compare (package:flutter_test/src/_goldens_io.dart:108:5)
+<asynchronous suspension>
+#1      MatchesGoldenFile.matchAsync.<anonymous closure> (package:flutter_test/src/_matchers_io.dart:124:32)
+<asynchronous suspension>
+<asynchronous suspension>
+#3      _expect.<anonymous closure> (package:matcher/src/expect/expect.dart:153:17)
+<asynchronous suspension>
+<asynchronous suspension>
+#5      expectLater.<anonymous closure> (package:flutter_test/src/widget_tester.dart:508:19)
+<asynchronous suspension>
+#6      main.<anonymous closure> (file:///Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/silueta_de_cara_test.dart:33:9)
+<asynchronous suspension>
+#7      testWidgets.<anonymous closure>.<anonymous closure> (package:flutter_test/src/widget_tester.dart:192:15)
+<asynchronous suspension>
+#8      TestWidgetsFlutterBinding._runTestBody (package:flutter_test/src/binding.dart:1952:5)
+<asynchronous suspension>
+<asynchronous suspension>
+(elided 3 frames from dart:async and package:stack_trace)
+
+The exception was caught asynchronously.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following message was thrown:
+Multiple exceptions (6) were detected during the running of the current test, and at least one was
+unexpected.
+════════════════════════════════════════════════════════════════════════════════════════════════════
+00:07 +30 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:07 +30 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/silueta_de_cara_test.dart: golden de las tres poses en tema claro y oscuro [E]
+  Test failed. See exception logs above.
+  The test description was: golden de las tres poses en tema claro y oscuro
+  
+00:07 +31 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:07 +32 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:07 +33 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:07 +34 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:07 +35 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:07 +36 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: las tres poses se capturan solas y el flujo devuelve las fotos
+00:08 +37 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: la pose equivocada no dispara y la pista dice qué hacer
+00:08 +38 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: sin detector el respaldo manual queda visible
+00:08 +39 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: con movimiento reducido una foto no dispara el destello
+00:08 +40 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: sin detector el ciclo también captura automáticamente
+00:09 +41 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: con detector el respaldo manual también queda visible
+00:09 +42 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: permiso denegado da explicación y permite volver a pedir
+00:09 +43 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: permiso bloqueado indica abrir los ajustes
+00:09 +44 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: foto rechazada se borra y ofrece repetir la miniatura
+00:09 +45 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: salir antes de terminar devuelve capturas parciales
+00:10 +46 -5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/prueba_de_vida_test.dart: tocar una selfie pendiente pide esa pose y las que faltan después
+00:10 +47 -5: Some tests failed.
+
+Failing tests:
+  /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/paso_contrasena_test.dart: la contraseña se pide dos veces y cada una se puede ver
+  /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 iguales: avanza
+  /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/silueta_de_cara_test.dart: golden de las tres poses en tema claro y oscuro
+  /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: correcto un cuadro 9:16 en un iPhone (390×763) no se estira: conserva 9:16 y ocupa todo el ancho
+  /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ad29a9839ab16993f/apps/movil/test/widget/visor_sin_aumento_test.dart: límite si la caja ya tiene la proporción del cuadro, lo llena
+EXIT 1

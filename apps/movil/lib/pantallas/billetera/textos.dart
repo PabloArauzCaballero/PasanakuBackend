@@ -1,5 +1,5 @@
 /// Los textos del dominio billetera, en voz de marca. Un archivo por dominio: no hay
-/// archivo global de textos (conflicto nº 3 de planes/16).
+/// archivo global de textos (conflicto nº 3 de docs/planes/16).
 abstract final class TextosBilletera {
   static const titulo = 'Tu billetera';
   static const disponible = 'Disponible';
@@ -31,9 +31,11 @@ abstract final class TextosBilletera {
   static const avisoSuspendido = 'Tu participación está suspendida';
   static const verMisGrupos = 'Ver mis grupos';
   static const unirmeAUnGrupo = 'Unirme a un grupo';
-  static String todoAlDia(int n) => n == 1
-      ? 'Estás en 1 grupo · todo al día'
-      : 'Estás en $n grupos · todo al día';
+  static String todoAlDia(int n) => '${estasEnGrupos(n)} · todo al día';
+
+  /// R3-13: sin el estado de aporte de cada grupo, la línea no afirma «al día».
+  static String estasEnGrupos(int n) =>
+      n == 1 ? 'Estás en 1 grupo' : 'Estás en $n grupos';
   static const cargandoSaldo = 'Cargando tu saldo';
   static const buscandoBilletera = 'Buscando tu billetera';
   static const billeteraInactiva =

@@ -56,7 +56,7 @@ describe('CU-134 · actos sobre una medida, con segundo factor', () => {
     escribirCodigoDePrueba(d);
     await estabilizar(f);
     pulsar(d, 'Confirmar medida');
-    verificarPasoDeSeguridad(http, GW);
+    verificarPasoDeSeguridad(http, GW, { acto: 'DECIDIR_MEDIDA', recurso: EXP });
     const req = http.expectOne(`${GW}/identidad/medidas-cuenta/${EXP}/decision`);
     expect(req.request.body).toEqual({
       resultado: 'CONFIRMADA',
@@ -93,7 +93,7 @@ describe('CU-134 · actos sobre una medida, con segundo factor', () => {
     escribirCodigoDePrueba(d);
     await estabilizar(f);
     pulsar(d, 'Aceptar apelación');
-    verificarPasoDeSeguridad(http, GW);
+    verificarPasoDeSeguridad(http, GW, { acto: 'RESOLVER_MEDIDA', recurso: EXP });
     const req = http.expectOne(`${GW}/identidad/medidas-cuenta/${EXP}/apelacion/resolucion`);
     expect(req.request.body).toEqual({
       resultado: 'ACEPTADA',
@@ -119,7 +119,7 @@ describe('CU-134 · actos sobre una medida, con segundo factor', () => {
     escribirCodigoDePrueba(d);
     await estabilizar(f);
     pulsar(d, 'Liberar entrega');
-    verificarPasoDeSeguridad(http, GW);
+    verificarPasoDeSeguridad(http, GW, { acto: 'LIBERAR_ENTREGA_DE_MEDIDA', recurso: EXP });
     const req = http.expectOne(`${GW}/identidad/medidas-cuenta/${EXP}/liberacion-de-entrega`);
     expect(req.request.body).toEqual({
       fundamento: 'Medida cumplida y sin deuda exigible',

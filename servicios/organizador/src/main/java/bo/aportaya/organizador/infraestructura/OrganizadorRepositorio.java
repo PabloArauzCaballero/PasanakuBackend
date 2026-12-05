@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.jooq.Record;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
@@ -27,7 +26,7 @@ public class OrganizadorRepositorio {
                 .where(DSL.field("usuario_id", UUID.class)
                         .eq(usuarioId)
                         .and(DSL.field("estado", String.class).in("PENDIENTE", "EN_REVISION")))
-                .fetchOptional(this::aSolicitud);
+                .fetchOptional(FilasDeOrganizador::aSolicitud);
     }
 
     public Optional<Solicitud> verSolicitud(DSLContext dsl, UUID id) {
@@ -38,7 +37,22 @@ public class OrganizadorRepositorio {
                         DSL.field("puntaje_reputacion_al_solicitar", BigDecimal.class))
                 .from(DSL.table(DSL.name("organizador", "solicitud_organizador")))
                 .where(DSL.field("id", UUID.class).eq(id))
-                .fetchOptional(this::aSolicitud);
+                .fetchOptional(FilasDeOrganizador::aSolicitud);
+    }
+
+    /**
+     * R-UIF-09: deja constancia LOCAL de que kyc confirmo esa verificacion para esa persona, antes de la solicitud que la
+     * cita ({@code fk_solicitud_organizador_kyc_reforzado_id} apunta aca, no a kyc: regla 98.1.1). Idempotente.
+     */
+    public void anotarDiligenciaComprobada(
+            DSLContext dsl, UUID verificacionId, UUID usuarioId, String nivel, OffsetDateTime ahora) {
+        dsl.insertInto(DSL.table(DSL.name("organizador", "diligencia_reforzada_comprobada")))
+                .set(DSL.field("id", UUID.class), verificacionId)
+                .set(DSL.field("usuario_id", UUID.class), usuarioId)
+                .set(DSL.field("nivel", String.class), nivel)
+                .set(DSL.field("comprobada_en", OffsetDateTime.class), ahora)
+                .onConflictDoNothing()
+                .execute();
     }
 
     public UUID postular(
@@ -138,26 +152,26 @@ public class OrganizadorRepositorio {
     }
 
     public Optional<Organizador> porUsuario(DSLContext dsl, UUID usuarioId) {
-        return dsl.select(campos())
+        return dsl.select(FilasDeOrganizador.campos())
                 .from(DSL.table(DSL.name("organizador", "organizador")))
                 .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
-                .fetchOptional(this::aOrganizador);
+                .fetchOptional(FilasDeOrganizador::aOrganizador);
     }
 
     public Optional<Organizador> ver(DSLContext dsl, UUID id) {
-        return dsl.select(campos())
+        return dsl.select(FilasDeOrganizador.campos())
                 .from(DSL.table(DSL.name("organizador", "organizador")))
                 .where(DSL.field("id", UUID.class).eq(id))
-                .fetchOptional(this::aOrganizador);
+                .fetchOptional(FilasDeOrganizador::aOrganizador);
     }
 
     /** Con candado: lo que impide que dos evaluaciones muevan el nivel a la vez. */
     public Optional<Organizador> bloquear(DSLContext dsl, UUID id) {
-        return dsl.select(campos())
+        return dsl.select(FilasDeOrganizador.campos())
                 .from(DSL.table(DSL.name("organizador", "organizador")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .forUpdate()
-                .fetchOptional(this::aOrganizador);
+                .fetchOptional(FilasDeOrganizador::aOrganizador);
     }
 
     public UUID crear(
@@ -169,6 +183,8 @@ public class OrganizadorRepositorio {
             BigDecimal limiteMonto,
             OffsetDateTime postulacion) {
 
+        // `moneda` queda NULL: el limite inicial es un parametro sin moneda con procedencia (regla 97.5.4,
+        // DECISION_REQUIRED). La declara la primera evaluacion que trae el limite con su moneda (CU-92).
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("organizador", "organizador")))
                 .set(DSL.field("id", UUID.class), id)
@@ -206,16 +222,31 @@ public class OrganizadorRepositorio {
                 == 1;
     }
 
+    /**
+     * Mueve el nivel con sus limites. {@code moneda} es la del limite de monto (regla 91.1.2) y se escribe SIEMPRE junto
+     * al limite: el limite nunca hereda la moneda guardada (R7-19). La precondicion va en la escritura: solo se escribe
+     * si la ficha no tiene moneda o tiene esa misma; con {@code moneda} null, solo si la ficha tampoco tiene (el limite
+     * inicial del CU-90 sin moneda, DECISION_REQUIRED). Si no se cumple, no se escribe nada y devuelve false.
+     */
     public boolean cambiarNivel(
-            DSLContext dsl, UUID id, String nivelNuevo, int limiteGrupos, BigDecimal limiteMonto, int versionLeida) {
+            DSLContext dsl,
+            UUID id,
+            String nivelNuevo,
+            int limiteGrupos,
+            BigDecimal limiteMonto,
+            String moneda,
+            int versionLeida) {
+        var monedaGuardada = DSL.field("moneda", String.class);
         return dsl.update(DSL.table(DSL.name("organizador", "organizador")))
                         .set(DSL.field("nivel", String.class), nivelNuevo)
                         .set(DSL.field("limite_grupos_simultaneos", Short.class), (short) limiteGrupos)
                         .set(DSL.field("limite_monto_administrado", BigDecimal.class), limiteMonto)
+                        .set(monedaGuardada, moneda)
                         .set(DSL.field("version", Integer.class), versionLeida + 1)
                         .where(DSL.field("id", UUID.class)
                                 .eq(id)
-                                .and(DSL.field("version", Integer.class).eq(versionLeida)))
+                                .and(DSL.field("version", Integer.class).eq(versionLeida))
+                                .and(monedaGuardada.isNull().or(monedaGuardada.isNotDistinctFrom(moneda))))
                         .execute()
                 == 1;
     }
@@ -233,40 +264,6 @@ public class OrganizadorRepositorio {
                                         .ge(hoy))));
     }
 
-    private List<org.jooq.Field<?>> campos() {
-        return List.of(
-                DSL.field("id", UUID.class),
-                DSL.field("usuario_id", UUID.class),
-                DSL.field("estado", String.class),
-                DSL.field("nivel", String.class),
-                DSL.field("limite_grupos_simultaneos", Short.class),
-                DSL.field("limite_monto_administrado", BigDecimal.class),
-                DSL.field("grupos_activos", Short.class),
-                DSL.field("monto_administrado_actual", BigDecimal.class),
-                DSL.field("version", Integer.class));
-    }
-
-    private Solicitud aSolicitud(Record f) {
-        return new Solicitud(
-                f.get("id", UUID.class),
-                f.get("usuario_id", UUID.class),
-                f.get("estado", String.class),
-                f.get("puntaje_reputacion_al_solicitar", BigDecimal.class));
-    }
-
-    private Organizador aOrganizador(Record f) {
-        return new Organizador(
-                f.get("id", UUID.class),
-                f.get("usuario_id", UUID.class),
-                f.get("estado", String.class),
-                f.get("nivel", String.class),
-                f.get("limite_grupos_simultaneos", Short.class),
-                f.get("limite_monto_administrado", BigDecimal.class),
-                f.get("grupos_activos", Short.class),
-                f.get("monto_administrado_actual", BigDecimal.class),
-                f.get("version", Integer.class));
-    }
-
     public record Solicitud(UUID id, UUID usuarioId, String estado, BigDecimal reputacionAlSolicitar) {}
 
     public record Organizador(
@@ -276,6 +273,7 @@ public class OrganizadorRepositorio {
             String nivel,
             int limiteGrupos,
             BigDecimal limiteMonto,
+            String moneda,
             int gruposActivos,
             BigDecimal montoAdministrado,
             int version) {}

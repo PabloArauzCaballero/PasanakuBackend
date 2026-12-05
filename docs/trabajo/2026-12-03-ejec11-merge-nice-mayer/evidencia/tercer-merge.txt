@@ -1,0 +1,7 @@
+# tercer merge 1652bcf21 (nice-mayer d467b12a5): base limpia, aplicar.sql x2 rc 0 x2; prueba_humo.sql
+OK: 165 · FALLA: 0
+OK    · R-AUD-01 las 58 tablas append-only están selladas
+(la línea ERROR R-BIL-01 de la salida es el rechazo esperado de una transacción descuadrada)
+
+# ./gradlew :servicios:transparencia:integrationTest --tests '*CU71SnapshotTitularRolRealTest' --tests '*CalificacionesParaOrdenRepositorioTest' spotlessCheck testBarrido
+BUILD SUCCESSFUL in 29s · CU71SnapshotTitularRolRealTest 4/0 · CalificacionesParaOrdenRepositorioTest 4/0

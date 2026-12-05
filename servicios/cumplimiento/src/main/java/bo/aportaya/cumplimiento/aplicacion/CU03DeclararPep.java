@@ -3,7 +3,9 @@ package bo.aportaya.cumplimiento.aplicacion;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep.BeneficiarioFinal;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep.Declaracion;
+import bo.aportaya.cumplimiento.dominio.ClasificacionPep.NivelRiesgo;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep.Resultado;
+import bo.aportaya.cumplimiento.dominio.NivelDeDiligencia;
 import bo.aportaya.cumplimiento.infraestructura.CalificacionRiesgoRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.CasoLftRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.DeclaracionPepRepositorio;
@@ -16,12 +18,15 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.Supplier;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,6 +44,7 @@ public class CU03DeclararPep {
 
     private static final String DILIGENCIA_REFORZADA = "REFORZADA";
     private static final String SIN_DOCUMENTOS = "[]";
+    private static final java.util.Set<String> TERMINADAS = java.util.Set.of("COMPLETA", "RECHAZADA", "VENCIDA");
 
     private final Datos datos;
     private final DeclaracionPepRepositorio declaraciones;
@@ -101,47 +107,21 @@ public class CU03DeclararPep {
         Resultado resultado = ClasificacionPep.clasificar(declaracion, entrada.beneficiariosFinales());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
+        // EJEC-6 (B-04b) + REV-6 R6-01. `declaracion_pep`, `beneficiario_final`, `calificacion_riesgo_cliente` y
+        // `debida_diligencia` solo las escribe un privilegiado o el sistema (politica de fila). Bajo la sesion
+        // PARTICIPANTE del propio titular el INSERT violaba la politica (42501) y nadie podia declararse con el rol
+        // real del servicio. Dos alcances distintos, a proposito:
+        //  1. La declaracion PROPIA y sus beneficiarios se escriben con el rol de sistema: es lo que la persona dice.
+        //  2. Lo que cumplimiento DEDUCE de esa declaracion (calificacion de riesgo y diligencia) tambien lo escribe el
+        //     sistema, pero solo puede SUBIR o mantener lo vigente, nunca bajarlo: una autodeclaracion no deshace la
+        //     calificacion que dejo un analista (REV-6 ATQ-8). Criterio conservador; confirmacion de cumplimiento
+        //     pendiente (Pablo).
+        // La declaracion de OTRA persona sigue con el contexto de la sesion, y la politica decide como hasta ahora.
+        boolean propia = entrada.usuarioId().equals(ctx.usuarioId());
         return datos.conContexto(ctx, dsl -> {
-            UUID declaracionId = declaraciones.declarar(
-                    dsl,
-                    entrada.usuarioId(),
-                    entrada.esPep(),
-                    entrada.tipoPep(),
-                    entrada.cargo(),
-                    entrada.institucion(),
-                    ahora);
-            declaraciones.reemplazarBeneficiarios(dsl, entrada.usuarioId(), entrada.beneficiariosFinales());
-
-            // R-UIF-11: cerrar antes de abrir. El EXCLUDE sobre tstzrange no tolera
-            // dos vigentes ni por un instante dentro de la misma transaccion.
-            calificaciones.cerrarVigente(dsl, entrada.usuarioId(), ahora);
-            calificaciones.calificar(
-                    dsl,
-                    entrada.usuarioId(),
-                    resultado.nivel().name(),
-                    resultado.exigeDiligenciaReforzada() ? DILIGENCIA_REFORZADA : "SIMPLIFICADA",
-                    resultado.exigeDiligenciaReforzada() ? mesesRevisionRiesgoAlto : mesesRevisionRiesgoAlto * 2,
-                    BigDecimal.ZERO,
-                    Optional.empty(),
-                    "Declaracion PEP",
-                    ahora);
-
-            if (resultado.exigeDiligenciaReforzada()) {
-                // El trigger tg_ddd_pep exige REFORZADA cuando hay PEP vigente: se
-                // eleva la existente, o se abre una si la persona no tenia ninguna.
-                if (diligencias.vigenteDe(dsl, entrada.usuarioId()).isPresent()) {
-                    diligencias.elevarTipo(dsl, entrada.usuarioId(), DILIGENCIA_REFORZADA);
-                } else {
-                    diligencias.abrir(
-                            dsl,
-                            entrada.usuarioId(),
-                            DILIGENCIA_REFORZADA,
-                            "EN_PROCESO",
-                            SIN_DOCUMENTOS,
-                            SIN_DOCUMENTOS,
-                            ahora);
-                }
-            }
+            UUID declaracionId = comoSistemaSi(propia, dsl, () -> registrarDeclaracion(dsl, entrada, ahora));
+            String nivelVigente =
+                    comoSistemaSi(propia, dsl, () -> recalificarSinBajar(dsl, entrada.usuarioId(), resultado, ahora));
 
             outbox.emitir(
                     dsl,
@@ -152,21 +132,119 @@ public class CU03DeclararPep {
                             Map.of(
                                     "usuarioId", entrada.usuarioId().toString(),
                                     "esPep", Boolean.toString(entrada.esPep()),
-                                    "nivelRiesgo", resultado.nivel().name()),
+                                    "nivelRiesgo", nivelVigente),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaDeclaracion(
-                    declaracionId,
-                    resultado.exigeDiligenciaReforzada(),
-                    resultado.nivel().name());
+            return new SalidaDeclaracion(declaracionId, resultado.exigeDiligenciaReforzada(), nivelVigente);
         });
+    }
+
+    private static <T> T comoSistemaSi(boolean elevar, DSLContext dsl, Supplier<T> trabajo) {
+        return elevar ? Datos.comoSistema(dsl, trabajo) : trabajo.get();
+    }
+
+    private UUID registrarDeclaracion(DSLContext dsl, EntradaDeclaracion entrada, OffsetDateTime ahora) {
+        UUID declaracionId = declaraciones.declarar(
+                dsl,
+                entrada.usuarioId(),
+                entrada.esPep(),
+                entrada.tipoPep(),
+                entrada.cargo(),
+                entrada.institucion(),
+                ahora);
+        declaraciones.reemplazarBeneficiarios(dsl, entrada.usuarioId(), entrada.beneficiariosFinales());
+        return declaracionId;
+    }
+
+    /**
+     * La calificacion que resulta de la declaracion, sin bajar nunca la vigente: nivel y diligencia requerida son el
+     * maximo entre lo vigente y lo declarado. Si eso no sube nada, la vigente queda intacta (con su analista, su
+     * motivo y su proxima revision). Devuelve el nivel que queda vigente.
+     */
+    private String recalificarSinBajar(DSLContext dsl, UUID usuarioId, Resultado resultado, OffsetDateTime alEntrar) {
+        NivelRiesgo declarado = resultado.nivel();
+        NivelDeDiligencia ddDeclarada =
+                resultado.exigeDiligenciaReforzada() ? NivelDeDiligencia.REFORZADA : NivelDeDiligencia.SIMPLIFICADA;
+        int mesesDeclarados =
+                resultado.exigeDiligenciaReforzada() ? mesesRevisionRiesgoAlto : mesesRevisionRiesgoAlto * 2;
+
+        // REV-6 R6-10: se lee para cambiar (candado por persona + FOR UPDATE), no para mirar.
+        var vigente = calificaciones.vigenteParaCambiar(dsl, usuarioId);
+        // REV-6 R6-12: el instante se toma DESPUES del candado, no al entrar: si otro (CU-02) abrio una vigente
+        // mientras se esperaba, cerrarla con la hora de entrada daria un rango invertido y la declaracion se perderia.
+        OffsetDateTime ahora = CalificacionRiesgoRepositorio.instanteDeCambio(
+                mayorInstante(alEntrar, reloj.ahora().atOffset(ZoneOffset.UTC)), vigente);
+        NivelRiesgo nivel = vigente.map(v -> mayor(NivelRiesgo.valueOf(v.nivel()), declarado))
+                .orElse(declarado);
+        NivelDeDiligencia dd = vigente.map(v -> mayor(NivelDeDiligencia.valueOf(v.nivelDdRequerido()), ddDeclarada))
+                .orElse(ddDeclarada);
+        boolean sube = vigente.isEmpty()
+                || nivel != NivelRiesgo.valueOf(vigente.get().nivel())
+                || dd != NivelDeDiligencia.valueOf(vigente.get().nivelDdRequerido());
+        if (sube) {
+            // La revision mas cercana de las dos: subir el riesgo no puede alejar la proxima revision. Se toma el
+            // minimo
+            // de la periodicidad Y de la fecha: si el analista la tenia para dentro de 8 dias, sigue en 8 dias, no en
+            // «ahora + periodicidad» (REV-6 R6-08, ATQ-11).
+            int meses = vigente.map(v -> Math.min(v.periodicidadMeses(), mesesDeclarados))
+                    .orElse(mesesDeclarados);
+            LocalDate porPeriodicidad = ahora.toLocalDate().plusMonths(meses);
+            LocalDate proxima = vigente.map(CalificacionRiesgoRepositorio.Calificacion::proximaRevision)
+                    .filter(java.util.Objects::nonNull)
+                    .filter(f -> f.isBefore(porPeriodicidad))
+                    .orElse(porPeriodicidad);
+            // R-UIF-11: cerrar antes de abrir. El EXCLUDE sobre tstzrange no tolera
+            // dos vigentes ni por un instante dentro de la misma transaccion.
+            calificaciones.cerrarVigente(dsl, usuarioId, ahora);
+            calificaciones.calificar(
+                    dsl,
+                    usuarioId,
+                    nivel.name(),
+                    dd.name(),
+                    meses,
+                    BigDecimal.ZERO,
+                    Optional.empty(),
+                    "Declaracion PEP",
+                    ahora,
+                    proxima);
+        }
+
+        if (resultado.exigeDiligenciaReforzada()) {
+            // El trigger tg_ddd_pep exige REFORZADA cuando hay PEP vigente. Una mas exigente no se baja. Una menor:
+            //  - si sigue en curso, se eleva ESA fila (y solo esa);
+            //  - si ya termino (COMPLETA, RECHAZADA, VENCIDA), se abre una REFORZADA nueva EN_PROCESO, pendiente de su
+            //    propia revision. Cambiarle la etiqueta a una terminada la daria por revisada en reforzada sin que
+            // nadie
+            //    la reviso (91.4), y el trigger la rechaza si tenia un solo revisor: 500 y la declaracion PEP perdida
+            //    (REV-6 R6-09, ATQ-12). Antes `elevarTipo` cambiaba TODAS las diligencias de la persona.
+            var diligencia = diligencias.vigenteDe(dsl, usuarioId);
+            boolean menor = diligencia
+                    .map(d -> NivelDeDiligencia.valueOf(d.tipo()).compareTo(NivelDeDiligencia.REFORZADA) < 0)
+                    .orElse(false);
+            if (diligencia.isEmpty()
+                    || (menor && TERMINADAS.contains(diligencia.get().estado()))) {
+                diligencias.abrir(
+                        dsl, usuarioId, DILIGENCIA_REFORZADA, "EN_PROCESO", SIN_DOCUMENTOS, SIN_DOCUMENTOS, ahora);
+            } else if (menor) {
+                diligencias.elevarTipoDe(dsl, diligencia.get().id(), DILIGENCIA_REFORZADA);
+            }
+        }
+        return nivel.name();
+    }
+
+    private static OffsetDateTime mayorInstante(OffsetDateTime a, OffsetDateTime b) {
+        return a.isAfter(b) ? a : b;
+    }
+
+    private static <E extends Enum<E>> E mayor(E a, E b) {
+        return a.compareTo(b) >= 0 ? a : b;
     }
 
     /**
      * Lo que hace cumplimiento cuando auditoria confirma una coincidencia de lista.
      *
-     * <p>Llega por evento y no por consulta: {@code coincidencia_lista} vive en el
-     * esquema de auditoria, y cumplimiento no lee esquemas ajenos (invariante 11).
+     * <p>Llega por evento y no por consulta. Desde H4.S5.M6 {@code coincidencia_lista} vive en
+     * el esquema de cumplimiento (antes en el de auditoria); el aviso de confirmacion no cambio.
      */
     @Transactional
     public Optional<UUID> alConfirmarseCoincidencia(

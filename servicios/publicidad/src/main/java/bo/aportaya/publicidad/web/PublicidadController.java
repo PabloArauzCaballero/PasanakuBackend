@@ -8,6 +8,7 @@ import bo.aportaya.publicidad.aplicacion.CU111CrearCampana;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
+import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
 import bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad;
 import bo.aportaya.publicidad.web.generado.PublicidadApi;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaAnunciante;
@@ -23,6 +24,7 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeAnunciantes;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCampanas;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDePiezas;
+import bo.aportaya.publicidad.web.generado.modelo.PublicacionDelCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaAnunciante;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaAnuncio;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaCampana;
@@ -50,7 +52,7 @@ import org.springframework.web.bind.annotation.RestController;
  * comportamiento correcto, no un error del cliente.
  */
 @RestController
-public class PublicidadController implements PublicidadApi {
+public class PublicidadController extends RutasDeComprasAAliados implements PublicidadApi {
 
     private final CU110AltaDeAnunciante cu110;
     private final CU111CrearCampana cu111;
@@ -59,6 +61,7 @@ public class PublicidadController implements PublicidadApi {
     private final CU114LiquidarPublicidad cu114;
     private final SesionDeLaPeticion sesion;
     private final ListadosDePublicidadWeb listados;
+    private final CatalogoDeAliadosWeb catalogo;
 
     public PublicidadController(
             CU110AltaDeAnunciante cu110,
@@ -67,6 +70,7 @@ public class PublicidadController implements PublicidadApi {
             CU113EntregarAnuncio cu113,
             CU114LiquidarPublicidad cu114,
             ConsultarListadosDePublicidad listados,
+            CU138ConsultarCatalogoDeAliados catalogo,
             SesionDeLaPeticion sesion) {
         this.cu110 = cu110;
         this.cu111 = cu111;
@@ -75,6 +79,13 @@ public class PublicidadController implements PublicidadApi {
         this.cu114 = cu114;
         this.sesion = sesion;
         this.listados = new ListadosDePublicidadWeb(listados);
+        this.catalogo = new CatalogoDeAliadosWeb(catalogo);
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<PublicacionDelCatalogo> verPublicacionDeAliado(UUID publicacionId) {
+        return ResponseEntity.of(catalogo.una(publicacionId, sesion.actual()));
     }
 
     @Override
@@ -108,7 +119,8 @@ public class PublicidadController implements PublicidadApi {
         Traza.marcarCasoDeUso("CU-110", "postulacion-socio");
 
         UUID id = cu110.postularSocio(MapeoDePublicidad.socio(cuerpo), sesion.actual());
-        return ResponseEntity.status(HttpStatus.CREATED).body(socio(id, SalidaSocio.EstadoEnum.POSTULADO));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(MapeoDePublicidad.socio(id, SalidaSocio.EstadoEnum.POSTULADO));
     }
 
     @Override
@@ -117,7 +129,7 @@ public class PublicidadController implements PublicidadApi {
         Traza.marcarCasoDeUso("CU-110", socioId.toString());
 
         cu110.verificarSocio(socioId, sesion.actual());
-        return ResponseEntity.ok(socio(socioId, SalidaSocio.EstadoEnum.ACTIVO));
+        return ResponseEntity.ok(MapeoDePublicidad.socio(socioId, SalidaSocio.EstadoEnum.ACTIVO));
     }
 
     @Override
@@ -264,12 +276,7 @@ public class PublicidadController implements PublicidadApi {
         Traza.marcarCasoDeUso("CU-114", periodo);
 
         var total = cu114.consumoDelPeriodo(cuentaId, periodo, sesion.actual());
-
-        var respuesta = new SalidaConsumo();
-        respuesta.setCuentaPublicitariaId(cuentaId);
-        respuesta.setPeriodo(periodo);
-        respuesta.setTotal(MapeoDePublicidad.monto(total));
-        return ResponseEntity.ok(respuesta);
+        return ResponseEntity.ok(MapeoDePublicidad.consumo(cuentaId, periodo, total));
     }
 
     @Override
@@ -279,20 +286,6 @@ public class PublicidadController implements PublicidadApi {
         Traza.marcarCasoDeUso("CU-114", cuerpo.getPeriodo());
 
         var salida = cu114.liquidar(MapeoDePublicidad.liquidacion(cuentaId, cuerpo), sesion.actual());
-
-        var respuesta = new SalidaLiquidacion();
-        respuesta.setFacturaPublicidadId(salida.facturaPublicidadId());
-        respuesta.setMontoTotal(MapeoDePublicidad.monto(salida.montoTotal()));
-        respuesta.setMoneda(SalidaLiquidacion.MonedaEnum.fromValue(salida.moneda()));
-        respuesta.setEstado(SalidaLiquidacion.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setCuentaPorCobrarId(salida.cuentaPorCobrarId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
-    }
-
-    private SalidaSocio socio(UUID id, SalidaSocio.EstadoEnum estado) {
-        var respuesta = new SalidaSocio();
-        respuesta.setSocioComercialId(id);
-        respuesta.setEstado(estado);
-        return respuesta;
+        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDePublicidad.liquidada(salida));
     }
 }

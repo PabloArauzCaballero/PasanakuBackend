@@ -26,6 +26,12 @@ spring:
       fail-on-unknown-properties: true
 
 aportaya:
+  # B-20 (EJEC10): la segunda firma de un retiro exige la evidencia step-up del aprobador. CONVIVENCIA DECLARADA en el
+  # contrato 1.6.0: hasta esta fecha una aprobacion SIN evidencia pasa con aviso en la bitacora; una evidencia presente
+  # se valida siempre. Fecha a confirmar por Pablo (DECISION_REQUIRED). Una fecha invalida no arranca (regla 90.3.4).
+  step-up:
+    operadores:
+      exigido-desde: ${NUCLEO_STEP_UP_EXIGIDO_DESDE}
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
   # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
   indicadores:
@@ -97,7 +103,7 @@ aportaya:
       # `aportes` y no se refleja en la billetera ni en el mayor). Independiente de `consumo-de-asientos` (que espera el mapeo A5).
       habilitado: ${CONSUMO_DE_APORTES_HABILITADO:true}
     # Cuenta logica -> codigo del plan, por moneda (ambiguedad A5, decision de contabilidad). Vacio = sin mapeo.
-    # El entorno TEST trae un mapeo SINTETICO (arbol 9 de seeders/minimos/22-cuentas-de-sistema.json) con
+    # El entorno TEST trae un mapeo SINTETICO (arbol 9 de infra/seeders/minimos/22-cuentas-de-sistema.json) con
     # apto-produccion=false: con el perfil `production` y el consumo encendido, el arranque se NIEGA salvo que
     # contabilidad entregue el mapeo real y alguien ponga CUENTAS_LOGICAS_APTO_PRODUCCION=true.
     cuentas-logicas:
@@ -113,7 +119,7 @@ aportaya:
         BOB: ${CUENTA_LOGICA_DESEMBOLSO_BOB:}
         USD: ${CUENTA_LOGICA_DESEMBOLSO_USD:}
       # aportes.aporte_cobrado: el saldo de los usuarios y el de los grupos son pasivo exigible, 2.1.01 y 2.1.02 del plan MINIMO
-      # (seeders/minimos/01-plan-de-cuentas.json, no del arbol sintetico 9). El plan solo tiene cuentas en BOB: en USD no hay
+      # (infra/seeders/minimos/01-plan-de-cuentas.json, no del arbol sintetico 9). El plan solo tiene cuentas en BOB: en USD no hay
       # mapeo y un aporte en dolares se rechaza (AP-CU24-02) en vez de inventar una cuenta. Contabilidad confirma estos codigos.
       SALDO_USUARIOS:
         BOB: ${CUENTA_LOGICA_SALDO_USUARIOS_BOB:2.1.01}

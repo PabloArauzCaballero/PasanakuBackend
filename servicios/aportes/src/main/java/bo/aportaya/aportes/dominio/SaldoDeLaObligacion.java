@@ -33,6 +33,15 @@ public final class SaldoDeLaObligacion {
     }
 
     /**
+     * R19-07 · el estado que escribe un movimiento de saldo: {@code PAGADO}, {@code PENDIENTE} o {@code PAGADO_PARCIAL},
+     * nunca {@code EN_MORA}. La transicion a mora (con su rastro y su aviso {@code aportes.cuota_en_mora}) la hace
+     * {@code MoraDeCuotasVencidas.alMoverElSaldo}, el unico punto que escribe {@code EN_MORA}.
+     */
+    public static String estadoSinMora(Estado estado) {
+        return estadoSegunSaldo(estado, false);
+    }
+
+    /**
      * El estado que corresponde escribir, segun lo que falta.
      *
      * <p>Los nombres son los de {@code ck_obligacion_aporte_estado}, no los que uno

@@ -79,42 +79,6 @@ CREATE INDEX IF NOT EXISTS ix_indicador_kpi_definicion_indicador_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_kpi_dimension_dimension_id_periodo_defini_d9c645
   ON auditoria.indicador_kpi (dimension, dimension_id, periodo, definicion_indicador_id, codigo) NULLS NOT DISTINCT;
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_regla_cumplimiento_codigo
-  ON auditoria.regla_cumplimiento (codigo);
-
-CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_regla_id
-  ON auditoria.alerta_cumplimiento (regla_id);
-
-CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_usuario_id
-  ON auditoria.alerta_cumplimiento (usuario_id);
-
-CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_operacion_id
-  ON auditoria.alerta_cumplimiento (operacion_id);
-
-CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_estado
-  ON auditoria.alerta_cumplimiento (estado);
-
-CREATE INDEX IF NOT EXISTS ix_alerta_cumplimiento_detectada_en
-  ON auditoria.alerta_cumplimiento (detectada_en);
-
-CREATE INDEX IF NOT EXISTS ix_reporte_operacion_sospechosa_usuario_id
-  ON auditoria.reporte_operacion_sospechosa (usuario_id);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_reporte_operacion_sospechosa_numero_radicado
-  ON auditoria.reporte_operacion_sospechosa (numero_radicado);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_lista_restrictiva_externa_version_nombre_lista
-  ON auditoria.lista_restrictiva_externa (version, nombre_lista);
-
-CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_lista_id
-  ON auditoria.coincidencia_lista (lista_id);
-
-CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_usuario_id
-  ON auditoria.coincidencia_lista (usuario_id);
-
-CREATE INDEX IF NOT EXISTS ix_coincidencia_lista_estado
-  ON auditoria.coincidencia_lista (estado);
-
 CREATE UNIQUE INDEX IF NOT EXISTS uq_umbral_operativo_nivel_kyc_requerido_concepto
   ON catalogo.umbral_operativo (nivel_kyc_requerido, concepto);
 

@@ -1,0 +1,60 @@
+# H2.S1 · sentencias nuevas de entregas contra PostgreSQL 16 real armado como TEST, con rol svc_entregas y RLS
+# (desvio: Docker caido, CU18VerificacionDePruebaTest no corrio). Datos sinteticos.
+$ psql -d h2_sql -f evidencia/h2-sql-entregas.sql
+# orden de las UPDATE de la transaccion 1: validar (1), repetir (0 = precondicion), quitar principal, designar principal;
+# la UPDATE de la transaccion 3 es la de OTRA persona sobre la cuenta ajena (0 = RLS).
+BEGIN
+INSERT 0 91
+UPDATE 4
+UPDATE 1
+UPDATE 1
+UPDATE 3
+INSERT 0 2
+COMMIT
+BEGIN
+UPDATE 1
+UPDATE 0
+UPDATE 1
+UPDATE 1
+INSERT 0 1
+                  id                  | numero_enmascarado | estado_verificacion | espera_guardada 
+--------------------------------------+--------------------+---------------------+-----------------
+ 0c0a0000-0000-4000-8000-000000000002 | ****5555           | VERIFICADA          | t
+(1 row)
+
+INSERT 0 1
+COMMIT
+BEGIN
+ cuentas_ajenas_visibles 
+-------------------------
+                       0
+(1 row)
+
+UPDATE 0
+COMMIT
+ principales_de_la_titular | validadas_de_prueba 
+---------------------------+---------------------
+                         1 |                   1
+(1 row)
+
+ decisiones_de_operador 
+------------------------
+                      0
+(1 row)
+
+ filas_de_bitacora 
+-------------------
+                 1
+(1 row)
+
+ lecturas_registradas 
+----------------------
+                    1
+(1 row)
+
+ numeros_en_claro_en_la_fila 
+-----------------------------
+                           0
+(1 row)
+
+exit=0

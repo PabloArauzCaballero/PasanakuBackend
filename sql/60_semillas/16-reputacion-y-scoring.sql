@@ -1,5 +1,5 @@
 -- Modelo de reputación versionado: pesos por factor, impacto de cada evento e insignias con criterio publicado. El puntaje no se escribe a mano en ningún lado: se recalcula a partir de estas filas y de eventos que ya ocurrieron.
--- GENERADO desde seeders/minimos/16-reputacion-y-scoring.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/16-reputacion-y-scoring.json — no editar a mano.
 
 INSERT INTO modelo_scoring (version, descripcion, puntaje_base, puntaje_minimo, puntaje_maximo, factor_decaimiento_mensual, ventana_historica_meses, min_eventos_para_score, vigente_desde, vigente_hasta, es_produccion) VALUES
   ('v1', 'Modelo inicial de reputación de participante — escala 0 a 1000, base 500', 500.0, 0.0, 1000.0, 0.98, 36, 3, '2026-01-01T00:00:00-04:00', NULL, TRUE)

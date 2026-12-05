@@ -8,6 +8,8 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../navegacion/escritorio/corte.dart';
+import '../escritorio/tabla_de_movimientos.dart';
 import 'textos.dart';
 
 class ListaDeMovimientos extends StatelessWidget {
@@ -54,6 +56,10 @@ class ListaDeMovimientos extends StatelessWidget {
             style: Tipo.cuerpoChico.copyWith(color: Tokens.of(context).text2),
           ),
         );
+      }
+      // H7: en la web de escritorio, tabla con columnas (`pantallas/escritorio`).
+      if (esEscritorio(context)) {
+        return Panel(hijo: TablaDeMovimientos(movimientos: filas));
       }
       final animadas = filas.take(8).toList(growable: false);
       final restantes = filas.skip(8).toList(growable: false);

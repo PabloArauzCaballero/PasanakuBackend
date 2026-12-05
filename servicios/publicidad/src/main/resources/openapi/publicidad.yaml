@@ -15,6 +15,7 @@
 #   AP-CU110-02  TIPO_Y_REFERENCIA_INCONSISTENTES · dos referencias, ninguna, o la que no toca
 #   AP-CU110-03  SOCIO_COMERCIAL_NO_VERIFICADO · el socio todavia no esta ACTIVO
 #   AP-CU110-04  FILTRO_DE_LISTADO_INVALIDO · estado que no existe o cursor a medias
+#   AP-CU110-05  ORGANIZADOR_NO_VERIFICABLE · organizador no respondio: no se da de alta (falla cerrado, H4.S5.M3)
 #
 # CU-111 · Crear y aprobar una campana publicitaria
 #   AP-CU111-01  LIMITE_DE_GASTO_EXCEDIDO    · el presupuesto no cabe en lo que queda del mes
@@ -27,6 +28,7 @@
 #   AP-CU112-02  MOTIVO_OBLIGATORIO_EN_RECHAZO · un rechazo sin motivo no dice nada
 #   AP-CU112-03  MODERADOR_ES_EL_ANUNCIANTE  · R-PUB-05: quien sube no se autoaprueba
 #   AP-CU112-04  FILTRO_DE_LISTADO_INVALIDO · estado de moderacion que no existe o cursor a medias
+#   AP-CU112-05  DUENO_NO_VERIFICABLE        · organizador no respondio: no se modera la pieza de un organizador (R-PUB-05)
 #
 # CU-113 · Entregar un anuncio y medir su desempeno
 #   AP-CU113-01  SIN_ANUNCIO_ELEGIBLE        · el espacio no muestra nada. NO es un error
@@ -38,8 +40,30 @@
 #   AP-CU114-02  PERIODO_YA_LIQUIDADO        · un periodo por cuenta (R-PUB-06)
 #   AP-CU114-03  EMISION_FISCAL_FALLIDA      · el SIN rechazo o no respondio el comprobante
 #
+# CU-140 · Explorar la tienda por categorias, busqueda y filtros (1.3.0)
+#   AP-CU140-01  ORDEN_NO_ADMITIDO           · orden fuera de la lista blanca (nunca se interpola)
+#   AP-CU140-02  FILTRO_DE_PRECIO_INVALIDO   · precio mal formado o precioMin > precioMax
+#   AP-CU140-03  CATEGORIA_DESCONOCIDA       · codigo de categoria inexistente o inactivo
+#   AP-CU140-04  BUSQUEDA_FUERA_DE_RANGO     · q normalizado con menos de 2 o mas de 80 caracteres
+#   AP-CU140-05  CURSOR_INVALIDO             · cursor ilegible, de otro orden, o junto al cursor de 1.1.0
+#
+# CU-141 · Calificar y resenar una compra (1.3.0)
+#   AP-CU141-01  COMPRA_NO_CALIFICABLE       · la compra es de la persona pero no esta entregada
+#   AP-CU141-02  COMPRA_YA_CALIFICADA        · una resena por compra (R-PUB-10)
+#   AP-CU141-03  TEXTO_NO_PUBLICABLE         · despues del filtro automatico no queda texto
+#   AP-CU141-04  RESENA_YA_RESPONDIDA        · el socio responde una sola vez
+#   AP-CU141-05  RESENA_YA_DENUNCIADA        · una denuncia por persona y resena (R-PUB-10)
+#   AP-CU141-06  CLAVE_DE_OTRA_OPERACION     · la clave ya identifica otra operacion
+#   AP-CU141-07  NO_SE_DENUNCIA_LA_PROPIA    · el autor no denuncia su propia resena
+#   AP-CU141-08  NO_SE_DENUNCIA_LA_DEL_SOCIO_QUE_REPRESENTA · un representante del socio no denuncia sus resenas (A11, 1.4.0)
+#
+# CU-142 · Sugerir al socio (1.3.0)
+#   AP-CU142-01  SIN_COMPRA_ENTREGADA_AL_SOCIO · ninguna compra entregada de la persona con ese socio (R-PUB-11)
+#   AP-CU142-02  CLAVE_DE_OTRA_OPERACION     · la clave ya identifica otra operacion
+#   AP-CU142-03  TEXTO_NO_PUBLICABLE         · despues del filtro automatico no queda texto
+#
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
-# planes/informes/carril-3E-publicidad.md:
+# docs/planes/informes/carril-3E-publicidad.md:
 #   · CU-114 describe emitir el comprobante fiscal y crear la cuenta por cobrar DENTRO
 #     de la transaccion. Las dos tablas viven en otros esquemas (invariante 11) y
 #     pedirlas por red seria una llamada dentro de la transaccion (invariante 6). Como
@@ -58,15 +82,601 @@
 openapi: 3.1.0
 info:
   title: publicidad
-  version: 1.0.0
+  version: 1.4.0
   description: >-
     Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.4.0 (2026-12-05) · ARREGLOS DE LA REVISION R0 del PR #613, aditivo respecto de 1.1.0 (CU-138/139) y de 1.3.0:
+    `listarSugerenciasDelSocio` ya no cambia estado (un GET es seguro) y marcar como leidas pasa a
+    `marcarSugerenciasLeidas` (POST, idempotente por estado); una denuncia ya no saca la resena de la tienda
+    (sigue PUBLICADA hasta que moderacion resuelve, A11) y un representante del socio no denuncia las resenas
+    de su socio (422 AP-CU141-08); el `autor` de resenas y sugerencias es «Comprador verificado» por defecto
+    (A10); `responderResena` y `denunciarResena` guardan su `Idempotency-Key`. Ningun campo cambia de tipo.
+
+
+    1.3.0 (2026-12-05) · MARKETPLACE OLA 1 (CU-140, CU-141, CU-142), aditivo: filtros, busqueda `q` y `orden` por
+    lista blanca en `listarCatalogoDeAliados` (los parametros de 1.1.0 siguen valiendo), categorias de la tienda,
+    perfil publico del socio y su catalogo, resenas de compradores verificados (calificar, responder, denunciar),
+    sugerencias al socio y «Mis compras». Ningun campo existente cambia de tipo ni de significado.
+
+
+    1.2.0 (2026-12-04) · COMPRA CON RETENCION EN LA TIENDA (CORR-C H5, CU-139), aditivo: `comprarAAliado`,
+    `confirmarEntregaDeCompra` y `cancelarCompra`. La plata no pasa por publicidad: el saldo lo retiene y lo ejecuta
+    nucleo-financiero (1.9.0).
 
 servers:
   - url: /api/v1
 
 paths:
+  /publicidad/catalogo:
+    get:
+      operationId: listarCatalogoDeAliados      # CU-138 (tienda de aliados, 1.1.0)
+      summary: Lo que ofrecen los aliados, con precio, del mas nuevo al mas viejo
+      description: >-
+        Para la pestana Tienda de la app. Solo publicaciones PUBLICADAS y vigentes de socios
+        comerciales ACTIVOS cuya pieza creativa esta APROBADA (moderacion previa, R-PUB-04).
+        Cursor (publicadaDesde, publicacionId) descendente, R-PUB-07. Trae la razon social del
+        socio verificado, nunca su documento ni su contacto. Precios siempre en BOB (R-PUB-07). Exige sesion de PARTICIPANTE.
+        1.3.0 (CU-140): filtros `q` (normalizado sin acentos ni mayusculas, sobre titulo y texto de la pieza, razon
+        social del socio y nombre de la categoria; R-PUB-09), `categoria`, `socio`, `precioMin`, `precioMax`,
+        `entregaMaxDias`, `calificacionMin` y `orden` por lista blanca con desempate por id. Para `orden` distinto de
+        RECIENTES se pagina con `cursor` (opaco) y la respuesta trae `proximoCursor`; `despuesDeFecha`/`despuesDeId`
+        siguen valiendo solo para RECIENTES.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: despuesDeFecha, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/BusquedaQ'
+        - $ref: '#/components/parameters/FiltroCategoria'
+        - { name: socio, in: query, required: false, description: Solo las publicaciones de este socio (CU-140), schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/PrecioMin'
+        - $ref: '#/components/parameters/PrecioMax'
+        - $ref: '#/components/parameters/EntregaMaxDias'
+        - $ref: '#/components/parameters/CalificacionMin'
+        - $ref: '#/components/parameters/OrdenDelCatalogo'
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina del catalogo (vacia si no hay nada a la venta o nada coincide)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCatalogo' }
+        '400':
+          description: >-
+            AP-VAL-02 · limite fuera de 1..50, fecha o id mal formados, o cursor a medias
+            (despuesDeFecha sin despuesDeId o al reves).
+            AP-CU140-01 ORDEN_NO_ADMITIDO · AP-CU140-02 FILTRO_DE_PRECIO_INVALIDO · AP-CU140-03 CATEGORIA_DESCONOCIDA ·
+            AP-CU140-04 BUSQUEDA_FUERA_DE_RANGO · AP-CU140-05 CURSOR_INVALIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/catalogo/{publicacionId}:
+    get:
+      operationId: verPublicacionDeAliado        # CU-138 (tienda de aliados, 1.1.0)
+      summary: El detalle de una publicacion del catalogo
+      description: >-
+        Mismas condiciones que el listado. Una publicacion que no existe, no esta publicada,
+        vencio, o cuyo aliado o pieza dejaron de estar habilitados responde 404 igual: no se
+        cuenta por que (no revela que existio).
+      parameters:
+        - name: publicacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La publicacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PublicacionDelCatalogo' }
+        '404':
+          description: No esta a la venta
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/compras:
+    post:
+      operationId: comprarAAliado               # CU-139 (1.2.0)
+      summary: Compra una oferta de la tienda con el saldo de la billetera personal, retenido hasta la entrega
+      description: >-
+        Rol participante. El saldo queda RETENIDO 7 dias (CU-13, motivo `COMPRA_A_ALIADO`): si el aliado confirma la
+        entrega se le paga; si no, se libera sola. El precio lo fija el servidor desde la publicacion: `montoEsperado`
+        es el que vio la persona y si no coincide responde AP-CU139-01 sin reservar nada. La misma
+        `Idempotency-Key` devuelve la misma compra sin una segunda retencion (R-PUB-08). Si la billetera no responde,
+        503 y la compra queda pendiente: reintentar con la misma clave la retoma.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCompra' }
+      responses:
+        '201':
+          description: Retenida (o la misma compra si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCompra' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU139-01 PRECIO_CAMBIO · AP-CU139-02 PUBLICACION_NO_VIGENTE · AP-CU139-03 SIN_STOCK
+          # AP-CU139-04 SALDO_INSUFICIENTE · AP-CU139-05 PLAZO_DE_ENTREGA_FUERA_DE_RETENCION
+          # AP-CU139-08 CLAVE_DE_OTRA_OPERACION · AP-CU139-10 BILLETERA_RECHAZADA
+        '503':
+          $ref: '#/components/responses/BilleteraNoDisponible'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/compras/{compraId}/entrega:
+    post:
+      operationId: confirmarEntregaDeCompra     # CU-139 (1.2.0)
+      summary: El aliado confirma que entrego; se le paga desde la retencion
+      description: >-
+        Solo un representante ACTIVO del socio comercial dueno de la compra (BOLA): cualquier otra persona recibe 404,
+        sin contar por que. Marca la compra ENTREGA_CONFIRMADA, pide a nucleo que la retencion ya no venza y la
+        ejecuta (`pagarAlAliado`). Si el vencimiento gano, AP-CU139-07 y la plata ya volvio a la persona. Si nucleo no
+        responde, 503 y la compra queda ENTREGA_CONFIRMADA: repetir con la misma clave termina el pago.
+      parameters:
+        - $ref: '#/components/parameters/CompraId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Pagada (o la misma respuesta si se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCompra' }
+        '404':
+          description: No existe o no es de un socio que la persona represente
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU139-06 COMPRA_YA_CERRADA · AP-CU139-07 COMPRA_VENCIDA · AP-CU139-08 CLAVE_DE_OTRA_OPERACION
+          # AP-CU139-10 BILLETERA_RECHAZADA
+        '503':
+          $ref: '#/components/responses/BilleteraNoDisponible'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/compras/{compraId}/cancelacion:
+    post:
+      operationId: cancelarCompra               # CU-139 (1.2.0)
+      summary: La persona cancela su compra mientras sigue retenida; el saldo se libera
+      description: >-
+        Solo quien compro (BOLA: otra persona recibe 404). Mientras la compra esta RETENIDA; despues, AP-CU139-06.
+        La compra se cierra LIBERADA y el stock vuelve una sola vez.
+      parameters:
+        - $ref: '#/components/parameters/CompraId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '200':
+          description: Liberada (o la misma respuesta si se repite)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCompra' }
+        '404':
+          description: No existe o no es de la persona
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU139-06 COMPRA_YA_CERRADA · AP-CU139-08 CLAVE_DE_OTRA_OPERACION
+        '503':
+          $ref: '#/components/responses/BilleteraNoDisponible'
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/categorias:
+    get:
+      operationId: listarCategoriasDeLaTienda    # CU-140 (1.3.0)
+      summary: Las categorias activas de la tienda, en el orden del carrusel
+      description: >-
+        Catalogo interno codificado (R-PUB-09). `iconoClave` nombra el icono 3D del paquete de diseno
+        (`assets/categorias/<iconoClave>.webp`). Lista corta y cerrada: sin paginacion.
+      responses:
+        '200':
+          description: Las categorias activas, por `orden`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeCategorias' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/catalogo/{publicacionId}/resenas:
+    get:
+      operationId: listarResenasDePublicacion    # CU-141 (1.3.0)
+      summary: Las resenas PUBLICADAS de una publicacion, de la mas nueva a la mas vieja
+      description: >-
+        Solo resenas PUBLICADAS de compradores verificados. El autor se muestra como «Comprador verificado»
+        (A10): nunca su nombre, su id ni su contacto. Una publicacion que no esta a la venta responde 404 igual que en
+        `verPublicacionDeAliado`.
+      parameters:
+        - $ref: '#/components/parameters/PublicacionId'
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de resenas con el agregado de la publicacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeResenas' }
+        '400':
+          description: AP-VAL-02 · limite fuera de rango · AP-CU140-05 CURSOR_INVALIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: No esta a la venta
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/socios/{socioId}:
+    get:
+      operationId: verPerfilDeSocio              # CU-140 (1.3.0)
+      summary: El perfil publico de un socio con sus estadisticas
+      description: >-
+        Respuesta minima (regla 90.1.8): nombre (razon social verificada), logo, descripcion, categoria principal,
+        calificacion agregada, ventas confirmadas, plazo de entrega promedio y publicaciones activas. Nunca documento,
+        contacto, representantes ni compradores. Un socio que no existe o no esta ACTIVO responde 404 igual.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      responses:
+        '200':
+          description: El perfil
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PerfilPublicoDeSocio' }
+        '404':
+          description: No existe o no esta activo
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/socios/{socioId}/catalogo:
+    get:
+      operationId: listarCatalogoDelSocio        # CU-140 (1.3.0)
+      summary: Las publicaciones a la venta de un socio, con los mismos filtros y orden que el catalogo
+      description: >-
+        Equivale a `listarCatalogoDeAliados` con `socio` fijado: solo PUBLICADAS y vigentes de ese socio ACTIVO.
+        Un socio que no existe o no esta ACTIVO responde 404 (no una pagina vacia).
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/BusquedaQ'
+        - $ref: '#/components/parameters/FiltroCategoria'
+        - $ref: '#/components/parameters/PrecioMin'
+        - $ref: '#/components/parameters/PrecioMax'
+        - $ref: '#/components/parameters/EntregaMaxDias'
+        - $ref: '#/components/parameters/CalificacionMin'
+        - $ref: '#/components/parameters/OrdenDelCatalogo'
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina del catalogo del socio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeCatalogo' }
+        '400':
+          description: AP-VAL-02 · AP-CU140-01 · AP-CU140-02 · AP-CU140-03 · AP-CU140-04 · AP-CU140-05
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: No existe o no esta activo
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/socios/{socioId}/resenas:
+    get:
+      operationId: listarResenasDeSocio          # CU-141 (1.3.0)
+      summary: Las resenas PUBLICADAS de todas las compras al socio
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de resenas con el agregado del socio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeResenas' }
+        '400':
+          description: AP-VAL-02 · AP-CU140-05 CURSOR_INVALIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: No existe o no esta activo
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/socios/{socioId}/sugerencias:
+    post:
+      operationId: sugerirAlSocio                # CU-142 (1.3.0)
+      summary: El cliente le sugiere algo al socio con 1 a 5 estrellas
+      description: >-
+        Solo quien tiene una compra ENTREGA_CONFIRMADA o PAGADA de ese socio (R-PUB-11); el servidor elige esa compra,
+        el cliente no la manda. El texto pasa por el filtro automatico (groserias y datos personales enmascarados). La
+        misma `Idempotency-Key` devuelve la misma sugerencia. No se publica en la tienda.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaSugerencia' }
+      responses:
+        '201':
+          description: Recibida (o la misma si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSugerencia' }
+        '404':
+          description: El socio no existe o no esta activo
+        '409':
+          description: AP-CU142-01 SIN_COMPRA_ENTREGADA_AL_SOCIO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU142-02 CLAVE_DE_OTRA_OPERACION · AP-CU142-03 TEXTO_NO_PUBLICABLE
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+    get:
+      operationId: listarSugerenciasDelSocio     # CU-142 (1.3.0)
+      summary: Las sugerencias que recibio el socio (solo sus representantes ACTIVOS)
+      description: >-
+        BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Es una lectura sin
+        efecto (1.4.0): no cambia el estado de ninguna sugerencia; marcarlas como leidas es
+        `marcarSugerenciasLeidas`. El autor se muestra como «Comprador verificado» (A10).
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de sugerencias, de la mas nueva a la mas vieja
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeSugerencias' }
+        '400':
+          description: AP-VAL-02 · AP-CU140-05 CURSOR_INVALIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: No existe o la persona no lo representa
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/socios/{socioId}/sugerencias/leidas:
+    post:
+      operationId: marcarSugerenciasLeidas       # CU-142 (1.4.0)
+      summary: Un representante ACTIVO del socio marca como LEIDA una lista de sus sugerencias
+      description: >-
+        BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Pasa a LEIDA solo las
+        sugerencias RECIBIDA de ese socio que estan en la lista, con la precondicion en el UPDATE; un id ajeno, inexistente
+        o ya LEIDA/OCULTA no cambia nada y no es error. Idempotente por estado: repetir la misma lista deja el mismo
+        estado y responde 200 con `marcadas` = 0. Sin `Idempotency-Key`: no crea filas.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaSugerenciasLeidas' }
+      responses:
+        '200':
+          description: Cuantas sugerencias pasaron a LEIDA en esta llamada (0 si ya lo estaban)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSugerenciasLeidas' }
+        '400':
+          description: AP-VAL-02 · lista vacia, con mas de 50 ids, repetidos o mal formados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: No existe o la persona no lo representa
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/sugerencias/mias:
+    get:
+      operationId: listarMisSugerencias          # CU-142 (1.3.0)
+      summary: Las sugerencias que envio la persona
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de sugerencias propias
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeSugerencias' }
+        '400':
+          description: AP-VAL-02 · AP-CU140-05 CURSOR_INVALIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/compras/mias:
+    get:
+      operationId: listarMisCompras              # CU-141 (1.3.0)
+      summary: «Mis compras» — las compras de la persona, con si todavia puede calificar
+      description: >-
+        Solo las compras de quien tiene la sesion (`comprada_por`), de la mas nueva a la mas vieja con desempate por id.
+        `puedeCalificar` es verdadero si esta ENTREGA_CONFIRMADA o PAGADA y no tiene resena. Es un indicio para la app:
+        el servidor vuelve a verificar al calificar (R-PUB-10).
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - $ref: '#/components/parameters/CursorOpaco'
+      responses:
+        '200':
+          description: Pagina de compras propias
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeMisCompras' }
+        '400':
+          description: AP-VAL-02 · AP-CU140-05 CURSOR_INVALIDO
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/compras/{compraId}/resena:
+    post:
+      operationId: calificarCompra               # CU-141 (1.3.0)
+      summary: Quien recibio la compra califica producto y socio (1 a 5) y resena, una vez
+      description: >-
+        BOLA: una compra que no existe o es de otra persona responde 404. La compra tiene que estar ENTREGA_CONFIRMADA o
+        PAGADA (409 AP-CU141-01) y sin resena (409 AP-CU141-02); la base lo vuelve a exigir (R-PUB-10). El texto se
+        publica al instante, ya filtrado. Producto y socio se copian de la compra.
+      parameters:
+        - $ref: '#/components/parameters/CompraId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResena' }
+      responses:
+        '201':
+          description: Publicada (o la misma si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResenaPublica' }
+        '404':
+          description: No existe o no es de la persona
+        '409':
+          description: AP-CU141-01 COMPRA_NO_CALIFICABLE · AP-CU141-02 COMPRA_YA_CALIFICADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU141-03 TEXTO_NO_PUBLICABLE · AP-CU141-06 CLAVE_DE_OTRA_OPERACION
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/resenas/{resenaId}/respuesta:
+    post:
+      operationId: responderResena               # CU-141 (1.3.0)
+      summary: Un representante ACTIVO del socio responde la resena, una vez
+      description: >-
+        BOLA: quien no es representante ACTIVO del socio de la resena recibe 404. El texto pasa por el mismo filtro.
+        La `Idempotency-Key` se guarda con la respuesta (`resena_compra.clave_respuesta`, unica): la misma clave
+        devuelve la misma respuesta; una clave ya usada en otra operacion → 422 AP-CU141-06. La respuesta es una
+        sola y la base no deja editarla (R-PUB-10, A8). Codigos 422: AP-CU141-03 TEXTO_NO_PUBLICABLE ·
+        AP-CU141-06 CLAVE_DE_OTRA_OPERACION.
+      parameters:
+        - $ref: '#/components/parameters/ResenaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRespuestaResena' }
+      responses:
+        '200':
+          description: Respondida (o la misma respuesta si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResenaPublica' }
+        '404':
+          description: No existe o la persona no representa al socio
+        '409':
+          description: AP-CU141-04 RESENA_YA_RESPONDIDA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU141-03 TEXTO_NO_PUBLICABLE · AP-CU141-06 CLAVE_DE_OTRA_OPERACION
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
+  /publicidad/resenas/{resenaId}/denuncia:
+    post:
+      operationId: denunciarResena               # CU-141 (1.3.0)
+      summary: Un participante denuncia una resena ajena; la denuncia queda ABIERTA para moderacion
+      description: >-
+        Crea una `denuncia_resena` ABIERTA para la bandeja de moderacion; la resena SIGUE PUBLICADA (y en los
+        promedios) hasta que moderacion la resuelve (A11, 1.4.0): una denuncia sola no la saca de la tienda. Una
+        denuncia por persona y resena (R-PUB-10). El autor no denuncia la propia (422 AP-CU141-07) y un
+        representante ACTIVO del socio de la resena no denuncia las de su socio (422 AP-CU141-08). La
+        `Idempotency-Key` se guarda con la denuncia (`denuncia_resena.clave_idempotencia`, unica): la misma clave
+        devuelve la misma denuncia; una clave ya usada en otra operacion → 422 AP-CU141-06. Una resena que no
+        existe o no esta visible responde 404.
+      parameters:
+        - $ref: '#/components/parameters/ResenaId'
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDenuncia' }
+      responses:
+        '201':
+          description: Denuncia registrada (o la misma si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDenuncia' }
+        '404':
+          description: No existe o no esta visible
+        '409':
+          description: AP-CU141-05 RESENA_YA_DENUNCIADA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU141-06 CLAVE_DE_OTRA_OPERACION · AP-CU141-07 NO_SE_DENUNCIA_LA_PROPIA
+          # AP-CU141-08 NO_SE_DENUNCIA_LA_DEL_SOCIO_QUE_REPRESENTA
+        '403':
+          description: Sin rol de participante
+        '401':
+          description: Sin sesion
+
   /publicidad/socios-comerciales:
     post:
       operationId: postularSocioComercial
@@ -456,6 +1066,76 @@ components:
         Toda operacion con efecto la exige. La red duplica; reintentar tiene que ser
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
+    CompraId:
+      name: compraId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    PublicacionId:
+      name: publicacionId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    ResenaId:
+      name: resenaId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    BusquedaQ:
+      name: q
+      in: query
+      required: false
+      description: >-
+        Texto libre (CU-140). Se normaliza sin acentos ni mayusculas y se busca en titulo y texto de la pieza, razon
+        social del socio y nombre de la categoria. 2..80 caracteres despues de normalizar (AP-CU140-04).
+      schema: { type: string, minLength: 1, maxLength: 120 }
+    FiltroCategoria:
+      name: categoria
+      in: query
+      required: false
+      description: Codigo de una categoria activa (`listarCategoriasDeLaTienda`). Desconocido o inactivo → AP-CU140-03.
+      schema: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,39}$' }
+    PrecioMin:
+      name: precioMin
+      in: query
+      required: false
+      description: Precio minimo en BOB, cadena decimal con dos cifras (AP-CU140-02).
+      schema: { type: string, pattern: '^\d+\.\d{2}$' }
+    PrecioMax:
+      name: precioMax
+      in: query
+      required: false
+      description: Precio maximo en BOB, cadena decimal con dos cifras; no menor que precioMin (AP-CU140-02).
+      schema: { type: string, pattern: '^\d+\.\d{2}$' }
+    EntregaMaxDias:
+      name: entregaMaxDias
+      in: query
+      required: false
+      description: Solo ofertas cuya entrega estimada no supera estos dias.
+      schema: { type: integer, minimum: 1, maximum: 30 }
+    CalificacionMin:
+      name: calificacionMin
+      in: query
+      required: false
+      description: Solo ofertas cuyo promedio de estrellas del producto es al menos este (las sin resenas quedan fuera).
+      schema: { type: integer, minimum: 1, maximum: 5 }
+    OrdenDelCatalogo:
+      name: orden
+      in: query
+      required: false
+      description: >-
+        Lista blanca (AP-CU140-01). RECIENTES = vigente_desde DESC, id DESC; PRECIO_ASC / PRECIO_DESC = precio y id;
+        MEJOR_CALIFICADOS = promedio DESC, cantidad de resenas DESC, id DESC. Se valida como texto en el servidor para
+        devolver el codigo propio, no un error generico de enum.
+      schema: { type: string, maxLength: 30, default: RECIENTES }
+    CursorOpaco:
+      name: cursor
+      in: query
+      required: false
+      description: >-
+        Cursor opaco devuelto como `proximoCursor`. Atado al orden y a los filtros con que se emitio; otro uso →
+        AP-CU140-05. No se combina con despuesDeFecha/despuesDeId.
+      schema: { type: string, maxLength: 200 }
     SocioId:
       name: socioId
       in: path
@@ -729,6 +1409,287 @@ components:
         moneda: { type: string, enum: [BOB, USD] }
         estado: { type: string, enum: [GENERADA, FACTURADA, COBRADA, ANULADA] }
         cuentaPorCobrarId: { type: [string, 'null'], format: uuid }
+    EntradaCompra:
+      type: object
+      additionalProperties: false
+      required: [publicacionId, cuentaBilleteraId, montoEsperado]
+      properties:
+        publicacionId:     { type: string, format: uuid }
+        cuentaBilleteraId:
+          type: string
+          format: uuid
+          description: La billetera personal de quien compra; nucleo verifica que sea suya (nunca la del pozo).
+        montoEsperado:     { $ref: '#/components/schemas/PrecioDelCatalogo' }
+    SalidaCompra:
+      type: object
+      additionalProperties: false
+      required: [compraId, publicacionId, estado, monto]
+      properties:
+        compraId:      { type: string, format: uuid }
+        publicacionId: { type: string, format: uuid }
+        estado:
+          type: string
+          enum: [PENDIENTE_RETENCION, RETENIDA, RECHAZADA, ENTREGA_CONFIRMADA, PAGADA, LIBERADA, PAGO_FALLIDO]
+        monto:         { $ref: '#/components/schemas/PrecioDelCatalogo' }
+        venceEn:       { type: [string, 'null'], format: date-time }
+    PaginaDeCatalogo:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/PublicacionDelCatalogo' } }
+        proximoFecha: { type: [string, 'null'], format: date-time }
+        proximoId: { type: [string, 'null'], format: uuid }
+        proximoCursor:
+          type: [string, 'null']
+          maxLength: 200
+          description: 1.3.0 · cursor opaco de la pagina siguiente (todos los ordenes); null si no hay mas.
+    PublicacionDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [publicacionId, aliado, titulo, precio, entregaEstimadaDias, publicadaDesde]
+      properties:
+        publicacionId: { type: string, format: uuid }
+        aliado: { $ref: '#/components/schemas/AliadoDelCatalogo' }
+        titulo: { type: string }
+        descripcion: { type: [string, 'null'] }
+        imagenUrl: { type: [string, 'null'] }
+        precio: { $ref: '#/components/schemas/PrecioDelCatalogo' }
+        entregaEstimadaDias: { type: integer, minimum: 1 }
+        publicadaDesde: { type: string, format: date-time }
+        vigenteHasta: { type: [string, 'null'], format: date-time }
+        categoria:
+          description: 1.3.0 · la categoria de la oferta; null en las de antes de la Ola 1.
+          oneOf:
+            - { $ref: '#/components/schemas/CategoriaResumida' }
+            - { type: 'null' }
+        calificacion:
+          description: 1.3.0 · el agregado de las resenas PUBLICADAS del producto.
+          $ref: '#/components/schemas/CalificacionResumida'
+    AliadoDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [socioId, nombre]
+      properties:
+        socioId: { type: string, format: uuid }
+        nombre: { type: string, description: Razon social del socio comercial verificado (CU-110); nunca su documento ni su contacto }
+        logoUrl: { type: [string, 'null'], description: 1.3.0 · el logo publico del socio, si lo tiene }
+    CategoriaDeLaTienda:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, orden, iconoClave]
+      properties:
+        codigo: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,39}$' }
+        nombre: { type: string }
+        orden: { type: integer, minimum: 0 }
+        iconoClave:
+          type: string
+          pattern: '^[a-z][a-z0-9_]{1,59}$'
+          description: Nombre del icono 3D en el paquete de diseno (`assets/categorias/<iconoClave>.webp`).
+    ListaDeCategorias:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/CategoriaDeLaTienda' } }
+    CategoriaResumida:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre]
+      properties:
+        codigo: { type: string, pattern: '^[A-Z][A-Z0-9_]{1,39}$' }
+        nombre: { type: string }
+    CalificacionResumida:
+      type: object
+      additionalProperties: false
+      required: [cantidad]
+      properties:
+        promedio:
+          type: [string, 'null']
+          pattern: '^[1-5]\.\d$'
+          description: Promedio con un decimal, como CADENA (redondeo HALF_UP sobre la suma exacta); null sin resenas.
+        cantidad: { type: integer, minimum: 0 }
+    CalificacionDetallada:
+      type: object
+      additionalProperties: false
+      required: [cantidad, distribucion]
+      properties:
+        promedio:
+          type: [string, 'null']
+          pattern: '^[1-5]\.\d$'
+          description: Promedio de estrellas al socio con un decimal (HALF_UP); null sin resenas.
+        cantidad: { type: integer, minimum: 0 }
+        distribucion:
+          type: object
+          additionalProperties: false
+          required: ['1', '2', '3', '4', '5']
+          description: Cuantas resenas PUBLICADAS dieron 1, 2, 3, 4 y 5 estrellas al socio.
+          properties:
+            '1': { type: integer, minimum: 0 }
+            '2': { type: integer, minimum: 0 }
+            '3': { type: integer, minimum: 0 }
+            '4': { type: integer, minimum: 0 }
+            '5': { type: integer, minimum: 0 }
+    PerfilPublicoDeSocio:
+      type: object
+      additionalProperties: false
+      required: [socioId, nombre, calificacion, ventasConfirmadas, publicacionesActivas]
+      description: >-
+        Respuesta minima (regla 90.1.8). Todo se calcula con datos propios de publicidad: ventas = compras
+        ENTREGA_CONFIRMADA o PAGADA; plazo = promedio entre la compra y su confirmacion de entrega.
+      properties:
+        socioId: { type: string, format: uuid }
+        nombre: { type: string, description: Razon social verificada }
+        logoUrl: { type: [string, 'null'] }
+        descripcion: { type: [string, 'null'] }
+        categoriaPrincipal:
+          description: La categoria con mas publicaciones activas del socio; null si ninguna tiene categoria.
+          oneOf:
+            - { $ref: '#/components/schemas/CategoriaResumida' }
+            - { type: 'null' }
+        calificacion: { $ref: '#/components/schemas/CalificacionDetallada' }
+        ventasConfirmadas: { type: integer, minimum: 0 }
+        entregaPromedioDias:
+          type: [string, 'null']
+          pattern: '^\d+\.\d$'
+          description: Dias promedio con un decimal (HALF_UP); null sin entregas confirmadas.
+        publicacionesActivas: { type: integer, minimum: 0 }
+    EntradaResena:
+      type: object
+      additionalProperties: false
+      required: [estrellasProducto, estrellasSocio]
+      properties:
+        estrellasProducto: { type: integer, minimum: 1, maximum: 5 }
+        estrellasSocio: { type: integer, minimum: 1, maximum: 5 }
+        texto: { type: [string, 'null'], maxLength: 1000 }
+    EntradaRespuestaResena:
+      type: object
+      additionalProperties: false
+      required: [texto]
+      properties:
+        texto: { type: string, minLength: 1, maxLength: 1000 }
+    ResenaPublica:
+      type: object
+      additionalProperties: false
+      required: [resenaId, publicacionId, socioId, autor, estrellasProducto, estrellasSocio, textoFiltrado, estado, creadaEn]
+      properties:
+        resenaId: { type: string, format: uuid }
+        publicacionId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        autor: { type: string, description: «Comprador verificado» por defecto (A10); nunca el nombre, el id ni el contacto }
+        estrellasProducto: { type: integer, minimum: 1, maximum: 5 }
+        estrellasSocio: { type: integer, minimum: 1, maximum: 5 }
+        texto: { type: [string, 'null'], description: Ya filtrado }
+        textoFiltrado: { type: boolean }
+        estado: { type: string, enum: [PUBLICADA, EN_REVISION, OCULTA] }
+        respuestaSocio: { type: [string, 'null'] }
+        respondidaEn: { type: [string, 'null'], format: date-time }
+        creadaEn: { type: string, format: date-time }
+    PaginaDeResenas:
+      type: object
+      additionalProperties: false
+      required: [items, resumen]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/ResenaPublica' } }
+        resumen: { $ref: '#/components/schemas/CalificacionDetallada' }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    EntradaDenuncia:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, enum: [OFENSIVA, DATOS_PERSONALES, FALSA, SPAM, OTRO] }
+        detalle: { type: [string, 'null'], maxLength: 500 }
+    SalidaDenuncia:
+      type: object
+      additionalProperties: false
+      required: [denunciaId, resenaId, estado]
+      properties:
+        denunciaId: { type: string, format: uuid }
+        resenaId: { type: string, format: uuid }
+        estado: { type: string, enum: [ABIERTA, PROCEDENTE, DESCARTADA] }
+    EntradaSugerencia:
+      type: object
+      additionalProperties: false
+      required: [tipo, estrellas, texto]
+      properties:
+        tipo: { type: string, enum: [PRODUCTO, MEJORA, OTRO] }
+        estrellas: { type: integer, minimum: 1, maximum: 5 }
+        texto: { type: string, minLength: 1, maxLength: 1000 }
+    SalidaSugerencia:
+      type: object
+      additionalProperties: false
+      required: [sugerenciaId, socioId, autor, tipo, estrellas, texto, textoFiltrado, estado, creadaEn]
+      properties:
+        sugerenciaId: { type: string, format: uuid }
+        socioId: { type: string, format: uuid }
+        autor: { type: string, description: «Comprador verificado» por defecto (A10); nunca el nombre, el id ni el contacto }
+        tipo: { type: string, enum: [PRODUCTO, MEJORA, OTRO] }
+        estrellas: { type: integer, minimum: 1, maximum: 5 }
+        texto: { type: string, description: Ya filtrado }
+        textoFiltrado: { type: boolean }
+        estado: { type: string, enum: [RECIBIDA, LEIDA, OCULTA] }
+        creadaEn: { type: string, format: date-time }
+    EntradaSugerenciasLeidas:
+      type: object
+      additionalProperties: false
+      required: [sugerenciaIds]
+      properties:
+        sugerenciaIds:
+          type: array
+          minItems: 1
+          maxItems: 50
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    SalidaSugerenciasLeidas:
+      type: object
+      additionalProperties: false
+      required: [marcadas]
+      properties:
+        marcadas: { type: integer, minimum: 0, maximum: 50, description: Cuantas pasaron de RECIBIDA a LEIDA en esta llamada }
+    PaginaDeSugerencias:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/SalidaSugerencia' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    MiCompra:
+      type: object
+      additionalProperties: false
+      required: [compraId, publicacionId, socio, titulo, monto, estado, creadaEn, puedeCalificar]
+      properties:
+        compraId: { type: string, format: uuid }
+        publicacionId: { type: string, format: uuid }
+        socio: { $ref: '#/components/schemas/AliadoDelCatalogo' }
+        titulo: { type: string }
+        imagenUrl: { type: [string, 'null'] }
+        monto: { $ref: '#/components/schemas/PrecioDelCatalogo' }
+        estado:
+          type: string
+          enum: [PENDIENTE_RETENCION, RETENIDA, RECHAZADA, ENTREGA_CONFIRMADA, PAGADA, LIBERADA, PAGO_FALLIDO]
+        creadaEn: { type: string, format: date-time }
+        puedeCalificar: { type: boolean, description: Indicio para la app; el servidor re-verifica (R-PUB-10) }
+        resenaId: { type: [string, 'null'], format: uuid }
+    PaginaDeMisCompras:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/MiCompra' } }
+        proximoCursor: { type: [string, 'null'], maxLength: 200 }
+    PrecioDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [monto, moneda]
+      description: El precio de una oferta del catalogo. Solo bolivianos, igual que la base (R-PUB-07).
+      properties:
+        monto:
+          type: string
+          pattern: '^\d+\.\d{2}$'     # CADENA: un number JSON es un doble
+        moneda:
+          type: string
+          enum: [BOB]
     PaginaDeAnunciantes:
       type: object
       additionalProperties: false
@@ -809,6 +1770,11 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
   responses:
+    BilleteraNoDisponible:
+      description: AP-CU139-09 BILLETERA_NO_DISPONIBLE — nucleo-financiero no respondio; nada se cobro dos veces y reintentar con la misma clave retoma
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

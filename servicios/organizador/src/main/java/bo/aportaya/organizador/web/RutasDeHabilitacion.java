@@ -71,6 +71,8 @@ abstract class RutasDeHabilitacion implements OrganizadoresApi {
         respuesta.setLimiteDeMonto(estado.limiteDeMonto()
                 .setScale(2, java.math.RoundingMode.HALF_EVEN)
                 .toPlainString());
+        // Requerida y nullable (contrato 1.1.0): null mientras ninguna evaluacion haya declarado la moneda del limite.
+        respuesta.setMoneda(estado.moneda() == null ? null : Habilitacion.MonedaEnum.fromValue(estado.moneda()));
         respuesta.setGruposActivos(estado.gruposActivos());
         return ResponseEntity.ok(respuesta);
     }

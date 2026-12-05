@@ -26,14 +26,14 @@ class FixturaDeGobierno {
     /**
      * Un reporte de operacion sospechosa ya radicado.
      *
-     * <p>Vive en el esquema de {@code auditoria}: cumplimiento lo referencia pero no lo
-     * escribe (invariante 11). La fixtura lo arma porque la clave foranea lo exige.
+     * <p>Vive en el esquema de {@code cumplimiento} desde H4.S5.M6 (antes en {@code auditoria}).
+     * La fixtura lo arma porque la clave foranea del caso LFT lo exige.
      */
     UUID reporteSospechoso(UUID usuarioId) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
-                INSERT INTO auditoria.reporte_operacion_sospechosa
+                INSERT INTO cumplimiento.reporte_operacion_sospechosa
                     (id, usuario_id, tipologia, monto_total, periodo_analizado, narrativa, estado)
                 VALUES (?, ?, 'FRACCIONAMIENTO', 5000.00, ?, 'Narrativa de prueba del carril', 'BORRADOR')
                 """,

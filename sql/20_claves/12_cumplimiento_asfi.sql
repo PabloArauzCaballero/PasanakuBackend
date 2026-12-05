@@ -54,6 +54,31 @@ ALTER TABLE cumplimiento.activo_informacion
   ADD CONSTRAINT fk_activo_informacion_propietario_id
   FOREIGN KEY (propietario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE cumplimiento.alerta_cumplimiento DROP CONSTRAINT IF EXISTS fk_alerta_cumplimiento_analista_id;
+ALTER TABLE cumplimiento.alerta_cumplimiento
+  ADD CONSTRAINT fk_alerta_cumplimiento_analista_id
+  FOREIGN KEY (analista_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.alerta_cumplimiento DROP CONSTRAINT IF EXISTS fk_alerta_cumplimiento_grupo_id;
+ALTER TABLE cumplimiento.alerta_cumplimiento
+  ADD CONSTRAINT fk_alerta_cumplimiento_grupo_id
+  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.alerta_cumplimiento DROP CONSTRAINT IF EXISTS fk_alerta_cumplimiento_regla_id;
+ALTER TABLE cumplimiento.alerta_cumplimiento
+  ADD CONSTRAINT fk_alerta_cumplimiento_regla_id
+  FOREIGN KEY (regla_id) REFERENCES cumplimiento.regla_cumplimiento (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.alerta_cumplimiento DROP CONSTRAINT IF EXISTS fk_alerta_cumplimiento_reporte_sospechoso_id;
+ALTER TABLE cumplimiento.alerta_cumplimiento
+  ADD CONSTRAINT fk_alerta_cumplimiento_reporte_sospechoso_id
+  FOREIGN KEY (reporte_sospechoso_id) REFERENCES cumplimiento.reporte_operacion_sospechosa (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.alerta_cumplimiento DROP CONSTRAINT IF EXISTS fk_alerta_cumplimiento_usuario_id;
+ALTER TABLE cumplimiento.alerta_cumplimiento
+  ADD CONSTRAINT fk_alerta_cumplimiento_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE cumplimiento.alerta_monitoreo_lft DROP CONSTRAINT IF EXISTS fk_alerta_monitoreo_lft_asignada_a;
 ALTER TABLE cumplimiento.alerta_monitoreo_lft
   ADD CONSTRAINT fk_alerta_monitoreo_lft_asignada_a
@@ -117,7 +142,7 @@ ALTER TABLE cumplimiento.caso_investigacion_lft
 ALTER TABLE cumplimiento.caso_investigacion_lft DROP CONSTRAINT IF EXISTS fk_caso_investigacion_lft_reporte_operacion_sospechosa_id;
 ALTER TABLE cumplimiento.caso_investigacion_lft
   ADD CONSTRAINT fk_caso_investigacion_lft_reporte_operacion_sospechosa_id
-  FOREIGN KEY (reporte_operacion_sospechosa_id) REFERENCES auditoria.reporte_operacion_sospechosa (id) ON DELETE SET NULL ON UPDATE CASCADE;
+  FOREIGN KEY (reporte_operacion_sospechosa_id) REFERENCES cumplimiento.reporte_operacion_sospechosa (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE cumplimiento.caso_investigacion_lft DROP CONSTRAINT IF EXISTS fk_caso_investigacion_lft_revisado_por;
 ALTER TABLE cumplimiento.caso_investigacion_lft
@@ -127,6 +152,21 @@ ALTER TABLE cumplimiento.caso_investigacion_lft
 ALTER TABLE cumplimiento.caso_investigacion_lft DROP CONSTRAINT IF EXISTS fk_caso_investigacion_lft_usuario_id;
 ALTER TABLE cumplimiento.caso_investigacion_lft
   ADD CONSTRAINT fk_caso_investigacion_lft_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.coincidencia_lista DROP CONSTRAINT IF EXISTS fk_coincidencia_lista_lista_id;
+ALTER TABLE cumplimiento.coincidencia_lista
+  ADD CONSTRAINT fk_coincidencia_lista_lista_id
+  FOREIGN KEY (lista_id) REFERENCES cumplimiento.lista_restrictiva_externa (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.coincidencia_lista DROP CONSTRAINT IF EXISTS fk_coincidencia_lista_revisada_por;
+ALTER TABLE cumplimiento.coincidencia_lista
+  ADD CONSTRAINT fk_coincidencia_lista_revisada_por
+  FOREIGN KEY (revisada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.coincidencia_lista DROP CONSTRAINT IF EXISTS fk_coincidencia_lista_usuario_id;
+ALTER TABLE cumplimiento.coincidencia_lista
+  ADD CONSTRAINT fk_coincidencia_lista_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE cumplimiento.contrato_adhesion DROP CONSTRAINT IF EXISTS fk_contrato_adhesion_aprobado_por;
@@ -163,11 +203,6 @@ ALTER TABLE cumplimiento.debida_diligencia DROP CONSTRAINT IF EXISTS fk_debida_d
 ALTER TABLE cumplimiento.debida_diligencia
   ADD CONSTRAINT fk_debida_diligencia_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE cumplimiento.debida_diligencia DROP CONSTRAINT IF EXISTS fk_debida_diligencia_verificacion_kyc_id;
-ALTER TABLE cumplimiento.debida_diligencia
-  ADD CONSTRAINT fk_debida_diligencia_verificacion_kyc_id
-  FOREIGN KEY (verificacion_kyc_id) REFERENCES identidad.verificacion_kyc (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE cumplimiento.declaracion_origen_fondos DROP CONSTRAINT IF EXISTS fk_declaracion_origen_fondos_transaccion_id;
 ALTER TABLE cumplimiento.declaracion_origen_fondos
@@ -468,6 +503,16 @@ ALTER TABLE cumplimiento.regla_monitoreo_lft DROP CONSTRAINT IF EXISTS fk_regla_
 ALTER TABLE cumplimiento.regla_monitoreo_lft
   ADD CONSTRAINT fk_regla_monitoreo_lft_aprobada_por
   FOREIGN KEY (aprobada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.reporte_operacion_sospechosa DROP CONSTRAINT IF EXISTS fk_reporte_operacion_sospechosa_aprobado_por;
+ALTER TABLE cumplimiento.reporte_operacion_sospechosa
+  ADD CONSTRAINT fk_reporte_operacion_sospechosa_aprobado_por
+  FOREIGN KEY (aprobado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE cumplimiento.reporte_operacion_sospechosa DROP CONSTRAINT IF EXISTS fk_reporte_operacion_sospechosa_usuario_id;
+ALTER TABLE cumplimiento.reporte_operacion_sospechosa
+  ADD CONSTRAINT fk_reporte_operacion_sospechosa_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE cumplimiento.reporte_regulatorio DROP CONSTRAINT IF EXISTS fk_reporte_regulatorio_aprobado_por;
 ALTER TABLE cumplimiento.reporte_regulatorio

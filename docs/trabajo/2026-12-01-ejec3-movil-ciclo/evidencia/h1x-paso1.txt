@@ -1,0 +1,70 @@
+# H1.S2.M3 — Paso 1: alta + KYC + ingreso por la UI web REAL (EJEC-3x, 2026-12-03)
+Stack: h1x-entorno.txt (16/16 + MinIO real). App: flutter build web --profile, proxy de mismo origen :4200 -> nginx.
+Arnés: evidencia/stack/arnes/ (Playwright/Chromium 390x844 claro, cámara simulada 1920x1080 y4m; locators por rol/nombre del árbol de semántica).
+Datos: persona SINTÉTICA (celular +5917000xxxx, correo @ejemplo.invalid, CI 9xxxxxx, nombre «Prueba Sintetica»); secretos fuera del repo.
+Dobles declarados: BUZÓN de correo (OTP recuperado del HMAC con la pimienta LOCAL, igual que scripts/ciclo_central_recorrido.py:otp_de_alta). Todo lo demás real.
+
+## Red de la app (cuerpos con datos personales enmascarados por el arnés)
+GET /api/v1/version -> 200 {"servicio":"gateway","estado":"en linea"}
+POST /api/v1/usuarios/verificaciones/correo -> 202 {"verificacionId":"9544a667-a994-4d04-a93f-449d028d498f","destinoEnmascarado":"ej***@ejemplo.invalid","expiraEn":"2026-12-03T02:39:56.626337Z"}
+PUT /api/v1/usuarios/verificaciones/correo/9544a667-a994-4d04-a93f-449d028d498f/borrador -> 422 {"codigo":"***","mensaje":"El token no esta disponible para guardar borrador.","detalle":{},"trazaId":"dd0f04f2-af5b-7d90-d5ce-595edcb80e5e"}
+POST /api/v1/usuarios/verificaciones/correo/9544a667-a994-4d04-a93f-449d028d498f/confirmacion -> 200 {"verificada":true,"onboardingIncompleto":false,"borrador":null}
+PUT /api/v1/usuarios/verificaciones/correo/9544a667-a994-4d04-a93f-449d028d498f/borrador -> 200 {"correo":"***","telefonoE164":"***","nombres":null,"apellidos":null,"fechaNacimiento":null,"tipoDocumento":"***","numeroDocumento":null,"lugarExpedicion":null,"fechaExpiracion":null,"actividadEconomica":null,"detalleActividad":null,"origenDeFondos":null,"detalleOrigen":null,"montoMensualEstimado":null,"pasoPendiente":"documento"}
+PUT /api/v1/usuarios/verificaciones/correo/9544a667-a994-4d04-a93f-449d028d498f/borrador -> 200 {"correo":"***","telefonoE164":"***","nombres":null,"apellidos":null,"fechaNacimiento":null,"tipoDocumento":"***","numeroDocumento":"***","lugarExpedicion":"SC","fechaExpiracion":"2031-06-15","actividadEconomica":null,"detalleActividad":null,"origenDeFondos":null,"detalleOrigen":null,"montoMensualEstimado":null,"pasoPendiente":"datos"}
+PUT /api/v1/usuarios/verificaciones/correo/9544a667-a994-4d04-a93f-449d028d498f/borrador -> 200 {"correo":"***","telefonoE164":"***","nombres":"***","apellidos":"***","fechaNacimiento":"1990-03-10","tipoDocumento":"***","numeroDocumento":"***","lugarExpedicion":"SC","fechaExpiracion":"2031-06-15","actividadEconomica":null,"detalleActividad":null,"origenDeFondos":null,"detalleOrigen":null,"montoMensualEstimado":null,"pasoPendiente":"actividad"}
+PUT /api/v1/usuarios/verificaciones/correo/9544a667-a994-4d04-a93f-449d028d498f/borrador -> 200 {"correo":"***","telefonoE164":"***","nombres":"***","apellidos":"***","fechaNacimiento":"1990-03-10","tipoDocumento":"***","numeroDocumento":"***","lugarExpedicion":"SC","fechaExpiracion":"2031-06-15","actividadEconomica":"G","detalleActividad":null,"origenDeFondos":"SALARIO","detalleOrigen":null,"montoMensualEstimado":"1500","pasoPendiente":"contrato"}
+GET /api/v1/cumplimiento/contratos/vigentes -> 200 [{"id":"9914c541-00e0-4f8b-8170-ee019158e7b0","codigo":"***","version":1,"tipo":"BILLETERA","urlDocumento":"***","hashDocumento":"***","vigenteDesde":"2026-12-03T01:31:40.599513Z","numeroRegistro":null,"fechaRegistro":null},{"id":"1cdef4f9-e085-4cda-8f8a-ac46321de890","codigo":"***","version":1,"tipo":"GRUPO_PASANAKU","urlDocumento":"***","hashDocumento":"***","vigenteDesde":"2026-12-03T01:31:40.599513Z","numeroRegistro":null,"fechaRegistro":null},{"id":"70c0bebb-ebaa-436c-8034-beb86eda0b52","codigo":"***","version":1,"tipo":"TARIFAS","urlDocumento":"***","hashDocumento":"***","vigenteDesde":"
+POST /api/v1/usuarios -> 202 {"usuarioId":"80b5c017-cb17-4836-b171-3685f4b95027","estado":"PENDIENTE_VERIFICACION","cuentaBilleteraId":null,"nivelDiligencia":null,"limites":[],"tokenDeAlta":"***","tokenDeAltaVenceEn":"***"}
+POST /api/v1/usuarios/80b5c017-cb17-4836-b171-3685f4b95027/documentos -> 201 {"cara":"ANVERSO","claveObjeto":"***","hashArchivo":"01814fda864e476b20a23989e79164db19a04d99c7abf45cde109197e8642d93","tipoMime":"image/jpeg","bytes":124596}
+POST /api/v1/usuarios/80b5c017-cb17-4836-b171-3685f4b95027/documentos -> 201 {"cara":"REVERSO","claveObjeto":"***","hashArchivo":"01814fda864e476b20a23989e79164db19a04d99c7abf45cde109197e8642d93","tipoMime":"image/jpeg","bytes":124596}
+POST /api/v1/usuarios/80b5c017-cb17-4836-b171-3685f4b95027/documentos -> 201 {"cara":"SELFIE","claveObjeto":"***","hashArchivo":"01814fda864e476b20a23989e79164db19a04d99c7abf45cde109197e8642d93","tipoMime":"image/jpeg","bytes":124596}
+POST /api/v1/usuarios/80b5c017-cb17-4836-b171-3685f4b95027/documentos -> 201 {"cara":"PERFIL_IZQUIERDO","claveObjeto":"***","hashArchivo":"01814fda864e476b20a23989e79164db19a04d99c7abf45cde109197e8642d93","tipoMime":"image/jpeg","bytes":124596}
+POST /api/v1/usuarios/80b5c017-cb17-4836-b171-3685f4b95027/documentos -> 201 {"cara":"PERFIL_DERECHO","claveObjeto":"***","hashArchivo":"01814fda864e476b20a23989e79164db19a04d99c7abf45cde109197e8642d93","tipoMime":"image/jpeg","bytes":124596}
+
+## MinIO real: los 5 objetos del expediente (ids recortados)
+[2026-12-03 02:32:07 UTC] 122KiB STANDARD identidad/80b5c017-…/anverso-72a87212-….jpg
+[2026-12-03 02:32:08 UTC] 122KiB STANDARD identidad/80b5c017-…/perfil-derecho-34970fb8-….jpg
+[2026-12-03 02:32:08 UTC] 122KiB STANDARD identidad/80b5c017-…/perfil-izquierdo-f5ac0098-….jpg
+[2026-12-03 02:32:07 UTC] 122KiB STANDARD identidad/80b5c017-…/reverso-a4ae03b0-….jpg
+[2026-12-03 02:32:07 UTC] 122KiB STANDARD identidad/80b5c017-…/selfie-9e2455f1-….jpg
+
+## KYC aprobado por backoffice (API, OFICIAL_CUMPLIMIENTO sintético del guion existente) — python3 kyc.py <usuarioId>
+INVALIDO participante decide -> 403 AP-SEG-01
+CU-02 aprobar -> 200 APROBADA
+base: [['APROBADA', 't', 'BASICO', 'ACTIVO']]  (verificacion_kyc.estado, revisada_por, usuario.nivel_kyc, usuario.estado)
+
+## Ingreso CU-04 por la UI con la cuenta nueva
+GET /api/v1/version -> 200 {"servicio":"gateway","estado":"en linea"}
+POST /api/v1/sesiones -> 200 {"sesionId":"7a9e462d-a739-4c93-976b-d6957f5dab06","expiraEn":"2026-12-03T10:33:00.521942Z","requiereFactorAdicional":false,"dispositivoConfiable":false,"tokenAcceso":"***","tokenRefresco":"***"}
+GET /api/v1/billetera/cuentas/propia?moneda=BOB -> 200 {"cuentaId":"ae2e739e-9e38-4f8b-a468-0a56932630e2","moneda":"BOB","estado":"ACTIVA"}
+GET /api/v1/billetera/ae2e739e-9e38-4f8b-a468-0a56932630e2/saldo -> 200 {"cuentaId":"ae2e739e-9e38-4f8b-a468-0a56932630e2","disponible":{"monto":"0.00","moneda":"BOB"},"retenido":{"monto":"0.00","moneda":"BOB"},"alCorteDe":"2026-12-03T02:33:01.4068Z","titularId":"***","comprometidoEnPozos":{"monto":"0.00","moneda":"BOB"}}
+GET /api/v1/grupos/participaciones -> 200 []
+GET /api/v1/billetera/ae2e739e-9e38-4f8b-a468-0a56932630e2/movimientos?limite=100 -> 200 {"cuentaId":"ae2e739e-9e38-4f8b-a468-0a56932630e2","movimientos":[]}
+consola: [] (sin errores)
+
+## Observaciones (no corregidas, fuera del paso)
+- La app guarda el borrador ANTES de confirmar el código: PUT …/borrador -> 422 AP-CU01-09 «El token no esta disponible» (1 error de consola por alta; tras confirmar, 200). Ruido de consola; el flujo sigue.
+- El celular se valida solo por largo (8 dígitos) en la app; el servidor exige ^\+591[67]\d{7}$ (400 en el borrador si empieza con 0).
+- identidad acepta las 5 caras con el MISMO hash de archivo (cámara simulada): no hay control de duplicado entre caras (observación para KYC, backend).
+
+## Capturas
+h1x-paso1-01-fase1-390-light.png
+h1x-paso1-02-codigo-390-light.png
+h1x-paso1-03-codigo-escrito-390-light.png
+h1x-paso1-04-fase2-390-light.png
+h1x-paso1-05-anverso-390-light.png
+h1x-paso1-05-foto1-390-light.png
+h1x-paso1-06-reverso-390-light.png
+h1x-paso1-07-cinco-capturas-390-light.png
+h1x-paso1-08-documento-390-light.png
+h1x-paso1-09-fase3-390-light.png
+h1x-paso1-09-tras-documento-390-light.png
+h1x-paso1-10-datos-390-light.png
+h1x-paso1-11-fase4-390-light.png
+h1x-paso1-11-origen-390-light.png
+h1x-paso1-12-origen-lleno-390-light.png
+h1x-paso1-13-fase4-390-light.png
+h1x-paso1-14-contrato-390-light.png
+h1x-paso1-15-contrato-final-390-light.png
+h1x-paso1-16-tras-alta-390-light.png
+h1x-paso1-17-ingreso-inicio-390-light.png

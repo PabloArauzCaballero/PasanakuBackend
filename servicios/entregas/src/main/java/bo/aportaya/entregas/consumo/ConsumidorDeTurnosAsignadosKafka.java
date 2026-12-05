@@ -62,7 +62,9 @@ public class ConsumidorDeTurnosAsignadosKafka {
                         LecturaDelSobre.uuid(t, "periodoId"),
                         LecturaDelSobre.uuid(t, "cupoId"),
                         LecturaDelSobre.uuid(t, "titularParticipanteId"),
-                        LecturaDelSobre.entero(t, "version")));
+                        LecturaDelSobre.entero(t, "version"),
+                        // Pacto v2 (R10-01): opcional. Si falta, NULL: la emision de ese turno queda cerrada.
+                        t.hasNonNull("titularUsuarioId") ? LecturaDelSobre.uuid(t, "titularUsuarioId") : null));
             }
             return new TurnosAsignados(
                     LecturaDelSobre.cabecera(registro, "event_id"),

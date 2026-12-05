@@ -1,0 +1,138 @@
+# REV-B8 §3 (estatico) quien levanta Kong y con que APORTAYA_ENTORNO — 2026-12-04T01:30:15Z
+$ git grep -nE "aportaya/kong|despliegue/kong" -- ":!docs" ":!*.md" | grep -vE "^despliegue/kong/kong(\.test|\.desplegado)?\.yml"
+.github/workflows/ci.yml:183:      # ADR-060: la config de Kong (despliegue/kong/*.yml) y la colección de humo (postman/kong/) se generan de
+.github/workflows/ci.yml:192:            docker run --rm -v "$PWD/despliegue/kong:/k:ro" -e KONG_DATABASE=off kong:3.9.1 kong config parse "/k/$config"
+.github/workflows/ci.yml:195:          # /opt/aportaya/kong.yml tiene que ser kong.desplegado.yml byte a byte (falla cerrado por el artefacto real).
+.github/workflows/ci.yml:196:          despliegue/kong/construir_produccion.sh ci
+despliegue/compose/base.yml:270:    image: aportaya/kong:local
+despliegue/ensayos/arranque/construir_imagenes.sh:2:# Construye las imagenes aportaya/<servicio>:test, aportaya/esquema:test y aportaya/kong:test
+despliegue/ensayos/arranque/construir_imagenes.sh:6:# sale de despliegue/kong/Dockerfile con la config de TEST (kong.test.yml), sin Gradle ni base.
+despliegue/ensayos/arranque/construir_imagenes.sh:34:      log "construyendo aportaya/kong:test (despliegue/kong, CONFIG=kong.test.yml)"
+despliegue/ensayos/arranque/construir_imagenes.sh:35:      if docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml \
+despliegue/ensayos/arranque/construir_imagenes.sh:36:           -t aportaya/kong:test despliegue/kong > "$D3_DIR/build-kong.log" 2>&1; then
+despliegue/ensayos/arranque/humo.sh:23:    "$RAIZ/despliegue/kong/kong.test.yml" | sort -u
+despliegue/ensayos/arranque_completo.sh:60:# El servicio `gateway` del compose desplegado corre la imagen aportaya/kong:test (ADR-060).
+despliegue/host/reconstruir-si-cambio.sh:137:# El gateway es Kong (ADR-060), sin modulo Gradle: su imagen es la config GENERADA de despliegue/kong/
+despliegue/host/reconstruir-si-cambio.sh:139:if TODO_O '^despliegue/kong/' || falta aportaya/kong:test; then
+despliegue/host/reconstruir-si-cambio.sh:140:  construir docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml \
+despliegue/host/reconstruir-si-cambio.sh:141:    -t aportaya/kong:test despliegue/kong
+despliegue/host/reconstruir-si-cambio.sh:198:for imagen in aportaya/kong:test aportaya/esquema:test aportaya/backoffice:test aportaya/web:test \
+despliegue/infra.yml:86:    imagen: aportaya/kong        # Kong OSS 3.9.1 DB-less (ADR-060)
+despliegue/kong/Dockerfile:1:# aportaya/kong — Kong Gateway OSS 3.9.1 DB-less con la configuracion GENERADA (ADR-060).
+despliegue/kong/Dockerfile:9:#     despliegue/kong/construir_produccion.sh <version>   (aportaya/kong:<version>, verifica la config adentro)
+despliegue/kong/Dockerfile:10:#   kong.test.yml       TEST (aportaya/kong:test, compose de Coolify), con la pasarela simulada
+despliegue/kong/Dockerfile:11:#     docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong
+despliegue/kong/Dockerfile:13:#     docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.yml -t aportaya/kong:local despliegue/kong
+despliegue/kong/Dockerfile:18:COPY --chown=kong:kong ${CONFIG} /opt/aportaya/kong.yml
+despliegue/kong/arrancar.sh:2:# Arranque de aportaya/kong (ADR-060): completa la config generada con la clave publica de
+despliegue/kong/arrancar.sh:7:BASE=/opt/aportaya/kong.yml
+despliegue/kong/construir_produccion.sh:2:# Construye la imagen de PRODUCCION de Kong (ADR-060, H3.S2.M6): aportaya/kong:<version> con
+despliegue/kong/construir_produccion.sh:4:# referencia el manifiesto del gateway (scripts/generar_k8s.py: aportaya/kong:${VERSION}).
+despliegue/kong/construir_produccion.sh:6:#   despliegue/kong/construir_produccion.sh <version>
+despliegue/kong/construir_produccion.sh:10:# dentro que /opt/aportaya/kong.yml es kong.desplegado.yml byte a byte, que en /opt/aportaya no hay nada mas que la
+despliegue/kong/construir_produccion.sh:20:IMAGEN="aportaya/kong:$VERSION"
+despliegue/kong/inyectar.lua:183:      " en produccion va la imagen de despliegue/kong/construir_produccion.sh (kong.desplegado.yml).")
+despliegue/kong/probar_guardia.sh:2:# Prueba de la guardia de arranque de aportaya/kong (H3.S2.M6, ronda 8): fuera de `local`/`test` (y SIN
+despliegue/kong/probar_guardia.sh:5:# configs distintas sobre /opt/aportaya/kong.yml de la imagen que se recibe.
+despliegue/kong/probar_guardia.sh:7:#   despliegue/kong/probar_guardia.sh <imagen>      (lo corre construir_produccion.sh -> CI, paso 6k)
+despliegue/kong/probar_guardia.sh:54:  docker run --rm "${env[@]}" -v "$1:/opt/aportaya/kong.yml:ro" --entrypoint resty "$IMAGEN" \
+despliegue/kong/probar_guardia.sh:55:    --errlog-level error /opt/aportaya/inyectar.lua /opt/aportaya/kong.yml /tmp/k.json 0 >/dev/null 2>"$TMP/err"
+despliegue/kong/probar_guardia.sh:72:  docker run -d --name "$NOMBRE" -p 127.0.0.1::8000 "${env[@]}" -v "$2:/opt/aportaya/kong.yml:ro" "$IMAGEN" >/dev/null
+despliegue/kong/replicas.yml:7:#     -f despliegue/kong/replicas.yml --profile todo up -d aportes aportes-2
+docker-compose.coolify.yml:58:  #   docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong
+docker-compose.coolify.yml:62:    image: aportaya/kong:test
+scripts/generar_compose.py:484:  #   docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong
+scripts/generar_compose.py:488:    image: aportaya/kong:test
+scripts/generar_gateway.py:17:    despliegue/kong/kong.yml              maquina de desarrollo (replicas de REPLICAS_GATEWAY), con simulador
+scripts/generar_gateway.py:18:    despliegue/kong/kong.test.yml         TEST (una replica por servicio), con las rutas de la pasarela simulada
+scripts/generar_gateway.py:19:    despliegue/kong/kong.desplegado.yml   PRODUCCION (una replica por servicio): SIN rutas del simulador;
+scripts/generar_gateway.py:25:(despliegue/kong/inyectar.lua) desde `JWKS_URI` y `APORTAYA_CORS_ORIGENES`. Una clave en
+scripts/generar_gateway.py:42:SALIDA_LOCAL = RAIZ / "despliegue/kong/kong.yml"
+scripts/generar_gateway.py:43:SALIDA_TEST = RAIZ / "despliegue/kong/kong.test.yml"
+scripts/generar_gateway.py:44:SALIDA_DESPLEGADO = RAIZ / "despliegue/kong/kong.desplegado.yml"
+scripts/generar_gateway.py:166:# desplegado los inyecta la imagen al arrancar (despliegue/kong/inyectar.lua).
+scripts/modelo.py:248:# despliegue/kong/replicas.yml. En el stack desplegado cada servicio tiene una sola
+scripts/test_generar_gateway.py:56:# decide es la guardia de arranque de la imagen (inyectar.lua, despliegue/kong/probar_guardia.sh).
+scripts/test_generar_gateway.py:69:    """`aportaya/kong:<x>` -> `<x>`; cualquier otra cosa (una variable, sin -t) se trata como produccion."""
+scripts/test_generar_gateway.py:72:    return imagen.split("aportaya/kong:", 1)[1] if "aportaya/kong:" in imagen else imagen
+scripts/test_generar_gateway.py:160:_KONG = (RAIZ / "despliegue/kong").resolve()
+scripts/test_generar_gateway.py:166:    fuera de `${{ }}`), relativo a la carpeta del archivo o a la raiz del repo, es `despliegue/kong` o un
+scripts/test_generar_gateway.py:168:    (`${{ github.workspace }}/despliegue/kong`)."""
+scripts/test_generar_gateway.py:230:    # `image: aportaya/kong` nombra la imagen, no la construye: no cuenta.
+scripts/test_generar_gateway.py:336:        de_kong = "despliegue/kong" in origen
+scripts/test_generar_gateway.py:623:        dockerfile = (RAIZ / "despliegue/kong/Dockerfile").read_text(encoding="utf-8")
+scripts/test_generar_gateway.py:627:        # Ronda 7 (REV-B6, R6-4/R6-5): lo que termina en /opt/aportaya/kong.yml se lee de la ESTRUCTURA del
+scripts/test_generar_gateway.py:629:        # escritor de /opt/aportaya/kong.yml y con ${CONFIG}; a /opt/aportaya solo entran los dos guiones de
+scripts/test_generar_gateway.py:650:                if destino.rstrip("/") == "/opt/aportaya/kong.yml":
+scripts/test_generar_gateway.py:656:        self.assertEqual(escritores, [("COPY", ["${CONFIG}"])], "un solo COPY ${CONFIG} a /opt/aportaya/kong.yml")
+scripts/test_generar_gateway.py:657:        arranque = (RAIZ / "despliegue/kong/arrancar.sh").read_text(encoding="utf-8")
+scripts/test_generar_gateway.py:658:        self.assertRegex(arranque, r"(?m)^BASE=/opt/aportaya/kong\.yml$")
+scripts/test_generar_gateway.py:661:        desplegado = gg.yaml.safe_load((RAIZ / "despliegue/kong" / default.group(1)).read_text(encoding="utf-8"))
+scripts/test_generar_gateway.py:678:        # (4) La imagen que referencia el manifiesto de produccion (aportaya/kong:${VERSION}) tiene quien la
+
+$ git grep -n "APORTAYA_ENTORNO" -- ":!docs"
+.github/workflows/ci.yml:262:      # entorno del proceso: con `APORTAYA_ENTORNO` este paso no podia pasar nunca, y el
+README.md:78:entorno en `APORTAYA_ENTORNO` y es **fail closed** con CORS en todos los
+despliegue/compose/base.yml:282:      APORTAYA_ENTORNO: local
+despliegue/kong/inyectar.lua:43:-- APORTAYA_ENTORNO (o vacia) cuenta como PRODUCCION: un despliegue que la olvida falla cerrado.
+despliegue/kong/inyectar.lua:44:local entorno = os.getenv("APORTAYA_ENTORNO")
+despliegue/kong/inyectar.lua:182:      ". Solo APORTAYA_ENTORNO=local o test la admiten (sin la variable cuenta como produccion);",
+despliegue/kong/probar_guardia.sh:3:# APORTAYA_ENTORNO, que cuenta como produccion) el contenedor no arranca si su config alcanza /qr/simulador.
+despliegue/kong/probar_guardia.sh:53:  case "$2" in AUSENTE) ;; VACIO) env+=(-e APORTAYA_ENTORNO=) ;; *) env+=(-e "APORTAYA_ENTORNO=$2") ;; esac
+despliegue/kong/probar_guardia.sh:70:  case "$3" in AUSENTE) ;; *) env+=(-e "APORTAYA_ENTORNO=$3") ;; esac
+docker-compose.coolify.yml:79:      APORTAYA_ENTORNO: ${PERFIL_SPRING}
+scripts/generar_compose.py:505:      APORTAYA_ENTORNO: ${PERFIL_SPRING}
+scripts/generar_compose.py:742:    "identidad": {"APORTAYA_ENTORNO_DESCARTABLE": "\"true\""},
+servicios/identidad/src/main/resources/application.yml:47:  # maquina de desarrollo o de pruebas la pone en true (APORTAYA_ENTORNO_DESCARTABLE=true),
+
+$ compose: bloque gateway de base.yml y docker-compose.coolify.yml
+despliegue/compose/base.yml: service=gateway image=aportaya/kong:local build={'context': '../kong', 'args': {'CONFIG': 'kong.yml'}} APORTAYA_ENTORNO='local' entrypoint=None command=None volumes=None
+docker-compose.coolify.yml: service=gateway image=aportaya/kong:test build=None APORTAYA_ENTORNO='${PERFIL_SPRING}' entrypoint=None command=None volumes=None
+
+$ ensayos y host: compose que usan aportaya/kong
+-- .github/workflows/ci.yml
+195:          # /opt/aportaya/kong.yml tiene que ser kong.desplegado.yml byte a byte (falla cerrado por el artefacto real).
+262:      # entorno del proceso: con `APORTAYA_ENTORNO` este paso no podia pasar nunca, y el
+-- despliegue/compose/base.yml
+33:    command:
+58:      - ./init:/docker-entrypoint-initdb.d:ro
+113:    command: server /datos --console-address ":9001"
+142:    entrypoint: >
+161:    command: ["redis-server", "--save", "", "--appendonly", "no"]
+238:    command: ["--config=/etc/otelcol/config.yml"]
+248:    command:
+270:    image: aportaya/kong:local
+-- despliegue/ensayos/arranque/construir_imagenes.sh
+2:# Construye las imagenes aportaya/<servicio>:test, aportaya/esquema:test y aportaya/kong:test
+34:      log "construyendo aportaya/kong:test (despliegue/kong, CONFIG=kong.test.yml)"
+36:           -t aportaya/kong:test despliegue/kong > "$D3_DIR/build-kong.log" 2>&1; then
+-- despliegue/ensayos/arranque_completo.sh
+60:# El servicio `gateway` del compose desplegado corre la imagen aportaya/kong:test (ADR-060).
+-- despliegue/host/reconstruir-si-cambio.sh
+139:if TODO_O '^despliegue/kong/' || falta aportaya/kong:test; then
+141:    -t aportaya/kong:test despliegue/kong
+198:for imagen in aportaya/kong:test aportaya/esquema:test aportaya/backoffice:test aportaya/web:test \
+-- despliegue/infra.yml
+86:    imagen: aportaya/kong        # Kong OSS 3.9.1 DB-less (ADR-060)
+-- docker-compose.coolify.yml
+58:  #   docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong
+62:    image: aportaya/kong:test
+79:      APORTAYA_ENTORNO: ${PERFIL_SPRING}
+
+$ generar_k8s.py: gateway (command/args/env)
+215:            preStop: {{exec: {{command: ["sh", "-c", "sleep 10"]}}}}
+400:          command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/sql/aplicar.sql"]
+
+$ PERFIL_SPRING en compose de Coolify y docs de TEST
+despliegue/TEST.md:89:TEST sigue con `PERFIL_SPRING=local` (lo exige `nucleo-financiero`, ver «Secretos…»), pero ese
+despliegue/TEST.md:480:`SIN_NIT_EMISOR`, `JWT_CLAVE_FIRMA`, `PERFIL_SPRING`, `WEB_HOSTS_PERMITIDOS`, `URL_APP`, y
+despliegue/TEST.md:491:`ProveedorDeRetiroLocal.java:38`; `evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
+docker-compose.coolify.yml:79:      APORTAYA_ENTORNO: ${PERFIL_SPRING}
+docker-compose.coolify.yml:143:      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+docker-compose.coolify.yml:183:      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+docker-compose.coolify.yml:225:      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+docker-compose.coolify.yml:282:      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+docker-compose.coolify.yml:331:      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+docker-compose.coolify.yml:385:      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+docker-compose.coolify.yml:449:      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}
+docker-compose.coolify.yml:503:      SPRING_PROFILES_ACTIVE: ${PERFIL_SPRING}

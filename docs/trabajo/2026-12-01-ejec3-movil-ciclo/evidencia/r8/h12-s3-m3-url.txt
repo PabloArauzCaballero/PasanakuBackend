@@ -1,0 +1,14 @@
+$ flutter test test/unidad/url_refleja_push_test.dart --reporter expanded
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/unidad/url_refleja_push_test.dart
+00:00 +0: sin el ajuste (línea base de go_router), push deja la URL de abajo
+00:01 +1: correcto: con el ajuste, la URL es la de la pantalla empujada
+00:01 +2: límite: al volver, la URL vuelve a la pantalla de abajo
+00:01 +3: inválido: esa URL como enlace directo sin sesión va al ingreso con volver
+00:01 +4: con sesión, la URL empujada abre la misma pantalla como enlace
+00:01 +5: All tests passed!
+
+$ CHROME_EXECUTABLE=<chromium --no-sandbox> flutter test --platform chrome test/unidad/url_refleja_push_test.dart
+00:02 +5: All tests passed!
+rc=0
+$ flutter analyze
+No issues found! (ran in 2.1s)

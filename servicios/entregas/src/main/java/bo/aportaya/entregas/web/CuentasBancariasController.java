@@ -1,16 +1,25 @@
 package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino;
+import bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador;
+import bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro;
+import bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba;
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
 import bo.aportaya.entregas.web.generado.CuentasBancariasApi;
 import bo.aportaya.entregas.web.generado.modelo.DesignarCuentaPrincipal200Response;
 import bo.aportaya.entregas.web.generado.modelo.Disponibilidad;
 import bo.aportaya.entregas.web.generado.modelo.EntradaRegistroCuenta;
+import bo.aportaya.entregas.web.generado.modelo.EntradaVerificacionOperador;
+import bo.aportaya.entregas.web.generado.modelo.MiCuentaDeCobro;
+import bo.aportaya.entregas.web.generado.modelo.MiCuentaDeCobroCuenta;
 import bo.aportaya.entregas.web.generado.modelo.SalidaRegistroCuenta;
 import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionCuenta;
+import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionDePrueba;
+import bo.aportaya.entregas.web.generado.modelo.SalidaVerificacionOperador;
 import bo.aportaya.entregas.web.generado.modelo.VerificarCuentaDestinoRequest;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -34,21 +43,116 @@ import org.springframework.web.bind.annotation.RestController;
 public class CuentasBancariasController implements CuentasBancariasApi {
 
     private final CU18RegistrarCuentaDestino cu18;
+    private final CU18VerificarPorOperador verificacionPorOperador;
     private final TitularDeLaBilletera titular;
     private final SesionDeLaPeticion sesion;
+    private final ConsultarMiCuentaDeCobro miCuenta;
+    private final VerificacionDeCuentaDePrueba verificacionDePrueba;
 
     public CuentasBancariasController(
-            CU18RegistrarCuentaDestino cu18, TitularDeLaBilletera titular, SesionDeLaPeticion sesion) {
+            CU18RegistrarCuentaDestino cu18,
+            CU18VerificarPorOperador verificacionPorOperador,
+            TitularDeLaBilletera titular,
+            SesionDeLaPeticion sesion,
+            ConsultarMiCuentaDeCobro miCuenta,
+            VerificacionDeCuentaDePrueba verificacionDePrueba) {
         this.cu18 = cu18;
+        this.verificacionPorOperador = verificacionPorOperador;
         this.titular = titular;
         this.sesion = sesion;
+        this.miCuenta = miCuenta;
+        this.verificacionDePrueba = verificacionDePrueba;
+    }
+
+    /**
+     * CORR-A H2 · la cuenta de cobro de quien consulta, para el perfil. Solo el enmascarado (regla 90.1.8); «todavia no
+     * tengo» es 200 con {@code cuenta} nula.
+     */
+    @Override
+    @Permiso("BILLETERA_OPERAR")
+    public ResponseEntity<MiCuentaDeCobro> consultarMiCuentaDeCobro() {
+        Traza.marcarCasoDeUso("CU-18", "mi-cuenta");
+        var respuesta = new MiCuentaDeCobro();
+        miCuenta.ver(ip(), sesion.actual()).ifPresent(x -> {
+            var cuenta = new MiCuentaDeCobroCuenta();
+            cuenta.setCuentaId(x.id());
+            cuenta.setNumeroEnmascarado(x.numeroEnmascarado());
+            cuenta.setEntidadFinanciera(x.entidadFinanciera());
+            cuenta.setEstado(MiCuentaDeCobroCuenta.EstadoEnum.fromValue(x.estado()));
+            cuenta.setDisponibleDesde(x.bloqueadaHasta());
+            respuesta.setCuenta(cuenta);
+        });
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /**
+     * CORR-A H2 · la validacion SIMULADA de una cuenta propia, solo en ambientes de prueba. Sin el doble la operacion no
+     * existe y se ve igual que cualquier ruta inexistente (mismo patron que {@code RecargasDePruebaController}).
+     */
+    @Override
+    @Permiso("BILLETERA_OPERAR")
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    public ResponseEntity<SalidaVerificacionDePrueba> verificarCuentaDePrueba(UUID cuentaId) {
+        if (!verificacionDePrueba.disponible()) {
+            return (ResponseEntity) ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(ErrorApi.de("AP-VAL-05", "Esa ruta no existe.", Traza.actual()));
+        }
+        Traza.marcarCasoDeUso("CU-18", cuentaId.toString());
+        var salida = verificacionDePrueba.verificar(cuentaId, sesion.actual());
+        var respuesta = new SalidaVerificacionDePrueba();
+        respuesta.setCuentaId(salida.cuentaId());
+        respuesta.setNumeroEnmascarado(salida.numeroEnmascarado());
+        respuesta.setEstado(SalidaVerificacionDePrueba.EstadoEnum.fromValue(salida.estado()));
+        respuesta.setDisponibleDesde(salida.disponibleDesde());
+        respuesta.setEsNueva(salida.esNueva());
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** Desde donde se lee: va al rastro de lectura (regla 90.2.7), nunca al log. */
+    private static String ip() {
+        return ((org.springframework.web.context.request.ServletRequestAttributes)
+                        org.springframework.web.context.request.RequestContextHolder.currentRequestAttributes())
+                .getRequest()
+                .getRemoteAddr();
+    }
+
+    /**
+     * P-25 · un OPERADOR de backoffice decide la titularidad de una cuenta destino. El permiso lo exige la pagina; que la
+     * sesion sea de operador, que no sea el titular, el segundo factor, la idempotencia y el enfriamiento, el caso de
+     * uso (regla 95.6.1: la pantalla no es la barrera).
+     */
+    @Override
+    @Permiso("VERIFICACION_RESOLVER")
+    public ResponseEntity<SalidaVerificacionOperador> verificarCuentaPorOperador(
+            UUID cuentaId, UUID idempotencyKey, EntradaVerificacionOperador cuerpo) {
+        Traza.marcarCasoDeUso("CU-18", cuentaId.toString());
+        var salida = verificacionPorOperador.decidir(
+                cuentaId,
+                new CU18VerificarPorOperador.Entrada(
+                        cuerpo.getDecision() == null
+                                ? null
+                                : cuerpo.getDecision().getValue(),
+                        cuerpo.getMotivo(),
+                        cuerpo.getEvidenciaMfa()),
+                idempotencyKey.toString(),
+                sesion.actual());
+        var respuesta = new SalidaVerificacionOperador();
+        respuesta.setCuentaId(salida.cuentaId());
+        respuesta.setVerificacionId(salida.verificacionId());
+        respuesta.setEstado(SalidaVerificacionOperador.EstadoEnum.fromValue(salida.estado()));
+        respuesta.setDisponibleDesde(salida.disponibleDesde());
+        respuesta.setEsNueva(salida.esNueva());
+        return ResponseEntity.status(salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK)
+                .body(respuesta);
     }
 
     @Override
     @Permiso("BILLETERA_OPERAR")
     public ResponseEntity<SalidaRegistroCuenta> registrarCuentaDestino(EntradaRegistroCuenta cuerpo) {
         var ctx = sesion.actual();
-        Traza.marcarCasoDeUso("CU-18", cuerpo.getEntidadFinanciera());
+        // B-33 (regla 90.2.1): el MDC termina en cada linea de log; solo identificadores, nunca la entidad ni el
+        // numero.
+        Traza.marcarCasoDeUso("CU-18", "registro");
 
         // AP-CU18-01 · R-SEG-02. Se resuelve ANTES de la transaccion: es una llamada de
         // red, y una llamada de red adentro es el invariante 6.
@@ -87,7 +191,7 @@ public class CuentasBancariasController implements CuentasBancariasApi {
             UUID cuentaId, VerificarCuentaDestinoRequest cuerpo) {
         Traza.marcarCasoDeUso("CU-18", cuentaId.toString());
 
-        var salida = cu18.verificar(cuentaId, cuerpo.getMetodo(), sesion.actual());
+        var salida = cu18.verificar(cuentaId, cuerpo.getMetodo().getValue(), sesion.actual());
 
         var respuesta = new SalidaVerificacionCuenta();
         respuesta.setCuentaId(salida.cuentaId());

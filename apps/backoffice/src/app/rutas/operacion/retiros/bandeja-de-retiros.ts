@@ -98,6 +98,6 @@ export class BandejaDeRetiros {
   /** La ficha recibe la fila por el estado de la navegación: el contrato no publica una consulta de la orden. */
   protected abrir(r: RetiroEnRevision): void {
     if (!r.puedeDecidir) return
-    void this.router.navigate([r.ordenRetiroId], { relativeTo: this.ruta, state: { retiro: r } })
+    void this.router.navigate([r.ordenRetiroId], { relativeTo: this.ruta })
   }
 }

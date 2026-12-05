@@ -1,0 +1,29 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.rescate_acreditado",
+  "description": "Carga de aportaya.nucleo_financiero.rescate_acreditado. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU12AcreditarRescate.java",
+  "type": "object",
+  "properties": {
+    "cuentaBilleteraId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    },
+    "rescateId": {
+      "type": "string"
+    },
+    "servicio": {}
+  },
+  "required": [
+    "cuentaBilleteraId",
+    "moneda",
+    "monto",
+    "rescateId",
+    "servicio"
+  ],
+  "additionalProperties": false
+}

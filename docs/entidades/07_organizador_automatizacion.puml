@@ -373,6 +373,7 @@ entity "organizador" as org {
   grupos_activos : SMALLINT
   grupos_historicos : SMALLINT
   monto_administrado_actual : DECIMAL(16,2)
+  moneda : CHAR(3) <<NULL>>
   calificacion_promedio : DECIMAL(3,2)
   indice_morosidad_cartera : DECIMAL(5,2)
   fecha_postulacion : TIMESTAMPTZ
@@ -394,6 +395,14 @@ entity "solicitud_organizador" as solorg {
   motivo_rechazo : VARCHAR(300) <<NULL>>
   fecha_solicitud : TIMESTAMPTZ
   fecha_resolucion : TIMESTAMPTZ <<NULL>>
+}
+
+entity "diligencia_reforzada_comprobada" as dilref {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<IDX>>
+  nivel : VARCHAR(15) <<NULL>>
+  comprobada_en : TIMESTAMPTZ
 }
 
 entity "decision_habilitacion" as dechab {
@@ -547,6 +556,7 @@ entity "ejecucion_tarea" as ejec {
 }
 
 org ||--o| solorg : "postula con"
+dilref ||--o{ solorg : "respalda"
 org ||--o{ capac : "se capacita"
 org ||--o{ contorg : "firma"
 org ||--o{ evaldes : "es evaluado"

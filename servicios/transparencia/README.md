@@ -13,7 +13,7 @@ De ahí las dos únicas familias de rutas sin sesión de todo el sistema: `/publ
 | Prefijos | `/reputacion` · `/publico` · `/verificar` |
 | Casos de uso | CU-61, CU-70, CU-71, CU-72, CU-73, CU-74, CU-75, CU-76, CU-97 |
 | Contrato | `src/main/resources/openapi/transparencia.yaml` — 17 rutas, 35 esquemas |
-| Informe del carril | `planes/informes/carril-3B.md` — 10 huecos declarados |
+| Informe del carril | `docs/planes/informes/carril-3B.md` — 10 huecos declarados |
 
 ## Las cinco decisiones que explican el resto
 

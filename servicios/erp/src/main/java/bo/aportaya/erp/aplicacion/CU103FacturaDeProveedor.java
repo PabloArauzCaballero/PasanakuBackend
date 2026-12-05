@@ -169,7 +169,7 @@ public class CU103FacturaDeProveedor {
      *
      * <p>Lo que **no** se relaja es la segregacion: quien figura como aprobador no puede
      * ser quien autoriza el pago. Queda declarado como hueco en
-     * {@code planes/informes/carril-3D-erp.md}.
+     * {@code docs/planes/informes/carril-3D-erp.md}.
      *
      * <p>**Quien autoriza el pago lo dicta el token, no el cuerpo.** El autorizante es
      * {@code ctx.usuarioId()}, el sujeto autenticado de la peticion: si lo mandara el

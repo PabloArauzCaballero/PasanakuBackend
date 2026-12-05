@@ -167,6 +167,10 @@ export const ErroresCU19 = {
 ## Criterios de aceptación
 
 ```gherkin
+Dado un pago acreditado de Bs 500
+Cuando se pide un reembolso de Bs 0.01
+Entonces queda SOLICITADO con Bs 499.99 disponibles para reembolsar
+
 Dado un pago de Bs 500 sin reembolsos previos
 Cuando soporte solicita reembolsar Bs 600
 Entonces se rechaza con MONTO_EXCEDE_PAGO
@@ -184,6 +188,10 @@ Y aparece en el tablero ordenada por plazo restante
 Dado un reembolso ya ejecutado
 Cuando el webhook del proveedor llega dos veces
 Entonces el saldo se debita una sola vez
+
+Dado un período recaudado completo con un pago de Bs 500
+Cuando se ejecuta un reembolso aprobado de ese pago
+Entonces el recaudo que consulta entregas vuelve a informar faltante de Bs 500
 ```
 
 ## Ver también

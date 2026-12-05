@@ -1,0 +1,12 @@
+$ (apps/movil) dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+exit=0
+$ (apps/movil) dart format --output=none --set-exit-if-changed lib test
+Formatted 782 files (0 changed) in 0.68 seconds.
+exit=0
+$ (apps/movil) python3 ../../scripts/verificar_frontend.py movil
+  OK    · el shell tiene proveedores/sesion.dart
+
+TODO OK
+exit=0

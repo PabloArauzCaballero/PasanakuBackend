@@ -1,5 +1,5 @@
 // La raiz no compila nada: agrega. Todo lo que el CI ejecuta tiene que poder
-// ejecutarse igual en local con una sola tarea (planes/01 §0.1). Un paso de CI que
+// ejecutarse igual en local con una sola tarea (docs/planes/01 §0.1). Un paso de CI que
 // no existe como tarea es un paso que nadie puede reproducir.
 plugins {
     base
@@ -11,10 +11,10 @@ val modulosJava = subprojects.filter {
 val servicios = subprojects.filter { it.path.startsWith(":servicios:") }
 // H2.S6.M2: los modulos que aplican aportaya.servicio (y por lo tanto tienen la
 // tarea cyclonedxBom, configurada en buildSrc/aportaya.servicio.gradle.kts:29) --
-// los 14 servicios mas el gateway. Los modulos de plataforma/ que son solo
+// los servicios (el gateway es Kong desde ADR-060, sin modulo Gradle). Los modulos de plataforma/ que son solo
 // libreria (aportaya.libreria) no la tienen: agregarla sobre modulosJava entero
 // rompe con "task cyclonedxBom not found".
-val desplegables = servicios + listOf(project(":plataforma:gateway"))
+val desplegables = servicios
 
 fun agregar(nombre: String, descripcion: String, proyectos: List<Project> = modulosJava) {
     val existente = tasks.names.contains(nombre)

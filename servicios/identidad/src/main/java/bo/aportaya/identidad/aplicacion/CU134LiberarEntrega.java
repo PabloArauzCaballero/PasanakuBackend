@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.RegistroDeMedida.Expediente;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
@@ -39,7 +40,7 @@ public class CU134LiberarEntrega {
             Reloj reloj) {
         this.datos = datos;
         this.medidas = medidas;
-        this.efectos = new EfectosDeMedida(medidas, accesos, evidencias, outbox);
+        this.efectos = new EfectosDeMedida(medidas, accesos, evidencias, outbox, datos);
         this.reloj = reloj;
     }
 
@@ -47,7 +48,7 @@ public class CU134LiberarEntrega {
     @Transactional
     public CU134GestionarMedida.Vista ejecutar(
             UUID expedienteId, String fundamento, String evidenciaMfa, ContextoSesion ctx) {
-        efectos.exigirSegundoFactor(ctx, evidenciaMfa);
+        efectos.exigirSegundoFactor(ctx, evidenciaMfa, ActoDeGobierno.LIBERAR_ENTREGA_DE_MEDIDA, expedienteId);
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             Expediente e = medidas.paraActualizar(dsl, expedienteId)

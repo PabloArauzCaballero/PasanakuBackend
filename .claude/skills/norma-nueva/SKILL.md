@@ -54,7 +54,7 @@ la resolución modificatoria, que suele venir en texto.
 
 | Situación | Qué hacer |
 | --- | --- |
-| Cambia un valor (umbral, plazo, alícuota, límite) | Fila nueva en `seeders/minimos/*.json` con vigencia. **Cero código.** Skill `semillas-catalogos` |
+| Cambia un valor (umbral, plazo, alícuota, límite) | Fila nueva en `infra/seeders/minimos/*.json` con vigencia. **Cero código.** Skill `semillas-catalogos` |
 | Aparece un concepto nuevo con datos propios (formulario, registro, declaración) | Tabla nueva → skill `boveda-modelo` |
 | Cambia un procedimiento | Caso de uso → skill `caso-de-uso` |
 | La norma exige que algo sea imposible | Restricción → skill `restriccion` |

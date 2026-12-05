@@ -1,0 +1,69 @@
+(node:4580) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4592) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4604) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4615) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4622) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4629) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4636) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4644) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4655) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4655) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4655) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4655) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] ▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+[WebServer] 
+[WebServer]     /home/user/ej18c/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[WebServer]       22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+[WebServer]          ╵                      ~~~~~
+[WebServer] 
+[WebServer] 
+
+Running 30 tests using 1 worker
+
+(node:4715) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — movil × light (1.0s)
+  ✓   2 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — movil × light (644ms)
+  ✓   3 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — movil × light (552ms)
+  ✓   4 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — movil × light (616ms)
+  ✓   5 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — movil × light (610ms)
+  ✓   6 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — movil × dark (804ms)
+  ✓   7 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — movil × dark (597ms)
+  ✓   8 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — movil × dark (554ms)
+  ✓   9 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — movil × dark (603ms)
+  ✓  10 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — movil × dark (571ms)
+  ✓  11 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — tablet × light (693ms)
+  ✓  12 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — tablet × light (553ms)
+  ✓  13 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — tablet × light (520ms)
+  ✓  14 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — tablet × light (522ms)
+  ✓  15 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — tablet × light (510ms)
+  ✓  16 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — tablet × dark (624ms)
+  ✓  17 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — tablet × dark (505ms)
+  ✓  18 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — tablet × dark (527ms)
+  ✓  19 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — tablet × dark (647ms)
+  ✓  20 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — tablet × dark (599ms)
+  ✓  21 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — escritorio × light (829ms)
+  ✓  22 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — escritorio × light (669ms)
+  ✓  23 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — escritorio × light (623ms)
+  ✓  24 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — escritorio × light (692ms)
+  ✓  25 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — escritorio × light (681ms)
+  ✓  26 [chromium] › e2e/visual-pagos-simulados.e2e.ts:68:9 › con pagos y resultado del envío — escritorio × dark (851ms)
+  ✓  27 [chromium] › e2e/visual-pagos-simulados.e2e.ts:86:9 › vacío que orienta — escritorio × dark (622ms)
+  ✓  28 [chromium] › e2e/visual-pagos-simulados.e2e.ts:94:9 › producción (404): la ruta directa dice «no encontrada», sin rótulo de prueba — escritorio × dark (592ms)
+  ✓  29 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo con-simulador (sonda 200) — escritorio × dark (655ms)
+  ✓  30 [chromium] › e2e/visual-pagos-simulados.e2e.ts:106:11 › detalle del grupo sin-simulador (sonda 404) — escritorio × dark (674ms)
+
+  30 passed (55.2s)
+EXIT=0

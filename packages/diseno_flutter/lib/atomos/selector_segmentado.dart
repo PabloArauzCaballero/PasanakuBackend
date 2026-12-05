@@ -42,6 +42,7 @@ class SelectorSegmentado<T> extends StatelessWidget {
         ),
       );
     }
+    final grande = MediaQuery.textScalerOf(context).scale(1) > 1.3;
     return Container(
       padding: const EdgeInsets.all(Espacio.s1),
       decoration: BoxDecoration(
@@ -49,60 +50,69 @@ class SelectorSegmentado<T> extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radios.pill),
         border: Border.all(color: t.border, width: Borde.fino),
       ),
-      child: Row(
-        children: [
-          for (final e in opciones.entries)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: e.key == valor,
-                label: e.value,
-                child: HundidoAlTocar(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      if (e.key != valor) {
-                        unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
-                      }
-                      onChanged(e.key);
-                    },
-                    child: AnimatedContainer(
-                      duration: duracion(context, Movimiento.cambioDeEstado),
-                      curve: Movimiento.llega,
-                      height: Tactil.minimo,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: e.key == valor
-                            ? t.verdeSolido
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(Radios.pill),
-                        boxShadow: e.key == valor ? [t.sombra1] : null,
-                      ),
-                      child: AnimatedDefaultTextStyle(
-                        duration: duracion(context, Movimiento.cambioDeEstado),
-                        curve: Movimiento.llega,
-                        style:
-                            (Theme.of(context).textTheme.labelLarge ??
-                                    Tipo.boton)
-                                .copyWith(
-                                  color: e.key == valor
-                                      ? t.sobreVerdeSolido
-                                      : t.text2,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                        child: Text(
-                          e.value,
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
+      // UX-M-14: con el texto agrandado (más de 1,3×) las opciones no entran lado a
+      // lado («Transf…»): se apilan a lo ancho en vez de cortar la palabra.
+      child: grande
+          ? Column(
+              children: [
+                for (final e in opciones.entries)
+                  SizedBox(
+                    width: double.infinity,
+                    child: _opcion(context, t, e),
                   ),
-                ),
+              ],
+            )
+          : Row(
+              children: [
+                for (final e in opciones.entries)
+                  Expanded(child: _opcion(context, t, e)),
+              ],
+            ),
+    );
+  }
+
+  Widget _opcion(BuildContext context, Tokens t, MapEntry<T, String> e) {
+    final elegida = e.key == valor;
+    final estilo = Theme.of(context).textTheme.labelLarge ?? Tipo.boton;
+    return Semantics(
+      button: true,
+      selected: elegida,
+      label: e.value,
+      child: HundidoAlTocar(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            if (!elegida) {
+              unawaited(AlcanceHaptica.maybeOf(context)?.seleccion());
+            }
+            onChanged(e.key);
+          },
+          child: AnimatedContainer(
+            duration: duracion(context, Movimiento.cambioDeEstado),
+            curve: Movimiento.llega,
+            height: Tactil.minimo,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: elegida ? t.verdeSolido : Colors.transparent,
+              borderRadius: BorderRadius.circular(Radios.pill),
+              boxShadow: elegida ? [t.sombra1] : null,
+            ),
+            child: AnimatedDefaultTextStyle(
+              duration: duracion(context, Movimiento.cambioDeEstado),
+              curve: Movimiento.llega,
+              style: estilo.copyWith(
+                color: elegida ? t.sobreVerdeSolido : t.text2,
+                fontWeight: FontWeight.w600,
+              ),
+              child: Text(
+                e.value,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-        ],
+          ),
+        ),
       ),
     );
   }

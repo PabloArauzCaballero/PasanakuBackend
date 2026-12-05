@@ -26,6 +26,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas consultarEstadoDeLasFirmas;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarMiCobro consultarMiCobro;
+
+    @MockitoBean
     private CU18RegistrarCuentaDestino cu18RegistrarCuentaDestino;
 
     @MockitoBean
@@ -38,11 +44,27 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU28EmitirDesembolso cu28EmitirDesembolso;
 
     @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU28AnularOrden cu28AnularOrden;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador cu18VerificarPorOperador;
+
+    @MockitoBean
     private TitularDeLaBilletera titularDeLaBilletera;
+
+    /** CORR-A H2: el controlador los inyecta; aca no se ejercitan (ver {@code CuentaDeCobroWebTest}). */
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarMiCuentaDeCobro consultarMiCuentaDeCobro;
+
+    @MockitoBean
+    private bo.aportaya.entregas.aplicacion.VerificacionDeCuentaDePrueba verificacionDeCuentaDePrueba;
 
     @MockitoBean
     private MedidaDeCuenta medidaDeCuenta;
 
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.entregas.aplicacion.ConsultarDesembolsos consultarDesembolsos;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.entregas.aplicacion.ConsultarEntregas consultarEntregas;
 }

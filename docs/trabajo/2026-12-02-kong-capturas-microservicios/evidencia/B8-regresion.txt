@@ -1,0 +1,31 @@
+# B8 — regresion minima (2026-12-03T16:13:59Z), HEAD 3ca5a10ba
+$ python3 -I scripts/test_generar_gateway.py
+Ran 24 tests in 18.206s
+
+OK
+$ python3 scripts/generar_gateway.py && git status --short despliegue/kong postman/kong
+exit=0
+$ python3 scripts/generar_gateway.py --verificar
+exit=0
+
+$ CLAVE=<sintetica> CORRIDAS=2 bash banco-b7/regresion.sh
+## 401 con token invalido (y el valido como control)
+:8000 1-sin-token=401 2-basura=401 3-vencido=401 4-firma-de-otra-clave=401 5-kid-ajeno=401 6-payload-alterado=401 7-alg-none=401 8-valido=200 9-token-en-query=401
+:8001 1-sin-token=401 2-basura=401 3-vencido=401 4-firma-de-otra-clave=401 5-kid-ajeno=401 6-payload-alterado=401 7-alg-none=401 8-valido=200 9-token-en-query=401
+:8002 1-sin-token=401 2-basura=401 3-vencido=401 4-firma-de-otra-clave=401 5-kid-ajeno=401 6-payload-alterado=401 7-alg-none=401 8-valido=200 9-token-en-query=401
+
+## failover (:8000 kong.yml, 2 corridas): 4 clientes, 1 peticion cada 80 ms, 20 s; docker stop b7-aportes-2 a t+3 s
+algoritmo: round-robin
+### corrida 1 — antes: aportes:8080=HEALTHY aportes-2:8080=HEALTHY
+t+3s docker stop b7-aportes-2 -> exited
+durante: 498 x 200   · latencia max 6.044265 s
+50 GET con aportes-2 caida: 50 x 200  · salud: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+docker start b7-aportes-2 -> aportes:8080=HEALTHY aportes-2:8080=HEALTHY en 57 s
+### corrida 2 — antes: aportes:8080=HEALTHY aportes-2:8080=HEALTHY
+t+3s docker stop b7-aportes-2 -> exited
+durante: 758 x 200   · latencia max 0.052921 s
+50 GET con aportes-2 caida: 50 x 200  · salud: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+docker start b7-aportes-2 -> aportes:8080=HEALTHY aportes-2:8080=HEALTHY en 60 s
+
+TOTAL 5xx en 2 corridas: 0
+exit=0

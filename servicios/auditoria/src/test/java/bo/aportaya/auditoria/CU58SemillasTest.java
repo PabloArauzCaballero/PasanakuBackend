@@ -26,7 +26,7 @@ import org.junit.jupiter.api.Test;
  */
 class CU58SemillasTest extends BaseDeAuditoria {
 
-    /** Los nombres de {@code seeders/minimos/19-reportes-y-retencion.json} (la clave de conflicto de la semilla). */
+    /** Los nombres de {@code infra/seeders/minimos/19-reportes-y-retencion.json} (la clave de conflicto de la semilla). */
     private static final String[] SEMBRADAS = {
         "Estado de cuenta del participante",
         "Estado del grupo",

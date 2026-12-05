@@ -131,7 +131,7 @@ public class CU46VerificarAlcance {
                         decision.via().name(),
                         decision.limites()
                                 .map(l -> new LimitesSandbox(
-                                        l.usuarios(), l.montoOperacion().toPlainString()))
+                                        l.usuarios(), l.montoOperacion().toPlainString(), l.moneda()))
                                 .orElse(null),
                         decision.motivo().orElse(null)));
     }
@@ -163,5 +163,6 @@ public class CU46VerificarAlcance {
 
     public record SalidaAlcance(boolean habilitado, String via, LimitesSandbox limitesSandbox, String motivo) {}
 
-    public record LimitesSandbox(int usuarios, String montoOperacion) {}
+    /** @param moneda ISO-4217 de {@code montoOperacion}; null mientras no se cargue con procedencia */
+    public record LimitesSandbox(int usuarios, String montoOperacion, String moneda) {}
 }

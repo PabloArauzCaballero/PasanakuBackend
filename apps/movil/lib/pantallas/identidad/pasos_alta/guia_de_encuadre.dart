@@ -9,9 +9,13 @@ const proporcionCarnetId1 = 85.6 / 54;
 /// Radio de esquina del ID-1 (3,18 mm sobre 85,6 mm de ancho).
 const _radioRelativoId1 = 3.18 / 85.6;
 
-/// Rectángulo apaisado del carnet dentro del visor, dejando un margen lateral.
-Rect marcoDeCarnetId1(Size size) {
-  var ancho = size.width * 0.86;
+/// H5 (2026-12-04): sobre la cámara, 74 % del ancho y no 86 % (había que acercar el
+/// carnet a ~10 cm, debajo del foco mínimo). La foto no se recorta al marco.
+const fraccionDelCarnetEnCamara = 0.74;
+
+/// Rectángulo apaisado del carnet; en la tarjeta del carrusel, 86 % del ancho.
+Rect marcoDeCarnetId1(Size size, {double fraccion = 0.86}) {
+  var ancho = size.width * fraccion;
   if (ancho / proporcionCarnetId1 > size.height * 0.8) {
     ancho = size.height * 0.8 * proporcionCarnetId1;
   }
@@ -79,7 +83,10 @@ class _PintorDeGuia extends CustomPainter {
 
   Path _contorno(Size size) {
     if (esDocumento) {
-      final marco = marcoDeCarnetId1(size);
+      final marco = marcoDeCarnetId1(
+        size,
+        fraccion: velo != null ? fraccionDelCarnetEnCamara : 0.86,
+      );
       final radio = Radius.circular(marco.width * _radioRelativoId1);
       return Path()..addRRect(RRect.fromRectAndRadius(marco, radio));
     }

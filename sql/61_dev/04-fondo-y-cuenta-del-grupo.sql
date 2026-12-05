@@ -1,5 +1,5 @@
 -- Fondo de garantía del grupo demo.
--- GENERADO desde seeders/dev/04-fondo-y-cuenta-del-grupo.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/04-fondo-y-cuenta-del-grupo.json — no editar a mano.
 
 -- SINTETICO y SOLO DEV: valores sin procedencia que antes sembraba minimos/02 (regla 97.4.1, F3.L2.M14). Existe solo porque fondo_garantia.politica_cobertura_id es NOT NULL; se va con la contraccion de politica_cobertura (DECISION_REQUIRED de Pablo). Ningun codigo lee sus umbrales: la cobertura manual se retiro (F1.L2.M02).
 DO $$

@@ -1,5 +1,5 @@
 -- Catálogo de definiciones de indicadores de los tableros por rol (CU-98): fórmula, fuente, familia, dueño y mínimo de casos. SIN metas: las metas son una decisión de negocio que se fija antes del período.
--- GENERADO desde seeders/minimos/23-indicadores-tableros.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/23-indicadores-tableros.json — no editar a mano.
 
 -- vigente_desde 2025-01-01: la versión v1 rige también para el relleno de los últimos 13 meses. Cambiar una fórmula = versión nueva, nunca editar esta (CU-98 §6).
 INSERT INTO definicion_indicador (codigo, version, familia, dueno_familia, sentido_meta, formula, fuente, minimo_casos, vigente_desde) VALUES
@@ -21,7 +21,7 @@ INSERT INTO definicion_indicador (codigo, version, familia, dueno_familia, senti
   ('TIEMPO_TURNO_DESEMBOLSO', 'v1', 'RIESGO', 'Riesgos', 'MENOR_ES_MEJOR', 'Días promedio entre la fecha del turno y el desembolso confirmado, en el período', 'entregas.entrega_fondo + historial_estado_entrega', 5, '2025-01-01T00:00:00-04:00'),
   ('USUARIOS_NUEVOS', 'v1', 'NEGOCIO', 'Comercial', 'MAYOR_ES_MEJOR', 'Personas registradas en el período (también es el paso 1 del embudo)', 'identidad.usuario.fecha_registro', 0, '2025-01-01T00:00:00-04:00'),
   ('USUARIOS_ACTIVOS', 'v1', 'NEGOCIO', 'Comercial', 'MAYOR_ES_MEJOR', 'Personas distintas con un cupo vigente en un grupo en curso al cierre (foto del estado actual)', 'grupos.participante + grupo', 0, '2025-01-01T00:00:00-04:00'),
-  ('EMBUDO_KYC_APROBADO', 'v1', 'NEGOCIO', 'Comercial', 'MAYOR_ES_MEJOR', 'Paso 2 del embudo: verificaciones KYC aprobadas en el período (por fecha de resolución; sin cohorte: cada servicio cuenta sus hechos)', 'identidad.verificacion_kyc', 0, '2025-01-01T00:00:00-04:00'),
+  ('EMBUDO_KYC_APROBADO', 'v1', 'NEGOCIO', 'Comercial', 'MAYOR_ES_MEJOR', 'Paso 2 del embudo: verificaciones KYC aprobadas en el período (por fecha de resolución; sin cohorte: cada servicio cuenta sus hechos)', 'kyc.verificacion_kyc', 0, '2025-01-01T00:00:00-04:00'),
   ('EMBUDO_EN_GRUPO', 'v1', 'NEGOCIO', 'Comercial', 'MAYOR_ES_MEJOR', 'Paso 3: personas que entraron por PRIMERA vez a un grupo en el período', 'grupos.participante.fecha_ingreso', 0, '2025-01-01T00:00:00-04:00'),
   ('EMBUDO_PRIMER_APORTE', 'v1', 'NEGOCIO', 'Comercial', 'MAYOR_ES_MEJOR', 'Paso 4: participaciones con su primer aporte periódico acreditado en el período', 'aportes.pago + obligacion_aporte', 0, '2025-01-01T00:00:00-04:00'),
   ('GRUPOS_NUEVOS', 'v1', 'NEGOCIO', 'Comercial', 'MAYOR_ES_MEJOR', 'Grupos creados en el período (primera transición de historial_estado_grupo; sin historial, fecha_inicio)', 'grupos.grupo + historial_estado_grupo', 0, '2025-01-01T00:00:00-04:00'),

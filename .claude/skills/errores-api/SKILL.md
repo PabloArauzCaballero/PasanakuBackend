@@ -40,6 +40,7 @@ sirve a ninguno.
 | Clave de idempotencia repetida | `200` | **La respuesta original, íntegra** |
 | Proveedor externo indisponible | `202` | Aceptado; se completa por la cola |
 | Falla no prevista | `500` | Solo `trazaId`. Nada más |
+| Error que genera el borde (Kong): upstream inválido, sin réplicas, colgado | `502` / `503` / `504` | `AP-BOR-01` / `AP-BOR-02` / `AP-BOR-03` con `mensaje` y `trazaId` (ADR-060 §13). Un 5xx del propio servicio no se toca |
 
 ## Traducir el error de PostgreSQL
 

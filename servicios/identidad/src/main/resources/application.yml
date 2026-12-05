@@ -22,8 +22,22 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+    consumer:
+      # H4.S3.M4: primer consumidor de identidad (kyc.verificacion_resuelta). Un grupo nuevo lee desde el principio:
+      # perderse una aprobacion es dejar a una persona aprobada con la cuenta sin activar (igual que nucleo-financiero).
+      auto-offset-reset: earliest
 
 aportaya:
+  # H4.S3.M4: el expediente es de kyc. El alta le pregunta y le reenvia el documento (AMB-F11) y la confirmacion de
+  # correo le pide el borrador (AMB-F5), siempre fuera de una transaccion, con tiempo maximo y circuit breaker.
+  servicios:
+    kyc: ${URL_KYC:http://kyc:8080}
+  resiliencia:
+    circuito:                       # SINTETICOS, los mismos de entregas: los fija el dueno con trafico real
+      ventana: 10
+      umbral-de-fallos: 50
+      espera-abierto: PT30S
+      llamadas-de-prueba: 3
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose.
   indicadores:
     relleno:
@@ -69,6 +83,13 @@ aportaya:
     # proceso NO levanta (regla 90.3.4). Del almacen de secretos, nunca del repositorio.
     llaves: ${MFA_LLAVES}
     version-vigente: ${MFA_LLAVE_VIGENTE}
+  # R10-15 (EJEC-13): los actos de gobierno exigen la evidencia step-up v2 atada a su acto (aud aportaya-identidad).
+  # CONVIVENCIA: hasta esta fecha tambien se acepta la v1 (el portal todavia la manda). La fecha la decide Pablo (P-18):
+  # se mueve con la VARIABLE, no con el codigo (runbook docs/operacion/step-up-gobierno-identidad.md). OBLIGATORIA y
+  # sin valor por omision (REV-13 B7): ausente, vacia o sin zona, el servicio no arranca (regla 90.3.4).
+  step-up:
+    gobierno:
+      v1-hasta: ${IDENTIDAD_STEP_UP_V1_HASTA}
   titularidad:
     # CU-18: tope de verificaciones de titularidad (si/no) por actor y por minuto. SINTETICO: lo fija Seguridad con el
     # trafico real de entregas; con N replicas el tope efectivo es N veces este.
@@ -93,6 +114,11 @@ aportaya:
       client-secret: ${GMAIL_CLIENT_SECRET:}
       refresh-token: ${GMAIL_REFRESH_TOKEN:}
       from-email: ${GMAIL_FROM_EMAIL:}
+  verificacion-correo:
+    # Decision P2 (2026-12-04): codigo de correo FIJO solo en TEST, para probar el alta con cualquier correo.
+    # Solo lo leen los perfiles local/test (ConfiguracionDeCodigoDeCorreo); con production no tiene efecto.
+    # Vacio = codigo aleatorio, como siempre. Uso: despliegue/TEST.md, «Codigo de correo fijo en TEST».
+    codigo-fijo: ${CODIGO_CORREO_FIJO:}
 
 management:
   endpoint:

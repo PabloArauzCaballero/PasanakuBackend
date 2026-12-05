@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Convierte los seeders JSON de seeders/ en SQL aplicable.
+Convierte los seeders JSON de infra/seeders/ en SQL aplicable.
 
     python3 scripts/generar_semillas.py
 
 Lee
-    seeders/minimos/*.json   catálogos que también van a producción
-    seeders/dev/*.json       datos de desarrollo y QA — NUNCA a producción
+    infra/seeders/minimos/*.json   catálogos que también van a producción
+    infra/seeders/dev/*.json       datos de desarrollo y QA — NUNCA a producción
 Escribe
     sql/60_semillas/         SQL de los seeders mínimos + sembrar.sql
     sql/61_dev/              SQL de los datos de dev + sembrar_dev.sql
@@ -67,9 +67,24 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from modelo import cargar, clase_de  # noqa: E402
+from modelo import cargar, clase_de, ESQUEMA, MUDANZA_H4S5M6, MUDANZA_H4S3M3  # noqa: E402
 
-ORIGEN = pathlib.Path("seeders")
+
+def nombre_sql(tabla):
+    """Nombre con el que la semilla nombra la tabla.
+
+    Las semillas van sin esquema y las resuelve el search_path. La excepcion son las tablas de la mudanza
+    H4.S5.M6 (auditoria -> cumplimiento): hasta el contract conviven las dos copias, y el search_path pone
+    `auditoria` primero, asi que sin esquema la semilla escribiria en la vieja. Al contraer, vuelve a ser el nombre.
+    """
+    if tabla in MUDANZA_H4S5M6:
+        return f"{ESQUEMA['12']}.{tabla}"
+    # H4.S3.M3 (identidad -> kyc): igual que arriba; el search_path pone `identidad` antes que `kyc`.
+    if tabla in {t for t, _ in MUDANZA_H4S3M3}:
+        return f"{ESQUEMA['16']}.{tabla}"
+    return tabla
+
+ORIGEN = pathlib.Path("infra/seeders")
 DESTINOS = {
     "minimos": (pathlib.Path("sql/60_semillas"), "sembrar.sql",
                 "Catálogos mínimos — también se aplican en producción"),
@@ -172,7 +187,7 @@ def lit(valor):
         if "$ref" in valor:
             tabla = valor["$ref"]
             cond = " AND ".join(f"{k} = {lit(v)}" for k, v in valor.items() if k != "$ref")
-            return f"(SELECT id FROM {tabla} WHERE {cond})"
+            return f"(SELECT id FROM {nombre_sql(tabla)} WHERE {cond})"
         return "'" + json.dumps(valor, ensure_ascii=False).replace("'", "''") + "'::jsonb"
     if isinstance(valor, list):
         return "'" + json.dumps(valor, ensure_ascii=False).replace("'", "''") + "'::jsonb"
@@ -239,11 +254,11 @@ def bloque_sql(b, dev=False):
         L.append(f"-- Jerarquía en la propia tabla: una sentencia por fila para"
                  f" que cada\n-- hija vea a su madre ya insertada.")
         for f in filas:
-            L.append(f"INSERT INTO {tabla} ({', '.join(columnas)}) VALUES\n  ("
+            L.append(f"INSERT INTO {nombre_sql(tabla)} ({', '.join(columnas)}) VALUES\n  ("
                      + ", ".join(lit(f.get(c)) for c in columnas) + ")" + cola())
         sql = "\n".join(L) + "\n"
     else:
-        L.append(f"INSERT INTO {tabla} ({', '.join(columnas)}) VALUES")
+        L.append(f"INSERT INTO {nombre_sql(tabla)} ({', '.join(columnas)}) VALUES")
         L.append(",\n".join(
             "  (" + ", ".join(lit(f.get(c)) for c in columnas) + ")" for f in filas))
         L[-1] += cola()
@@ -253,7 +268,7 @@ def bloque_sql(b, dev=False):
     # volver a sembrar no duplique.
     if b.get("solo_si_vacia"):
         cuerpo = "\n".join("  " + l for l in sql.splitlines())
-        sql = (f"DO $$\nBEGIN\n  IF NOT EXISTS (SELECT 1 FROM {tabla}) THEN\n"
+        sql = (f"DO $$\nBEGIN\n  IF NOT EXISTS (SELECT 1 FROM {nombre_sql(tabla)}) THEN\n"
                f"{cuerpo}\n  END IF;\nEND $$;\n")
     elif dev:
         # `solo_si_vacia` ya emitió su propio DO, y un DO no anida dentro de otro:
@@ -432,7 +447,7 @@ def procesar(entorno):
         datos = json.loads((carpeta / nombre).read_text(encoding="utf-8"))
         salida = nombre.replace(".json", ".sql")
         L = [f"-- {datos.get('descripcion', nombre)}",
-             f"-- GENERADO desde seeders/{entorno}/{nombre} — no editar a mano.", ""]
+             f"-- GENERADO desde infra/seeders/{entorno}/{nombre} — no editar a mano.", ""]
         for b in datos["bloques"]:
             L.append(bloque_sql(b, dev=(entorno in ("dev", "volumen"))))
             filas_totales += len(b.get("filas", []))
@@ -444,7 +459,7 @@ def procesar(entorno):
     # archivo rebota en cada merge entre el Mac y las Windows.
     L = [f"-- {titulo}",
          f"--   psql -d pasanaku -v ON_ERROR_STOP=1 -f {destino.as_posix()}/{orquestador}",
-         "-- GENERADO desde seeders/ — no editar a mano.", "",
+         "-- GENERADO desde infra/seeders/ — no editar a mano.", "",
          "--",
          "-- El search_path va ACA y no se hereda: este archivo corre en su propia sesion",
          "-- de psql y nombra las tablas sin su esquema. Sin esta linea depende de que la",
@@ -456,7 +471,7 @@ def procesar(entorno):
     if entorno in ("dev", "volumen"):
         if "marca" not in manifiesto:
             raise SystemExit(
-                f"seeders/{entorno}/manifiesto.json no declara `marca`: sin ella las "
+                f"infra/seeders/{entorno}/manifiesto.json no declara `marca`: sin ella las "
                 "semillas de desarrollo se duplican al sembrar dos veces. Es una tabla "
                 "y una condición que identifican una fila de la propia demo.")
         L += [guarda_dev(manifiesto["marca"])]
@@ -466,12 +481,12 @@ def procesar(entorno):
     return len(archivos), filas_totales
 
 
-# La siembra de las cuentas sinteticas de TEST (seeders/dev/17-…) tambien viaja DENTRO de un guion
+# La siembra de las cuentas sinteticas de TEST (infra/seeders/dev/17-…) tambien viaja DENTRO de un guion
 # autocontenido que se ejecuta por ssh en el servidor: ahi no hay repositorio. El SQL que lleva
 # no se escribe a mano —seria una segunda fuente de verdad—: este generador lo reescribe entre
 # dos marcas cada vez que corre, y un diff despues de generar delata que quedo viejo.
 #
-# Hoy son cuatro: las cuentas sinteticas (dev/17), el sandbox de GRUPO_PASANAKU (dev/18), QR_INTEROP activo en TEST (dev/19) y las politicas de token
+# Hoy son seis: las cuentas sinteticas (dev/17), el sandbox de GRUPO_PASANAKU (dev/18), QR_INTEROP activo en TEST (dev/19), el tipo de cambio sintetico de TEST (dev/20), el catalogo de aliados de demostracion (dev/21) y las politicas de token
 # (minimos/13: una base poblada conserva la fila vieja porque la siembra es DO NOTHING; la version nueva entra por aca).
 MARCA_INICIO = "# >>> SQL-GENERADO"
 MARCA_FIN = "# <<< SQL-GENERADO"
@@ -481,6 +496,8 @@ SIEMBRAS_DE_TEST = [
     ("18-licencia-sandbox-test", pathlib.Path("despliegue/ensayos/sandbox_licencia_test.sh"), "SQL_SEMILLA_SANDBOX", "dev"),
     ("13-politicas-de-token", pathlib.Path("despliegue/ensayos/politica_invitacion_test.sh"), "SQL_SEMILLA_POLITICA", "minimos"),
     ("19-proveedor-qr-interop-activo-test", pathlib.Path("despliegue/ensayos/proveedor_qr_test.sh"), "SQL_SEMILLA_PROVEEDOR_QR", "dev"),
+    ("20-tipo-cambio-test", pathlib.Path("despliegue/ensayos/tipo_cambio_test.sh"), "SQL_SEMILLA_TIPO_CAMBIO", "dev"),
+    ("21-catalogo-aliados-demo", pathlib.Path("despliegue/ensayos/catalogo_aliados_test.sh"), "SQL_SEMILLA_CATALOGO", "dev"),
 ]
 
 
@@ -493,7 +510,7 @@ def sincronizar_script_test(semilla, script, fin_de_heredoc, entorno="dev"):
     if fin_de_heredoc in cuerpo:
         raise SystemExit(f"{fuente}: contiene la palabra de cierre {fin_de_heredoc}; cambiala en el generador")
     bloque = "\n".join([
-        f"{MARCA_INICIO} · no editar: lo escribe scripts/generar_semillas.py desde seeders/{entorno}/{semilla}.json",
+        f"{MARCA_INICIO} · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/{entorno}/{semilla}.json",
         "# search_path como el de los orquestadores: este guion corre en su propia sesion de psql.",
         "IFS= read -r -d '' SEMILLA_SQL <<'" + fin_de_heredoc + "' || true",
         SEARCH_PATH_SQL,

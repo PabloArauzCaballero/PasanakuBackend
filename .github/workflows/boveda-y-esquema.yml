@@ -82,7 +82,7 @@ jobs:
       - name: Lo derivado no puede divergir de su fuente
         run: |
           if ! git diff --quiet -- sql/; then
-            echo "::error::sql/ quedó desfasado de docs/entidades/ o de seeders/."
+            echo "::error::sql/ quedó desfasado de docs/entidades/ o de infra/seeders/."
             echo "Corré 'python3 scripts/generar_ddl.py' y commiteá el resultado."
             git diff --stat -- sql/
             exit 1

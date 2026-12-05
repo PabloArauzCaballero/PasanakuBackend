@@ -19,7 +19,6 @@ DetalleDelGrupo _detalle(List<IntegranteDelGrupo> integrantes) =>
       cuposOcupados: 2,
       soyOrganizador: false,
       debeFirmar: false,
-      puedeSortear: false,
       integrantes: integrantes,
     );
 

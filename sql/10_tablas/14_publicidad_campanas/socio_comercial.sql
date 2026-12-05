@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS publicidad.socio_comercial (
   razon_social                       VARCHAR(150) NOT NULL,
   numero_documento                   VARCHAR(30) NOT NULL,
   rubro                              VARCHAR(60),
+  logo_url                           VARCHAR(500),
+  descripcion                        VARCHAR(600),
   email_contacto                     VARCHAR(120) NOT NULL,
   telefono_contacto                  VARCHAR(20),
   estado                             VARCHAR(15) NOT NULL,

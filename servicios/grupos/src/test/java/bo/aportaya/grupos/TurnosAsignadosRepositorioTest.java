@@ -1,103 +1,72 @@
 package bo.aportaya.grupos;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.grupos.aplicacion.CU60Sortear.Compromiso;
+import bo.aportaya.grupos.dominio.TurnoAsignado;
+import bo.aportaya.grupos.infraestructura.TurnosAsignadosRepositorio;
 import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * F3.L2.M01 · Productor de {@code grupos.turnos_asignados} (pacto de {@code entregas}, PR #490): al revelar el
- * sorteo, en la misma transacción, un evento con todos los turnos, su periodo, su cupo y el titular del cupo. Sin
- * revelación válida no sale nada. Datos sintéticos.
+ * F3.L2.M01 · Lo que lee {@code grupos.turnos_asignados} (pacto de {@code entregas}): cada turno con su periodo, su cupo
+ * y el titular ACTUAL del cupo con su usuario (B-56). La publicacion del inicio la prueban las de CU-137
+ * ({@code CU137DesempateSorteadoTest}) y la del traspaso {@code CU64HeredaElTurnoTest}; desde EJEC11 H9 ya no existe el
+ * camino de CU-60 que esta clase probaba. Datos sinteticos.
  */
-class TurnosAsignadosRepositorioTest extends BaseDeCU60 {
+class TurnosAsignadosRepositorioTest extends BaseDeCU64 {
 
-    private static final String TIPO = "grupos.turnos_asignados";
+    private final TurnosAsignadosRepositorio repositorio = new TurnosAsignadosRepositorio();
 
-    private int eventos(UUID grupo) {
-        return dsl.fetchOne(
-                        "SELECT count(*)::int FROM grupos.evento_dominio WHERE agregado_id = ? AND tipo = ?",
-                        grupo,
-                        TIPO)
-                .get(0, Integer.class);
-    }
+    @Test
+    @DisplayName("Correcto · los turnos del grupo, en orden, con periodo, cupo, titular y su usuario, versión 1")
+    void delGrupo() {
+        Escenario e = escenarioConTurno();
 
-    private Compromiso comprometido(UUID grupo) {
-        return transaccion.execute(
-                e -> sortear.comprometer(grupo, List.of("entropia-sintetica"), Optional.empty(), contexto()));
+        List<TurnoAsignado> turnos = repositorio.delGrupo(dsl, e.grupo());
+
+        assertThat(turnos).hasSize(3);
+        assertThat(turnos).extracting(TurnoAsignado::numero).containsExactly(1, 2, 3);
+        assertThat(turnos).extracting(TurnoAsignado::version).containsOnly(1L);
+        for (TurnoAsignado t : turnos) {
+            var fila = dsl.fetchOne(
+                    """
+                    SELECT tu.periodo_id, tu.cupo_id, cu.participante_id, pa.usuario_id
+                      FROM grupos.turno tu JOIN grupos.cupo cu ON cu.id = tu.cupo_id
+                      JOIN grupos.participante pa ON pa.id = cu.participante_id
+                     WHERE tu.id = ?
+                    """,
+                    t.turnoId());
+            assertThat(t.periodoId()).isEqualTo(fila.get(0));
+            assertThat(t.cupoId()).isEqualTo(fila.get(1));
+            assertThat(t.titularParticipanteId()).isEqualTo(fila.get(2));
+            assertThat(t.titularUsuarioId()).isEqualTo(fila.get(3));
+        }
     }
 
     @Test
-    @DisplayName(
-            "Correcto · al revelar sale un evento con los 6 turnos, cada uno con su periodo, cupo y titular, versión 1")
-    void alRevelar() {
-        UUID grupo = fixtura.grupoConformado(6);
-        fixtura.cuposOcupados(grupo, 6);
-        List<UUID> periodos = fixtura.periodos(grupo, 6, new BigDecimal("3000.00"));
-        Compromiso c = comprometido(grupo);
+    @DisplayName("Límite · un grupo sin turnos (antes del inicio) no tiene nada que publicar, ni por grupo ni por cupo")
+    void sinTurnos() {
+        UUID grupo = fixtura.grupoConformado(3);
+        fixtura.participantesConCupo(grupo, 3);
+        fixtura.periodos(grupo, 3, new BigDecimal("1500.00"));
 
-        transaccion.execute(e -> sortear.revelar(
-                c.sorteoId(),
-                c.semilla(),
-                List.of("entropia-sintetica"),
-                periodos,
-                new BigDecimal("500.00"),
-                Optional.empty(),
-                contexto()));
-
-        assertThat(eventos(grupo)).isEqualTo(1);
-        // Cada turno del evento coincide con la fila de grupos.turno y con el titular de su cupo.
-        int coincidentes = dsl.fetchOne(
-                        """
-                        SELECT count(*)::int
-                          FROM grupos.evento_dominio e, jsonb_array_elements(e.payload -> 'turnos') t
-                          JOIN grupos.turno tu ON tu.id = (t ->> 'turnoId')::uuid
-                          JOIN grupos.cupo cu ON cu.id = tu.cupo_id
-                         WHERE e.agregado_id = ? AND e.tipo = ?
-                           AND (t ->> 'periodoId')::uuid = tu.periodo_id
-                           AND (t ->> 'cupoId')::uuid = tu.cupo_id
-                           AND (t ->> 'titularParticipanteId')::uuid = cu.participante_id
-                           AND (t ->> 'numero')::int = tu.orden_asignado
-                           AND (t ->> 'version')::int = 1
-                        """,
-                        grupo,
-                        TIPO)
-                .get(0, Integer.class);
-        assertThat(coincidentes).isEqualTo(6);
+        assertThat(repositorio.delGrupo(dsl, grupo)).isEmpty();
+        assertThat(repositorio.delCupo(dsl, cuposDe(grupo).get(0))).isEmpty();
     }
 
     @Test
-    @DisplayName("Límite · comprometer no publica turnos: todavía no existen")
-    void alComprometer() {
-        UUID grupo = fixtura.grupoConformado(6);
-        fixtura.cuposOcupados(grupo, 6);
-        comprometido(grupo);
+    @DisplayName("Inválido · un turno cuyo cupo no tiene titular no se publica a medias: falla cerrado")
+    void turnoSinTitular() {
+        Escenario e = escenarioConTurno();
+        dslFixtura.execute("UPDATE grupos.cupo SET participante_id = NULL WHERE id = ?", e.cupo());
 
-        assertThat(eventos(grupo)).isZero();
-    }
-
-    @Test
-    @DisplayName("Inválido · una semilla que no verifica no crea turnos ni publica el evento")
-    void semillaQueNoVerifica() {
-        UUID grupo = fixtura.grupoConformado(6);
-        fixtura.cuposOcupados(grupo, 6);
-        List<UUID> periodos = fixtura.periodos(grupo, 6, new BigDecimal("3000.00"));
-        Compromiso c = comprometido(grupo);
-
-        transaccion.execute(e -> sortear.revelar(
-                c.sorteoId(),
-                "otra-semilla",
-                List.of("entropia-sintetica"),
-                periodos,
-                new BigDecimal("500.00"),
-                Optional.empty(),
-                contexto()));
-
-        assertThat(eventos(grupo)).isZero();
+        assertThatThrownBy(() -> repositorio.delGrupo(dsl, e.grupo()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("no tiene titular");
+        assertThatThrownBy(() -> repositorio.delCupo(dsl, e.cupo())).isInstanceOf(IllegalStateException.class);
     }
 }

@@ -1,12 +1,11 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
+import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_firmar_reglamento.dart';
-import 'package:aportaya_movil/pantallas/pasanaku/pantalla_sorteo.dart';
-import 'package:aportaya_movil/pantallas/pasanaku/ruleta_del_sorteo.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/seccion_del_grupo.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
@@ -18,8 +17,9 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
 
-/// El grupo por dentro (2026-10-20): resumen y tarjetas, firma del reglamento y sorteo
-/// con la ruleta. El servidor es un doble; nombres y códigos son sintéticos.
+/// El grupo por dentro (2026-10-20): resumen y tarjetas, firma del reglamento y, desde
+/// grupos 2.0.0 (CU-137), el orden de cobro por calificación con «Mi calificación». El
+/// servidor es un doble del contrato; nombres, puntajes y códigos son sintéticos.
 const _grupo = 'c6900000-0000-4000-8000-0000000000f1';
 const _hash =
     'cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc';
@@ -50,8 +50,9 @@ Map<String, dynamic> _detalle({
   String estado = 'ABIERTO_A_INSCRIPCION',
   bool organizador = true,
   bool debeFirmar = false,
-  bool puedeSortear = false,
   int ocupados = 2,
+  bool? puedoIniciar,
+  Map<String, dynamic>? ordenDeCobro,
   Map<String, dynamic>? sorteo,
   List<Map<String, dynamic>>? integrantes,
 }) => {
@@ -65,9 +66,11 @@ Map<String, dynamic> _detalle({
   'cuposOcupados': ocupados,
   'soyOrganizador': organizador,
   'debeFirmar': debeFirmar,
-  'puedeSortear': puedeSortear,
-  'reglamento': {'texto': 'Reglamento de prueba.', 'hash': _hash},
+  if (puedoIniciar != null) 'minimoParaIniciar': 3,
+  'puedoIniciar': ?puedoIniciar,
   'sorteo': ?sorteo,
+  'reglamento': {'texto': 'Reglamento de prueba.', 'hash': _hash},
+  'ordenDeCobro': ?ordenDeCobro,
   'integrantes':
       integrantes ??
       [
@@ -115,6 +118,13 @@ Future<List<String>> _montar(
           return const Scaffold(body: Text('destino'));
         },
       ),
+      GoRoute(
+        path: '/pasanaku/sorteos/:id/verificar',
+        builder: (c, s) {
+          visitadas.add(s.uri.path);
+          return const Scaffold(body: Text('destino'));
+        },
+      ),
     ],
   );
   await tester.pumpWidget(
@@ -155,7 +165,7 @@ void main() {
         expect(find.text('Falta firmar'), findsOneWidget);
         expect(find.text('2 de 3 cupos ocupados'), findsOneWidget);
         expect(find.text('Invitar a alguien a mi grupo'), findsOneWidget);
-        expect(find.text('Iniciar sorteo'), findsNothing);
+        expect(find.text('Orden de cobro'), findsNothing);
       },
     );
 
@@ -186,14 +196,81 @@ void main() {
     );
 
     testWidgets(
-      'límite: con todos firmados el organizador ve «Iniciar sorteo»',
+      'límite: con la última firma el organizador ve «Iniciar» habilitado y ninguna acción de orden',
       (tester) async {
         final (:dio, :adaptador) = dioSimulado();
         adaptador.onGet(
           '/grupos/$_grupo/detalle',
           (s) => s.reply(
             200,
-            _detalle(estado: 'CONFORMADO', puedeSortear: true, ocupados: 3),
+            _detalle(
+              ocupados: 3,
+              puedoIniciar: true,
+              integrantes: [
+                _integrante(1, 'Rosa Quispe', 'FIRMADO', organiza: true),
+                _integrante(2, 'Juan Mamani', 'FIRMADO'),
+                _integrante(3, 'Ana Choque', 'FIRMADO'),
+              ],
+            ),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Invitar a alguien a mi grupo'), findsNothing);
+        final iniciar = tester.widget<Boton>(
+          find.byKey(const ValueKey('iniciar-grupo')),
+        );
+        expect(iniciar.onPressed, isNotNull);
+        // Antes de iniciar no hay orden: lo fija el servidor al iniciar (CU-137).
+        expect(find.text('Orden de cobro'), findsNothing);
+        expect(find.text('Mi calificación'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'límite: con todos firmados y sin iniciar no hay sorteo que abrir (ADR-059: el orden lo fija /inicio)',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(200, _detalle(ocupados: 3)),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Invitar a alguien a mi grupo'), findsNothing);
+        expect(find.text('Ver el orden de cobro'), findsNothing);
+        expect(find.text('Iniciar sorteo'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'límite: iniciado sin sorteo, quien organiza no ve un aviso de «iniciar el sorteo»',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(200, _detalle(estado: 'CONFORMADO', ocupados: 3)),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.textContaining('iniciar el sorteo'), findsNothing);
+        expect(find.text('Ver el orden de cobro'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'correcto: iniciado con sorteo de desempate (P-19), «Ver el orden de cobro» abre la verificación pública',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            _detalle(
+              estado: 'CONFORMADO',
+              ocupados: 3,
+              sorteo: {
+                'sorteoId': 'c6900000-0000-4000-8000-0000000000c1',
+                'estado': 'REVELADO',
+              },
+            ),
           ),
         );
         final visitadas = await _montar(
@@ -201,11 +278,11 @@ void main() {
           const SeccionDelGrupo(grupoId: _grupo),
           dio,
         );
-        expect(find.text('Invitar a alguien a mi grupo'), findsNothing);
-        expect(find.text('Ver quién pidió unirse'), findsNothing);
-        await tester.tap(find.text('Iniciar sorteo'));
+        await tester.tap(find.text('Ver el orden de cobro'));
         await asentar(tester);
-        expect(visitadas, ['/pasanaku/grupos/$_grupo/sorteo']);
+        expect(visitadas, [
+          '/pasanaku/sorteos/c6900000-0000-4000-8000-0000000000c1/verificar',
+        ]);
       },
     );
 
@@ -263,7 +340,6 @@ void main() {
             s.reply(200, {
               'participanteId': 'c6900000-0000-4000-8000-0000000000b1',
               'estadoDelGrupo': 'ABIERTO_A_INSCRIPCION',
-              'grupoConformado': false,
             });
           }, data: Matchers.any);
         dio.interceptors.add(
@@ -325,173 +401,246 @@ void main() {
     });
   });
 
-  group('sorteo con la ruleta', () {
-    Map<String, dynamic> completo({
-      List<Map<String, dynamic>>? integrantes,
-      Map<String, dynamic>? sorteo,
-    }) => _detalle(
+  // CU-137 (grupos 2.0.0, ADR-059): el orden de cobro lo fija la calificación al iniciar.
+  group('orden de cobro y mi calificación', () {
+    final iniciados = [
+      _integrante(
+        1,
+        'Rosa Quispe',
+        'FIRMADO',
+        organiza: true,
+        yo: true,
+        turno: 2,
+      ),
+      _integrante(2, 'Juan Mamani', 'FIRMADO', turno: 1),
+      _integrante(3, 'Ana Choque', 'FIRMADO', turno: 3),
+    ];
+    Map<String, dynamic> conOrden(Map<String, dynamic> orden) => _detalle(
       estado: 'CONFORMADO',
-      puedeSortear: sorteo == null,
       ocupados: 3,
-      sorteo: sorteo,
-      integrantes:
-          integrantes ??
-          [
-            _integrante(1, 'Rosa Quispe', 'FIRMADO', organiza: true, yo: true),
-            _integrante(2, 'Juan Mamani', 'FIRMADO'),
-            _integrante(3, 'Ana Choque', 'FIRMADO'),
-          ],
+      integrantes: iniciados,
+      ordenDeCobro: orden,
     );
 
-    for (final quieto in [false, true]) {
-      testWidgets(
-        'correcto${quieto ? ' (movimiento reducido)' : ''}: girar muestra el orden que dio el servidor',
-        (tester) async {
-          final (:dio, :adaptador) = dioSimulado();
-          adaptador
-            ..onGet('/grupos/$_grupo/detalle', (s) => s.reply(200, completo()))
-            ..onPost(
-              '/grupos/$_grupo/sorteo',
-              (s) => s.reply(201, {
-                'sorteoId': 'c6900000-0000-4000-8000-0000000000c1',
-                'hashSemilla': _hash,
-                'algoritmo': 'FISHER_YATES_SHA256',
-              }),
-            )
-            ..onPost(
-              '/grupos/$_grupo/sorteo/revelacion',
-              (s) => s.reply(200, {
-                'sorteoId': 'c6900000-0000-4000-8000-0000000000c1',
-                'verificado': true,
-                'cuposEnOrden': [_cupos[2], _cupos[0], _cupos[1]],
-              }),
-              data: Matchers.any,
-            );
-          await _montar(
-            tester,
-            const PantallaSorteo(grupoId: _grupo),
-            dio,
-            quieto: quieto,
-          );
-          await tester.tap(find.text('Girar la ruleta'));
-          await tester.pumpAndSettle(const Duration(milliseconds: 100));
-          expect(find.text('1.º  Ana Choque'), findsOneWidget);
-          // Rosa es quien mira: su fila dice «Tú».
-          expect(find.text('2.º  Tú'), findsOneWidget);
-          expect(find.text('2.º  Rosa Quispe'), findsNothing);
-          expect(find.text('3.º  Juan Mamani'), findsOneWidget);
-          expect(find.text('Girar la ruleta'), findsNothing);
-          // Se vacía el reloj antes de desmontar: el último giro deja su cuadro final.
-          await tester.pump(const Duration(seconds: 5));
-        },
-      );
-    }
-
-    testWidgets('quien sale se va de la ruleta; al final se rearma con todos', (
-      tester,
-    ) async {
-      final (:dio, :adaptador) = dioSimulado();
-      adaptador
-        ..onGet('/grupos/$_grupo/detalle', (s) => s.reply(200, completo()))
-        ..onPost(
-          '/grupos/$_grupo/sorteo',
-          (s) => s.reply(201, {
-            'sorteoId': 'c6900000-0000-4000-8000-0000000000c1',
-            'hashSemilla': _hash,
-            'algoritmo': 'FISHER_YATES_SHA256',
-          }),
-        )
-        ..onPost(
-          '/grupos/$_grupo/sorteo/revelacion',
-          (s) => s.reply(200, {
-            'sorteoId': 'c6900000-0000-4000-8000-0000000000c1',
-            'verificado': true,
-            'cuposEnOrden': [_cupos[2], _cupos[0], _cupos[1]],
-          }),
-          data: Matchers.any,
+    testWidgets(
+      'correcto: el orden sale por turno del servidor, con el criterio y solo mi calificación',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({
+              'criterio': 'CALIFICACION',
+              'asignadoEn': '2026-12-02T15:00:00Z',
+              'miCalificacion': {
+                'turno': 2,
+                'tieneHistorial': true,
+                'puntaje': '612.40',
+                'modeloVersion': 'v1',
+                'calculadoEn': '2026-12-02T15:00:00Z',
+                'factores': [
+                  {'codigo': 'PUNTUALIDAD_DE_APORTE', 'contribucion': '30.00'},
+                  {'codigo': 'MORA_ACUMULADA', 'contribucion': '-12.50'},
+                ],
+              },
+            }),
+          ),
         );
-      await _montar(tester, const PantallaSorteo(grupoId: _grupo), dio);
-      List<String> enRueda() =>
-          tester.widget<RuletaDelSorteo>(find.byType(RuletaDelSorteo)).nombres;
-      expect(enRueda(), hasLength(3));
-      await tester.tap(find.text('Girar la ruleta'));
-      final vistos = <String>[];
-      for (var i = 0; i < 600; i++) {
-        await tester.pump(const Duration(milliseconds: 50));
-        final ahora = enRueda().join('|');
-        if (vistos.isEmpty || vistos.last != ahora) vistos.add(ahora);
-      }
-      // Sale Ana: quedan Rosa y Juan; sale Rosa: queda Juan; al final, los tres en orden.
-      expect(vistos, contains('Rosa Quispe|Juan Mamani'));
-      expect(vistos, contains('Juan Mamani'));
-      expect(vistos.last, 'Ana Choque|Rosa Quispe|Juan Mamani');
-      expect(
-        tester.widget<RuletaDelSorteo>(find.byType(RuletaDelSorteo)).puestos,
-        {0: 1, 1: 2, 2: 3},
-      );
-    });
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Orden de cobro'), findsOneWidget);
+        expect(
+          find.textContaining('calificación de cada integrante'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Fijado el 2 dic 2026.'), findsOneWidget);
+        // El orden es el del servidor (turno), no el de los cupos.
+        final y1 = tester
+            .getTopLeft(find.byKey(const ValueKey('orden-turno-1')))
+            .dy;
+        final y2 = tester
+            .getTopLeft(find.byKey(const ValueKey('orden-turno-2')))
+            .dy;
+        final y3 = tester
+            .getTopLeft(find.byKey(const ValueKey('orden-turno-3')))
+            .dy;
+        expect(y1 < y2 && y2 < y3, isTrue);
+        expect(
+          find.bySemanticsLabel('Turno 2, Rosa Quispe, sos vos'),
+          findsOneWidget,
+        );
+        expect(find.text('Mi calificación'), findsOneWidget);
+        expect(find.text('Tu turno: 2'), findsOneWidget);
+        expect(find.text('612,40'), findsOneWidget);
+        expect(find.text('Aportes pagados a tiempo'), findsOneWidget);
+        expect(find.text('+30,00'), findsOneWidget);
+        expect(find.text('−12,50'), findsOneWidget);
+        expect(find.text('Iniciar el grupo'), findsNothing);
+      },
+    );
 
-    testWidgets('límite: con el sorteo ya hecho se ve el orden sin girar', (
+    testWidgets(
+      'límite: sin historial explica el sorteo verificable (P-19), sin prometer posición ni puntaje',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({
+              'criterio': 'CALIFICACION',
+              'asignadoEn': '2026-12-02T15:00:00Z',
+              'miCalificacion': {
+                'turno': 3,
+                'tieneHistorial': false,
+                'puntaje': null,
+                'factores': <Object>[],
+              },
+            }),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Tu turno: 3'), findsOneWidget);
+        expect(find.textContaining('sorteo verificable'), findsWidgets);
+        expect(find.textContaining('vas al final'), findsNothing);
+        expect(find.text('Tu calificación al iniciar el grupo'), findsNothing);
+        expect(find.text('0,00'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'inválido (P-19): con historial pero sin puntaje no inventa un número ni promete posición',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({
+              'criterio': 'CALIFICACION',
+              'asignadoEn': '2026-12-02T15:00:00Z',
+              'miCalificacion': {
+                'turno': 1,
+                'tieneHistorial': true,
+                'puntaje': null,
+                'factores': <Object>[],
+              },
+            }),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Tu turno: 1'), findsOneWidget);
+        expect(find.text('Tu calificación al iniciar el grupo'), findsNothing);
+        expect(find.text('0,00'), findsNothing);
+        expect(find.textContaining('vas al final'), findsNothing);
+      },
+    );
+
+    // grupos 2.0.0 de nice-mayer (decisión de Pablo, 2026-12-02): `criterio` es solo
+    // CALIFICACION, no hay grupos con orden por sorteo. El límite que antes se probaba
+    // con SORTEO (sin fecha y sin mi calificación) se prueba dentro del contrato, y
+    // SORTEO pasa a ser un valor inválido.
+    testWidgets(
+      'límite: sin fecha y sin mi calificación: se ve el orden, no la tarjeta',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({'criterio': 'CALIFICACION', 'asignadoEn': null}),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Orden de cobro'), findsOneWidget);
+        expect(
+          find.textContaining('calificación de cada integrante'),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Fijado el'), findsNothing);
+        expect(find.text('Mi calificación'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'inválido: un criterio fuera del contrato (SORTEO) no se pinta como orden: error accionable',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({'criterio': 'SORTEO', 'asignadoEn': null}),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.byType(EstadoError), findsOneWidget);
+        expect(find.text('Orden de cobro'), findsNothing);
+        expect(find.textContaining('reglas anteriores'), findsNothing);
+        expect(find.text('Mi calificación'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'inválido: un factor que la app no conoce se nombra genérico, sin inventar',
+      (tester) async {
+        final (:dio, :adaptador) = dioSimulado();
+        adaptador.onGet(
+          '/grupos/$_grupo/detalle',
+          (s) => s.reply(
+            200,
+            conOrden({
+              'criterio': 'CALIFICACION',
+              'asignadoEn': '2026-12-02T15:00:00Z',
+              'miCalificacion': {
+                'turno': 2,
+                'tieneHistorial': true,
+                'puntaje': '500.00',
+                'factores': [
+                  {'codigo': 'FACTOR_NUEVO_X', 'contribucion': '5.00'},
+                ],
+              },
+            }),
+          ),
+        );
+        await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+        expect(find.text('Otro factor del modelo'), findsOneWidget);
+        expect(find.text('FACTOR_NUEVO_X'), findsNothing);
+      },
+    );
+  });
+
+  // M-01 (EJEC-3): la puerta a «Cobrar mi turno» desde el grupo.
+  group('acceso a cobrar mi turno', () {
+    testWidgets('aparece para el integrante de un grupo conformado', (
       tester,
     ) async {
       final (:dio, :adaptador) = dioSimulado();
       adaptador.onGet(
         '/grupos/$_grupo/detalle',
-        (s) => s.reply(
-          200,
-          completo(
-            sorteo: {
-              'sorteoId': 'c6900000-0000-4000-8000-0000000000c1',
-              'estado': 'REVELADO',
-            },
-            integrantes: [
-              _integrante(1, 'Rosa Quispe', 'FIRMADO', turno: 2),
-              _integrante(2, 'Juan Mamani', 'FIRMADO', turno: 3),
-              _integrante(3, 'Ana Choque', 'FIRMADO', turno: 1),
-            ],
-          ),
-        ),
+        (s) => s.reply(200, _detalle(estado: 'CONFORMADO', ocupados: 3)),
       );
-      await _montar(tester, const PantallaSorteo(grupoId: _grupo), dio);
-      expect(find.text('Girar la ruleta'), findsNothing);
-      expect(find.text('1.º  Ana Choque'), findsOneWidget);
+      final visitadas = await _montar(
+        tester,
+        const SeccionDelGrupo(grupoId: _grupo),
+        dio,
+      );
+      await tester.ensureVisible(find.text('Cobrar mi turno'));
+      await tester.tap(find.text('Cobrar mi turno'));
+      await tester.pumpAndSettle();
+      expect(visitadas, ['/pasanaku/grupos/$_grupo/cobrar']);
     });
 
-    testWidgets(
-      'inválido: si el servidor rechaza el sorteo, se dice y se puede reintentar',
-      (tester) async {
-        final (:dio, :adaptador) = dioSimulado();
-        adaptador
-          ..onGet('/grupos/$_grupo/detalle', (s) => s.reply(200, completo()))
-          ..onPost(
-            '/grupos/$_grupo/sorteo',
-            (s) => s.reply(422, {
-              'codigo': 'AP-CU60-05',
-              'mensaje': 'x',
-              'trazaId': 't',
-            }),
-          );
-        await _montar(
-          tester,
-          const PantallaSorteo(grupoId: _grupo),
-          dio,
-          quieto: true,
-        );
-        await tester.tap(find.text('Girar la ruleta'));
-        await asentar(tester);
-        expect(find.textContaining('.º  '), findsNothing);
-        expect(find.text('Girar la ruleta'), findsOneWidget);
-      },
-    );
-
-    test('la ruleta deja el segmento pedido bajo la aguja', () {
-      for (var i = 0; i < 7; i++) {
-        final angulo = RuletaDelSorteo.anguloPara(i, 7, desde: 1.3);
-        const paso = 2 * math.pi / 7;
-        final centro = (angulo + (i + 0.5) * paso) % (2 * math.pi);
-        expect(math.min(centro, 2 * math.pi - centro), lessThan(1e-9));
-        expect(angulo, greaterThan(1.3));
-      }
+    testWidgets('no aparece mientras el grupo está en inscripción', (
+      tester,
+    ) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onGet(
+        '/grupos/$_grupo/detalle',
+        (s) => s.reply(200, _detalle()),
+      );
+      await _montar(tester, const SeccionDelGrupo(grupoId: _grupo), dio);
+      expect(find.text('Cobrar mi turno'), findsNothing);
     });
   });
 }

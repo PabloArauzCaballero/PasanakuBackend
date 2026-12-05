@@ -87,7 +87,6 @@ final class MapeoDeAltaDeGrupo {
                 true,
                 afuera.tarifarioVigente(codigoTarifario),
                 afuera.licenciaHabilita(servicioDeLicencia),
-                Boolean.TRUE.equals(cuerpo.getPermitePermutaDeTurnos()),
                 clave,
                 limite.getAsInt(),
                 afuera.contactoDeLaSesion()

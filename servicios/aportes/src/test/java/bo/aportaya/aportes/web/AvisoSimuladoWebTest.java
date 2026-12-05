@@ -46,6 +46,10 @@ class AvisoSimuladoWebTest {
     @MockitoBean
     private CU100EmitirAvisoDePagoSimulado avisos;
 
+    /** EJEC-18 · lo pide el controlador; sus rutas las prueba {@code PagosSimuladosWebTest}. */
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU100SimularPagosDePasarela simulacion;
+
     @Test
     @DisplayName("correcto · ADMIN_PLATAFORMA: PROCESADO con webhookId y pagoId")
     void procesado() throws Exception {

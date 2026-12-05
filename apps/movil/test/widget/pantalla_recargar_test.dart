@@ -116,4 +116,74 @@ void main() {
       expect(find.text('Tu recarga quedó en camino.'), findsNothing);
     },
   );
+
+  // CORR-A H1 (2026-12-04): la orden vivía en un proveedor global que no se liberaba. Al
+  // volver a «Recargar» reaparecía el QR de la recarga anterior —ya pagada o vencida— con
+  // «Simular pago» otra vez, y no había forma de empezar una recarga nueva.
+  testWidgets(
+    'volver a entrar a Recargar empieza una recarga nueva, no muestra la orden anterior',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onPost(
+        ruta,
+        (s) => s.reply(
+          201,
+          ejemplo(
+            'nucleo-financiero',
+            'solicitarRecarga',
+            'qrDePrueba',
+          )['cuerpo'],
+        ),
+      );
+      adaptador.onGet(
+        '/billetera/$cuenta/saldo',
+        (s) => s.reply(
+          200,
+          ejemplo('nucleo-financiero', 'consultarSaldo', 'ok')['cuerpo'],
+        ),
+      );
+
+      await tester.pumpWidget(conApp(const _Billetera(), dio: dio));
+      await tester.tap(find.text('Ir a recargar'));
+      await asentar(tester);
+      await tester.enterText(find.byType(TextField).first, '150,00');
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, 'Recargar'));
+      await asentar(tester);
+      expect(find.text('Simular pago'), findsOneWidget);
+
+      // Sale de la pantalla y vuelve a entrar.
+      Navigator.of(tester.element(find.text('Simular pago'))).pop();
+      await asentar(tester);
+      await tester.tap(find.text('Ir a recargar'));
+      await asentar(tester);
+
+      expect(
+        find.text('Simular pago'),
+        findsNothing,
+        reason: 'la orden anterior no puede reaparecer al volver',
+      );
+      expect(find.widgetWithText(FilledButton, 'Recargar'), findsOneWidget);
+      expect(find.text('Monto a recargar'), findsOneWidget);
+    },
+  );
+}
+
+/// La billetera mínima desde la que se abre «Recargar», como hace la ruta real.
+class _Billetera extends StatelessWidget {
+  const _Billetera();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: TextButton(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const PantallaRecargar(cuentaId: cuenta),
+          ),
+        ),
+        child: const Text('Ir a recargar'),
+      ),
+    ),
+  );
 }

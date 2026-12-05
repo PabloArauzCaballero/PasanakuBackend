@@ -1,24 +1,20 @@
 package bo.aportaya.aportes.aplicacion;
 
-import bo.aportaya.aportes.dominio.RecargoDeMora;
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
+import bo.aportaya.aportes.infraestructura.RecaudoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -44,15 +40,26 @@ public class CU21CobrarAporte {
     private final ObligacionRepositorio obligaciones;
     private final PagoRepositorio pagos;
     private final Outbox outbox;
+    private final MoraDeCuotasVencidas mora;
     private final Reloj reloj;
+    private final AvisoDePeriodoRecaudado periodoRecaudado;
+    private final RecargoDeLasVencidas recargos;
 
     public CU21CobrarAporte(
-            Datos datos, ObligacionRepositorio obligaciones, PagoRepositorio pagos, Outbox outbox, Reloj reloj) {
+            Datos datos,
+            ObligacionRepositorio obligaciones,
+            PagoRepositorio pagos,
+            Outbox outbox,
+            MoraDeCuotasVencidas mora,
+            Reloj reloj) {
+        this.mora = mora;
         this.datos = datos;
         this.obligaciones = obligaciones;
         this.pagos = pagos;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.periodoRecaudado = new AvisoDePeriodoRecaudado(new RecaudoRepositorio(), outbox);
+        this.recargos = new RecargoDeLasVencidas(obligaciones, outbox);
     }
 
     @Transactional
@@ -100,6 +107,9 @@ public class CU21CobrarAporte {
                         "El monto no coincide: falta " + obligacion.saldo().pendiente() + ".");
             }
 
+            // EJEC-20 · candado del periodo y faltante ANTES del pago, para avisar solo en la transicion.
+            boolean periodoYaCompleto = periodoRecaudado.antes(dsl, obligacion);
+
             UUID pagoId = pagos.registrar(
                     dsl,
                     obligacion.id(),
@@ -119,53 +129,32 @@ public class CU21CobrarAporte {
                     obligacion.saldo().pagado().mas(entrada.monto()),
                     obligacion.saldo().condonado(),
                     obligacion.saldo().cubiertoPorGarantia());
-            // El dia de la obligacion es el de La Paz, no el de UTC: a las 21:00 de La Paz del ultimo dia de
-            // gracia, UTC ya marca el dia siguiente y la persona quedaria en mora por pagar a tiempo.
-            boolean vencida = obligacion.finDeGracia().isBefore(reloj.hoy());
-            String estadoNuevo = SaldoDeLaObligacion.estadoSegunSaldo(saldoDespues, vencida);
+            String estadoSinMora = SaldoDeLaObligacion.estadoSinMora(saldoDespues);
 
             if (!obligaciones.acreditar(
-                    dsl, obligacion.id(), entrada.monto(), estadoNuevo, obligacion.version(), ahora)) {
+                    dsl, obligacion.id(), entrada.monto(), estadoSinMora, obligacion.version(), ahora)) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(21, 1), "Otro pago modifico esa obligacion primero: reintenta.");
             }
+            // R19-07 · un pago parcial sobre una cuota con la gracia vencida la deja EN_MORA por el unico punto que
+            // avisa (una vez por cuota). El dia de la obligacion es el de La Paz, no el de UTC (lo resuelve el Reloj):
+            // a las 21:00 de La Paz del ultimo dia de gracia, UTC ya marca el dia siguiente y la persona quedaria en
+            // mora por pagar a tiempo.
+            String estadoNuevo = mora.alMoverElSaldo(
+                    dsl,
+                    obligacion.id(),
+                    estadoSinMora,
+                    MoraDeCuotasVencidas.POR_COBRO_PARCIAL,
+                    UUID.fromString(ctx.traza().id()));
 
             // El movimiento de dinero lo hace nucleo-financiero, no este servicio.
-            outbox.emitir(
+            outbox.emitir(dsl, AvisoDeAporteCobrado.de(pagoId, obligacion, entrada, estadoNuevo, ctx));
+            periodoRecaudado.siSeCompleto(
                     dsl,
-                    new EventoDominio(
-                            "aportes.aporte_cobrado",
-                            "obligacion_aporte",
-                            obligacion.id(),
-                            Map.of(
-                                    "pagoId", pagoId.toString(),
-                                    "grupoId", obligacion.grupoId().toString(),
-                                    // Sin el participante, cumplimiento no puede
-                                    // registrar a nombre de quien se supero el umbral
-                                    // (R-UIF-02): el control queda apagado sin que se note.
-                                    "participanteId",
-                                            obligacion.participanteId().toString(),
-                                    "monto", entrada.monto().toString(),
-                                    "estado", estadoNuevo,
-                                    // Carril I: lo que nucleo-financiero necesita para mover el dinero SIN adivinar. Se
-                                    // SUMAN
-                                    // campos (los consumidores previos los ignoran). `monto` nunca viajo sin moneda en
-                                    // la
-                                    // base, pero si en el evento (regla 91.1.2). `usuarioId` es quien paga: el
-                                    // controlador
-                                    // ya comprobo que es el titular de la obligacion (AP-CU21-06), y `participanteId`
-                                    // es el
-                                    // de `grupos`, no una billetera.
-                                    "obligacionId", obligacion.id().toString(),
-                                    "moneda", entrada.monto().moneda().name(),
-                                    "canal", entrada.canal(),
-                                    "usuarioId", ctx.usuarioId().toString(),
-                                    // Tableros (H1.S2): sin el tipo, nucleo-financiero asienta TODO cobro al
-                                    // pozo del grupo, y un RECARGO_MORA terminaria repartido en vez de en el
-                                    // fondo de garantia. Campo sumado: los consumidores previos lo ignoran.
-                                    // Es el decimo par: Map.of no admite mas; el proximo campo pide Map.ofEntries.
-                                    "tipo", obligacion.tipo()),
-                            UUID.fromString(ctx.traza().id())));
+                    periodoYaCompleto,
+                    obligacion,
+                    UUID.fromString(ctx.traza().id()),
+                    ahora);
 
             // Regla 90.2.1: solo identificadores; el importe es atribuible a una persona.
             BITACORA.info(
@@ -209,49 +198,8 @@ public class CU21CobrarAporte {
         LocalDate hoy = reloj.hoy();
 
         return datos.conContexto(ctx, dsl -> {
-            List<UUID> generados = new ArrayList<>();
-            for (UUID obligacionId : obligaciones.vencidasSinRecargo(dsl, hoy)) {
-                var obligacion = obligaciones.ver(dsl, obligacionId).orElseThrow();
-                var politica = obligaciones.politicaDe(dsl, Optional.of(obligacion.grupoId()));
-                if (politica.isEmpty()) {
-                    // Sin politica no se inventa un recargo: cobrar sin regla escrita
-                    // es exactamente lo que la persona va a reclamar, con razon.
-                    continue;
-                }
-                var p = politica.get();
-                int atraso = (int) ChronoUnit.DAYS.between(obligacion.finDeGracia(), hoy);
-                var calculo = RecargoDeMora.calcular(
-                        obligacion.saldo().pendiente(),
-                        atraso,
-                        new RecargoDeMora.Politica(
-                                0,
-                                RecargoDeMora.Tipo.valueOf(p.tipoRecargo()),
-                                p.valorRecargo(),
-                                Dinero.de(
-                                        p.topeRecargo(),
-                                        obligacion.saldo().esperado().moneda()),
-                                p.diasParaMoraGrave(),
-                                p.diasParaIncumplimiento()));
-
-                if (calculo.recargo().esCero()) {
-                    continue;
-                }
-                UUID recargoId = obligaciones.crearRecargo(
-                        dsl, obligacion, calculo.recargo(), calculo.diasDeMora(), hoy.plusDays(1));
-                generados.add(recargoId);
-
-                outbox.emitir(
-                        dsl,
-                        new EventoDominio(
-                                "aportes.recargo_generado",
-                                "obligacion_aporte",
-                                recargoId,
-                                Map.of(
-                                        "obligacionOrigenId", obligacion.id().toString(),
-                                        "monto", calculo.recargo().toString(),
-                                        "severidad", calculo.severidad()),
-                                UUID.fromString(ctx.traza().id())));
-            }
+            List<UUID> generados =
+                    recargos.generar(dsl, hoy, UUID.fromString(ctx.traza().id()));
             return new SalidaRecargos(generados.size(), generados);
         });
     }
@@ -275,7 +223,33 @@ public class CU21CobrarAporte {
             String referenciaProveedor,
             Optional<UUID> proveedorId,
             boolean esManual,
-            boolean periodoAbierto) {}
+            boolean periodoAbierto,
+            Optional<HechosDeGrupos.Rotulo> rotulo) {
+
+        /** Sin rotulo del periodo (B-58): el aviso del cobro sale sin {@code grupoNombre} ni {@code periodoNumero}. */
+        public EntradaCobro(
+                String claveIdempotencia,
+                UUID obligacionId,
+                Dinero monto,
+                Dinero comision,
+                String canal,
+                String referenciaProveedor,
+                Optional<UUID> proveedorId,
+                boolean esManual,
+                boolean periodoAbierto) {
+            this(
+                    claveIdempotencia,
+                    obligacionId,
+                    monto,
+                    comision,
+                    canal,
+                    referenciaProveedor,
+                    proveedorId,
+                    esManual,
+                    periodoAbierto,
+                    Optional.empty());
+        }
+    }
 
     public record SalidaCobro(
             UUID pagoId, UUID obligacionId, String estadoObligacion, Dinero pendiente, boolean esNuevo) {}

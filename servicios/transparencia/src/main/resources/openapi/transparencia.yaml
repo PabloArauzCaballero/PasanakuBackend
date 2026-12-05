@@ -12,6 +12,7 @@
 # CU-61 · Verificar publicamente el sorteo
 #   AP-CU61-01  SORTEO_NO_REVELADO   · sigue comprometido: se devuelve el hash y nada mas
 #   AP-CU61-02  SORTEO_INEXISTENTE   · el grupo no llego a sortear turnos
+#   CU-61 queda DEPRECADO (ADR-059): solo verifica los sorteos historicos; no hay sorteos nuevos.
 #
 # CU-70 · Registrar un evento de reputacion
 #   AP-CU70-01  SIN_REGLA_DE_IMPACTO · el modelo vigente no tiene regla para ese tipo
@@ -63,7 +64,7 @@
 #   AP-CU97-05  CIERRE_SIN_DESENLACE · cerrar sin resultado no deja calibrar nada
 #
 # NOTA · divergencias declaradas contra la boveda, con su detalle en
-# planes/informes/carril-3B.md:
+# docs/planes/informes/carril-3B.md:
 #   · CU-72 nombra `hashContenido`; la tabla guarda `raiz_merkle` (arbol de Merkle
 #     sobre los hechos sellados) y es lo que devuelve este contrato.
 #   · CU-72 declara `hashAnterior` nulable; la columna es NOT NULL y el genesis va con
@@ -74,7 +75,7 @@
 openapi: 3.1.0
 info:
   title: transparencia
-  version: 1.0.0
+  version: 1.1.0
   description: >-
     Servicio transparencia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -91,6 +92,10 @@ paths:
       operationId: verificarSorteo              # CU-61
       summary: Verificar publicamente el sorteo
       description: >-
+        Desde ADR-059 el orden de cobro se asigna por la calificacion al iniciar el grupo (CU-137); entre
+        quienes no tienen historial lo decide un sorteo verificable (decision P-19, 2026-12-02) que esta
+        ruta verifica igual que los sorteos historicos. Nunca expone puntajes.
+
         Ruta PUBLICA, sin sesion. Recomputa el compromiso y el barajado con el mismo
         atomo que uso CU-60 para sortear: una sola implementacion para generar y para
         verificar. Antes del revelado no hay nada que verificar, y ese es el punto.
@@ -554,6 +559,47 @@ paths:
                 items: { $ref: '#/components/schemas/EtapaDePersona' }
         '403':
           description: Quien llama no es la identidad de servicio de grupos
+  /reputacion/calificaciones/de-personas:
+    get:
+      operationId: consultarCalificacionesParaOrden   # CU-137 · orden de cobro por calificacion (ADR-059)
+      summary: El puntaje vigente y sus factores de varias personas, para ordenar el cobro (solo servicio grupos)
+      description: >-
+        [CONTRATO · SOLO SERVICIO] Lo pide `grupos` UNA vez, al iniciar un grupo, para fijar el orden de
+        cobro por la calificacion interna (ADR-059, decision del usuario 2026-12-01/02): mejor puntaje
+        cobra primero, sin historial al final. Exige la identidad de servicio `SERVICIO_GRUPOS`; una sesion
+        de persona —aunque comparta el grupo— recibe 403, y el resto de los servicios tambien.
+
+        Es la UNICA ruta que entrega el puntaje exacto de alguien que no es quien pregunta, y por eso es de
+        servicio: `grupos` lo copia a su foto inmutable (`grupos.calificacion_turno`) y solo se lo muestra
+        a su DUEÑO (`miCalificacion` del detalle del grupo). Nunca se expone el puntaje ajeno (regla 90.2.8).
+
+        Sin historial NO es cero: `tieneHistorial=false`, `puntaje`, `modeloVersion` y `calculadoEn` nulos y
+        `factores` vacio. Cada `usuarioId` repetido se responde una vez, en el orden de la peticion; una
+        persona sin cuenta en este servicio viaja igual que sin historial. Lectura pura: sin efecto.
+      parameters:
+        - name: usuarioId
+          in: query
+          required: true
+          style: form
+          explode: true
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 60
+            items: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La calificacion vigente de cada persona pedida
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 60
+                items: { $ref: '#/components/schemas/CalificacionParaOrden' }
+        '400':
+          description: Ninguna persona, mas de 60 o un identificador que no es UUID
+        '403':
+          description: Quien llama no es la identidad de servicio de grupos
   /reputacion/{usuarioId}/puntaje:
     get:
       operationId: consultarPuntaje
@@ -652,6 +698,34 @@ components:
         etapa:
           $ref: '#/components/schemas/EtapaParaServicio'
           description: Ausente solo si no hay catalogo de etapas; quien llama falla cerrado (regla 98.2.4)
+    CalificacionParaOrden:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, tieneHistorial, factores]
+      description: >-
+        El puntaje vigente de UNA persona con los factores que lo explican. Solo para la identidad de
+        servicio de grupos (ADR-059); nunca se reenvia a otra persona.
+      properties:
+        usuarioId:      { type: string, format: uuid }
+        tieneHistorial: { type: boolean }
+        puntaje:
+          type: [string, 'null']
+          pattern: '^[0-9]+\.[0-9]{2}$'
+          description: Cadena decimal con dos decimales; nulo sin historial (no es cero)
+        modeloVersion:  { type: [string, 'null'], maxLength: 20 }
+        calculadoEn:    { type: [string, 'null'], format: date-time }
+        factores:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/FactorDeCalificacion' }
+    FactorDeCalificacion:
+      type: object
+      additionalProperties: false
+      required: [codigo, contribucion]
+      description: Un factor del modelo y cuanto aporta al puntaje (componente_score)
+      properties:
+        codigo:       { type: string, maxLength: 40 }
+        contribucion: { $ref: '#/components/schemas/Decimal' }
     EtapaParaServicio:
       type: object
       additionalProperties: false

@@ -74,6 +74,17 @@ public class GenerarObligacionesDelPeriodo {
         return registro.registrar(periodo, ctx);
     }
 
+    /**
+     * La misma generacion cuando el calendario ya llego afirmado por {@code grupos} en el evento
+     * {@code grupos.periodo_abierto} (R8-01): sin la pregunta HTTP —un consumidor no tiene el token de nadie— y con las
+     * MISMAS reglas ({@link #validar}) y el MISMO registro. No abre transaccion: la abre quien consume, para que la marca
+     * de evento consumido y las obligaciones vayan juntas.
+     */
+    public Salida generarDesde(CalendarioDelPeriodo.Periodo periodo, ContextoSesion ctx) {
+        validar(periodo.periodoId(), periodo);
+        return registro.registrar(periodo, ctx);
+    }
+
     private static void validar(UUID pedido, CalendarioDelPeriodo.Periodo p) {
         if (!pedido.equals(p.periodoId())) {
             throw new ErrorDeNegocio(CodigoError.de(21, 8), "Grupos contesto por otro periodo: no se genera nada.");

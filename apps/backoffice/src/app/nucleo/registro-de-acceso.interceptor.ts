@@ -16,7 +16,7 @@ export const ACCESO_A_DATOS = new HttpContextToken<AccesoADatos>(() => null)
 /**
  * Apagado por defecto: `POST /extraccion/accesos` no existe en ningún contrato real de
  * `servicios/auditoria` (verificado contra `openapi/auditoria.yaml` — ver
- * `entregables/brecha-auditoria.md`, H4.S1). Mandar esa petición hoy solo generaría
+ * `docs/entregables/brecha-auditoria.md`, H4.S1). Mandar esa petición hoy solo generaría
  * `404`/`405` contra el gateway. Se prende el día que el servicio publique el endpoint.
  */
 export const REGISTRO_DE_ACCESO_HABILITADO = new InjectionToken<boolean>('aportaya.registro-de-acceso.habilitado', {

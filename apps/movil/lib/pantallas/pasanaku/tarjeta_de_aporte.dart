@@ -8,6 +8,7 @@ import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
+import 'aporte/dominio/situacion_del_aporte.dart';
 import 'textos.dart';
 
 /// El estado del aporte como **objeto protagonista** (ADR-053, crítica `roast-pantallas-hoy`):
@@ -25,33 +26,42 @@ class TarjetaDeAporte extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final moneda = e.moneda.value;
+    final situacion = situacionDelAporte(e);
+    final etiqueta = situacion == SituacionDelAporte.conDeuda
+        ? TextosPasanaku.etiquetaDeudaVigente
+        : TextosPasanaku.etiquetaPorAportar;
     return Tarjeta(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // UX-M-10: un solo estado, con prioridad deuda > cuota por pagar > al día. Antes
+          // decía «Al día» con «Por aportar Bs 4,44» al lado.
           ChipEstado(
-            texto: e.alDia ? 'Al día' : 'Con deuda vigente',
-            tono: e.alDia ? Tono.ok : Tono.aviso,
+            texto: TextosDeSituacion.de(situacion),
+            tono: switch (situacion) {
+              SituacionDelAporte.conDeuda => Tono.aviso,
+              SituacionDelAporte.porPagar => Tono.info,
+              SituacionDelAporte.alDia => Tono.ok,
+            },
           ),
           const SizedBox(height: Espacio.s4),
-          if (e.alDia)
+          if (situacion == SituacionDelAporte.alDia)
             Text(
               TextosPasanaku.alDiaTitulo,
               style: Tipo.titulo1.copyWith(color: t.text),
             )
           else ...[
-            Text(
-              TextosPasanaku.etiquetaDeudaVigente,
-              style: Tipo.cuerpoChico.copyWith(color: t.text2),
-            ),
+            Text(etiqueta, style: Tipo.cuerpoChico.copyWith(color: t.text2)),
             const SizedBox(height: Espacio.s1),
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
               child: Monto(
-                monto: e.deudaVigente,
+                monto: situacion == SituacionDelAporte.conDeuda
+                    ? e.deudaVigente
+                    : e.porAportar,
                 moneda: moneda,
-                etiqueta: TextosPasanaku.etiquetaDeudaVigente,
+                etiqueta: etiqueta,
                 estilo: Tipo.cifraGrande.copyWith(color: t.text),
               ),
             ),
@@ -63,15 +73,18 @@ class TarjetaDeAporte extends StatelessWidget {
             spacing: Espacio.s5,
             runSpacing: Espacio.s3,
             children: [
-              _Dato(
-                etiqueta: TextosPasanaku.etiquetaPorAportar,
-                valor: Monto(
-                  monto: e.porAportar,
-                  moneda: moneda,
+              // R3-14: con cuota por pagar la cifra grande YA es «Por aportar»; la fila solo
+              // se agrega cuando la cifra grande es la deuda.
+              if (situacion == SituacionDelAporte.conDeuda)
+                _Dato(
                   etiqueta: TextosPasanaku.etiquetaPorAportar,
-                  estilo: Tipo.cifra.copyWith(color: t.text),
+                  valor: Monto(
+                    monto: e.porAportar,
+                    moneda: moneda,
+                    etiqueta: TextosPasanaku.etiquetaPorAportar,
+                    estilo: Tipo.cifra.copyWith(color: t.text),
+                  ),
                 ),
-              ),
               _Dato(
                 etiqueta: TextosPasanaku.etiquetaObligacionesAbiertas,
                 valor: Text(
@@ -115,20 +128,24 @@ class AvisoDeRestriccion extends StatelessWidget {
   const AvisoDeRestriccion({
     super.key,
     required this.vigente,
-    required this.montoQueLaLevanta,
+    this.montoQueLaLevanta,
   });
   final bool vigente;
 
-  /// Ya formateado, con espacio sin corte entre moneda y cifra.
-  final String montoQueLaLevanta;
+  /// Ya formateado, con espacio sin corte entre moneda y cifra; una suma por moneda.
+  /// Null cuando el backend no informa deudas vivas: no se muestra ningún monto.
+  final String? montoQueLaLevanta;
 
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     if (vigente) {
+      final monto = montoQueLaLevanta;
       return Alerta(
         titulo: TextosPasanaku.tituloRestriccion,
-        detalle: TextosPasanaku.levantaRestriccion(montoQueLaLevanta),
+        detalle: monto == null
+            ? TextosPasanaku.restriccionSinMonto
+            : TextosPasanaku.levantaRestriccion(monto),
         tono: Tono.aviso,
       );
     }

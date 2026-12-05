@@ -1,0 +1,17 @@
+CIERRE-T2 @ bbf59e9fd (código = merge febc870f7; los commits posteriores solo agregan docs/trabajo/) · regresión COMPLETA de todos los servicios · PostgreSQL 16 127.0.0.1:5433, dockerd, TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+=== ./gradlew --continue --rerun-tasks test webTest integrationTest contractTest sagaTest jacocoTestCoverageVerification
+tareas jacocoTestCoverageVerification ejecutadas: 22
+líneas FAILED en el log: 0
+BUILD SUCCESSFUL in 21m 47s
+216 actionable tasks: 216 executed
+exit=0
+
+=== totales por corredor (suma de build/test-results/<corredor>/*.xml)
+test: tests=1193 fallos+errores=0 skipped=0
+webTest: tests=1406 fallos+errores=0 skipped=0
+integrationTest: tests=3282 fallos+errores=0 skipped=0
+contractTest: tests=95 fallos+errores=0 skipped=0
+sagaTest: tests=8 fallos+errores=0 skipped=0
+=== intermitentes preexistentes (H3.S3.M6, H3.S3.M9) en esta corrida
+name="bo.aportaya.grupos.CU64TitularYAcuerdoTest" tests="10" skipped="0" failures="0" errors="0" name="vm" 
+name="bo.aportaya.nucleofinanciero.CU11ServidorRealTest" tests="5" skipped="0" failures="0" errors="0" name="vm" 

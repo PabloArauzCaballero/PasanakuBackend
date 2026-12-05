@@ -1,0 +1,15 @@
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:compileJava :servicios:publicidad:webTest --no-daemon
+# corrida anterior: 37 tests, 1 FAIL (SeguridadWebTest.sinClaveNoHayEfecto: NPE al armar la sesion de una ruta nueva sin @Permiso). Causa: la sabana recorre todas las rutas mapeadas, incluidos los metodos default generados; corregido declarando @Permiso en las rutas nuevas (RutasDeLaTienda, RutasDeResenasYSugerencias), sin tocar la sabana.
+> Task :servicios:publicidad:spotlessKotlinGradle
+> Task :servicios:publicidad:spotlessKotlinGradleApply
+> Task :servicios:publicidad:spotlessApply
+> Task :servicios:publicidad:compileJava
+> Task :servicios:publicidad:classes
+> Task :servicios:publicidad:compileTestJava
+> Task :servicios:publicidad:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :servicios:publicidad:webTest
+BUILD SUCCESSFUL in 31s
+38 actionable tasks: 8 executed, 30 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+EXIT=0

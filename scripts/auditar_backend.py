@@ -199,7 +199,7 @@ def invariantes() -> Dimension:
     d = Dimension(
         "Invariantes",
         5,
-        "Los doce de `planes/00`. Si el codigo viola uno esta mal aunque pase las "
+        "Los doce de `docs/planes/00`. Si el codigo viola uno esta mal aunque pase las "
         "pruebas: son las reglas que hacen que el dinero cuadre.",
     )
     for servicio in SERVICIOS:

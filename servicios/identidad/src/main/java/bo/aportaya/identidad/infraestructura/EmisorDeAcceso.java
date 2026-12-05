@@ -157,8 +157,14 @@ public class EmisorDeAcceso {
         if (restringida) {
             constructor.claim(SesionDeLaPeticion.RECLAMO_ALCANCE, SesionDeLaPeticion.ALCANCE_RESTRINGIDO);
         }
-        var reclamos = constructor.build();
+        return firmar(constructor.build(), vence);
+    }
 
+    /**
+     * Firma con la clave vigente lo que arme quien emite. Visible en el paquete para {@link EmisorParaKyc} (H4.S3.M4): el
+     * token de alta y la credencial de servicio hacia kyc se firman con la MISMA clave que publica el JWKS.
+     */
+    Emitido firmar(JWTClaimsSet reclamos, Instant vence) {
         try {
             var jwt = new SignedJWT(
                     new JWSHeader.Builder(JWSAlgorithm.RS256)
@@ -168,7 +174,7 @@ public class EmisorDeAcceso {
             jwt.sign(new RSASSASigner(clave));
             return new Emitido(jwt.serialize(), vence);
         } catch (JOSEException imposible) {
-            throw new IllegalStateException("No se pudo firmar el token de acceso", imposible);
+            throw new IllegalStateException("No se pudo firmar el token", imposible);
         }
     }
 
@@ -188,11 +194,40 @@ public class EmisorDeAcceso {
      */
     public Emitido emitirEvidencia(
             UUID usuarioId, String proposito, UUID desafioId, String amr, Duration vigencia, String audiencia) {
+        return emitirEvidencia(usuarioId, proposito, desafioId, amr, vigencia, audiencia, null);
+    }
+
+    /**
+     * Step-up v2 (contrato §v2, R10-03): con {@code atadura}, la evidencia lleva la audiencia del servicio que ejecuta
+     * el acto (no {@code audiencia}) y los claims {@code acto}, {@code recurso}, {@code monto} (cadena decimal exacta)
+     * y {@code moneda}. Sin atadura es exactamente la evidencia v1 (convivencia).
+     */
+    public Emitido emitirEvidencia(
+            UUID usuarioId,
+            String proposito,
+            UUID desafioId,
+            String amr,
+            Duration vigencia,
+            String audiencia,
+            bo.aportaya.identidad.dominio.AtaduraDeEvidencia atadura) {
         Instant ahora = Instant.now();
         Instant vence = ahora.plus(vigencia);
-        var reclamos = new JWTClaimsSet.Builder()
+        var constructor = new JWTClaimsSet.Builder();
+        if (atadura != null) {
+            constructor.claim("acto", atadura.acto());
+            // R10-15: un acto de gobierno de alta no tiene recurso, y ninguno de gobierno lleva monto.
+            if (atadura.recurso() != null) {
+                constructor.claim("recurso", atadura.recurso().toString());
+            }
+            if (atadura.monto() != null) {
+                constructor
+                        .claim("monto", atadura.montoFirmado())
+                        .claim("moneda", atadura.moneda().name());
+            }
+        }
+        var reclamos = constructor
                 .issuer("aportaya-identidad")
-                .audience(audiencia)
+                .audience(atadura != null ? atadura.audiencia() : audiencia)
                 .subject(usuarioId.toString())
                 .jwtID(UUID.randomUUID().toString())
                 .issueTime(Date.from(ahora))
@@ -202,17 +237,7 @@ public class EmisorDeAcceso {
                 .claim("acr", "mfa")
                 .claim("amr", List.of(amr))
                 .build();
-        try {
-            var jwt = new SignedJWT(
-                    new JWSHeader.Builder(JWSAlgorithm.RS256)
-                            .keyID(clave.getKeyID())
-                            .build(),
-                    reclamos);
-            jwt.sign(new RSASSASigner(clave));
-            return new Emitido(jwt.serialize(), vence);
-        } catch (JOSEException imposible) {
-            throw new IllegalStateException("No se pudo firmar la evidencia step-up", imposible);
-        }
+        return firmar(reclamos, vence);
     }
 
     /**

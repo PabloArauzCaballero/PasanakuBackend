@@ -6,6 +6,7 @@ import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/selector_segmentado.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/moleculas/pregunta.dart';
@@ -65,65 +66,61 @@ class _PantallaRecargarState extends ConsumerState<PantallaRecargar>
                               cuentaId: widget.cuentaId,
                             )
                           : Center(child: _Confirmacion(orden: orden))
-                    : SingleChildScrollView(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const SizedBox(height: Espacio.s3),
-                            Pregunta(
-                              etiqueta: TextosBilletera.medioDePago,
-                              control: SelectorSegmentado<String>(
-                                opciones: _medios,
-                                valor: _medio,
-                                onChanged: (v) => setState(() => _medio = v),
-                              ),
+                    // UX-M-14: con texto > 1,3× el botón entra al desplazamiento.
+                    : CuerpoConPie(
+                        cuerpo: [
+                          const SizedBox(height: Espacio.s3),
+                          Pregunta(
+                            etiqueta: TextosBilletera.medioDePago,
+                            control: SelectorSegmentado<String>(
+                              opciones: _medios,
+                              valor: _medio,
+                              onChanged: (v) => setState(() => _medio = v),
                             ),
-                            const SizedBox(height: Espacio.s7),
-                            // Atajos de importe: comodidad de la pantalla, no un parámetro
-                            // del negocio (no hay mínimo ni tope inferidos).
-                            CampoMontoGrande(
-                              etiqueta: TextosBilletera.montoARecargar,
-                              sugeridos: const [50, 100, 200, 500],
-                              onChanged: (v) => setState(() => _monto = v),
+                          ),
+                          const SizedBox(height: Espacio.s7),
+                          // Atajos de importe: comodidad de la pantalla, no un parámetro
+                          // del negocio (no hay mínimo ni tope inferidos).
+                          CampoMontoGrande(
+                            etiqueta: TextosBilletera.montoARecargar,
+                            sugeridos: const [50, 100, 200, 500],
+                            onChanged: (v) => setState(() => _monto = v),
+                          ),
+                          const SizedBox(height: Espacio.s6),
+                          const Alerta(
+                            titulo: TextosBilletera.comoSigueLaRecarga,
+                            detalle: TextosBilletera.comoSigueLaRecargaDetalle,
+                          ),
+                          const SizedBox(height: Espacio.s4),
+                          if (estado.hasError)
+                            EstadoError(
+                              error: estado.error!,
+                              reintentar: () =>
+                                  ref.invalidate(recargarSaldoProvider),
                             ),
-                            const SizedBox(height: Espacio.s6),
-                            const Alerta(
-                              titulo: TextosBilletera.comoSigueLaRecarga,
-                              detalle:
-                                  TextosBilletera.comoSigueLaRecargaDetalle,
-                            ),
-                            const SizedBox(height: Espacio.s4),
-                            if (estado.hasError)
-                              EstadoError(
-                                error: estado.error!,
-                                reintentar: () =>
-                                    ref.invalidate(recargarSaldoProvider),
-                              ),
-                          ],
+                        ],
+                        pie: Padding(
+                          padding: const EdgeInsets.only(
+                            top: Espacio.s3,
+                            bottom: Espacio.s4,
+                          ),
+                          child: Boton(
+                            texto: TextosBilletera.recargar,
+                            variante: BotonVariante.primario,
+                            expandido: true,
+                            cargando: estado.isLoading,
+                            motivoDeBloqueo: TextosBilletera.motivoRecarga,
+                            onPressed: _monto == null
+                                ? null
+                                : () => notifier.enviar(
+                                    cuentaId: widget.cuentaId,
+                                    monto: _monto!,
+                                    medio: _medio,
+                                  ),
+                          ),
                         ),
                       ),
               ),
-              if (orden == null)
-                Padding(
-                  padding: const EdgeInsets.only(
-                    top: Espacio.s3,
-                    bottom: Espacio.s4,
-                  ),
-                  child: Boton(
-                    texto: TextosBilletera.recargar,
-                    variante: BotonVariante.primario,
-                    expandido: true,
-                    cargando: estado.isLoading,
-                    motivoDeBloqueo: TextosBilletera.motivoRecarga,
-                    onPressed: _monto == null
-                        ? null
-                        : () => notifier.enviar(
-                            cuentaId: widget.cuentaId,
-                            monto: _monto!,
-                            medio: _medio,
-                          ),
-                  ),
-                ),
             ],
           ),
         ),

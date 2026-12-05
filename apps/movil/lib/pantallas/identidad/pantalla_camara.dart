@@ -20,6 +20,8 @@ import 'pasos_alta/guia_de_encuadre.dart';
 import 'pasos_alta/opciones_de_captura_rechazada.dart';
 import 'textos_de_captura.dart';
 
+part 'pantalla_camara_ciclo.dart';
+
 /// La cámara en vivo del escáner, comportamiento de Atlas: cabecera con la pista
 /// del paso, visor con guía de encuadre y consejos plegables, pie con "Tomar
 /// foto" y "Cancelar". Devuelve la [Captura] aceptada, o `null` si se canceló.
@@ -41,12 +43,17 @@ class _PantallaDeCamaraState extends ConsumerState<PantallaDeCamara> {
   bool _tomando = false;
   String? _rechazo;
   Captura? _capturaRechazada;
+  var _enPausa = false; // ver pantalla_camara_ciclo.dart
+  late final _cicloDeVida = _escucharCicloDeVida();
 
   @override
   void initState() {
     super.initState();
+    _cicloDeVida;
     _inicializar();
   }
+
+  void _actualizar(VoidCallback cambio) => setState(cambio);
 
   Future<void> _inicializar() async {
     final permiso = await _camara.pedirPermiso();
@@ -63,37 +70,9 @@ class _PantallaDeCamaraState extends ConsumerState<PantallaDeCamara> {
 
   @override
   void dispose() {
+    _cicloDeVida.dispose();
     _camara.liberar();
     super.dispose();
-  }
-
-  Future<void> _tomarFoto() async {
-    setState(() {
-      _tomando = true;
-      _rechazo = null;
-    });
-    final ruta = await _camara.tomarFoto();
-    final evaluacion = await evaluarCapturaDesdeArchivo(
-      ruta,
-      recortadaAlCarnet: false,
-    );
-    if (!mounted) return;
-    if (evaluacion.rechazo != null && widget.cara.esDocumento) {
-      setState(() {
-        _tomando = false;
-        _rechazo = evaluacion.rechazo;
-        _capturaRechazada = evaluacion.captura;
-      });
-      return;
-    }
-    if (evaluacion.rechazo != null) {
-      setState(() {
-        _tomando = false;
-        _rechazo = evaluacion.rechazo;
-      });
-      return;
-    }
-    Navigator.of(context).pop(evaluacion.captura);
   }
 
   void _usarCapturaRechazada() {

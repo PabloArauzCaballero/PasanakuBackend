@@ -51,6 +51,8 @@ class CU01VerificacionCorreoTest {
         // Llave SINTETICA de prueba para el secreto TOTP (F1.S3.M2): sin ella el contexto no arranca.
         registro.add("MFA_LLAVES", () -> "1:llave-sintetica-de-prueba-de-32-caracteres-o-mas");
         registro.add("MFA_LLAVE_VIGENTE", () -> "1");
+        // REV-13 B7: obligatoria y sin valor por omision. Fecha SINTETICA de prueba (la real la decide Pablo, P-18).
+        registro.add("IDENTIDAD_STEP_UP_V1_HASTA", () -> "2026-12-15T00:00:00Z");
         registro.add("ARCHIVOS_URL", () -> "http://archivos-de-prueba:9000");
         registro.add("ARCHIVOS_USUARIO", () -> "prueba");
         registro.add("ARCHIVOS_CLAVE", () -> "prueba");
@@ -70,6 +72,15 @@ class CU01VerificacionCorreoTest {
 
     @MockitoBean
     private CorreoDeVerificacion correo;
+
+    // H4.S3.M4: el documento y el borrador son de kyc, otro servicio. Aca lo reemplaza el DOBLE declarado (regla 65):
+    // esta prueba recorre la parte de identidad del alta, no la integracion con kyc (eso es H4.S3.M6).
+    @org.springframework.test.context.bean.override.convention.TestBean
+    private bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc kyc;
+
+    static bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc kyc() {
+        return new KycEnMemoria();
+    }
 
     // El doble de arriba reemplaza el bean unico de correo: el de la invitacion del operador se dobla aparte.
     @MockitoBean
@@ -179,7 +190,12 @@ class CU01VerificacionCorreoTest {
                 DocumentoDeIdentidad.de(
                         DocumentoDeIdentidad.Tipo.CI, documento, "pimienta-de-prueba-correo", "BO", "LP"),
                 "cifrado:" + documento,
-                "clave-fuerte-2026".toCharArray(),
+                // Sin cifras A PROPOSITO (EJEC-13): PoliticaDeClave rechaza una clave que contiene los 4 ultimos
+                // caracteres del telefono o del documento, que aca salen de un sufijo aleatorio. Con "…-2026", ~2 de
+                // cada
+                // 10 000 corridas fallaban por DERIVADA_DE_DATOS_PERSONALES (causa en
+                // docs/trabajo/2026-12-02-ejec13-stepup-v2/evidencia/h4-causa-cu01.txt).
+                "clave-fuerte-sin-cifras".toCharArray(),
                 List.of(UUID.randomUUID()),
                 true,
                 "127.0.0.1",

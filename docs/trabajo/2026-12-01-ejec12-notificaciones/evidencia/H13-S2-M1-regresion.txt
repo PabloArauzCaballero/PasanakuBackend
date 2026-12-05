@@ -1,0 +1,32 @@
+H13.S2.M1 · Regresión completa tras D-15 — nube 2026-12-03 (relevo h), árbol = 7041fc671 + renombre de DisplayName en CU80BandejaSiempreTest + criterios D-15 en la bóveda de CU-80.
+Nota de entorno: una 1.ª y 2.ª corrida se pisaron (dos gradle a la vez por un --stop/relanzamiento mío) y dieron fallos 'ApplicationContext failure threshold' en webTest: ENVIRONMENT, provocado por mí; se mataron todos los procesos y se corrió UNA sola vez:
+$ ./gradlew :servicios:notificaciones:{spotlessCheck,test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue
+> Task :servicios:notificaciones:spotlessCheck
+> Task :servicios:notificaciones:test
+> Task :servicios:notificaciones:webTest
+> Task :servicios:notificaciones:integrationTest
+> Task :servicios:notificaciones:contractTest NO-SOURCE
+> Task :servicios:notificaciones:sagaTest NO-SOURCE
+> Task :servicios:notificaciones:testBarrido
+BUILD SUCCESSFUL in 2m 3s
+exit=0
+integrationTest: tests=135 failures=0 errors=0 skipped=0
+test: tests=89 failures=0 errors=0 skipped=0
+webTest: tests=47 failures=0 errors=0 skipped=0
+testBarrido: tests=2 failures=0 errors=0 skipped=0
+contractTest / sagaTest: NO-SOURCE (notificaciones no tiene fuentes en esos conjuntos; no se ejecutó nada)
+TOTAL notificaciones: 273 pruebas, 0 fallos — incluida CU80AvisoDeAccesoTest#avisoConCorreoVerificado (la roja de D-15).
+
+$ ./gradlew :plataforma:comun-mensajeria:test --rerun-tasks --continue
+BUILD SUCCESSFUL in 44s
+exit=0 · comun-mensajeria test: tests=32 failures=0 errors=0
+
+$ python3 scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+
+== DoD completo de H11.S3.M1 (check, e2eTest, cobertura) ==
+1.er intento (solo e2eTest+jacoco+check sin re-correr integrationTest/e2eTest de comun-mensajeria): FAIL — 'Rule violated for bundle comun-mensajeria: branches covered ratio is 0.58, but expected minimum is 0.64'. Causa demostrada: en build/jacoco solo había test.exec y testBarrido.exec (faltaban integrationTest/e2eTest de comun-mensajeria, que no se habían corrido). No se tocó comun-mensajeria.
+$ ./gradlew :plataforma:comun-mensajeria:{spotlessCheck,check,test,webTest,integrationTest,contractTest,sagaTest,e2eTest,testBarrido,jacocoTestCoverageVerification} :servicios:notificaciones:{spotlessCheck,check,e2eTest,jacocoTestCoverageVerification} --rerun-tasks --continue
+exit=0
+BUILD SUCCESSFUL in 1m 22s
+comun-mensajeria: e2eTest 1/0 · integrationTest 19/0 · test 32/0 · testBarrido 2/0 (tests/fallos); jacocoTestCoverageVerification de ambos módulos PASA; notificaciones e2eTest NO-SOURCE.

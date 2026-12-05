@@ -33,13 +33,19 @@ public class ExpedienteRepositorio {
                 .fetchOptional(this::aExpediente);
     }
 
-    /** Con candado: dos gestiones del mismo expediente se ponen en fila. */
+    /**
+     * Con candado: dos gestiones del mismo expediente se ponen en fila.
+     *
+     * <p>EJ1-N1: es un candado consultivo de transaccion por expediente y no {@code FOR UPDATE}, porque
+     * {@code registro_incumplimiento} es append-only y {@code svc_garantia} no tiene UPDATE sobre ella: el
+     * {@code FOR UPDATE} fallaba con 42501 con el rol de produccion. La lectura va DESPUES del candado, asi que ve lo
+     * que dejo la gestion anterior.
+     */
     public Optional<Expediente> bloquear(DSLContext dsl, UUID id) {
-        return dsl.select(campos())
-                .from(DSL.table(DSL.name("garantia", "registro_incumplimiento")))
-                .where(DSL.field("id", UUID.class).eq(id))
-                .forUpdate()
-                .fetchOptional(this::aExpediente);
+        dsl.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))",
+                "garantia.registro_incumplimiento|expediente|" + id);
+        return ver(dsl, id);
     }
 
     /** El expediente de una obligacion, si ya se abrio (uq_registro_..._obligacion_id). */

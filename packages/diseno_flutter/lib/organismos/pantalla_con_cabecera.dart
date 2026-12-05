@@ -3,14 +3,9 @@ import 'package:flutter/material.dart';
 import '../moleculas/cabecera.dart';
 import '../tokens/tokens.dart';
 
-/// Una pantalla interior con la cabecera grande que se compacta al desplazar (ADR-053,
-/// H4.S2.M6). Reemplaza al `AppBar` de fábrica.
-///
-/// Arriba, el título grande; al subir el contenido, el título se achica hasta quedar al
-/// lado del botón de volver y aparece una línea fina debajo. El cambio sigue al dedo,
-/// no es una animación con tiempo propio: no hay nada que apagar con movimiento
-/// reducido. El [cuerpo] trae su propio desplazamiento (`SingleChildScrollView`,
-/// `ListView`) y se conecta solo a la cabecera.
+/// Pantalla interior con cabecera grande que se compacta al desplazar (ADR-053,
+/// H4.S2.M6), en lugar del `AppBar`. El título sigue al dedo, sin tiempo propio: nada
+/// que apagar con movimiento reducido. El [cuerpo] trae su propio desplazamiento.
 class PantallaConCabecera extends StatelessWidget {
   const PantallaConCabecera({
     super.key,
@@ -29,6 +24,7 @@ class PantallaConCabecera extends StatelessWidget {
   Widget build(BuildContext context) {
     final arriba = MediaQuery.paddingOf(context).top;
     final escala = MediaQuery.textScalerOf(context);
+    final t = Tokens.of(context);
     return LayoutBuilder(
       builder: (context, limites) {
         // El alto del título grande depende del ancho y del tamaño de letra del
@@ -46,6 +42,7 @@ class PantallaConCabecera extends StatelessWidget {
             SliverPersistentHeader(
               pinned: true,
               delegate: _Cabecera(
+                t: t,
                 titulo: titulo,
                 accion: accion,
                 alVolver: alVolver,
@@ -67,6 +64,7 @@ class PantallaConCabecera extends StatelessWidget {
 
 class _Cabecera extends SliverPersistentHeaderDelegate {
   _Cabecera({
+    required this.t,
     required this.titulo,
     required this.accion,
     required this.alVolver,
@@ -74,6 +72,8 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
     required this.altoDelTitulo,
   });
 
+  /// Del build de la pantalla: leídos acá no seguían al tema en caliente (R3-08).
+  final Tokens t;
   final String titulo;
   final Widget? accion;
   final VoidCallback? alVolver;
@@ -93,7 +93,6 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
 
   @override
   Widget build(BuildContext context, double desplazado, bool encima) {
-    final t = Tokens.of(context);
     final avance = (desplazado / (maxExtent - minExtent)).clamp(0.0, 1.0);
     final puedeVolver = alVolver != null || Navigator.of(context).canPop();
     return DecoratedBox(
@@ -192,6 +191,7 @@ class _Cabecera extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(_Cabecera viejo) =>
+      viejo.t != t ||
       viejo.titulo != titulo ||
       viejo.accion != accion ||
       viejo.arriba != arriba ||

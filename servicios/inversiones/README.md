@@ -69,7 +69,7 @@ identidad (RS256, 15 min, el único emisor, ADR-024). Dos formas, ambas secretas
 El nucleo reconoce al servicio por el permiso `SERVICIO_INVERSIONES` del token (el reclamo `rol` de un token real
 es `BACKOFFICE`; `IdentidadDeServicio` en nucleo-financiero lo mapea). Aprovisionar la cuenta (usuario, rol
 `SERVICIO_INVERSIONES` y semilla TOTP) es una acción del entorno, no de una semilla (la tabla de usuarios no entra a
-`seeders/minimos`).
+`infra/seeders/minimos`).
 
 ## Eventos que emite
 

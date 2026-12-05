@@ -45,8 +45,9 @@ final class MapeoDeTarifarios {
 
     private static SimulacionDeTarifario simulacion(ConsultarTarifarios.Simulacion s) {
         var r = new SimulacionDeTarifario();
-        // Cadena y sin moneda: simulacion_tarifa no la modela (declarado en el contrato).
+        // Cadena, con la moneda del tarifario simulado al lado (contrato 1.1.0, regla 91.1.2).
         r.setDeltaIngresoEstimado(MapeoDeTarifas.importe(s.deltaIngresoEstimado()));
+        r.setMoneda(SimulacionDeTarifario.MonedaEnum.fromValue(s.moneda()));
         r.setUsuariosImpactados(s.usuariosImpactados());
         r.setEjecutadaEn(s.ejecutadaEn());
         return r;

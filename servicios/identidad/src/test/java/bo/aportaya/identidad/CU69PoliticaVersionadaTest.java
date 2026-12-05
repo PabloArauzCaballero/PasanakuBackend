@@ -21,7 +21,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -31,7 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * mas reciente que ya paso. Agregar el canal ENLACE (el de la app) es una version nueva, no la edicion de la fila sembrada
  * (la siembra es {@code DO NOTHING}: una base poblada, como TEST, conservaba la vieja y {@code ENLACE} daba 500).
  *
- * <p>Las versiones de la prueba son las de {@code seeders/minimos/13-politicas-de-token.json} con fechas propias del
+ * <p>Las versiones de la prueba son las de {@code infra/seeders/minimos/13-politicas-de-token.json} con fechas propias del
  * ensayo: la vieja (SMS,WHATSAPP,CORREO), la nueva (con ENLACE) y una futura que todavia no rige.
  */
 class CU69PoliticaVersionadaTest {
@@ -48,7 +47,7 @@ class CU69PoliticaVersionadaTest {
         var pg = BaseDePrueba.contenedor();
         var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
-        tx = new TransactionTemplate(new DataSourceTransactionManager(ds));
+        tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
         fixtura = new FixturaDeIdentidad(dsl);
         emitir = new EmitirTokenDeInvitacion(
                 new Datos(dsl),

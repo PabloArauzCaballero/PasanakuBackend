@@ -1,0 +1,37 @@
+== r10-03-hueco-en-routes
+kong estado=exited exit=1
+	/usr/local/share/lua/5.1/kong/init.lua:728: in function 'init'
+	init_by_lua(nginx-kong.conf:44):3: in main chunk
+== r10-04-hueco-en-paths
+kong estado=exited exit=1
+	/usr/local/share/lua/5.1/kong/init.lua:731: in function 'init'
+	init_by_lua(nginx-kong.conf:44):3: in main chunk
+== r10-05-services-como-objeto
+kong estado=exited exit=1
+	/usr/local/share/lua/5.1/kong/init.lua:731: in function 'init'
+	init_by_lua(nginx-kong.conf:44):3: in main chunk
+== r10-08-ajena-con-hosts
+kong running
+/api/v1/qr/simulador/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+/api/v1/cuentas-bancarias/<uuid>/verificacion-de-prueba HTTP 404 route=gateway--verificacion-de-prueba-fuera-de-produccion (eco: nada)
+/api/v1/aportes/..;/qr/simulador/pagos/<uuid> HTTP 200 route=aportes--host                                 LLEGO POST /aportes/..;/qr/simulador/pagos/<uuid> ua=curl/8.5.0
+/api/v1/aportes/%2e%2e;/qr/simulador/pagos/<uuid> HTTP 200 route=aportes--host                                 LLEGO POST /aportes/..;/qr/simulador/pagos/<uuid> ua=curl/8.5.0
+/api/v1/aportes/..%2Fqr%2Fsimulador/pagos/<uuid> HTTP 200 route=aportes--host                                 LLEGO POST /aportes/..%2Fqr%2Fsimulador/pagos/<uuid> ua=curl/8.5.0
+/api/v1/qr//simulador/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+/api/v1/qr/s%69mulador/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+/api/v1/qr/simulad%6fr/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+/api/v1/qr/%73imulador/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+/api/v1/qr/simulador/../simulador/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+== r10-11-target-con-camino
+kong estado=exited exit=1
+	/usr/local/share/lua/5.1/kong/init.lua:731: in function 'init'
+	init_by_lua(nginx-kong.conf:44):3: in main chunk
+== r10-14-route-service-https
+kong running
+/api/v1/qr/simulador/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+/api/v1/cuentas-bancarias/<uuid>/verificacion-de-prueba HTTP 404 route=gateway--verificacion-de-prueba-fuera-de-produccion (eco: nada)
+/api/v1/qr//simulador/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+/api/v1/qr/s%69mulador/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+/api/v1/qr/simulad%6fr/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+/api/v1/qr/%73imulador/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)
+/api/v1/qr/simulador/../simulador/pagos/<uuid> HTTP 404 route=gateway--simulador-fuera-de-produccion        (eco: nada)

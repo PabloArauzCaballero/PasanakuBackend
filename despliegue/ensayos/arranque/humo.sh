@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Humo sobre el stack ya arriba (arranque_completo.sh lo llama; tambien se corre solo).
 # Comprueba, contra el gateway publicado en 127.0.0.1:${D3_PUERTO_GATEWAY}:
-#   1 · readiness UP de cada servicio (por dentro) y liveness/readiness del gateway
+#   1 · readiness UP de cada servicio (por dentro) y el gateway (Kong) en linea
 #   2 · una ruta PUBLICA llega a identidad a traves del gateway y responde con error de CONTRATO
 #   3 · una ruta PROTEGIDA por cada prefijo de cada servicio responde 401 (ruteada y con el servicio vivo)
 #   4 · inversiones ruteada (401, no 404/502/503)
@@ -13,10 +13,14 @@ chk() { # nombre esperado obtenido
   if [ "$2" = "$3" ]; then echo "PASS  $1 -> $3"; else echo "FAIL  $1 -> $3 (esperado $2)"; FALLAS=$((FALLAS+1)); fi
 }
 code() { curl -s -o /dev/null -m 20 -w '%{http_code}' "$@"; }
-# `servicio prefijo` por cada prefijo de rutas.yml (el uri precede al predicado Path).
+# `servicio prefijo` por cada prefijo de la config GENERADA de Kong (ADR-060): cada route `<servicio>--<grupo>`
+# lleva el path `~/api/v1(?<camino>/<prefijo>(?:/.*)?)$`. Las routes publicas (@Publico) tienen otra forma y no entran.
 prefijos() {
-  awk '/uri: http:\/\//{ sub(/.*http:\/\//,""); sub(/:8080.*/,""); h=$0 }
-       /Path=/{ p=$0; sub(/.*Path=/,"",p); n=split(p,a,","); for(i=1;i<=n;i++){ sub(/\/\*\*$/,"",a[i]); print h" "a[i] } }'     "$RAIZ/plataforma/gateway/src/main/resources/rutas.yml" | sort -u
+  awk '/^  - name: [a-z-]+--/{ n=$3; sub(/--.*/,"",n); svc=n; next }
+       /^  - name:/{ svc="" }
+       svc!="" && /^    - ~\/api\/v1\(\?<camino>\/[a-z-\\]+\(\?:\/\.\*\)\?\)\$$/ {
+         p=$2; sub(/^~\/api\/v1\(\?<camino>/,"",p); sub(/\(\?:\/\.\*\)\?\)\$$/,"",p); gsub(/\\/,"",p); print svc" /api/v1"p }' \
+    "$RAIZ/despliegue/kong/kong.test.yml" | sort -u
 }
 # Con D3_SERVICIOS_ARRIBA ("a b c") solo se prueba lo de esos servicios (modo tandas).
 arriba() { [ -z "${D3_SERVICIOS_ARRIBA:-}" ] && return 0; case " $D3_SERVICIOS_ARRIBA " in *" $1 "*) return 0;; esac; return 1; }
@@ -33,8 +37,9 @@ for s in "${SERVICIOS_NEGOCIO[@]}"; do
   h="$(health_directo "$s")"
   chk "health+base $s" UP "$(echo "$h" | sed -n 's/^{"status":"\([A-Z_]*\)".*/\1/p' | head -1)"
 done
-chk "gateway liveness" 200 "$(code "$G/actuator/health/liveness")"
-chk "gateway readiness" 200 "$(code "$G/actuator/health/readiness")"
+# Kong (ADR-060) no tiene /actuator: /api/v1/version la responde el propio gateway y /actuator queda sin route (N-09).
+chk "gateway en linea (/api/v1/version)" 200 "$(code "$G/api/v1/version")"
+chk "gateway sin /actuator expuesto" 404 "$(code "$G/actuator/health")"
 
 if arriba identidad; then
 echo "--- 2. ruta publica (identidad + PgBouncer + base) a traves del gateway"

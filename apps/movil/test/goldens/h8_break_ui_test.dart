@@ -149,15 +149,23 @@ void main() {
 
     comprobarEscala200(tester);
     expect(find.text('Tus pasanakus'), findsOneWidget);
-    expect(
-      find.textContaining('Todavía no estás en ningún pasanaku'),
-      findsOneWidget,
-    );
     expect(find.textContaining('9.999.999,99'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await expectLater(
       find.byType(PantallaDeSaldo),
       matchesGoldenFile('$_evidencia/billetera-saldo-alto-vacios-200.png'),
+    );
+    // EJEC-3z2 (UX-M-14): al 200 % las acciones del saldo se apilan y el vacío de
+    // pasanakus queda más abajo: se baja hasta él en vez de exigirlo en la primera vista.
+    await tester.dragUntilVisible(
+      find.textContaining('Todavía no estás en ningún pasanaku'),
+      find.byType(ListView).first,
+      const Offset(0, -200),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Todavía no estás en ningún pasanaku'),
+      findsOneWidget,
     );
     // Se desplaza HASTA lo que se mide, no una distancia fija: el estado vacío de pasanakus
     // (ADR-053) es más alto y 560 dp ya no alcanzan para llegar a los movimientos.
