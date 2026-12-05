@@ -1,4 +1,4 @@
-> **AVANCE: 65 / 90 — 72,2 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
+> **AVANCE: 65 / 91 — 71,4 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
@@ -208,6 +208,12 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - Arreglo de pasanaku-49: cargó la variable con los dos dominios sslip de TEST y redesplegó. El plan B es volver atrás a `aportaya/gateway:test`.
   - Se agregó la microtarea H3.S4.M6 (documentar la variable y fallar cerrado antes de bajar el gateway). El total pasa de 89 a 90.
   - Queda registrado: en TEST, `APORTAYA_ENTORNO` resulta `local`, porque sale de `PERFIL_SPRING`.
+- **2026-12-05 — Segundo defecto de Kong en TEST, informado por pasanaku-49 en H3.S4.M4.**
+  - Con CORS ya corregido, Kong quedaba healthy pero Traefik devolvía 502 en todas las rutas.
+  - Causa: `nginx_worker_processes=auto` arranca 12 workers (nproc ve el host), mientras el compose limita el contenedor a 512m y 0.5 CPU.
+  - El cgroup mataba los workers por OOM en bucle (`exited on signal 9`, y 2848 veces `sendmsg() failed (109)`). El healthcheck en :8100 seguía pasando, así que «healthy» mentía.
+  - Parche temporal en el host, fuera del repo: imagen `aportaya/kong:test` construida FROM la original con `KONG_NGINX_WORKER_PROCESSES=2`. **El próximo rebuild del temporizador lo pierde.**
+  - Se agregó la microtarea H3.S4.M7. **#621 no se mergea a test hasta tener esa corrección:** #621 cambia `kong.yml`, eso dispara el rebuild y TEST volvería a caerse.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
