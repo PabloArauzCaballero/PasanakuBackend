@@ -30,10 +30,14 @@ FalloDelChat traducirFallo(DioException e) {
   final codigo = d is Map && d['codigo'] is String
       ? d['codigo'] as String
       : null;
+  final traza = d is Map && d['trazaId'] is String
+      ? d['trazaId'] as String
+      : null;
   final segundos = int.tryParse(r.headers.value('retry-after') ?? '');
   return FalloDelChat.desde(
     estado: r.statusCode,
     codigo: codigo,
+    trazaId: traza,
     reintentarEn: segundos == null || segundos < 1
         ? null
         : Duration(seconds: segundos),

@@ -23,8 +23,12 @@ class ApiFalsa implements ApiDeConversaciones {
   PaginaDeConversaciones? lista;
   PaginaDeMensajes? mensajes;
 
+  /// Si no es `null`, toda operación espera esto antes de responder (cargando).
+  Future<void>? antesDeResponder;
+
   Future<T> _r<T>(String nombre, T Function() valor) async {
     llamadas.add(nombre);
+    await antesDeResponder;
     final f = falloGeneral;
     if (f != null) throw f;
     return valor();

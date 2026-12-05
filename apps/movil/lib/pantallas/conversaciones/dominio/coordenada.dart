@@ -1,7 +1,8 @@
 /// Un punto del mapa tal como lo guarda el chat (D10, C10): **texto con hasta 5
 /// decimales** (~1 m), nunca `double`. El contrato 0.1.0 lo exige como cadena
-/// (`Ubicacion.latitud`/`longitud`) y el gate de la app prohíbe `toStringAsFixed` y
-/// `double.parse`: se convierte con aritmética entera de cien milésimas.
+/// (`Ubicacion.latitud`/`longitud`) y el gate de la app prohíbe el formateo y la
+/// lectura de decimales con coma flotante: se convierte con aritmética entera de cien
+/// milésimas.
 class Coordenada {
   const Coordenada._(this.latitud, this.longitud);
 
