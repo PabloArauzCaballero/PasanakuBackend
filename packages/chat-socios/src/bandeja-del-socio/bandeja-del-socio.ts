@@ -95,6 +95,12 @@ export class BandejaDelSocioComponent {
     this.datos.soloNoLeidas.set(false)
   }
 
+  /** Página siguiente de la lista: un botón (no scroll infinito); si falla, se dice y lo cargado queda. */
+  protected async cargarMas(): Promise<void> {
+    const r = await this.datos.cargarMas()
+    if (!r.ok) this.aviso.set({ tono: 'error', texto: `No se pudieron traer más conversaciones. ${r.mensaje}` })
+  }
+
   protected abrir(conversacionId: string | null): void {
     this.elegida.set(conversacionId)
     this.conversacion.abrir(conversacionId)

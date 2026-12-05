@@ -8,7 +8,7 @@ import { carpetasSinteticas, conversacionesSinteticas, mensajesSinteticos, uuid 
  * DOBLE DECLARADO de L1 (REST `conversaciones.yaml` 0.1.0) — regla 65. No es el servicio real:
  * sustituye la espera, no la integración. Escenarios en los tres niveles del contrato:
  *  - correcto: bandeja, 3 carpetas, mensajes de los seis tipos, mutaciones que responden 2xx.
- *  - límite:   `vacia` (bandeja y carpetas vacías), `tope` (30 carpetas: crear → 422 AP-CU155-02).
+ *  - límite:   la bandeja pagina de a 50 con `proximoCursor` (contrato `PaginaDeConversaciones`), `vacia` (bandeja y carpetas vacías), `tope` (30 carpetas: crear → 422 AP-CU155-02).
  *  - inválido: `ventas` (404 en bandeja y carpetas), `caida` (status 0, red caída), nombre repetido →
  *              409 AP-CU155-01, enviar en conversación bloqueada → 409 AP-CU152-01, y `fallas` para tirar
  *              la red (status 0) en una sola operación: leer mensajes, enviar o cambiar preferencias.
@@ -79,8 +79,13 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
       if (fallas.has('leerBandeja')) return error(503)
       const filtro = req.params.get('carpeta')
       const solo = req.params.get('soloNoLeidas') === 'true'
-      const elementos = conversaciones.filter((c) => (filtro === null || (filtro === 'SIN_CARPETA' ? !c.carpetaId : c.carpetaId === filtro)) && (!solo || c.noLeidos > 0))
-      return ok({ elementos })
+      const todas = conversaciones.filter((c) => (filtro === null || (filtro === 'SIN_CARPETA' ? !c.carpetaId : c.carpetaId === filtro)) && (!solo || c.noLeidos > 0))
+      // Contrato: `limite` 1..50 (por defecto 20) y `elementos maxItems: 50`; `proximoCursor` opaco mientras haya más.
+      const limite = Math.min(50, Math.max(1, Number(req.params.get('limite') ?? 20) || 20))
+      const desde = Number(req.params.get('cursor')?.replace(/^d/, '') ?? 0) || 0
+      const elementos = todas.slice(desde, desde + limite)
+      const siguiente = desde + limite
+      return ok(siguiente < todas.length ? { elementos, proximoCursor: `d${siguiente}` } : { elementos })
     }
 
     m = /^\/([^/]+)(\/.*)?$/.exec(ruta)

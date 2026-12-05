@@ -25,14 +25,20 @@ export class BandejaDatos {
 
   readonly carpetas = httpResource<Carpeta[]>(() => `${this.base}/carpetas`, { defaultValue: [] })
 
-  readonly bandeja = httpResource<PaginaDeConversaciones>(() => {
+  /** Página de la bandeja: el máximo del contrato (`limite` ≤ 50, `elementos maxItems: 50`). */
+  static readonly POR_PAGINA = 50
+
+  private parametros(): Record<string, string> {
     const f = this.filtro()
-    const params: Record<string, string> = { limite: '50' }
+    const params: Record<string, string> = { limite: String(BandejaDatos.POR_PAGINA) }
     if (f.tipo === 'SIN_CARPETA') params['carpeta'] = 'SIN_CARPETA'
     if (f.tipo === 'CARPETA') params['carpeta'] = f.carpetaId
     if (this.soloNoLeidas()) params['soloNoLeidas'] = 'true'
-    return { url: `${this.base}/bandeja`, params }
-  })
+    return params
+  }
+
+  /** Primera página; las siguientes se piden con «Cargar más conversaciones» (`proximoCursor`). */
+  readonly bandeja = httpResource<PaginaDeConversaciones>(() => ({ url: `${this.base}/bandeja`, params: this.parametros() }))
 
   /** Qué se está pidiendo (carpeta y «Solo sin leer»): si cambia, lo cargado antes ya no vale. */
   private readonly clave = computed(() => JSON.stringify([this.filtro(), this.soloNoLeidas()]))
@@ -46,7 +52,26 @@ export class BandejaDatos {
     computation: (s, previo) => s.pagina ?? (previo && previo.source.clave === s.clave ? previo.value : undefined),
   })
 
-  readonly conversaciones = computed<Conversacion[]>(() => this.ultimaPagina()?.elementos ?? [])
+  /** Páginas siguientes ya traídas y el cursor de la próxima; un cambio de filtro las descarta. */
+  private readonly siguientes = linkedSignal<string, { elementos: Conversacion[]; cursor: string | undefined } | null>({ source: () => this.clave(), computation: () => null })
+  readonly cargandoMas = signal(false)
+  private readonly proximoCursor = computed(() => {
+    const s = this.siguientes()
+    return s ? s.cursor : this.ultimaPagina()?.proximoCursor
+  })
+  readonly hayMas = computed(() => !!this.proximoCursor())
+
+  /**
+   * Primera página (la que se relee con cada evento) y después las siguientes, sin repetir: una conversación que
+   * subió a la primera página por un mensaje nuevo no aparece dos veces.
+   */
+  readonly conversaciones = computed<Conversacion[]>(() => {
+    const primera = this.ultimaPagina()?.elementos ?? []
+    const resto = this.siguientes()?.elementos ?? []
+    if (resto.length === 0) return primera
+    const vistas = new Set(primera.map((c) => c.conversacionId))
+    return [...primera, ...resto.filter((c) => !vistas.has(c.conversacionId))]
+  })
   /** Hubo al menos una lectura buena con este filtro. */
   readonly hayDatos = computed(() => this.ultimaPagina() !== undefined)
   /** La relectura falló pero se sigue mostrando lo último bueno: la vista avisa sin tirar nada. */
@@ -55,6 +80,24 @@ export class BandejaDatos {
   readonly carpetasOrdenadas = computed(() => (this.carpetas.hasValue() ? [...this.carpetas.value()].sort((a, b) => a.orden - b.orden || a.nombre.localeCompare(b.nombre)) : []))
   readonly enElTope = computed(() => this.carpetasOrdenadas().length >= MAXIMO_DE_CARPETAS)
   readonly noLeidosTotales = computed(() => this.conversaciones().reduce((t, c) => t + c.noLeidos, 0))
+
+  /** Trae la página siguiente; si mientras tanto cambió el filtro, la respuesta se descarta. */
+  async cargarMas(): Promise<Resultado<null>> {
+    const cursor = this.proximoCursor()
+    if (!cursor || this.cargandoMas()) return { ok: true, valor: null }
+    const clave = this.clave()
+    this.cargandoMas.set(true)
+    try {
+      const pagina = await firstValueFrom(this.http.get<PaginaDeConversaciones>(`${this.base}/bandeja`, { params: { ...this.parametros(), cursor } }))
+      if (this.clave() === clave) this.siguientes.update((s) => ({ elementos: [...(s?.elementos ?? []), ...pagina.elementos], cursor: pagina.proximoCursor }))
+      return { ok: true, valor: null }
+    } catch (e) {
+      const codigo = codigoDe(e)
+      return { ok: false, codigo, mensaje: mensajeDe(codigo) }
+    } finally {
+      this.cargandoMas.set(false)
+    }
+  }
 
   recargar(): void {
     this.carpetas.reload()
