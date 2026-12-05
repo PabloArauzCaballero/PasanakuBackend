@@ -31,7 +31,7 @@
 **CA:** Dado el catálogo sembrado, cuando un participante busca, filtra, ordena y abre la página de un socio,
 entonces recibe exactamente lo que el contrato 1.3.0 y el CU-140 prometen, y los rechazos con su código.
 **DoD:** los comandos de «DoD» de L1 en `LOTES-OLA-1.md` con salida literal en `L1/evidencia/` + PR a dev con CI verde.
-**Estado:** HECHO (lote) — PR #616 con CI verde, sin merge (lo hace la mergeadora tras la revisora)
+**Estado:** EN CURSO — R0 de la revisora FAIL; arreglos en H1.S6
 
 ### H1.S1 — Átomos de dominio (orden y cursor)
 **CA:** el orden se elige de una lista blanca y el cursor es opaco y atado al orden/filtros.
@@ -84,11 +84,36 @@ entonces recibe exactamente lo que el contrato 1.3.0 y el CU-140 prometen, y los
 | L1.S5.M1 | DoD completo de L1 (deriva, aplicar, gradle test/webTest/integrationTest, verificadores) | todo EXIT=0 | comandos de LOTES-OLA-1 → salidas en `evidencia/` | HECHO — `evidencia/l1-s5-m1-*.txt` + `evidencia/l1-disjuncion-archivos.txt` |
 | L1.S5.M2 | PR a dev con CI verde, sin merge | CI sin rojos reales | `gh api …/check-runs` pegado | HECHO — PR #616, CI verde en `c6250e1ed` · `evidencia/l1-s5-m2-ci.txt` |
 
+### H1.S6 — Arreglos del veredicto R0 (FAIL) del PR #616
+**CA:** cada promesa del contrato que R0 encontró sin protección tiene una prueba que se pone roja ante su mutante;
+la semilla de demo no depende de la semilla 27 (#622, draft); el PR integra #613 (LISTO PARA R1) y `dev` sin conflictos.
+**DoD:** por microtarea, la prueba nueva verde con el código real y ROJA con su mutante (salida literal en
+`evidencia/r0-*.txt`); al final `:servicios:publicidad:test webTest integrationTest` verdes, `verificar_boveda`,
+`verificar_criterios --servicio publicidad`, `verificar_pruebas_web` EXIT=0, PR #616 MERGEABLE y CI verde sobre el head nuevo.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L1.S6.M1 | R0-2: el cursor reusado con otro `q`, `categoria`, `entregaMaxDias`, `calificacionMin` o `precioMax` → AP-CU140-05; `huellaDe` cambia con cada una de las 7 posiciones | M3 y M6 mueren | `gradle test --tests '*CursorDelCatalogoTest'` + `integrationTest --tests '*CU140RechazosTest'` verde; con M3/M6 rojo | TODO |
+| L1.S6.M2 | R0-3: MEJOR_CALIFICADOS desempata por cantidad de reseñas, también a través del corte de página | M2 muere | `integrationTest --tests '*CU140DesempatesTest'` verde; con M2 rojo | TODO |
+| L1.S6.M3 | R0-4: `publicacionesActivas` y la categoría principal ignoran ofertas vencidas, futuras y con pieza PENDIENTE | M5 muere | `integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con M5 rojo | TODO |
+| L1.S6.M4 | R0-5: con el rol real (`SET LOCAL ROLE svc_publicidad`) el perfil cuenta las ventas de OTRO comprador | M4 muere | `integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con M4 rojo | TODO |
+| L1.S6.M5 | R0-6: categoría principal empatada en cantidad → la de menor `orden` del carrusel | M8 muere | `integrationTest --tests '*CU140DesempatesTest'` verde; con M8 rojo | TODO |
+| L1.S6.M6 | R0-7: el plazo promedio usa la PRIMERA operación ENTREGA (AMB-L1-3) | M9 muere | `integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con M9 rojo | TODO |
+| L1.S6.M7 | R0-8: la semilla de demo trae sus 3 categorías SINTÉTICAS (mismos códigos, `DO NOTHING`: si la semilla 27 existe, gana) y el ensayo falla si una oferta demo queda sin categoría | sin la semilla 27, las 5 demo con categoría; 2.ª corrida 0 cambios | `generar_semillas.py` + `sembrar.sql`/`sembrar_dev.sql` dos veces en PG16 + consulta `categoria_id IS NULL` = 0 | TODO |
+| L1.S6.M8 | R0-1: `git merge origin/claude/marketplace-ola1-plan` (#613 @ LISTO PARA R1) y `git merge origin/dev`; generados regenerados con sus generadores; L1 adaptado a `publicidad.yaml` 1.4.0 | sin marcadores de conflicto; `generar_ddl`/`generar_boveda`/clientes sin diff | `git diff --check` + generadores + `git status --porcelain` vacío | TODO |
+| L1.S6.M9 | DoD completo sobre el head integrado | todo EXIT=0 | 3 suites gradle + 3 verificadores, salida en `evidencia/r0-dod-*.txt` | TODO |
+| L1.S6.M10 | PR #616 MERGEABLE y CI de GitHub verde sobre el head nuevo; comentario hallazgo→commit→evidencia | `mergeable: true`, check-runs sin rojos | `gh api …/pulls/616` + `…/check-runs` pegados | TODO |
+
 ## Desvíos registrados durante la ejecución
 - `testBarrido` (tope de 300 líneas) falló con `CU140ExplorarLaTienda` (328) y `CU140TiendaTest` (464): PRODUCT_BUG
   propio. Se repartió dentro de la lista L1 (claves del cursor y huella a `CursorDelCatalogo`, plazo promedio a
   `PerfilDeSocioRepositorio.Ventas`, categoría a `Filtros`; pruebas de rechazo a `CU140RechazosTest` y de
   compatibilidad 1.1.0 a `CU138CatalogoDeAliadosTest`). Re-verificado después del reparto.
+- Arreglos R0 (H1.S6): las pruebas nuevas van en dos clases NUEVAS (`CU140PerfilDelSocioTest`, `CU140DesempatesTest`)
+  fuera de la lista «archivos L1» porque `CU140TiendaTest` (295) y `FixturaDeLaTienda` (291) están en el tope de 300
+  líneas del barrido; son exclusivas de L1 (prefijo CU140, paquete de publicidad) y no las toca ningún otro lote.
+  El merge de #613/dev (R0-1) trae archivos fuera de la lista: no se editan a mano, se regeneran.
 - AMB-L1-4 (nueva): el CU-140 §5a dice 404 también si el socio «no tiene nada a la venta»; el contrato 1.3.0 y el
   prompt L1 dicen 404 solo si no existe o no está ACTIVO. Se siguió el contrato: socio ACTIVO sin ofertas → perfil
   con `publicacionesActivas: 0` y página vacía. Confirma: orquestadora / Pablo.
