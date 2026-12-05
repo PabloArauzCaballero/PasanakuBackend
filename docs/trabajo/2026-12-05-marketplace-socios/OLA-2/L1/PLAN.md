@@ -1,0 +1,144 @@
+# Plan — MKT Ola 2 · L1: socios en publicidad (KYB, catálogo, usuarios, perfil, productos, ventas, analítica)
+
+- Fecha: 2026-12-05 · Repo: PasanakuBackend · Rama: `claude/mkt-ola2-L1-socios` (base `origin/claude/marketplace-ola2-plan`, PR #620 sin mergear)
+- Predecesor: orquestadora de la Ola 2 ([../PLAN.md](../PLAN.md), [../LOTES-OLA-2.md](../LOTES-OLA-2.md) §L1).
+- Resultado observable: las 37 operaciones `/socios/**` de `publicidad.yaml` 1.4.0 dejan de responder 501: el operador
+  abre, documenta, criba y resuelve el expediente KYB (cuatro ojos); se importa el catálogo con vista previa por celda;
+  el ADMIN del socio administra usuarios, perfil y productos; el portal ve ventas, analítica y sentimiento por reglas;
+  nucleo-financiero pregunta `consultarRepresentacion`; y `BilleteraPorHttp` manda `socioComercialId` al retener.
+- Kill-test: `./gradlew :servicios:publicidad:webTest` con alguna ruta `/socios` respondiendo 501, o
+  `verificar_criterios.py --servicio publicidad` con un criterio de CU-143…147/150 sin prueba, o dos
+  `confirmarImportacionDeCatalogo` simultáneas creando dos veces.
+
+## Alcance
+
+- IN: exactamente los archivos de «archivos L1» en `../LOTES-OLA-2.md`. Código nuevo en `bo.aportaya.publicidad.socios`
+  (`dominio/`, `infraestructura/`, `aplicacion/`, `web/`), `SociosController`, `RutasDelExpedienteDeSocio`,
+  `BilleteraPorHttp`, `application.yml`, `build.gradle.kts`, semilla dev 28, ejemplos del simulado, este PLAN/REPORTE.
+- OUT (congelado o de otro lote): contratos `*.yaml`, `docs/entidades/**`, `docs/CasosDeUso/**`, `docs/Restricciones.md`,
+  `sql/**` salvo dev 28, `plataforma/**`, `PublicidadController`, `RutasDeLaTienda`, `RutasDeResenasYSugerencias`,
+  `RutasDeComprasAAliados`, `BilleteraDeCompras`, `CU139ComprarAAliado`, identidad, cumplimiento, nucleo, backoffice, portal.
+- Dependencias simuladas (regla 65, dobles declarados en 3 niveles): identidad (`consultarNivelKyc`,
+  `invitarUsuarioDeSocio`, `revocarAccesoDeSocio`), cumplimiento (`cribarContraparte`, evento `cribado_resuelto`),
+  nucleo (`consultarCuentaBancariaDeSocio`), el organismo de respuesta de CU-141 (Ola 1 L2, sin rama todavía) y el
+  almacén de objetos (MinIO).
+
+### Ambigüedades y brechas registradas (supuesto → a quién confirmar)
+
+| # | Tema | Supuesto tomado | Confirma |
+|---|---|---|---|
+| L1-A1 | ¿Qué `nivel_kyc` es «KYC aprobado» del representante? (`NivelKyc` = NINGUNO/BASICO/INTERMEDIO/COMPLETO) | Configuración `aportaya.socios.kyb.nivel-kyc-minimo`, por omisión `INTERMEDIO` (CI + selfie de CU-02) | Legal / cumplimiento |
+| L1-A2 | `pieza_creativa.estado_moderacion` es `PENDIENTE` pero el contrato dice `EN_REVISION` | Se mapea `PENDIENTE` ↔ `EN_REVISION` en el borde; la base no cambia | Orquestadora (brecha B1) |
+| L1-B1 | `pieza_creativa.texto` es `VARCHAR(300)` y el contrato admite 1000 | > 300 → 400 `AP-VAL-01` en `texto`; el cambio exacto: `texto VARCHAR(1000)` en `14_publicidad_campanas.puml` | Orquestadora |
+| L1-B2 | `AlmacenDeArchivos` no tiene ámbito para documentos de socio (10 MB), planillas CSV/XLSX, ZIP ni WebP | Puerto propio `AlmacenDelSocio` con adaptador MinIO sobre la MISMA configuración `aportaya.archivos.*`; sin URL → 503 (falla cerrado). Cambio exacto en plataforma: `AmbitoArchivo.SOCIO_DOCUMENTO(10 MB, pdf/jpeg/png)`, `CATALOGO(50 MB, csv/xlsx/zip)`, `PRODUCTO(5 MB, jpeg/png/webp)` y `TipoPorContenido` con WebP/ZIP | Orquestadora |
+| L1-B3 | `publicacion_comercial` y `pieza_creativa` no tienen `clave_idempotencia` | Identificador DERIVADO de la clave (`UUID.nameUUIDFromBytes`) + `ON CONFLICT (id) DO NOTHING`: la PK es la unicidad real | Orquestadora |
+| L1-B4 | `representante_socio_comercial` sin clave | Id derivado de la clave (como B3) + `uq_representante_socio_usuario` | — |
+| L1-B5 | No hay ruta para servir la imagen del producto | `url_recurso` guarda la clave del objeto; `imagenUrl` se arma con `aportaya.socios.productos.url-imagenes` (vacío → null) | Orquestadora |
+| L1-B6 | El organismo de respuesta de CU-141 (Ola 1 L2) no existe en ninguna rama | Puerto `RespuestaDeResena` + adaptador TRANSITORIO declarado (UPDATE con precondición `respuesta_socio IS NULL`, rechaza correo/teléfono con 422 AP-CU141-03); se reemplaza por `CU141CalificarCompra` al mergear | Orquestadora |
+| L1-B7 | `compose`/Coolify no pasan `ARCHIVOS_*` ni `URL_CUMPLIMIENTO` a publicidad | Valores con omisión segura en `application.yml`; sin almacén → 503 | Orquestadora / despachadora |
+| L1-A3 | CU-150 «tendencia por semana (lunes, America/La_Paz)» | `date_trunc('week', creada_en AT TIME ZONE 'America/La_Paz')` | — |
+| L1-A4 | Numeración CU-150 compartida con la Ola 3 (#619) | Se usa CU-150 de esta ola sin renombrar; constancia en el REPORTE | Orquestadora |
+
+## H2-L1 — Socios en publicidad
+
+**CA:** Dado un operador y un socio con su expediente, cuando se completan documentos, KYC, cribado y cuenta y otro
+operador aprueba, entonces el socio queda ACTIVO; el ADMIN gestiona usuarios, perfil y productos; las rutas del portal
+devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
+**DoD:** los comandos de «DoD» de L1 en `../LOTES-OLA-2.md` con salida literal en `evidencia/`.
+**Estado:** EN CURSO
+
+### H2.S0L1 — Base común del lote
+**CA:** el rol por socio se resuelve en un solo lugar y los errores del lote salen con su estado HTTP.
+**DoD:** `./gradlew :servicios:publicidad:test --tests '*socios*'` verde.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L1.M0 | `RolDelSocio`, `RolesDelSocio` (helper (socio, actor) → rol o 404), `ErrorDeSocio` + advice de errores, configuración | ATENCION no gestiona productos; sin vínculo → 404 | `test --tests '*RolDelSocioTest'` | TODO |
+
+### H2.S1 — CU-143 expediente KYB
+**CA:** ver `../LOTES-OLA-2.md` §L1 (NIT repetido 409-01, clave 422-02, tipo real 422-03, > 10 MB 413, KYC 409-04, caída 503-08, faltantes 409-05, cuatro ojos 403-06).
+**DoD:** unitarios `TipoRealDeArchivo` + `CU143*Test` (PG real) + webTest.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | abrir / listar / ver expediente | NIT repetido → 409 AP-CU143-01; misma clave → mismo expediente | `integrationTest --tests '*CU143*'` | TODO |
+| H2.S1.M2 | subir / descargar documento (tipo real, ≤ 10 MB, R-PUB-13, lectura auditada) | PDF renombrado → 422 AP-CU143-03; > 10 MB → 413 | `test --tests '*TipoRealDeArchivoTest'` + CU143 | TODO |
+| H2.S1.M3 | designar representante con `consultarNivelKyc` (doble 3 niveles) | sin KYC → 409 AP-CU143-04; caído/timeout → 503 AP-CU143-08 | `test --tests '*KycPorHttpTest'` + CU143 | TODO |
+| H2.S1.M4 | cribado con `cribarContraparte` + consumidor idempotente de `cribado_resuelto` | COINCIDENCIA_POTENCIAL → OBSERVADO; evento repetido no duplica | `test --tests '*CribadoPorHttpTest'` + CU143 | TODO |
+| H2.S1.M5 | resolver con faltantes, cuatro ojos y R-PUB-12 | sin cribado limpio → 409-05 con faltantes; abridor → 403-06; aprobado → socio ACTIVO | CU143 + webTest | TODO |
+
+### H2.S2 — CU-144 carga de catálogo
+**CA:** precio `12,5` → error (fila, `precio`, `FORMATO`); confirmar con errores → 409-02; dos confirmaciones → una creación.
+**DoD:** unitarios `LectorDePlanilla`/`ValidadorDeFila` + `CU144*Test` con concurrencia.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S2.M1 | plantilla CSV y XLSX | encabezados = columnas del contrato | webTest + `LectorDePlanillaTest` (lee su propia plantilla) | TODO |
+| H2.S2.M2 | cargar con validación por celda | `12,5` → CON_ERROR en `precio` | `test --tests '*ValidadorDeFilaTest'` + CU144 | TODO |
+| H2.S2.M3 | ver importación paginada | filas por número con sus errores | CU144 | TODO |
+| H2.S2.M4 | confirmar / descartar (R-PUB-14, precondición en la escritura) | 409-02; carrera → una sola creación | CU144 concurrencia | TODO |
+
+### H2.S3 — CU-145 usuarios del socio (lado publicidad)
+**CA:** primer ADMIN solo con socio ACTIVO y ≥ 1 publicación (409-02); VENTAS → 403-03; último ADMIN → 409-04; identidad caída → 503-05 sin vínculo.
+**DoD:** `CU145*Test` + `IdentidadPorHttpTest` (3 niveles) + webTest.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S3.M4 | invitar, listar, cambiar rol, revocar, listarMisSocios | misma clave → un vínculo; último ADMIN → 409-04 (en la escritura) | CU145 | TODO |
+| H2.S3.M5 | `consultarRepresentacion` (solo `SERVICIO_NUCLEO_FINANCIERO`) | sin vínculo → 404 | webTest + CU145 | TODO |
+
+### H2.S4 — CU-146 perfil y CU-147 productos
+**CA:** protegido → 422-01 con el campo; desconocido → 400; publicar sin pieza aprobada → 409-02; carrera → una gana; ATENCION → 403-04.
+**DoD:** `CU146*Test`, `CU147*Test` (concurrencia real), webTest.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S4.M1 | ver / editar perfil con lista blanca | `razonSocial` → 422 AP-CU146-01 | CU146 + webTest | TODO |
+| H2.S4.M2 | listar / crear / editar / imagen de producto | ATENCION → 403-04; precio `BigDecimal` | CU147 | TODO |
+| H2.S4.M3 | cambiar estado con `UPDATE … WHERE estado` | sin aprobar → 409-02; carrera → una 409-01 | CU147 concurrencia | TODO |
+
+### H2.S5 — ventas (CU-148, lado publicidad) y atribución de la retención
+**CA:** una fila por compra sin totales, comprador como nombre de pila e inicial; la retención lleva `socioComercialId`.
+**DoD:** `VentasDelSocioTest` (PG real) + `BilleteraPorHttpTest`.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S5.M4 | `listarVentasDelSocio` | otro socio → 404; ATENCION → 403 | integration + webTest | TODO |
+| H2.S5.M5 | `BilleteraPorHttp` manda `socioComercialId` | el cuerpo de retener lo trae | `test --tests '*BilleteraPorHttpSocioTest'` | TODO |
+
+### H2.S7 — CU-150 analítica, sentimiento, reseñas y sugerencias
+**CA:** promedio de PUBLICADAS; «no me gustó, llegó tarde» → negativa; > 366 días → 400-01; VENTAS responde → 403-02.
+**DoD:** `MotorDeSentimientoTest` + `CU150*Test` + webTest.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S7.M1 | `MotorDeSentimiento` (normaliza, pesos, negación simple, estrellas sin texto) | «no me gustó» → negativa | `test --tests '*MotorDeSentimientoTest'` | TODO |
+| H2.S7.M2 | `verAnaliticaDelSocio` | agregados = reseñas PUBLICADAS; rango > 366 → 400 | CU150 | TODO |
+| H2.S7.M3 | reseñas, respuesta (puerto CU-141), sugerencias, marcar leída | VENTAS → 403-02; ATENCION responde | CU150 + webTest | TODO |
+
+### H2.S8L1 — Semilla, simulado, gates y entrega
+**CA:** semilla dev sintética idempotente; ejemplos válidos; gates del DoD de L1 en verde; PR abierto.
+**DoD:** comandos del DoD de L1 pegados en `evidencia/`.
+**Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L1.M20 | semilla `28-socios-demo` (socio APROBADO, ADMIN/VENTAS/ATENCION, productos) | 2.ª corrida 0 inserts | `generar_semillas.py` + `psql -f sembrar_dev.sql` ×2 | TODO |
+| L1.M21 | ejemplos del simulado de las 37 operaciones | válidos contra el esquema | script de validación | TODO |
+| L1.M22 | gates: deriva, webTest/test/integration/barrido, verificar_* , grep sin pagos | todos EXIT=0 | DoD de L1 | TODO |
+| L1.M23 | REPORTE + PR a dev | PR abierto, no draft | `gh api` | TODO |
+
+## Riesgos y bloqueos previstos
+
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Tope de 300 líneas del barrido | `testBarrido` rojo | controladores delgados; mapeo en `socios/web` |
+| `BilleteraDeCompras.retener` no trae el socio (no es de L1) | no se puede pasar por parámetro | `BilleteraPorHttp` lo lee de la compra por su id (dato propio de publicidad) |
+| Dependencias de otros lotes sin implementar | L1 bloqueado | dobles declarados en 3 niveles (regla 65) |
