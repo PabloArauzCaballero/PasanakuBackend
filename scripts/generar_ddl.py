@@ -51,6 +51,10 @@ from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 OUT = pathlib.Path("sql")
 MAX_IDENT = 63
 
+# Cuanto espera el contract de H4.S5.M6 por el LOCK de cada tabla vieja (F-2 de REV-I9) antes de
+# abortar aplicar.sql sin borrar nada. Acota la espera detras de una transaccion larga.
+LOCK_TIMEOUT_H4S5M6 = "20s"
+
 # Tabla -> esquema. Se llena en generar(), antes de escribir nada, y lo usa todo
 # el que emita SQL: una tabla sin esquema conocido es un error del generador, no
 # algo que se resuelva con search_path.
@@ -1516,7 +1520,8 @@ def escribir_migracion_h4s5m6():
          "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H4S5M6 (scripts/modelo.py),",
          "-- y solo despues del conteo en TEST. Corre DESPUES de la migracion: compara cada fila de origen POR CONTENIDO",
          "-- (EXCEPT) y, si una falta o difiere, aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes",
-         "-- que padres.",
+         "-- que padres. Antes de comparar toma LOCK EXCLUSIVE de las cinco (F-2 de REV-I9) y lo mantiene hasta el DROP:",
+         f"-- todo corre en la transaccion unica de aplicar.sql. Si no obtiene un lock en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada.",
          "-- REVERSA: restaurar las tablas desde el respaldo previo (pg_dump -t auditoria.<tabla>) y apagar la bandera.",
          "",
          "DO $h4s5m6c$",
@@ -1526,8 +1531,24 @@ def escribir_migracion_h4s5m6():
          "  n_sin_par BIGINT;",
          "  n_distintas BIGINT;",
          "  rls_previo TEXT := current_setting('row_security');",
+         "  lock_previo TEXT := current_setting('lock_timeout');",
          "BEGIN",
          "  PERFORM set_config('row_security', 'off', true);",
+         "  -- 0.a pasada (F-2 de REV-I9): LOCK EXCLUSIVE de las cinco, en el orden de borrado (hijas antes que",
+         "  -- padres) para que dos despliegues no se crucen. Espera a quien tenga una escritura sin confirmar, asi",
+         "  -- la comparacion ve lo confirmado, y nadie mas escribe hasta el DROP: el lock dura hasta el COMMIT de",
+         "  -- aplicar.sql (transaccion unica). Las lecturas siguen. lock_timeout acotado: detras de una transaccion",
+         "  -- larga el despliegue aborta (exit != 0, ROLLBACK, nada borrado) en lugar de quedar colgado.",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         f"  FOREACH t IN ARRAY ARRAY[{lista_inv}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{origen}.%I', t)) IS NULL;",
+         "    BEGIN",
+         f"      EXECUTE format('LOCK TABLE {origen}.%I IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         f"      RAISE EXCEPTION 'H4.S5.M6 contract %: sin lock sobre {origen}.% en % (hay una transaccion abierta sobre ella); '",
+         f"        'no se borra nada', t, t, current_setting('lock_timeout');",
+         "    END;",
+         "  END LOOP;",
          "  -- 1.a pasada: se comparan las cinco ANTES de borrar ninguna, POR CONTENIDO y no solo por `id`",
          "  -- (F-1 de REV-I7): un UPDATE sobre la tabla vieja despues del migrate no llega a la nueva, y",
          "  -- comparar por `id` lo daba por copiado. Una sola fila de origen sin su gemela exacta aborta todo.",
@@ -1563,6 +1584,7 @@ def escribir_migracion_h4s5m6():
          f"    EXECUTE format('DROP TABLE {origen}.%I', t);",
          f"    RAISE NOTICE 'H4.S5.M6 contract %: {origen}.% eliminada (0 filas distintas)', t, t;",
          "  END LOOP;",
+         "  PERFORM set_config('lock_timeout', lock_previo, true);",
          "  PERFORM set_config('row_security', rls_previo, true);",
          "END $h4s5m6c$;",
          ""]
