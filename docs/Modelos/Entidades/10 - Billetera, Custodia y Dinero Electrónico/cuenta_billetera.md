@@ -26,6 +26,7 @@ append_only: false
 | `tipo` | VARCHAR(35) | IDX | no | CK, IDX |
 | `usuario_id` | UUID | FK IDX | sí | FK, NULL, IDX |
 | `grupo_id` | UUID | FK IDX | sí | FK, NULL, IDX |
+| `socio_comercial_id` | UUID | IDX | sí | NULL, IDX, polimorfica |
 | `politica_billetera_id` | UUID | FK | sí | FK, NULL |
 | `cuenta_contable_id` | UUID | FK | sí | FK, NULL, M3 |
 | `moneda` | CHAR(3) | — | no | — |
@@ -45,9 +46,11 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `ck_cuenta_billetera_socio_coherente` | CHECK | `socio_comercial_id`, `tipo` |
 | `ck_cuenta_retenido_no_negativo` | CHECK | `saldo_retenido` |
 | `ck_cuenta_saldo_no_negativo` | CHECK | `permite_saldo_negativo`, `saldo_disponible` |
 | `ck_cuenta_titularidad` | CHECK | `grupo_id`, `tipo`, `usuario_id` |
+| `uq_cuenta_billetera_socio_moneda` | UNIQUE parcial | `socio_comercial_id`, `moneda` |
 | `uq_cuenta_custodia_inversion_moneda` | UNIQUE parcial | `moneda` |
 | `uq_cuenta_grupo_moneda` | UNIQUE parcial | `grupo_id`, `moneda` |
 | `uq_cuenta_usuario_moneda` | UNIQUE parcial | `usuario_id`, `moneda`, `tipo` |

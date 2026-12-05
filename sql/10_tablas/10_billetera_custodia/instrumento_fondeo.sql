@@ -4,7 +4,8 @@
 
 CREATE TABLE IF NOT EXISTS nucleo_financiero.instrumento_fondeo (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
-  usuario_id                         UUID NOT NULL,
+  usuario_id                         UUID,
+  socio_comercial_id                 UUID,
   tipo                               VARCHAR(20) NOT NULL,
   entidad_financiera                 VARCHAR(60) NOT NULL,
   token_proveedor                    VARCHAR(255),
@@ -26,7 +27,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.instrumento_fondeo (
 
 COMMENT ON TABLE nucleo_financiero.instrumento_fondeo IS 'Módulo 10 — Billetera, Custodia y Dinero Electrónico. El medio por el que entra o sale plata: cuenta bancaria, tarjeta, QR, agente, efectivo.';
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
-COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.usuario_id IS 'FK, IDX';
+COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.usuario_id IS 'FK, NULL, IDX';
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.tipo IS 'CK';
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.token_proveedor IS 'NULL';
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.hash_identificador IS 'UQ+usuario_id';

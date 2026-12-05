@@ -299,6 +299,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[declaracion_pep]] | `verificada_por` | [[usuario]] | 12 → 01 | sí | [[declaracion_pep.verificada_por → usuario\|ver]] |
 | [[designacion_regulatoria]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[designacion_regulatoria.usuario_id → usuario\|ver]] |
 | [[desvio_perfil]] | `usuario_id` | [[usuario]] | 12 → 01 | no | [[desvio_perfil.usuario_id → usuario\|ver]] |
+| [[cribado_contraparte]] | `resuelto_por` | [[usuario]] | 12 → 01 | sí | [[cribado_contraparte.resuelto_por → usuario\|ver]] |
+| [[cribado_contraparte]] | `usuario_id` | [[usuario]] | 12 → 01 | sí | [[cribado_contraparte.usuario_id → usuario\|ver]] |
 | [[documento_publicado]] | `publicado_por` | [[usuario]] | 12 → 01 | sí | [[documento_publicado.publicado_por → usuario\|ver]] |
 | [[envio_regulatorio]] | `enviado_por` | [[usuario]] | 12 → 01 | sí | [[envio_regulatorio.enviado_por → usuario\|ver]] |
 | [[evaluacion_riesgo_producto]] | `aprobada_por` | [[usuario]] | 12 → 01 | sí | [[evaluacion_riesgo_producto.aprobada_por → usuario\|ver]] |
@@ -370,8 +372,15 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 
 > [[_Relaciones 01|índice del módulo]]
 
+| [[compra_a_aliado]] | `comprada_por` | [[usuario]] | 14 → 01 | no | [[compra_a_aliado.comprada_por → usuario\|ver]] |
+| [[denuncia_resena]] | `denunciada_por` | [[usuario]] | 14 → 01 | no | [[denuncia_resena.denunciada_por → usuario\|ver]] |
+| [[documento_socio_comercial]] | `subido_por` | [[usuario]] | 14 → 01 | no | [[documento_socio_comercial.subido_por → usuario\|ver]] |
+| [[expediente_kyb_socio]] | `abierto_por` | [[usuario]] | 14 → 01 | no | [[expediente_kyb_socio.abierto_por → usuario\|ver]] |
+| [[expediente_kyb_socio]] | `resuelto_por` | [[usuario]] | 14 → 01 | sí | [[expediente_kyb_socio.resuelto_por → usuario\|ver]] |
 | Relación | Destino | Cruza | Opcional |
 | --- | --- | :-: | :-: |
+| [[importacion_catalogo]] | `cargada_por` | [[usuario]] | 14 → 01 | no | [[importacion_catalogo.cargada_por → usuario\|ver]] |
+| [[importacion_catalogo]] | `confirmada_por` | [[usuario]] | 14 → 01 | sí | [[importacion_catalogo.confirmada_por → usuario\|ver]] |
 | [[alcance_invitacion.token_id → token_verificacion]] | [[token_verificacion]] | — | no |
 | [[asignacion_rol.otorgada_por → usuario]] | [[usuario]] | — | no |
 | [[asignacion_rol.rol_id → rol]] | [[rol]] | — | no |
@@ -379,6 +388,7 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[bloqueo_cuenta.liberada_por → usuario]] | [[usuario]] | — | sí |
 | [[bloqueo_cuenta.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[consentimiento.usuario_id → usuario]] | [[usuario]] | — | no |
+| [[socio_comercial]] | `representante_legal_id` | [[usuario]] | 14 → 01 | sí | [[socio_comercial.representante_legal_id → usuario\|ver]] |
 | [[credencial_acceso.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[direccion_usuario.usuario_id → usuario]] | [[usuario]] | — | no |
 | [[dispositivo.usuario_id → usuario]] | [[usuario]] | — | no |
@@ -1042,6 +1052,8 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[reporte_regulatorio.aprobado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[reporte_regulatorio.catalogo_reporte_id → catalogo_reporte_regulatorio]] | [[catalogo_reporte_regulatorio]] | — | no |
 | [[reporte_regulatorio.generado_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[cribado_contraparte.resuelto_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[cribado_contraparte.usuario_id → usuario]] | [[usuario]] | ↗ | sí |
 | [[reporte_regulatorio.revisado_por → usuario]] | [[usuario]] | ↗ | sí |
 | [[requerimiento_autoridad.bloqueo_saldo_id → bloqueo_saldo]] | [[bloqueo_saldo]] | ↗ | sí |
 | [[requerimiento_autoridad.respondido_por → usuario]] | [[usuario]] | ↗ | sí |
@@ -1126,3 +1138,34 @@ Son las que acoplan el sistema: conviene revisarlas antes de tocar un módulo.
 | [[segmento_audiencia.creado_por → usuario]] | [[usuario]] | ↗ | no |
 | [[socio_comercial.verificado_por → usuario]] | [[usuario]] | ↗ | sí |
 
+| [[compra_a_aliado.comprada_por → usuario]] | [[usuario]] | ↗ | no |
+| [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
+| [[compra_a_aliado.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[compra_a_aliado_operacion.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
+| [[denuncia_resena.denunciada_por → usuario]] | [[usuario]] | ↗ | no |
+| [[denuncia_resena.resena_compra_id → resena_compra]] | [[resena_compra]] | — | no |
+| [[documento_socio_comercial.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[documento_socio_comercial.subido_por → usuario]] | [[usuario]] | ↗ | no |
+| [[expediente_kyb_socio.abierto_por → usuario]] | [[usuario]] | ↗ | no |
+| [[expediente_kyb_socio.resuelto_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[expediente_kyb_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[fila_importacion_catalogo.importacion_catalogo_id → importacion_catalogo]] | [[importacion_catalogo]] | — | no |
+| [[fila_importacion_catalogo.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | sí |
+| [[importacion_catalogo.cargada_por → usuario]] | [[usuario]] | ↗ | no |
+| [[importacion_catalogo.confirmada_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[importacion_catalogo.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[publicacion_comercial.categoria_id → categoria_comercial]] | [[categoria_comercial]] | — | sí |
+| [[publicacion_comercial.pieza_creativa_id → pieza_creativa]] | [[pieza_creativa]] | — | no |
+| [[publicacion_comercial.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[representante_socio_comercial.registrado_por → usuario]] | [[usuario]] | ↗ | no |
+| [[representante_socio_comercial.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[representante_socio_comercial.usuario_id → usuario]] | [[usuario]] | ↗ | no |
+| [[resena_compra.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
+| [[resena_compra.escrita_por → usuario]] | [[usuario]] | ↗ | no |
+| [[resena_compra.publicacion_comercial_id → publicacion_comercial]] | [[publicacion_comercial]] | — | no |
+| [[resena_compra.respondida_por → usuario]] | [[usuario]] | ↗ | sí |
+| [[resena_compra.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[socio_comercial.representante_legal_id → usuario]] | [[usuario]] | ↗ | sí |
+| [[sugerencia_socio.compra_a_aliado_id → compra_a_aliado]] | [[compra_a_aliado]] | — | no |
+| [[sugerencia_socio.socio_comercial_id → socio_comercial]] | [[socio_comercial]] | — | no |
+| [[sugerencia_socio.sugerida_por → usuario]] | [[usuario]] | ↗ | no |

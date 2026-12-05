@@ -1,0 +1,4 @@
+$ python3 -I docs/trabajo/2026-12-05-marketplace-socios/OLA-2/evidencia/h2-s0-m11-disjuncion.py
+O2-L1 45 entradas · O2-L2 20 entradas · O2-L3 24 entradas · O2-L4 6 entradas | contra Ola 1: O1-L1 26 · O1-L2 26 · O1-L3 12 · O1-L4 4
+choques: 0
+EXIT=0

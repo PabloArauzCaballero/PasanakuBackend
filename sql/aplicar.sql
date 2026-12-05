@@ -351,6 +351,7 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/12_cumplimiento_asfi/reporte_operacion_sospechosa.sql
 \ir 10_tablas/12_cumplimiento_asfi/lista_restrictiva_externa.sql
 \ir 10_tablas/12_cumplimiento_asfi/coincidencia_lista.sql
+\ir 10_tablas/12_cumplimiento_asfi/cribado_contraparte.sql
 --    módulo 13 — Contabilidad Financiera y ERP
 \ir 10_tablas/13_contabilidad_erp/ejercicio_fiscal.sql
 \ir 10_tablas/13_contabilidad_erp/periodo_contable.sql
@@ -382,6 +383,11 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/14_publicidad_campanas/publicacion_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/compra_a_aliado.sql
 \ir 10_tablas/14_publicidad_campanas/representante_socio_comercial.sql
+\ir 10_tablas/14_publicidad_campanas/expediente_kyb_socio.sql
+\ir 10_tablas/14_publicidad_campanas/documento_socio_comercial.sql
+\ir 10_tablas/14_publicidad_campanas/importacion_catalogo.sql
+\ir 10_tablas/14_publicidad_campanas/fila_importacion_catalogo.sql
+\ir 10_tablas/14_publicidad_campanas/termino_sentimiento.sql
 \ir 10_tablas/14_publicidad_campanas/categoria_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/resena_compra.sql
 \ir 10_tablas/14_publicidad_campanas/denuncia_resena.sql

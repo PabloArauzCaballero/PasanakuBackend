@@ -54,6 +54,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_decision_de_recuper
 export 'package:aportaya_cliente_identidad/src/model/entrada_desafio_de_step_up.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_desbloqueo_usuario_interno.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_descargo_de_medida.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_invitacion_de_socio.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_justificacion_de_lectura.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_liberacion_de_entrega.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_medida_de_cuenta.dart';
@@ -105,6 +106,7 @@ export 'package:aportaya_cliente_identidad/src/model/salida_de_rotacion_de_cuent
 export 'package:aportaya_cliente_identidad/src/model/salida_desafio_de_step_up.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_evidencia_de_step_up.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_inicio_enrolamiento_totp.dart';
+export 'package:aportaya_cliente_identidad/src/model/salida_invitacion_de_socio.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_pedido_de_recuperacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_recuperaciones.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_registro.dart';

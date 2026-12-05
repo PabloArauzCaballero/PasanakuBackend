@@ -38,7 +38,8 @@ class ArranqueTest {
             "/roles",
             "/permisos",
             "/cuentas-servicio",
-            "/cuenta");
+            "/cuenta",
+            "/usuarios-de-socio");
 
     @DynamicPropertySource
     static void configuracion(DynamicPropertyRegistry registro) {

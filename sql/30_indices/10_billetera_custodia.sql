@@ -16,6 +16,9 @@ CREATE INDEX IF NOT EXISTS ix_cuenta_billetera_usuario_id
 CREATE INDEX IF NOT EXISTS ix_cuenta_billetera_grupo_id
   ON nucleo_financiero.cuenta_billetera (grupo_id);
 
+CREATE INDEX IF NOT EXISTS ix_cuenta_billetera_socio_comercial_id
+  ON nucleo_financiero.cuenta_billetera (socio_comercial_id);
+
 CREATE INDEX IF NOT EXISTS ix_cuenta_billetera_estado
   ON nucleo_financiero.cuenta_billetera (estado);
 
@@ -61,6 +64,9 @@ CREATE INDEX IF NOT EXISTS ix_retencion_saldo_estado
 CREATE INDEX IF NOT EXISTS ix_retencion_saldo_expira_en
   ON nucleo_financiero.retencion_saldo (expira_en);
 
+CREATE INDEX IF NOT EXISTS ix_retencion_saldo_socio_comercial_id
+  ON nucleo_financiero.retencion_saldo (socio_comercial_id);
+
 CREATE INDEX IF NOT EXISTS ix_reverso_transaccion_transaccion_original_id
   ON nucleo_financiero.reverso_transaccion (transaccion_original_id);
 
@@ -79,8 +85,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_reverso_clave_idempotencia
 CREATE INDEX IF NOT EXISTS ix_instrumento_fondeo_usuario_id
   ON nucleo_financiero.instrumento_fondeo (usuario_id);
 
+CREATE INDEX IF NOT EXISTS ix_instrumento_fondeo_socio_comercial_id
+  ON nucleo_financiero.instrumento_fondeo (socio_comercial_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_instrumento_fondeo_usuario_id_hash_identificador
-  ON nucleo_financiero.instrumento_fondeo (usuario_id, hash_identificador);
+  ON nucleo_financiero.instrumento_fondeo (usuario_id, hash_identificador) NULLS NOT DISTINCT;
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evidencia_mfa_consumida_jti
   ON nucleo_financiero.evidencia_mfa_consumida (jti);

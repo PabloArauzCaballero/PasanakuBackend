@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:{publicidad,nucleo-financiero,identidad,cumplimiento}:test --no-daemon --continue
+EXIT=0
+BUILD SUCCESSFUL in 46s
+publicidad: test 19 pruebas, 0 fallas/errores
+nucleo-financiero: test 112 pruebas, 0 fallas/errores
+identidad: test 203 pruebas, 0 fallas/errores
+cumplimiento: test 24 pruebas, 0 fallas/errores

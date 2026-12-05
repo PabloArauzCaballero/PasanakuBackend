@@ -64,10 +64,10 @@
   {
    "nombre": "cumplimiento",
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
-   "tablas": 53,
-   "tablasDeNegocio": 50,
-   "columnas": 612,
-   "relaciones": 111,
+   "tablas": 54,
+   "tablasDeNegocio": 51,
+   "columnas": 624,
+   "relaciones": 113,
    "appendOnly": 3,
    "conDatosPersonales": 12,
    "servicio": "cumplimiento"
@@ -154,7 +154,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 34,
    "tablasDeNegocio": 31,
-   "columnas": 398,
+   "columnas": 401,
    "relaciones": 79,
    "appendOnly": 8,
    "conDatosPersonales": 5,
@@ -174,10 +174,10 @@
   {
    "nombre": "publicidad",
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
-   "tablas": 25,
-   "tablasDeNegocio": 22,
-   "columnas": 209,
-   "relaciones": 43,
+   "tablas": 30,
+   "tablasDeNegocio": 27,
+   "columnas": 265,
+   "relaciones": 54,
    "appendOnly": 4,
    "conDatosPersonales": 1,
    "servicio": "publicidad"
@@ -14736,6 +14736,190 @@
        "operationId": "reportarIncidente"
       }
      ]
+    }
+   ]
+  },
+  {
+   "tabla": "cribado_contraparte",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "El cribado de una contraparte (hoy: un socio comercial y su representante legal) contra las listas restrictivas vigentes (MKT Ola 2, CU-143, D11).",
+    "negocio": "Que un socio no quede activo sin haber sido contrastado con las listas, y que una coincidencia potencial la resuelva un oficial de cumplimiento y no una regla automática.",
+    "porQue": "coincidencia_lista es de personas usuarias; un socio es una empresa. La fila no guarda nombres ni documentos: solo el resultado, cuántas coincidencias hubo y qué versiones de las listas se consultaron.\n\n- tipo_contraparte: PERSONA_JURIDICA o PERSONA_NATURAL.\n- referencia_id: la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.\n- usuario_id: el representante, cuando se cribó también a la persona.\n- resultado: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.\n- coincidencias: cuántas coincidencias encontró; cero o más.\n- versiones_listas: qué versiones de las listas se consultaron.\n- solicitado_por: el servicio que lo pidió.\n- resuelto_por: el oficial que resolvió la coincidencia.\n- resuelto_en: cuándo se resolvió.\n- clave_idempotencia: la clave del pedido; reintentar devuelve el mismo cribado.\n- creado_en: cuándo se cribó."
+   },
+   "reglas": [
+    "ck_cribado_contraparte_resuelto",
+    "ck_cribado_contraparte_persona"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tipo_contraparte",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "PERSONA_JURIDICA o PERSONA_NATURAL.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "referencia_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la contraparte por valor (el socio comercial de publicidad), sin FK entre servicios.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "el representante, cuando se cribó también a la persona.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "resultado",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(25), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "coincidencias",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuántas coincidencias encontró; cero o más.",
+     "origenNegocio": "ficha",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "versiones_listas",
+     "tipo": "VARCHAR(200)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "qué versiones de las listas se consultaron.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(200), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "solicitado_por",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el servicio que lo pidió.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resuelto_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "el oficial que resolvió la coincidencia.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "resuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se resolvió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la clave del pedido; reintentar devuelve el mismo cribado.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(100), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se cribó.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "usuario_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_cribado_contraparte_usuario_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "resuelto_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_cribado_contraparte_resuelto_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ck_cribado_contraparte_resuelto, ck_cribado_contraparte_persona.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-143",
+     "titulo": "Dar de alta un socio comercial con su expediente KYB",
+     "endpoints": []
     }
    ]
   },
@@ -49179,6 +49363,11 @@
      "casoDeUso": "CU-136",
      "titulo": "Gobernar las cuentas de servicio con credencial de un solo uso",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-145",
+     "titulo": "Invitar y administrar a los usuarios del socio",
+     "endpoints": []
     }
    ]
   },
@@ -53075,6 +53264,11 @@
        "operationId": "consultarSupresion"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-145",
+     "titulo": "Invitar y administrar a los usuarios del socio",
+     "endpoints": []
     }
    ]
   },
@@ -55842,6 +56036,11 @@
        "operationId": "emitirContrato"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-145",
+     "titulo": "Invitar y administrar a los usuarios del socio",
+     "endpoints": []
     }
    ]
   },
@@ -57464,9 +57663,9 @@
       "esquema": "nucleo_financiero",
       "columnaDestino": "id",
       "restriccion": "fk_instrumento_fondeo_usuario_id",
-      "alBorrar": "RESTRICT",
+      "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      },
      {
       "columna": "usuario_id",
@@ -58369,6 +58568,26 @@
       "obligatoria": false
      },
      {
+      "columna": "usuario_id",
+      "tabla": "cribado_contraparte",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_cribado_contraparte_usuario_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "resuelto_por",
+      "tabla": "cribado_contraparte",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_cribado_contraparte_resuelto_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "cerrado_por",
       "tabla": "ejercicio_fiscal",
       "esquema": "erp",
@@ -58449,6 +58668,16 @@
       "obligatoria": true
      },
      {
+      "columna": "representante_legal_id",
+      "tabla": "socio_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_socio_comercial_representante_legal_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "verificado_por",
       "tabla": "socio_comercial",
       "esquema": "publicidad",
@@ -58507,6 +58736,56 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "abierto_por",
+      "tabla": "expediente_kyb_socio",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_expediente_kyb_socio_abierto_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "resuelto_por",
+      "tabla": "expediente_kyb_socio",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_expediente_kyb_socio_resuelto_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "subido_por",
+      "tabla": "documento_socio_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_documento_socio_comercial_subido_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "cargada_por",
+      "tabla": "importacion_catalogo",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_importacion_catalogo_cargada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "confirmada_por",
+      "tabla": "importacion_catalogo",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_importacion_catalogo_confirmada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      },
      {
       "columna": "escrita_por",
@@ -58580,7 +58859,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.comprobante_manual, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, direccion_usuario, dispositivo, documento_identidad, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.aval_participante, garantia.candidato_reemplazo, garantia.capacidad_respaldo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.cobertura_respaldo, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.movimiento_reserva, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.reserva_respaldo, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, organizador.solicitud_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.impresion_anuncio, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.exencion_comision, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno, verificacion_kyc.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.comprobante_manual, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.cribado_contraparte, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, direccion_usuario, dispositivo, documento_identidad, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.aval_participante, garantia.candidato_reemplazo, garantia.capacidad_respaldo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.cobertura_respaldo, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.movimiento_reserva, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.reserva_respaldo, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, organizador.solicitud_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.documento_socio_comercial, publicidad.expediente_kyb_socio, publicidad.importacion_catalogo, publicidad.impresion_anuncio, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.exencion_comision, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno, verificacion_kyc.",
    "clasificacion": {
     "personales": 6,
     "financieros": 0,
@@ -58641,6 +58920,16 @@
        "operationId": "asignarRolesUsuarioInterno"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-143",
+     "titulo": "Dar de alta un socio comercial con su expediente KYB",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-145",
+     "titulo": "Invitar y administrar a los usuarios del socio",
+     "endpoints": []
     }
    ]
   },
@@ -66555,6 +66844,11 @@
        "operationId": "validarPlantillaDeAsiento"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-148",
+     "titulo": "Consultar las ventas y la billetera del socio",
+     "endpoints": []
     }
    ]
   },
@@ -67675,7 +67969,9 @@
     "uq_cuenta_grupo_moneda",
     "ck_cuenta_titularidad",
     "uq_cuenta_custodia_inversion_moneda",
-    "uq_cuenta_obligacion_aliados_moneda"
+    "uq_cuenta_obligacion_aliados_moneda",
+    "ck_cuenta_billetera_socio_coherente",
+    "uq_cuenta_billetera_socio_moneda"
    ],
    "columnas": [
     {
@@ -67732,6 +68028,16 @@
      "sistema": "UUID, opcional, referencia a grupo, índice b-tree.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "grupos"
+    },
+    {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de socio comercial en cuenta_billetera.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "politica_billetera_id",
@@ -68054,7 +68360,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_contable, grupos.grupo, identidad.usuario, politica_billetera. La referencian bloqueo_saldo, certificado_saldo, consumo_limite, cumplimiento.alerta_monitoreo_lft, estado_cuenta_billetera, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, saldo_diario_billetera, solicitud_cierre_billetera, transferencia_p2p. Reglas nombradas: ck_cuenta_saldo_no_negativo, ck_cuenta_retenido_no_negativo, uq_cuenta_usuario_moneda, uq_cuenta_grupo_moneda, ck_cuenta_titularidad, uq_cuenta_custodia_inversion_moneda, uq_cuenta_obligacion_aliados_moneda.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cuenta_contable, grupos.grupo, identidad.usuario, politica_billetera. La referencian bloqueo_saldo, certificado_saldo, consumo_limite, cumplimiento.alerta_monitoreo_lft, estado_cuenta_billetera, evaluacion_antifraude, movimiento_billetera, orden_recarga, orden_retiro, qr_transferencia, retencion_saldo, saldo_diario_billetera, solicitud_cierre_billetera, transferencia_p2p. Reglas nombradas: ck_cuenta_saldo_no_negativo, ck_cuenta_retenido_no_negativo, uq_cuenta_usuario_moneda, uq_cuenta_grupo_moneda, ck_cuenta_titularidad, uq_cuenta_custodia_inversion_moneda, uq_cuenta_obligacion_aliados_moneda, ck_cuenta_billetera_socio_coherente, uq_cuenta_billetera_socio_moneda.",
    "clasificacion": {
     "personales": 1,
     "financieros": 4,
@@ -68307,6 +68613,11 @@
        "operationId": "conciliarCustodia"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-148",
+     "titulo": "Consultar las ventas y la billetera del socio",
+     "endpoints": []
     }
    ]
   },
@@ -70145,6 +70456,11 @@
        "operationId": "verificarDesafioDeStepUp"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-149",
+     "titulo": "Retirar el saldo del socio",
+     "endpoints": []
     }
    ]
   },
@@ -70161,8 +70477,9 @@
     "negocio": "Que el usuario no tenga que tipear su cuenta cada vez, y que la plataforma pueda exigir coincidencia de titularidad: titular_coincide es la bandera que impide sacar plata hacia la cuenta de un tercero. Ese solo control corta de raíz el uso de la billetera como puente de lavado y la mayoría de las estafas de \"prestame tu cuenta\".",
     "porQue": "Es también el punto donde se decide qué se guarda y qué no: se persiste token_proveedor y hash_identificador, nunca el número completo de tarjeta ni de cuenta en claro."
    },
-   "notaDeSistema": "UNIQUE (usuario_id, hash_identificador). bloqueado_hasta implementa el período de enfriamiento al dar de alta un instrumento nuevo: si alguien toma control de la cuenta, no puede sacar el dinero inmediatamente hacia una cuenta recién agregada.",
+   "notaDeSistema": "UNIQUE (usuario_id, hash_identificador).\n\nCuenta del negocio de un socio (MKT Ola 2, CU-149). socio_comercial_id (por valor, sin FK entre servicios) identifica la cuenta bancaria del negocio de un socio comercial; en esa fila usuario_id es NULL y el titular es la razón social. Exactamente uno de los dos (R-BIL-35). Registrar o cambiar la cuenta fija bloqueado_hasta con el enfriamiento configurable (72 h, D15). La misma cuenta (por su hash) no se registra para dos socios: el UNIQUE (usuario_id, hash_identificador) es NULLS NOT DISTINCT y en la fila del socio usuario_id es NULL (una cuenta, un negocio; A2-12). bloqueado_hasta implementa el período de enfriamiento al dar de alta un instrumento nuevo: si alguien toma control de la cuenta, no puede sacar el dinero inmediatamente hacia una cuenta recién agregada.",
    "reglas": [
+    "ck_instrumento_fondeo_un_titular",
     "ck_instrumento_sin_pan"
    ],
    "columnas": [
@@ -70179,14 +70496,24 @@
     {
      "nombre": "usuario_id",
      "tipo": "UUID",
-     "nulable": false,
+     "nulable": true,
      "pk": false,
      "referencia": "usuario",
      "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
      "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sistema": "UUID, opcional, referencia a usuario, índice b-tree.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de socio comercial en instrumento_fondeo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
     },
     {
      "nombre": "tipo",
@@ -70337,9 +70664,9 @@
       "esquema": "identidad",
       "columnaDestino": "id",
       "restriccion": "fk_instrumento_fondeo_usuario_id",
-      "alBorrar": "RESTRICT",
+      "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
-      "obligatoria": true
+      "obligatoria": false
      }
     ],
     "entrantes": [
@@ -70365,7 +70692,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian orden_recarga, orden_retiro. Reglas nombradas: ck_instrumento_sin_pan.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian orden_recarga, orden_retiro. Reglas nombradas: ck_instrumento_fondeo_un_titular, ck_instrumento_sin_pan.",
    "clasificacion": {
     "personales": 1,
     "financieros": 0,
@@ -70438,6 +70765,11 @@
        "operationId": "verificarCuentaDestino"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-149",
+     "titulo": "Retirar el saldo del socio",
+     "endpoints": []
     }
    ]
   },
@@ -70719,6 +71051,11 @@
     {
      "casoDeUso": "CU-139",
      "titulo": "Comprar a un aliado con saldo retenido",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-148",
+     "titulo": "Consultar las ventas y la billetera del socio",
      "endpoints": []
     }
    ]
@@ -71858,6 +72195,11 @@
      "casoDeUso": "CU-57",
      "titulo": "Operar un punto de atención y arquear el efectivo",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-149",
+     "titulo": "Retirar el saldo del socio",
+     "endpoints": []
     }
    ]
   },
@@ -72733,6 +73075,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de socio comercial en retencion_saldo.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "creada_en",
      "tipo": "TIMESTAMPTZ",
      "nulable": false,
@@ -72988,6 +73340,16 @@
     {
      "casoDeUso": "CU-139",
      "titulo": "Comprar a un aliado con saldo retenido",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-148",
+     "titulo": "Consultar las ventas y la billetera del socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-149",
+     "titulo": "Retirar el saldo del socio",
      "endpoints": []
     }
    ]
@@ -74627,6 +74989,16 @@
     {
      "casoDeUso": "CU-139",
      "titulo": "Comprar a un aliado con saldo retenido",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-148",
+     "titulo": "Consultar las ventas y la billetera del socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-149",
+     "titulo": "Retirar el saldo del socio",
      "endpoints": []
     }
    ]
@@ -78541,6 +78913,16 @@
      "casoDeUso": "CU-140",
      "titulo": "Explorar la tienda por categorías, búsqueda y filtros",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-144",
+     "titulo": "Cargar el catálogo de un socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-147",
+     "titulo": "Gestionar los productos del socio",
+     "endpoints": []
     }
    ]
   },
@@ -78986,6 +79368,11 @@
     {
      "casoDeUso": "CU-142",
      "titulo": "Sugerir al socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-148",
+     "titulo": "Consultar las ventas y la billetera del socio",
      "endpoints": []
     }
    ]
@@ -79822,6 +80209,179 @@
    ]
   },
   {
+   "tabla": "documento_socio_comercial",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "un documento del expediente (NIT, matrícula, poder del representante u otro) guardado en el almacén de archivos privado.\n\nPara qué sirve: que Operaciones lo revise y quede la huella de qué se presentó.",
+    "porQue": "el archivo vive en MinIO (ADR-034); la base guarda solo la clave del objeto, su tipo real y su huella, para probar que no cambió.\n\n- socio_comercial_id: el socio dueño del documento.\n- tipo: NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE u OTRO.\n- clave_objeto: la clave del objeto en el bucket privado; única.\n- tipo_contenido: el tipo real detectado por el servidor, no el que dijo el navegador.\n- tamano_bytes: el tamaño; mayor que cero.\n- huella_sha256: la huella del contenido.\n- estado: VIGENTE o REEMPLAZADO (un documento nuevo del mismo tipo reemplaza al anterior).\n- subido_por: quién lo subió.\n- clave_idempotencia: la clave de la subida.\n- creado_en: cuándo se subió."
+   },
+   "reglas": [
+    "uq_documento_socio_comercial_vigente"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "socio_comercial",
+     "negocio": "el socio dueño del documento.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a socio_comercial, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(25)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE u OTRO.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(25), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_objeto",
+     "tipo": "VARCHAR(300)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la clave del objeto en el bucket privado; única.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(300), obligatoria, restricción única, sensibilidad secreto.",
+     "sensibilidad": "SECRETO",
+     "unica": true
+    },
+    {
+     "nombre": "tipo_contenido",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el tipo real detectado por el servidor, no el que dijo el navegador.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(60), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tamano_bytes",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el tamaño; mayor que cero.",
+     "origenNegocio": "ficha",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "huella_sha256",
+     "tipo": "CHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la huella del contenido.",
+     "origenNegocio": "ficha",
+     "sistema": "CHAR(64), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "VIGENTE o REEMPLAZADO (un documento nuevo del mismo tipo reemplaza al anterior).",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(12), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "subido_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "quién lo subió.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la clave de la subida.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(100), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se subió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "socio_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_documento_socio_comercial_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "subido_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_documento_socio_comercial_subido_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, socio_comercial. Reglas nombradas: uq_documento_socio_comercial_vigente.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 1,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-143",
+     "titulo": "Dar de alta un socio comercial con su expediente KYB",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "espacio_publicitario",
    "esquema": "publicidad",
    "tipo": "NEGOCIO",
@@ -80198,6 +80758,212 @@
    "operaciones": []
   },
   {
+   "tabla": "expediente_kyb_socio",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "el expediente de debida diligencia de la empresa (KYB) y de su representante (KYP), uno por socio.\n\nPara qué sirve: reúne el estado de la verificación —documentos, KYC del representante, cribado en listas— y la decisión de Operaciones; el socio pasa a ACTIVO solo con el expediente APROBADO (R-PUB-12).",
+    "porQue": "socio_comercial.verificado_por decía quién, pero no con qué evidencia ni contra qué listas. Sin el expediente, activar un socio era un clic sin respaldo.\n\n- socio_comercial_id: el socio; uno por socio.\n- estado: BORRADOR, EN_REVISION, OBSERVADO, APROBADO o RECHAZADO.\n- cribado_id: el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).\n- resultado_cribado: SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.\n- kyc_representante_aprobado: si identidad informó el KYC del representante legal aprobado.\n- motivo_decision: por qué se observó o rechazó; sin datos personales.\n- abierto_por: el operador que abrió el expediente.\n- resuelto_por: el operador que decidió; distinto de quien lo abrió (segregación de funciones).\n- resuelto_en: cuándo se decidió.\n- clave_idempotencia: la clave del alta; reintentar devuelve el mismo expediente.\n- creado_en: cuándo se abrió.\n- actualizado_en: el último cambio de estado."
+   },
+   "reglas": [
+    "ck_expediente_kyb_socio_aprobado",
+    "ck_expediente_kyb_socio_cuatro_ojos"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "socio_comercial",
+     "negocio": "el socio; uno por socio.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a socio_comercial, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "BORRADOR, EN_REVISION, OBSERVADO, APROBADO o RECHAZADO.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(12), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cribado_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el cribado de cumplimiento que respalda la decisión, por valor (sin FK entre servicios).",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resultado_cribado",
+     "tipo": "VARCHAR(25)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "SIN_COINCIDENCIA, COINCIDENCIA_POTENCIAL, CONFIRMADA o DESCARTADA.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(25), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "kyc_representante_aprobado",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "si identidad informó el KYC del representante legal aprobado.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "motivo_decision",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "por qué se observó o rechazó; sin datos personales.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "abierto_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "el operador que abrió el expediente.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "resuelto_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "el operador que decidió; distinto de quien lo abrió (segregación de funciones).",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "resuelto_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se decidió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la clave del alta; reintentar devuelve el mismo expediente.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(100), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se abrió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el último cambio de estado.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "socio_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_expediente_kyb_socio_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "abierto_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_expediente_kyb_socio_abierto_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "resuelto_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_expediente_kyb_socio_resuelto_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, socio_comercial. Reglas nombradas: ck_expediente_kyb_socio_aprobado, ck_expediente_kyb_socio_cuatro_ojos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-143",
+     "titulo": "Dar de alta un socio comercial con su expediente KYB",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "factura_publicidad",
    "esquema": "publicidad",
    "tipo": "NEGOCIO",
@@ -80394,6 +81160,371 @@
        "operationId": "liquidarPeriodo"
       }
      ]
+    }
+   ]
+  },
+  {
+   "tabla": "fila_importacion_catalogo",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "una fila de la planilla, con lo leído y sus errores por celda.\n\nPara qué sirve: la vista previa y, al confirmar, el vínculo con la publicación que nació de ella.",
+    "porQue": "los errores se muestran asociados a su celda; un error genérico de «la planilla está mal» no le dice a nadie qué corregir.\n\n- importacion_catalogo_id: la importación.\n- numero_fila: el número de fila en la planilla; único dentro de la importación.\n- datos: los valores leídos de la fila.\n- errores: la lista de errores por columna (código y mensaje).\n- estado: VALIDA, CON_ERROR o CREADA.\n- publicacion_comercial_id: la publicación creada al confirmar."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "importacion_catalogo_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "importacion_catalogo",
+     "negocio": "la importación.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a importacion_catalogo, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "numero_fila",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el número de fila en la planilla; único dentro de la importación.",
+     "origenNegocio": "ficha",
+     "sistema": "INTEGER, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "datos",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "negocio": "los valores leídos de la fila.",
+     "origenNegocio": "ficha",
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "errores",
+     "tipo": "JSONB",
+     "nulable": true,
+     "pk": false,
+     "negocio": "la lista de errores por columna (código y mensaje).",
+     "origenNegocio": "ficha",
+     "sistema": "JSONB, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "VALIDA, CON_ERROR o CREADA.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "publicacion_comercial_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "publicacion_comercial",
+     "negocio": "la publicación creada al confirmar.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, referencia a publicacion_comercial.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "importacion_catalogo_id",
+      "tabla": "importacion_catalogo",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_fila_importacion_catalogo_importacion_catalogo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "publicacion_comercial_id",
+      "tabla": "publicacion_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_fila_importacion_catalogo_publicacion_comercial_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de importacion_catalogo, publicacion_comercial.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-144",
+     "titulo": "Cargar el catálogo de un socio",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "importacion_catalogo",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "una carga masiva del catálogo de un socio desde una planilla CSV o XLSX, con un ZIP de imágenes opcional.\n\nPara qué sirve: mostrar una vista previa con los errores de cada celda antes de crear nada, y crear las publicaciones recién al confirmar (D12).",
+    "porQue": "cargar decenas de productos uno por uno es inviable; cargarlos sin vista previa publica errores. CONFIRMADA y DESCARTADA son terminales (R-PUB-14).\n\n- socio_comercial_id: el socio del catálogo.\n- formato: CSV o XLSX.\n- estado: CON_ERRORES, LISTA, CONFIRMADA o DESCARTADA.\n- clave_objeto_planilla: la planilla en el almacén privado.\n- clave_objeto_imagenes: el ZIP de imágenes, si lo hubo.\n- filas_total: filas leídas.\n- filas_validas: filas sin errores.\n- filas_con_error: filas con al menos un error.\n- cargada_por: quién subió la planilla.\n- confirmada_por: quién la confirmó.\n- confirmada_en: cuándo se confirmó.\n- clave_idempotencia: la clave de la carga.\n- creada_en: cuándo se cargó.\n- actualizada_en: el último cambio de estado."
+   },
+   "reglas": [
+    "ck_importacion_catalogo_filas",
+    "ck_importacion_catalogo_confirmada"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "socio_comercial",
+     "negocio": "el socio del catálogo.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a socio_comercial, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "formato",
+     "tipo": "VARCHAR(5)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "CSV o XLSX.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(5), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "CON_ERRORES, LISTA, CONFIRMADA o DESCARTADA.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(12), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_objeto_planilla",
+     "tipo": "VARCHAR(300)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la planilla en el almacén privado.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(300), obligatoria, sensibilidad secreto.",
+     "sensibilidad": "SECRETO"
+    },
+    {
+     "nombre": "clave_objeto_imagenes",
+     "tipo": "VARCHAR(300)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el ZIP de imágenes, si lo hubo.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(300), opcional, sensibilidad secreto.",
+     "sensibilidad": "SECRETO"
+    },
+    {
+     "nombre": "filas_total",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "filas leídas.",
+     "origenNegocio": "ficha",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "filas_validas",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "filas sin errores.",
+     "origenNegocio": "ficha",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "filas_con_error",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "filas con al menos un error.",
+     "origenNegocio": "ficha",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cargada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "quién subió la planilla.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "confirmada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "quién la confirmó.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "confirmada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "cuándo se confirmó.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la clave de la carga.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(100), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se cargó.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el último cambio de estado.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "socio_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_importacion_catalogo_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "cargada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_importacion_catalogo_cargada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "confirmada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_importacion_catalogo_confirmada_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "importacion_catalogo_id",
+      "tabla": "fila_importacion_catalogo",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_fila_importacion_catalogo_importacion_catalogo_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, socio_comercial. La referencian fila_importacion_catalogo. Reglas nombradas: ck_importacion_catalogo_filas, ck_importacion_catalogo_confirmada.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 2,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-144",
+     "titulo": "Cargar el catálogo de un socio",
+     "endpoints": []
     }
    ]
   },
@@ -80790,6 +81921,16 @@
      "casoDeUso": "CU-140",
      "titulo": "Explorar la tienda por categorías, búsqueda y filtros",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-144",
+     "titulo": "Cargar el catálogo de un socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-147",
+     "titulo": "Gestionar los productos del socio",
+     "endpoints": []
     }
    ]
   },
@@ -80997,6 +82138,16 @@
      },
      {
       "columna": "publicacion_comercial_id",
+      "tabla": "fila_importacion_catalogo",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_fila_importacion_catalogo_publicacion_comercial_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "publicacion_comercial_id",
       "tabla": "resena_compra",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -81007,7 +82158,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de categoria_comercial, pieza_creativa, socio_comercial. La referencian compra_a_aliado, resena_compra. Reglas nombradas: ck_publicacion_comercial_vigencia, ck_publicacion_comercial_moneda, ix_publicacion_comercial_catalogo, ck_publicacion_comercial_stock, ix_publicacion_comercial_categoria_catalogo.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de categoria_comercial, pieza_creativa, socio_comercial. La referencian compra_a_aliado, fila_importacion_catalogo, resena_compra. Reglas nombradas: ck_publicacion_comercial_vigencia, ck_publicacion_comercial_moneda, ix_publicacion_comercial_catalogo, ck_publicacion_comercial_stock, ix_publicacion_comercial_categoria_catalogo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -81028,6 +82179,16 @@
     {
      "casoDeUso": "CU-140",
      "titulo": "Explorar la tienda por categorías, búsqueda y filtros",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-144",
+     "titulo": "Cargar el catálogo de un socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-147",
+     "titulo": "Gestionar los productos del socio",
      "endpoints": []
     }
    ]
@@ -81090,6 +82251,16 @@
      "negocio": "Estado operativo o fase del ciclo de vida en que se encuentra el registro.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "rol",
+     "tipo": "VARCHAR(10)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa rol en el modelo de representante_socio_comercial.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(10), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -81171,6 +82342,21 @@
     {
      "casoDeUso": "CU-142",
      "titulo": "Sugerir al socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-143",
+     "titulo": "Dar de alta un socio comercial con su expediente KYB",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-145",
+     "titulo": "Invitar y administrar a los usuarios del socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-146",
+     "titulo": "Editar el perfil del socio",
      "endpoints": []
     }
    ]
@@ -81447,6 +82633,11 @@
      "casoDeUso": "CU-141",
      "titulo": "Calificar y reseñar una compra",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-150",
+     "titulo": "Ver la analítica y el sentimiento del socio",
+     "endpoints": []
     }
    ]
   },
@@ -81581,6 +82772,11 @@
        "operationId": "moderarPiezaCreativa"
       }
      ]
+    },
+    {
+     "casoDeUso": "CU-147",
+     "titulo": "Gestionar los productos del socio",
+     "endpoints": []
     }
    ]
   },
@@ -81880,6 +83076,39 @@
      "sensibilidad": "PERSONAL"
     },
     {
+     "nombre": "matricula_seprec",
+     "tipo": "VARCHAR(30)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa matricula seprec en el modelo de socio_comercial.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(30), opcional, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "domicilio_legal",
+     "tipo": "VARCHAR(250)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa domicilio legal en el modelo de socio_comercial.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(250), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "representante_legal_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
      "nombre": "estado",
      "tipo": "VARCHAR(15)",
      "nulable": false,
@@ -81914,6 +83143,16 @@
    ],
    "relaciones": {
     "salientes": [
+     {
+      "columna": "representante_legal_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_socio_comercial_representante_legal_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
      {
       "columna": "verificado_por",
       "tabla": "usuario",
@@ -81968,6 +83207,36 @@
      },
      {
       "columna": "socio_comercial_id",
+      "tabla": "expediente_kyb_socio",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_expediente_kyb_socio_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "documento_socio_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_documento_socio_comercial_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "importacion_catalogo",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_importacion_catalogo_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "socio_comercial_id",
       "tabla": "resena_compra",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -81988,7 +83257,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian anunciante, compra_a_aliado, publicacion_comercial, representante_socio_comercial, resena_compra, sugerencia_socio. Reglas nombradas: ix_socio_comercial_busqueda.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian anunciante, compra_a_aliado, documento_socio_comercial, expediente_kyb_socio, importacion_catalogo, publicacion_comercial, representante_socio_comercial, resena_compra, sugerencia_socio. Reglas nombradas: ix_socio_comercial_busqueda.",
    "clasificacion": {
     "personales": 3,
     "financieros": 0,
@@ -82033,6 +83302,26 @@
     {
      "casoDeUso": "CU-142",
      "titulo": "Sugerir al socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-143",
+     "titulo": "Dar de alta un socio comercial con su expediente KYB",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-144",
+     "titulo": "Cargar el catálogo de un socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-146",
+     "titulo": "Editar el perfil del socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-147",
+     "titulo": "Gestionar los productos del socio",
      "endpoints": []
     }
    ]
@@ -82215,6 +83504,106 @@
     {
      "casoDeUso": "CU-142",
      "titulo": "Sugerir al socio",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-150",
+     "titulo": "Ver la analítica y el sentimiento del socio",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "termino_sentimiento",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "un término con polaridad y peso para el sentimiento por reglas (D3).\n\nPara qué sirve: que el tablero del socio clasifique reseñas y sugerencias como positivas o negativas sin mandar el texto a ningún proveedor externo.",
+    "porQue": "el sentimiento se calcula con reglas explicables y administrables. Es un catálogo interno propuesto, no un léxico oficial (A2-7).\n\n- termino: el término normalizado (sin acentos ni mayúsculas); único.\n- polaridad: POSITIVA o NEGATIVA.\n- peso: de 1 a 3.\n- activo: si se usa en el cálculo.\n- creado_en: cuándo se agregó."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "termino",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el término normalizado (sin acentos ni mayúsculas); único.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(60), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "polaridad",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "POSITIVA o NEGATIVA.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "peso",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "de 1 a 3.",
+     "origenNegocio": "ficha",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "activo",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "si se usa en el cálculo.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se agregó.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-150",
+     "titulo": "Ver la analítica y el sentimiento del socio",
      "endpoints": []
     }
    ]

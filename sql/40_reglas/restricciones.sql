@@ -1006,6 +1006,26 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_transaccion_billetera_asiento
   ON transaccion_billetera (asiento_contable_id)
   WHERE asiento_contable_id IS NOT NULL;
 
+-- R-BIL-34 · saldo por socio (MKT Ola 2, ADR-065): la cuenta SOCIO_COMERCIAL lleva su socio,
+-- ninguna otra lo lleva, y hay una viva por socio y moneda. pagarAlAliado la abre si falta: sin
+-- el indice, dos aperturas simultaneas partirian el saldo del socio en dos cuentas.
+ALTER TABLE nucleo_financiero.cuenta_billetera DROP CONSTRAINT IF EXISTS ck_cuenta_billetera_socio_coherente;
+ALTER TABLE nucleo_financiero.cuenta_billetera
+  ADD CONSTRAINT ck_cuenta_billetera_socio_coherente CHECK (
+        (tipo = 'SOCIO_COMERCIAL') = (socio_comercial_id IS NOT NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_billetera_socio_moneda
+  ON nucleo_financiero.cuenta_billetera (socio_comercial_id, moneda)
+  WHERE tipo = 'SOCIO_COMERCIAL' AND estado <> 'CERRADA';
+
+-- R-BIL-35 · cuenta del negocio de un socio (MKT Ola 2, CU-149): de una persona o de un socio,
+-- exactamente uno. Que la misma cuenta (por su hash) no se registre para dos socios ni dos veces
+-- para el mismo lo hace YA uq_instrumento_fondeo_usuario_id_hash_identificador: es NULLS NOT
+-- DISTINCT y en la fila de un socio usuario_id es NULL. Una cuenta bancaria es de un solo negocio
+-- (decision A2-12, a confirmar con cumplimiento): compartirla entre socios es el patron de fraude.
+ALTER TABLE nucleo_financiero.instrumento_fondeo DROP CONSTRAINT IF EXISTS ck_instrumento_fondeo_un_titular;
+ALTER TABLE nucleo_financiero.instrumento_fondeo
+  ADD CONSTRAINT ck_instrumento_fondeo_un_titular CHECK (num_nonnulls(usuario_id, socio_comercial_id) = 1);
+
 
 -- ---------------------------------------------------------------------
 -- R-LIM — Límites operativos
@@ -1623,6 +1643,17 @@ ALTER TABLE oficial_cumplimiento
         (activo AND fecha_baja IS NULL) OR (NOT activo AND fecha_baja IS NOT NULL)),
   ADD CONSTRAINT ck_oficial_baja_posterior CHECK (
         fecha_baja IS NULL OR fecha_baja >= fecha_designacion);
+
+-- R-UIF-14 · cribado de contraparte (MKT Ola 2, CU-143): lo resuelto tiene autor y fecha (una
+-- coincidencia potencial la resuelve una persona, nunca una regla) y la persona natural dice quien es.
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_resuelto;
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_persona;
+ALTER TABLE cumplimiento.cribado_contraparte
+  ADD CONSTRAINT ck_cribado_contraparte_resuelto CHECK (
+        resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
+     OR (resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
+  ADD CONSTRAINT ck_cribado_contraparte_persona CHECK (
+        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL);
 
 
 -- ---------------------------------------------------------------------
@@ -4317,6 +4348,65 @@ DROP TRIGGER IF EXISTS tg_sugerencia_socio_elegible ON publicidad.sugerencia_soc
 CREATE TRIGGER tg_sugerencia_socio_elegible
   BEFORE INSERT ON publicidad.sugerencia_socio
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_elegible();
+
+-- R-PUB-12 · expediente KYB (MKT Ola 2, CU-143): aprobar exige cribado limpio, KYC del
+-- representante y un operador distinto de quien abrio el expediente; y un socio CON expediente
+-- pasa a ACTIVO solo si ese expediente esta APROBADO. Expandir (97.3.5): los socios sin
+-- expediente (alta de CU-110 anterior a la Ola 2) siguen el camino viejo hasta que L1 lo retire.
+ALTER TABLE publicidad.expediente_kyb_socio DROP CONSTRAINT IF EXISTS ck_expediente_kyb_socio_aprobado;
+ALTER TABLE publicidad.expediente_kyb_socio DROP CONSTRAINT IF EXISTS ck_expediente_kyb_socio_cuatro_ojos;
+ALTER TABLE publicidad.expediente_kyb_socio
+  ADD CONSTRAINT ck_expediente_kyb_socio_aprobado CHECK (
+        estado <> 'APROBADO'
+     OR (resultado_cribado IN ('SIN_COINCIDENCIA', 'DESCARTADA')
+         AND kyc_representante_aprobado
+         AND resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
+  ADD CONSTRAINT ck_expediente_kyb_socio_cuatro_ojos CHECK (
+        resuelto_por IS NULL OR resuelto_por <> abierto_por);
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_socio_activo_con_expediente() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado = 'ACTIVO' AND OLD.estado IS DISTINCT FROM 'ACTIVO'
+     AND EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e WHERE e.socio_comercial_id = NEW.id)
+     AND NOT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
+                      WHERE e.socio_comercial_id = NEW.id AND e.estado = 'APROBADO') THEN
+    RAISE EXCEPTION 'R-PUB-12: el socio % no tiene el expediente KYB aprobado', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_socio_comercial_activo_con_expediente ON publicidad.socio_comercial;
+CREATE TRIGGER tg_socio_comercial_activo_con_expediente
+  BEFORE UPDATE OF estado ON publicidad.socio_comercial
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_socio_activo_con_expediente();
+
+-- R-PUB-13 · un documento vigente por tipo y socio: el nuevo reemplaza al anterior (OTRO admite varios).
+CREATE UNIQUE INDEX IF NOT EXISTS uq_documento_socio_comercial_vigente
+  ON publicidad.documento_socio_comercial (socio_comercial_id, tipo)
+  WHERE estado = 'VIGENTE' AND tipo <> 'OTRO';
+
+-- R-PUB-14 · importacion de catalogo (MKT Ola 2, CU-144): las filas cuadran, se confirma solo sin
+-- errores y con autor, y CONFIRMADA o DESCARTADA son terminales.
+ALTER TABLE publicidad.importacion_catalogo DROP CONSTRAINT IF EXISTS ck_importacion_catalogo_filas;
+ALTER TABLE publicidad.importacion_catalogo DROP CONSTRAINT IF EXISTS ck_importacion_catalogo_confirmada;
+ALTER TABLE publicidad.importacion_catalogo
+  ADD CONSTRAINT ck_importacion_catalogo_filas CHECK (filas_validas + filas_con_error = filas_total),
+  ADD CONSTRAINT ck_importacion_catalogo_confirmada CHECK (
+        estado <> 'CONFIRMADA'
+     OR (filas_con_error = 0 AND confirmada_por IS NOT NULL AND confirmada_en IS NOT NULL));
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_importacion_terminal() RETURNS trigger AS $$
+BEGIN
+  IF OLD.estado IN ('CONFIRMADA', 'DESCARTADA') THEN
+    RAISE EXCEPTION 'R-PUB-14: la importacion % ya esta %; no cambia mas', OLD.id, OLD.estado;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_importacion_catalogo_terminal ON publicidad.importacion_catalogo;
+CREATE TRIGGER tg_importacion_catalogo_terminal
+  BEFORE UPDATE ON publicidad.importacion_catalogo
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_importacion_terminal();
 
 
 -- ---------------------------------------------------------------------
