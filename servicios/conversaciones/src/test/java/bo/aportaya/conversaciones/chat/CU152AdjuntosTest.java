@@ -163,8 +163,9 @@ class CU152AdjuntosTest extends BaseDelChat {
                 .endsWith("?vence=300");
         assertThat(url.venceEn()).isEqualTo(ahora().plusMinutes(5));
         assertThat(contar(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                + " AND usuario_afectado_id = ? AND operacion = 'LECTURA' AND justificacion LIKE ?",
+                        """
+                        SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?
+                        AND usuario_afectado_id = ? AND operacion = 'LECTURA' AND justificacion LIKE ?""",
                         atencion,
                         cliente,
                         "verAdjunto " + foto))
@@ -172,8 +173,9 @@ class CU152AdjuntosTest extends BaseDelChat {
         assertThatThrownBy(() -> cuAdjuntos.ver(conversacion, foto, "203.0.113.8", como(usuario())))
                 .isInstanceOf(ErroresDelChat.NoEncontrado.class);
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.adjunto_chat WHERE id = ? AND length(hash_archivo) = 64"
-                                + " AND clave_objeto LIKE 's3://chat/%'",
+                        """
+                        SELECT count(*) FROM conversaciones.adjunto_chat WHERE id = ? AND length(hash_archivo) = 64
+                        AND clave_objeto LIKE 's3://chat/%'""",
                         foto))
                 .as("clave opaca del ambito CHAT y SHA-256")
                 .isEqualTo(1);

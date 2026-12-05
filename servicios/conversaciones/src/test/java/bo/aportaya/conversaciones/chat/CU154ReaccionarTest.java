@@ -106,8 +106,9 @@ class CU154ReaccionarTest extends BaseDelChat {
         cu154.reaccionar(c, m, "ME_GUSTA", como(cliente));
 
         assertThatThrownBy(() -> dslFixtura.execute(
-                        "INSERT INTO conversaciones.reaccion_chat (id, mensaje_chat_id, usuario_id, reaccion, creada_en)"
-                                + " VALUES (gen_random_uuid(), ?, ?, 'GRACIAS', now())",
+                        """
+                        INSERT INTO conversaciones.reaccion_chat (id, mensaje_chat_id, usuario_id, reaccion, creada_en)
+                        VALUES (gen_random_uuid(), ?, ?, 'GRACIAS', now())""",
                         m,
                         cliente))
                 .hasMessageContaining("uq_reaccion_chat_mensaje_chat_id_usuario_id");

@@ -45,7 +45,7 @@ class CU155CarpetasTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("R0 H-6 · una carpeta con nombre en blanco no se crea ni se renombra (400 AP-VAL-01, campo nombre)")
+    @DisplayName("rechaza crear o renombrar una carpeta con nombre en blanco: 400 AP-VAL-01, campo nombre (R0 H-6)")
     void nombreEnBlanco() {
         armar();
         UUID pedidos = cu155.crear(socio, "Pedidos", 0, como(atencion)).carpetaId();
@@ -109,8 +109,9 @@ class CU155CarpetasTest extends BaseDelChat {
                 .as("mover dos veces: un evento")
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.evento_conversacion WHERE conversacion_id = ?"
-                                + " AND datos->>'audiencia' = 'SOCIO'",
+                        """
+                        SELECT count(*) FROM conversaciones.evento_conversacion WHERE conversacion_id = ?
+                        AND datos->>'audiencia' = 'SOCIO'""",
                         conversacion))
                 .isEqualTo(1);
         assertThat(cu155.bandeja(socio, pedidos.toString(), false, 20, null, como(atencion))
@@ -170,12 +171,14 @@ class CU155CarpetasTest extends BaseDelChat {
     void lecturaMonotona() {
         armar();
         dslFixtura.execute(
-                "UPDATE conversaciones.participante_conversacion SET ultima_secuencia_leida = 5,"
-                        + " ultima_secuencia_entregada = 5 WHERE conversacion_id = ?",
+                """
+                UPDATE conversaciones.participante_conversacion SET ultima_secuencia_leida = 5,
+                ultima_secuencia_entregada = 5 WHERE conversacion_id = ?""",
                 conversacion);
         assertThatThrownBy(() -> dslFixtura.execute(
-                        "UPDATE conversaciones.participante_conversacion SET ultima_secuencia_leida = 4"
-                                + " WHERE conversacion_id = ?",
+                        """
+                        UPDATE conversaciones.participante_conversacion SET ultima_secuencia_leida = 4
+                        WHERE conversacion_id = ?""",
                         conversacion))
                 .hasMessageContaining("R-CHT-04");
     }

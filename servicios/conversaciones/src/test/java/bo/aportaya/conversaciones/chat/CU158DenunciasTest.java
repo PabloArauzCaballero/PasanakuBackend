@@ -38,8 +38,9 @@ class CU158DenunciasTest extends BaseDelChat {
                         m))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.evento_dominio WHERE tipo = 'conversaciones.mensaje_denunciado'"
-                                + " AND agregado_id = ? AND payload::text NOT LIKE '%insulto%'",
+                        """
+                        SELECT count(*) FROM conversaciones.evento_dominio WHERE tipo = 'conversaciones.mensaje_denunciado'
+                        AND agregado_id = ? AND payload::text NOT LIKE '%insulto%'""",
                         m))
                 .as("un evento, sin el detalle de la denuncia")
                 .isEqualTo(1);
@@ -58,8 +59,8 @@ class CU158DenunciasTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("R0 H-4 · un miembro del socio denuncia el mensaje de un colega (mismo lado) → 422 AP-CU158-01, sin"
-            + " denuncia y el mensaje sigue VISIBLE")
+    @DisplayName("rechaza la denuncia de un colega del mismo lado con 422 AP-CU158-01: sin denuncia y el mensaje"
+            + " sigue VISIBLE (R0 H-4)")
     void mismoLado() {
         UUID cliente = usuario();
         UUID atencion = usuario();
@@ -85,7 +86,7 @@ class CU158DenunciasTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("R0 §5.2 (R1 N-1) · denunciar un mensaje ya purgado se rechaza (R-CHT-01) y no deja denuncia")
+    @DisplayName("rechaza denunciar un mensaje ya purgado (R-CHT-01) sin dejar denuncia (R0 §5.2, R1 N-1)")
     void purgado() {
         UUID cliente = usuario();
         UUID atencion = usuario();
@@ -127,8 +128,9 @@ class CU158DenunciasTest extends BaseDelChat {
                 .extracting(v -> v.texto())
                 .containsExactly("antes 1", "antes 2", "despues 1");
         assertThat(contar(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                + " AND usuario_afectado_id = ? AND justificacion = ?",
+                        """
+                        SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?
+                        AND usuario_afectado_id = ? AND justificacion = ?""",
                         moderador,
                         atencion,
                         "moderacion denuncia " + d.denunciaId()))
@@ -150,8 +152,9 @@ class CU158DenunciasTest extends BaseDelChat {
             assertThat(visto.texto()).isNull();
         }
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.evento_dominio WHERE tipo = 'conversaciones.evento_publicado'"
-                                + " AND payload->>'tipoEvento' = 'MENSAJE_RETIRADO' AND agregado_id = ?",
+                        """
+                        SELECT count(*) FROM conversaciones.evento_dominio WHERE tipo = 'conversaciones.evento_publicado'
+                        AND payload->>'tipoEvento' = 'MENSAJE_RETIRADO' AND agregado_id = ?""",
                         c))
                 .as("el evento publicado llega al tiempo real para los dos lados")
                 .isEqualTo(1);
@@ -174,8 +177,9 @@ class CU158DenunciasTest extends BaseDelChat {
                 .isInstanceOf(ErroresDelChat.Conflicto.class)
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU158-03"));
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.mensaje_chat WHERE id = ? AND estado_moderacion = 'VISIBLE'"
-                                + " AND texto = 'dudoso'",
+                        """
+                        SELECT count(*) FROM conversaciones.mensaje_chat WHERE id = ? AND estado_moderacion = 'VISIBLE'
+                        AND texto = 'dudoso'""",
                         m))
                 .isEqualTo(1);
         assertThatThrownBy(() -> cu158.resolver(UUID.randomUUID(), "PROCEDENTE", "x", como(moderador)))

@@ -54,8 +54,9 @@ class CU156BloqueoYPreferenciasTest extends BaseDelChat {
         assertThat(cu156.apagarVistoGlobal(true, como(cliente))).isTrue();
         assertThat(cu156.vistoGlobalApagado(como(cliente))).isTrue();
         dslFixtura.execute(
-                "UPDATE conversaciones.participante_conversacion SET ultima_secuencia_entregada = 2,"
-                        + " ultima_secuencia_leida = 2 WHERE conversacion_id = ?",
+                """
+                UPDATE conversaciones.participante_conversacion SET ultima_secuencia_entregada = 2,
+                ultima_secuencia_leida = 2 WHERE conversacion_id = ?""",
                 c);
 
         var delCliente =

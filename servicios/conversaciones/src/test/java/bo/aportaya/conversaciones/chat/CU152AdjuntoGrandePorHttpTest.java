@@ -69,7 +69,8 @@ class CU152AdjuntoGrandePorHttpTest {
     private int puerto;
 
     @Test
-    @DisplayName("10 MB exactos pasan el contenedor y llegan al caso de uso (conversacion inexistente → 404)")
+    @DisplayName(
+            "rechaza con 404 la conversacion inexistente: 10 MB exactos pasan el contenedor y llegan al caso de uso (R0 H-1)")
     void diezMegasExactosLleganAlCasoDeUso() throws Exception {
         var r = subir(DIEZ_MB);
 
@@ -78,7 +79,7 @@ class CU152AdjuntoGrandePorHttpTest {
     }
 
     @Test
-    @DisplayName("10 MB + 1 B → 422 AP-CU152-03 (antes: 500 AP-INT-01)")
+    @DisplayName("rechaza 10 MB + 1 B por HTTP con 422 AP-CU152-03, no con 500 AP-INT-01 (R0 H-1)")
     void unByteDeMasEsReglaDeNegocioNoFalla() throws Exception {
         var r = subir(DIEZ_MB + 1);
 

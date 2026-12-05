@@ -39,13 +39,15 @@ class CU152EnviarMensajeTest extends BaseDelChat {
         assertThat(contar("SELECT count(*) FROM conversaciones.mensaje_chat WHERE conversacion_id = ?", conversacion))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.evento_conversacion WHERE conversacion_id = ?"
-                                + " AND tipo = 'MENSAJE_NUEVO'",
+                        """
+                        SELECT count(*) FROM conversaciones.evento_conversacion WHERE conversacion_id = ?
+                        AND tipo = 'MENSAJE_NUEVO'""",
                         conversacion))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*) FROM conversaciones.evento_dominio WHERE agregado_id = ? AND tipo IN"
-                                + " ('conversaciones.evento_publicado', 'conversaciones.mensaje_recibido')",
+                        """
+                        SELECT count(*) FROM conversaciones.evento_dominio WHERE agregado_id = ? AND tipo IN
+                        ('conversaciones.evento_publicado', 'conversaciones.mensaje_recibido')""",
                         conversacion))
                 .as("un evento_publicado y un mensaje_recibido, una sola vez")
                 .isEqualTo(2);
@@ -131,10 +133,11 @@ class CU152EnviarMensajeTest extends BaseDelChat {
         assertThat(contar("SELECT count(*) FROM conversaciones.mensaje_chat WHERE conversacion_id = ?", conversacion))
                 .isZero();
         assertThatThrownBy(() -> dslFixtura.execute(
-                        "INSERT INTO conversaciones.mensaje_chat (id, conversacion_id, secuencia, autor_id, lado,"
-                                + " id_cliente, tipo, texto, latitud, estado_moderacion, retener_hasta, enviado_en)"
-                                + " VALUES (gen_random_uuid(), ?, 9, ?, 'CLIENTE', gen_random_uuid(), 'TEXTO', 'x', 1,"
-                                + " 'VISIBLE', now() + interval '1 day', now())",
+                        """
+                        INSERT INTO conversaciones.mensaje_chat (id, conversacion_id, secuencia, autor_id, lado,
+                        id_cliente, tipo, texto, latitud, estado_moderacion, retener_hasta, enviado_en)
+                        VALUES (gen_random_uuid(), ?, 9, ?, 'CLIENTE', gen_random_uuid(), 'TEXTO', 'x', 1,
+                        'VISIBLE', now() + interval '1 day', now())""",
                         conversacion,
                         cliente))
                 .as("R-CHT-02 tambien en la base")
@@ -179,8 +182,8 @@ class CU152EnviarMensajeTest extends BaseDelChat {
     }
 
     @Test
-    @DisplayName("R0 H-7 · el mismo idCliente en dos conversaciones a la vez: uno se guarda y el otro recibe 422"
-            + " AP-CU152-04 (nunca la violacion cruda del indice unico)")
+    @DisplayName("concurrencia: el mismo idCliente en dos conversaciones a la vez → uno se guarda y el otro recibe 422"
+            + " AP-CU152-04, nunca la violacion cruda del indice unico (R0 H-7)")
     void mismoIdClienteEnDosConversacionesALaVez() throws Exception {
         UUID cliente = usuario();
         UUID a = conversacion(cliente, usuario());
