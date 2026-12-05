@@ -43,6 +43,11 @@
 | A2-8 | ¿Retira solo ADMIN? | Sí (D14). VENTAS ve ventas y billetera sin retirar; ATENCIÓN no ve billetera | — (D14) |
 | A2-9 | Numeración: la Ola 3 corre en paralelo | Esta ola reserva **CU-143…CU-150** y **ADR-065**. Si la Ola 3 toma los mismos números, la mergeadora renumera la segunda en entrar | Mergeadora |
 | A2-10 | Edición del socio «salvo sensibles» | Protegidos: NIT (`numero_documento`), razón social, matrícula SEPREC, representante legal (y domicilio legal, por ser dato del expediente). Editables: logo, descripción, rubro, correo y teléfono de contacto, categoría principal | Pablo |
+| A2-R1-1 | Reverificar a un socio ya ACTIVO (H4) | La base no admite un expediente sin aprobar con el socio ACTIVO: se suspende al socio en la misma transacción y se abre un expediente nuevo | Pablo |
+| A2-R1-2 | ¿El operador del KYB también da step-up al registrar la cuenta del negocio? (H7) | No: lo exige solo a un usuario del socio (alcance del veredicto); el registro del operador lo verifica otro operador (AP-CU149-04). La atadura de la evidencia al acto queda con A5 de L4 | Cumplimiento |
+| A2-R1-3 | D14 dice ATENCIÓN = «solo chats», pero CU-150 y H2.S7.M3 le dejan responder reseñas (H8.1) | `DECISION_REQUIRED`: no se cambió ni D14 ni CU-150; L1 sigue lo que dice CU-150 hasta que Pablo decida | Pablo |
+| A2-R1-4 | Los 24 términos PROPUESTOS se siembran `activo=true` en mínimos (H8.2) | Riesgo aceptado y declarado: el sentimiento de TEST los usa; no se apagan sin el OK de Pablo (A2-7) | Pablo |
+| A2-R1-5 | `marcarSugerenciaLeida` sin `Idempotency-Key` (H8.4) | Se mantiene «idempotente por estado», igual que `marcarSugerenciasLeidas` de CU-142 tras R0 #613 | Revisión R1 |
 
 ## H2 — Ola 2: socios
 
@@ -78,6 +83,28 @@ y `LOTES-OLA-2.md` con cuatro lotes disjuntos y su prompt.
 | H2.S0.M10 | Postman, catálogo de operaciones y de datos regenerados; gates locales de la CI | sin diff tras regenerar | guiones de la CI EXIT=0 | HECHO — `evidencia/h2-gates-ci-locales.txt` (21 guiones EXIT=0) |
 | H2.S0.M11 | `LOTES-OLA-2.md`: L1–L4 con archivos exactos, CA, DoD y prompt | ningún archivo en dos lotes ni en LOTES-OLA-1 | script de disjunción → 0 repetidos | HECHO — `evidencia/h2-s0-m11-disjuncion.txt` (0 choques entre lotes ni con la Ola 1) |
 | H2.S0.M12 | PR a dev «MKT Ola 2: contratos, modelo y CU (orquestadora)» con CI esperada | CI sin rojos atribuibles | `gh api …/check-runs` pegado | EN CURSO — falta: PR abierto, CI esperada y comentario final |
+
+### H2.S8 — Arreglos de la revisión R0 de #620 (veredicto FAIL: `veredictos/R0-620.md` en `claude/mkt-rev-620`)
+**CA:** Dado el veredicto R0 (H1–H3 bloqueantes, H4–H7 MEDIA), cuando la ejecutora de arreglos termina, entonces cada
+reproducción del veredicto deja de fallar y cada mutante sobreviviente muere, sobre una base vacía y sobre una base que
+ya existía (dev → head), con la rama al día con `dev` (merge, nunca rebase).
+**DoD:** `r1-deriva-existente.sh` → diff de catálogo vacío · `h2-invariantes.sql` 0 FAIL en las dos bases ·
+`r1-mutantes.sql`: MU1/2/3/5/6 mueren · `docker compose config` de production con la bandera en `"false"` · test de
+contexto de la guardia en verde y su mutante muere · gates y suites del veredicto con salida pegada.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H2.S8.M1 | Merge de `origin/dev` (Ola 1 #613 y #609 ya en dev); generados regenerados con su generador | `git status` limpio y generadores sin diff | generadores + `verificar_boveda.py` EXIT=0 | HECHO — commit `978ffb386`; `evidencia/r1-gates-locales.txt` |
+| H2.S8.M2 | H1: R-BIL-35 rige en base existente (UQ con NULLS NOT DISTINCT se rehace) | invariantes R-BIL-35 PASS en base existente | `r1-deriva-existente.sh` + `h2-invariantes.sql` | HECHO — `dc536176f`; `evidencia/r1-h1-indice-nnd.txt` |
+| H2.S8.M3 | H2: CHECK de columna agregada en base existente (`ck_representante_socio_comercial_rol`) | diff de catálogo vacía vs existente = 0 | `r1-deriva-existente.sh` → `diff EXIT=0` | HECHO — `d3fb0f604`; `evidencia/r1-h2-check-agregada.txt` |
+| H2.S8.M4 | H3: retiros del socio apagados en production (compose `:-false` + `GuardiaDeRetirosDeSocio`) | `docker compose config` production → `"false"`; prod+on sin dictamen no arranca | `docker compose config` + `GuardiaDeRetirosDeSocioTest` 6/0 + mutantes | HECHO — `e3e93ac5c`; `evidencia/r1-h3-retiros-produccion.txt` |
+| H2.S8.M5 | H4: R-PUB-12 no se deshace (expediente terminal; socio en INSERT; socio ACTIVO sin expediente sin aprobar) | MU1 y MU2 mueren | `r1-mutantes.sql` + `h2-invariantes.sql` | HECHO — `ce72af145`; `evidencia/r1-h4-rpub12.txt` |
+| H2.S8.M6 | H5: aprobar exige `cribado_id` | MU3 muere | `r1-mutantes.sql` | HECHO — `f99aa279b`; `evidencia/r1-h5-cribado-id.txt` |
+| H2.S8.M7 | H6: cribado resuelto no se reescribe; SIN_COINCIDENCIA ⇔ 0 coincidencias | MU5 y MU6 mueren | `r1-mutantes.sql` + `h2-invariantes.sql` (54/0) | HECHO — `ae2861e8b`; `evidencia/r1-h6-cribado.txt` |
+| H2.S8.M8 | H7: `evidenciaMfa` al registrar/cambiar la cuenta del negocio (contrato + CU-149 + L2) | contrato y modelo generado la declaran; compila | `generateOpenApiClients` + `compileTestJava` EXIT=0 | HECHO — `3fa43c8b8`; `evidencia/r1-h7-step-up-cuenta.txt` |
+| H2.S8.M9 | Suites de Gradle del veredicto (test, webTest, integrationTest de los 4 servicios) sobre el head arreglado | 0 fallas | `./gradlew …:{test,webTest,integrationTest}` | EN CURSO — falta: terminar la corrida y pegarla en `evidencia/r1-gradle.txt` |
+| H2.S8.M10 | Comentarios a los PR de los lotes afectados (#641 L1, #636 L2, #639 L3, #637 L4) y «LISTO PARA R1» en #620 | comentarios publicados | `gh api …/issues/{n}/comments` | EN CURSO — publicados en #641 (7441973204), #636 (7441973478), #639 (7441974045) y #637 (7441974664); falta «LISTO PARA R1» en #620 |
 
 ### H2.S1 — Alta KYB/KYP del socio (CU-143) — lotes L1 (publicidad) y L3 (identidad, cumplimiento, backoffice)
 **CA:** el operador abre el expediente, sube documentos (tipo real y tamaño validados, MinIO), designa al
