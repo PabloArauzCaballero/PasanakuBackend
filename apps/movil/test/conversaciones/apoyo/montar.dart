@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_movil/pantallas/conversaciones/estado/hilo.dart';
 import 'package:aportaya_movil/pantallas/conversaciones/estado/proveedores.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:flutter/material.dart';
@@ -37,6 +38,9 @@ Widget montarChat(
     overrides: [
       almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
       apiDeConversacionesProvider.overrideWithValue(api),
+      // Sin socket en las pruebas de widget: el hilo en vivo se prueba en
+      // `unidad/hilo_test.dart` y `unidad/canal_en_app_test.dart`.
+      marcosEnVivoProvider.overrideWithValue(const Stream.empty()),
       ...extra,
     ],
     child: MaterialApp.router(

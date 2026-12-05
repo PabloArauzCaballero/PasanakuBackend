@@ -13,6 +13,25 @@ Mensaje mensajeSintetico(
   String texto = 'hola',
   String tipo = 'TEXTO',
   Map<String, Object?> extra = const {},
+}) => mensajeDesde(
+  mensajeSinteticoJson(
+    secuencia,
+    esMio: esMio,
+    id: id,
+    texto: texto,
+    tipo: tipo,
+    extra: extra,
+  ),
+);
+
+/// El JSON del contrato para un mensaje sintético (para marcos del socket).
+Map<String, Object?> mensajeSinteticoJson(
+  int secuencia, {
+  bool esMio = false,
+  String? id,
+  String texto = 'hola',
+  String tipo = 'TEXTO',
+  Map<String, Object?> extra = const {},
 }) {
   final base = Map<String, Object?>.of(
     (cuerpo('listarMensajes')['elementos']! as List<Object?>).first!
@@ -35,7 +54,7 @@ Mensaje mensajeSintetico(
     ..remove('adjunto')
     ..remove('ubicacion')
     ..addAll(extra);
-  return mensajeDesde(base);
+  return base;
 }
 
 Conversacion conversacionCon({

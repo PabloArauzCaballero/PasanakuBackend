@@ -90,6 +90,7 @@ retirado por moderación»; reacciones accesibles; borrar para mí / para todos 
 | L3.S3.M2 | Organismo `SelectorDeReacciones` (6, cada una con nombre accesible, ≥ 48 dp) | `ME_GUSTA` se anuncia «Me gusta» | `flutter test test/widget/chat/selector_de_reacciones_test.dart` (diseno) | HECHO (`evidencia/l3-s3-m2-reacciones.txt`; corrige además la acción tap de `FilaDeChat` para el lector) |
 | L3.S3.M3 | Estado del hilo (Riverpod) que une REST + socket + cola de envío | evento en vivo aparece; hueco se pide | `flutter test test/conversaciones/unidad/hilo_test.dart` | HECHO (`evidencia/l3-s3-m3-hilo.txt`) |
 | L3.S3.M4 | Pantalla de conversación (cuatro estados) + hoja de acciones del mensaje (reaccionar, borrar con tiempo restante, denunciar) | borrar para todos dice «te quedan N min» | `flutter test test/conversaciones/widget/conversacion_test.dart` | HECHO (`evidencia/l3-s3-m4-conversacion.txt`; «Denunciar» abre la hoja de S6.M2 por callback) |
+| L3.S3.M5 | (agregada en ejecución) Enchufar el `ConductorDelCanal` al hilo en la app (URL `wss` desde el gateway, ordenador compartido para `reanudar`, socket autoDispose) | el hilo recibe un `evento` del socket real (`web_socket_channel`) contra el servidor WS local | `flutter test test/conversaciones/unidad/canal_en_app_test.dart` | HECHO (`evidencia/l3-s3-m5-canal-en-app.txt`) |
 
 ### S4 = H3.S3.M4 — Adjuntos: galería, cámara (instantánea), audio
 **CA:** galería e instantánea suben por `subirAdjunto` y envían; audio: mantener para grabar, soltar para enviar,

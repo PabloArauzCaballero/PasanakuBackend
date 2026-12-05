@@ -5,14 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../dominio/marcos.dart';
 import '../dominio/ordenador_de_eventos.dart';
 import '../dominio/reductor_del_hilo.dart';
+import 'canal.dart';
 import 'proveedores.dart';
 
 export '../dominio/reductor_del_hilo.dart';
 
 /// Los marcos del canal en vivo, de todas las conversaciones. En la app los da el
-/// `ConductorDelCanal` (`canal.dart`); en las pruebas, un `StreamController`.
-final marcosEnVivoProvider = Provider<Stream<MarcoDelServidor>>(
-  (ref) => const Stream.empty(),
+/// `ConductorDelCanal` (`canal.dart`); en las pruebas, un `StreamController` o vacío.
+final marcosEnVivoProvider = Provider.autoDispose<Stream<MarcoDelServidor>>(
+  (ref) => ref.watch(marcosDelCanalProvider),
 );
 
 /// El hilo de una conversación: REST para el estado inicial y los huecos, el
@@ -22,7 +23,7 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
   Hilo(this.id);
   final String id;
 
-  final _ordenador = OrdenadorDeEventos();
+  OrdenadorDeEventos get _ordenador => ref.read(ordenadorDeEventosProvider);
   late ColaDeEnvio cola;
 
   @override
