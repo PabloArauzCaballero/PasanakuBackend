@@ -122,7 +122,9 @@ class BilleteraPorHttpTest {
         assertThat(ruta.get()).endsWith("/ejecucion-pendiente");
         var liberar = contra(200, "{\"retencionId\":\"" + RETENCION + "\"}", SERVICIO);
         assertThat(liberar.liberar(RETENCION, "k").resultado()).isEqualTo(Resultado.HECHO);
-        assertThat(ruta.get()).endsWith("/cierre");
+        // Revisión F1-bis: la cancelación usa la ruta de servicio, nunca /cierre con el token de la persona.
+        assertThat(ruta.get()).isEqualTo("/billetera/retenciones/" + RETENCION + "/liberacion-de-compra");
+        assertThat(autorizacion.get()).isEqualTo("Bearer token-de-servicio-publicidad");
     }
 
     @Test
@@ -137,6 +139,16 @@ class BilleteraPorHttpTest {
                         .retener(UUID.randomUUID(), BigDecimal.TEN, "BOB", UUID.randomUUID(), VENCE, "k")
                         .resultado())
                 .isEqualTo(Resultado.SALDO_INSUFICIENTE);
+        // Cancelar una compra cuya entrega ya se confirmo (o que ya se cerro): AP-CU13-03 → YA_CERRADA; una retencion
+        // que no es de compra (AP-CU13-05) es un rechazo definitivo.
+        assertThat(contra(422, error("AP-CU13-03"), SERVICIO)
+                        .liberar(RETENCION, "k")
+                        .resultado())
+                .isEqualTo(Resultado.YA_CERRADA);
+        assertThat(contra(422, error("AP-CU13-05"), SERVICIO)
+                        .liberar(RETENCION, "k")
+                        .resultado())
+                .isEqualTo(Resultado.RECHAZADA);
     }
 
     @Test
@@ -162,6 +174,7 @@ class BilleteraPorHttpTest {
         assertThat(sinCredencial.pagar(RETENCION, "k").resultado()).isEqualTo(Resultado.NO_DISPONIBLE);
         assertThat(sinCredencial.marcarEjecucionPendiente(RETENCION, "k").resultado())
                 .isEqualTo(Resultado.NO_DISPONIBLE);
+        assertThat(sinCredencial.liberar(RETENCION, "k").resultado()).isEqualTo(Resultado.NO_DISPONIBLE);
     }
 
     @Test
