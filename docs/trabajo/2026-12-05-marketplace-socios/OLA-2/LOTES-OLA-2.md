@@ -108,6 +108,8 @@ servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestr
 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/CuentaBilleteraRepositorio.java
 servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/web/MapeoDeBilletera.java
 servicios/nucleo-financiero/src/main/resources/application.yml
+servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/GuardiaDeRetirosDeSocio.java
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/infraestructura/GuardiaDeRetirosDeSocioTest.java
 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/web/BilleterasDeSocioControllerWebTest.java
 servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/socios/
 packages/simulado/ejemplos/nucleo-financiero/consultarBilleteraDeSocio.json
@@ -327,7 +329,10 @@ nucleo-financiero. Repo PasanakuBackend. Seguí AGENTS.md y TODAS las reglas de 
 2. Plan en docs/trabajo/2026-12-05-marketplace-socios/OLA-2/L2/PLAN.md (cerrás H2.S5.M1–M3 y H2.S6.M1–M5).
 3. SOLO los archivos de «archivos L2» de OLA-2/LOTES-OLA-2.md. Código nuevo en el subpaquete bo.aportaya.nucleofinanciero.socios
    con el patrón nativo (organismo con la transacción, repositorios jOOQ, clientes HTTP con timeout y circuit breaker).
-   La propiedad aportaya.socios.retiros.* YA está en application.yml y el compose de TEST la prende: no toques compose.
+   La propiedad aportaya.socios.retiros.* YA está en application.yml (R0 #620 H3: el compose de Coolify la deja en
+   false por omisión y TEST la enciende en sus variables de Coolify; con el perfil production y la bandera en true el
+   servicio no arranca sin aportaya.socios.retiros.dictamen-l11=true — GuardiaDeRetirosDeSocio, ya escrita por la
+   orquestadora y en tu lista solo para que no choque): no toques compose.
    Si te falta algo del contrato o del esquema, brecha registrada + doble en tres niveles (regla 65). Nunca DDL a mano,
    nunca UPDATE/DELETE sobre el mayor (contra-asiento).
 4. Implementá, reemplazando los 501 de BilleterasDeSocioController (conservá cada @Permiso/@PermisoAlternativo):
