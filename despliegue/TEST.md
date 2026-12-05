@@ -529,6 +529,28 @@ declara con valor por omision). El unico modo que acepta un perfil productivo es
 `production` todavia**: `nucleo-financiero` no arranca (no existe un `ProveedorDeRetiro` fuera de `local`/`test`,
 `ProveedorDeRetiroLocal.java:38`; `docs/evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
 
+> **Corrección (2026-12-05, H3.S4.M6): desde que el gateway es Kong (ADR-060), en TEST
+> `APORTAYA_CORS_ORIGENES` es OBLIGATORIA y no puede estar vacía.** Lo de arriba sigue valiendo
+> para los servicios Spring, pero Kong la exige **en todo entorno, también con `local`**
+> (`despliegue/kong/inyectar.lua`, bloque CORS): Kong trata una lista vacía como `*`, así que sin
+> orígenes —o con `*`— el contenedor sale con «sin origenes de CORS en el entorno 'local': falta
+> APORTAYA_CORS_ORIGENES» y queda reiniciándose en bucle. Así se cayó la API de TEST el
+> 2026-12-05: la variable existía en Coolify, pero **vacía**.
+>
+> Valor en TEST (no es un secreto; lista separada por comas, orígenes exactos, sin `*`):
+>
+> ```
+> https://backoffice.aportaya.161.97.85.216.sslip.io,https://app.aportaya.161.97.85.216.sslip.io
+> ```
+>
+> Si el sitio público (`https://aportaya.161.97.85.216.sslip.io`) llegara a llamar a la API desde
+> el navegador, su origen se agrega a la lista. `reconstruir-si-cambio.sh` la lee de Coolify
+> antes de construir y **no despliega** si está vacía, ausente o con `*` (deja `SIN DESPLEGAR …
+> APORTAYA_CORS_ORIGENES …` en `logs/autodespliegue.log` y no toca el gateway en marcha); al
+> cargarla, la corrida siguiente del temporizador despliega sola. Chequeo suelto:
+> `reconstruir-si-cambio.sh --verificar-cors '<valor>'` (exit 0 válida, 2 inválida). Un despliegue
+> disparado a mano desde Coolify **no** pasa por este chequeo.
+
 **Credencial de `svc_inversiones`.** El rol nace `NOLOGIN` y el servicio no puede conectarse
 hasta que tenga clave. El compose ahora le pasa al trabajo de esquema `ROLES_CLAVE: ${BD_CLAVE}`
 y `despliegue/aplicar-esquema.sh` da esa clave **solo** a los `svc_*` que no tienen login o no

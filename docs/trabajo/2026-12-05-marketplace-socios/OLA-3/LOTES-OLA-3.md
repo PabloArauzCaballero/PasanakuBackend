@@ -248,6 +248,10 @@ Repo PasanakuBackend. Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 
      límite, inválido). Configurá aportaya.archivos.* en application*.yml (env ARCHIVOS_URL/USUARIO/CLAVE/BUCKET, sin
      defaults para secretos, regla 90.3.4) y agregá esas variables a conversaciones en scripts/generar_compose.py
      (regenerá docker-compose.coolify.yml). verAdjunto: URL temporal de 5 min + registro_acceso_datos.
+     Multipart (R1 N-4): en servicios/conversaciones/src/main/resources/application.yml poné
+     spring.servlet.multipart.max-file-size: 10MB y max-request-size: 11MB (el default de Spring es 1 MB y
+     corta la imagen antes de la validación); una imagen de 10 MB llega a la validación y una de 10 MB + 1 B da
+     422 AP-CU152-03 (no 413 ni 500).
    - AccesoAConversaciones: cliente = conversacion.cliente_id; socio = MiembrosDelSocio con rol ADMIN o ATENCION
      activo. MiembrosDelSocio y NombresVisibles: implementaciones dobles DECLARADAS (perfil local/test) en tres niveles
      (ADMIN/ATENCION atienden; VENTAS e inactivo no; no miembro → vacío) y la réplica miembro_socio_chat lista para el

@@ -109,6 +109,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_resena_compra_clave_idempotencia
 CREATE INDEX IF NOT EXISTS ix_denuncia_resena_resena_compra_id
   ON publicidad.denuncia_resena (resena_compra_id);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_denuncia_resena_clave_idempotencia
+  ON publicidad.denuncia_resena (clave_idempotencia);
+
 CREATE INDEX IF NOT EXISTS ix_sugerencia_socio_socio_comercial_id
   ON publicidad.sugerencia_socio (socio_comercial_id);
 
