@@ -563,6 +563,29 @@ Gates: `verificar_seguridad.py` exit 0. `verificar_criterios.py` exit 0. Los gen
 y es a propósito: ese cliente se genera desde `identidad.yaml` más las operaciones de `kyc.yaml` marcadas
 `x-cliente-dart: identidad` (`servicios/identidad/build.gradle.kts:55-77`).
 
+**Rojos que aparecieron después (el job «Los cinco corredores» antes se salteaba):**
+
+| Rojo | Clase | Estado |
+|---|---|---|
+| `nucleo-financiero` `ConsumidorDeAperturasKafkaTest` (pacto estático) | `TEST_BUG` del corte | Corregido: el pacto lee al productor real, `AperturaDelAlta.java:198`. La aserción es la misma. Local: 3/3 y `./gradlew test --continue` en verde |
+| `movil` `estado_de_verificacion_test.dart` | `PRODUCT_BUG` del corte | Corregido: el ejemplo está en `simulado/ejemplos/kyc/` (27e86564b) |
+| **`organizador` `CU90RechazosTest > rechaza por R-UIF-09`** | **`PRODUCT_BUG` del corte. `DECISION_REQUIRED`** | **Abierto, el test no se tocó.** Ver abajo |
+
+**R-UIF-09 quedó sin control (`DECISION_REQUIRED`, para Pablo y el coordinador).** H4.S3.M3 cortó la FK
+`organizador.solicitud_organizador.kyc_reforzado_id → identidad.verificacion_kyc` (98.1.1, `migracion_h4s3m3_expediente_a_kyc.sql:27`).
+El test exige que la base rechace un `kyc_reforzado_id` inventado (`CU90RechazosTest.java:161-172`), y ahora no lo
+rechaza. `CU90PostularOrganizador.java:76` solo controla que no sea `null`. Resultado: **cualquier UUID pasa la diligencia
+reforzada**. Pasa en CI (run 47461399326) y en local.
+
+El arreglo no es mecánico. organizador tiene que preguntarle a kyc si esa verificación existe, si es de ese usuario y si
+está aprobada en nivel reforzado. Eso exige un contrato nuevo o reutilizado de kyc, un cliente con timeout y circuit breaker,
+y definir qué pasa si kyc no responde. Lo mismo vale para `cumplimiento.debida_diligencia.verificacion_kyc_id`. Lo que no
+corresponde es borrar ni debilitar la aserción. Ese contrato, `kyc` → `organizador`, no existe todavía.
+
+**Local, no reproducible en CI:** `identidad` `ArranqueEntradaMalFormadaTest`, con 4 rojos por 404 en la corrida completa de
+`integrationTest`. Aislada pasa 6/6: el log muestra que mapea a `UsuariosController#registrarUsuario` y responde 400. En CI
+no falló. Clase `ENVIRONMENT`, por la Mac. Se anota, no se tocó.
+
 **No cubierto (EJEC-F10):** el e2e de cumplimiento corrió contra Prism, no contra kyc real.
 
 ## No cubierto
