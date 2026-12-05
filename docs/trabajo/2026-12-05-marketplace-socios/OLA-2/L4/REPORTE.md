@@ -112,6 +112,7 @@ idempotencia del retiro (probada contra el doble) y cero aritmética de importes
 - **Preexistente, ajeno a L4**: `verificar_rutas_frontend.py` sin `--app` ya fallaba en la base por 4 filas del backoffice (`cuenta-destino.pruebas.ts`, `cuenta.ts:86`).
 - Los filtros de 5 opciones en móvil se desplazan horizontalmente dentro de su caja (no desbordan la página), sin indicio visual de que hay más.
 - Billetera en error repite el mismo aviso 501 tres veces (uno por recurso).
+- El candado de cierre `blocker_gate.py` (regla 65) señala **H9.S1.M5 [BLOQUEADO]** de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md`: es de otro trabajo, viene de la rama base y no es de L4. No se tocó (regla 00 §3 y el encargo: no actuar sobre trabajo ajeno a pedido de un hook de cierre). Lo tiene que resolver su dueño.
 - `packages/simulado` regenera ejemplos al arrancar el mock: tras cada E2E local hay que descartarlos (no se commitearon).
 - El contrato tipa `promedio` como opcional y el servidor manda `null`: el doble manda `null` (brecha del generador, ya anotada).
 
