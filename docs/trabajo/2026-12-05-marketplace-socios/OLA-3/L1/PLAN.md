@@ -69,6 +69,25 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 | L1.M11 | DoD completo de LOTES + caída de publicidad + concurrencia + REPORTE | todos los comandos EXIT=0 o fallo clasificado | salidas literales en `evidencia/` | HECHO ([gradle](evidencia/L1.M11-dod-gradle.txt), [verificadores](evidencia/L1.M11-verificadores.txt)) |
 | L1.M12 | PR a dev «MKT Ola 3 · L1: …», CI esperada, comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | EN CURSO (PR #638 abierto; CI sin correr por conflicto heredado de #619 con `dev`, ver REPORTE) |
 
+### H1.S3 — Arreglos de la revisión R0 (#638, veredicto `veredictos/R0-638.md` en #649)
+**CA:** Dado el veredicto R0 FAIL sobre `40cbca4b1`, cuando se aplican los arreglos, entonces cada hallazgo H-1…H-8
+tiene su prueba que falla antes y pasa después, la rama mergea `dev` y la orquestadora sin conflicto y la CI del head
+queda verde. **DoD:** pruebas dirigidas + `spotlessApply`/`testBarrido`/`verificar_criterios` + suite del servicio en
+verde, CI del head verde, comentario `## LISTO PARA R1` en #638. **Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L1.R0.M0 | Merge de `origin/claude/marketplace-ola3-plan` y `origin/dev` (merge, no rebase); generados regenerados | 0 conflictos; `generar_ddl.py`, `catalogo_de_datos.py --escribir`, `inyectar_metadata.py`, `generar_compose.py --coolify`, `generar_gateway.py --verificar` sin diff | `git status --short` vacío tras regenerar | HECHO ([evidencia](evidencia/L1.R0.M0-merge.txt)) |
+| L1.R0.M1 | H-1 (ALTA): multipart > 10 MB por HTTP real | 10 MB + 1 B por servidor real → 422 `AP-CU152-03` (antes 500 `AP-INT-01`); 10 MB exactos llegan al caso de uso | prueba `RANDOM_PORT` en `chat/` → verde; sin el handler → rojo | TODO |
+| L1.R0.M2 | H-2 (ALTA): el tope de adjuntos/min no se evade con concurrencia; el límite de mensajes serializado por persona entre conversaciones | 25 subidas concurrentes de la misma persona → 10 aceptadas, 15 × 429 `AP-CU152-05`; 31 mensajes concurrentes en conversaciones distintas → 30 + 1 × 429 | `integrationTest --tests '*CU152*'` verde; sin el candado → rojo | TODO |
+| L1.R0.M3 | H-3 (MEDIA): iniciar con producto respeta bloqueo y límite | bloqueada → 0 mensajes nuevos y 0 outbox; 31.º contexto del minuto → 429 | `integrationTest --tests '*CU151*'` verde; antes rojo | TODO |
+| L1.R0.M4 | H-4 (MEDIA): solo denuncia quien recibió el mensaje (+ adaptación R1 N-1: denuncia sobre purgado) | colega del mismo lado → 422 `AP-CU158-01` y el mensaje sigue `VISIBLE`; mensaje purgado → rechazo sin denuncia | `integrationTest --tests '*CU158*'` verde; antes rojo | TODO |
+| L1.R0.M5 | H-5 (MEDIA): matriz negativa de CU-157 | cliente ajeno y VENTAS: PARA_MI y PARA_TODOS → 404 y 0 filas en `mensaje_oculto`; mutante M9 muere | `integrationTest --tests '*CU157*'` verde; con M9 → rojo | TODO |
+| L1.R0.M6 | H-6 (BAJA): carpeta con nombre en blanco | crear/editar con `"   "` → 400 `AP-VAL-01` (campo `nombre`) y 0 carpetas | `integrationTest --tests '*CU155*'` + `webTest` verde; antes rojo | TODO |
+| L1.R0.M7 | H-7 (BAJA): mismo `idCliente` en dos conversaciones a la vez | 2 concurrentes → 1 ok + 1 × 422 `AP-CU152-04` (nunca `IntegrityConstraintViolationException`) | `integrationTest --tests '*CU152*'` verde; antes rojo | TODO |
+| L1.R0.M8 | H-8 (BAJA): la purga lleva «sin denuncia ABIERTA» en la escritura | `purgar` de un vencido con denuncia ABIERTA → `false` sin excepción; `correr()` no aborta | `integrationTest --tests '*CU157*'` verde; antes rojo | TODO |
+| L1.R0.M9 | Gates locales + CI del head + comentario `## LISTO PARA R1` | `spotlessApply` sin diff, `testBarrido`, `verificar_criterios`, suite del servicio, CI verde | salidas en `evidencia/L1.R0-*.txt`; `gh api …/check-runs` | TODO |
+
 ## Simulación de dependencias (regla 65) — tres niveles por contrato
 | Dependencia | Doble | Correcto | Límite | Inválido |
 |---|---|---|---|---|
