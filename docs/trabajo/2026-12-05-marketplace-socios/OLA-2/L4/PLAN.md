@@ -65,7 +65,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 | H1.S2.M1 | Perfil: protegidos de solo lectura «Lo cambia Operaciones»; `AP-CU146-01` al campo; solo ADMIN edita | spec verde | vitest `perfil` | HECHO ([evidencia](evidencia/h1s2m1-perfil.txt)) |
 | H1.S2.M2 | Productos: lista por estado, alta/edición, imagen, publicar/pausar/reanudar/retirar; errores al campo | spec verde | vitest `productos` | HECHO ([evidencia](evidencia/h1s2m2-productos.txt)) |
 | H1.S2.M3 | Importar catálogo: carga, vista previa por celda, confirmar/descartar | spec verde | vitest `importacion` | HECHO ([evidencia](evidencia/h1s2m3-importacion.txt)) |
-| H1.S2.M4 | Usuarios (ADMIN): invitar, cambiar rol, revocar; `ULTIMO_ADMIN` explicado | spec verde | vitest `usuarios` | TODO |
+| H1.S2.M4 | Usuarios (ADMIN): invitar, cambiar rol, revocar; `ULTIMO_ADMIN` explicado | spec verde | vitest `usuarios` | HECHO ([evidencia](evidencia/h1s2m4-usuarios.txt)) |
 
 ### H1.S3 — Ventas y billetera (H2.S5.M6)
 
