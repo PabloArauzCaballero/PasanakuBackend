@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Las reglas propias del frontend como barrido de texto (docs/planes/10 §6).
 
-    python3 scripts/verificar_frontend.py diseno|ui|movil|backoffice|web|todo
+    python3 scripts/verificar_frontend.py diseno|ui|movil|backoffice|web|portal-socios|todo
 
 Corre en el `lint` de cada app hasta que F1 las escriba como custom_lint (Flutter) y
 reglas de angular-eslint (Angular). Enumera; no revisa.
@@ -182,6 +182,8 @@ def main():
         angular("backoffice")
     if que in ("web", "todo"):
         angular("web")
+    if que in ("portal-socios", "todo"):
+        angular("portal-socios")
     print()
     if fallas:
         print(f"{len(fallas)} FALLAS")

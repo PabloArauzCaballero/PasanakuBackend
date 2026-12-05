@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regresión contractual del frontend (H14.S1.M4): cada ruta de red que usan `apps/web` y `apps/backoffice` contra los OpenAPI.
+"""Regresión contractual del frontend (H14.S1.M4): cada ruta de red que usan `apps/web`, `apps/backoffice` y `apps/portal-socios` contra los OpenAPI.
 
 Qué hace: lee las fuentes (no las pruebas), extrae las plantillas `${gateway}/...` (y `${this.gateway}`, `${base}`), las normaliza
 (`${x}` -> `{x}`) y busca cada una —con su método— entre las rutas de `servicios/*/src/main/resources/openapi/*.yaml`.
@@ -9,7 +9,10 @@ declarados abajo con su motivo). El gate falla si:
   · aparece una ruta SIN contrato que no está en `CONOCIDAS_SIN_CONTRATO` (un cliente nuevo llamando a algo que nadie publicó), o
   · una de las conocidas ya tiene contrato (la lista no se pudre: hay que sacarla de acá).
 
-Uso:  python scripts/verificar_rutas_frontend.py [--tabla]     (sin Docker, sin red; lee archivos)
+Uso:  python scripts/verificar_rutas_frontend.py [--tabla] [--app portal-socios]     (sin Docker, sin red; lee archivos)
+
+`--app` acota el barrido a una sola app (el job del portal lo corre así): las rutas sin contrato de las otras apps no
+son de ese job, y la lista de conocidas solo se controla por podrida en el barrido completo.
 """
 from __future__ import annotations
 
@@ -60,9 +63,21 @@ def rutas_del_contrato() -> list[tuple[str, str, re.Pattern[str]]]:
     return salida
 
 
+APPS = ("backoffice", "web", "portal-socios")
+
+
+def apps_pedidas() -> tuple[str, ...]:
+    if "--app" in sys.argv:
+        i = sys.argv.index("--app")
+        if i + 1 < len(sys.argv) and sys.argv[i + 1] in APPS:
+            return (sys.argv[i + 1],)
+        raise SystemExit(f"--app espera una de {', '.join(APPS)}")
+    return APPS
+
+
 def usos_del_frontend() -> dict[tuple[str, str], list[str]]:
     usos: dict[tuple[str, str], list[str]] = {}
-    for app in ("backoffice", "web"):
+    for app in apps_pedidas():
         for p in (R / "apps" / app / "src").rglob("*.ts"):
             if p.name.endswith(".spec.ts") or "node_modules" in p.parts or p.name.endswith(".apoyo.ts"):
                 continue
@@ -107,7 +122,7 @@ def principal() -> int:
         print()
 
     nuevas = sorted(k for k in sin if k not in CONOCIDAS_SIN_CONTRATO)
-    podridas = sorted(k for k in CONOCIDAS_SIN_CONTRATO if k not in sin)
+    podridas = sorted(k for k in CONOCIDAS_SIN_CONTRATO if k not in sin) if apps_pedidas() == APPS else []
     print(f"rutas distintas que usa el frontend: {len(reescritas)} · con contrato: {len(reescritas) - len(sin)} · sin contrato: {len(sin)}")
     for k in sorted(sin):
         etiqueta = "conocida" if k in CONOCIDAS_SIN_CONTRATO else "NUEVA"
