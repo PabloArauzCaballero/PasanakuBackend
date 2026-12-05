@@ -1648,12 +1648,43 @@ ALTER TABLE oficial_cumplimiento
 -- coincidencia potencial la resuelve una persona, nunca una regla) y la persona natural dice quien es.
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_resuelto;
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_persona;
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_coincidencias_resultado;
 ALTER TABLE cumplimiento.cribado_contraparte
   ADD CONSTRAINT ck_cribado_contraparte_resuelto CHECK (
         resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
      OR (resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
   ADD CONSTRAINT ck_cribado_contraparte_persona CHECK (
-        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL);
+        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL),
+  -- sin coincidencias <=> SIN_COINCIDENCIA: un resultado limpio con coincidencias es un resultado mentido (H6 de R0 #620)
+  ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
+        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0));
+
+-- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
+-- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
+-- arriba), y nada mas de la fila cambia. Un cribado resuelto o limpio no cambia nunca: un error se
+-- corrige con un cribado nuevo, que deja rastro.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cribado_transicion() RETURNS trigger AS $$
+BEGIN
+  IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
+    RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
+  END IF;
+  IF NEW.resultado NOT IN ('CONFIRMADA', 'DESCARTADA') THEN
+    RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
+  END IF;
+  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias,
+      NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
+     IS DISTINCT FROM
+     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias,
+      OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_cribado_contraparte_transicion ON cumplimiento.cribado_contraparte;
+CREATE TRIGGER tg_cribado_contraparte_transicion
+  BEFORE UPDATE ON cumplimiento.cribado_contraparte
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_cribado_transicion();
 
 
 -- ---------------------------------------------------------------------
