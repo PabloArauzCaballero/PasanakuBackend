@@ -1,0 +1,49 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarCategoriasDeLaTienda",
+  "metodo": "get",
+  "ruta": "/publicidad/categorias",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "MSSSSSSSSSSSSSSSSSSSS",
+            "nombre": "nombre",
+            "orden": 0,
+            "iconoClave": "mssssssssssssssssssssssssssssss"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "codigo": "MSSSSSSSSSSSSSSSSSSSS",
+            "nombre": "nombre",
+            "orden": 0,
+            "iconoClave": "mssssssssssssssssssssssssssssss"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU140-01",
+        "mensaje": "Orden no admitido",
+        "detalle": {},
+        "trazaId": "traza-listarCategoriasDeLaTienda-rechazo"
+      }
+    }
+  }
+}

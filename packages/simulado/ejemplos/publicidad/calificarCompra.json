@@ -1,0 +1,94 @@
+{
+  "servicio": "publicidad",
+  "operacion": "calificarCompra",
+  "metodo": "post",
+  "ruta": "/publicidad/compras/{compraId}/resena",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "resenaId": "96beece5-e453-412f-82ed-2dca7b12ae14",
+        "publicacionId": "0a88bc48-9309-4c4e-8981-20069d925896",
+        "socioId": "72ea396a-a456-43be-86bc-0ad417406d28",
+        "autor": "autor",
+        "estrellasProducto": 1,
+        "estrellasSocio": 1,
+        "texto": "texto",
+        "textoFiltrado": true,
+        "estado": "PUBLICADA",
+        "respuestaSocio": "respuestaSocio",
+        "respondidaEn": "2026-01-15T10:30:00Z",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "resenaId": "96beece5-e453-412f-82ed-2dca7b12ae14",
+        "publicacionId": "0a88bc48-9309-4c4e-8981-20069d925896",
+        "socioId": "72ea396a-a456-43be-86bc-0ad417406d28",
+        "autor": "autor",
+        "estrellasProducto": 1,
+        "estrellasSocio": 1,
+        "texto": "texto",
+        "textoFiltrado": false,
+        "estado": "PUBLICADA",
+        "respuestaSocio": "respuestaSocio",
+        "respondidaEn": "2026-01-15T10:30:00Z",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "resenaId": "96beece5-e453-412f-82ed-2dca7b12ae14",
+        "publicacionId": "0a88bc48-9309-4c4e-8981-20069d925896",
+        "socioId": "72ea396a-a456-43be-86bc-0ad417406d28",
+        "autor": "autor",
+        "estrellasProducto": 1,
+        "estrellasSocio": 1,
+        "texto": "texto",
+        "textoFiltrado": true,
+        "estado": "PUBLICADA",
+        "respuestaSocio": "respuestaSocio",
+        "respondidaEn": "2026-01-15T10:30:00Z",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "resenaId": "96beece5-e453-412f-82ed-2dca7b12ae14",
+        "publicacionId": "0a88bc48-9309-4c4e-8981-20069d925896",
+        "socioId": "72ea396a-a456-43be-86bc-0ad417406d28",
+        "autor": "autor",
+        "estrellasProducto": 1,
+        "estrellasSocio": 1,
+        "texto": "texto",
+        "textoFiltrado": true,
+        "estado": "PUBLICADA",
+        "respuestaSocio": "respuestaSocio",
+        "respondidaEn": "2026-01-15T10:30:00Z",
+        "creadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU141-01",
+        "mensaje": "Compra no calificable",
+        "detalle": {},
+        "trazaId": "traza-calificarCompra-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "servicio": "entregas",
+  "operacion": "consultarMiCuentaDeCobro",
+  "metodo": "get",
+  "ruta": "/cuentas-bancarias/mia",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "cuenta": {
+          "cuentaId": "3c9b8d59-c502-4913-8999-444a019e566c",
+          "numeroEnmascarado": "numeroEnmascarado",
+          "entidadFinanciera": "entidadFinanciera",
+          "estado": "PENDIENTE",
+          "disponibleDesde": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "cuenta": {
+          "cuentaId": "3c9b8d59-c502-4913-8999-444a019e566c",
+          "numeroEnmascarado": "numeroEnmascarado",
+          "entidadFinanciera": "entidadFinanciera",
+          "estado": "PENDIENTE",
+          "disponibleDesde": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "cuenta": {
+          "cuentaId": "3c9b8d59-c502-4913-8999-444a019e566c",
+          "numeroEnmascarado": "numeroEnmascarado",
+          "entidadFinanciera": "entidadFinanciera",
+          "estado": "PENDIENTE",
+          "disponibleDesde": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU18-01",
+        "mensaje": "Titular no coincide",
+        "detalle": {},
+        "trazaId": "traza-consultarMiCuentaDeCobro-rechazo"
+      }
+    }
+  }
+}

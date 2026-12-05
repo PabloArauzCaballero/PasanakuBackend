@@ -1,0 +1,58 @@
+{
+  "servicio": "publicidad",
+  "operacion": "denunciarResena",
+  "metodo": "post",
+  "ruta": "/publicidad/resenas/{resenaId}/denuncia",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "denunciaId": "0e058ca1-7107-4673-8f02-0ad27f0d1314",
+        "resenaId": "36dfed52-7a4b-47bc-8c94-7aeeb12b850e",
+        "estado": "ABIERTA"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "denunciaId": "0e058ca1-7107-4673-8f02-0ad27f0d1314",
+        "resenaId": "36dfed52-7a4b-47bc-8c94-7aeeb12b850e",
+        "estado": "ABIERTA"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "denunciaId": "0e058ca1-7107-4673-8f02-0ad27f0d1314",
+        "resenaId": "36dfed52-7a4b-47bc-8c94-7aeeb12b850e",
+        "estado": "ABIERTA"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "denunciaId": "0e058ca1-7107-4673-8f02-0ad27f0d1314",
+        "resenaId": "36dfed52-7a4b-47bc-8c94-7aeeb12b850e",
+        "estado": "ABIERTA"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU141-07",
+        "mensaje": "No se denuncia la propia",
+        "detalle": {},
+        "trazaId": "traza-denunciarResena-rechazo"
+      }
+    }
+  }
+}

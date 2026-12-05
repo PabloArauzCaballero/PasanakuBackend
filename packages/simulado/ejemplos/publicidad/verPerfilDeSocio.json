@@ -1,0 +1,98 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verPerfilDeSocio",
+  "metodo": "get",
+  "ruta": "/publicidad/socios/{socioId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "fba168b2-2b4c-4b78-80ed-43ca26ed942a",
+        "nombre": "nombre",
+        "logoUrl": "logoUrl",
+        "descripcion": "descripcion",
+        "categoriaPrincipal": {
+          "codigo": "MSSSSSSSSSSSSSSSSSSSS",
+          "nombre": "nombre"
+        },
+        "calificacion": {
+          "promedio": "3.4",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "ventasConfirmadas": 0,
+        "entregaPromedioDias": "4.4",
+        "publicacionesActivas": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "fba168b2-2b4c-4b78-80ed-43ca26ed942a",
+        "nombre": "nombre",
+        "logoUrl": "logoUrl",
+        "descripcion": "descripcion",
+        "categoriaPrincipal": {
+          "codigo": "AA",
+          "nombre": "nombre"
+        },
+        "calificacion": {
+          "promedio": "1.0",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "ventasConfirmadas": 0,
+        "entregaPromedioDias": "0.0",
+        "publicacionesActivas": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "fba168b2-2b4c-4b78-80ed-43ca26ed942a",
+        "nombre": "nombre",
+        "logoUrl": "logoUrl",
+        "descripcion": "descripcion",
+        "categoriaPrincipal": {
+          "codigo": "MSSSSSSSSSSSSSSSSSSSS",
+          "nombre": "nombre"
+        },
+        "calificacion": {
+          "promedio": "3.4",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "ventasConfirmadas": 0,
+        "entregaPromedioDias": "4.4",
+        "publicacionesActivas": 0
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU140-01",
+        "mensaje": "Orden no admitido",
+        "detalle": {},
+        "trazaId": "traza-verPerfilDeSocio-rechazo"
+      }
+    }
+  }
+}

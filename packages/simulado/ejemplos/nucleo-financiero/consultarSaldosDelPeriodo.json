@@ -1,0 +1,81 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarSaldosDelPeriodo",
+  "metodo": "get",
+  "ruta": "/contabilidad/periodos/{periodoId}/saldos-del-libro",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "periodoId": "dacdceae-b067-48ac-8aaa-26028b35b75a",
+        "totales": [
+          {
+            "debe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "haber": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ],
+        "saldos": [
+          {
+            "codigo": "codigo",
+            "tipo": "tipo",
+            "saldo": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "periodoId": "dacdceae-b067-48ac-8aaa-26028b35b75a",
+        "totales": [],
+        "saldos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "periodoId": "dacdceae-b067-48ac-8aaa-26028b35b75a",
+        "totales": [
+          {
+            "debe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "haber": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ],
+        "saldos": [
+          {
+            "codigo": "codigo",
+            "tipo": "tipo",
+            "saldo": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            }
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU100-08",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarSaldosDelPeriodo-rechazo"
+      }
+    }
+  }
+}
