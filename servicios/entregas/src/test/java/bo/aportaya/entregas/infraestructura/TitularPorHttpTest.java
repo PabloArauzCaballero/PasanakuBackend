@@ -37,7 +37,7 @@ class TitularPorHttpTest {
     private static final String TOKEN_DEL_PARTICIPANTE = "token-del-participante";
     private static final String TOKEN_DE_SERVICIO = "token-de-servicio-entregas";
 
-    private record Pedido(String metodo, String ruta, String autorizacion, String cuerpo) {}
+    private record Pedido(String metodo, String ruta, String autorizacion, String operador, String cuerpo) {}
 
     private HttpServer identidad;
     private final List<Pedido> recibidos = new CopyOnWriteArrayList<>();
@@ -53,6 +53,7 @@ class TitularPorHttpTest {
                     intercambio.getRequestMethod(),
                     intercambio.getRequestURI().getPath(),
                     intercambio.getRequestHeaders().getFirst("Authorization"),
+                    intercambio.getRequestHeaders().getFirst("Token-Del-Operador"),
                     new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
             byte[] bytes = respuesta.getBytes(StandardCharsets.UTF_8);
             intercambio.getResponseHeaders().add("Content-Type", "application/json");
@@ -112,10 +113,24 @@ class TitularPorHttpTest {
         assertThat(p.ruta()).isEqualTo("/usuarios/" + PARTICIPANTE + "/titularidad/verificacion");
         assertThat(p.autorizacion()).isEqualTo("Bearer " + TOKEN_DE_SERVICIO);
         assertThat(p.autorizacion()).doesNotContain(TOKEN_DEL_PARTICIPANTE);
+        // AMB-F15: el token de la persona viaja aparte, para que identidad deje el rastro como lectura propia.
+        assertThat(p.operador()).isEqualTo(TOKEN_DEL_PARTICIPANTE);
         assertThat(p.cuerpo()).contains("\"nombreCompleto\":\"Ana Quispe\"").contains("\"documento\":\"1234567\"");
 
         respuesta = "{\"coincide\":false}";
         assertThat(adaptador.esElMismo(PARTICIPANTE, "Otra Persona", "1234567")).isFalse();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza (AMB-F15): sin la sesion de la persona (ningun JWT) NO sale ninguna peticion y el veredicto es"
+                    + " no (falla cerrado)")
+    void sinLaPersonaNoPregunta() {
+        SecurityContextHolder.clearContext();
+
+        assertThat(adaptador(CredencialDeServicio.fija(TOKEN_DE_SERVICIO)).esElMismo(PARTICIPANTE, "Ana Quispe", "1"))
+                .isFalse();
+        assertThat(recibidos).isEmpty();
     }
 
     @Test
