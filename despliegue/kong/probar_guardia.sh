@@ -21,6 +21,8 @@
 #             Ronda 3: lista blanca del camino al upstream. R1-R7 (replace.uri con capturas o expresion, service.path con
 #             %69, pre-/post-function, captura `camino` que no es el sufijo, service.path + strip_path, service.url +
 #             path_handling) y W* (cada pieza sola) -> exit 4. Limite que arranca: campos y plugins que no tocan el camino.
+#             H3.S2.M8: post-function del error del borde con otro codigo, otra fase, dos funciones, en una route o
+#             acotado -> exit 4 (el del generador, global, es el de kong.desplegado.yml: arranca en `correcto`).
 #             Ronda 4 (FAIL de REV-B10): Kong MISMO llama a la ruta solo-TEST. Z1 (healthcheck activo con %69), Z2
 #             (opentelemetry con %69), R10-16 (los dos hacia verificacion-de-prueba), z*/a-* (cada pieza: upstreams,
 #             plugins globales, salidas fuera de global, marca decodificada), R10-03/-04/-05/-11 y e-* (forma y tipos) y
@@ -148,6 +150,12 @@ c = cargar(); glob(c, "pre-function")["config"]["access"][0] += '\nkong.service.
 c = cargar(); glob(c, "pre-function")["config"]["rewrite"] = ['kong.service.request.set_path("/x")']; v["w-pre-function-global-otra-fase"] = c
 c = cargar(); c["consumers"][0]["plugins"] = [{"name": "post-function", "config": {"access": ["ngx.var.upstream_uri = '/x'"]}}]; v["w-plugin-en-un-consumer"] = c
 c = cargar(); c["plugins"].append({"name": "grpc-gateway", "config": {"proto": "/x.proto"}}); v["w-plugin-desconocido-grpc-gateway"] = c
+# H3.S2.M8: el post-function global del error del borde se admite SOLO con el codigo del generador y en sus dos fases.
+c = cargar(); glob(c, "post-function")["config"]["header_filter"][0] += '\nkong.service.request.set_path("/x")'; v["m8-post-function-global-otro-codigo"] = c
+c = cargar(); glob(c, "post-function")["config"]["access"] = ['ngx.var.upstream_uri = "/qr/si" .. "mulador"']; v["m8-post-function-global-con-access"] = c
+c = cargar(); glob(c, "post-function")["config"]["body_filter"].append("return"); v["m8-post-function-global-dos-funciones"] = c
+c = cargar(); pf = glob(c, "post-function"); r_qr(c)["plugins"].append({"name": pf["name"], "config": pf["config"]}); v["m8-post-function-del-generador-en-una-route"] = c
+c = cargar(); glob(c, "post-function")["service"] = "aportes"; v["m8-post-function-global-acotado"] = c
 # H3.S2.M7, ronda 4 (FAIL de REV-B10): Kong MISMO manda requests a las rutas solo-TEST, por el healthcheck activo (Z1) o
 # por el exportador de trazas (Z2), con la marca codificada (%69 = i, %6f = o). Z1/Z2/R10-16 tal como los armo el
 # revisor; las z*b-z*f y la `a-*` aislan cada pieza nueva (lista blanca de upstreams, plugins globales iguales al

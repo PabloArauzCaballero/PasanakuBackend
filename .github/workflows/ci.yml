@@ -215,6 +215,9 @@ jobs:
 
       - name: 6h · límites efectivos de CPU/RAM y presupuestos TEST en Compose
         run: |
+          python3 -m pip install --quiet pyyaml
+          # H3.S2.M9 (P-F6-1): todo valor de entorno sale como texto de YAML (fechas, booleanos, ceros a la izquierda).
+          python3 -I scripts/test_generar_compose.py
           python3 scripts/generar_compose.py --coolify
           python3 scripts/auditoria/verificar_limites_compose.py
           git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/
