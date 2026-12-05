@@ -107,7 +107,7 @@ void main() {
     await montar(t);
     expect(
       t.getSemantics(find.byTooltip('Reproducir audio de 0:42')),
-      containsSemantics(
+      isSemantics(
         tooltip: 'Reproducir audio de 0:42',
         isButton: true,
         hasTapAction: true,

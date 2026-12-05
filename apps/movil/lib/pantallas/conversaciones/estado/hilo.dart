@@ -6,6 +6,7 @@ import '../dominio/marcos.dart';
 import '../dominio/ordenador_de_eventos.dart';
 import '../dominio/reductor_del_hilo.dart';
 import 'canal.dart';
+import 'envios.dart';
 import 'proveedores.dart';
 
 export '../dominio/reductor_del_hilo.dart';
@@ -28,12 +29,8 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
 
   @override
   Future<EstadoDelHilo> build() async {
-    final api = ref.watch(apiDeConversacionesProvider);
-    cola = ColaDeEnvio(
-      conversacionId: id,
-      api: api,
-      esperar: ref.watch(esperaDeReintentoProvider),
-    );
+    ref.watch(apiDeConversacionesProvider);
+    cola = ref.watch(colaDeEnvioProvider(id));
     final subs = [
       cola.cambios.listen((p) => _con((e) => e.con(pendientes: p))),
       cola.confirmados.listen(
@@ -45,7 +42,6 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
       for (final s in subs) {
         unawaited(s.cancel());
       }
-      unawaited(cola.cerrar());
     });
     return _cargar();
   }
