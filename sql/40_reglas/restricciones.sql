@@ -1648,12 +1648,43 @@ ALTER TABLE oficial_cumplimiento
 -- coincidencia potencial la resuelve una persona, nunca una regla) y la persona natural dice quien es.
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_resuelto;
 ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_persona;
+ALTER TABLE cumplimiento.cribado_contraparte DROP CONSTRAINT IF EXISTS ck_cribado_contraparte_coincidencias_resultado;
 ALTER TABLE cumplimiento.cribado_contraparte
   ADD CONSTRAINT ck_cribado_contraparte_resuelto CHECK (
         resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
      OR (resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
   ADD CONSTRAINT ck_cribado_contraparte_persona CHECK (
-        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL);
+        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL),
+  -- sin coincidencias <=> SIN_COINCIDENCIA: un resultado limpio con coincidencias es un resultado mentido (H6 de R0 #620)
+  ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
+        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0));
+
+-- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
+-- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
+-- arriba), y nada mas de la fila cambia. Un cribado resuelto o limpio no cambia nunca: un error se
+-- corrige con un cribado nuevo, que deja rastro.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cribado_transicion() RETURNS trigger AS $$
+BEGIN
+  IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
+    RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
+  END IF;
+  IF NEW.resultado NOT IN ('CONFIRMADA', 'DESCARTADA') THEN
+    RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
+  END IF;
+  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias,
+      NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
+     IS DISTINCT FROM
+     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias,
+      OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_cribado_contraparte_transicion ON cumplimiento.cribado_contraparte;
+CREATE TRIGGER tg_cribado_contraparte_transicion
+  BEFORE UPDATE ON cumplimiento.cribado_contraparte
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_cribado_transicion();
 
 
 -- ---------------------------------------------------------------------
@@ -1776,8 +1807,10 @@ ALTER TABLE cuenta_bancaria_beneficiario
   ADD CONSTRAINT ck_cuenta_bancaria_sin_claro CHECK (
       numero_enmascarado !~ '[0-9]{9,}' AND length(hash_numero_cuenta) = 64
   );
-ALTER TABLE documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_hash_completo;
-ALTER TABLE documento_identidad
+-- H4.S3.M3 · `documento_identidad` va CALIFICADA: se mudó de `identidad` a `kyc` y, hasta el contract,
+-- conviven las dos copias; el search_path pone `identidad` primero.
+ALTER TABLE kyc.documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_hash_completo;
+ALTER TABLE kyc.documento_identidad
   ADD CONSTRAINT ck_documento_hash_completo CHECK (length(hash_numero) = 64);
 
 -- R-SEG-01b · todo texto cifrado dice con qué llave se cifró
@@ -1786,8 +1819,8 @@ ALTER TABLE documento_identidad
 -- una sola ventana atómica. En la práctica eso significa no rotar nunca, que es
 -- el hallazgo estándar de toda auditoría. Con la versión al lado, conviven dos
 -- generaciones y la rotación es incremental.
-ALTER TABLE documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_version_llave;
-ALTER TABLE documento_identidad
+ALTER TABLE kyc.documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_version_llave;
+ALTER TABLE kyc.documento_identidad
   ADD CONSTRAINT ck_documento_version_llave CHECK (version_llave >= 1);
 ALTER TABLE cuenta_bancaria_beneficiario DROP CONSTRAINT IF EXISTS ck_cuenta_bancaria_version_llave;
 ALTER TABLE cuenta_bancaria_beneficiario
@@ -4297,6 +4330,8 @@ CREATE TRIGGER tg_resena_compra_elegible
   BEFORE INSERT ON publicidad.resena_compra
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_resena_elegible();
 
+-- A8 (una respuesta, no editable): una vez escrita, la respuesta del socio, quién, cuándo y su
+-- clave no cambian (hallazgo 7 de R0 #613).
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_resena_inmutable() RETURNS trigger AS $$
 BEGIN
   IF NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
@@ -4306,6 +4341,11 @@ BEGIN
      OR NEW.clave_idempotencia IS DISTINCT FROM OLD.clave_idempotencia THEN
     RAISE EXCEPTION 'R-PUB-10: la resena % no cambia de compra ni de autor', OLD.id;
   END IF;
+  IF OLD.respuesta_socio IS NOT NULL
+     AND (NEW.respuesta_socio, NEW.respondida_por, NEW.respondida_en, NEW.clave_respuesta)
+         IS DISTINCT FROM (OLD.respuesta_socio, OLD.respondida_por, OLD.respondida_en, OLD.clave_respuesta) THEN
+    RAISE EXCEPTION 'R-PUB-10: la respuesta de la resena % es una sola y no se edita', OLD.id;
+  END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
@@ -4314,11 +4354,18 @@ CREATE TRIGGER tg_resena_compra_inmutable
   BEFORE UPDATE ON publicidad.resena_compra
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_resena_inmutable();
 
+-- La respuesta viaja con su Idempotency-Key (responderResena): las cuatro columnas juntas o ninguna,
+-- y la clave es única entre las reseñas que la tienen (hallazgo 3 de R0 #613).
 ALTER TABLE publicidad.resena_compra DROP CONSTRAINT IF EXISTS ck_resena_compra_respuesta;
 ALTER TABLE publicidad.resena_compra
   ADD CONSTRAINT ck_resena_compra_respuesta CHECK (
-      (respuesta_socio IS NULL AND respondida_por IS NULL AND respondida_en IS NULL)
-   OR (respuesta_socio IS NOT NULL AND respondida_por IS NOT NULL AND respondida_en IS NOT NULL));
+      (respuesta_socio IS NULL AND respondida_por IS NULL AND respondida_en IS NULL AND clave_respuesta IS NULL)
+   OR (respuesta_socio IS NOT NULL AND respondida_por IS NOT NULL AND respondida_en IS NOT NULL
+       AND clave_respuesta IS NOT NULL));
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resena_compra_clave_respuesta
+  ON publicidad.resena_compra (clave_respuesta)
+  WHERE clave_respuesta IS NOT NULL;
 
 ALTER TABLE publicidad.denuncia_resena DROP CONSTRAINT IF EXISTS uq_denuncia_resena_denunciante;
 ALTER TABLE publicidad.denuncia_resena
@@ -4349,6 +4396,24 @@ CREATE TRIGGER tg_sugerencia_socio_elegible
   BEFORE INSERT ON publicidad.sugerencia_socio
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_elegible();
 
+-- La sugerencia solo cambia de estado (LEIDA, OCULTA): un UPDATE no puede eludir R-PUB-11
+-- cambiando la compra, el socio, el autor o la clave (hallazgo 4 de R0 #613).
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sugerencia_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.sugerida_por IS DISTINCT FROM OLD.sugerida_por
+     OR NEW.clave_idempotencia IS DISTINCT FROM OLD.clave_idempotencia THEN
+    RAISE EXCEPTION 'R-PUB-11: la sugerencia % no cambia de compra, socio, autor ni clave', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_sugerencia_socio_inmutable ON publicidad.sugerencia_socio;
+CREATE TRIGGER tg_sugerencia_socio_inmutable
+  BEFORE UPDATE ON publicidad.sugerencia_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_inmutable();
+
 -- R-PUB-12 · expediente KYB (MKT Ola 2, CU-143): aprobar exige cribado limpio, KYC del
 -- representante y un operador distinto de quien abrio el expediente; y un socio CON expediente
 -- pasa a ACTIVO solo si ese expediente esta APROBADO. Expandir (97.3.5): los socios sin
@@ -4359,6 +4424,9 @@ ALTER TABLE publicidad.expediente_kyb_socio
   ADD CONSTRAINT ck_expediente_kyb_socio_aprobado CHECK (
         estado <> 'APROBADO'
      OR (resultado_cribado IN ('SIN_COINCIDENCIA', 'DESCARTADA')
+         -- el resultado sale de un cribado_contraparte de cumplimiento, no se escribe a mano (H5 de R0 #620);
+         -- la FK no cruza servicios, la referencia por valor si es obligatoria
+         AND cribado_id IS NOT NULL
          AND kyc_representante_aprobado
          AND resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
   ADD CONSTRAINT ck_expediente_kyb_socio_cuatro_ojos CHECK (
@@ -4366,7 +4434,8 @@ ALTER TABLE publicidad.expediente_kyb_socio
 
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_socio_activo_con_expediente() RETURNS trigger AS $$
 BEGIN
-  IF NEW.estado = 'ACTIVO' AND OLD.estado IS DISTINCT FROM 'ACTIVO'
+  -- INSERT incluido (hallazgo H4 de R0 #620): en un INSERT, OLD es NULL y cuenta como «no era ACTIVO».
+  IF NEW.estado = 'ACTIVO' AND (TG_OP = 'INSERT' OR OLD.estado IS DISTINCT FROM 'ACTIVO')
      AND EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e WHERE e.socio_comercial_id = NEW.id)
      AND NOT EXISTS (SELECT 1 FROM publicidad.expediente_kyb_socio e
                       WHERE e.socio_comercial_id = NEW.id AND e.estado = 'APROBADO') THEN
@@ -4377,8 +4446,38 @@ END $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS tg_socio_comercial_activo_con_expediente ON publicidad.socio_comercial;
 CREATE TRIGGER tg_socio_comercial_activo_con_expediente
-  BEFORE UPDATE OF estado ON publicidad.socio_comercial
+  BEFORE INSERT OR UPDATE OF estado ON publicidad.socio_comercial
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_socio_activo_con_expediente();
+
+-- R-PUB-12 · el otro lado (hallazgo H4 de R0 #620): APROBADO y RECHAZADO son terminales (CU-143 6c,
+-- AP-CU143-07) y la decision no se reescribe; y un socio ACTIVO no puede tener un expediente que no
+-- este APROBADO (un expediente nuevo sobre un socio ya activo, o uno que deja de estar aprobado).
+-- Reverificar a un socio activo exige suspenderlo antes, en la misma transaccion (A2-R1-1).
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_kyb_coherente() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'UPDATE' AND OLD.estado IN ('APROBADO', 'RECHAZADO')
+     AND (NEW.estado, NEW.socio_comercial_id, NEW.cribado_id, NEW.resultado_cribado,
+          NEW.kyc_representante_aprobado, NEW.motivo_decision, NEW.abierto_por, NEW.resuelto_por,
+          NEW.resuelto_en, NEW.clave_idempotencia)
+         IS DISTINCT FROM
+         (OLD.estado, OLD.socio_comercial_id, OLD.cribado_id, OLD.resultado_cribado,
+          OLD.kyc_representante_aprobado, OLD.motivo_decision, OLD.abierto_por, OLD.resuelto_por,
+          OLD.resuelto_en, OLD.clave_idempotencia) THEN
+    RAISE EXCEPTION 'R-PUB-12: el expediente % ya esta %; la decision no cambia', OLD.id, OLD.estado;
+  END IF;
+  IF NEW.estado <> 'APROBADO'
+     AND EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                  WHERE s.id = NEW.socio_comercial_id AND s.estado = 'ACTIVO') THEN
+    RAISE EXCEPTION 'R-PUB-12: el socio % esta ACTIVO; su expediente no puede quedar %',
+          NEW.socio_comercial_id, NEW.estado;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_expediente_kyb_socio_coherente ON publicidad.expediente_kyb_socio;
+CREATE TRIGGER tg_expediente_kyb_socio_coherente
+  BEFORE INSERT OR UPDATE ON publicidad.expediente_kyb_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_expediente_kyb_coherente();
 
 -- R-PUB-13 · un documento vigente por tipo y socio: el nuevo reemplaza al anterior (OTRO admite varios).
 CREATE UNIQUE INDEX IF NOT EXISTS uq_documento_socio_comercial_vigente

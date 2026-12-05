@@ -1,0 +1,26 @@
+$ ANTES (head 2b H1): diff de catalogo vacia vs existente
+4028d4027
+< publicidad.representante_socio_comercial ck_representante_socio_comercial_rol CHECK (...)
+h2-invariantes.sql en existente: 35 PASS / 2 FAIL (rol ADMIN, rol fuera de la lista)
+
+$ DESPUES (generar_ddl.py emite DROP/ADD CONSTRAINT ck_<tabla>_<col> en columnas_agregadas.sql)
+aplicar head en vacia EXIT=0
+sembrar head en vacia EXIT=0
+aplicar DEV en existente EXIT=0
+sembrar DEV en existente EXIT=0
+aplicar head sobre existente EXIT=0
+sembrar head sobre existente EXIT=0
+--- diff catalogo (indices+constraints+triggers) vacia vs existente:
+diff EXIT=0
+sembrar_dev en vacia EXIT=0
+sembrar_dev en existente EXIT=0
+== h2-invariantes.sql en vacia (filas de rol y FAIL)
+ correcto | rol ADMIN                                                                     | PASS (aplicó)
+ inválido | rol de portal fuera de la lista                                               | PASS rechazo: new row for relation "representante_socio_comercial" violates check constraint "
+   37 |    0
+== h2-invariantes.sql en existente (filas de rol y FAIL)
+ correcto | rol ADMIN                                                                     | PASS (aplicó)
+ inválido | rol de portal fuera de la lista                                               | PASS rechazo: new row for relation "representante_socio_comercial" violates check constraint "
+   37 |    0
+$ segunda aplicacion del head sobre existente
+EXIT=0

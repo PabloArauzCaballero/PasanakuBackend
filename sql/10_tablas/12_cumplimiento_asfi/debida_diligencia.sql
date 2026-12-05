@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.debida_diligencia (
 COMMENT ON TABLE cumplimiento.debida_diligencia IS 'Módulo 12 — Cumplimiento Regulatorio y Consumidor Financiero. El expediente de conocimiento del cliente, por nivel.';
 COMMENT ON COLUMN cumplimiento.debida_diligencia.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN cumplimiento.debida_diligencia.usuario_id IS 'FK, IDX, M1';
-COMMENT ON COLUMN cumplimiento.debida_diligencia.verificacion_kyc_id IS 'FK, NULL, M1';
+COMMENT ON COLUMN cumplimiento.debida_diligencia.verificacion_kyc_id IS 'NULL, M1, ref. logica a kyc.verificacion_kyc (98.1.1)';
 COMMENT ON COLUMN cumplimiento.debida_diligencia.calificacion_riesgo_id IS 'FK, NULL';
 COMMENT ON COLUMN cumplimiento.debida_diligencia.aprobada_por IS 'FK, NULL';
 COMMENT ON COLUMN cumplimiento.debida_diligencia.segunda_revision_por IS 'FK, NULL';
