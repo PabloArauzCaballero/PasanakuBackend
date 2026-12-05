@@ -162,7 +162,7 @@ MUDANZA_H4S5M6 = (
 # Encendido, generar_ddl.py emite 15_infra/contract_h4s5m6_aml_auditoria.sql: por cada tabla,
 # en orden inverso de FK, vuelve a contar faltantes y aborta aplicar.sql si hay uno; si no,
 # DROP TABLE auditoria.<tabla> SIN CASCADE (si algo todavia depende de ella, falla).
-CONTRAER_H4S5M6 = False
+CONTRAER_H4S5M6 = True
 
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de

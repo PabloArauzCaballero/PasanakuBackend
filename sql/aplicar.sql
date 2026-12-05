@@ -422,6 +422,9 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 -- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
 \ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql
 
+-- 2c'''') H4.S5.M6: contract — quita las tablas de auditoria (encendido tras el conteo en TEST).
+\ir 15_infra/contract_h4s5m6_aml_auditoria.sql
+
 -- 2d) Borradores de onboarding incompleto.
 \ir 15_infra/borradores.sql
 
