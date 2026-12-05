@@ -1,5 +1,5 @@
 -- Qué avisa la plataforma, por qué canal y con qué texto. El catálogo de eventos notificables decide qué es suprimible y qué no; las plantillas versionadas son el texto exacto que le llega al cliente.
--- GENERADO desde seeders/minimos/15-eventos-y-plantillas.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/15-eventos-y-plantillas.json — no editar a mano.
 
 -- Seguridad: nunca se agrupan, nunca se suprimen y no esperan ventana de deduplicación larga. Si el aviso no sale, el usuario no se entera de que le tomaron la cuenta.
 INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, prioridad, es_transaccional, permite_agrupacion, ventana_deduplicacion_min, canales_permitidos, cadena_respaldo, activo) VALUES

@@ -30,7 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * mas reciente que ya paso. Agregar el canal ENLACE (el de la app) es una version nueva, no la edicion de la fila sembrada
  * (la siembra es {@code DO NOTHING}: una base poblada, como TEST, conservaba la vieja y {@code ENLACE} daba 500).
  *
- * <p>Las versiones de la prueba son las de {@code seeders/minimos/13-politicas-de-token.json} con fechas propias del
+ * <p>Las versiones de la prueba son las de {@code infra/seeders/minimos/13-politicas-de-token.json} con fechas propias del
  * ensayo: la vieja (SMS,WHATSAPP,CORREO), la nueva (con ENLACE) y una futura que todavia no rige.
  */
 class CU69PoliticaVersionadaTest {

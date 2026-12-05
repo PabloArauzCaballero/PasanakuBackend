@@ -209,7 +209,7 @@ class AlarmasContratoTest {
 
     private Set<String> rolesSembrados() throws IOException {
         Map<String, Object> semilla =
-                new Yaml().load(Files.readString(raiz.resolve("seeders/minimos/10-roles-y-permisos.json")));
+                new Yaml().load(Files.readString(raiz.resolve("infra/seeders/minimos/10-roles-y-permisos.json")));
         Set<String> roles = new HashSet<>();
         for (Object bloque : (List<?>) semilla.get("bloques")) {
             Map<?, ?> b = (Map<?, ?>) bloque;

@@ -134,7 +134,7 @@ propio) impide hasta generar las clases de `catalogo`.
 - Mover a `catalogo` las tablas que son **parámetro leído por todos y escrito por
   procesos administrativos**: umbrales UIF, límites por nivel, calendario hábil,
   licencia vigente, tarifario vigente (la lista exacta sale de los seeders de
-  `seeders/minimos/` — son justamente los 20 catálogos).
+  `infra/seeders/minimos/` — son justamente los 20 catálogos).
 - `svc_*` recibe `SELECT` sobre `catalogo`; la escritura queda en el servicio dueño
   del ciclo administrativo (`cumplimiento`, `tarifas`) vía su esquema o vía rol
   aparte — el ADR lo fija.

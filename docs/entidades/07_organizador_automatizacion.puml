@@ -388,13 +388,21 @@ entity "solicitud_organizador" as solorg {
   # usuario_id : UUID <<FK, IDX>>
   motivacion : TEXT
   experiencia_declarada : TEXT
-  kyc_reforzado_id : UUID <<NULL, M1, ref. logica a kyc.verificacion_kyc (98.1.1)>>
+  # kyc_reforzado_id : UUID <<FK, NULL, M1>>
   puntaje_reputacion_al_solicitar : DECIMAL(6,2)
   estado : VARCHAR(15) <<CK>>
   # revisada_por : UUID <<FK, NULL>>
   motivo_rechazo : VARCHAR(300) <<NULL>>
   fecha_solicitud : TIMESTAMPTZ
   fecha_resolucion : TIMESTAMPTZ <<NULL>>
+}
+
+entity "diligencia_reforzada_comprobada" as dilref {
+  * id : UUID <<PK>>
+  --
+  usuario_id : UUID <<IDX>>
+  nivel : VARCHAR(15) <<NULL>>
+  comprobada_en : TIMESTAMPTZ
 }
 
 entity "decision_habilitacion" as dechab {
@@ -548,6 +556,7 @@ entity "ejecucion_tarea" as ejec {
 }
 
 org ||--o| solorg : "postula con"
+dilref ||--o{ solorg : "respalda"
 org ||--o{ capac : "se capacita"
 org ||--o{ contorg : "firma"
 org ||--o{ evaldes : "es evaluado"

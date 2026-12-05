@@ -31,7 +31,7 @@ con lectura universal, escritura controlada y vigencia versionada.**
    todos y administrado por un proceso de gobierno*: umbrales UIF, límites por
    nivel de usuario, calendario de días no hábiles, licencia vigente, tarifario
    vigente, políticas e impuestos — la lista exacta es la de los 20 catálogos de
-   `seeders/minimos/`, y la asignación concreta se hace en `scripts/modelo.py`
+   `infra/seeders/minimos/`, y la asignación concreta se hace en `scripts/modelo.py`
    (paso S4 del saneamiento).
 2. **Permisos.** Todo `svc_*` recibe `SELECT` sobre `catalogo`. La **escritura** la
    tiene únicamente el servicio dueño del ciclo administrativo de cada tabla

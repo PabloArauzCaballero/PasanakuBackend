@@ -5,13 +5,13 @@
 #
 # POR QUE ES UNA VERSION NUEVA Y NO UN UPDATE
 #   La politica es dato versionado: `emitir` toma la fila con `vigente_desde` mas reciente que ya rige. Cambiar un parametro
-#   es AGREGAR una fila con `vigente_desde` posterior (seeders/minimos/13-politicas-de-token.json, que tambien siembra las
+#   es AGREGAR una fila con `vigente_desde` posterior (infra/seeders/minimos/13-politicas-de-token.json, que tambien siembra las
 #   bases nuevas), nunca editar la vigente: la siembra es `ON CONFLICT (proposito, vigente_desde) DO NOTHING` y una base ya
 #   poblada conserva la fila vieja si solo se edita (asi quedo TEST). Regla 97.1.5: no se corrige a mano en la base; se
 #   corrige en el seeder y se vuelve a aplicar. Los tokens ya emitidos se validan con la politica que regia al emitirlos.
 #
 # QUE HACE (y solo eso)
-#   · Aplica el SQL generado de seeders/minimos/13-politicas-de-token.json (el bloque de abajo lo escribe
+#   · Aplica el SQL generado de infra/seeders/minimos/13-politicas-de-token.json (el bloque de abajo lo escribe
 #     scripts/generar_semillas.py; no se edita): INSERT ... ON CONFLICT (proposito, vigente_desde) DO NOTHING de las
 #     politicas de token. En TEST las filas viejas ya existen y no se tocan; entra la fila nueva de INVITACION_GRUPO.
 #   · No toca otra tabla, no imprime secretos (no maneja ninguno) y no cambia ninguna fila existente.
@@ -67,12 +67,12 @@ main() {
   psql_pg -tA -c 'SELECT 1' </dev/null >/dev/null 2>&1 || { echo "ERROR: no pude conectarme a la base «$BASE»" >&2; return 3; }
 
   # El SQL de la politica (generado). De el sale tambien el search_path: las sentencias nombran la tabla sin esquema.
-# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde seeders/minimos/13-politicas-de-token.json
+# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/minimos/13-politicas-de-token.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_POLITICA' || true
 SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Parámetros de emisión y validación de tokens, uno por propósito. Sin la fila, el propósito no puede emitir token: el vencimiento, el largo del código y el tope de intentos son dato, no constante en el código.
--- GENERADO desde seeders/minimos/13-politicas-de-token.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/13-politicas-de-token.json — no editar a mano.
 
 -- OTP de seis digitos para confirmar el correo durante el alta mediante Gmail API.
 INSERT INTO politica_token (proposito, ttl_segundos, longitud_codigo, max_intentos_validacion, max_reenvios_por_hora, cooldown_reenvio_segundos, max_emisiones_por_dia, canales_permitidos, exige_dispositivo_conocido, invalida_anteriores, vigente_desde) VALUES

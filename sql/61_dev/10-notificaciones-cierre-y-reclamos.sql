@@ -1,5 +1,5 @@
 -- Lo que rodea al dinero y hace auditable la operación: canales y preferencias de contacto, avisos enviados con prueba de entrega, cierre diario cuadrado, conciliación de custodia con encaje, arqueo de efectivo, un reclamo con plazo corriendo y un evento de riesgo operativo.
--- GENERADO desde seeders/dev/10-notificaciones-cierre-y-reclamos.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/10-notificaciones-cierre-y-reclamos.json — no editar a mano.
 
 -- USR000004 se dio de baja de WhatsApp comercial: los avisos de cobranza obligatorios igual le llegan, los comerciales no.
 DO $siembra$

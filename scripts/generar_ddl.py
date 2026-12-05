@@ -66,7 +66,17 @@ OPCIONALES = {}
 # `CREATE TABLE IF NOT EXISTS` no las crea sobre una base ya hecha, asi que se
 # emiten tambien como `ADD COLUMN IF NOT EXISTS` (15_infra/columnas_agregadas.sql).
 # Solo columnas opcionales: agregar una columna NULL no reescribe la tabla ni puede
-# fallar por datos existentes. Una columna obligatoria nueva es un trabajo aparte.
+# fallar por datos existentes. Una columna obligatoria nueva es un trabajo aparte,
+# SALVO que su DEFAULT sea una constante (COLUMNAS_AGREGADAS_CON_DEFECTO): desde
+# PostgreSQL 11 eso solo toca el catalogo, no reescribe la tabla ni falla por filas viejas.
+COLUMNAS_AGREGADAS_CON_DEFECTO = {
+    # 2026-12-04 · CORR-C H5: la marca que impide que el vencimiento libere una retencion
+    # cuya entrega ya se confirmo (FALSE en las de antes: ninguna tenia entrega pendiente).
+    ("retencion_saldo", "ejecucion_pendiente"),
+    # 2026-12-04 · CORR-C H5: lo reservado por compras (0 en las ofertas de antes: sin compras).
+    ("publicacion_comercial", "stock_reservado"),
+}
+
 COLUMNAS_AGREGADAS = {
     # 2026-10-30 · CU-64: la votacion del traspaso dice a quien entra.
     ("acuerdo", "entrante_participante_id"),
@@ -103,6 +113,8 @@ COLUMNAS_AGREGADAS = {
     # nivel: el limite inicial de CU-90 es un parametro sin moneda con procedencia (regla 97.5.4,
     # DECISION_REQUIRED); no se siembra ni se supone BOB.
     ("organizador", "moneda"),
+    # 2026-12-04 · CORR-C H5: el stock de la oferta (NULL = sin tope) y la compra.
+    ("publicacion_comercial", "stock_total"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),
@@ -299,7 +311,9 @@ VALORES = {
          "COBERTURA_INCUMPLIMIENTO", "ORDEN_RECARGA", "ORDEN_RETIRO",
          "TRANSFERENCIA_P2P", "AJUSTE",
          # H2.S1 (nucleo, segunda vuelta): inversion voluntaria, rescate y compra en el mercado
-         "ORDEN_INVERSION", "RESCATE_INVERSION", "OFERTA_MERCADO"],
+         "ORDEN_INVERSION", "RESCATE_INVERSION", "OFERTA_MERCADO",
+         # CORR-C H5: el pago al aliado nace de la compra (su retencion COMPRA_A_ALIADO)
+         "COMPRA_A_ALIADO"],
     ("intento_desembolso", "resultado"):
         ["EXITOSO", "FALLIDO", "PENDIENTE", "TIMEOUT"],
 
@@ -395,7 +409,7 @@ DEF_TIEMPO = {"creado_en", "creada_en", "registrado_en", "registrada_en",
               "detectado_en", "emitido_en", "evaluada_en", "declarada_en",
               "aplicada_en", "ejecutada_en", "congelada_en", "ocurrida_en",
               "abierto_en", "fecha_ingreso", "fecha_recepcion", "fecha_emision"}
-DEF_CERO_PREFIJOS = ("saldo_", "monto_", "total_", "costo_", "cantidad_",
+DEF_CERO_PREFIJOS = ("saldo_", "stock_reservado", "monto_", "total_", "costo_", "cantidad_",
                      "presupuesto_consumido", "monto_acumulado", "perdida_",
                      "recuperacion", "avance_", "escaneos", "clicks",
                      "intentos", "reintentos", "usuarios_notificados",
@@ -572,6 +586,11 @@ def generar():
                     if not col["nulo"] or col["generated"] or col["pk"]:
                         raise SystemExit(f"{tabla}.{n}: solo se agregan columnas opcionales")
                     agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, tipo))
+                if (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO:
+                    dflt_cte = defecto(col, tipo)
+                    if col["nulo"] or col["generated"] or col["pk"] or dflt_cte not in ("FALSE", "0"):
+                        raise SystemExit(f"{tabla}.{n}: solo columnas obligatorias con DEFAULT constante")
+                    agregadas.append((f'{TABLA_ESQUEMA[tabla]}.{tabla}', n, f"{tipo} DEFAULT {dflt_cte} NOT NULL"))
 
                 lineas.append(" ".join(partes))
 
@@ -776,7 +795,7 @@ def generar():
     escribir_infra_borradores()
     escribir_permisos_finales()
     escribir_append_only()
-    if {(t.split('.', 1)[1], c) for t, c, _ in agregadas} != COLUMNAS_AGREGADAS:
+    if {(t.split('.', 1)[1], c) for t, c, _ in agregadas} != COLUMNAS_AGREGADAS | COLUMNAS_AGREGADAS_CON_DEFECTO:
         raise SystemExit("COLUMNAS_AGREGADAS nombra columnas que el modelo no tiene")
     escribir_columnas_agregadas(agregadas)
     escribir_convergencia(opcionales)
@@ -792,7 +811,7 @@ def generar():
     if extraer_sql.main() != 0:
         return 1
 
-    # Las semillas viven en seeders/*.json y se emiten como SQL aplicable.
+    # Las semillas viven en infra/seeders/*.json y se emiten como SQL aplicable.
     import generar_semillas
     generar_semillas.main()
 
@@ -1612,6 +1631,21 @@ def escribir_migracion_h4s3m3():
           f"      RAISE EXCEPTION 'H4.S3.M3 %: % filas de {origen}.% no quedaron en {destino}.%', r.t, n_faltan, r.t, r.t;",
           "    END IF;",
           "  END LOOP;",
+          # R-UIF-09 (EJEC-F10): fk_solicitud_organizador_kyc_reforzado_id apunta ahora a la constancia LOCAL
+          # organizador.diligencia_reforzada_comprobada (98.1.1). Las solicitudes anteriores ya citaban una
+          # verificacion que la FK vieja garantizaba: se heredan como constancia (nivel vacio) para que la FK nueva
+          # entre en una base existente. Idempotente por clave primaria; sobre una base nueva no hay solicitudes.
+          "  IF to_regclass('organizador.solicitud_organizador') IS NOT NULL",
+          "     AND to_regclass('organizador.diligencia_reforzada_comprobada') IS NOT NULL THEN",
+          "    INSERT INTO organizador.diligencia_reforzada_comprobada (id, usuario_id, nivel, comprobada_en)",
+          "    SELECT DISTINCT ON (s.kyc_reforzado_id) s.kyc_reforzado_id, s.usuario_id, NULL, s.fecha_solicitud",
+          "      FROM organizador.solicitud_organizador s",
+          "     WHERE s.kyc_reforzado_id IS NOT NULL",
+          "     ORDER BY s.kyc_reforzado_id, s.fecha_solicitud",
+          "    ON CONFLICT (id) DO NOTHING;",
+          "    GET DIAGNOSTICS n_copiadas = ROW_COUNT;",
+          "    RAISE NOTICE 'R-UIF-09 diligencia_reforzada_comprobada: heredadas=%', n_copiadas;",
+          "  END IF;",
           "  PERFORM set_config('row_security', rls_previo, true);",
           "END $h4s3m3$;",
           ""]

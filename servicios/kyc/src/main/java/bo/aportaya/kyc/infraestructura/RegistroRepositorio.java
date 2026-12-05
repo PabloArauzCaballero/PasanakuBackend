@@ -4,6 +4,7 @@ import static bo.aportaya.kyc.generado.Tables.DOCUMENTO_IDENTIDAD;
 import static bo.aportaya.kyc.generado.Tables.VERIFICACION_KYC;
 
 import bo.aportaya.kyc.dominio.DocumentoDeIdentidad;
+import bo.aportaya.kyc.dominio.HechosDeVerificacion;
 import bo.aportaya.kyc.dominio.ResumenDeDocumento;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -149,5 +150,13 @@ public class RegistroRepositorio {
                 .where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuarioId))
                 .limit(1)
                 .fetchOptional(f -> new ResumenDeDocumento(f.value1(), f.value2(), f.value3()));
+    }
+
+    /** R-UIF-09: titular, estado y nivel de una verificacion por su id; vacio si no existe. */
+    public Optional<HechosDeVerificacion> hechosDe(DSLContext dsl, UUID verificacionId) {
+        return dsl.select(VERIFICACION_KYC.USUARIO_ID, VERIFICACION_KYC.ESTADO, VERIFICACION_KYC.NIVEL_SOLICITADO)
+                .from(VERIFICACION_KYC)
+                .where(VERIFICACION_KYC.ID.eq(verificacionId))
+                .fetchOptional(f -> new HechosDeVerificacion(f.value1(), f.value2(), f.value3()));
     }
 }

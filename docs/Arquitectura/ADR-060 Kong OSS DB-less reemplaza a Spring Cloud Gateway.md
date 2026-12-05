@@ -166,6 +166,32 @@ trabajo `2026-12-02-kong-capturas-microservicios`, tabla «Decisiones de Pablo»
       (`compose/base.yml` → `local`, Coolify → `${PERFIL_SPRING}`, los bancos de evidencia). La prueba de
       tres niveles es `despliegue/kong/probar_guardia.sh <imagen>`, y `construir_produccion.sh` la corre
       sobre la imagen que construye (CI, paso 6k).
+13. **Error del borde con el contrato de la casa** (H3.S2.M8; decisión de Pablo, 2026-12-04: «contrato de la
+    casa»). Los 502, 503 y 504 que **genera Kong** (upstream que responde inválido, sin réplicas sanas o apagado,
+    colgado más allá de `read_timeout` × `retries`) salen con la forma de `ErrorApi` de `comun-web`
+    (`{codigo, mensaje, trazaId}`, `Content-Type: application/json; charset=utf-8`, sin `detalle` ni texto de Kong).
+    El `trazaId` es el `X-Request-Id` de la respuesta (el del cliente si pasó el `pre-function` de la decisión 7, o el
+    UUID de `correlation-id`). Códigos **estables**, transversales como `AP-SES-01`/`AP-LIM-01` (no son de un CU):
+
+    | HTTP | Código | Cuándo | Mensaje |
+    |---|---|---|---|
+    | 502 | `AP-BOR-01` | El upstream respondió algo que no es HTTP válido | «No pudimos completar tu pedido por un problema de comunicación. Volvé a intentar en unos minutos.» |
+    | 503 | `AP-BOR-02` | Sin réplicas sanas (`failure to get a peer from the ring-balancer`) o upstream apagado | «Este servicio no está disponible en este momento. Volvé a intentar en unos minutos.» |
+    | 504 | `AP-BOR-03` | El upstream no respondió a tiempo | «El servicio tardó demasiado en responder. Antes de repetir la operación, revisá si ya quedó registrada.» |
+
+    - **Mecanismo**: `post-function` global (OSS, `PRIORITY -1000`, corre después de `correlation-id`) en
+      `header_filter` y `body_filter`; actúa solo si `kong.response.get_source()` no es `service`. Un 5xx que manda el
+      **propio servicio** (p. ej. `503 AP-BD-06`) pasa intacto. El código sale de `scripts/generar_gateway.py`
+      (`ERRORES_DEL_BORDE`) y la guardia de `inyectar.lua` admite ese `post-function` **solo global, solo en esas dos
+      fases y con la huella md5 del código del generador** (cualquier otro `post-function` sigue sin arrancar fuera de
+      `local`/`test`; casos `m8-*` de `probar_guardia.sh`).
+    - **Descartado `error_template_json`** (`KONG_ERROR_TEMPLATE_JSON`): en 3.9.1 es **una** plantilla para todo error
+      de Kong (400, 404, 500, 502…) con hasta dos `%s`, el mensaje de Kong y **su** request ID, no el `X-Request-Id`
+      (`kong.conf.default` l. 237-244 y `kong/tools/http.lua` `get_error_template`, `kong/error_handlers.lua`,
+      `https://raw.githubusercontent.com/Kong/kong/3.9.1/...`, iguales byte a byte a la imagen). No puede dar un código
+      por estado ni el `trazaId` de la casa. `exit-transformer` es Enterprise.
+    - **Fuera de alcance**: los demás errores propios de Kong (404 `no Route matched`, 500 de `rate-limiting` con Redis
+      caído, 401 del `jwt`, 429) siguen con el cuerpo de Kong. Evidencia: `evidencia/H3.S2.M8.txt`.
 
 ## Tabla de equivalencias (sin huecos)
 

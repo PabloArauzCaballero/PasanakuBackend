@@ -7,9 +7,9 @@ clase: PublicacionComercial
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 10
+columnas: 12
 fk_salientes: 2
-fk_entrantes: 0
+fk_entrantes: 1
 append_only: false
 ---
 
@@ -30,6 +30,8 @@ append_only: false
 | `vigente_desde` | TIMESTAMPTZ | — | no | — |
 | `vigente_hasta` | TIMESTAMPTZ | — | sí | NULL |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
+| `stock_total` | INTEGER | — | sí | NULL |
+| `stock_reservado` | INTEGER | — | no | — |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
 
 ## Reglas del catálogo
@@ -39,6 +41,7 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_publicacion_comercial_moneda` | CHECK | `moneda` |
+| `ck_publicacion_comercial_stock` | CHECK | `stock_reservado`, `stock_total` |
 | `ck_publicacion_comercial_vigencia` | CHECK | `vigente_desde`, `vigente_hasta` |
 | `ix_publicacion_comercial_catalogo` | INDEX parcial | expresión |
 
@@ -49,9 +52,15 @@ append_only: false
 | `pieza_creativa_id` | [[pieza_creativa]] | 14 | no | [[publicacion_comercial.pieza_creativa_id → pieza_creativa]] |
 | `socio_comercial_id` | [[socio_comercial]] | 14 | no | [[publicacion_comercial.socio_comercial_id → socio_comercial]] |
 
+## Referenciada por
+
+| Entidad | Columna | Módulo | Relación |
+| --- | --- | :-: | --- |
+| [[compra_a_aliado]] | `publicacion_comercial_id` | 14 | [[compra_a_aliado.publicacion_comercial_id → publicacion_comercial]] |
+
 ## Entidades vecinas
 
-[[pieza_creativa]] · [[socio_comercial]]
+[[compra_a_aliado]] · [[pieza_creativa]] · [[socio_comercial]]
 
 ## Notas del modelo
 
@@ -61,9 +70,9 @@ append_only: false
 > APROBADA: la moderacion previa vale tambien aca.
 > Se muestra si estado = PUBLICADA y vigente_desde <=
 > ahora < vigente_hasta (NULL = sin fin). CHECK
-> ck_publicacion_comercial_vigencia (R-PUB-07). Sin
-> stock ni compra todavia: la compra con retencion es
-> otro trabajo (CORR-C, H5).
+> ck_publicacion_comercial_vigencia (R-PUB-07). Stock:
+> stock_total NULL = sin tope; 0 <= stock_reservado <=
+> stock_total (R-PUB-08).
 
 ## Ver también
 
