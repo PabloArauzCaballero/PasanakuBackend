@@ -5,6 +5,7 @@ import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
+import bo.aportaya.nucleofinanciero.socios.web.ErroresDeSocios;
 import bo.aportaya.nucleofinanciero.socios.web.RespuestasDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.BilleterasDeSocioApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.BilleteraDeSocio;
@@ -155,10 +156,14 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
             UUID socioId, UUID idempotencyKey, EntradaRetiroDeSocio entradaRetiroDeSocio) {
         // D4: apagada, 409 AP-CU149-01 antes de llamar a nadie (el caso de uso lo vuelve a exigir: defensa en capas).
         bandera.getObject().exigir();
+        var monto = MapeoDeBilletera.dinero(entradaRetiroDeSocio.getMonto());
+        if (monto.monto().signum() <= 0) {
+            throw new ErroresDeSocios.MontoNoPositivo();
+        }
         var solicitado = retiros.getObject()
                 .solicitar(
                         socioId,
-                        MapeoDeBilletera.dinero(entradaRetiroDeSocio.getMonto()),
+                        monto,
                         entradaRetiroDeSocio.getEvidenciaMfa(),
                         idempotencyKey.toString(),
                         sesion.actual());

@@ -108,6 +108,31 @@ class RetirosDeSocioWebTest {
     }
 
     @Test
+    @DisplayName("CU-149 · retiro: limite 0.00 → 400 AP-VAL-01 con el campo, sin caso de uso; 0.01 → 201 (H4 de R0)")
+    void retiroDeCero() throws Exception {
+        mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
+                        .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000013")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"monto\":{\"monto\":\"0.00\",\"moneda\":\"BOB\"},"
+                                + "\"evidenciaMfa\":\"step-up-sintetico-valido-0001\"}")
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-01"))
+                .andExpect(jsonPath("$.detalle['monto.monto']").exists());
+        org.mockito.Mockito.verifyNoInteractions(retiros);
+
+        when(retiros.solicitar(eq(SOCIO), eq(Dinero.de("0.01", Moneda.BOB)), any(), any(), any()))
+                .thenReturn(solicitado());
+        mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
+                        .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000014")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"monto\":{\"monto\":\"0.01\",\"moneda\":\"BOB\"},"
+                                + "\"evidenciaMfa\":\"step-up-sintetico-valido-0001\"}")
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     @DisplayName("CU-149 · retiro: sin evidenciaMfa en el cuerpo → 400 sin llegar al caso de uso; sin sesion 401")
     void retiroInvalido() throws Exception {
         mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
