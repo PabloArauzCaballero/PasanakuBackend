@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../dominio/cliente.dart';
 import '../../../proveedores/sesion.dart';
 import '../../../dominio/puertos/grabadora_de_audio.dart';
+import '../../../dominio/puertos/ubicacion_del_dispositivo.dart';
 import '../../../infraestructura/grabadora_de_audio_record.dart';
+import '../../../infraestructura/ubicacion_geolocator.dart';
 import '../datos/api_de_conversaciones_dio.dart';
 import '../dominio/reproduccion.dart';
 import '../infraestructura/reproductor_just_audio.dart';
@@ -48,3 +50,8 @@ final urlDeAdjuntoProvider = FutureProvider.autoDispose
           .watch(apiDeConversacionesProvider)
           .verAdjunto(a.conversacionId, a.adjuntoId),
     );
+
+/// El GPS (plugin `geolocator`); las pruebas dan un doble.
+final ubicacionDelDispositivoProvider = Provider<UbicacionDelDispositivo>(
+  (_) => UbicacionGeolocator(),
+);

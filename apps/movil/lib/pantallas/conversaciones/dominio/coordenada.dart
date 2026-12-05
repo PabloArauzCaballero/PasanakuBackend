@@ -38,6 +38,14 @@ class Coordenada {
     return Coordenada._(_aTexto(lat), _aTexto(lon));
   }
 
+  /// Desde cien milésimas de grado (lo que da el puerto de ubicación).
+  static Coordenada? desdeCienMilesimas(int latitud, int longitud) {
+    if (latitud.abs() > 90 * _escala || longitud.abs() > 180 * _escala) {
+      return null;
+    }
+    return Coordenada._(_aTexto(latitud), _aTexto(longitud));
+  }
+
   /// Para el mapa, que necesita `double`. Es la única salida a punto flotante.
   double get latitudEnGrados => _aEntero(latitud) / _escala;
   double get longitudEnGrados => _aEntero(longitud) / _escala;
