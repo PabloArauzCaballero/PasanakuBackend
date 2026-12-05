@@ -72,7 +72,7 @@ nuevo por intento, reconecta con backoff con jitter y reanuda; el envío reusa s
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L3.S2.M1 | Organismo `FilaDeChat` (avatar, nombre, último mensaje, hora, no leídos con texto) | semántica dice «3 sin leer»; ≥ 48 dp | `cd packages/diseno_flutter && flutter test test/widget/chat/fila_de_chat_test.dart` | TODO |
+| L3.S2.M1 | Organismo `FilaDeChat` (avatar, nombre, último mensaje, hora, no leídos con texto) | semántica dice «3 sin leer»; ≥ 48 dp | `cd packages/diseno_flutter && flutter test test/widget/chat/fila_de_chat_test.dart` | HECHO (`evidencia/l3-s2-m1-fila.txt`) |
 | L3.S2.M2 | Pantalla «Mensajes» con cargando/datos/vacío/error y ruta `/conversaciones` | los cuatro estados se ven | `flutter test test/conversaciones/widget/lista_test.dart` | TODO |
 | L3.S2.M3 | `BotonEscribirAlSocio` + ruta `/conversaciones/:id` + enchufe en `navegacion/rutas.dart` | toca → `iniciarConversacion` → navega; error → mensaje accionable | `flutter test test/conversaciones/widget/boton_escribir_test.dart` | TODO |
 
