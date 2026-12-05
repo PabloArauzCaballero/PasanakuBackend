@@ -78,4 +78,21 @@ class CU146PerfilDelSocioTest extends BaseDeSocios {
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, x -> assertThat(x.detalle()).containsEntry("campo", "categoriaPrincipal"));
     }
+
+    @Test
+    @DisplayName("Dado un socio SUSPENDIDO · Cuando su ADMIN edita la descripción · "
+            + "Entonces recibe 422 AP-CU144-04 y el perfil no cambia (R0-641 #3)")
+    void socioSuspendidoNoEdita() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        fixtura.execute("UPDATE publicidad.socio_comercial SET estado = 'SUSPENDIDO' WHERE id = ?", socio);
+        assertThatThrownBy(() ->
+                        cu146.editar(socio, new Cambios(null, "Texto nuevo", null, null, null, null), portal(admin)))
+                .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
+                    assertThat(x.estado()).isEqualTo(422);
+                    assertThat(x.codigo()).isEqualTo("AP-CU144-04");
+                });
+        assertThat(uno("SELECT coalesce(descripcion, '-') FROM publicidad.socio_comercial WHERE id = ?", socio))
+                .isNotEqualTo("Texto nuevo");
+    }
 }
