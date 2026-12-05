@@ -1,9 +1,12 @@
 package bo.aportaya.publicidad.socios.dominio;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -26,6 +29,11 @@ public final class PlanillaDeCatalogo {
     /** Fila de ejemplo SINTETICA (no es un producto real); va comentada. */
     static final List<String> EJEMPLO =
             List.of("Taza de ejemplo", "Ceramica, 300 ml", "45.00", "10", "3", "HOGAR", "taza.jpg", "");
+
+    /** El dia 0 de las fechas de Excel (con el 29/02/1900 que Excel cuenta: por eso 30/12 y no 31/12). */
+    private static final LocalDate EPOCA_DE_EXCEL = LocalDate.of(1899, 12, 30);
+    /** 9999-12-31 en serie de Excel: lo que pasa de ahi no es una fecha. */
+    private static final BigDecimal SERIAL_MAXIMO = new BigDecimal(2_958_465);
 
     private PlanillaDeCatalogo() {}
 
@@ -57,7 +65,8 @@ public final class PlanillaDeCatalogo {
 
     /** Las filas de datos (sin encabezado ni comentarios), cada una columna → texto; vacio = null. */
     public static List<Map<String, String>> leer(byte[] datos, String formato) {
-        List<List<String>> crudas = "XLSX".equals(formato) ? LibroXlsx.leer(datos) : leerCsv(datos);
+        List<List<String>> crudas =
+                "XLSX".equals(formato) ? LibroXlsx.leer(datos, PlanillaDeCatalogo::numerica) : leerCsv(datos);
         if (crudas.isEmpty()) {
             throw new PlanillaInvalida("La planilla esta vacia.");
         }
@@ -99,7 +108,7 @@ public final class PlanillaDeCatalogo {
         if (TipoRealDeArchivo.de(datos).filter(TipoRealDeArchivo.CSV::equals).isEmpty()) {
             throw new PlanillaInvalida("El archivo no es un CSV de texto.");
         }
-        String texto = new String(datos, StandardCharsets.UTF_8);
+        String texto = utf8Estricto(datos);
         if (texto.startsWith("﻿")) {
             texto = texto.substring(1);
         }
@@ -145,18 +154,59 @@ public final class PlanillaDeCatalogo {
         return filas;
     }
 
-    public static byte[] leerAcotado(InputStream in, long maximo) throws IOException {
-        var salida = new ByteArrayOutputStream();
-        byte[] buffer = new byte[8192];
-        long leidos = 0;
-        for (int n = in.read(buffer); n > 0; n = in.read(buffer)) {
-            leidos += n;
-            if (leidos > maximo) {
-                throw new PlanillaInvalida("El archivo descomprimido es demasiado grande.");
-            }
-            salida.write(buffer, 0, n);
+    /**
+     * El CSV es UTF-8 (la plantilla lo es): bytes que no lo son (Windows-1252) son 422, no texto con U+FFFD; y un caracter
+     * de control fuera de tabulador y salto de linea (NUL, por ejemplo) en CUALQUIER parte del archivo, no solo en los
+     * primeros 4096 bytes, tambien es 422 y nunca llega a la base (R0-641 #7).
+     */
+    static String utf8Estricto(byte[] datos) {
+        String texto;
+        try {
+            texto = StandardCharsets.UTF_8
+                    .newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(datos))
+                    .toString();
+        } catch (CharacterCodingException noEsUtf8) {
+            throw new PlanillaInvalida("El CSV no esta en UTF-8.");
         }
-        return salida.toByteArray();
+        for (int i = 0; i < texto.length(); i++) {
+            char c = texto.charAt(i);
+            if ((c < 0x20 && c != '\t' && c != '\n' && c != '\r') || c == 0x7F) {
+                throw new PlanillaInvalida("El CSV tiene caracteres de control.");
+            }
+        }
+        return texto;
+    }
+
+    /**
+     * Una celda numerica de un XLSX hecho con Excel (R0-641 #11). Precio: con hasta dos decimales se escribe con dos
+     * ({@code 45} → {@code 45.00}); con mas, queda como vino y el validador la marca FORMATO (nunca se redondea plata).
+     * Fecha: el numero de serie de Excel (dias desde 1899-12-30) → AAAA-MM-DD. El resto: el numero sin ceros de mas.
+     */
+    static String numerica(int columna, String valor) {
+        BigDecimal n;
+        try {
+            n = new BigDecimal(valor);
+        } catch (NumberFormatException noEsNumero) {
+            return valor;
+        }
+        String nombre = columna >= 0 && columna < COLUMNAS.size() ? COLUMNAS.get(columna) : "";
+        if ("precio".equals(nombre)) {
+            return n.stripTrailingZeros().scale() <= 2
+                    ? n.setScale(2, RoundingMode.UNNECESSARY).toPlainString()
+                    : valor;
+        }
+        if ("vigenteHasta".equals(nombre)) {
+            if (n.stripTrailingZeros().scale() > 0 || n.signum() <= 0 || n.compareTo(SERIAL_MAXIMO) > 0) {
+                return valor;
+            }
+            return EPOCA_DE_EXCEL.plusDays(n.longValueExact()).toString();
+        }
+        return n.stripTrailingZeros().scale() <= 0
+                ? n.toBigInteger().toString()
+                : n.stripTrailingZeros().toPlainString();
     }
 
     private static String citar(String s) {

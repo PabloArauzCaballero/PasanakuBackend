@@ -198,7 +198,15 @@ public class CU144CargarCatalogo {
                 return importaciones.anuncianteDe(dsl, socioId).orElseThrow();
             });
             Map<String, UUID> categorias = importaciones.categoriasActivas(dsl);
-            for (Fila f : importaciones.filas(dsl, importacionId, false, 0, PlanillaDeCatalogo.FILAS_MAXIMAS + 1)) {
+            List<Fila> filas = importaciones.filas(dsl, importacionId, false, 0, PlanillaDeCatalogo.FILAS_MAXIMAS + 1);
+            if (filas.stream()
+                    .anyMatch(f -> "VALIDA".equals(f.estado())
+                            && !categorias.containsKey(f.datos().get("categoria")))) {
+                // Una categoria se desactivo despues de cargar: no se crea nada sin categoria (se revierte todo).
+                throw ErrorDeSocio.conflicto(
+                        "AP-CU144-02", "Una categoria de la planilla ya no esta activa: volve a cargarla.");
+            }
+            for (Fila f : filas) {
                 importaciones.crearDeFila(dsl, importacionId, socioId, anunciante, categorias, f, ahora());
             }
             return null;

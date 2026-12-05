@@ -5,10 +5,12 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.BiFunction;
 import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 import javax.xml.stream.XMLInputFactory;
 import javax.xml.stream.XMLStreamConstants;
@@ -22,7 +24,11 @@ import javax.xml.stream.XMLStreamReader;
  */
 final class LibroXlsx {
 
+    /** Tope de TODO lo descomprimido del XLSX, tambien lo que no se lee (bomba ZIP, R0-641 #2). */
     private static final long XML_MAXIMO = 20L * 1024 * 1024;
+
+    private static final int ENTRADAS_MAXIMAS = 1000;
+    private static final int COLUMNAS_DE_EXCEL = 16_384;
 
     private LibroXlsx() {}
 
@@ -81,34 +87,33 @@ final class LibroXlsx {
         return bytes.toByteArray();
     }
 
-    static List<List<String>> leer(byte[] datos) {
+    /**
+     * Las celdas como texto. Una celda NUMERICA (sin tipo o {@code t="n"}: lo que Excel escribe para un numero o una
+     * fecha) pasa por {@code numerica(columna, valor)}, que la normaliza segun la columna (R0-641 #11).
+     */
+    static List<List<String>> leer(byte[] datos, BiFunction<Integer, String, String> numerica) {
         if (TipoRealDeArchivo.de(datos).filter(TipoRealDeArchivo.ZIP::equals).isEmpty()) {
             throw new PlanillaDeCatalogo.PlanillaInvalida("El archivo no es un XLSX.");
         }
-        byte[] compartidas = null;
-        byte[] hoja = null;
-        try (var zip = new ZipInputStream(new ByteArrayInputStream(datos))) {
-            long total = 0;
-            for (ZipEntry e = zip.getNextEntry(); e != null; e = zip.getNextEntry()) {
-                if ("xl/sharedStrings.xml".equals(e.getName()) || "xl/worksheets/sheet1.xml".equals(e.getName())) {
-                    byte[] contenido = PlanillaDeCatalogo.leerAcotado(zip, XML_MAXIMO - total);
-                    total += contenido.length;
-                    if (e.getName().endsWith("sharedStrings.xml")) {
-                        compartidas = contenido;
-                    } else {
-                        hoja = contenido;
+        Map<String, byte[]> partes = new HashMap<>();
+        ZipAcotado.recorrer(
+                datos,
+                new ZipAcotado.Topes(XML_MAXIMO, XML_MAXIMO, ENTRADAS_MAXIMAS),
+                e -> "xl/sharedStrings.xml".equals(e.getName()) || "xl/worksheets/sheet1.xml".equals(e.getName()),
+                (e, contenido) -> {
+                    if (contenido == null) {
+                        throw new PlanillaDeCatalogo.PlanillaInvalida("El archivo descomprimido es demasiado grande.");
                     }
-                }
-            }
-        } catch (IOException e) {
-            throw new PlanillaDeCatalogo.PlanillaInvalida("El XLSX no se puede leer.");
-        }
+                    partes.put(e.getName(), contenido);
+                });
+        byte[] compartidas = partes.get("xl/sharedStrings.xml");
+        byte[] hoja = partes.get("xl/worksheets/sheet1.xml");
         if (hoja == null) {
             throw new PlanillaDeCatalogo.PlanillaInvalida("El XLSX no tiene hoja.");
         }
         try {
             List<String> textos = compartidas == null ? List.of() : cadenasCompartidas(compartidas);
-            return celdas(hoja, textos);
+            return celdas(hoja, textos, numerica);
         } catch (XMLStreamException | RuntimeException ilegible) {
             if (ilegible instanceof PlanillaDeCatalogo.PlanillaInvalida p) {
                 throw p;
@@ -135,7 +140,9 @@ final class LibroXlsx {
         return salida;
     }
 
-    private static List<List<String>> celdas(byte[] xml, List<String> compartidas) throws XMLStreamException {
+    private static List<List<String>> celdas(
+            byte[] xml, List<String> compartidas, BiFunction<Integer, String, String> numerica)
+            throws XMLStreamException {
         TreeMap<Integer, TreeMap<Integer, String>> porFila = new TreeMap<>();
         XMLStreamReader r = lector(xml);
         int filaActual = 0;
@@ -170,12 +177,18 @@ final class LibroXlsx {
                 String texto = valor.toString();
                 if ("s".equals(tipo)) {
                     int i = Integer.parseInt(texto.trim());
-                    texto = i >= 0 && i < compartidas.size() ? compartidas.get(i) : "";
+                    if (i < 0 || i >= compartidas.size()) {
+                        throw new PlanillaDeCatalogo.PlanillaInvalida("El XLSX referencia un texto que no existe.");
+                    }
+                    texto = compartidas.get(i);
                 }
                 int columna = ref == null
                         ? porFila.computeIfAbsent(filaActual, k -> new TreeMap<>())
                                 .size()
                         : columna(ref);
+                if ((tipo == null || "n".equals(tipo)) && !texto.isBlank()) {
+                    texto = numerica.apply(columna, texto.trim());
+                }
                 if (columna < 64) {
                     porFila.computeIfAbsent(filaActual, k -> new TreeMap<>()).put(columna, texto);
                 }
@@ -194,7 +207,7 @@ final class LibroXlsx {
         return filas;
     }
 
-    /** "C12" → 2. */
+    /** "C12" → 2. Una referencia mas alla de la ultima columna de Excel (XFD) no desborda: queda fuera de la hoja. */
     static int columna(String ref) {
         int n = 0;
         for (char c : ref.toCharArray()) {
@@ -202,6 +215,9 @@ final class LibroXlsx {
                 break;
             }
             n = n * 26 + (c - 'A' + 1);
+            if (n > COLUMNAS_DE_EXCEL) {
+                return COLUMNAS_DE_EXCEL;
+            }
         }
         return n - 1;
     }
@@ -213,7 +229,6 @@ final class LibroXlsx {
         return f.createXMLStreamReader(new ByteArrayInputStream(xml));
     }
 
-    /** Lee una entrada del ZIP sin pasar de {@code maximo} bytes descomprimidos (bomba ZIP → planilla invalida). */
     private static void poner(ZipOutputStream zip, String nombre, String xml) throws IOException {
         zip.putNextEntry(new ZipEntry(nombre));
         zip.write(xml.getBytes(StandardCharsets.UTF_8));
