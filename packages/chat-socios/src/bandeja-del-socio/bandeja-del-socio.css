@@ -22,6 +22,7 @@ h1 { font: var(--t-titulo-pantalla); letter-spacing: var(--t-titulo-pantalla-tra
 .lista { min-width: 0; display: flex; flex-direction: column; border-right: var(--borde-fino) solid var(--line); overflow-y: auto; }
 :host(.d-telefono) .lista { border-right: 0; }
 .barra { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s3) var(--s3) var(--s2); }
+.barra h2:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
 .barra h2 { font: var(--t-titulo-3); letter-spacing: var(--t-titulo-3-track); margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .lista > ap-estado-vacio, .lista > ap-estado-de-error, .lista > ap-esqueleto, .lista > .aviso-de-lista { margin: var(--s3); }
 .aviso-de-lista ap-boton { display: inline-block; margin-top: var(--s2); }

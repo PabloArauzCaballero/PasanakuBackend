@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { boton, dialogoAbierto, estable, montar, pulsar } from '../../pruebas/dom'
+import { boton, dialogoAbierto, elegirOpcion, estable, montar, pulsar } from '../../pruebas/dom'
 import type { Escenario } from '../doble/backend-doble'
 import { BandejaDelSocioComponent } from './bandeja-del-socio'
 
@@ -80,6 +80,24 @@ describe('BandejaDelSocioComponent · teclado y foco', () => {
     await estable()
     expect(dialogoAbierto(raiz)).toBeNull()
     expect(document.activeElement).toBe(mover)
+    fixture.destroy()
+    raiz.remove()
+  })
+
+  it('tras mover una conversación fuera de la carpeta filtrada, el foco queda en el título de la lista (no en <body>)', async () => {
+    const { fixture, raiz } = await montar(BandejaDelSocioComponent)
+    document.body.appendChild(raiz)
+    await pulsar(raiz, 'Pedidos')
+    const mover = boton(raiz, 'Mover la conversación con Ana R.')
+    mover.focus()
+    mover.click()
+    await estable()
+    mover.blur() // el navegador real saca el foco del botón mientras el modal está abierto
+    await elegirOpcion(raiz, 'Carpeta destino', 'Reclamos')
+    await pulsar(dialogoAbierto(raiz)!, 'Mover')
+    await estable()
+    expect(raiz.querySelector('ap-chat-lista-de-conversaciones li')).toBeNull()
+    expect(document.activeElement).toBe(raiz.querySelector('#ap-chat-titulo-lista'))
     fixture.destroy()
     raiz.remove()
   })

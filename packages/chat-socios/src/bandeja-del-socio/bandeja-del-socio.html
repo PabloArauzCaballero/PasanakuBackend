@@ -36,7 +36,7 @@
           </details>
         }
         <div class="barra">
-          <h2 id="ap-chat-titulo-lista">{{ nombreDelFiltro() }}</h2>
+          <h2 id="ap-chat-titulo-lista" #tituloDeLista tabindex="-1">{{ nombreDelFiltro() }}</h2>
           <ap-boton variante="fantasma" tamano="sm" [presionado]="datos.soloNoLeidas()" (pulsado)="datos.soloNoLeidas.set(!datos.soloNoLeidas())">Solo sin leer</ap-boton>
         </div>
         @if (datos.fallaAlActualizar()) {
