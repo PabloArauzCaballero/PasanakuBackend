@@ -1,0 +1,21 @@
+EN CURSO — veredicto pendiente (evidencia parcial; se completa por etapa)
+# H6.S1.M2 — regresion FINAL en la nube · REG-H6d · 2026-12-05
+# Base origin/dev:            f6a5b889f7003ac5d2788c5b40c40a803a590dbb ("Merge pull request #653 claude/kong-h6m6-cu71"; incluye #609, #613, #652, #653)
+# PR #654 origin/claude/kong-h6m8-cu71-reloj: 0f44cc46ececd6e89dfe28e94df4dbf5a88fe5ca
+# Merge local verificado (HEAD):  fa9cc1ec3835e44a81c5a904a33425a5df20cacf  (rama claude/kong-h6-regresion-d; merge sin conflictos)
+# Rol: solo verificar. No se toco codigo de producto, PLAN.md ni REPORTE.md. Comparado contra REG-H6c (Mac, 8a2643b8b, H6.S1.M2-c.txt)
+#   y REG-H6 (nube, e340e05e8, H6.S1.M2.txt en origin/claude/kong-h6-regresion).
+
+## Setup
+$ git fetch origin && git checkout -f -B claude/kong-h6-regresion-d origin/dev && git merge --no-edit origin/claude/kong-h6m8-cu71-reloj
+  -> "Merge remote-tracking branch 'origin/claude/kong-h6m8-cu71-reloj'", exit=0
+- Contenedor Linux de la nube: 4 CPU, 15 GiB, dockerd 29.9.3 (nohup dockerd; esperado con bucle a `docker info`)
+- JDK 21 · Node 22.23.5 · python3 3.13.18 (existe `python` -> /usr/local/bin/python) · venv del scratchpad con pyyaml 6.0.4 (como CI: pip install pyyaml)
+- Imagenes desde mirror.gcr.io (Docker Hub 429) y re-etiquetadas: postgres:16, apache/kafka:3.8.1, testcontainers/ryuk:0.11.0/0.12.0
+- Postgres para jOOQ (propio, descartable): docker run -d --name regd-pg -e POSTGRES_DB/USER/PASSWORD=pasanaku -p 127.0.0.1:5432:5432 postgres:16
+  PSQL="psql -v ON_ERROR_STOP=1 -h localhost -U pasanaku -d pasanaku -q"  (como ci.yml:244)
+  cd sql && $PSQL -f aplicar.sql                        exit=0
+  $PSQL -f sql/60_semillas/sembrar.sql  x2              exit=0 / exit=0
+  $PSQL -c "ALTER DATABASE pasanaku SET app.entorno = 'dev'"   exit=0
+  $PSQL -f sql/61_dev/sembrar_dev.sql   x2              exit=0 / exit=0
+- env Gradle (ci.yml:40-42): BD_URL_ADMIN=jdbc:postgresql://localhost:5432/pasanaku BD_USUARIO_ADMIN=pasanaku BD_CLAVE_ADMIN=pasanaku
