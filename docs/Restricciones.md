@@ -1435,7 +1435,7 @@ CREATE TRIGGER tg_cargo_comision_moneda_del_devengo
 | R-UIF-10 | Un PEP exige diligencia reforzada y doble revisión | UIF | [[CU-03 Declaración PEP y beneficiario final]] |
 | R-UIF-11 | Una sola calificación de riesgo vigente por cliente | UIF | [[CU-02 Elevar nivel de debida diligencia]] |
 | R-UIF-12 | Un solo oficial de cumplimiento titular activo | UIF designación | [[CU-49 Designar al oficial de cumplimiento y capacitar]] |
-| R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, y el de una persona natural dice quién es | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
+| R-UIF-14 | Un cribado de contraparte resuelto lleva quién y cuándo lo resolvió, el de una persona natural dice quién es, SIN_COINCIDENCIA equivale a cero coincidencias, y solo una coincidencia potencial se resuelve (una vez): lo resuelto o limpio no cambia más | UIF debida diligencia · cuatro ojos | [[CU-143 Dar de alta un socio comercial con su expediente KYB]] |
 
 ```sql
 -- R-UIF-01 · umbrales versionados con su cita normativa
@@ -1699,7 +1699,36 @@ ALTER TABLE cumplimiento.cribado_contraparte
         resultado NOT IN ('CONFIRMADA', 'DESCARTADA')
      OR (resuelto_por IS NOT NULL AND resuelto_en IS NOT NULL)),
   ADD CONSTRAINT ck_cribado_contraparte_persona CHECK (
-        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL);
+        tipo_contraparte <> 'PERSONA_NATURAL' OR usuario_id IS NOT NULL),
+  -- sin coincidencias <=> SIN_COINCIDENCIA: un resultado limpio con coincidencias es un resultado mentido (H6 de R0 #620)
+  ADD CONSTRAINT ck_cribado_contraparte_coincidencias_resultado CHECK (
+        (resultado = 'SIN_COINCIDENCIA') = (coincidencias = 0));
+
+-- R-UIF-14 · la decision de cumplimiento no se reescribe (H6 de R0 #620; regla 90.2.7): la unica
+-- transicion es COINCIDENCIA_POTENCIAL -> CONFIRMADA | DESCARTADA, con quien y cuando (el CHECK de
+-- arriba), y nada mas de la fila cambia. Un cribado resuelto o limpio no cambia nunca: un error se
+-- corrige con un cribado nuevo, que deja rastro.
+CREATE OR REPLACE FUNCTION cumplimiento.fn_uif_cribado_transicion() RETURNS trigger AS $$
+BEGIN
+  IF OLD.resultado <> 'COINCIDENCIA_POTENCIAL' THEN
+    RAISE EXCEPTION 'R-UIF-14: el cribado % ya esta %; no cambia mas', OLD.id, OLD.resultado;
+  END IF;
+  IF NEW.resultado NOT IN ('CONFIRMADA', 'DESCARTADA') THEN
+    RAISE EXCEPTION 'R-UIF-14: una coincidencia potencial solo se resuelve como CONFIRMADA o DESCARTADA (cribado %)', OLD.id;
+  END IF;
+  IF (NEW.id, NEW.tipo_contraparte, NEW.referencia_id, NEW.usuario_id, NEW.coincidencias,
+      NEW.versiones_listas, NEW.solicitado_por, NEW.clave_idempotencia, NEW.creado_en)
+     IS DISTINCT FROM
+     (OLD.id, OLD.tipo_contraparte, OLD.referencia_id, OLD.usuario_id, OLD.coincidencias,
+      OLD.versiones_listas, OLD.solicitado_por, OLD.clave_idempotencia, OLD.creado_en) THEN
+    RAISE EXCEPTION 'R-UIF-14: al resolver el cribado % solo cambian resultado, resuelto_por y resuelto_en', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_cribado_contraparte_transicion
+  BEFORE UPDATE ON cumplimiento.cribado_contraparte
+  FOR EACH ROW EXECUTE FUNCTION cumplimiento.fn_uif_cribado_transicion();
 ```
 
 ---
