@@ -59,6 +59,9 @@ aportaya:
     aportes: ${URL_APORTES:http://aportes:8080}
     grupos: ${URL_GRUPOS:http://grupos:8080}
     entregas: ${URL_ENTREGAS:http://entregas:8080}
+    # MKT Ola 2 (ADR-065): publicidad dice quien representa a un socio; identidad emite el token de servicio de nucleo.
+    publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
   tarifas:
     codigo-tarifario: GENERAL
   retiro:
@@ -100,6 +103,16 @@ aportaya:
       enfriamiento: ${SOCIOS_RETIROS_ENFRIAMIENTO:PT72H}
       minimo: "0.00"
       comision: "0.00"
+    publicidad:
+      # consultarRepresentacion (CU-148/149): 2 s y circuito `representacion`; sin respuesta, 503 sin numeros.
+      timeout: PT2S
+      # Cuenta de servicio SERVICIO_NUCLEO_FINANCIERO en identidad (se renueva sola) o un token ya emitido. Vacio: la
+      # billetera del socio responde 503 (falla cerrado). A medias (telefono sin clave o sin semilla): no arranca.
+      credencial-servicio: ${NUCLEO_FINANCIERO_SERVICIO_TOKEN:}
+      cuenta-servicio:
+        telefono: ${NUCLEO_FINANCIERO_SERVICIO_TELEFONO:}
+        clave: ${NUCLEO_FINANCIERO_SERVICIO_CLAVE:}
+        factor-totp-semilla: ${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:}
 
   contabilidad:
     consumo-de-asientos:
@@ -156,6 +169,14 @@ resilience4j:
         exponential-backoff-multiplier: 2
   circuitbreaker:
     instances:
+      # MKT Ola 2: publicidad.consultarRepresentacion. El 404 (no representa) es respuesta, no falla.
+      representacion:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+        permitted-number-of-calls-in-half-open-state: 3
       cotizador:
         sliding-window-type: COUNT_BASED
         sliding-window-size: 10
