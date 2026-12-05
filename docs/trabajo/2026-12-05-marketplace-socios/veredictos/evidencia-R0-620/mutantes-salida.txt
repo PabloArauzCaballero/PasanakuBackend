@@ -1,0 +1,58 @@
+BEGIN
+CREATE TABLE
+SELECT 1
+CREATE FUNCTION
+ p 
+---
+ 
+
+ p 
+---
+ 
+
+ p 
+---
+ 
+
+ p 
+---
+ 
+
+ p 
+---
+ 
+
+ p 
+---
+ 
+
+ p 
+---
+ 
+
+ p 
+---
+ 
+
+ p 
+---
+ 
+
+ p 
+---
+ 
+
+                               caso                                |                                resultado                                
+-------------------------------------------------------------------+-------------------------------------------------------------------------
+ MU1 INSERT socio ACTIVO + expediente BORRADOR                     | SOBREVIVE (aplicó)
+ MU2 setup aprobado+activo                                         | SOBREVIVE (aplicó)
+ MU2 expediente APROBADO -> RECHAZADO con socio ACTIVO             | SOBREVIVE (aplicó)
+ MU3 APROBADO sin cribado_id (resultado escrito a mano)            | SOBREVIVE (aplicó)
+ MU5 cribado CONFIRMADA reescrito a DESCARTADA                     | SOBREVIVE (aplicó)
+ MU6 SIN_COINCIDENCIA con 3 coincidencias                          | SOBREVIVE (aplicó)
+ MU8 termino_sentimiento peso 999                                  | MUERE: column "estado" of relation "termino_sentimiento" does not exist
+ MU9 svc_publicidad DELETE expediente                              | MUERE: permission denied for table expediente_kyb_socio
+ MU10 svc_nucleo UPDATE movimiento_billetera                       | MUERE: permission denied for table movimiento_billetera
+ MU11 svc_publicidad edita socio.numero_documento (NIT) en la base | SOBREVIVE (aplicó)
+
+ROLLBACK

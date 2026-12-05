@@ -1,0 +1,6 @@
+13977c13977
+< nucleo_financiero.uq_instrumento_fondeo_usuario_id_hash_identificador CREATE UNIQUE INDEX uq_instrumento_fondeo_usuario_id_hash_identificador ON nucleo_financiero.instrumento_fondeo USING btree (usuario_id, hash_identificador) NULLS NOT DISTINCT
+---
+> nucleo_financiero.uq_instrumento_fondeo_usuario_id_hash_identificador CREATE UNIQUE INDEX uq_instrumento_fondeo_usuario_id_hash_identificador ON nucleo_financiero.instrumento_fondeo USING btree (usuario_id, hash_identificador)
+14687d14686
+< publicidad.representante_socio_comercial ck_representante_socio_comercial_rol CHECK (((rol)::text = ANY ((ARRAY['ADMIN'::character varying, 'ATENCION'::character varying, 'VENTAS'::character varying])::text[])))
