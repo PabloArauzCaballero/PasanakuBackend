@@ -166,3 +166,98 @@ es contenido del upstream, no un error del borde (observado en la primera corrid
 (2) los demas errores propios de Kong (404 no Route matched, 500 de rate-limiting con Redis caido, 401 jwt, 429) siguen con el
 cuerpo de Kong: fuera del CA (minimo 502/503/504); (3) Kong en TEST/VPS y la prueba de F (H4.S3.M7-caida.py) con kyc real: no
 corridas aca; (4) la coleccion de humo no tiene caso 5xx (exige apagar un servicio).
+
+## Integración: merge de origin/dev (#602 ronda 4 + #604) en claude/kong-b-error-borde (EJEC-B15, 2026-12-04)
+# Merge 013eaf8b7 (HEAD 8d8a2c731 + origin/dev fb3c5b8fc). Kong 3.9.1 real: kong@sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c
+# Conflicto de fondo: la ronda 4 hace que la guardia admita SOLO los plugins globales del generador (HUELLAS_GLOBALES,
+# huella canonica). Con el merge, test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador falla:
+#   AssertionError: {... 'post-function': '32cd91356130f01a68c5e3cb1083cd6d', ...} != {... sin post-function ...}
+#   Ran 31 tests -- FAILED (failures=1)
+# Ajuste (commit aparte): una linea en HUELLAS_GLOBALES de despliegue/kong/inyectar.lua:
+#   ["post-function"] = "32cd91356130f01a68c5e3cb1083cd6d", -- H3.S2.M8: error del borde (ademas, plugin_admitido)
+# plugin_admitido sigue exigiendo para post-function: solo global, solo header_filter/body_filter y las huellas md5 de
+# ERROR_DEL_BORDE_ENCABEZADO/_CUERPO. Las reglas de la ronda 4 no se tocaron.
+
+$ python3 scripts/test_generar_gateway.py        -> Ran 31 tests ... OK (exit 0)
+$ python3 scripts/generar_gateway.py --verificar -> exit 0
+$ python3 scripts/test_generar_compose.py        -> Ran 7 tests ... OK (exit 0)
+$ python3 scripts/generar_ddl.py ; python3 scripts/generar_semillas.py -> exit 0 y 0; git status: sin diff (solo inyectar.lua, el ajuste)
+
+$ despliegue/kong/construir_produccion.sh ejecb15   -> exit 0 (corre probar_guardia.sh): 132 PASS, 0 FALLA
+PASS  produccion sin simulador (entorno=produccion, exit 3)
+PASS  produccion sin simulador, sin la variable (entorno=AUSENTE, exit 3)
+PASS  contenedor produccion sin simulador (entorno=produccion, estado=running version=200 simulador=404 simulador-uuid=404 verificacion-de-prueba=404)
+PASS  variante a-marca-codificada-en-un-campo-libre (entorno=produccion, exit 4)
+PASS  variante a-marca-doblemente-codificada (entorno=produccion, exit 4)
+PASS  variante e-path-que-no-es-texto (entorno=produccion, exit 4)
+PASS  variante e-plugins-globales-como-objeto (entorno=produccion, exit 4)
+PASS  variante e-preserve-host-como-texto (entorno=produccion, exit 4)
+PASS  variante e-regex-priority-como-texto (entorno=produccion, exit 4)
+PASS  variante e-strip-path-como-texto (entorno=produccion, exit 4)
+PASS  variante e-upstream-sin-nombre (entorno=produccion, exit 4)
+PASS  variante m8-post-function-del-generador-en-una-route (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-acotado (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-con-access (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-dos-funciones (entorno=produccion, exit 4)
+PASS  variante m8-post-function-global-otro-codigo (entorno=produccion, exit 4)
+PASS  variante r10-03-hueco-en-routes (entorno=produccion, exit 4)
+PASS  variante r10-04-hueco-en-paths (entorno=produccion, exit 4)
+PASS  variante r10-05-services-como-objeto (entorno=produccion, exit 4)
+PASS  variante r10-08-ajena-abierta-con-hosts (entorno=produccion, exit 4)
+PASS  variante r10-08b-separadores-por-debajo-de-las-generales (entorno=produccion, exit 4)
+PASS  variante r10-08c-ajena-abierta-con-methods (entorno=produccion, exit 4)
+PASS  variante r10-08d-separadores-solo-punto-y-coma-en-50 (entorno=produccion, exit 4)
+PASS  variante r10-11-target-con-camino (entorno=produccion, exit 4)
+PASS  variante r10-11b-target-con-camino-sin-marca (entorno=produccion, exit 4)
+PASS  variante r10-16-healthcheck-y-otel-a-vp (entorno=produccion, exit 4)
+PASS  variante z1-healthcheck-al-simulador (entorno=produccion, exit 4)
+PASS  variante z1b-healthcheck-a-otro-camino-sin-marca (entorno=produccion, exit 4)
+PASS  variante z1c-healthcheck-activo-sin-http-path (entorno=produccion, exit 4)
+PASS  variante z1d-upstream-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z1e-healthcheck-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z1f-target-con-campo-fuera-del-schema (entorno=produccion, exit 4)
+PASS  variante z2-otel-al-simulador (entorno=produccion, exit 4)
+PASS  variante z2b-otel-a-otro-destino-sin-marca (entorno=produccion, exit 4)
+PASS  variante z2c-otel-con-logs-endpoint (entorno=produccion, exit 4)
+PASS  variante z2d-otel-con-endpoint-viejo (entorno=produccion, exit 4)
+PASS  variante z2e-rate-limiting-global-con-otro-redis (entorno=produccion, exit 4)
+PASS  variante z2f-plugin-global-de-mas (entorno=produccion, exit 4)
+PASS  variante z2g-plugin-global-de-menos (entorno=produccion, exit 4)
+PASS  variante z2h-plugin-global-repetido (entorno=produccion, exit 4)
+PASS  variante z2i-plugin-global-con-campo-distinto (entorno=produccion, exit 4)
+PASS  variante z3-otel-de-route (entorno=produccion, exit 4)
+PASS  variante z3b-rate-limiting-de-route-con-otro-redis (entorno=produccion, exit 4)
+PASS  variante z3c-rate-limiting-de-route-con-redis-host-viejo (entorno=produccion, exit 4)
+PASS  contenedor Z1 (healthcheck activo al simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor Z2 (opentelemetry al simulador) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R10-16 (healthcheck y opentelemetry a verificacion-de-prueba) (entorno=produccion, estado=exited exit=4)
+PASS  contenedor R10-08 (ajena abierta con hosts) (entorno=produccion, estado=exited exit=4)
+GUARDIA OK: aportaya/kong:ejecb15 no arranca con la pasarela simulada fuera de local/test
+OK: aportaya/kong:ejecb15 trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde) y la guardia de arranque
+
+$ bash evidencia/H3.S2.M8-guiones/banco.sh aportaya/kong:ejecb15 -> exit 0
+PASS  sano -> 200 del eco
+PASS  sano trae el cuerpo del eco
+PASS  503 del servicio pasa intacto
+PASS  503 del servicio conserva AP-BD-06
+PASS  colgado -> 504 AP-BOR-03 con el trazaId del cliente
+PASS  colgado con Accept text/html -> igual JSON del contrato
+PASS  vuelve a 200 tras el 504 (healthcheck activo)
+PASS  basura -> 502 AP-BOR-01
+PASS  vuelve a 200 tras el 502
+PASS  corta la conexion -> 503 AP-BOR-02 (pasivo saco el target)
+PASS  vuelve a 200
+PASS  apagado -> 503 AP-BOR-02
+PASS  apagado, con X-Request-Id del cliente -> 503 AP-BOR-02 con ese trazaId
+PASS  apagado, X-Request-Id invalido -> 503 con un UUID propio de Kong
+BANCO OK
+
+## Mutante (integración): sin la huella del post-function en HUELLAS_GLOBALES
+$ python3 scripts/test_generar_gateway.py -> Ran 31 tests -- FAILED (failures=1) (exit 1)
+$ probar_guardia.sh aportaya/kong:ejecb15-mut (imagen con el inyectar.lua mutado) -> exit 1; primeras FALLA:
+FALLA produccion sin simulador (entorno=produccion, exit 4, esperado: arranca): [aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config (plugins globales)' lleva e
+FALLA produccion sin simulador, sin la variable (entorno=AUSENTE, exit 4, esperado: arranca): [aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'config (plugins glob
+FALLA contenedor produccion sin simulador (entorno=produccion, estado=exited version=000 simulador=000 simulador-uuid=000 verificacion-de-prueba=000, esperado: arranca)
+Restaurado: cmp con la copia buena -> igual; imagen del mutante borrada.
+
+Veredicto integración: PASS. No cubierto: la CI de #606 (se reporta en sesiones/entregas/B-m8m9.md §integración); Kong en TEST/VPS.
