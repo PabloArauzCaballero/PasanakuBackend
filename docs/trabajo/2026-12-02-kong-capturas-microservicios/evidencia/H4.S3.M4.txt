@@ -1,0 +1,140 @@
+# H4.S3.M4 — contrato kyc -> identidad (kyc.verificacion_resuelta): productor, consumidor y duplicado
+# EJEC-F3-X2 · 2026-12-04 · rama claude/kong-f-separacion · Gradle de a uno (pgrep -fl GradleWrapperMain vacio antes de cada uno)
+# PostgreSQL real por Testcontainers (BaseDePrueba: sql/aplicar.sql de ESTA rama). Datos sinteticos (UUID al azar).
+
+## 0. Disco
+/dev/disk3s1s1   460Gi    16Gi   9.0Gi    64%    459k   95M    0%   /
+
+## 1. Productor (kyc) — ./gradlew :servicios:kyc:contractTest --tests '*VerificacionResueltaPactoContratoTest'
+BUILD SUCCESSFUL in 5s
+bo.aportaya.kyc.VerificacionResueltaPactoContratoTest: tests=3 failures=0 errors=0 skipped=0 time=3.871s
+  PASS  limite: el rechazo no otorga nivel (NINGUNO) y decision y nivel caen dentro de los enumerados del pacto
+  PASS  correcto: la aprobacion deja en el outbox EXACTAMENTE los campos del pacto, con su tipo, topico y agregado
+  PASS  invalido: un expediente ya resuelto no se vuelve a decidir y no deja un segundo aviso
+(primera corrida: 3/3 en rojo por un defecto propio — 'column resuelta_en is of type timestamp with time zone but
+ expression is of type character varying' — corregido con ?::timestamptz en ResolucionRepositorio; clase PRODUCT_BUG del codigo nuevo)
+
+## 2. Consumidor (identidad) — pacto + caso de uso con duplicado
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55433/m3antes ./gradlew :servicios:identidad:contractTest --tests '*VerificacionResueltaPactoContratoTest' \
+      :servicios:identidad:integrationTest --tests '*CUActivacionPorKycTest'
+BUILD SUCCESSFUL in 7s
+bo.aportaya.identidad.consumo.VerificacionResueltaPactoContratoTest: tests=3 failures=0 errors=0 skipped=0 time=0.158s
+  PASS  correcto: el ejemplo del pacto se lee entero, con las cabeceras del outbox
+  PASS  limite: una RECHAZADA con nivel NINGUNO (los bordes de los enumerados del pacto) se lee
+  PASS  invalido: falta un campo que el consumidor exige, o la decision esta fuera del pacto -> se rechaza
+bo.aportaya.identidad.CUActivacionPorKycTest: tests=4 failures=0 errors=0 skipped=0 time=4.069s
+  PASS  limite: una RECHAZADA no cambia la cuenta ni asigna rol, pero queda consumida
+  PASS  correcto: una APROBADA activa la cuenta pendiente, fija el nivel que decidio kyc y asigna PARTICIPANTE
+  PASS  limite: un evento DISTINTO sobre una cuenta que ya no esta pendiente no la toca (precondicion en el UPDATE)
+  PASS  duplicado: el mismo evento dos veces activa una sola vez y deja una sola marca de consumo
+(dos rojos previos, ambos TEST_BUG de la fixtura nueva: faltaba sembrar el rol PARTICIPANTE como hace CU02RevisionTest,
+ y el revisor tiene que ser un usuario de identidad por fk_asignacion_rol_otorgada_por. Ninguna asercion se cambio.)
+
+## 3. ADVERTENCIA sobre como compila identidad en esta corrida
+jOOQ genera las clases de identidad por introspeccion de una base viva (BD_URL_ADMIN). Con el esquema de ESTA rama
+identidad NO compila: su codigo de expediente todavia usa DOCUMENTO_IDENTIDAD/VERIFICACION_KYC, que ya no estan en
+el esquema identidad (corte de codigo pendiente, ver entregas/F.md). Salida contra la base nueva (m3nueva):
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55433/m3nueva ./gradlew :servicios:identidad:compileJava
+BUILD FAILED in 4s
+lineas 'error:' en la salida: 200 (FechaDeExpiracionRepositorio, RevisionRepositorio, ExpedienteRepositorio, ...)
+Para correr SOLO las pruebas dirigidas del consumidor se genero jOOQ contra m3antes (esquema anterior, que todavia
+tiene identidad.documento_identidad); las pruebas en si corren contra el esquema NUEVO (Testcontainers + sql/aplicar.sql).
+Esto NO es la CI del modulo identidad: esa queda en rojo hasta el corte de codigo.
+
+## 4. Arquitectura y formato
+$ ./gradlew :servicios:identidad:test --tests '*ArquitecturaTest' :servicios:kyc:test :servicios:kyc:spotlessCheck :servicios:identidad:spotlessCheck
+BUILD SUCCESSFUL in 4s
+
+## 5. Esquema del evento extraido del codigo (scripts/registrar_esquemas.py extraer)
+contratos/esquemas-eventos/kyc.verificacion_resuelta.json: required = decision, nivelKyc, resueltaEn, revisadaPor, usuarioId, verificacionId; additionalProperties=false
+
+## 6. Corte de codigo (EJEC-F3-X3, 2026-12-04) — lado identidad, contra el esquema de la rama (PostgreSQL 16 efimero :55434)
+kyc reemplazado por el doble declarado KycEnMemoria (regla 65, tres niveles); integracion real pendiente (M6).
+### 6.1 resumen de los XML de JUnit
+contractTest: tests=3 failures=0 errors=0 skipped=0
+integrationTest: tests=317 failures=0 errors=0 skipped=0
+  bo.aportaya.identidad.CU01AltaSinDocumentoTest: tests=5 failures=0 errors=0 skipped=0
+  bo.aportaya.identidad.CU01CredencialTest: tests=4 failures=0 errors=0 skipped=0
+  bo.aportaya.identidad.CU01CuentaYaExisteTest: tests=2 failures=0 errors=0 skipped=0
+  bo.aportaya.identidad.CU01DocumentoEnKycTest: tests=5 failures=0 errors=0 skipped=0
+  bo.aportaya.identidad.CU01Test: tests=20 failures=0 errors=0 skipped=0
+  bo.aportaya.identidad.CU01VerificacionCorreoTest: tests=2 failures=0 errors=0 skipped=0
+test: tests=201 failures=0 errors=0 skipped=0
+webTest: tests=179 failures=0 errors=0 skipped=0
+webTest: tests=179 failures=0 errors=0 skipped=0
+  bo.aportaya.identidad.web.RutasParaKycWebTest: tests=6 failures=0 errors=0 skipped=0
+  bo.aportaya.identidad.BorradorOnboardingRepositorioTest: tests=5 failures=0 errors=0 skipped=0
+### 6.x id-test.log (BUILD y conteos)
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :servicios:identidad:processTestResources UP-TO-DATE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:identidad:compileTestJava UP-TO-DATE
+> Task :servicios:identidad:testClasses UP-TO-DATE
+> Task :servicios:identidad:test UP-TO-DATE
+BUILD SUCCESSFUL in 688ms
+### 6.x id-webtest.log (BUILD y conteos)
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:identidad:compileTestJava
+> Task :servicios:identidad:processTestResources UP-TO-DATE
+> Task :servicios:identidad:testClasses
+> Task :servicios:identidad:webTest
+BUILD SUCCESSFUL in 36s
+### 6.x id-integ.log (BUILD y conteos)
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:identidad:compileTestJava
+> Task :servicios:identidad:processTestResources UP-TO-DATE
+> Task :servicios:identidad:testClasses
+> Task :servicios:identidad:integrationTest
+BUILD SUCCESSFUL in 1m 15s
+### 6.x id-kychttp.log (BUILD y conteos)
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:identidad:compileTestJava
+> Task :servicios:identidad:processTestResources UP-TO-DATE
+> Task :servicios:identidad:testClasses
+> Task :servicios:identidad:test
+BUILD SUCCESSFUL in 11s
+### 6.x prefijos.log (BUILD y conteos)
+> Task :plataforma:comun-pruebas:processTestResources UP-TO-DATE
+> Task :plataforma:comun-pruebas:compileTestJava UP-TO-DATE
+> Task :plataforma:comun-pruebas:testClasses UP-TO-DATE
+> Task :plataforma:comun-pruebas:contractTest
+BUILD SUCCESSFUL in 3s
+### 6.6 cliente Dart: lo que usa la app sale identico (m4a-dart.txt, recorte)
+## M4.a — cliente Dart de identidad: antes (contrato de HEAD) vs despues (identidad.yaml + x-cliente-dart de kyc.yaml)
+dart-antes guardarBorradorOnboarding sha1 ea7fba185a
+dart-antes subirDocumento sha1 65b7512988
+dart-antes actualizarFechaExpiracionDocumento sha1 ee73615963
+dart-antes consultarEstadoDeVerificacion sha1 c799f2e91d
+dart-antes iniciarVerificacion sha1 c7c9541e52
+dart-despues guardarBorradorOnboarding sha1 ea7fba185a
+dart-despues subirDocumento sha1 65b7512988
+dart-despues actualizarFechaExpiracionDocumento sha1 ee73615963
+dart-despues consultarEstadoDeVerificacion sha1 c799f2e91d
+dart-despues iniciarVerificacion sha1 c7c9541e52
+modelo estado_de_verificacion: identico
+modelo borrador_onboarding: identico
+modelo archivo_del_expediente: identico
+modelo fecha_expiracion_documento: identico
+modelo documento: identico
+modelo cara_del_expediente: identico
+barril exportado (diff antes -> despues):
+24a25
+> export 'package:aportaya_cliente_identidad/src/model/consulta_de_titulares.dart';
+
+## 7. Lo que NO corrio todavia (al cierre de esta seccion)
+- :servicios:kyc:check, webTest/integrationTest/contractTest de kyc: el lado kyc quedo commiteado como WIP (cbf42589e) sin compilar.
+- generar_gateway.py --verificar: falla con '@Publico ... ExpedienteController::subirDocumento no tiene operationId' (falta regenerar Kong con las rutas de kyc).
+- MatrizDeAutorizacionContratoTest (espera 15 servicios, hay 16) y PoliticaDeAcceso (iniciarVerificacion apunta a identidad).
+- entregas, grupos y transparencia contra los clientes regenerados.
+- Motivo de la detencion: disco libre 4,7 GB, debajo del piso de 6 GB (espera por condicion en curso).

@@ -1,0 +1,31 @@
+# H-7 · autorización por conversación en cada marco C→S y en cada evento S→C — 2026-12-05T10:57:54Z
+Superficie: documental (ADR-071 + protocolo + CA de L2). El comportamiento lo implementa L2 (H3.S2.M2); acá no hay código ejecutable que observar (veredicto SKIP para runtime).
+
+$ git grep -n "escribiendo\|4403\|AP-RT-02\|réplica de miembros\|réplica vigente" -- ADR-071 tiempo-real-v1.md LOTES-OLA-3.md PLAN.md
+docs/Arquitectura/ADR-071 Protocolo de tiempo real de conversaciones.md:48:**en ese momento** contra el participante de la conversación o, del lado del socio, contra la réplica vigente de
+docs/Arquitectura/ADR-071 Protocolo de tiempo real de conversaciones.md:50:(`error AP-RT-02`, sin revelar si existe). Un cambio en `miembro_socio_chat` que quita el acceso (baja, inactivo o paso a
+docs/Arquitectura/ADR-071 Protocolo de tiempo real de conversaciones.md:52:ninguna, cierra con **4403**; desde ese cambio de réplica no recibe ni un evento más.
+docs/Arquitectura/ADR-071 Protocolo de tiempo real de conversaciones.md:100:(3 en 10 s) · 1009 marco > 64 KB · 4401 sin autenticar, boleto inválido, vencido, usado o sesión revocada · 4403 sin acceso vigente a ninguna convers
+docs/Arquitectura/ADR-071 Protocolo de tiempo real de conversaciones.md:148:- [ ] `enviar`, `leido` y `escribiendo` sobre una conversación ajena → `error AP-RT-02`, igual que inexistente (lote L2).
+docs/Arquitectura/ADR-071 Protocolo de tiempo real de conversaciones.md:149:- [ ] Miembro ATENCIÓN desactivado o pasado a VENTAS → 0 eventos tras el cambio de réplica; sin otra conversación → 4403 (lote L2).
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/LOTES-OLA-3.md:294:  sobre una conversación ajena → `error AP-RT-02` (igual que inexistente); cada `evento`/`escribiendo` S→C se autoriza
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/LOTES-OLA-3.md:295:  contra el participante o la réplica de miembros vigente; miembro ATENCIÓN desactivado o pasado a VENTAS → **0 eventos**
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/LOTES-OLA-3.md:296:  tras el cambio de réplica, y sin otra conversación → cierre 4403.
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:96:| H3.S6.M7 | H-7: autorización por conversación en cada marco C→S y cada evento S→C; `AP-RT-02` cubre `escribiendo`; caso en H3.S2.M2 | texto en ADR-071 §2/§6 y 
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:124:| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009; `escribie
+servicios/conversaciones/src/main/resources/protocolo/tiempo-real-v1.md:21:en ese momento contra el participante de la conversación o, del lado del socio, contra la réplica vigente de miembros
+servicios/conversaciones/src/main/resources/protocolo/tiempo-real-v1.md:22:(`miembro_socio_chat`: `activo` y rol `ADMIN` o `ATENCION`). Una conversación ajena o inexistente → `error AP-RT-02`
+servicios/conversaciones/src/main/resources/protocolo/tiempo-real-v1.md:23:(misma respuesta en los dos casos). Si un cambio de la réplica de miembros le quita el acceso a la persona, el servidor
+servicios/conversaciones/src/main/resources/protocolo/tiempo-real-v1.md:24:desuscribe esas conversaciones en el acto (no recibe ningún evento más) y, si no le queda ninguna, cierra con 4403.
+servicios/conversaciones/src/main/resources/protocolo/tiempo-real-v1.md:112:| `AP-RT-02` | `enviar`, `leido` o `escribiendo` sobre una conversación ajena o sin acceso vigente (se responde igual que inexistente) |
+servicios/conversaciones/src/main/resources/protocolo/tiempo-real-v1.md:131:| 4403 | La persona ya no tiene acceso a ninguna conversación del socket (p. ej. miembro del socio desactivado o pasado a VENTAS) | No reconecta sola; vu
+
+$ python3 -I scripts/verificar_boveda.py
+
+TODO OK
+EXIT=0
+
+$ python3 scripts/verificar_seguridad.py
+
+TODO OK · 12 aviso(s)
+EXIT=0

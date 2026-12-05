@@ -12,7 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 /**
- * CU-154 · bandeja y carpetas del socio (solo miembros ADMIN o ATENCION).
+ * CU-155 · bandeja y carpetas del socio (solo miembros ADMIN o ATENCION).
  *
  * <p>Archivo del lote L1 de la Ola 3 (docs/trabajo/2026-12-05-marketplace-socios/OLA-3/LOTES-OLA-3.md): cada lote
  * implementa solo sus rutas, sin tocar las de otro (regla 70.4.9). Mismo patron de cadena que publicidad

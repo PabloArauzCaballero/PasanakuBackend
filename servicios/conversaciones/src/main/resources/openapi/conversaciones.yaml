@@ -24,48 +24,48 @@
 # Codigos de error de los ocho casos de uso, tal como los nombra la boveda.
 # scripts/verificar_criterios.py los busca en este archivo.
 #
-# CU-150 · Iniciar una conversacion con un socio
-#   AP-CU150-01  NO_SE_ESCRIBE_A_SI_MISMO    · quien inicia es miembro del socio
-#   AP-CU150-02  PUBLICACION_DE_OTRO_SOCIO   · el producto no es de ese socio o no esta publicado
-#   AP-CU150-03  SOCIO_NO_VERIFICABLE        · publicidad no respondio: no se crea nada (falla cerrado)
+# CU-151 · Iniciar una conversacion con un socio
+#   AP-CU151-01  NO_SE_ESCRIBE_A_SI_MISMO    · quien inicia es miembro del socio
+#   AP-CU151-02  PUBLICACION_DE_OTRO_SOCIO   · el producto no es de ese socio o no esta publicado
+#   AP-CU151-03  SOCIO_NO_VERIFICABLE        · publicidad no respondio: no se crea nada (falla cerrado)
 #
-# CU-151 · Enviar un mensaje al socio o al cliente
-#   AP-CU151-01  CONVERSACION_BLOQUEADA      · uno de los dos lados bloqueo la conversacion
-#   AP-CU151-02  CONTENIDO_INCOHERENTE       · el contenido no coincide con el tipo o esta fuera de rango (R-CHT-02)
-#   AP-CU151-03  ADJUNTO_NO_ADMITIDO         · tipo real, tamano o duracion fuera de lo admitido (ambito CHAT)
-#   AP-CU151-04  ID_CLIENTE_DE_OTRO_MENSAJE  · el idCliente ya identifica un mensaje propio en otra conversacion
-#   AP-CU151-05  LIMITE_DE_ENVIO             · mas de 30 mensajes o 10 adjuntos por minuto (429, Retry-After)
-#   AP-CU151-06  ADJUNTO_NO_DISPONIBLE       · el adjunto no esta PENDIENTE, es de otra conversacion o de otra persona
-#   AP-CU151-07  ALMACEN_NO_DISPONIBLE       · MinIO no respondio (503)
+# CU-152 · Enviar un mensaje al socio o al cliente
+#   AP-CU152-01  CONVERSACION_BLOQUEADA      · uno de los dos lados bloqueo la conversacion
+#   AP-CU152-02  CONTENIDO_INCOHERENTE       · el contenido no coincide con el tipo o esta fuera de rango (R-CHT-02)
+#   AP-CU152-03  ADJUNTO_NO_ADMITIDO         · tipo real, tamano o duracion fuera de lo admitido (ambito CHAT)
+#   AP-CU152-04  ID_CLIENTE_DE_OTRO_MENSAJE  · el idCliente ya identifica un mensaje propio en otra conversacion
+#   AP-CU152-05  LIMITE_DE_ENVIO             · mas de 30 mensajes o 10 adjuntos por minuto (429, Retry-After)
+#   AP-CU152-06  ADJUNTO_NO_DISPONIBLE       · el adjunto no esta PENDIENTE, es de otra conversacion o de otra persona
+#   AP-CU152-07  ALMACEN_NO_DISPONIBLE       · MinIO no respondio (503)
 #
-# CU-152 · Recibir mensajes en tiempo real y reanudar tras un corte
-#   AP-CU152-01  BOLETO_INVALIDO             · boleto inexistente, vencido, usado o de sesion revocada (cierre 4401)
-#   AP-CU152-02  VERSION_FUERA_DEL_FEED      · la version pedida ya no esta en el feed (30 dias) o faltan > 500
-#   AP-CU152-03  LECTURA_FUERA_DE_RANGO      · hastaSecuencia mayor que la ultima secuencia
-#   AP-CU152-04  DEMASIADAS_CONVERSACIONES   · reanudar mas de 200 conversaciones en un marco
+# CU-153 · Recibir mensajes en tiempo real y reanudar tras un corte
+#   AP-CU153-01  BOLETO_INVALIDO             · boleto inexistente, vencido, usado o de sesion revocada (cierre 4401)
+#   AP-CU153-02  VERSION_FUERA_DEL_FEED      · la version pedida ya no esta en el feed (30 dias) o faltan > 500
+#   AP-CU153-03  LECTURA_FUERA_DE_RANGO      · hastaSecuencia mayor que la ultima secuencia
+#   AP-CU153-04  DEMASIADAS_CONVERSACIONES   · reanudar mas de 200 conversaciones en un marco
 #
-# CU-153 · Reaccionar a un mensaje
-#   AP-CU153-01  MENSAJE_NO_REACCIONABLE     · borrado para todos, retirado, purgado o de sistema
-#   AP-CU153-02  CONVERSACION_BLOQUEADA      · uno de los lados bloqueo la conversacion
+# CU-154 · Reaccionar a un mensaje
+#   AP-CU154-01  MENSAJE_NO_REACCIONABLE     · borrado para todos, retirado, purgado o de sistema
+#   AP-CU154-02  CONVERSACION_BLOQUEADA      · uno de los lados bloqueo la conversacion
 #
-# CU-154 · Organizar la bandeja del socio en carpetas
-#   AP-CU154-01  CARPETA_DUPLICADA           · ya hay una carpeta con ese nombre en el socio
-#   AP-CU154-02  LIMITE_DE_CARPETAS          · el socio ya tiene 30 carpetas activas
-#   AP-CU154-03  CARPETA_NO_DISPONIBLE       · la carpeta esta desactivada o es de otro socio
+# CU-155 · Organizar la bandeja del socio en carpetas
+#   AP-CU155-01  CARPETA_DUPLICADA           · ya hay una carpeta con ese nombre en el socio
+#   AP-CU155-02  LIMITE_DE_CARPETAS          · el socio ya tiene 30 carpetas activas
+#   AP-CU155-03  CARPETA_NO_DISPONIBLE       · la carpeta esta desactivada o es de otro socio
 #
-# CU-155 · Bloquear, silenciar y apagar el visto
-#   AP-CU155-01  BLOQUEO_DEL_OTRO_LADO       · cada lado levanta solo su bloqueo
-#   AP-CU155-02  SILENCIO_INVALIDO           · duracion de silencio no admitida
+# CU-156 · Bloquear, silenciar y apagar el visto
+#   AP-CU156-01  BLOQUEO_DEL_OTRO_LADO       · cada lado levanta solo su bloqueo
+#   AP-CU156-02  SILENCIO_INVALIDO           · duracion de silencio no admitida
 #
-# CU-156 · Borrar un mensaje
-#   AP-CU156-01  FUERA_DE_LA_VENTANA         · paso el plazo para borrar para todos (1 h, configurable)
-#   AP-CU156-02  SOLO_EL_AUTOR               · borrar para todos solo lo hace quien escribio
-#   AP-CU156-03  MENSAJE_EN_REVISION         · el mensaje tiene una denuncia abierta
+# CU-157 · Borrar un mensaje
+#   AP-CU157-01  FUERA_DE_LA_VENTANA         · paso el plazo para borrar para todos (1 h, configurable)
+#   AP-CU157-02  SOLO_EL_AUTOR               · borrar para todos solo lo hace quien escribio
+#   AP-CU157-03  MENSAJE_EN_REVISION         · el mensaje tiene una denuncia abierta
 #
-# CU-157 · Denunciar un mensaje y moderarlo
-#   AP-CU157-01  NO_SE_DENUNCIA_EL_PROPIO    · la autora no denuncia su propio mensaje
-#   AP-CU157-02  MENSAJE_YA_DENUNCIADO       · una denuncia por persona y mensaje
-#   AP-CU157-03  DENUNCIA_YA_RESUELTA        · la denuncia ya tiene decision
+# CU-158 · Denunciar un mensaje y moderarlo
+#   AP-CU158-01  NO_SE_DENUNCIA_EL_PROPIO    · la autora no denuncia su propio mensaje
+#   AP-CU158-02  MENSAJE_YA_DENUNCIADO       · una denuncia por persona y mensaje
+#   AP-CU158-03  DENUNCIA_YA_RESUELTA        · la denuncia ya tiene decision
 openapi: 3.1.0
 info:
   title: conversaciones
@@ -84,11 +84,11 @@ servers:
 paths:
   /conversaciones:
     post:
-      operationId: iniciarConversacion             # CU-150
+      operationId: iniciarConversacion             # CU-151
       summary: El cliente inicia (o recupera) su conversacion con un socio
       description: >-
         Una conversacion por par (cliente, socio): la segunda vez devuelve la misma con 200. Verifica el socio en
-        publicidad con timeout; si no responde, 503 AP-CU150-03 y nada se crea. Desde un producto agrega un mensaje
+        publicidad con timeout; si no responde, 503 AP-CU151-03 y nada se crea. Desde un producto agrega un mensaje
         SISTEMA de contexto.
       requestBody:
         required: true
@@ -110,16 +110,16 @@ paths:
           description: El socio no existe o no esta ACTIVO
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU150-01 NO_SE_ESCRIBE_A_SI_MISMO · AP-CU150-02 PUBLICACION_DE_OTRO_SOCIO
+          # AP-CU151-01 NO_SE_ESCRIBE_A_SI_MISMO · AP-CU151-02 PUBLICACION_DE_OTRO_SOCIO
         '503':
           $ref: '#/components/responses/DependenciaNoDisponible'
-          # AP-CU150-03 SOCIO_NO_VERIFICABLE
+          # AP-CU151-03 SOCIO_NO_VERIFICABLE
         '403':
           description: Sin rol de participante
         '401':
           description: Sin sesion
     get:
-      operationId: listarMisConversaciones         # CU-150
+      operationId: listarMisConversaciones         # CU-151
       summary: Las conversaciones del cliente, mas recientes primero
       parameters:
         - $ref: '#/components/parameters/Limite'
@@ -142,7 +142,7 @@ paths:
 
   /conversaciones/{conversacionId}:
     get:
-      operationId: verConversacion                 # CU-150
+      operationId: verConversacion                 # CU-151
       summary: Una conversacion, para su cliente o un miembro ADMIN/ATENCION del socio
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -161,7 +161,7 @@ paths:
 
   /conversaciones/{conversacionId}/mensajes:
     post:
-      operationId: enviarMensaje                   # CU-151
+      operationId: enviarMensaje                   # CU-152
       summary: Envia un mensaje de texto, imagen, instantanea, audio o ubicacion
       description: >-
         Idempotente por idCliente (UUID generado por el dispositivo antes del primer intento): el reintento devuelve
@@ -188,22 +188,22 @@ paths:
         '404':
           description: No existe o la persona no participa (BOLA)
         '409':
-          description: AP-CU151-01 CONVERSACION_BLOQUEADA · AP-CU151-06 ADJUNTO_NO_DISPONIBLE
+          description: AP-CU152-01 CONVERSACION_BLOQUEADA · AP-CU152-06 ADJUNTO_NO_DISPONIBLE
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU151-02 CONTENIDO_INCOHERENTE · AP-CU151-04 ID_CLIENTE_DE_OTRO_MENSAJE
+          # AP-CU152-02 CONTENIDO_INCOHERENTE · AP-CU152-04 ID_CLIENTE_DE_OTRO_MENSAJE
         '429':
           $ref: '#/components/responses/LimiteDeEnvio'
-          # AP-CU151-05 LIMITE_DE_ENVIO
+          # AP-CU152-05 LIMITE_DE_ENVIO
         '403':
           description: Sin rol de participante
         '401':
           description: Sin sesion
     get:
-      operationId: listarMensajes                  # CU-151
+      operationId: listarMensajes                  # CU-152
       summary: Mensajes por secuencia, hacia atras o hacia adelante
       description: >-
         Sin parametros devuelve los ultimos. `antesDeSecuencia` pagina hacia atras; `despuesDeSecuencia` hacia
@@ -234,7 +234,7 @@ paths:
 
   /conversaciones/{conversacionId}/adjuntos:
     post:
-      operationId: subirAdjunto                    # CU-151
+      operationId: subirAdjunto                    # CU-152
       summary: Sube una foto, instantanea o audio para un mensaje posterior
       description: >-
         El tipo se decide por los primeros bytes (nunca por la extension ni el Content-Type): imagen JPEG/PNG/WebP
@@ -267,18 +267,18 @@ paths:
         '404':
           description: No existe o la persona no participa (BOLA)
         '409':
-          description: AP-CU151-01 CONVERSACION_BLOQUEADA
+          description: AP-CU152-01 CONVERSACION_BLOQUEADA
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU151-03 ADJUNTO_NO_ADMITIDO
+          # AP-CU152-03 ADJUNTO_NO_ADMITIDO
         '429':
           $ref: '#/components/responses/LimiteDeEnvio'
         '503':
           $ref: '#/components/responses/DependenciaNoDisponible'
-          # AP-CU151-07 ALMACEN_NO_DISPONIBLE
+          # AP-CU152-07 ALMACEN_NO_DISPONIBLE
         '403':
           description: Sin rol de participante
         '401':
@@ -286,7 +286,7 @@ paths:
 
   /conversaciones/{conversacionId}/adjuntos/{adjuntoId}:
     get:
-      operationId: verAdjunto                      # CU-151
+      operationId: verAdjunto                      # CU-152
       summary: URL temporal (5 minutos) para descargar un adjunto
       description: Solo para participantes; la lectura queda en registro_acceso_datos (regla 90.2.7).
       parameters:
@@ -309,7 +309,7 @@ paths:
 
   /conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion:
     put:
-      operationId: reaccionarAMensaje              # CU-153
+      operationId: reaccionarAMensaje              # CU-154
       summary: Pone o reemplaza la reaccion propia
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -328,7 +328,7 @@ paths:
         '404':
           description: No existe o la persona no participa (BOLA)
         '409':
-          description: AP-CU153-01 MENSAJE_NO_REACCIONABLE · AP-CU153-02 CONVERSACION_BLOQUEADA
+          description: AP-CU154-01 MENSAJE_NO_REACCIONABLE · AP-CU154-02 CONVERSACION_BLOQUEADA
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -337,7 +337,7 @@ paths:
         '401':
           description: Sin sesion
     delete:
-      operationId: quitarReaccion                  # CU-153
+      operationId: quitarReaccion                  # CU-154
       summary: Quita la reaccion propia (idempotente)
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -354,7 +354,7 @@ paths:
 
   /conversaciones/{conversacionId}/mensajes/{mensajeId}/borrado:
     post:
-      operationId: borrarMensaje                   # CU-156
+      operationId: borrarMensaje                   # CU-157
       summary: Borra un mensaje para mi (siempre) o para todos (autor, dentro de la ventana)
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -370,13 +370,13 @@ paths:
         '404':
           description: No existe o la persona no participa (BOLA)
         '409':
-          description: AP-CU156-01 FUERA_DE_LA_VENTANA · AP-CU156-03 MENSAJE_EN_REVISION
+          description: AP-CU157-01 FUERA_DE_LA_VENTANA · AP-CU157-03 MENSAJE_EN_REVISION
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU156-02 SOLO_EL_AUTOR
+          # AP-CU157-02 SOLO_EL_AUTOR
         '403':
           description: Sin rol de participante
         '401':
@@ -384,7 +384,7 @@ paths:
 
   /conversaciones/{conversacionId}/mensajes/{mensajeId}/denuncia:
     post:
-      operationId: denunciarMensaje                # CU-157
+      operationId: denunciarMensaje                # CU-158
       summary: Denuncia un mensaje recibido
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -403,13 +403,13 @@ paths:
         '404':
           description: No existe o la persona no participa (BOLA)
         '409':
-          description: AP-CU157-02 MENSAJE_YA_DENUNCIADO
+          description: AP-CU158-02 MENSAJE_YA_DENUNCIADO
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU157-01 NO_SE_DENUNCIA_EL_PROPIO
+          # AP-CU158-01 NO_SE_DENUNCIA_EL_PROPIO
         '403':
           description: Sin rol de participante
         '401':
@@ -417,7 +417,7 @@ paths:
 
   /conversaciones/{conversacionId}/lectura:
     post:
-      operationId: marcarLectura                   # CU-152
+      operationId: marcarLectura                   # CU-153
       summary: Avanza las posiciones de entrega y lectura propias (nunca retroceden)
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -436,7 +436,7 @@ paths:
           description: No existe o la persona no participa (BOLA)
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU152-03 LECTURA_FUERA_DE_RANGO
+          # AP-CU153-03 LECTURA_FUERA_DE_RANGO
         '403':
           description: Sin rol de participante
         '401':
@@ -444,7 +444,7 @@ paths:
 
   /conversaciones/{conversacionId}/eventos:
     get:
-      operationId: listarEventosDeConversacion     # CU-152
+      operationId: listarEventosDeConversacion     # CU-153
       summary: Los eventos de la conversacion posteriores a una version (rellenar un hueco o reanudar)
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -459,7 +459,7 @@ paths:
         '404':
           description: No existe o la persona no participa (BOLA)
         '409':
-          description: AP-CU152-02 VERSION_FUERA_DEL_FEED · recargar por listarMensajes
+          description: AP-CU153-02 VERSION_FUERA_DEL_FEED · recargar por listarMensajes
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -470,7 +470,7 @@ paths:
 
   /conversaciones/{conversacionId}/carpeta:
     put:
-      operationId: moverConversacionACarpeta       # CU-154
+      operationId: moverConversacionACarpeta       # CU-155
       summary: Pone la conversacion en una carpeta del socio, o la saca (sin carpetaId)
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -485,7 +485,7 @@ paths:
         '404':
           description: No existe, o quien pide no es miembro ADMIN/ATENCION del socio (el cliente tambien recibe 404)
         '409':
-          description: AP-CU154-03 CARPETA_NO_DISPONIBLE
+          description: AP-CU155-03 CARPETA_NO_DISPONIBLE
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -496,7 +496,7 @@ paths:
 
   /conversaciones/{conversacionId}/bloqueo:
     put:
-      operationId: bloquearConversacion            # CU-155
+      operationId: bloquearConversacion            # CU-156
       summary: Bloquea la conversacion desde el lado de quien pide (idempotente)
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -513,7 +513,7 @@ paths:
         '401':
           description: Sin sesion
     delete:
-      operationId: desbloquearConversacion         # CU-155
+      operationId: desbloquearConversacion         # CU-156
       summary: Levanta el bloqueo propio
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -526,7 +526,7 @@ paths:
         '404':
           description: No existe o la persona no participa (BOLA)
         '409':
-          description: AP-CU155-01 BLOQUEO_DEL_OTRO_LADO
+          description: AP-CU156-01 BLOQUEO_DEL_OTRO_LADO
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -537,7 +537,7 @@ paths:
 
   /conversaciones/{conversacionId}/preferencias:
     put:
-      operationId: cambiarPreferenciasDeConversacion   # CU-155
+      operationId: cambiarPreferenciasDeConversacion   # CU-156
       summary: Silencio y visto de la persona en esta conversacion
       parameters:
         - $ref: '#/components/parameters/ConversacionId'
@@ -556,7 +556,7 @@ paths:
           description: No existe o la persona no participa (BOLA)
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU155-02 SILENCIO_INVALIDO
+          # AP-CU156-02 SILENCIO_INVALIDO
         '403':
           description: Sin rol de participante
         '401':
@@ -564,7 +564,7 @@ paths:
 
   /conversaciones/preferencias:
     get:
-      operationId: verPreferenciasDeChat           # CU-155
+      operationId: verPreferenciasDeChat           # CU-156
       summary: Preferencias globales de chat de la persona
       responses:
         '200':
@@ -577,7 +577,7 @@ paths:
         '401':
           description: Sin sesion
     put:
-      operationId: cambiarPreferenciasDeChat       # CU-155
+      operationId: cambiarPreferenciasDeChat       # CU-156
       summary: Apaga o enciende el visto en todas las conversaciones
       requestBody:
         required: true
@@ -597,7 +597,7 @@ paths:
 
   /conversaciones/tiempo-real/boletos:
     post:
-      operationId: emitirBoletoDeTiempoReal        # CU-152
+      operationId: emitirBoletoDeTiempoReal        # CU-153
       summary: Boleto de un uso y 60 s para autenticar el WebSocket (nunca el token en la URL)
       description: >-
         El boleto se presenta en el primer marco `autenticar` del socket /conversaciones/tiempo-real (ADR-071).
@@ -617,7 +617,7 @@ paths:
 
   /conversaciones/socios/{socioId}/bandeja:
     get:
-      operationId: listarBandejaDelSocio           # CU-154
+      operationId: listarBandejaDelSocio           # CU-155
       summary: Las conversaciones del socio, filtrables por carpeta y no leidas
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -649,7 +649,7 @@ paths:
 
   /conversaciones/socios/{socioId}/carpetas:
     get:
-      operationId: listarCarpetasDelSocio          # CU-154
+      operationId: listarCarpetasDelSocio          # CU-155
       summary: Carpetas activas del socio, por orden, con no leidas
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -669,7 +669,7 @@ paths:
         '401':
           description: Sin sesion
     post:
-      operationId: crearCarpeta                    # CU-154
+      operationId: crearCarpeta                    # CU-155
       summary: Crea una carpeta en la bandeja del socio
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -687,13 +687,13 @@ paths:
         '404':
           description: El socio no existe o la persona no es miembro ADMIN/ATENCION
         '409':
-          description: AP-CU154-01 CARPETA_DUPLICADA
+          description: AP-CU155-01 CARPETA_DUPLICADA
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU154-02 LIMITE_DE_CARPETAS
+          # AP-CU155-02 LIMITE_DE_CARPETAS
         '403':
           description: Sin rol de participante
         '401':
@@ -701,7 +701,7 @@ paths:
 
   /conversaciones/socios/{socioId}/carpetas/{carpetaId}:
     patch:
-      operationId: editarCarpeta                   # CU-154
+      operationId: editarCarpeta                   # CU-155
       summary: Cambia nombre u orden de una carpeta
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -720,7 +720,7 @@ paths:
         '404':
           description: No existe, es de otro socio o la persona no es miembro ADMIN/ATENCION
         '409':
-          description: AP-CU154-01 CARPETA_DUPLICADA · AP-CU154-03 CARPETA_NO_DISPONIBLE
+          description: AP-CU155-01 CARPETA_DUPLICADA · AP-CU155-03 CARPETA_NO_DISPONIBLE
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -729,7 +729,7 @@ paths:
         '401':
           description: Sin sesion
     delete:
-      operationId: borrarCarpeta                   # CU-154
+      operationId: borrarCarpeta                   # CU-155
       summary: Desactiva la carpeta; sus conversaciones quedan sin carpeta
       parameters:
         - $ref: '#/components/parameters/SocioId'
@@ -746,7 +746,7 @@ paths:
 
   /conversaciones/denuncias:
     get:
-      operationId: listarDenunciasDeMensajes       # CU-157
+      operationId: listarDenunciasDeMensajes       # CU-158
       summary: Denuncias para moderar, con el mensaje y su contexto inmediato (sin contacto)
       description: Cada lectura queda en registro_acceso_datos (regla 90.2.7).
       parameters:
@@ -774,7 +774,7 @@ paths:
 
   /conversaciones/denuncias/{denunciaId}/resolucion:
     post:
-      operationId: resolverDenunciaDeMensaje       # CU-157
+      operationId: resolverDenunciaDeMensaje       # CU-158
       summary: Decide una denuncia; procedente retira el mensaje
       parameters:
         - $ref: '#/components/parameters/DenunciaId'
@@ -792,7 +792,7 @@ paths:
         '404':
           description: No existe
         '409':
-          description: AP-CU157-03 DENUNCIA_YA_RESUELTA
+          description: AP-CU158-03 DENUNCIA_YA_RESUELTA
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -906,7 +906,7 @@ components:
       required: [idCliente, tipo]
       description: >-
         TEXTO exige texto; IMAGEN, INSTANTANEA y AUDIO exigen adjuntoId (texto opcional como pie, maximo 1000);
-        UBICACION exige ubicacion. Cualquier otra combinacion es AP-CU151-02. SISTEMA no se envia.
+        UBICACION exige ubicacion. Cualquier otra combinacion es AP-CU152-02. SISTEMA no se envia.
       properties:
         idCliente: { type: string, format: uuid }
         tipo: { type: string, enum: [TEXTO, IMAGEN, INSTANTANEA, AUDIO, UBICACION] }
@@ -1165,7 +1165,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     LimiteDeEnvio:
-      description: AP-CU151-05 LIMITE_DE_ENVIO — demasiados envios por minuto; reintentar despues de Retry-After
+      description: AP-CU152-05 LIMITE_DE_ENVIO — demasiados envios por minuto; reintentar despues de Retry-After
       headers:
         Retry-After:
           schema: { type: integer, minimum: 1 }

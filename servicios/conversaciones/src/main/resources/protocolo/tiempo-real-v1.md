@@ -15,6 +15,15 @@
 | Latido | El servidor manda `ping` cada 25 s; el cliente responde `pong` con el mismo `n`. Dos `ping` sin `pong` → cierre 1001 |
 | Reconexión | Backoff exponencial con jitter de 0,5 s a 30 s; **boleto nuevo en cada intento** |
 
+## Autorización por conversación (cada marco, cada evento)
+
+Cada marco C→S con `conversacionId` (`enviar`, `leido`, `escribiendo`) y cada `evento` o `escribiendo` S→C se autoriza
+en ese momento contra el participante de la conversación o, del lado del socio, contra la réplica vigente de miembros
+(`miembro_socio_chat`: `activo` y rol `ADMIN` o `ATENCION`). Una conversación ajena o inexistente → `error AP-RT-02`
+(misma respuesta en los dos casos). Si un cambio de la réplica de miembros le quita el acceso a la persona, el servidor
+desuscribe esas conversaciones en el acto (no recibe ningún evento más) y, si no le queda ninguna, cierra con 4403.
+La sesión además se revalida cada 5 min y antes de cada `enviar` (sesión revocada → 4401).
+
 ## Marcos del cliente al servidor
 
 ### `autenticar` (obligatorio, primero, dentro de 5 s)
@@ -94,13 +103,13 @@ El cliente recarga por REST (`listarMensajes` y `verConversacion`) y vuelve a re
 
 ### `error` (el socket sigue abierto)
 ```json
-{ "tipo": "error", "codigo": "AP-CU151-01", "idCliente": "b6f2…", "mensaje": "La conversación está bloqueada" }
+{ "tipo": "error", "codigo": "AP-CU152-01", "idCliente": "b6f2…", "mensaje": "La conversación está bloqueada" }
 ```
 | Código | Cuándo |
 |---|---|
 | `AP-CU15x-nn` | Los mismos de los casos de uso (bloqueada, contenido incoherente, límite de envío…) |
 | `AP-RT-01` | Marco ilegible, sin `tipo`, con campos fuera de la lista blanca o de un tipo desconocido |
-| `AP-RT-02` | `enviar`/`leido` sobre una conversación ajena (se responde igual que inexistente) |
+| `AP-RT-02` | `enviar`, `leido` o `escribiendo` sobre una conversación ajena o sin acceso vigente (se responde igual que inexistente) |
 | `AP-RT-03` | Marco antes de `autenticar` |
 
 ### `ping`
@@ -118,7 +127,8 @@ El cliente recarga por REST (`listarMensajes` y `verConversacion`) y vuelve a re
 | 1008 | Tres marcos inválidos en 10 s | Reconecta con backoff |
 | 1009 | Marco mayor a 64 KB | Reconecta; el adjunto va por `subirAdjunto` |
 | 1011 | Error interno | Reconecta con backoff |
-| 4401 | Boleto inválido, vencido, usado o sesión revocada (`AP-CU152-01`) | Pide otro boleto; si falla con 401, vuelve a iniciar sesión |
+| 4401 | Boleto inválido, vencido, usado o sesión revocada (`AP-CU153-01`) | Pide otro boleto; si falla con 401, vuelve a iniciar sesión |
+| 4403 | La persona ya no tiene acceso a ninguna conversación del socket (p. ej. miembro del socio desactivado o pasado a VENTAS) | No reconecta sola; vuelve a la bandeja y la pide por REST |
 | 4408 | No llegó `autenticar` en 5 s | Reconecta |
 | 4429 | Demasiadas conexiones o envíos | Reconecta después del tiempo indicado |
 

@@ -43,7 +43,7 @@ aportaya:
     ventana-borrado-para-todos: PT1H          # D16: borrar para todos hasta 1 h
     limite-mensajes-por-minuto: 30            # C8
     limite-adjuntos-por-minuto: 10            # C8
-    max-carpetas-por-socio: 30                # CU-154
+    max-carpetas-por-socio: 30                # CU-155
     adjuntos:
       imagen-max-bytes: 10485760              # C9: 10 MB
       audio-max-bytes: 5242880                # C9: 5 MB

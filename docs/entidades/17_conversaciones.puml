@@ -446,8 +446,14 @@ msj |o--o{ evconv : "evento del mensaje"
 note right of msj
   R-CHT-01: el contenido (texto, tipo, ubicacion, autor, lado,
   secuencia, id_cliente, enviado_en) no se modifica; solo cambian
-  la moderacion, el borrado para todos y la purga por retencion.
+  la moderacion, el borrado para todos y la purga por retencion,
+  que exige retener_hasta vencido y ninguna denuncia ABIERTA.
   R-CHT-02: el contenido es coherente con el tipo.
+end note
+
+note right of conv
+  R-CHT-06: carpeta_chat_id solo apunta a una carpeta del mismo
+  socio_comercial_id; una carpeta no cambia de socio.
 end note
 
 note right of evconv
@@ -457,6 +463,7 @@ end note
 
 note right of boleto
   Solo se guarda el hash del boleto (regla 90.2.9). Un uso, 60 s.
+  R-CHT-07: consumido_en se escribe una vez; vence_en <= emitido_en + 5 min.
 end note
 
 @enduml
