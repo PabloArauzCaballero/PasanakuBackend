@@ -9,7 +9,7 @@ BEGIN;
 -- el SQL escrito a mano que viene despues (restricciones, semillas,
 -- prueba de humo), que referencia las tablas por nombre simple.
 -- Los 307 nombres de tabla son unicos, asi que resuelve sin ambiguedad.
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 
 -- 1) Base
 \ir 00_base/00_extensiones.sql
@@ -408,6 +408,19 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/15_inversiones/conciliacion_interes.sql
 \ir 10_tablas/15_inversiones/distribucion_interes.sql
 \ir 10_tablas/15_inversiones/corrida_trabajo.sql
+--    módulo 17 — Conversaciones del marketplace
+\ir 10_tablas/17_conversaciones/conversacion.sql
+\ir 10_tablas/17_conversaciones/participante_conversacion.sql
+\ir 10_tablas/17_conversaciones/preferencia_chat.sql
+\ir 10_tablas/17_conversaciones/miembro_socio_chat.sql
+\ir 10_tablas/17_conversaciones/carpeta_chat.sql
+\ir 10_tablas/17_conversaciones/mensaje_chat.sql
+\ir 10_tablas/17_conversaciones/adjunto_chat.sql
+\ir 10_tablas/17_conversaciones/reaccion_chat.sql
+\ir 10_tablas/17_conversaciones/mensaje_oculto.sql
+\ir 10_tablas/17_conversaciones/denuncia_mensaje.sql
+\ir 10_tablas/17_conversaciones/evento_conversacion.sql
+\ir 10_tablas/17_conversaciones/boleto_tiempo_real.sql
 
 -- 2b) Infraestructura de mensajería por esquema (ADR-027)
 \ir 15_infra/mensajeria.sql
@@ -448,6 +461,7 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 20_claves/13_contabilidad_erp.sql
 \ir 20_claves/14_publicidad_campanas.sql
 \ir 20_claves/15_inversiones.sql
+\ir 20_claves/17_conversaciones.sql
 
 -- 4) Índices y unicidad
 \ir 30_indices/01_identidad_usuarios.sql
@@ -465,6 +479,7 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 30_indices/13_contabilidad_erp.sql
 \ir 30_indices/14_publicidad_campanas.sql
 \ir 30_indices/15_inversiones.sql
+\ir 30_indices/17_conversaciones.sql
 
 -- 5) Sellado de las tablas append-only
 \ir 35_append_only/append_only.sql

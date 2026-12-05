@@ -1,0 +1,227 @@
+$ psql -h 127.0.0.1 -U pasanaku -d pasanaku -f evidencia/h3-invariantes.sql   # PostgreSQL 16 real, datos sintéticos, ROLLBACK (2.ª corrida tras corregir TEST_BUG del caso «estado fuera de la lista»)
+BEGIN
+SET
+CREATE TABLE
+SELECT 1
+INSERT 0 2
+CREATE FUNCTION
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+  nivel   |                          caso                           |                                           resultado                                            
+----------+---------------------------------------------------------+------------------------------------------------------------------------------------------------
+ correcto | iniciar conversación cliente↔socio                      | PASS (aceptó)
+ límite   | segunda conversación del mismo par (cliente, socio)     | PASS rechazo: duplicate key value violates unique constraint "uq_conversacion_cliente_id_socio
+ inválido | estado fuera de la lista                                | PASS rechazo: new row for relation "conversacion" violates check constraint "ck_conversacion_e
+ correcto | R-CHT-02 texto con texto                                | PASS (aceptó)
+ límite   | R-CHT-02 ubicación en el borde (-90, 180)               | PASS (aceptó)
+ inválido | R-CHT-02 ubicación fuera de rango (latitud 90.00001)    | PASS rechazo: new row for relation "mensaje_chat" violates check constraint "ck_mensaje_chat_c
+ inválido | R-CHT-02 texto vacío                                    | PASS rechazo: new row for relation "mensaje_chat" violates check constraint "ck_mensaje_chat_c
+ inválido | R-CHT-02 imagen con ubicación                           | PASS rechazo: new row for relation "mensaje_chat" violates check constraint "ck_mensaje_chat_c
+ límite   | misma secuencia dos veces en la conversación            | PASS rechazo: duplicate key value violates unique constraint "uq_mensaje_chat_conversacion_id_
+ límite   | mismo id_cliente del mismo autor (reintento)            | PASS rechazo: duplicate key value violates unique constraint "uq_mensaje_chat_autor_id_id_clie
+ correcto | R-CHT-01 moderar (VISIBLE → EN_REVISION)                | PASS (aceptó)
+ correcto | R-CHT-01 borrar para todos una vez                      | PASS (aceptó)
+ límite   | R-CHT-01 borrar para todos dos veces                    | PASS rechazo: R-CHT-01: el mensaje d5a37dcb-4a1b-4336-adc5-38703197e248 ya fue borrado para to
+ inválido | R-CHT-01 editar el texto                                | PASS rechazo: R-CHT-01: el contenido del mensaje e5077d09-35b5-4b0b-a942-0116f6f4209a no se ed
+ inválido | R-CHT-01 cambiar el autor                               | PASS rechazo: R-CHT-01: el mensaje e5077d09-35b5-4b0b-a942-0116f6f4209a no cambia de autor, ti
+ inválido | R-CHT-01 purga parcial (deja ubicación)                 | PASS rechazo: R-CHT-01: la purga del mensaje d5a37dcb-4a1b-4336-adc5-38703197e248 vacia todo e
+ correcto | R-CHT-01 purga completa por retención                   | PASS (aceptó)
+ límite   | R-CHT-01 segunda purga                                  | PASS rechazo: R-CHT-01: el mensaje e5077d09-35b5-4b0b-a942-0116f6f4209a ya fue purgado
+ correcto | R-CHT-03 evento versión 1                               | PASS (aceptó)
+ límite   | R-CHT-03 versión repetida                               | PASS rechazo: duplicate key value violates unique constraint "uq_evento_conversacion_conversac
+ inválido | R-CHT-03 UPDATE del feed                                | PASS rechazo: R-AUD-01: evento_conversacion es append-only; corrija con el movimiento inverso
+ inválido | R-CHT-03 DELETE del feed                                | PASS rechazo: R-AUD-01: evento_conversacion es append-only; corrija con el movimiento inverso
+ correcto | R-CHT-04 avanzar contadores                             | PASS (aceptó)
+ límite   | R-CHT-04 mismo valor (idempotente)                      | PASS (aceptó)
+ inválido | R-CHT-04 retroceder la secuencia                        | PASS rechazo: R-CHT-04: los contadores de la conversacion 39588f60-512b-46a9-b61a-000567ed6111
+ inválido | R-CHT-04 cambiar de socio                               | PASS rechazo: R-CHT-04: la conversacion 39588f60-512b-46a9-b61a-000567ed6111 no cambia de clie
+ correcto | R-CHT-04 participante lee hasta 2                       | PASS (aceptó)
+ inválido | R-CHT-04 lectura retrocede                              | PASS rechazo: R-CHT-04: la lectura del participante 2efac7f5-9156-4e8b-9868-17dee35fa594 no re
+ correcto | R-CHT-05 adjunto pendiente                              | PASS (aceptó)
+ inválido | R-CHT-05 atar al mensaje de OTRO autor                  | PASS rechazo: R-CHT-05: el adjunto 09858a93-78ec-4af1-b3a0-86d82a24991d no es de esa conversac
+ correcto | R-CHT-05 atar al mensaje propio                         | PASS (aceptó)
+ límite   | R-CHT-05 re-atar a otro mensaje                         | PASS rechazo: R-CHT-05: el adjunto 09858a93-78ec-4af1-b3a0-86d82a24991d ya esta atado a un men
+ inválido | R-CHT-05 bytes = 0                                      | PASS rechazo: new row for relation "adjunto_chat" violates check constraint "ck_adjunto_chat_b
+ correcto | reacción de u2                                          | PASS (aceptó)
+ límite   | segunda reacción de u2 al mismo mensaje                 | PASS rechazo: duplicate key value violates unique constraint "uq_reaccion_chat_mensaje_chat_id
+ inválido | reacción fuera de la lista                              | PASS rechazo: new row for relation "reaccion_chat" violates check constraint "ck_reaccion_chat
+ correcto | denuncia de u2                                          | PASS (aceptó)
+ límite   | segunda denuncia del mismo mensaje por u2               | PASS rechazo: duplicate key value violates unique constraint "uq_denuncia_mensaje_mensaje_chat
+ correcto | carpeta del socio                                       | PASS (aceptó)
+ límite   | carpeta con el mismo nombre en el socio                 | PASS rechazo: duplicate key value violates unique constraint "uq_carpeta_chat_socio_comercial_
+ límite   | boleto con hash repetido                                | PASS rechazo: duplicate key value violates unique constraint "uq_boleto_tiempo_real_hash_bolet
+ inválido | svc_conversaciones no lee publicidad.socio_comercial    | PASS
+ inválido | svc_conversaciones sin UPDATE sobre evento_conversacion | PASS
+ correcto | svc_conversaciones con INSERT sobre mensaje_chat        | PASS
+
+ pass | fail 
+------+------
+   44 |    0
+
+ROLLBACK
+EXIT=0

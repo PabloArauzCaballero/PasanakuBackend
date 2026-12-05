@@ -1,0 +1,462 @@
+@startuml 17_conversaciones_clases
+' ============================================================
+'  MODULO 17: Conversaciones (chat cliente <-> socio del marketplace)
+'  Diagrama de CLASES  (modelo detallado)
+'  Servicio dueno: `conversaciones` (ADR-070). Protocolo en ADR-071.
+'  El modulo 16 lo reserva `kyc` (PR #596): por eso este es el 17.
+'  Un cliente conversa con un SOCIO (no con una persona del socio): del lado
+'  del socio atienden sus miembros ADMIN o ATENCION (D14), que llegan por la
+'  replica `miembro_socio_chat` alimentada por eventos de publicidad (Ola 2).
+'  Sin chat entre clientes (D2). Sin IA ni proveedor externo (D3).
+' ============================================================
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam DefaultFontName "Helvetica"
+skinparam DefaultFontSize 12
+skinparam packageStyle rectangle
+left to right direction
+skinparam classAttributeIconSize 0
+skinparam nodesep 45
+skinparam ranksep 55
+hide empty members
+skinparam class {
+  BackgroundColor #F4F6F7
+  BorderColor #34495E
+  ArrowColor #2C3E50
+  HeaderBackgroundColor #1F5673
+  FontColor #1B2631
+}
+
+title Modulo 17 - Conversaciones (clases)
+
+legend top right
+  <b>Cadena de un mensaje</b>
+  Conversacion (cliente + socio) --> MensajeChat (secuencia por conversacion,
+  id de cliente idempotente) --> EventoConversacion (version por conversacion:
+  lo que se reanuda tras un corte) --> push por notificaciones (sin contenido).
+  Borrar para todos oculta; el contenido se conserva hasta la retencion (D16).
+endlegend
+
+package "Conversacion" {
+
+  enum EstadoConversacion {
+    ACTIVA
+    CERRADA
+  }
+
+  enum LadoConversacion {
+    CLIENTE
+    SOCIO
+  }
+
+  class Conversacion <<AR>> {
+    - id: UUID
+    - clienteId: UUID
+    - socioComercialId: UUID
+    - publicacionOrigenId: UUID
+    - nombreSocio: String
+    - estado: EstadoConversacion
+    - carpetaChatId: UUID
+    - bloqueadaPorClienteEn: Instant
+    - bloqueadaPorSocioEn: Instant
+    - ultimaSecuencia: long
+    - ultimaVersion: long
+    - ultimoMensajeEn: Instant
+    - creadaEn: Instant
+    + iniciar(cliente, socio, publicacion)
+    + bloquear(lado)
+    + desbloquear(lado)
+  }
+
+  class ParticipanteConversacion {
+    - id: UUID
+    - conversacionId: UUID
+    - usuarioId: UUID
+    - lado: LadoConversacion
+    - silenciadaHasta: Instant
+    - vistoDesactivado: boolean
+    - ultimaSecuenciaEntregada: long
+    - ultimaSecuenciaLeida: long
+    - creadoEn: Instant
+    - actualizadoEn: Instant
+  }
+
+  class PreferenciaChat {
+    - id: UUID
+    - usuarioId: UUID
+    - vistoDesactivadoGlobal: boolean
+    - actualizadoEn: Instant
+  }
+
+  enum RolMiembroSocio {
+    ADMIN
+    VENTAS
+    ATENCION
+  }
+
+  class MiembroSocioChat <<VO>> {
+    - id: UUID
+    - socioComercialId: UUID
+    - usuarioId: UUID
+    - rol: RolMiembroSocio
+    - activo: boolean
+    - versionOrigen: long
+    - actualizadoEn: Instant
+  }
+
+  class CarpetaChat {
+    - id: UUID
+    - socioComercialId: UUID
+    - nombre: String
+    - orden: short
+    - activa: boolean
+    - creadaPor: UUID
+    - creadaEn: Instant
+  }
+}
+
+package "Mensajes" {
+
+  enum TipoMensajeChat {
+    TEXTO
+    IMAGEN
+    INSTANTANEA
+    AUDIO
+    UBICACION
+    SISTEMA
+  }
+
+  enum EstadoModeracionMensaje {
+    VISIBLE
+    EN_REVISION
+    RETIRADO
+  }
+
+  class MensajeChat <<AR>> {
+    - id: UUID
+    - conversacionId: UUID
+    - secuencia: long
+    - autorId: UUID
+    - lado: LadoConversacion
+    - idCliente: UUID
+    - tipo: TipoMensajeChat
+    - texto: String
+    - latitud: BigDecimal
+    - longitud: BigDecimal
+    - etiquetaUbicacion: String
+    - estadoModeracion: EstadoModeracionMensaje
+    - borradoParaTodosEn: Instant
+    - contenidoPurgadoEn: Instant
+    - retenerHasta: Instant
+    - enviadoEn: Instant
+  }
+
+  enum EstadoAdjuntoChat {
+    PENDIENTE
+    ADJUNTO
+    DE_BAJA
+  }
+
+  class AdjuntoChat {
+    - id: UUID
+    - conversacionId: UUID
+    - mensajeChatId: UUID
+    - subidoPor: UUID
+    - claveObjeto: String
+    - tipoDetectado: String
+    - bytes: long
+    - hashArchivo: String
+    - duracionMs: int
+    - ancho: int
+    - alto: int
+    - estado: EstadoAdjuntoChat
+    - creadoEn: Instant
+  }
+
+  enum TipoReaccionChat {
+    ME_GUSTA
+    ME_ENCANTA
+    ME_DIVIERTE
+    ME_SORPRENDE
+    ME_ENTRISTECE
+    GRACIAS
+  }
+
+  class ReaccionChat {
+    - id: UUID
+    - mensajeChatId: UUID
+    - usuarioId: UUID
+    - reaccion: TipoReaccionChat
+    - creadaEn: Instant
+  }
+
+  class MensajeOculto {
+    - id: UUID
+    - mensajeChatId: UUID
+    - usuarioId: UUID
+    - ocultadoEn: Instant
+  }
+
+  enum MotivoDenunciaMensaje {
+    ACOSO
+    FRAUDE
+    CONTENIDO_SEXUAL
+    SPAM
+    DATOS_PERSONALES
+    OTRO
+  }
+
+  enum EstadoDenunciaMensaje {
+    ABIERTA
+    PROCEDENTE
+    IMPROCEDENTE
+  }
+
+  class DenunciaMensaje {
+    - id: UUID
+    - mensajeChatId: UUID
+    - denunciadaPor: UUID
+    - motivo: MotivoDenunciaMensaje
+    - detalle: String
+    - estado: EstadoDenunciaMensaje
+    - resueltaPor: UUID
+    - resueltaEn: Instant
+    - creadaEn: Instant
+  }
+}
+
+package "Tiempo real" {
+
+  enum TipoEventoConversacion {
+    MENSAJE_NUEVO
+    MENSAJE_BORRADO
+    MENSAJE_RETIRADO
+    REACCION
+    ENTREGADO
+    VISTO
+    CONVERSACION_ACTUALIZADA
+  }
+
+  class EventoConversacion {
+    - id: UUID
+    - conversacionId: UUID
+    - version: long
+    - tipo: TipoEventoConversacion
+    - mensajeChatId: UUID
+    - datos: Map
+    - ocurridoEn: Instant
+  }
+
+  class BoletoTiempoReal {
+    - id: UUID
+    - usuarioId: UUID
+    - sesionId: UUID
+    - hashBoleto: String
+    - emitidoEn: Instant
+    - venceEn: Instant
+    - consumidoEn: Instant
+  }
+}
+
+Conversacion "1" *-- "1..*" ParticipanteConversacion
+Conversacion "1" *-- "0..*" MensajeChat
+Conversacion "1" *-- "0..*" EventoConversacion
+Conversacion "0..*" --> "0..1" CarpetaChat
+MensajeChat "1" *-- "0..1" AdjuntoChat
+MensajeChat "1" *-- "0..*" ReaccionChat
+MensajeChat "1" *-- "0..*" MensajeOculto
+MensajeChat "1" *-- "0..*" DenunciaMensaje
+
+@enduml
+
+@startuml 17_conversaciones_relacional
+' ============================================================
+'  MODULO 17: Conversaciones — diagrama RELACIONAL (lo parsea el generador)
+' ============================================================
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam DefaultFontName "Helvetica"
+skinparam DefaultFontSize 12
+skinparam linetype ortho
+hide circle
+
+title Modulo 17 - Conversaciones (relacional)
+
+entity "conversacion" as conv {
+  * id : UUID <<PK>>
+  --
+  # cliente_id : UUID <<FK, IDX>>
+  socio_comercial_id : UUID <<IDX, M14, UQ+cliente_id>>
+  publicacion_origen_id : UUID <<NULL, M14>>
+  nombre_socio : VARCHAR(150)
+  estado : VARCHAR(15) <<CK, IDX>>
+  # carpeta_chat_id : UUID <<FK, NULL, IDX>>
+  bloqueada_por_cliente_en : TIMESTAMPTZ <<NULL>>
+  bloqueada_por_socio_en : TIMESTAMPTZ <<NULL>>
+  ultima_secuencia : BIGINT <<CK: >= 0>>
+  ultima_version : BIGINT <<CK: >= 0>>
+  ultimo_mensaje_en : TIMESTAMPTZ <<NULL, IDX>>
+  creada_en : TIMESTAMPTZ
+}
+
+entity "participante_conversacion" as partconv {
+  * id : UUID <<PK>>
+  --
+  # conversacion_id : UUID <<FK, IDX>>
+  # usuario_id : UUID <<FK, IDX, UQ+conversacion_id>>
+  lado : VARCHAR(10) <<CK>>
+  silenciada_hasta : TIMESTAMPTZ <<NULL>>
+  visto_desactivado : BOOLEAN
+  ultima_secuencia_entregada : BIGINT <<CK: >= 0>>
+  ultima_secuencia_leida : BIGINT <<CK: >= 0>>
+  creado_en : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
+}
+
+entity "preferencia_chat" as prefchat {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, UQ>>
+  visto_desactivado_global : BOOLEAN
+  actualizado_en : TIMESTAMPTZ
+}
+
+entity "miembro_socio_chat" as miembro {
+  * id : UUID <<PK>>
+  --
+  socio_comercial_id : UUID <<IDX, M14>>
+  # usuario_id : UUID <<FK, IDX, UQ+socio_comercial_id>>
+  rol : VARCHAR(10) <<CK>>
+  activo : BOOLEAN
+  version_origen : BIGINT <<CK: >= 0>>
+  actualizado_en : TIMESTAMPTZ
+}
+
+entity "carpeta_chat" as carpeta {
+  * id : UUID <<PK>>
+  --
+  socio_comercial_id : UUID <<IDX, M14>>
+  nombre : VARCHAR(40) <<UQ+socio_comercial_id>>
+  orden : SMALLINT <<CK: >= 0>>
+  activa : BOOLEAN
+  # creada_por : UUID <<FK>>
+  creada_en : TIMESTAMPTZ
+}
+
+entity "mensaje_chat" as msj {
+  * id : UUID <<PK>>
+  --
+  # conversacion_id : UUID <<FK, IDX>>
+  secuencia : BIGINT <<CK: >= 1, UQ+conversacion_id>>
+  # autor_id : UUID <<FK, IDX>>
+  lado : VARCHAR(10) <<CK>>
+  id_cliente : UUID <<UQ+autor_id>>
+  tipo : VARCHAR(15) <<CK>>
+  texto : VARCHAR(4000) <<NULL>>
+  latitud : DECIMAL(8,5) <<NULL>>
+  longitud : DECIMAL(8,5) <<NULL>>
+  etiqueta_ubicacion : VARCHAR(200) <<NULL>>
+  estado_moderacion : VARCHAR(15) <<CK, IDX>>
+  borrado_para_todos_en : TIMESTAMPTZ <<NULL>>
+  contenido_purgado_en : TIMESTAMPTZ <<NULL>>
+  retener_hasta : TIMESTAMPTZ <<IDX>>
+  enviado_en : TIMESTAMPTZ
+}
+
+entity "adjunto_chat" as adj {
+  * id : UUID <<PK>>
+  --
+  # conversacion_id : UUID <<FK, IDX>>
+  # mensaje_chat_id : UUID <<FK, NULL, UQ>>
+  # subido_por : UUID <<FK, IDX>>
+  clave_objeto : VARCHAR(500)
+  tipo_detectado : VARCHAR(60)
+  bytes : BIGINT <<CK: > 0>>
+  hash_archivo : CHAR(64)
+  duracion_ms : INTEGER <<NULL>>
+  ancho : INTEGER <<NULL>>
+  alto : INTEGER <<NULL>>
+  estado : VARCHAR(10) <<CK, IDX>>
+  creado_en : TIMESTAMPTZ
+}
+
+entity "reaccion_chat" as reac {
+  * id : UUID <<PK>>
+  --
+  # mensaje_chat_id : UUID <<FK, IDX>>
+  # usuario_id : UUID <<FK, UQ+mensaje_chat_id>>
+  reaccion : VARCHAR(15) <<CK>>
+  creada_en : TIMESTAMPTZ
+}
+
+entity "mensaje_oculto" as oculto {
+  * id : UUID <<PK>>
+  --
+  # mensaje_chat_id : UUID <<FK, IDX>>
+  # usuario_id : UUID <<FK, IDX, UQ+mensaje_chat_id>>
+  ocultado_en : TIMESTAMPTZ
+}
+
+entity "denuncia_mensaje" as denmsj {
+  * id : UUID <<PK>>
+  --
+  # mensaje_chat_id : UUID <<FK, IDX>>
+  # denunciada_por : UUID <<FK, UQ+mensaje_chat_id>>
+  motivo : VARCHAR(20) <<CK>>
+  detalle : VARCHAR(500) <<NULL>>
+  estado : VARCHAR(15) <<CK, IDX>>
+  # resuelta_por : UUID <<FK, NULL>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  creada_en : TIMESTAMPTZ
+}
+
+entity "evento_conversacion" as evconv {
+  * id : UUID <<PK>>
+  --
+  # conversacion_id : UUID <<FK, IDX>>
+  version : BIGINT <<CK: >= 1, UQ+conversacion_id>>
+  tipo : VARCHAR(30) <<CK>>
+  # mensaje_chat_id : UUID <<FK, NULL>>
+  datos : JSONB
+  ocurrido_en : TIMESTAMPTZ <<IDX>>
+}
+
+entity "boleto_tiempo_real" as boleto {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  sesion_id : UUID <<M1>>
+  hash_boleto : CHAR(64) <<UQ>>
+  emitido_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ <<IDX>>
+  consumido_en : TIMESTAMPTZ <<NULL>>
+}
+
+conv ||--|{ partconv : "participantes"
+conv ||--o{ msj : "mensajes"
+conv ||--o{ evconv : "eventos"
+conv ||--o{ adj : "adjuntos subidos"
+carpeta |o--o{ conv : "agrupa (solo socio)"
+msj ||--o| adj : "adjunto"
+msj ||--o{ reac : "reacciones"
+msj ||--o{ oculto : "borrado para mi"
+msj ||--o{ denmsj : "denuncias"
+msj |o--o{ evconv : "evento del mensaje"
+
+note right of msj
+  R-CHT-01: el contenido (texto, tipo, ubicacion, autor, lado,
+  secuencia, id_cliente, enviado_en) no se modifica; solo cambian
+  la moderacion, el borrado para todos y la purga por retencion.
+  R-CHT-02: el contenido es coherente con el tipo.
+end note
+
+note right of evconv
+  R-CHT-03: append-only. La version es unica por conversacion y
+  es lo que el cliente usa para reanudar sin perder ni duplicar.
+end note
+
+note right of boleto
+  Solo se guarda el hash del boleto (regla 90.2.9). Un uso, 60 s.
+end note
+
+@enduml

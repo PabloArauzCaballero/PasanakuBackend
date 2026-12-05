@@ -128,6 +128,11 @@ CREATE TRIGGER tg_estado_financiero_generado_append_only
   BEFORE UPDATE OR DELETE ON erp.estado_financiero_generado
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_evento_conversacion_append_only ON conversaciones.evento_conversacion;
+CREATE TRIGGER tg_evento_conversacion_append_only
+  BEFORE UPDATE OR DELETE ON conversaciones.evento_conversacion
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_evento_reputacion_append_only ON transparencia.evento_reputacion;
 CREATE TRIGGER tg_evento_reputacion_append_only
   BEFORE UPDATE OR DELETE ON transparencia.evento_reputacion

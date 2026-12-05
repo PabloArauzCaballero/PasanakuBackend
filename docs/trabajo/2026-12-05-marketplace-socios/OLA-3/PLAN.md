@@ -1,0 +1,142 @@
+# Plan — Ola 3 del marketplace: chat cliente ↔ socio (servicio `conversaciones`)
+
+- Fecha: 2026-12-05 · Repo: PasanakuBackend · Rama: `claude/marketplace-ola3-plan` (desde `origin/claude/marketplace-ola1-plan`, PR #613 sin mergear)
+- Predecesor: Ola 1 (PR #613, contrato `publicidad` 1.3.0). En paralelo: Ola 2 (carpeta `OLA-2/`, no se toca) y el lote F de Kong (PR #596, servicio `kyc` = módulo 16).
+- Insumos: [../DECISIONES.md](../DECISIONES.md) (D2, D9, D10, D14, D16, A3, A4) · [../INVENTARIO.md](../INVENTARIO.md) (B15–B17) · [../PLAN.md](../PLAN.md) §H3 (no se edita)
+- **Resultado observable:** un cliente abre la tienda o un producto, toca «Escribir al socio» y conversa en tiempo real
+  (texto, fotos, instantáneas, audios, ubicación en mapa, reacciones); el socio (ADMIN o ATENCIÓN) atiende desde su
+  portal con carpetas; ambos bloquean, silencian y apagan el «visto»; los mensajes llegan una sola vez y en orden aunque
+  se corte la red, y con la app cerrada llega un push.
+- **Kill-test:** con la app en modo avión se envía un mensaje, se recupera la red y el socio lo ve **dos veces** o
+  **fuera de orden**; o un participante cambia el `conversacionId` en la URL y lee una conversación ajena (404 esperado).
+
+## Reservas de numeración (para no chocar con sesiones paralelas)
+| Qué | Reserva de la Ola 3 | Por qué |
+|---|---|---|
+| Módulo del modelo | **17** (`17_conversaciones`) | el 16 lo toma `kyc` (PR #596 abierto) |
+| Casos de uso | **CU-150 … CU-159** (se usan 150–157) | la Ola 2 toma desde CU-143 |
+| ADR | **ADR-070** (servicio) y **ADR-071** (protocolo) | la Ola 2 y Kong toman desde ADR-065 |
+| Restricciones | **R-CHT-01 … R-CHT-05** | prefijo nuevo |
+
+## Alcance
+- **IN (esta orquestadora):** ADR-070 y ADR-071; CU-150…157 con gherkin; modelo `docs/entidades/17_conversaciones.{puml,md}` y DDL
+  regenerado; restricciones R-CHT en la base; contrato `openapi/conversaciones.yaml` 0.1.0 + protocolo de tiempo real
+  (`docs/Arquitectura/Protocolos/Tiempo real de conversaciones.md`, equivalente AsyncAPI: el repo no usa AsyncAPI);
+  esqueleto `servicios/conversaciones` que compila y arranca con 501 transitorios; cableado generado (Kong, compose,
+  catálogos, postman, simulado); `LOTES-OLA-3.md` con 4 lotes disjuntos; evidencia y reporte.
+- **IN (ejecutoras, por lotes):** REST + adjuntos + moderación + retención (L1); WebSocket, reanudación, fan-out y push
+  (L2); app Flutter (L3); bandeja del portal del socio (L4).
+- **OUT:** chat entre clientes (D2); IA o proveedor externo para moderar (D3, regla 90.2.4); videollamadas, video y
+  documentos PDF en el chat (no pedidos); pantalla de moderación en el backoffice (queda PENDIENTE declarado, no entra
+  en el tope de 4 lotes); el proyecto Firebase/APNs real (A4, lo da Pablo); archivos de `LOTES-OLA-1.md`, de `OLA-2/` y
+  el `PLAN.md`/`DECISIONES.md` compartidos.
+
+## Ambigüedades registradas (supuesto tomado · a quién confirmar)
+| # | Pregunta | Supuesto | Confirma |
+|---|---|---|---|
+| C1 | ¿Qué roles del socio atienden chats? | ADMIN y ATENCIÓN (D14); VENTAS no ve chats. Mientras la Ola 2 no publique el contrato de miembros, puerto `MiembrosDelSocio` contra un **doble declarado en 3 niveles** (regla 65) | Pablo / orquestadora Ola 2 |
+| C2 | ¿Las carpetas son del socio o de cada usuario del socio? | Del **socio** (bandeja compartida del equipo); una conversación está en 0 o 1 carpeta | Pablo |
+| C3 | «Apagar el visto» (A3) ¿es recíproco? | Sí, como en las mensajerías conocidas: quien lo apaga no emite ni recibe «visto»; «entregado» siempre viaja | Pablo |
+| C4 | ¿El push lleva el texto del mensaje? | **No.** El payload pasa por Google/Apple (regla 90.2.4): «Tenés un mensaje nuevo» + ruta; el contenido se lee en la app | Pablo / legal |
+| C5 | Retención 2 años y borrar para todos 1 h (D16) | Parámetros de configuración (`aportaya.conversaciones.retencion-dias: 730`, `ventana-borrado-para-todos: PT1H`), no constantes ni CHECK; «borrar para todos» oculta a ambos pero conserva el contenido para disputas hasta la retención | Legal |
+| C6 | ¿Quién modera las denuncias? | Operador con permiso nuevo `MODERAR_CONVERSACIONES`; ve **solo** el mensaje denunciado y su contexto inmediato, y la lectura queda en `registro_acceso_datos` | Pablo / cumplimiento |
+| C7 | Nombre visible del cliente para el socio | Nombre de pila + inicial del apellido (como CU-141). Lo resuelve identidad; hasta tener contrato, puerto `NombresVisibles` contra un doble | Pablo / orquestadora identidad |
+| C8 | Límite de envío | 30 mensajes/min y 10 adjuntos/min por persona (configurables) + `rate-limiting` de Kong en el prefijo | Pablo |
+| C9 | Tipos y tamaños de adjunto | Imagen/instantánea JPEG, PNG, WebP ≤ 10 MB; audio AAC/M4A u Ogg/Opus ≤ 5 MB y ≤ 5 min | Pablo |
+| C10 | Mapa | Teselas de OpenStreetMap con atribución y respetando su política de uso; «Abrir en…» con `geo:`/Apple Maps/Google Maps; la ubicación se guarda con 5 decimales (~1 m) solo en el mensaje | Pablo |
+
+## H3 — Ola 3: chat tipo Messenger
+**CA:** Dado un cliente con sesión y un socio ACTIVO, cuando conversan desde la app y el portal, entonces los mensajes de
+los seis tipos llegan en tiempo real, una vez y en orden tras reconexión; el socio usa carpetas; ambos bloquean,
+silencian, apagan el visto, borran y denuncian; con la app cerrada llega un push.
+**DoD:** CI verde · revisión PASS por PR · prueba de caída del servicio y de Kafka (regla 98.8) · latencia p95 medida ·
+capturas 3 viewports × 2 temas · E2E contra TEST.
+**Estado:** EN CURSO — H3.S0 (orquestadora) en este PR; el resto lo cierran los lotes L1–L4.
+
+### H3.S0 — Orquestadora: contrato primero
+**CA:** Dado este plan, cuando la orquestadora termina, entonces existen ADR-070/071, CU-150…157, el modelo 17 con DDL sin
+deriva aplicado en PostgreSQL 16 real, el contrato 0.1.0, el esqueleto que compila y arranca con 501, el cableado
+generado sin diff, y `LOTES-OLA-3.md` con lotes disjuntos.
+**DoD:** comandos de cada microtarea con salida literal en `evidencia/` · CI del PR sin rojos reales.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S0.M1 | ADR-070 «Servicio conversaciones» (justificación 98.7) y ADR-071 «Protocolo de tiempo real», indexados | 6 secciones, índice al día | `python3 -I scripts/verificar_boveda.py` → 0 fallas | TODO |
+| H3.S0.M2 | CU-150…157 con flujos, errores `AP-CU15x-nn` y gherkin; índice `_CasosDeUso.md` | verificador de bóveda sin fallas | `python3 -I scripts/verificar_boveda.py` → 0 fallas | TODO |
+| H3.S0.M3 | Modelo `17_conversaciones.puml/.md` + `modelo.py` (MODULOS, FOCO, ESQUEMA, PREFIJOS) + R-CHT en `Restricciones.md` | DDL generado, sin pendientes | `python3 scripts/generar_ddl.py` → «Sin pendientes»; 2.ª corrida sin diff | TODO |
+| H3.S0.M4 | Aplicar el esquema en PostgreSQL 16 real y probar las R-CHT | aplicar EXIT=0; invariantes PASS | `psql -f aplicar.sql` EXIT=0 · `evidencia/h3-invariantes.sql` | TODO |
+| H3.S0.M5 | Contrato `conversaciones.yaml` 0.1.0 + protocolo de tiempo real | lint OK, clientes generados | `./gradlew :servicios:conversaciones:generarClientes` EXIT=0 | TODO |
+| H3.S0.M6 | Esqueleto `servicios/conversaciones` (nuevo_servicio.py + rutas 501 + SeguridadWebTest) | compila y arranca; cada operación responde 501 con sesión y 401 sin ella | `compileJava` EXIT=0 · `test webTest` verdes · arranque con `/actuator/health` UP | TODO |
+| H3.S0.M7 | Cableado generado: Kong, compose, catálogos, postman, simulado, metadata, carriles | generadores `--verificar` sin diff | salidas de `generar_gateway.py --verificar`, `verificar_limites_compose.py`, `verificar_carriles.py` | TODO |
+| H3.S0.M8 | `LOTES-OLA-3.md`: L1–L4 con archivos exactos, CA, DoD y prompt | 0 archivos repetidos entre lotes | script de disjunción → `repetidos: {}` | TODO |
+| H3.S0.M9 | PR a dev con CI esperada y comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | TODO |
+
+### H3.S1 — Conversaciones REST, adjuntos, moderación y retención (lote L1)
+**CA:** las operaciones REST de CU-150, 151, 153, 154, 155, 156 y 157 implementadas con autorización por objeto, idempotencia y adjuntos validados.
+**DoD:** webTest con matriz negativa + integrationTest en PostgreSQL real + MinIO real en integración. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Iniciar conversación idempotente por (cliente, socio) con contexto de producto (CU-150) | 2.º inicio devuelve la misma; socio inexistente → 404 | integrationTest | TODO — L1 |
+| H3.S1.M2 | Enviar mensaje texto/ubicación con `idCliente` idempotente y secuencia por conversación (CU-151) | reintento = mismo `mensajeId`; 2 envíos concurrentes → secuencias 1 y 2 | integrationTest de concurrencia | TODO — L1 |
+| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-151) | `.exe` renombrado a `.jpg` → 422 `AP-CU151-04` | integrationTest con MinIO (Testcontainers) | TODO — L1 |
+| H3.S1.M4 | Reacciones (CU-153) | una por persona y mensaje; cambiar reemplaza | webTest + integrationTest | TODO — L1 |
+| H3.S1.M5 | Carpetas del socio (CU-154) | cliente → 403/404; VENTAS → 404 | webTest matriz | TODO — L1 |
+| H3.S1.M6 | Bloquear, silenciar y visto por conversación y global (CU-155) | bloqueada → enviar 409 `AP-CU151-02` | integrationTest | TODO — L1 |
+| H3.S1.M7 | Borrar para mí / para todos ≤ 1 h; trabajo de retención 2 años (CU-156) | a los 61 min → 409 `AP-CU156-01` | integrationTest con reloj fijo | TODO — L1 |
+| H3.S1.M8 | Denuncia y moderación con rastro de lectura (CU-157) | doble denuncia → 409; operador sin permiso → 403 | webTest + integrationTest | TODO — L1 |
+| H3.S1.M9 | Rate limit de envío | el mensaje 31 del minuto → 429 `AP-CU151-06` | webTest | TODO — L1 |
+
+### H3.S2 — Tiempo real, reanudación y push (lote L2)
+**CA:** WebSocket por Kong autenticado con boleto de un uso; eventos ordenados por versión; reanudación sin pérdida ni duplicado; fan-out entre réplicas; push por notificaciones contra doble (A4).
+**DoD:** integrationTest del socket + prueba de 2 réplicas + caída de Kafka + latencia p95. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Boleto de tiempo real (hash, un uso, 60 s) | boleto reusado → cierre 4401 | integrationTest | TODO — L2 |
+| H3.S2.M2 | Handler WebSocket (`aportaya.chat.v1`): autenticar, enviar, ack, ping, límites | frame inválido → `error` sin cerrar; > 64 KB → cierre 1009 | integrationTest con cliente WS real | TODO — L2 |
+| H3.S2.M3 | Reanudación por versión de conversación (CU-152) | cortar a mitad y reanudar → 0 perdidos, 0 duplicados | integrationTest | TODO — L2 |
+| H3.S2.M4 | Fan-out entre réplicas por Kafka (`aportaya.conversaciones.evento_publicado`) | mensaje en réplica A llega a socket en réplica B | prueba con 2 instancias | TODO — L2 |
+| H3.S2.M5 | Entregado/visto con preferencia selectiva (A3) | visto apagado → el otro lado no recibe `visto` | integrationTest | TODO — L2 |
+| H3.S2.M6 | Ruta WebSocket en Kong (sin `jwt` de borde, autenticación en el servicio) | upgrade 101 por Kong; sin boleto → 4401 | `generar_gateway.py --verificar` + humo contra Kong | TODO — L2 |
+| H3.S2.M7 | Push en notificaciones: consumidor + puerto `ProveedorDePush` (FCM/APNs) con doble 3 niveles | silenciada → sin push; token inválido → se marca, no reintenta infinito | test de notificaciones | TODO — L2 |
+
+### H3.S3 — App Flutter (lote L3)
+**CA:** lista de chats, conversación, adjuntos (galería, cámara), audio, mapa OSM, reacciones, bloquear/silenciar/visto, borrar, denunciar; 4 estados; claro/oscuro; reduce motion.
+**DoD:** `flutter test` + goldens Linux + capturas 3×2 inspeccionadas. **Estado:** TODO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S3.M1 | Puerto y cliente de conversaciones (REST generado + socket con reanudación) | reconexión con backoff y dedupe por (conversación, versión) | unit tests con doble 3 niveles | TODO — L3 |
+| H3.S3.M2 | Lista de chats y entrada «Escribir al socio» desde tienda/producto | 4 estados | widget tests | TODO — L3 |
+| H3.S3.M3 | Conversación: burbujas, estados enviado/entregado/visto, reacciones, borrar | sin solo-color; ≥ 48 dp | widget + golden | TODO — L3 |
+| H3.S3.M4 | Adjuntos: galería, cámara (instantánea), audio (grabar/escuchar) | permiso denegado → explica y ofrece Ajustes | widget tests | TODO — L3 |
+| H3.S3.M5 | Ubicación: mapa OSM, punto GPS o elegido, texto, abrir en Maps | sin permiso → elegir en mapa | widget tests | TODO — L3 |
+| H3.S3.M6 | Preferencias: bloquear, silenciar, visto (conversación y global), denunciar | estados reflejan el servidor | widget tests | TODO — L3 |
+
+### H3.S4 — Portal del socio: bandeja con carpetas (lote L4)
+**CA:** bandeja del socio con carpetas, conversación y tiempo real en `apps/portal-socios` (o carpeta propia si la Ola 2 no publicó el esqueleto).
+**DoD:** `ng test` + build + capturas 3×2 inspeccionadas + axe. **Estado:** TODO
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S4.M1 | Servicio de datos y socket del portal (boleto, reanudación) | dedupe por versión | unit tests | TODO — L4 |
+| H3.S4.M2 | Bandeja con carpetas (crear, renombrar, mover, filtrar) | VENTAS no ve la bandeja | component tests | TODO — L4 |
+| H3.S4.M3 | Conversación del socio (texto, adjuntos, ubicación, reacciones, bloquear, silenciar, visto) | 4 estados, a11y | component tests + capturas | TODO — L4 |
+
+### H3.S5 — Integración y despliegue (mergeadora/despachadora, fuera de los lotes)
+| ID | Microtarea | Estado |
+|---|---|---|
+| H3.S5.M1 | Despliegue en TEST, push real con el proyecto Firebase de Pablo (A4) | BLOQUEADO — `DECISION_REQUIRED`: proyecto Firebase/APNs de Pablo; mientras tanto doble declarado (L2) |
+| H3.S5.M2 | Pantalla de moderación en el backoffice | TODO — fuera del tope de 4 lotes; el backend queda en L1 |
+| H3.S5.M3 | TestFlight de la Ola 3 | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| PR #596 (`kyc`, módulo 16) y este PR tocan los mismos generados (`sql/00_base`, `kong*.yml`, compose, `RutaEnPrefijoContratoTest`) | conflicto de merge | el que mergea segundo **regenera** (`generar_ddl`, `generar_gateway`, `generar_compose --coolify`) y sube el tamaño esperado de PREFIJOS; no se edita a mano |
+| Contrato de miembros del socio (Ola 2) sin publicar | autorización del lado socio | puerto + doble 3 niveles; brecha registrada |
+| Sin proyecto Firebase (A4) | push real | doble declarado; H3.S5.M1 bloqueado por decisión |
+| Teselas OSM con uso intensivo | bloqueo del proveedor | atribución, caché, y ADR de proveedor si crece |
+| `compileJava` de jOOQ necesita la base viva | build | PostgreSQL 16 local con el esquema aplicado antes de compilar |

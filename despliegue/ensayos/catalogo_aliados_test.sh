@@ -54,7 +54,7 @@ main() {
 # >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/dev/21-catalogo-aliados-demo.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_CATALOGO' || true
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Catálogo de aliados de DEMOSTRACIÓN para la pestaña Tienda de la app (CORR-C H4): tres socios comerciales, sus anunciantes, cinco piezas APROBADAS y cinco publicaciones PUBLICADAS. Todo es SINTÉTICO: ningún comercio, producto ni precio existe.
 -- GENERADO desde infra/seeders/dev/21-catalogo-aliados-demo.json — no editar a mano.
 

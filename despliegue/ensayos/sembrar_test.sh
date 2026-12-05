@@ -155,7 +155,7 @@ SQL
 # >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/dev/17-usuarios-e2e-sinteticos.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_E2E' || true
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Dos cuentas SINTETICAS de prueba para recorrer de punta a punta «A organiza e invita, B acepta o rechaza» contra TEST: A (organizador habilitado) y B (invitado), mas un otorgante sin acceso que solo existe para firmar las asignaciones de rol.
 -- GENERADO desde infra/seeders/dev/17-usuarios-e2e-sinteticos.json — no editar a mano.
 
