@@ -1,12 +1,36 @@
 # Reporte — MKT Ola 3 · L2: tiempo real, reanudación, Kong y push
 
-> **AVANCE: 8 / 8 — 100 %.** Verificado contra DOBLES: L1 (puertos congelados), FCM/APNs (A4) y el origen de los tokens de dispositivo. Nada de eso está verificado contra lo real.
+> **AVANCE: 17 / 20 — 85,0 %.** Arreglos de la revisión R0 de #642 aplicados (9 de 10 hallazgos cerrados con prueba roja→verde; la purga de boletos, H3.S2.R9b, queda BLOQUEADA por `DECISION_REQUIRED`). CI del head nuevo: pendiente (H3.S2.M8 y H3.S2.R11 abiertos hasta verla verde). Verificado contra DOBLES: L1, FCM/APNs y el origen de los tokens.
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola3-L2-tiempo-real` (desde `origin/claude/marketplace-ola3-plan`, con `origin/dev` mergeado: #613, #621, #626, #627, #629)
 - Sesiones: relevo 2 de un lote que perdió dos sesiones por límite de uso (07:23 y 14:36 UTC). Lo que no se había empujado se rehízo; M1 y M3 ya estaban en la rama.
 - Peldaño de evidencia alcanzado (regla 30): **`VERIFIED` contra dobles declarados** para conversaciones (socket real, Kafka real, PostgreSQL real, Kong 3.9.1 real) y notificaciones (CU-80/CU-83 reales y semilla real). **No** llega a `REGRESSION_VERIFIED` contra L1 real, FCM/APNs reales ni la CI de GitHub: ver «No cubierto».
 
-## Completado
+## Arreglos de la revisión R0 de #642 (veredicto FAIL sobre `8b950a651`)
+
+Base: `origin/dev` (`f6a5b889f`) y `origin/claude/marketplace-ola3-plan` (#619, `a88524248`) mergeados sin conflictos;
+`generar_ddl`, `catalogo_de_datos --escribir`, `inyectar_metadata`, `generar_gateway` y `generar_semillas` regenerados: 0 diff.
+Kong: sin cambios (ni `generar_gateway.py` ni `kong*.yml`).
+
+| ID | Hallazgo | Qué cambió | Antes → después | Evidencia |
+|---|---|---|---|---|
+| H3.S2.R1 | 1 · `permitAll()` fuera de la guardia | Ruta del socket abierta en `ConfiguracionDeSeguridad` + `modelo.RUTAS_PUBLICAS`; `SeguridadDelSocket` borrado | `CU153ArranqueDelSocketTest` 401 → 101+4401; `verificar_seguridad.py` 3b OK | [R1](evidencia/R0-arreglos-R1.txt) |
+| H3.S2.R2 | 2 · token en la URL de APNs | Línea declarada en `salidas-sensibles-conocidas.txt` (clave `ruta\|URL\|token`, sin número de línea) | `testBarrido` rojo → verde | [R2](evidencia/R0-arreglos-R2.txt) |
+| H3.S2.R3 | 3 · cliente lento 4500 | Cierre 1008 sobre la sesión original, no el decorador | prueba `clienteLentoCierra1008`: 4500 → 1008 | [R3–R8](evidencia/R0-arreglos-R3-R8.txt) |
+| H3.S2.R4 | 4 · sin límite de marcos / 4429 | Cubo de fichas por socket (`marcos-por-segundo` 20, `rafaga-de-marcos` 40): `error AP-CU152-05` y al 3.er exceso en 10 s 4429; el límite de L1 suma; AP-RT-02 confirmado cuenta para 1008 | ráfagas: sin cierre → 4429; 3 ajenos: sin cierre → 1008; uso normal sin cierre | idem |
+| H3.S2.R5 | 5 · revocación con socket abierto | 2 pruebas (enviar → 4401 y 0 filas; revalidación PT1S → 4401) | mutantes M5 y M6: vivos → muertos | idem |
+| H3.S2.R6 | 6 · `escribiendo` S→C | prueba con miembro pasado a VENTAS → 0 `escribiendo` | mutante M9: vivo → muerto | idem |
+| H3.S2.R7 | 7 · caída del acceso → 4403 | `AutorizacionEnVivo.consultar` distingue sin acceso / sin respuesta; caída: no entrega, sigue la conversación, tras `tolerancia-caida-acceso` (PT30S) 1011 | caída breve: hueco/desuscripción → [1, 2] sin hueco; caída persistente → 1011 | idem |
+| H3.S2.R8 | 8 · binario 1003 | `handleBinaryMessage` → AP-RT-01 (cuenta para 1008) | 1003 → AP-RT-01 | idem |
+| H3.S2.R9a | 9 · tope de boletos no atómico | `pg_advisory_xact_lock` por persona antes de contar | ronda 1 emitía 2 → 15 rondas con 1 | [R9](evidencia/R0-arreglos-R9.txt) |
+| H3.S2.R9b | 9 · boletos sin purga | **No hecho**: falta DELETE para `svc_conversaciones` (cambio de esquema fuera del lote) | — | `DECISION_REQUIRED`, ver R9 |
+| H3.S2.R10 | 10 · REPORTE con 100 % y CI roja | Primera línea con el avance calculado y el estado de la CI | — | este archivo |
+
+Suites locales con todos los arreglos: conversaciones test 5/5, webTest 71/71, integrationTest 61/61 (49 previas + 12
+nuevas); `./gradlew spotlessCheck testBarrido` (todos los módulos) BUILD SUCCESSFUL; `verificar_criterios`,
+`verificar_seguridad`, `verificar_boveda`, `verificar_pruebas_web`, `generar_gateway --verificar`: EXIT=0. Notificaciones no
+cambió código en esta ronda (solo la línea del barrido de plataforma): sus suites no se volvieron a correr.
+
 
 | ID | Qué se logró (observable) | Comando | Resultado |
 |---|---|---|---|
@@ -17,7 +41,7 @@
 | H3.S2.M5 | `marcarLectura` (REST y marco `leido`): `GREATEST` en la escritura, `ENTREGADO` siempre, `VISTO` solo sin visto apagado, feed + outbox en la misma transacción; fuera de rango → 422 AP-CU153-03 | `integrationTest --tests '*CU153Lectura*'` + `webTest` | PASS 8/8 y 15/15 · [evidencia](evidencia/H3.S2.M5.txt) |
 | H3.S2.M6 | Kong: route exacta GET `/conversaciones/tiempo-real` sin `jwt`, `rate-limiting` 60/min por IP (redis), timeouts 75 s; humo contra Kong 3.9.1 real: 101 + `aportaya.chat.v1`, 4401 con boleto inválido, 429 por IP | `generar_gateway.py --verificar` + `test_generar_gateway.py` + humo | PASS 38/38 · [evidencia](evidencia/H3.S2.M6.txt) |
 | H3.S2.M7 | Push: `ConsumidorDeMensajesDeChatKafka` → CU-80 por PUSH con `CHAT_MENSAJE_NUEVO` (semilla 31) → CU-83 → `ProveedorDePush`; duplicado (por `event_id` y por mensaje) → 1 push; silenciada → 0; token inválido → canal `NO_ALCANZABLE`, sin reintento infinito; proveedor caído → reintento con tope y cola muerta; FCM/APNs reales contra doble HTTP en 3 niveles | `integrationTest --tests '*chat*'` + `generar_semillas.py` ×2 | PASS 13/13 · [evidencia](evidencia/H3.S2.M7.txt) |
-| H3.S2.M8 | DoD del lote: suites completas de los dos servicios, barrido, verificadores, seguridad, merge de dev | ver «Evidencia» | PASS · [gradle](evidencia/H3.S2.M8-dod-gradle.txt) · [python](evidencia/H3.S2.M8-dod-python.txt) · [seguridad](evidencia/H3.S2.M8-seguridad.txt) |
+| H3.S2.M8 | DoD del lote: suites completas de los dos servicios, barrido, verificadores, seguridad, merge de dev — **reabierto: sale de Completado hasta ver la CI del head nuevo en verde** (H3.S2.R11) | ver «Evidencia» | Local PASS · [gradle](evidencia/H3.S2.M8-dod-gradle.txt) · [python](evidencia/H3.S2.M8-dod-python.txt) · [seguridad](evidencia/H3.S2.M8-seguridad.txt) |
 
 ## A medias
 
@@ -69,7 +93,7 @@ $ python3 scripts/listar_topicos.py → EXIT=0
 | Amenaza | Control (archivo) | Prueba | Resultado |
 |---|---|---|---|
 | JWT o boleto en URL o logs | Boleto en el primer marco, nunca en URL/cabecera (`Marcos.java`, `RutaDelSocket.java`); `BoletoEmitido.toString` enmascarado; solo SHA-256 en base | `CU153BoletoTest` (hash), grep de logs | 0 JWT, 0 boletos, 0 tokens, 0 textos en los logs de la corrida DoD ([seguridad](evidencia/H3.S2.M8-seguridad.txt)) |
-| Handshake sin JWT abre una puerta | `SeguridadDelSocket` solo para la ruta exacta; Kong route exacta solo GET; sin boleto válido → 4401/4408 sin entregar nada | `CU153ArranqueDelSocketTest`, humo Kong (POST al mismo camino y `/boletos` sin token → 401) | PASS |
+| Handshake sin JWT abre una puerta | Ruta exacta abierta en la guardia central `ConfiguracionDeSeguridad` (R0 #642 h.1; antes `SeguridadDelSocket`); Kong route exacta solo GET; sin boleto válido → 4401/4408 sin entregar nada | `CU153ArranqueDelSocketTest`, humo Kong (POST al mismo camino y `/boletos` sin token → 401) | PASS |
 | BOLA por marco o por evento (R0 H-7) | `AutorizacionEnVivo` en cada marco y cada evento; falla cerrado | AP-RT-02 en ajena/inexistente; miembro a VENTAS → 0 eventos y 4403 | PASS |
 | Reuso / carrera del boleto | Precondición en el `UPDATE` (un uso) | `Concurrencia: dos conexiones con el mismo boleto…` | PASS |
 | Inundación | Kong 60/min por IP; 20 boletos/min por persona; 10 sockets por persona por réplica (4429); 3 marcos inválidos/10 s → 1008; cola por socket acotada → 1008 | humo 429; pruebas de 1008 y 429 de boletos | PASS (4429 por sockets sin prueba dedicada) |
@@ -99,7 +123,7 @@ Riesgo residual: FCM no deduplica por clave (se usa `collapse_key`/`apns-collaps
 - **Rojo intermitente del push** (`PushDelChatResilienciaTest`, 4/7 solo en la suite completa): TEST_BUG de aislamiento, demostrado con el diagnóstico de la prueba y el log (`DespachoDeLaCola` de otro contexto de Spring despachando la misma cola compartida). Fix: reloj de la prueba un año adelante; dos corridas completas seguidas en verde. No se agregaron reintentos ni se subieron tiempos.
 - **Merge de `dev` (#613)**: los generados en conflicto se tomaron de dev y se regeneraron con su generador; la semilla 27 salió de dev, la 31 queda.
 
-## CI del PR #642 (head `cb396f7f9`) y lo que queda bloqueado
+## CI del PR #642 (head `cb396f7f9`) y lo que quedaba bloqueado (resuelto en los arreglos R0: H3.S2.R1 y R2)
 
 Corregido en este lote: SQL de literales concatenados → bloques de texto (`verificar_seguridad.py` 3); literales que parecían
 secretos en pruebas (clave EFÍMERA sin cabecera PEM, token sintético renombrado); `claveIdempotencia` fuera de los logs de los
@@ -129,3 +153,6 @@ No se disfrazó ninguno de los dos para pasar el gate.
 | L2-A4 | Feed fuera de ventana por `ocurrido_en`, sin borrar; `TrabajoDeBoletosYFeed` no se crea | Orquestadora |
 | L2-A5 | Límite de upgrades en Kong: 60/min por IP (redis, fault_tolerant false), timeouts del servicio conversaciones 75 s | Orquestadora |
 | L2-A6 | Texto fijo del push («Tenés una novedad en la app.») hasta que CU-83 pase el contenido renderizado al adaptador | Dueño de CU-83 |
+| L2-A7 | Ampliación de alcance para cerrar los hallazgos 1 y 2 de R0: `ConfiguracionDeSeguridad.java`, `scripts/modelo.py` (`RUTAS_PUBLICAS`) y `salidas-sensibles-conocidas.txt`, fuera de «archivos L2». No se tocó la lógica de ningún gate ni `scripts/ci/` | Orquestadora / Pablo |
+| L2-A8 | El exceso de marcos responde `error AP-CU152-05` (código existente de «límite de envío») en vez de un código nuevo, para no versionar el contrato congelado; valores por omisión 20 marcos/s, ráfaga 40, tolerancia a la caída del acceso PT30S (técnicos, no regulatorios) | Orquestadora (dueña de `tiempo-real-v1.md`) |
+| L2-A9 | Purga de `boleto_tiempo_real` (R0 h.9): requiere conceder DELETE a `svc_conversaciones` sobre esa tabla y crear `TrabajoDeBoletosYFeed` con lote acotado | Pablo / orquestadora (`DECISION_REQUIRED`) |
