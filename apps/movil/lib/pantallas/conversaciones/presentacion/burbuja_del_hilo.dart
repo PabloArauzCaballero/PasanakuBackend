@@ -1,0 +1,65 @@
+import 'package:aportaya_diseno/organismos/chat/burbuja_de_mensaje.dart';
+import 'package:flutter/material.dart';
+
+import '../dominio/cola_de_envio.dart';
+import '../textos.dart';
+import 'reacciones.dart';
+import 'resumen.dart';
+
+/// El contenido de un adjunto o ubicación dentro de la burbuja: lo arman quienes
+/// saben verlo (foto, audio, mapa); sin ellos, una línea en palabras.
+typedef ContenidoDe = Widget? Function(Mensaje m);
+
+String horaDe(DateTime d) {
+  final l = d.toLocal();
+  return '${l.hour.toString().padLeft(2, '0')}:'
+      '${l.minute.toString().padLeft(2, '0')}';
+}
+
+EstadoDeEnvio? _envio(Mensaje m) {
+  if (!m.esMio) return null;
+  if (m.visto) return EstadoDeEnvio.visto;
+  if (m.entregado) return EstadoDeEnvio.entregado;
+  return EstadoDeEnvio.enviado;
+}
+
+/// Un mensaje confirmado por el servidor como burbuja.
+Widget burbujaDeMensaje(
+  Mensaje m, {
+  required VoidCallback onAcciones,
+  ContenidoDe? contenido,
+}) {
+  final retirado = switch (m.estado) {
+    EstadoMensaje.retirado => ContenidoRetirado.retirado,
+    EstadoMensaje.borradoParaTodos ||
+    EstadoMensaje.purgado => ContenidoRetirado.eliminado,
+    _ => null,
+  };
+  final esTexto = m.tipo == TipoMensaje.texto || m.tipo == TipoMensaje.sistema;
+  return BurbujaDeMensaje(
+    key: ValueKey(m.mensajeId),
+    esMia: m.esMio,
+    hora: horaDe(m.enviadoEn),
+    texto: esTexto
+        ? m.texto
+        : (m.texto ?? (contenido == null ? resumenSinVos(m) : null)),
+    contenido: esTexto ? null : contenido?.call(m),
+    retirado: retirado,
+    estado: _envio(m),
+    reacciones: reaccionesVisibles(m),
+    onAcciones: retirado == null ? onAcciones : null,
+  );
+}
+
+/// Un envío que todavía no confirmó el servidor.
+Widget burbujaPendiente(
+  EnvioPendiente p, {
+  required VoidCallback onReintentar,
+}) => BurbujaDeMensaje(
+  key: ValueKey(p.idCliente),
+  esMia: true,
+  hora: '',
+  texto: p.entrada.texto ?? TextosDelChat.adjuntoEnCamino,
+  estado: p.fallido ? EstadoDeEnvio.noSeEnvio : EstadoDeEnvio.enviando,
+  onReintentar: p.fallido ? onReintentar : null,
+);

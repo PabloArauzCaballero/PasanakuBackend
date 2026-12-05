@@ -24,6 +24,13 @@ String resumenDe(Mensaje? m) {
   return m.esMio ? TextosDelChat.vos(cuerpo) : cuerpo;
 }
 
+/// Como [resumenDe] pero sin «Vos:», para dentro de la burbuja.
+String resumenSinVos(Mensaje m) {
+  final r = resumenDe(m);
+  final prefijo = TextosDelChat.vos('');
+  return r.startsWith(prefijo) ? r.substring(prefijo.length) : r;
+}
+
 /// «10:42» si es de hoy, «ayer», o «5/12».
 String horaDeLista(DateTime? cuando, DateTime ahora) {
   if (cuando == null) return '';

@@ -112,6 +112,59 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
     }
   }
 
+  /// Reaccionar (o quitar si es la misma que ya puse). Devuelve el fallo, si hubo,
+  /// para que la pantalla lo diga; el estado no cambia hasta que responde el servidor.
+  Future<FalloDelChat?> reaccionar(Mensaje m, Reaccion r) async {
+    final api = ref.read(apiDeConversacionesProvider);
+    final mia = m.reacciones.where((x) => x.mia).firstOrNull?.reaccion;
+    try {
+      if (mia == r) {
+        await api.quitarReaccion(id, m.mensajeId);
+        final sin = [
+          for (final x in m.reacciones)
+            if (!x.mia)
+              x
+            else if (x.cantidad > 1)
+              ConteoDeReaccion(x.reaccion, x.cantidad - 1, mia: false),
+        ];
+        _con(
+          (s) =>
+              s.con(mensajes: conMensaje(s.mensajes, m.con(reacciones: sin))),
+        );
+      } else {
+        final nuevo = await api.reaccionar(id, m.mensajeId, r);
+        _con((s) => s.con(mensajes: conMensaje(s.mensajes, nuevo)));
+      }
+      return null;
+    } on FalloDelChat catch (f) {
+      return f;
+    }
+  }
+
+  Future<FalloDelChat?> borrar(Mensaje m, AlcanceDeBorrado alcance) async {
+    try {
+      await ref
+          .read(apiDeConversacionesProvider)
+          .borrarMensaje(id, m.mensajeId, alcance);
+      _con(
+        (s) => s.con(
+          mensajes: alcance == AlcanceDeBorrado.paraMi
+              ? [
+                  for (final x in s.mensajes)
+                    if (x.mensajeId != m.mensajeId) x,
+                ]
+              : conMensaje(
+                  s.mensajes,
+                  m.con(estado: EstadoMensaje.borradoParaTodos),
+                ),
+        ),
+      );
+      return null;
+    } on FalloDelChat catch (f) {
+      return f;
+    }
+  }
+
   Future<void> recargar() async {
     state = await AsyncValue.guard(_cargar);
   }
