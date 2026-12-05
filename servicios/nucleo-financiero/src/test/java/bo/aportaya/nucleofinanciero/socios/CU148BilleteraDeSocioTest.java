@@ -47,6 +47,7 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
         publicidad = new RepresentacionDoble();
         billeteraCU = new ConsultarBilleteraDeSocio(
                 new Datos(dsl),
+                transaccion.getTransactionManager(),
                 new AccesoDeSocio(publicidad),
                 new CuentaBilleteraRepositorio(),
                 new BilleteraDeSocioRepositorio(),
@@ -59,12 +60,11 @@ class CU148BilleteraDeSocioTest extends BaseDeSocios {
     }
 
     ConsultarBilleteraDeSocio.Billetera consultar(ContextoSesion ctx) {
-        return transaccion.execute(t -> billeteraCU.consultar(socio, ctx));
+        return billeteraCU.consultar(socio, ctx);
     }
 
     ConsultarBilleteraDeSocio.Pagina pagina(int limite, Optional<String> cursor) {
-        return transaccion.execute(
-                t -> billeteraCU.movimientos(socio, Optional.empty(), Optional.empty(), limite, cursor, admin));
+        return billeteraCU.movimientos(socio, Optional.empty(), Optional.empty(), limite, cursor, admin);
     }
 
     String rechazo(Runnable accion) {

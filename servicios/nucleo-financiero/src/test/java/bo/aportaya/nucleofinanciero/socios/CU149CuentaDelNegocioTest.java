@@ -58,6 +58,7 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
     CuentaDelNegocioDeSocio caso(String pimienta) {
         return new CuentaDelNegocioDeSocio(
                 new Datos(dsl),
+                transaccion.getTransactionManager(),
                 new AccesoDeSocio(representacion),
                 datosDelSocio,
                 new CuentaDelNegocioRepositorio(),
@@ -79,17 +80,17 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
             String clave,
             QuienOpera quien,
             ContextoSesion ctx) {
-        return transaccion.execute(t -> cu.registrar(
+        return cu.registrar(
                 socio,
                 new EntradaCuenta("Banco Sintetico", numero, titular, nit),
                 clave,
                 quien,
                 "token-sintetico",
-                ctx));
+                ctx);
     }
 
     CuentaDelNegocio verificar(boolean decision, String clave, ContextoSesion ctx) {
-        return transaccion.execute(t -> cuentaCU.verificar(socio, decision, clave, ctx));
+        return cuentaCU.verificar(socio, decision, clave, ctx);
     }
 
     int filasDelSocio() {

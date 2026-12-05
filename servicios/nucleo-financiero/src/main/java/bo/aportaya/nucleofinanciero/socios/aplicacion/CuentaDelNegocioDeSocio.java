@@ -24,7 +24,8 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-149 · La cuenta bancaria del negocio del socio: consultar, registrar o cambiar, y verificar.
@@ -35,7 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Verificar: un operador DISTINTO de quien registro (cuatro ojos, 403 AP-CU149-04). No acorta el enfriamiento.
  *
- * <p>Toda llamada a publicidad va ANTES de la transaccion (invariante 6).
+ * <p>Toda llamada a publicidad va ANTES de la transaccion (invariante 6, ADR-022): los metodos no llevan
+ * {@code @Transactional} y abren la transaccion con {@link TransactionTemplate} despues (hallazgo H1 de R0 #636).
  */
 @Service
 public class CuentaDelNegocioDeSocio {
@@ -48,6 +50,8 @@ public class CuentaDelNegocioDeSocio {
     private static final Duration RASTRO_EXTRA = Duration.ofDays(90);
 
     private final Datos datos;
+    private final TransactionTemplate escritura;
+    private final TransactionTemplate lectura;
     private final AccesoDeSocio acceso;
     private final DatosDelSocio datosDelSocio;
     private final CuentaDelNegocioRepositorio cuentas;
@@ -58,6 +62,7 @@ public class CuentaDelNegocioDeSocio {
 
     public CuentaDelNegocioDeSocio(
             Datos datos,
+            PlatformTransactionManager transacciones,
             AccesoDeSocio acceso,
             DatosDelSocio datosDelSocio,
             CuentaDelNegocioRepositorio cuentas,
@@ -66,6 +71,9 @@ public class CuentaDelNegocioDeSocio {
             Reloj reloj,
             @Value("${aportaya.socios.retiros.enfriamiento:PT72H}") Duration enfriamiento) {
         this.datos = datos;
+        this.escritura = new TransactionTemplate(transacciones);
+        this.lectura = new TransactionTemplate(transacciones);
+        this.lectura.setReadOnly(true);
         this.acceso = acceso;
         this.datosDelSocio = datosDelSocio;
         this.cuentas = cuentas;
@@ -75,15 +83,14 @@ public class CuentaDelNegocioDeSocio {
         this.enfriamiento = enfriamiento;
     }
 
-    @Transactional(readOnly = true)
     public CuentaDelNegocio consultar(UUID socioId, QuienOpera quien, ContextoSesion ctx) {
         if (quien == QuienOpera.PORTAL) {
             acceso.exigir(socioId, ctx, SOLO_ADMIN, ROL_INSUFICIENTE);
         }
-        return datos.conContexto(ctx, dsl -> cuentas.vigente(dsl, socioId)).orElseThrow(ErrorDeSocio::sinCuenta);
+        return lectura.execute(t -> datos.conContexto(ctx, dsl -> cuentas.vigente(dsl, socioId)))
+                .orElseThrow(ErrorDeSocio::sinCuenta);
     }
 
-    @Transactional
     public CuentaDelNegocio registrar(
             UUID socioId, EntradaCuenta entrada, String clave, QuienOpera quien, String token, ContextoSesion ctx) {
         if (quien == QuienOpera.SERVICIO) {
@@ -109,7 +116,7 @@ public class CuentaDelNegocioDeSocio {
                 + entrada.titularNombre().strip() + "|"
                 + entrada.titularDocumento().strip());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> {
+        return escritura.execute(t -> datos.conContexto(ctx, dsl -> {
             var previa = idempotencia.buscar(
                     dsl,
                     ctx.usuarioId(),
@@ -138,14 +145,13 @@ public class CuentaDelNegocioDeSocio {
                             "Esa cuenta ya esta registrada para otro negocio: una cuenta es de un solo socio."));
             cuentas.anotarRegistro(dsl, ctx.usuarioId(), clave, huellaPedido, id, ahora, hasta.plus(RASTRO_EXTRA));
             return cuentas.porId(dsl, id).orElseThrow();
-        });
+        }));
     }
 
-    @Transactional
     public CuentaDelNegocio verificar(UUID socioId, boolean verificar, String clave, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         String huellaPedido = sha256(socioId + "|" + verificar);
-        return datos.conContexto(ctx, dsl -> {
+        return escritura.execute(t -> datos.conContexto(ctx, dsl -> {
             var previa = idempotencia.buscar(
                     dsl, ctx.usuarioId(), OPERACION_VERIFICAR, clave, huellaPedido, CLAVE_DE_OTRA_OPERACION);
             if (previa.isPresent()) {
@@ -177,7 +183,7 @@ public class CuentaDelNegocioDeSocio {
                     "{\"instrumentoId\":\"" + cuenta.id() + "\"}",
                     ahora);
             return cuentas.porId(dsl, cuenta.id()).orElseThrow();
-        });
+        }));
     }
 
     static String sha256(String texto) {

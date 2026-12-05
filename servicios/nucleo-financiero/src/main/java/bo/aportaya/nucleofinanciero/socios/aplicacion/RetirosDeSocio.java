@@ -30,7 +30,8 @@ import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * CU-149 · El ADMIN del socio retira saldo liberado a la cuenta verificada del negocio, con segundo factor y sin
@@ -39,7 +40,9 @@ import org.springframework.transaction.annotation.Transactional;
  * AUTORIZADA (o EN_REVISION sobre el umbral de dos firmas) igual que el retiro de la persona.
  *
  * <p>Orden de los controles: bandera (409 AP-CU149-01, sin tocar nada) → rol por publicidad (solo ADMIN, 403
- * AP-CU149-02) → segundo factor (fuera de la transaccion, invariante 6) → la transaccion.
+ * AP-CU149-02) → segundo factor → la transaccion. Rol y segundo factor son llamadas remotas (publicidad, el consumo
+ * del {@code jti}) y van FUERA de la transaccion (invariante 6, ADR-022): los metodos no llevan {@code @Transactional},
+ * la abren con {@link TransactionTemplate} recien cuando ya no queda nada que preguntar afuera (hallazgo H1 de R0 #636).
  */
 @Service
 public class RetirosDeSocio {
@@ -47,6 +50,8 @@ public class RetirosDeSocio {
     static final Set<RolDelSocio> VEN_LOS_RETIROS = Set.of(RolDelSocio.ADMIN, RolDelSocio.VENTAS);
 
     private final Datos datos;
+    private final TransactionTemplate escritura;
+    private final TransactionTemplate lectura;
     private final AccesoDeSocio acceso;
     private final BanderaDeRetirosDeSocio bandera;
     private final SegundoFactor segundoFactor;
@@ -60,6 +65,7 @@ public class RetirosDeSocio {
     @SuppressWarnings("checkstyle:ParameterNumber")
     public RetirosDeSocio(
             Datos datos,
+            PlatformTransactionManager transacciones,
             AccesoDeSocio acceso,
             BanderaDeRetirosDeSocio bandera,
             SegundoFactor segundoFactor,
@@ -75,6 +81,9 @@ public class RetirosDeSocio {
             @Value("${aportaya.socios.retiros.comision:0.00}") BigDecimal comision,
             @Value("${aportaya.retiro.doble-aprobacion-desde}") BigDecimal desdeCuandoSonDosFirmas) {
         this.datos = datos;
+        this.escritura = new TransactionTemplate(transacciones);
+        this.lectura = new TransactionTemplate(transacciones);
+        this.lectura.setReadOnly(true);
         this.acceso = acceso;
         this.bandera = bandera;
         this.segundoFactor = segundoFactor;
@@ -98,14 +107,26 @@ public class RetirosDeSocio {
         this.desdeCuandoSonDosFirmas = desdeCuandoSonDosFirmas;
     }
 
-    @Transactional
     public Solicitado solicitar(UUID socioId, Dinero monto, String evidenciaMfa, String clave, ContextoSesion ctx) {
         bandera.exigir();
         acceso.exigir(socioId, ctx, CuentaDelNegocioDeSocio.SOLO_ADMIN, CodigoError.de(149, 2));
         boolean conEvidencia = evidenciaMfa != null && !evidenciaMfa.isBlank();
         boolean mfa = conEvidencia && segundoFactor.verificado(ctx.usuarioId(), evidenciaMfa);
         boolean dosFirmas = monto.monto().compareTo(desdeCuandoSonDosFirmas) >= 0;
+        // La cuenta y el destino se leen en la MISMA transaccion que escribe la orden: entre una y otra no entra otro
+        // cambio de la cuenta del negocio.
+        return escritura.execute(t -> solicitarEnTransaccion(socioId, monto, clave, mfa, conEvidencia, dosFirmas, ctx));
+    }
 
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    private Solicitado solicitarEnTransaccion(
+            UUID socioId,
+            Dinero monto,
+            String clave,
+            boolean mfa,
+            boolean conEvidencia,
+            boolean dosFirmas,
+            ContextoSesion ctx) {
         var preparado = datos.conContexto(ctx, dsl -> {
             UUID cuenta = cuentas.deSocio(dsl, socioId, monto.moneda())
                     .orElseThrow(() -> new ErrorDeNegocio(
@@ -143,11 +164,10 @@ public class RetirosDeSocio {
         return new Solicitado(salida, monto, preparado.destino().enmascarado());
     }
 
-    @Transactional(readOnly = true)
     public Pagina listar(UUID socioId, int limite, Optional<String> cursor, ContextoSesion ctx) {
         var despuesDe = cursor.map(CursorDeSocio::leer);
         acceso.exigir(socioId, ctx, VEN_LOS_RETIROS, CodigoError.de(148, 1));
-        return datos.conContexto(ctx, dsl -> {
+        return lectura.execute(t -> datos.conContexto(ctx, dsl -> {
             var cuenta = cuentas.deSocio(dsl, socioId, Moneda.BOB);
             if (cuenta.isEmpty()) {
                 return new Pagina(List.of(), Optional.empty());
@@ -163,7 +183,7 @@ public class RetirosDeSocio {
                     Optional.of(CursorDeSocio.escribir(
                             new bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio.Cursor(
                                     ultimo.solicitadoEn(), ultimo.ordenRetiroId()))));
-        });
+        }));
     }
 
     private static ErrorDeSocio sinVerificar() {
