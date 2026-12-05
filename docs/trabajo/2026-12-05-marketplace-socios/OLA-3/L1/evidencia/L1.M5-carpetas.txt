@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU155*" -> EXIT=0
+$ ./gradlew :servicios:conversaciones:webTest -> EXIT=0 (tras actualizar EsqueletoWebTest: la primera corrida dio 6 rojos esperables, filas 501 de CU-155 que ya no aplican; se reemplazaron por CarpetasWebTest)
+integrationTest  CU155CarpetasTest                          tests=6 skipped=0 failures=0 errors=0
+webTest          CarpetasWebTest                            tests=4 skipped=0 failures=0 errors=0
+webTest          ConversacionesWebTest                      tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoDeTiempoRealWebTest               tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoWebTest                           tests=33 skipped=0 failures=0 errors=0
+webTest          MensajesWebTest                            tests=8 skipped=0 failures=0 errors=0
+webTest          SeguridadWebTest                           tests=6 skipped=0 failures=0 errors=0
+Miembros del socio: REPLICA miembro_socio_chat sembrada por la prueba (doble de la Ola 2, L1-A6).
