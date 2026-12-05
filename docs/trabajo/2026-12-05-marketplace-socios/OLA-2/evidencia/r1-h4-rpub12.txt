@@ -1,0 +1,53 @@
+$ psql -d existente -f r1-mutantes.sql   # base dev -> head; tras el arreglo H4
+ MU1 INSERT socio ACTIVO + expediente BORRADOR                     | MUERE: R-PUB-12: el socio 1bfc8178-ad9c-4ddf-8506-8c79a790e260 esta ACTIVO; su expediente no pued
+ MU2 setup aprobado+activo                                         | SOBREVIVE (aplicó)
+ MU2 expediente APROBADO -> RECHAZADO con socio ACTIVO             | MUERE: R-PUB-12: el expediente 891e8bb5-2ccb-47eb-9963-6e76d58df8cd ya esta APROBADO; la decision
+ MU3 APROBADO sin cribado_id (resultado escrito a mano)            | SOBREVIVE (aplicó)
+ MU5 cribado CONFIRMADA reescrito a DESCARTADA                     | SOBREVIVE (aplicó)
+ MU6 SIN_COINCIDENCIA con 3 coincidencias                          | SOBREVIVE (aplicó)
+ MU8 termino_sentimiento peso 999                                  | MUERE: new row for relation "termino_sentimiento" violates check constraint "ck_termino_sentimien
+ MU9 svc_publicidad DELETE expediente                              | MUERE: permission denied for table expediente_kyb_socio
+ MU10 svc_nucleo UPDATE movimiento_billetera                       | MUERE: permission denied for table movimiento_billetera
+ MU11 svc_publicidad edita socio.numero_documento (NIT) en la base | SOBREVIVE (aplicó)
+
+$ psql -d {vacia,existente} -f h2-invariantes.sql   # filas R-PUB-12 + totales
+== vacia
+ correcto | R-PUB-12 activar socio con expediente APROBADO                                | PASS (aplicó)
+ correcto | R-PUB-12 expediente abierto (BORRADOR)                                        | PASS (aplicó)
+ correcto | R-PUB-12 expediente BORRADOR para un socio POSTULADO (s2)                     | PASS (aplicó)
+ inválido | R-PUB-12 activar socio con expediente sin aprobar                             | PASS rechazo: R-PUB-12: el socio a030da5f-e922-4355-870b-32f4dc4666e7 no tiene el expediente K
+ inválido | R-PUB-12 aprobar con cribado COINCIDENCIA_POTENCIAL                           | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 aprobar sin KYC del representante                                    | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 aprueba quien lo abrió (cuatro ojos)                                 | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 expediente APROBADO -> RECHAZADO con socio ACTIVO (MU2)              | PASS rechazo: R-PUB-12: el expediente 78b818a5-7d3a-4fda-84ff-37bdc4d5deda ya esta APROBADO; l
+ inválido | R-PUB-12 expediente BORRADOR para un socio ya ACTIVO (s3)                     | PASS rechazo: R-PUB-12: el socio 4b5524fa-9a00-4388-bba7-2b51e1a8e2d6 esta ACTIVO; su expedien
+ inválido | R-PUB-12 RECHAZADO es terminal (s2: RECHAZADO -> EN_REVISION)                 | PASS rechazo: R-PUB-12: el expediente 2ba1cd45-c21c-4e78-9345-6b827912e9c0 ya esta RECHAZADO; 
+ inválido | R-PUB-12 reescribir quién aprobó un expediente APROBADO                       | PASS rechazo: R-PUB-12: el expediente 78b818a5-7d3a-4fda-84ff-37bdc4d5deda ya esta APROBADO; l
+ inválido | R-PUB-12 segundo expediente del mismo socio                                   | PASS rechazo: duplicate key value violates unique constraint "uq_expediente_kyb_socio_socio_co
+ inválido | R-PUB-12 socio nace ACTIVO y se le abre expediente BORRADOR (MU1)             | PASS rechazo: R-PUB-12: el socio d07cddfa-c2b3-40ad-9221-8528e2e50630 esta ACTIVO; su expedien
+ límite   | R-PUB-12 aprobar con cribado DESCARTADA (límite) y otro operador              | PASS (aplicó)
+ límite   | R-PUB-12 socio nace ACTIVO sin expediente (camino viejo, límite)              | PASS (aplicó)
+ límite   | R-PUB-12 socio SIN expediente sigue el camino viejo de CU-110 (expandir)      | PASS (aplicó)
+ límite   | R-PUB-12 tocar solo actualizado_en de un APROBADO (límite)                    | PASS (aplicó)
+   45 |    0
+== existente
+ correcto | R-PUB-12 activar socio con expediente APROBADO                                | PASS (aplicó)
+ correcto | R-PUB-12 expediente abierto (BORRADOR)                                        | PASS (aplicó)
+ correcto | R-PUB-12 expediente BORRADOR para un socio POSTULADO (s2)                     | PASS (aplicó)
+ inválido | R-PUB-12 activar socio con expediente sin aprobar                             | PASS rechazo: R-PUB-12: el socio 7fb162b9-70f7-4495-b403-a99bc274931f no tiene el expediente K
+ inválido | R-PUB-12 aprobar con cribado COINCIDENCIA_POTENCIAL                           | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 aprobar sin KYC del representante                                    | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 aprueba quien lo abrió (cuatro ojos)                                 | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 expediente APROBADO -> RECHAZADO con socio ACTIVO (MU2)              | PASS rechazo: R-PUB-12: el expediente 73bbeda9-194f-485e-a628-ffadeef0a221 ya esta APROBADO; l
+ inválido | R-PUB-12 expediente BORRADOR para un socio ya ACTIVO (s3)                     | PASS rechazo: R-PUB-12: el socio 8d8ac58c-d893-43f8-8019-ed8157f50dbb esta ACTIVO; su expedien
+ inválido | R-PUB-12 RECHAZADO es terminal (s2: RECHAZADO -> EN_REVISION)                 | PASS rechazo: R-PUB-12: el expediente fc96d312-89ab-45a2-bd20-b75ccdce46d3 ya esta RECHAZADO; 
+ inválido | R-PUB-12 reescribir quién aprobó un expediente APROBADO                       | PASS rechazo: R-PUB-12: el expediente 73bbeda9-194f-485e-a628-ffadeef0a221 ya esta APROBADO; l
+ inválido | R-PUB-12 segundo expediente del mismo socio                                   | PASS rechazo: duplicate key value violates unique constraint "uq_expediente_kyb_socio_socio_co
+ inválido | R-PUB-12 socio nace ACTIVO y se le abre expediente BORRADOR (MU1)             | PASS rechazo: R-PUB-12: el socio 1379f5ec-1633-4f50-9738-b79b6afcb7e5 esta ACTIVO; su expedien
+ límite   | R-PUB-12 aprobar con cribado DESCARTADA (límite) y otro operador              | PASS (aplicó)
+ límite   | R-PUB-12 socio nace ACTIVO sin expediente (camino viejo, límite)              | PASS (aplicó)
+ límite   | R-PUB-12 socio SIN expediente sigue el camino viejo de CU-110 (expandir)      | PASS (aplicó)
+ límite   | R-PUB-12 tocar solo actualizado_en de un APROBADO (límite)                    | PASS (aplicó)
+   45 |    0
+
+diff de catalogo vacia vs existente: diff EXIT=0
