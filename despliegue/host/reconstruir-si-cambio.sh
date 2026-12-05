@@ -15,6 +15,37 @@
 #   install -m 755 despliegue/host/reconstruir-si-cambio.sh /opt/aportaya/bin/
 set -uo pipefail
 
+# Kong no arranca sin origenes de CORS en NINGUN entorno (despliegue/kong/inyectar.lua, bloque
+# CORS): ni con la variable vacia ni con '*'. El 2026-12-05 APORTAYA_CORS_ORIGENES existia VACIA en
+# Coolify —con PERFIL_SPRING=local el gateway Spring la ignoraba—, el primer despliegue de Kong
+# quedo reiniciandose en bucle y la API de TEST se cayo. Esto la valida ANTES de construir y de
+# disparar el despliegue, cuando el gateway que corre todavia no se toco. Misma regla que el Lua:
+# lista separada por comas, sin '*' y con al menos un origen no vacio.
+validar_cors() {
+  local o n=0 partes=()
+  # `read -a` y no `for o in $crudos`: un '*' sin comillas se expandiria a los archivos del cwd.
+  IFS=, read -r -a partes <<< "$1"
+  for o in "${partes[@]+"${partes[@]}"}"; do
+    o="${o#"${o%%[![:space:]]*}"}"; o="${o%"${o##*[![:space:]]}"}"
+    [ "$o" = "*" ] && { echo "APORTAYA_CORS_ORIGENES contiene '*': Kong no arranca con CORS abierto"; return 1; }
+    [ -n "$o" ] && n=$((n + 1))
+  done
+  [ "$n" -gt 0 ] || { echo "APORTAYA_CORS_ORIGENES vacia o ausente en Coolify: Kong no arranca sin origenes de CORS"; return 1; }
+}
+# El valor sale de donde lo toma el PROXIMO despliegue: la base de Coolify, no un contenedor en
+# marcha (ese tiene el valor del despliegue anterior, y un arreglo cargado en Coolify nunca
+# destrabaria). Misma via que el diagnostico de despliegue/TEST.md (tinker, aplicacion 13 =
+# aportaya-api). Si no se puede leer, no se despliega: fail-closed.
+leer_cors_de_coolify() {
+  docker exec coolify php artisan tinker --execute='$v=\App\Models\Application::find(13)?->environment_variables()->where("key","APORTAYA_CORS_ORIGENES")->first(); echo $v===null ? "AUSENTE" : "VALOR=".$v->value;' 2>/dev/null
+}
+# Corrida suelta del chequeo, sin lock ni git: `reconstruir-si-cambio.sh --verificar-cors '<valor>'`.
+if [ "${1:-}" = "--verificar-cors" ]; then
+  validar_cors "${2:-}" || exit 2
+  echo "APORTAYA_CORS_ORIGENES valida"
+  exit 0
+fi
+
 # Una construccion a la vez. Hoy lo garantiza systemd —no arranca una segunda instancia
 # del servicio mientras la primera corre—, pero este script tambien se corre a mano para
 # forzar un despliegue, y dos construcciones simultaneas sobre el mismo arbol de trabajo
@@ -54,6 +85,18 @@ FALLIDO=$(cut -d: -f1 /opt/aportaya/ultimo-fallido 2>/dev/null || echo "")
 [ -n "$FALLIDO" ] && [ "${REMOTO:0:7}" = "$FALLIDO" ] && exit 0
 
 marca "test avanzo: ${ANTERIOR:0:7} -> ${REMOTO:0:7}"
+# Antes de construir nada y sin marcar el sha como fallido: lo que falta es una variable de
+# Coolify, no un commit. Cuando se carga, la corrida siguiente (dos minutos) despliega sola.
+CORS_LEIDO=$(leer_cors_de_coolify)
+case "$CORS_LEIDO" in
+  VALOR=*) CORS_ERROR=$(validar_cors "${CORS_LEIDO#VALOR=}") ;;
+  AUSENTE) CORS_ERROR=$(validar_cors "") ;;
+  *) CORS_ERROR="no se pudo leer APORTAYA_CORS_ORIGENES de Coolify (docker exec coolify ... tinker)" ;;
+esac
+if [ -n "$CORS_ERROR" ]; then
+  marca "SIN DESPLEGAR ${REMOTO:0:7} — $CORS_ERROR; el gateway en marcha no se toca (despliegue/TEST.md)"
+  exit 1
+fi
 git fetch -q --depth 50 origin test || { marca "fetch fallo"; exit 1; }
 # El diff entre dos commits solo necesita los dos arboles, no la historia entre ellos. Con
 # `--depth 50` el commit anterior puede quedar afuera si el salto es grande: el diff falla y
