@@ -308,7 +308,7 @@ services:
       KONG_PROXY_ACCESS_LOG: /dev/stdout aportaya
       KONG_PROXY_ERROR_LOG: /dev/stderr
     healthcheck:
-      test: ["CMD", "kong", "health"]
+      test: ["CMD", "/opt/aportaya/salud.sh"]   # prueba el proxy de :8080, no solo el master (H3.S4.M7)
       interval: 5s
       timeout: 3s
       retries: 12
