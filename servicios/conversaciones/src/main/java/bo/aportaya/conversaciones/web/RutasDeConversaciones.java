@@ -1,6 +1,7 @@
 package bo.aportaya.conversaciones.web;
 
 import bo.aportaya.conversaciones.aplicacion.chat.CU151IniciarConversacion;
+import bo.aportaya.conversaciones.aplicacion.chat.CU156BloqueoYPreferencias;
 import bo.aportaya.conversaciones.web.chat.MapeoDeChat;
 import bo.aportaya.conversaciones.web.generado.ConversacionesApi;
 import bo.aportaya.conversaciones.web.generado.modelo.Conversacion;
@@ -26,18 +27,23 @@ import org.springframework.http.ResponseEntity;
  * ({@code RutasDeResenasYSugerencias}): el controlador final hereda todas; las dependencias entran por setter.
  *
  * <p>La identidad sale del token ({@link SesionDeLaPeticion}), nunca del cuerpo; la autorizacion por objeto vive en
- * el caso de uso (404 si la persona no participa). Las que todavia responden 501 son de microtareas abiertas del lote.
+ * el caso de uso (404 si la persona no participa).
  */
 abstract class RutasDeConversaciones implements ConversacionesApi {
 
     private SesionDeLaPeticion sesion;
     private ObjectProvider<CU151IniciarConversacion> cu151;
+    private ObjectProvider<CU156BloqueoYPreferencias> cu156;
 
     /** Por setter: el controlador congelado no cambia; {@link ObjectProvider} para los cortes web que no las usan. */
     @Autowired
-    void conConversaciones(SesionDeLaPeticion sesion, ObjectProvider<CU151IniciarConversacion> cu151) {
+    void conConversaciones(
+            SesionDeLaPeticion sesion,
+            ObjectProvider<CU151IniciarConversacion> cu151,
+            ObjectProvider<CU156BloqueoYPreferencias> cu156) {
         this.sesion = sesion;
         this.cu151 = cu151;
+        this.cu156 = cu156;
     }
 
     SesionDeLaPeticion sesion() {
@@ -70,31 +76,46 @@ abstract class RutasDeConversaciones implements ConversacionesApi {
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Conversacion> bloquearConversacion(UUID conversacionId) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-156", conversacionId.toString());
+        return ResponseEntity.ok(MapeoDeChat.conversacion(cu156.getObject().bloquear(conversacionId, sesion.actual())));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Conversacion> desbloquearConversacion(UUID conversacionId) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-156", conversacionId.toString());
+        return ResponseEntity.ok(
+                MapeoDeChat.conversacion(cu156.getObject().desbloquear(conversacionId, sesion.actual())));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<PreferenciasDeConversacion> cambiarPreferenciasDeConversacion(
-            UUID conversacionId, EntradaPreferenciasDeConversacion entradaPreferenciasDeConversacion) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+            UUID conversacionId, EntradaPreferenciasDeConversacion entrada) {
+        Traza.marcarCasoDeUso("CU-156", conversacionId.toString());
+        var v = cu156.getObject()
+                .preferencias(
+                        conversacionId,
+                        entrada.getSilencio() == null
+                                ? null
+                                : entrada.getSilencio().getValue(),
+                        entrada.getVistoDesactivado(),
+                        sesion.actual());
+        return ResponseEntity.ok(MapeoDeChat.preferencias(v));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<PreferenciasDeChat> verPreferenciasDeChat() {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-156", "preferencias");
+        return ResponseEntity.ok(new PreferenciasDeChat(cu156.getObject().vistoGlobalApagado(sesion.actual())));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
-    public ResponseEntity<PreferenciasDeChat> cambiarPreferenciasDeChat(PreferenciasDeChat preferenciasDeChat) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+    public ResponseEntity<PreferenciasDeChat> cambiarPreferenciasDeChat(PreferenciasDeChat preferencias) {
+        Traza.marcarCasoDeUso("CU-156", "preferencias");
+        return ResponseEntity.ok(new PreferenciasDeChat(
+                cu156.getObject().apagarVistoGlobal(preferencias.getVistoDesactivadoGlobal(), sesion.actual())));
     }
 }

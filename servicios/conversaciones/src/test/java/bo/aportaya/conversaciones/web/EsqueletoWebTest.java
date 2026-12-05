@@ -56,7 +56,12 @@ class EsqueletoWebTest {
             "crearCarpeta",
             "editarCarpeta",
             "borrarCarpeta",
-            "moverConversacionACarpeta");
+            "moverConversacionACarpeta",
+            "bloquearConversacion",
+            "desbloquearConversacion",
+            "cambiarPreferenciasDeConversacion",
+            "verPreferenciasDeChat",
+            "cambiarPreferenciasDeChat");
 
     static List<Operacion> pendientes() {
         return operaciones().stream()

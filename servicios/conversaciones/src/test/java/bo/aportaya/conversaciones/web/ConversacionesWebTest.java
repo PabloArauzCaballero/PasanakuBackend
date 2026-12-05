@@ -4,13 +4,16 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.conversaciones.aplicacion.chat.CU151IniciarConversacion;
+import bo.aportaya.conversaciones.aplicacion.chat.CU156BloqueoYPreferencias;
 import bo.aportaya.conversaciones.aplicacion.chat.Vistas;
 import bo.aportaya.conversaciones.dominio.Lado;
 import bo.aportaya.conversaciones.dominio.chat.Cursor;
@@ -46,6 +49,9 @@ class ConversacionesWebTest {
 
     @MockitoBean
     private CU151IniciarConversacion cu151;
+
+    @MockitoBean
+    private CU156BloqueoYPreferencias cu156;
 
     static Vistas.VistaConversacion vista(boolean creada) {
         return new Vistas.VistaConversacion(
@@ -168,5 +174,51 @@ class ConversacionesWebTest {
                 .andExpect(status().isForbidden())
                 .andExpect(header().doesNotExist("Retry-After"));
         verifyNoInteractions(cu151);
+    }
+
+    @Test
+    @DisplayName("CU-156: bloquear 200, desbloquear el del otro lado 409 AP-CU156-01, ajena 404, silencio fuera de la"
+            + " lista 400 por esquema, 422 AP-CU156-02 del caso de uso y preferencias globales")
+    void bloqueoYPreferencias() throws Exception {
+        String c = "/conversaciones/" + CONVERSACION;
+        when(cu156.bloquear(eq(CONVERSACION), any())).thenReturn(vista(false)).thenThrow(ErroresDelChat.noEncontrado());
+        when(cu156.desbloquear(eq(CONVERSACION), any())).thenThrow(ErroresDelChat.bloqueoDelOtroLado());
+        when(cu156.preferencias(eq(CONVERSACION), eq("OCHO_HORAS"), eq(null), any()))
+                .thenReturn(new Vistas.VistaPreferencias(Silencio.OCHO_HORAS, CREADA.plusHours(8), false))
+                .thenThrow(ErroresDelChat.silencioInvalido());
+        when(cu156.vistoGlobalApagado(any())).thenReturn(false);
+        when(cu156.apagarVistoGlobal(eq(true), any())).thenReturn(true);
+        var p = Sesiones.como("PARTICIPANTE", "PARTICIPANTE");
+
+        mvc.perform(put(c + "/bloqueo").with(p)).andExpect(status().isOk());
+        mvc.perform(put(c + "/bloqueo").with(p)).andExpect(status().isNotFound());
+        mvc.perform(delete(c + "/bloqueo").with(p))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("AP-CU156-01"));
+        var silencio = put(c + "/preferencias")
+                .with(p)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"silencio\":\"OCHO_HORAS\"}");
+        mvc.perform(silencio)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.silencio").value("OCHO_HORAS"));
+        mvc.perform(silencio)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU156-02"));
+        mvc.perform(put(c + "/preferencias")
+                        .with(p)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"silencio\":\"DOS_DIAS\"}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get("/conversaciones/preferencias").with(p))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.vistoDesactivadoGlobal").value(false));
+        mvc.perform(put("/conversaciones/preferencias")
+                        .with(p)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"vistoDesactivadoGlobal\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.vistoDesactivadoGlobal").value(true));
+        mvc.perform(put(c + "/bloqueo")).andExpect(status().isUnauthorized());
     }
 }
