@@ -412,7 +412,11 @@ CK_AMPLIADOS = {
     # 2026-10-16: segundo factor por correo para participantes.
     "factor_mfa": ["tipo"],
     # 2026-10-16: el recargo por mora cobrado va al fondo de garantia (tableros-por-rol, H1.S2.M0d).
-    "transaccion_billetera": ["tipo"],
+    # 2026-12-04: CORR-C H5 — compra a un aliado (tipo y origen del pago), su retencion y la
+    # obligacion con aliados. Sin estas entradas la base ya aplicada no acepta los valores nuevos.
+    "transaccion_billetera": ["tipo", "origen_tipo"],
+    "retencion_saldo": ["motivo"],
+    "cuenta_billetera": ["tipo"],
     "movimiento_fondo": ["tipo"],
     # 2026-11-21: F1.S1.M3 (ANF-DINERO-001). CHECK de importe no negativo agregado a
     # tablas que ya existen: sin esta entrada, CREATE TABLE IF NOT EXISTS no lo lleva a
