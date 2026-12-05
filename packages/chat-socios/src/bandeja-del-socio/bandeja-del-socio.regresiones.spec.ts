@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { boton, elegirOpcion, escribir, estable, pulsar, texto } from '../../pruebas/dom'
 import { conversacionesSinteticas, uuid } from '../doble/datos-sinteticos'
 import { proveerDoble, type Doble } from '../doble/proveer-doble'
@@ -32,7 +32,34 @@ describe('Bandeja · regresiones R0 contra el doble', () => {
     await pulsar(raiz.querySelector('dialog[open]')!, 'Mover')
     expect(campoDeMensaje(raiz)?.value).toBe('borrador importante')
     expect(texto(raiz.querySelector('.conversacion')!)).toContain('Ana R.')
-    expect(texto(raiz)).toContain('Volver a la bandeja')
+  })
+
+  it('S1 · en el teléfono, tras mover la abierta fuera del filtro sigue estando «Volver a la bandeja» (sin callejón)', async () => {
+    // jsdom no mide: un ResizeObserver de prueba informa un ancho de teléfono (320 px).
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(private readonly cb: ResizeObserverCallback) {}
+      observe(): void { this.cb([{ contentRect: { width: 320 } } as ResizeObserverEntry], this as unknown as ResizeObserver) }
+      disconnect(): void {}
+      unobserve(): void {}
+    })
+    try {
+      const { raiz } = await montarCon()
+      expect(raiz.classList.contains('d-telefono')).toBe(true)
+      await pulsar(raiz, 'Pedidos')
+      await pulsar(raiz, 'Ana R.')
+      await escribir(raiz, 'Mensaje', 'borrador importante')
+      await pulsar(raiz, 'Mover la conversación con Ana R.')
+      await elegirOpcion(raiz, 'Carpeta destino', 'Reclamos')
+      await pulsar(raiz.querySelector('dialog[open]')!, 'Mover')
+      expect(campoDeMensaje(raiz)?.value).toBe('borrador importante')
+      await pulsar(raiz, 'Volver a la bandeja')
+      expect(raiz.querySelector('.bandeja')!.classList.contains('con-conversacion')).toBe(false)
+      await pulsar(raiz, 'Todas')
+      await pulsar(raiz, 'Ana R.')
+      expect(campoDeMensaje(raiz)?.value).toBe('borrador importante')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 
   it('S1 · con «Solo sin leer», leer la conversación abierta no la cierra ni pierde el borrador', async () => {

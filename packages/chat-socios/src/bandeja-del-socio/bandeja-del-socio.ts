@@ -46,7 +46,17 @@ export class BandejaDelSocioComponent {
   protected readonly textoDelSocket = TEXTO_DEL_SOCKET
 
   protected readonly elegida = signal<string | null>(null)
-  protected readonly elegidaCompleta = computed(() => this.datos.conversaciones().find((c) => c.conversacionId === this.elegida()) ?? null)
+  /**
+   * Nombre de la conversación abierta. Sale de la conversación cargada por id (`ConversacionDatos`) y, mientras
+   * llega, de la lista; nunca SOLO de la lista filtrada: mover la conversación a otra carpeta, cambiar el filtro o
+   * que deje de estar «sin leer» no la cierra ni pierde lo escrito (hallazgo 3 de R0).
+   */
+  protected readonly nombreDeLaElegida = computed(() => {
+    const id = this.elegida()
+    const cargada = this.conversacion.conversacion.hasValue() ? this.conversacion.conversacion.value() : undefined
+    if (cargada && cargada.conversacionId === id) return cargada.nombreCliente
+    return this.datos.conversaciones().find((c) => c.conversacionId === id)?.nombreCliente ?? 'Conversación'
+  })
   protected readonly aviso = signal<{ tono: 'ok' | 'error'; texto: string } | null>(null)
 
   protected readonly estado = computed<Estado>(() => {
