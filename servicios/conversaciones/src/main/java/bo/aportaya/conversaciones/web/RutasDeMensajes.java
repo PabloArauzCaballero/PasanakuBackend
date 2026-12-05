@@ -4,6 +4,7 @@ import bo.aportaya.conversaciones.aplicacion.EnvioDeMensajes.MensajeAEnviar;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos.ArchivoSubido;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
+import bo.aportaya.conversaciones.aplicacion.chat.CU154Reaccionar;
 import bo.aportaya.conversaciones.dominio.chat.ContenidoDeMensaje;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
 import bo.aportaya.conversaciones.web.chat.MapeoDeChat;
@@ -36,11 +37,16 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
 
     private ObjectProvider<CU152EnviarMensaje> cu152;
     private ObjectProvider<CU152Adjuntos> adjuntos;
+    private ObjectProvider<CU154Reaccionar> cu154;
 
     @Autowired
-    void conMensajes(ObjectProvider<CU152EnviarMensaje> cu152, ObjectProvider<CU152Adjuntos> adjuntos) {
+    void conMensajes(
+            ObjectProvider<CU152EnviarMensaje> cu152,
+            ObjectProvider<CU152Adjuntos> adjuntos,
+            ObjectProvider<CU154Reaccionar> cu154) {
         this.cu152 = cu152;
         this.adjuntos = adjuntos;
+        this.cu154 = cu154;
     }
 
     /** La IP de quien pide, para el rastro de lectura (regla 90.2.7); nunca se registra en un log. */
@@ -109,13 +115,19 @@ abstract class RutasDeMensajes extends RutasDeConversaciones {
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Mensaje> reaccionarAMensaje(
             UUID conversacionId, UUID mensajeId, EntradaReaccion entradaReaccion) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-154", mensajeId.toString());
+        var v = cu154.getObject()
+                .reaccionar(
+                        conversacionId, mensajeId, entradaReaccion.getReaccion().getValue(), sesion().actual());
+        return ResponseEntity.ok(MapeoDeChat.mensaje(v));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Void> quitarReaccion(UUID conversacionId, UUID mensajeId) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-154", mensajeId.toString());
+        cu154.getObject().quitar(conversacionId, mensajeId, sesion().actual());
+        return ResponseEntity.noContent().build();
     }
 
     @Override

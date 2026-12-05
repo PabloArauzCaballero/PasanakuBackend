@@ -48,7 +48,9 @@ class EsqueletoWebTest {
             "verConversacion",
             "enviarMensaje",
             "listarMensajes",
-            "verAdjunto");
+            "verAdjunto",
+            "reaccionarAMensaje",
+            "quitarReaccion");
 
     static List<Operacion> pendientes() {
         return operaciones().stream()

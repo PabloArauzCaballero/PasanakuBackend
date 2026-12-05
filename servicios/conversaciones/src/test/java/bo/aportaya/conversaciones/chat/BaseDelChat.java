@@ -6,6 +6,7 @@ import bo.aportaya.conversaciones.aplicacion.chat.ArmadoDeVistas;
 import bo.aportaya.conversaciones.aplicacion.chat.CU151IniciarConversacion;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
+import bo.aportaya.conversaciones.aplicacion.chat.CU154Reaccionar;
 import bo.aportaya.conversaciones.aplicacion.chat.FeedDeLaConversacion;
 import bo.aportaya.conversaciones.aplicacion.chat.LimiteDeEnvio;
 import bo.aportaya.conversaciones.aplicacion.chat.TransaccionDelChat;
@@ -67,6 +68,7 @@ abstract class BaseDelChat {
     CU152EnviarMensaje cu152;
     AlmacenDeEnsayo almacen;
     CU152Adjuntos cuAdjuntos;
+    CU154Reaccionar cu154;
 
     @BeforeAll
     static void armarBase() {
@@ -110,6 +112,7 @@ abstract class BaseDelChat {
                 5L * 1024 * 1024,
                 Duration.ofMinutes(5),
                 Duration.ofMinutes(5));
+        cu154 = new CU154Reaccionar(tx, acceso, mensajes, reacciones, feed, vistas);
     }
 
     static MensajeAEnviar texto(String texto) {
@@ -160,6 +163,13 @@ abstract class BaseDelChat {
         UUID socio = socios.socio("Socio de prueba", "https://cdn.ejemplo.invalid/logo.png");
         miembro(socio, atencion, RolDeSocio.ATENCION, true);
         return cu151.iniciar(socio, null, como(cliente)).conversacionId();
+    }
+
+    int eventos(UUID conversacion, String tipo) {
+        return contar(
+                "SELECT count(*) FROM conversaciones.evento_conversacion WHERE conversacion_id = ? AND tipo = ?",
+                conversacion,
+                tipo);
     }
 
     int contar(String consulta, Object... parametros) {
