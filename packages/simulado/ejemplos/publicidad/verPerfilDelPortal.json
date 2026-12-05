@@ -1,0 +1,45 @@
+{
+  "servicio": "publicidad",
+  "operacion": "verPerfilDelPortal",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/perfil",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+        "razonSocial": "Socio de demostración · Portal",
+        "nit": "1234567",
+        "matriculaSeprec": "Ejemplo sintético",
+        "domicilioLegal": "Ejemplo sintético",
+        "representanteLegal": "Ejemplo sintético",
+        "descripcion": "Ejemplo sintético",
+        "rubro": "Ejemplo sintético",
+        "categoriaPrincipal": "Ejemplo sintético",
+        "emailContacto": "contacto@ejemplo.invalid",
+        "telefonoContacto": "+59170000000",
+        "estado": "POSTULADO",
+        "camposProtegidos": [
+          "numeroDocumento"
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-VAL-05",
+        "mensaje": "No encontramos lo que buscas.",
+        "detalle": {},
+        "trazaId": "traza-verPerfilDelPortal-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      }
+    }
+  }
+}

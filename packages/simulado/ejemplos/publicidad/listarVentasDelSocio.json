@@ -1,0 +1,50 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarVentasDelSocio",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/ventas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "compraId": "8377e7f1-180d-53fa-861b-912f05b7a325",
+            "publicacionId": "419be38a-9534-5590-99c3-e24cd10943f6",
+            "titulo": "Taza de demostración",
+            "comprador": "Cliente de AportaYa",
+            "monto": {
+              "monto": "45.00",
+              "moneda": "BOB"
+            },
+            "estado": "RETENIDA",
+            "creadaEn": "2026-12-05T12:00:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "rechazo": {
+      "estado": 403,
+      "cuerpo": {
+        "codigo": "AP-CU150-02",
+        "mensaje": "Ejemplo sintético del rechazo",
+        "detalle": {},
+        "trazaId": "traza-listarVentasDelSocio-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      }
+    }
+  }
+}

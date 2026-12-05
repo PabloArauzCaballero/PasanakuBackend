@@ -1,0 +1,46 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarUsuariosDelSocio",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/usuarios",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "representanteId": "57986460-2702-5b7b-adb1-5b6235e07c39",
+            "usuarioId": "61b3aa22-c921-5606-bd62-c9fee038823d",
+            "nombre": "Persona S.",
+            "rol": "ADMIN",
+            "estado": "ACTIVO",
+            "creadoEn": "2026-12-05T12:00:00Z"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-VAL-05",
+        "mensaje": "No encontramos lo que buscas.",
+        "detalle": {},
+        "trazaId": "traza-listarUsuariosDelSocio-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      }
+    }
+  }
+}

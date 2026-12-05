@@ -1,0 +1,66 @@
+{
+  "servicio": "publicidad",
+  "operacion": "confirmarImportacionDeCatalogo",
+  "metodo": "post",
+  "ruta": "/socios/{socioId}/importaciones/{importacionId}/confirmacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "importacionId": "2363751b-5174-59ef-8a4b-a9a915fe9b89",
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+        "formato": "CSV",
+        "estado": "CON_ERRORES",
+        "filasTotal": 1,
+        "filasValidas": 1,
+        "filasConError": 0,
+        "filas": [
+          {
+            "numeroFila": 1,
+            "estado": "VALIDA",
+            "datos": {},
+            "errores": [
+              {
+                "columna": "titulo",
+                "codigo": "OBLIGATORIO",
+                "mensaje": "Ejemplo sintético"
+              }
+            ]
+          }
+        ],
+        "creadaEn": "2026-12-05T12:00:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "importacionId": "2363751b-5174-59ef-8a4b-a9a915fe9b89",
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+        "formato": "CSV",
+        "estado": "CON_ERRORES",
+        "filasTotal": 0,
+        "filasValidas": 0,
+        "filasConError": 0,
+        "filas": [],
+        "creadaEn": "2026-12-05T12:00:00Z"
+      }
+    },
+    "rechazo": {
+      "estado": 409,
+      "cuerpo": {
+        "codigo": "AP-CU144-02",
+        "mensaje": "Ejemplo sintético del rechazo",
+        "detalle": {},
+        "trazaId": "traza-confirmarImportacionDeCatalogo-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      }
+    }
+  }
+}
