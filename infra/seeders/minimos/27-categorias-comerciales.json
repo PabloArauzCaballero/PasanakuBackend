@@ -1,0 +1,119 @@
+{
+  "descripcion": "Categorías de la tienda de aliados (MKT Ola 1, CU-140): concepto codificado que alimenta el carrusel con íconos 3D y el filtro `categoria` del catálogo.",
+  "entorno": "minimo",
+  "estado": "⚠ PROPUESTO — catálogo INTERNO propuesto por Claude el 2026-12-05 (PLAN del trabajo 2026-12-05-marketplace-socios, H1.S1), pendiente del OK de Pablo antes del primer merge (decisión D7, ambigüedad A1). No es un catálogo oficial ni tiene fuente externa ni licencia que declarar: es diseño de producto propio.",
+  "bloques": [
+    {
+      "tabla": "categoria_comercial",
+      "conflicto": [
+        "codigo"
+      ],
+      "actualizar": [
+        "nombre",
+        "orden",
+        "icono_clave"
+      ],
+      "comentario": "Procedencia: lista propuesta en docs/trabajo/2026-12-05-marketplace-socios/PLAN.md §H1.S1 (2026-12-05), catálogo interno de AportaYa, sin fuente externa. El código es estable y es la clave pública de la API; icono_clave es el nombre del ícono 3D en packages/diseno_flutter/assets/categorias/<icono_clave>.webp (contrato de assets del lote L4). Un cambio de nombre, orden o ícono se corrige acá y `actualizar` lo aplica sobre una base ya sembrada; el id no cambia. `activa` NO se actualiza: la administra el backoffice (D7) y una resiembra no puede deshacer la decisión del operador (R0 #613, hallazgo 8). Después del OK de Pablo, `actualizar` pasa a vacío (DO NOTHING).",
+      "filas": [
+        {
+          "codigo": "ALMACEN",
+          "nombre": "Almacén y abarrotes",
+          "orden": 10,
+          "icono_clave": "almacen",
+          "activa": true
+        },
+        {
+          "codigo": "TECNOLOGIA",
+          "nombre": "Tecnología",
+          "orden": 20,
+          "icono_clave": "tecnologia",
+          "activa": true
+        },
+        {
+          "codigo": "HOGAR",
+          "nombre": "Hogar",
+          "orden": 30,
+          "icono_clave": "hogar",
+          "activa": true
+        },
+        {
+          "codigo": "SALUD_FARMACIA",
+          "nombre": "Salud y farmacia",
+          "orden": 40,
+          "icono_clave": "salud_farmacia",
+          "activa": true
+        },
+        {
+          "codigo": "BELLEZA_CUIDADO",
+          "nombre": "Belleza y cuidado personal",
+          "orden": 50,
+          "icono_clave": "belleza_cuidado",
+          "activa": true
+        },
+        {
+          "codigo": "MODA_CALZADO",
+          "nombre": "Moda y calzado",
+          "orden": 60,
+          "icono_clave": "moda_calzado",
+          "activa": true
+        },
+        {
+          "codigo": "EDUCACION_LIBRERIA",
+          "nombre": "Educación y librería",
+          "orden": 70,
+          "icono_clave": "educacion_libreria",
+          "activa": true
+        },
+        {
+          "codigo": "BEBES_NINOS",
+          "nombre": "Bebés y niños",
+          "orden": 80,
+          "icono_clave": "bebes_ninos",
+          "activa": true
+        },
+        {
+          "codigo": "MASCOTAS",
+          "nombre": "Mascotas",
+          "orden": 90,
+          "icono_clave": "mascotas",
+          "activa": true
+        },
+        {
+          "codigo": "DEPORTES",
+          "nombre": "Deportes",
+          "orden": 100,
+          "icono_clave": "deportes",
+          "activa": true
+        },
+        {
+          "codigo": "FERRETERIA_CONSTRUCCION",
+          "nombre": "Ferretería y construcción",
+          "orden": 110,
+          "icono_clave": "ferreteria_construccion",
+          "activa": true
+        },
+        {
+          "codigo": "RESTAURANTES_COMIDA",
+          "nombre": "Restaurantes y comida",
+          "orden": 120,
+          "icono_clave": "restaurantes_comida",
+          "activa": true
+        },
+        {
+          "codigo": "MOVILIDAD_REPUESTOS",
+          "nombre": "Movilidad y repuestos",
+          "orden": 130,
+          "icono_clave": "movilidad_repuestos",
+          "activa": true
+        },
+        {
+          "codigo": "SERVICIOS",
+          "nombre": "Servicios",
+          "orden": 140,
+          "icono_clave": "servicios",
+          "activa": true
+        }
+      ]
+    }
+  ]
+}
