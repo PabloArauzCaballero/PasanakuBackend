@@ -1,0 +1,87 @@
+# H-1 · merge de origin/dev (deb486156) en claude/marketplace-ola3-plan — 2026-12-05T10:48:10Z
+$ git merge --no-commit origin/dev  → 28 CONFLICT (lista abajo, resueltos)
+Fuentes resueltas a mano por unión (dev + Ola 3): scripts/modelo.py (MODULOS/FOCO/ESQUEMA/PREFIJOS 16 kyc + 17 conversaciones), scripts/verificar_carriles.py, listas de esquemas (BaseDePrueba.java, alertas/reglas.yml, ensayos/*_test.sh: + kyc + conversaciones), cifras de tablas (README, docs/planes → 387 según verificar_boveda).
+Generados: se tomó la versión de dev y se REGENERARON (sin editar a mano):
+## generar_ddl
+Guardado mapa de esquemas: /home/user/ola3/scripts/metadata_enriquecida.json
+sql/ generado: 387 tablas · 772 claves foráneas · 909 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+## generar_semillas
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/ola3/scripts/metadata_enriquecida.json
+## inyectar_metadata
+Generado: /home/user/ola3/sql/60_semillas/24-metadata-comentarios.sql (4675 líneas, 387 tablas, 4190 columnas)
+Guardado mapa de esquemas: /home/user/ola3/scripts/metadata_enriquecida.json
+## generar_ddl (2)
+sql/ generado: 387 tablas · 772 claves foráneas · 909 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+## catalogo_de_datos
+443 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+## generar_gateway
+despliegue/kong/kong.desplegado.yml — 17 servicios, 83 routes, 17 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+## generar_compose
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+## generar_k8s
+conexiones en el pico: 758 de 1000 que acepta PgBouncer
+total: 40 archivos generados · reglas de ADR-037 verificadas
+## generar_postman
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+  nucleo-financiero: consultarRetiro
+## generar_catalogo_operaciones
+ok
+
+$ python3 scripts/generar_ddl.py
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/ola3/scripts/metadata_enriquecida.json
+sql/ generado: 387 tablas · 772 claves foráneas · 909 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0
+
+$ python3 scripts/generar_gateway.py --verificar
+EXIT=0
+
+$ python3 -I scripts/test_generar_gateway.py
+----------------------------------------------------------------------
+Ran 35 tests in 28.090s
+
+OK
+EXIT=0
+
+$ python3 scripts/verificar_carriles.py
+AVISO · servicio sin ficha de carril: conversaciones — MKT Ola 3 (ADR-070, docs/trabajo/2026-12-05-marketplace-socios/OLA-3): chat cliente-socio; sin ficha en docs/planes/18, lo reparten los lotes de OLA-3/LOTES-OLA-3.md; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+AVISO · servicio sin ficha de carril: inversiones — M18 Inversion no tiene ficha en docs/planes/18 ni en docs/planes/21; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+AVISO · servicio sin ficha de carril: kyc — sale de identidad (carril 1A) por H4.S3 de docs/trabajo/2026-12-02-kong-capturas-microservicios; no tiene ficha en planes/18; dueno del codigo: el de identidad, @PabloArauzCaballero
+TODO OK (con avisos)
+EXIT=0
+
+$ python3 scripts/verificar_seguridad.py
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1367 archivos revisados; 0 bloquean, 10 son aviso)
+
+TODO OK · 12 aviso(s)
+EXIT=0
+
+$ python3 -I scripts/test_generar_compose.py
+----------------------------------------------------------------------
+Ran 7 tests in 0.134s
+
+OK
+EXIT=0
+
+$ python3 scripts/auditoria/verificar_limites_compose.py
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+EXIT=0
+
+$ python3 -I scripts/verificar_boveda.py
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 129 casos de uso · 387 tablas · 349 entidades · 216 restricciones · 64 ADR
+
+TODO OK
+EXIT=0
+
+$ git status --short (sin cambios tras regenerar = sin deriva)
+?? docs/trabajo/2026-12-05-marketplace-socios/OLA-3/evidencia/r0-arreglos-h1-merge.txt
+?? docs/trabajo/2026-12-05-marketplace-socios/OLA-3/evidencia/r0-arreglos-h1-merge.txt
+(fin)

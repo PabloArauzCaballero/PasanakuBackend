@@ -1,0 +1,38 @@
+# H-3 · archivos basura en la raíz — 2026-12-05T10:51:13Z
+$ git rm -q -- ./--verificar errores-reglas.properties
+EXIT=0
+$ git ls-files | grep -c "^--\|^errores-reglas"
+0
+
+# H-4 · códigos de error alineados al contrato (numeración nueva: CU-151→CU-152)
+$ git grep -n "AP-CU152-0" -- ADR-071 OLA-3/PLAN.md   vs   conversaciones.yaml:33-39
+docs/Arquitectura/ADR-071 Protocolo de tiempo real de conversaciones.md:57:  (200 en vez de 201). El mismo `idCliente` en otra conversación → 422 `AP-CU152-04`.
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:109:| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152) | `.exe` renombrado a `.jpg` → 422 `AP-CU152-03` | int
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:112:| H3.S1.M6 | Bloquear, silenciar y visto por conversación y global (CU-156) | bloqueada → enviar 409 `AP-CU152-01` | integrationTest | T
+docs/trabajo/2026-12-05-marketplace-socios/OLA-3/PLAN.md:115:| H3.S1.M9 | Rate limit de envío | el mensaje 31 del minuto → 429 `AP-CU152-05` | webTest | TODO — L1 |
+# CU-152 · Enviar un mensaje al socio o al cliente
+#   AP-CU152-01  CONVERSACION_BLOQUEADA      · uno de los dos lados bloqueo la conversacion
+#   AP-CU152-02  CONTENIDO_INCOHERENTE       · el contenido no coincide con el tipo o esta fuera de rango (R-CHT-02)
+#   AP-CU152-03  ADJUNTO_NO_ADMITIDO         · tipo real, tamano o duracion fuera de lo admitido (ambito CHAT)
+#   AP-CU152-04  ID_CLIENTE_DE_OTRO_MENSAJE  · el idCliente ya identifica un mensaje propio en otra conversacion
+#   AP-CU152-05  LIMITE_DE_ENVIO             · mas de 30 mensajes o 10 adjuntos por minuto (429, Retry-After)
+#   AP-CU152-06  ADJUNTO_NO_DISPONIBLE       · el adjunto no esta PENDIENTE, es de otra conversacion o de otra persona
+#   AP-CU152-07  ALMACEN_NO_DISPONIBLE       · MinIO no respondio (503)
+#
+
+# H-9 · ADR-070/071 en estado propuesta (pendiente de Pablo); verificar_boveda admite 'propuesta' (antes sólo aceptada|rechazada|superada)
+$ grep -h "^estado" ADR-070 ADR-071
+estado: propuesta
+estado: propuesta
+
+$ python3 -I scripts/verificar_boveda.py   (nivel correcto: propuesta)
+  OK    · toda decisión declara estado válido 
+TODO OK
+EXIT=0
+
+$ (mutante: ADR-071 con "estado: borrador") python3 -I scripts/verificar_boveda.py   (nivel inválido: debe FALLAR)
+  FALLA · toda decisión declara estado válido ['ADR-071']
+1 FALLAS
+EXIT=1
+$ git diff --stat -- ADR-071 (restaurado)
+estado: propuesta

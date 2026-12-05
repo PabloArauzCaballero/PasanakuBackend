@@ -104,6 +104,8 @@ export const ErroresCU90 = {
   SOLICITUD_DUPLICADA:    'AP-CU90-04',
   CAPACITACION_PENDIENTE: 'AP-CU90-05',
   CONTRATO_SIN_FIRMAR:    'AP-CU90-06',
+  // R-UIF-09 (H4.S3.M4): la diligencia la contesta kyc; si no responde, 422 controlado y no un 500
+  DEPENDIENTE_NO_DISPONIBLE: 'AP-CU90-07',
 } as const
 ```
 
@@ -115,6 +117,7 @@ export const ErroresCU90 = {
 | `SOLICITUD_DUPLICADA` | Ya tiene una solicitud pendiente (`R-ORG-01`) |
 | `CAPACITACION_PENDIENTE` | Aprobado por requisitos pero sin capacitación aprobada |
 | `CONTRATO_SIN_FIRMAR` | Intenta crear un grupo sin contrato firmado (`R-ORG-02`) |
+| `DEPENDIENTE_NO_DISPONIBLE` | kyc no respondió a tiempo o su circuito está abierto: la diligencia reforzada no se pudo comprobar, la postulación no se registra y se reintenta |
 
 ## Descomposición atómica
 
@@ -194,6 +197,11 @@ Dada una solicitud pendiente cuyos requisitos medidos no alcanzan o no existen
 Cuando una persona de backoffice intenta aprobarla
 Entonces se rechaza el intento sin aprobar ni rechazar la solicitud
 Y la solicitud sigue PENDIENTE para una persona, sin decisión ni organizador
+
+Dado un usuario cuya verificación reforzada aprobada confirma kyc como suya
+Cuando postula
+Entonces la postulación queda PENDIENTE con esa verificación
+Y queda la constancia local de lo que contestó kyc
 
 Dada una solicitud pendiente de un postulante
 Cuando el propio postulante intenta resolverla, aunque actúe con rol de backoffice

@@ -14,7 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
- * CU-151, CU-153 y CU-156 · enviar y listar mensajes, adjuntos, reacciones y borrado.
+ * CU-152, CU-154 y CU-157 · enviar y listar mensajes, adjuntos, reacciones y borrado.
  *
  * <p>Archivo del lote L1 de la Ola 3 (docs/trabajo/2026-12-05-marketplace-socios/OLA-3/LOTES-OLA-3.md): cada lote
  * implementa solo sus rutas, sin tocar las de otro (regla 70.4.9). Mismo patron de cadena que publicidad

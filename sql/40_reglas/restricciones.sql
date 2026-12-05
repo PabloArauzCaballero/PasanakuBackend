@@ -1745,8 +1745,10 @@ ALTER TABLE cuenta_bancaria_beneficiario
   ADD CONSTRAINT ck_cuenta_bancaria_sin_claro CHECK (
       numero_enmascarado !~ '[0-9]{9,}' AND length(hash_numero_cuenta) = 64
   );
-ALTER TABLE documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_hash_completo;
-ALTER TABLE documento_identidad
+-- H4.S3.M3 · `documento_identidad` va CALIFICADA: se mudó de `identidad` a `kyc` y, hasta el contract,
+-- conviven las dos copias; el search_path pone `identidad` primero.
+ALTER TABLE kyc.documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_hash_completo;
+ALTER TABLE kyc.documento_identidad
   ADD CONSTRAINT ck_documento_hash_completo CHECK (length(hash_numero) = 64);
 
 -- R-SEG-01b · todo texto cifrado dice con qué llave se cifró
@@ -1755,8 +1757,8 @@ ALTER TABLE documento_identidad
 -- una sola ventana atómica. En la práctica eso significa no rotar nunca, que es
 -- el hallazgo estándar de toda auditoría. Con la versión al lado, conviven dos
 -- generaciones y la rotación es incremental.
-ALTER TABLE documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_version_llave;
-ALTER TABLE documento_identidad
+ALTER TABLE kyc.documento_identidad DROP CONSTRAINT IF EXISTS ck_documento_version_llave;
+ALTER TABLE kyc.documento_identidad
   ADD CONSTRAINT ck_documento_version_llave CHECK (version_llave >= 1);
 ALTER TABLE cuenta_bancaria_beneficiario DROP CONSTRAINT IF EXISTS ck_cuenta_bancaria_version_llave;
 ALTER TABLE cuenta_bancaria_beneficiario
@@ -4323,9 +4325,11 @@ CREATE TRIGGER tg_sugerencia_socio_elegible
 -- R-CHT — Conversaciones del marketplace
 -- ---------------------------------------------------------------------
 
--- R-CHT-01 · el contenido de un mensaje no se modifica (MKT Ola 3, CU-151/CU-156). Solo cambian
+-- R-CHT-01 · el contenido de un mensaje no se modifica (MKT Ola 3, CU-152/CU-157). Solo cambian
 -- estado_moderacion, borrado_para_todos_en (una vez) y la purga por retencion, que vacia texto y
--- ubicacion junto con contenido_purgado_en (una vez). Todo calificado con su esquema.
+-- ubicacion junto con contenido_purgado_en (una vez), y solo con retener_hasta vencido y sin una
+-- denuncia ABIERTA sobre el mensaje (D16: la evidencia de una disputa no se purga). Todo calificado
+-- con su esquema.
 CREATE OR REPLACE FUNCTION conversaciones.fn_cht_mensaje_inmutable() RETURNS trigger AS $$
 DECLARE
   v_purga BOOLEAN := OLD.contenido_purgado_en IS NULL AND NEW.contenido_purgado_en IS NOT NULL;
@@ -4347,6 +4351,13 @@ BEGIN
     RAISE EXCEPTION 'R-CHT-01: el mensaje % ya fue borrado para todos', OLD.id;
   END IF;
   IF v_purga THEN
+    IF now() < OLD.retener_hasta THEN
+      RAISE EXCEPTION 'R-CHT-01: el mensaje % se conserva hasta %', OLD.id, OLD.retener_hasta;
+    END IF;
+    IF EXISTS (SELECT 1 FROM conversaciones.denuncia_mensaje d
+                WHERE d.mensaje_chat_id = OLD.id AND d.estado = 'ABIERTA') THEN
+      RAISE EXCEPTION 'R-CHT-01: el mensaje % tiene una denuncia abierta y no se purga', OLD.id;
+    END IF;
     IF NEW.texto IS NOT NULL OR NEW.latitud IS NOT NULL OR NEW.longitud IS NOT NULL
        OR NEW.etiqueta_ubicacion IS NOT NULL THEN
       RAISE EXCEPTION 'R-CHT-01: la purga del mensaje % vacia todo el contenido', OLD.id;
@@ -4364,6 +4375,11 @@ DROP TRIGGER IF EXISTS tg_mensaje_chat_inmutable ON conversaciones.mensaje_chat;
 CREATE TRIGGER tg_mensaje_chat_inmutable
   BEFORE UPDATE ON conversaciones.mensaje_chat
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_mensaje_inmutable();
+
+-- R-CHT-01 · la retencion empieza despues del envio: un mensaje no nace ya vencido.
+ALTER TABLE conversaciones.mensaje_chat DROP CONSTRAINT IF EXISTS ck_mensaje_chat_retencion;
+ALTER TABLE conversaciones.mensaje_chat
+  ADD CONSTRAINT ck_mensaje_chat_retencion CHECK (retener_hasta > enviado_en);
 
 -- R-CHT-02 · contenido coherente con el tipo. Un mensaje purgado no tiene contenido.
 ALTER TABLE conversaciones.mensaje_chat DROP CONSTRAINT IF EXISTS ck_mensaje_chat_contenido;
@@ -4443,6 +4459,63 @@ DROP TRIGGER IF EXISTS tg_adjunto_chat_atado ON conversaciones.adjunto_chat;
 CREATE TRIGGER tg_adjunto_chat_atado
   BEFORE INSERT OR UPDATE ON conversaciones.adjunto_chat
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_adjunto_atado();
+
+-- R-CHT-06 · una conversacion solo va a una carpeta de su mismo socio, y la carpeta no cambia de
+-- socio (la FK simple carpeta_chat_id no lo impide: el generador no emite FK compuestas).
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_carpeta_del_socio() RETURNS trigger AS $$
+DECLARE
+  v_socio UUID;
+BEGIN
+  IF TG_TABLE_NAME = 'carpeta_chat' THEN
+    IF NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id THEN
+      RAISE EXCEPTION 'R-CHT-06: la carpeta % no cambia de socio', OLD.id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NEW.carpeta_chat_id IS NOT NULL THEN
+    SELECT socio_comercial_id INTO v_socio
+      FROM conversaciones.carpeta_chat WHERE id = NEW.carpeta_chat_id;
+    IF v_socio IS DISTINCT FROM NEW.socio_comercial_id THEN
+      RAISE EXCEPTION 'R-CHT-06: la carpeta % es de otro socio', NEW.carpeta_chat_id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_conversacion_carpeta_del_socio ON conversaciones.conversacion;
+CREATE TRIGGER tg_conversacion_carpeta_del_socio
+  BEFORE INSERT OR UPDATE OF carpeta_chat_id, socio_comercial_id ON conversaciones.conversacion
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_carpeta_del_socio();
+
+DROP TRIGGER IF EXISTS tg_carpeta_chat_socio_fijo ON conversaciones.carpeta_chat;
+CREATE TRIGGER tg_carpeta_chat_socio_fijo
+  BEFORE UPDATE OF socio_comercial_id ON conversaciones.carpeta_chat
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_carpeta_del_socio();
+
+-- R-CHT-07 · boleto de tiempo real de un uso: consumido_en se escribe una vez y no vuelve a NULL;
+-- el resto del boleto no cambia; vigencia maxima de 5 minutos desde la emision.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_un_uso() RETURNS trigger AS $$
+BEGIN
+  IF OLD.consumido_en IS NOT NULL AND NEW.consumido_en IS DISTINCT FROM OLD.consumido_en THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % ya fue consumido', OLD.id;
+  END IF;
+  IF NEW.usuario_id IS DISTINCT FROM OLD.usuario_id OR NEW.sesion_id IS DISTINCT FROM OLD.sesion_id
+     OR NEW.hash_boleto IS DISTINCT FROM OLD.hash_boleto OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
+     OR NEW.vence_en IS DISTINCT FROM OLD.vence_en THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % no se re-arma', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_boleto_tiempo_real_un_uso ON conversaciones.boleto_tiempo_real;
+CREATE TRIGGER tg_boleto_tiempo_real_un_uso
+  BEFORE UPDATE ON conversaciones.boleto_tiempo_real
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_un_uso();
+
+ALTER TABLE conversaciones.boleto_tiempo_real DROP CONSTRAINT IF EXISTS ck_boleto_tiempo_real_vigencia;
+ALTER TABLE conversaciones.boleto_tiempo_real
+  ADD CONSTRAINT ck_boleto_tiempo_real_vigencia
+  CHECK (vence_en > emitido_en AND vence_en <= emitido_en + interval '5 minutes');
 
 
 -- ---------------------------------------------------------------------
