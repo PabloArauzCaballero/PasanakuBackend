@@ -1,0 +1,13 @@
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache --no-daemon
+> Task :servicios:transparencia:generarClienteDart
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+> Task :servicios:transparencia:generarClientes
+> Task :generateOpenApiClients
+BUILD SUCCESSFUL in 21s
+39 actionable tasks: 30 executed, 9 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+EXIT=0
+clientes/angular/identidad/index.ts no vacio
+clientes/dart/identidad/pubspec.yaml no vacio
+Dart 3.8 fijado

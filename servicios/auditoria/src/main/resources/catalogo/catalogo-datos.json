@@ -186,10 +186,10 @@
   {
    "nombre": "publicidad",
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
-   "tablas": 21,
-   "tablasDeNegocio": 18,
-   "columnas": 165,
-   "relaciones": 32,
+   "tablas": 25,
+   "tablasDeNegocio": 22,
+   "columnas": 211,
+   "relaciones": 43,
    "appendOnly": 4,
    "conDatosPersonales": 1,
    "servicio": "publicidad"
@@ -58031,6 +58031,46 @@
       "obligatoria": true
      },
      {
+      "columna": "escrita_por",
+      "tabla": "resena_compra",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resena_compra_escrita_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "respondida_por",
+      "tabla": "resena_compra",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resena_compra_respondida_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "denunciada_por",
+      "tabla": "denuncia_resena",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_denuncia_resena_denunciada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "sugerida_por",
+      "tabla": "sugerencia_socio",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_sugerencia_socio_sugerida_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
       "columna": "revisada_por",
       "tabla": "revision_creativa",
       "esquema": "publicidad",
@@ -58062,7 +58102,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.comprobante_manual, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.aval_participante, garantia.candidato_reemplazo, garantia.capacidad_respaldo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.cobertura_respaldo, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.movimiento_reserva, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.reserva_respaldo, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, organizador.solicitud_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.impresion_anuncio, publicidad.representante_socio_comercial, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.exencion_comision, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
+   "sistema": "Vive en el esquema identidad; la escribe y la lee solo el servicio identidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian apelacion_medida_cuenta, aportes.comprobante_manual, aportes.conciliacion, aportes.excepcion_conciliacion, aportes.extracto_bancario, aportes.historial_estado_reembolso, aportes.pago, aportes.plan_regularizacion, aportes.reembolso, asignacion_rol, auditoria.ejecucion_reporte, auditoria.proceso_anonimizacion, auditoria.solicitud_datos_personales, auditoria.ticket_soporte, bloqueo_cuenta, catalogo.licencia_regulatoria, catalogo.tarifario, comun.bitacora_evento, comun.registro_acceso_datos, consentimiento, credencial_acceso, cuenta_servicio, cumplimiento.aceptacion_contrato, cumplimiento.acta_comite, cumplimiento.activo_informacion, cumplimiento.alerta_cumplimiento, cumplimiento.alerta_monitoreo_lft, cumplimiento.beneficiario_final, cumplimiento.calificacion_riesgo_cliente, cumplimiento.capacitacion_cumplimiento, cumplimiento.caso_investigacion_lft, cumplimiento.coincidencia_lista, cumplimiento.contrato_adhesion, cumplimiento.contrato_tercero, cumplimiento.control_interno, cumplimiento.debida_diligencia, cumplimiento.declaracion_origen_fondos, cumplimiento.declaracion_pep, cumplimiento.designacion_regulatoria, cumplimiento.desvio_perfil, cumplimiento.documento_publicado, cumplimiento.envio_regulatorio, cumplimiento.evaluacion_riesgo_producto, cumplimiento.evaluacion_tercero, cumplimiento.evento_riesgo_operativo, cumplimiento.expediente_cliente, cumplimiento.factor_riesgo_evaluado, cumplimiento.hallazgo_auditoria, cumplimiento.incidente_seguridad, cumplimiento.matriz_riesgo_lft, cumplimiento.observacion_regulatoria, cumplimiento.oficial_cumplimiento, cumplimiento.perfil_transaccional, cumplimiento.plan_accion_riesgo, cumplimiento.plan_continuidad, cumplimiento.politica_interna, cumplimiento.prueba_continuidad, cumplimiento.prueba_control, cumplimiento.punto_reclamo, cumplimiento.reclamo_cliente, cumplimiento.registro_operacion_relevante, cumplimiento.regla_monitoreo_lft, cumplimiento.reporte_operacion_sospechosa, cumplimiento.reporte_regulatorio, cumplimiento.requerimiento_autoridad, cumplimiento.revision_periodica_kyc, direccion_usuario, dispositivo, entregas.cuenta_bancaria_beneficiario, entregas.entrega_fondo, entregas.evidencia_step_up_entrega, entregas.fondeo_entrega, entregas.historial_estado_entrega, entregas.incidencia_entrega, entregas.pedido_refondeo, entregas.validacion_pre_entrega, entregas.verificacion_cuenta_destino, erp.asiento_plantilla, erp.cierre_periodo_contable, erp.ejercicio_fiscal, erp.estado_financiero_generado, erp.factura_proveedor, erp.orden_compra, erp.pago_a_proveedor, erp.presupuesto, evidencia_medida_cuenta, evidencia_step_up_consumida, expediente_medida_cuenta, factor_mfa, garantia.abono_recuperacion, garantia.accion_cobranza, garantia.acuerdo_quita, garantia.alerta_temprana, garantia.apelacion_sancion, garantia.aval_participante, garantia.candidato_reemplazo, garantia.capacidad_respaldo, garantia.castigo_deuda, garantia.cobertura_incumplimiento, garantia.cobertura_respaldo, garantia.descargo_participante, garantia.deuda_participante, garantia.evidencia_incumplimiento, garantia.gestion_cobranza, garantia.historial_estado_incumplimiento, garantia.historial_incumplimiento_usuario, garantia.lista_restriccion_interna, garantia.movimiento_fondo, garantia.movimiento_reserva, garantia.promesa_pago, garantia.registro_incumplimiento, garantia.reserva_respaldo, garantia.sancion, garantia.score_riesgo_incumplimiento, grupos.acuerdo, grupos.enlace_grupo, grupos.historial_estado_grupo, grupos.invitacion, grupos.participante, grupos.postulacion_emparejamiento, grupos.reglamento_grupo, grupos.solicitud_ingreso, grupos.sorteo_turnos, historial_credencial, historial_estado_medida_cuenta, intento_autenticacion, notificaciones.aviso_interno, notificaciones.bandeja_entrada, notificaciones.canal_vinculado, notificaciones.notificacion, nucleo_financiero.asiento_contable, nucleo_financiero.bloqueo_saldo, nucleo_financiero.certificado_saldo, nucleo_financiero.cierre_diario, nucleo_financiero.conciliacion_custodia, nucleo_financiero.cuenta_billetera, nucleo_financiero.descuadre_custodia, nucleo_financiero.evaluacion_antifraude, nucleo_financiero.evidencia_mfa_consumida, nucleo_financiero.instrumento_fondeo, nucleo_financiero.orden_retiro, nucleo_financiero.politica_billetera, nucleo_financiero.regla_antifraude, nucleo_financiero.respuesta_idempotente, nucleo_financiero.retencion_saldo, nucleo_financiero.reverso_transaccion, nucleo_financiero.solicitud_cierre_billetera, nucleo_financiero.solicitud_reverso, nucleo_financiero.transaccion_billetera, organizador.apelacion_sancion_org, organizador.organizador, organizador.sancion_organizador, organizador.solicitud_organizador, perfil_financiero, politica_medida_cuenta, preferencia_notificacion, publicidad.campana_publicitaria, publicidad.clic_anuncio, publicidad.compra_a_aliado, publicidad.denuncia_resena, publicidad.impresion_anuncio, publicidad.representante_socio_comercial, publicidad.resena_compra, publicidad.revision_creativa, publicidad.segmento_audiencia, publicidad.socio_comercial, publicidad.sugerencia_socio, referencia_personal, reputacion_usuario, restriccion_usuario, rol, sesion, solicitud_baja, solicitud_cambio_rol, solicitud_recuperacion_acceso, tarifas.asignacion_tarifario, tarifas.cambio_tarifario, tarifas.campana_promocional, tarifas.cuenta_por_cobrar_comision, tarifas.datos_facturacion, tarifas.devengo_comision, tarifas.devolucion_comision, tarifas.evento_significativo_sin, tarifas.exencion_comision, tarifas.factura_electronica, tarifas.liquidacion_ingresos, tarifas.simulacion_tarifa, token_verificacion, transparencia.certificado_reputacion, transparencia.evento_reputacion, transparencia.insignia_otorgada, transparencia.puntaje_reputacion, transparencia.resena_participante, transparencia.snapshot_reputacion, usuario_interno.",
    "clasificacion": {
     "personales": 6,
     "financieros": 0,
@@ -78656,6 +78696,125 @@
    ]
   },
   {
+   "tabla": "categoria_comercial",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "el catálogo de categorías de la tienda (Almacén y abarrotes, Tecnología, …) como concepto codificado: un codigo estable, el nombre que se muestra, su orden en el carrusel, la clave de su ícono 3D y si está activa.\n\nPara qué sirve: que el carrusel de la app y el filtro categoria del catálogo hablen del mismo conjunto cerrado; que el ícono 3D se encuentre por código sin una tabla de rutas aparte.",
+    "porQue": "el rubro de texto libre del socio no sirve para filtrar (cada socio lo escribe distinto) y una enumeración en el código obligaría a desplegar para agregar una categoría. Es un catálogo interno, no oficial: la lista la propuso Claude y la confirma Pablo antes del primer merge (D7, A1); se siembra desde infra/seeders/minimos/27-categorias-comerciales.json.\n\n- codigo: identificador estable en mayúsculas (ALMACEN, TECNOLOGIA…); nunca cambia aunque cambie el nombre. Es lo que viaja en la API (categoria=ALMACEN).\n- nombre: el texto que ve la persona, tal cual.\n- orden: la posición en el carrusel, de menor a mayor.\n- icono_clave: la clave del ícono 3D; la app lo resuelve como assets/categorias/<icono_clave>.webp (contrato de assets del lote L4).\n- activa: una categoría inactiva no aparece en el carrusel ni admite publicaciones nuevas; las que ya la tienen se siguen viendo.\n- creada_en: cuándo se sembró."
+   },
+   "reglas": [
+    "ck_categoria_comercial_codigo",
+    "ck_categoria_comercial_icono"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "codigo",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "identificador estable en mayúsculas (ALMACEN, TECNOLOGIA…); nunca cambia aunque cambie el nombre. Es lo que viaja en la API (categoria=ALMACEN).",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(40), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "nombre",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el texto que ve la persona, tal cual.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(60), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "orden",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la posición en el carrusel, de menor a mayor.",
+     "origenNegocio": "ficha",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "icono_clave",
+     "tipo": "VARCHAR(60)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la clave del ícono 3D; la app lo resuelve como assets/categorias/<icono_clave>.webp (contrato de assets del lote L4).",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(60), obligatoria, sensibilidad secreto.",
+     "sensibilidad": "SECRETO"
+    },
+    {
+     "nombre": "activa",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "una categoría inactiva no aparece en el carrusel ni admite publicaciones nuevas; las que ya la tienen se siguen viendo.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se sembró.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": [
+     {
+      "columna": "categoria_id",
+      "tabla": "publicacion_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_comercial_categoria_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. La referencian publicacion_comercial. Reglas nombradas: ck_categoria_comercial_codigo, ck_categoria_comercial_icono.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 1,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-140",
+     "titulo": "Explorar la tienda por categorías, búsqueda y filtros",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "clic_anuncio",
    "esquema": "publicidad",
    "tipo": "NEGOCIO",
@@ -79041,6 +79200,26 @@
     "entrantes": [
      {
       "columna": "compra_a_aliado_id",
+      "tabla": "resena_compra",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resena_compra_compra_a_aliado_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "compra_a_aliado_id",
+      "tabla": "sugerencia_socio",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_sugerencia_socio_compra_a_aliado_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "compra_a_aliado_id",
       "tabla": "compra_a_aliado_operacion",
       "esquema": "publicidad",
       "columnaDestino": "id",
@@ -79051,7 +79230,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial. La referencian compra_a_aliado_operacion. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, publicacion_comercial, socio_comercial. La referencian compra_a_aliado_operacion, resena_compra, sugerencia_socio. Reglas nombradas: ck_compra_a_aliado_moneda, ck_compra_a_aliado_retenida, ix_compra_a_aliado_pendientes.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -79062,6 +79241,21 @@
     {
      "casoDeUso": "CU-139",
      "titulo": "Comprar a un aliado con saldo retenido",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-140",
+     "titulo": "Explorar la tienda por categorías, búsqueda y filtros",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-141",
+     "titulo": "Calificar y reseñar una compra",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-142",
+     "titulo": "Sugerir al socio",
      "endpoints": []
     }
    ]
@@ -79160,6 +79354,11 @@
     {
      "casoDeUso": "CU-139",
      "titulo": "Comprar a un aliado con saldo retenido",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-140",
+     "titulo": "Explorar la tienda por categorías, búsqueda y filtros",
      "endpoints": []
     }
    ]
@@ -79758,6 +79957,148 @@
        "operationId": "liquidarPeriodo"
       }
      ]
+    }
+   ]
+  },
+  {
+   "tabla": "denuncia_resena",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "la denuncia de una reseña por parte de cualquier persona con sesión, con su motivo.\n\nPara qué sirve: el botón «Denunciar» de D8: la denuncia entra ABIERTA a la bandeja de moderación y la reseña sigue PUBLICADA hasta que moderación la resuelve (A11); el socio no la puede borrar por su cuenta ni denunciarla (sus representantes reciben 422 AP-CU141-08).",
+    "porQue": "sin un registro por denunciante, una misma persona podría denunciar mil veces la misma reseña (UNIQUE por reseña y denunciante, R-PUB-10) y no habría evidencia de por qué se ocultó.\n\n- resena_compra_id: la reseña denunciada.\n- denunciada_por: quien denuncia; una denuncia por persona y reseña.\n- motivo: OFENSIVA, DATOS_PERSONALES, FALSA, SPAM u OTRO.\n- detalle: texto opcional de quien denuncia, filtrado igual que la reseña.\n- estado: ABIERTA hasta que moderación la resuelve PROCEDENTE o DESCARTADA.\n- clave_idempotencia: la Idempotency-Key de denunciarResena; repetirla devuelve la misma denuncia.\n- creada_en: cuándo se denunció."
+   },
+   "reglas": [
+    "uq_denuncia_resena_denunciante"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "resena_compra_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "resena_compra",
+     "negocio": "la reseña denunciada.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a resena_compra, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "denunciada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "quien denuncia; una denuncia por persona y reseña.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "motivo",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "OFENSIVA, DATOS_PERSONALES, FALSA, SPAM u OTRO.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "detalle",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "texto opcional de quien denuncia, filtrado igual que la reseña.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(12)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "ABIERTA hasta que moderación la resuelve PROCEDENTE o DESCARTADA.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(12), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la Idempotency-Key de denunciarResena; repetirla devuelve la misma denuncia.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(100), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se denunció.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "resena_compra_id",
+      "tabla": "resena_compra",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_denuncia_resena_resena_compra_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "denunciada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_denuncia_resena_denunciada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario, resena_compra. Reglas nombradas: uq_denuncia_resena_denunciante.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-141",
+     "titulo": "Calificar y reseñar una compra",
+     "endpoints": []
     }
    ]
   },
@@ -80532,7 +80873,9 @@
     "queEs": "La imagen/texto/video concreto de un anuncio.",
     "porQue": "una pieza creativa puede reutilizarse en varios anuncio (la misma imagen en distintos conjuntos), y puede volver a revisión si el anunciante la reemplaza. Fusionarla con anuncio obligaría a re-moderar y a duplicar el archivo cada vez que se reutiliza."
    },
-   "reglas": [],
+   "reglas": [
+    "ix_pieza_creativa_busqueda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -80663,7 +81006,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de anunciante. La referencian anuncio, publicacion_comercial, revision_creativa.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de anunciante. La referencian anuncio, publicacion_comercial, revision_creativa. Reglas nombradas: ix_pieza_creativa_busqueda.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -80723,6 +81066,11 @@
      "casoDeUso": "CU-138",
      "titulo": "Consultar el catálogo de aliados",
      "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-140",
+     "titulo": "Explorar la tienda por categorías, búsqueda y filtros",
+     "endpoints": []
     }
    ]
   },
@@ -80743,7 +81091,8 @@
     "ck_publicacion_comercial_vigencia",
     "ck_publicacion_comercial_moneda",
     "ix_publicacion_comercial_catalogo",
-    "ck_publicacion_comercial_stock"
+    "ck_publicacion_comercial_stock",
+    "ix_publicacion_comercial_categoria_catalogo"
    ],
    "columnas": [
     {
@@ -80777,6 +81126,18 @@
      "negocio": "Referencia por clave foránea a la entidad pieza_creativa.",
      "origenNegocio": "convencion",
      "sistema": "UUID, obligatoria, referencia a pieza_creativa, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "categoria_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "categoria_comercial",
+     "negocio": "la categoría de la tienda a la que pertenece la oferta ([[categoria_comercial]]); es lo que filtra el carrusel de categorías. Nace opcional para no romper las ofertas que ya existían (expandir, regla 97.3.5) y se vuelve obligatoria cuando todas tengan una (R-PUB-09).",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, referencia a categoria_comercial, índice b-tree.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "publicidad"
     },
@@ -80892,6 +81253,16 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "categoria_id",
+      "tabla": "categoria_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_publicacion_comercial_categoria_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
      }
     ],
     "entrantes": [
@@ -80904,10 +81275,20 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "publicacion_comercial_id",
+      "tabla": "resena_compra",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resena_compra_publicacion_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de pieza_creativa, socio_comercial. La referencian compra_a_aliado. Reglas nombradas: ck_publicacion_comercial_vigencia, ck_publicacion_comercial_moneda, ix_publicacion_comercial_catalogo, ck_publicacion_comercial_stock.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de categoria_comercial, pieza_creativa, socio_comercial. La referencian compra_a_aliado, resena_compra. Reglas nombradas: ck_publicacion_comercial_vigencia, ck_publicacion_comercial_moneda, ix_publicacion_comercial_catalogo, ck_publicacion_comercial_stock, ix_publicacion_comercial_categoria_catalogo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -80923,6 +81304,11 @@
     {
      "casoDeUso": "CU-139",
      "titulo": "Comprar a un aliado con saldo retenido",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-140",
+     "titulo": "Explorar la tienda por categorías, búsqueda y filtros",
      "endpoints": []
     }
    ]
@@ -81056,6 +81442,302 @@
     {
      "casoDeUso": "CU-139",
      "titulo": "Comprar a un aliado con saldo retenido",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-141",
+     "titulo": "Calificar y reseñar una compra",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-142",
+     "titulo": "Sugerir al socio",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "resena_compra",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "la calificación (1 a 5 estrellas al producto y 1 a 5 al socio) y la reseña opcional que deja quien compró, una por compra, con su estado de moderación y la respuesta del socio.\n\nPara qué sirve: que las estrellas de la tienda sean de compradores verificados (D8): solo existe si la compra es de quien escribe y la entrega está confirmada. Alimenta los promedios de producto y socio y la analítica de sentimiento del portal (Ola 2).",
+    "porQue": "resena_participante (M06) califica a personas dentro de un pasanaku y alimenta la reputación; mezclar ahí opiniones de compras contaminaría el score. Sin la clave foránea a la compra y el UNIQUE por compra, cualquiera podría calificar sin haber comprado o calificar diez veces la misma compra.\n\n- compra_a_aliado_id: la compra que habilita la reseña; UNIQUE: una compra, una reseña.\n- publicacion_comercial_id y socio_comercial_id: copiados de la compra (no los elige quien escribe), para agregar por producto y por socio sin pasar por la compra.\n- escrita_por: quien compró; R-PUB-10 exige que sea el mismo comprada_por de la compra.\n- estrellas_producto y estrellas_socio: de 1 a 5, enteros; el signo y el rango los fija la base.\n- texto: la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse.\n- texto_filtrado: verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica.\n- estado_moderacion: PUBLICADA al instante; EN_REVISION u OCULTA solo por decisión de moderación (una denuncia no la cambia, A11).\n- respuesta_socio, respondida_por y respondida_en: la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.\n- clave_respuesta: la Idempotency-Key de responderResena; repetirla devuelve la misma respuesta. Única entre las reseñas que la tienen; va junto con la respuesta (las cuatro columnas o ninguna) y, una vez escrita, no cambia (R-PUB-10).\n- clave_idempotencia: la clave del envío; repetirla devuelve la misma reseña.\n- creada_en y actualizada_en: cuándo se escribió y cuándo cambió su estado o su respuesta."
+   },
+   "reglas": [
+    "ck_resena_compra_respuesta",
+    "uq_resena_compra_clave_respuesta"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "compra_a_aliado_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "compra_a_aliado",
+     "negocio": "la compra que habilita la reseña; UNIQUE: una compra, una reseña.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a compra_a_aliado, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true,
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "publicacion_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "publicacion_comercial",
+     "negocio": "copiados de la compra (no los elige quien escribe), para agregar por producto y por socio sin pasar por la compra.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a publicacion_comercial, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "socio_comercial",
+     "negocio": "copiados de la compra (no los elige quien escribe), para agregar por producto y por socio sin pasar por la compra.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a socio_comercial, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "escrita_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "quien compró; R-PUB-10 exige que sea el mismo comprada_por de la compra.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "estrellas_producto",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "de 1 a 5, enteros; el signo y el rango los fija la base.",
+     "origenNegocio": "ficha",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estrellas_socio",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "de 1 a 5, enteros; el signo y el rango los fija la base.",
+     "origenNegocio": "ficha",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "texto",
+     "tipo": "VARCHAR(1000)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(1000), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "texto_filtrado",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado_moderacion",
+     "tipo": "VARCHAR(15)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "PUBLICADA al instante; EN_REVISION u OCULTA solo por decisión de moderación (una denuncia no la cambia, A11).",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(15), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "respuesta_socio",
+     "tipo": "VARCHAR(1000)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(1000), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "respondida_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "respondida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_respuesta",
+     "tipo": "VARCHAR(100)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "la Idempotency-Key de responderResena; repetirla devuelve la misma respuesta. Única entre las reseñas que la tienen; va junto con la respuesta (las cuatro columnas o ninguna) y, una vez escrita, no cambia (R-PUB-10).",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(100), opcional, sensibilidad secreto.",
+     "sensibilidad": "SECRETO"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la clave del envío; repetirla devuelve la misma reseña.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(100), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se escribió y cuándo cambió su estado o su respuesta.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se escribió y cuándo cambió su estado o su respuesta.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "compra_a_aliado_id",
+      "tabla": "compra_a_aliado",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resena_compra_compra_a_aliado_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "publicacion_comercial_id",
+      "tabla": "publicacion_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resena_compra_publicacion_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "socio_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resena_compra_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "escrita_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resena_compra_escrita_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "respondida_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resena_compra_respondida_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "resena_compra_id",
+      "tabla": "denuncia_resena",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_denuncia_resena_resena_compra_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de compra_a_aliado, identidad.usuario, publicacion_comercial, socio_comercial. La referencian denuncia_resena. Reglas nombradas: ck_resena_compra_respuesta, uq_resena_compra_clave_respuesta.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 1,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-140",
+     "titulo": "Explorar la tienda por categorías, búsqueda y filtros",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-141",
+     "titulo": "Calificar y reseñar una compra",
      "endpoints": []
     }
    ]
@@ -81404,7 +82086,9 @@
     "queEs": "un negocio externo (una marca, un comercio) que no tiene rol operativo en la plataforma. No es usuario ni organizador: es alguien que quiere visibilidad ante la base de usuarios de AportaYa sin participar de ningún pasanaku.",
     "porQue": "sin anunciante, cada tabla de campaña necesitaría dos FK opcionales (una a organizador, otra a socio comercial) repetidas en cada entidad de la cadena. Con anunciante como punto único, el resto del módulo es agnóstico a quién hay detrás."
    },
-   "reglas": [],
+   "reglas": [
+    "ix_socio_comercial_busqueda"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -81445,6 +82129,26 @@
      "negocio": "Atributo que representa rubro en el modelo de socio_comercial.",
      "origenNegocio": "convencion",
      "sistema": "VARCHAR(60), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "logo_url",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "la imagen que identifica al socio en su página y en las tarjetas de la tienda. Opcional: sin logo la app muestra sus iniciales. Es un dato público que el socio decide mostrar, nunca un documento.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "descripcion",
+     "tipo": "VARCHAR(600)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el texto corto con el que el socio se presenta a los compradores. Opcional, público, sin datos de contacto (el filtro de la Ola 2 lo revisa al editarse).",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(600), opcional.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -81553,10 +82257,30 @@
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
+     },
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "resena_compra",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_resena_compra_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "sugerencia_socio",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_sugerencia_socio_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian anunciante, compra_a_aliado, publicacion_comercial, representante_socio_comercial.",
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian anunciante, compra_a_aliado, publicacion_comercial, representante_socio_comercial, resena_compra, sugerencia_socio. Reglas nombradas: ix_socio_comercial_busqueda.",
    "clasificacion": {
     "personales": 3,
     "financieros": 0,
@@ -81591,6 +82315,198 @@
     {
      "casoDeUso": "CU-138",
      "titulo": "Consultar el catálogo de aliados",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-140",
+     "titulo": "Explorar la tienda por categorías, búsqueda y filtros",
+     "endpoints": []
+    },
+    {
+     "casoDeUso": "CU-142",
+     "titulo": "Sugerir al socio",
+     "endpoints": []
+    }
+   ]
+  },
+  {
+   "tabla": "sugerencia_socio",
+   "esquema": "publicidad",
+   "tipo": "NEGOCIO",
+   "modulo": "14",
+   "nombreModulo": "Publicidad y Campañas",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "una sugerencia de un cliente a un socio (un producto que le gustaría, una mejora) con 1 a 5 estrellas (D1).\n\nPara qué sirve: que el socio la lea en su portal y entre en su analítica (Ola 2), sin publicarse en la tienda.",
+    "porQue": "una reseña califica una compra concreta y es pública; una sugerencia es una conversación privada con el socio. La habilita una compra entregada del mismo socio (R-PUB-11), para que solo opinen sus clientes reales.\n\n- socio_comercial_id: el socio que la recibe.\n- compra_a_aliado_id: la compra entregada que habilita la sugerencia; debe ser de quien sugiere y del mismo socio.\n- sugerida_por: el cliente que sugiere.\n- tipo: PRODUCTO, MEJORA u OTRO.\n- estrellas: de 1 a 5.\n- texto: la sugerencia, filtrada antes de guardarse.\n- texto_filtrado: verdadero si el filtro enmascaró algo.\n- estado: RECIBIDA, LEIDA (el socio la abrió) u OCULTA (moderación).\n- clave_idempotencia: la clave del envío.\n- creada_en: cuándo se envió."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "socio_comercial_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "socio_comercial",
+     "negocio": "el socio que la recibe.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a socio_comercial, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "compra_a_aliado_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "compra_a_aliado",
+     "negocio": "la compra entregada que habilita la sugerencia; debe ser de quien sugiere y del mismo socio.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a compra_a_aliado, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "publicidad"
+    },
+    {
+     "nombre": "sugerida_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "el cliente que sugiere.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a usuario, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "tipo",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "PRODUCTO, MEJORA u OTRO.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(10), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estrellas",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "de 1 a 5.",
+     "origenNegocio": "ficha",
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "texto",
+     "tipo": "VARCHAR(1000)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la sugerencia, filtrada antes de guardarse.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(1000), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "texto_filtrado",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "verdadero si el filtro enmascaró algo.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "estado",
+     "tipo": "VARCHAR(10)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "RECIBIDA, LEIDA (el socio la abrió) u OCULTA (moderación).",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(10), obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la clave del envío.",
+     "origenNegocio": "ficha",
+     "sistema": "VARCHAR(100), obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA",
+     "unica": true
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "cuándo se envió.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "socio_comercial_id",
+      "tabla": "socio_comercial",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_sugerencia_socio_socio_comercial_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "compra_a_aliado_id",
+      "tabla": "compra_a_aliado",
+      "esquema": "publicidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_sugerencia_socio_compra_a_aliado_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "sugerida_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_sugerencia_socio_sugerida_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema publicidad; la escribe y la lee solo el servicio publicidad (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de compra_a_aliado, identidad.usuario, socio_comercial.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-142",
+     "titulo": "Sugerir al socio",
      "endpoints": []
     }
    ]
