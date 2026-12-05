@@ -21,7 +21,8 @@ async function cargada(estado: Parameters<typeof importacion>[0]) {
 describe('PantallaDeImportacion · CU-144', () => {
   it('aceptado · la celda con error lleva ícono y el texto del error, no solo color; con errores no se ofrece confirmar', async () => {
     const { f } = await cargada({})
-    expect(texto(f)).toContain('2 filas: 1 válidas y 1 con errores.')
+    expect(texto(f)).toContain('2 filas: 1 válida y 1 con error.')
+    expect(texto(f)).toContain('Fila 2 · Precio:')
     const celda = (f.nativeElement as HTMLElement).querySelector('td.con-error')!
     expect(celda.querySelector('ap-icono')).not.toBeNull()
     expect(celda.textContent).toContain('Error: El precio va con punto y dos decimales')

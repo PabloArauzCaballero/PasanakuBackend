@@ -101,7 +101,7 @@ la ficha del expediente con documentos (progreso y tipo real), representante, cr
 | L3.H3.M1 (H2.S1.M7) | Bandeja + ficha del expediente (documentos, representante, cribado, cuenta del negocio, decisión) + rutas + menú | 4 estados; 409 con `detalle.faltantes` se listan; error 422 en su campo | `yarn ng test --include socios/**` PASS | HECHO ([evidencia](evidencia/H3-M1-M3-vitest-socios.txt): bandeja 6, ficha 6, decisión 5, cuenta 5, documentos 4, rechazos 5, rutas 4) |
 | L3.H3.M2 (H2.S2.M5) | Importación de catálogo: subir, vista previa por celda, confirmar/descartar | error de celda con ícono y texto; confirmar con errores bloqueado | `yarn ng test --include socios/**` PASS | HECHO ([evidencia](evidencia/H3-M1-M3-vitest-socios.txt): importación 4) |
 | L3.H3.M3 | «Enviar credenciales» (primer ADMIN) | 409 AP-CU145-02 explicado; doble clic → un pedido | `yarn ng test --include socios/**` PASS | HECHO ([evidencia](evidencia/H3-M1-M3-vitest-socios.txt): credenciales 4) |
-| L3.H3.M4 | E2E del alta completa contra doble («backend simulado») + capturas 3×2 | E2E PASS; capturas miradas | `yarn playwright test e2e/socios --workers=1` PASS | TODO |
+| L3.H3.M4 | E2E del alta completa contra doble («backend simulado») + capturas 3×2 | E2E PASS; capturas miradas | `yarn playwright test e2e/socios --workers=1` PASS | HECHO ([e2e](evidencia/H3-M4-e2e-socios.txt), [visual](evidencia/H3-M4-visual-socios.md): 15/15, 24 capturas miradas; backend SIMULADO) |
 
 ## H4 — cierre
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |

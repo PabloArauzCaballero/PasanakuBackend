@@ -65,6 +65,7 @@ const FORMATO: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicatio
     .subida { display: grid; gap: var(--s3); max-width: 36rem; }
     .archivo { display: grid; gap: var(--s1); }
     .archivo label { font: var(--t-etiqueta); }
+    .archivo input ::file-selector-button { font: var(--t-etiqueta); min-height: var(--area-tactil); margin-inline-end: var(--s3); padding: 0 var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); cursor: pointer; }
     .archivo input:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .error { color: var(--err-texto); margin: 0; font: var(--t-cuerpo-chico); }
   `,
