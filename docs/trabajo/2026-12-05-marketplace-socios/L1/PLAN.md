@@ -94,13 +94,13 @@ la semilla de demo no depende de la semilla 27 (#622, draft); el PR integra #613
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L1.S6.M1 | R0-2: el cursor reusado con otro `q`, `categoria`, `entregaMaxDias`, `calificacionMin` o `precioMax` → AP-CU140-05; `huellaDe` cambia con cada una de las 7 posiciones | M3 y M6 mueren | `gradle test --tests '*CursorDelCatalogoTest'` + `integrationTest --tests '*CU140RechazosTest'` verde; con M3/M6 rojo | TODO |
-| L1.S6.M2 | R0-3: MEJOR_CALIFICADOS desempata por cantidad de reseñas, también a través del corte de página | M2 muere | `integrationTest --tests '*CU140DesempatesTest'` verde; con M2 rojo | TODO |
-| L1.S6.M3 | R0-4: `publicacionesActivas` y la categoría principal ignoran ofertas vencidas, futuras y con pieza PENDIENTE | M5 muere | `integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con M5 rojo | TODO |
-| L1.S6.M4 | R0-5: con el rol real (`SET LOCAL ROLE svc_publicidad`) el perfil cuenta las ventas de OTRO comprador | M4 muere | `integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con M4 rojo | TODO |
-| L1.S6.M5 | R0-6: categoría principal empatada en cantidad → la de menor `orden` del carrusel | M8 muere | `integrationTest --tests '*CU140DesempatesTest'` verde; con M8 rojo | TODO |
-| L1.S6.M6 | R0-7: el plazo promedio usa la PRIMERA operación ENTREGA (AMB-L1-3) | M9 muere | `integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con M9 rojo | TODO |
-| L1.S6.M7 | R0-8: la semilla de demo trae sus 3 categorías SINTÉTICAS (mismos códigos, `DO NOTHING`: si la semilla 27 existe, gana) y el ensayo falla si una oferta demo queda sin categoría | sin la semilla 27, las 5 demo con categoría; 2.ª corrida 0 cambios | `generar_semillas.py` + `sembrar.sql`/`sembrar_dev.sql` dos veces en PG16 + consulta `categoria_id IS NULL` = 0 | TODO |
+| L1.S6.M1 | R0-2: el cursor reusado con otro `q`, `categoria`, `entregaMaxDias`, `calificacionMin` o `precioMax` → AP-CU140-05; `huellaDe` cambia con cada una de las 7 posiciones | M3 y M6 mueren | `gradle test --tests '*CursorDelCatalogoTest'` + `integrationTest --tests '*CU140RechazosTest'` verde; con M3/M6 rojo | HECHO — `evidencia/r0-mutantes.txt` (M3, M6 y M11 mueren) + `r0-pruebas-nuevas-real.txt` |
+| L1.S6.M2 | R0-3: MEJOR_CALIFICADOS desempata por cantidad de reseñas, también a través del corte de página | M2 muere | `integrationTest --tests '*CU140DesempatesTest'` verde; con M2 rojo | HECHO — `evidencia/r0-mutantes.txt` (M2 muere en `CU140DesempatesTest`) |
+| L1.S6.M3 | R0-4: `publicacionesActivas` y la categoría principal ignoran ofertas vencidas, futuras y con pieza PENDIENTE | M5 muere | `integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con M5 rojo | HECHO — `evidencia/r0-mutantes.txt` (M5 muere en `CU140PerfilDelSocioTest`) |
+| L1.S6.M4 | R0-5: con el rol real (`SET LOCAL ROLE svc_publicidad`) el perfil cuenta las ventas de OTRO comprador | M4 muere | `integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con M4 rojo | HECHO — `evidencia/r0-mutantes.txt` (M4 muere en la prueba `rls:`) |
+| L1.S6.M5 | R0-6: categoría principal empatada en cantidad → la de menor `orden` del carrusel | M8 muere | `integrationTest --tests '*CU140DesempatesTest'` verde; con M8 rojo | HECHO — `evidencia/r0-mutantes.txt` (M8 muere) |
+| L1.S6.M6 | R0-7: el plazo promedio usa la PRIMERA operación ENTREGA (AMB-L1-3) | M9 muere | `integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con M9 rojo | HECHO — `evidencia/r0-mutantes.txt` (M9 muere) |
+| L1.S6.M7 | R0-8: la demo NO exige la semilla 27 (sin ella, ofertas sin categoría DECLARADO y el ensayo avisa); con los 3 códigos presentes, el ensayo FALLA si una oferta demo queda sin categoría | sin la 27: AVISO y EXIT=0; con la 27: 5/5; mutante → EXIT≠0 | `generar_semillas.py` + `sembrar.sql`/`sembrar_dev.sql` dos veces en PG16 + consulta `categoria_id IS NULL` = 0 | HECHO — `evidencia/r0-semilla-demo-sin-27.txt` (sin la 27: AVISO y 5 sin categoría, 2.ª corrida «cambios: 0»; con la 27: 5/5; mutante HOGAR_X → EXIT=6) |
 | L1.S6.M8 | R0-1: `git merge origin/claude/marketplace-ola1-plan` (#613 @ LISTO PARA R1) y `git merge origin/dev`; generados regenerados con sus generadores; L1 adaptado a `publicidad.yaml` 1.4.0 | sin marcadores de conflicto; `generar_ddl`/`generar_boveda`/clientes sin diff | `git diff --check` + generadores + `git status --porcelain` vacío | TODO |
 | L1.S6.M9 | DoD completo sobre el head integrado | todo EXIT=0 | 3 suites gradle + 3 verificadores, salida en `evidencia/r0-dod-*.txt` | TODO |
 | L1.S6.M10 | PR #616 MERGEABLE y CI de GitHub verde sobre el head nuevo; comentario hallazgo→commit→evidencia | `mergeable: true`, check-runs sin rojos | `gh api …/pulls/616` + `…/check-runs` pegados | TODO |
@@ -114,6 +114,9 @@ la semilla de demo no depende de la semilla 27 (#622, draft); el PR integra #613
   fuera de la lista «archivos L1» porque `CU140TiendaTest` (295) y `FixturaDeLaTienda` (291) están en el tope de 300
   líneas del barrido; son exclusivas de L1 (prefijo CU140, paquete de publicidad) y no las toca ningún otro lote.
   El merge de #613/dev (R0-1) trae archivos fuera de la lista: no se editan a mano, se regeneran.
+- L1.S6.M7: el plan decía «la demo trae sus 3 categorías sintéticas». `generar_semillas.py` lo rechaza («colisión:
+  'categoria_comercial' la escriben mínimos y dev. Un catálogo tiene un solo dueño») y la regla 97.4.6 prohíbe el
+  catálogo paralelo: se descartó y se hizo la variante del veredicto (el ensayo detecta el NULL silencioso).
 - AMB-L1-4 (nueva): el CU-140 §5a dice 404 también si el socio «no tiene nada a la venta»; el contrato 1.3.0 y el
   prompt L1 dicen 404 solo si no existe o no está ACTIVO. Se siguió el contrato: socio ACTIVO sin ofertas → perfil
   con `publicacionesActivas: 0` y página vacía. Confirma: orquestadora / Pablo.
