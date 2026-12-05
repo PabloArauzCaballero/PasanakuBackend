@@ -60,6 +60,7 @@ const TIPO: Readonly<Record<string, string>> = { PRODUCTO: 'Pide un producto', M
   `,
   styles: `
     :host { display: grid; gap: var(--s4); }
+    ap-selector-segmentado { max-width: 100%; overflow-x: auto; }
     .lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--s4); margin: 0; padding: 0; list-style: none; }
     article { display: grid; gap: var(--s3); height: 100%; box-sizing: border-box; align-content: start; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     article.nueva { border-left: var(--s1) solid var(--info); }

@@ -53,7 +53,8 @@ const FILTROS: Segmento[] = [
       <ap-nota-de-vista etiqueta="Qué significa cada estado">«Pago retenido»: el cliente pagó y el dinero se libera cuando confirma la entrega. «Liberada»: ya está en tu billetera.</ap-nota-de-vista>
     </ap-estado-de-pantalla>
   `,
-  styles: `:host { display: grid; gap: var(--s4); }`,
+  styles: `:host { display: grid; gap: var(--s4); }
+    ap-selector-segmentado { max-width: 100%; overflow-x: auto; }`,
 })
 export class VistaDeVentas {
   private readonly url = crearUrlDelSocio()

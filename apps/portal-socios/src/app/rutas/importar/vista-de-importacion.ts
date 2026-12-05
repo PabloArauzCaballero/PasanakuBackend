@@ -76,7 +76,7 @@ const PASOS = ['Cargar la planilla', 'Revisar', 'Listo']
   `,
   styles: `
     :host { display: grid; gap: var(--s4); }
-    .tarjeta { display: grid; gap: var(--s4); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+    .tarjeta { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
     h2 { margin: 0; font: var(--t-titulo-3); color: var(--text); }
     .final p { margin: 0; color: var(--text-2); }
     .acciones { display: flex; flex-wrap: wrap; gap: var(--s3); }

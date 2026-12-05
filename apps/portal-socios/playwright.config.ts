@@ -17,7 +17,7 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   fullyParallel: false,
-  use: { baseURL: 'http://127.0.0.1:4400', trace: 'retain-on-failure', screenshot: 'only-on-failure', colorScheme: 'light' },
+  use: { baseURL: 'http://127.0.0.1:4400', trace: 'retain-on-failure', screenshot: 'only-on-failure', colorScheme: 'light', locale: 'es-BO', timezoneId: 'America/La_Paz' },
   webServer: [
     { command: 'yarn workspace @aportaya/simulado mock', port: 4010, reuseExistingServer: !process.env.CI, timeout: 180_000 },
     {

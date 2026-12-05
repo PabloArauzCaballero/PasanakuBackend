@@ -53,18 +53,18 @@ const FILTROS: Segmento[] = [
         <ng-template #celda let-p let-c="columna">
           @switch (c.clave) {
             @case ('titulo') {
-              <span class="titulo">{{ p.titulo }}</span>
-              <span class="sub">{{ nombreDeCategoria(p.categoria) }} · entrega en {{ p.entregaEstimadaDias }} {{ p.entregaEstimadaDias === 1 ? 'día' : 'días' }}</span>
+              <span class="pila"><span class="titulo">{{ p.titulo }}</span>
+              <span class="sub">{{ nombreDeCategoria(p.categoria) }} · entrega en {{ p.entregaEstimadaDias }} {{ p.entregaEstimadaDias === 1 ? 'día' : 'días' }}</span></span>
             }
             @case ('estado') {
-              <span class="chips">
+              <span class="pila"><span class="chips">
                 <ap-chip-estado [tono]="estadoDe(p).tono" [icono]="estadoDe(p).icono">{{ estadoDe(p).texto }}</ap-chip-estado>
                 @if (p.estadoModeracion !== 'APROBADA') { <ap-chip-estado [tono]="moderacionDe(p).tono" [icono]="moderacionDe(p).icono">{{ moderacionDe(p).texto }}</ap-chip-estado> }
               </span>
-              @if (p.motivoRechazo) { <span class="sub">Motivo: {{ p.motivoRechazo }}</span> }
+              @if (p.motivoRechazo) { <span class="sub">Motivo: {{ p.motivoRechazo }}</span> }</span>
             }
             @case ('precio') { <ap-monto [monto]="p.precio.monto" [moneda]="p.precio.moneda" /> }
-            @case ('stock') { @if (p.stock === null || p.stock === undefined) { Sin límite } @else { {{ p.stock }} <span class="sub">{{ p.stockReservado ?? 0 }} reservados</span> } }
+            @case ('stock') { @if (p.stock === null || p.stock === undefined) { Sin límite } @else { <span class="pila">{{ p.stock }} <span class="sub">{{ p.stockReservado ?? 0 }} reservados</span></span> } }
             @case ('publicacionId') {
               <span class="acciones">
                 @if (p.estado !== 'RETIRADA') { <ap-boton tamano="sm" variante="fantasma" icono="editar" [deshabilitado]="!!ocupado()" (pulsado)="abrir(p)">Editar<span class="oculto"> {{ p.titulo }}</span></ap-boton> }
@@ -85,12 +85,14 @@ const FILTROS: Segmento[] = [
   `,
   styles: `
     :host { display: grid; gap: var(--s4); }
+    ap-selector-segmentado { max-width: 100%; overflow-x: auto; }
     .encabezado { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s3); }
     .botones { display: flex; flex-wrap: wrap; gap: var(--s2); }
     .secundario { display: inline-flex; align-items: center; gap: var(--s2); min-height: var(--area-tactil); padding: 0 var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); color: var(--text); font: var(--t-boton); text-decoration: none; background: var(--surface); }
     .secundario:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .titulo { display: block; font: var(--t-cuerpo-fuerte); color: var(--text); }
     .sub { display: block; font: var(--t-ayuda); color: var(--text-3); }
+    .pila { display: grid; gap: var(--s1); }
     .chips, .acciones { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
     .oculto { position: absolute; width: var(--borde-fino); height: var(--borde-fino); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   `,
