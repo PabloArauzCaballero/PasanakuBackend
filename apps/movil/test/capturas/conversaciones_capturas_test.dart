@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../goldens/cargar_fuentes_de_aplicacion.dart';
-import 'apoyo/fotografo.dart';
+import '../conversaciones/apoyo/fotografo.dart';
 
-/// Capturas de evidencia (regla 95.7): 3 viewports × 2 temas × 4 vistas. Se
-/// escriben con `--update-goldens` en la carpeta de evidencia del lote y se miran.
+/// Capturas de evidencia (regla 95.7). Viven en test/capturas (fuera de la suite
+/// de test/conversaciones) porque los PNG no se versionan (.gitignore): se
+/// generan con --update-goldens. Revisión R0 de #640, hallazgo 1.
+/// 3 viewports × 2 temas × 4 vistas, en la carpeta de evidencia del lote.
 const _destino =
     '../../../../docs/trabajo/2026-12-05-marketplace-socios/OLA-3/L3/evidencia/capturas/';
 
