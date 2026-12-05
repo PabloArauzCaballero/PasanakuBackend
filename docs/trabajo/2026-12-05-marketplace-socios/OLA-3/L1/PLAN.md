@@ -67,7 +67,7 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 |---|---|---|---|---|
 | L1.M10 | Esquemas de eventos `conversaciones.*.json` + compose (archivos) + postman | `registrar_esquemas.py --verificar` y `verificar_limites_compose.py` EXIT=0 | comandos de LOTES (línea 6 y 7 del DoD) | HECHO ([evidencia](evidencia/L1.M10-esquemas-compose-postman.txt); `--verificar` EXIT=1 por 3 derivas PREEXISTENTES de nucleo_financiero, ninguna de conversaciones) |
 | L1.M11 | DoD completo de LOTES + caída de publicidad + concurrencia + REPORTE | todos los comandos EXIT=0 o fallo clasificado | salidas literales en `evidencia/` | HECHO ([gradle](evidencia/L1.M11-dod-gradle.txt), [verificadores](evidencia/L1.M11-verificadores.txt)) |
-| L1.M12 | PR a dev «MKT Ola 3 · L1: …», CI esperada, comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | TODO |
+| L1.M12 | PR a dev «MKT Ola 3 · L1: …», CI esperada, comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | EN CURSO (PR #638 abierto; esperando CI) |
 
 ## Simulación de dependencias (regla 65) — tres niveles por contrato
 | Dependencia | Doble | Correcto | Límite | Inválido |

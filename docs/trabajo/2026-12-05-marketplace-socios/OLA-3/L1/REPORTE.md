@@ -31,7 +31,7 @@ ninguna
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| L1.M12 | TODO | Abrir el PR a `dev` «MKT Ola 3 · L1: …», esperar la CI y comentar en el PR de la orquestadora (#619) |
+| L1.M12 | EN CURSO | PR #638 abierto a `dev` (no draft) y aviso en #619; falta la CI del PR en verde (o sus rojos clasificados) |
 
 ## Evidencia
 
