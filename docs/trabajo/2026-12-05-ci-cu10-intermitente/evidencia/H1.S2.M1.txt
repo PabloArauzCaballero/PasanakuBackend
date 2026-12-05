@@ -1,0 +1,15 @@
+H1.S2.M1 — Decision: no se escribe codigo nuevo.
+Respaldo:
+- La causa (servidor HTTP/1.0 que cierra sin anunciar "Connection: close"; java.net.http reusa el socket cerrado en el POST
+  siguiente) la elimino a80f53c7b (PR #629, mergeado en dev 2026-12-05T12:44:07Z). H1.S1.M2: antes 2/2000 sin forzar y
+  200/200 forzado; despues 0/2000 y 0/200.
+- El job citado (145663018716, run 47515713059) corrio 11:50Z sobre refs/pull/628/merge = 5ce716e
+  ("Merge 624326a into ccf39e71f"); ccf39e71f NO contiene a80f53c7b:
+    $ git merge-base --is-ancestor a80f53c7b ccf39e71f || echo NO   -> NO
+    $ git show ccf39e71f:herramientas/proveedor_simulado/servidor.py | grep -c '"Connection", "close"'  -> 0
+- Runs fallidos de «CI» desde 12:44Z (47529241436, 47530948793, 47542498731, 47543428147): 0 apariciones de
+  "header parser received no bytes" en sus jobs fallidos (fallan por deep_link_test iOS y SalidasSensiblesBarridoTest).
+  El re-run de #628 (47530948793) corrio sobre base 3dce9d7 (con el arreglo) y no repitio CU10.
+- H1.S1.M3: 30/30 en dev; H1.S1.M4: 30/30 bajo carga.
+- La regresion Python de #629 discrimina (evidencia/regresion-python-kill-test.txt): 4 subtests rojos sin el arreglo, OK con el.
+Accion para destrabar PRs: actualizar su rama con dev (merge de dev) para que el merge-ref de CI incluya a80f53c7b.
