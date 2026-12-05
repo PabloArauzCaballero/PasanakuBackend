@@ -1,9 +1,23 @@
 # Reporte — Ola 2 del marketplace: orquestadora (contrato primero)
 
-> **AVANCE: 11 / 50 — 22,0 %.** (microtareas HECHO / total del [PLAN.md](./PLAN.md) de la Ola 2; las 38 de H2.S1–H2.S7 son de los lotes L1–L4 y están en TODO; H2.S0.M12 —PR con CI— queda EN CURSO hasta el comentario final.)
+> **AVANCE: 19 / 60 — 31,7 %.** (microtareas HECHO / total del [PLAN.md](./PLAN.md) de la Ola 2; las 38 de H2.S1–H2.S7 son de los lotes L1–L4; H2.S8 son los arreglos de la revisión R0 de #620.)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Lotes: [LOTES-OLA-2.md](./LOTES-OLA-2.md) · Rama: `claude/marketplace-ola2-plan`
-  (base `origin/claude/marketplace-ola1-plan`, PR #613 todavía sin mergear) → PR a `dev`.
+  → PR #620 a `dev`. Ola 1 (#613) y #609 ya están en `dev`: la rama los trae por **merge** de `origin/dev` (`978ffb386`).
+
+### Arreglos de la revisión R0 de #620 (H2.S8) — veredicto FAIL en `claude/mkt-rev-620:…/veredictos/R0-620.md`
+
+| Hallazgo | Arreglo | Commit | Evidencia | Peldaño |
+|---|---|---|---|---|
+| H1 ALTA · R-BIL-35 no regía en base existente | `generar_ddl.py` borra el UQ compuesto si existe sin `NULLS NOT DISTINCT` antes del `CREATE` | `dc536176f` | `r1-h1-indice-nnd.txt` | VERIFIED (PG16 real, dev → head) |
+| H2 ALTA · `ck_representante_socio_comercial_rol` faltaba en base existente | `generar_ddl.py` emite DROP/ADD del CHECK de toda columna agregada | `d3fb0f604` | `r1-h2-check-agregada.txt` | VERIFIED |
+| H3 CRÍTICA · retiros del socio encendidos en production | compose `:-false` + `SOCIOS_RETIROS_DICTAMEN_L11` + `GuardiaDeRetirosDeSocio` (no arranca prod+on sin dictamen) | `e3e93ac5c` | `r1-h3-retiros-produccion.txt` | TESTED (contexto Spring + `docker compose config`; no desplegado) |
+| H4 MEDIA · R-PUB-12 se deshacía (MU1, MU2) | expediente terminal + socio ACTIVO ⇒ expediente APROBADO + trigger del socio en INSERT | `ce72af145` | `r1-h4-rpub12.txt` | VERIFIED |
+| H5 MEDIA · aprobar sin `cribado_id` (MU3) | `ck_expediente_kyb_socio_aprobado` exige `cribado_id` | `f99aa279b` | `r1-h5-cribado-id.txt` | VERIFIED |
+| H6 MEDIA · cribado resuelto reescribible (MU5, MU6) | CHECK coincidencias⇔resultado + trigger de transición única | `ae2861e8b` (+ catálogo `8e1de74ee`) | `r1-h6-cribado.txt` | VERIFIED |
+| H7 MEDIA · cuenta del negocio sin step-up | `evidenciaMfa` en `EntradaCuentaBancariaDeSocio` (obligatoria para usuario del socio, AP-CU11-02/07), CU-149 1e + gherkin, prompt de L2 | `3fa43c8b8` | `r1-h7-step-up-cuenta.txt` | WRITTEN/RUNS (contrato; la verificación la implementa L2) |
+| H8 BAJA | `nit` con `minLength/maxLength`; D14 vs CU-150, términos PROPUESTOS activos e `Idempotency-Key` de `marcarSugerenciaLeida` → A2-R1-3/4/5 | `3fa43c8b8` | este REPORTE | — |
+
 - Peldaño de evidencia alcanzado, por área:
   - **Esquema, semillas e invariantes de base: VERIFIED** contra PostgreSQL 16 real recién creada (aplicar EXIT=0 en base
     vacía y en segunda aplicación, humo 0 FALLA, verificaciones EXIT=0, 2.ª corrida de semillas 0 filas, 37 invariantes en
@@ -31,6 +45,14 @@
 | H2.S0.M9 | Controladores 501 transitorios con `@Permiso`/`@PermisoAlternativo` en los 4 servicios + matriz web mínima; los 4 compilan | `./gradlew …spotlessCheck compileTestJava testBarrido webTest` | EXIT=0 · webTest 532/0 · `evidencia/h2-gradle-web.txt`, `h2-gradle-test.txt`, `h2-integration.txt` |
 | H2.S0.M10 | Guiones de la CI en local sobre el árbol final | 21 guiones | 21 × EXIT=0 · `evidencia/h2-gates-ci-locales.txt` |
 | H2.S0.M11 | `LOTES-OLA-2.md`: L1–L4 con archivos exactos, CA, DoD y prompt completo; propiedades y compose de TEST declarados por la orquestadora para que ningún lote toque despliegue | `python3 -I evidencia/h2-s0-m11-disjuncion.py` | 0 choques entre lotes ni contra la Ola 1 · `evidencia/h2-s0-m11-disjuncion.txt` |
+| H2.S8.M1 | Merge de `origin/dev`; conflictos de fuente resueltos a mano, generados regenerados; versiones de contrato que chocaban con dev: identidad 1.4.0, publicidad 1.5.0 | generadores + `git status --porcelain` | PASS — limpio; `evidencia/r1-gates-locales.txt` |
+| H2.S8.M2 | H1: R-BIL-35 rige en base existente | `r1-deriva-existente.sh sql` + `h2-invariantes.sql` | PASS — R-BIL-35 5/5 en vacía y existente; `evidencia/r1-h1-indice-nnd.txt` |
+| H2.S8.M3 | H2: CHECK de columna agregada en base existente | `r1-deriva-existente.sh sql` | PASS — `diff EXIT=0`, invariantes 37/0 en las dos; `evidencia/r1-h2-check-agregada.txt` |
+| H2.S8.M4 | H3: retiros del socio apagados en production | `PERFIL_SPRING=production docker compose … config` + `GuardiaDeRetirosDeSocioTest` + 2 mutantes | PASS — `"false"`; 6/0; mutantes mueren; `evidencia/r1-h3-retiros-produccion.txt` |
+| H2.S8.M5 | H4: R-PUB-12 no se deshace | `r1-mutantes.sql` + `h2-invariantes.sql` | PASS — MU1 y MU2 mueren; `evidencia/r1-h4-rpub12.txt` |
+| H2.S8.M6 | H5: aprobar exige `cribado_id` | `r1-mutantes.sql` | PASS — MU3 muere; `evidencia/r1-h5-cribado-id.txt` |
+| H2.S8.M7 | H6: cribado resuelto no se reescribe | `r1-mutantes.sql` + `h2-invariantes.sql` | PASS — MU5 y MU6 mueren; 54/0 en vacía y existente; `evidencia/r1-h6-cribado.txt` |
+| H2.S8.M8 | H7: step-up al registrar la cuenta del negocio (contrato) | `generateOpenApiClients` + `compileTestJava` | PASS — EXIT=0, el modelo generado trae `evidenciaMfa`; `evidencia/r1-h7-step-up-cuenta.txt` |
 
 ## A medias
 
@@ -39,6 +61,12 @@
 - Qué no anda: al escribir esto la CI no había terminado.
 - Qué falta exactamente: esperar la CI, corregir los rojos atribuibles y dejar el comentario final con SHAs, CI y lotes.
 - Dónde quedó: rama `claude/marketplace-ola2-plan`; compila y las suites locales de arriba están en verde.
+
+### H2.S8.M10 — Comentarios a los PR de los lotes y «LISTO PARA R1»
+- Qué anda: publicados los comentarios en #641, #636, #639 y #637 (qué cambió y qué adaptar cada lote).
+- Qué no anda: falta el comentario de cierre en #620.
+- Qué falta exactamente: comentar «LISTO PARA R1» en #620 con la tabla y el SHA de head.
+- Dónde quedó: comentarios en el PR; este REPORTE se cierra antes de publicarlos (orden de la regla 40).
 
 ## Pendiente
 
@@ -51,6 +79,11 @@
 | Despliegue de `apps/portal-socios` en TEST (compose/Coolify/Kong de un front nuevo) | TODO | Orquestadora o despachadora tras L4 (no es de ningún lote para no compartir `generar_compose.py`) |
 | Reclasificación del saldo histórico de `OBLIGACION_ALIADOS` a las cuentas de socio | BLOQUEADO (`DECISION_REQUIRED`) | Contabilidad decide si se reclasifica y con qué contra-asiento (ADR-065, Consecuencias) |
 | Retiros del socio en producción | BLOQUEADO (`DECISION_REQUIRED`, legal) | Dictamen L-11 (D4, ADR-057); hasta entonces la bandera queda apagada por omisión |
+| Pedidos de L2 (#636) a la orquestadora: glob de `verificar_criterios` (`CU{nn}(?!\d)`), `@MockitoBean` en `SeguridadWebTest`, B-L2-1 (`instrumento_fondeo.registrado_por`, `numero_cifrado`), `AP-CU148-03/04`, variables de compose B-L2-3 | TODO | Orquestadora en un turno propio: no son hallazgos de R0 y quedaron fuera de estos arreglos |
+| Pedidos de L3 (#639): `ANUNCIANTE` en `matriz-de-roles.spec.ts`, 503 de `cribarContraparte`, esquema `cumplimiento.cribado_resuelto.json`, `INVITACION_SOCIO` en `VIGENTE`, L3-A7 | TODO / `DECISION_REQUIRED` (L3-A7) | Orquestadora en un turno propio; L3-A7 lo decide Pablo |
+| Pedido de L4 (#637): `dependency-impact.yaml` sin `apps/portal-socios`; despliegue del portal en TEST | TODO | Orquestadora |
+| Encender `SOCIOS_RETIROS_HABILITADOS=true` en las variables de Coolify de TEST (H3) | TODO | Quien opera TEST; sin eso los retiros del socio quedan apagados también en TEST (fallo seguro) |
+| D14 vs CU-150 (¿ATENCIÓN responde reseñas?) | BLOQUEADO (`DECISION_REQUIRED`) | Pablo (A2-R1-3) |
 | Contenido real de las listas restrictivas para el cribado | BLOQUEADO (`DECISION_REQUIRED`) | Fuente y licencia de los datasets (UIF/ONU/OFAC) a confirmar por cumplimiento (A2-11); L3 trabaja contra un doble declarado en tres niveles |
 
 ## Evidencia
@@ -67,6 +100,11 @@ Todo en `evidencia/` de esta carpeta (texto; no hay capturas: esta sesión no ti
 | `h2-gradle-test.txt` | `test` de los 4 servicios: 19 + 112 + 203 + 24, 0 fallas |
 | `h2-integration.txt` | integrationTest publicidad (81, 1 falla → TEST_BUG corregido) y nucleo-financiero (577/0); ArranqueTest de los 4 en verde tras la corrección |
 | `h2-gates-ci-locales.txt` | 21 guiones de la CI, todos EXIT=0 |
+| `r1-deriva-existente.sh` | Base vacía (head) contra base existente (`origin/dev` → head): aplica, siembra y compara índices, restricciones y triggers (corrida «Ola 1 → Ola 2» que pidió R0) |
+| `r1-mutantes.sql` | Los mutantes del anexo del veredicto (u1/u2 = usuarios sintéticos de la semilla dev; MU8 con la columna real) |
+| `r1-h1-indice-nnd.txt` … `r1-h7-step-up-cuenta.txt` | Antes/después de cada hallazgo (ver la tabla del encabezado) |
+| `r1-gates-locales.txt` | 16 guiones de la CI EXIT=0, generadores sin diff, `aplicar.sql` dos veces y semillas 2.ª corrida 0 INSERT con filas |
+| `r1-gradle.txt` | `test`, `webTest` e `integrationTest` de los 4 servicios sobre el head arreglado |
 | `h2-s0-m11-disjuncion.py` / `.txt` | Lotes disjuntos: L1 45, L2 20, L3 24, L4 6 entradas; 0 choques entre sí y con L1–L4 de la Ola 1 |
 
 ```text
@@ -94,6 +132,11 @@ BUILD SUCCESSFUL · publicidad 46/0 · nucleo-financiero 142/0 · identidad 240/
 - `contractTest` y `sagaTest` de los servicios: los corre la CI.
 - La bóveda de entidades **ajenas** desfasada en la base (ver Riesgos): no se regeneró.
 
+- **R1 de #620:** el verificador de step-up de `registrarCuentaBancariaDeSocio` (H7) no está implementado en esta rama
+  (controlador 501): lo hace L2. La guardia de H3 se probó con el contexto de Spring y con `docker compose config`, no
+  con un despliegue real en Coolify. La deriva «base existente» se midió contra el esquema de `origin/dev` aplicado en
+  PG16, no contra un volcado de TEST. `contractTest` y `sagaTest` los corre la CI.
+
 ## Desvíos del plan
 
 - **El retiro del socio va por nucleo-financiero, no por `entregas`.** El encargo listaba «entregas (desembolsos)» para
@@ -113,6 +156,12 @@ BUILD SUCCESSFUL · publicidad 46/0 · nucleo-financiero 142/0 · identidad 240/
 - **`publicidad.yaml`**: además de agregar las operaciones al final, se subió `info.version` a 1.4.0 con su nota de cambios
   (regla 98.1.3) y se agregaron dos líneas de comentario en el bloque de errores nuevo para los códigos que devuelven
   identidad y cumplimiento (los exige `verificar_criterios.py` en el contrato del servicio dueño del CU).
+
+- **R1 de #620:** casos de `h2-invariantes.sql` reordenados o completados (TEST_BUG de orden, sin debilitar ningún
+  requisito): el «segundo expediente del mismo socio» pasa a un socio POSTULADO (sobre uno ACTIVO lo corta antes el
+  trigger nuevo) y los inválidos de aprobación llevan `cribado_id` para que cada uno aísle su motivo.
+- **R1 de #620:** el `DROP INDEX` que rehace un UQ sin `NULLS NOT DISTINCT` corre dentro de la transacción de
+  `aplicar.sql` (no puede ser `CONCURRENTLY`); `instrumento_fondeo` es chica, el bloqueo es corto (97.3.3 declarado).
 
 ## Riesgos residuales
 
@@ -143,4 +192,9 @@ BUILD SUCCESSFUL · publicidad 46/0 · nucleo-financiero 142/0 · identidad 240/
 | A2-11 | Cribado contra un doble declarado hasta importar los datasets de listas desde su fuente | Cumplimiento |
 | A2-12 | Una cuenta bancaria es de un solo negocio (el índice existente lo impone) | Cumplimiento |
 | — | Rol de servicio nuevo `SERVICIO_NUCLEO_FINANCIERO` solo para `consultarRepresentacion`; su credencial se aprovisiona en el entorno | Quien opera TEST |
+| A2-R1-1 | Reverificar a un socio ACTIVO exige suspenderlo antes, en la misma transacción (la base no admite expediente sin aprobar con socio ACTIVO) | Pablo |
+| A2-R1-2 | El step-up al registrar la cuenta del negocio lo exige solo a un usuario del socio; el operador del KYB no | Cumplimiento |
+| A2-R1-3 | D14 («ATENCIÓN solo chats») contradice CU-150 (responde reseñas): `DECISION_REQUIRED`, no se tocó | Pablo |
+| A2-R1-4 | Los 24 términos PROPUESTOS siguen `activo=true` en mínimos: riesgo aceptado y declarado hasta el OK de A2-7 | Pablo |
+| A2-R1-5 | `marcarSugerenciaLeida` sigue sin `Idempotency-Key` («idempotente por estado», como `marcarSugerenciasLeidas` tras R0 #613) | Revisión R1 |
 | — | Datos de prueba: todos SINTÉTICOS (socios «Socio sintetico … SRL», NIT `SINT-000n`, correos `ejemplo.invalid`); ningún dato de persona real | — |
