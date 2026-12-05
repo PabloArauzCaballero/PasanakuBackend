@@ -1,8 +1,8 @@
 # Reporte — CORR-C H5: compra con retención en la tienda de aliados
 
-> **AVANCE: 13 / 13 — 100 %.** F1 de la revisión independiente corregido y la CI ya corre `test/alianzas`. Peldaño del trabajo: **TESTED** (no «listo»): falta el ensayo con los servicios levantados juntos.
+> **AVANCE: 16 / 17 — 94,1 %.** F1-bis de la revisión (ronda 2) corregido: el titular ya no cierra por `/cierre` una retención `COMPRA_A_ALIADO` con ningún desenlace (precondición en el `UPDATE`, rojo→verde, mutante muerto). Falta H5.S1.M9: la CI del PR sobre el head nuevo. Peldaño del trabajo: **TESTED** (no «listo»).
 
-- Fecha: 2026-12-04 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-c-h5-compra` (desde `origin/dev`) · PR draft: #604 a `dev` (sin merge)
+- Fecha: 2026-12-04 (correctora F1-bis: 2026-12-05) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-c-h5-compra` (desde `origin/dev`) · PR draft: #604 a `dev` (sin merge)
 - Peldaño de evidencia alcanzado:
   - Backend núcleo (`pagarAlAliado`, marca, evento al vencer): `TESTED` contra base real + regresión del módulo en verde (incluye barrido y pisos de cobertura). No `VERIFIED`: sin ensayo con los servicios levantados.
   - Backend publicidad (CU-139): `TESTED` contra base real con núcleo como **doble declarado** (regla 65) y adaptador real contra servidor HTTP; regresión del módulo en verde (barrido y cobertura incluidos).
@@ -22,12 +22,19 @@
 | H5.S2.M2 | Matriz de autorización negativa (80.2.3) en las dos puntas | webTests `CompraAAliadoWebTest` 9/9, `PagoAlAliadoWebTest` 4/4, `soloElAliadoDuenoConfirma` | PASS |
 | H5.S2.M3 | Evidencia 91.6 y 98.8 | — | [`evidencia/91-6.md`](./evidencia/91-6.md), [`evidencia/98-8.md`](./evidencia/98-8.md) |
 | H5.S1.M5 | F1: una retención con la entrega confirmada ya no se puede liberar por `/cierre` (precondición en el `UPDATE`); el pago al aliado sigue asentando | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU13PagoAlAliadoCarreraTest*'` (rojo sin arreglo, verde con él) + regresión completa | PASS — [`evidencia/s1-m5-f1-liberacion-marcada.txt`](./evidencia/s1-m5-f1-liberacion-marcada.txt) |
+| H5.S1.M6 | Ruta de servicio `liberarRetencionDeCompra` (`SERVICIO_PUBLICIDAD`, solo `COMPRA_A_ALIADO`, solo libera, respeta la marca) | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CierreDeCompraAAliado*' :servicios:nucleo-financiero:webTest --tests '*PagoAlAliadoWeb*'` | PASS 3/3 + 5/5 — [`evidencia/s1-m6-m8-f1bis.txt`](./evidencia/s1-m6-m8-f1bis.txt) |
+| H5.S1.M7 | La cancelación de publicidad libera por la ruta de servicio, no por `/cierre` con el token de la persona | `./gradlew :servicios:publicidad:{test,webTest,integrationTest}` | PASS 16/36/81 (`BilleteraPorHttpTest` 7/7) — ídem |
+| H5.S1.M8 | **F1-bis**: `RetencionRepositorio.cerrar(porElTitular)` excluye `motivo = 'COMPRA_A_ALIADO'` en el `WHERE`; titular con LIBERADA/EJECUTADA, con y sin marca → AP-CU13-05 y saldos intactos; el aliado cobra; otros motivos siguen por `/cierre` | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CierreDeCompraAAliado*' --tests '*PagoAlAliadoCarrera*'` | ROJO sin el arreglo (3 fallan) → VERDE 9/9; mutante sin la condición → 2 fallan — ídem |
 | H5.S3.M3 | La CI corre `test/alianzas` (O2 de la revisión) | job Frontend 145428364843 | PASS — [`evidencia/s3-m3-ci-alianzas.txt`](./evidencia/s3-m3-ci-alianzas.txt) |
 | H5.S3.M1 | Regresión de los módulos tocados + `yarn lint` | local: secuencia de CI de núcleo y publicidad, `flutter analyze`/`test`; CI del PR: job Frontend 145357889497 | PASS — `evidencia/s1-regresion-*.txt`, [`evidencia/lint.txt`](./evidencia/lint.txt) |
 | H5.S3.M2 | PR draft a `dev` | `gh api …/pulls/604` | abierto, sin merge |
 
 ## A medias
-Ninguna.
+### H5.S1.M9 — Regresión + CI del PR + comentario en #604
+- Qué anda: regresión local de los dos servicios en verde sobre `e8eefb9b5` (núcleo 112/135/577, publicidad 16/36/81; `evidencia/s1-m6-m8-f1bis.txt`).
+- Qué no anda: nada en rojo conocido.
+- Qué falta exactamente: que la CI del PR #604 termine en verde sobre el head nuevo y el comentario «CORRECTORA: F1-bis corregido».
+- Dónde quedó: rama `claude/corr-c-h5-compra`, commits `6f785f093` (M6), `de1dcb9e3` (M7), `e8eefb9b5` (M8); compila.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -37,7 +44,7 @@ Ninguna.
 | (fuera del plan) Alta de `representante_socio_comercial` por pantalla/endpoint de backoffice | TODO | Decisión de Pablo (A-H5-4) |
 
 ## Evidencia
-Índice de `evidencia/`: `entorno.txt` · `s0-modelo.txt` · `s1-m2-nucleo-pago-al-aliado.txt` · `s1-m1-m3-publicidad-compra.txt` · `s1-regresion-nucleo.txt` · `s1-regresion-publicidad.txt` · `s1-m4-app.txt` · `lint.txt` · `91-6.md` · `98-8.md`.
+Índice de `evidencia/`: `entorno.txt` · `s0-modelo.txt` · `s1-m2-nucleo-pago-al-aliado.txt` · `s1-m1-m3-publicidad-compra.txt` · `s1-regresion-nucleo.txt` · `s1-regresion-publicidad.txt` · `s1-m4-app.txt` · `lint.txt` · `91-6.md` · `98-8.md` · `s1-m5-f1-liberacion-marcada.txt` · `s1-m6-m8-f1bis.txt` · `REVISION.md`.
 
 ```text
 $ ./gradlew :servicios:nucleo-financiero:{spotlessCheck,testBarrido,test,webTest,integrationTest,contractTest,sagaTest,jacocoTestCoverageVerification} --continue → exit 0
@@ -86,11 +93,15 @@ pendientes al cerrar la sesión: App — navegación en simulador iOS (macOS) y 
 
 - **Revisión independiente** (`evidencia/REVISION.md`, otra sesión): FAIL por **F1** — el titular podía liberar por `POST /billetera/retenciones/{id}/cierre` una retención `COMPRA_A_ALIADO` con la entrega ya confirmada (`ejecucion_pendiente` solo la respetaba el vencimiento), y el aliado quedaba sin cobrar. Corregido en H5.S1.M5. **O1** (una billetera ajena se informa como «saldo insuficiente» porque núcleo usa `AP-CU13-01` para las dos cosas) queda registrado, sin cambiar: separarlo es un cambio del contrato de errores de CU-13 que afecta a otros consumidores; nada se retiene en ese caso. **O3** ya estaba declarado.
 
+- **Revisión ronda 2 — F1-bis** (`evidencia/REVISION.md`): el arreglo de F1 solo condicionaba `LIBERADA`; con `desenlace=EJECUTADA` el titular cerraba una compra confirmada sin asiento (la plata volvía y el aliado no cobraba). Corregido de fondo (H5.S1.M6–M8), no con otro parche por desenlace: las retenciones `COMPRA_A_ALIADO` las cierra solo su flujo dueño (pago, liberación de publicidad por identidad de servicio, vencimiento). Como la cancelación de publicidad usaba `/cierre` con el token de la persona, se agregó la ruta de servicio `liberarRetencionDeCompra` dentro de núcleo 1.9.0 (todavía no liberado; aditivo) y publicidad la usa. Código de error: se reusa `AP-CU13-05 MOTIVO_INCOMPATIBLE`, documentado en el contrato de `/cierre` (cubre R2-4 de la revisión). Se ajustaron dos pruebas de `CU13PagoAlAliadoCarreraTest` al requisito nuevo, sin debilitarlas: el titular sobre una marcada ahora espera AP-CU13-05 (antes AP-CU13-03), y «sin marca se puede cancelar» ahora cancela por publicidad y además exige que el titular sea rechazado.
+
 ## Riesgos residuales
 - **Compra `PENDIENTE_RETENCION` abandonada**: si núcleo cae y la persona no reintenta, la unidad de stock queda reservada (sin plata apartada). Falta un trabajo de barrido.
 - **Pago con núcleo caído**: la compra queda `ENTREGA_CONFIRMADA`; si la marca no llegó a ponerse, la retención puede vencer y el aliado ve `COMPRA_VENCIDA` aunque entregó. Falta el trabajo de reintento automático (diseño §3 paso 5).
 - **`PAGO_FALLIDO`** (rechazo definitivo de núcleo): queda para Operaciones, sin pantalla todavía.
 - Sin representantes cargados, ningún aliado puede confirmar entregas en TEST.
+- Carrera cancelación ↔ confirmación (preexistente, no la cambia F1-bis): si la persona cancela justo cuando el aliado confirma y la liberación llega antes que la marca, la plata vuelve al comprador y la compra termina `LIBERADA/VENCIDA` con entrega real; es el caso «`COMPRA_VENCIDA` con entrega real», decisión abierta de Pablo (expediente). No hay doble movimiento de dinero.
+- El titular puede crear por `POST /billetera/retenciones` una retención `COMPRA_A_ALIADO` sin compra detrás; tras F1-bis no la puede cerrar a mano y vence sola (≤ 7 días). Solo se perjudica a sí mismo; nadie le paga a un aliado por ella (publicidad paga solo la `retencionId` de una compra).
 
 ## Decisiones y ambigüedades
 - **A-H5-1** (REV-C R-C-13): oferta con `entrega_estimada_dias ≥ 7` → 422 `AP-CU139-05` (opción (a), conservadora). Confirmar con Pablo.
