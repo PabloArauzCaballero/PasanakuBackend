@@ -6,6 +6,7 @@ import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dial
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
+import { Icono } from '@aportaya/ui/icono/icono'
 import { ConversacionAbierta } from '../conversacion/conversacion-abierta'
 import { BandejaDatos } from '../dominio/bandeja-datos'
 import { ConversacionDatos } from '../dominio/conversacion-datos'
@@ -32,7 +33,7 @@ type Estado = 'cargando' | 'sinPermiso' | 'error' | 'vacio' | 'datos'
   selector: 'ap-chat-bandeja-del-socio',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [BandejaDatos, ConversacionDatos, SocketDeChat, TiempoRealDeBandeja],
-  imports: [NgTemplateOutlet, Alerta, Boton, ConversacionAbierta, DialogoDeCarpeta, DialogoDeConfirmacion, DialogoMover, Esqueleto, EstadoDeError, EstadoVacio, ListaDeCarpetas, ListaDeConversaciones],
+  imports: [NgTemplateOutlet, Alerta, Boton, ConversacionAbierta, DialogoDeCarpeta, DialogoDeConfirmacion, DialogoMover, Esqueleto, EstadoDeError, EstadoVacio, Icono, ListaDeCarpetas, ListaDeConversaciones],
   host: { '[class]': '"d-" + disposicion()' },
   templateUrl: './bandeja-del-socio.html',
   styleUrl: './bandeja-del-socio.css',
