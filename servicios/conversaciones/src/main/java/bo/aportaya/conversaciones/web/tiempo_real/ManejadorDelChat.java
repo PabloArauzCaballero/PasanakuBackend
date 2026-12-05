@@ -140,16 +140,17 @@ public class ManejadorDelChat extends TextWebSocketHandler {
     }
 
     private void autenticar(ConexionEnVivo conexion, Marcos.Entrante entrante) {
-        if (!autorizacion.disponible()) {
-            // Sin los puertos de L1 no se puede autorizar nada: falla cerrado.
-            conexion.cerrar(CloseStatus.SERVER_ERROR);
-            return;
-        }
         List<Marcos.Reanudar> reanudar = Marcos.reanudar(entrante.cuerpo(), Integer.MAX_VALUE);
         Optional<CU153AutenticarSocket.Identidad> identidad =
                 autenticacion.autenticar(entrante.cuerpo().get("boleto").asText(), conexion.correlacion());
         if (identidad.isEmpty()) {
             conexion.cerrar(ConexionEnVivo.BOLETO_INVALIDO);
+            return;
+        }
+        if (!autorizacion.disponible()) {
+            // Sin los puertos de L1 no se puede autorizar nada: falla cerrado (despues de validar el boleto, para que
+            // un boleto invalido responda 4401 siempre igual).
+            conexion.cerrar(CloseStatus.SERVER_ERROR);
             return;
         }
         UUID usuario = identidad.get().usuarioId();
