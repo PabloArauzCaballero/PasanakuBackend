@@ -163,11 +163,14 @@ class CU64TitularYAcuerdoTest extends BaseDeCU64 {
             var fb = hilos.submit(b);
             listo.countDown();
 
-            // Si se cruzan, el segundo espera el bloqueo del acuerdo y se rechaza; si llega despues, es un
-            // reintento y recibe el mismo traspaso. Nunca dos traspasos.
+            // El perdedor depende de cuando lee (los caminos deterministas estan en CU64TraspasoConcurrenteTest):
+            // - leyo el cupo antes del commit del ganador: espera el bloqueo del cupo y recibe el mismo traspaso;
+            // - leyo el cupo antes y el acuerdo despues (ya EJECUTADO): AP-CU64-05 ACUERDO_REQUERIDO;
+            // - leyo el cupo despues: quien llama ya no tiene el cupo, AP-CU64-06 NO_ES_TITULAR.
+            // Los tres son los del contrato de CU-64; nunca dos traspasos (lo dicen las aserciones de abajo).
             assertThat(List.of(fa.get(), fb.get()))
                     .contains("TRASPASADO")
-                    .allMatch(r -> r.equals("TRASPASADO") || r.equals("AP-CU64-05"));
+                    .allMatch(r -> r.equals("TRASPASADO") || r.equals("AP-CU64-05") || r.equals("AP-CU64-06"));
         } finally {
             hilos.shutdownNow();
         }

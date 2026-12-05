@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core'
 import { Boton } from '@aportaya/ui/boton/boton'
-import { CaraDelExpediente, type ExpedienteEnRevision } from 'clientes/angular/identidad'
+import { CaraDelExpediente, type ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { crearPedirContenido } from '../dominio/cu02-expedientes'
 import { caraEnPalabras } from '../dominio/cu02-presentacion'
 import { textosCumplimiento } from '../textos'
@@ -75,7 +75,7 @@ export class TiraDeFotos {
 
   protected readonly t = textosCumplimiento.verificaciones
   // Tipado explícito: así la variable del `@for` es una cara del contrato y no `unknown`,
-  // tanto contra el doble `clientes/angular/identidad.ts` como contra el cliente generado.
+  // tanto contra el doble `clientes/angular/kyc.ts` como contra el cliente generado.
   protected readonly caras = Object.values(CaraDelExpediente) as CaraDelExpediente[]
   protected readonly abierto = signal(false)
   protected readonly url = signal<Partial<Record<CaraDelExpediente, string>>>({})
