@@ -1,0 +1,127 @@
+"""Recorta, centra y exporta los renders de modelar.py, y arma las hojas de contacto.
+
+    python3 herramientas/iconos-3d/exportar.py <carpeta_renders> <carpeta_assets> <carpeta_evidencia>
+
+Por cada <codigo>.png de la carpeta de renders (1600 px, RGBA):
+  <assets>/<codigo>/fuente/icono_1080.png   master 1080×1080 con alfa (no se empaqueta)
+  <assets>/<codigo>/icono.webp              @1x 120 px
+  <assets>/<codigo>/2.0x/icono.webp         @2x 240 px
+  <assets>/<codigo>/3.0x/icono.webp         @3x 360 px
+Todos los íconos quedan con el mismo margen alrededor de su contenido (incluida la sombra),
+así el carrusel los ve del mismo tamaño aunque uno sea alto y otro ancho.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+RAIZ = Path(__file__).resolve().parents[2]
+PALETA = json.loads((RAIZ / "packages/tokens/tokens.json").read_text(encoding="utf-8"))["primitivas"]
+PALETA = PALETA.get("color", PALETA)
+ORDEN = ["almacen", "tecnologia", "hogar", "salud", "belleza", "moda", "educacion", "bebes",
+         "mascotas", "deportes", "ferreteria", "restaurantes", "movilidad", "servicios"]
+MARGEN = 0.07  # por lado, sobre el lado del cuadrado final
+DENSIDADES = {"": 120, "2.0x": 240, "3.0x": 360}
+TOPE_3X = 60 * 1024
+
+
+SOMBRA = 0.55  # intensidad de la sombra de contacto que se conserva
+ALCANCE = 0.035  # cuánto se aleja la sombra del objeto, sobre el lado del render
+
+
+def sombra_de_contacto(img: Image.Image) -> Image.Image:
+    """El shadow catcher de Cycles deja un velo en todo el piso; nos quedamos solo con la sombra
+    pegada al objeto: el objeto y su borde antialiasado intactos, y la sombra atenuada por la
+    distancia al objeto."""
+    alfa = img.getchannel("A")
+    objeto = alfa.point(lambda a: 255 if a >= 250 else 0)
+    borde = objeto.filter(ImageFilter.MaxFilter(5))  # objeto + 2 px de antialias
+    radio = max(4, round(img.width * ALCANCE))
+    cerca = objeto.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(radio))
+    cerca = cerca.point(lambda v: min(255, v * 2))
+    sombra = ImageChops.multiply(alfa.point(lambda a: round(a * SOMBRA)), cerca)
+    nueva = Image.composite(alfa, sombra, borde)
+    salida = img.copy()
+    salida.putalpha(nueva)
+    return salida
+
+
+def encuadrar(img: Image.Image, lado: int = 1080) -> Image.Image:
+    img = sombra_de_contacto(img)
+    alfa = img.getchannel("A").point(lambda a: 255 if a > 10 else 0)
+    x0, y0, x1, y1 = alfa.getbbox()
+    w, h = x1 - x0, y1 - y0
+    m = max(w, h)
+    util = lado * (1 - 2 * MARGEN)
+    escala = util / m
+    recorte = img.crop((x0, y0, x1, y1)).resize((round(w * escala), round(h * escala)),
+                                                 Image.LANCZOS)
+    lienzo = Image.new("RGBA", (lado, lado), (0, 0, 0, 0))
+    lienzo.alpha_composite(recorte, ((lado - recorte.width) // 2, (lado - recorte.height) // 2))
+    return lienzo
+
+
+def webp(img: Image.Image, destino: Path, lado: int) -> int:
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    chico = img.resize((lado, lado), Image.LANCZOS)
+    for calidad in (90, 85, 80, 75, 70):
+        chico.save(destino, "WEBP", quality=calidad, method=6, alpha_quality=90)
+        if destino.stat().st_size <= TOPE_3X:
+            break
+    return destino.stat().st_size
+
+
+def hex_(nombre: str) -> tuple[int, int, int]:
+    h = PALETA[nombre].lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def hoja(masters: dict[str, Image.Image], fondo, tinta, destino: Path) -> None:
+    """Fila de arriba: grilla 7×2 a 200 px. Abajo: los 14 a 40 px (tamaño real del carrusel)."""
+    celda, chico = 200, 40
+    ancho = 7 * celda + 80
+    alto = 2 * (celda + 34) + 60 + 2 * (chico + 30) + 60
+    lienzo = Image.new("RGBA", (ancho, alto), fondo + (255,))
+    d = ImageDraw.Draw(lienzo)
+    try:
+        fuente = ImageFont.truetype(str(RAIZ / "packages/diseno_flutter/lib/fuentes/Instrument-500.ttf"), 15)
+    except OSError:
+        fuente = ImageFont.load_default()
+    for i, codigo in enumerate(ORDEN):
+        f, c = divmod(i, 7)
+        x, y = 40 + c * celda, 30 + f * (celda + 34)
+        lienzo.alpha_composite(masters[codigo].resize((celda, celda), Image.LANCZOS), (x, y))
+        d.text((x + celda / 2, y + celda + 4), codigo, fill=tinta, font=fuente, anchor="ma")
+    y0 = 30 + 2 * (celda + 34) + 30
+    d.text((40, y0 - 22), "a 40 px (tamaño de carrusel):", fill=tinta, font=fuente)
+    paso = (ancho - 80) // 7
+    for i, codigo in enumerate(ORDEN):
+        f, c = divmod(i, 7)
+        x = 40 + c * paso + (paso - chico) // 2
+        y = y0 + f * (chico + 30)
+        lienzo.alpha_composite(masters[codigo].resize((chico, chico), Image.LANCZOS), (x, y))
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    lienzo.convert("RGB").save(destino)
+
+
+def main(renders: Path, assets: Path, evidencia: Path) -> None:
+    masters = {}
+    for codigo in ORDEN:
+        master = encuadrar(Image.open(renders / f"{codigo}.png").convert("RGBA"))
+        masters[codigo] = master
+        (assets / codigo / "fuente").mkdir(parents=True, exist_ok=True)
+        master.save(assets / codigo / "fuente" / "icono_1080.png", optimize=True)
+        for carpeta, lado in DENSIDADES.items():
+            destino = assets / codigo / carpeta / "icono.webp"
+            peso = webp(master, destino, lado)
+            print(f"{destino.relative_to(assets)}\t{lado}px\t{peso} B")
+    hoja(masters, hex_("crema"), hex_("ink"), evidencia / "l4-hoja-claro.png")
+    hoja(masters, (0x07, 0x13, 0x0D), (0xEA, 0xF3, 0xED), evidencia / "l4-hoja-oscuro.png")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
