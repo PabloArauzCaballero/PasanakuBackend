@@ -385,6 +385,10 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/14_publicidad_campanas/publicacion_comercial.sql
 \ir 10_tablas/14_publicidad_campanas/compra_a_aliado.sql
 \ir 10_tablas/14_publicidad_campanas/representante_socio_comercial.sql
+\ir 10_tablas/14_publicidad_campanas/categoria_comercial.sql
+\ir 10_tablas/14_publicidad_campanas/resena_compra.sql
+\ir 10_tablas/14_publicidad_campanas/denuncia_resena.sql
+\ir 10_tablas/14_publicidad_campanas/sugerencia_socio.sql
 \ir 10_tablas/14_publicidad_campanas/compra_a_aliado_operacion.sql
 \ir 10_tablas/14_publicidad_campanas/revision_creativa.sql
 \ir 10_tablas/14_publicidad_campanas/anuncio.sql

@@ -119,6 +119,13 @@ COLUMNAS_AGREGADAS = {
     ("organizador", "moneda"),
     # 2026-12-04 · CORR-C H5: el stock de la oferta (NULL = sin tope) y la compra.
     ("publicacion_comercial", "stock_total"),
+    # 2026-12-05 · MKT Ola 1 (H1.S1.M2): la categoria de la tienda. NULL en las ofertas de
+    # antes (expandir, regla 97.3.5); obligatoria recien cuando todas tengan una (contraer).
+    ("publicacion_comercial", "categoria_id"),
+    # 2026-12-05 · MKT Ola 1 (H1.S3.M1): el perfil publico del socio. NULL hasta que el
+    # socio o un operador los cargue: la pagina del socio orienta sin logo ni descripcion.
+    ("socio_comercial", "logo_url"),
+    ("socio_comercial", "descripcion"),
     # 2026-11-21 · F1.L1.M09: la clave del alta de proveedor (CU-99). NULL solo en las
     # filas de antes; R-BIL-31 la hace unica.
     ("proveedor_pago", "clave_idempotencia"),
