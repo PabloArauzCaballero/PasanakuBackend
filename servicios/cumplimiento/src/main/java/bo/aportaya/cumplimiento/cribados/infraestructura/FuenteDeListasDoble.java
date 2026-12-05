@@ -5,8 +5,6 @@ import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
 import java.util.ArrayList;
 import java.util.List;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
 
 /**
  * DOBLE DECLARADO de {@link FuenteDeListas} (regla 65; ambiguedad A2-11 del plan de la Ola 2).
@@ -22,18 +20,19 @@ import org.springframework.stereotype.Component;
  *   <li><b>invalido</b>: {@code disponible = false} → {@link FuenteDeListas.ListasNoDisponibles}, el cribado falla
  *       cerrado y no se registra.
  * </ul>
+ *
+ * <p>NO es un bean por si mismo (R0-H2): lo instala {@link ConfiguracionDeFuenteDeListas} SOLO con
+ * {@code cumplimiento.cribado.doble.habilitado=true} (perfil {@code local} o una prueba que lo pida). En cualquier otro
+ * entorno la fuente es {@link FuenteDeListasNoConfigurada}, que falla cerrado: un doble nunca da por limpia a una
+ * empresa real (regla 65.4.3).
  */
-@Component
 public class FuenteDeListasDoble implements FuenteDeListas {
 
     private final boolean disponible;
     private final String version;
     private final List<Cotejo.Registro> registros;
 
-    public FuenteDeListasDoble(
-            @Value("${cumplimiento.cribado.doble.disponible:true}") boolean disponible,
-            @Value("${cumplimiento.cribado.doble.version:DOBLE-DECLARADO-A2-11}") String version,
-            @Value("${cumplimiento.cribado.doble.registros:}") String registros) {
+    public FuenteDeListasDoble(boolean disponible, String version, String registros) {
         this.disponible = disponible;
         this.version = version;
         this.registros = leer(registros);

@@ -7,7 +7,9 @@ import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo.Resultado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
+import bo.aportaya.cumplimiento.cribados.infraestructura.ConfiguracionDeFuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasDoble;
+import bo.aportaya.cumplimiento.cribados.infraestructura.FuenteDeListasNoConfigurada;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -164,5 +166,62 @@ class CotejoDeCribadosTest {
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> Cotejo.cotejar(nombre, null, vigentes(), 1.01))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    // ---- R0-H9: la forma societaria y el orden de las palabras no evaden el cotejo (nivel limite)
+
+    @Test
+    @DisplayName("R0-H9 · limite: sin la forma societaria («Empresa Sintetica Restringida») → COINCIDENCIA_POTENCIAL")
+    void sinFormaSocietaria() {
+        assertThat(cotejar("Empresa Sintetica Restringida", null).resultado())
+                .isEqualTo(Resultado.COINCIDENCIA_POTENCIAL);
+        assertThat(cotejar("Comercial Ficticia de Prueba Sociedad Anonima", null)
+                        .resultado())
+                .isEqualTo(Resultado.COINCIDENCIA_POTENCIAL);
+    }
+
+    @Test
+    @DisplayName(
+            "R0-H9 · limite: las palabras en otro orden («Restringida Empresa Sintetica SRL») → COINCIDENCIA_POTENCIAL")
+    void otroOrden() {
+        assertThat(cotejar("Restringida Empresa Sintetica SRL", null).resultado())
+                .isEqualTo(Resultado.COINCIDENCIA_POTENCIAL);
+        assertThat(cotejar("Sintetica Restringida Empresa Ltda.", null).resultado())
+                .isEqualTo(Resultado.COINCIDENCIA_POTENCIAL);
+    }
+
+    @Test
+    @DisplayName("R0-H9 · nucleo: quita formas societarias como palabra entera y ordena; «casa» conserva su «sa»")
+    void nucleo() {
+        assertThat(NombreNormalizado.de("Restringida Empresa Sintetica S.R.L.").nucleo())
+                .isEqualTo("empresa restringida sintetica");
+        assertThat(NombreNormalizado.de("Casa Ficticia S.A.").nucleo()).isEqualTo("casa ficticia");
+        assertThat(NombreNormalizado.de("Sociedad de Responsabilidad Limitada").nucleo())
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("R0-H9 · aceptado: otra empresa con la misma forma societaria sigue SIN_COINCIDENCIA")
+    void mismaFormaOtraEmpresa() {
+        assertThat(cotejar("Panaderia Limpia SRL", null).resultado()).isEqualTo(Resultado.SIN_COINCIDENCIA);
+        assertThat(cotejar("SRL", null).resultado()).isEqualTo(Resultado.SIN_COINCIDENCIA);
+    }
+
+    // ---- R0-H2: sin habilitar el doble, la fuente falla cerrado
+
+    @Test
+    @DisplayName("R0-H2 · sin cumplimiento.cribado.doble.habilitado la fuente es la no configurada y falla cerrado")
+    void sinDobleHabilitadoFallaCerrado() {
+        FuenteDeListas fuente = ConfiguracionDeFuenteDeListas.elegir(false, true, "V", REGISTROS);
+        assertThat(fuente).isInstanceOf(FuenteDeListasNoConfigurada.class);
+        assertThatThrownBy(fuente::vigentes).isInstanceOf(FuenteDeListas.ListasNoDisponibles.class);
+    }
+
+    @Test
+    @DisplayName("R0-H2 · con el doble habilitado (local/pruebas) se usa el doble declarado")
+    void conDobleHabilitado() {
+        FuenteDeListas fuente = ConfiguracionDeFuenteDeListas.elegir(true, true, "V", REGISTROS);
+        assertThat(fuente).isInstanceOf(FuenteDeListasDoble.class);
+        assertThat(fuente.vigentes().versiones()).isEqualTo("V");
     }
 }
