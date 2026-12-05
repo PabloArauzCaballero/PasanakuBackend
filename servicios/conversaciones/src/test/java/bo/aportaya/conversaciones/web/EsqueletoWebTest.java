@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
-import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -19,8 +18,9 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * El esqueleto de la orquestadora de la Ola 3 (H3.S0.M6), operaciones del lote L1: cada una existe, exige su
- * permiso y, con sesion valida, responde 501 sin efecto. Las del lote L2 viven en EsqueletoDeTiempoRealWebTest. Cada lote reemplaza las filas de sus operaciones por las
+ * El esqueleto de la orquestadora de la Ola 3 (H3.S0.M6), operaciones del lote L1: cada una existe y sin sesion no
+ * llega a la ruta (401). Las filas «501 sin efecto» las reemplazaron, operacion por operacion, las pruebas de su area
+ * (ConversacionesWebTest, MensajesWebTest, CarpetasWebTest, ModeracionWebTest) cuando el lote L1 las implemento. Las del lote L2 viven en EsqueletoDeTiempoRealWebTest. Cada lote reemplaza las filas de sus operaciones por las
  * pruebas de su caso de uso a medida que las implementa; ninguna fila se borra sin su reemplazo (regla 80.5.5).
  */
 @PruebaWeb(ConversacionesController.class)
@@ -39,35 +39,6 @@ class EsqueletoWebTest {
         public String toString() {
             return id;
         }
-    }
-
-    /** Las que el lote L1 ya implemento: su prueba vive en el WebTest de su area (regla 80.5.5, sin borrar filas). */
-    static final java.util.Set<String> IMPLEMENTADAS = java.util.Set.of(
-            "iniciarConversacion",
-            "listarMisConversaciones",
-            "verConversacion",
-            "enviarMensaje",
-            "listarMensajes",
-            "verAdjunto",
-            "reaccionarAMensaje",
-            "quitarReaccion",
-            "listarBandejaDelSocio",
-            "listarCarpetasDelSocio",
-            "crearCarpeta",
-            "editarCarpeta",
-            "borrarCarpeta",
-            "moverConversacionACarpeta",
-            "bloquearConversacion",
-            "desbloquearConversacion",
-            "cambiarPreferenciasDeConversacion",
-            "verPreferenciasDeChat",
-            "cambiarPreferenciasDeChat",
-            "borrarMensaje");
-
-    static List<Operacion> pendientes() {
-        return operaciones().stream()
-                .filter(o -> !IMPLEMENTADAS.contains(o.id()))
-                .toList();
     }
 
     static List<Operacion> operaciones() {
@@ -125,17 +96,6 @@ class EsqueletoWebTest {
                         "/conversaciones/denuncias/" + UUID.randomUUID() + "/resolucion",
                         "{\"decision\":\"IMPROCEDENTE\",\"motivo\":\"sin agravio\"}",
                         mod));
-    }
-
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("pendientes")
-    @DisplayName("501: con su permiso, cada operacion del contrato 0.1.0 existe y todavia no tiene efecto")
-    void cadaOperacionRespondeNoImplementada(Operacion op) throws Exception {
-        var pedido = request(op.metodo(), op.ruta()).with(Sesiones.como(op.permiso(), op.permiso()));
-        if (op.cuerpo() != null) {
-            pedido.contentType(MediaType.APPLICATION_JSON).content(op.cuerpo());
-        }
-        mvc.perform(pedido).andExpect(status().isNotImplemented());
     }
 
     @ParameterizedTest(name = "{0}")

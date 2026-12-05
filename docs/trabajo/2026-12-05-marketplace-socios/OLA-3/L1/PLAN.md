@@ -34,6 +34,7 @@
 | L1-B1 | `SociosDelMarketplace.publicacionDelSocio` (puerto congelado) devuelve solo boolean: no da el titulo del producto para el mensaje SISTEMA «Consulta sobre: <titulo>» | El texto dice «Consulta sobre un producto del catalogo» y el evento guarda el `publicacionId`. Cambio pedido: que el puerto devuelva `Optional<String> tituloDeLaPublicacion` | Orquestadora |
 | L1-B2 | Publicidad exige sesion PARTICIPANTE en `verPerfilDeSocio`/`verPublicacionDeAliado` | Se reenvia el bearer de la persona que inicia (cabecera `Authorization`); con sesion por cookie no hay bearer y falla cerrado (503) | Orquestadora / Pablo |
 | L1-A9 | CU-156 2a pide 422 AP-CU156-02 para un silencio fuera de la lista, pero el contrato 0.1.0 tipa `silencio` como enum: por HTTP la deserializacion lo corta con 400 antes del caso de uso | El caso de uso devuelve 422 AP-CU156-02 (probado); por REST queda 400. Cambio pedido: `silencio` como string con el enum en la descripcion, o aceptar 400 en el CU | Orquestadora |
+| L1-B3 | `denuncia_mensaje` no tiene columna para el motivo de la resolucion (el contrato lo exige) | Se valida (400 sin motivo) pero no se persiste. Cambio pedido: `motivo_resolucion VARCHAR(500)` en el modelo 17 | Orquestadora |
 | L1-A8 | RLS «denegar por omisión» en las tablas del módulo con `usuario_id` (participante, preferencia, reacción, oculto, miembro) | Cada caso de uso autoriza por objeto en la app y recién después escribe/lee con `Datos.comoSistema` (patrón de plataforma); prueba `rls` con `SET ROLE svc_conversaciones` | Pablo |
 
 ## H1 — Backend REST del chat (lote L1)
@@ -55,7 +56,7 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 | L1.M5 | Bandeja y carpetas del socio (H3.S1.M5, CU-155) | VENTAS → 404; cliente → 404; duplicada → 409 | `integrationTest --tests '*CU155*'` + `webTest` → verde | HECHO ([evidencia](evidencia/L1.M5-carpetas.txt); miembros solo contra replica sembrada) |
 | L1.M6 | Bloqueo, silencio y visto (H3.S1.M6, CU-156) | bloqueada → enviar 409 `AP-CU152-01`; desbloquear ajeno → 409 `AP-CU156-01` | `integrationTest --tests '*CU156*'` → verde | HECHO ([evidencia](evidencia/L1.M6-bloqueo-visto.txt)) |
 | L1.M7 | Borrar para mí / para todos + `TrabajoDeRetencion` (H3.S1.M7, CU-157) | 61 min → 409 `AP-CU157-01`; retención purga sin borrar la fila | `integrationTest --tests '*CU157*'` → verde | HECHO ([evidencia](evidencia/L1.M7-borrado-retencion.txt)) |
-| L1.M8 | Denuncia y moderación con rastro (H3.S1.M8, CU-158) | doble denuncia → 409; procedente → RETIRADO + evento | `integrationTest --tests '*CU158*'` + `webTest` → verde | TODO |
+| L1.M8 | Denuncia y moderación con rastro (H3.S1.M8, CU-158) | doble denuncia → 409; procedente → RETIRADO + evento | `integrationTest --tests '*CU158*'` + `webTest` → verde | HECHO ([evidencia](evidencia/L1.M8-denuncias.txt)) |
 | L1.M9 | Límite de envío por persona (H3.S1.M9, CU-152) | 31.º del minuto → 429 `AP-CU152-05` con `Retry-After` | `integrationTest --tests '*CU152*'` + `webTest` → verde | TODO |
 
 ### H1.S2 — Contratos generados, cableado y cierre

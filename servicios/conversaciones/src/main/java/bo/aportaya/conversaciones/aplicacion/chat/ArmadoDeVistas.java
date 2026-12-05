@@ -70,6 +70,20 @@ public class ArmadoDeVistas {
                 repetido);
     }
 
+    /**
+     * Lo que ve el moderador (CU-158): nadie es «mio», sin entregado ni visto, y el contenido solo si el contrato lo
+     * deja viajar (VISIBLE o EN_REVISION). Nunca datos de contacto.
+     */
+    public List<VistaMensaje> paraModerar(DSLContext dsl, UUID moderador, List<MensajeDelChat> lista) {
+        var ids = lista.stream().map(MensajeDelChat::id).toList();
+        var conteos = reacciones.deMensajes(dsl, ids, moderador);
+        var deMensaje = adjuntos.deMensajes(dsl, ids);
+        var sinLectura = new ParticipanteRepositorio.Lectura(0, 0, true);
+        return lista.stream()
+                .map(m -> vista(m, m.lado().otro(), moderador, conteos, deMensaje, sinLectura, false))
+                .toList();
+    }
+
     public VistaConversacion conversacion(
             DSLContext dsl, Participacion p, UUID actor, String logo, OffsetDateTime ahora, boolean creada) {
         var c = p.conversacion();
