@@ -165,6 +165,9 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
     }
   }
 
+  /// El encabezado que devolvió el servidor (bloqueo, preferencias).
+  void conConversacion(Conversacion c) => _con((s) => s.con(conversacion: c));
+
   Future<void> recargar() async {
     state = await AsyncValue.guard(_cargar);
   }

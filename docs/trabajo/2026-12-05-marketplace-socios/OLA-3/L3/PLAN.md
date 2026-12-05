@@ -121,7 +121,7 @@ deslizar para cancelar, tope 5 min; reproductor con avance; permiso denegado exp
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L3.S6.M1 | Pantalla de preferencias de la conversación (bloquear/desbloquear, silenciar 8 h/1 semana/siempre, visto) | fallo del servidor → revierte y avisa | `flutter test test/conversaciones/widget/preferencias_test.dart` | TODO |
+| L3.S6.M1 | Pantalla de preferencias de la conversación (bloquear/desbloquear, silenciar 8 h/1 semana/siempre, visto) | fallo del servidor → revierte y avisa | `flutter test test/conversaciones/widget/preferencias_test.dart` | HECHO (`evidencia/l3-s6-m1-preferencias.txt`; ruta `/conversaciones/:id/ajustes` desde el encabezado del hilo) |
 | L3.S6.M2 | Visto global (desde la lista) + hoja de denuncia con motivo | `AP-CU157-02` → «Ya denunciaste este mensaje» | `flutter test test/conversaciones/widget/denuncia_test.dart` | TODO |
 
 ### S7 = verificación del lote

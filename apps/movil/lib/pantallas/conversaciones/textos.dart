@@ -1,4 +1,5 @@
 import 'dominio/fallos.dart';
+import 'dominio/catalogos.dart';
 
 /// Los textos del chat del cliente (voz de AportaYa, voseo). Ningún texto del
 /// servidor llega a la pantalla: los fallos se traducen por motivo.
@@ -30,6 +31,22 @@ abstract final class TextosDelChat {
   static const sinMicrofonoDetalle =
       'Para grabar un audio, AportaYa necesita el micrófono. Podés activarlo en Ajustes, o escribir tu mensaje.';
   static const reintentar = 'Reintentar';
+  static const ajustes = 'Ajustes de la conversación';
+  static const bloquear = 'Bloquear';
+  static const bloquearDetalle =
+      'No vas a recibir mensajes de este socio ni vas a poder escribirle.';
+  static const bloqueadaPorElSocio =
+      'El socio bloqueó esta conversación; solo él puede desbloquearla.';
+  static const mostrarVisto = 'Mostrar «visto»';
+  static const mostrarVistoDetalle =
+      'Si lo apagás, el socio no ve cuándo leíste sus mensajes.';
+  static const silenciar = 'Silenciar avisos';
+  static const silencios = {
+    Silencio.ninguno: 'No silenciar',
+    Silencio.ochoHoras: '8 horas',
+    Silencio.unaSemana: '1 semana',
+    Silencio.siempre: 'Siempre',
+  };
   static const enviarUbicacion = 'Enviar ubicación';
   static const miUbicacion = 'Usar mi ubicación';
   static const tocaElMapa = 'Tocá el mapa para marcar el punto.';

@@ -78,3 +78,25 @@ List<Mensaje> aplicarEvento(List<Mensaje> lista, EventoDeConversacion e) {
       return lista;
   }
 }
+
+/// La misma conversación con las preferencias que devolvió el servidor.
+extension ConPreferencias on Conversacion {
+  Conversacion conPreferencias(PreferenciasDeConversacion p) => Conversacion(
+    conversacionId: conversacionId,
+    socioId: socioId,
+    nombreSocio: nombreSocio,
+    logoSocioUrl: logoSocioUrl,
+    nombreCliente: nombreCliente,
+    miLado: miLado,
+    activa: activa,
+    bloqueadaPorMi: bloqueadaPorMi,
+    bloqueadaPorElOtroLado: bloqueadaPorElOtroLado,
+    preferencias: p,
+    ultimaSecuencia: ultimaSecuencia,
+    ultimaVersion: ultimaVersion,
+    noLeidos: noLeidos,
+    ultimoMensaje: ultimoMensaje,
+    ultimoMensajeEn: ultimoMensajeEn,
+    creadaEn: creadaEn,
+  );
+}
