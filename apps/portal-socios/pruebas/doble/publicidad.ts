@@ -1,4 +1,4 @@
-import type { AnaliticaDelSocio, ImportacionDeCatalogo, ListaDeMisSocios, ListaDeUsuariosDelSocio, PaginaDeProductosDelSocio, PaginaDeResenas, PaginaDeSugerencias, PaginaDeVentasDelSocio, PerfilDelPortal, ProductoDelSocio } from 'clientes/angular/publicidad'
+import type { AnaliticaDelSocio, ImportacionDeCatalogo, ListaDeCategorias, ListaDeMisSocios, ListaDeUsuariosDelSocio, PaginaDeProductosDelSocio, PaginaDeResenas, PaginaDeSugerencias, PaginaDeVentasDelSocio, PerfilDelPortal, ProductoDelSocio } from 'clientes/angular/publicidad'
 import type { Plano } from '../../src/app/nucleo/plano'
 import { PUB_1, PUB_2, PUB_3, SOCIO_A, SOCIO_B } from './comunes'
 
@@ -99,3 +99,8 @@ export const importacion = {
   lista: { importacionId: 'a1a10000-0000-4000-8000-000000000002', socioId: SOCIO_A, formato: 'CSV', estado: 'LISTA', filasTotal: 2, filasValidas: 2, filasConError: 0, filas: [fila(2, 'VALIDA', 'Taza de cerámica', '35.00'), fila(3, 'VALIDA', 'Jarra de vidrio', '60.00')], proximoCursor: null, creadaEn: '2026-12-05T10:00:00Z', confirmadaEn: null } satisfies P<ImportacionDeCatalogo>,
 }
 export const importacionConfirmada: P<ImportacionDeCatalogo> = { ...importacion.lista, estado: 'CONFIRMADA', confirmadaEn: '2026-12-05T10:05:00Z' }
+
+/** Catálogo interno sintético de categorías (CU-140): códigos y nombres de prueba, no el catálogo real. */
+export const categorias = {
+  ok: { items: [{ codigo: 'HOGAR', nombre: 'Hogar', orden: 1, iconoClave: 'hogar' }, { codigo: 'TECNOLOGIA', nombre: 'Tecnología', orden: 2, iconoClave: 'tecnologia' }] } satisfies P<ListaDeCategorias>,
+}
