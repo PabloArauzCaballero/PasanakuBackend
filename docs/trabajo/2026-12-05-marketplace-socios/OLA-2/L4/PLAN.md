@@ -32,6 +32,11 @@ frontend-motion, dashboard-data-ui, dataviz, frontend-security, ux-writing-micro
   - A3 · El ingreso del portal usa `POST /sesiones` (CU-04, `plataforma=WEB`, factor TOTP) y el refresco por cookie
     `POST /sesion/refrescar`, igual que el backoffice: el contrato de identidad no tiene un login propio del socio.
   - A4 · El rol del portal sale de `listarMisSocios` (por socio), no de claims del JWT.
+  - A5 · El contrato de step-up (`step-up-jwt.md`) no define `acto`/`recurso` para el retiro del SOCIO (solo
+    `APROBAR_RETIRO`/`RECHAZAR_RETIRO` de núcleo). Supuesto: el portal abre el desafío con `proposito=RETIRO`,
+    `monto` y `moneda` (sin `audiencia`/`acto`/`recurso`). Confirmar con el dueño de identidad y de núcleo-financiero.
+  - A6 · Responder reseñas: el contrato responde 403 `AP-CU150-02` a VENTAS. Supuesto: VENTAS lee reseñas y no ve el
+    botón de responder (Administración y Atención responden). Confirmar con Pablo.
 
 ## H1 — Portal del socio operable contra el contrato (doble declarado)
 
@@ -39,7 +44,7 @@ frontend-motion, dashboard-data-ui, dataviz, frontend-security, ux-writing-micro
 cada una con cargando/datos/vacío/error, y las operaciones con efecto no se envían dos veces.
 **DoD:** los comandos de «DoD» de L4 en `LOTES-OLA-2.md` con salida literal en `evidencia/`, E2E «backend simulado»,
 axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
-**Estado:** TODO
+**Estado:** EN CURSO — falta CI verde del PR (H1.S0.M4) y su registro (H1.S6.M4).
 
 ### H1.S0 — Andamiaje y gates
 
@@ -48,7 +53,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 | H1.S0.M1 | Workspace `@aportaya/portal-socios` (Angular 22, standalone, zoneless) que compila | build exit 0 | `yarn workspace @aportaya/portal-socios build` → exit 0 | HECHO ([evidencia](evidencia/h1s0m1-build.txt)) |
 | H1.S0.M2 | Núcleo: sesión en memoria, gateway por meta, interceptores (traza, errores, sesión+refresco, idempotencia), catálogo de errores, socio activo y matriz de roles | vitest núcleo verde | `yarn workspace @aportaya/portal-socios test` → pasan | HECHO ([evidencia](evidencia/h1s0m2-nucleo-vitest.txt)) |
 | H1.S0.M3 | `verificar_frontend.py portal-socios` y `verificar_rutas_frontend.py` cubren el portal | ambos TODO OK | los dos comandos → `TODO OK` | HECHO ([evidencia](evidencia/h1s0m3-verificadores.txt)) |
-| H1.S0.M4 | Job del portal en `ci.yml` (lint, test, build, E2E, capturas como artifact) | job verde en el PR | `gh api …/check-runs` → `success` | TODO |
+| H1.S0.M4 | Job del portal en `ci.yml` (lint, test, build, E2E, capturas como artifact) | job verde en el PR | `gh api …/check-runs` → `success` | EN CURSO — job escrito y empujado; falta ver su corrida en el PR |
 
 ### H1.S1 — Acceso y shell (H2.S4.M4)
 
@@ -96,7 +101,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 | H1.S6.M1 | E2E «backend simulado» (un worker): invitación, productos, importación, billetera, retiro con 2º factor, analítica | pasan | `yarn workspace @aportaya/portal-socios test:e2e` | HECHO ([evidencia](evidencia/h1s6m1-e2e.txt)) |
 | H1.S6.M2 | axe por vista (0 serias) + teclado en Productos y Retirar | pasan | `… test:e2e -g "accesibilidad"` | HECHO ([evidencia](evidencia/h1s6m2-accesibilidad.txt)) |
 | H1.S6.M3 | Capturas 3 viewports × 2 temas × (datos, vacío, error), MIRADAS | revisadas | `… test:e2e -g "capturas"` + inspección | HECHO ([evidencia](evidencia/h1s6m3-capturas.md)) |
-| H1.S6.M4 | REPORTE.md + PR a `dev` | PR abierto, CI verde | `gh api` del PR | TODO |
+| H1.S6.M4 | REPORTE.md + PR a `dev` | PR abierto, CI verde | `gh api` del PR | EN CURSO — REPORTE escrito; PR por abrir y CI por ver |
 
 ## Riesgos y bloqueos previstos
 
