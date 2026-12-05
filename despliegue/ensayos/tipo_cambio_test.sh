@@ -3,13 +3,13 @@
 # de billetera de una persona) deje de fallar al confirmar con R-UIF-04 («no hay tipo de cambio BOB -> USD»).
 #
 # POR QUE (CORR-A H1, 2026-12-04): la base de TEST tiene el esquema y los catalogos minimos, sin semillas de dev
-# (despliegue/TEST.md §La base). El unico tipo de cambio del repo vive en seeders/dev/01, asi que catalogo.tipo_cambio
+# (despliegue/TEST.md §La base). El unico tipo de cambio del repo vive en infra/seeders/dev/01, asi que catalogo.tipo_cambio
 # esta vacio, y el disparador diferido tg_movimiento_umbrales_uif rechaza el COMMIT de toda transaccion de billetera de
 # una persona (fn_fx_a_usd, sql/40_reglas/restricciones.sql). Reproducido contra PostgreSQL real:
 # docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/h1-rojo-uif.txt.
 #
 # QUE HACE (y solo eso)
-#   · Aplica seeders/dev/20-tipo-cambio-test.json (el SQL de abajo lo genera scripts/generar_semillas.py; no se edita):
+#   · Aplica infra/seeders/dev/20-tipo-cambio-test.json (el SQL de abajo lo genera scripts/generar_semillas.py; no se edita):
 #     UNA fila BOB -> USD, fecha 2026-01-01, 0.143678, fuente MANUAL, id estable. Es el MISMO valor sintetico que ya
 #     usan las semillas de desarrollo; NO es una cotizacion del BCB. fn_fx_a_usd toma la ultima fila con fecha <= la de
 #     la operacion, asi que una sola fila cubre toda operacion posterior.
@@ -64,12 +64,12 @@ main() {
   fi
   psql_pg -tA -c 'SELECT 1' </dev/null >/dev/null 2>&1 || { echo "ERROR: no pude conectarme a la base «${BASE}»" >&2; return 3; }
 
-# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde seeders/dev/20-tipo-cambio-test.json
+# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/dev/20-tipo-cambio-test.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_TIPO_CAMBIO' || true
 SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Tipo de cambio BOB -> USD SINTETICO para DEV y TEST: sin una fila, toda acreditacion de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo) falla al confirmar con R-UIF-04 y la app solo ve un error.
--- GENERADO desde seeders/dev/20-tipo-cambio-test.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/20-tipo-cambio-test.json — no editar a mano.
 
 -- SINTETICO · apto_produccion=false. Una sola fila con id estable; el conflicto es la clave natural (uq_tipo_cambio_moneda_destino_fecha_moneda_origen, REV-A R-A-08): si ya hay una cotizacion BOB->USD de esa fecha, no se inserta nada y la siembra no aborta.
 DO $siembra$

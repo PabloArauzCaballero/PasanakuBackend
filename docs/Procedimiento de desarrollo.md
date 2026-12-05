@@ -168,8 +168,8 @@ solo carril son cuatro, y cada uno tiene su regla:
 | Archivo compartido | Regla |
 | --- | --- |
 | `docs/entidades/*.puml` y `sql/` | Solo el carril de modelo, y por regeneración; nunca a mano |
-| `seeders/minimos/*.json` | Un archivo por tema; agregar bloque al final, nunca reordenar |
-| `seeders/dev/*.json` | Un archivo por carril cuando haga falta; el manifiesto se edita al final |
+| `infra/seeders/minimos/*.json` | Un archivo por tema; agregar bloque al final, nunca reordenar |
+| `infra/seeders/dev/*.json` | Un archivo por carril cuando haga falta; el manifiesto se edita al final |
 | `openapi/<servicio>.yaml` | Es del carril dueño del servicio; nadie más lo toca |
 
 Y un flujo que necesita un dato de otro servicio **no lee su esquema**: pide el

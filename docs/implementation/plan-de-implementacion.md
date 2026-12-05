@@ -198,7 +198,7 @@ movimiento contra una cuenta de movimiento sí entra).
 
 ### Roles, permisos y segregación
 
-`seeders/minimos/10-roles-y-permisos.json`: 3 roles nuevos
+`infra/seeders/minimos/10-roles-y-permisos.json`: 3 roles nuevos
 (`OPERADOR_PUBLICIDAD`, `MODERADOR_CONTENIDO`, `ANUNCIANTE`), 13 permisos
 (`CONTABILIDAD_ERP_*` ×8, `PUBLICIDAD_*` ×5) y 14 asignaciones. La segregación
 se sostiene en el reparto, no solo en el trigger: `CONTABILIDAD` aprueba la
@@ -208,7 +208,7 @@ agregaron a la tabla explícita de la skill `roles-y-accesos`.
 
 ### Catálogos
 
-- `seeders/minimos/21-contabilidad-y-publicidad.json` (nuevo): 5 centros de
+- `infra/seeders/minimos/21-contabilidad-y-publicidad.json` (nuevo): 5 centros de
   costo, 3 categorías de activo fijo con sus tres cuentas contables, y los 4
   espacios publicitarios del inventario de la app.
 - `01-plan-de-cuentas.json`: 19 → **33 cuentas**. Se agregaron las 14 cuentas

@@ -1,5 +1,5 @@
 -- VOLUMEN SINTETICO, clon 07 (02+03+04+06+07+08+09+11+12+14; 185 dias atras). Generado por scripts/generar_volumen_dev.py con semilla 20261016; no editar a mano.
--- GENERADO desde seeders/volumen/volumen-07.json — no editar a mano.
+-- GENERADO desde infra/seeders/volumen/volumen-07.json — no editar a mano.
 
 DO $siembra$
 BEGIN

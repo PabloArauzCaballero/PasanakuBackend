@@ -6,7 +6,7 @@ Genera el VOLUMEN sintetico de dev clonando el escenario demo coherente.
     .venv-volumen/bin/python scripts/generar_volumen_dev.py          (desde la raiz)
     python3 scripts/generar_semillas.py                              (despues: baja el JSON a sql/61_dev)
 
-Por que clonar y no inventar tabla por tabla: el escenario de `seeders/dev/02..14` ya es
+Por que clonar y no inventar tabla por tabla: el escenario de `infra/seeders/dev/02..14` ya es
 coherente de punta a punta —claves foraneas, CHECK, asientos que cuadran, saldos de billetera
 que salen del libro— y eso costo varios carriles conseguirlo. Generar 60 tablas desde cero con
 Faker repetiria ese trabajo y lo haria mal. Clonar hereda la coherencia; lo unico que cambia en
@@ -42,8 +42,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
 R = pathlib.Path(__file__).resolve().parent.parent
-DEV = R / "seeders/dev"
-VOLUMEN = R / "seeders/volumen"
+DEV = R / "infra/seeders/dev"
+VOLUMEN = R / "infra/seeders/volumen"
 SQL = R / "sql"
 
 SEMILLA = 20261016

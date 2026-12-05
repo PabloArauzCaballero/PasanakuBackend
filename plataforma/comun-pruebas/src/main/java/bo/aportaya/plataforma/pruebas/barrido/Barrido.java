@@ -31,7 +31,7 @@ public final class Barrido {
 
     /**
      * Codigo de produccion solamente. La regla sin-umbral-literal dice, literal,
-     * «fuera de seeders/ y PRUEBAS»: una prueba de dinero necesita escribir importes,
+     * «fuera de infra/seeders/ y PRUEBAS»: una prueba de dinero necesita escribir importes,
      * y prohibirselos la obligaria a construirlos por concatenacion para nada.
      */
     private Path soloProduccion() {
@@ -46,7 +46,7 @@ public final class Barrido {
                 .isEmpty();
     }
 
-    /** sin-umbral-literal: la cifra va a seeders/ y se lee del catalogo. */
+    /** sin-umbral-literal: la cifra va a infra/seeders/ y se lee del catalogo. */
     public void ningunUmbralEnElCodigo() {
         assertThat(describir(SinUmbralLiteral.revisar(soloProduccion())))
                 .as("sin-umbral-literal (invariante 10): umbrales y tarifas son catalogo, no constantes")

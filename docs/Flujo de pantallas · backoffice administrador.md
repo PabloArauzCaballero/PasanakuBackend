@@ -483,7 +483,7 @@ acá para que no queden implícitas:
    la sostiene la aplicación; cerrarla en el motor exige la columna.
 6. **Permisos que los CU exigen y el catálogo no tiene.** 24 códigos
    (`COBRANZA_GESTIONAR`, `ORGANIZADORES_SANCIONAR`, `TESORERIA_OPERAR`…) aparecen en la
-   columna «Exige» de un caso de uso y no existen en `seeders/minimos/`. **No se
+   columna «Exige» de un caso de uso y no existen en `infra/seeders/minimos/`. **No se
    inventan**: cada uno necesita `recurso`, `accion`, `requiere_mfa` y de qué rol cuelga,
    y eso lo decide seguridad de la información ([[Seguridad]] §7 S-8).
    `scripts/verificar_seguridad.py` los lista en cada corrida para que el hueco no se

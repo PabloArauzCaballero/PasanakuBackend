@@ -50,10 +50,10 @@ simulado: el saldo se mueve, el turno cambia, el cupo se ocupa.
 | Pregunta | Dónde se ve | De dónde sale el dato |
 | --- | --- | --- |
 | El organizador acepta a quien entra con el QR | App · *Tu pedido de cupo* · *Quién quiere entrar* | [[CU-68 Postular a un grupo y ser emparejado]] · `ck_solicitud_ingreso_resuelta` |
-| Qué se pide para ser organizador, y quién lo acepta | App · *Organizar un grupo* · Backoffice · *Habilitaciones* | [[CU-90 Postular a organizador y habilitarse]] · `seeders/minimos/17` |
+| Qué se pide para ser organizador, y quién lo acepta | App · *Organizar un grupo* · Backoffice · *Habilitaciones* | [[CU-90 Postular a organizador y habilitarse]] · `infra/seeders/minimos/17` |
 | El QR se lee con la cámara al añadir un grupo | App · *Canjear invitación*, modo escanear | [[CU-69 Invitar a un contacto y registrar sus referencias]] · `R-GRP-15` |
 | Problemas legales y regulación con la ASFI | Backoffice · *Licencia ASFI* | [[Cumplimiento]] §1.1 · Res. ASFI/540/2025 |
-| Qué se hace si alguien no puede o no quiere pagar | App · *No voy a poder pagar* | [[CU-23 Cubrir un incumplimiento con el fondo]] · [[CU-25 Declarar el incumplimiento con descargo y evidencia]] · `seeders/minimos/18` |
+| Qué se hace si alguien no puede o no quiere pagar | App · *No voy a poder pagar* | [[CU-23 Cubrir un incumplimiento con el fondo]] · [[CU-25 Declarar el incumplimiento con descargo y evidencia]] · `infra/seeders/minimos/18` |
 | Cuánto de bono al subir de nivel | App · *Tu nivel* | No existía · se apoya en `COM_ENTREGA` y en el encaje de `cuenta_custodia` |
 | Cómo se gestiona el soporte | App · *Ayuda* · *Hacer un reclamo* · Backoffice · *Reclamos* | [[CU-52 Atender un reclamo en plazo]] · [[Cumplimiento]] §1.3 |
 

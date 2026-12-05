@@ -195,11 +195,11 @@ A diferencia del resto de la maqueta, estas siete traen cifras que salen del pro
 
 | Qué se muestra | De dónde sale |
 | --- | --- |
-| Los 14 requisitos de habilitación, en 4 niveles | `seeders/minimos/17-organizador-y-emparejamiento.json` |
-| Las 6 etapas de cobranza con sus topes de contacto | `seeders/minimos/18-sanciones-y-cobranza.json` |
+| Los 14 requisitos de habilitación, en 4 niveles | `infra/seeders/minimos/17-organizador-y-emparejamiento.json` |
+| Las 6 etapas de cobranza con sus topes de contacto | `infra/seeders/minimos/18-sanciones-y-cobranza.json` |
 | Descargo de 5 días hábiles, apelación 5, prescripción 365 | `politica_sancion` v1, mismo seeder |
 | Plazo de reclamo de 5 días hábiles, prórroga a 10 | [[Cumplimiento]] §1.3 · RNSF Libro 4 Título I |
-| La comisión sobre la que se calcula el costo de un bono | `seeders/minimos/04-tarifario.json` · `COM_ENTREGA` |
+| La comisión sobre la que se calcula el costo de un bono | `infra/seeders/minimos/04-tarifario.json` · `COM_ENTREGA` |
 
 ### Preparada para una audiencia mixta
 

@@ -1,5 +1,5 @@
 -- Cobro del período 2 por QR interoperable: orden con vencimiento, intento, webhook firmado, acreditación, conciliación contra el extracto y constancia verificable. La orden de USR000004 venció sin pago.
--- GENERADO desde seeders/dev/08-cobros-qr-y-conciliacion.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/08-cobros-qr-y-conciliacion.json — no editar a mano.
 
 DO $siembra$
 BEGIN

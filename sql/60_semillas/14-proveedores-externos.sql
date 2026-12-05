@@ -1,5 +1,5 @@
 -- Catálogo de proveedores de pago y de mensajería con su prioridad de enrutamiento. Ningún endpoint elige proveedor por nombre en el código: elige por prioridad y salud sobre esta tabla.
--- GENERADO desde seeders/minimos/14-proveedores-externos.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/14-proveedores-externos.json — no editar a mano.
 
 -- Prioridad 1 es el riel preferido. La conmutación a prioridad 2 la decide la salud medida, nunca una constante en el código, y siempre queda registrada (R-PRV).
 INSERT INTO proveedor_pago (codigo, nombre, tipo, url_base, referencia_credenciales, comision_fija, comision_porcentual, soporta_webhook, soporta_consulta_estado, activo, prioridad) VALUES

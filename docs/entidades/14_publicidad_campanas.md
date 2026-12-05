@@ -139,7 +139,7 @@ se retira sin volver a moderar). Es la primera tabla de `CommercialPublication`
 (`listarCatalogoDeAliados`, `verPublicacionDeAliado`, [[CU-138 Consultar el catálogo de aliados]]). Todavía **no** hay
 compra: el precio se muestra, pero ningún flujo mueve saldo con él (la compra
 con retención de 7 días es el trabajo siguiente). Los aliados de TEST son
-**sintéticos de demostración** (`seeders/dev/`), nunca comercios reales.
+**sintéticos de demostración** (`infra/seeders/dev/`), nunca comercios reales.
 
 ## Entrega y facturación
 
