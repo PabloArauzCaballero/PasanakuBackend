@@ -179,7 +179,7 @@ dirigido en verde, la CI del head está toda verde y el PR no tiene conflicto co
 
 | ID | Hallazgo | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| R0.M0 | Merge #620 + dev; semilla 28 adaptada al trigger R-PUB-12 en INSERT (socio POSTULADO → expediente APROBADO → UPDATE a ACTIVO) y resuelta por un operador que no es el representante (hallazgo 5) | `aplicar.sql` + `sembrar_dev.sql` ×2 en PG16 EXIT=0 e idempotente | `generar_semillas.py` + psql PG16 ×2 | TODO |
+| R0.M0 | Merge #620 + dev; semilla 28 adaptada al trigger R-PUB-12 en INSERT (socio POSTULADO → expediente APROBADO → UPDATE a ACTIVO) y resuelta por un operador que no es el representante (hallazgo 5) | `aplicar.sql` + `sembrar_dev.sql` ×2 en PG16 EXIT=0 e idempotente | `generar_semillas.py` + psql PG16 ×2 | HECHO (`evidencia/R0.M0-semilla-28.txt`: 2 corridas `1|ACTIVO|1|3|3|2`) |
 | R0.M1 | #1 ALTA: cambiar el representante invalida el cribado (`cribado_id/resultado_cribado = NULL`, estado `EN_REVISION`) en el mismo UPDATE | aprobar tras cambiar el representante → 409 AP-CU143-05 con `CRIBADO` | `integrationTest --tests '*CU143RepresentanteYCribadoTest'` | TODO |
 | R0.M2 | #2 ALTA: bomba ZIP: contador global de bytes inflados (incluye entradas descartadas) + tope de entradas, en `VistaPreviaDeCatalogo` y `LibroXlsx` | entrada de alta compresión > tope → `PlanillaInvalida` (422) sin inflar todo | `test --tests '*LectorDePlanillaTest'` | TODO |
 | R0.M3 | #3: socio no ACTIVO no publica/reanuda productos, no confirma importación ni edita perfil (precondición en la escritura) | SUSPENDIDO → 422 AP-CU144-04 en las tres acciones | `integrationTest --tests '*CU147*' --tests '*CU144*' --tests '*CU146*'` | TODO |
