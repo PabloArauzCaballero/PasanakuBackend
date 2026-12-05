@@ -103,6 +103,31 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 | H1.S6.M3 | Capturas 3 viewports × 2 temas × (datos, vacío, error), MIRADAS | revisadas | `… test:e2e -g "capturas"` + inspección | HECHO ([evidencia](evidencia/h1s6m3-capturas.md)) |
 | H1.S6.M4 | REPORTE.md + PR a `dev` | PR abierto, CI verde | `gh api` del PR | EN CURSO — REPORTE escrito; PR #637 abierto a `dev` y aviso en #620; falta ver la CI |
 
+## H2 — Arreglos de la revisión R0 (#637, veredicto en #645 `veredictos/R0-637.md`)
+
+**CA:** Dado el veredicto R0 FAIL sobre `2b63f55e6`, cuando la arregladora termina, entonces cada hallazgo 1–10 tiene su
+arreglo de raíz (o su registro como coordinación/decisión) con un test que falla antes y pasa después, la rama no tiene
+conflicto con `dev`, y la CI del head está toda en verde.
+**DoD:** `yarn workspace @aportaya/portal-socios lint|test|build` + E2E (doble declarado) + capturas 3×2 miradas +
+`gh api …/commits/<head>/check-runs` todo `success` + comentario «## LISTO PARA R1» en #637.
+**Estado:** EN CURSO
+
+| ID | Hallazgo R0 | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|---|
+| H2.S0.M1 | 4 (conflicto) | Merge `origin/dev` y `origin/claude/marketplace-ola2-plan` (#620 tras su R0), generados regenerados con su generador | `git merge-tree` sin conflicto con `dev`; build del portal exit 0 | `git merge` + `yarn workspace @aportaya/portal-socios build` | TODO |
+| H2.S1.M1 | 1 (ALTA) | Tendencia: `x` sobre todas las semanas, línea y área cortadas en cada hueco, rótulo «sin reseñas»; nivel límite en el doble | spec `grafico-de-tendencia` (un segmento por tramo, puntos equidistantes por semana) rojo antes, verde después | vitest `grafico-de-tendencia` | TODO |
+| H2.S1.M2 | 2 (ALTA) | Billetera: «Ver más» con `cursor` en movimientos y retiros; carga y error propios de la 2ª página sin perder la 1ª | spec 50+cursor → Ver más → página agregada; error 2ª página conserva la 1ª | vitest `billetera` | TODO |
+| H2.S1.M3 | 2 (ALTA) | Ventas, Productos, Reseñas y Sugerencias: «Ver más» con `cursor` | spec por lista: aparece con `proximoCursor`, agrega, error sin perder | vitest `ventas productos resenas sugerencias` | TODO |
+| H2.S1.M4 | 3 (MEDIA) | Celda de texto que se ajusta (`overflow-wrap: anywhere`) en Ventas y Productos; caso de 120 caracteres sin espacios en el chequeo de desborde | capturas: desborde 0 px en 360/768/1280 × 2 temas con el título largo | `playwright test e2e/capturas.e2e.ts` | TODO |
+| H2.S1.M5 | 6 (BAJA) | KPI «Opiniones positivas» con 0 reseñas con texto → «—» y pista | spec analítica | vitest `analitica` | TODO |
+| H2.S1.M6 | 7 (BAJA) | Pluralizar «sugerencia(s)», «Sin calificaciones», `Intl.NumberFormat('es-BO')` en ventas confirmadas | spec analítica | vitest `analitica` | TODO |
+| H2.S1.M7 | 8 (BAJA) | Sin «Volver a intentar» en 403/404/501, con acción alternativa; un único estado de error en Billetera cuando todo es 501 | spec errores + billetera | vitest `errores billetera` | TODO |
+| H2.S1.M8 | 9 (BAJA) | Literales de diseño a propiedades con nombre/tokens; `verificar_frontend.py` detecta `rem`/`px` en `minmax(` y `stroke-width` | verificador rojo antes, verde después | `python3 scripts/verificar_frontend.py portal-socios` | TODO |
+| H2.S1.M9 | 10 (COORD.) | Coordinación con #633: registrar en REPORTE lo que falta (ruta `chats/:socioId`, `Vista`, `MATRIZ`, menú) y el riesgo de socio fijo; comentario en #633 | registro escrito | `grep -n "#633" REPORTE.md` | TODO |
+| H2.S2.M1 | 4 (gate) | CI del head toda en verde | 0 checks en rojo | `gh api …/commits/<head>/check-runs` | TODO |
+| H2.S2.M2 | 5 (gate) | REPORTE enlaza el artifact real de capturas con su run id | URL presente y el artifact existe | `gh api …/actions/runs/<id>/artifacts` | TODO |
+| H2.S2.M3 | — | Comentario «## LISTO PARA R1» en #637 con head SHA y tabla hallazgo → commit → evidencia | comentario publicado | `gh api …/issues/637/comments` | TODO |
+
 ## Riesgos y bloqueos previstos
 
 | Riesgo | Impacto | Mitigación |
