@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.kyc.aplicacion.BorradoresDelAlta;
 import bo.aportaya.kyc.aplicacion.DocumentosDelAlta;
+import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
 import bo.aportaya.kyc.dominio.BorradorOnboardingDatos;
 import bo.aportaya.kyc.dominio.ResumenDeDocumento;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -52,6 +53,10 @@ class BorradorDelAltaPactoWebTest {
 
     @MockitoBean
     private BorradoresDelAlta borradores;
+
+    /** La lectura de R-UIF-09 (otra operacion del mismo controlador); aca no se usa. */
+    @MockitoBean
+    private LecturasDelExpediente lecturas;
 
     private JsonNode pacto;
 

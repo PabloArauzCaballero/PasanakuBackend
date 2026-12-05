@@ -1,6 +1,7 @@
 package bo.aportaya.kyc.aplicacion;
 
 import bo.aportaya.kyc.dominio.ExpedienteDeIdentidad;
+import bo.aportaya.kyc.dominio.HechosDeVerificacion;
 import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.kyc.infraestructura.RevisionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -49,5 +50,15 @@ public class LecturasDelExpediente {
     @Transactional(readOnly = true)
     public Optional<String> hashDelDocumento(UUID usuarioId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> registros.hashDelDocumento(dsl, usuarioId)));
+    }
+
+    /**
+     * R-UIF-09 (H4.S3.M4): los hechos de una verificacion para la identidad de servicio de organizador. Rol de sistema
+     * SOLO para esta lectura, como {@link #hashDelDocumento}: organizador pregunta por la verificacion de OTRA persona.
+     * Sale el titular para comparar, el estado y el nivel; nada mas.
+     */
+    @Transactional(readOnly = true)
+    public Optional<HechosDeVerificacion> hechosDe(UUID verificacionId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> registros.hechosDe(dsl, verificacionId)));
     }
 }

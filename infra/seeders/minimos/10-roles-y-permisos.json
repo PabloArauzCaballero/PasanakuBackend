@@ -153,6 +153,14 @@
           "descripcion": "Identidad de servicio: identidad se emite a si misma un token de vida corta, a nombre del proceso de sistema, para llamar a las rutas internas /kyc del alta CU-01 (H4.S3.M4); ninguna cuenta de persona lo porta"
         },
         {
+          "codigo": "SERVICIO_ORGANIZADOR",
+          "nombre": "Identidad de servicio: organizador (diligencia en kyc)",
+          "ambito": "GLOBAL",
+          "es_sistema": true,
+          "departamento": "SISTEMAS",
+          "descripcion": "Identidad de servicio: organizador le pregunta a kyc si la verificacion que presenta quien postula (CU-90) existe, esta aprobada y es suya (R-UIF-09, H4.S3.M4), nunca con el token de una persona"
+        },
+        {
           "codigo": "CONTABILIDAD",
           "nombre": "Contabilidad",
           "ambito": "GLOBAL",

@@ -588,6 +588,19 @@ no falló. Clase `ENVIRONMENT`, por la Mac. Se anota, no se tocó.
 
 **No cubierto (EJEC-F10):** el e2e de cumplimiento corrió contra Prism, no contra kyc real.
 
+## EJEC-F10 ronda 2 — R-UIF-09 por llamada directa a kyc (decisión de Pablo, 2026-12-04)
+
+Evidencia: `evidencia/H4.S3.M4-ruif09.txt`.
+
+| ID | Microtarea | DoD | Estado |
+|---|---|---|---|
+| R2.M1 | kyc: operación interna `comprobarDiligenciaReforzada` (`SERVICIO_ORGANIZADOR`), con OpenAPI, pacto y prueba productora | `:servicios:kyc:check webTest contractTest` | EN CURSO |
+| R2.M2 | organizador: `KycPorHttp` (credencial de servicio, timeout, circuito) y CU-90 que falla cerrado (AP-CU90-06 / AP-CU90-07) | `:servicios:organizador:test integrationTest contractTest` | TODO |
+| R2.M3 | organizador: tabla local `diligencia_reforzada_comprobada` como destino de `fk_solicitud_organizador_kyc_reforzado_id` (modelo → DDL) | generadores sin diff + `CU90RechazosTest` | TODO |
+| R2.M4 | cumplimiento: localizar dónde acepta o usa `verificacion_kyc_id` | `git grep` | TODO |
+| R2.M5 | rol `SERVICIO_ORGANIZADOR`, compose, secretos y matriz de roles | `testBarrido`, `generar_compose`, `verificar_seguridad` | TODO |
+
+
 ## No cubierto
 
 - **H4.S3.M3 en TEST:** ni la migración ni el contract corrieron sobre una base con datos reales. Todo fue sobre
