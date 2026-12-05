@@ -71,7 +71,7 @@ axe, teclado y capturas 3×2 inspeccionadas como artifact de CI.
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Ventas: lista por estado con importes del componente de dinero | spec verde | vitest `ventas` | TODO |
+| H1.S3.M1 | Ventas: lista por estado con importes del componente de dinero | spec verde | vitest `ventas` | HECHO ([evidencia](evidencia/h1s3m1-ventas.txt)) |
 | H1.S3.M2 | Billetera: Disponible / Por liberar / En retiro, movimientos y retiros; «procesando» | spec verde | vitest `billetera` | TODO |
 
 ### H1.S4 — Retirar con segundo factor (H2.S6.M6)
