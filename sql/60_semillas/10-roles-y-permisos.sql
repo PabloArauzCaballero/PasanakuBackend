@@ -1,5 +1,5 @@
 -- Roles y permisos base del control de accesos (M1), con los de contabilidad ERP (M13) y publicidad (M14).
--- GENERADO desde seeders/minimos/10-roles-y-permisos.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/10-roles-y-permisos.json — no editar a mano.
 
 INSERT INTO rol (codigo, nombre, ambito, es_sistema, departamento, descripcion) VALUES
   ('ADMIN_PLATAFORMA', 'Administrador de plataforma', 'GLOBAL', TRUE, 'SISTEMAS', 'Superadministrador con acceso de bootstrap y soporte a la plataforma'),

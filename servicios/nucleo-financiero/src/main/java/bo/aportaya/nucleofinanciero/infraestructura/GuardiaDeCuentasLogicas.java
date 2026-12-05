@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
  * Un mapeo de cuentas logicas SINTETICO no entra a produccion.
  *
  * <p>El entorno de pruebas trae un mapeo provisional de {@code RESERVA_RESPALDO} y
- * {@code POZO_GRUPO} al arbol 9 del plan de cuentas (seeders/minimos/22-cuentas-de-sistema.json): sirve para
+ * {@code POZO_GRUPO} al arbol 9 del plan de cuentas (infra/seeders/minimos/22-cuentas-de-sistema.json): sirve para
  * ejercitar el consumo de asientos, no para asentar dinero real. Con el perfil {@code production} y el consumo
  * encendido, el proceso NO ARRANCA hasta que contabilidad entregue el mapeo definitivo (ambiguedad A5) y alguien
  * declare {@code CUENTAS_LOGICAS_APTO_PRODUCCION=true}. Es la contracara de {@code apto_produccion=false} de las

@@ -1,6 +1,6 @@
 /**
  * Tableros por rol · el catálogo de lo que cada tablero espera ver, en su orden. Los códigos son los de las
- * definiciones de CU-98 (`seeders/minimos/23-indicadores-tableros.json`). Un código que no llegó se muestra «sin datos».
+ * definiciones de CU-98 (`infra/seeders/minimos/23-indicadores-tableros.json`). Un código que no llegó se muestra «sin datos».
  */
 import type { NombreDeIcono } from '@aportaya/ui/icono/icono'
 

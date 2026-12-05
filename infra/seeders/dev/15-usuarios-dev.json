@@ -2,7 +2,7 @@
   "descripcion": "Las dos cuentas de desarrollo con contraseña real: una participante y una de plataforma. Sirven para entrar a la app y al backoffice sin registrar a nadie a mano.",
   "entorno": "dev",
   "nota": "Son las únicas credenciales del repositorio que autentican de verdad: el hash es Argon2id auténtico de la contraseña de desarrollo, con los mismos parámetros que usa el servicio de identidad (m=65536, t=3, p=4). Las demás cuentas de dev llevan hashes de relleno y no dejan iniciar sesión.",
-  "advertencia": "SOLO DEV. Este archivo no llega a producción: vive en seeders/dev/, se emite a sql/61_dev/ y el orquestador de dev aborta si la base no está marcada con app.entorno = 'dev'. Si esta contraseña alguna vez sirve en un entorno real, el error no es del archivo: es del despliegue que sembró dev en producción.",
+  "advertencia": "SOLO DEV. Este archivo no llega a producción: vive en infra/seeders/dev/, se emite a sql/61_dev/ y el orquestador de dev aborta si la base no está marcada con app.entorno = 'dev'. Si esta contraseña alguna vez sirve en un entorno real, el error no es del archivo: es del despliegue que sembró dev en producción.",
   "reglas_que_permite_probar": [
     "R-USR — inicio de sesión real contra credencial_acceso con Argon2id",
     "R-SEG — dispositivo de confianza Android con token push registrado",

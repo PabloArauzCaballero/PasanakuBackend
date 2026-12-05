@@ -439,7 +439,7 @@ contingencia para registrar inicio y fin.
 | A.8.16 Actividades de monitoreo | ✅ | [[alerta_cumplimiento]], [[evaluacion_antifraude]], [[alerta_monitoreo_lft]] |
 | A.8.24 Uso de criptografía | 🟡 | Señalado en el modelo (`*_cifrado`, hashes con pepper) y normado en [[Seguridad]] §3.4, con gate de patrones prohibidos; la gestión de llaves sigue siendo infraestructura |
 | A.8.25–A.8.29 Desarrollo seguro, requisitos, ingeniería, codificación y pruebas de seguridad | ✅ | [[Seguridad]] §3 y §5 + `seguridad-aplicacion` + `scripts/verificar_seguridad.py` en el CI |
-| A.8.31 Separación de entornos | ✅ | Guarda de `seeders/dev`; el CI comprueba que **bloquea** una base sin marcar |
+| A.8.31 Separación de entornos | ✅ | Guarda de `infra/seeders/dev`; el CI comprueba que **bloquea** una base sin marcar |
 | A.8.32 Gestión de cambios | ✅ | ADR obligatorio, generadores y el gate «lo derivado no diverge de su fuente» |
 | A.8.8 Gestión de vulnerabilidades técnicas | 🟡 | Escaneo de dependencias en cada PR ([[Seguridad]] §3.6); las pruebas de intrusión siguen abiertas (S-1) |
 | A.5.7 Inteligencia de amenazas | 🔵 | Proceso, no esquema; declarado en [[Seguridad]] §7 S-5 |

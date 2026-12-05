@@ -94,7 +94,7 @@
       "version": "2026.2",
       "estado": "VIGENTE",
       "descripcion": "Límites en bolivianos (BOB) para disparar debida diligencia intensificada y monitoreo acumulado.",
-      "tablaFisica": "seeders/minimos/06-umbrales-uif.json",
+      "tablaFisica": "infra/seeders/minimos/06-umbrales-uif.json",
       "baseNormativa": "Instructivo Específico UIF para Fintechs",
       "elementos": [
         {
@@ -133,7 +133,7 @@
       "version": "2026.1",
       "estado": "VIGENTE",
       "descripcion": "Montos mínimos y máximos por cuota de pasanaku, saldo máximo en billetera y topes por nivel KYC.",
-      "tablaFisica": "seeders/minimos/03-limites-operativos.json",
+      "tablaFisica": "infra/seeders/minimos/03-limites-operativos.json",
       "baseNormativa": "Reglamento de Cuentas de Pago y Billeteras BCB",
       "elementos": [
         {
@@ -229,7 +229,7 @@
       "version": "2026.1",
       "estado": "VIGENTE",
       "descripcion": "Pasarelas de cobro QR, proveedores de SMS/WhatsApp OTP y servicios bancarios de dispersión.",
-      "tablaFisica": "seeders/minimos/14-proveedores-externos.json",
+      "tablaFisica": "infra/seeders/minimos/14-proveedores-externos.json",
       "baseNormativa": "Política de Gestión de Terceros e ISO 27001",
       "elementos": [
         {
@@ -268,7 +268,7 @@
       "version": "2026.1",
       "estado": "VIGENTE",
       "descripcion": "Eventos del ciclo del grupo que disparan avisos automáticos a los participantes y operadores.",
-      "tablaFisica": "seeders/minimos/15-eventos-y-plantillas.json",
+      "tablaFisica": "infra/seeders/minimos/15-eventos-y-plantillas.json",
       "baseNormativa": "Reglamento de Protección al Consumidor Financiero",
       "elementos": [
         {
@@ -307,7 +307,7 @@
       "version": "2026.1",
       "estado": "VIGENTE",
       "descripcion": "Nomenclador contable con partidas de custodia, billetera, ingresos por comisión e impuestos.",
-      "tablaFisica": "seeders/minimos/01-plan-de-cuentas.json",
+      "tablaFisica": "infra/seeders/minimos/01-plan-de-cuentas.json",
       "baseNormativa": "Manual de Cuentas para Entidades Financieras ASFI",
       "elementos": [
         {

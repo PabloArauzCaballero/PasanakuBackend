@@ -4,7 +4,7 @@
 # 422 AP-CU20-04 «El servicio no esta habilitado en este momento» (R-LIC-01, CU-46): la licencia esta EN_TRAMITE.
 #
 # QUE HACE (y solo eso)
-#   · Aplica seeders/dev/18-licencia-sandbox-test.json (el SQL de abajo lo genera scripts/generar_semillas.py;
+#   · Aplica infra/seeders/dev/18-licencia-sandbox-test.json (el SQL de abajo lo genera scripts/generar_semillas.py;
 #     no se edita): UNA fila de cumplimiento.entorno_prueba_regulado, ACTIVA, solo para GRUPO_PASANAKU.
 #   · Es la SEGUNDA puerta de R-LIC-01 (licencia OTORGADA que cubra el servicio, O entorno de prueba activo).
 #     NO toca la licencia: sigue ASFI / CERTIFICADO_ADECUACION / EN_TRAMITE, sin numero de resolucion. No se
@@ -77,12 +77,12 @@ main() {
 
   # El SQL del sandbox (generado). Va antes de todo: de el sale tambien el search_path, que las consultas de abajo
   # necesitan porque fn_lic_servicio_habilitado() nombra sus tablas sin esquema.
-# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde seeders/dev/18-licencia-sandbox-test.json
+# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/dev/18-licencia-sandbox-test.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_SANDBOX' || true
 SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Entorno de prueba SINTETICO (sandbox) que habilita solo GRUPO_PASANAKU en DEV y TEST, para poder crear grupos de prueba. NO es una licencia: la licencia sigue EN_TRAMITE.
--- GENERADO desde seeders/dev/18-licencia-sandbox-test.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/18-licencia-sandbox-test.json — no editar a mano.
 
 -- SINTETICO · apto_produccion=false · «sandbox de TEST: no es una licencia ASFI». Cuelga de la licencia sembrada EN_TRAMITE (08-gobierno-y-licencia.json), que no se modifica. Ventana: desde ayer hasta 90 dias; pasada la ventana el servicio vuelve a denegarse solo.
 DO $siembra$

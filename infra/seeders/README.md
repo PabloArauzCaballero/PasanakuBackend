@@ -4,7 +4,7 @@ Los datos de carga inicial, en JSON, separados en dos conjuntos con destinos
 distintos:
 
 ```
-seeders/
+infra/seeders/
 ├── minimos/     catálogos sin los cuales el sistema NO opera. Van también a producción.
 └── dev/         datos de desarrollo y QA. Nunca a producción, y con guarda que lo impide.
 ```
@@ -87,7 +87,7 @@ legal, y cada fila tiene su columna `base_normativa` esperando la cita exacta.
 > nace activo porque no depende de ningún tercero, no cuesta nada y no puede
 > "caerse" —escribe una fila en la misma transacción que la notificación—. Encender
 > `CORREO_SMTP` y `PUSH_APP` es cosa del entorno: en dev lo hace
-> `seeders/dev/01-entorno-tecnico.json` apuntando a un buzón local.
+> `infra/seeders/dev/01-entorno-tecnico.json` apuntando a un buzón local.
 >
 > **Excepción acotada y declarada: el sandbox sintético de `GRUPO_PASANAKU`
 > (`dev/18-licencia-sandbox-test.json`).** No enciende la licencia: la fila de `licencia_regulatoria` sigue

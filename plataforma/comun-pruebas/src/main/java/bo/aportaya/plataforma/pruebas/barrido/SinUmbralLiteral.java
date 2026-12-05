@@ -32,7 +32,7 @@ public final class SinUmbralLiteral {
     public static List<Hallazgo> revisar(Path raiz) {
         List<Hallazgo> hallazgos = new ArrayList<>();
         for (Path archivo : TamanoDeArchivo.fuentesJava(raiz)) {
-            // «fuera de seeders/ y PRUEBAS»: una prueba de dinero necesita escribir
+            // «fuera de infra/seeders/ y PRUEBAS»: una prueba de dinero necesita escribir
             // importes, y prohibirselos la obligaria a armarlos por concatenacion.
             if (TamanoDeArchivo.enBarras(archivo).contains("/src/test/")) {
                 continue;

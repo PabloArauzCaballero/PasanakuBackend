@@ -3,9 +3,9 @@
 # SIMULADA de aportes (POST /qr/simulador/avisos-de-pago) deje de responder AP-CU100-12 «proveedor inactivo».
 #
 # QUE HACE (y solo eso)
-#   · Aplica seeders/dev/19-proveedor-qr-interop-activo-test.json (el SQL de abajo lo genera scripts/generar_semillas.py;
+#   · Aplica infra/seeders/dev/19-proveedor-qr-interop-activo-test.json (el SQL de abajo lo genera scripts/generar_semillas.py;
 #     no se edita): UN UPDATE, `proveedor_pago.activo = TRUE` para el codigo QR_INTEROP.
-#   · NO toca la semilla minima de produccion (seeders/minimos/14), que lo deja activo = FALSE, ni url_base,
+#   · NO toca la semilla minima de produccion (infra/seeders/minimos/14), que lo deja activo = FALSE, ni url_base,
 #     credenciales, comisiones o prioridad. No hay contrato con ese proveedor: en TEST lo atiende el DOBLE.
 #   · No maneja secretos ni imprime ninguno.
 #
@@ -51,12 +51,12 @@ main() {
   psql_pg() { PGPASSWORD="$pgp" docker exec -i -e PGPASSWORD "$PG" psql -X -q -v ON_ERROR_STOP=1 -U "$pgu" -d "$BASE" "$@"; }
   psql_pg -tA -c 'SELECT 1' </dev/null >/dev/null 2>&1 || { echo "ERROR: no pude conectarme a la base «$BASE»" >&2; return 3; }
 
-# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde seeders/dev/19-proveedor-qr-interop-activo-test.json
+# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/dev/19-proveedor-qr-interop-activo-test.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_PROVEEDOR_QR' || true
 SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Activa el proveedor de pago QR_INTEROP SOLO en DEV y TEST, para que la pasarela simulada de aportes pueda recorrer orden → aviso → conciliacion (el aviso simulado exige un proveedor activo con webhook).
--- GENERADO desde seeders/dev/19-proveedor-qr-interop-activo-test.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/19-proveedor-qr-interop-activo-test.json — no editar a mano.
 
 -- SINTETICO · apto_produccion=false. Activa QR_INTEROP solo en dev/test; la semilla minima de produccion lo deja inactivo. UPDATE re-ejecutable: sin filas que cambiar en la segunda corrida.
 UPDATE proveedor_pago SET activo = TRUE WHERE codigo = 'QR_INTEROP' AND activo = FALSE;

@@ -2,7 +2,7 @@
 # Siembra usuarios SINTETICOS con credencial real (Argon2id) en la base del ensayo, para que un agente
 # de aceptacion pueda iniciar sesion. Las contrasenas se generan AHORA y se guardan solo en el
 # archivo de salida, FUERA del repositorio (por omision $D3_DIR/credenciales-e2e.txt, modo 600).
-# Nada de esto toca sql/ ni seeders/: no son datos del producto.
+# Nada de esto toca sql/ ni infra/seeders/: no son datos del producto.
 #
 #   bash despliegue/ensayos/arranque/sembrar_usuarios.sh [archivo-de-salida]
 #
