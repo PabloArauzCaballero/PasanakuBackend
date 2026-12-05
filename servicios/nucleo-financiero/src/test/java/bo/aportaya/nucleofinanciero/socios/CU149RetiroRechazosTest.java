@@ -101,4 +101,23 @@ class CU149RetiroRechazosTest extends BaseDeRetiroDeSocio {
         assertThatThrownBy(() -> retirosCU.listar(socio, 2, Optional.empty(), admin))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU148-01"));
     }
+
+    @Test
+    @DisplayName(
+            "rechaza el retiro de 0.00 en el caso de uso (limite del contrato, H4 de R0): 400 sin orden ni retencion")
+    void retiroDeCero() {
+        cuentaLista();
+        int ordenes = contar(
+                "SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE cuenta_billetera_id = ?", cuentaDelSocio);
+
+        assertThatThrownBy(() -> retirar("0.00", UUID.randomUUID().toString()))
+                .isInstanceOf(jakarta.validation.ConstraintViolationException.class)
+                .hasMessageStartingWith("monto:");
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE cuenta_billetera_id = ?",
+                        cuentaDelSocio))
+                .isEqualTo(ordenes);
+        assertThat(retirar("0.01", UUID.randomUUID().toString()).salida().estado())
+                .isEqualTo("AUTORIZADA");
+    }
 }

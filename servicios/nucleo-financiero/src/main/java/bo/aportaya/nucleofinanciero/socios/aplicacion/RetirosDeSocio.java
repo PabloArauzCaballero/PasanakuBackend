@@ -109,6 +109,7 @@ public class RetirosDeSocio {
 
     public Solicitado solicitar(UUID socioId, Dinero monto, String evidenciaMfa, String clave, ContextoSesion ctx) {
         bandera.exigir();
+        exigirPositivo(monto);
         acceso.exigir(socioId, ctx, CuentaDelNegocioDeSocio.SOLO_ADMIN, CodigoError.de(149, 2));
         boolean conEvidencia = evidenciaMfa != null && !evidenciaMfa.isBlank();
         boolean mfa = conEvidencia && segundoFactor.verificado(ctx.usuarioId(), evidenciaMfa);
@@ -184,6 +185,18 @@ public class RetirosDeSocio {
                             new bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio.Cursor(
                                     ultimo.solicitadoEn(), ultimo.ordenRetiroId()))));
         }));
+    }
+
+    /**
+     * Un retiro de 0.00 cumple el patron del contrato pero no es una operacion: 400 AP-VAL-01 en el campo {@code monto},
+     * igual que un importe negativo ({@code MapeoDeBilletera}), y no un 500 desde {@code CostoDeOperacion} (H4 de R0
+     * #636). El controlador lo rechaza antes con 400 AP-VAL-01 en el campo; aca es la defensa en capas (AP-VAL-02).
+     */
+    private static void exigirPositivo(Dinero monto) {
+        if (monto.monto().signum() <= 0) {
+            throw new jakarta.validation.ConstraintViolationException(
+                    "monto: un retiro tiene que ser mayor que 0.00", Set.of());
+        }
     }
 
     private static ErrorDeSocio sinVerificar() {
