@@ -37,6 +37,8 @@ pitest-junit5      = "1.2.3"       # pitest-junit5-plugin: version para JUnit Ju
 [libraries]
 # — Spring Boot (version del BOM) —
 spring-boot-web        = { module = "org.springframework.boot:spring-boot-starter-web" }
+# ADR-070/071 · transporte WebSocket del chat; version del BOM de Spring Boot, licencia Apache-2.0.
+spring-boot-websocket  = { module = "org.springframework.boot:spring-boot-starter-websocket" }
 spring-boot-actuator   = { module = "org.springframework.boot:spring-boot-starter-actuator" }
 spring-boot-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
 spring-boot-jdbc       = { module = "org.springframework.boot:spring-boot-starter-jdbc" }
