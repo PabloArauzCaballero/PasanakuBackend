@@ -40,7 +40,7 @@ BEGIN
   END IF;
 END $siembra$;
 
--- SINTETICO · lo que se ve en la Tienda: PUBLICADAS desde ayer, sin fin de vigencia. Precios de forma, no comerciales. MKT Ola 1 (L1): cada oferta de demostración en su categoría de la tienda, referida por CÓDIGO del catálogo interno (semilla mínima 27, R-PUB-09); `actualizar` la asigna también en las bases ya sembradas.
+-- SINTETICO · lo que se ve en la Tienda: PUBLICADAS desde ayer, sin fin de vigencia. Precios de forma, no comerciales. MKT Ola 1 (L1): cada oferta de demostración en su categoría de la tienda, referida por CÓDIGO del catálogo interno (semilla mínima 27, R-PUB-09); `actualizar` la asigna también en las bases ya sembradas. R0 #616 hallazgo 8: la 27 está en el PR #622 (borrador, espera el OK de Pablo, D7) y la demo NO la exige: sin ella la subconsulta da NULL y la oferta queda SIN categoría, declarado; `catalogo_aliados_test.sh` lo avisa y FALLA si los códigos existen y aun así una oferta demo queda sin categoría.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN

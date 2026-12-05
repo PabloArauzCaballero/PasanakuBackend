@@ -6,7 +6,9 @@
 #   · Aplica infra/seeders/dev/21-catalogo-aliados-demo.json (el SQL de abajo lo genera scripts/generar_semillas.py;
 #     no se edita): tres socios comerciales, sus anunciantes, cinco piezas APROBADAS y cinco publicaciones.
 #   · MKT Ola 1 (CU-140, lote L1): cada publicacion en su categoria de la tienda (por CODIGO del catalogo interno
-#     27-categorias-comerciales, que tiene que estar sembrado antes) y la descripcion publica de cada socio.
+#     27-categorias-comerciales) y la descripcion publica de cada socio. La 27 vive en el PR #622 (borrador, espera el
+#     OK de Pablo): si no esta sembrada, las ofertas quedan SIN categoria y el guion lo AVISA (no lo exige). Si los
+#     codigos ALMACEN/TECNOLOGIA/HOGAR existen y aun asi una oferta demo queda sin categoria, FALLA (R0 #616, hallazgo 8).
 #   · TODO es SINTETICO: «Aliado de demostracion N», documentos DEMO-ALIADO-, correos @ejemplo.invalid. Ningun
 #     comercio, producto ni precio existe. No hay compra: ningun flujo mueve saldo con estos precios.
 #   · No maneja secretos ni imprime ninguno.
@@ -100,7 +102,7 @@ BEGIN
   END IF;
 END $siembra$;
 
--- SINTETICO · lo que se ve en la Tienda: PUBLICADAS desde ayer, sin fin de vigencia. Precios de forma, no comerciales. MKT Ola 1 (L1): cada oferta de demostración en su categoría de la tienda, referida por CÓDIGO del catálogo interno (semilla mínima 27, R-PUB-09); `actualizar` la asigna también en las bases ya sembradas.
+-- SINTETICO · lo que se ve en la Tienda: PUBLICADAS desde ayer, sin fin de vigencia. Precios de forma, no comerciales. MKT Ola 1 (L1): cada oferta de demostración en su categoría de la tienda, referida por CÓDIGO del catálogo interno (semilla mínima 27, R-PUB-09); `actualizar` la asigna también en las bases ya sembradas. R0 #616 hallazgo 8: la 27 está en el PR #622 (borrador, espera el OK de Pablo, D7) y la demo NO la exige: sin ella la subconsulta da NULL y la oferta queda SIN categoría, declarado; `catalogo_aliados_test.sh` lo avisa y FALLA si los códigos existen y aun así una oferta demo queda sin categoría.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
@@ -175,6 +177,22 @@ SQL
   [ "$rc" = 0 ] || { echo "ERROR: la siembra fallo (una sola transaccion: no quedo nada a medias)" >&2; return 4; }
   local despues; despues="$(estado)"; echo "[catalogo] despues: $despues"
   if [ "$antes" = "$despues" ]; then echo "[catalogo] cambios: 0 (idempotente)"; else echo "[catalogo] cambios: si (antes != despues)"; fi
+  # R0 #616 hallazgo 8: la categoria de la demo depende de la semilla 27 (#622). Sin ella se avisa; con ella, ninguna
+  # oferta demo puede quedar sin categoria (la subconsulta por codigo no puede dar NULL en silencio).
+  local cat; cat="$(psql_pg -tA -F ' ' <<SQL
+$SP
+SELECT (SELECT count(*) FROM publicidad.categoria_comercial WHERE codigo IN ('ALMACEN', 'TECNOLOGIA', 'HOGAR')),
+       (SELECT count(*) FROM publicidad.publicacion_comercial WHERE id::text LIKE '$PREFIJO%' AND categoria_id IS NULL);
+SQL
+)"
+  local codigos sin_categoria; read -r codigos sin_categoria <<<"$cat"
+  if [ "${codigos:-0}" -lt 3 ]; then
+    echo "[catalogo] AVISO: faltan categorias de la semilla 27 (PR #622, borrador): $codigos de 3 codigos; ofertas demo sin categoria: $sin_categoria"
+  elif [ "${sin_categoria:-1}" != 0 ]; then
+    echo "ERROR: las 3 categorias existen y aun asi $sin_categoria ofertas demo quedaron sin categoria" >&2; return 6
+  else
+    echo "[catalogo] categorias de la demo: 3 de 3 codigos, ofertas demo sin categoria: 0"
+  fi
   echo "[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar."
 }
 
