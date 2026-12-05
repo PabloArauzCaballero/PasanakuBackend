@@ -24619,320 +24619,6 @@
     }
   },
   {
-    "id": "src-guardarBorradorOnboarding",
-    "servicio": "src",
-    "metodo": "PUT",
-    "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
-    "operationId": "guardarBorradorOnboarding",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Guardar avance del onboarding incompleto",
-    "explicacionNegocio": "Permite persistir los datos ingresados en el formulario de alta para que la persona pueda retomar su proceso tras validar nuevamente su correo.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "MEDIO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "BorradorOnboarding",
-      "campos": [
-        {
-          "nombre": "correo",
-          "tipo": "string (email)",
-          "requerido": false,
-          "validacion": "Máx: 150",
-          "descripcion": "Campo correo de la operación"
-        },
-        {
-          "nombre": "telefonoE164",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Patrón: ^\\+591[67]\\d{7}$",
-          "descripcion": "Campo telefonoE164 de la operación"
-        },
-        {
-          "nombre": "nombres",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 80",
-          "descripcion": "Campo nombres de la operación"
-        },
-        {
-          "nombre": "apellidos",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 80",
-          "descripcion": "Campo apellidos de la operación"
-        },
-        {
-          "nombre": "fechaNacimiento",
-          "tipo": "string (date)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo fechaNacimiento de la operación"
-        },
-        {
-          "nombre": "tipoDocumento",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Valores: CI, PASAPORTE, CARNET_EXTRANJERO",
-          "descripcion": "Campo tipoDocumento de la operación"
-        },
-        {
-          "nombre": "numeroDocumento",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 30",
-          "descripcion": "Campo numeroDocumento de la operación"
-        },
-        {
-          "nombre": "lugarExpedicion",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 5",
-          "descripcion": "Campo lugarExpedicion de la operación"
-        },
-        {
-          "nombre": "fechaExpiracion",
-          "tipo": "string (date)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo fechaExpiracion de la operación"
-        },
-        {
-          "nombre": "actividadEconomica",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 10",
-          "descripcion": "Campo actividadEconomica de la operación"
-        },
-        {
-          "nombre": "detalleActividad",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 100",
-          "descripcion": "Campo detalleActividad de la operación"
-        },
-        {
-          "nombre": "origenDeFondos",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 20",
-          "descripcion": "Campo origenDeFondos de la operación"
-        },
-        {
-          "nombre": "detalleOrigen",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 100",
-          "descripcion": "Campo detalleOrigen de la operación"
-        },
-        {
-          "nombre": "montoMensualEstimado",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo montoMensualEstimado de la operación"
-        },
-        {
-          "nombre": "pasoPendiente",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Valores: cuenta, correo, documento, datos",
-          "descripcion": "Campo pasoPendiente de la operación"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "BorradorOnboarding",
-      "campos": [
-        {
-          "nombre": "correo",
-          "tipo": "string (email)",
-          "requerido": false,
-          "validacion": "Máx: 150",
-          "descripcion": "Campo correo de la operación"
-        },
-        {
-          "nombre": "telefonoE164",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Patrón: ^\\+591[67]\\d{7}$",
-          "descripcion": "Campo telefonoE164 de la operación"
-        },
-        {
-          "nombre": "nombres",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 80",
-          "descripcion": "Campo nombres de la operación"
-        },
-        {
-          "nombre": "apellidos",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 80",
-          "descripcion": "Campo apellidos de la operación"
-        },
-        {
-          "nombre": "fechaNacimiento",
-          "tipo": "string (date)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo fechaNacimiento de la operación"
-        },
-        {
-          "nombre": "tipoDocumento",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Valores: CI, PASAPORTE, CARNET_EXTRANJERO",
-          "descripcion": "Campo tipoDocumento de la operación"
-        },
-        {
-          "nombre": "numeroDocumento",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 30",
-          "descripcion": "Campo numeroDocumento de la operación"
-        },
-        {
-          "nombre": "lugarExpedicion",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 5",
-          "descripcion": "Campo lugarExpedicion de la operación"
-        },
-        {
-          "nombre": "fechaExpiracion",
-          "tipo": "string (date)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo fechaExpiracion de la operación"
-        },
-        {
-          "nombre": "actividadEconomica",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 10",
-          "descripcion": "Campo actividadEconomica de la operación"
-        },
-        {
-          "nombre": "detalleActividad",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 100",
-          "descripcion": "Campo detalleActividad de la operación"
-        },
-        {
-          "nombre": "origenDeFondos",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 20",
-          "descripcion": "Campo origenDeFondos de la operación"
-        },
-        {
-          "nombre": "detalleOrigen",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 100",
-          "descripcion": "Campo detalleOrigen de la operación"
-        },
-        {
-          "nombre": "montoMensualEstimado",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo montoMensualEstimado de la operación"
-        },
-        {
-          "nombre": "pasoPendiente",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Valores: cuenta, correo, documento, datos",
-          "descripcion": "Campo pasoPendiente de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "correo": "Ejemplo de texto",
-      "telefonoE164": "Ejemplo de texto",
-      "nombres": "Ejemplo de texto",
-      "apellidos": "Ejemplo de texto",
-      "fechaNacimiento": "2026-10-20",
-      "tipoDocumento": "CI",
-      "numeroDocumento": "Ejemplo de texto",
-      "lugarExpedicion": "Ejemplo de texto",
-      "fechaExpiracion": "2026-10-20",
-      "actividadEconomica": "Ejemplo de texto",
-      "detalleActividad": "Ejemplo de texto",
-      "origenDeFondos": "Ejemplo de texto",
-      "detalleOrigen": "Ejemplo de texto",
-      "montoMensualEstimado": "Ejemplo de texto",
-      "pasoPendiente": "cuenta"
-    },
-    "payloadRespuesta": {
-      "correo": "Ejemplo de texto",
-      "telefonoE164": "Ejemplo de texto",
-      "nombres": "Ejemplo de texto",
-      "apellidos": "Ejemplo de texto",
-      "fechaNacimiento": "2026-10-20",
-      "tipoDocumento": "CI",
-      "numeroDocumento": "Ejemplo de texto",
-      "lugarExpedicion": "Ejemplo de texto",
-      "fechaExpiracion": "2026-10-20",
-      "actividadEconomica": "Ejemplo de texto",
-      "detalleActividad": "Ejemplo de texto",
-      "origenDeFondos": "Ejemplo de texto",
-      "detalleOrigen": "Ejemplo de texto",
-      "montoMensualEstimado": "Ejemplo de texto",
-      "pasoPendiente": "cuenta"
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `guardarBorradorOnboarding`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 200,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
     "id": "src-registrarUsuario",
     "servicio": "src",
     "metodo": "POST",
@@ -26948,31 +26634,40 @@
     }
   },
   {
-    "id": "src-listarVerificaciones",
+    "id": "src-consultarTitulares",
     "servicio": "src",
-    "metodo": "GET",
-    "ruta": "/identidad/verificaciones",
-    "operationId": "listarVerificaciones",
+    "metodo": "POST",
+    "ruta": "/usuarios/titulares/consulta",
+    "operationId": "consultarTitulares",
     "modulo": "src",
     "cu": null,
-    "proposito": "La cola de expedientes esperando una decision humana",
-    "explicacionNegocio": "El portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal.",
+    "proposito": "[INTERNA · SOLO kyc] Nombre y contacto de los titulares de unos expedientes",
+    "explicacionNegocio": "AMB-F10: kyc no copia datos personales a su base; cuando los necesita (la cola del backoffice y el cotejo de titularidad) se los pide a identidad, el dueno. Exige la identidad de servicio SERVICIO_KYC; cualquier otra sesion recibe 403. Cada lectura queda en comun.registro_acceso_datos (90.2.7) A NOMBRE DEL OPERADOR que la origino en kyc (P-F6-2): su token de acceso, firmado por identidad, viaja en Token-Del-Operador y se verifica con el mismo JWKS y la misma lista de revocacion que el Authorization. Sin esa cabecera, 400 AP-VAL-02; con un token invalido, vencido, revocado o que no es de acceso, 403 AP-SEG-01. BACKOFFICE, CUMPLIMIENTO y AUDITOR leen a cualquier titular; cualquier otro rol (la persona que registra su cuenta de cobro, cuyo token reenvian entregas y kyc) solo a si mismo, como lectura propia: si pregunta por otra persona, 403 AP-SEG-01. En ningun caso de rechazo se lee ni se escribe nada. Los identificadores viajan en el cuerpo, nunca en la URL; a lo sumo 200 por pedido. Un id sin cuenta no aparece.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
-    "riesgo": "BAJO",
+    "riesgo": "MEDIO",
     "sensible": false,
     "pideSesion": true,
     "idempotencia": false,
-    "tablasImpactadas": [],
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
     "dtoEntrada": {
-      "nombre": "Parametros_listarVerificaciones",
+      "nombre": "ConsultaDeTitulares",
       "campos": [
         {
-          "nombre": "estado",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: query",
-          "descripcion": "Parámetro estado"
+          "nombre": "usuarioIds",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioIds de la operación"
         }
       ]
     },
@@ -26981,37 +26676,29 @@
       "campos": []
     },
     "payloadEjemplo": {
-      "estado": "1"
+      "usuarioIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
     },
     "payloadRespuesta": [
       {
-        "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
         "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-        "nombreCompleto": "Ejemplo de texto",
+        "nombres": "Ejemplo de texto",
+        "apellidos": "Ejemplo de texto",
         "telefono": "Ejemplo de texto",
-        "correo": "Ejemplo de texto",
-        "documento": "Ejemplo de texto",
-        "estado": "PENDIENTE",
-        "iniciadaEn": "2026-10-20T14:30:00Z",
-        "resueltaEn": "2026-10-20T14:30:00Z",
-        "motivoRechazo": "Ejemplo de texto",
-        "fechaExpiracionDocumento": "2026-10-20",
-        "documentoVigente": true,
-        "fotos": [
-          {}
-        ]
+        "correo": "Ejemplo de texto"
       }
     ],
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `listarVerificaciones`",
+      "paso": "Paso operativo `consultarTitulares`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
         {
           "codigo": "EXITO",
-          "http": 200,
+          "http": 201,
           "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
@@ -27037,197 +26724,21 @@
     }
   },
   {
-    "id": "src-verFotoDelExpediente",
-    "servicio": "src",
-    "metodo": "GET",
-    "ruta": "/identidad/verificaciones/{verificacionId}/fotos/{cara}",
-    "operationId": "verFotoDelExpediente",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Un enlace de vigencia corta para mirar una foto del expediente",
-    "explicacionNegocio": "Devuelve una URL temporal, no el binario: asi el servidor no proxea megabytes y el enlace muere solo. Cada llamada es una lectura de dato personal y queda registrada.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "BAJO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [],
-    "dtoEntrada": {
-      "nombre": "Parametros_verFotoDelExpediente",
-      "campos": [
-        {
-          "nombre": "verificacionId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro verificacionId"
-        },
-        {
-          "nombre": "cara",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro cara"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "EnlaceDeFoto",
-      "campos": [
-        {
-          "nombre": "url",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo url de la operación"
-        },
-        {
-          "nombre": "vigenteHasta",
-          "tipo": "string (date-time)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo vigenteHasta de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "verificacionId": "ejemplo-uuid",
-      "cara": "1"
-    },
-    "payloadRespuesta": {
-      "url": "Ejemplo de texto",
-      "vigenteHasta": "2026-10-20T14:30:00Z"
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `verFotoDelExpediente`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 200,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-verContenidoDeFoto",
-    "servicio": "src",
-    "metodo": "GET",
-    "ruta": "/identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido",
-    "operationId": "verContenidoDeFoto",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Los bytes de una foto del expediente, servidos por el servicio dueno",
-    "explicacionNegocio": "El binario, no un enlace. `verFotoDelExpediente` devuelve una URL prefirmada contra el almacen, y el almacen NO es publico: vive en la red interna, sin puerto publicado ni dominio, que es como lo quiere el ADR-034 —«el binario no se sirve nunca directo»—. Esa URL sirve entre servicios y es inservible en un navegador, que no resuelve `minio:9000`.\nAca lo entrega el servicio dueno de la tabla, que valida sesion y permiso antes de leer un solo byte, y la lectura queda en la bitacora como cualquier otra lectura de dato personal. Son fotos de cedula de a una, no megabytes de video: proxearlas cuesta menos que abrir el almacen al mundo.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "BAJO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [],
-    "dtoEntrada": {
-      "nombre": "Parametros_verContenidoDeFoto",
-      "campos": [
-        {
-          "nombre": "verificacionId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro verificacionId"
-        },
-        {
-          "nombre": "cara",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro cara"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "ResponsePayload",
-      "campos": []
-    },
-    "payloadEjemplo": {
-      "verificacionId": "ejemplo-uuid",
-      "cara": "1"
-    },
-    "payloadRespuesta": "Ejemplo de texto",
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `verContenidoDeFoto`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 200,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-resolverVerificacion",
+    "id": "src-comprobarVerificacionDeCorreo",
     "servicio": "src",
     "metodo": "POST",
-    "ruta": "/identidad/verificaciones/{verificacionId}/decision",
-    "operationId": "resolverVerificacion",
+    "ruta": "/usuarios/verificaciones/correo/{verificacionId}/comprobacion",
+    "operationId": "comprobarVerificacionDeCorreo",
     "modulo": "src",
     "cu": null,
-    "proposito": "Aprobar o rechazar la verificacion, a mano",
-    "explicacionNegocio": "La decision es de una persona y queda con su nombre: `revisada_por` guarda quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite — a quien le rechazan la cuenta tiene derecho a saber por que.",
+    "proposito": "[INTERNA · SOLO kyc] Si una verificacion de correo ya confirmada corresponde a ese correo",
+    "explicacionNegocio": "Antes de guardar el borrador del alta (que ahora es de kyc) hay que probar que quien escribe ya confirmo su correo con el codigo. El token de verificacion es de identidad: kyc pregunta y no lee la base ajena (98.1.1). 204 si esta confirmada y es de ese correo; 422 AP-CU01-09 en cualquier otro caso, el mismo para un id que no existe. Exige SERVICIO_KYC.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
     "sensible": false,
     "pideSesion": true,
-    "idempotencia": true,
+    "idempotencia": false,
     "tablasImpactadas": [
       {
         "esquema": "src",
@@ -27239,656 +26750,26 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "DecisionDeVerificacion",
+      "nombre": "CorreoAComprobar",
       "campos": [
-        {
-          "nombre": "decision",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: APROBAR, RECHAZAR",
-          "descripcion": "Campo decision de la operación"
-        },
-        {
-          "nombre": "motivo",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 160",
-          "descripcion": "Obligatorio al rechazar."
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "ExpedienteEnRevision",
-      "campos": [
-        {
-          "nombre": "verificacionId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo verificacionId de la operación"
-        },
-        {
-          "nombre": "usuarioId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo usuarioId de la operación"
-        },
-        {
-          "nombre": "nombreCompleto",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo nombreCompleto de la operación"
-        },
-        {
-          "nombre": "telefono",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Telefono E.164 de la persona para localizar el expediente en el backoffice."
-        },
         {
           "nombre": "correo",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo."
-        },
-        {
-          "nombre": "documento",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Tipo y lugar de expedicion; el numero NUNCA viaja."
-        },
-        {
-          "nombre": "estado",
-          "tipo": "string",
+          "tipo": "string (email)",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, EN_REVISION, APROBADA, RECHAZADA",
-          "descripcion": "Campo estado de la operación"
-        },
-        {
-          "nombre": "iniciadaEn",
-          "tipo": "string (date-time)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo iniciadaEn de la operación"
-        },
-        {
-          "nombre": "resueltaEn",
-          "tipo": "string (date-time)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo resueltaEn de la operación"
-        },
-        {
-          "nombre": "motivoRechazo",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo motivoRechazo de la operación"
-        },
-        {
-          "nombre": "fechaExpiracionDocumento",
-          "tipo": "string (date)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Hasta cuando vale el documento. Ausente si el alta no la trajo."
-        },
-        {
-          "nombre": "documentoVigente",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Lo calcula el servidor con la fecha de hoy en La Paz. Falso si el documento esta vencido o no tiene fecha: en los dos casos el expediente no se aprueba."
-        },
-        {
-          "nombre": "fotos",
-          "tipo": "array",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Que caras tiene cargadas. Un expediente sin las cinco no se puede aprobar."
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "decision": "APROBAR",
-      "motivo": "Ejemplo de texto"
-    },
-    "payloadRespuesta": {
-      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "nombreCompleto": "Ejemplo de texto",
-      "telefono": "Ejemplo de texto",
-      "correo": "Ejemplo de texto",
-      "documento": "Ejemplo de texto",
-      "estado": "PENDIENTE",
-      "iniciadaEn": "2026-10-20T14:30:00Z",
-      "resueltaEn": "2026-10-20T14:30:00Z",
-      "motivoRechazo": "Ejemplo de texto",
-      "fechaExpiracionDocumento": "2026-10-20",
-      "documentoVigente": true,
-      "fotos": [
-        {}
-      ]
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `resolverVerificacion`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-subirDocumento",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/usuarios/{usuarioId}/documentos",
-    "operationId": "subirDocumento",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Sube una foto del documento o la prueba de vida",
-    "explicacionNegocio": "La foto NO se guarda en el disco del servicio: va al servidor de archivos y en la fila queda una clave de objeto (ADR-034). El tipo se decide leyendo los primeros bytes, no por la extension ni por el Content-Type que manda el cliente. Devuelve la clave y el SHA-256 para que el expediente quede trazable.\nQuien sube tiene que ser la persona: o presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado, ausente, o un UUID que no existe— responde el MISMO 403, sin decir si el usuario existe.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "CRITICO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "RequestPayload",
-      "campos": []
-    },
-    "dtoSalida": {
-      "nombre": "ArchivoDelExpediente",
-      "campos": [
-        {
-          "nombre": "cara",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO",
-          "descripcion": "Campo cara de la operación"
-        },
-        {
-          "nombre": "claveObjeto",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo claveObjeto de la operación"
-        },
-        {
-          "nombre": "hashArchivo",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 64",
-          "descripcion": "Campo hashArchivo de la operación"
-        },
-        {
-          "nombre": "tipoMime",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo tipoMime de la operación"
-        },
-        {
-          "nombre": "bytes",
-          "tipo": "integer (int64)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo bytes de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": "Ejemplo de texto",
-    "payloadRespuesta": {
-      "cara": "ANVERSO",
-      "claveObjeto": "Ejemplo de texto",
-      "hashArchivo": "Ejemplo de texto",
-      "tipoMime": "Ejemplo de texto",
-      "bytes": 1
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `subirDocumento`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-actualizarFechaExpiracionDocumento",
-    "servicio": "src",
-    "metodo": "PUT",
-    "ruta": "/usuarios/{usuarioId}/documento/fecha-expiracion",
-    "operationId": "actualizarFechaExpiracionDocumento",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Completa la fecha de vencimiento del documento propio",
-    "explicacionNegocio": "Solo el titular autenticado puede completar o corregir la fecha de su documento. Se admite mientras el expediente siga PENDIENTE o EN_REVISION; la persona revisora valida la fecha contra el documento fotografiado y esta operacion no aprueba el KYC. El usuarioId de la ruta debe coincidir con el sujeto de la sesion.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "PARTICIPANTE",
-    "riesgo": "CRITICO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "FechaExpiracionDocumento",
-      "campos": [
-        {
-          "nombre": "fechaExpiracionDocumento",
-          "tipo": "string (date)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Fecha que figura en el documento; una persona la verificará antes de aprobar."
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo correo de la operación"
         }
       ]
     },
     "dtoSalida": null,
     "payloadEjemplo": {
-      "fechaExpiracionDocumento": "2026-10-20"
+      "correo": "Ejemplo de texto"
     },
     "payloadRespuesta": null,
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `actualizarFechaExpiracionDocumento`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 200,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-consultarEstadoDeVerificacion",
-    "servicio": "src",
-    "metodo": "GET",
-    "ruta": "/usuarios/{usuarioId}/verificacion",
-    "operationId": "consultarEstadoDeVerificacion",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "El estado de la verificacion de quien acaba de registrarse",
-    "explicacionNegocio": "Ruta sin sesion obligatoria, igual que `subirDocumento`: el alta no abre sesion, y quien recien se registro necesita saber si su cuenta quedo verificada sin tener que ingresar primero.\nPero el `usuarioId` de la URL NO autoriza nada: lo consulta solo la persona. O presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado, ausente, sesion de otra persona, o un UUID que no existe— responde el MISMO 403, sin decir si el usuario existe, y se decide antes de leer el expediente. La respuesta es minima — ni nombre ni documento — y el motivo del rechazo solo viaja cuando el estado es RECHAZADA (la persona tiene derecho a saber por que).",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "BAJO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [],
-    "dtoEntrada": {
-      "nombre": "Parametros_consultarEstadoDeVerificacion",
-      "campos": [
-        {
-          "nombre": "usuarioId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro usuarioId"
-        },
-        {
-          "nombre": "Token-De-Alta",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: header",
-          "descripcion": "El `tokenDeAlta` de la respuesta del alta. Opcional solo si hay sesion propia."
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "EstadoDeVerificacion",
-      "campos": [
-        {
-          "nombre": "verificacionId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo verificacionId de la operación"
-        },
-        {
-          "nombre": "estado",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, EN_REVISION, APROBADA, RECHAZADA",
-          "descripcion": "Campo estado de la operación"
-        },
-        {
-          "nombre": "motivoRechazo",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Máx: 160",
-          "descripcion": "Campo motivoRechazo de la operación"
-        },
-        {
-          "nombre": "fechaExpiracionDocumento",
-          "tipo": "string (date)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Fecha declarada por el titular; solo se muestra en su expediente para completar datos faltantes."
-        },
-        {
-          "nombre": "fotos",
-          "tipo": "array",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Que caras tiene cargadas hasta ahora."
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "usuarioId": "ejemplo-uuid",
-      "Token-De-Alta": "1"
-    },
-    "payloadRespuesta": {
-      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estado": "PENDIENTE",
-      "motivoRechazo": "Ejemplo de texto",
-      "fechaExpiracionDocumento": "2026-10-20",
-      "fotos": [
-        {}
-      ]
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `consultarEstadoDeVerificacion`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 200,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-iniciarVerificacion",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/usuarios/{usuarioId}/verificacion",
-    "operationId": "iniciarVerificacion",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "La persona ya registrada envia su documento y abre su verificacion",
-    "explicacionNegocio": "Para la cuenta que se abrio sin documento (INCOMPLETO_KYC): la verificacion de identidad se pide recien cuando la persona quiere operar con dinero (crear o unirse a un grupo, mover su billetera), no al crear la cuenta (2026-10-17).\nSolo el titular con su propia sesion; el `usuarioId` de la ruta debe coincidir con el sujeto de la sesion (el mismo 403 en cualquier otro caso). Guarda el documento, abre la verificacion BASICO y pasa la cuenta a PENDIENTE_VERIFICACION en la misma transaccion. Despues, las fotos se suben con `POST /usuarios/{usuarioId}/documentos` y la aprobacion sigue siendo de una persona revisora.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "PARTICIPANTE",
-    "riesgo": "MEDIO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "Documento",
-      "campos": [
-        {
-          "nombre": "tipo",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: CI, CEX, PASAPORTE",
-          "descripcion": "Campo tipo de la operación"
-        },
-        {
-          "nombre": "numero",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 20",
-          "descripcion": "Campo numero de la operación"
-        },
-        {
-          "nombre": "lugarExpedicion",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Valores: LP, SC, CB, OR",
-          "descripcion": "La extension del carnet: el departamento que lo emitio. Obligatoria para `CI` —el servicio la exige— y sin sentido para un pasaporte, que ya es unico por numero. No se declara `required` aca porque depende del tipo."
-        },
-        {
-          "nombre": "fechaExpiracion",
-          "tipo": "string (date)",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "Hasta cuando vale el documento, tal como figura en el carnet (la escribe la persona en el alta). Un documento ya vencido no abre cuenta (AP-CU01-07), y sin esta fecha el expediente no se puede aprobar (AP-CU01-10): no hay forma de comprobar que el documento este vigente. Opcional en el contrato solo por compatibilidad con clientes anteriores; la app la exige."
-        }
-      ]
-    },
-    "dtoSalida": null,
-    "payloadEjemplo": {
-      "tipo": "CI",
-      "numero": "Ejemplo de texto",
-      "lugarExpedicion": "LP",
-      "fechaExpiracion": "2026-10-20"
-    },
-    "payloadRespuesta": null,
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `iniciarVerificacion`",
-      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
-      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
-      "decisiones": [
-        {
-          "codigo": "EXITO",
-          "http": 201,
-          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
-          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
-        },
-        {
-          "codigo": "AP-SISTEMA-01",
-          "http": 422,
-          "condicion": "Violación de regla de negocio o estado no válido.",
-          "siguiente": "Rechazo controlado con mensaje explicativo."
-        },
-        {
-          "codigo": "NO_AUTORIZADO",
-          "http": 401,
-          "condicion": "Token ausente, vencido o firma inválida.",
-          "siguiente": "Exige reautenticación en pantalla de ingreso."
-        },
-        {
-          "codigo": "ACCESO_DENEGADO",
-          "http": 403,
-          "condicion": "Rol o permiso insuficiente para esta operación.",
-          "siguiente": "Bloqueo por seguridad RBAC."
-        }
-      ]
-    }
-  },
-  {
-    "id": "src-verificarTitularidad",
-    "servicio": "src",
-    "metodo": "POST",
-    "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
-    "operationId": "verificarTitularidad",
-    "modulo": "src",
-    "cu": null,
-    "proposito": "Si el nombre y el documento declarados son los del titular",
-    "explicacionNegocio": "Contesta si coinciden; NO dice cuales son. Devolver el nombre y el documento guardados convertiria esta ruta en un directorio de clientes para cualquier servicio comprometido. El documento ademas se guarda como hash con pimienta: lo que se comparan son dos hashes, nunca dos numeros.\nLa usa `entregas` antes de registrar una cuenta bancaria — R-SEG-02 exige que la cuenta sea de quien la registra, y ese dato vive aca.",
-    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "MEDIO",
-    "sensible": false,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [
-      {
-        "esquema": "src",
-        "tabla": "outbox_evento",
-        "operacion": "INSERT",
-        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
-        "principal": false,
-        "auditoria": true
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "EntradaTitularidad",
-      "campos": [
-        {
-          "nombre": "nombreCompleto",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 120",
-          "descripcion": "Campo nombreCompleto de la operación"
-        },
-        {
-          "nombre": "documento",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Máx: 30",
-          "descripcion": "Campo documento de la operación"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "SalidaTitularidad",
-      "campos": [
-        {
-          "nombre": "coincide",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo coincide de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "nombreCompleto": "Ejemplo de texto",
-      "documento": "Ejemplo de texto"
-    },
-    "payloadRespuesta": {
-      "coincide": true
-    },
-    "flujo": {
-      "id": "administracion-usuarios-y-permisos",
-      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `verificarTitularidad`",
+      "paso": "Paso operativo `comprobarVerificacionDeCorreo`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -37737,6 +36618,1861 @@
     }
   },
   {
+    "id": "src-guardarBorradorOnboarding",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/usuarios/verificaciones/correo/{verificacionId}/borrador",
+    "operationId": "guardarBorradorOnboarding",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Guardar avance del onboarding incompleto",
+    "explicacionNegocio": "Permite persistir los datos ingresados en el formulario de alta para que la persona pueda retomar su proceso tras validar nuevamente su correo.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "BorradorOnboarding",
+      "campos": [
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "telefonoE164",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^\\+591[67]\\d{7}$",
+          "descripcion": "Campo telefonoE164 de la operación"
+        },
+        {
+          "nombre": "nombres",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 80",
+          "descripcion": "Campo nombres de la operación"
+        },
+        {
+          "nombre": "apellidos",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 80",
+          "descripcion": "Campo apellidos de la operación"
+        },
+        {
+          "nombre": "fechaNacimiento",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaNacimiento de la operación"
+        },
+        {
+          "nombre": "tipoDocumento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: CI, PASAPORTE, CARNET_EXTRANJERO",
+          "descripcion": "Campo tipoDocumento de la operación"
+        },
+        {
+          "nombre": "numeroDocumento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 30",
+          "descripcion": "Campo numeroDocumento de la operación"
+        },
+        {
+          "nombre": "lugarExpedicion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 5",
+          "descripcion": "Campo lugarExpedicion de la operación"
+        },
+        {
+          "nombre": "fechaExpiracion",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaExpiracion de la operación"
+        },
+        {
+          "nombre": "actividadEconomica",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 10",
+          "descripcion": "Campo actividadEconomica de la operación"
+        },
+        {
+          "nombre": "detalleActividad",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 100",
+          "descripcion": "Campo detalleActividad de la operación"
+        },
+        {
+          "nombre": "origenDeFondos",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 20",
+          "descripcion": "Campo origenDeFondos de la operación"
+        },
+        {
+          "nombre": "detalleOrigen",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 100",
+          "descripcion": "Campo detalleOrigen de la operación"
+        },
+        {
+          "nombre": "montoMensualEstimado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo montoMensualEstimado de la operación"
+        },
+        {
+          "nombre": "pasoPendiente",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: cuenta, correo, documento, datos",
+          "descripcion": "Campo pasoPendiente de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "BorradorOnboarding",
+      "campos": [
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "telefonoE164",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^\\+591[67]\\d{7}$",
+          "descripcion": "Campo telefonoE164 de la operación"
+        },
+        {
+          "nombre": "nombres",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 80",
+          "descripcion": "Campo nombres de la operación"
+        },
+        {
+          "nombre": "apellidos",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 80",
+          "descripcion": "Campo apellidos de la operación"
+        },
+        {
+          "nombre": "fechaNacimiento",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaNacimiento de la operación"
+        },
+        {
+          "nombre": "tipoDocumento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: CI, PASAPORTE, CARNET_EXTRANJERO",
+          "descripcion": "Campo tipoDocumento de la operación"
+        },
+        {
+          "nombre": "numeroDocumento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 30",
+          "descripcion": "Campo numeroDocumento de la operación"
+        },
+        {
+          "nombre": "lugarExpedicion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 5",
+          "descripcion": "Campo lugarExpedicion de la operación"
+        },
+        {
+          "nombre": "fechaExpiracion",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaExpiracion de la operación"
+        },
+        {
+          "nombre": "actividadEconomica",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 10",
+          "descripcion": "Campo actividadEconomica de la operación"
+        },
+        {
+          "nombre": "detalleActividad",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 100",
+          "descripcion": "Campo detalleActividad de la operación"
+        },
+        {
+          "nombre": "origenDeFondos",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 20",
+          "descripcion": "Campo origenDeFondos de la operación"
+        },
+        {
+          "nombre": "detalleOrigen",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 100",
+          "descripcion": "Campo detalleOrigen de la operación"
+        },
+        {
+          "nombre": "montoMensualEstimado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo montoMensualEstimado de la operación"
+        },
+        {
+          "nombre": "pasoPendiente",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: cuenta, correo, documento, datos",
+          "descripcion": "Campo pasoPendiente de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "correo": "Ejemplo de texto",
+      "telefonoE164": "Ejemplo de texto",
+      "nombres": "Ejemplo de texto",
+      "apellidos": "Ejemplo de texto",
+      "fechaNacimiento": "2026-10-20",
+      "tipoDocumento": "CI",
+      "numeroDocumento": "Ejemplo de texto",
+      "lugarExpedicion": "Ejemplo de texto",
+      "fechaExpiracion": "2026-10-20",
+      "actividadEconomica": "Ejemplo de texto",
+      "detalleActividad": "Ejemplo de texto",
+      "origenDeFondos": "Ejemplo de texto",
+      "detalleOrigen": "Ejemplo de texto",
+      "montoMensualEstimado": "Ejemplo de texto",
+      "pasoPendiente": "cuenta"
+    },
+    "payloadRespuesta": {
+      "correo": "Ejemplo de texto",
+      "telefonoE164": "Ejemplo de texto",
+      "nombres": "Ejemplo de texto",
+      "apellidos": "Ejemplo de texto",
+      "fechaNacimiento": "2026-10-20",
+      "tipoDocumento": "CI",
+      "numeroDocumento": "Ejemplo de texto",
+      "lugarExpedicion": "Ejemplo de texto",
+      "fechaExpiracion": "2026-10-20",
+      "actividadEconomica": "Ejemplo de texto",
+      "detalleActividad": "Ejemplo de texto",
+      "origenDeFondos": "Ejemplo de texto",
+      "detalleOrigen": "Ejemplo de texto",
+      "montoMensualEstimado": "Ejemplo de texto",
+      "pasoPendiente": "cuenta"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `guardarBorradorOnboarding`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarVerificaciones",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/identidad/verificaciones",
+    "operationId": "listarVerificaciones",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "La cola de expedientes esperando una decision humana",
+    "explicacionNegocio": "El portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarVerificaciones",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estado"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "estado": "1"
+    },
+    "payloadRespuesta": [
+      {
+        "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "nombreCompleto": "Ejemplo de texto",
+        "telefono": "Ejemplo de texto",
+        "correo": "Ejemplo de texto",
+        "documento": "Ejemplo de texto",
+        "estado": "PENDIENTE",
+        "iniciadaEn": "2026-10-20T14:30:00Z",
+        "resueltaEn": "2026-10-20T14:30:00Z",
+        "motivoRechazo": "Ejemplo de texto",
+        "fechaExpiracionDocumento": "2026-10-20",
+        "documentoVigente": true,
+        "fotos": [
+          {}
+        ]
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarVerificaciones`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verFotoDelExpediente",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/identidad/verificaciones/{verificacionId}/fotos/{cara}",
+    "operationId": "verFotoDelExpediente",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Un enlace de vigencia corta para mirar una foto del expediente",
+    "explicacionNegocio": "Devuelve una URL temporal, no el binario: asi el servidor no proxea megabytes y el enlace muere solo. Cada llamada es una lectura de dato personal y queda registrada.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_verFotoDelExpediente",
+      "campos": [
+        {
+          "nombre": "verificacionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro verificacionId"
+        },
+        {
+          "nombre": "cara",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cara"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EnlaceDeFoto",
+      "campos": [
+        {
+          "nombre": "url",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo url de la operación"
+        },
+        {
+          "nombre": "vigenteHasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vigenteHasta de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "verificacionId": "ejemplo-uuid",
+      "cara": "1"
+    },
+    "payloadRespuesta": {
+      "url": "Ejemplo de texto",
+      "vigenteHasta": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verFotoDelExpediente`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verContenidoDeFoto",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido",
+    "operationId": "verContenidoDeFoto",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Los bytes de una foto del expediente, servidos por el servicio dueno",
+    "explicacionNegocio": "El binario, no un enlace. `verFotoDelExpediente` devuelve una URL prefirmada contra el almacen, y el almacen NO es publico: vive en la red interna, sin puerto publicado ni dominio, que es como lo quiere el ADR-034 —«el binario no se sirve nunca directo»—. Esa URL sirve entre servicios y es inservible en un navegador, que no resuelve `minio:9000`.\nAca lo entrega el servicio dueno de la tabla, que valida sesion y permiso antes de leer un solo byte, y la lectura queda en la bitacora como cualquier otra lectura de dato personal. Son fotos de cedula de a una, no megabytes de video: proxearlas cuesta menos que abrir el almacen al mundo.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_verContenidoDeFoto",
+      "campos": [
+        {
+          "nombre": "verificacionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro verificacionId"
+        },
+        {
+          "nombre": "cara",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cara"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "verificacionId": "ejemplo-uuid",
+      "cara": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verContenidoDeFoto`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-resolverVerificacion",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/identidad/verificaciones/{verificacionId}/decision",
+    "operationId": "resolverVerificacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Aprobar o rechazar la verificacion, a mano",
+    "explicacionNegocio": "La decision es de una persona y queda con su nombre: `revisada_por` guarda quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite — a quien le rechazan la cuenta tiene derecho a saber por que.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "DecisionDeVerificacion",
+      "campos": [
+        {
+          "nombre": "decision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: APROBAR, RECHAZAR",
+          "descripcion": "Campo decision de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 160",
+          "descripcion": "Obligatorio al rechazar."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ExpedienteEnRevision",
+      "campos": [
+        {
+          "nombre": "verificacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo verificacionId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "nombreCompleto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombreCompleto de la operación"
+        },
+        {
+          "nombre": "telefono",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Telefono E.164 de la persona para localizar el expediente en el backoffice."
+        },
+        {
+          "nombre": "correo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo."
+        },
+        {
+          "nombre": "documento",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Tipo y lugar de expedicion; el numero NUNCA viaja."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, EN_REVISION, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "iniciadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo iniciadaEn de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "fechaExpiracionDocumento",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Hasta cuando vale el documento. Ausente si el alta no la trajo."
+        },
+        {
+          "nombre": "documentoVigente",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo calcula el servidor con la fecha de hoy en La Paz. Falso si el documento esta vencido o no tiene fecha: en los dos casos el expediente no se aprueba."
+        },
+        {
+          "nombre": "fotos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Que caras tiene cargadas. Un expediente sin las cinco no se puede aprobar."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "decision": "APROBAR",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombreCompleto": "Ejemplo de texto",
+      "telefono": "Ejemplo de texto",
+      "correo": "Ejemplo de texto",
+      "documento": "Ejemplo de texto",
+      "estado": "PENDIENTE",
+      "iniciadaEn": "2026-10-20T14:30:00Z",
+      "resueltaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto",
+      "fechaExpiracionDocumento": "2026-10-20",
+      "documentoVigente": true,
+      "fotos": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `resolverVerificacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-subirDocumento",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/usuarios/{usuarioId}/documentos",
+    "operationId": "subirDocumento",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Sube una foto del documento o la prueba de vida",
+    "explicacionNegocio": "La foto NO se guarda en el disco del servicio: va al servidor de archivos y en la fila queda una clave de objeto (ADR-034). El tipo se decide leyendo los primeros bytes, no por la extension ni por el Content-Type que manda el cliente. Devuelve la clave y el SHA-256 para que el expediente quede trazable.\nQuien sube tiene que ser la persona: o presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado, ausente, o un UUID que no existe— responde el MISMO 403, sin decir si el usuario existe.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "ArchivoDelExpediente",
+      "campos": [
+        {
+          "nombre": "cara",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO",
+          "descripcion": "Campo cara de la operación"
+        },
+        {
+          "nombre": "claveObjeto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo claveObjeto de la operación"
+        },
+        {
+          "nombre": "hashArchivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 64",
+          "descripcion": "Campo hashArchivo de la operación"
+        },
+        {
+          "nombre": "tipoMime",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo tipoMime de la operación"
+        },
+        {
+          "nombre": "bytes",
+          "tipo": "integer (int64)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo bytes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "cara": "ANVERSO",
+      "claveObjeto": "Ejemplo de texto",
+      "hashArchivo": "Ejemplo de texto",
+      "tipoMime": "Ejemplo de texto",
+      "bytes": 1
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `subirDocumento`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-actualizarFechaExpiracionDocumento",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/usuarios/{usuarioId}/documento/fecha-expiracion",
+    "operationId": "actualizarFechaExpiracionDocumento",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Completa la fecha de vencimiento del documento propio",
+    "explicacionNegocio": "Solo el titular autenticado puede completar o corregir la fecha de su documento. Se admite mientras el expediente siga PENDIENTE o EN_REVISION; la persona revisora valida la fecha contra el documento fotografiado y esta operacion no aprueba el KYC. El usuarioId de la ruta debe coincidir con el sujeto de la sesion.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "FechaExpiracionDocumento",
+      "campos": [
+        {
+          "nombre": "fechaExpiracionDocumento",
+          "tipo": "string (date)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Fecha que figura en el documento; una persona la verificará antes de aprobar."
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "fechaExpiracionDocumento": "2026-10-20"
+    },
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `actualizarFechaExpiracionDocumento`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarEstadoDeVerificacion",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/usuarios/{usuarioId}/verificacion",
+    "operationId": "consultarEstadoDeVerificacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El estado de la verificacion de quien acaba de registrarse",
+    "explicacionNegocio": "Ruta sin sesion obligatoria, igual que `subirDocumento`: el alta no abre sesion, y quien recien se registro necesita saber si su cuenta quedo verificada sin tener que ingresar primero.\nPero el `usuarioId` de la URL NO autoriza nada: lo consulta solo la persona. O presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado, ausente, sesion de otra persona, o un UUID que no existe— responde el MISMO 403, sin decir si el usuario existe, y se decide antes de leer el expediente. La respuesta es minima — ni nombre ni documento — y el motivo del rechazo solo viaja cuando el estado es RECHAZADA (la persona tiene derecho a saber por que).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarEstadoDeVerificacion",
+      "campos": [
+        {
+          "nombre": "usuarioId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro usuarioId"
+        },
+        {
+          "nombre": "Token-De-Alta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: header",
+          "descripcion": "El `tokenDeAlta` de la respuesta del alta. Opcional solo si hay sesion propia."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "EstadoDeVerificacion",
+      "campos": [
+        {
+          "nombre": "verificacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo verificacionId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, EN_REVISION, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 160",
+          "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "fechaExpiracionDocumento",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Fecha declarada por el titular; solo se muestra en su expediente para completar datos faltantes."
+        },
+        {
+          "nombre": "fotos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Que caras tiene cargadas hasta ahora."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "usuarioId": "ejemplo-uuid",
+      "Token-De-Alta": "1"
+    },
+    "payloadRespuesta": {
+      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "PENDIENTE",
+      "motivoRechazo": "Ejemplo de texto",
+      "fechaExpiracionDocumento": "2026-10-20",
+      "fotos": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarEstadoDeVerificacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-iniciarVerificacion",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/usuarios/{usuarioId}/verificacion",
+    "operationId": "iniciarVerificacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "La persona ya registrada envia su documento y abre su verificacion",
+    "explicacionNegocio": "Para la cuenta que se abrio sin documento (INCOMPLETO_KYC): la verificacion de identidad se pide recien cuando la persona quiere operar con dinero (crear o unirse a un grupo, mover su billetera), no al crear la cuenta (2026-10-17).\nSolo el titular con su propia sesion; el `usuarioId` de la ruta debe coincidir con el sujeto de la sesion (el mismo 403 en cualquier otro caso). Guarda el documento, abre la verificacion BASICO y pasa la cuenta a PENDIENTE_VERIFICACION en la misma transaccion. Despues, las fotos se suben con `POST /usuarios/{usuarioId}/documentos` y la aprobacion sigue siendo de una persona revisora.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "PARTICIPANTE",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Documento",
+      "campos": [
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CI, CEX, PASAPORTE",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "numero",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 20",
+          "descripcion": "Campo numero de la operación"
+        },
+        {
+          "nombre": "lugarExpedicion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: LP, SC, CB, OR",
+          "descripcion": "La extension del carnet: el departamento que lo emitio. Obligatoria para `CI` —el servicio la exige— y sin sentido para un pasaporte, que ya es unico por numero. No se declara `required` aca porque depende del tipo."
+        },
+        {
+          "nombre": "fechaExpiracion",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Hasta cuando vale el documento, tal como figura en el carnet (la escribe la persona en el alta). Un documento ya vencido no abre cuenta (AP-CU01-07), y sin esta fecha el expediente no se puede aprobar (AP-CU01-10): no hay forma de comprobar que el documento este vigente. Opcional en el contrato solo por compatibilidad con clientes anteriores; la app la exige."
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "tipo": "CI",
+      "numero": "Ejemplo de texto",
+      "lugarExpedicion": "LP",
+      "fechaExpiracion": "2026-10-20"
+    },
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `iniciarVerificacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verificarTitularidad",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/usuarios/{usuarioId}/titularidad/verificacion",
+    "operationId": "verificarTitularidad",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Si el nombre y el documento declarados son los del titular",
+    "explicacionNegocio": "Contesta si coinciden; NO dice cuales son. Devolver el nombre y el documento guardados convertiria esta ruta en un directorio de clientes para cualquier servicio comprometido. El documento ademas se guarda como hash con pimienta: lo que se comparan son dos hashes, nunca dos numeros.\nLa usa `entregas` antes de registrar una cuenta bancaria — R-SEG-02 exige que la cuenta sea de quien la registra, y ese dato vive aca.\nAMB-F15 (P-F6-2): entregas reenvia en Token-Del-Operador el token de acceso de la persona que registra SU cuenta, y kyc lo pasa a identidad al pedir el nombre del titular: el rastro de esa lectura queda como lectura propia de la persona. Sin la cabecera, kyc pregunta con el token de su propia peticion (convivencia).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaTitularidad",
+      "campos": [
+        {
+          "nombre": "nombreCompleto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo nombreCompleto de la operación"
+        },
+        {
+          "nombre": "documento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo documento de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaTitularidad",
+      "campos": [
+        {
+          "nombre": "coincide",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo coincide de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "nombreCompleto": "Ejemplo de texto",
+      "documento": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "coincide": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verificarTitularidad`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarDisponibilidadDeDocumento",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/kyc/documentos/disponibilidad",
+    "operationId": "consultarDisponibilidadDeDocumento",
+    "modulo": "src",
+    "cu": "CU-01",
+    "proposito": "[INTERNA · SOLO identidad] Si un documento ya esta registrado por otra persona",
+    "explicacionNegocio": "Lo pregunta identidad durante el alta CU-01, ANTES de crear la cuenta (AMB-F11): un documento repetido devuelve el mismo AP-CU01-03 de siempre sin que se escriba nada. Viaja el hash con pimienta, nunca el numero. Exige la identidad de servicio SERVICIO_IDENTIDAD; cualquier otra sesion recibe 403.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConsultaDeDocumento",
+      "campos": [
+        {
+          "nombre": "hashNumero",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "SHA-256 con pimienta: el numero nunca viaja."
+        },
+        {
+          "nombre": "lugarExpedicion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: LP, SC, CB, OR",
+          "descripcion": "Campo lugarExpedicion de la operación"
+        },
+        {
+          "nombre": "exceptoUsuarioId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La cuenta incompleta que se esta retomando; su propio documento no cuenta como repetido."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DisponibilidadDeDocumento",
+      "campos": [
+        {
+          "nombre": "disponible",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo disponible de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "hashNumero": "Ejemplo de texto",
+      "lugarExpedicion": "LP",
+      "exceptoUsuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "disponible": true
+    },
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Registro de usuario, verificación de identidad KYC y seguridad MFA",
+      "paso": "Paso operativo `consultarDisponibilidadDeDocumento`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-01-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-registrarDocumentoDelAlta",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/kyc/altas/{usuarioId}/documento",
+    "operationId": "registrarDocumentoDelAlta",
+    "modulo": "src",
+    "cu": "CU-01",
+    "proposito": "[INTERNA · SOLO identidad] El documento del alta CU-01, reenviado por identidad",
+    "explicacionNegocio": "identidad recibe el alta (la app no cambia, AMB-F11) y, DESPUES de crear la cuenta, reenvia aca el documento ya hasheado y cifrado. kyc lo guarda y abre la verificacion BASICO. Idempotente: la misma persona con el mismo documento devuelve la misma verificacion (200), asi un reintento no duplica. Otro titular con el mismo documento: 422 AP-CU01-03 (el indice UNIQUE de kyc decide, AMB-F2).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "DocumentoDelAlta",
+      "campos": [
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CI, CARNET_EXTRANJERIA, PASAPORTE",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "hashNumero",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "Campo hashNumero de la operación"
+        },
+        {
+          "nombre": "numeroCifrado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo numeroCifrado de la operación"
+        },
+        {
+          "nombre": "paisEmision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Z]{2}$",
+          "descripcion": "Campo paisEmision de la operación"
+        },
+        {
+          "nombre": "lugarExpedicion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: LP, SC, CB, OR",
+          "descripcion": "Campo lugarExpedicion de la operación"
+        },
+        {
+          "nombre": "fechaExpiracion",
+          "tipo": "string (date)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo fechaExpiracion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VerificacionAbierta",
+      "campos": [
+        {
+          "nombre": "verificacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo verificacionId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tipo": "CI",
+      "hashNumero": "Ejemplo de texto",
+      "numeroCifrado": "Ejemplo de texto",
+      "paisEmision": "Ejemplo de texto",
+      "lugarExpedicion": "LP",
+      "fechaExpiracion": "2026-10-20"
+    },
+    "payloadRespuesta": {
+      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "flujo": {
+      "id": "onboarding-kyc-cuenta",
+      "nombre": "Registro de usuario, verificación de identidad KYC y seguridad MFA",
+      "paso": "Paso operativo `registrarDocumentoDelAlta`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-01-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarBorradorDelAlta",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/kyc/borradores/consulta",
+    "operationId": "consultarBorradorDelAlta",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "[INTERNA · SOLO identidad] El borrador del alta y el documento de una cuenta incompleta",
+    "explicacionNegocio": "Lo pide identidad al confirmar el codigo de correo, para seguir devolviendo el borrador mientras conviven las dos versiones (AMB-F5, opcion a). El correo viaja en el cuerpo, nunca en la URL (90.2.2).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConsultaDeBorrador",
+      "campos": [
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La cuenta incompleta con ese correo, si identidad la tiene; kyc devuelve su documento."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "BorradorDelAlta",
+      "campos": [
+        {
+          "nombre": "borrador",
+          "tipo": "BorradorOnboarding",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo borrador de la operación"
+        },
+        {
+          "nombre": "documento",
+          "tipo": "DocumentoResumido",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Tipo, lugar y vencimiento; el numero no viaja."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "correo": "Ejemplo de texto",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "borrador": {
+        "correo": {},
+        "telefonoE164": {},
+        "nombres": {},
+        "apellidos": {},
+        "fechaNacimiento": {},
+        "tipoDocumento": {},
+        "numeroDocumento": {},
+        "lugarExpedicion": {},
+        "fechaExpiracion": {},
+        "actividadEconomica": {},
+        "detalleActividad": {},
+        "origenDeFondos": {},
+        "detalleOrigen": {},
+        "montoMensualEstimado": {},
+        "pasoPendiente": {}
+      },
+      "documento": {
+        "tipo": {},
+        "lugarExpedicion": {},
+        "fechaExpiracion": {}
+      }
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarBorradorDelAlta`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-eliminarBorradorDelAlta",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/kyc/borradores/eliminacion",
+    "operationId": "eliminarBorradorDelAlta",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "[INTERNA · SOLO identidad] Borra el borrador de un alta que ya se completo",
+    "explicacionNegocio": "El alta lo borraba en su misma transaccion. Separados los servicios, identidad lo pide despues del commit; si falla, el borrador vence solo a los siete dias (no es un paso irreversible ni critico).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConsultaDeBorrador",
+      "campos": [
+        {
+          "nombre": "correo",
+          "tipo": "string (email)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo correo de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La cuenta incompleta con ese correo, si identidad la tiene; kyc devuelve su documento."
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "correo": "Ejemplo de texto",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `eliminarBorradorDelAlta`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-comprobarDiligenciaReforzada",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/kyc/diligencias-reforzadas/comprobacion",
+    "operationId": "comprobarDiligenciaReforzada",
+    "modulo": "src",
+    "cu": "CU-90",
+    "proposito": "[INTERNA · SOLO organizador] Si una verificacion existe, esta aprobada y es de esa persona",
+    "explicacionNegocio": "R-UIF-09 (decision de Pablo 2026-12-04, H4.S3.M4): desde el corte la FK de organizador a la verificacion ya no existe (98.1.1), y organizador le pregunta a kyc antes de aceptar una postulacion (CU-90). Contesta solo lo que hace falta para decidir: si existe, si esta APROBADA, si es de la persona indicada y el nivel. Ningun dato personal ni el documento. Los dos identificadores viajan en el cuerpo. Exige la identidad de servicio SERVICIO_ORGANIZADOR; cualquier otra sesion recibe 403.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "ConsultaDeDiligenciaReforzada",
+      "campos": [
+        {
+          "nombre": "verificacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo verificacionId de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "la persona que presenta esa verificacion como suya"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "DiligenciaReforzada",
+      "campos": [
+        {
+          "nombre": "existe",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo existe de la operación"
+        },
+        {
+          "nombre": "aprobada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "el estado de la verificacion es APROBADA"
+        },
+        {
+          "nombre": "delTitular",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "la verificacion es de la persona indicada en usuarioId"
+        },
+        {
+          "nombre": "nivel",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: NINGUNO, BASICO, INTERMEDIO, AVANZADO",
+          "descripcion": "el nivel solicitado de la verificacion; ausente si no existe"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "verificacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "existe": true,
+      "aprobada": true,
+      "delTitular": true,
+      "nivel": "NINGUNO"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `comprobarDiligenciaReforzada`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-90-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-emitirNotificacion",
     "servicio": "src",
     "metodo": "POST",
@@ -44577,7 +45313,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Postular para administrar grupos",
-    "explicacionNegocio": "Un organizador administra la plata de otros: la habilitacion es la ultima puerta antes de que alguien tenga acceso al fondo de un grupo entero. Los requisitos son catalogo, y un obligatorio SIN DATO no se da por cumplido.",
+    "explicacionNegocio": "Un organizador administra la plata de otros: la habilitacion es la ultima puerta antes de que alguien tenga acceso al fondo de un grupo entero. Los requisitos son catalogo, y un obligatorio SIN DATO no se da por cumplido. R-UIF-09 (H4.S3.M4): antes de aceptar, organizador le pregunta a kyc si kycReforzadoId existe, esta aprobada y es de quien postula; si no, 422 AP-CU90-06. Si kyc no responde, 422 AP-CU90-07 y no se registra nada (falla cerrado).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -48322,7 +49058,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Las resenas PUBLICADAS de una publicacion, de la mas nueva a la mas vieja",
-    "explicacionNegocio": "Solo resenas PUBLICADAS de compradores verificados. El autor se muestra como nombre de pila e inicial del apellido, nunca su id ni su contacto. Una publicacion que no esta a la venta responde 404 igual que en `verPublicacionDeAliado`.",
+    "explicacionNegocio": "Solo resenas PUBLICADAS de compradores verificados. El autor se muestra como «Comprador verificado» (A10): nunca su nombre, su id ni su contacto. Una publicacion que no esta a la venta responde 404 igual que en `verPublicacionDeAliado`.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -48961,7 +49697,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Nombre de pila e inicial del apellido"
+          "descripcion": "«Comprador verificado» por defecto (A10); nunca el nombre"
         },
         {
           "nombre": "tipo",
@@ -49066,7 +49802,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Las sugerencias que recibio el socio (solo sus representantes ACTIVOS)",
-    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Las devueltas por primera vez pasan a LEIDA. El autor se muestra como nombre de pila e inicial del apellido.",
+    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Es una lectura sin efecto (1.4.0): no cambia el estado de ninguna sugerencia; marcarlas como leidas es `marcarSugerenciasLeidas`. El autor se muestra como «Comprador verificado» (A10).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -49142,6 +49878,98 @@
         {
           "codigo": "EXITO",
           "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-marcarSugerenciasLeidas",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/publicidad/socios/{socioId}/sugerencias/leidas",
+    "operationId": "marcarSugerenciasLeidas",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Un representante ACTIVO del socio marca como LEIDA una lista de sus sugerencias",
+    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Pasa a LEIDA solo las sugerencias RECIBIDA de ese socio que estan en la lista, con la precondicion en el UPDATE; un id ajeno, inexistente o ya LEIDA/OCULTA no cambia nada y no es error. Idempotente por estado: repetir la misma lista deja el mismo estado y responde 200 con `marcadas` = 0. Sin `Idempotency-Key`: no crea filas.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaSugerenciasLeidas",
+      "campos": [
+        {
+          "nombre": "sugerenciaIds",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sugerenciaIds de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaSugerenciasLeidas",
+      "campos": [
+        {
+          "nombre": "marcadas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Cuantas pasaron de RECIBIDA a LEIDA en esta llamada"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "sugerenciaIds": [
+        "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      ]
+    },
+    "payloadRespuesta": {
+      "marcadas": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `marcarSugerenciasLeidas`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
           "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
@@ -49454,7 +50282,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Nombre de pila e inicial del apellido; nunca el id ni el contacto"
+          "descripcion": "«Comprador verificado» por defecto (A10); nunca el nombre"
         },
         {
           "nombre": "estrellasProducto",
@@ -49582,7 +50410,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Un representante ACTIVO del socio responde la resena, una vez",
-    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio de la resena recibe 404. El texto pasa por el mismo filtro.",
+    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio de la resena recibe 404. El texto pasa por el mismo filtro. La `Idempotency-Key` se guarda con la respuesta (`resena_compra.clave_respuesta`, unica): la misma clave devuelve la misma respuesta; una clave ya usada en otra operacion → 422 AP-CU141-06. La respuesta es una sola y la base no deja editarla (R-PUB-10, A8). Codigos 422: AP-CU141-03 TEXTO_NO_PUBLICABLE · AP-CU141-06 CLAVE_DE_OTRA_OPERACION.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -49640,7 +50468,7 @@
           "tipo": "string",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "Nombre de pila e inicial del apellido; nunca el id ni el contacto"
+          "descripcion": "«Comprador verificado» por defecto (A10); nunca el nombre"
         },
         {
           "nombre": "estrellasProducto",
@@ -49765,8 +50593,8 @@
     "operationId": "denunciarResena",
     "modulo": "src",
     "cu": null,
-    "proposito": "Cualquier participante denuncia una resena ajena; pasa a EN_REVISION",
-    "explicacionNegocio": "Una denuncia por persona y resena (R-PUB-10). Una resena que no existe o no esta visible responde 404.",
+    "proposito": "Un participante denuncia una resena ajena; la denuncia queda ABIERTA para moderacion",
+    "explicacionNegocio": "Crea una `denuncia_resena` ABIERTA para la bandeja de moderacion; la resena SIGUE PUBLICADA (y en los promedios) hasta que moderacion la resuelve (A11, 1.4.0): una denuncia sola no la saca de la tienda. Una denuncia por persona y resena (R-PUB-10). El autor no denuncia la propia (422 AP-CU141-07) y un representante ACTIVO del socio de la resena no denuncia las de su socio (422 AP-CU141-08). La `Idempotency-Key` se guarda con la denuncia (`denuncia_resena.clave_idempotencia`, unica): la misma clave devuelve la misma denuncia; una clave ya usada en otra operacion → 422 AP-CU141-06. Una resena que no existe o no esta visible responde 404.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

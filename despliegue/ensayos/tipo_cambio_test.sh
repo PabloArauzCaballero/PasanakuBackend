@@ -67,7 +67,7 @@ main() {
 # >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/dev/20-tipo-cambio-test.json
 # search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
 IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_TIPO_CAMBIO' || true
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 -- Tipo de cambio BOB -> USD SINTETICO para DEV y TEST: sin una fila, toda acreditacion de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo) falla al confirmar con R-UIF-04 y la app solo ve un error.
 -- GENERADO desde infra/seeders/dev/20-tipo-cambio-test.json — no editar a mano.
 

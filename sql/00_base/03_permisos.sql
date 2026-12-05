@@ -49,6 +49,11 @@ GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_inversiones;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_inversiones;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA inversiones TO svc_inversiones;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_inversiones;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA kyc TO svc_kyc;
+GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_kyc;
+GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_kyc;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA kyc TO svc_kyc;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_kyc;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA notificaciones TO svc_notificaciones;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_notificaciones;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_notificaciones;
@@ -93,6 +98,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA garantia TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA grupos TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA identidad TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA inversiones TO rol_auditor;
+GRANT SELECT ON ALL TABLES IN SCHEMA kyc TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA notificaciones TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA nucleo_financiero TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA organizador TO rol_auditor;
@@ -117,6 +123,7 @@ REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_grupos;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_identidad;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_kyc;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_notificaciones;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_organizador;
@@ -177,6 +184,7 @@ REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_garantia;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_grupos;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_identidad;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_kyc;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_notificaciones;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_organizador;
@@ -247,6 +255,9 @@ REVOKE UPDATE ON identidad.evento_consumido FROM svc_identidad;
 REVOKE UPDATE ON inversiones.evento_dominio FROM svc_inversiones;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON inversiones.evento_dominio TO svc_inversiones;
 REVOKE UPDATE ON inversiones.evento_consumido FROM svc_inversiones;
+REVOKE UPDATE ON kyc.evento_dominio FROM svc_kyc;
+GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON kyc.evento_dominio TO svc_kyc;
+REVOKE UPDATE ON kyc.evento_consumido FROM svc_kyc;
 REVOKE UPDATE ON notificaciones.evento_dominio FROM svc_notificaciones;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON notificaciones.evento_dominio TO svc_notificaciones;
 REVOKE UPDATE ON notificaciones.evento_consumido FROM svc_notificaciones;
@@ -266,6 +277,19 @@ REVOKE UPDATE ON transparencia.evento_dominio FROM svc_transparencia;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON transparencia.evento_dominio TO svc_transparencia;
 REVOKE UPDATE ON transparencia.evento_consumido FROM svc_transparencia;
 
+-- H4.S5.M6 · mientras las tablas AML viejas sigan en `auditoria` (entre el migrate y el contract), su
+--   rol dueño ya no las escribe: el dato vive en `cumplimiento`, y una escritura en la vieja se perderia
+--   en el contract (F-1 de REV-I7). Solo lectura. Sobre una base nueva o ya contraida no hace nada.
+DO $h4s5m6r$
+DECLARE t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['regla_cumplimiento', 'lista_restrictiva_externa', 'reporte_operacion_sospechosa', 'alerta_cumplimiento', 'coincidencia_lista'] LOOP
+    IF to_regclass(format('auditoria.%I', t)) IS NOT NULL THEN
+      EXECUTE format('REVOKE INSERT, UPDATE, DELETE ON auditoria.%I FROM svc_auditoria', t);
+    END IF;
+  END LOOP;
+END $h4s5m6r$;
+
 -- rol_auditor no escribe en ningun lado, nunca.
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA aportes FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA auditoria FROM rol_auditor;
@@ -276,6 +300,7 @@ REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA garantia FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA grupos FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA identidad FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA inversiones FROM rol_auditor;
+REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA kyc FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA notificaciones FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA nucleo_financiero FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA organizador FROM rol_auditor;
