@@ -123,7 +123,8 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("reproduce E9 · la replica con el reloj 2 s atrasado recalcula sobre el puntaje de la adelantada")
+    @DisplayName(
+            "concurrencia: H6.S1.M8 · reproduce E9 · la replica con el reloj 2 s atrasado recalcula sobre el puntaje de la adelantada")
     void recalculaSobreUnPuntajeEscritoPorUnaReplicaAdelantada() {
         Caso c = conHistorial();
         var adelantada = replicaCon(corrido(Duration.ofSeconds(2)));
@@ -143,7 +144,8 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("correcto · relojes alineados: el anterior se cierra con el reloj y el nuevo arranca ahi")
+    @DisplayName(
+            "concurrencia: H6.S1.M8 · correcto · relojes alineados: el anterior se cierra con el reloj y el nuevo arranca ahi")
     void relojesAlineados() {
         Caso c = conHistorial();
         Instant t = Instant.now().truncatedTo(ChronoUnit.MICROS);
@@ -157,7 +159,7 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("limite · desfase 0: el mismo instante cierra y abre, sin rango invertido")
+    @DisplayName("concurrencia: H6.S1.M8 · limite · desfase 0: el mismo instante cierra y abre, sin rango invertido")
     void desfaseCero() {
         Caso c = conHistorial();
         Instant t = Instant.now().truncatedTo(ChronoUnit.MICROS);
@@ -171,7 +173,8 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("limite · desfase 1 ms: el cierre no queda antes del inicio, toma el vigente_desde")
+    @DisplayName(
+            "concurrencia: H6.S1.M8 · limite · desfase 1 ms: el cierre no queda antes del inicio, toma el vigente_desde")
     void desfaseDeUnMilisegundo() {
         Caso c = conHistorial();
         Instant t = Instant.now().truncatedTo(ChronoUnit.MICROS);
@@ -185,7 +188,8 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("sucesion · tras dos recalculos con relojes desfasados no hay huecos ni solapes")
+    @DisplayName(
+            "concurrencia: H6.S1.M8 · sucesion · tras dos recalculos con relojes desfasados no hay huecos ni solapes")
     void dosRecalculosSinHuecosNiSolapes() {
         Caso c = conHistorial();
         recalcularCon(replicaCon(corrido(Duration.ofSeconds(2))), c);
@@ -220,7 +224,8 @@ class CU71RelojDesfasadoTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("invalido · con el reloj desfasado, un puntaje sin sus componentes sigue rechazado por R-REP-03")
+    @DisplayName(
+            "rechaza por R-REP-03: H6.S1.M8 · invalido · con el reloj desfasado, un puntaje sin sus componentes sigue rechazado")
     void rREP03SigueRechazando() {
         Caso c = conHistorial();
         var primero = recalcularCon(replicaCon(corrido(Duration.ofSeconds(2))), c);
