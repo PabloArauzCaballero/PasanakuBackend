@@ -4,7 +4,6 @@
 // Nota: existe `apps/movil/test/widget/deep_link_test.dart`, que prueba
 // `enlaces_profundos.dart` (la función pura que traduce el URI a ruta interna) sin
 // SO real. Patrol comprueba la URI de inicio y la apertura nativa en caliente.
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
