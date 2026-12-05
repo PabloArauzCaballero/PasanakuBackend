@@ -23,7 +23,6 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaRevision;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeAnunciantes;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCampanas;
-import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDePiezas;
 import bo.aportaya.publicidad.web.generado.modelo.PublicacionDelCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaAnunciante;
@@ -81,12 +80,6 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
         this.sesion = sesion;
         this.listados = new ListadosDePublicidadWeb(listados);
         this.catalogo = new CatalogoDeAliadosWeb(catalogo);
-    }
-
-    @Override // tienda de aliados (CORR-C H4): lectura del participante, sin compra
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<PaginaDeCatalogo> listarCatalogoDeAliados(Integer limite, OffsetDateTime fecha, UUID id) {
-        return ResponseEntity.ok(catalogo.pagina(limite, fecha, id, sesion.actual()));
     }
 
     @Override

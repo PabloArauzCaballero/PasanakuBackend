@@ -1,0 +1,2 @@
+$ BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku ./gradlew :servicios:publicidad:compileJava :servicios:publicidad:compileTestJava --no-daemon   # jOOQ introspecciona la base PG16 recién aplicada
+EXIT=0

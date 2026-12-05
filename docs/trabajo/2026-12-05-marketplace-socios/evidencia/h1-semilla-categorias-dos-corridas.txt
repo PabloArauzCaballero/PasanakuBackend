@@ -1,0 +1,23 @@
+$ psql -f sql/60_semillas/sembrar.sql   # corrida 1 y corrida 2, base recién aplicada
+--- corrida 1: EXIT=0 · INSERT con filas > 0:
+     66 INSERT 0 1
+      4 INSERT 0 10
+      6 INSERT 0 11
+      3 INSERT 0 12
+      2 INSERT 0 123
+    total sentencias INSERT con filas: 127
+    líneas del archivo 27 (categorías):
+--- corrida 2: EXIT=0 · INSERT con filas > 0:
+    total sentencias INSERT con filas: 0
+    líneas del archivo 27 (categorías):
+
+--- conteo y duplicados tras la 2.ª corrida
+ categorias | codigos_distintos | activas 
+------------+-------------------+---------
+         14 |                14 |      14
+(1 row)
+
+
+--- última sentencia de cada corrida (es la del archivo 27, categoria_comercial):
+corrida 1: INSERT 0 14
+corrida 2: INSERT 0 0

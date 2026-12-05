@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 118
+total_casos: 129
 fecha: 2026-08-14
 ---
 
@@ -224,6 +224,22 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-114 Liquidar y facturar el gasto publicitario]] | Se cobra por el mismo camino de siempre | Sistema · Contabilidad | SIN · Ley 393 |
 | [[CU-138 Consultar el catálogo de aliados]] | Ver qué ofrecen los aliados y a cuánto, sin mover saldo | Participante | Política comercial |
 | [[CU-139 Comprar a un aliado con saldo retenido]] | Comprar con saldo que solo sale cuando el aliado entrega | Participante · Socio comercial · Sistema | Política comercial · Regla 91 |
+| [[CU-140 Explorar la tienda por categorías, búsqueda y filtros]] | Recorrer la tienda por categorías, buscar, filtrar y ver la página del socio | Participante | Política comercial · Regla 96.6 |
+| [[CU-141 Calificar y reseñar una compra]] | Estrellas y reseñas solo de quien recibió la compra, una por compra | Participante · Socio comercial · Moderador | Política comercial · Regla 90 |
+| [[CU-142 Sugerir al socio]] | El cliente le sugiere al socio con estrellas, en privado | Participante · Socio comercial | Política comercial |
+
+### Conversaciones del marketplace
+
+| Código | Caso de uso | Actor | Normativa que lo obliga |
+| --- | --- | --- | --- |
+| [[CU-151 Iniciar una conversación con un socio]] | Escribirle al socio desde su tienda o un producto, siempre al mismo hilo | Participante · Socio comercial | D2 · Regla 98.2 |
+| [[CU-152 Enviar un mensaje al socio o al cliente]] | Texto, fotos, instantáneas, audios y ubicación, en orden y sin duplicar | Participante · Socio comercial | ADR-034 · Regla 90.1.6 |
+| [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] | En vivo y sin perder ni duplicar tras un corte; visto selectivo | Participante · Socio comercial · Sistema | ADR-071 · A3 |
+| [[CU-154 Reaccionar a un mensaje]] | Una reacción de una lista cerrada por persona y mensaje | Participante · Socio comercial | Regla 97.4.7 |
+| [[CU-155 Organizar la bandeja del socio en carpetas]] | Carpetas compartidas del equipo del socio, invisibles para el cliente | Socio comercial | D14 |
+| [[CU-156 Bloquear, silenciar y apagar el visto]] | Cada lado controla su privacidad en la conversación | Participante · Socio comercial | A3 |
+| [[CU-157 Borrar un mensaje]] | Para mí siempre; para todos hasta 1 h; retención 2 años | Participante · Socio comercial · Sistema | D16 |
+| [[CU-158 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
 
 ### Inversiones voluntarias
 
