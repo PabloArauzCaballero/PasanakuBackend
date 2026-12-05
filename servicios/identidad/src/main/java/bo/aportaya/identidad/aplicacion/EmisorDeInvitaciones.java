@@ -75,11 +75,33 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
                 Map.of("alcance", alcance.name(), "venceEn", emitido.expiraEn().toString()),
                 correlacion,
                 ahora);
-        String enlace = urlDelBackoffice + "/acceso/invitacion#token=" + emitido.token();
+        String enlace = enlace(urlDelBackoffice, emitido.token());
         Duration vigencia = Duration.between(ahora, emitido.expiraEn());
         DespuesDelCommit.ejecutar(
                 "invitacion " + alcance, () -> correo.enviarInvitacion(destino, enlace, alcance, vigencia));
         return emitido.tokenId();
+    }
+
+    /**
+     * El enlace del correo con la URL base de SU proposito (MKT Ola 2, CU-145): el operador entra por el backoffice
+     * ({@code aportaya.acceso.url-backoffice}) y el socio por el portal de socios
+     * ({@code aportaya.acceso.url-portal-socios}). El token va en el fragmento: el navegador no lo manda al servidor y
+     * no queda en ningun registro de acceso (regla 90.2.2).
+     */
+    public static String enlace(String urlBase, String token) {
+        String base = urlBase.endsWith("/") ? urlBase.substring(0, urlBase.length() - 1) : urlBase;
+        return base + "/acceso/invitacion#token=" + token;
+    }
+
+    /**
+     * Manda una invitacion ya emitida DESPUES del commit (si la transaccion se revierte, no sale nada). Lo usa la
+     * invitacion del socio, que emite su propio token ({@code INVITACION_SOCIO}) con la URL del portal.
+     */
+    public void enviarDespuesDelCommit(
+            String destino, String urlBase, String token, AlcanceDeCuenta alcance, Duration vigencia) {
+        String enlace = enlace(urlBase, token);
+        DespuesDelCommit.ejecutar(
+                "invitacion de socio", () -> correo.enviarInvitacion(destino, enlace, alcance, vigencia));
     }
 
     @Override
