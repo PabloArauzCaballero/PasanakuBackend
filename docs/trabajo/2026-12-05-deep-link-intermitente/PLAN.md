@@ -32,7 +32,7 @@
 ## H1 — Causa raíz demostrada y arreglada
 **CA:** Dado el job `Release iOS` sobre el head del arreglo, cuando se corre 5 veces, entonces `02 deep link con la app abierta navega sin reiniciar` pasa las 5 y la causa queda enunciada con log literal.
 **DoD:** 5 run ids verdes pegados · `flutter analyze` y `flutter test` de `apps/movil` verdes · REPORTE.md con causa y clasificación 80.4.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — arreglo nativo en verde 1/5 en `Release iOS`; falta 5/5 (H1.S2.M4)
 
 ### H1.S1 — Instrumentación y reproducción
 **CA:** Dado el PR draft de diagnóstico, cuando el job corre, entonces hay al menos una falla y un éxito con los logs nativo y Dart presentes.
@@ -49,16 +49,16 @@
 ### H1.S2 — Causa y arreglo
 **CA:** Dado el log de la falla, cuando se compara con el éxito, entonces una única causa explica todos los síntomas (`ciclo de vida: null`, ruta `/portada`, 0 en árbol, sin `Enlace recibido`).
 **DoD:** enunciado + extractos literales en REPORTE.md; arreglo verde.
-**Estado:** TODO
+**Estado:** A MEDIAS — falta M4 (5/5) y cerrar #628 (M5)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | Enunciar causa con log y clasificar (80.4) | Causa explica todos los síntomas | extracto en `evidencia/` | HECHO — causa en REPORTE.md §Causa raíz; `evidencia/02`; clase PRODUCT_BUG |
-| H1.S2.M2 | Arreglo (producto o test) sin timeouts/reintentos/skip | `02` pasa | `flutter analyze` + `flutter test` exit 0 (en CI `frontend`) | TODO |
+| H1.S2.M2 | Arreglo (producto o test) sin timeouts/reintentos/skip | `02` pasa | `flutter analyze` + `flutter test` exit 0 (en CI `frontend`) | HECHO — head de #631 (`0fa803e50`, mismo Swift que `ff2ed703d` de esta rama): `Frontend — Flutter y Angular` success y `Release iOS` success con `deep_link_test 02 … PASSED` (job 145780673714, `evidencia/04`) |
 | H1.S2.M3 | Retirar instrumentación de diagnóstico del arreglo | diff del arreglo sin la variante ni el recorte de CI | `git diff origin/dev --stat` | HECHO — rama `claude/celular-deep-link-en-caliente`: solo `ios/Runner/SceneDelegate.swift` (+29) y `docs/trabajo/…`; sin `_soporte.dart`, sin test 03, sin `ci.yml` |
-| H1.S2.M4 | 5 corridas verdes de `Release iOS` sobre el head del arreglo | 5/5 PASS | run ids pegados | TODO |
-| H1.S2.M5 | PR del arreglo (no draft) + cerrar PR draft + REPORTE.md | PR abierto, draft cerrado | `gh api repos/.../pulls/<n>` | TODO |
-| H1.S2.M6 | (agregada 2026-12-05, descubierta en el camino) Arreglo + instrumentación en la rama de diagnóstico: el enlace llega rápido aunque la cola BACKGROUND siga demorada | `03 diag` 5/5 ok y `dart didPushRouteInformation` a ≤1 s del nativo mientras `cola BACKGROUND corrio a +N ms` es grande | grep `enlace-diag` del job | TODO |
+| H1.S2.M4 | 5 corridas verdes de `Release iOS` sobre el head del arreglo | 5/5 PASS | run ids pegados | TODO — 1/5 hasta ahora (job 145780673714). Falta relanzar `Release iOS` 4 veces más sobre el head del PR que se elija (A1, A3) |
+| H1.S2.M5 | PR del arreglo (no draft) + cerrar PR draft + REPORTE.md | PR abierto, draft cerrado | `gh api repos/.../pulls/<n>` | A MEDIAS — PR #631 abierto (no draft) y PR de esta rama (H3.S1.M1); #628 sigue abierto: el pedido de la sesión 2 dice comentar, no cerrar |
+| H1.S2.M6 | (agregada 2026-12-05, descubierta en el camino) Arreglo + instrumentación en la rama de diagnóstico: el enlace llega rápido aunque la cola BACKGROUND siga demorada | `03 diag` 5/5 ok y `dart didPushRouteInformation` a ≤1 s del nativo mientras `cola BACKGROUND corrio a +N ms` es grande | grep `enlace-diag` del job | HECHO — job 145735520973: `03 diag` 5/5 ok, `didPushRouteInformation` a 2–100 ms del nativo, con `cola BACKGROUND` a +387…+4464 ms (`evidencia/03`) |
 
 ## Sesión 2 — rama `claude/celular-deep-link-arreglo` (2026-12-05, tarea programada)
 
