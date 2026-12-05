@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
  * Los desenlaces del chat que no son un 422 (contrato 0.1.0): 404 sin contar por que (BOLA), 409 de estado, 503 de
@@ -50,6 +51,17 @@ class ErroresDelChatHttp {
     @ExceptionHandler(ErroresDelChat.ConsultaInvalida.class)
     ResponseEntity<ErrorApi> consultaInvalida(ErroresDelChat.ConsultaInvalida e) {
         return ResponseEntity.badRequest().body(ErrorApi.de("AP-VAL-02", e.getMessage(), Traza.actual()));
+    }
+
+    /**
+     * CU-152 · el adjunto supera {@code spring.servlet.multipart.max-file-size} (10 MB) o el pedido entero: el
+     * contenedor lo corta antes del controlador y, sin esto, caia en el 500 del manejador global (R0 H-1). Es el mismo
+     * desenlace que el caso de uso da a un archivo pesado: 422 AP-CU152-03.
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ResponseEntity<ErrorApi> archivoDemasiadoGrande(MaxUploadSizeExceededException e) {
+        return ResponseEntity.unprocessableEntity()
+                .body(ErrorApi.de("AP-CU152-03", "Ese archivo no se puede enviar: pesa demasiado.", Traza.actual()));
     }
 
     @ExceptionHandler(Cursor.Ilegible.class)
