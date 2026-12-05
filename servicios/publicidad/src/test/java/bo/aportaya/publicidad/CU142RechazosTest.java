@@ -91,7 +91,8 @@ class CU142RechazosTest extends FixturaDeResenas {
     }
 
     @Test
-    @DisplayName("rechaza una clave que ya identifica otra sugerencia, una reseña o una denuncia (AP-CU142-02)")
+    @DisplayName(
+            "rechaza una clave que ya identifica otra sugerencia, una reseña, una denuncia o una respuesta (AP-CU142-02)")
     void claveDeOtraOperacion() {
         UUID compra = compra(comprador, "PAGADA");
         UUID[] otro = otroSocio();
@@ -108,12 +109,24 @@ class CU142RechazosTest extends FixturaDeResenas {
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU142-02"));
 
         String deResena = clave();
-        cu141.calificar(compra, deResena, new EntradaResena(5, 5, null), contextoDe(comprador));
+        UUID resena = cu141.calificar(compra, deResena, new EntradaResena(5, 5, null), contextoDe(comprador))
+                .resenaId();
         assertThatThrownBy(() -> cu142.sugerir(socio, deResena, sugerencia("Otra"), contextoDe(comprador)))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU142-02"));
         assertThatThrownBy(() -> cu141.calificar(compra, clave, new EntradaResena(5, 5, null), contextoDe(comprador)))
                 .as("la clave de la sugerencia no sirve para calificar")
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-06"));
+
+        String deDenuncia = clave();
+        cu141.denunciar(resena, deDenuncia, "OTRO", null, contextoDe(fixtura.usuario()));
+        assertThatThrownBy(() -> cu142.sugerir(socio, deDenuncia, sugerencia("Otra"), contextoDe(comprador)))
+                .as("la clave de una denuncia no sirve para sugerir")
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU142-02"));
+        String deRespuesta = clave();
+        cu141.responder(resena, deRespuesta, "Gracias", contextoDe(representante));
+        assertThatThrownBy(() -> cu142.sugerir(socio, deRespuesta, sugerencia("Otra"), contextoDe(comprador)))
+                .as("la clave de una respuesta no sirve para sugerir")
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU142-02"));
         assertThat(sugerenciasDe(comprador)).isEqualTo(1);
     }
 
