@@ -167,6 +167,7 @@ c = cargar(); a = activo(c, "aportes.upstream"); del a["http_path"]; v["z1c-heal
 c = cargar(); up(c, "aportes.upstream")["sticky_sessions_cookie"] = "x"; v["z1d-upstream-con-campo-fuera-del-schema"] = c
 c = cargar(); activo(c, "aportes.upstream")["http_paths"] = ["/x"]; v["z1e-healthcheck-con-campo-fuera-del-schema"] = c
 c = cargar(); up(c, "aportes.upstream")["targets"] = [{"target": "aportes:8080/qr/s%69mulador", "weight": 100}]; v["r10-11-target-con-camino"] = c
+c = cargar(); up(c, "aportes.upstream")["targets"] = [{"target": "aportes:8080/actuator", "weight": 100}]; v["r10-11b-target-con-camino-sin-marca"] = c
 c = cargar(); up(c, "aportes.upstream")["targets"][0]["path"] = "/x"; v["z1f-target-con-campo-fuera-del-schema"] = c
 c = cargar(); otel(c)["traces_endpoint"] = "http://aportes.upstream:8080/v1/traces"; v["z2b-otel-a-otro-destino-sin-marca"] = c
 c = cargar(); otel(c)["logs_endpoint"] = "http://aportes.upstream:8080/v1/logs"; v["z2c-otel-con-logs-endpoint"] = c
