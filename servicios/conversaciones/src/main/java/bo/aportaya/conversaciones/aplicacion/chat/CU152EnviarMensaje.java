@@ -7,6 +7,7 @@ import bo.aportaya.conversaciones.aplicacion.chat.Vistas.VistaMensaje;
 import bo.aportaya.conversaciones.dominio.chat.ContenidoDeMensaje;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
 import bo.aportaya.conversaciones.dominio.chat.MensajeDelChat;
+import bo.aportaya.conversaciones.infraestructura.chat.AdjuntoRepositorio;
 import bo.aportaya.conversaciones.infraestructura.chat.MensajeRepositorio;
 import bo.aportaya.conversaciones.infraestructura.chat.ParticipanteRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -31,6 +32,7 @@ public class CU152EnviarMensaje implements EnvioDeMensajes {
     private final TransaccionDelChat tx;
     private final AccesoPorBase acceso;
     private final MensajeRepositorio mensajes;
+    private final AdjuntoRepositorio adjuntos;
     private final ParticipanteRepositorio participantes;
     private final FeedDeLaConversacion feed;
     private final LimiteDeEnvio limite;
@@ -40,6 +42,7 @@ public class CU152EnviarMensaje implements EnvioDeMensajes {
             TransaccionDelChat tx,
             AccesoPorBase acceso,
             MensajeRepositorio mensajes,
+            AdjuntoRepositorio adjuntos,
             ParticipanteRepositorio participantes,
             FeedDeLaConversacion feed,
             LimiteDeEnvio limite,
@@ -47,6 +50,7 @@ public class CU152EnviarMensaje implements EnvioDeMensajes {
         this.tx = tx;
         this.acceso = acceso;
         this.mensajes = mensajes;
+        this.adjuntos = adjuntos;
         this.participantes = participantes;
         this.feed = feed;
         this.limite = limite;
@@ -81,6 +85,9 @@ public class CU152EnviarMensaje implements EnvioDeMensajes {
                 throw ErroresDelChat.bloqueada();
             }
             limite.exigirMensaje(dsl, actor, ahora);
+            if (contenido.conAdjunto()) {
+                exigirAdjunto(dsl, conversacionId, actor, contenido);
+            }
             participantes.asegurar(dsl, conversacionId, actor, p.lado(), ahora);
             MensajeDelChat nuevo = feed.mensajeNuevo(
                     dsl,
@@ -114,6 +121,17 @@ public class CU152EnviarMensaje implements EnvioDeMensajes {
                     : lista.getLast().secuencia() < p.conversacion().ultimaSecuencia();
             return new PaginaDeMensajes(vistas.mensajes(dsl, p, ctx.usuarioId(), lista), anteriores, posteriores);
         });
+    }
+
+    /** R-CHT-05 y 2c: PENDIENTE, de esta conversacion y de quien envia; y del tipo que el mensaje dice. */
+    private void exigirAdjunto(DSLContext dsl, UUID conversacionId, UUID actor, ContenidoDeMensaje contenido) {
+        var a = adjuntos.ver(dsl, conversacionId, contenido.adjuntoId())
+                .filter(x -> "PENDIENTE".equals(x.estado()) && x.subidoPor().equals(actor))
+                .orElseThrow(ErroresDelChat::adjuntoNoDisponible);
+        boolean audio = a.tipoDetectado().startsWith("audio/");
+        if (audio != "AUDIO".equals(contenido.tipo())) {
+            throw ErroresDelChat.contenidoIncoherente("el adjunto no coincide con el tipo del mensaje");
+        }
     }
 
     private VistaMensaje repetido(

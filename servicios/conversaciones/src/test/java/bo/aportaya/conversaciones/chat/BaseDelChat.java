@@ -4,6 +4,7 @@ import bo.aportaya.conversaciones.aplicacion.EnvioDeMensajes.MensajeAEnviar;
 import bo.aportaya.conversaciones.aplicacion.chat.AccesoPorBase;
 import bo.aportaya.conversaciones.aplicacion.chat.ArmadoDeVistas;
 import bo.aportaya.conversaciones.aplicacion.chat.CU151IniciarConversacion;
+import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
 import bo.aportaya.conversaciones.aplicacion.chat.FeedDeLaConversacion;
 import bo.aportaya.conversaciones.aplicacion.chat.LimiteDeEnvio;
@@ -16,12 +17,14 @@ import bo.aportaya.conversaciones.infraestructura.chat.MensajeRepositorio;
 import bo.aportaya.conversaciones.infraestructura.chat.MiembrosDelSocioPorReplica;
 import bo.aportaya.conversaciones.infraestructura.chat.NombresVisiblesProvisorios;
 import bo.aportaya.conversaciones.infraestructura.chat.ParticipanteRepositorio;
+import bo.aportaya.conversaciones.infraestructura.chat.RastroDeLecturas;
 import bo.aportaya.conversaciones.infraestructura.chat.ReaccionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
@@ -62,6 +65,8 @@ abstract class BaseDelChat {
     CU151IniciarConversacion cu151;
     LimiteDeEnvio limite;
     CU152EnviarMensaje cu152;
+    AlmacenDeEnsayo almacen;
+    CU152Adjuntos cuAdjuntos;
 
     @BeforeAll
     static void armarBase() {
@@ -91,7 +96,20 @@ abstract class BaseDelChat {
         cu151 = new CU151IniciarConversacion(
                 tx, acceso, socios, conversaciones, participantes, mensajes, feed, eventos, vistas);
         limite = new LimiteDeEnvio(mensajes, adjuntos, 30, 10);
-        cu152 = new CU152EnviarMensaje(tx, acceso, mensajes, participantes, feed, limite, vistas);
+        cu152 = new CU152EnviarMensaje(tx, acceso, mensajes, adjuntos, participantes, feed, limite, vistas);
+        almacen = new AlmacenDeEnsayo();
+        cuAdjuntos = new CU152Adjuntos(
+                tx,
+                acceso,
+                adjuntos,
+                mensajes,
+                new RastroDeLecturas(),
+                limite,
+                AlmacenDeEnsayo.proveedor(almacen),
+                10L * 1024 * 1024,
+                5L * 1024 * 1024,
+                Duration.ofMinutes(5),
+                Duration.ofMinutes(5));
     }
 
     static MensajeAEnviar texto(String texto) {

@@ -1,0 +1,17 @@
+$ ./gradlew :plataforma:comun-archivos:test -> EXIT=0
+test             AmbitoChatTest                             tests=3 skipped=0 failures=0 errors=0
+test             DestinoDeObjetoTest                        tests=7 skipped=0 failures=0 errors=0
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU15*" --tests "*AccesoYListas*" -> EXIT=0
+$ ./gradlew :servicios:conversaciones:webTest :servicios:conversaciones:test -> EXIT=0
+integrationTest  AccesoYListasRepositorioTest               tests=2 skipped=0 failures=0 errors=0
+integrationTest  CU151IniciarConversacionTest               tests=8 skipped=0 failures=0 errors=0
+integrationTest  CU152AdjuntosTest                          tests=5 skipped=0 failures=0 errors=0
+integrationTest  CU152EnviarMensajeTest                     tests=7 skipped=0 failures=0 errors=0
+test             SociosDelMarketplacePorHttpTest            tests=5 skipped=0 failures=0 errors=0
+webTest          ConversacionesWebTest                      tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoDeTiempoRealWebTest               tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoWebTest                           tests=41 skipped=0 failures=0 errors=0
+webTest          MensajesWebTest                            tests=7 skipped=0 failures=0 errors=0
+webTest          SeguridadWebTest                           tests=6 skipped=0 failures=0 errors=0
+
+MinIO real: docker pull de mirror.gcr.io/minio/minio, minio/minio, quay.io/minio/minio y public.ecr.aws/bitnami/minio -> los cuatro rechazados en este entorno (L1-A5). Adjuntos verificados contra AlmacenDeEnsayo (doble declarado, 3 niveles).

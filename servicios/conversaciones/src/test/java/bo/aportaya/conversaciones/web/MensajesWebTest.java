@@ -6,12 +6,14 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.conversaciones.aplicacion.chat.CU151IniciarConversacion;
+import bo.aportaya.conversaciones.aplicacion.chat.CU152Adjuntos;
 import bo.aportaya.conversaciones.aplicacion.chat.CU152EnviarMensaje;
 import bo.aportaya.conversaciones.aplicacion.chat.Vistas;
 import bo.aportaya.conversaciones.dominio.Lado;
@@ -28,6 +30,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
@@ -52,6 +55,9 @@ class MensajesWebTest {
 
     @MockitoBean
     private CU152EnviarMensaje cu152;
+
+    @MockitoBean
+    private CU152Adjuntos adjuntos;
 
     static Vistas.VistaMensaje vista(boolean repetido, String tipo, BigDecimal lat, BigDecimal lon) {
         return new Vistas.VistaMensaje(
@@ -180,5 +186,48 @@ class MensajesWebTest {
         mvc.perform(get("/conversaciones/" + C + "/mensajes")).andExpect(status().isUnauthorized());
         mvc.perform(enviar(texto()).with(Sesiones.como("SOPORTE", "SOPORTE_VER")))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("subirAdjunto: 201 PENDIENTE; 422 AP-CU152-03; 409 AP-CU152-01; 503 AP-CU152-07; 401 sin token")
+    void subirAdjunto() throws Exception {
+        var archivo = new MockMultipartFile("archivo", "foto.jpg", "image/jpeg", new byte[] {(byte) 0xFF, (byte) 0xD8});
+        when(adjuntos.subir(eq(C), any(), eq(null), any()))
+                .thenReturn(new Vistas.VistaAdjunto(M, "image/jpeg", 2, null, null, null, "PENDIENTE"))
+                .thenThrow(ErroresDelChat.adjuntoNoAdmitido("solo fotos"))
+                .thenThrow(ErroresDelChat.bloqueada())
+                .thenThrow(ErroresDelChat.almacenNoDisponible());
+        var pedido = multipart("/conversaciones/" + C + "/adjuntos")
+                .file(archivo)
+                .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"));
+        mvc.perform(pedido)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estado").value("PENDIENTE"))
+                .andExpect(jsonPath("$.tipoDetectado").value("image/jpeg"))
+                .andExpect(jsonPath("$.claveObjeto").doesNotExist());
+        mvc.perform(pedido)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU152-03"));
+        mvc.perform(pedido)
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("AP-CU152-01"));
+        mvc.perform(pedido)
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.codigo").value("AP-CU152-07"));
+        mvc.perform(multipart("/conversaciones/" + C + "/adjuntos").file(archivo))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("verAdjunto: 200 con URL temporal; 404 si no es de la conversacion o la persona no participa")
+    void verAdjunto() throws Exception {
+        when(adjuntos.ver(eq(C), eq(M), any(), any()))
+                .thenReturn(new Vistas.UrlDeAdjunto("https://archivos.ejemplo.invalid/x", EN.plusMinutes(5)))
+                .thenThrow(ErroresDelChat.noEncontrado());
+        var pedido = get("/conversaciones/" + C + "/adjuntos/" + M).with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"));
+        mvc.perform(pedido)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.url").value("https://archivos.ejemplo.invalid/x"));
+        mvc.perform(pedido).andExpect(status().isNotFound());
     }
 }

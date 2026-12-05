@@ -43,7 +43,12 @@ class EsqueletoWebTest {
 
     /** Las que el lote L1 ya implemento: su prueba vive en el WebTest de su area (regla 80.5.5, sin borrar filas). */
     static final java.util.Set<String> IMPLEMENTADAS = java.util.Set.of(
-            "iniciarConversacion", "listarMisConversaciones", "verConversacion", "enviarMensaje", "listarMensajes");
+            "iniciarConversacion",
+            "listarMisConversaciones",
+            "verConversacion",
+            "enviarMensaje",
+            "listarMensajes",
+            "verAdjunto");
 
     static List<Operacion> pendientes() {
         return operaciones().stream()
@@ -128,14 +133,6 @@ class EsqueletoWebTest {
             pedido.contentType(MediaType.APPLICATION_JSON).content(op.cuerpo());
         }
         mvc.perform(pedido).andExpect(status().isUnauthorized());
-    }
-
-    @Test
-    @DisplayName("501: subirAdjunto (multipart) existe con su permiso y todavia no guarda nada")
-    void subirAdjuntoRespondeNoImplementada() throws Exception {
-        var archivo = new MockMultipartFile("archivo", "foto.jpg", "image/jpeg", new byte[] {(byte) 0xFF, (byte) 0xD8});
-        mvc.perform(multipart(C + "/adjuntos").file(archivo).with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
-                .andExpect(status().isNotImplemented());
     }
 
     @Test
