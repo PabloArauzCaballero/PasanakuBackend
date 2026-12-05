@@ -1,0 +1,21 @@
+H1.S1.M2 — Reproduccion dirigida: java.net.http (un HttpClient compartido, como ProveedorPythonLocal) GET /control/estado + POST /control/fallo
+Arboles: "antes" = git archive ccf39e71f herramientas/proveedor_simulado (base del job 145663018716, sin a80f53c7b)
+         "despues" = git archive HEAD (origin/dev 8a2643b8b, con "Connection: close" en responder())
+Demora de cierre: lanzar.py demora el finish() del handler N ms tras responder (fuerza el entrelazado; fuera del repo).
+Script: evidencia/repro/correr.sh <arbol> <demora_ms> <pares>   (JDK local, Python 3.13; claves al azar por corrida, no se imprimen)
+
+$ for arbol in antes despues; do for d in 50 0; do correr.sh $arbol $d {200|2000}; done; done
+== servidor.py antes · demora de cierre 50 ms
+respuesta GET: HTTP_1_1 Connection=(ausente) | pares GET+POST: 200 | IOException en POST: 200 | primero i=0: java.io.IOException: HTTP/1.1 header parser received no bytes
+== servidor.py antes · demora de cierre 0 ms
+respuesta GET: HTTP_1_1 Connection=(ausente) | pares GET+POST: 2000 | IOException en POST: 2 | primero i=962: java.io.IOException: HTTP/1.1 header parser received no bytes
+== servidor.py despues · demora de cierre 50 ms
+respuesta GET: HTTP_1_1 Connection=close | pares GET+POST: 200 | IOException en POST: 0
+== servidor.py despues · demora de cierre 0 ms
+respuesta GET: HTTP_1_1 Connection=close | pares GET+POST: 2000 | IOException en POST: 0
+
+Lectura:
+- Sin la cabecera, el GET vuelve sin "Connection" y el cliente devuelve el socket al pool aunque el servidor (HTTP/1.0) lo cierra.
+- El POST siguiente sale por ese socket: "HTTP/1.1 header parser received no bytes" — el mismo texto del CI.
+- Sin forzar nada, el arbol "antes" ya lo produjo 2 de 2000 veces (i=962): es la carrera natural con el FIN.
+- Con la cabecera: 0/200 forzado y 0/2000 sin forzar. Hipotesis H confirmada; la causa la elimina a80f53c7b (#629).
