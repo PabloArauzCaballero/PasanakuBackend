@@ -10,7 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 /**
- * CU-152 · boleto del WebSocket, feed de eventos y lectura (el socket mismo vive en web/tiempo_real, ADR-071).
+ * CU-153 · boleto del WebSocket, feed de eventos y lectura (el socket mismo vive en web/tiempo_real, ADR-071).
  *
  * <p>Archivo del lote L2 de la Ola 3 (docs/trabajo/2026-12-05-marketplace-socios/OLA-3/LOTES-OLA-3.md): cada lote
  * implementa solo sus rutas, sin tocar las de otro (regla 70.4.9). Mismo patron de cadena que publicidad

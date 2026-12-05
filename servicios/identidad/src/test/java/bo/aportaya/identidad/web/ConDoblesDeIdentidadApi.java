@@ -11,7 +11,7 @@ import java.lang.annotation.Target;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
- * Los dobles que {@link VerificacionesController} necesita para levantar y que una prueba de verificaciones
+ * Los dobles que {@link IdentidadController} necesita para levantar y que una prueba de verificaciones
  * no ejercita: todo {@code /identidad/*} es una sola {@code IdentidadApi}, asi que el controlador carga
  * tambien el contacto en grupo y las rutas de CU-134 ({@link RutasDeParticipantes}).
  */

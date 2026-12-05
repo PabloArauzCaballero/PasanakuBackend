@@ -29,7 +29,7 @@
           ],
           "variable": []
         },
-        "description": "## El cliente inicia (o recupera) su conversacion con un socio\n\nUna conversacion por par (cliente, socio): la segunda vez devuelve la misma con 200. Verifica el socio en publicidad con timeout; si no responde, 503 AP-CU150-03 y nada se crea. Desde un producto agrega un mensaje SISTEMA de contexto.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `iniciarConversacion` |\n| **Ruta** | `POST /api/v1/conversaciones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `200`, `404`, `422`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU150-01` | No se escribe a si mismo |\n| `AP-CU150-02` | Publicacion de otro socio |\n| `AP-CU150-03` | Socio no verificable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## El cliente inicia (o recupera) su conversacion con un socio\n\nUna conversacion por par (cliente, socio): la segunda vez devuelve la misma con 200. Verifica el socio en publicidad con timeout; si no responde, 503 AP-CU151-03 y nada se crea. Desde un producto agrega un mensaje SISTEMA de contexto.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `iniciarConversacion` |\n| **Ruta** | `POST /api/v1/conversaciones` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `200`, `404`, `422`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU151-01` | No se escribe a si mismo |\n| `AP-CU151-02` | Publicacion de otro socio |\n| `AP-CU151-03` | Socio no verificable |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"socioId\": \"{{socioId}}\",\n  \"publicacionId\": \"{{publicacionId}}\"\n}",
@@ -252,7 +252,7 @@
             }
           ]
         },
-        "description": "## Envia un mensaje de texto, imagen, instantanea, audio o ubicacion\n\nIdempotente por idCliente (UUID generado por el dispositivo antes del primer intento): el reintento devuelve el mismo mensaje con 200. La secuencia y la version se asignan con la conversacion bloqueada (ADR-071). El mismo cuerpo viaja en el marco `enviar` del WebSocket.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `enviarMensaje` |\n| **Ruta** | `POST /api/v1/conversaciones/{conversacionId}/mensajes` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `200`, `404`, `409`, `422`, `429`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU151-01` | Conversacion bloqueada |\n| `AP-CU151-06` | Adjunto no disponible |\n| `AP-CU151-02` | Contenido incoherente |\n| `AP-CU151-04` | Id cliente de otro mensaje |\n| `AP-CU151-05` | Limite de envio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Envia un mensaje de texto, imagen, instantanea, audio o ubicacion\n\nIdempotente por idCliente (UUID generado por el dispositivo antes del primer intento): el reintento devuelve el mismo mensaje con 200. La secuencia y la version se asignan con la conversacion bloqueada (ADR-071). El mismo cuerpo viaja en el marco `enviar` del WebSocket.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `enviarMensaje` |\n| **Ruta** | `POST /api/v1/conversaciones/{conversacionId}/mensajes` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `200`, `404`, `409`, `422`, `429`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU152-01` | Conversacion bloqueada |\n| `AP-CU152-06` | Adjunto no disponible |\n| `AP-CU152-02` | Contenido incoherente |\n| `AP-CU152-04` | Id cliente de otro mensaje |\n| `AP-CU152-05` | Limite de envio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"idCliente\": \"{{idCliente}}\",\n  \"tipo\": \"TEXTO\",\n  \"texto\": \"texto-de-prueba\",\n  \"adjuntoId\": \"{{adjuntoId}}\",\n  \"ubicacion\": {\n    \"latitud\": \"-1.1\",\n    \"longitud\": \"-1.1\",\n    \"etiqueta\": \"etiqueta-de-prueba\"\n  }\n}",
@@ -421,7 +421,7 @@
             }
           ]
         },
-        "description": "## Sube una foto, instantanea o audio para un mensaje posterior\n\nEl tipo se decide por los primeros bytes (nunca por la extension ni el Content-Type): imagen JPEG/PNG/WebP hasta 10 MB; audio M4A/AAC u Ogg-Opus hasta 5 MB y 5 minutos. Se guarda en MinIO con clave opaca y SHA-256 (ADR-034). Queda PENDIENTE hasta que un mensaje lo use.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `subirAdjunto` |\n| **Ruta** | `POST /api/v1/conversaciones/{conversacionId}/adjuntos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `404`, `409`, `422`, `429`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU151-01` | Conversacion bloqueada |\n| `AP-CU151-03` | Adjunto no admitido |\n| `AP-CU151-07` | Almacen no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Sube una foto, instantanea o audio para un mensaje posterior\n\nEl tipo se decide por los primeros bytes (nunca por la extension ni el Content-Type): imagen JPEG/PNG/WebP hasta 10 MB; audio M4A/AAC u Ogg-Opus hasta 5 MB y 5 minutos. Se guarda en MinIO con clave opaca y SHA-256 (ADR-034). Queda PENDIENTE hasta que un mensaje lo use.\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `subirAdjunto` |\n| **Ruta** | `POST /api/v1/conversaciones/{conversacionId}/adjuntos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `404`, `409`, `422`, `429`, `503`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU152-01` | Conversacion bloqueada |\n| `AP-CU152-03` | Adjunto no admitido |\n| `AP-CU152-07` | Almacen no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -584,7 +584,7 @@
             }
           ]
         },
-        "description": "## Pone o reemplaza la reaccion propia\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `reaccionarAMensaje` |\n| **Ruta** | `PUT /api/v1/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU153-01` | Mensaje no reaccionable |\n| `AP-CU153-02` | Conversacion bloqueada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Pone o reemplaza la reaccion propia\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `reaccionarAMensaje` |\n| **Ruta** | `PUT /api/v1/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU154-01` | Mensaje no reaccionable |\n| `AP-CU154-02` | Conversacion bloqueada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"reaccion\": \"ME_GUSTA\"\n}",
@@ -757,7 +757,7 @@
             }
           ]
         },
-        "description": "## Borra un mensaje para mi (siempre) o para todos (autor, dentro de la ventana)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `borrarMensaje` |\n| **Ruta** | `POST /api/v1/conversaciones/{conversacionId}/mensajes/{mensajeId}/borrado` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `204`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU156-01` | Fuera de la ventana |\n| `AP-CU156-03` | Mensaje en revision |\n| `AP-CU156-02` | Solo el autor |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Borra un mensaje para mi (siempre) o para todos (autor, dentro de la ventana)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `borrarMensaje` |\n| **Ruta** | `POST /api/v1/conversaciones/{conversacionId}/mensajes/{mensajeId}/borrado` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `204`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU157-01` | Fuera de la ventana |\n| `AP-CU157-03` | Mensaje en revision |\n| `AP-CU157-02` | Solo el autor |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"alcance\": \"PARA_MI\"\n}",
@@ -850,7 +850,7 @@
             }
           ]
         },
-        "description": "## Denuncia un mensaje recibido\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `denunciarMensaje` |\n| **Ruta** | `POST /api/v1/conversaciones/{conversacionId}/mensajes/{mensajeId}/denuncia` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU157-02` | Mensaje ya denunciado |\n| `AP-CU157-01` | No se denuncia el propio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Denuncia un mensaje recibido\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `denunciarMensaje` |\n| **Ruta** | `POST /api/v1/conversaciones/{conversacionId}/mensajes/{mensajeId}/denuncia` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU158-02` | Mensaje ya denunciado |\n| `AP-CU158-01` | No se denuncia el propio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivo\": \"ACOSO\",\n  \"detalle\": \"detalle-de-prueba\"\n}",
@@ -936,7 +936,7 @@
             }
           ]
         },
-        "description": "## Avanza las posiciones de entrega y lectura propias (nunca retroceden)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `marcarLectura` |\n| **Ruta** | `POST /api/v1/conversaciones/{conversacionId}/lectura` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU152-03` | Lectura fuera de rango |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Avanza las posiciones de entrega y lectura propias (nunca retroceden)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `marcarLectura` |\n| **Ruta** | `POST /api/v1/conversaciones/{conversacionId}/lectura` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU153-03` | Lectura fuera de rango |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"hastaSecuencia\": 0\n}",
@@ -1032,7 +1032,7 @@
             }
           ]
         },
-        "description": "## Los eventos de la conversacion posteriores a una version (rellenar un hueco o reanudar)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `listarEventosDeConversacion` |\n| **Ruta** | `GET /api/v1/conversaciones/{conversacionId}/eventos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU152-02` | Version fuera del feed |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Los eventos de la conversacion posteriores a una version (rellenar un hueco o reanudar)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `listarEventosDeConversacion` |\n| **Ruta** | `GET /api/v1/conversaciones/{conversacionId}/eventos` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU153-02` | Version fuera del feed |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1109,7 +1109,7 @@
             }
           ]
         },
-        "description": "## Pone la conversacion en una carpeta del socio, o la saca (sin carpetaId)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `moverConversacionACarpeta` |\n| **Ruta** | `PUT /api/v1/conversaciones/{conversacionId}/carpeta` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `204`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU154-03` | Carpeta no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Pone la conversacion en una carpeta del socio, o la saca (sin carpetaId)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `moverConversacionACarpeta` |\n| **Ruta** | `PUT /api/v1/conversaciones/{conversacionId}/carpeta` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `204`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU155-03` | Carpeta no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"carpetaId\": \"{{carpetaId}}\"\n}",
@@ -1264,7 +1264,7 @@
             }
           ]
         },
-        "description": "## Levanta el bloqueo propio\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `desbloquearConversacion` |\n| **Ruta** | `DELETE /api/v1/conversaciones/{conversacionId}/bloqueo` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU155-01` | Bloqueo del otro lado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Levanta el bloqueo propio\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `desbloquearConversacion` |\n| **Ruta** | `DELETE /api/v1/conversaciones/{conversacionId}/bloqueo` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU156-01` | Bloqueo del otro lado |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -1341,7 +1341,7 @@
             }
           ]
         },
-        "description": "## Silencio y visto de la persona en esta conversacion\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `cambiarPreferenciasDeConversacion` |\n| **Ruta** | `PUT /api/v1/conversaciones/{conversacionId}/preferencias` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU155-02` | Silencio invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Silencio y visto de la persona en esta conversacion\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `cambiarPreferenciasDeConversacion` |\n| **Ruta** | `PUT /api/v1/conversaciones/{conversacionId}/preferencias` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU156-02` | Silencio invalido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"silencio\": \"NINGUNO\",\n  \"vistoDesactivado\": true\n}",
@@ -1802,7 +1802,7 @@
             }
           ]
         },
-        "description": "## Crea una carpeta en la bandeja del socio\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `crearCarpeta` |\n| **Ruta** | `POST /api/v1/conversaciones/socios/{socioId}/carpetas` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU154-01` | Carpeta duplicada |\n| `AP-CU154-02` | Limite de carpetas |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Crea una carpeta en la bandeja del socio\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `crearCarpeta` |\n| **Ruta** | `POST /api/v1/conversaciones/socios/{socioId}/carpetas` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `404`, `409`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU155-01` | Carpeta duplicada |\n| `AP-CU155-02` | Limite de carpetas |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"orden\": 0\n}",
@@ -1895,7 +1895,7 @@
             }
           ]
         },
-        "description": "## Cambia nombre u orden de una carpeta\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `editarCarpeta` |\n| **Ruta** | `PATCH /api/v1/conversaciones/socios/{socioId}/carpetas/{carpetaId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU154-01` | Carpeta duplicada |\n| `AP-CU154-03` | Carpeta no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Cambia nombre u orden de una carpeta\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `editarCarpeta` |\n| **Ruta** | `PATCH /api/v1/conversaciones/socios/{socioId}/carpetas/{carpetaId}` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU155-01` | Carpeta duplicada |\n| `AP-CU155-03` | Carpeta no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"nombre\": \"nombre-de-prueba\",\n  \"orden\": 0\n}",
@@ -2136,7 +2136,7 @@
             }
           ]
         },
-        "description": "## Decide una denuncia; procedente retira el mensaje\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `resolverDenunciaDeMensaje` |\n| **Ruta** | `POST /api/v1/conversaciones/denuncias/{denunciaId}/resolucion` |\n| **Permiso** | `CONVERSACIONES_MODERAR` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU157-03` | Denuncia ya resuelta |\n| `AP-CU151-05` | Limite de envio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Decide una denuncia; procedente retira el mensaje\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `conversaciones` |\n| **Operacion** | `resolverDenunciaDeMensaje` |\n| **Ruta** | `POST /api/v1/conversaciones/denuncias/{denunciaId}/resolucion` |\n| **Permiso** | `CONVERSACIONES_MODERAR` |\n| **Respuestas** | `200`, `404`, `409`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU158-03` | Denuncia ya resuelta |\n| `AP-CU152-05` | Limite de envio |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"decision\": \"PROCEDENTE\",\n  \"motivo\": \"motivo-de-prueba\"\n}",

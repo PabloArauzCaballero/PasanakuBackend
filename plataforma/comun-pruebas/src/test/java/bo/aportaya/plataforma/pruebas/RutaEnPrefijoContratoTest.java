@@ -32,13 +32,16 @@ import org.yaml.snakeyaml.Yaml;
 class RutaEnPrefijoContratoTest {
 
     private static final Pattern ENTRADA = Pattern.compile("\"([a-z_]+)\":\\s*\\[([^\\]]*)\\]", Pattern.DOTALL);
-    private static final Pattern RUTA = Pattern.compile("\"(/[a-z-]+)\"");
+    // H4.S3.M4: un prefijo puede tener varios segmentos y parametros (`/usuarios/{usuarioId}/documentos`, de kyc,
+    // debajo
+    // de `/usuarios` de identidad). Antes el patron solo leia `/[a-z-]+` y se salteaba esos prefijos en silencio.
+    private static final Pattern RUTA = Pattern.compile("\"(/[a-zA-Z{}/-]+)\"");
 
     @Test
     @DisplayName("Toda ruta de todo contrato cae en un prefijo real de su servicio")
     void ningunaRutaFueraDeSuPrefijo() {
         Map<String, List<String>> prefijos = prefijosDelModelo();
-        assertThat(prefijos).as("PREFIJOS no se pudo leer de scripts/modelo.py").hasSize(16);
+        assertThat(prefijos).as("PREFIJOS no se pudo leer de scripts/modelo.py").hasSize(17);
 
         List<String> fuera = new ArrayList<>();
         for (Path contrato : contratos()) {

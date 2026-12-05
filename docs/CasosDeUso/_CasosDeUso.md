@@ -232,14 +232,14 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 
 | Código | Caso de uso | Actor | Normativa que lo obliga |
 | --- | --- | --- | --- |
-| [[CU-150 Iniciar una conversación con un socio]] | Escribirle al socio desde su tienda o un producto, siempre al mismo hilo | Participante · Socio comercial | D2 · Regla 98.2 |
-| [[CU-151 Enviar un mensaje al socio o al cliente]] | Texto, fotos, instantáneas, audios y ubicación, en orden y sin duplicar | Participante · Socio comercial | ADR-034 · Regla 90.1.6 |
-| [[CU-152 Recibir mensajes en tiempo real y reanudar tras un corte]] | En vivo y sin perder ni duplicar tras un corte; visto selectivo | Participante · Socio comercial · Sistema | ADR-071 · A3 |
-| [[CU-153 Reaccionar a un mensaje]] | Una reacción de una lista cerrada por persona y mensaje | Participante · Socio comercial | Regla 97.4.7 |
-| [[CU-154 Organizar la bandeja del socio en carpetas]] | Carpetas compartidas del equipo del socio, invisibles para el cliente | Socio comercial | D14 |
-| [[CU-155 Bloquear, silenciar y apagar el visto]] | Cada lado controla su privacidad en la conversación | Participante · Socio comercial | A3 |
-| [[CU-156 Borrar un mensaje]] | Para mí siempre; para todos hasta 1 h; retención 2 años | Participante · Socio comercial · Sistema | D16 |
-| [[CU-157 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
+| [[CU-151 Iniciar una conversación con un socio]] | Escribirle al socio desde su tienda o un producto, siempre al mismo hilo | Participante · Socio comercial | D2 · Regla 98.2 |
+| [[CU-152 Enviar un mensaje al socio o al cliente]] | Texto, fotos, instantáneas, audios y ubicación, en orden y sin duplicar | Participante · Socio comercial | ADR-034 · Regla 90.1.6 |
+| [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] | En vivo y sin perder ni duplicar tras un corte; visto selectivo | Participante · Socio comercial · Sistema | ADR-071 · A3 |
+| [[CU-154 Reaccionar a un mensaje]] | Una reacción de una lista cerrada por persona y mensaje | Participante · Socio comercial | Regla 97.4.7 |
+| [[CU-155 Organizar la bandeja del socio en carpetas]] | Carpetas compartidas del equipo del socio, invisibles para el cliente | Socio comercial | D14 |
+| [[CU-156 Bloquear, silenciar y apagar el visto]] | Cada lado controla su privacidad en la conversación | Participante · Socio comercial | A3 |
+| [[CU-157 Borrar un mensaje]] | Para mí siempre; para todos hasta 1 h; retención 2 años | Participante · Socio comercial · Sistema | D16 |
+| [[CU-158 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
 
 ### Inversiones voluntarias
 
