@@ -24,6 +24,12 @@ ejemplos, evidencia) se rehace. Commit + push tras CADA microtarea. El backoffic
 un subagente con lote disjunto (`apps/backoffice/**` y `packages/simulado/ejemplos/**` de la lista); la sesión
 principal hace backend + docs.
 
+## Relevo 2 (2026-12-05, tercera sesión)
+
+La segunda sesión se cortó a las 14:36 UTC. Quedaron empujados H1.M1–M4 y el código de H4.M1 (`0627c5591`, sin su DoD
+corrido). Se retoma en H2; `git merge origin/claude/marketplace-ola2-plan` volvió a ser no-op («Already up to date»).
+Esta sesión trabaja SOLA (sin subagente): backend, después backoffice, después cierre.
+
 ## Alcance
 
 - IN: exactamente los archivos de «archivos L3» de `../LOTES-OLA-2.md`.
@@ -70,7 +76,7 @@ AP-CU143-11) y sale `cumplimiento.cribado_resuelto` por outbox; la respuesta no 
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L3.H2.M1 | Átomo `NombreNormalizado` + puerto `FuenteDeListas` con doble declarado en 3 niveles | «Ñandú S.R.L.» = «nandu srl»; lista caída → excepción de indisponibilidad | `test --tests '*cribados*'` PASS | TODO |
+| L3.H2.M1 | Átomo `NombreNormalizado` + puerto `FuenteDeListas` con doble declarado en 3 niveles | «Ñandú S.R.L.» = «nandu srl»; lista caída → excepción de indisponibilidad | `test --tests '*CotejoDeCribados*'` PASS | HECHO ([evidencia](evidencia/H2-M1-cotejo.txt): 14/14) |
 | L3.H2.M2 (H2.S1.M6) | `CU143CribarContraparte`, `consultarCribado`, `resolverCribado` (R-UIF-14 en la escritura, outbox) | misma clave → mismo cribado; doble resolución → 409 AP-CU143-10 | `integrationTest --tests '*CU143*'` PASS en PG real | TODO |
 | L3.H2.M3 | Matriz web completa de `CribadosControllerWebTest` | sin token 401; persona cribar → 403; oficial resuelve 200; publicidad resuelve → 403 | `webTest --tests '*Cribados*'` PASS | TODO |
 
