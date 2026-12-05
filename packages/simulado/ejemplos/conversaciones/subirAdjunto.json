@@ -1,0 +1,74 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "subirAdjunto",
+  "metodo": "post",
+  "ruta": "/conversaciones/{conversacionId}/adjuntos",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "adjuntoId": "b3440b46-4665-4058-8521-3b1ef9a93b9e",
+        "tipoDetectado": "image/jpeg",
+        "bytes": 1,
+        "duracionMs": 1,
+        "ancho": 1,
+        "alto": 1,
+        "estado": "PENDIENTE"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "adjuntoId": "b3440b46-4665-4058-8521-3b1ef9a93b9e",
+        "tipoDetectado": "image/jpeg",
+        "bytes": 1,
+        "duracionMs": 1,
+        "ancho": 1,
+        "alto": 1,
+        "estado": "PENDIENTE"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "adjuntoId": "b3440b46-4665-4058-8521-3b1ef9a93b9e",
+        "tipoDetectado": "image/jpeg",
+        "bytes": 1,
+        "duracionMs": 1,
+        "ancho": 1,
+        "alto": 1,
+        "estado": "PENDIENTE"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "adjuntoId": "b3440b46-4665-4058-8521-3b1ef9a93b9e",
+        "tipoDetectado": "image/jpeg",
+        "bytes": 1,
+        "duracionMs": 1,
+        "ancho": 1,
+        "alto": 1,
+        "estado": "PENDIENTE"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU151-01",
+        "mensaje": "Conversacion bloqueada",
+        "detalle": {},
+        "trazaId": "traza-subirAdjunto-rechazo"
+      }
+    }
+  }
+}
