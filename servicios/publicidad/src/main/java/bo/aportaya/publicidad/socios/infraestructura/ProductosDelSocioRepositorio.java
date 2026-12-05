@@ -166,6 +166,16 @@ public class ProductosDelSocioRepositorio {
     }
 
     /** La transicion con la precondicion en la escritura; {@code exigeAprobada} agrega la pieza APROBADA. */
+    /** El estado del socio (para explicar por que una escritura condicionada no aplico). */
+    public Optional<String> estadoDelSocio(DSLContext dsl, UUID socioId) {
+        return dsl.fetchOptional("SELECT estado FROM publicidad.socio_comercial WHERE id = ?::uuid", socioId)
+                .map(r -> r.get(0, String.class));
+    }
+
+    /**
+     * La transicion con la precondicion en la escritura: el estado leido, la pieza APROBADA y el socio ACTIVO cuando la
+     * accion pone el producto a la venta (PUBLICAR/REANUDAR, R0-641 #3). Pausar o retirar se admite en cualquier estado.
+     */
     public int transicion(
             DSLContext dsl, UUID socioId, UUID publicacionId, String desde, String hacia, boolean exigeAprobada) {
         return dsl.execute(
@@ -174,11 +184,14 @@ public class ProductosDelSocioRepositorio {
                  WHERE p.id = ?::uuid AND p.socio_comercial_id = ?::uuid AND p.estado = ?
                    AND (NOT ? OR EXISTS (SELECT 1 FROM publicidad.pieza_creativa c
                                           WHERE c.id = p.pieza_creativa_id AND c.estado_moderacion = 'APROBADA'))
+                   AND (NOT ? OR EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                                          WHERE s.id = p.socio_comercial_id AND s.estado = 'ACTIVO'))
                 """,
                 hacia,
                 publicacionId,
                 socioId,
                 desde,
+                exigeAprobada,
                 exigeAprobada);
     }
 

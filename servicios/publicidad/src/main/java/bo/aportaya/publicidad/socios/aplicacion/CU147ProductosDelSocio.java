@@ -204,6 +204,11 @@ public class CU147ProductosDelSocio {
             }
             if (productos.transicion(dsl, socioId, publicacionId, p.estado(), DESTINO.get(accion), exigeAprobada)
                     != 1) {
+                if (exigeAprobada
+                        && !"ACTIVO"
+                                .equals(productos.estadoDelSocio(dsl, socioId).orElse(""))) {
+                    throw ErrorDeSocio.noOperable(); // un socio SUSPENDIDO o de baja no pone productos a la venta
+                }
                 throw transicionNoAdmitida(); // otra accion gano: el estado ya no es el que se leyo
             }
             return productos.deSocio(dsl, socioId, publicacionId).orElseThrow();

@@ -201,4 +201,31 @@ class CU147ProductosDelSocioTest extends BaseDeSocios {
         System.out.println("IDEMPOTENCIA | crearProductoDelSocio x2 misma clave -> " + uno.publicacionId() + " / "
                 + otro.publicacionId());
     }
+
+    @Test
+    @DisplayName("Dado un socio SUSPENDIDO con un producto PAUSADA y otro BORRADOR, ambos con la pieza APROBADA · "
+            + "Cuando el ADMIN intenta reanudar o publicar · Entonces recibe 422 AP-CU144-04 y nada cambia; "
+            + "retirar sí se admite (R0-641 #3)")
+    void socioSuspendidoNoPublica() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        UUID pausada = productoSintetico(socio, "PAUSADA", "APROBADA");
+        UUID borrador = productoSintetico(socio, "BORRADOR", "APROBADA");
+        fixtura.execute("UPDATE publicidad.socio_comercial SET estado = 'SUSPENDIDO' WHERE id = ?", socio);
+        for (var caso :
+                java.util.Map.of(pausada, "REANUDAR", borrador, "PUBLICAR").entrySet()) {
+            assertThatThrownBy(() -> cu147.cambiarEstado(socio, caso.getKey(), caso.getValue(), portal(admin), false))
+                    .isInstanceOfSatisfying(ErrorDeSocio.class, x -> {
+                        assertThat(x.estado()).isEqualTo(422);
+                        assertThat(x.codigo()).isEqualTo("AP-CU144-04");
+                    });
+        }
+        assertThat(uno("SELECT estado FROM publicidad.publicacion_comercial WHERE id = ?", pausada))
+                .isEqualTo("PAUSADA");
+        assertThat(uno("SELECT estado FROM publicidad.publicacion_comercial WHERE id = ?", borrador))
+                .isEqualTo("BORRADOR");
+        assertThat(cu147.cambiarEstado(socio, pausada, "RETIRAR", portal(admin), false)
+                        .estado())
+                .isEqualTo("RETIRADA");
+    }
 }

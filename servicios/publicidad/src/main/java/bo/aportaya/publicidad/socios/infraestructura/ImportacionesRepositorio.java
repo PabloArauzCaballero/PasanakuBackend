@@ -131,6 +131,9 @@ public class ImportacionesRepositorio {
                    SET estado = 'CONFIRMADA', confirmada_por = ?::uuid, confirmada_en = ?::timestamptz,
                        actualizada_en = ?::timestamptz
                  WHERE id = ?::uuid AND estado = 'LISTA'
+                   AND EXISTS (SELECT 1 FROM publicidad.socio_comercial s
+                                WHERE s.id = importacion_catalogo.socio_comercial_id
+                                  AND s.estado IN ('POSTULADO', 'ACTIVO'))
                 """,
                 quien,
                 ahora,

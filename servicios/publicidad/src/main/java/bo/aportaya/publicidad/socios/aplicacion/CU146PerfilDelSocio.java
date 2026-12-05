@@ -47,13 +47,13 @@ public class CU146PerfilDelSocio {
             if (!roles.resolver(dsl, socioId, ctx, false).administra()) {
                 throw ErrorDeSocio.rolInsuficiente("AP-CU145-03");
             }
-            dsl.execute(
+            int editado = dsl.execute(
                     """
                     UPDATE publicidad.socio_comercial
                        SET logo_url = coalesce(?, logo_url), descripcion = coalesce(?, descripcion),
                            rubro = coalesce(?, rubro), email_contacto = coalesce(?, email_contacto),
                            telefono_contacto = coalesce(?, telefono_contacto)
-                     WHERE id = ?::uuid
+                     WHERE id = ?::uuid AND estado IN ('POSTULADO', 'ACTIVO')
                     """,
                     c.logoUrl(),
                     c.descripcion(),
@@ -61,6 +61,9 @@ public class CU146PerfilDelSocio {
                     c.emailContacto(),
                     c.telefonoContacto(),
                     socioId);
+            if (editado != 1) {
+                throw ErrorDeSocio.noOperable(); // SUSPENDIDO o DADO_DE_BAJA: el perfil no se edita (R0-641 #3)
+            }
             return leer(dsl, socioId);
         });
     }

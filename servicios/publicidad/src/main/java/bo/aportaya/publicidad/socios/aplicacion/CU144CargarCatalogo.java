@@ -183,6 +183,10 @@ public class CU144CargarCatalogo {
                 if ("CONFIRMADA".equals(c.estado())) {
                     return null; // repetida: la misma respuesta
                 }
+                String socio = importaciones.estadoDelSocio(dsl, socioId).orElse("");
+                if ("LISTA".equals(c.estado()) && !"POSTULADO".equals(socio) && !"ACTIVO".equals(socio)) {
+                    throw ErrorDeSocio.noOperable(); // la precondicion de la escritura: el socio no es operable
+                }
                 throw noConfirmable(importaciones
                         .deSocio(dsl, socioId, importacionId)
                         .orElse(c)
