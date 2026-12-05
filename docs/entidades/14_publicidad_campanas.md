@@ -48,6 +48,11 @@ jerarquía de campaña y la misma facturación.
   directamente — así el resto del modelo no necesita saber si detrás hay un
   organizador o un tercero.
 
+Perfil público del socio en la tienda (MKT Ola 1, H1.S3.M1, [[CU-140 Explorar la tienda por categorías, búsqueda y filtros]]):
+
+- `logo_url`: la imagen que identifica al socio en su página y en las tarjetas de la tienda. Opcional: sin logo la app muestra sus iniciales. Es un dato público que el socio decide mostrar, nunca un documento.
+- `descripcion`: el texto corto con el que el socio se presenta a los compradores. Opcional, público, sin datos de contacto (el filtro de la Ola 2 lo revisa al editarse).
+
 **Por qué debe existir esta unificación y no dos módulos paralelos**: sin
 `anunciante`, cada tabla de campaña necesitaría dos FK opcionales (una a
 organizador, otra a socio comercial) repetidas en cada entidad de la cadena.
@@ -124,6 +129,8 @@ reutiliza.
 | `compra_a_aliado_operacion` | La clave de idempotencia de cada confirmación de entrega o cancelación de una compra. |
 | `representante_socio_comercial` | Qué usuario actúa en nombre de un socio comercial (confirma las entregas). |
 
+- `categoria_id`: la categoría de la tienda a la que pertenece la oferta ([[categoria_comercial]]); es lo que filtra el carrusel de categorías. Nace opcional para no romper las ofertas que ya existían (expandir, regla 97.3.5) y se vuelve obligatoria cuando todas tengan una (R-PUB-09).
+
 **Para qué sirve**: es la tienda de aliados de la app (decisión de Pablo D1-b,
 2026-12-04): la persona ve qué ofrece cada aliado y cuánto cuesta. El título, el
 texto y la imagen son los de una `pieza_creativa` **APROBADA** (la moderación
@@ -182,6 +189,103 @@ recibe 404.
 
 **Por qué debe existir**: el modelo no tenía cómo decir qué persona actúa por un comercio;
 confiar en un rol genérico dejaría que cualquier aliado confirme compras de otro.
+
+## Tienda: categorías, reseñas y sugerencias
+
+Marketplace Ola 1 (decisiones de Pablo del 2026-12-05, `docs/trabajo/2026-12-05-marketplace-socios/DECISIONES.md`):
+la tienda se recorre por categorías, quien compró califica y reseña, y le sugiere cosas al socio.
+Todo vive en `publicidad` porque la compra vive acá ([[compra_a_aliado]]) y la regla de
+elegibilidad se verifica contra ella en la misma base, sin saltos entre servicios.
+
+### `categoria_comercial`
+
+**Qué es**: el catálogo de categorías de la tienda (Almacén y abarrotes, Tecnología, …) como
+concepto codificado: un `codigo` estable, el nombre que se muestra, su orden en el carrusel, la
+clave de su ícono 3D y si está activa.
+
+**Para qué sirve**: que el carrusel de la app y el filtro `categoria` del catálogo hablen del
+mismo conjunto cerrado; que el ícono 3D se encuentre por código sin una tabla de rutas aparte.
+
+**Por qué debe existir**: el `rubro` de texto libre del socio no sirve para filtrar (cada socio
+lo escribe distinto) y una enumeración en el código obligaría a desplegar para agregar una
+categoría. Es un **catálogo interno**, no oficial: la lista la propuso Claude y la confirma Pablo
+antes del primer merge (D7, A1); se siembra desde `infra/seeders/minimos/27-categorias-comerciales.json`.
+
+- `codigo`: identificador estable en mayúsculas (`ALMACEN`, `TECNOLOGIA`…); nunca cambia aunque cambie el nombre. Es lo que viaja en la API (`categoria=ALMACEN`).
+- `nombre`: el texto que ve la persona, tal cual.
+- `orden`: la posición en el carrusel, de menor a mayor.
+- `icono_clave`: la clave del ícono 3D; la app lo resuelve como `assets/categorias/<icono_clave>.webp` (contrato de assets del lote L4).
+- `activa`: una categoría inactiva no aparece en el carrusel ni admite publicaciones nuevas; las que ya la tienen se siguen viendo.
+- `creada_en`: cuándo se sembró.
+
+### `resena_compra`
+
+**Qué es**: la calificación (1 a 5 estrellas al producto y 1 a 5 al socio) y la reseña opcional
+que deja quien compró, **una por compra**, con su estado de moderación y la respuesta del socio.
+
+**Para qué sirve**: que las estrellas de la tienda sean de compradores verificados (D8): solo
+existe si la compra es de quien escribe y la entrega está confirmada. Alimenta los promedios de
+producto y socio y la analítica de sentimiento del portal (Ola 2).
+
+**Por qué debe existir**: `resena_participante` (M06) califica a personas dentro de un pasanaku y
+alimenta la reputación; mezclar ahí opiniones de compras contaminaría el score. Sin la clave
+foránea a la compra y el UNIQUE por compra, cualquiera podría calificar sin haber comprado o
+calificar diez veces la misma compra.
+
+- `compra_a_aliado_id`: la compra que habilita la reseña; UNIQUE: una compra, una reseña.
+- `publicacion_comercial_id` y `socio_comercial_id`: copiados de la compra (no los elige quien escribe), para agregar por producto y por socio sin pasar por la compra.
+- `escrita_por`: quien compró; R-PUB-10 exige que sea el mismo `comprada_por` de la compra.
+- `estrellas_producto` y `estrellas_socio`: de 1 a 5, enteros; el signo y el rango los fija la base.
+- `texto`: la reseña opcional, ya filtrada (groserías y datos personales enmascarados) antes de guardarse.
+- `texto_filtrado`: verdadero si el filtro automático enmascaró algo; queda para la moderación y la analítica.
+- `estado_moderacion`: `PUBLICADA` al instante; `EN_REVISION` u `OCULTA` solo por decisión de moderación (una denuncia no la cambia, A11).
+- `respuesta_socio`, `respondida_por` y `respondida_en`: la respuesta pública del socio, quién de sus representantes la escribió y cuándo; una sola.
+- `clave_respuesta`: la `Idempotency-Key` de `responderResena`; repetirla devuelve la misma respuesta. Única entre las reseñas que la tienen; va junto con la respuesta (las cuatro columnas o ninguna) y, una vez escrita, no cambia (R-PUB-10).
+- `clave_idempotencia`: la clave del envío; repetirla devuelve la misma reseña.
+- `creada_en` y `actualizada_en`: cuándo se escribió y cuándo cambió su estado o su respuesta.
+
+### `denuncia_resena`
+
+**Qué es**: la denuncia de una reseña por parte de cualquier persona con sesión, con su motivo.
+
+**Para qué sirve**: el botón «Denunciar» de D8: la denuncia entra `ABIERTA` a la bandeja de
+moderación y la reseña **sigue `PUBLICADA`** hasta que moderación la resuelve (A11); el socio no
+la puede borrar por su cuenta ni denunciarla (sus representantes reciben 422 `AP-CU141-08`).
+
+**Por qué debe existir**: sin un registro por denunciante, una misma persona podría denunciar
+mil veces la misma reseña (UNIQUE por reseña y denunciante, R-PUB-10) y no habría evidencia de
+por qué se ocultó.
+
+- `resena_compra_id`: la reseña denunciada.
+- `denunciada_por`: quien denuncia; una denuncia por persona y reseña.
+- `motivo`: `OFENSIVA`, `DATOS_PERSONALES`, `FALSA`, `SPAM` u `OTRO`.
+- `detalle`: texto opcional de quien denuncia, filtrado igual que la reseña.
+- `estado`: `ABIERTA` hasta que moderación la resuelve `PROCEDENTE` o `DESCARTADA`.
+- `clave_idempotencia`: la `Idempotency-Key` de `denunciarResena`; repetirla devuelve la misma denuncia.
+- `creada_en`: cuándo se denunció.
+
+### `sugerencia_socio`
+
+**Qué es**: una sugerencia de un cliente a un socio (un producto que le gustaría, una mejora)
+con 1 a 5 estrellas (D1).
+
+**Para qué sirve**: que el socio la lea en su portal y entre en su analítica (Ola 2), sin
+publicarse en la tienda.
+
+**Por qué debe existir**: una reseña califica una compra concreta y es pública; una sugerencia
+es una conversación privada con el socio. La habilita una compra entregada del mismo socio
+(R-PUB-11), para que solo opinen sus clientes reales.
+
+- `socio_comercial_id`: el socio que la recibe.
+- `compra_a_aliado_id`: la compra entregada que habilita la sugerencia; debe ser de quien sugiere y del mismo socio.
+- `sugerida_por`: el cliente que sugiere.
+- `tipo`: `PRODUCTO`, `MEJORA` u `OTRO`.
+- `estrellas`: de 1 a 5.
+- `texto`: la sugerencia, filtrada antes de guardarse.
+- `texto_filtrado`: verdadero si el filtro enmascaró algo.
+- `estado`: `RECIBIDA`, `LEIDA` (el socio la abrió) u `OCULTA` (moderación).
+- `clave_idempotencia`: la clave del envío.
+- `creada_en`: cuándo se envió.
 
 ## Entrega y facturación
 

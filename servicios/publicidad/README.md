@@ -18,6 +18,9 @@ a la liquidacion, ya emitidas por quien orquesta la corrida mensual.
 | CU-112 | Subir una pieza creativa y moderarla antes de que se muestre | `POST /publicidad/piezas-creativas` |
 | CU-113 | Elegir que anuncio entregar, y medir impresion, clic y conversion | `POST /publicidad/espacios/{id}/entrega` |
 | CU-114 | Facturar el gasto del mes de una cuenta publicitaria | `POST /publicidad/cuentas/{id}/liquidaciones` |
+| CU-140 | Recorrer la tienda por categorias, buscar, filtrar y ver la pagina del socio (contrato 1.3.0; implementa el lote L1 de la Ola 1) | `GET /publicidad/catalogo`, `GET /publicidad/categorias`, `GET /publicidad/socios/{id}` |
+| CU-141 | Calificar y resenar una compra entregada, responder y denunciar (contrato 1.3.0; implementa el lote L2) | `POST /publicidad/compras/{id}/resena` |
+| CU-142 | Sugerir al socio con estrellas (contrato 1.3.0; implementa el lote L2) | `POST /publicidad/socios/{id}/sugerencias` |
 
 El contrato completo, con los codigos de error de la boveda y las divergencias
 declaradas, esta en [`openapi/publicidad.yaml`](src/main/resources/openapi/publicidad.yaml).
