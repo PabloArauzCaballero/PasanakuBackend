@@ -79,7 +79,7 @@ class VerificacionesControllerWebTest {
         @Test
         @DisplayName("CU-02 · con VERIFICACION_RESOLVER devuelve la cola, sin la imagen adentro")
         void colaConPermiso() throws Exception {
-            when(revision.cola(eq("EN_REVISION"), any())).thenReturn(List.of(EN_REVISION));
+            when(revision.cola(eq("EN_REVISION"), any(), any())).thenReturn(List.of(EN_REVISION));
 
             mvc.perform(get("/identidad/verificaciones")
                             .param("estado", "EN_REVISION")
@@ -107,7 +107,7 @@ class VerificacionesControllerWebTest {
                     null,
                     List.of("ANVERSO"),
                     LocalDate.parse("2026-09-23"));
-            when(revision.cola(eq(null), any())).thenReturn(List.of(conFecha));
+            when(revision.cola(eq(null), any(), any())).thenReturn(List.of(conFecha));
             when(revision.documentoVigente(conFecha)).thenReturn(false);
 
             mvc.perform(get("/identidad/verificaciones").with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
@@ -139,7 +139,7 @@ class VerificacionesControllerWebTest {
         @Test
         @DisplayName("CU-02 · devuelve un enlace con vencimiento, nunca la imagen")
         void fotoConPermiso() throws Exception {
-            when(revision.foto(eq(VERIFICACION), eq("ANVERSO"), any()))
+            when(revision.foto(eq(VERIFICACION), eq("ANVERSO"), any(), any()))
                     .thenReturn(new CU02RevisarExpediente.Enlace("https://almacen/interno/anverso?firma=xyz", CUANDO));
 
             mvc.perform(get("/identidad/verificaciones/{id}/fotos/{cara}", VERIFICACION, "ANVERSO")
@@ -152,7 +152,7 @@ class VerificacionesControllerWebTest {
         @Test
         @DisplayName("CU-02 · tambien devuelve un enlace para el perfil izquierdo, la cuarta cara")
         void fotoDePerfilIzquierdo() throws Exception {
-            when(revision.foto(eq(VERIFICACION), eq("PERFIL_IZQUIERDO"), any()))
+            when(revision.foto(eq(VERIFICACION), eq("PERFIL_IZQUIERDO"), any(), any()))
                     .thenReturn(
                             new CU02RevisarExpediente.Enlace("https://almacen/interno/perfil-izq?firma=xyz", CUANDO));
 
@@ -190,7 +190,7 @@ class VerificacionesControllerWebTest {
         @Test
         @DisplayName("CU-02 · los sirve el servicio dueno, con su tipo y sin dejarlos en cache")
         void contenidoConPermiso() throws Exception {
-            when(revision.contenido(eq(VERIFICACION), eq("ANVERSO"), any()))
+            when(revision.contenido(eq(VERIFICACION), eq("ANVERSO"), any(), any()))
                     .thenReturn(new bo.aportaya.plataforma.archivos.ContenidoAlmacenado(
                             new java.io.ByteArrayInputStream(PNG), PNG.length, "image/png"));
 
@@ -242,7 +242,7 @@ class VerificacionesControllerWebTest {
                     CUANDO,
                     null,
                     List.of("ANVERSO", "REVERSO", "SELFIE"));
-            when(revision.expediente(eq(VERIFICACION), any())).thenReturn(resuelto);
+            when(revision.expediente(eq(VERIFICACION), any(), any())).thenReturn(resuelto);
 
             mvc.perform(post("/identidad/verificaciones/{id}/decision", VERIFICACION)
                             .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER"))
