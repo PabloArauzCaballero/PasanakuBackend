@@ -74,35 +74,6 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
                 socioId);
     }
 
-    /** Las patas de la transaccion con debe/haber y su suma: el asiento que la regla 91.6.1 pide pegar. */
-    String asiento(UUID transaccionId) {
-        var filas = dslFixtura.fetch(
-                """
-                SELECT m.orden, c.tipo, m.sentido, m.monto
-                  FROM nucleo_financiero.movimiento_billetera m
-                  JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
-                 WHERE m.transaccion_id = ? ORDER BY m.orden
-                """,
-                transaccionId);
-        var texto = new StringBuilder();
-        BigDecimal debe = BigDecimal.ZERO;
-        BigDecimal haber = BigDecimal.ZERO;
-        for (var f : filas) {
-            BigDecimal monto = f.get(3, BigDecimal.class);
-            boolean esDebito = "DEBITO".equals(f.get(2, String.class));
-            debe = esDebito ? debe.add(monto) : debe;
-            haber = esDebito ? haber : haber.add(monto);
-            texto.append(" | ")
-                    .append(f.get(0, Integer.class))
-                    .append(' ')
-                    .append(f.get(1, String.class))
-                    .append(esDebito ? " DEBE " : " HABER ")
-                    .append(monto.toPlainString());
-        }
-        assertThat(debe).isEqualByComparingTo(haber);
-        return texto + " | SUMA debe=" + debe.toPlainString() + " haber=" + haber.toPlainString();
-    }
-
     @Test
     @DisplayName(
             "correcto: con socio abre la cuenta SOCIO_COMERCIAL, la acredita por precio - comision, la obligacion no se"
@@ -125,7 +96,8 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
                 .fetchOne("SELECT cuenta_contable_id FROM nucleo_financiero.cuenta_billetera WHERE id = ?", obligacion)
                 .get(0, UUID.class);
         assertThat(contableSocio).isEqualTo(contableObligacion);
-        System.out.println("ASIENTO | pagarAlAliado con socio, comision 0" + asiento(pago.transaccionId()));
+        System.out.println(
+                "ASIENTO | pagarAlAliado con socio, comision 0" + AsientoDelLibro.de(dslFixtura, pago.transaccionId()));
         System.out.println("CUADRE | socio=" + saldoDelLibro(delSocio).toPlainString() + " (esperado 120.00)"
                 + " | persona=" + saldoDelLibro(cuenta).toPlainString() + " (esperado 380.00 = 500 - 120)"
                 + " | obligacion sin cambio=" + saldoDelLibro(obligacion).compareTo(obligacionAntes)
@@ -185,7 +157,8 @@ class CU148PagoAlSocioTest extends BaseDeSocios {
                 + conComision.montoAlAliado().monto().toPlainString()
                 + " + comision " + conComision.comision().monto().toPlainString() + " = 33.35 exacto (residuo del lado"
                 + " del aliado) | Dinero.de(0.005) se rechaza: no entra un tercer decimal al libro");
-        System.out.println("ASIENTO | pagarAlAliado con socio y comision" + asiento(conComision.transaccionId()));
+        System.out.println("ASIENTO | pagarAlAliado con socio y comision"
+                + AsientoDelLibro.de(dslFixtura, conComision.transaccionId()));
     }
 
     @Test

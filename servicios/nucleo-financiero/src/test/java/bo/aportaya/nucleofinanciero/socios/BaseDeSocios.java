@@ -10,10 +10,6 @@ import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
-import bo.aportaya.nucleofinanciero.socios.dominio.DatosDelSocio;
-import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
-import bo.aportaya.nucleofinanciero.socios.dominio.RepresentacionDeSocios;
-import bo.aportaya.nucleofinanciero.socios.dominio.RolDelSocio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -201,62 +197,9 @@ abstract class BaseDeSocios {
         return id;
     }
 
+    /** Saldo que entra por el LIBRO: transaccion cuadrada contra una puente de custodia ({@link FixturaDelLibro}). */
     void acreditar(UUID cuentaId, BigDecimal monto) {
-        dslFixtura.execute(
-                """
-                INSERT INTO catalogo.tipo_cambio
-                    (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
-                VALUES (gen_random_uuid(), 'BOB', 'USD', current_date, 6.96, 'BCB', now())
-                ON CONFLICT DO NOTHING
-                """);
-        UUID puente = UUID.randomUUID();
-        dslFixtura.execute(
-                """
-                INSERT INTO nucleo_financiero.cuenta_billetera
-                    (id, numero_cuenta, tipo, politica_billetera_id, moneda, estado,
-                     nivel_debida_diligencia, saldo_disponible, saldo_retenido,
-                     permite_saldo_negativo, fecha_apertura, version)
-                VALUES (?, ?, 'PUENTE_CUSTODIA', ?, 'BOB', 'ACTIVA', 'SIMPLIFICADA', 0, 0, true, now(), 0)
-                """,
-                puente,
-                "PUE-" + puente.toString().substring(0, 12),
-                politica());
-        dslFixtura.transaction(config -> {
-            var tx = DSL.using(config);
-            UUID t = UUID.randomUUID();
-            tx.execute(
-                    """
-                    INSERT INTO nucleo_financiero.transaccion_billetera
-                        (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id, canal,
-                         clave_idempotencia, hash_registro, ocurrida_en, registrada_en)
-                    VALUES (?, 'RECARGA', 'APLICADA', 'BOB', ?, 'ORDEN_RECARGA', gen_random_uuid(), 'API',
-                            ?, repeat('a', 64), now(), now())
-                    """,
-                    t,
-                    monto,
-                    "semilla-" + t);
-            tx.execute(
-                    """
-                    INSERT INTO nucleo_financiero.movimiento_billetera
-                        (id, transaccion_id, cuenta_billetera_id, orden, sentido, monto,
-                         saldo_disponible_posterior, saldo_retenido_posterior, glosa, registrado_en)
-                    VALUES (gen_random_uuid(), ?, ?, 1, 'DEBITO', ?, 0, 0, 'Ingreso desde custodia', now())
-                    """,
-                    t,
-                    puente,
-                    monto);
-            tx.execute(
-                    """
-                    INSERT INTO nucleo_financiero.movimiento_billetera
-                        (id, transaccion_id, cuenta_billetera_id, orden, sentido, monto,
-                         saldo_disponible_posterior, saldo_retenido_posterior, glosa, registrado_en)
-                    VALUES (gen_random_uuid(), ?, ?, 2, 'CREDITO', ?, ?, 0, 'Saldo de prueba', now())
-                    """,
-                    t,
-                    cuentaId,
-                    monto,
-                    monto);
-        });
+        FixturaDelLibro.acreditar(dslFixtura, cuentaId, monto, politica());
     }
 
     // ---------------------------------------------------------------- operaciones
@@ -287,35 +230,6 @@ abstract class BaseDeSocios {
         return transaccion
                 .execute(t -> pago.pagar(retencion, "pago-" + retencion, servicio))
                 .transaccionId();
-    }
-
-    /** El doble de {@code publicidad.consultarRepresentacion} (regla 65): responde lo que diga la prueba. */
-    static final class RepresentacionDoble implements RepresentacionDeSocios {
-        final AtomicReference<Veredicto> veredicto = new AtomicReference<>(new Representa(RolDelSocio.ADMIN, "ACTIVO"));
-        final AtomicInteger consultas = new AtomicInteger();
-        final AtomicReference<RuntimeException> falla = new AtomicReference<>();
-
-        @Override
-        public Veredicto consultar(UUID socioId, UUID usuarioId) {
-            consultas.incrementAndGet();
-            if (falla.get() != null) {
-                throw falla.get();
-            }
-            return veredicto.get();
-        }
-    }
-
-    /** El doble de publicidad para la razon social y el NIT (regla 65): responde lo que diga la prueba. */
-    static final class DatosDelSocioDoble implements DatosDelSocio {
-        final AtomicReference<Respuesta> respuesta =
-                new AtomicReference<>(new Identificado("Comercial Sintetica S.R.L.", "1020304050"));
-        final AtomicReference<String> ultimoToken = new AtomicReference<>();
-
-        @Override
-        public Respuesta consultar(UUID socioId, QuienOpera quien, String token) {
-            ultimoToken.set(token);
-            return respuesta.get();
-        }
     }
 
     /** Un numero de cuenta SINTETICO de 12 digitos, distinto en cada llamada. */
