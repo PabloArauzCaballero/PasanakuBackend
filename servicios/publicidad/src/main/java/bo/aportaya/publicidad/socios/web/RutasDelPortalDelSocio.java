@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.socios.aplicacion.CU147ProductosDelSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CU150AnaliticaDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
 import bo.aportaya.publicidad.socios.aplicacion.VentasDelSocio;
 import bo.aportaya.publicidad.web.generado.SociosApi;
@@ -36,13 +37,11 @@ import org.springframework.web.multipart.MultipartFile;
  */
 public abstract class RutasDelPortalDelSocio implements SociosApi {
 
-    private static final ResponseEntity<Object> PENDIENTE =
-            ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
-
     protected SesionDeLaPeticion sesion;
     private ObjectProvider<CU147ProductosDelSocio> cu147;
     private ObjectProvider<ConfiguracionDeSocios> configuracion;
     private ObjectProvider<VentasDelSocio> ventas;
+    private ObjectProvider<CU150AnaliticaDelSocio> cu150;
 
     /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
     @Autowired
@@ -50,8 +49,10 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
             SesionDeLaPeticion sesion,
             ObjectProvider<CU147ProductosDelSocio> cu147,
             ObjectProvider<ConfiguracionDeSocios> configuracion,
-            ObjectProvider<VentasDelSocio> ventas) {
+            ObjectProvider<VentasDelSocio> ventas,
+            ObjectProvider<CU150AnaliticaDelSocio> cu150) {
         this.sesion = sesion;
+        this.cu150 = cu150;
         this.ventas = ventas;
         this.cu147 = cu147;
         this.configuracion = configuracion;
@@ -129,14 +130,18 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeResenas> listarResenasDelPortal(
             UUID socioId, Boolean sinResponder, Integer limite, String cursor) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-150", "resenas");
+        return ResponseEntity.ok(MapeoDeAnalitica.resenas(cu150.getObject()
+                .resenas(socioId, Boolean.TRUE.equals(sinResponder), limite, cursor, sesion.actual())));
     }
 
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeSugerencias> listarSugerenciasDelPortal(
             UUID socioId, String estado, Integer limite, String cursor) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-150", "sugerencias");
+        return ResponseEntity.ok(MapeoDeAnalitica.sugerencias(
+                cu150.getObject().sugerencias(socioId, estado, limite, cursor, sesion.actual())));
     }
 
     @Override
@@ -151,14 +156,19 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<Void> marcarSugerenciaLeida(UUID socioId, UUID sugerenciaId) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-150", "leida");
+        cu150.getObject().marcarLeida(socioId, sugerenciaId, sesion.actual());
+        return ResponseEntity.noContent().build();
     }
 
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<ResenaPublica> responderResenaDesdeElPortal(
             UUID socioId, UUID resenaId, UUID idempotencyKey, EntradaRespuestaResena entradaRespuestaResena) {
-        return pendiente();
+        Traza.marcarCasoDeUso("CU-150", "responder");
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(MapeoDeAnalitica.resena(cu150.getObject()
+                        .responder(socioId, resenaId, entradaRespuestaResena.getTexto(), sesion.actual())));
     }
 
     @Override
@@ -180,11 +190,8 @@ public abstract class RutasDelPortalDelSocio implements SociosApi {
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<AnaliticaDelSocio> verAnaliticaDelSocio(UUID socioId, LocalDate desde, LocalDate hasta) {
-        return pendiente();
-    }
-
-    @SuppressWarnings("unchecked")
-    protected static <T> ResponseEntity<T> pendiente() {
-        return (ResponseEntity<T>) PENDIENTE;
+        Traza.marcarCasoDeUso("CU-150", "analitica");
+        return ResponseEntity.ok(
+                MapeoDeAnalitica.analitica(cu150.getObject().ver(socioId, desde, hasta, sesion.actual())));
     }
 }

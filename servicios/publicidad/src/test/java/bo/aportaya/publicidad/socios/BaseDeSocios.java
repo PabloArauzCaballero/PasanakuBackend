@@ -12,6 +12,7 @@ import bo.aportaya.publicidad.socios.aplicacion.CU144CargarCatalogo;
 import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU146PerfilDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU147ProductosDelSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CU150AnaliticaDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
 import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
@@ -20,7 +21,9 @@ import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
 import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ImportacionesRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.OpinionesDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ProductosDelSocioRepositorio;
+import bo.aportaya.publicidad.socios.infraestructura.RespuestaDeResenaTransitoria;
 import bo.aportaya.publicidad.socios.infraestructura.UsuariosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.util.List;
@@ -65,6 +68,7 @@ abstract class BaseDeSocios {
     CU145UsuariosDelSocio cu145;
     CU146PerfilDelSocio cu146;
     CU147ProductosDelSocio cu147;
+    CU150AnaliticaDelSocio cu150;
     DoblesDeSocios.Accesos accesos;
 
     @BeforeAll
@@ -84,6 +88,13 @@ abstract class BaseDeSocios {
                 """
                 INSERT INTO publicidad.categoria_comercial (codigo, nombre, orden, icono_clave, activa)
                 VALUES ('HOGAR', 'Hogar', 30, 'hogar', TRUE) ON CONFLICT (codigo) DO NOTHING
+                """);
+        // Terminos de la semilla minima 28 que usan las pruebas de CU-150 (mismas filas, idempotente).
+        fixture(
+                """
+                INSERT INTO publicidad.termino_sentimiento (termino, polaridad, peso, activo)
+                VALUES ('tarde', 'NEGATIVA', 1, TRUE), ('excelente', 'POSITIVA', 3, TRUE)
+                ON CONFLICT (termino) DO NOTHING
                 """);
     }
 
@@ -121,6 +132,8 @@ abstract class BaseDeSocios {
                 expedientesRepo,
                 almacen,
                 Reloj.delSistema());
+        cu150 = new CU150AnaliticaDelSocio(
+                tx, roles, new OpinionesDelSocioRepositorio(), new RespuestaDeResenaTransitoria(), Reloj.delSistema());
         cu144 = new CU144CargarCatalogo(
                 tx, roles, new ImportacionesRepositorio(), expedientesRepo, almacen, Reloj.delSistema());
     }
