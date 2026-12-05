@@ -1,11 +1,11 @@
 # Reporte — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
 
-> **AVANCE: __HECHO__ / 10 — __PCT__ %.**
+> **AVANCE: 9 / 10 — 90,0 %.** Un gate en rojo: `verificar_criterios.py` (defecto del script congelado, ver A medias).
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L2-billetera` (desde `origin/claude/marketplace-ola2-plan`, PR #620)
 - Relevos: la sesión 1 empujó solo el PLAN; la sesión 2 cerró H1.S1.M1–M2 y dejó M3 en WIP (`da9a10a14`); esta sesión (relevo 2)
   retomó desde ahí (merge de la orquestadora: ya al día) con commit + push tras cada microtarea.
-- Peldaño de evidencia alcanzado: **__PELDANO__** — verificado en PostgreSQL 16 real contra **dobles declarados** de publicidad
+- Peldaño de evidencia alcanzado: **VERIFIED contra dobles** (no `REGRESSION_VERIFIED`: un gate del DoD en rojo) — verificado en PostgreSQL 16 real contra **dobles declarados** de publicidad
   (`consultarRepresentacion`, razón social + NIT), del segundo factor y del proveedor de retiros (regla 65). No verificado contra L1
   real ni en TEST.
 
@@ -22,11 +22,25 @@
 | H1.S2.M4 (H2.S6.M4) | Bandera `aportaya.socios.retiros.habilitados`: apagada → 409 `AP-CU149-01` sin llegar al caso de uso ni a publicidad; encendida → 201 | `test --tests '*BanderaDeRetirosDeSocioTest'` · `webTest --tests '*RetirosConBandera*'` | PASS 3 + 1 + 1 · [evidencia](evidencia/H1.S2.M4-bandera.txt) |
 | H1.S2.M5 (H2.S6.M5) | Lista de retiros del socio, del más nuevo al más viejo, desempate por id, cursor estable, destino enmascarado | `integrationTest` (caso `M5 ·`) + `webTest` | PASS · [evidencia](evidencia/H1.S2.M5-listar-retiros.txt) |
 | H1.S3.M1 | Los 7 ejemplos de `packages/simulado` validan contra su esquema | `vitest run pruebas/ejemplos-contra-esquema.spec.ts …` | PASS los 7 (1 rojo ajeno preexistente, ver No cubierto) · [evidencia](evidencia/H1.S3.M1-simulado.txt) |
-__FILA_S3M2__
 
 ## A medias
 
-__A_MEDIAS__
+### H1.S3.M2 — DoD completo de L2
+- **Qué anda**: deriva sin cambios (`generar_ddl.py` EXIT 0, `git diff --exit-code -- sql/` EXIT 0); `aplicar.sql` en base nueva EXIT 0
+  con 0 líneas ERROR; Gradle `spotlessApply test webTest integrationTest testBarrido` BUILD SUCCESSFUL (test 122, webTest 152,
+  integrationTest 614, testBarrido 4; 0 rojos); `verificar_pruebas_web.py` y `verificar_boveda.py` EXIT 0; los cinco puntos de la
+  regla 91.6 abajo. Evidencia: [H1.S3.M2-dod-completo.txt](evidencia/H1.S3.M2-dod-completo.txt).
+- **Qué no anda**: `verificar_criterios.py --servicio nucleo-financiero` EXIT 1 con 35 fallas, **todas** «CU-14 · prueba sin criterio
+  en la bóveda» sobre los `@DisplayName` de `CU148*Test`/`CU149*Test`. Causa: `pruebas_de()` hace `rglob(f"CU{nn}*Test.java")` y con
+  `nn=14` también toma `CU148…`/`CU149…`. En la base el comando da EXIT 0. Este gate corre en CI (paso 6d), así que el PR va a quedar
+  rojo en ese paso hasta el arreglo.
+- **Qué falta exactamente**: que la orquestadora (dueña de `scripts/**`, congelado para los lotes) filtre por número exacto:
+  `archivos = [f for f in d.rglob(f"CU{nn}*Test.java") if re.match(rf"CU{nn}(?!\d)", f.name)]` (y lo mismo en
+  `clase_de_aplicacion`). Después, cuando exista una clase `CU148…`/`CU149…` en main, alinear los `@DisplayName` con los gherkin
+  de CU-148/149 (hoy quedan «pendientes de implementar» porque los casos de uso se llaman `ConsultarBilleteraDeSocio`,
+  `CuentaDelNegocioDeSocio`, `RetirosDeSocio`).
+- **Dónde quedó**: rama `claude/mkt-ola2-L2-billetera`, compila, todas las suites en verde. No se renombraron pruebas para esquivar el
+  gate.
 
 ## Pendiente
 
@@ -80,7 +94,17 @@ __A_MEDIAS__
 
 ## Evidencia — DoD de L2
 
-__DOD__
+Ver [H1.S3.M2-dod-completo.txt](evidencia/H1.S3.M2-dod-completo.txt) (salida literal recortada):
+```text
+generar_ddl EXIT=0 · git diff --exit-code -- sql/ EXIT=0
+aplicar.sql (base nueva pasanaku_dod) EXIT=0 · lineas ERROR en la salida: 0
+BUILD SUCCESSFUL in 3m 43s · gradle EXIT=0
+  test: clases=28 tests=122 failures+errors=0 · webTest: clases=27 tests=152 failures+errors=0
+  integrationTest: clases=114 tests=614 failures+errors=0 · testBarrido: clases=2 tests=4 failures+errors=0
+verificar_pruebas_web EXIT=0 · verificar_criterios EXIT=1 (35 FALLAS, todas CU-14 ↔ CU148*/CU149*) · verificar_boveda EXIT=0 (TODO OK)
+```
+Índice de `evidencia/`: H1.S1.M1 retención con socio · H1.S1.M2 pago al socio · H1.S1.M3 billetera · H1.S2.M1-M2 cuenta del
+negocio · H1.S2.M3 retiro · H1.S2.M4 bandera · H1.S2.M5 lista de retiros · H1.S3.M1 simulado · H1.S3.M2 DoD completo.
 
 ## Seguridad (regla 90.6)
 
@@ -109,6 +133,13 @@ __DOD__
   puede diferir unos segundos; la lista sí devuelve la columna).
 
 ## Desvíos del plan
+
+- `BilleterasDeSocioController` recibe sus casos de uso por `ObjectProvider`: la sábana `SeguridadWebTest` (fuera de la lista de L2)
+  arma el contexto con todos los controladores y solo dobla los casos de uso que conoce; con inyección directa daba 6 rojos (contexto
+  que no carga, presentes desde el WIP de la sesión anterior). Alternativa limpia para la orquestadora: agregar `@MockitoBean` de
+  `ConsultarBilleteraDeSocio`, `CuentaDelNegocioDeSocio`, `RetirosDeSocio` y `BanderaDeRetirosDeSocio` en `SeguridadWebTest`.
+- `testBarrido` (≤ 300 líneas): la huella de la retención y la regla AP-CU13-05 pasaron de `CU13RetenerSaldo` a `CuerpoDeRetencion`
+  (sin cambio de comportamiento: misma huella, mismo código), y las pruebas del socio se partieron en archivos más chicos.
 
 - `SolicitudDeRetiro` pasó a `public` y ganó `solicitarDeSocio` + `retenerYOrdenar` (extracción sin cambio de comportamiento del
   camino de la persona; regresión CU-11 86/86). Motivo: `ReglasDeRetiro` (fuera de alcance) compara `usuarioId` y daría NPE con una
