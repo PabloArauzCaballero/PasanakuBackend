@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.socios.infraestructura;
 
 import bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio;
+import bo.aportaya.nucleofinanciero.socios.dominio.RetiroDelSocio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -137,6 +138,49 @@ public class BilleteraDeSocioRepositorio {
                             f.get(tipo),
                             f.get(origen),
                             Optional.ofNullable(f.get(compra))));
+        });
+    }
+
+    /**
+     * Las ordenes de retiro de la cuenta del socio, de la mas nueva a la mas vieja con desempate por id, despues del
+     * cursor si viene; {@code limite + 1} filas para saber si hay otra pagina. El destino, solo enmascarado.
+     */
+    public List<RetiroDelSocio> retirosDe(
+            DSLContext dsl, UUID cuentaId, Optional<MovimientoDeSocio.Cursor> despuesDe, int limite) {
+        return Datos.comoSistema(dsl, () -> {
+            var solicitada = DSL.field("o.solicitada_en", OffsetDateTime.class);
+            var id = DSL.field("o.id", UUID.class);
+            var estado = DSL.field("o.estado", String.class);
+            var monto = DSL.field("o.monto_solicitado", BigDecimal.class);
+            var costo = DSL.field("o.costo_retiro", BigDecimal.class);
+            var neto = DSL.field("o.monto_neto", BigDecimal.class);
+            var moneda = DSL.field("o.moneda", String.class);
+            var enmascarado = DSL.field("i.enmascarado", String.class);
+            var pagada = DSL.field("o.pagada_en", OffsetDateTime.class);
+            var condicion = DSL.field("o.cuenta_billetera_id", UUID.class).eq(cuentaId);
+            if (despuesDe.isPresent()) {
+                condicion = condicion.and(DSL.row(solicitada, id)
+                        .lt(DSL.row(
+                                DSL.val(despuesDe.get().registradoEn()),
+                                DSL.val(despuesDe.get().id()))));
+            }
+            return dsl.select(id, estado, monto, costo, neto, moneda, enmascarado, solicitada, pagada)
+                    .from(DSL.table(DSL.name(ESQUEMA, "orden_retiro")).as("o"))
+                    .leftJoin(DSL.table(DSL.name(ESQUEMA, "instrumento_fondeo")).as("i"))
+                    .on(DSL.field("i.id", UUID.class).eq(DSL.field("o.instrumento_destino_id", UUID.class)))
+                    .where(condicion)
+                    .orderBy(solicitada.desc(), id.desc())
+                    .limit(limite + 1)
+                    .fetch(f -> new RetiroDelSocio(
+                            f.get(id),
+                            f.get(estado),
+                            f.get(monto),
+                            f.get(costo),
+                            f.get(neto),
+                            f.get(moneda).strip(),
+                            Optional.ofNullable(f.get(enmascarado)),
+                            f.get(solicitada),
+                            Optional.ofNullable(f.get(pagada))));
         });
     }
 }

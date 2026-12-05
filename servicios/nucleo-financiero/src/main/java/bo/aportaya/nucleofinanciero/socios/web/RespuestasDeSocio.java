@@ -5,6 +5,7 @@ import bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.BilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMovimientosDeSocio;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRetirosDeSocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -89,6 +90,44 @@ public final class RespuestasDeSocio {
                         c.estadoVerificacion()));
         r.setBloqueadoHasta(c.bloqueadoHasta().orElse(null));
         r.setVerificadoEn(c.verificadoEn().orElse(null));
+        return r;
+    }
+
+    public static bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio retiro(
+            bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio.Solicitado s,
+            java.time.OffsetDateTime solicitadoEn) {
+        var r = new bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio();
+        r.setOrdenRetiroId(s.salida().ordenRetiroId());
+        r.setEstado(bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio.EstadoEnum.fromValue(
+                s.salida().estado()));
+        r.setMonto(dinero(s.monto()));
+        r.setCostoRetiro(dinero(s.salida().costoRetiro()));
+        r.setMontoNeto(dinero(s.salida().montoNeto()));
+        r.setDestinoEnmascarado(s.destinoEnmascarado());
+        r.setSolicitadoEn(solicitadoEn);
+        return r;
+    }
+
+    public static PaginaDeRetirosDeSocio retiros(
+            bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio.Pagina p) {
+        var r = new PaginaDeRetirosDeSocio();
+        r.setItems(p.items().stream().map(RespuestasDeSocio::retiro).toList());
+        r.setProximoCursor(p.proximoCursor().orElse(null));
+        return r;
+    }
+
+    static bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio retiro(
+            bo.aportaya.nucleofinanciero.socios.dominio.RetiroDelSocio o) {
+        var moneda = Moneda.valueOf(o.moneda());
+        var r = new bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio();
+        r.setOrdenRetiroId(o.ordenRetiroId());
+        r.setEstado(bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroDeSocio.EstadoEnum.fromValue(o.estado()));
+        r.setMonto(dinero(o.monto(), moneda));
+        r.setCostoRetiro(dinero(o.costo(), moneda));
+        r.setMontoNeto(dinero(o.neto(), moneda));
+        r.setDestinoEnmascarado(o.destinoEnmascarado().orElse(null));
+        r.setSolicitadoEn(o.solicitadoEn());
+        r.setPagadoEn(o.pagadoEn().orElse(null));
         return r;
     }
 }

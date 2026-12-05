@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.QuienOpera;
 import bo.aportaya.nucleofinanciero.socios.web.RespuestasDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.BilleterasDeSocioApi;
@@ -35,21 +36,23 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class BilleterasDeSocioController implements BilleterasDeSocioApi {
 
-    private static final ResponseEntity<Object> PENDIENTE =
-            ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
-
     /** Los dias del filtro son dias de Bolivia: «hoy» del portal no es «hoy» en UTC. */
     private static final ZoneId BOLIVIA = ZoneId.of("America/La_Paz");
 
     private final SesionDeLaPeticion sesion;
     private final ConsultarBilleteraDeSocio billetera;
     private final CuentaDelNegocioDeSocio cuentaDelNegocio;
+    private final RetirosDeSocio retiros;
 
     public BilleterasDeSocioController(
-            SesionDeLaPeticion sesion, ConsultarBilleteraDeSocio billetera, CuentaDelNegocioDeSocio cuentaDelNegocio) {
+            SesionDeLaPeticion sesion,
+            ConsultarBilleteraDeSocio billetera,
+            CuentaDelNegocioDeSocio cuentaDelNegocio,
+            RetirosDeSocio retiros) {
         this.sesion = sesion;
         this.billetera = billetera;
         this.cuentaDelNegocio = cuentaDelNegocio;
+        this.retiros = retiros;
     }
 
     /** El lado del pedido por el permiso que la guardia ya valido: el operador y el servicio no pasan por publicidad. */
@@ -105,7 +108,9 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @Override
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<PaginaDeRetirosDeSocio> listarRetirosDeSocio(UUID socioId, Integer limite, String cursor) {
-        return todaviaNo();
+        var pagina =
+                retiros.listar(socioId, limite == null ? 20 : limite, Optional.ofNullable(cursor), sesion.actual());
+        return ResponseEntity.ok(RespuestasDeSocio.retiros(pagina));
     }
 
     @Override
@@ -129,7 +134,14 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<RetiroDeSocio> solicitarRetiroDeSocio(
             UUID socioId, UUID idempotencyKey, EntradaRetiroDeSocio entradaRetiroDeSocio) {
-        return todaviaNo();
+        var solicitado = retiros.solicitar(
+                socioId,
+                MapeoDeBilletera.dinero(entradaRetiroDeSocio.getMonto()),
+                entradaRetiroDeSocio.getEvidenciaMfa(),
+                idempotencyKey.toString(),
+                sesion.actual());
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(RespuestasDeSocio.retiro(solicitado, java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC)));
     }
 
     @Override
@@ -140,10 +152,5 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
                 == EntradaVerificacionDeCuentaDeSocio.DecisionEnum.VERIFICAR;
         return ResponseEntity.ok(RespuestasDeSocio.cuenta(
                 cuentaDelNegocio.verificar(socioId, verificar, idempotencyKey.toString(), sesion.actual())));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> ResponseEntity<T> todaviaNo() {
-        return (ResponseEntity<T>) PENDIENTE;
     }
 }
