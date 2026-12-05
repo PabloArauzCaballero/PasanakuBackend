@@ -1,6 +1,6 @@
 # Reporte — L3 · la tienda nueva en la app (Ola 1 del marketplace)
 
-> **AVANCE: 14 / 14 — 100,0 %.** (contra el doble del contrato 1.3.0; CI del PR #618 en verde)
+> **AVANCE: 18 / 18 — 100,0 %.** (contra el doble del contrato 1.3.0; arreglos del veredicto R0-618 aplicados: H1 y H2 cerrados; N1 DESCARTADO aparte, no suma)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola1-L3-app` (base `origin/claude/marketplace-ola1-plan` @ `70e287c7d`)
 - Peldaño de evidencia alcanzado: **`TESTED` contra un DOBLE del contrato 1.3.0 + prueba visual** (24 capturas miradas).
@@ -26,6 +26,14 @@
 | L3.S5.M1 | 24 goldens de pantalla (tienda, socio, Mis compras, calificar × 360×800, 768×1024, 1280×800 × claro/oscuro) con fuentes reales, mirados uno por uno | `flutter test test/goldens/alianzas` | PASS (dentro de las 318 de [l3-s5-m2-regresion-app.txt](evidencia/l3-s5-m2-regresion-app.txt)) |
 | L3.S5.M3 | PR #618 a `dev` con la CI completa en verde en `a269af3a3`, incluido «App — goldens (Linux)» (el árbitro) y el simulador iOS; sin merge | `gh api …/commits/a269af3a3/check-runs` | PASS · [l3-s5-m3-ci-pr618.txt](evidencia/l3-s5-m3-ci-pr618.txt) |
 | L3.S5.M2 | Gates: format, analyze `--fatal-infos`, barrido de reglas propias, suites completas de la app y del paquete, scripts de la CI | ver evidencia | PASS · [l3-dod-app.txt](evidencia/l3-dod-app.txt), [l3-s5-m2-regresion-app.txt](evidencia/l3-s5-m2-regresion-app.txt), [l3-s5-m2-regresion-diseno.txt](evidencia/l3-s5-m2-regresion-diseno.txt) |
+| L3.S6.M0 | Merge de `origin/dev` (#613 y #609 adentro), sin conflictos, árbol limpio | `git merge origin/dev` · `git status` | PASS (merge `36a98e3de`) |
+| L3.S6.M1 (R0-618 H1) | Un precio de 25 cifras en «Desde» + «Ver resultados» ya no lanza: la hoja queda abierta, el campo dice «El importe puede tener hasta 12 cifras antes de la coma.» y no se pide. `precioDelContrato` sin `int.parse`, tope 12 cifras enteras (DECIMAL(14,2)); ceros a la izquierda quitados como texto | `flutter test test/alianzas/dominio_de_la_tienda_test.dart test/alianzas/tienda_filtros_test.dart` + mutante | PASS, mutante muerto · [l3-s6-m1-h1-precio-tope.txt](evidencia/l3-s6-m1-h1-precio-tope.txt) |
+| L3.S6.M2 (R0-618 H2) | `problemaDelRango('99999999999999999.00','1.00')` ya no es `null`: `centavosDe` en `BigInt`, sin desborde e independiente del tope de H1; mínimo 17 cifras vs máximo 1 no viaja | mismo comando + mutante `int` | PASS, mutante muerto · [l3-s6-m2-h2-rango-bigint.txt](evidencia/l3-s6-m2-h2-rango-bigint.txt) |
+| L3.S6.M4 | Gates del veredicto re-corridos tras los arreglos: format, analyze `--fatal-infos` (alcance L3 y paquete), `flutter test test/alianzas test/goldens/alianzas` **+85** (81 + 4 nuevas), moléculas +22 | ver evidencia | PASS · [l3-s6-m4-gates-r1.txt](evidencia/l3-s6-m4-gates-r1.txt) |
+
+**DESCARTADO (no suma):** L3.S6.M3 (R0-618 N1, carrusel a 3 renglones con texto agrandado) — `nit` que el veredicto
+declara no bloqueante; el encargo de arreglos cubre bloqueantes y ALTA/MEDIA, y cambiaría goldens del carrusel que L4
+también mueve. Queda para Pablo / orquestadora.
 
 ## A medias
 Ninguna.
@@ -68,6 +76,10 @@ los goldens versionados en `apps/movil/test/goldens/alianzas/imagenes/` (24) y
   (reintento con la misma clave), red caída, precio fuera de contrato, mínimo > máximo.
 
 ## No cubierto
+- **Arreglos R0-618 (H1/H2)**: verificados contra el doble y en unidad; no se re-corrió la suite completa de la app
+  (1375 + 318 goldens) tras el merge de `dev` ni tras los arreglos, solo el alcance del veredicto (alianzas + moléculas,
+  +85 y +22). La CI del PR lo corre. El tope de 12 cifras no está en el contrato (N3/A-R0-1): si L1 elige otro tope,
+  `cifrasEnterasDelPrecio` se ajusta.
 - **Todo lo nuevo contra el backend real**: L1/L2 no están en TEST. Pendiente de verificar contra lo real: que el servidor
   acepte los parámetros tal como los manda el cliente generado (en particular `orden` omitido para RECIENTES), que
   `proximoCursor` vuelva atado al orden, la forma real del 501 transitorio y el E2E calificar → reseña publicada.
@@ -106,6 +118,8 @@ los goldens versionados en `apps/movil/test/goldens/alianzas/imagenes/` (24) y
 ## Decisiones y ambigüedades
 | # | Pregunta | Supuesto tomado | Confirma |
 |---|---|---|---|
+| A-R0-1 | ¿Cuál es el precio máximo filtrable? (R0-618 H1/N3) | 12 cifras enteras = DECIMAL(14,2) (regla 91.1.1), en `cifrasEnterasDelPrecio`. Fijar `maxLength`/rango en `publicidad.yaml` (`PrecioMin`/`PrecioMax`) y el rechazo AP-CU140-02 en L1 está **fuera del lote L3** (contrato congelado) | Orquestadora / L1 |
+| A-R0-2 | ¿La tienda vacía sin filtros debe ocultar buscador y carrusel? (R0-618 N2) | Se mantiene como está (desvío ya declarado abajo); es decisión de producto, no defecto | Pablo |
 | A-L3-1 | ¿Cómo se entra a «Mis compras»? | Botón de ícono en la cabecera de la tienda + ruta `/alianzas/tienda/mis-compras` | Pablo |
 | A-L3-2 | ¿Cómo sabe la app si ofrecer «Sugerir»? | Primera página de «Mis compras» con una entregada de ese socio; un campo `puedeSugerir` en `PerfilPublicoDeSocio` lo resolvería (brecha de contrato para la orquestadora) | Pablo / orquestadora |
 | A-L3-3 | ¿Qué mostrar ante el 501 transitorio? | «Esto todavía no está disponible…» + «Ver toda la tienda» (quita filtros) | Pablo |
