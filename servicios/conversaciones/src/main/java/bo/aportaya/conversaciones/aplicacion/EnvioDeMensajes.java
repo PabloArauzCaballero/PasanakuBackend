@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 /**
- * Enviar un mensaje (CU-151), visto por quien lo dispara: la ruta REST {@code enviarMensaje} (lote L1) y el marco
+ * Enviar un mensaje (CU-152), visto por quien lo dispara: la ruta REST {@code enviarMensaje} (lote L1) y el marco
  * {@code enviar} del WebSocket (lote L2, ADR-071). Lo congela la orquestadora para que los dos lotes trabajen en
  * paralelo: L1 lo implementa, L2 lo consume (y lo prueba contra un doble hasta que L1 este mergeado).
  */

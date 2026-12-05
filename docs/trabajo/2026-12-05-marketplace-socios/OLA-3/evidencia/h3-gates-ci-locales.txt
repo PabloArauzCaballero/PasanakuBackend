@@ -1,3 +1,4 @@
+# NOTA R0 H-2 (2026-12-05): los numeros de CU de este archivo se renumeraron despues de la corrida (CU-150…157 → CU-151…158, decision de la coordinadora); el resto de la salida es literal.
 $ python3 scripts/verificar_contratos_limites.py
   - transparencia · openapi/*.yaml#/components/schemas/Medicion/valorCrudo: sin limite (`maxLength`/`maximum`/`maxItems`)
   - transparencia · openapi/*.yaml#/components/schemas/Medicion/valorNormalizado: sin limite (`maxLength`/`maximum`/`maxItems`)
@@ -29,7 +30,7 @@ mensajes de regla: 212 · errores-reglas.properties
 EXIT=0
 $ python3 scripts/verificar_criterios.py
 casos de uso implementados y verificados: 111
-pendientes de implementar (18): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-150 (conversaciones), CU-151 (conversaciones), CU-152 (conversaciones), CU-153 (conversaciones) …
+pendientes de implementar (18): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-151 (conversaciones), CU-152 (conversaciones), CU-153 (conversaciones), CU-154 (conversaciones) …
 Sin divergencias entre la boveda y el codigo.
 EXIT=0
 $ python3 scripts/verificar_seguridad.py
