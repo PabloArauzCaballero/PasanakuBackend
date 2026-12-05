@@ -3,7 +3,11 @@
 -- Generado por scripts/generar_ddl.py — no editar a mano.
 
 \set ON_ERROR_STOP on
-BEGIN;
+-- READ COMMITTED explicito (F-3 de REV-I11): el contract de H4.S5.M6 toma LOCK y despues compara;
+-- eso solo ve lo confirmado si cada sentencia toma su propio snapshot. Con REPEATABLE READ o
+-- SERIALIZABLE por defecto (default_transaction_isolation del servidor, la base, el rol o PGOPTIONS)
+-- el snapshot seria el de la primera sentencia, anterior al LOCK, y se perderia un dato confirmado.
+BEGIN ISOLATION LEVEL READ COMMITTED;
 
 -- El DDL califica cada tabla con su esquema. El search_path existe para
 -- el SQL escrito a mano que viene despues (restricciones, semillas,
@@ -430,6 +434,9 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 
 -- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
 \ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql
+
+-- 2c'''') H4.S5.M6: contract — quita las tablas de auditoria (encendido tras el conteo en TEST).
+\ir 15_infra/contract_h4s5m6_aml_auditoria.sql
 
 -- 2d) Borradores de onboarding incompleto.
 \ir 15_infra/borradores.sql
