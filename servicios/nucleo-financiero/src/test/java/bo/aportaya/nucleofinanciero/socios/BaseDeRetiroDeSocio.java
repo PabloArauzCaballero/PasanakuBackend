@@ -29,9 +29,12 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -48,6 +51,9 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     CU11RetirarSaldo retiroCU;
     ConsultarBilleteraDeSocio billeteraCU;
     CuentaDelNegocioDeSocio cuentaCU;
+    /** Los limites del catalogo que ESTA prueba inserto (H9 de R0 #636): se borran en {@link #limpiarLimites()}. */
+    final List<UUID> limitesInsertados = new ArrayList<>();
+
     UUID socio;
     UUID cuentaDelSocio;
     UUID puente;
@@ -134,7 +140,8 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     /**
      * Los limites de RETIRO para ESTANDAR (A-L2-2: el nivel de la cuenta del socio), copiados de la semilla minima
      * {@code infra/seeders/minimos/03-limites-operativos.json}; la base de prueba no trae catalogo y otras clases lo
-     * vacian. Solo si faltan.
+     * vacian. Solo si faltan, y los que inserta los borra al terminar ({@link #limpiarLimites()}): las pruebas de CU-11
+     * asumen el catalogo vacio (H9 de R0 #636).
      */
     void limitesDeRetiroEstandar() {
         String[][] filas = {{"OPERACION", "2500.00", null}, {"DIA", "7000.00", "5"}, {"MES", "25000.00", "60"}};
@@ -146,19 +153,35 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                             """,
                             f[0])
                     == 0) {
+                UUID id = UUID.randomUUID();
                 dslFixtura.execute(
                         """
                         INSERT INTO catalogo.limite_operativo_billetera
                             (id, concepto, nivel_debida_diligencia, ventana, monto_maximo, cantidad_maxima,
                              moneda, base_normativa, vigente_desde, activo)
-                        VALUES (gen_random_uuid(), 'RETIRO', 'ESTANDAR', ?, ?, ?, 'BOB', 'ASFI 540/2025',
+                        VALUES (?, 'RETIRO', 'ESTANDAR', ?, ?, ?, 'BOB', 'ASFI 540/2025',
                                 current_date - 30, true)
                         """,
+                        id,
                         f[0],
                         new BigDecimal(f[1]),
                         f[2] == null ? null : Integer.valueOf(f[2]));
+                limitesInsertados.add(id);
             }
         }
+    }
+
+    /**
+     * Borra los limites que esta prueba inserto y, antes, los consumos que los referencian (FK RESTRICT): solo los de
+     * ESOS limites, que solo existen por esta prueba. Es lo que hace {@code FixturaDeBilletera} con CU-11.
+     */
+    @AfterEach
+    void limpiarLimites() {
+        for (UUID id : limitesInsertados) {
+            dslFixtura.execute("DELETE FROM nucleo_financiero.consumo_limite WHERE limite_id = ?", id);
+            dslFixtura.execute("DELETE FROM catalogo.limite_operativo_billetera WHERE id = ?", id);
+        }
+        limitesInsertados.clear();
     }
 
     RetirosDeSocio retiros(boolean habilitados) {
