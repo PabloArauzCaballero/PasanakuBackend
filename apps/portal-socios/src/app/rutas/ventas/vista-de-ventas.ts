@@ -13,6 +13,7 @@ import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import type { Plano } from '../../nucleo/plano'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_VENTA, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
+import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { VerMas } from '../comun/ver-mas'
 
 type Pagina = Plano<PaginaDeVentasDelSocio>
@@ -34,11 +35,12 @@ const FILTROS: Segmento[] = [
 @Component({
   selector: 'ap-vista-de-ventas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, ChipEstado, EstadoDePantalla, Fecha, Monto, NotaDeVista, SelectorSegmentado, TablaDeDatos, VerMas],
+  imports: [CabeceraDePagina, ChipEstado, EstadoDePantalla, Fecha, Monto, NotaDeVista, SelectorSegmentado, TablaDeDatos, VerMas, ErrorDeLectura],
   template: `
     <ap-cabecera-de-pagina eyebrow="Negocio" titulo="Ventas" descripcion="Cada compra de tus clientes y en qué punto está su dinero." />
     <ap-selector-segmentado etiqueta="Mostrar ventas" [segmentos]="filtros" [(elegido)]="estado" />
     <ap-estado-de-pantalla [recurso]="ventas" [vacio]="sinVentas" [motivoVacio]="estado() ? 'porFiltro' : 'sinDatos'" [mensajeVacio]="mensajeVacio()" etiquetaDeCarga="Cargando las ventas" (reintentar)="ventas.reload()">
+      <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="ventas.reload()" /></ng-template>
       <ap-tabla-de-datos titulo="Ventas del negocio" [tituloVisible]="false" [columnas]="columnas" [filas]="filas()" [identidad]="porId" [cabecera]="true" textoRegistros="Ventas">
         <ng-template #celda let-v let-c="columna">
           @switch (c.clave) {

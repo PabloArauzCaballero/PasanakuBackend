@@ -12,11 +12,13 @@ import { Icono } from '@aportaya/ui/icono/icono'
 import { Monto } from '@aportaya/ui/monto/monto'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
+import { sirveReintentar, type ErrorTraducido } from '../../nucleo/errores'
 import { crearMasPorCursor } from '../../nucleo/mas-por-cursor'
 import type { Plano } from '../../nucleo/plano'
 import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { ESTADO_DE_RETIRO, LIMITE_DE_LISTA, rotuloDe } from '../comun/estados'
+import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { VerMas } from '../comun/ver-mas'
 
 type Billetera = Plano<BilleteraDeSocio>
@@ -34,13 +36,14 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
 @Component({
   selector: 'ap-vista-de-billetera',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, CabeceraDePagina, ChipEstado, CuentaEnmascarada, EstadoDePantalla, Fecha, Icono, Monto, RouterLink, TablaDeDatos, TarjetaKPI, VerMas],
+  imports: [Alerta, CabeceraDePagina, ChipEstado, CuentaEnmascarada, EstadoDePantalla, Fecha, Icono, Monto, RouterLink, TablaDeDatos, TarjetaKPI, VerMas, ErrorDeLectura],
   template: `
     <div class="encabezado">
       <ap-cabecera-de-pagina eyebrow="Dinero" titulo="Billetera" descripcion="Lo que ganaste con tus ventas, lo que está por liberarse y lo que estás retirando." />
       @if (puedeRetirar()) { <a class="retirar" routerLink="/retirar"><ap-icono nombre="retiro" tamano="s5" />Retirar</a> }
     </div>
     <ap-estado-de-pantalla [recurso]="billetera" etiquetaDeCarga="Cargando la billetera" mensajeVacio="Todavía no hay billetera para este negocio." (reintentar)="billetera.reload()">
+      <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="billetera.reload()" /></ng-template>
       @if (billetera.hasValue()) {
         @let b = billetera.value();
         <div class="saldos">
@@ -63,9 +66,11 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
       }
     </ap-estado-de-pantalla>
 
+    @if (!unSoloError()) {
     <section class="bloque" aria-labelledby="titulo-movimientos">
       <h2 id="titulo-movimientos">Movimientos</h2>
       <ap-estado-de-pantalla [recurso]="movimientos" [vacio]="sinItems" mensajeVacio="Todavía no hay movimientos. Cuando se libere tu primera venta, la vas a ver acá." etiquetaDeCarga="Cargando los movimientos" (reintentar)="movimientos.reload()">
+        <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="movimientos.reload()" /></ng-template>
         <ap-tabla-de-datos titulo="Movimientos de la billetera" [tituloVisible]="false" [columnas]="colMov" [filas]="filasMov()" [identidad]="idMov">
           <ng-template #celda let-m let-c="columna">
             @switch (c.clave) {
@@ -83,6 +88,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
     <section class="bloque" aria-labelledby="titulo-retiros">
       <h2 id="titulo-retiros">Retiros</h2>
       <ap-estado-de-pantalla [recurso]="retiros" [vacio]="sinItems" mensajeVacio="Todavía no hiciste retiros. Cuando tengas saldo disponible, una persona con rol Administración puede retirarlo a la cuenta del negocio." etiquetaDeCarga="Cargando los retiros" (reintentar)="retiros.reload()">
+        <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="retiros.reload()" /></ng-template>
         <ap-tabla-de-datos titulo="Retiros del negocio" [tituloVisible]="false" [columnas]="colRet" [filas]="filasRet()" [identidad]="idRet">
           <ng-template #celda let-r let-c="columna">
             @switch (c.clave) {
@@ -96,6 +102,7 @@ export const noEsCero = (monto: string | undefined): boolean => !!monto && /[1-9
         <ap-ver-mas texto="Ver más retiros" [hayMas]="masRet.hayMas()" [cargando]="masRet.cargando()" [error]="masRet.error()" (pedir)="masRet.cargar()" />
       </ap-estado-de-pantalla>
     </section>
+    }
   `,
   styles: `
     :host { display: grid; gap: var(--s5); }
@@ -118,6 +125,11 @@ export class VistaDeBilletera {
   readonly movimientos = httpResource<Plano<PaginaDeMovimientosDeSocio>>(() => this.url('/movimientos', { limite: LIMITE_DE_LISTA }))
   readonly retiros = httpResource<Plano<PaginaDeRetirosDeSocio>>(() => this.url('/retiros', { limite: LIMITE_DE_LISTA }))
   protected readonly puedeRetirar = computed(() => this.socio.puede('retirar'))
+  /** Las tres lecturas con el mismo 403/404/501: un único estado de error, no tres apilados (R0-637 H8). */
+  protected readonly unSoloError = computed(() => {
+    const estados = [this.billetera, this.movimientos, this.retiros].map((r) => (r.status() === 'error' ? (r.error() as ErrorTraducido | undefined)?.estado : undefined))
+    return estados[0] !== undefined && estados.every((e) => e === estados[0]) && !sirveReintentar({ estado: estados[0] })
+  })
   protected readonly masMov = crearMasPorCursor<Movimiento>(this.movimientos, (cursor) => this.url('/movimientos', { limite: LIMITE_DE_LISTA, cursor }))
   protected readonly masRet = crearMasPorCursor<Retiro>(this.retiros, (cursor) => this.url('/retiros', { limite: LIMITE_DE_LISTA, cursor }))
   protected readonly filasMov = this.masMov.items

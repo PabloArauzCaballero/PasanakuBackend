@@ -11,6 +11,7 @@ import { SocioActivo } from '../../nucleo/socio-activo'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { decimal } from '../analitica/dominio/analitica'
 import { LIMITE_DE_LISTA } from '../comun/estados'
+import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { VerMas } from '../comun/ver-mas'
 import { TarjetaDeResena, type Resena } from './tarjeta-de-resena'
 
@@ -24,7 +25,7 @@ const FILTROS: Segmento[] = [{ valor: '', texto: 'Todas' }, { valor: 'si', texto
 @Component({
   selector: 'ap-vista-de-resenas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, CabeceraDePagina, EstadoDePantalla, SelectorSegmentado, TarjetaDeResena, VerMas],
+  imports: [Alerta, CabeceraDePagina, EstadoDePantalla, SelectorSegmentado, TarjetaDeResena, VerMas, ErrorDeLectura],
   template: `
     <ap-cabecera-de-pagina eyebrow="Clientes" titulo="Reseñas" descripcion="Lo que tus clientes cuentan después de comprar, y lo que les respondés." />
     <div class="barra">
@@ -34,6 +35,7 @@ const FILTROS: Segmento[] = [{ valor: '', texto: 'Todas' }, { valor: 'si', texto
     @if (!puedeResponder()) { <ap-alerta tono="info">Con el rol Ventas podés leer las reseñas. Las responden Administración y Atención.</ap-alerta> }
     @if (aviso(); as a) { <ap-alerta tono="ok">{{ a }}</ap-alerta> }
     <ap-estado-de-pantalla [recurso]="resenas" [vacio]="sinItems" [motivoVacio]="sinResponder() ? 'porFiltro' : 'sinDatos'" [mensajeVacio]="mensajeVacio()" etiquetaDeCarga="Cargando las reseñas" (reintentar)="resenas.reload()">
+      <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="resenas.reload()" /></ng-template>
       <ul class="lista">
         @for (r of items(); track r.resenaId) { <li><ap-tarjeta-de-resena [resena]="r" [puedeResponder]="puedeResponder()" (respondida)="alResponder($event)" /></li> }
       </ul>

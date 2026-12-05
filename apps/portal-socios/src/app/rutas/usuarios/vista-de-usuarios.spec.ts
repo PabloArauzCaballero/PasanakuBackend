@@ -108,12 +108,13 @@ describe('Usuarios del portal (CU-145)', () => {
     expect(correo.querySelector('input')!.value).toBe('c@ejemplo.test')
   })
 
-  it('error 501 → «todavía no disponible» con reintento, sin el texto del servidor', async () => {
+  it('error 501 → «todavía no disponible» sin reintento inútil (R0-637 H8), sin el texto del servidor', async () => {
     const { ctrl, el } = await montar(null)
     fallar(pedido(ctrl, 'GET', RUTA), 501, NO_IMPLEMENTADO)
     await estabilizar()
     expect(el.textContent).toContain('todavía no está disponible')
-    expect(boton(el, 'Volver a intentar')).toBeDefined()
+    expect(boton(el, 'Volver a intentar')).toBeUndefined()
+    expect(el.querySelector('a[href="/analitica"]')).not.toBeNull()
     expect(el.textContent).not.toContain('No implementado')
   })
 })

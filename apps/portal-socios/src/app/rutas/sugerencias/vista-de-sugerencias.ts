@@ -15,6 +15,7 @@ import type { ErrorTraducido } from '../../nucleo/errores'
 import type { Plano } from '../../nucleo/plano'
 import { crearUrlDelSocio } from '../../nucleo/url-del-socio'
 import { LIMITE_DE_LISTA } from '../comun/estados'
+import { ErrorDeLectura } from '../comun/error-de-lectura'
 import { VerMas } from '../comun/ver-mas'
 
 type Pagina = Plano<PaginaDeSugerencias>
@@ -29,12 +30,13 @@ const TIPO: Readonly<Record<string, string>> = { PRODUCTO: 'Pide un producto', M
 @Component({
   selector: 'ap-vista-de-sugerencias',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, Estrellas, Fecha, SelectorSegmentado, VerMas],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, Estrellas, Fecha, SelectorSegmentado, VerMas, ErrorDeLectura],
   template: `
     <ap-cabecera-de-pagina eyebrow="Clientes" titulo="Sugerencias" descripcion="Ideas que tus clientes te dejan: productos que buscan y mejoras que proponen." />
     <ap-selector-segmentado etiqueta="Mostrar sugerencias" [segmentos]="filtros" [(elegido)]="estado" />
     @if (error(); as e) { <ap-alerta tono="error">{{ e }}</ap-alerta> }
     <ap-estado-de-pantalla [recurso]="sugerencias" [vacio]="sinItems" [motivoVacio]="estado() ? 'porFiltro' : 'sinDatos'" [mensajeVacio]="mensajeVacio()" etiquetaDeCarga="Cargando las sugerencias" (reintentar)="sugerencias.reload()">
+      <ng-template #plantillaError let-e><ap-error-de-lectura [error]="e" (reintentar)="sugerencias.reload()" /></ng-template>
       <ul class="lista">
         @for (s of items(); track s.sugerenciaId) {
           <li>

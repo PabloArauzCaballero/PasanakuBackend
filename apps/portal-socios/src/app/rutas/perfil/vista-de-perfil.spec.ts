@@ -94,15 +94,29 @@ describe('Perfil del negocio (CU-146)', () => {
     expect(el.textContent).toContain('Escribí un correo válido')
   })
 
-  it('error 501 → «todavía no disponible» con reintento; 404 → sin confirmar que existe', async () => {
+  it('error 501 → «todavía no disponible», sin reintento inútil y con otra salida (R0-637 H8)', async () => {
     const { ctrl, el } = await montar()
     fallar(pedido(ctrl, 'GET', RUTA), 501, NO_IMPLEMENTADO)
     await estabilizar()
     expect(el.textContent).toContain('todavía no está disponible')
-    boton(el, 'Volver a intentar').click()
-    await estabilizar()
+    expect([...el.querySelectorAll('button')].some((b) => b.textContent?.includes('Volver a intentar'))).toBe(false)
+    expect(el.querySelector('a[href="/analitica"]')).not.toBeNull()
+  })
+
+  it('404 → sin confirmar que existe, y qué hacer', async () => {
+    const { ctrl, el } = await montar()
     fallar(pedido(ctrl, 'GET', RUTA), 404, error('AP-CU00-04'))
     await estabilizar()
     expect(el.textContent).toContain('no está disponible para tu rol o ya no existe')
+    expect(el.textContent).toContain('pedíselo a quien administra tu negocio')
+  })
+
+  it('503 → «Volver a intentar» pide de nuevo', async () => {
+    const { ctrl, el } = await montar()
+    fallar(pedido(ctrl, 'GET', RUTA), 503, error('X'))
+    await estabilizar()
+    boton(el, 'Volver a intentar').click()
+    await estabilizar()
+    pedido(ctrl, 'GET', RUTA)
   })
 })

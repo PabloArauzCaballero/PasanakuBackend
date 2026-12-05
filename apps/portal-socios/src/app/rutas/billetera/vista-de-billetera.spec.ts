@@ -125,4 +125,30 @@ describe('Billetera (CU-148)', () => {
       expect(filas(el, 'titulo-retiros')).toBe(51)
     })
   })
+
+  describe('errores accionables (R0-637 H8)', () => {
+    const botonReintentar = (el: Element) => [...el.querySelectorAll('button')].filter((b) => b.textContent?.includes('Volver a intentar'))
+
+    it('403 sin «Volver a intentar» y con salida a Analítica; un 503 sí ofrece reintentar', async () => {
+      const { ctrl, el } = await montar()
+      fallar(pedido(ctrl, 'GET', B), 403, error('AP-CU148-01'))
+      fallar(pedido(ctrl, 'GET', `${B}/movimientos`), 503, error('X'))
+      pedido(ctrl, 'GET', `${B}/retiros`).flush(retiros.ok)
+      await estabilizar()
+      expect(botonReintentar(el)).toHaveLength(1)
+      expect(botonReintentar(el.querySelector('section[aria-labelledby="titulo-movimientos"]')!)).toHaveLength(1)
+      expect(el.querySelector('a[href="/analitica"]')?.textContent).toContain('Ir a Analítica')
+    })
+
+    it('las tres lecturas en 501: un único estado de error, no tres apilados', async () => {
+      const { ctrl, el } = await montar()
+      fallar(pedido(ctrl, 'GET', B), 501, NO_IMPLEMENTADO)
+      fallar(pedido(ctrl, 'GET', `${B}/movimientos`), 501, NO_IMPLEMENTADO)
+      fallar(pedido(ctrl, 'GET', `${B}/retiros`), 501, NO_IMPLEMENTADO)
+      await estabilizar()
+      expect(el.querySelectorAll('ap-estado-de-error')).toHaveLength(1)
+      expect(botonReintentar(el)).toHaveLength(0)
+      expect(el.textContent).toContain('Mientras tanto, podés seguir con el resto del portal')
+    })
+  })
 })
