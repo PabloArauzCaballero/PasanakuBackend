@@ -13,12 +13,17 @@ import '../dominio/reproduccion.dart';
 import '../infraestructura/abridor_url_launcher.dart';
 import '../infraestructura/reproductor_just_audio.dart';
 import '../dominio/api_de_conversaciones.dart';
+import '../dominio/cola_de_envio.dart' show Esperar;
 
 /// El puerto REST del chat sobre el `Dio` de la app. Las pruebas lo reemplazan por
 /// el doble declarado (`ApiFalsa`).
 final apiDeConversacionesProvider = Provider<ApiDeConversaciones>(
   (ref) => ApiDeConversacionesDio(ref.watch(dioProvider)),
 );
+
+/// Cuánto espera la cola antes de un reintento automático; las pruebas lo
+/// controlan para no depender del reloj.
+final esperaDeReintentoProvider = Provider<Esperar>((_) => Future.delayed);
 
 /// La lista «Mensajes». Se rehace al cambiar de sesión: otra persona no ve los
 /// chats de la anterior.
