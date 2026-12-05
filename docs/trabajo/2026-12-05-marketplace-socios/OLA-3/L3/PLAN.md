@@ -110,7 +110,7 @@ deslizar para cancelar, tope 5 min; reproductor con avance; permiso denegado exp
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L3.S5.M1 | Organismo `TarjetaDeUbicacion` (vista previa inyectada, etiqueta, coordenadas, abrir en…) | dos acciones con nombre accesible | `flutter test test/widget/chat/tarjeta_de_ubicacion_test.dart` (diseno) | TODO |
+| L3.S5.M1 | Organismo `TarjetaDeUbicacion` (vista previa inyectada, etiqueta, coordenadas, abrir en…) | dos acciones con nombre accesible | `flutter test test/widget/chat/tarjeta_de_ubicacion_test.dart` (diseno) | HECHO (`evidencia/l3-s5-m1-tarjeta.txt`) |
 | L3.S5.M2 | Puerto `UbicacionDelDispositivo` + adaptador `geolocator` | permiso denegado → `null` con motivo, nunca lanza | `flutter test test/conversaciones/unidad/ubicacion_test.dart` | TODO |
 | L3.S5.M3 | Pantalla «Enviar ubicación» con `flutter_map` (teselas OSM, atribución, User-Agent propio) | sin GPS → el mapa centrado por omisión y punto elegible | `flutter test test/conversaciones/widget/ubicacion_test.dart` | TODO |
 
