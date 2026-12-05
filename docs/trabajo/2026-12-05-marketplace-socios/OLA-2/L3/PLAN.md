@@ -110,7 +110,7 @@ contra backend SIMULADO hasta que L1/L2 publiquen sus operaciones.
 |---|---|---|---|---|
 | L3.H4.M1 | Ejemplos del simulado de identidad y cumplimiento (5 archivos de la lista) | validan contra el esquema | `yarn vitest run pruebas/ejemplos-contra-esquema.spec.ts` (paquete simulado) EXIT=0 | HECHO ([evidencia](evidencia/H4-M1-simulado-dod.txt): los 5 validan, 409/409; `test:front` completo tiene 1 rojo AJENO en publicidad/listarCatalogoDeAliados) |
 | L3.H4.M2 | Gates: `verificar_pruebas_web.py`, `verificar_criterios.py`, `verificar_boveda.py`, `verificar_seguridad.py` | EXIT=0 | comandos con salida en `evidencia/` | HECHO ([evidencia](evidencia/H4-M2-gates.txt): los 4 EXIT=0 tras corregir 3 patrones de seguridad de L3; regresión backoffice 1608/1609 con 1 rojo AJENO) |
-| L3.H4.M3 | REPORTE.md + PR a dev (sin merge) | AVANCE en la primera línea | `gh api …/pulls` muestra el PR | TODO |
+| L3.H4.M3 | REPORTE.md + PR a dev (sin merge) | AVANCE en la primera línea | `gh api …/pulls` muestra el PR | HECHO ([REPORTE](REPORTE.md); PR #639 a `dev`, no draft; aviso en #620) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
