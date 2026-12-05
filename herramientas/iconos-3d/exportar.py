@@ -1,14 +1,16 @@
-"""Recorta, centra y exporta los renders de modelar.py, y arma las hojas de contacto.
+"""Recorta y centra los renders de modelar.py, deriva los WebP del contrato y arma las hojas de contacto.
 
-    python3 herramientas/iconos-3d/exportar.py <carpeta_renders> <carpeta_assets> <carpeta_evidencia>
+    python3 herramientas/iconos-3d/exportar.py renders <carpeta_renders>   # render 1600 → maestro → WebP
+    python3 herramientas/iconos-3d/exportar.py maestros                    # maestro versionado → WebP
 
-Por cada <codigo>.png de la carpeta de renders (1600 px, RGBA):
-  <assets>/<codigo>/fuente/icono_1080.png   master 1080×1080 con alfa (no se empaqueta)
-  <assets>/<codigo>/icono.webp              @1x 120 px
-  <assets>/<codigo>/2.0x/icono.webp         @2x 240 px
-  <assets>/<codigo>/3.0x/icono.webp         @3x 360 px
-Todos los íconos quedan con el mismo margen alrededor de su contenido (incluida la sombra),
-así el carrusel los ve del mismo tamaño aunque uno sea alto y otro ancho.
+Salida («Contrato de assets de los íconos 3D», docs/trabajo/2026-12-05-marketplace-socios/LOTES-OLA-1.md),
+con <clave> = icono_clave de categoria_comercial:
+  herramientas/iconos-3d/maestros/<clave>.png            maestro 1080×1080 con alfa (fuera del bundle)
+  packages/diseno_flutter/assets/categorias/<clave>.webp        1x  96×96
+  packages/diseno_flutter/assets/categorias/2.0x/<clave>.webp   2x 192×192
+  packages/diseno_flutter/assets/categorias/3.0x/<clave>.webp   3x 288×288
+Cada WebP ≤ 60 KB. Todos los íconos quedan con el mismo margen alrededor de su contenido (incluida la
+sombra), así el carrusel los ve del mismo tamaño aunque uno sea alto y otro ancho.
 """
 
 from __future__ import annotations
@@ -22,11 +24,16 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 RAIZ = Path(__file__).resolve().parents[2]
 PALETA = json.loads((RAIZ / "packages/tokens/tokens.json").read_text(encoding="utf-8"))["primitivas"]
 PALETA = PALETA.get("color", PALETA)
-ORDEN = ["almacen", "tecnologia", "hogar", "salud", "belleza", "moda", "educacion", "bebes",
-         "mascotas", "deportes", "ferreteria", "restaurantes", "movilidad", "servicios"]
+# Las 14 icono_clave, en el orden de la semilla infra/seeders/minimos/27-categorias-comerciales.json.
+ORDEN = ["almacen", "tecnologia", "hogar", "salud_farmacia", "belleza_cuidado", "moda_calzado",
+         "educacion_libreria", "bebes_ninos", "mascotas", "deportes", "ferreteria_construccion",
+         "restaurantes_comida", "movilidad_repuestos", "servicios"]
+MAESTROS = RAIZ / "herramientas/iconos-3d/maestros"
+ASSETS = RAIZ / "packages/diseno_flutter/assets/categorias"
+EVIDENCIA = RAIZ / "docs/trabajo/2026-12-05-marketplace-socios/L4/evidencia"
 MARGEN = 0.07  # por lado, sobre el lado del cuadrado final
-DENSIDADES = {"": 120, "2.0x": 240, "3.0x": 360}
-TOPE_3X = 60 * 1024
+DENSIDADES = {"": 96, "2.0x": 192, "3.0x": 288}
+TOPE = 60 * 1024  # bytes, por archivo
 
 
 SOMBRA = 0.55  # intensidad de la sombra de contacto que se conserva
@@ -70,7 +77,7 @@ def webp(img: Image.Image, destino: Path, lado: int) -> int:
     chico = img.resize((lado, lado), Image.LANCZOS)
     for calidad in (90, 85, 80, 75, 70):
         chico.save(destino, "WEBP", quality=calidad, method=6, alpha_quality=90)
-        if destino.stat().st_size <= TOPE_3X:
+        if destino.stat().st_size <= TOPE:
             break
     return destino.stat().st_size
 
@@ -108,20 +115,30 @@ def hoja(masters: dict[str, Image.Image], fondo, tinta, destino: Path) -> None:
     lienzo.convert("RGB").save(destino)
 
 
-def main(renders: Path, assets: Path, evidencia: Path) -> None:
-    masters = {}
-    for codigo in ORDEN:
-        master = encuadrar(Image.open(renders / f"{codigo}.png").convert("RGBA"))
-        masters[codigo] = master
-        (assets / codigo / "fuente").mkdir(parents=True, exist_ok=True)
-        master.save(assets / codigo / "fuente" / "icono_1080.png", optimize=True)
+def derivar(masters: dict[str, Image.Image]) -> None:
+    for clave in ORDEN:
         for carpeta, lado in DENSIDADES.items():
-            destino = assets / codigo / carpeta / "icono.webp"
-            peso = webp(master, destino, lado)
-            print(f"{destino.relative_to(assets)}\t{lado}px\t{peso} B")
-    hoja(masters, hex_("crema"), hex_("ink"), evidencia / "l4-hoja-claro.png")
-    hoja(masters, (0x07, 0x13, 0x0D), (0xEA, 0xF3, 0xED), evidencia / "l4-hoja-oscuro.png")
+            destino = ASSETS / carpeta / f"{clave}.webp"
+            peso = webp(masters[clave], destino, lado)
+            if peso > TOPE:
+                raise SystemExit(f"{destino} pesa {peso} B > {TOPE} B")
+            print(f"{destino.relative_to(RAIZ)}\t{lado}px\t{peso} B")
+    hoja(masters, hex_("crema"), hex_("ink"), EVIDENCIA / "hoja-claro.png")
+    hoja(masters, (0x07, 0x13, 0x0D), (0xEA, 0xF3, 0xED), EVIDENCIA / "hoja-oscuro.png")
+
+
+def main(modo: str, renders: Path | None) -> None:
+    if modo == "renders":
+        MAESTROS.mkdir(parents=True, exist_ok=True)
+        for clave in ORDEN:
+            encuadrar(Image.open(renders / f"{clave}.png").convert("RGBA")).save(
+                MAESTROS / f"{clave}.png", optimize=True)
+    elif modo != "maestros":
+        raise SystemExit(__doc__)
+    derivar({clave: Image.open(MAESTROS / f"{clave}.png").convert("RGBA") for clave in ORDEN})
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
+    if len(sys.argv) < 2:
+        raise SystemExit(__doc__)
+    main(sys.argv[1], Path(sys.argv[2]) if len(sys.argv) > 2 else None)

@@ -2,7 +2,7 @@
 
 Se corre dentro de Blender, sin interfaz:
 
-    blender -b --factory-startup -P herramientas/iconos-3d/modelar.py -- <codigo> <salida.png> [muestras]
+    blender -b --factory-startup -P herramientas/iconos-3d/modelar.py -- <icono_clave> <salida.png> [muestras]
 
 Toda la geometría se construye acá, con primitivas y contornos 2D extruidos: no se carga
 ningún asset de terceros, así que el resultado es obra propia (ver LICENCIA.md en los assets).
@@ -257,7 +257,7 @@ def hogar():
     caja((0.42, 0.08, 0.04), (0.4, -0.72, 0.6), bisel=0.015, material=crema)
 
 
-def salud():
+def salud_farmacia():
     brazo, rad = 0.42, 0.14
     cruz = [(-brazo, 1.2), (brazo, 1.2), (brazo, brazo), (1.2, brazo), (1.2, -brazo),
             (brazo, -brazo), (brazo, -1.2), (-brazo, -1.2), (-brazo, -brazo), (-1.2, -brazo),
@@ -270,7 +270,7 @@ def salud():
         esfera(0.24, (0.55 + s * 0.42, -0.45, 0.42 + s * 0.23), material=mat(color_))
 
 
-def belleza():
+def belleza_cuidado():
     dorado = mat("o300", 0.25, 0.4, 0.55)
     cilindro(0.3, 0.8, (-0.38, 0, 0.4), bisel=0.05, material=dorado)
     cilindro(0.32, 0.08, (-0.38, 0, 0.8), bisel=0.03, material=mat("o600", 0.3, 0.4, 0.4))
@@ -290,7 +290,7 @@ def belleza():
     esfera(0.22, (0.5, 0.15, 1.35), material=dorado)
 
 
-def moda():
+def moda_calzado():
     remera = [(-0.45, 1.0), (-1.15, 0.7), (-1.4, 0.05), (-0.92, -0.12), (-0.72, 0.25),
               (-0.72, -1.05), (0.72, -1.05), (0.72, 0.25), (0.92, -0.12), (1.4, 0.05),
               (1.15, 0.7), (0.45, 1.0)]
@@ -309,7 +309,7 @@ def moda():
     cilindro(0.04, 0.25, (0, 0, 2.2), material=gancho)
 
 
-def educacion():
+def educacion_libreria():
     caja((1.9, 1.2, 0.34), (0, 0, 0.17), bisel=0.06, material=mat("g500"))
     caja((1.78, 1.1, 0.28), (0.04, 0, 0.17), bisel=0.03, material=mat("crema"))
     caja((1.7, 1.12, 0.3), (0.05, 0.02, 0.5), rot=(0, 0, 8), bisel=0.06, material=mat("o500"))
@@ -323,7 +323,7 @@ def educacion():
     cono(0.09, 0.04, 0.2, (0.56, -0.56, 0.66), material=mat("o400"))
 
 
-def bebes():
+def bebes_ninos():
     cuerpo = mat("white", 0.2, 0.7)
     cilindro(0.55, 1.45, (0, 0, 0.73), bisel=0.2, material=cuerpo)
     for z in (0.45, 0.75, 1.05):  # marcas de medida
@@ -373,7 +373,7 @@ def deportes():
         o.location += Vector((-0.35, -0.6, 0.34))
 
 
-def ferreteria():
+def ferreteria_construccion():
     R, s, w, largo = 0.5, 0.2, 0.15, 1.9
     a0 = math.atan2(-math.sqrt(R * R - w * w), w)
     a1 = math.atan2(math.sqrt(R * R - s * s), s)
@@ -396,7 +396,7 @@ def ferreteria():
         o.location += Vector((0, -0.25, 1.02))
 
 
-def restaurantes():
+def restaurantes_comida():
     plato = cilindro(1.05, 0.12, (0, 0.25, 1.15), rot=(90, 0, 0), bisel=0.05, material=mat("crema"))
     toro(0.98, 0.07, (0, 0.18, 1.15), rot=(90, 0, 0), material=mat("o400"))
     cilindro(0.65, 0.04, (0, 0.17, 1.15), rot=(90, 0, 0), bisel=0.02, material=mat("white"))
@@ -415,7 +415,7 @@ def restaurantes():
              rot=(90, 0, 0), material=cubierto)
 
 
-def movilidad():
+def movilidad_repuestos():
     naranja = mat("o500")
     piezas = [caja((2.1, 1.05, 0.55), (0, 0, 0.6), bisel=0.24, material=naranja),
               caja((1.2, 0.95, 0.55), (-0.1, 0, 1.0), bisel=0.24, material=naranja)]
@@ -459,9 +459,10 @@ def servicios():
              rot=(0, -ang, 0), bisel=0.05, material=mat("white"))
 
 
-ICONOS = {f.__name__: f for f in (almacen, tecnologia, hogar, salud, belleza, moda, educacion,
-                                  bebes, mascotas, deportes, ferreteria, restaurantes, movilidad,
-                                  servicios)}
+ICONOS = {f.__name__: f for f in (
+    almacen, tecnologia, hogar, salud_farmacia, belleza_cuidado, moda_calzado, educacion_libreria,
+    bebes_ninos, mascotas, deportes, ferreteria_construccion, restaurantes_comida, movilidad_repuestos,
+    servicios)}  # clave = icono_clave de categoria_comercial (contrato de assets, LOTES-OLA-1.md)
 
 
 # ---------------------------------------------------------------- escena
