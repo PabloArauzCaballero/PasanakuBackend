@@ -1,17 +1,8 @@
-# DoD de L2 sobre el contrato 1.4.0 y el esquema con clave_respuesta / denuncia_resena.clave_idempotencia
-$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
-$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:jacocoTestCoverageVerification --rerun --no-daemon ; echo EXIT=$?
-> Task :servicios:publicidad:spotlessApply
-> Task :servicios:publicidad:test
-> Task :servicios:publicidad:webTest UP-TO-DATE
-> Task :servicios:publicidad:integrationTest
-> Task :servicios:publicidad:jacocoTestCoverageVerification
-BUILD SUCCESSFUL in 1m 3s
+# DoD de L2 tras traer dev (base #613 mergeada) y el arreglo de H1.S7.M7
+$ (cd sql && psql ... -f aplicar.sql)   # base NUEVA
 EXIT=0
-
-$ ./gradlew :servicios:publicidad:webTest --rerun --no-daemon ; echo EXIT=$?
-> Task :servicios:publicidad:webTest
-BUILD SUCCESSFUL in 24s
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:jacocoTestCoverageVerification --rerun-tasks --no-daemon ; echo EXIT=$?
+BUILD SUCCESSFUL in 1m 53s
 EXIT=0
 
 # totales por corredor:

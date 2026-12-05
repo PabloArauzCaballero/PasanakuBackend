@@ -56,8 +56,7 @@ class CU142RechazosTest extends FixturaDeResenas {
                     .isInstanceOf(NoEncontrado.class);
         }
         assertThat(contar(
-                        "SELECT count(*) FROM publicidad.sugerencia_socio WHERE socio_comercial_id = ?"
-                                + " AND estado = 'LEIDA'",
+                        "SELECT count(*) FROM publicidad.sugerencia_socio WHERE socio_comercial_id = ? AND estado = 'LEIDA'",
                         socio))
                 .as("nadie ajeno la marcó como leída")
                 .isZero();
@@ -151,9 +150,12 @@ class CU142RechazosTest extends FixturaDeResenas {
         try {
             transaccion.execute(estado -> {
                 dsl.execute(
-                        "INSERT INTO publicidad.sugerencia_socio (id, socio_comercial_id, compra_a_aliado_id, sugerida_por,"
-                                + " tipo, estrellas, texto, estado, clave_idempotencia, creada_en)"
-                                + " VALUES (gen_random_uuid(), ?, ?, ?, 'OTRO', 3, 'hola', 'RECIBIDA', ?, now())",
+                        """
+                        INSERT INTO publicidad.sugerencia_socio
+                            (id, socio_comercial_id, compra_a_aliado_id, sugerida_por, tipo, estrellas, texto, estado,
+                             clave_idempotencia, creada_en)
+                        VALUES (gen_random_uuid(), ?, ?, ?, 'OTRO', 3, 'hola', 'RECIBIDA', ?, now())
+                        """,
                         socio,
                         retenida,
                         comprador,
