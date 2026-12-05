@@ -10,15 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.identidad.aplicacion.BuscarPorTelefono;
 import bo.aportaya.identidad.aplicacion.CU01RegistrarUsuario;
-import bo.aportaya.identidad.aplicacion.CU02ActualizarFechaExpiracion;
-import bo.aportaya.identidad.aplicacion.CU02ConsultarEstadoDeVerificacion;
-import bo.aportaya.identidad.aplicacion.CU02GuardarFotoDelExpediente;
 import bo.aportaya.identidad.aplicacion.ConfirmarVerificacionCorreo;
 import bo.aportaya.identidad.aplicacion.ConsultarNivelKyc;
 import bo.aportaya.identidad.aplicacion.EmitirTokenDeInvitacion;
 import bo.aportaya.identidad.aplicacion.SolicitarVerificacionCorreo;
 import bo.aportaya.identidad.aplicacion.ValidarTokenDeInvitacion;
-import bo.aportaya.identidad.aplicacion.VerificarTitularidad;
 import bo.aportaya.identidad.dominio.AperturaDeCuenta;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -84,15 +80,6 @@ class UsuariosConsultasSensiblesWebTest {
     private bo.aportaya.identidad.aplicacion.ConsumirInvitacion consumirInvitacion;
 
     @MockitoBean
-    private CU02GuardarFotoDelExpediente guardarFoto;
-
-    @MockitoBean
-    private CU02ConsultarEstadoDeVerificacion estadoDeVerificacion;
-
-    @MockitoBean
-    private CU02ActualizarFechaExpiracion actualizarFechaExpiracion;
-
-    @MockitoBean
     private CU01RegistrarUsuario cu01;
 
     @MockitoBean
@@ -105,9 +92,6 @@ class UsuariosConsultasSensiblesWebTest {
     private ValidarTokenDeInvitacion validacionDeInvitacion;
 
     @MockitoBean
-    private VerificarTitularidad titularidad;
-
-    @MockitoBean
     private SolicitarVerificacionCorreo solicitarCorreo;
 
     @MockitoBean
@@ -117,19 +101,35 @@ class UsuariosConsultasSensiblesWebTest {
     private bo.aportaya.identidad.aplicacion.ActivarRolOrganizador activarRolOrganizador;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.GuardarBorradorOnboarding guardarBorrador;
+    private bo.aportaya.identidad.aplicacion.ConsultarMiPerfil consultarMiPerfil;
+
+    // H4.S3.M4: el alta firma el token de las fotos (AMB-F4) y kyc le pide a identidad titulares y la comprobacion del
+    // correo. Sin doblarlos el contexto no levanta.
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.EmitirTokenDeAlta tokenDeAlta;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.ConsultarMiPerfil consultarMiPerfil;
+    private bo.aportaya.identidad.aplicacion.ConsultarTitulares consultarTitulares;
+
+    @MockitoBean
+    private OperadorQueOrigina operadorQueOrigina;
+
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.ComprobarVerificacionDeCorreo comprobarCorreo;
 
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.CU07FotoDePerfil fotoDePerfil;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.CU02IniciarVerificacion iniciarVerificacion;
-
-    @MockitoBean
     private ConsultarNivelKyc nivelesKyc;
+
+    @org.junit.jupiter.api.BeforeEach
+    void tokenDeAltaSintetico() {
+        // H4.S3.M4: el token de alta lo firma identidad con su clave (EmitirTokenDeAlta); aca basta un valor sintetico.
+        org.mockito.Mockito.when(tokenDeAlta.emitir(org.mockito.ArgumentMatchers.any()))
+                .thenReturn(new bo.aportaya.identidad.aplicacion.EmitirTokenDeAlta.Emitido(
+                        "token-de-alta-sintetico", java.time.Instant.parse("2030-01-01T00:00:00Z")));
+    }
 
     private org.springframework.test.web.servlet.ResultActions registrar(String cuerpo) throws Exception {
         return mvc.perform(post("/usuarios")
@@ -176,39 +176,6 @@ class UsuariosConsultasSensiblesWebTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.existe").value(false))
                     .andExpect(jsonPath("$.usuarioId").doesNotExist());
-        }
-
-        @Test
-        @DisplayName("CU-01 · verificar titularidad contesta si coincide, no que hay guardado")
-        void verificarTitularidad() throws Exception {
-            when(titularidad.coincide(any(), any(), any(), any())).thenReturn(false);
-
-            String cuerpo = mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
-                            .with(Sesiones.como("ANALISTA_CUMPLIMIENTO", "DATOS_SENSIBLES_LEER"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.coincide").value(false))
-                    .andReturn()
-                    .getResponse()
-                    .getContentAsString();
-
-            // Si contestara «no coincide, el guardado es X», seria un oraculo para
-            // adivinar el documento de cualquiera a fuerza de intentos.
-            org.assertj.core.api.Assertions.assertThat(cuerpo)
-                    .doesNotContain("Pablo")
-                    .doesNotContain("1234567");
-        }
-
-        @Test
-        @DisplayName("CU-01 · 400: la titularidad con un documento mas corto que el minimo del contrato")
-        void documentoDemasiadoCorto() throws Exception {
-            mvc.perform(post("/usuarios/{id}/titularidad/verificacion", USUARIO)
-                            .with(Sesiones.como("ANALISTA_CUMPLIMIENTO", "DATOS_SENSIBLES_LEER"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"12\"}"))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(titularidad);
         }
 
         @Test
