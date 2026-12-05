@@ -1,0 +1,158 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
+import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
+import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
+import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
+import { EstadoVacio } from '@aportaya/ui/estado-vacio/estado-vacio'
+import { ConversacionDatos } from '../dominio/conversacion-datos'
+import type { Mensaje, Reaccion, Resultado, Silencio } from '../dominio/modelo'
+import { BarraDeComposicion } from './barra-de-composicion'
+import { Burbuja } from './burbuja'
+import { DialogoDeBorrado, type AlcanceDeBorrado } from './dialogo-de-borrado'
+import { OpcionesDeConversacion } from './opciones-de-conversacion'
+
+type Estado = 'cargando' | 'error' | 'vacio' | 'datos'
+
+/**
+ * CONTENEDOR de la conversación abierta (CU-152, 153, 154, 156, 157). Usa el `ConversacionDatos`
+ * que provee la bandeja; todo lo que pinta son piezas presentacionales. Enviar es idempotente:
+ * el `idCliente` se genera una vez por borrador y se reusa en el reintento del MISMO texto.
+ */
+@Component({
+  selector: 'ap-chat-conversacion-abierta',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Alerta, BarraDeComposicion, Burbuja, DialogoDeBorrado, DialogoDeConfirmacion, Esqueleto, EstadoDeError, EstadoVacio, OpcionesDeConversacion],
+  templateUrl: './conversacion-abierta.html',
+  styleUrl: './conversacion-abierta.css',
+})
+export class ConversacionAbierta {
+  protected readonly datos = inject(ConversacionDatos)
+  readonly nombreCliente = input.required<string>()
+
+  protected readonly estado = computed<Estado>(() => {
+    if (this.datos.pagina.error()) return 'error'
+    if (!this.datos.pagina.hasValue()) return 'cargando'
+    return this.datos.mensajes().length === 0 ? 'vacio' : 'datos'
+  })
+  protected readonly bloqueada = computed(() => {
+    const c = this.datos.conversacion.hasValue() ? this.datos.conversacion.value() : undefined
+    return !!c && (c.bloqueadaPorMi || c.bloqueadaPorElOtroLado)
+  })
+  protected readonly motivoBloqueo = computed(() => {
+    const c = this.datos.conversacion.hasValue() ? this.datos.conversacion.value() : undefined
+    if (c?.bloqueadaPorElOtroLado) return 'El cliente bloqueó esta conversación: no se pueden enviar mensajes.'
+    if (c?.bloqueadaPorMi) return 'Bloqueaste esta conversación. Desbloqueala desde las opciones para volver a escribir.'
+    return null
+  })
+
+  // Envío: borrador preservado ante un fallo, error pegado al campo, botón bloqueado mientras va.
+  protected readonly borrador = signal('')
+  protected readonly enviando = signal(false)
+  protected readonly errorDeEnvio = signal<string | undefined>(undefined)
+  private intento: { idCliente: string; texto: string } | null = null
+
+  // Acciones con diálogo o con aviso.
+  protected readonly borrando = signal<Mensaje | null>(null)
+  protected readonly confirmandoBloqueo = signal(false)
+  protected readonly ocupado = signal(false)
+  protected readonly errorDelDialogo = signal<string | undefined>(undefined)
+  protected readonly aviso = signal<{ tono: 'ok' | 'error'; texto: string } | null>(null)
+  private leidoHasta = 0
+
+  constructor() {
+    // Cambió de conversación: lo escrito en otra no se arrastra.
+    effect(() => {
+      this.datos.conversacionId()
+      untracked(() => {
+        this.borrador.set('')
+        this.errorDeEnvio.set(undefined)
+        this.aviso.set(null)
+        this.intento = null
+        this.leidoHasta = 0
+      })
+    })
+    // Adjuntos: se pide la URL temporal de cada uno (5 min) y se cachea por adjunto.
+    effect(() => {
+      for (const m of this.datos.mensajes()) if (m.adjunto && m.estado === 'VISIBLE') void this.datos.urlDe(m.adjunto.adjuntoId)
+    })
+    // Lectura: avanza la posición hasta el último mensaje cargado; nunca la repite ni la retrocede.
+    effect(() => {
+      const ultima = this.datos.mensajes().reduce((max, m) => Math.max(max, m.secuencia), 0)
+      if (ultima > this.leidoHasta) {
+        this.leidoHasta = ultima
+        void this.datos.leer(ultima)
+      }
+    })
+  }
+
+  protected async enviar(texto: string): Promise<void> {
+    if (this.enviando()) return
+    if (!this.intento || this.intento.texto !== texto) this.intento = { idCliente: crypto.randomUUID(), texto }
+    this.enviando.set(true)
+    this.errorDeEnvio.set(undefined)
+    try {
+      const r = await this.datos.enviar({ tipo: 'TEXTO', texto }, this.intento.idCliente)
+      if (r.ok) {
+        this.intento = null
+        this.borrador.set('')
+      } else this.errorDeEnvio.set(r.mensaje)
+    } finally {
+      this.enviando.set(false)
+    }
+  }
+
+  protected async reaccionar(e: { mensaje: Mensaje; reaccion: Reaccion | null }): Promise<void> {
+    const r = await this.datos.reaccionar(e.mensaje.mensajeId, e.reaccion)
+    if (!r.ok) this.aviso.set({ tono: 'error', texto: r.mensaje })
+  }
+
+  protected abrirBorrado(m: Mensaje): void {
+    this.errorDelDialogo.set(undefined)
+    this.borrando.set(m)
+  }
+
+  protected async borrar(alcance: AlcanceDeBorrado): Promise<void> {
+    const m = this.borrando()
+    if (!m) return
+    const r = await this.ocupar(() => this.datos.borrar(m.mensajeId, alcance), true)
+    if (r) {
+      this.borrando.set(null)
+      this.aviso.set({ tono: 'ok', texto: alcance === 'PARA_TODOS' ? 'Mensaje borrado para todos.' : 'Mensaje borrado para vos.' })
+    }
+  }
+
+  protected async cambiarBloqueo(bloquear: boolean): Promise<void> {
+    if (bloquear && !this.confirmandoBloqueo()) {
+      this.confirmandoBloqueo.set(true)
+      return
+    }
+    const r = await this.ocupar(() => this.datos.bloquear(bloquear), false)
+    this.confirmandoBloqueo.set(false)
+    if (r) this.aviso.set({ tono: 'ok', texto: bloquear ? `Bloqueaste a ${this.nombreCliente()}.` : `Desbloqueaste a ${this.nombreCliente()}.` })
+  }
+
+  protected silenciar(silencio: Silencio): Promise<boolean> {
+    return this.ocupar(() => this.datos.preferencias({ silencio }), false)
+  }
+
+  protected apagarVisto(vistoDesactivado: boolean): Promise<boolean> {
+    return this.ocupar(() => this.datos.preferencias({ vistoDesactivado }), false)
+  }
+
+  /** Una mutación por vez; el error va al diálogo abierto o, si no hay, a un aviso visible. */
+  private async ocupar(accion: () => Promise<Resultado<unknown>>, enDialogo: boolean): Promise<boolean> {
+    if (this.ocupado()) return false
+    this.ocupado.set(true)
+    this.errorDelDialogo.set(undefined)
+    try {
+      const r = await accion()
+      if (!r.ok) {
+        if (enDialogo) this.errorDelDialogo.set(r.mensaje)
+        else this.aviso.set({ tono: 'error', texto: r.mensaje })
+      }
+      return r.ok
+    } finally {
+      this.ocupado.set(false)
+    }
+  }
+}

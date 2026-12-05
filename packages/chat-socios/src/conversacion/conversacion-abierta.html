@@ -1,0 +1,36 @@
+@if (datos.conversacion.hasValue() && datos.conversacion.value(); as c) {
+  <ap-chat-opciones-de-conversacion [conversacion]="c" [ocupado]="ocupado()" (bloquear)="cambiarBloqueo($event)" (silenciar)="silenciar($event)" (visto)="apagarVisto($event)" />
+}
+
+@if (aviso(); as a) {
+  <ap-alerta class="aviso" [tono]="a.tono">{{ a.texto }}</ap-alerta>
+}
+
+@switch (estado()) {
+  @case ('cargando') { <ap-esqueleto class="estado" forma="lineas" [lineas]="5" etiqueta="Cargando mensajes" /> }
+  @case ('error') {
+    <ap-estado-de-error class="estado" titulo="No se pudieron cargar los mensajes." mensaje="Revisá tu conexión y volvé a intentar. Lo que escribiste no se pierde." (reintentar)="datos.recargar()" />
+  }
+  @case ('vacio') {
+    <ap-estado-vacio class="estado" titulo="Todavía no hay mensajes" [explicacion]="'Escribile a ' + nombreCliente() + ' para empezar la conversación.'" />
+  }
+  @default {
+    <!-- column-reverse en el desplazable deja a la vista lo último sin mover el scroll por código; el orden de lectura sigue siendo el cronológico. -->
+    <div class="desplazable" tabindex="0" role="log" [attr.aria-label]="'Mensajes con ' + nombreCliente()">
+      <ol class="mensajes">
+        @for (m of datos.mensajes(); track m.mensajeId) {
+          <li><ap-chat-burbuja [mensaje]="m" [autor]="nombreCliente()" [url]="m.adjunto ? datos.urls()[m.adjunto.adjuntoId] : undefined" [bloqueada]="bloqueada()" (reaccionar)="reaccionar($event)" (borrar)="abrirBorrado($event)" /></li>
+        }
+      </ol>
+    </div>
+  }
+}
+
+<ap-chat-barra-de-composicion [(borrador)]="borrador" [enviando]="enviando()" [error]="errorDeEnvio()" [motivoBloqueo]="motivoBloqueo()" (enviar)="enviar($event)" />
+
+@if (borrando(); as b) {
+  <ap-chat-dialogo-de-borrado [abierto]="true" (abiertoChange)="!$event && borrando.set(null)" [esMio]="b.esMio" [cargando]="ocupado()" [error]="errorDelDialogo()" (borrar)="borrar($event)" />
+}
+@if (confirmandoBloqueo()) {
+  <ap-dialogo-de-confirmacion [abierto]="true" (abiertoChange)="!$event && confirmandoBloqueo.set(false)" [titulo]="'Bloquear a ' + nombreCliente()" descripcion="No va a poder escribirte por este chat ni vos a él. Lo podés desbloquear cuando quieras." textoDeConfirmar="Bloquear" [destructivo]="true" [cargando]="ocupado()" (confirmar)="cambiarBloqueo(true)" />
+}

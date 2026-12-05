@@ -31,6 +31,8 @@ MODULOS = {
     "14": ("Publicidad y Campañas", "14_publicidad_campanas"),
     "15": ("Inversiones voluntarias", "15_inversiones"),
     "16": ("KYC y expediente de identidad", "16_kyc"),
+    # MKT Ola 3 (ADR-070): el 16 lo reserva `kyc` (PR #596); conversaciones es el 17.
+    "17": ("Conversaciones del marketplace", "17_conversaciones"),
 }
 
 FOCO = {
@@ -50,6 +52,7 @@ FOCO = {
     "14": "Que un partner se anuncie dentro de la app sin inventar un segundo cobro",
     "15": "Que una inversion voluntaria nunca prometa rentabilidad ni duplique el saldo",
     "16": "Que el expediente de identidad lo revise una persona y que el login no dependa de el",
+    "17": "Que cliente y socio conversen en tiempo real sin perder ni duplicar un mensaje",
 }
 
 # --- esquema de base por servicio (ADR-017) --------------------------------
@@ -74,6 +77,8 @@ ESQUEMA = {
     # H4.S3 (docs/trabajo/2026-12-02-kong-capturas-microservicios): `kyc` sale de identidad. Desde H4.S3.M3
     # tiene el expediente (documento_identidad, verificacion_kyc y borrador_onboarding; MUDANZA_H4S3M3).
     "16": "kyc",
+    # MKT Ola 3 (ADR-070): chat cliente <-> socio. Servicio `conversaciones`, esquema propio.
+    "17": "conversaciones",
 }
 
 # La UNICA excepcion, y esta enumerada a proposito (ADR-014, ADR-017): el libro
@@ -277,6 +282,8 @@ PREFIJOS = {
                           "/usuarios/{usuarioId}/documento/fecha-expiracion", "/usuarios/{usuarioId}/verificacion",
                           "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
+    # MKT Ola 3 (ADR-070/071): REST y el WebSocket /conversaciones/tiempo-real.
+    "conversaciones":    ["/conversaciones"],
 }
 
 # Las UNICAS rutas sin sesion de todo el sistema. Que tengan un solo dueno es lo
@@ -419,6 +426,10 @@ APPEND_ONLY = {
     "cierre_periodo_contable",
     # --- M14: publicidad y campañas ---
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",
+    # --- M17: conversaciones (ADR-071) ---
+    # El feed de cambios de una conversacion es lo que se reanuda tras un corte: reescribirlo
+    # haria que dos clientes reanuden historias distintas (R-CON-03).
+    "evento_conversacion",
     # --- M15: inversiones voluntarias ---
     # Lo que la persona acepto, lo que se devengo, lo que se publico y lo que se
     # documento no se corrige: se agrega una fila nueva (contra-movimiento).
@@ -602,6 +613,8 @@ OVERRIDES = {
 
 # FK por modulo cuando el nombre es ambiguo
 POR_MODULO = {
+    # MKT Ola 3 (ADR-070): el cliente y el autor de un mensaje son usuarios de identidad.
+    ("17", "cliente_id"): "usuario", ("17", "autor_id"): "usuario",
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria",
     ("10", "proveedor_id"): "proveedor_pago", ("11", "proveedor_id"): "proveedor_pago",
@@ -622,6 +635,9 @@ POR_MODULO = {
     # a plantilla_mensaje (M05): el override global de "plantilla_id" es para
     # notificaciones.
     ("13", "plantilla_id"): "asiento_plantilla",
+    # MKT Ola 1 (H1.S1.M2): publicacion_comercial.categoria_id apunta al catalogo de
+    # categorias de la tienda (M14), no a una categoria de activo fijo (M13).
+    ("14", "categoria_id"): "categoria_comercial",
 }
 
 ACTOR_A_USUARIO = re.compile(

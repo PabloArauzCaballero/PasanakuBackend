@@ -1,0 +1,105 @@
+$ python3 scripts/generar_ddl.py
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/mkt/scripts/metadata_enriquecida.json
+sql/ generado: 374 tablas · 754 claves foráneas · 869 índices · 596 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0
+
+$ python3 -I scripts/verificar_boveda.py
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 121 casos de uso · 374 tablas · 349 entidades · 211 restricciones · 62 ADR
+
+TODO OK
+EXIT=0
+
+$ python3 scripts/verificar_seguridad.py
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1303 archivos revisados; 0 bloquean, 10 son aviso)
+
+TODO OK · 12 aviso(s)
+EXIT=0
+
+$ python3 scripts/verificar_carriles.py
+
+AVISO · tramos con un puesto cargando 4x o más que otro: T5 4x, T7 4x. Se corrige moviendo una deuda declarada, no partiendo un carril (docs/planes/19 §11)
+AVISO · servicio sin ficha de carril: inversiones — M18 Inversion no tiene ficha en docs/planes/18 ni en docs/planes/21; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+TODO OK (con avisos)
+EXIT=0
+
+$ python3 scripts/verificar_maqueta.py
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+  OK    · ningún plan de frontend nombra el stack anterior fuera de la transición 
+
+TODO OK
+EXIT=0
+
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 111
+pendientes de implementar (10): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero) …
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+
+$ python3 -I scripts/verificar_narrativas.py
+  OK    · tablas con ficha: 424/424
+  OK    · columnas con explicación de negocio: 4120/4493 (piso 3734)
+
+Sin fallas.
+EXIT=0
+
+$ python3 -I scripts/test_catalogo_de_datos.py
+----------------------------------------------------------------------
+Ran 13 tests in 0.183s
+
+OK
+EXIT=0
+
+$ python3 -I scripts/catalogo_de_datos.py --escribir
+424 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+EXIT=0
+
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 44 · con matriz propia: 44 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 15
+La capa web esta cubierta segun ADR-043.
+EXIT=0
+
+$ python3 scripts/validar_flujos.py
+  OK    · recarga-y-retiro.yaml: 6 pasos, 3 validos, 5 limite, 6 invalidos
+  AVISO · recarga-y-retiro.yaml: paso `instruir-pago` SIN CABLEAR — H8-01 · Ningún trabajo, endpoint ni consumidor llama a RetirosConProveedor.despachar ni a CU11RetirarSaldo.instruirPago en producción; el evento nucleo_financiero.retiro_autorizado se publica y nadie lo consume. Una orden AUTORIZADA queda retenida sin instruirse. Decisión tomada (P-09, ADR-055 E9): instrucción automática con controles; falta el código (F3.S5.M2).
+
+Sin fallas.
+EXIT=0
+
+$ python3 scripts/generar_k8s.py
+qa    → despliegue/k8s/generado/qa: 15 servicios · 30 procesos en reposo · 82 en el pico
+prod  → despliegue/k8s/generado/prod: 15 servicios · 43 procesos en reposo · 82 en el pico
+conexiones en el pico: 700 de 1000 que acepta PgBouncer
+total: 36 archivos generados · reglas de ADR-037 verificadas
+EXIT=0
+
+$ python3 -I scripts/test_generar_gateway.py
+----------------------------------------------------------------------
+Ran 31 tests in 28.729s
+
+OK
+EXIT=0
+
+$ python3 scripts/generar_gateway.py --verificar
+
+EXIT=0
+
+$ python3 scripts/generar_postman.py
+AVISO · operaciones sin @Permiso hallado en el codigo:
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+  nucleo-financiero: consultarRetiro
+EXIT=0
+
+$ python3 scripts/generar_catalogo_operaciones.py
+Total operaciones relevadas: 432
+Generado: /home/user/mkt/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/mkt/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/mkt/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+EXIT=0
+

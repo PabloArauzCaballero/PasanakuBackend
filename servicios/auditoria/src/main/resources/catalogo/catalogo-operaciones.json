@@ -6017,6 +6017,3654 @@
     }
   },
   {
+    "id": "src-iniciarConversacion",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/conversaciones",
+    "operationId": "iniciarConversacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El cliente inicia (o recupera) su conversacion con un socio",
+    "explicacionNegocio": "Una conversacion por par (cliente, socio): la segunda vez devuelve la misma con 200. Verifica el socio en publicidad con timeout; si no responde, 503 AP-CU151-03 y nada se crea. Desde un producto agrega un mensaje SISTEMA de contexto.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaIniciarConversacion",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Producto desde el que se inicia (opcional)"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Conversacion",
+      "campos": [
+        {
+          "nombre": "conversacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo conversacionId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "nombreSocio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo nombreSocio de la operación"
+        },
+        {
+          "nombre": "logoSocioUrl",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "URL publica del logo del socio (la de publicidad)"
+        },
+        {
+          "nombre": "nombreCliente",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Nombre de pila e inicial del apellido (C7); nunca contacto"
+        },
+        {
+          "nombre": "publicacionOrigenId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo publicacionOrigenId de la operación"
+        },
+        {
+          "nombre": "miLado",
+          "tipo": "Lado",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CLIENTE, SOCIO",
+          "descripcion": "Campo miLado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVA, CERRADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "bloqueadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloqueadaPorMi de la operación"
+        },
+        {
+          "nombre": "bloqueadaPorElOtroLado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloqueadaPorElOtroLado de la operación"
+        },
+        {
+          "nombre": "silencio",
+          "tipo": "PreferenciasDeConversacion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo silencio de la operación"
+        },
+        {
+          "nombre": "carpetaId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo viaja hacia el lado del socio"
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "ultimaVersion",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaVersion de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "ultimoMensaje",
+          "tipo": "Mensaje",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ultimoMensaje de la operación"
+        },
+        {
+          "nombre": "ultimoMensajeEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ultimoMensajeEn de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "conversacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombreSocio": "Ejemplo de texto",
+      "logoSocioUrl": "Ejemplo de texto",
+      "nombreCliente": "Ejemplo de texto",
+      "publicacionOrigenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "miLado": "CLIENTE",
+      "estado": "ACTIVA",
+      "bloqueadaPorMi": true,
+      "bloqueadaPorElOtroLado": true,
+      "silencio": {
+        "silencio": {},
+        "silenciadaHasta": {},
+        "vistoDesactivado": {}
+      },
+      "carpetaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ultimaSecuencia": 0,
+      "ultimaVersion": 0,
+      "noLeidos": 0,
+      "ultimoMensaje": {
+        "mensajeId": {},
+        "conversacionId": {},
+        "secuencia": {},
+        "version": {},
+        "idCliente": {},
+        "lado": {},
+        "esMio": {},
+        "tipo": {},
+        "texto": {},
+        "adjunto": {},
+        "ubicacion": {},
+        "estado": {},
+        "entregado": {},
+        "visto": {},
+        "reacciones": {},
+        "enviadoEn": {}
+      },
+      "ultimoMensajeEn": "2026-10-20T14:30:00Z",
+      "creadaEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `iniciarConversacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarMisConversaciones",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/conversaciones",
+    "operationId": "listarMisConversaciones",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Las conversaciones del cliente, mas recientes primero",
+    "explicacionNegocio": "Las conversaciones del cliente, mas recientes primero",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisConversaciones",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeConversaciones",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "proximoCursor": "Ejemplo de texto"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarMisConversaciones`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verConversacion",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/conversaciones/{conversacionId}",
+    "operationId": "verConversacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Una conversacion, para su cliente o un miembro ADMIN/ATENCION del socio",
+    "explicacionNegocio": "Una conversacion, para su cliente o un miembro ADMIN/ATENCION del socio",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_verConversacion",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Conversacion",
+      "campos": [
+        {
+          "nombre": "conversacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo conversacionId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "nombreSocio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo nombreSocio de la operación"
+        },
+        {
+          "nombre": "logoSocioUrl",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "URL publica del logo del socio (la de publicidad)"
+        },
+        {
+          "nombre": "nombreCliente",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Nombre de pila e inicial del apellido (C7); nunca contacto"
+        },
+        {
+          "nombre": "publicacionOrigenId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo publicacionOrigenId de la operación"
+        },
+        {
+          "nombre": "miLado",
+          "tipo": "Lado",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CLIENTE, SOCIO",
+          "descripcion": "Campo miLado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVA, CERRADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "bloqueadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloqueadaPorMi de la operación"
+        },
+        {
+          "nombre": "bloqueadaPorElOtroLado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloqueadaPorElOtroLado de la operación"
+        },
+        {
+          "nombre": "silencio",
+          "tipo": "PreferenciasDeConversacion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo silencio de la operación"
+        },
+        {
+          "nombre": "carpetaId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo viaja hacia el lado del socio"
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "ultimaVersion",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaVersion de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "ultimoMensaje",
+          "tipo": "Mensaje",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ultimoMensaje de la operación"
+        },
+        {
+          "nombre": "ultimoMensajeEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ultimoMensajeEn de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "conversacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombreSocio": "Ejemplo de texto",
+      "logoSocioUrl": "Ejemplo de texto",
+      "nombreCliente": "Ejemplo de texto",
+      "publicacionOrigenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "miLado": "CLIENTE",
+      "estado": "ACTIVA",
+      "bloqueadaPorMi": true,
+      "bloqueadaPorElOtroLado": true,
+      "silencio": {
+        "silencio": {},
+        "silenciadaHasta": {},
+        "vistoDesactivado": {}
+      },
+      "carpetaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ultimaSecuencia": 0,
+      "ultimaVersion": 0,
+      "noLeidos": 0,
+      "ultimoMensaje": {
+        "mensajeId": {},
+        "conversacionId": {},
+        "secuencia": {},
+        "version": {},
+        "idCliente": {},
+        "lado": {},
+        "esMio": {},
+        "tipo": {},
+        "texto": {},
+        "adjunto": {},
+        "ubicacion": {},
+        "estado": {},
+        "entregado": {},
+        "visto": {},
+        "reacciones": {},
+        "enviadoEn": {}
+      },
+      "ultimoMensajeEn": "2026-10-20T14:30:00Z",
+      "creadaEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verConversacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-enviarMensaje",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/conversaciones/{conversacionId}/mensajes",
+    "operationId": "enviarMensaje",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Envia un mensaje de texto, imagen, instantanea, audio o ubicacion",
+    "explicacionNegocio": "Idempotente por idCliente (UUID generado por el dispositivo antes del primer intento): el reintento devuelve el mismo mensaje con 200. La secuencia y la version se asignan con la conversacion bloqueada (ADR-071). El mismo cuerpo viaja en el marco `enviar` del WebSocket.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaMensaje",
+      "campos": [
+        {
+          "nombre": "idCliente",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo idCliente de la operación"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TEXTO, IMAGEN, INSTANTANEA, AUDIO",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "adjuntoId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo adjuntoId de la operación"
+        },
+        {
+          "nombre": "ubicacion",
+          "tipo": "Ubicacion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Punto en el mapa (D10). Decimales como CADENA de hasta 5 decimales (~1 m); nunca number."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Mensaje",
+      "campos": [
+        {
+          "nombre": "mensajeId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo mensajeId de la operación"
+        },
+        {
+          "nombre": "conversacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo conversacionId de la operación"
+        },
+        {
+          "nombre": "secuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo secuencia de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Version del evento MENSAJE_NUEVO"
+        },
+        {
+          "nombre": "idCliente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo en los mensajes propios"
+        },
+        {
+          "nombre": "lado",
+          "tipo": "Lado",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CLIENTE, SOCIO",
+          "descripcion": "Campo lado de la operación"
+        },
+        {
+          "nombre": "esMio",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esMio de la operación"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "TipoMensaje",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TEXTO, IMAGEN, INSTANTANEA, AUDIO",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "adjunto",
+          "tipo": "Adjunto",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo adjunto de la operación"
+        },
+        {
+          "nombre": "ubicacion",
+          "tipo": "Ubicacion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Punto en el mapa (D10). Decimales como CADENA de hasta 5 decimales (~1 m); nunca number."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: VISIBLE, EN_REVISION, BORRADO_PARA_TODOS, RETIRADO",
+          "descripcion": "Fuera de VISIBLE y EN_REVISION el mensaje viaja sin contenido."
+        },
+        {
+          "nombre": "entregado",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El otro lado lo recibio (solo en los propios)"
+        },
+        {
+          "nombre": "visto",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El otro lado lo leyo; falso si cualquiera apago el visto (C3)"
+        },
+        {
+          "nombre": "reacciones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reacciones de la operación"
+        },
+        {
+          "nombre": "enviadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo enviadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "idCliente": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tipo": "TEXTO",
+      "texto": "Ejemplo de texto",
+      "adjuntoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ubicacion": {
+        "latitud": {},
+        "longitud": {},
+        "etiqueta": {}
+      }
+    },
+    "payloadRespuesta": {
+      "mensajeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "conversacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "secuencia": 1,
+      "version": 1,
+      "idCliente": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "lado": "CLIENTE",
+      "esMio": true,
+      "tipo": "TEXTO",
+      "texto": "Ejemplo de texto",
+      "adjunto": {
+        "adjuntoId": {},
+        "tipoDetectado": {},
+        "bytes": {},
+        "duracionMs": {},
+        "ancho": {},
+        "alto": {},
+        "estado": {}
+      },
+      "ubicacion": {
+        "latitud": {},
+        "longitud": {},
+        "etiqueta": {}
+      },
+      "estado": "VISIBLE",
+      "entregado": true,
+      "visto": true,
+      "reacciones": [
+        {}
+      ],
+      "enviadoEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `enviarMensaje`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarMensajes",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/conversaciones/{conversacionId}/mensajes",
+    "operationId": "listarMensajes",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Mensajes por secuencia, hacia atras o hacia adelante",
+    "explicacionNegocio": "Sin parametros devuelve los ultimos. `antesDeSecuencia` pagina hacia atras; `despuesDeSecuencia` hacia adelante (reanudar). No se usan los dos a la vez. Oculta los borrados para la persona; los borrados para todos, retirados o purgados viajan sin contenido.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMensajes",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "antesDeSecuencia",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro antesDeSecuencia"
+        },
+        {
+          "nombre": "despuesDeSecuencia",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeSecuencia"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMensajes",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "hayAnteriores",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayAnteriores de la operación"
+        },
+        {
+          "nombre": "hayPosteriores",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayPosteriores de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "antesDeSecuencia": "1",
+      "despuesDeSecuencia": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "hayAnteriores": true,
+      "hayPosteriores": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarMensajes`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-subirAdjunto",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/conversaciones/{conversacionId}/adjuntos",
+    "operationId": "subirAdjunto",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Sube una foto, instantanea o audio para un mensaje posterior",
+    "explicacionNegocio": "El tipo se decide por los primeros bytes (nunca por la extension ni el Content-Type): imagen JPEG/PNG/WebP hasta 10 MB; audio M4A/AAC u Ogg-Opus hasta 5 MB y 5 minutos. Se guarda en MinIO con clave opaca y SHA-256 (ADR-034). Queda PENDIENTE hasta que un mensaje lo use.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "Adjunto",
+      "campos": [
+        {
+          "nombre": "adjuntoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo adjuntoId de la operación"
+        },
+        {
+          "nombre": "tipoDetectado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: image/jpeg, image/png, image/webp, audio/mp4",
+          "descripcion": "Campo tipoDetectado de la operación"
+        },
+        {
+          "nombre": "bytes",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo bytes de la operación"
+        },
+        {
+          "nombre": "duracionMs",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "Campo duracionMs de la operación"
+        },
+        {
+          "nombre": "ancho",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "Campo ancho de la operación"
+        },
+        {
+          "nombre": "alto",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 1",
+          "descripcion": "Campo alto de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, ADJUNTO, DE_BAJA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "adjuntoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tipoDetectado": "image/jpeg",
+      "bytes": 1,
+      "duracionMs": 1,
+      "ancho": 1,
+      "alto": 1,
+      "estado": "PENDIENTE"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `subirAdjunto`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verAdjunto",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/conversaciones/{conversacionId}/adjuntos/{adjuntoId}",
+    "operationId": "verAdjunto",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "URL temporal (5 minutos) para descargar un adjunto",
+    "explicacionNegocio": "Solo para participantes; la lectura queda en registro_acceso_datos (regla 90.2.7).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_verAdjunto",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "UrlTemporal",
+      "campos": [
+        {
+          "nombre": "url",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 2000",
+          "descripcion": "Campo url de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "url": "Ejemplo de texto",
+      "venceEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verAdjunto`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-reaccionarAMensaje",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion",
+    "operationId": "reaccionarAMensaje",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Pone o reemplaza la reaccion propia",
+    "explicacionNegocio": "Pone o reemplaza la reaccion propia",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReaccion",
+      "campos": [
+        {
+          "nombre": "reaccion",
+          "tipo": "Reaccion",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ME_GUSTA, ME_ENCANTA, ME_DIVIERTE, ME_SORPRENDE",
+          "descripcion": "Campo reaccion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Mensaje",
+      "campos": [
+        {
+          "nombre": "mensajeId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo mensajeId de la operación"
+        },
+        {
+          "nombre": "conversacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo conversacionId de la operación"
+        },
+        {
+          "nombre": "secuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo secuencia de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Version del evento MENSAJE_NUEVO"
+        },
+        {
+          "nombre": "idCliente",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo en los mensajes propios"
+        },
+        {
+          "nombre": "lado",
+          "tipo": "Lado",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CLIENTE, SOCIO",
+          "descripcion": "Campo lado de la operación"
+        },
+        {
+          "nombre": "esMio",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo esMio de la operación"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "TipoMensaje",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: TEXTO, IMAGEN, INSTANTANEA, AUDIO",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo texto de la operación"
+        },
+        {
+          "nombre": "adjunto",
+          "tipo": "Adjunto",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo adjunto de la operación"
+        },
+        {
+          "nombre": "ubicacion",
+          "tipo": "Ubicacion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Punto en el mapa (D10). Decimales como CADENA de hasta 5 decimales (~1 m); nunca number."
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: VISIBLE, EN_REVISION, BORRADO_PARA_TODOS, RETIRADO",
+          "descripcion": "Fuera de VISIBLE y EN_REVISION el mensaje viaja sin contenido."
+        },
+        {
+          "nombre": "entregado",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El otro lado lo recibio (solo en los propios)"
+        },
+        {
+          "nombre": "visto",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El otro lado lo leyo; falso si cualquiera apago el visto (C3)"
+        },
+        {
+          "nombre": "reacciones",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reacciones de la operación"
+        },
+        {
+          "nombre": "enviadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo enviadoEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "reaccion": "ME_GUSTA"
+    },
+    "payloadRespuesta": {
+      "mensajeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "conversacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "secuencia": 1,
+      "version": 1,
+      "idCliente": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "lado": "CLIENTE",
+      "esMio": true,
+      "tipo": "TEXTO",
+      "texto": "Ejemplo de texto",
+      "adjunto": {
+        "adjuntoId": {},
+        "tipoDetectado": {},
+        "bytes": {},
+        "duracionMs": {},
+        "ancho": {},
+        "alto": {},
+        "estado": {}
+      },
+      "ubicacion": {
+        "latitud": {},
+        "longitud": {},
+        "etiqueta": {}
+      },
+      "estado": "VISIBLE",
+      "entregado": true,
+      "visto": true,
+      "reacciones": [
+        {}
+      ],
+      "enviadoEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `reaccionarAMensaje`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-quitarReaccion",
+    "servicio": "src",
+    "metodo": "DELETE",
+    "ruta": "/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion",
+    "operationId": "quitarReaccion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Quita la reaccion propia (idempotente)",
+    "explicacionNegocio": "Quita la reaccion propia (idempotente)",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_quitarReaccion",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `quitarReaccion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-borrarMensaje",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/conversaciones/{conversacionId}/mensajes/{mensajeId}/borrado",
+    "operationId": "borrarMensaje",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Borra un mensaje para mi (siempre) o para todos (autor, dentro de la ventana)",
+    "explicacionNegocio": "Borra un mensaje para mi (siempre) o para todos (autor, dentro de la ventana)",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaBorrado",
+      "campos": [
+        {
+          "nombre": "alcance",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PARA_MI, PARA_TODOS",
+          "descripcion": "Campo alcance de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "alcance": "PARA_MI"
+    },
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `borrarMensaje`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-denunciarMensaje",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/conversaciones/{conversacionId}/mensajes/{mensajeId}/denuncia",
+    "operationId": "denunciarMensaje",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Denuncia un mensaje recibido",
+    "explicacionNegocio": "Denuncia un mensaje recibido",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDenuncia",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "MotivoDenuncia",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACOSO, FRAUDE, CONTENIDO_SEXUAL, SPAM",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "detalle",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "Campo detalle de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Denuncia",
+      "campos": [
+        {
+          "nombre": "denunciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo denunciaId de la operación"
+        },
+        {
+          "nombre": "mensajeId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo mensajeId de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "MotivoDenuncia",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACOSO, FRAUDE, CONTENIDO_SEXUAL, SPAM",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTA, PROCEDENTE, IMPROCEDENTE",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "ACOSO",
+      "detalle": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "denunciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "mensajeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "ACOSO",
+      "estado": "ABIERTA",
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "resueltaEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `denunciarMensaje`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-marcarLectura",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/conversaciones/{conversacionId}/lectura",
+    "operationId": "marcarLectura",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Avanza las posiciones de entrega y lectura propias (nunca retroceden)",
+    "explicacionNegocio": "Avanza las posiciones de entrega y lectura propias (nunca retroceden)",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaLectura",
+      "campos": [
+        {
+          "nombre": "hastaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo hastaSecuencia de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PosicionDeLectura",
+      "campos": [
+        {
+          "nombre": "conversacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo conversacionId de la operación"
+        },
+        {
+          "nombre": "ultimaSecuenciaEntregada",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuenciaEntregada de la operación"
+        },
+        {
+          "nombre": "ultimaSecuenciaLeida",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuenciaLeida de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "hastaSecuencia": 0
+    },
+    "payloadRespuesta": {
+      "conversacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ultimaSecuenciaEntregada": 0,
+      "ultimaSecuenciaLeida": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `marcarLectura`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarEventosDeConversacion",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/conversaciones/{conversacionId}/eventos",
+    "operationId": "listarEventosDeConversacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Los eventos de la conversacion posteriores a una version (rellenar un hueco o reanudar)",
+    "explicacionNegocio": "Los eventos de la conversacion posteriores a una version (rellenar un hueco o reanudar)",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarEventosDeConversacion",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "desdeVersion",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro desdeVersion"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeEventos",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "ultimaVersion",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaVersion de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "desdeVersion": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "ultimaVersion": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarEventosDeConversacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-moverConversacionACarpeta",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/conversaciones/{conversacionId}/carpeta",
+    "operationId": "moverConversacionACarpeta",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Pone la conversacion en una carpeta del socio, o la saca (sin carpetaId)",
+    "explicacionNegocio": "Pone la conversacion en una carpeta del socio, o la saca (sin carpetaId)",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaMoverACarpeta",
+      "campos": [
+        {
+          "nombre": "carpetaId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Sin este campo"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "carpetaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `moverConversacionACarpeta`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-bloquearConversacion",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/conversaciones/{conversacionId}/bloqueo",
+    "operationId": "bloquearConversacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Bloquea la conversacion desde el lado de quien pide (idempotente)",
+    "explicacionNegocio": "Bloquea la conversacion desde el lado de quien pide (idempotente)",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_bloquearConversacion",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Conversacion",
+      "campos": [
+        {
+          "nombre": "conversacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo conversacionId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "nombreSocio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo nombreSocio de la operación"
+        },
+        {
+          "nombre": "logoSocioUrl",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "URL publica del logo del socio (la de publicidad)"
+        },
+        {
+          "nombre": "nombreCliente",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Nombre de pila e inicial del apellido (C7); nunca contacto"
+        },
+        {
+          "nombre": "publicacionOrigenId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo publicacionOrigenId de la operación"
+        },
+        {
+          "nombre": "miLado",
+          "tipo": "Lado",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CLIENTE, SOCIO",
+          "descripcion": "Campo miLado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVA, CERRADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "bloqueadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloqueadaPorMi de la operación"
+        },
+        {
+          "nombre": "bloqueadaPorElOtroLado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloqueadaPorElOtroLado de la operación"
+        },
+        {
+          "nombre": "silencio",
+          "tipo": "PreferenciasDeConversacion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo silencio de la operación"
+        },
+        {
+          "nombre": "carpetaId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo viaja hacia el lado del socio"
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "ultimaVersion",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaVersion de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "ultimoMensaje",
+          "tipo": "Mensaje",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ultimoMensaje de la operación"
+        },
+        {
+          "nombre": "ultimoMensajeEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ultimoMensajeEn de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "conversacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombreSocio": "Ejemplo de texto",
+      "logoSocioUrl": "Ejemplo de texto",
+      "nombreCliente": "Ejemplo de texto",
+      "publicacionOrigenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "miLado": "CLIENTE",
+      "estado": "ACTIVA",
+      "bloqueadaPorMi": true,
+      "bloqueadaPorElOtroLado": true,
+      "silencio": {
+        "silencio": {},
+        "silenciadaHasta": {},
+        "vistoDesactivado": {}
+      },
+      "carpetaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ultimaSecuencia": 0,
+      "ultimaVersion": 0,
+      "noLeidos": 0,
+      "ultimoMensaje": {
+        "mensajeId": {},
+        "conversacionId": {},
+        "secuencia": {},
+        "version": {},
+        "idCliente": {},
+        "lado": {},
+        "esMio": {},
+        "tipo": {},
+        "texto": {},
+        "adjunto": {},
+        "ubicacion": {},
+        "estado": {},
+        "entregado": {},
+        "visto": {},
+        "reacciones": {},
+        "enviadoEn": {}
+      },
+      "ultimoMensajeEn": "2026-10-20T14:30:00Z",
+      "creadaEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `bloquearConversacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-desbloquearConversacion",
+    "servicio": "src",
+    "metodo": "DELETE",
+    "ruta": "/conversaciones/{conversacionId}/bloqueo",
+    "operationId": "desbloquearConversacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Levanta el bloqueo propio",
+    "explicacionNegocio": "Levanta el bloqueo propio",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_desbloquearConversacion",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Conversacion",
+      "campos": [
+        {
+          "nombre": "conversacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo conversacionId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "nombreSocio",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 150",
+          "descripcion": "Campo nombreSocio de la operación"
+        },
+        {
+          "nombre": "logoSocioUrl",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "URL publica del logo del socio (la de publicidad)"
+        },
+        {
+          "nombre": "nombreCliente",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Nombre de pila e inicial del apellido (C7); nunca contacto"
+        },
+        {
+          "nombre": "publicacionOrigenId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo publicacionOrigenId de la operación"
+        },
+        {
+          "nombre": "miLado",
+          "tipo": "Lado",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CLIENTE, SOCIO",
+          "descripcion": "Campo miLado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACTIVA, CERRADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "bloqueadaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloqueadaPorMi de la operación"
+        },
+        {
+          "nombre": "bloqueadaPorElOtroLado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo bloqueadaPorElOtroLado de la operación"
+        },
+        {
+          "nombre": "silencio",
+          "tipo": "PreferenciasDeConversacion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo silencio de la operación"
+        },
+        {
+          "nombre": "carpetaId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo viaja hacia el lado del socio"
+        },
+        {
+          "nombre": "ultimaSecuencia",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaSecuencia de la operación"
+        },
+        {
+          "nombre": "ultimaVersion",
+          "tipo": "integer (int64)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ultimaVersion de la operación"
+        },
+        {
+          "nombre": "noLeidos",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidos de la operación"
+        },
+        {
+          "nombre": "ultimoMensaje",
+          "tipo": "Mensaje",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ultimoMensaje de la operación"
+        },
+        {
+          "nombre": "ultimoMensajeEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo ultimoMensajeEn de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "conversacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombreSocio": "Ejemplo de texto",
+      "logoSocioUrl": "Ejemplo de texto",
+      "nombreCliente": "Ejemplo de texto",
+      "publicacionOrigenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "miLado": "CLIENTE",
+      "estado": "ACTIVA",
+      "bloqueadaPorMi": true,
+      "bloqueadaPorElOtroLado": true,
+      "silencio": {
+        "silencio": {},
+        "silenciadaHasta": {},
+        "vistoDesactivado": {}
+      },
+      "carpetaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ultimaSecuencia": 0,
+      "ultimaVersion": 0,
+      "noLeidos": 0,
+      "ultimoMensaje": {
+        "mensajeId": {},
+        "conversacionId": {},
+        "secuencia": {},
+        "version": {},
+        "idCliente": {},
+        "lado": {},
+        "esMio": {},
+        "tipo": {},
+        "texto": {},
+        "adjunto": {},
+        "ubicacion": {},
+        "estado": {},
+        "entregado": {},
+        "visto": {},
+        "reacciones": {},
+        "enviadoEn": {}
+      },
+      "ultimoMensajeEn": "2026-10-20T14:30:00Z",
+      "creadaEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `desbloquearConversacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-cambiarPreferenciasDeConversacion",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/conversaciones/{conversacionId}/preferencias",
+    "operationId": "cambiarPreferenciasDeConversacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Silencio y visto de la persona en esta conversacion",
+    "explicacionNegocio": "Silencio y visto de la persona en esta conversacion",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPreferenciasDeConversacion",
+      "campos": [
+        {
+          "nombre": "silencio",
+          "tipo": "Silencio",
+          "requerido": false,
+          "validacion": "Valores: NINGUNO, OCHO_HORAS, UNA_SEMANA, SIEMPRE",
+          "descripcion": "Campo silencio de la operación"
+        },
+        {
+          "nombre": "vistoDesactivado",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo vistoDesactivado de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PreferenciasDeConversacion",
+      "campos": [
+        {
+          "nombre": "silencio",
+          "tipo": "Silencio",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NINGUNO, OCHO_HORAS, UNA_SEMANA, SIEMPRE",
+          "descripcion": "Campo silencio de la operación"
+        },
+        {
+          "nombre": "silenciadaHasta",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo silenciadaHasta de la operación"
+        },
+        {
+          "nombre": "vistoDesactivado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vistoDesactivado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "silencio": "NINGUNO",
+      "vistoDesactivado": true
+    },
+    "payloadRespuesta": {
+      "silencio": "NINGUNO",
+      "silenciadaHasta": "2026-10-20T14:30:00Z",
+      "vistoDesactivado": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `cambiarPreferenciasDeConversacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verPreferenciasDeChat",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/conversaciones/preferencias",
+    "operationId": "verPreferenciasDeChat",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Preferencias globales de chat de la persona",
+    "explicacionNegocio": "Preferencias globales de chat de la persona",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "PreferenciasDeChat",
+      "campos": [
+        {
+          "nombre": "vistoDesactivadoGlobal",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vistoDesactivadoGlobal de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "vistoDesactivadoGlobal": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verPreferenciasDeChat`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-cambiarPreferenciasDeChat",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/conversaciones/preferencias",
+    "operationId": "cambiarPreferenciasDeChat",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Apaga o enciende el visto en todas las conversaciones",
+    "explicacionNegocio": "Apaga o enciende el visto en todas las conversaciones",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "PreferenciasDeChat",
+      "campos": [
+        {
+          "nombre": "vistoDesactivadoGlobal",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vistoDesactivadoGlobal de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PreferenciasDeChat",
+      "campos": [
+        {
+          "nombre": "vistoDesactivadoGlobal",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vistoDesactivadoGlobal de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "vistoDesactivadoGlobal": true
+    },
+    "payloadRespuesta": {
+      "vistoDesactivadoGlobal": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `cambiarPreferenciasDeChat`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-emitirBoletoDeTiempoReal",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/conversaciones/tiempo-real/boletos",
+    "operationId": "emitirBoletoDeTiempoReal",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Boleto de un uso y 60 s para autenticar el WebSocket (nunca el token en la URL)",
+    "explicacionNegocio": "El boleto se presenta en el primer marco `autenticar` del socket /conversaciones/tiempo-real (ADR-071). La base guarda solo su SHA-256. No se loguea.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "BoletoDeTiempoReal",
+      "campos": [
+        {
+          "nombre": "boleto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 64",
+          "descripcion": "Opaco"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "ruta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: /api/v1/conversaciones/tiempo-real",
+          "descripcion": "Campo ruta de la operación"
+        },
+        {
+          "nombre": "subprotocolo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: aportaya.chat.v1",
+          "descripcion": "Campo subprotocolo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "boleto": "Ejemplo de texto",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "ruta": "/api/v1/conversaciones/tiempo-real",
+      "subprotocolo": "aportaya.chat.v1"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `emitirBoletoDeTiempoReal`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarBandejaDelSocio",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/conversaciones/socios/{socioId}/bandeja",
+    "operationId": "listarBandejaDelSocio",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Las conversaciones del socio, filtrables por carpeta y no leidas",
+    "explicacionNegocio": "Las conversaciones del socio, filtrables por carpeta y no leidas",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarBandejaDelSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "carpeta",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Identificador de carpeta, o SIN_CARPETA. Sin el parametro, todas."
+        },
+        {
+          "nombre": "soloNoLeidas",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro soloNoLeidas"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeConversaciones",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "carpeta": "1",
+      "soloNoLeidas": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "proximoCursor": "Ejemplo de texto"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarBandejaDelSocio`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarCarpetasDelSocio",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/conversaciones/socios/{socioId}/carpetas",
+    "operationId": "listarCarpetasDelSocio",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Carpetas activas del socio, por orden, con no leidas",
+    "explicacionNegocio": "Carpetas activas del socio, por orden, con no leidas",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCarpetasDelSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": [
+      {
+        "carpetaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "nombre": "Ejemplo de texto",
+        "orden": 0,
+        "noLeidas": 0
+      }
+    ],
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarCarpetasDelSocio`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-crearCarpeta",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/conversaciones/socios/{socioId}/carpetas",
+    "operationId": "crearCarpeta",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Crea una carpeta en la bandeja del socio",
+    "explicacionNegocio": "Crea una carpeta en la bandeja del socio",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCarpeta",
+      "campos": [
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "orden",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo orden de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Carpeta",
+      "campos": [
+        {
+          "nombre": "carpetaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo carpetaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "orden",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo orden de la operación"
+        },
+        {
+          "nombre": "noLeidas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "nombre": "Ejemplo de texto",
+      "orden": 0
+    },
+    "payloadRespuesta": {
+      "carpetaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "orden": 0,
+      "noLeidas": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `crearCarpeta`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-editarCarpeta",
+    "servicio": "src",
+    "metodo": "PATCH",
+    "ruta": "/conversaciones/socios/{socioId}/carpetas/{carpetaId}",
+    "operationId": "editarCarpeta",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Cambia nombre u orden de una carpeta",
+    "explicacionNegocio": "Cambia nombre u orden de una carpeta",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaEdicionCarpeta",
+      "campos": [
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "orden",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Mín: 0",
+          "descripcion": "Campo orden de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Carpeta",
+      "campos": [
+        {
+          "nombre": "carpetaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo carpetaId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "orden",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo orden de la operación"
+        },
+        {
+          "nombre": "noLeidas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo noLeidas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "nombre": "Ejemplo de texto",
+      "orden": 0
+    },
+    "payloadRespuesta": {
+      "carpetaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "orden": 0,
+      "noLeidas": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `editarCarpeta`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-borrarCarpeta",
+    "servicio": "src",
+    "metodo": "DELETE",
+    "ruta": "/conversaciones/socios/{socioId}/carpetas/{carpetaId}",
+    "operationId": "borrarCarpeta",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Desactiva la carpeta; sus conversaciones quedan sin carpeta",
+    "explicacionNegocio": "Desactiva la carpeta; sus conversaciones quedan sin carpeta",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_borrarCarpeta",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": null,
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `borrarCarpeta`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarDenunciasDeMensajes",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/conversaciones/denuncias",
+    "operationId": "listarDenunciasDeMensajes",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Denuncias para moderar, con el mensaje y su contexto inmediato (sin contacto)",
+    "explicacionNegocio": "Cada lectura queda en registro_acceso_datos (regla 90.2.7).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarDenunciasDeMensajes",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estado"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeDenuncias",
+      "campos": [
+        {
+          "nombre": "elementos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo elementos de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "estado": "1",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "elementos": [
+        {}
+      ],
+      "proximoCursor": "Ejemplo de texto"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarDenunciasDeMensajes`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-resolverDenunciaDeMensaje",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/conversaciones/denuncias/{denunciaId}/resolucion",
+    "operationId": "resolverDenunciaDeMensaje",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Decide una denuncia; procedente retira el mensaje",
+    "explicacionNegocio": "Decide una denuncia; procedente retira el mensaje",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucion",
+      "campos": [
+        {
+          "nombre": "decision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROCEDENTE, IMPROCEDENTE",
+          "descripcion": "Campo decision de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Denuncia",
+      "campos": [
+        {
+          "nombre": "denunciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo denunciaId de la operación"
+        },
+        {
+          "nombre": "mensajeId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo mensajeId de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "MotivoDenuncia",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ACOSO, FRAUDE, CONTENIDO_SEXUAL, SPAM",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTA, PROCEDENTE, IMPROCEDENTE",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        },
+        {
+          "nombre": "resueltaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resueltaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "decision": "PROCEDENTE",
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "denunciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "mensajeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "ACOSO",
+      "estado": "ABIERTA",
+      "creadaEn": "2026-10-20T14:30:00Z",
+      "resueltaEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `resolverDenunciaDeMensaje`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-elevarDiligencia",
     "servicio": "src",
     "metodo": "POST",
@@ -48210,9 +51858,9 @@
     "ruta": "/publicidad/catalogo",
     "operationId": "listarCatalogoDeAliados",
     "modulo": "src",
-    "cu": null,
+    "cu": "CU-140",
     "proposito": "Lo que ofrecen los aliados, con precio, del mas nuevo al mas viejo",
-    "explicacionNegocio": "Para la pestana Tienda de la app. Solo publicaciones PUBLICADAS y vigentes de socios comerciales ACTIVOS cuya pieza creativa esta APROBADA (moderacion previa, R-PUB-04). Cursor (publicadaDesde, publicacionId) descendente, R-PUB-07. Trae la razon social del socio verificado, nunca su documento ni su contacto. Precios siempre en BOB (R-PUB-07). Exige sesion de PARTICIPANTE. Todavia no hay compra: el precio se muestra, ningun flujo mueve saldo con el.",
+    "explicacionNegocio": "Para la pestana Tienda de la app. Solo publicaciones PUBLICADAS y vigentes de socios comerciales ACTIVOS cuya pieza creativa esta APROBADA (moderacion previa, R-PUB-04). Cursor (publicadaDesde, publicacionId) descendente, R-PUB-07. Trae la razon social del socio verificado, nunca su documento ni su contacto. Precios siempre en BOB (R-PUB-07). Exige sesion de PARTICIPANTE. 1.3.0 (CU-140): filtros `q` (normalizado sin acentos ni mayusculas, sobre titulo y texto de la pieza, razon social del socio y nombre de la categoria; R-PUB-09), `categoria`, `socio`, `precioMin`, `precioMax`, `entregaMaxDias`, `calificacionMin` y `orden` por lista blanca con desempate por id. Para `orden` distinto de RECIENTES se pagina con `cursor` (opaco) y la respuesta trae `proximoCursor`; `despuesDeFecha`/`despuesDeId` siguen valiendo solo para RECIENTES.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -48243,6 +51891,69 @@
           "requerido": false,
           "validacion": "Ubicación: query",
           "descripcion": "Parámetro despuesDeId"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "socio",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Solo las publicaciones de este socio (CU-140)"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
         }
       ]
     },
@@ -48269,20 +51980,33 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo proximoId de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "1.3.0 · cursor opaco de la pagina siguiente (todos los ordenes); null si no hay mas."
         }
       ]
     },
     "payloadEjemplo": {
       "limite": "1",
       "despuesDeFecha": "1",
-      "despuesDeId": "ejemplo-uuid"
+      "despuesDeId": "ejemplo-uuid",
+      "null": "1",
+      "socio": "ejemplo-uuid"
     },
     "payloadRespuesta": {
       "items": [
         {}
       ],
       "proximoFecha": "2026-10-20T14:30:00Z",
-      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proximoCursor": "valor"
     },
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
@@ -48298,7 +52022,7 @@
           "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
         },
         {
-          "codigo": "AP-SISTEMA-01",
+          "codigo": "AP-CU-140-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."
@@ -48418,6 +52142,20 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo vigenteHasta de la operación"
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "1.3.0 · la categoria de la oferta; null en las de antes de la Ola 1."
+        },
+        {
+          "nombre": "calificacion",
+          "tipo": "CalificacionResumida",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo calificacion de la operación"
         }
       ]
     },
@@ -48428,7 +52166,8 @@
       "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "aliado": {
         "socioId": {},
-        "nombre": {}
+        "nombre": {},
+        "logoUrl": {}
       },
       "titulo": "Ejemplo de texto",
       "descripcion": "valor",
@@ -48439,7 +52178,12 @@
       },
       "entregaEstimadaDias": 1,
       "publicadaDesde": "2026-10-20T14:30:00Z",
-      "vigenteHasta": "2026-10-20T14:30:00Z"
+      "vigenteHasta": "2026-10-20T14:30:00Z",
+      "categoria": "Ejemplo de texto",
+      "calificacion": {
+        "promedio": {},
+        "cantidad": {}
+      }
     },
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
@@ -48853,6 +52597,1637 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `cancelarCompra`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarCategoriasDeLaTienda",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/categorias",
+    "operationId": "listarCategoriasDeLaTienda",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Las categorias activas de la tienda, en el orden del carrusel",
+    "explicacionNegocio": "Catalogo interno codificado (R-PUB-09). `iconoClave` nombra el icono 3D del paquete de diseno (`assets/categorias/<iconoClave>.webp`). Lista corta y cerrada: sin paginacion.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "ListaDeCategorias",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarCategoriasDeLaTienda`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarResenasDePublicacion",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/catalogo/{publicacionId}/resenas",
+    "operationId": "listarResenasDePublicacion",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Las resenas PUBLICADAS de una publicacion, de la mas nueva a la mas vieja",
+    "explicacionNegocio": "Solo resenas PUBLICADAS de compradores verificados. El autor se muestra como nombre de pila e inicial del apellido, nunca su id ni su contacto. Una publicacion que no esta a la venta responde 404 igual que en `verPublicacionDeAliado`.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarResenasDePublicacion",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeResenas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "resumen",
+          "tipo": "CalificacionDetallada",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo resumen de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "resumen": {
+        "promedio": {},
+        "cantidad": {},
+        "distribucion": {}
+      },
+      "proximoCursor": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarResenasDePublicacion`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-verPerfilDeSocio",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/socios/{socioId}",
+    "operationId": "verPerfilDeSocio",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El perfil publico de un socio con sus estadisticas",
+    "explicacionNegocio": "Respuesta minima (regla 90.1.8): nombre (razon social verificada), logo, descripcion, categoria principal, calificacion agregada, ventas confirmadas, plazo de entrega promedio y publicaciones activas. Nunca documento, contacto, representantes ni compradores. Un socio que no existe o no esta ACTIVO responde 404 igual.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_verPerfilDeSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PerfilPublicoDeSocio",
+      "campos": [
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Razon social verificada"
+        },
+        {
+          "nombre": "logoUrl",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo logoUrl de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "categoriaPrincipal",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La categoria con mas publicaciones activas del socio; null si ninguna tiene categoria."
+        },
+        {
+          "nombre": "calificacion",
+          "tipo": "CalificacionDetallada",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo calificacion de la operación"
+        },
+        {
+          "nombre": "ventasConfirmadas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo ventasConfirmadas de la operación"
+        },
+        {
+          "nombre": "entregaPromedioDias",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Patrón: ^\\d+\\.\\d$",
+          "descripcion": "Dias promedio con un decimal (HALF_UP); null sin entregas confirmadas."
+        },
+        {
+          "nombre": "publicacionesActivas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo publicacionesActivas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "nombre": "Ejemplo de texto",
+      "logoUrl": "valor",
+      "descripcion": "valor",
+      "categoriaPrincipal": "Ejemplo de texto",
+      "calificacion": {
+        "promedio": {},
+        "cantidad": {},
+        "distribucion": {}
+      },
+      "ventasConfirmadas": 0,
+      "entregaPromedioDias": "valor",
+      "publicacionesActivas": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `verPerfilDeSocio`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarCatalogoDelSocio",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/socios/{socioId}/catalogo",
+    "operationId": "listarCatalogoDelSocio",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Las publicaciones a la venta de un socio, con los mismos filtros y orden que el catalogo",
+    "explicacionNegocio": "Equivale a `listarCatalogoDeAliados` con `socio` fijado: solo PUBLICADAS y vigentes de ese socio ACTIVO. Un socio que no existe o no esta ACTIVO responde 404 (no una pagina vacia).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCatalogoDelSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeCatalogo",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoFecha",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoFecha de la operación"
+        },
+        {
+          "nombre": "proximoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo proximoId de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "1.3.0 · cursor opaco de la pagina siguiente (todos los ordenes); null si no hay mas."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoFecha": "2026-10-20T14:30:00Z",
+      "proximoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "proximoCursor": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarCatalogoDelSocio`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarResenasDeSocio",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/socios/{socioId}/resenas",
+    "operationId": "listarResenasDeSocio",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Las resenas PUBLICADAS de todas las compras al socio",
+    "explicacionNegocio": "Las resenas PUBLICADAS de todas las compras al socio",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarResenasDeSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeResenas",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "resumen",
+          "tipo": "CalificacionDetallada",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo resumen de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "resumen": {
+        "promedio": {},
+        "cantidad": {},
+        "distribucion": {}
+      },
+      "proximoCursor": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarResenasDeSocio`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-sugerirAlSocio",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/publicidad/socios/{socioId}/sugerencias",
+    "operationId": "sugerirAlSocio",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El cliente le sugiere algo al socio con 1 a 5 estrellas",
+    "explicacionNegocio": "Solo quien tiene una compra ENTREGA_CONFIRMADA o PAGADA de ese socio (R-PUB-11); el servidor elige esa compra, el cliente no la manda. El texto pasa por el filtro automatico (groserias y datos personales enmascarados). La misma `Idempotency-Key` devuelve la misma sugerencia. No se publica en la tienda.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaSugerencia",
+      "campos": [
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PRODUCTO, MEJORA, OTRO",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "estrellas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo estrellas de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Campo texto de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaSugerencia",
+      "campos": [
+        {
+          "nombre": "sugerenciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo sugerenciaId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "autor",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Nombre de pila e inicial del apellido"
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PRODUCTO, MEJORA, OTRO",
+          "descripcion": "Campo tipo de la operación"
+        },
+        {
+          "nombre": "estrellas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo estrellas de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Ya filtrado"
+        },
+        {
+          "nombre": "textoFiltrado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo textoFiltrado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: RECIBIDA, LEIDA, OCULTA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tipo": "PRODUCTO",
+      "estrellas": 1,
+      "texto": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "sugerenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "autor": "Ejemplo de texto",
+      "tipo": "PRODUCTO",
+      "estrellas": 1,
+      "texto": "Ejemplo de texto",
+      "textoFiltrado": true,
+      "estado": "RECIBIDA",
+      "creadaEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `sugerirAlSocio`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarSugerenciasDelSocio",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/socios/{socioId}/sugerencias",
+    "operationId": "listarSugerenciasDelSocio",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Las sugerencias que recibio el socio (solo sus representantes ACTIVOS)",
+    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio recibe 404, sin contar por que. Las devueltas por primera vez pasan a LEIDA. El autor se muestra como nombre de pila e inicial del apellido.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarSugerenciasDelSocio",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeSugerencias",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoCursor": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarSugerenciasDelSocio`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarMisSugerencias",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/sugerencias/mias",
+    "operationId": "listarMisSugerencias",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Las sugerencias que envio la persona",
+    "explicacionNegocio": "Las sugerencias que envio la persona",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisSugerencias",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeSugerencias",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoCursor": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarMisSugerencias`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarMisCompras",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/publicidad/compras/mias",
+    "operationId": "listarMisCompras",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "«Mis compras» — las compras de la persona, con si todavia puede calificar",
+    "explicacionNegocio": "Solo las compras de quien tiene la sesion (`comprada_por`), de la mas nueva a la mas vieja con desempate por id. `puedeCalificar` es verdadero si esta ENTREGA_CONFIRMADA o PAGADA y no tiene resena. Es un indicio para la app: el servidor vuelve a verificar al calificar (R-PUB-10).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarMisCompras",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeMisCompras",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "proximoCursor",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Campo proximoCursor de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "proximoCursor": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarMisCompras`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-calificarCompra",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/publicidad/compras/{compraId}/resena",
+    "operationId": "calificarCompra",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Quien recibio la compra califica producto y socio (1 a 5) y resena, una vez",
+    "explicacionNegocio": "BOLA: una compra que no existe o es de otra persona responde 404. La compra tiene que estar ENTREGA_CONFIRMADA o PAGADA (409 AP-CU141-01) y sin resena (409 AP-CU141-02); la base lo vuelve a exigir (R-PUB-10). El texto se publica al instante, ya filtrado. Producto y socio se copian de la compra.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResena",
+      "campos": [
+        {
+          "nombre": "estrellasProducto",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo estrellasProducto de la operación"
+        },
+        {
+          "nombre": "estrellasSocio",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo estrellasSocio de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 1000",
+          "descripcion": "Campo texto de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResenaPublica",
+      "campos": [
+        {
+          "nombre": "resenaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo resenaId de la operación"
+        },
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicacionId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "autor",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Nombre de pila e inicial del apellido; nunca el id ni el contacto"
+        },
+        {
+          "nombre": "estrellasProducto",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo estrellasProducto de la operación"
+        },
+        {
+          "nombre": "estrellasSocio",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo estrellasSocio de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ya filtrado"
+        },
+        {
+          "nombre": "textoFiltrado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo textoFiltrado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PUBLICADA, EN_REVISION, OCULTA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "respuestaSocio",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo respuestaSocio de la operación"
+        },
+        {
+          "nombre": "respondidaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo respondidaEn de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "estrellasProducto": 1,
+      "estrellasSocio": 1,
+      "texto": "valor"
+    },
+    "payloadRespuesta": {
+      "resenaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "autor": "Ejemplo de texto",
+      "estrellasProducto": 1,
+      "estrellasSocio": 1,
+      "texto": "valor",
+      "textoFiltrado": true,
+      "estado": "PUBLICADA",
+      "respuestaSocio": "valor",
+      "respondidaEn": "2026-10-20T14:30:00Z",
+      "creadaEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `calificarCompra`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-responderResena",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/publicidad/resenas/{resenaId}/respuesta",
+    "operationId": "responderResena",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Un representante ACTIVO del socio responde la resena, una vez",
+    "explicacionNegocio": "BOLA: quien no es representante ACTIVO del socio de la resena recibe 404. El texto pasa por el mismo filtro.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRespuestaResena",
+      "campos": [
+        {
+          "nombre": "texto",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Campo texto de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResenaPublica",
+      "campos": [
+        {
+          "nombre": "resenaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo resenaId de la operación"
+        },
+        {
+          "nombre": "publicacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo publicacionId de la operación"
+        },
+        {
+          "nombre": "socioId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo socioId de la operación"
+        },
+        {
+          "nombre": "autor",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Nombre de pila e inicial del apellido; nunca el id ni el contacto"
+        },
+        {
+          "nombre": "estrellasProducto",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo estrellasProducto de la operación"
+        },
+        {
+          "nombre": "estrellasSocio",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo estrellasSocio de la operación"
+        },
+        {
+          "nombre": "texto",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ya filtrado"
+        },
+        {
+          "nombre": "textoFiltrado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo textoFiltrado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PUBLICADA, EN_REVISION, OCULTA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "respuestaSocio",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo respuestaSocio de la operación"
+        },
+        {
+          "nombre": "respondidaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo respondidaEn de la operación"
+        },
+        {
+          "nombre": "creadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo creadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "texto": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "resenaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "publicacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "autor": "Ejemplo de texto",
+      "estrellasProducto": 1,
+      "estrellasSocio": 1,
+      "texto": "valor",
+      "textoFiltrado": true,
+      "estado": "PUBLICADA",
+      "respuestaSocio": "valor",
+      "respondidaEn": "2026-10-20T14:30:00Z",
+      "creadaEn": "2026-10-20T14:30:00Z"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `responderResena`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-denunciarResena",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/publicidad/resenas/{resenaId}/denuncia",
+    "operationId": "denunciarResena",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Cualquier participante denuncia una resena ajena; pasa a EN_REVISION",
+    "explicacionNegocio": "Una denuncia por persona y resena (R-PUB-10). Una resena que no existe o no esta visible responde 404.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDenuncia",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: OFENSIVA, DATOS_PERSONALES, FALSA, SPAM",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "detalle",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 500",
+          "descripcion": "Campo detalle de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaDenuncia",
+      "campos": [
+        {
+          "nombre": "denunciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo denunciaId de la operación"
+        },
+        {
+          "nombre": "resenaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo resenaId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ABIERTA, PROCEDENTE, DESCARTADA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "OFENSIVA",
+      "detalle": "valor"
+    },
+    "payloadRespuesta": {
+      "denunciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resenaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "ABIERTA"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `denunciarResena`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

@@ -34,7 +34,7 @@ más", escribí el ADR.
 ---
 tags: [arquitectura, adr]
 titulo: "ADR-0NN — <decisión>"
-estado: aceptada | superada por ADR-0MM | rechazada
+estado: propuesta | aceptada | superada por ADR-0MM | rechazada
 fecha: AAAA-MM-DD
 ---
 
