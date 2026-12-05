@@ -83,7 +83,12 @@ abstract class BaseDePushDelChat {
     }
 
     static final class RelojMovible implements Reloj {
-        private final AtomicReference<Instant> ahora = new AtomicReference<>(Instant.now());
+        // Un año adelante: los envios de estas pruebas quedan con disponible_en en el futuro para cualquier otro
+        // despachador del modulo que corra con el reloj real sobre el MISMO contenedor (DespachoDeLaCola de un
+        // contexto de Spring cacheado, visto en la suite completa: «app=notificaciones-encendido»). Solo el lote de
+        // esta prueba, con este reloj, los ve disponibles: sin carrera por la cola compartida.
+        private final AtomicReference<Instant> ahora =
+                new AtomicReference<>(Instant.now().plus(Duration.ofDays(365)));
 
         @Override
         public Instant ahora() {

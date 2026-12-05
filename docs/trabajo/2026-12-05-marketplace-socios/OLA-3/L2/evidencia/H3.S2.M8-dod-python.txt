@@ -79,3 +79,11 @@ Sin divergencias entre la boveda y el codigo.
 
 Nota: la linea 'psql:31-plantillas-del-chat.sql:7: ERROR: relation "evento_notificable" does not exist' es un error de MI comando
 (corri el archivo suelto sin el search_path que fija sembrar.sql); sembrar.sql completo dio EXIT=0 y los conteos de arriba.
+
+=== Post-merge de origin/dev (#613), relevo 2
+$ psql -d pasanaku -f aplicar.sql   (base local con el esquema PREVIO al merge)
+EXIT=3 — psql:10_tablas/14_publicidad_campanas/resena_compra.sql:45: ERROR:  column "clave_respuesta" of relation "publicidad.resena_compra" does not exist
+Clasificacion: ENVIRONMENT (base descartable vieja; aplicar.sql crea, no migra en caliente: la Ola 1 agrego la columna). No es de L2.
+$ createdb pasanaku_fresca && psql -d pasanaku_fresca -f aplicar.sql
+aplicar.sql sobre base NUEVA (post-merge) EXIT=0
+sembrar 1 EXIT=0 · sembrar 2 EXIT=0 · plantillas CHAT_MENSAJE_NUEVO = 2
