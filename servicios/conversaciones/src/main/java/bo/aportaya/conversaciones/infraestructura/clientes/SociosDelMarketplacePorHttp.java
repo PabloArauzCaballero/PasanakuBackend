@@ -82,7 +82,13 @@ public final class SociosDelMarketplacePorHttp implements SociosDelMarketplace {
         try {
             T cuerpo = CircuitBreaker.decorateSupplier(circuito, () -> rest.get()
                             .uri(plantilla, id)
-                            .headers(h -> h.setBearerAuth(bearer))
+                            .headers(h -> {
+                                h.setBearerAuth(bearer);
+                                // Regla 98.5: la traza de la peticion viaja al dependido (la misma cabecera del
+                                // gateway).
+                                bo.aportaya.plataforma.dominio.Traza.canonico(org.slf4j.MDC.get("trazaId"))
+                                        .ifPresent(t -> h.set("X-Request-Id", t));
+                            })
                             .retrieve()
                             .body(tipo))
                     .get();

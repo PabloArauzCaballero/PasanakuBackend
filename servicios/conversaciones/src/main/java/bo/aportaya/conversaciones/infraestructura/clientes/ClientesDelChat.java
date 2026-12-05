@@ -14,7 +14,7 @@ import org.springframework.web.client.RestClientResponseException;
  * de diez llamadas y espera treinta segundos: valores SINTETICOS, de configuracion, no medidos con trafico real.
  */
 @Configuration
-public class ConfiguracionDeClientes {
+public class ClientesDelChat {
 
     @Bean
     SociosDelMarketplace sociosDelMarketplace(

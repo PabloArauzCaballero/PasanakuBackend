@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.conversaciones.aplicacion.chat.CU151IniciarConversacion;
 import bo.aportaya.conversaciones.dominio.chat.ErroresDelChat;
-import bo.aportaya.conversaciones.infraestructura.clientes.ConfiguracionDeClientes;
+import bo.aportaya.conversaciones.infraestructura.clientes.ClientesDelChat;
 import bo.aportaya.conversaciones.infraestructura.clientes.SociosDelMarketplacePorHttp;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -30,7 +30,7 @@ class PublicidadCaidaResilienciaTest extends BaseDelChat {
                 RestClient.builder(),
                 url,
                 Duration.ofSeconds(2),
-                ConfiguracionDeClientes.circuito(10, 50, Duration.ofSeconds(30)),
+                ClientesDelChat.circuito(10, 50, Duration.ofSeconds(30)),
                 () -> Optional.of("token-sintetico"));
         return new CU151IniciarConversacion(
                 tx, acceso, http, conversaciones, participantes, mensajes, feed, eventos, vistas);
