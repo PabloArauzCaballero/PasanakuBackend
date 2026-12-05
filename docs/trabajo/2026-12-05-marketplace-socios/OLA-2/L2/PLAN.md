@@ -79,6 +79,35 @@ no duplica; bandera apagada 409.
 | H1.S3.M1 | Ejemplos de `packages/simulado` de las siete operaciones | cada JSON valida contra su esquema del contrato | `python3 -I scripts/verificar_simulado*.py` (o el validador del paquete) EXIT 0 | HECHO — los 7 validan contra su esquema (vitest `ejemplos-contra-esquema`); la suite del paquete da EXIT=1 por UN rojo preexistente y ajeno (publicidad/listarCatalogoDeAliados, sin cambios en esta rama), [evidencia](evidencia/H1.S3.M1-simulado.txt) |
 | H1.S3.M2 | DoD de L2 completo: deriva, aplicar.sql, suites, gates, regla 91.6 | todas las salidas literales en `evidencia/` | comandos del bloque DoD de L2 | A MEDIAS — deriva EXIT 0, aplicar.sql EXIT 0 (base nueva), gradle test 122 / webTest 152 / integrationTest 614 / testBarrido 4 sin rojos, verificar_pruebas_web y verificar_boveda EXIT 0, regla 91.6 en el REPORTE; **verificar_criterios EXIT 1** por defecto del script congelado (glob `CU14*` toma `CU148*/CU149*`, 35/35 fallas de ese tipo; base EXIT 0) — arreglo pedido a la orquestadora, [evidencia](evidencia/H1.S3.M2-dod-completo.txt) |
 
+## H2 — Arreglos de la revisión R0 de #636 (veredicto FAIL, `veredictos/R0-636.md` en #651)
+**CA:** Dado el veredicto R0 de #636, cuando se aplica cada arreglo, entonces cada hallazgo tiene una prueba que fallaba
+antes y pasa después (o queda registrado como `DECISION_REQUIRED` con a quién), la rama no tiene conflicto con `dev` y la
+CI del head está toda verde.
+**DoD:** por microtarea su comando con salida en `evidencia/R0-*.txt`; al cierre `spotlessApply`, `testBarrido`,
+`verificar_criterios`, suites de nucleo-financiero en PG 16 real, regla 91.6 en el REPORTE, `gh pr checks 636` verde.
+**Arreglo 2026-12-05 (sesión arregladora):** merge de `origin/claude/marketplace-ola2-plan` (#620 tras su R0) y de
+`origin/dev` sin conflictos (`c99d4920e`, `b00e03058`); `compileTestJava` EXIT 0.
+**Estado:** EN CURSO
+
+| ID | Hallazgo | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|---|
+| H2.S1.M0 | H8 | Merge de la orquestadora y de `dev` (merge, no rebase) | `git merge-tree` contra `origin/dev` sin conflictos; compila | `git merge-tree --write-tree origin/dev HEAD` EXIT 0 + `compileTestJava` EXIT 0 | HECHO — [evidencia](evidencia/R0-M0-merge.txt) |
+| H2.S1.M1 | H1 (ALTA) | Sacar `@Transactional` de los 5 métodos de `RetirosDeSocio`, `ConsultarBilleteraDeSocio`, `CuentaDelNegocioDeSocio`: controles remotos antes, escritura/lectura en `TransactionTemplate` | durante `consultarRepresentacion`, `datosDelSocio` y el step-up no hay transacción activa (sonda con el proxy real de Spring) | `integrationTest --tests '*SinTransaccionDuranteLlamadasTest'` verde (rojo antes) + `*CU148*` `*CU149*` verdes | TODO |
+| H2.S1.M2 | H2 (ALTA) | Prueba de base existente: índice de la Ola 1 (sin `NULLS NOT DISTINCT`) → re-aplicar el DDL de `30_indices` → misma cuenta en otro socio 409 `AP-CU11-04` y re-registro del mismo socio en PENDIENTE | dos socios no comparten cuenta tras la secuencia de R0-620; el `ON CONFLICT` infiere el índice | `integrationTest --tests '*CU149CuentaEnBaseExistenteTest'` verde | TODO |
+| H2.S1.M3 | H3 (ALTA) | Regla 91.6: cuadre libro↔mayor y reversa de un retiro pagado | el REPORTE declara qué cuadra contra qué; la reversa de un retiro pagado genera su contra-asiento o queda `DECISION_REQUIRED` | evidencia pegada `evidencia/R0-H3-dinero.txt` | TODO |
+| H2.S1.M4 | H4 (MEDIA) | `monto <= 0` en `solicitarRetiroDeSocio` → 400 `AP-VAL-01` campo `monto` sin llegar al caso de uso | `0.00` → 400; `0.01` → 201 | `webTest --tests '*RetirosDeSocioWebTest'` verde (rojo antes: 500) | TODO |
+| H2.S1.M5 | H5 (MEDIA) | Renombrar a `CU148ConsultarBilleteraDeSocio`, `CU149CuentaDelNegocioDeSocio`, `CU149RetirarSaldoDelSocio`; alinear `@DisplayName` con los gherkin | `verificar_criterios` no lista CU-148/149 en «pendientes» y no da fallas de CU-148/149 | `python3 scripts/verificar_criterios.py --servicio nucleo-financiero` (fallas de CU-14 por el glob del script: de la orquestadora) | TODO |
+| H2.S1.M6 | H6 (MEDIA) | Secretos con valor por omisión en `application.yml` | `SecretosSinDefaultBarridoTest` verde sin debilitarlo | `./gradlew :plataforma:comun-pruebas:testBarrido` | TODO |
+| H2.S1.M7 | H7 (MEDIA) | `DatosDelSocioPorHttpTest` con servidor HTTP real en tres niveles | correcto (ruta por `QuienOpera` + token), límite (404 → `NoExiste`, acentos), inválido (500, >2 s, otro socio, sin nit, token vacío → `NoVerificable`) | `test --tests '*DatosDelSocioPorHttpTest'` verde | TODO |
+| H2.S1.M8 | H9 (MEDIA) | `BaseDeRetiroDeSocio` borra en `@AfterEach` los límites que insertó | CU-11 corre verde después de una prueba de L2 en la misma JVM | `integrationTest --tests '*CU149RetiroRechazosTest' --tests '*CU11AprobacionIdempotenciaTest'` verde + sonda de orden | TODO |
+| H2.S1.M9 | H10 (MEDIA) | Matar M6 (representación de otra persona → 503) y M8 (misma clave, otro titular → 409 `AP-CU11-13`) | cada mutante aplicado hace fallar una prueba | `test --tests '*RepresentacionPorHttpTest'` + `integrationTest --tests '*CU149CuentaDelNegocioTest'` verdes; mutantes muertos pegados | TODO |
+| H2.S1.M10 | R0-620 #7 | Step-up al registrar la cuenta del negocio cuando registra un usuario del socio (`evidenciaMfa`): sin ella 422 `AP-CU11-02`; inválida/ajena/usada 422 `AP-CU11-07`; fuera de la transacción | la cuenta no cambia sin step-up; el operador KYB no la envía | `integrationTest --tests '*CU149CuentaDelNegocioTest'` + `webTest` verdes | TODO |
+| H2.S1.M11 | B2–B6 (BAJA) | `motivo` al RECHAZAR queda registrado; 503 de configuración con mensaje propio; `solicitadoEn` = `solicitada_en`; casos de M4/M5/M14; M13 documentado | cada mutante B5 muere; respuestas coinciden | `test`/`webTest`/`integrationTest` dirigidos verdes | TODO |
+| H2.S1.M12 | Cierre | DoD completo + CI del head + comentario `## LISTO PARA R1` | CI toda verde, sin conflicto | `gh pr checks 636` verde | TODO |
+
+Fuera de L2 (se registra, no se toca): B1 (`AP-CU148-03/04` en el contrato, archivo congelado de la orquestadora), el
+glob de `verificar_criterios.py` (orquestadora), el compose (B-L2-3, despachadora).
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
