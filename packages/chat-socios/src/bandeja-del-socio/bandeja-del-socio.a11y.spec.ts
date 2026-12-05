@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
-import { boton, dialogoAbierto, elegirOpcion, estable, montar, pulsar } from '../../pruebas/dom'
+import { boton, dialogoAbierto, elegirOpcion, estable, montar, pulsar, texto } from '../../pruebas/dom'
 import type { Escenario } from '../doble/backend-doble'
 import { BandejaDelSocioComponent } from './bandeja-del-socio'
 
@@ -38,6 +38,7 @@ describe('BandejaDelSocioComponent · axe en claro y oscuro', () => {
       const { raiz } = await montar(BandejaDelSocioComponent)
       await pulsar(raiz, 'Ana R.')
       await estable()
+      await pulsar(raiz, 'Acciones del mensaje de las')
       await pulsar(raiz, 'Reaccionar al mensaje de las')
       await sinViolaciones(raiz)
     })
@@ -50,6 +51,7 @@ describe('BandejaDelSocioComponent · axe en claro y oscuro', () => {
       await pulsar(dialogoAbierto(raiz)!, 'Cancelar')
       await pulsar(raiz, 'Ana R.')
       await estable()
+      await pulsar(raiz, 'Acciones del mensaje de las')
       await pulsar(raiz, 'Borrar el mensaje de las')
       await sinViolaciones(raiz)
       await pulsar(dialogoAbierto(raiz)!, 'Cancelar')
@@ -111,10 +113,27 @@ describe('BandejaDelSocioComponent · teclado y foco', () => {
     expect(log.tabIndex).toBe(0)
   })
 
+  it('cada mensaje tiene UN botón «Acciones» (aria-expanded) y recién al abrirlo aparecen Reaccionar y Borrar: el registro no anuncia acciones con cada mensaje (R0 · 11)', async () => {
+    const { raiz } = await montar(BandejaDelSocioComponent)
+    await pulsar(raiz, 'Ana R.')
+    const log = raiz.querySelector('[role="log"]') as HTMLElement
+    const disparadores = [...log.querySelectorAll('button')].filter((b) => texto(b).includes('Acciones del mensaje de las'))
+    expect(disparadores.length).toBe(log.querySelectorAll('ap-chat-burbuja .acciones').length)
+    expect(disparadores.length).toBeGreaterThan(0)
+    expect([...log.querySelectorAll('button')].some((b) => /Reaccionar al mensaje|Borrar el mensaje/.test(texto(b)))).toBe(false)
+    expect(disparadores[0]!.getAttribute('aria-expanded')).toBe('false')
+    disparadores[0]!.click()
+    await estable()
+    expect(disparadores[0]!.getAttribute('aria-expanded')).toBe('true')
+    expect(boton(raiz, 'Reaccionar al mensaje de las')).toBeTruthy()
+    expect(boton(raiz, 'Borrar el mensaje de las')).toBeTruthy()
+  })
+
   it('los botones de reacción tienen nombre propio y estado alternable (no solo un emoji)', async () => {
     const { raiz } = await montar(BandejaDelSocioComponent)
     await pulsar(raiz, 'Ana R.')
     await estable()
+    await pulsar(raiz, 'Acciones del mensaje de las')
     await pulsar(raiz, 'Reaccionar al mensaje de las')
     for (const nombre of ['Me gusta', 'Me encanta', 'Me divierte', 'Me sorprende', 'Me entristece', 'Gracias']) {
       expect(boton(raiz, nombre).getAttribute('aria-pressed')).not.toBeNull()

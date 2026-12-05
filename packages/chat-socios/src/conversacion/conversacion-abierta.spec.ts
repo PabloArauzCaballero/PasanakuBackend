@@ -111,6 +111,7 @@ describe('ConversacionAbierta · enviar sin perder lo escrito', () => {
 describe('ConversacionAbierta · reaccionar, borrar, bloquear y preferencias', () => {
   it('reaccionar: el selector marca con aria-pressed y «Me gusta» se envía al servidor', async () => {
     const { raiz, doble } = await abrir()
+    await pulsar(raiz, 'Acciones del mensaje de las')
     await pulsar(raiz, 'Reaccionar al mensaje de las')
     expect(boton(raiz, 'Me gusta').getAttribute('aria-pressed')).toBe('false')
     await pulsar(raiz, 'Me gusta')
@@ -120,8 +121,12 @@ describe('ConversacionAbierta · reaccionar, borrar, bloquear y preferencias', (
   it('borrar un mensaje propio para todos deja solo el rastro', async () => {
     const { raiz, doble, id } = await abrir()
     const propio = doble.backend.mensajes.get(id)![1]!
+    const acciones = [...raiz.querySelectorAll('button')].filter((b) => texto(b).includes('Acciones del mensaje de las'))
+    acciones[1]!.click()
+    await estable()
     const botones = [...raiz.querySelectorAll('button')].filter((b) => texto(b).includes('Borrar el mensaje de las'))
-    botones[1]!.click()
+    expect(botones).toHaveLength(1)
+    botones[0]!.click()
     await estable()
     const dialogo = dialogoAbierto(raiz)!
     expect(texto(dialogo)).toContain('Para todos')
@@ -134,6 +139,7 @@ describe('ConversacionAbierta · reaccionar, borrar, bloquear y preferencias', (
 
   it('en un mensaje ajeno solo se ofrece «Solo para mí»', async () => {
     const { raiz } = await abrir()
+    await pulsar(raiz, 'Acciones del mensaje de las')
     await pulsar(raiz, 'Borrar el mensaje de las')
     expect(texto(dialogoAbierto(raiz)!)).not.toContain('Para todos')
   })
