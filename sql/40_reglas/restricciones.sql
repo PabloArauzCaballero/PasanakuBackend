@@ -4268,6 +4268,8 @@ CREATE TRIGGER tg_resena_compra_elegible
   BEFORE INSERT ON publicidad.resena_compra
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_resena_elegible();
 
+-- A8 (una respuesta, no editable): una vez escrita, la respuesta del socio, quién, cuándo y su
+-- clave no cambian (hallazgo 7 de R0 #613).
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_resena_inmutable() RETURNS trigger AS $$
 BEGIN
   IF NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
@@ -4277,6 +4279,11 @@ BEGIN
      OR NEW.clave_idempotencia IS DISTINCT FROM OLD.clave_idempotencia THEN
     RAISE EXCEPTION 'R-PUB-10: la resena % no cambia de compra ni de autor', OLD.id;
   END IF;
+  IF OLD.respuesta_socio IS NOT NULL
+     AND (NEW.respuesta_socio, NEW.respondida_por, NEW.respondida_en, NEW.clave_respuesta)
+         IS DISTINCT FROM (OLD.respuesta_socio, OLD.respondida_por, OLD.respondida_en, OLD.clave_respuesta) THEN
+    RAISE EXCEPTION 'R-PUB-10: la respuesta de la resena % es una sola y no se edita', OLD.id;
+  END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
@@ -4285,11 +4292,18 @@ CREATE TRIGGER tg_resena_compra_inmutable
   BEFORE UPDATE ON publicidad.resena_compra
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_resena_inmutable();
 
+-- La respuesta viaja con su Idempotency-Key (responderResena): las cuatro columnas juntas o ninguna,
+-- y la clave es única entre las reseñas que la tienen (hallazgo 3 de R0 #613).
 ALTER TABLE publicidad.resena_compra DROP CONSTRAINT IF EXISTS ck_resena_compra_respuesta;
 ALTER TABLE publicidad.resena_compra
   ADD CONSTRAINT ck_resena_compra_respuesta CHECK (
-      (respuesta_socio IS NULL AND respondida_por IS NULL AND respondida_en IS NULL)
-   OR (respuesta_socio IS NOT NULL AND respondida_por IS NOT NULL AND respondida_en IS NOT NULL));
+      (respuesta_socio IS NULL AND respondida_por IS NULL AND respondida_en IS NULL AND clave_respuesta IS NULL)
+   OR (respuesta_socio IS NOT NULL AND respondida_por IS NOT NULL AND respondida_en IS NOT NULL
+       AND clave_respuesta IS NOT NULL));
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resena_compra_clave_respuesta
+  ON publicidad.resena_compra (clave_respuesta)
+  WHERE clave_respuesta IS NOT NULL;
 
 ALTER TABLE publicidad.denuncia_resena DROP CONSTRAINT IF EXISTS uq_denuncia_resena_denunciante;
 ALTER TABLE publicidad.denuncia_resena
@@ -4319,6 +4333,24 @@ DROP TRIGGER IF EXISTS tg_sugerencia_socio_elegible ON publicidad.sugerencia_soc
 CREATE TRIGGER tg_sugerencia_socio_elegible
   BEFORE INSERT ON publicidad.sugerencia_socio
   FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_elegible();
+
+-- La sugerencia solo cambia de estado (LEIDA, OCULTA): un UPDATE no puede eludir R-PUB-11
+-- cambiando la compra, el socio, el autor o la clave (hallazgo 4 de R0 #613).
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sugerencia_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.sugerida_por IS DISTINCT FROM OLD.sugerida_por
+     OR NEW.clave_idempotencia IS DISTINCT FROM OLD.clave_idempotencia THEN
+    RAISE EXCEPTION 'R-PUB-11: la sugerencia % no cambia de compra, socio, autor ni clave', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_sugerencia_socio_inmutable ON publicidad.sugerencia_socio;
+CREATE TRIGGER tg_sugerencia_socio_inmutable
+  BEFORE UPDATE ON publicidad.sugerencia_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_inmutable();
 
 
 -- ---------------------------------------------------------------------
@@ -4375,6 +4407,29 @@ DROP TRIGGER IF EXISTS tg_mensaje_chat_inmutable ON conversaciones.mensaje_chat;
 CREATE TRIGGER tg_mensaje_chat_inmutable
   BEFORE UPDATE ON conversaciones.mensaje_chat
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_mensaje_inmutable();
+
+-- R-CHT-01 · la denuncia y la purga se serializan sobre la fila del mensaje (R1 N-1). Con READ
+-- COMMITTED el EXISTS de la purga no ve una denuncia sin confirmar, y la FK de la denuncia solo toma
+-- FOR KEY SHARE, compatible con el UPDATE de la purga. El FOR UPDATE de aca hace esperar a una de las
+-- dos: si la purga gano, la denuncia se rechaza; si gano la denuncia, la purga re-evalua el EXISTS
+-- con una instantanea nueva y se rechaza. Supuesto (ambiguedad R1-A1, a confirmar con Pablo): la
+-- denuncia sobre un mensaje ya purgado se rechaza, porque no queda evidencia que revisar.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_denuncia_bloquea_purga() RETURNS trigger AS $$
+DECLARE
+  v_purgado TIMESTAMPTZ;
+BEGIN
+  SELECT contenido_purgado_en INTO v_purgado FROM conversaciones.mensaje_chat
+   WHERE id = NEW.mensaje_chat_id FOR UPDATE;
+  IF v_purgado IS NOT NULL THEN
+    RAISE EXCEPTION 'R-CHT-01: el mensaje % ya fue purgado y no admite denuncia', NEW.mensaje_chat_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_denuncia_mensaje_bloquea_purga ON conversaciones.denuncia_mensaje;
+CREATE TRIGGER tg_denuncia_mensaje_bloquea_purga
+  BEFORE INSERT ON conversaciones.denuncia_mensaje
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_denuncia_bloquea_purga();
 
 -- R-CHT-01 · la retencion empieza despues del envio: un mensaje no nace ya vencido.
 ALTER TABLE conversaciones.mensaje_chat DROP CONSTRAINT IF EXISTS ck_mensaje_chat_retencion;
@@ -4493,11 +4548,15 @@ CREATE TRIGGER tg_carpeta_chat_socio_fijo
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_carpeta_del_socio();
 
 -- R-CHT-07 · boleto de tiempo real de un uso: consumido_en se escribe una vez y no vuelve a NULL;
--- el resto del boleto no cambia; vigencia maxima de 5 minutos desde la emision.
+-- el resto del boleto no cambia; vigencia maxima de 5 minutos desde la emision; no se consume ya
+-- vencido (R1 N-2: el CHECK solo relaciona las dos columnas, no el reloj).
 CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_un_uso() RETURNS trigger AS $$
 BEGIN
   IF OLD.consumido_en IS NOT NULL AND NEW.consumido_en IS DISTINCT FROM OLD.consumido_en THEN
     RAISE EXCEPTION 'R-CHT-07: el boleto % ya fue consumido', OLD.id;
+  END IF;
+  IF OLD.consumido_en IS NULL AND NEW.consumido_en IS NOT NULL AND now() > OLD.vence_en THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % ya vencio', OLD.id;
   END IF;
   IF NEW.usuario_id IS DISTINCT FROM OLD.usuario_id OR NEW.sesion_id IS DISTINCT FROM OLD.sesion_id
      OR NEW.hash_boleto IS DISTINCT FROM OLD.hash_boleto OR NEW.emitido_en IS DISTINCT FROM OLD.emitido_en
@@ -4511,6 +4570,21 @@ DROP TRIGGER IF EXISTS tg_boleto_tiempo_real_un_uso ON conversaciones.boleto_tie
 CREATE TRIGGER tg_boleto_tiempo_real_un_uso
   BEFORE UPDATE ON conversaciones.boleto_tiempo_real
   FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_un_uso();
+
+-- R-CHT-07 · un boleto no se emite con fecha futura (R1 N-2): sin esto, emitido_en = now() + 365 dias
+-- con vence_en 5 min despues pasa el CHECK y deja un boleto valido por un ano. Margen de reloj: 5 s.
+CREATE OR REPLACE FUNCTION conversaciones.fn_cht_boleto_emision() RETURNS trigger AS $$
+BEGIN
+  IF NEW.emitido_en > now() + interval '5 seconds' THEN
+    RAISE EXCEPTION 'R-CHT-07: el boleto % no se emite con fecha futura', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_boleto_tiempo_real_emision ON conversaciones.boleto_tiempo_real;
+CREATE TRIGGER tg_boleto_tiempo_real_emision
+  BEFORE INSERT ON conversaciones.boleto_tiempo_real
+  FOR EACH ROW EXECUTE FUNCTION conversaciones.fn_cht_boleto_emision();
 
 ALTER TABLE conversaciones.boleto_tiempo_real DROP CONSTRAINT IF EXISTS ck_boleto_tiempo_real_vigencia;
 ALTER TABLE conversaciones.boleto_tiempo_real

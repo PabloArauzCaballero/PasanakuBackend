@@ -1,11 +1,12 @@
 # Lotes de la Ola 1 — la tienda del celular
 
 - Fecha: 2026-12-05 · Orquestadora: sesión del PR «MKT Ola 1: contratos, modelo y CU (orquestadora)»
-- Rama base de TODOS los lotes: `origin/claude/marketplace-ola1-plan` (trae el contrato 1.3.0, el modelo, el DDL
-  generado, la semilla de categorías y los CU-140/141/142). Si ese PR ya está mergeado en `dev`, la base es `origin/dev`.
+- Rama base de TODOS los lotes: `origin/claude/marketplace-ola1-plan` (trae el contrato 1.4.0, el modelo, el DDL
+  generado y los CU-140/141/142; la semilla mínima de categorías salió a `claude/mkt-semilla-categorias`, PR DRAFT
+  hasta el OK de Pablo, D7 — R0 #613 hallazgo 1). Si ese PR ya está mergeado en `dev`, la base es `origin/dev`.
 - Fuente de verdad: [PLAN.md](./PLAN.md) · [DECISIONES.md](./DECISIONES.md) · [INVENTARIO.md](./INVENTARIO.md) ·
   [[CU-140 Explorar la tienda por categorías, búsqueda y filtros]] · [[CU-141 Calificar y reseñar una compra]] ·
-  [[CU-142 Sugerir al socio]] · `servicios/publicidad/src/main/resources/openapi/publicidad.yaml` 1.3.0.
+  [[CU-142 Sugerir al socio]] · `servicios/publicidad/src/main/resources/openapi/publicidad.yaml` 1.4.0.
 
 ## Regla de reparto
 
@@ -29,7 +30,7 @@
 |---|---|---|---|---|
 | L1 | Backend: búsqueda normalizada, filtros, orden por lista blanca, categorías, perfil público y catálogo del socio | H1.S2.M2, H1.S2.M3, H1.S3.M2, H1.S3.M3 | `claude/mkt-ola1-L1-tienda` | Nada (el agregado de estrellas usa `CalificacionAgregada`, ya en la base) |
 | L2 | Backend: reseñas, respuesta, denuncia, sugerencias, elegibilidad, agregados de reseñas, «Mis compras» | H1.S4.M3, H1.S4.M4, H1.S4.M5, H1.S4.M6 | `claude/mkt-ola1-L2-resenas` | Nada (la elegibilidad ya la exige la base: R-PUB-10/11) |
-| L3 | App Flutter: carrusel, buscador y filtros, tarjeta, página del socio, Mis compras, calificar y sugerir | H1.S5.M1 – H1.S5.M5 | `claude/mkt-ola1-L3-app` | L1 y L2 **contra un doble** (simulado/Scalar con ejemplos 1.3.0) hasta que estén en TEST |
+| L3 | App Flutter: carrusel, buscador y filtros, tarjeta, página del socio, Mis compras, calificar y sugerir | H1.S5.M1 – H1.S5.M5 | `claude/mkt-ola1-L3-app` | L1 y L2 **contra un doble** (simulado/Scalar con ejemplos 1.4.0) hasta que estén en TEST |
 | L4 | Íconos 3D de las 14 categorías (ya en curso en otra sesión, rama `claude/mkt-iconos-3d`) | H1.S1.M4 | `claude/mkt-iconos-3d` | Nada; L3 los muestra con respaldo si faltan |
 
 ## Archivos por lote (lista exacta; el verificador de disjunción las lee de acá)
@@ -89,6 +90,7 @@ packages/simulado/ejemplos/publicidad/denunciarResena.json
 packages/simulado/ejemplos/publicidad/sugerirAlSocio.json
 packages/simulado/ejemplos/publicidad/listarSugerenciasDelSocio.json
 packages/simulado/ejemplos/publicidad/listarMisSugerencias.json
+packages/simulado/ejemplos/publicidad/marcarSugerenciasLeidas.json
 docs/trabajo/2026-12-05-marketplace-socios/L2/
 ```
 
@@ -133,7 +135,8 @@ L3 son las que fija la convención del paquete; si la convención real difiere, 
 | Procedencia | `herramientas/iconos-3d/PROCEDENCIA.md`: generados por Claude con script propio, paleta de AportaYa, licencia propia (D6) |
 | Carga en la app | `AssetImage('assets/categorias/<clave>.webp', package: 'aportaya_diseno')` |
 
-Las 14 claves (semilla `infra/seeders/minimos/27-categorias-comerciales.json`, **PROPUESTA** hasta el OK de Pablo, A1):
+Las 14 claves (semilla `infra/seeders/minimos/27-categorias-comerciales.json`, que vive en la rama
+`claude/mkt-semilla-categorias` con su PR en DRAFT, **PROPUESTA** hasta el OK de Pablo, A1/D7):
 
 | orden | codigo | icono_clave | nombre |
 |---|---|---|---|
@@ -193,7 +196,7 @@ Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 10, 20 plan, 30 eviden
    el PR de la orquestadora ya se mergeó). Leé primero, completos:
    docs/trabajo/2026-12-05-marketplace-socios/{DECISIONES,PLAN,LOTES-OLA-1}.md,
    docs/CasosDeUso/CU-140 Explorar la tienda por categorías, búsqueda y filtros.md, CU-138, CU-141 (solo el agregado),
-   servicios/publicidad/src/main/resources/openapi/publicidad.yaml (1.3.0, CONGELADO),
+   servicios/publicidad/src/main/resources/openapi/publicidad.yaml (1.4.0, CONGELADO),
    docs/Restricciones.md §R-PUB-07 y §R-PUB-09, docs/entidades/14_publicidad_campanas.md §Tienda.
 2. Escribí tu plan en docs/trabajo/2026-12-05-marketplace-socios/L1/PLAN.md (hitos → subtareas → microtareas con CA
    y DoD; las microtareas del PLAN compartido que cerrás son H1.S2.M2, H1.S2.M3, H1.S3.M2, H1.S3.M3). No edites el
@@ -224,6 +227,9 @@ Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 10, 20 plan, 30 eviden
    - Semilla de demostración (infra/seeders/dev/21-catalogo-aliados-demo.json): asigná categoria_id a las
      publicaciones de demo (referencia por código, datos SINTÉTICOS declarados) y regenerá con
      python3 scripts/generar_semillas.py; solo pueden cambiar los archivos de dev 21 de tu lista.
+     OJO (R0 #613, hallazgo 1): la semilla MÍNIMA de categorías ya no está en la rama base (espera el OK de Pablo
+     en `claude/mkt-semilla-categorias`). Una referencia por código a una categoría que la base no tiene rompe
+     sembrar_dev: hasta ese merge, la demo y las pruebas crean sus propias categorías SINTÉTICAS declaradas.
    - Ejemplos del simulado de tus cuatro operaciones, válidos contra el esquema.
 5. Pruebas (regla 80): unitarios de OrdenDelCatalogo y CursorDelCatalogo (correcto, límite, inválido); webTest
    (TiendaWebTest + CatalogoDeAliadosWebTest) con la matriz negativa: sin token 401, rol OPERADOR_PUBLICIDAD 403,
@@ -258,10 +264,12 @@ sugerencias de CU-142.
   sin token → 401; rol OPERADOR_PUBLICIDAD → 403.
 - Un texto con teléfono, correo o número de documento se guarda enmascarado (`***`) y `textoFiltrado = true`; si no
   queda texto → 422 `AP-CU141-03` (y para sugerencias `AP-CU142-03`). El texto original nunca se loguea.
-- Denunciar dos veces → 409 `AP-CU141-05`; el autor no denuncia la propia → 422 `AP-CU141-07`; la denunciada sale
-  de los listados públicos (`EN_REVISION`).
+- Denunciar dos veces → 409 `AP-CU141-05`; el autor no denuncia la propia → 422 `AP-CU141-07`; un representante
+  ACTIVO del socio de la reseña no la denuncia → 422 `AP-CU141-08`; la denunciada **sigue PUBLICADA** en los
+  listados y en el promedio (A11: la denuncia queda ABIERTA para moderación, no oculta en el acto).
 - Responder: solo representante ACTIVO del socio (otro → 404); segunda respuesta → 409 `AP-CU141-04`.
-- Sugerir sin compra entregada a ese socio → 409 `AP-CU142-01`; `listarSugerenciasDelSocio` para no representantes → 404.
+- Sugerir sin compra entregada a ese socio → 409 `AP-CU142-01`; `listarSugerenciasDelSocio` y `marcarSugerenciasLeidas`
+  para no representantes → 404; el GET no cambia estado y marcar dos veces la misma lista → 200 con `marcadas` = 0.
 - `PaginaDeResenas.resumen` sale de `CalificacionAgregada` contando solo PUBLICADAS y coincide con las reseñas.
 - `listarMisCompras`: solo las del actor, paginado con desempate por id, `puedeCalificar` correcto.
 
@@ -285,7 +293,7 @@ Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 10, 20 plan, 30 eviden
    el PR de la orquestadora ya se mergeó). Leé primero, completos:
    docs/trabajo/2026-12-05-marketplace-socios/{DECISIONES,PLAN,LOTES-OLA-1}.md,
    docs/CasosDeUso/CU-141 Calificar y reseñar una compra.md, CU-142 Sugerir al socio.md, CU-139 (la compra),
-   servicios/publicidad/src/main/resources/openapi/publicidad.yaml (1.3.0, CONGELADO),
+   servicios/publicidad/src/main/resources/openapi/publicidad.yaml (1.4.0, CONGELADO),
    docs/Restricciones.md §R-PUB-08, §R-PUB-10, §R-PUB-11, docs/entidades/14_publicidad_campanas.md §Tienda.
 2. Escribí tu plan en docs/trabajo/2026-12-05-marketplace-socios/L2/PLAN.md (hitos → subtareas → microtareas con CA
    y DoD; cerrás H1.S4.M3, H1.S4.M4, H1.S4.M5, H1.S4.M6). No edites el PLAN.md compartido.
@@ -302,23 +310,31 @@ Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 10, 20 plan, 30 eviden
      AND estado IN ('ENTREGA_CONFIRMADA','PAGADA'); producto y socio se copian de la compra. La base además lo exige
      (triggers R-PUB-10/R-PUB-11): traducí su excepción y la violación de uq_resena_compra_compra_a_aliado_id /
      uq_denuncia_resena_denunciante a los códigos del contrato, nunca a un 500. Compra que no existe o es ajena → 404.
-   - Idempotencia por Idempotency-Key (clave_idempotencia UNIQUE): misma clave → misma respuesta; clave de otra
-     operación → AP-CU141-06 / AP-CU142-02. Prueba de dos peticiones concurrentes con claves distintas sobre la misma
+   - Idempotencia por Idempotency-Key, guardada en la base (1.4.0): resena_compra.clave_idempotencia (calificar),
+     resena_compra.clave_respuesta (responder; índice único parcial uq_resena_compra_clave_respuesta) y
+     denuncia_resena.clave_idempotencia (denunciar; uq_denuncia_resena_clave_idempotencia), sugerencia_socio.
+     clave_idempotencia (sugerir): misma clave → misma respuesta; clave de otra operación → AP-CU141-06 / AP-CU142-02. Prueba de dos peticiones concurrentes con claves distintas sobre la misma
      compra: una gana, la otra 409.
    - FiltroDeTexto (dominio, puro): enmascara groserías (lista interna declarada como catálogo interno, sin inventar
      que es oficial), teléfonos, correos y números de documento; dice si enmascaró; texto vacío tras filtrar →
      AP-CU141-03 / AP-CU142-03. Nunca loguees el texto (regla 90.2.1).
-   - Autor público: nombre de pila + inicial del apellido. Si el nombre vive en identidad y publicidad no lo tiene,
-     NO leas la base de identidad (regla 98.1.1): registrá la brecha y usá un doble declarado en tres niveles hasta
-     que la orquestadora defina el contrato.
+   - Autor público (A10, 1.4.0): `autor` = «Comprador verificado» en ResenaPublica y SalidaSugerencia. NO pidas ni
+     leas el nombre (ni de identidad ni de ningún lado): no hay consentimiento registrado (regla 90.2.8).
    - Agregados (H1.S4.M5): PaginaDeResenas.resumen con bo.aportaya.publicidad.dominio.CalificacionAgregada, contando
      solo estado_moderacion = 'PUBLICADA' (estrellas_producto para la publicación, estrellas_socio para el socio).
-   - Denuncia: crea denuncia_resena ABIERTA y pasa la reseña a EN_REVISION con la precondición en el UPDATE.
-   - Responder: solo representante ACTIVO del socio de la reseña (como confirmarEntregaDeCompra); una vez.
+   - Denuncia (A11): crea denuncia_resena ABIERTA con su clave y NO cambia estado_moderacion (la reseña sigue
+     PUBLICADA hasta moderación). Autor → 422 AP-CU141-07; representante ACTIVO del socio de la reseña → 422
+     AP-CU141-08 (sin fila).
+   - Responder: solo representante ACTIVO del socio de la reseña (como confirmarEntregaDeCompra); una vez: el UPDATE
+     lleva `WHERE respuesta_socio IS NULL` (regla 96.3.2) y guarda clave_respuesta; la base además rechaza editarla
+     (fn_pub_resena_inmutable, R-PUB-10) — traducí ese rechazo a 409 AP-CU141-04, nunca a un 500.
    - listarMisCompras: solo comprada_por = actor, orden creada_en DESC, id DESC, cursor opaco; puedeCalificar y resenaId.
    - sugerirAlSocio elige la compra entregada más reciente de la persona con ese socio (el cliente no manda compraId);
-     listarSugerenciasDelSocio marca LEIDA con precondición; listarMisSugerencias solo las propias.
-   - Ejemplos del simulado de tus nueve operaciones, válidos contra el esquema.
+     listarSugerenciasDelSocio es una lectura SIN efecto (1.4.0); marcarSugerenciasLeidas pasa RECIBIDA → LEIDA con
+     la precondición en el UPDATE, solo del socio de la ruta, idempotente por estado (devuelve cuántas cambió);
+     listarMisSugerencias solo las propias. La base rechaza cambiar compra, socio, autor o clave de una sugerencia
+     (fn_pub_sugerencia_inmutable).
+   - Ejemplos del simulado de tus diez operaciones, válidos contra el esquema.
 5. Pruebas (regla 80, 90): unitarios de FiltroDeTexto (correcto, límite, inválido); webTest con la matriz negativa
    COMPLETA por operación (sin token 401, otro rol 403, otro usuario 404, sin Idempotency-Key 400, cada código 409/422);
    integrationTest contra PostgreSQL real (Testcontainers) de elegibilidad, idempotencia, concurrencia, denuncia,
@@ -370,7 +386,7 @@ checkpoint) y TODAS las reglas de .claude/rules (00, 10, 20, 30, 40, 60, 65, 70,
 
 1. git fetch; creá la rama claude/mkt-ola1-L3-app desde origin/claude/marketplace-ola1-plan (o origin/dev si el PR
    de la orquestadora ya se mergeó). Leé: docs/trabajo/2026-12-05-marketplace-socios/{DECISIONES,PLAN,LOTES-OLA-1}.md,
-   CU-140, CU-141, CU-142 en docs/CasosDeUso, servicios/publicidad/src/main/resources/openapi/publicidad.yaml 1.3.0
+   CU-140, CU-141, CU-142 en docs/CasosDeUso, servicios/publicidad/src/main/resources/openapi/publicidad.yaml 1.4.0
    (CONGELADO) y lo que ya existe en apps/movil/lib/pantallas/alianzas/ (pantalla_tienda, tarjeta_de_publicacion,
    pantalla_publicacion, hoja_de_compra, dominio/).
 2. Plan en docs/trabajo/2026-12-05-marketplace-socios/L3/PLAN.md (cerrás H1.S5.M1–M5). No edites el PLAN compartido.
@@ -379,7 +395,7 @@ checkpoint) y TODAS las reglas de .claude/rules (00, 10, 20, 30, 40, 60, 65, 70,
    y un respaldo (ícono plano del sistema de diseño) cuando el archivo no esté. Reusá antes de crear (regla 95.1):
    ChipsDeFiltro, Cabecera, ImagenDeLaOferta y los tokens; nada de literales de color, espacio o tipografía.
 4. Backend: L1 y L2 se implementan en paralelo. Trabajá contra el cliente Dart generado (clientes/dart/publicidad,
-   ./gradlew generateOpenApiClients) y contra el simulado/Scalar con los ejemplos 1.3.0; eso es un DOBLE declarado:
+   ./gradlew generateOpenApiClients) y contra el simulado/Scalar con los ejemplos 1.4.0; eso es un DOBLE declarado:
    ejercitá los tres niveles (correcto, límite —página vacía, sin reseñas, 50 ítems—, inválido —400 AP-CU140-0x,
    409 AP-CU141-01/02, 404, 501, red caída—) y declaralo en el REPORTE. Nada se declara verificado contra TEST hasta
    que L1 y L2 estén desplegados.
