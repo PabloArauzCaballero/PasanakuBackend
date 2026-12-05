@@ -1,0 +1,20 @@
+$ flutter test test/alianzas/dominio_de_la_tienda_test.dart test/alianzas/tienda_filtros_test.dart   (apps/movil, Flutter 3.44.8, Linux)
+00:00 +2: /home/user/PasanakuBackend/apps/movil/test/alianzas/dominio_de_la_tienda_test.dart: precioDelContrato inválido (R0-618 H1): más de 12 cifras enteras da null y no lanza
+00:00 +5: /home/user/PasanakuBackend/apps/movil/test/alianzas/dominio_de_la_tienda_test.dart: inválido (R0-618 H2): mínimo de 17 cifras frente a 1,00 es un problema; no desborda
+00:04 +15: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido (R0-618 H1): un precio de 25 cifras se marca en el campo, no lanza y no se pide
+00:05 +16: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido (R0-618 H2): mínimo de 17 cifras y máximo 1 no viaja; el error queda en el campo
+00:07 +24: All tests passed!
+EXIT=0
+
+# Mutante: centavosDe vuelve a int (int.parse(partes[0]) * 100 + ...), implementación del head ddaa4eed
+$ flutter test test/alianzas/dominio_de_la_tienda_test.dart   (con el mutante)
+00:00 +4 -1: el rango se compara en centavos: 10,00 > 9,99 es un problema; iguales no [E]
+  Expected: BigInt:<1000>
+    Actual: <1000>
+00:00 +4 -2: inválido (R0-618 H2): mínimo de 17 cifras frente a 1,00 es un problema; no desborda [E]
+  Expected: not null
+    Actual: <null>
+00:00 +8 -2: Some tests failed.   → mutante MUERTO por comportamiento (desborde detectado); archivo restaurado
+
+Nota: el widget R3 (17 cifras vs 1) ya no llega a problemaDelRango porque H1 lo frena en el campo (precioMuyAlto);
+la prueba de dominio de H2 ejercita centavosDe/problemaDelRango directo, así que H2 no depende del tope de H1.

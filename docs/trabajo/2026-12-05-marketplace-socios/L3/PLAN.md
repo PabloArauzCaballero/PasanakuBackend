@@ -93,7 +93,7 @@ detecta como rango inválido sin desbordar.
 |---|---|---|---|---|
 | L3.S6.M0 | Merge de `origin/dev` (sin rebase), árbol limpio | `git status` limpio y sin conflictos | `git merge origin/dev` + `git status` | HECHO |
 | L3.S6.M1 | H1: tope de 12 cifras enteras en `precioDelContrato`, sin `int.parse` | 20/25 cifras → `null`; la hoja marca el campo y no cierra | `flutter test test/alianzas/dominio_de_la_tienda_test.dart test/alianzas/tienda_filtros_test.dart` → `evidencia/l3-s6-m1-h1-precio-tope.txt` | HECHO |
-| L3.S6.M2 | H2: `centavosDe` con `BigInt` (no depende del tope de H1) | `problemaDelRango('99999999999999999.00','1.00')` ≠ null; 17 cifras vs 1 no pide | ídem + mutante `int` | TODO |
+| L3.S6.M2 | H2: `centavosDe` con `BigInt` (no depende del tope de H1) | `problemaDelRango('99999999999999999.00','1.00')` ≠ null; 17 cifras vs 1 no pide | ídem + mutante `int` → `evidencia/l3-s6-m2-h2-rango-bigint.txt` | HECHO |
 | L3.S6.M3 | N1: 3 renglones en el carrusel con texto agrandado (>1,3) | nombre de 48 letras con ×2 sin «…» a 2 renglones | `flutter test test/widget/carrusel_de_categorias_test.dart` (paquete) | TODO |
 | L3.S6.M4 | Gates del veredicto re-corridos y comentario «LISTO PARA R1» | analyze/test/goldens EXIT=0 | comandos del veredicto, salida en `evidencia/l3-s6-*.txt` | TODO |
 

@@ -57,10 +57,23 @@ void main() {
   test(
     'el rango se compara en centavos: 10,00 > 9,99 es un problema; iguales no',
     () {
-      expect(centavosDe('10.00'), 1000);
+      expect(centavosDe('10.00'), BigInt.from(1000));
       expect(problemaDelRango('10.00', '9.99'), isNotNull);
       expect(problemaDelRango('10.00', '10.00'), isNull);
       expect(problemaDelRango(null, '9.99'), isNull);
+    },
+  );
+
+  test(
+    'inválido (R0-618 H2): mínimo de 17 cifras frente a 1,00 es un problema; no desborda',
+    () {
+      expect(problemaDelRango('99999999999999999.00', '1.00'), isNotNull);
+      expect(problemaDelRango('1.00', '99999999999999999.00'), isNull);
+      expect(
+        centavosDe('99999999999999999999.99'),
+        BigInt.parse('9999999999999999999999'),
+      );
+      expect(problemaDelRango('999999999999.99', '999999999999.98'), isNotNull);
     },
   );
 
