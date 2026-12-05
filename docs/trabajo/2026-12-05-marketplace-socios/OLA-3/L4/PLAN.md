@@ -36,7 +36,7 @@
 - **Relevo 2026-12-05 (14 h UTC):** la primera sesión se cortó a las 07:23 UTC tras empujar M0 y M1. Esta sesión mergeó
   `origin/claude/marketplace-ola3-plan` @ `03e2c98cc` (arreglos R0, sin conflictos). R0 renumeró los CU de la Ola 3
   (CU-150…157 → CU-151…158, y los códigos `AP-CU15x` con ellos) y agregó al protocolo el cierre **4403** (sin acceso a
-  ninguna conversación: no reconecta, vuelve a la bandeja por REST). Se agrega H3.S4.M1R para adaptarse.
+  ninguna conversación: no reconecta, vuelve a la bandeja por REST). Se agrega H3.S4.M7 (nombrada «M1R» en el commit `e4337e784`) para adaptarse.
 - `apps/portal-socios` existe solo en la rama de la Ola 2 (`origin/claude/mkt-ola2-L4-portal-socios`), no en mi base:
   se lee para alinear (token del socio activo, gateway), no se mergea ni se toca.
 - **Relevo 2 (2026-12-05, 15 h UTC):** la segunda sesión se cortó a las 14:36 UTC tras empujar M2. Merge de la orquestadora: «Already up to date». `repo.yarnpkg.com` está bloqueado por la política de red del entorno: yarn 4.18.0 se tomó de `@yarnpkg/cli-dist` del registro npm (misma versión que `packageManager`); `yarn install` sin cambios en `yarn.lock`. Línea base `test:front` 50/50.
@@ -49,6 +49,7 @@
 | A1 | ¿Cuál es el `socioId` y el rol del miembro en el portal? | Lo inyecta quien monte el contenedor (token `SOCIO_DEL_PORTAL`); el rol NO se decide en el cliente: un 404 de la bandeja se muestra como «sin permiso» | Ola 2 (portal) |
 | A2 | El DoD pide `python3 scripts/verificar_frontend.py chat-socios`, pero el script no tiene ese blanco y no está en la lista L4 | El paquete trae `pruebas/verificar.py` con las mismas reglas del blanco `ui` y lo corre en su `lint`; se registra la brecha con el cambio exacto para la orquestadora | Orquestadora Ola 3 |
 | A3 | Un 404 de `listarBandejaDelSocio` no distingue «no es miembro» de «es VENTAS» (a propósito, BOLA) | La UI muestra un único estado «sin permiso» que orienta a pedir el rol ATENCIÓN al ADMIN del socio | Producto (Pablo) |
+| A5 | `python3 scripts/verificar_frontend.py chat-socios` (DoD) sale «TODO OK» con exit 0 **sin revisar nada**: el blanco no existe y el script no rechaza blancos desconocidos | No se cuenta como evidencia; la evidencia es `pruebas/verificar.py` (corre en `lint`). Se pide a la orquestadora agregar el blanco y rechazar los desconocidos | Orquestadora Ola 3 |
 | A4 | La rama sugerida en el resumen (`claude/mkt-ola3-L4-portal`) y la de la tarea programada (`claude/mkt-ola3-L4-bandeja`) difieren | Manda el «Prompt L4», que la fija: `claude/mkt-ola3-L4-portal` | Orquestadora |
 
 ## H3 · S4 — Bandeja del socio con carpetas (lote L4)
@@ -57,18 +58,18 @@
 elegida con los cuatro estados, en claro y oscuro, operable por teclado; dado un VENTAS, ve «sin permiso».
 **DoD:** los comandos del DoD de L4 (typecheck, lint, test:front, test:a11y, verificador) en verde con salida literal
 en `evidencia/`; capturas 3 viewports × 2 temas inspeccionadas (fuera del repo, regla 95.7.1).
-**Estado:** TODO
+**Estado:** EN CURSO — microtareas M0–M5 y M7 HECHO contra el doble; M6 (reporte, PR, CI) en curso. El hito no puede pasar de `VERIFIED_FUNCTIONAL` contra el doble hasta integrar con L1/L2 reales y con `apps/portal-socios`.
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H3.S4.M0 | Esqueleto del paquete `@aportaya/chat-socios` (workspace, alias, angular.json, tsconfig, eslint, verificador) | `yarn workspace @aportaya/chat-socios typecheck` reconoce el paquete | `yarn workspace @aportaya/chat-socios typecheck && … lint` → exit 0 | HECHO — [evidencia](evidencia/h3-s4-m0-esqueleto.txt) |
 | H3.S4.M1 | Servicio de datos con signals + autómata de socket (boleto por POST, `autenticar` primero, backoff con jitter, `reanudar`, dedupe por (conversación, versión), hueco por REST) + doble declarado en 3 niveles | un evento repetido se descarta, uno con hueco pide `eventos?desdeVersion`, 4401 pide boleto nuevo, 1002 no reconecta | `yarn workspace @aportaya/chat-socios test:front` → specs de `dominio/` en verde | HECHO — [evidencia](evidencia/h3-s4-m1-dominio.txt) (35/35, contra el doble) |
-| H3.S4.M1R | Adaptación a R0: códigos `AP-CU15x` renumerados (+1) en errores, doble y specs; cierre 4403 → estado `SIN_ACCESO` sin reconectar y relectura de la bandeja | el doble responde 409 `AP-CU155-01` y se muestra su mensaje; un 4403 deja el socket en `SIN_ACCESO` sin programar reintento | `yarn workspace @aportaya/chat-socios test:front` → verde | HECHO — [evidencia](evidencia/h3-s4-m1r-adaptacion-r0.txt) (37/37, contra el doble) |
+| H3.S4.M7 | (antes «M1R»; renumerada porque `plan_status.py` la contaba como duplicado de M1) Adaptación a R0: códigos `AP-CU15x` renumerados (+1) en errores, doble y specs; cierre 4403 → estado `SIN_ACCESO` sin reconectar y relectura de la bandeja | el doble responde 409 `AP-CU155-01` y se muestra su mensaje; un 4403 deja el socket en `SIN_ACCESO` sin programar reintento | `yarn workspace @aportaya/chat-socios test:front` → verde | HECHO — [evidencia](evidencia/h3-s4-m1r-adaptacion-r0.txt) (37/37, contra el doble) |
 | H3.S4.M2 | Bandeja con carpetas: lista de carpetas, lista de conversaciones, diálogos crear/renombrar/borrar/«Mover a…», contenedor `BandejaDelSocioComponent` | VENTAS (404) ve «sin permiso»; 409 `CARPETA_DUPLICADA` se muestra en el campo; 30 carpetas deshabilitan «Nueva carpeta» | `test:front` → specs de bandeja en verde | HECHO — [evidencia](evidencia/h3-s4-m2-bandeja.txt) (13 specs del contenedor, 50/50 total, contra el doble) |
 | H3.S4.M3 | Conversación del socio: burbujas (texto, imagen, audio, ubicación con enlace a mapas, borrado), reacciones, barra de composición, bloquear, silenciar, visto | cargando/datos/vacío/error; el texto escrito se preserva ante un fallo de envío | `test:front` → specs de conversación en verde | HECHO — [evidencia](evidencia/h3-s4-m3-conversacion.txt) (14 specs de `ConversacionAbierta`, 64/64 total, contra el doble) |
 | H3.S4.M4 | Accesibilidad: axe en claro y oscuro sobre bandeja y conversación, teclado en «Mover a…» y en el modal | 0 violaciones; el foco vuelve a quien abrió el diálogo | `yarn workspace @aportaya/chat-socios test:a11y` → verde | HECHO — [evidencia](evidencia/h3-s4-m4-a11y.txt) (18/18: axe claro+oscuro en 7 vistas y diálogos, foco restaurado, teclado; contraste en M5) |
 | H3.S4.M5 | Página de prueba del paquete + capturas 3 viewports × 2 temas (bandeja, conversación, vacío, error, sin permiso) inspeccionadas | capturas sin recortes ni contraste roto, consola sin errores | `node pruebas/capturas.mjs` → lista de PNG + «consola: 0 errores» | HECHO — [evidencia](evidencia/h3-s4-m5-capturas.txt) (60 capturas inspeccionadas, consola 0 errores; 5 defectos visuales hallados y corregidos) |
-| H3.S4.M6 | Reporte, PR a `dev` y CI | REPORTE con AVANCE en la primera línea; PR abierto, no draft | `python3 .claude/hooks/plan_status.py` + URL del PR | TODO |
+| H3.S4.M6 | Reporte, PR a `dev` y CI | REPORTE con AVANCE en la primera línea; PR abierto, no draft | `python3 .claude/hooks/plan_status.py` + URL del PR | EN CURSO |
 
 ### Doble declarado (regla 65) — contrato de L1 (REST 0.1.0) y L2 (`aportaya.chat.v1`)
 
