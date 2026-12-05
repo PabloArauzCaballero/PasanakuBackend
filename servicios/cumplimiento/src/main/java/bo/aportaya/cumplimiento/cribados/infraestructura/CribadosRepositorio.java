@@ -16,9 +16,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class CribadosRepositorio {
 
-    private static final String COLUMNAS =
-            "id, referencia_id, resultado, coincidencias, versiones_listas, resuelto_en, creado_en";
-
     public record Nuevo(
             UUID referenciaId,
             UUID usuarioId,
@@ -31,13 +28,23 @@ public class CribadosRepositorio {
 
     public Optional<FichaDeCribado> porClave(DSLContext dsl, String clave) {
         return dsl.fetchOptional(
-                        "SELECT " + COLUMNAS + " FROM cumplimiento.cribado_contraparte WHERE clave_idempotencia = ?",
+                        """
+                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, resuelto_en, creado_en
+                          FROM cumplimiento.cribado_contraparte
+                         WHERE clave_idempotencia = ?
+                        """,
                         clave)
                 .map(CribadosRepositorio::ficha);
     }
 
     public Optional<FichaDeCribado> porId(DSLContext dsl, UUID id) {
-        return dsl.fetchOptional("SELECT " + COLUMNAS + " FROM cumplimiento.cribado_contraparte WHERE id = ?", id)
+        return dsl.fetchOptional(
+                        """
+                        SELECT id, referencia_id, resultado, coincidencias, versiones_listas, resuelto_en, creado_en
+                          FROM cumplimiento.cribado_contraparte
+                         WHERE id = ?
+                        """,
+                        id)
                 .map(CribadosRepositorio::ficha);
     }
 

@@ -12,6 +12,7 @@ import type { DocumentoDeSocio, TipoDeDocumento } from './dominio/tipos'
 import { textosSocios } from './textos'
 
 const t = textosSocios.documentos
+let secuencia = 0
 const FORMATO: Record<DocumentoDeSocio['tipoContenido'], string> = { 'application/pdf': 'PDF', 'image/jpeg': 'JPG', 'image/png': 'PNG' }
 
 /**
@@ -81,7 +82,8 @@ export class SeccionDeDocumentos {
   protected readonly t = t
   protected readonly tipos = textosSocios.tiposDeDocumento
   protected readonly formato = FORMATO
-  protected readonly idArchivo = `archivo-${Math.random().toString(36).slice(2)}`
+  /** Id estable y único por instancia (para `for`/`aria-describedby`); no necesita ser impredecible. */
+  protected readonly idArchivo = `archivo-de-documento-${++secuencia}`
   protected readonly opciones = (Object.keys(textosSocios.tiposDeDocumento) as TipoDeDocumento[]).map((v) => ({ valor: v, texto: textosSocios.tiposDeDocumento[v] }))
   protected readonly tipo = signal<string>('NIT')
   protected readonly archivo = signal<File | null>(null)
