@@ -1612,6 +1612,21 @@ def escribir_migracion_h4s3m3():
           f"      RAISE EXCEPTION 'H4.S3.M3 %: % filas de {origen}.% no quedaron en {destino}.%', r.t, n_faltan, r.t, r.t;",
           "    END IF;",
           "  END LOOP;",
+          # R-UIF-09 (EJEC-F10): fk_solicitud_organizador_kyc_reforzado_id apunta ahora a la constancia LOCAL
+          # organizador.diligencia_reforzada_comprobada (98.1.1). Las solicitudes anteriores ya citaban una
+          # verificacion que la FK vieja garantizaba: se heredan como constancia (nivel vacio) para que la FK nueva
+          # entre en una base existente. Idempotente por clave primaria; sobre una base nueva no hay solicitudes.
+          "  IF to_regclass('organizador.solicitud_organizador') IS NOT NULL",
+          "     AND to_regclass('organizador.diligencia_reforzada_comprobada') IS NOT NULL THEN",
+          "    INSERT INTO organizador.diligencia_reforzada_comprobada (id, usuario_id, nivel, comprobada_en)",
+          "    SELECT DISTINCT ON (s.kyc_reforzado_id) s.kyc_reforzado_id, s.usuario_id, NULL, s.fecha_solicitud",
+          "      FROM organizador.solicitud_organizador s",
+          "     WHERE s.kyc_reforzado_id IS NOT NULL",
+          "     ORDER BY s.kyc_reforzado_id, s.fecha_solicitud",
+          "    ON CONFLICT (id) DO NOTHING;",
+          "    GET DIAGNOSTICS n_copiadas = ROW_COUNT;",
+          "    RAISE NOTICE 'R-UIF-09 diligencia_reforzada_comprobada: heredadas=%', n_copiadas;",
+          "  END IF;",
           "  PERFORM set_config('row_security', rls_previo, true);",
           "END $h4s3m3$;",
           ""]

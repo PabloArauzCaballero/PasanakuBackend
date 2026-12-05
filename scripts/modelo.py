@@ -604,6 +604,9 @@ POR_MODULO = {
     # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11).
     ("11", "parametro_id"): "parametro_financiero",
     ("04", "regla_id"): "regla_entrega", ("07", "regla_id"): "regla_automatizacion",
+    # R-UIF-09 (H4.S3.M4, EJEC-F10): la verificacion es de kyc (98.1.1); la FK apunta a la constancia LOCAL de que kyc
+    # la confirmo para esa persona, que organizador escribe antes de la solicitud.
+    ("07", "kyc_reforzado_id"): "diligencia_reforzada_comprobada",
     # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
     ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",

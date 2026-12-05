@@ -781,6 +781,7 @@ ALTER TABLE organizador.contrato_organizador ALTER COLUMN rescindido_en DROP NOT
 ALTER TABLE organizador.contrato_organizador ALTER COLUMN token_firma_id DROP NOT NULL;
 ALTER TABLE organizador.contrato_organizador ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE organizador.decision_habilitacion ALTER COLUMN organizador_id DROP NOT NULL;
+ALTER TABLE organizador.diligencia_reforzada_comprobada ALTER COLUMN nivel DROP NOT NULL;
 ALTER TABLE organizador.ejecucion_tarea ALTER COLUMN finalizada_en DROP NOT NULL;
 ALTER TABLE organizador.ejecucion_tarea ALTER COLUMN mensaje_error DROP NOT NULL;
 ALTER TABLE organizador.organizador ALTER COLUMN fecha_habilitacion DROP NOT NULL;

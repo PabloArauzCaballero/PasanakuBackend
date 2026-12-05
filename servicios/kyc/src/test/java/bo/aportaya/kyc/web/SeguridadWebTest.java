@@ -3,6 +3,7 @@ package bo.aportaya.kyc.web;
 import bo.aportaya.kyc.aplicacion.BorradoresDelAlta;
 import bo.aportaya.kyc.aplicacion.CU02RevisarExpediente;
 import bo.aportaya.kyc.aplicacion.DocumentosDelAlta;
+import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.SabanaDeSeguridadWeb;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -24,5 +25,11 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  */
 @ConDoblesDeUsuariosApi
 @PruebaWeb(properties = {"aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion"})
-@MockitoBean(types = {CU02RevisarExpediente.class, DocumentosDelAlta.class, BorradoresDelAlta.class})
+@MockitoBean(
+        types = {
+            CU02RevisarExpediente.class,
+            DocumentosDelAlta.class,
+            BorradoresDelAlta.class,
+            LecturasDelExpediente.class
+        })
 class SeguridadWebTest extends SabanaDeSeguridadWeb {}
