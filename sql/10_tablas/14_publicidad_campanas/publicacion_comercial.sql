@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS publicidad.publicacion_comercial (
   id                                 UUID DEFAULT gen_random_uuid() NOT NULL,
   socio_comercial_id                 UUID NOT NULL,
   pieza_creativa_id                  UUID NOT NULL,
+  categoria_id                       UUID,
   precio                             NUMERIC(14,2) NOT NULL,
   moneda                             CHAR(3) NOT NULL,
   entrega_estimada_dias              SMALLINT NOT NULL,

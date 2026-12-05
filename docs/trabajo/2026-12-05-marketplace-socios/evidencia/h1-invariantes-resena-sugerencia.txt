@@ -1,0 +1,143 @@
+$ psql -f invariantes.sql   # PostgreSQL 16 real, base aplicada + semillas mínimas + semillas dev; todo en una transacción con ROLLBACK
+# corrida anterior: 21 PASS / 2 FAIL — TEST_BUG: los casos de estrellas usaban la compra RETENIDA y el trigger R-PUB-10 (BEFORE) rechazaba antes que el CHECK; corregido apuntando a la compra PAGADA, sin debilitar la aserción
+BEGIN
+SET
+CREATE TABLE
+SELECT 1
+INSERT 0 3
+CREATE FUNCTION
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+ probar 
+--------
+ 
+
+                         caso                         |  nivel   |                                                resultado                                                 
+------------------------------------------------------+----------+----------------------------------------------------------------------------------------------------------
+ reseña de quien compró, compra PAGADA                | correcto | PASS (insertó)
+ reseña con compra ENTREGA_CONFIRMADA y estrellas 1/1 | límite   | PASS (insertó)
+ segunda reseña de la misma compra                    | límite   | PASS rechazo: duplicate key value violates unique constraint "uq_resena_compra_compra_a_aliado_id"
+ estrellas 6                                          | inválido | PASS rechazo: new row for relation "resena_compra" violates check constraint "ck_resena_compra_estrellas
+ estrellas 0 al socio                                 | inválido | PASS rechazo: new row for relation "resena_compra" violates check constraint "ck_resena_compra_estrellas
+ reseña de compra RETENIDA (sin entrega)              | inválido | PASS rechazo: R-PUB-10: la compra 6d28ebcd-2a77-441a-a3c5-5d6f91e0d7ff no habilita esta resena
+ reseña de otra persona sobre compra ajena            | inválido | PASS rechazo: R-PUB-10: la compra d71d6a68-8a5b-448b-b720-f7ee42237c9a no habilita esta resena
+ reseña que cambia el socio de la compra              | inválido | PASS rechazo: R-PUB-10: la compra 6d28ebcd-2a77-441a-a3c5-5d6f91e0d7ff no habilita esta resena
+ UPDATE que cambia el autor                           | inválido | PASS rechazo: R-PUB-10: la resena 4346e45d-e530-44b0-8522-d7d9532d11d2 no cambia de compra ni de autor
+ respuesta del socio sin quién ni cuándo              | inválido | PASS rechazo: new row for relation "resena_compra" violates check constraint "ck_resena_compra_respuesta
+ respuesta del socio completa                         | correcto | PASS (insertó)
+ denuncia de una reseña                               | correcto | PASS (insertó)
+ misma persona denuncia dos veces                     | límite   | PASS rechazo: duplicate key value violates unique constraint "uq_denuncia_resena_denunciante"
+ denuncia con motivo fuera del catálogo               | inválido | PASS rechazo: new row for relation "denuncia_resena" violates check constraint "ck_denuncia_resena_motiv
+ sugerencia de cliente con compra entregada           | correcto | PASS (insertó)
+ sugerencia con la misma clave                        | límite   | PASS rechazo: duplicate key value violates unique constraint "uq_sugerencia_socio_clave_idempotencia"
+ sugerencia de quien no compró                        | inválido | PASS rechazo: R-PUB-11: la compra 4208a48d-9c34-4dca-9c0c-fca5c8356ca5 no habilita esta sugerencia
+ sugerencia con compra RETENIDA                       | inválido | PASS rechazo: R-PUB-11: la compra 6d28ebcd-2a77-441a-a3c5-5d6f91e0d7ff no habilita esta sugerencia
+ sugerencia a otro socio                              | inválido | PASS rechazo: R-PUB-11: la compra 4208a48d-9c34-4dca-9c0c-fca5c8356ca5 no habilita esta sugerencia
+ sugerencia con 0 estrellas                           | inválido | PASS rechazo: new row for relation "sugerencia_socio" violates check constraint "ck_sugerencia_socio_est
+ categoría con código en minúsculas                   | inválido | PASS rechazo: new row for relation "categoria_comercial" violates check constraint "ck_categoria_comerci
+ publicación con categoría inexistente                | inválido | PASS rechazo: insert or update on table "publicacion_comercial" violates foreign key constraint "fk_publ
+ publicación con categoría ALMACEN                    | correcto | PASS (insertó)
+
+ pass | fail 
+------+------
+   23 |    0
+
+   normalizado    
+------------------
+ cafe de caranavi
+
+SET
+                                                                   QUERY PLAN                                                                   
+------------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on pieza_creativa
+   Recheck Cond: (normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%cafe%'::text)
+   ->  Bitmap Index Scan on ix_pieza_creativa_busqueda
+         Index Cond: (normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%cafe%'::text)
+
+ROLLBACK
