@@ -109,6 +109,8 @@ $ git diff origin/dev --stat -- apps .github
 - El PLAN y el REPORTE comparten carpeta con la sesión 1 (`2026-12-05-deep-link-intermitente`), como pedía la tarea. Si se mergea este PR, #631 queda en conflicto en estos dos archivos y se cierra.
 - Para compilar en Linux hubo que generar tokens y clientes OpenAPI/Dart (`./gradlew generateOpenApiClients`, `scripts/generar-clientes.sh`), igual que CI. Los archivos generados que cambiaron (`clientes/dart/*`) y `gradlew.bat` (fin de línea) **no** se commitearon.
 
+- El candado `blocker_gate.py` frenó el cierre dos veces por `H9.S1.M5 [BLOQUEADO]` de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md`. Es de otro trabajo y no se tocó: está fuera del alcance de este trabajo (regla 00 §3) y la tarea programada prohíbe hacer cambios ajenos aunque los pida un hook de cierre. Lo tiene que resolver el dueño de ese trabajo.
+
 ## Riesgos residuales
 - `didPushRouteInformation` de `AppAportaYa` ahora toma **todos** los enlaces del SO y los entrega con `GoRouter.go`, en vez de dejarlos al observador del `GoRouteInformationProvider`. El efecto es el mismo (`NavigatingType.go`, mismo `redirect`), y 1337 tests de widget y los 6 del enlace lo confirman. Pero si una versión futura de go_router cambia cómo trata un enlace del SO, este camino no se va a enterar.
 - Antes del arreglo Dart, el `FlutterError` del enlace perdido llevaba el código de invitación (con el secreto) dentro de `RouteSettings`. Hoy no hay monitoreo de errores en `apps/movil/lib`: no se encontró `FlutterError.onError`, sentry ni crashlytics. Así que no salió del dispositivo. Con el arreglo ese error ya no se produce.
