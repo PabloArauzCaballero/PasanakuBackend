@@ -37,7 +37,7 @@
 | L3.S7.M1 | Goldens Linux claro/oscuro (organismos; lista; conversación) | `flutter test test/goldens/chat` · `test/goldens/conversaciones` | PASS · `l3-s7-m1-goldens.txt` |
 | L3.S7.M2 | 24 capturas (4 vistas × 3 viewports × 2 temas), miradas | `flutter test test/conversaciones/capturas_test.dart` | PASS · `l3-s7-m2-capturas.txt` |
 | L3.S7.M3 | DoD del lote: format, analyze `--fatal-infos`, 158 tests app + 21 widget diseño, gates `movil` y `diseno` | comandos del DoD | PASS · `l3-s7-m3-dod.txt` |
-| L3.S7.M4 | Este reporte + PR a `dev` | `gh api repos/…/pulls` | PASS (ver PR) |
+| L3.S7.M4 | Este reporte + PR a `dev` | `gh api repos/…/pulls` | PASS · PR #640, aviso en #619 |
 
 ## A medias
 
