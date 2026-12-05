@@ -105,6 +105,20 @@ la semilla de demo no depende de la semilla 27 (#622, draft); el PR integra #613
 | L1.S6.M9 | DoD completo sobre el head integrado | todo EXIT=0 | 3 suites gradle + 3 verificadores, salida en `evidencia/r0-dod-*.txt` | HECHO — `evidencia/r0-dod-gradle.txt`, `r0-dod-verificadores.txt`, `r0-dod-semillas.txt`, `r0-mutantes-head-integrado.txt` |
 | L1.S6.M10 | PR #616 MERGEABLE y CI de GitHub verde sobre el head nuevo; comentario hallazgo→commit→evidencia | `mergeable: true`, check-runs sin rojos | `gh api …/pulls/616` + `…/check-runs` pegados | HECHO — CI sobre `f903f930e`: 18 check-runs, 12 success, 6 skipped, 0 failure (tras re-ejecutar el job fallido); PR MERGEABLE/clean · `evidencia/r0-ci.txt`, `r0-ci-1-cinco-corredores.txt` |
 
+### H1.S7 — Arreglos del veredicto R1 (FAIL) del PR #616
+**CA:** la vigencia, el inicio de vigencia y la moderación de la consulta de la categoría principal tienen cada una
+una prueba que se pone roja ante su mutante; la evidencia de disjunción de archivos dice la verdad sobre el head.
+**DoD:** `CU140PerfilDelSocioTest` verde con el código real y ROJA con M5b (y con los mutantes hermanos M5c/M5d);
+tres suites de publicidad verdes sobre el head con `dev` mergeado; disjunción re-corrida; CI verde; comentario en #616.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| L1.S7.M1 | R1-1: `soloLoVigente` con DOS ofertas de cada clase excluida (vencida, futura, pieza PENDIENTE) en TECNOLOGIA, para que cualquiera que se cuele le gane a ALMACEN (1) | M5b, M5c (sin `vigente_desde`) y M5d (sin `APROBADA`) en `CATEGORIA_PRINCIPAL` mueren | `gradlew :servicios:publicidad:integrationTest --tests '*CU140PerfilDelSocioTest'` verde; con cada mutante EXIT≠0 → `evidencia/r1-mutantes.txt` | HECHO — `evidencia/r1-mutantes.txt`: base 3/0; M5b, M5c y M5d MUEREN en `CU140PerfilDelSocioTest.soloLoVigente` |
+| L1.S7.M2 | R1-2: disjunción de archivos re-corrida sobre el head (2 clases fuera de la lista, declaradas) y REPORTE/evidencia corregidos | la evidencia nueva lista los archivos fuera y coincide con el REPORTE | `git log --no-merges --name-only HEAD ^origin/dev` contra `archivos L1` → `evidencia/r1-disjuncion-archivos.txt` | TODO |
+| L1.S7.M3 | Merge de `origin/dev` (#609, #613) y DoD de las tres suites sobre el head integrado | todo EXIT=0, `git status` limpio | 3 suites gradle + generadores sin diff → `evidencia/r1-dod-*.txt` | TODO |
+| L1.S7.M4 | CI verde sobre el head nuevo y comentario «LISTO PARA R2» en #616 | check-runs sin rojos | `gh api …/check-runs` → `evidencia/r1-ci.txt` | TODO |
+
 ## Desvíos registrados durante la ejecución
 - `testBarrido` (tope de 300 líneas) falló con `CU140ExplorarLaTienda` (328) y `CU140TiendaTest` (464): PRODUCT_BUG
   propio. Se repartió dentro de la lista L1 (claves del cursor y huella a `CursorDelCatalogo`, plazo promedio a

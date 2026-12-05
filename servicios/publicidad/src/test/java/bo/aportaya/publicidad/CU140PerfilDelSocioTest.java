@@ -60,16 +60,21 @@ class CU140PerfilDelSocioTest extends BaseDePublicidad {
         tiendaFixtura.publicacion(
                 socio, tiendaFixtura.pieza(socio, "Arroz vigente"), almacen, "10.00", 2, AHORA.minusDays(3));
         UUID pieza = tiendaFixtura.pieza(socio, "Radio de prueba");
-        // Tres en TECNOLOGIA que NO estan a la venta: si contaran, TECNOLOGIA (3) le ganaria a ALMACEN (1).
-        tiendaFixtura.publicacion(socio, pieza, tecnologia, "90.00", 2, AHORA.minusDays(10), AHORA.minusSeconds(1));
-        tiendaFixtura.publicacion(socio, pieza, tecnologia, "90.00", 2, AHORA.plusDays(1));
-        tiendaFixtura.publicacion(
-                socio,
-                tiendaFixtura.pieza(socio, "Radio sin aprobar", null, "PENDIENTE"),
-                tecnologia,
-                "90.00",
-                2,
-                AHORA.minusDays(1));
+        // DOS de cada clase que NO esta a la venta, todas en TECNOLOGIA: si una sola condicion de la consulta se
+        // pierde (vencida, futura o pieza sin aprobar), esa clase suma 2 y TECNOLOGIA le gana a ALMACEN (1). Con una
+        // sola por clase empataban 1 a 1 y el desempate por orden del carrusel elegia ALMACEN igual (R1-616 hallazgo
+        // 1).
+        for (int i = 0; i < 2; i++) {
+            tiendaFixtura.publicacion(socio, pieza, tecnologia, "90.00", 2, AHORA.minusDays(10), AHORA.minusSeconds(1));
+            tiendaFixtura.publicacion(socio, pieza, tecnologia, "90.00", 2, AHORA.plusDays(1));
+            tiendaFixtura.publicacion(
+                    socio,
+                    tiendaFixtura.pieza(socio, "Radio sin aprobar " + i, null, "PENDIENTE"),
+                    tecnologia,
+                    "90.00",
+                    2,
+                    AHORA.minusDays(1));
+        }
 
         Perfil perfil = perfilDe(socio);
         assertThat(perfil.publicacionesActivas()).isEqualTo(1);
