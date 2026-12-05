@@ -1562,6 +1562,30 @@ plugins:
     header_name: X-Request-Id
     generator: uuid
     echo_downstream: true
+- name: post-function
+  config:
+    header_filter:
+    - 'local e = ({[502] = {"AP-BOR-01", "No pudimos completar tu pedido por un problema de comunicación. Volvé a intentar en unos minutos."}, [503] = {"AP-BOR-02", "Este servicio no está disponible en
+      este momento. Volvé a intentar en unos minutos."}, [504] = {"AP-BOR-03", "El servicio tardó demasiado en responder. Antes de repetir la operación, revisá si ya quedó registrada."}})[kong.response.get_status()]
+
+      if e == nil or kong.response.get_source() == "service" then return end
+
+      local t = kong.response.get_header("X-Request-Id")
+
+      if type(t) ~= "string" or not ((#t == 36 and t:match("^%x%x%x%x%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%-%x%x%x%x%x%x%x%x%x%x%x%x$")) or (#t == 32 and t:match("^%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x%x$")))
+      then t = nil end
+
+      kong.ctx.plugin.cuerpo = ''{"codigo":"'' .. e[1] .. ''","mensaje":"'' .. e[2] .. ''"'' .. (t and ('',"trazaId":"'' .. t .. ''"'') or '''') .. ''}''
+
+      kong.response.clear_header("Content-Length")
+
+      kong.response.set_header("Content-Type", "application/json; charset=utf-8")'
+    body_filter:
+    - 'local c = kong.ctx.plugin.cuerpo
+
+      if c == nil then return end
+
+      if kong.response.get_raw_body() ~= nil then kong.response.set_raw_body(c) end'
 - name: cors
   config:
     origins: []
