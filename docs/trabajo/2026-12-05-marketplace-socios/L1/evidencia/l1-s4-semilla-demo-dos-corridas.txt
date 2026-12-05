@@ -1,0 +1,38 @@
+$ psql -v ON_ERROR_STOP=1 -f sql/60_semillas/27-categorias-comerciales.sql   # catalogo interno (prerequisito, base desechable pg-l1)
+EXIT=0
+categorias_activas=14
+
+# Simulo una base sembrada con la version ANTERIOR de la semilla 21 (sin categoria ni descripcion):
+$ UPDATE ... SET categoria_id = NULL / descripcion = NULL  (solo en la base desechable local)
+EXIT=0
+
+$ PG_CONTENEDOR=pg-l1 OMITIR_GUARDA_DE_PERFIL=1 bash despliegue/ensayos/catalogo_aliados_test.sh   # corrida 1
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=0 socios_con_descripcion_demo=0 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] cambios: si (antes != despues)
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+
+$ PG_CONTENEDOR=pg-l1 OMITIR_GUARDA_DE_PERFIL=1 bash despliegue/ensayos/catalogo_aliados_test.sh   # corrida 2
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+[catalogo] cambios: 0 (idempotente)
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+EXIT=0
+
+$ bash despliegue/ensayos/catalogo_aliados_test.sh --estado
+[estado] socios_demo=3 publicadas_demo=5 retiradas_demo=0 con_categoria_demo=5 socios_con_descripcion_demo=3 
+EXIT=0
+
+$ SELECT publicacion -> categoria (demo)
+                  id                  |   codigo   
+--------------------------------------+------------
+ c47a0000-0000-4000-8000-0000000000d1 | ALMACEN
+ c47a0000-0000-4000-8000-0000000000d2 | ALMACEN
+ c47a0000-0000-4000-8000-0000000000d3 | TECNOLOGIA
+ c47a0000-0000-4000-8000-0000000000d4 | TECNOLOGIA
+ c47a0000-0000-4000-8000-0000000000d5 | HOGAR
+(5 rows)
+
+$ bash -n despliegue/ensayos/catalogo_aliados_test.sh
+EXIT=0

@@ -1,0 +1,25 @@
+# Por que PerfilDeSocioRepositorio.ventas corre con Datos.comoSistema: compra_a_aliado tiene RLS de titular.
+# Base desechable pg-l1, rol del servicio (svc_publicidad, miembro de rol_aplicacion), datos SINTETICOS.
+$ psql -v ON_ERROR_STOP=1 -q -f rls.sql
+  | -- Datos SINTETICOS en la base desechable pg-l1: un comprador de prueba y dos compras PAGADAS al aliado de demo 1.
+  | INSERT INTO identidad.usuario (id, codigo_publico, nombres, apellidos, telefono_e164, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
+  | VALUES ('e1000000-0000-4000-8000-000000000001', 'PUB-RLS-01', 'Prueba', 'Sintetica', '+59100000001', DATE '1990-01-01', 'ACTIVO', 'COMPLETO', 'es', 'America/La_Paz', now())
+  | ON CONFLICT (id) DO NOTHING;
+  | INSERT INTO publicidad.compra_a_aliado (id, publicacion_comercial_id, socio_comercial_id, comprada_por, cuenta_billetera_id, retencion_id, monto, moneda, estado, clave_idempotencia, actualizada_en)
+  | VALUES ('e1000000-0000-4000-8000-0000000000c1', 'c47a0000-0000-4000-8000-0000000000d1', 'c47a0000-0000-4000-8000-0000000000a1', 'e1000000-0000-4000-8000-000000000001', gen_random_uuid(), gen_random_uuid(), 85.00, 'BOB', 'PAGADA', 'rls-1', now()),
+  |        ('e1000000-0000-4000-8000-0000000000c2', 'c47a0000-0000-4000-8000-0000000000d1', 'c47a0000-0000-4000-8000-0000000000a1', 'e1000000-0000-4000-8000-000000000001', gen_random_uuid(), gen_random_uuid(), 85.00, 'BOB', 'PAGADA', 'rls-2', now())
+  | ON CONFLICT (id) DO NOTHING;
+  | BEGIN;
+  | SET LOCAL ROLE svc_publicidad;
+  | SELECT set_config('app.usuario_id', 'e2000000-0000-4000-8000-0000000000ff', true);  -- otra persona mirando el perfil
+  | SELECT set_config('app.rol', 'PARTICIPANTE', true);
+  | SELECT 'como PARTICIPANTE (sin comoSistema): ventas visibles = ' || count(*) AS resultado FROM publicidad.compra_a_aliado WHERE socio_comercial_id = 'c47a0000-0000-4000-8000-0000000000a1' AND estado IN ('ENTREGA_CONFIRMADA','PAGADA');
+  | SELECT set_config('app.rol', 'sistema', true);  -- lo que hace Datos.comoSistema alrededor de PerfilDeSocioRepositorio.ventas
+  | SELECT 'con Datos.comoSistema: ventas visibles = ' || count(*) AS resultado FROM publicidad.compra_a_aliado WHERE socio_comercial_id = 'c47a0000-0000-4000-8000-0000000000a1' AND estado IN ('ENTREGA_CONFIRMADA','PAGADA');
+  | ROLLBACK;
+e2000000-0000-4000-8000-0000000000ff
+PARTICIPANTE
+como PARTICIPANTE (sin comoSistema): ventas visibles = 0
+sistema
+con Datos.comoSistema: ventas visibles = 2
+EXIT=0
