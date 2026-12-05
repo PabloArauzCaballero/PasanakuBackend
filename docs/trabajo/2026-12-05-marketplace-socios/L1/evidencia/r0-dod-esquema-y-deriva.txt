@@ -1,0 +1,12 @@
+# R0 #616 · DoD sobre el head integrado (L1 + #613 @ e3a663707 + dev @ deb486156). Base DESECHABLE pg-l1, PG16, --network host.
+$ python3 -I scripts/generar_ddl.py && git status --porcelain -- sql/
+sql/ generado: 375 tablas · 750 claves foráneas · 871 índices · 596 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0
+(porcelain vacio: sin deriva)
+$ (cd sql && psql -v ON_ERROR_STOP=1 -q -f aplicar.sql)
+EXIT=0
+NOTICEs: 1433
+psql:15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
