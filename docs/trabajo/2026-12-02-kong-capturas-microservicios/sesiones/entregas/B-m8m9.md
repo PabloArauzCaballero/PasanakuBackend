@@ -82,3 +82,4 @@
   exit 0 · `test_generar_compose.py` OK · `construir_produccion.sh ejecb15` exit 0, 132 PASS / 0 FALLA (incluye `m8-*`, `z*`,
   `r10-*`) · banco M8 `BANCO OK` (503 AP-BOR-02, 504 AP-BOR-03, 502 AP-BOR-01) · `generar_ddl.py`/`generar_semillas.py` sin
   diff · mutante (sin la huella) rojo en el test y en el caso `correcto` de `probar_guardia`, restaurado.
+- CI de #606 sobre `1cd44ae3e`: `gh pr checks 606 --watch` exit 0; 12 pass (incluye «Bóveda, seguridad, carriles y despliegue coherentes» y «Frontend — Flutter y Angular»), 0 fail, el resto skipping por filtro de impacto/rama.
