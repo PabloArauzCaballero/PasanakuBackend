@@ -141,3 +141,5 @@ Los cuatro: `revertido` + `git status` limpio.
 - O1 (mensaje de saldo con billetera ajena) y O3 (98.8.4/98.8.5 BLOCKED) siguen como en la ronda 1.
 
 **No cubierto en la ronda 3:** HTTP de punta a punta entre `publicidad` y `núcleo` con los dos procesos levantados, caída real de núcleo y traza `correlationId` (98.8.4/5). En la carrera liberar|vencer solo se observó la rama en que gana el vencimiento. No esperé el cierre de los 3 jobs de app de la CI. `flutter test` no se re-ejecutó: la app no cambia desde la ronda 2 y el job Frontend está en verde.
+
+> Ronda 3 — aviso de `blocker_gate` al cerrar: señala `H9.S1.M5 [BLOQUEADO]` de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md` (trabajo CORR-B, ajeno a esta revisión). La revisora no lo edita: tocarlo excede el alcance (regla 00 §3). La fila declara el contrato simulado en tres niveles (`refresco_sin_respuesta_test.dart`), pero no en el formato que el candado reconoce. Queda para el dueño de CORR-B.
