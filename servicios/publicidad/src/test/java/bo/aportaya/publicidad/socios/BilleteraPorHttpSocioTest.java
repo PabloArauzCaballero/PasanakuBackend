@@ -19,7 +19,8 @@ import org.junit.jupiter.api.Test;
  * H2.S5.M5 · {@code BilleteraPorHttp.retener} manda {@code socioComercialId} (opcional en {@code EntradaRetencion} de
  * nucleo) contra un servidor HTTP de verdad (doble declarado de nucleo), en sus tres niveles: correcto (la compra tiene
  * socio → va en el cuerpo), limite (sin socio → el campo no va, como antes) e invalido (no se pudo leer el socio → la
- * retencion sale igual, sin el campo: la atribucion nunca bloquea el cobro).
+ * retencion NO se pide: falla cerrado y CU-139 compensa, porque sin el socio el dinero quedaria atribuido a otra cuenta;
+ * R0-641 #9, regla 91).
  */
 class BilleteraPorHttpSocioTest {
 
@@ -50,20 +51,27 @@ class BilleteraPorHttpSocioTest {
     }
 
     @Test
-    @DisplayName("límite: sin socio la retención sale sin el campo; inválido: si leer el socio falla, sale igual")
-    void sinSocioOFalla() throws Exception {
+    @DisplayName("límite: una compra sin socio (aliado que no es socio) retiene sin el campo, como antes")
+    void sinSocio() throws Exception {
         try (var s = new ServidorHttpDePrueba(201, RESPUESTA, 0)) {
-            billetera(s, SocioDeLaCompra.ninguno())
+            var r = billetera(s, SocioDeLaCompra.ninguno())
                     .retener(UUID.randomUUID(), BigDecimal.TEN, "BOB", UUID.randomUUID(), VENCE, "k");
+            assertThat(r.resultado()).isEqualTo(Resultado.HECHO);
             assertThat(s.cuerpoRecibido.get()).doesNotContain("socioComercialId");
         }
+    }
+
+    @Test
+    @DisplayName("inválido: si no se puede leer el socio de la compra, la retención NO se pide (falla cerrado, "
+            + "NO_DISPONIBLE: CU-139 compensa) y el dinero nunca queda atribuido a otra cuenta (R0-641 #9, regla 91)")
+    void siFallaLeerElSocioNoRetiene() throws Exception {
         try (var s = new ServidorHttpDePrueba(201, RESPUESTA, 0)) {
             var r = billetera(s, compra -> {
                         throw new IllegalStateException("base caida");
                     })
                     .retener(UUID.randomUUID(), BigDecimal.TEN, "BOB", UUID.randomUUID(), VENCE, "k");
-            assertThat(r.resultado()).isEqualTo(Resultado.HECHO);
-            assertThat(s.cuerpoRecibido.get()).doesNotContain("socioComercialId");
+            assertThat(r.resultado()).isEqualTo(Resultado.NO_DISPONIBLE);
+            assertThat(s.cuerpoRecibido.get()).as("no hubo POST a nucleo").isNull();
         }
     }
 }
