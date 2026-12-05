@@ -1,28 +1,45 @@
 package bo.aportaya.cumplimiento.cribados.aplicacion;
 
 import bo.aportaya.cumplimiento.cribados.dominio.FichaDeCribado;
+import bo.aportaya.cumplimiento.cribados.infraestructura.BitacoraDeCribados;
 import bo.aportaya.cumplimiento.cribados.infraestructura.CribadosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** CU-143 · un cribado con su resultado, para publicidad o para el oficial de cumplimiento. Sin el motivo. */
+/**
+ * CU-143 · un cribado con su resultado, para publicidad o para el oficial de cumplimiento. Sin el motivo.
+ *
+ * <p>Toda lectura de un cribado existente deja su rastro {@code ACCESO_DATOS} en {@code comun.bitacora_evento} (R0-H14,
+ * regla 90.2.7: las lecturas de datos de cumplimiento tambien se auditan). Por eso la transaccion no es de solo lectura.
+ */
 @Service
 public class CU143ConsultarCribado {
 
     private final Datos datos;
     private final CribadosRepositorio cribados;
+    private final BitacoraDeCribados bitacora;
+    private final Reloj reloj;
 
-    public CU143ConsultarCribado(Datos datos, CribadosRepositorio cribados) {
+    public CU143ConsultarCribado(Datos datos, CribadosRepositorio cribados, BitacoraDeCribados bitacora, Reloj reloj) {
         this.datos = datos;
         this.cribados = cribados;
+        this.bitacora = bitacora;
+        this.reloj = reloj;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Optional<FichaDeCribado> ejecutar(UUID cribadoId, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> cribados.porId(dsl, cribadoId));
+        return datos.conContexto(ctx, dsl -> {
+            Optional<FichaDeCribado> ficha = cribados.porId(dsl, cribadoId);
+            ficha.ifPresent(
+                    f -> bitacora.lectura(dsl, cribadoId, ctx, reloj.ahora().atOffset(ZoneOffset.UTC)));
+            return ficha;
+        });
     }
 }
