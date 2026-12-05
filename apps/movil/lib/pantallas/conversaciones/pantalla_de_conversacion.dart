@@ -1,36 +1,129 @@
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moleculas/cabecera.dart';
+import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'dominio/api_de_conversaciones.dart';
-import 'estado/proveedores.dart';
+import 'estado/hilo.dart';
+import 'presentacion/burbuja_del_hilo.dart';
+import 'presentacion/hoja_de_acciones.dart';
 import 'textos.dart';
 
-/// El hilo de una conversación. En S2.M3 solo resuelve el encabezado con sus
-/// cuatro estados; las burbujas, la composición y el tiempo real llegan en S3–S5.
+/// El hilo de una conversación con sus cuatro estados (regla 95.2). Los mensajes
+/// van de abajo hacia arriba (el último, pegado a la barra de composición).
 class PantallaDeConversacion extends ConsumerWidget {
-  const PantallaDeConversacion({super.key, required this.conversacionId});
+  const PantallaDeConversacion({
+    super.key,
+    required this.conversacionId,
+    this.composicion,
+    this.contenido,
+    this.alDenunciar,
+    this.ahora,
+  });
+
   final String conversacionId;
+
+  /// La barra de composición (S4); `null` solo en pruebas del hilo.
+  final Widget? composicion;
+  final ContenidoDe? contenido;
+  final void Function(Mensaje m)? alDenunciar;
+  final DateTime? ahora;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = ref.watch(conversacionProvider(conversacionId));
+    final hilo = ref.watch(hiloProvider(conversacionId));
+    final nombre = hilo.value?.conversacion.nombreSocio ?? '';
     return Scaffold(
       body: SafeArea(
-        child: EstadoDePantalla<Conversacion>(
-          valor: c,
-          etiquetaDeCarga: TextosDelChat.abriendo,
-          mensajeVacio: '',
-          reintentar: () =>
-              ref.invalidate(conversacionProvider(conversacionId)),
-          exito: (c) => Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
-            child: CabeceraDeSeccion(titulo: c.nombreSocio),
-          ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+              child: CabeceraDeSeccion(titulo: nombre),
+            ),
+            Expanded(
+              child: EstadoDePantalla<EstadoDelHilo>(
+                valor: hilo,
+                etiquetaDeCarga: TextosDelChat.cargandoHilo,
+                tituloVacio: TextosDelChat.hiloVacio,
+                mensajeVacio: TextosDelChat.hiloVacioDetalle,
+                iconoVacio: IconosDeMarca.ayuda,
+                vacio: (s) => s.mensajes.isEmpty && s.pendientes.isEmpty,
+                reintentar: () => ref.invalidate(hiloProvider(conversacionId)),
+                exito: (s) => _Mensajes(
+                  estado: s,
+                  contenido: contenido,
+                  alTocarLargo: (m) => _acciones(context, ref, m),
+                  alReintentar: (id) => ref
+                      .read(hiloProvider(conversacionId).notifier)
+                      .cola
+                      .reintentar(id),
+                ),
+              ),
+            ),
+            ?composicion,
+          ],
         ),
       ),
+    );
+  }
+
+  Future<void> _acciones(BuildContext context, WidgetRef ref, Mensaje m) async {
+    final accion = await elegirAccion(context, m, ahora: ahora);
+    if (accion == null || !context.mounted) return;
+    final hilo = ref.read(hiloProvider(conversacionId).notifier);
+    final fallo = switch (accion) {
+      Reaccionar(:final reaccion) => await hilo.reaccionar(m, reaccion),
+      Borrar(:final alcance) => await hilo.borrar(m, alcance),
+      Denunciar() => null,
+    };
+    if (accion is Denunciar) alDenunciar?.call(m);
+    if (fallo != null && context.mounted) {
+      mostrarSnackbar(context, fallo.mensaje);
+    }
+  }
+}
+
+class _Mensajes extends StatelessWidget {
+  const _Mensajes({
+    required this.estado,
+    required this.alTocarLargo,
+    required this.alReintentar,
+    this.contenido,
+  });
+
+  final EstadoDelHilo estado;
+  final void Function(Mensaje) alTocarLargo;
+  final void Function(String idCliente) alReintentar;
+  final ContenidoDe? contenido;
+
+  @override
+  Widget build(BuildContext context) {
+    final ms = estado.mensajes;
+    final ps = estado.pendientes;
+    return ListView.separated(
+      reverse: true,
+      padding: const EdgeInsets.all(Espacio.s4),
+      itemCount: ms.length + ps.length,
+      separatorBuilder: (_, _) => const SizedBox(height: Espacio.s2),
+      itemBuilder: (context, i) {
+        if (i < ps.length) {
+          final p = ps[ps.length - 1 - i];
+          return burbujaPendiente(
+            p,
+            onReintentar: () => alReintentar(p.idCliente),
+          );
+        }
+        final m = ms[ms.length - 1 - (i - ps.length)];
+        return burbujaDeMensaje(
+          m,
+          contenido: contenido,
+          onAcciones: () => alTocarLargo(m),
+        );
+      },
     );
   }
 }

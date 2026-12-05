@@ -17,6 +17,17 @@ abstract final class TextosDelChat {
   static const eliminado = 'Mensaje eliminado';
   static const retirado = 'Mensaje retirado por moderación';
   static const ayer = 'ayer';
+  static const adjuntoEnCamino = 'Enviando adjunto';
+  static const acciones = 'Acciones del mensaje';
+  static const borrarParaMi = 'Borrar para mí';
+  static const borrarParaTodos = 'Borrar para todos';
+  static const denunciar = 'Denunciar';
+  static const cargandoHilo = 'Cargando la conversación';
+  static const hiloVacio = 'Todavía no hay mensajes';
+  static const hiloVacioDetalle =
+      'Escribí tu consulta abajo. El socio te responde por acá.';
+  static String quedan(int minutos) =>
+      minutos <= 1 ? 'te queda menos de 1 min' : 'te quedan $minutos min';
   static String audio(String duracion) => 'Audio de $duracion';
   static String vos(String texto) => 'Vos: $texto';
 }
