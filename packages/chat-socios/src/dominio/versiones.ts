@@ -29,7 +29,7 @@ export class RegistroDeVersiones {
     this.conocer(conversacionId, version)
   }
 
-  /** Lo que va en el marco `autenticar.reanudar`: como mucho 200 conversaciones (AP-CU152-04). */
+  /** Lo que va en el marco `autenticar.reanudar`: como mucho 200 conversaciones (AP-CU153-04). */
   paraReanudar(maximo = 200): { conversacionId: string; version: number }[] {
     return [...this.locales.entries()].slice(0, maximo).map(([conversacionId, version]) => ({ conversacionId, version }))
   }

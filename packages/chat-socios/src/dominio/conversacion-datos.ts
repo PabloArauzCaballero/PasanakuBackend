@@ -6,7 +6,7 @@ import type { Adjunto, Conversacion, EntradaMensaje, EventoDeConversacion, Mensa
 import { GATEWAY_DE_CHAT } from './puertos'
 
 /**
- * La conversación abierta en la bandeja (CU-151, 152, 153, 155, 156). Lee con `httpResource`;
+ * La conversación abierta en la bandeja (CU-152, 153, 154, 156, 157). Lee con `httpResource`;
  * escribe con `HttpClient`. Enviar es idempotente por `idCliente` (UUID generado antes del primer
  * intento y reusado en el reintento): un doble clic o un reintento nunca crea dos mensajes.
  */

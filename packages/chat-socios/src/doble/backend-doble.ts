@@ -8,9 +8,9 @@ import { carpetasSinteticas, conversacionesSinteticas, mensajesSinteticos, uuid 
  * DOBLE DECLARADO de L1 (REST `conversaciones.yaml` 0.1.0) — regla 65. No es el servicio real:
  * sustituye la espera, no la integración. Escenarios en los tres niveles del contrato:
  *  - correcto: bandeja, 3 carpetas, mensajes de los seis tipos, mutaciones que responden 2xx.
- *  - límite:   `vacia` (bandeja y carpetas vacías), `tope` (30 carpetas: crear → 422 AP-CU154-02).
+ *  - límite:   `vacia` (bandeja y carpetas vacías), `tope` (30 carpetas: crear → 422 AP-CU155-02).
  *  - inválido: `ventas` (404 en bandeja y carpetas), `caida` (status 0, red caída), nombre repetido →
- *              409 AP-CU154-01, enviar en conversación bloqueada → 409 AP-CU151-01.
+ *              409 AP-CU155-01, enviar en conversación bloqueada → 409 AP-CU152-01.
  */
 export type Escenario = 'correcto' | 'vacia' | 'tope' | 'ventas' | 'caida'
 
@@ -48,8 +48,8 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
       const duplicada = (nombre: unknown, salvo?: string) => carpetas.some((c) => c.carpetaId !== salvo && c.nombre.toLowerCase() === String(nombre).trim().toLowerCase())
       if (req.method === 'GET') return ok([...carpetas])
       if (req.method === 'POST') {
-        if (duplicada(cuerpo['nombre'])) return error(409, 'AP-CU154-01')
-        if (carpetas.length >= MAXIMO_DE_CARPETAS) return error(422, 'AP-CU154-02')
+        if (duplicada(cuerpo['nombre'])) return error(409, 'AP-CU155-01')
+        if (carpetas.length >= MAXIMO_DE_CARPETAS) return error(422, 'AP-CU155-02')
         const nueva: Carpeta = { carpetaId: uuid('ca', ++siguiente), nombre: String(cuerpo['nombre']), orden: Number(cuerpo['orden']), noLeidas: 0 }
         carpetas.push(nueva)
         return ok(nueva, 201)
@@ -57,7 +57,7 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
       const carpeta = carpetas.find((c) => c.carpetaId === id)
       if (!carpeta) return error(404)
       if (req.method === 'PATCH') {
-        if (duplicada(cuerpo['nombre'], id)) return error(409, 'AP-CU154-01')
+        if (duplicada(cuerpo['nombre'], id)) return error(409, 'AP-CU155-01')
         carpeta.nombre = String(cuerpo['nombre'] ?? carpeta.nombre)
         return ok({ ...carpeta })
       }
@@ -81,7 +81,7 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
     if (resto === '' && req.method === 'GET') return ok({ ...conv })
     if (resto === '/mensajes' && req.method === 'GET') return ok({ elementos: [...lista], hayAnteriores: false, hayPosteriores: false })
     if (resto === '/mensajes' && req.method === 'POST') {
-      if (conv.bloqueadaPorMi || conv.bloqueadaPorElOtroLado) return error(409, 'AP-CU151-01')
+      if (conv.bloqueadaPorMi || conv.bloqueadaPorElOtroLado) return error(409, 'AP-CU152-01')
       const repetido = lista.find((x) => x.idCliente === cuerpo['idCliente'])
       if (repetido) return ok(repetido, 200)
       const secuencia = conv.ultimaSecuencia + 1
@@ -93,7 +93,7 @@ export function crearBackendDoble(escenario: Escenario = 'correcto'): BackendDob
     }
     if (resto === '/carpeta') {
       const destino = cuerpo['carpetaId'] as string | undefined
-      if (destino && !carpetas.some((c) => c.carpetaId === destino)) return error(409, 'AP-CU154-03')
+      if (destino && !carpetas.some((c) => c.carpetaId === destino)) return error(409, 'AP-CU155-03')
       if (destino) conv.carpetaId = destino
       else delete conv.carpetaId
       return ok(null, 204)

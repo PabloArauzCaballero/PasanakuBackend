@@ -42,11 +42,11 @@ describe('BandejaDatos · contra el doble de L1', () => {
     expect(datos.sinPermiso()).toBe(false)
   })
 
-  it('límite · con 30 carpetas la bandeja queda en el tope y crear devuelve AP-CU154-02', async () => {
+  it('límite · con 30 carpetas la bandeja queda en el tope y crear devuelve AP-CU155-02', async () => {
     const { datos } = await montar('tope')
     expect(datos.enElTope()).toBe(true)
     const r = await datos.crearCarpeta('Una más')
-    expect(r).toEqual({ ok: false, codigo: 'AP-CU154-02', mensaje: 'Llegaste al máximo de 30 carpetas. Borrá una que no uses para crear otra.' })
+    expect(r).toEqual({ ok: false, codigo: 'AP-CU155-02', mensaje: 'Llegaste al máximo de 30 carpetas. Borrá una que no uses para crear otra.' })
   })
 
   it('inválido · miembro VENTAS: el 404 del servidor se lee como sin permiso', async () => {
@@ -61,11 +61,11 @@ describe('BandejaDatos · contra el doble de L1', () => {
     expect(datos.sinPermiso()).toBe(false)
   })
 
-  it('inválido · nombre repetido devuelve AP-CU154-01 con mensaje accionable', async () => {
+  it('inválido · nombre repetido devuelve AP-CU155-01 con mensaje accionable', async () => {
     const { datos } = await montar()
     const r = await datos.crearCarpeta('pedidos ')
     expect(r.ok).toBe(false)
-    expect(r.ok === false && r.codigo).toBe('AP-CU154-01')
+    expect(r.ok === false && r.codigo).toBe('AP-CU155-01')
   })
 
   it('crear, renombrar, mover y borrar vuelven a leer del servidor', async () => {

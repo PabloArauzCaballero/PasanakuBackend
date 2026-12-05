@@ -32,11 +32,11 @@ describe('ConversacionDatos · contra el doble de L1', () => {
     expect(datos.mensajes().filter((m) => m.idCliente === id)).toHaveLength(1)
   })
 
-  it('inválido · conversación bloqueada: enviar devuelve AP-CU151-01', async () => {
+  it('inválido · conversación bloqueada: enviar devuelve AP-CU152-01', async () => {
     const { datos } = await abierta()
     await datos.bloquear(true)
     const r = await datos.enviar({ tipo: 'TEXTO', texto: 'Hola' }, '22222222-2222-4222-8222-222222222222')
-    expect(r.ok === false && r.codigo).toBe('AP-CU151-01')
+    expect(r.ok === false && r.codigo).toBe('AP-CU152-01')
     expect(datos.conversacion.value()?.bloqueadaPorMi).toBe(true)
   })
 

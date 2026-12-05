@@ -54,4 +54,18 @@ describe('TiempoRealDeBandeja · regla de versión de aportaya.chat.v1', () => {
     expect(tr.estado()).toBe('EN_VIVO')
     tr.detener()
   })
+
+  it('inválido · cierre 4403: vuelve a pedir la bandeja por REST y no reabre el socket', async () => {
+    const { tr, doble } = await montar()
+    tr.iniciar()
+    await new Promise((r) => setTimeout(r, 0))
+    doble.sockets.ultimo().abrir()
+    doble.backend.llamadas.length = 0
+    doble.sockets.ultimo().cerrar(4403)
+    await new Promise((r) => setTimeout(r, 0))
+    expect(tr.estado()).toBe('SIN_ACCESO')
+    expect(doble.backend.llamadas.some((l) => l.endsWith('/bandeja?limite=50'))).toBe(true)
+    expect(doble.backend.llamadas).not.toContain('POST /tiempo-real/boletos')
+    expect(doble.sockets.sockets).toHaveLength(1)
+  })
 })

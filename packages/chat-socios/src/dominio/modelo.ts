@@ -49,7 +49,7 @@ export const SILENCIOS = [
   { valor: 'SIEMPRE', texto: 'Silenciar siempre' },
 ] as const
 
-/** Tope de carpetas activas por socio (CU-154, AP-CU154-02). */
+/** Tope de carpetas activas por socio (CU-155, AP-CU155-02). */
 export const MAXIMO_DE_CARPETAS = 30
 
 /** Resultado de una mutación: la vista decide qué mostrar sin conocer HTTP. */

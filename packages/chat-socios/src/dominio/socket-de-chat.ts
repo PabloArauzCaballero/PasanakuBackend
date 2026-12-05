@@ -7,16 +7,20 @@ import { FABRICA_DE_SOCKET, GATEWAY_DE_CHAT, ORIGEN_DEL_SOCKET, PROGRAMADOR, typ
 export const SUBPROTOCOLO = 'aportaya.chat.v1'
 
 /**
- * Estados del autómata. `SIN_SESION` e `INCOMPATIBLE` son finales: reconectar no los arregla
- * (el primero pide volver a iniciar sesión; el segundo, actualizar el portal — cierre 1002).
+ * Estados del autómata. `SIN_SESION`, `SIN_ACCESO` e `INCOMPATIBLE` son finales: reconectar no los arregla
+ * (el primero pide volver a iniciar sesión; el segundo, volver a la bandeja por REST — cierre 4403;
+ * el tercero, actualizar el portal — cierre 1002).
  */
-export type EstadoDelSocket = 'DESCONECTADO' | 'PIDIENDO_BOLETO' | 'AUTENTICANDO' | 'EN_VIVO' | 'ESPERANDO_REINTENTO' | 'SIN_SESION' | 'INCOMPATIBLE'
+export type EstadoDelSocket = 'DESCONECTADO' | 'PIDIENDO_BOLETO' | 'AUTENTICANDO' | 'EN_VIVO' | 'ESPERANDO_REINTENTO' | 'SIN_SESION' | 'SIN_ACCESO' | 'INCOMPATIBLE'
+
+const FINALES: readonly EstadoDelSocket[] = ['SIN_SESION', 'SIN_ACCESO', 'INCOMPATIBLE']
 
 /** Lo que el socket entrega hacia arriba. Los marcos `ack`/`error` de `enviar` no se usan: el envío va por REST (idempotente por idCliente). */
 export type Aviso =
   | { readonly tipo: 'evento'; readonly evento: EventoDeConversacion }
   | { readonly tipo: 'resincronizar'; readonly conversacionId: string }
   | { readonly tipo: 'escribiendo'; readonly conversacionId: string }
+  | { readonly tipo: 'sinAcceso' }
 
 const MINIMO_MS = 500
 const MAXIMO_MS = 30_000
@@ -62,7 +66,7 @@ export class SocketDeChat implements OnDestroy {
       s.onclose = null
       s.close(1000)
     }
-    if (this.estado() !== 'SIN_SESION' && this.estado() !== 'INCOMPATIBLE') this.estado.set('DESCONECTADO')
+    if (!FINALES.includes(this.estado())) this.estado.set('DESCONECTADO')
   }
 
   ngOnDestroy(): void {
@@ -144,6 +148,14 @@ export class SocketDeChat implements OnDestroy {
     if (codigo === 1002) {
       this.estado.set('INCOMPATIBLE')
       this.quiereEstar = false
+      return
+    }
+    // 4403: ya no tiene acceso a ninguna conversación del socket (p. ej. pasó a VENTAS). No reconecta sola:
+    // quien la usa vuelve a pedir la bandeja por REST, que dirá «sin permiso» si corresponde.
+    if (codigo === 4403) {
+      this.estado.set('SIN_ACCESO')
+      this.quiereEstar = false
+      this.avisos.next({ tipo: 'sinAcceso' })
       return
     }
     if (!this.quiereEstar || codigo === 1000) {

@@ -5,21 +5,21 @@ import { HttpErrorResponse } from '@angular/common/http'
  * Nunca se muestra el texto crudo del servidor.
  */
 const MENSAJES: Readonly<Record<string, string>> = {
-  'AP-CU154-01': 'Ya hay una carpeta con ese nombre. Elegí otro nombre.',
-  'AP-CU154-02': 'Llegaste al máximo de 30 carpetas. Borrá una que no uses para crear otra.',
-  'AP-CU154-03': 'Esa carpeta ya no está disponible. Elegí otra o dejá la conversación sin carpeta.',
-  'AP-CU151-01': 'La conversación está bloqueada: no se pueden enviar mensajes.',
-  'AP-CU151-02': 'El mensaje no tiene un contenido válido. Revisalo y volvé a enviarlo.',
-  'AP-CU151-03': 'Ese archivo no se admite. Usá una foto JPG, PNG o WebP de hasta 10 MB, o un audio de hasta 5 minutos.',
-  'AP-CU151-05': 'Enviaste muchos mensajes seguidos. Esperá un momento y volvé a intentar.',
-  'AP-CU151-07': 'No se pudo guardar el archivo. Volvé a intentar en unos minutos.',
-  'AP-CU153-01': 'A ese mensaje ya no se le puede reaccionar.',
-  'AP-CU153-02': 'La conversación está bloqueada: no se puede reaccionar.',
-  'AP-CU155-01': 'El bloqueo lo puso la otra persona: solo ella lo puede levantar.',
-  'AP-CU155-02': 'Esa duración de silencio no está disponible.',
-  'AP-CU156-01': 'Pasó más de una hora: ya solo podés borrarlo para vos.',
-  'AP-CU156-02': 'Solo quien escribió el mensaje lo puede borrar para todos.',
-  'AP-CU156-03': 'El mensaje está en revisión y no se puede borrar por ahora.',
+  'AP-CU155-01': 'Ya hay una carpeta con ese nombre. Elegí otro nombre.',
+  'AP-CU155-02': 'Llegaste al máximo de 30 carpetas. Borrá una que no uses para crear otra.',
+  'AP-CU155-03': 'Esa carpeta ya no está disponible. Elegí otra o dejá la conversación sin carpeta.',
+  'AP-CU152-01': 'La conversación está bloqueada: no se pueden enviar mensajes.',
+  'AP-CU152-02': 'El mensaje no tiene un contenido válido. Revisalo y volvé a enviarlo.',
+  'AP-CU152-03': 'Ese archivo no se admite. Usá una foto JPG, PNG o WebP de hasta 10 MB, o un audio de hasta 5 minutos.',
+  'AP-CU152-05': 'Enviaste muchos mensajes seguidos. Esperá un momento y volvé a intentar.',
+  'AP-CU152-07': 'No se pudo guardar el archivo. Volvé a intentar en unos minutos.',
+  'AP-CU154-01': 'A ese mensaje ya no se le puede reaccionar.',
+  'AP-CU154-02': 'La conversación está bloqueada: no se puede reaccionar.',
+  'AP-CU156-01': 'El bloqueo lo puso la otra persona: solo ella lo puede levantar.',
+  'AP-CU156-02': 'Esa duración de silencio no está disponible.',
+  'AP-CU157-01': 'Pasó más de una hora: ya solo podés borrarlo para vos.',
+  'AP-CU157-02': 'Solo quien escribió el mensaje lo puede borrar para todos.',
+  'AP-CU157-03': 'El mensaje está en revisión y no se puede borrar por ahora.',
 }
 
 export const SIN_CONEXION = 'Sin conexión con el servidor. Revisá tu conexión y volvé a intentar.'
@@ -44,7 +44,7 @@ export function mensajeDe(codigo: string): string {
   return MENSAJES[codigo] ?? ERROR_GENERAL
 }
 
-/** Un 404 de la bandeja o de las carpetas es «no sos ADMIN/ATENCIÓN de este socio» (CU-154 1a): la vista lo muestra como sin permiso. */
+/** Un 404 de la bandeja o de las carpetas es «no sos ADMIN/ATENCIÓN de este socio» (CU-155 1a): la vista lo muestra como sin permiso. */
 export function esSinPermiso(error: unknown): boolean {
   return error instanceof HttpErrorResponse && error.status === 404
 }
