@@ -119,4 +119,46 @@ class PerfilDelSocioWebTest {
                         .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    @DisplayName(
+            "editar con logoUrl javascript:, data:, http: o sin host: 400 AP-VAL-01 con campo logoUrl y el caso de "
+                    + "uso no se llama; https con host pasa (R0-641 #8)")
+    void logoSoloHttps() throws Exception {
+        for (String malo : new String[] {
+            "javascript:alert(1)", "data:image/png;base64,AAAA", "http://169.254.169.254/latest", "https:///sin-host"
+        }) {
+            mvc.perform(patch(RUTA)
+                            .header("Idempotency-Key", UUID.randomUUID())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"logoUrl\":\"" + malo + "\"}")
+                            .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.codigo").value("AP-VAL-01"))
+                    .andExpect(jsonPath("$.detalle.campo").value("logoUrl"));
+        }
+        verifyNoInteractions(cu146);
+        when(cu146.editar(eq(SOCIO), any(), any())).thenReturn(perfil());
+        mvc.perform(patch(RUTA)
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"logoUrl\":\"https://ejemplo.bo/logo.png\"}")
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("editar con un campo desconocido ANTES de uno protegido: 422 AP-CU146-01 con el protegido "
+            + "(los protegidos se revisan primero, R0-641 BAJA-1)")
+    void protegidoAntesQueDesconocido() throws Exception {
+        mvc.perform(patch(RUTA)
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"otro\":1,\"razonSocial\":\"Otra\"}")
+                        .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU146-01"))
+                .andExpect(jsonPath("$.detalle.campo").value("razonSocial"));
+        verifyNoInteractions(cu146);
+    }
 }
