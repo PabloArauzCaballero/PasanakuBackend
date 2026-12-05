@@ -45,7 +45,7 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 
 ### H1.S1 — Casos de uso y rutas
 **CA:** cada operación L1 del contrato deja de responder 501 y cumple su CU. **DoD:** webTest + integrationTest verdes.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea (≙ OLA-3) | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -57,7 +57,7 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 | L1.M6 | Bloqueo, silencio y visto (H3.S1.M6, CU-156) | bloqueada → enviar 409 `AP-CU152-01`; desbloquear ajeno → 409 `AP-CU156-01` | `integrationTest --tests '*CU156*'` → verde | HECHO ([evidencia](evidencia/L1.M6-bloqueo-visto.txt)) |
 | L1.M7 | Borrar para mí / para todos + `TrabajoDeRetencion` (H3.S1.M7, CU-157) | 61 min → 409 `AP-CU157-01`; retención purga sin borrar la fila | `integrationTest --tests '*CU157*'` → verde | HECHO ([evidencia](evidencia/L1.M7-borrado-retencion.txt)) |
 | L1.M8 | Denuncia y moderación con rastro (H3.S1.M8, CU-158) | doble denuncia → 409; procedente → RETIRADO + evento | `integrationTest --tests '*CU158*'` + `webTest` → verde | HECHO ([evidencia](evidencia/L1.M8-denuncias.txt)) |
-| L1.M9 | Límite de envío por persona (H3.S1.M9, CU-152) | 31.º del minuto → 429 `AP-CU152-05` con `Retry-After` | `integrationTest --tests '*CU152*'` + `webTest` → verde | TODO |
+| L1.M9 | Límite de envío por persona (H3.S1.M9, CU-152) | 31.º del minuto → 429 `AP-CU152-05` con `Retry-After` | `integrationTest --tests '*CU152*'` + `webTest` → verde | HECHO ([evidencia](evidencia/L1.M9-limite.txt)) |
 
 ### H1.S2 — Contratos generados, cableado y cierre
 **CA:** esquemas de eventos, compose, postman e inventario sin deriva; DoD completo de LOTES. **DoD:** salidas en `evidencia/`.

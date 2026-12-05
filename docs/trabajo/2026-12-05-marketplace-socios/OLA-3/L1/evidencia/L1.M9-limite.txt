@@ -1,0 +1,5 @@
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU152*" -> EXIT=0
+integrationTest  CU152AdjuntosTest                          tests=5 skipped=0 failures=0 errors=0
+integrationTest  CU152EnviarMensajeTest                     tests=7 skipped=0 failures=0 errors=0
+integrationTest  CU152LimiteDeEnvioTest                     tests=2 skipped=0 failures=0 errors=0
+webTest (429 con Retry-After y AP-CU152-05 por HTTP): MensajesWebTest.desenlaces, verde en evidencia/L1.M8-denuncias.txt
