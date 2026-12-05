@@ -21,3 +21,9 @@ $ ./gradlew :servicios:publicidad:test --tests '*ValidadorDeFilaTest' --tests '*
   testcase name="Dada una planilla con el precio &quot;12,5&quot; en la fila 2 · Cuando el operador la carga · Entonces la fila 2 queda CON_ERROR con el error en la columna precio y la importación CON_ERRORES"
   IDEMPOTENCIA | cargarImportacionDeCatalogo x2 misma clave -> 42fba6bf-a753-322e-9d47-783723e9016a / 42fba6bf-a753-322e-9d47-783723e9016a
   CONCURRENCIA | confirmarImportacionDeCatalogo x2 en paralelo -> [AP-CU144-03, CONFIRMADA] publicaciones creadas=3
+$ ./gradlew :servicios:publicidad:webTest --tests '*ImportacionDeCatalogoWebTest' --no-daemon -q  -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.ImportacionDeCatalogoWebTest" tests="4" skipped="0" failures="0" errors="0"
+  testcase name="cargar desde el portal: 201 con el error en su celda y sin la clave interna de la imagen"
+  testcase name="cargar sin sesión 401 y sin permiso 403, sin llegar al caso de uso"
+  testcase name="ver: 200 paginado; confirmar con errores 409 AP-CU144-02; descartar cerrada 409 AP-CU144-03"
+  testcase name="cargar: otro socio 404, ATENCION 403 AP-CU147-04, planilla ajena 422 AP-CU144-01; el operador entra"

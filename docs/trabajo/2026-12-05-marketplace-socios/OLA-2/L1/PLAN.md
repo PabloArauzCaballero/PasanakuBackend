@@ -43,6 +43,9 @@
 | L1-A9 | `designarRepresentanteLegal` con un usuario que identidad no conoce | 404 (el contrato: «el socio o el usuario no existen»), no 409-04 | — |
 | L1-A10 | `solicitarCribadoDeSocio` sin representante | 409 AP-CU143-05 con `faltantes=[REPRESENTANTE_LEGAL]` (contrato) | — |
 | L1-A11 | R-UIF-14 lo cumple cumplimiento (L3); en publicidad solo se prueba que el consumidor rechaza un resultado fuera de CONFIRMADA/DESCARTADA | — | Orquestadora |
+| L1-A12 | 503 de CU-144 si el almacén no responde (el contrato no lo lista) | 503 AP-CU143-08 (DEPENDENCIA_NO_DISPONIBLE compartido) | Orquestadora |
+| L1-A13 | `imagen` obligatoria en la planilla (`pieza_creativa.url_recurso` es NOT NULL) | vacía → OBLIGATORIO | Orquestadora |
+| L1-A14 | `vigenteHasta` AAAA-MM-DD | vigente hasta el inicio del día siguiente en America/La_Paz; hoy o pasado → FUERA_DE_RANGO | — |
 | L1-A4 | Numeración CU-150 compartida con la Ola 3 (#619) | Se usa CU-150 de esta ola sin renombrar; constancia en el REPORTE | Orquestadora |
 
 ## H2-L1 — Socios en publicidad
@@ -78,14 +81,14 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 ### H2.S2 — CU-144 carga de catálogo
 **CA:** precio `12,5` → error (fila, `precio`, `FORMATO`); confirmar con errores → 409-02; dos confirmaciones → una creación.
 **DoD:** unitarios `LectorDePlanilla`/`ValidadorDeFila` + `CU144*Test` con concurrencia.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S2.M1 | plantilla CSV y XLSX | encabezados = columnas del contrato | webTest + `LectorDePlanillaTest` (lee su propia plantilla) | HECHO (5 unit + 3 web, `evidencia/H2.S2.M1-plantilla.txt`; XLSX sin dependencia nueva: ZIP + StAX sin DTD) |
-| H2.S2.M2 | cargar con validación por celda | `12,5` → CON_ERROR en `precio` | `test --tests '*ValidadorDeFilaTest'` + CU144 | TODO |
-| H2.S2.M3 | ver importación paginada | filas por número con sus errores | CU144 | TODO |
-| H2.S2.M4 | confirmar / descartar (R-PUB-14, precondición en la escritura) | 409-02; carrera → una sola creación | CU144 concurrencia | TODO |
+| H2.S2.M2 | cargar con validación por celda | `12,5` → CON_ERROR en `precio` | `test --tests '*ValidadorDeFilaTest'` + CU144 | HECHO (`evidencia/H2.S2.M2-M4-catalogo.txt`) |
+| H2.S2.M3 | ver importación paginada | filas por número con sus errores | CU144 | HECHO (`evidencia/H2.S2.M2-M4-catalogo.txt`) |
+| H2.S2.M4 | confirmar / descartar (R-PUB-14, precondición en la escritura) | 409-02; carrera → una sola creación | CU144 concurrencia | HECHO (`evidencia/H2.S2.M2-M4-catalogo.txt`: `[AP-CU144-03, CONFIRMADA]`, 3 publicaciones) |
 
 ### H2.S3 — CU-145 usuarios del socio (lado publicidad)
 **CA:** primer ADMIN solo con socio ACTIVO y ≥ 1 publicación (409-02); VENTAS → 403-03; último ADMIN → 409-04; identidad caída → 503-05 sin vínculo.
