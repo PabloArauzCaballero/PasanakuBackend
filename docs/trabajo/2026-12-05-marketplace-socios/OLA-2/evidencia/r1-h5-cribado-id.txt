@@ -1,0 +1,22 @@
+$ psql -d existente -f r1-mutantes.sql   # tras H5
+ MU2 setup aprobado+activo                                         | SOBREVIVE (aplicó)
+ MU3 APROBADO sin cribado_id (resultado escrito a mano)            | MUERE: new row for relation "expediente_kyb_socio" violates check constraint "ck_expediente_kyb_s
+
+$ psql -d {vacia,existente} -f h2-invariantes.sql   # filas de aprobación + totales
+== vacia
+ inválido | R-PUB-12 activar socio con expediente sin aprobar                             | PASS rechazo: R-PUB-12: el socio 343c87d7-e091-43c8-b220-b6e6baf9ca62 no tiene el expediente K
+ inválido | R-PUB-12 aprobar con cribado COINCIDENCIA_POTENCIAL                           | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 aprobar sin cribado_id (resultado escrito a mano, MU3)               | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 aprobar sin KYC del representante                                    | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 aprueba quien lo abrió (cuatro ojos)                                 | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ límite   | R-PUB-12 aprobar con cribado DESCARTADA (límite) y otro operador              | PASS (aplicó)
+   46 |    0
+== existente
+ inválido | R-PUB-12 activar socio con expediente sin aprobar                             | PASS rechazo: R-PUB-12: el socio 7dc6911d-10cb-46de-b1df-4da7351b49f8 no tiene el expediente K
+ inválido | R-PUB-12 aprobar con cribado COINCIDENCIA_POTENCIAL                           | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 aprobar sin cribado_id (resultado escrito a mano, MU3)               | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 aprobar sin KYC del representante                                    | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ inválido | R-PUB-12 aprueba quien lo abrió (cuatro ojos)                                 | PASS rechazo: new row for relation "expediente_kyb_socio" violates check constraint "ck_expedi
+ límite   | R-PUB-12 aprobar con cribado DESCARTADA (límite) y otro operador              | PASS (aplicó)
+   46 |    0
+diff de catalogo vacia vs existente: diff EXIT=0 (r1-deriva-existente.sh)
