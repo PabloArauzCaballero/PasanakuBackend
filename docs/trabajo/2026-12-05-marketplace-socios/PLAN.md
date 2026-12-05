@@ -38,12 +38,12 @@ y solo si recibió una compra puede calificar con estrellas, reseñar y sugerir.
 ### H1.S0 — Orquestadora de la Ola 1 (contrato primero)
 **CA:** Dado el PLAN y las decisiones de Pablo, cuando la orquestadora termina, entonces existen los CU-140/141/142, el modelo y el DDL generado, la semilla interna de categorías, el contrato OpenAPI aditivo con clientes y Postman regenerados, y `LOTES-OLA-1.md` con cuatro lotes disjuntos en archivos y su prompt listo.
 **DoD:** `verificar_boveda.py` EXIT=0 · `generar_ddl.py` sin diff · `sql/aplicar.sql` EXIT=0 en PostgreSQL 16 real · 2.ª corrida de semilla sin inserts · `./gradlew :servicios:publicidad:compileJava` EXIT=0 · `generateOpenApiClients` EXIT=0 · `generar_postman.py` sin diff tras commit · CI del PR sin rojos reales.
-**Estado:** EN CURSO — falta solo H1.S0.M2 (CI del PR)
+**Estado:** HECHO — PR #613 con CI verde, sin merge (lo hace la mergeadora)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S0.M1 | `LOTES-OLA-1.md`: L1–L4 con archivos exactos, microtareas, CA, DoD y prompt completo | ningún archivo aparece en dos lotes | script de disjunción sobre las listas → 0 repetidos | HECHO — `evidencia/h1-s0-m1-disjuncion.txt` |
-| H1.S0.M2 | PR a dev «MKT Ola 1: contratos, modelo y CU (orquestadora)» con CI esperada | CI sin rojos atribuibles al cambio | `gh api …/check-runs` pegado | EN CURSO — PR abierto, esperando CI |
+| H1.S0.M2 | PR a dev «MKT Ola 1: contratos, modelo y CU (orquestadora)» con CI esperada | CI sin rojos atribuibles al cambio | `gh api …/check-runs` pegado | HECHO — PR #613, CI verde en `2db7ca0f7` · `evidencia/h1-ci.txt` |
 
 ### H1.S1 — Categorías (modelo, semilla, íconos 3D)
 **CA:** El catálogo de categorías existe como concepto codificado administrable y cada publicación tiene una.

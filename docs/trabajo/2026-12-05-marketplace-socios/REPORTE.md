@@ -1,6 +1,6 @@
 # Reporte — Ola 1 del marketplace: orquestadora (contrato primero)
 
-> **AVANCE: 8 / 24 — 33,3 %.** (microtareas HECHO / total del PLAN; las 14 subtareas de las Olas 2 y 3 todavía no
+> **AVANCE: 9 / 24 — 37,5 %.** (microtareas HECHO / total del PLAN; las 14 subtareas de las Olas 2 y 3 todavía no
 > están descompuestas en microtareas y `plan_status.py` las marca «sin contar»: el número no las incluye.)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Lotes: [LOTES-OLA-1.md](./LOTES-OLA-1.md) · Rama: `claude/marketplace-ola1-plan` → PR a `dev`
@@ -10,7 +10,7 @@
   - Contrato OpenAPI 1.3.0 y capa web de publicidad: **TESTED** (compila, clientes generados, webTest 37/0,
     test 19/0, integrationTest 81/0). Las operaciones nuevas responden **501 a propósito** hasta los lotes L1/L2:
     no hay comportamiento de negocio que verificar todavía.
-  - CI del PR: ver «Evidencia · CI» (se completa al terminar la CI).
+  - CI del PR #613: **verde completa** en `2db7ca0f7` (12 éxitos, 6 omitidos por diseño), mergeable `clean`.
 
 ## Completado
 
@@ -24,16 +24,11 @@
 | H1.S3.M1 | `socio_comercial.logo_url` y `descripcion` (públicos, NULL) | `generar_ddl.py` + `aplicar.sql` | EXIT=0 · `evidencia/h1-esquema-aplicar.txt` |
 | H1.S4.M1 | CU-141 y CU-142 en la bóveda (7 y 3 errores correlativos), índice de casos en 121 y «Ver también» recíproco con CU-138/139 | `verificar_boveda.py` | EXIT=0 · `evidencia/h1-gates-ci-locales.txt` |
 | H1.S4.M2 | `resena_compra` (UNIQUE por compra, FK a `compra_a_aliado`), `denuncia_resena`, `sugerencia_socio`; R-PUB-10/11 con triggers de elegibilidad en la escritura | `psql -f invariantes.sql` (transacción con ROLLBACK) | 23 PASS / 0 FAIL en tres niveles · `evidencia/h1-invariantes-resena-sugerencia.txt` |
+| H1.S0.M2 | PR #613 a `dev` con la CI verde completa, sin merge | `gh api …/commits/2db7ca0f7/check-runs` | 12 success · 6 skipped por diseño · mergeable clean · `evidencia/h1-ci.txt` |
 
 ## A medias
 
-### H1.S0.M2 — PR a dev y CI
-- Qué anda: todo el contenido del PR está escrito, verificado localmente (16 guiones de CI EXIT=0, Gradle de
-  publicidad verde) y empujado.
-- Qué no anda: nada conocido; falta el veredicto de la CI remota.
-- Qué falta exactamente: esperar la CI del PR, corregir rojos reales si aparecen, pegar el resultado en
-  `evidencia/h1-ci.txt` y el comentario final del PR.
-- Dónde quedó: rama `claude/marketplace-ola1-plan`; compila.
+Ninguna.
 
 ## Pendiente
 
@@ -89,7 +84,7 @@ repite con `git diff --exit-code -- sql/`); jOOQ introspeccionó la base aplicad
 `PublicacionComercial`; `verificar_boveda.py` confirma que las 374 tablas están en su esquema.
 
 ### Evidencia · CI
-Se completa en `evidencia/h1-ci.txt` cuando termina la CI del PR.
+`evidencia/h1-ci.txt`: 63ef78c6b rojo (testBarrido, corregido en d29d21dce), 2db7ca0f7 verde completa.
 
 ## No cubierto
 
