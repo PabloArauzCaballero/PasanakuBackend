@@ -2,7 +2,7 @@
 
 > **AVANCE: 8 / 8 — 100 %.** Todo verificado **contra el doble declarado** de L1/L2 (regla 65), no contra TEST: el hito queda en `VERIFIED_FUNCTIONAL` + prueba visual contra el doble, **no** en `REGRESSION_VERIFIED` (falta la integración real; ver «No cubierto»).
 
-- Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola3-L4-portal` · PR: ver el comentario en el PR de la orquestadora (#619)
+- Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola3-L4-portal` · PR: #633 (a `dev`, no draft; aviso en #619)
 - Sesiones: tres. Las dos primeras se cortaron por límite de uso (07:23 y 14:36 UTC) después de empujar M0–M2 y M7; la tercera (relevo 2) hizo M3–M6. Nada se rehízo: todo lo previo estaba empujado.
 - Peldaño de evidencia (regla 30), por área:
   - `packages/chat-socios` (dominio, vistas): `TESTED` contra el doble (64 unitarios/componente + 18 de a11y) y prueba visual de 60 capturas inspeccionadas, consola sin errores.
@@ -20,7 +20,7 @@
 | H3.S4.M3 | Conversación: burbujas de texto, foto (alt, respaldo ante fallo, dimensiones), audio (duración en palabras), ubicación (enlace a mapa validado), borrado/retirado/purgado; reacciones con `aria-pressed`; barra de composición que preserva lo escrito y reusa `idCliente` en el reintento; bloquear (con confirmación), silenciar, apagar el visto, borrar para mí/para todos; lectura que avanza una vez | `… test:front --reporters=verbose` | PASS 64/64 (14 de `ConversacionAbierta`) contra el doble — [evidencia](evidencia/h3-s4-m3-conversacion.txt) |
 | H3.S4.M4 | axe sin violaciones en claro y oscuro (bandeja datos/vacía/sin permiso/error/30 carpetas, conversación, selector, diálogos «Mover a…», borrar y bloquear); foco devuelto a quien abrió «Mover a…»; «Mover a…» sin arrastrar; historial `role="log"` enfocable | `… test:a11y --reporters=verbose` | PASS 18/18 + control negativo de axe — [evidencia](evidencia/h3-s4-m4-a11y.txt) |
 | H3.S4.M5 | Página de prueba (`demo/`) y 60 capturas: 3 viewports × 2 temas × 10 estados, **miradas**; 5 defectos visuales encontrados y corregidos | `yarn demo && node pruebas/capturas.mjs <dir>` | PASS: «60 capturas», «consola: 0 errores» — [evidencia](evidencia/h3-s4-m5-capturas.txt) |
-| H3.S4.M6 | Este reporte, PLAN al día y PR a `dev` (no draft) | `python3 .claude/hooks/plan_status.py --path …/L4/PLAN.md` + URL del PR | PASS — ver «Evidencia» |
+| H3.S4.M6 | Este reporte, PLAN al día y PR #633 a `dev` (no draft) | `python3 .claude/hooks/plan_status.py --path …/L4/PLAN.md` + `gh api …/pulls/633` | PASS — [evidencia](evidencia/h3-s4-m6-cierre.txt) |
 
 ## A medias
 
