@@ -26,6 +26,7 @@
     "22-cuentas-de-sistema.json",
     "23-indicadores-tableros.json",
     "25-parametros-financieros.json",
-    "26-politica-medida-cuenta.json"
+    "26-politica-medida-cuenta.json",
+    "27-categorias-comerciales.json"
   ]
 }

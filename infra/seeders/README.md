@@ -60,6 +60,7 @@ local y en QA, y no deben tocar producción jamás.
 | `20-control-interno-y-continuidad.json` | 12 políticas internas, 16 controles, 12 activos, 5 planes de continuidad, 6 documentos publicados | ⚠ **PROVISIONAL** |
 | `21-contabilidad-y-publicidad.json` | 5 centros de costo, 3 categorías de activo fijo y 4 espacios publicitarios | revisar con contabilidad |
 | `22-cuentas-de-sistema.json` | cuentas de billetera de sistema (custodia de inversión, ingresos de la plataforma y puente de custodia, en cero) y el árbol contable **9** con el mapeo SINTÉTICO de `CAJA_EMPRESA`, `RESERVA_RESPALDO` y `POZO_GRUPO` por moneda | ⚠ **SINTÉTICO** en lo contable (`apto_produccion=false`, A5) |
+| `27-categorias-comerciales.json` | 14 categorías de la tienda de aliados (concepto codificado con orden e ícono 3D; MKT Ola 1, CU-140) | ⚠ **PROPUESTO** — catálogo interno, pendiente del OK de Pablo (D7, A1) |
 
 > [!note] `cuenta_billetera` en `minimos/`: una excepción acotada
 > `generar_semillas.py` admite `cuenta_billetera` en `minimos/` **solo** para cuentas de sistema (nunca `USUARIO`
