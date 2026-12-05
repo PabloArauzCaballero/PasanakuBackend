@@ -121,6 +121,9 @@ Se completa en `evidencia/h1-ci.txt` cuando termina la CI del PR.
   2 FAIL: `TEST_BUG` (los casos de estrellas usaban una compra no elegible y el trigger rechazaba antes que el CHECK),
   corregido sin debilitar la aserción. Una corrida de Gradle falló por formato (spotless) de archivos nuevos y por
   una cifra citada en `docs/Seguridad.md`; ambos corregidos.
+- **CI de `63ef78c6b` en rojo** (`Formato, reglas propias y compilacion` → `testBarrido`): `PublicidadController.java`
+  llegó a 332 líneas (tope 300) por mi override de `listarCatalogoDeAliados`. `PRODUCT_BUG` mío; corregido moviendo el
+  override a `RutasDeLaTienda` (L1; el controlador vuelve a 291). Salida antes/después en `evidencia/h1-ci-fix-barrido.txt`.
 
 ## Riesgos residuales
 
