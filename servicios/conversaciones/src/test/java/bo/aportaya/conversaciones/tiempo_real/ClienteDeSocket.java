@@ -61,6 +61,24 @@ final class ClienteDeSocket extends TextWebSocketHandler implements AutoCloseabl
         mandar(JSON.writeValueAsString(marco));
     }
 
+    void mandarBinario(byte[] marco) throws Exception {
+        sesion.sendMessage(new org.springframework.web.socket.BinaryMessage(marco));
+    }
+
+    /** Manda mientras el socket siga abierto; devuelve cuantos marcos salieron (para rafagas que terminan en cierre). */
+    int mandarMientrasAbierto(Map<String, Object> marco, int veces) throws Exception {
+        int enviados = 0;
+        for (int i = 0; i < veces && sesion.isOpen() && !cierre.isDone(); i++) {
+            try {
+                mandar(marco);
+                enviados++;
+            } catch (java.io.IOException | IllegalStateException cerrado) {
+                break;
+            }
+        }
+        return enviados;
+    }
+
     @Override
     protected void handleTextMessage(WebSocketSession s, TextMessage marco) throws Exception {
         recibidos.add(JSON.readTree(marco.getPayload()));
@@ -118,6 +136,19 @@ final class ClienteDeSocket extends TextWebSocketHandler implements AutoCloseabl
         while (System.nanoTime() < limite) {
             JsonNode m = recibidos.poll(50, TimeUnit.MILLISECONDS);
             if (m != null && "evento".equals(m.path("tipo").asText())) {
+                cuantos++;
+            }
+        }
+        return cuantos;
+    }
+
+    /** Cuantos marcos de ese tipo llegan en {@code ventana} (para afirmar que NO llega ninguno). */
+    int marcosEn(String tipo, Duration ventana) throws Exception {
+        int cuantos = 0;
+        long limite = System.nanoTime() + ventana.toNanos();
+        while (System.nanoTime() < limite) {
+            JsonNode m = recibidos.poll(50, TimeUnit.MILLISECONDS);
+            if (m != null && tipo.equals(m.path("tipo").asText())) {
                 cuantos++;
             }
         }

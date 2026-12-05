@@ -9,6 +9,7 @@ import bo.aportaya.conversaciones.aplicacion.tiempo_real.FueraDelFeed;
 import bo.aportaya.conversaciones.dominio.Lado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.Optional;
@@ -38,16 +39,20 @@ public class SocketsEnVivo implements DifusionEnVivo {
     private final CU153ListarEventos feed;
     private final int maximoPorReanudacion;
     private final int maximoPorUsuario;
+    private final Duration toleranciaCaida;
 
     public SocketsEnVivo(
             AutorizacionEnVivo autorizacion,
             CU153ListarEventos feed,
             @Value("${aportaya.conversaciones.tiempo-real.max-eventos-por-reanudacion}") int maximoPorReanudacion,
-            @Value("${aportaya.conversaciones.tiempo-real.max-conexiones-por-usuario:10}") int maximoPorUsuario) {
+            @Value("${aportaya.conversaciones.tiempo-real.max-conexiones-por-usuario:10}") int maximoPorUsuario,
+            // Cuanto se tolera que el puerto de acceso de L1 no responda antes de cerrar con 1011 (hallazgo 7 de R0).
+            @Value("${aportaya.conversaciones.tiempo-real.tolerancia-caida-acceso:PT30S}") Duration toleranciaCaida) {
         this.autorizacion = autorizacion;
         this.feed = feed;
         this.maximoPorReanudacion = maximoPorReanudacion;
         this.maximoPorUsuario = maximoPorUsuario;
+        this.toleranciaCaida = toleranciaCaida;
     }
 
     void abrir(ConexionEnVivo conexion) {
@@ -83,7 +88,14 @@ public class SocketsEnVivo implements DifusionEnVivo {
     /** Un evento a un socket, autorizado ahora; un hueco respecto de lo ya enviado se rellena desde el feed. */
     void entregar(ConexionEnVivo conexion, UUID conversacionId, long version) {
         synchronized (conexion) {
-            Optional<Lado> lado = autorizacion.ladoDe(conexion.usuarioId(), conversacionId);
+            AutorizacionEnVivo.Veredicto acceso = autorizacion.consultar(conexion.usuarioId(), conversacionId);
+            if (!acceso.respondio()) {
+                // No se entrega y la conversacion se sigue: al volver, la reanudacion rellena el hueco (hallazgo 7).
+                sinRespuesta(conexion);
+                return;
+            }
+            conexion.accesoRespondio();
+            Optional<Lado> lado = acceso.lado();
             if (lado.isEmpty()) {
                 perderAcceso(conexion, conversacionId);
                 return;
@@ -123,6 +135,15 @@ public class SocketsEnVivo implements DifusionEnVivo {
             } catch (FueraDelFeed fuera) {
                 conexion.enviar(Marcos.resincronizar(conversacionId));
             } catch (ConversacionNoVisible ajena) {
+                if (!autorizacion
+                        .consultar(conexion.usuarioId(), conversacionId)
+                        .respondio()) {
+                    // No era ajena: el puerto de acceso no respondio (hallazgo 7). Se sigue desde donde quedo para
+                    // que el proximo evento autorizado rellene el hueco; cada evento se vuelve a autorizar al salir.
+                    conexion.seguir(conversacionId, posicion);
+                    sinRespuesta(conexion);
+                    return;
+                }
                 // Una conversacion ajena en «reanudar» se ignora sin decir por que (BOLA).
                 BITACORA.debug("reanudar ignorado en el socket {}", conexion.id());
             }
@@ -146,11 +167,25 @@ public class SocketsEnVivo implements DifusionEnVivo {
 
     /** Revalidacion periodica del acceso: lo que se perdio deja de seguirse (y sin nada, 4403). */
     void revisarAcceso(ConexionEnVivo conexion) {
-        conexion.socios(autorizacion.sociosQueAtiende(conexion.usuarioId()));
+        autorizacion.sociosVigentes(conexion.usuarioId()).ifPresent(conexion::socios);
         for (UUID conversacionId : conexion.seguidas()) {
-            if (autorizacion.ladoDe(conexion.usuarioId(), conversacionId).isEmpty()) {
+            AutorizacionEnVivo.Veredicto acceso = autorizacion.consultar(conexion.usuarioId(), conversacionId);
+            if (!acceso.respondio()) {
+                sinRespuesta(conexion);
+                return;
+            }
+            conexion.accesoRespondio();
+            if (acceso.lado().isEmpty()) {
                 perderAcceso(conexion, conversacionId);
             }
+        }
+    }
+
+    /** El puerto de acceso no respondio: se tolera {@code tolerancia-caida-acceso}; despues, 1011 (reconecta sola). */
+    private void sinRespuesta(ConexionEnVivo conexion) {
+        if (conexion.caidaPersistente(Instant.now(), toleranciaCaida)) {
+            BITACORA.warn("socket {} sin respuesta del puerto de acceso: cierre 1011", conexion.id());
+            conexion.cerrar(CloseStatus.SERVER_ERROR);
         }
     }
 

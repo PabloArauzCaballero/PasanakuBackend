@@ -1,6 +1,7 @@
 package bo.aportaya.conversaciones.web.tiempo_real;
 
 import java.io.IOException;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -37,12 +38,26 @@ final class ConexionEnVivo {
     static final CloseStatus SIN_ACCESO = new CloseStatus(4403, "sin acceso");
     static final CloseStatus SIN_AUTENTICAR = new CloseStatus(4408, "sin autenticar");
     static final CloseStatus DEMASIADAS = new CloseStatus(4429, "demasiadas conexiones");
+    static final CloseStatus LIMITE_DE_ENVIO = new CloseStatus(4429, "limite de envio");
 
     private final WebSocketSession sesion;
+    /**
+     * La sesion de Tomcat sin el decorador. Con el limite excedido, {@code ConcurrentWebSocketSessionDecorator.close}
+     * reemplaza cualquier estado por {@code SESSION_NOT_RELIABLE} (4500, fuera de tiempo-real-v1.md); el 1008 del
+     * contrato se manda por aca (R0 de #642, hallazgo 3).
+     */
+    private final WebSocketSession original;
+
     private final String correlacion = UUID.randomUUID().toString();
     private final Map<UUID, Long> ultimas = new HashMap<>();
     private final Map<UUID, Instant> escribiendo = new HashMap<>();
     private final Deque<Instant> invalidos = new ArrayDeque<>();
+    private final Deque<Instant> excesos = new ArrayDeque<>();
+    private final double fichasPorNano;
+    private final double rafaga;
+    private double fichas;
+    private long ultimaRecarga = System.nanoTime();
+    private volatile Instant sinRespuestaDesde;
     private final List<ScheduledFuture<?>> tareas = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final AtomicLong pingsSinPong = new AtomicLong();
     private final AtomicInteger numeroDePing = new AtomicInteger();
@@ -51,7 +66,12 @@ final class ConexionEnVivo {
     private volatile UUID sesionId;
     private volatile List<UUID> socios = List.of();
 
-    ConexionEnVivo(WebSocketSession sesion, int limiteDeEnvioMs, int limiteDeCola) {
+    ConexionEnVivo(
+            WebSocketSession sesion, int limiteDeEnvioMs, int limiteDeCola, int marcosPorSegundo, int rafagaDeMarcos) {
+        this.original = sesion;
+        this.fichasPorNano = marcosPorSegundo / 1_000_000_000d;
+        this.rafaga = rafagaDeMarcos;
+        this.fichas = rafagaDeMarcos;
         this.sesion = new ConcurrentWebSocketSessionDecorator(
                 sesion, limiteDeEnvioMs, limiteDeCola, ConcurrentWebSocketSessionDecorator.OverflowStrategy.TERMINATE);
     }
@@ -122,11 +142,51 @@ final class ConexionEnVivo {
 
     /** Tres marcos invalidos en 10 s → 1008. */
     synchronized boolean otroInvalido(Instant ahora) {
-        invalidos.addLast(ahora);
-        while (!invalidos.isEmpty() && invalidos.peekFirst().isBefore(ahora.minusSeconds(10))) {
-            invalidos.removeFirst();
+        return terceroEnDiezSegundos(invalidos, ahora);
+    }
+
+    /**
+     * Cubo de fichas por socket (ADR-071 §8, R0 de #642 hallazgo 4): cada marco entrante gasta una y se recargan
+     * {@code marcos-por-segundo} hasta {@code rafaga-de-marcos}. Sin ficha, el marco no se procesa.
+     */
+    synchronized boolean admiteMarco(long ahoraNanos) {
+        fichas = Math.min(rafaga, fichas + (ahoraNanos - ultimaRecarga) * fichasPorNano);
+        ultimaRecarga = ahoraNanos;
+        if (fichas < 1) {
+            return false;
         }
-        return invalidos.size() >= 3;
+        fichas -= 1;
+        return true;
+    }
+
+    /** Tres excesos del limite de envio en 10 s → 4429 «superó el límite de envío» (ADR-071 §8). */
+    synchronized boolean otroExceso(Instant ahora) {
+        return terceroEnDiezSegundos(excesos, ahora);
+    }
+
+    private static boolean terceroEnDiezSegundos(Deque<Instant> ventana, Instant ahora) {
+        ventana.addLast(ahora);
+        while (!ventana.isEmpty() && ventana.peekFirst().isBefore(ahora.minusSeconds(10))) {
+            ventana.removeFirst();
+        }
+        return ventana.size() >= 3;
+    }
+
+    /**
+     * El puerto de acceso no respondio (R0 de #642, hallazgo 7): {@code true} si ya lleva mas que {@code tolerancia}
+     * sin responder, para cerrar con 1011 y no con 4403 («no reconecta sola»).
+     */
+    boolean caidaPersistente(Instant ahora, Duration tolerancia) {
+        Instant desde = sinRespuestaDesde;
+        if (desde == null) {
+            sinRespuestaDesde = ahora;
+            return tolerancia.isZero();
+        }
+        return !desde.plus(tolerancia).isAfter(ahora);
+    }
+
+    void accesoRespondio() {
+        sinRespuestaDesde = null;
     }
 
     int siguientePing() {
@@ -165,9 +225,19 @@ final class ConexionEnVivo {
             sesion.sendMessage(new TextMessage(marco));
         } catch (SessionLimitExceededException lento) {
             BITACORA.info("socket {} lento: se cierra 1008 para que reanude", sesion.getId());
-            cerrar(CloseStatus.POLICY_VIOLATION);
+            cerrarLento();
         } catch (IOException | IllegalStateException caido) {
             BITACORA.debug("socket {} no acepto el marco", sesion.getId());
+        }
+    }
+
+    /** Cierre por contrapresion: 1008 sobre la sesion original (el decorador lo cambiaria por 4500). */
+    private void cerrarLento() {
+        cancelarTareas();
+        try {
+            original.close(CloseStatus.POLICY_VIOLATION);
+        } catch (IOException | IllegalStateException yaCerrado) {
+            BITACORA.debug("socket {} ya estaba cerrado", sesion.getId());
         }
     }
 
