@@ -1,0 +1,24 @@
+# for s in servicios/*: ./gradlew :servicios:$s:test :servicios:$s:webTest :servicios:$s:integrationTest --continue (uno a la vez, TESTCONTAINERS_RYUK_DISABLED=true, BD_URL_ADMIN=localhost:5432)
+aportes exit=0 dur=154s
+auditoria exit=0 dur=63s
+cumplimiento exit=0 dur=86s
+entregas exit=0 dur=138s
+erp exit=0 dur=50s
+garantia exit=0 dur=71s
+grupos exit=0 dur=132s
+identidad exit=0 dur=111s
+inversiones exit=0 dur=197s
+kyc exit=0 dur=88s
+notificaciones exit=0 dur=97s
+nucleo-financiero exit=0 dur=245s
+organizador exit=0 dur=66s
+publicidad exit=0 dur=51s
+tarifas exit=0 dur=70s
+transparencia exit=0 dur=50s
+FIN
+# totales desde build/test-results/*/TEST-*.xml
+test: tests=1016 skipped=0 failures=0 errors=0
+webTest: tests=1422 skipped=0 failures=0 errors=0
+integrationTest: tests=3353 skipped=0 failures=0 errors=0
+# CU10ServidorRealTest (nucleo-financiero, integrationTest) en esta corrida:
+tests="8" failures="0" errors="0" 
