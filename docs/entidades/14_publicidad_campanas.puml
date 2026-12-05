@@ -653,6 +653,7 @@ entity "resena_compra" as rescom {
   respuesta_socio : VARCHAR(1000) <<NULL>>
   # respondida_por : UUID <<FK, NULL>>
   respondida_en : TIMESTAMPTZ <<NULL>>
+  clave_respuesta : VARCHAR(100) <<NULL>>
   clave_idempotencia : VARCHAR(100) <<UQ>>
   creada_en : TIMESTAMPTZ
   actualizada_en : TIMESTAMPTZ
@@ -666,6 +667,7 @@ entity "denuncia_resena" as denres {
   motivo : VARCHAR(20) <<CK>>
   detalle : VARCHAR(500) <<NULL>>
   estado : VARCHAR(12) <<CK>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
   creada_en : TIMESTAMPTZ
 }
 
