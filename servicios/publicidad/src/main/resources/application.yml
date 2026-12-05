@@ -72,6 +72,11 @@ aportaya:
       # CU-143 (L1-A1): nivel de identidad.consultarNivelKyc que cuenta como «KYC aprobado» del representante.
       # INTERMEDIO = CI + selfie de CU-02. Supuesto a confirmar con legal / cumplimiento.
       nivel-kyc-minimo: ${SOCIOS_KYB_NIVEL_KYC_MINIMO:INTERMEDIO}
+    almacen:
+      # R0-641 #10 (regla 98.2.1): timeouts EXPLICITOS del cliente S3/MinIO de los archivos del socio (el de la libreria
+      # es de minutos). Valores SINTETICOS: un documento es <= 10 MB y una planilla <= 50 MB; no salen de medir trafico.
+      timeout-conexion: PT3S
+      timeout-lectura: PT30S        # lectura y escritura de un objeto
     productos:
       # CU-147 (L1-B5): base desde la que se sirve una imagen de producto; vacia = imagenUrl null (no hay ruta todavia).
       url-imagenes: ${SOCIOS_URL_IMAGENES:}
