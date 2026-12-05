@@ -38,7 +38,9 @@ import org.springframework.test.web.servlet.MockMvc;
  * operador, persona contra servicio) 403, y con el permiso correcto la ruta existe. El lote reemplaza cada 501 por la
  * matriz completa de su caso de uso (BOLA por socio, roles ADMIN/VENTAS/ATENCION, idempotencia, errores del contrato).
  */
-@PruebaWeb(BilleterasDeSocioController.class)
+@PruebaWeb(value = BilleterasDeSocioController.class, properties = "aportaya.socios.retiros.habilitados=true")
+@org.springframework.context.annotation.Import(
+        bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio.class)
 @MockitoBean(types = {ConsultarBilleteraDeSocio.class, CuentaDelNegocioDeSocio.class, RetirosDeSocio.class})
 class BilleterasDeSocioControllerWebTest {
 

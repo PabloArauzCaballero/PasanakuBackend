@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.web;
 
+import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarBilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CuentaDelNegocioDeSocio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.RetirosDeSocio;
@@ -43,16 +44,19 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     private final ConsultarBilleteraDeSocio billetera;
     private final CuentaDelNegocioDeSocio cuentaDelNegocio;
     private final RetirosDeSocio retiros;
+    private final BanderaDeRetirosDeSocio bandera;
 
     public BilleterasDeSocioController(
             SesionDeLaPeticion sesion,
             ConsultarBilleteraDeSocio billetera,
             CuentaDelNegocioDeSocio cuentaDelNegocio,
-            RetirosDeSocio retiros) {
+            RetirosDeSocio retiros,
+            BanderaDeRetirosDeSocio bandera) {
         this.sesion = sesion;
         this.billetera = billetera;
         this.cuentaDelNegocio = cuentaDelNegocio;
         this.retiros = retiros;
+        this.bandera = bandera;
     }
 
     /** El lado del pedido por el permiso que la guardia ya valido: el operador y el servicio no pasan por publicidad. */
@@ -134,6 +138,8 @@ public class BilleterasDeSocioController implements BilleterasDeSocioApi {
     @Permiso("PORTAL_SOCIO")
     public ResponseEntity<RetiroDeSocio> solicitarRetiroDeSocio(
             UUID socioId, UUID idempotencyKey, EntradaRetiroDeSocio entradaRetiroDeSocio) {
+        // D4: apagada, 409 AP-CU149-01 antes de llamar a nadie (el caso de uso lo vuelve a exigir: defensa en capas).
+        bandera.exigir();
         var solicitado = retiros.solicitar(
                 socioId,
                 MapeoDeBilletera.dinero(entradaRetiroDeSocio.getMonto()),
