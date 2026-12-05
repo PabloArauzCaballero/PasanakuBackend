@@ -162,4 +162,4 @@ Entonces recibe 404 y nada cambia
 
 ## Ver también
 
-[[CU-138 Consultar el catálogo de aliados]] · [[CU-13 Retener y liberar saldo]]
+[[CU-138 Consultar el catálogo de aliados]] · [[CU-13 Retener y liberar saldo]] · [[CU-141 Calificar y reseñar una compra]]

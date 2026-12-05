@@ -35,6 +35,16 @@ y solo si recibió una compra puede calificar con estrellas, reseñar y sugerir.
 **DoD:** CI verde en dev y test · revisión PASS por PR · E2E del recorrido contra TEST · capturas en 3 viewports y 2 temas · TestFlight VALID.
 **Estado:** TODO
 
+### H1.S0 — Orquestadora de la Ola 1 (contrato primero)
+**CA:** Dado el PLAN y las decisiones de Pablo, cuando la orquestadora termina, entonces existen los CU-140/141/142, el modelo y el DDL generado, la semilla interna de categorías, el contrato OpenAPI aditivo con clientes y Postman regenerados, y `LOTES-OLA-1.md` con cuatro lotes disjuntos en archivos y su prompt listo.
+**DoD:** `verificar_boveda.py` EXIT=0 · `generar_ddl.py` sin diff · `sql/aplicar.sql` EXIT=0 en PostgreSQL 16 real · 2.ª corrida de semilla sin inserts · `./gradlew :servicios:publicidad:compileJava` EXIT=0 · `generateOpenApiClients` EXIT=0 · `generar_postman.py` sin diff tras commit · CI del PR sin rojos reales.
+**Estado:** EN CURSO (sesión orquestadora 2026-12-05)
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S0.M1 | `LOTES-OLA-1.md`: L1–L4 con archivos exactos, microtareas, CA, DoD y prompt completo | ningún archivo aparece en dos lotes | script de disjunción sobre las listas → 0 repetidos | TODO |
+| H1.S0.M2 | PR a dev «MKT Ola 1: contratos, modelo y CU (orquestadora)» con CI esperada | CI sin rojos atribuibles al cambio | `gh api …/check-runs` pegado | TODO |
+
 ### H1.S1 — Categorías (modelo, semilla, íconos 3D)
 **CA:** El catálogo de categorías existe como concepto codificado administrable y cada publicación tiene una.
 **DoD:** `python3 scripts/generar_ddl.py` + `sql/aplicar.sql` en PostgreSQL real EXIT=0, deriva en verde, semilla idempotente (2.ª corrida 0 filas).

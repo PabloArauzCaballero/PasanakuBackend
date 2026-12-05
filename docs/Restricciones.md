@@ -4053,6 +4053,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
 | R-PUB-06 | Un período de facturación por cuenta publicitaria | Trazabilidad del ingreso | [[CU-114 Liquidar y facturar el gasto publicitario]] |
 | R-PUB-07 | Una publicación del catálogo de aliados tiene vigencia coherente, precio en bolivianos (la moneda del contrato del catálogo) y un orden de listado estable | Regla 91.1.2 (importe con moneda) · 96.6.2 (orden determinista) | CORR-C H4 · `CatalogoDeAliadosTest` |
 | R-PUB-08 | Una compra a un aliado se identifica por su clave de idempotencia, reserva stock sin pasarse del total y cambia de estado con la precondición en la escritura | Regla 91.1.4 (idempotencia) · 96.3.2 (precondición en la escritura) | CORR-C H5 · `CompraAAliadoTest` |
+| R-PUB-09 | Una categoría de la tienda es un concepto codificado con código e ícono de forma estable, y la búsqueda del catálogo se respalda con índices de texto normalizado (sin acentos ni mayúsculas) | Regla 97.4.7 (conceptos codificados) · 96.6.4 (búsqueda normalizada con índice) | MKT Ola 1 H1.S1–H1.S2 · `CatalogoDeAliadosTest` |
+| R-PUB-10 | Una reseña existe solo para una compra con la entrega confirmada, la escribe quien compró, es una por compra, copia producto y socio de la compra, no cambia de autor ni de compra, y una persona denuncia una reseña una sola vez | Regla 91.2 (invariante en la base) · 90.1.3 (objeto) · D8 | MKT Ola 1 H1.S4 · `ResenaDeCompraTest` |
+| R-PUB-11 | Una sugerencia al socio la habilita una compra entregada del mismo socio y de quien sugiere | Regla 91.2 (invariante en la base) · D1 | MKT Ola 1 H1.S4 · `SugerenciaAlSocioTest` |
 
 ```sql
 -- R-PUB-01 · exactamente una referencia según el tipo de anunciante
@@ -4175,6 +4178,109 @@ ALTER TABLE representante_socio_comercial
 CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_pendientes
   ON compra_a_aliado (actualizada_en)
   WHERE estado IN ('PENDIENTE_RETENCION', 'ENTREGA_CONFIRMADA');
+
+-- R-PUB-09 · categorías de la tienda (MKT Ola 1, CU-140): concepto codificado estable y la
+-- búsqueda normalizada. Las extensiones van al esquema public, a la vista de todos los roles.
+-- La expresión indexada es EXACTAMENTE la que tiene que usar la consulta (`normalizar_busqueda(...)
+-- LIKE '%' || normalizar_busqueda(:q) || '%'`): otra expresión no usa el índice.
+ALTER TABLE publicidad.categoria_comercial
+  ADD CONSTRAINT ck_categoria_comercial_codigo CHECK (codigo ~ '^[A-Z][A-Z0-9_]{1,39}$');
+
+ALTER TABLE publicidad.categoria_comercial
+  ADD CONSTRAINT ck_categoria_comercial_icono CHECK (icono_clave ~ '^[a-z][a-z0-9_]{1,59}$');
+
+CREATE EXTENSION IF NOT EXISTS unaccent WITH SCHEMA public;
+
+CREATE EXTENSION IF NOT EXISTS pg_trgm WITH SCHEMA public;
+
+CREATE OR REPLACE FUNCTION publicidad.normalizar_busqueda(texto TEXT) RETURNS TEXT AS $$
+  SELECT lower(public.unaccent('public.unaccent'::regdictionary, coalesce(texto, '')))
+$$ LANGUAGE sql IMMUTABLE PARALLEL SAFE;
+
+CREATE INDEX IF NOT EXISTS ix_pieza_creativa_busqueda
+  ON publicidad.pieza_creativa USING gin (publicidad.normalizar_busqueda(titulo || ' ' || coalesce(texto, '')) public.gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS ix_socio_comercial_busqueda
+  ON publicidad.socio_comercial USING gin (publicidad.normalizar_busqueda(razon_social) public.gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_categoria_catalogo
+  ON publicidad.publicacion_comercial (categoria_id, vigente_desde DESC, id DESC)
+  WHERE estado = 'PUBLICADA';
+
+-- R-PUB-10 · reseña de una compra (MKT Ola 1, CU-141): la elegibilidad se verifica en la
+-- escritura, no en un `if` previo. Todo calificado con su esquema: una función no puede
+-- depender del search_path de la conexión que escribe. Cuentan como entregadas ENTREGA_CONFIRMADA y PAGADA.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_resena_elegible() RETURNS trigger AS $$
+DECLARE
+  v_comprador UUID;
+  v_estado TEXT;
+  v_publicacion UUID;
+  v_socio UUID;
+BEGIN
+  SELECT comprada_por, estado, publicacion_comercial_id, socio_comercial_id
+    INTO v_comprador, v_estado, v_publicacion, v_socio
+    FROM publicidad.compra_a_aliado WHERE id = NEW.compra_a_aliado_id;
+  IF v_comprador IS DISTINCT FROM NEW.escrita_por
+     OR v_estado IS NULL OR v_estado NOT IN ('ENTREGA_CONFIRMADA', 'PAGADA')
+     OR v_publicacion IS DISTINCT FROM NEW.publicacion_comercial_id
+     OR v_socio IS DISTINCT FROM NEW.socio_comercial_id THEN
+    RAISE EXCEPTION
+      'R-PUB-10: la compra % no habilita esta resena', NEW.compra_a_aliado_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_resena_compra_elegible
+  BEFORE INSERT ON publicidad.resena_compra
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_resena_elegible();
+
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_resena_inmutable() RETURNS trigger AS $$
+BEGIN
+  IF NEW.compra_a_aliado_id IS DISTINCT FROM OLD.compra_a_aliado_id
+     OR NEW.escrita_por IS DISTINCT FROM OLD.escrita_por
+     OR NEW.publicacion_comercial_id IS DISTINCT FROM OLD.publicacion_comercial_id
+     OR NEW.socio_comercial_id IS DISTINCT FROM OLD.socio_comercial_id
+     OR NEW.clave_idempotencia IS DISTINCT FROM OLD.clave_idempotencia THEN
+    RAISE EXCEPTION 'R-PUB-10: la resena % no cambia de compra ni de autor', OLD.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_resena_compra_inmutable
+  BEFORE UPDATE ON publicidad.resena_compra
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_resena_inmutable();
+
+ALTER TABLE publicidad.resena_compra
+  ADD CONSTRAINT ck_resena_compra_respuesta CHECK (
+      (respuesta_socio IS NULL AND respondida_por IS NULL AND respondida_en IS NULL)
+   OR (respuesta_socio IS NOT NULL AND respondida_por IS NOT NULL AND respondida_en IS NOT NULL));
+
+ALTER TABLE publicidad.denuncia_resena
+  ADD CONSTRAINT uq_denuncia_resena_denunciante UNIQUE (resena_compra_id, denunciada_por);
+
+-- R-PUB-11 · sugerencia al socio (MKT Ola 1, CU-142): la habilita una compra entregada del
+-- mismo socio y de quien sugiere.
+CREATE OR REPLACE FUNCTION publicidad.fn_pub_sugerencia_elegible() RETURNS trigger AS $$
+DECLARE
+  v_comprador UUID;
+  v_estado TEXT;
+  v_socio UUID;
+BEGIN
+  SELECT comprada_por, estado, socio_comercial_id
+    INTO v_comprador, v_estado, v_socio
+    FROM publicidad.compra_a_aliado WHERE id = NEW.compra_a_aliado_id;
+  IF v_comprador IS DISTINCT FROM NEW.sugerida_por
+     OR v_estado IS NULL OR v_estado NOT IN ('ENTREGA_CONFIRMADA', 'PAGADA')
+     OR v_socio IS DISTINCT FROM NEW.socio_comercial_id THEN
+    RAISE EXCEPTION
+      'R-PUB-11: la compra % no habilita esta sugerencia', NEW.compra_a_aliado_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_sugerencia_socio_elegible
+  BEFORE INSERT ON publicidad.sugerencia_socio
+  FOR EACH ROW EXECUTE FUNCTION publicidad.fn_pub_sugerencia_elegible();
 ```
 
 ---

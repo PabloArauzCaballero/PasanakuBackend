@@ -64,9 +64,15 @@ COMMENT ON COLUMN nucleo_financiero.cierre_diario.moneda IS 'Moneda ISO-4217 del
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS ejecucion_pendiente BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE organizador.organizador ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN organizador.organizador.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS categoria_id UUID;
+COMMENT ON COLUMN publicidad.publicacion_comercial.categoria_id IS 'la categoría de la tienda a la que pertenece la oferta ([[categoria_comercial]]); es lo que filtra el carrusel de categorías. Nace opcional para no romper las ofertas que ya existían (expandir, regla 97.3.5) y se vuelve obligatoria cuando todas tengan una (R-PUB-09).';
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS stock_reservado INTEGER DEFAULT 0 NOT NULL;
 ALTER TABLE publicidad.publicacion_comercial ADD COLUMN IF NOT EXISTS stock_total INTEGER;
 COMMENT ON COLUMN publicidad.publicacion_comercial.stock_total IS 'NULL';
+ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS descripcion VARCHAR(600);
+COMMENT ON COLUMN publicidad.socio_comercial.descripcion IS 'el texto corto con el que el socio se presenta a los compradores. Opcional, público, sin datos de contacto (el filtro de la Ola 2 lo revisa al editarse).';
+ALTER TABLE publicidad.socio_comercial ADD COLUMN IF NOT EXISTS logo_url VARCHAR(500);
+COMMENT ON COLUMN publicidad.socio_comercial.logo_url IS 'la imagen que identifica al socio en su página y en las tarjetas de la tienda. Opcional: sin logo la app muestra sus iniciales. Es un dato público que el socio decide mostrar, nunca un documento.';
 ALTER TABLE tarifas.devolucion_comision ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN tarifas.devolucion_comision.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE tarifas.liquidacion_ingresos ADD COLUMN IF NOT EXISTS moneda CHAR(3);
