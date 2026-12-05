@@ -1,0 +1,5 @@
+# intento 1 sin BD_URL_ADMIN: generateJooq FAILED, Connection to 127.0.0.1:5433 refused (config de entorno; ci.yml:39-42 exporta BD_URL_ADMIN=localhost:5432)
+$ BD_URL_ADMIN=jdbc:postgresql://localhost:5432/pasanaku ./gradlew testBarrido
+BUILD SUCCESSFUL in 1m 42s
+exit=0
+testBarrido XML: tests=37 skipped=0 failures=0 errors=0
