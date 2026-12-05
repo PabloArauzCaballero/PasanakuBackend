@@ -1,0 +1,60 @@
+# Plan — MKT Ola 3 · L2: tiempo real, reanudación, Kong y push
+
+- Fecha: 2026-12-05 · Repos afectados: PasanakuBackend · Rama: `claude/mkt-ola3-L2-tiempo-real` (desde
+  `origin/claude/marketplace-ola3-plan`, PR #619 sin mergear) · Predecesor: esqueleto H3.S0 de la orquestadora.
+- Resultado observable: un dispositivo pide un boleto con su JWT, abre `GET /api/v1/conversaciones/tiempo-real`
+  (subprotocolo `aportaya.chat.v1`) por Kong, se autentica con el boleto en el primer marco, envía mensajes con `ack`
+  idempotente, recibe en orden los eventos de sus conversaciones aunque el mensaje se haya guardado en otra réplica,
+  reanuda sin pérdidas ni duplicados tras un corte, y el otro lado recibe un push sin contenido por `notificaciones`.
+- Kill-test: un segundo `autenticar` con el mismo boleto que NO cierre con 4401, o una reanudación tras corte que
+  entregue un evento repetido o salteado.
+
+## Alcance
+- IN: exactamente «archivos L2» de `OLA-3/LOTES-OLA-3.md`.
+- OUT (congelado o de otro lote): `conversaciones.yaml`, `tiempo-real-v1.md`, `build.gradle.kts`, `application*.yml` de
+  conversaciones (L1), `SeguridadWebTest`, `ArquitecturaTest`, `BarridoTest`, `ArranqueTest`, puertos congelados, rutas
+  REST de L1, `aplicacion/` de notificaciones, `sql/**` fuera de la semilla 31 y `sembrar.sql`.
+- Dependencias contra doble declarado (regla 65), tres niveles cada uno:
+  - `EnvioDeMensajes` / `AccesoAConversaciones` / `MiembrosDelSocio` (L1): doble de prueba que escribe las filas reales
+    del modelo 17 (conversación, participantes, mensaje, `evento_conversacion`, outbox) como lo promete el contrato.
+  - FCM / APNs (A4, `DECISION_REQUIRED` de Pablo): doble `ProveedorDePushSimulado` + adaptadores reales detrás de
+    bandera apagada.
+  - Origen de los tokens de dispositivo: `notificaciones.canal_vinculado` (tipo `PUSH`, dueño notificaciones); no hay
+    contrato de alta del token → brecha registrada.
+
+## Ambigüedades registradas
+| # | Pregunta | Supuesto tomado | A quién |
+|---|---|---|---|
+| L2-A1 | Categoría del evento notificable `CHAT_MENSAJE_NUEVO` | `SOPORTE`, no obligatorio, `PUSH` solo (igual que `TICKET_ACTUALIZADO`): no es marketing, el usuario lo puede silenciar | Pablo |
+| L2-A2 | CU-80 deja una fila en la bandeja por cada aviso (D-15): cada mensaje de chat crea una notificación en la bandeja | Se acepta (no se toca `aplicacion/` de notificaciones); registrar si se quiere excluir el chat de la bandeja | Pablo |
+| L2-A3 | `canal_vinculado` no guarda la plataforma (Android/iOS) del token | FCM HTTP v1 entrega a Android e iOS con el token de FCM; APNs directo queda como adaptador alternativo por configuración | Pablo (A4) |
+| L2-A4 | Recorte del feed a 30 días «por partición»: `evento_conversacion` no está particionada y es append-only (UPDATE/DELETE revocados); `boleto_tiempo_real` no tiene `DELETE` para `svc_conversaciones` | El feed se trata como fuera de ventana por `ocurrido_en` (409/`resincronizar`), sin borrar; `TrabajoDeBoletosYFeed` no se crea. Brecha a la orquestadora | Orquestadora |
+
+## H1 — Tiempo real del chat y push (H3.S2.M1–M7)
+**CA:** los de «L2» en `LOTES-OLA-3.md` (boleto, socket, reanudación, fan-out, entregado/visto, Kong, push).
+**DoD:** bloque DoD de L2 en `LOTES-OLA-3.md` con salidas literales en `evidencia/`; regla 98.8 y 90.6 en el reporte.
+**Estado:** EN CURSO
+
+### H1.S1 — Servicio conversaciones: boleto, socket, feed, lectura y fan-out
+**CA:** Dado un participante con sesión, cuando abre el socket con un boleto válido, entonces recibe `listo`, sus
+eventos faltantes en orden y los nuevos en vivo; con un boleto reusado se cierra 4401.
+**DoD:** `./gradlew :servicios:conversaciones:spotlessApply test webTest integrationTest` en verde.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S2.M1 | Boleto: `emitirBoletoDeTiempoReal` (256 bits base64url, SHA-256 en base, un uso, 60 s) y su consumo con la precondición en el `UPDATE` | boleto reusado / vencido / de sesión revocada → cierre 4401 | `:servicios:conversaciones:integrationTest --tests '*CU152Boleto*'` + webTest del boleto | TODO |
+| H3.S2.M2 | Manejador WebSocket `aportaya.chat.v1`: autenticar en 5 s, enviar→`ack`/`error`, `leido`, `escribiendo`, ping/pong, lista blanca, ≤ 64 KB, cierres | marco inválido → `error AP-RT-01` sin cerrar; > 64 KB → 1009; sin autenticar → 4408; idCliente repetido → `ack repetido:true` | `integrationTest --tests '*CU152Socket*'` (StandardWebSocketClient real) | TODO |
+| H3.S2.M3 | Reanudación por versión y `listarEventosDeConversacion` (tope 500, 409 `AP-CU152-02`) | corte a mitad de 100 → 100 aplicados, 0 perdidos, 0 duplicados, en orden | `integrationTest --tests '*CU152Reanudacion*'` | TODO |
+| H3.S2.M4 | Fan-out por Kafka (`evento_publicado`, grupo `conversaciones-tiempo-real-<instancia>`, desde el final), cola por socket acotada | mensaje en réplica A llega a socket en B; Kafka caído → se guarda y la reanudación completa | `integrationTest --tests '*CU152DosReplicas*'` (Kafka real) | TODO |
+| H3.S2.M5 | `marcarLectura` (REST y marco `leido`): `GREATEST`, `ENTREGADO` siempre, `VISTO` solo sin visto apagado, `evento_conversacion` + outbox | visto apagado → el otro lado no recibe `VISTO`; fuera de rango → 422 `AP-CU152-03` | `integrationTest --tests '*CU152Lectura*'` + `webTest --tests '*TiempoRealWebTest*'` | TODO |
+| H3.S2.M6 | Kong: route exacta `/conversaciones/tiempo-real` sin `jwt`, con `rate-limiting` por IP; timeouts ≥ 75 s para conversaciones; humo | `generar_gateway.py --verificar` y `test_generar_gateway.py` verdes; upgrade 101 por Kong real y 4401 sin boleto | `python3 scripts/test_generar_gateway.py` + humo contra Kong 3.9.1 en docker | TODO |
+| H3.S2.M7 | Push: `ConsumidorDeMensajesDeChatKafka` → CU-80 (PUSH, `CHAT_MENSAJE_NUEVO`), semilla 31, puerto `ProveedorDePush` (FCM/APNs tras bandera + doble 3 niveles) | duplicado → un push; silenciada → ninguno; token inválido → canal marcado, sin reintento infinito; proveedor caído → reintento con tope | `./gradlew :servicios:notificaciones:test integrationTest --tests '*chat*'` + `generar_semillas.py` ×2 | TODO |
+| H3.S2.M8 | DoD de cierre del lote (gates, 98.8, p95, seguridad 90.6), REPORTE, PR a `dev` | todos los comandos DoD con salida literal en `evidencia/` | ver `REPORTE.md` | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| L1 no está en `dev`: no hay implementación real de `EnvioDeMensajes`/`AccesoAConversaciones`/`MiembrosDelSocio` | Sin bean, el socket no puede autenticar ni enviar | `ObjectProvider`: sin bean el socket cierra 1011 y la ruta responde sin efecto; pruebas contra doble declarado (regla 65) |
+| Testcontainers Kafka en conversaciones (sin `commons-codec` explícito en `build.gradle.kts`, congelado) | La prueba de dos réplicas no arranca | El lockfile ya trae `commons-codec` en `testRuntimeClasspath`; si falla, brecha a la orquestadora |
+| Kong real no disponible en la sesión | No hay humo 101 contra Kong | `docker run kong:3.9.1` con la config generada; si no hay imagen, BLOQUEADO con evidencia |
