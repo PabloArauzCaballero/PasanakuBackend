@@ -39,6 +39,9 @@
 ## H1 — Billetera y retiros del socio en nucleo-financiero
 **CA:** Dado un socio con ventas liberadas, cuando su ADMIN consulta la billetera, entonces ve el disponible calculado
 del mayor y puede retirarlo a la cuenta verificada fuera del enfriamiento, una sola vez por clave, sin comisión.
+**Relevo 2026-12-05 (14:00 UTC):** la sesión anterior se cortó con solo este PLAN empujado; se retomó desde `13fc1d9f4`
+(merge de `origin/claude/marketplace-ola2-plan`: ya al día). Commit + push tras cada microtarea.
+
 **DoD:** los comandos de «DoD» de L2 en `LOTES-OLA-2.md` con salida literal en `evidencia/` + los cinco puntos de la
 regla 91.6 en `REPORTE.md`.
 **Estado:** TODO
@@ -51,7 +54,7 @@ publicidad y falla cerrado.
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 (H2.S5.M1) | Retención `COMPRA_A_ALIADO` con `socioComercialId` (MapeoDeBilletera, CU13RetenerSaldo, CuerpoDeRetencion, RetencionRepositorio) | con socio → la fila lo guarda; otro motivo con socio → 422 AP-CU13-05 | `integrationTest --tests '*CU148RetencionConSocioTest'` verde | TODO |
+| H1.S1.M1 (H2.S5.M1) | Retención `COMPRA_A_ALIADO` con `socioComercialId` (MapeoDeBilletera, CU13RetenerSaldo, CuerpoDeRetencion, RetencionRepositorio) | con socio → la fila lo guarda; otro motivo con socio → 422 AP-CU13-05 | `integrationTest --tests '*CU148RetencionConSocioTest'` verde | HECHO — 4/4 PASS, [evidencia](evidencia/H1.S1.M1-retencion-con-socio.txt) |
 | H1.S1.M2 (H2.S5.M2) | `pagarAlAliado` con socio abre/encuentra la cuenta SOCIO_COMERCIAL (ON CONFLICT, R-BIL-34) y la acredita por precio − comisión; sin socio como hoy | asiento cuadra; repetición sin segundo asiento; dos aperturas → una cuenta; CU-139 existentes verdes | `integrationTest --tests '*CU148PagoAlSocioTest' --tests '*CU13PagoAlAliado*'` verde + ASIENTO pegado | TODO |
 | H1.S1.M3 (H2.S5.M3) | `consultarBilleteraDeSocio` / `listarMovimientosDeSocio` + `RepresentacionPorHttp` (timeout 2 s, circuit breaker, falla cerrado) + `SaldoDeSocio` | ADMIN/VENTAS ven; ATENCIÓN 403 AP-CU148-01; no representa 404; publicidad caída 503 sin números | `test --tests '*SaldoDeSocioTest' --tests '*RepresentacionPorHttpTest'` + `webTest` + `integrationTest --tests '*CU148BilleteraDeSocioTest'` verdes | TODO |
 
