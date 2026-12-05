@@ -201,4 +201,39 @@ class CU157BorrarMensajeTest extends BaseDelChat {
                         m))
                 .isEqualTo(1);
     }
+
+    @Test
+    @DisplayName(
+            "R0 H-8 · una denuncia que entra entre vencidos() y purgar(): la purga devuelve false (no aborta la corrida)")
+    void purgaConDenunciaQueLlegaTarde() {
+        UUID cliente = usuario();
+        UUID atencion = usuario();
+        reloj.fijar(Instant.now().minus(Duration.ofDays(731)));
+        UUID c = conversacion(cliente, atencion);
+        UUID visible = enviarTexto(c, atencion, "vencido con denuncia abierta");
+        UUID enRevision = enviarTexto(c, atencion, "vencido en revision");
+        reloj.fijar(Instant.now());
+        for (UUID m : new UUID[] {visible, enRevision}) {
+            dslFixtura.execute(
+                    "INSERT INTO conversaciones.denuncia_mensaje (id, mensaje_chat_id, denunciada_por, motivo, estado,"
+                            + " creada_en) VALUES (gen_random_uuid(), ?, ?, 'ACOSO', 'ABIERTA', now())",
+                    m,
+                    cliente);
+        }
+        dslFixtura.execute(
+                "UPDATE conversaciones.mensaje_chat SET estado_moderacion = 'EN_REVISION' WHERE id = ?", enRevision);
+
+        for (UUID m : new UUID[] {visible, enRevision}) {
+            boolean purgado = tx.ejecutar(como(cliente), dsl -> mensajes.purgar(dsl, m, ahora()));
+            assertThat(purgado)
+                    .as("precondicion en la escritura: 0 filas, sin la excepcion R-CHT-01")
+                    .isFalse();
+        }
+        assertThat(contar(
+                        "SELECT count(*) FROM conversaciones.mensaje_chat WHERE id IN (?, ?) AND texto IS NOT NULL"
+                                + " AND contenido_purgado_en IS NULL",
+                        visible,
+                        enRevision))
+                .isEqualTo(2);
+    }
 }
