@@ -21,6 +21,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
@@ -48,7 +49,10 @@ public class ManejadorDelChat extends TextWebSocketHandler {
     private final int maximoReanudar;
     private final Duration envioMaximo;
     private final int colaMaximaBytes;
+    private final int marcosPorSegundo;
+    private final int rafagaDeMarcos;
     private final LatidosDelSocket latidos;
+    private final DisciplinaDelSocket disciplina;
 
     public ManejadorDelChat(
             CU153AutenticarSocket autenticacion,
@@ -61,7 +65,10 @@ public class ManejadorDelChat extends TextWebSocketHandler {
             // Backpressure por socket (skill realtime-websockets §6): un cliente que no drena en este tiempo o acumula
             // mas que esto se desconecta con 1008 y reanuda. Configuracion tecnica, no regulatoria.
             @Value("${aportaya.conversaciones.tiempo-real.envio-maximo:PT10S}") Duration envioMaximo,
-            @Value("${aportaya.conversaciones.tiempo-real.cola-maxima-bytes:524288}") int colaMaximaBytes) {
+            @Value("${aportaya.conversaciones.tiempo-real.cola-maxima-bytes:524288}") int colaMaximaBytes,
+            // Limite de marcos por socket (ADR-071 §8): pasado, `error` y a los tres en 10 s cierre 4429.
+            @Value("${aportaya.conversaciones.tiempo-real.marcos-por-segundo:20}") int marcosPorSegundo,
+            @Value("${aportaya.conversaciones.tiempo-real.rafaga-de-marcos:40}") int rafagaDeMarcos) {
         this.autenticacion = autenticacion;
         this.autorizacion = autorizacion;
         this.envio = envio;
@@ -71,6 +78,9 @@ public class ManejadorDelChat extends TextWebSocketHandler {
         this.maximoReanudar = maximoReanudar;
         this.envioMaximo = envioMaximo;
         this.colaMaximaBytes = colaMaximaBytes;
+        this.marcosPorSegundo = marcosPorSegundo;
+        this.rafagaDeMarcos = rafagaDeMarcos;
+        this.disciplina = new DisciplinaDelSocket(autorizacion);
     }
 
     @Override
@@ -79,7 +89,8 @@ public class ManejadorDelChat extends TextWebSocketHandler {
             sesion.close(CloseStatus.PROTOCOL_ERROR);
             return;
         }
-        ConexionEnVivo conexion = new ConexionEnVivo(sesion, (int) envioMaximo.toMillis(), colaMaximaBytes);
+        ConexionEnVivo conexion = new ConexionEnVivo(
+                sesion, (int) envioMaximo.toMillis(), colaMaximaBytes, marcosPorSegundo, rafagaDeMarcos);
         sesion.getAttributes().put(CONEXION, conexion);
         sockets.abrir(conexion);
         latidos.plazoParaAutenticar(conexion);
@@ -88,14 +99,14 @@ public class ManejadorDelChat extends TextWebSocketHandler {
     @Override
     protected void handleTextMessage(WebSocketSession sesion, TextMessage marco) {
         ConexionEnVivo conexion = (ConexionEnVivo) sesion.getAttributes().get(CONEXION);
-        if (conexion == null) {
+        if (conexion == null || !disciplina.admitido(conexion)) {
             return;
         }
         Marcos.Entrante entrante;
         try {
             entrante = Marcos.leer(marco.getPayload());
         } catch (Marcos.MarcoInvalido invalido) {
-            invalido(conexion, "AP-RT-01", "Marco invalido");
+            disciplina.invalido(conexion, "AP-RT-01", "Marco invalido");
             return;
         }
         try {
@@ -103,7 +114,7 @@ public class ManejadorDelChat extends TextWebSocketHandler {
                 if ("autenticar".equals(entrante.tipo())) {
                     autenticar(conexion, entrante);
                 } else {
-                    invalido(conexion, "AP-RT-03", "Primero hay que autenticar");
+                    disciplina.invalido(conexion, "AP-RT-03", "Primero hay que autenticar");
                 }
                 return;
             }
@@ -112,7 +123,7 @@ public class ManejadorDelChat extends TextWebSocketHandler {
                 case "leido" -> leido(conexion, entrante);
                 case "escribiendo" -> escribiendo(conexion, entrante);
                 case "pong" -> conexion.pong(entrante.cuerpo().get("n").asLong());
-                default -> invalido(conexion, "AP-RT-01", "El socket ya esta autenticado");
+                default -> disciplina.invalido(conexion, "AP-RT-01", "El socket ya esta autenticado");
             }
         } catch (RuntimeException inesperado) {
             BITACORA.warn(
@@ -164,8 +175,7 @@ public class ManejadorDelChat extends TextWebSocketHandler {
             conexion.cerrar(ConexionEnVivo.BOLETO_INVALIDO);
             return;
         }
-        if (autorizacion.ladoDe(conexion.usuarioId(), conversacionId).isEmpty()) {
-            conexion.enviar(Marcos.error("AP-RT-02", mensaje.idCliente(), "La conversacion no existe"));
+        if (disciplina.ajena(conexion, conversacionId, mensaje.idCliente()).isEmpty()) {
             return;
         }
         MensajeGuardado guardado;
@@ -175,7 +185,7 @@ public class ManejadorDelChat extends TextWebSocketHandler {
             conexion.enviar(Marcos.error(negocio.codigo().valor(), mensaje.idCliente(), negocio.getMessage()));
             return;
         } catch (LimiteDeUsoExcedido limite) {
-            conexion.enviar(Marcos.error("AP-CU152-05", mensaje.idCliente(), "Demasiados envios por minuto"));
+            disciplina.excedido(conexion, mensaje.idCliente(), "Demasiados envios por minuto");
             return;
         } catch (DependenciaNoDisponible caida) {
             conexion.enviar(Marcos.error("AP-CU152-07", mensaje.idCliente(), "Servicio no disponible, reintentar"));
@@ -194,8 +204,7 @@ public class ManejadorDelChat extends TextWebSocketHandler {
     private void leido(ConexionEnVivo conexion, Marcos.Entrante entrante) {
         UUID conversacionId = entrante.conversacionId();
         long hasta = entrante.cuerpo().get("hastaSecuencia").asLong();
-        if (autorizacion.ladoDe(conexion.usuarioId(), conversacionId).isEmpty()) {
-            conexion.enviar(Marcos.error("AP-RT-02", null, "La conversacion no existe"));
+        if (disciplina.ajena(conexion, conversacionId, null).isEmpty()) {
             return;
         }
         LecturaEnVivo marcador = lectura.getIfAvailable();
@@ -212,9 +221,8 @@ public class ManejadorDelChat extends TextWebSocketHandler {
 
     private void escribiendo(ConexionEnVivo conexion, Marcos.Entrante entrante) {
         UUID conversacionId = entrante.conversacionId();
-        Optional<Lado> lado = autorizacion.ladoDe(conexion.usuarioId(), conversacionId);
+        Optional<Lado> lado = disciplina.ajena(conexion, conversacionId, null);
         if (lado.isEmpty()) {
-            conexion.enviar(Marcos.error("AP-RT-02", null, "La conversacion no existe"));
             return;
         }
         if (conexion.puedeAvisarEscribiendo(conversacionId, Instant.now())) {
@@ -222,10 +230,12 @@ public class ManejadorDelChat extends TextWebSocketHandler {
         }
     }
 
-    private void invalido(ConexionEnVivo conexion, String codigo, String mensaje) {
-        conexion.enviar(Marcos.error(codigo, null, mensaje));
-        if (conexion.otroInvalido(Instant.now())) {
-            conexion.cerrar(CloseStatus.POLICY_VIOLATION);
+    /** El protocolo es solo de texto: un marco binario es un marco invalido (AP-RT-01), no un cierre 1003. */
+    @Override
+    protected void handleBinaryMessage(WebSocketSession sesion, BinaryMessage marco) {
+        ConexionEnVivo conexion = (ConexionEnVivo) sesion.getAttributes().get(CONEXION);
+        if (conexion != null && disciplina.admitido(conexion)) {
+            disciplina.invalido(conexion, "AP-RT-01", "Solo se aceptan marcos de texto");
         }
     }
 

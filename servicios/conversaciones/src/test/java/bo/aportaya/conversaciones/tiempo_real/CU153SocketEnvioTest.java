@@ -72,6 +72,10 @@ class CU153SocketEnvioTest extends BaseDeSocket {
             assertThat(c.esperar("error", ESPERA).get("codigo").asText()).isEqualTo("AP-RT-02");
             c.mandar(Map.of("tipo", "leido", "conversacionId", ajena.toString(), "hastaSecuencia", 1));
             assertThat(c.esperar("error", ESPERA).get("codigo").asText()).isEqualTo("AP-RT-02");
+        }
+        // Cada AP-RT-02 cuenta como marco invalido (R0 de #642, hallazgo 4): tres en 10 s cierran con 1008, asi que
+        // los otros dos casos van en un socket propio. Las cuatro respuestas siguen siendo AP-RT-02.
+        try (var c = conectado(cliente, sesionDelCliente, List.of())) {
             c.mandar(Map.of("tipo", "escribiendo", "conversacionId", ajena.toString()));
             assertThat(c.esperar("error", ESPERA).get("codigo").asText()).isEqualTo("AP-RT-02");
             c.mandar(Map.of(
