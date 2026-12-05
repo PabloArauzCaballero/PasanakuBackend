@@ -72,6 +72,28 @@ en `evidencia/`; capturas 3 viewports × 2 temas inspeccionadas (fuera del repo,
 | H3.S4.M6 | Reporte, PR a `dev` y CI | REPORTE con AVANCE en la primera línea; PR abierto, no draft | `python3 .claude/hooks/plan_status.py` + URL del PR | HECHO — PR #633 (no draft) · [evidencia](evidencia/h3-s4-m6-cierre.txt) |
 | H3.S4.M8 | Rojo de CI del PR #633: `verificar_seguridad.py` prohíbe `Math.random` (jitter del backoff en `puertos.ts`) → `crypto.getRandomValues` | el verificador de seguridad sale exit 0 y la suite del paquete sigue en verde | `python3 scripts/verificar_seguridad.py` → `TODO OK` | HECHO — [evidencia](evidencia/h3-s4-m8-ci-seguridad.txt) |
 
+
+### Arreglos de la revisión R0 (veredicto FAIL sobre `a52f1c9fe`, PR #647 · `veredictos/R0-633.md`)
+
+Relevo 3 (2026-12-05, tarde): arregladora de R0. Se mergearon `origin/claude/marketplace-ola3-plan` @ `0e8f38a1a`… (`a88524248`)
+y `origin/dev` @ `f6a5b889f` sin conflictos (merge, no rebase) → head `fa6ae14f0`. No se mergeó #637: L4 no toca
+`apps/portal-socios` y el hallazgo 8 se resuelve documentando el montaje. Cada hallazgo lleva su spec que falla antes y pasa después.
+
+| ID | Hallazgo R0 | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H3.S4.M9 | 7 · sin CI y conflicto con `dev` | la rama mergea limpio con `dev` y la CI del head corre | `git merge-tree --write-tree --name-only HEAD origin/dev` sin conflictos + `gh pr checks 633` en verde | TODO |
+| H3.S4.M10 | 1 · la reconexión pierde mensajes | una relectura de la bandeja con `ultimaVersion > local` pide el hueco y el hilo abierto muestra el mensaje llegado durante el corte | spec S5 en `test:front` (rojo antes, verde después) | TODO |
+| H3.S4.M11 | 2 · fallo al releer borra lista, conversación y borrador | un 503 al releer deja lista, conversación y borrador y muestra `ap-alerta` con «Volver a intentar» | spec S2 en `test:front` | TODO |
+| H3.S4.M12 | 3 · mover/filtrar cierra la conversación y pierde el borrador | mover la abierta fuera del filtro (o «Solo sin leer») conserva conversación y borrador; «Volver a la bandeja» siempre presente | specs S1 y S1-sin-leer en `test:front` | TODO |
+| H3.S4.M13 | 4 · se ignora `proximoCursor` | el doble pagina de a 50; «Cargar más conversaciones» lleva de 50 a 230 y desaparece | spec 230 en `test:front` | TODO |
+| H3.S4.M14 | 5 · foco en `<body>` tras mover | tras mover fuera de la vista el foco queda en el título de la lista | spec de foco en `test:a11y` | TODO |
+| H3.S4.M15 | 6 · envío persistido con respuesta perdida | al llegar el mensaje propio con el mismo `idCliente` se limpian borrador y error | spec `enviarPersisteYCae` en `test:front` | TODO |
+| H3.S4.M16 | 9 · mapa en OpenStreetMap y D10 dice Google/Apple | el enlace de ubicación abre Google Maps | spec del formato en `test:front` | TODO |
+| H3.S4.M17 | 11 · acciones visibles siempre y leídas en el `role="log"` | el comentario dice lo que hace el código y las acciones no se anuncian con cada mensaje nuevo | spec en `test:a11y` | TODO |
+| H3.S4.M18 | 8 · montaje no compila solo | REPORTE lista las 5 ediciones exactas del PR de montaje | revisión del REPORTE | TODO |
+| H3.S4.M19 | 10 · avance inconsistente y capturas no publicadas | cuerpo del PR y REPORTE con el mismo AVANCE (de `plan_status.py`); capturas regeneradas y miradas | `python3 .claude/hooks/plan_status.py` + capturas | TODO |
+| H3.S4.M20 | cierre | regresión local (install, lint, test, e2e del paquete, testBarrido, verificar_criterios) y CI del head en verde; comentario `## LISTO PARA R1` | salidas en `evidencia/h3-s4-r0-*.txt` + `gh pr checks 633` | TODO |
+
 ### Doble declarado (regla 65) — contrato de L1 (REST 0.1.0) y L2 (`aportaya.chat.v1`)
 
 Vive en `packages/chat-socios/src/doble/` y se declara en el código y en el REPORTE. Niveles:
