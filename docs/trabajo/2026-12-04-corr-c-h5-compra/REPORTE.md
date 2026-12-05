@@ -1,6 +1,6 @@
 # Reporte — CORR-C H5: compra con retención en la tienda de aliados
 
-> **AVANCE: 16 / 17 — 94,1 %.** F1-bis de la revisión (ronda 2) corregido: el titular ya no cierra por `/cierre` una retención `COMPRA_A_ALIADO` con ningún desenlace (precondición en el `UPDATE`, rojo→verde, mutante muerto). Falta H5.S1.M9: la CI del PR sobre el head nuevo. Peldaño del trabajo: **TESTED** (no «listo»).
+> **AVANCE: 16 / 17 — 94,1 %.** F1-bis de la revisión (ronda 2) corregido: el titular ya no cierra por `/cierre` una retención `COMPRA_A_ALIADO` con ningún desenlace (precondición en el `UPDATE`, rojo→verde, mutante muerto). La CI de `e9ac99572` está en verde en todos los jobs de backend; **«App — goldens (Linux)» quedó CANCELADO (entorno) y los dos jobs iOS seguían en curso** → H5.S1.M9 A MEDIAS. Peldaño del trabajo: **TESTED** (no «listo»).
 
 - Fecha: 2026-12-04 (correctora F1-bis: 2026-12-05) · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/corr-c-h5-compra` (desde `origin/dev`) · PR draft: #604 a `dev` (sin merge)
 - Peldaño de evidencia alcanzado:
@@ -31,10 +31,11 @@
 
 ## A medias
 ### H5.S1.M9 — Regresión + CI del PR + comentario en #604
-- Qué anda: regresión local de los dos servicios en verde sobre `e8eefb9b5` (núcleo 112/135/577, publicidad 16/36/81; `evidencia/s1-m6-m8-f1bis.txt`).
-- Qué no anda: nada en rojo conocido.
-- Qué falta exactamente: que la CI del PR #604 termine en verde sobre el head nuevo y el comentario «CORRECTORA: F1-bis corregido».
-- Dónde quedó: rama `claude/corr-c-h5-compra`, commits `6f785f093` (M6), `de1dcb9e3` (M7), `e8eefb9b5` (M8); compila.
+- Qué anda: regresión local sobre el código final (`e9ac99572`): núcleo test 112 · webTest 135 · integrationTest 577 · contractTest 12 · pisos de cobertura OK; publicidad 16 · 36 · 81; spotless y testBarrido de los dos en verde. CI del PR: 15 jobs en `success`, incluidos «Los cinco corredores», «Formato, reglas propias y compilacion» y «Contratos y clientes generados».
+- Qué no anda: «App — goldens (Linux)» terminó `cancelled` («The operation was canceled» a los 6 min, en `build_runner`). Lo clasifico como ENVIRONMENT, no como PASS. Este trabajo no toca `apps/`.
+- Qué falta exactamente: volver a correr ese job cuando termine el run 47456488924 (los jobs iOS seguían en curso al cerrar) y ver los dos jobs de macOS.
+- Dónde quedó: rama `claude/corr-c-h5-compra`. Commits `6f785f093` (M6), `de1dcb9e3` (M7), `e8eefb9b5` (M8), `e9ac99572` (barrido). Compila.
+- Desvío: la primera CI del head `3ebec98a3` cayó por `testBarrido`: `CU13RetenerSaldo.java` tenía 311 líneas y el límite es 300. Lo corregí en `e9ac99572`; la regla del `WHERE` no cambió.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
