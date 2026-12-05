@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L1: socios en publicidad (KYB, catálogo, usuarios, perfil, productos, ventas, analítica)
 
-> **AVANCE: 23 / 24 — 95,8 %.**
+> **AVANCE: 24 / 24 — 100 %.** (peldaño TESTED: verificado contra dobles; la CI del PR #641 se sigue en el PR)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L1-socios` (base `origin/claude/marketplace-ola2-plan`, PR #620 sin mergear; el merge pedido por el relevo 2 dio «Already up to date»: la orquestadora no tenía commits nuevos al arrancar)
 - Relevos: la sesión de las 07:23 UTC dejó solo el PLAN; la de las 14:36 UTC dejó L1.M0 y H2.S1.M1. Este relevo hizo H2.S1.M2 en adelante, con commit + push después de cada microtarea.
@@ -28,6 +28,7 @@
 | H2.S7.M1 | Sentimiento por reglas: «no me gustó, llegó tarde» → NEGATIVA; negación simple dentro de la cláusula; frases antes que palabras | `test --tests '*MotorDeSentimientoTest'` | PASS 3 · `evidencia/H2.S7.M1-sentimiento.txt` |
 | H2.S7.M2–M3 | Analítica (5 y 3 PUBLICADAS + 1 EN_REVISION → 4.0 con 2), rango 400 días → 400 AP-CU150-01, reseñas y respuesta (VENTAS 403, dos veces 409 AP-CU141-04, correo en el texto → 422), sugerencias y marcar leída idempotente; R-PUB-10/11 exigidas por la base | `integrationTest --tests '*CU150*'` + webTest | PASS 5+3 · `evidencia/H2.S7.M2-M3-analitica.txt` |
 | L1.M20 | Semilla dev 28 sintética (socio ACTIVO con expediente APROBADO, ADMIN/VENTAS/ATENCION, 2 productos), idempotente | `generar_semillas.py` + `psql -f sembrar_dev.sql` ×2 | PASS conteos idénticos · `evidencia/L1.M20-semilla-28.txt` |
+| L1.M23 | PR a `dev` abierto (no draft) y aviso en el PR de la orquestadora | `gh api POST /pulls` | PASS · PR #641, comentario en #620 |
 | L1.M22 | Gates del DoD de L1: deriva sin cambios, `test` 55 · `webTest` 86 · `integrationTest` 140 · `testBarrido` 2 (0 fallas), verificadores de pruebas web, criterios y bóveda en verde, publicidad sin código de pagos | `./gradlew :servicios:publicidad:spotlessApply test webTest integrationTest testBarrido` + `verificar_*` + grep | PASS · `evidencia/L1.M22-gradle.txt`, `evidencia/L1.M22-gates-python.txt` |
 | L1.M21 | 30 ejemplos del simulado de las operaciones `/socios`, válidos contra el esquema | `python3 -I evidencia/generar_ejemplos_L1.py` | PASS 0 fallas · `evidencia/L1.M21-ejemplos-simulado.txt` |
 
@@ -35,11 +36,7 @@
 
 ## A medias
 
-### L1.M23 — REPORTE + PR a dev
-- Qué anda: este reporte.
-- Qué no anda: el PR todavía no está abierto.
-- Qué falta exactamente: abrir el PR a `dev` (no draft) y avisar con un comentario en el PR #620.
-- Dónde quedó: rama empujada.
+ninguna
 
 ## Pendiente
 
