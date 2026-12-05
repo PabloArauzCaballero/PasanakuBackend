@@ -57,6 +57,16 @@ export const analitica = {
     sugerencias: { recibidas: 9, sinLeer: 3, promedioEstrellas: '4.0' },
     ventasConfirmadas: 37,
   } satisfies P<AnaliticaDelSocio>,
+  /** Nivel LÍMITE (R0-637 H1): una semana, siete semanas SIN reseñas (`promedio: null`) y dos semanas seguidas. */
+  get conHuecos(): P<AnaliticaDelSocio> {
+    const vacia = (semana: string) => ({ semana, resenas: 0, promedio: SIN_PROMEDIO, positivas: 0, negativas: 0 })
+    return { ...this.ok, tendencia: [
+      { semana: '2026-09-07', resenas: 1, promedio: '1.0', positivas: 0, negativas: 1 },
+      ...['2026-09-14', '2026-09-21', '2026-09-28', '2026-10-05', '2026-10-12', '2026-10-19', '2026-10-26'].map(vacia),
+      { semana: '2026-11-02', resenas: 3, promedio: '5.0', positivas: 3, negativas: 0 },
+      { semana: '2026-11-09', resenas: 4, promedio: '4.9', positivas: 4, negativas: 0 },
+    ] }
+  },
   vacio: {
     desde: '2026-09-06', hasta: '2026-12-05',
     calificacionSocio: { promedio: SIN_PROMEDIO, cantidad: 0, distribucion: dist(0, 0, 0, 0, 0) },
