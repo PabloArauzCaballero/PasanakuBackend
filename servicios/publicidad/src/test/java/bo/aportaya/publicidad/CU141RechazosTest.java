@@ -101,6 +101,24 @@ class CU141RechazosTest extends FixturaDeResenas {
     }
 
     @Test
+    @DisplayName(
+            "Dada la denuncia de A con su clave · Cuando B reenvía esa clave sobre la misma reseña · Entonces recibe 422 AP-CU141-06, no ve la denuncia de A y sigue habiendo una sola")
+    void claveDeLaDenunciaDeOtraPersona() {
+        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 2, 2, null);
+        UUID a = fixtura.usuario();
+        UUID b = fixtura.usuario();
+        String k = clave();
+        var deA = cu141.denunciar(r.resenaId(), k, "SPAM", null, contextoDe(a));
+        assertThatThrownBy(() -> cu141.denunciar(r.resenaId(), k, "SPAM", null, contextoDe(b)))
+                .as("quién denunció es privado: la clave de A no le devuelve a B la denuncia de A")
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-06"));
+        assertThat(denunciasDe(r.resenaId())).isEqualTo(1);
+        assertThat(cu141.denunciar(r.resenaId(), k, "SPAM", null, contextoDe(a)).denunciaId())
+                .as("A con su propia clave recibe su misma denuncia")
+                .isEqualTo(deA.denunciaId());
+    }
+
+    @Test
     @DisplayName("rechaza un texto que solo trae datos personales o groserías (AP-CU141-03) y no crea nada")
     void textoNoPublicable() {
         UUID compra = compra(comprador, "PAGADA");
