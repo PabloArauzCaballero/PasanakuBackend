@@ -31,7 +31,7 @@ ninguna
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| L1.M12 | EN CURSO | PR #638 abierto a `dev` (no draft) y aviso en #619; falta la CI del PR en verde (o sus rojos clasificados) |
+| L1.M12 | EN CURSO | PR #638 abierto a `dev` (no draft) y aviso en #619. La CI no corre: el PR hereda 10 conflictos con `dev` de la base #619 (mismos archivos al mergear `dev` en `origin/claude/marketplace-ola3-plan`), ninguno del lote. Lo destraba la orquestadora mergeando `dev` en #619; despues, `git merge` de la base aca |
 
 ## Evidencia
 
