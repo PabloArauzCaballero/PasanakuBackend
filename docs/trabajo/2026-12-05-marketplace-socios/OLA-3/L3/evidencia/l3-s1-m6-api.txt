@@ -1,9 +1,6 @@
 $ (cd apps/movil && dart analyze --fatal-infos lib/pantallas/conversaciones test/conversaciones)
 Analyzing conversaciones, conversaciones...
-
-   info - test/conversaciones/unidad/api_test.dart:55:25 - Use 'const' with the constructor to improve performance. Try adding the 'const' keyword to the constructor invocation. - prefer_const_constructors
-
-1 issue found.
+No issues found!
 EXIT=0
 $ (cd apps/movil && flutter test test/conversaciones/unidad/api_test.dart)
   accessibility_tools 2.8.0 (3.0.0 available)
@@ -76,16 +73,16 @@ API rechazo POST <ruta-omitida> HTTP 409 codigo=AP-CU152-01 traza=traza-sintetic
 00:00 +6: inválido 422 adjunto → MotivoDelFallo.adjuntoNoAdmitido
 API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU152-03 traza=traza-sintetica
 00:00 +7: inválido 404 BOLA → MotivoDelFallo.noEncontrada
-API rechazo POST <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=c41d8fa8b349bd1aa82063be879760ea
+API rechazo POST <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=a284af48178584d98dac5a32f44416c8
 00:00 +8: inválido 503 sin código → MotivoDelFallo.servicioNoDisponible
-API rechazo POST <ruta-omitida> HTTP 503 codigo=AP-DESCONOCIDO traza=55ceeda1cc91f08f3b3566516bb79506
+API rechazo POST <ruta-omitida> HTTP 503 codigo=AP-DESCONOCIDO traza=4849da2d3348318f417447c57f94a7ab
 00:00 +9: inválido código desconocido → MotivoDelFallo.desconocido
 API rechazo POST <ruta-omitida> HTTP 418 codigo=AP-CU999-99 traza=traza-sintetica
 00:00 +10: inválido 429 con Retry-After trae la espera
 API rechazo POST <ruta-omitida> HTTP 429 codigo=AP-CU152-05 traza=traza-sintetica
 00:00 +11: inválido red caída → sinRed, sin estado
 00:00 +12: inválido 401 → sesión vencida (el conductor no reconecta)
-API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=160ca9018cd310152844f04b1c111c51
+API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=c3eccc32b4f59827c03f266540f0a204
 00:00 +13: inválido respuesta que rompe el contrato falla, no se pinta a medias
 00:00 +14: All tests passed!
 EXIT=0

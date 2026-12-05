@@ -52,7 +52,7 @@ void main() {
     test(
       'enviar manda solo los campos del contrato y lee el mensaje',
       () async {
-        final entrada = EntradaMensaje(
+        const entrada = EntradaMensaje(
           idCliente: 'ac20f8c2-3f5f-493e-837f-51fceb80a200',
           tipo: TipoMensaje.texto,
           texto: 'hola',
