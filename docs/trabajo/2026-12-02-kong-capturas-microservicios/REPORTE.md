@@ -206,7 +206,7 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - Causa: la variable existía en Coolify pero **vacía**. Spring, con el perfil local, la ignoraba; `inyectar.lua:816` exige una lista no vacía en cualquier entorno.
   - El supuesto de `evidencia/H3.S4.M4.txt:21` («Kong la reutiliza») era falso para el valor de la variable. La API de TEST estuvo caída hasta el arreglo.
   - Arreglo de pasanaku-49: cargó la variable con los dos dominios sslip de TEST y redesplegó. El plan B es volver atrás a `aportaya/gateway:test`.
-  - Se agregó la microtarea H3.S4.M5 (documentar la variable y fallar cerrado antes de bajar el gateway). El total pasa de 89 a 90.
+  - Se agregó la microtarea H3.S4.M6 (documentar la variable y fallar cerrado antes de bajar el gateway). El total pasa de 89 a 90.
   - Queda registrado: en TEST, `APORTAYA_ENTORNO` resulta `local`, porque sale de `PERFIL_SPRING`.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
