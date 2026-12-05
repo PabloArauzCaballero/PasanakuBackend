@@ -1,5 +1,6 @@
 // Helpers compartidos por los siete recorridos de F12.1. Estado: LEEME.md.
 import 'package:aportaya_movil/app.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +17,7 @@ import 'package:patrol/patrol.dart';
 /// cuadro pendiente en 10 s, así que fallaba sin que nada estuviera mal. Lo que cada
 /// recorrido verifica sigue siendo un elemento visible (`waitUntilVisible`).
 Future<void> arrancarApp(PatrolIntegrationTester $, {String? inicial}) async {
+  _altaDelObservadorDeDiagnostico();
   await $.tester.pumpWidget(
     ProviderScope(
       retry: (retryCount, error) => null,
@@ -59,5 +61,38 @@ Future<void> esperarVisibleConDiagnostico(
       'ciclo de vida: ${WidgetsBinding.instance.lifecycleState} · ruta: $ruta\n'
       '$error',
     );
+  }
+}
+
+// DIAGNÓSTICO (rama claude/celular-deep-link-intermitente, NO va al arreglo). Se da de alta
+// ANTES de montar la app, así queda primero en la lista de observers del binding y ve todo
+// `pushRouteInformation` que llegue a Dart, aunque otro observer lo consuma después.
+// Solo esquema y host: el resto del enlace de invitación lleva un secreto.
+bool _observadorDadoDeAlta = false;
+
+void _altaDelObservadorDeDiagnostico() {
+  if (_observadorDadoDeAlta) return;
+  _observadorDadoDeAlta = true;
+  WidgetsBinding.instance.addObserver(_ObservadorDeEnlaces());
+  debugPrint(
+    '[enlace-diag] dart observer de alta · ciclo de vida inicial: '
+    '${WidgetsBinding.instance.lifecycleState}',
+  );
+}
+
+class _ObservadorDeEnlaces with WidgetsBindingObserver {
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation informacion) {
+    final uri = informacion.uri;
+    debugPrint(
+      '[enlace-diag] dart didPushRouteInformation ${uri.scheme}://${uri.host} '
+      '· ciclo de vida: ${WidgetsBinding.instance.lifecycleState}',
+    );
+    return SynchronousFuture<bool>(false);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    debugPrint('[enlace-diag] dart ciclo de vida -> $state');
   }
 }
