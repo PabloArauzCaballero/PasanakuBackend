@@ -154,6 +154,11 @@ negocio · H1.S2.M3 retiro · H1.S2.M4 bandera · H1.S2.M5 lista de retiros · H
 
 ## Riesgos residuales y deuda
 
+- **Candado `blocker_gate.py` al cerrar el turno**: marca `H9.S1.M5 [BLOQUEADO]` de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md`
+  (ciclo real de tokens contra TEST, sin cuenta de TEST con clave y segundo factor). Es de un trabajo anterior ya mergeado y
+  ajeno a L2: no se editó (regla 00 §3 y encargo del lote). Lo tiene que cerrar quien sea dueño de ese trabajo. Ninguna
+  microtarea de L2 quedó en BLOQUEADO ni en EN CURSO.
+
 - El rastro de quién registró la cuenta vive en `respuesta_idempotente` (B-L2-1) con vencimiento propio; si alguien purga esa tabla
   por `expira_en`, la verificación se niega (falla cerrado, no abre).
 - Códigos de error **no declarados** en el contrato 1.10.0: `AP-CU148-03` (404 no representa / sin cuenta) y `AP-CU148-04` (cursor
