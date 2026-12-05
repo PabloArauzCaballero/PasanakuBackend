@@ -99,8 +99,8 @@ class ConsumidorDeAperturasKafkaTest {
             "pacto · productores (estatico): identidad publica identidad.usuario_registrado con usuarioId y grupos publica"
                     + " grupos.grupo_creado con grupoId: los tipos y campos que este servicio consume")
     void losProductoresPublicanLoQueSeConsume() throws IOException {
-        String identidad = codigoDe(
-                "servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/AperturaDelAlta.java");
+        String identidad =
+                codigoDe("servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/AperturaDelAlta.java");
         assertThat(identidad).contains("\"identidad.usuario_registrado\"").contains("\"usuarioId\"");
         String grupos = codigoDe("servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU20CrearGrupo.java");
         assertThat(grupos).contains("\"grupos.grupo_creado\"").contains("\"grupoId\"");
