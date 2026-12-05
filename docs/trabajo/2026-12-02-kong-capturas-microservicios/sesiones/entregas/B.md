@@ -330,4 +330,36 @@ Mutantes: N1–N20 (cada pieza de la lista blanca) 20/20 rojo; P1–P7 (modelo d
 
 | ID | Microtarea | Estado | Comando del DoD | Evidencia | Peldaño |
 |---|---|---|---|---|---|
-| H3.S2.M7 r4 | (1) chequeo (a) sobre `%XX` decodificado hasta punto fijo · (2) `upstreams` en la lista blanca (`http_path` del generador, targets sin camino) · (3) plugins globales iguales a los del generador salvo `cors.origins`; URL de salida fuera de global prohibida o igual · (4) Z1, Z2, R10-16 en `probar_guardia.sh` con mutantes · R10-08 en el piso de (c) · secuencias densas y tipos (R10-03/-04/-05/-11) | EN CURSO: reproduciendo Z1/Z2/R10-16 con Kong 3.9.1 antes del arreglo | variantes antes/después con Kong real + eco · `construir_produccion.sh` → `probar_guardia.sh` · mutantes · `generar_gateway.py --verificar` + tests | `evidencia/H3.S2.M7.txt` §R4; guiones `evidencia/H3.S2.M7-guiones/b14-*` | `UNKNOWN` |
+| H3.S2.M7 r4 | (1) chequeo (a) sobre `%XX` decodificado hasta punto fijo · (2) `upstreams` en la lista blanca (`http_path` del generador, targets sin camino) · (3) plugins globales iguales a los del generador salvo `cors.origins`; URL de salida fuera de global prohibida o igual · (4) Z1, Z2, R10-16 en `probar_guardia.sh` con mutantes · R10-08 en el piso de (c) · secuencias densas y tipos (R10-03/-04/-05/-11) | EN CURSO: DoD local en verde sobre `031ed7c7c`; falta el revisor y la CI del head | variantes antes/después con Kong real + eco · `construir_produccion.sh` → `probar_guardia.sh` · mutantes · `generar_gateway.py --verificar` + tests | `evidencia/H3.S2.M7.txt` §R4.0–R4.6; guiones `evidencia/H3.S2.M7-guiones/b14-*` | `TESTED` (guardia sobre Kong 3.9.1 real; Z1/Z2/R10-16/R10-08 ejercitados con el eco del host como doble del upstream) |
+
+**Diseño (`inyectar.lua`, todo fuera de `local`/`test`).** Fuentes del tag 3.9.1 iguales byte a byte a la imagen (§R4.0); developer.konghq.com da 403 desde el proxy de la sesión, así que no cito doc nueva.
+- **(e) forma**, antes que todo: `services`, `routes`, `upstreams`, `consumers`, `plugins` (y `routes`/`plugins`/`targets` anidados, `paths`, `methods`, `hosts`...) tienen que ser secuencias densas (claves exactamente 1..n), y los campos que se miran, del tipo del schema (`regex_priority` entero, `strip_path`/`preserve_host` booleanos, `name` de plugin y upstream obligatorio...). Cierra R10-03/-04/-05.
+- **(f) salidas de Kong**: upstream con los campos del schema; `healthchecks` con las claves del schema y, si hay chequeo activo, `http_path` = `/actuator/health/readiness`; targets `host[:puerto]` sin camino (R10-11). Plugins globales: cada uno igual al del generador por huella md5 de una serialización canónica (misma función en Lua y en `test_generar_gateway.py`), sin `cors.config.origins`; ni de más, ni de menos, ni repetidos. Fuera de global: `opentelemetry` no se admite y `rate-limiting` no lleva `redis_*` ni un `redis` distinto del generador. jwt, cors, correlation-id, response-transformer y request-termination no abren conexiones (grep en la imagen: 0).
+- **(a)**: la marca se busca en la cadena cruda y en cada paso de decodificar `%XX` hasta un punto fijo (`s%69mul`, `verificaci%256fn`).
+- **(c) R10-08**: el piso cuenta toda terminadora del borde (también una que no calce sondas), y por encima del piso solo se admite la forma ajena **cerrada** del generador (`/<literal>(/<literal>|/[^/]+)*`, sin `.*`).
+- `test_las_salidas_de_kong_que_admite_la_guardia_son_las_del_generador`: sin Docker, huellas globales, redis y `http_path` iguales a los del generador (29 tests).
+
+| Variante (Kong real, eco del host) | Antes (`a299475cf`): guardia | Antes: Kong en producción | Después (`031ed7c7c`): guardia |
+|---|---|---|---|
+| Z1 healthcheck `/qr/s%69mulador/pagos/U` | exit 3 | 8 × `GET /qr/s%69mulador/pagos/U` en el eco | exit 4 |
+| Z2 otel `traces_endpoint` al simulador | exit 3 | 13 × `POST /qr/s%69mulador/pagos/U` | exit 4 |
+| R10-16 healthcheck + otel a verificación de prueba | exit 3 | 8 × GET + 13 × POST `…/verificaci%6fn-de-prueba` | exit 4 |
+| R10-08 ajena abierta con `hosts` y 4095 | exit 3 | `..;/` y `..%2F` → 200 de `aportes--host` y llegan al eco | exit 4 |
+| R10-08d separadores recortada a `;` y en 50 | exit 3 | `..;/` y `..%2F` los gana `aportes--aportes` (401 por jwt) | exit 4 |
+| Config generada de producción | — | — | exit 3, arranca; simulador y verificación → 404 del borde |
+
+Regresión: `construir_produccion.sh b14` exit 0, `probar_guardia.sh` **127 PASS / 0 FALLA**, `GUARDIA OK` (Z1, Z2, R10-16 y R10-08 también con el ENTRYPOINT real; la generada arranca y da 404 en las dos rutas; la de TEST arranca en `test`). `generar_gateway.py --verificar` 0; 29 tests OK; `verificar_seguridad.py` y `verificar_boveda.py` TODO OK. Las 10 configs límite las carga Kong (`kong config parse`, §R4.4).
+
+Mutantes: Q1–Q19 (cada pieza nueva) **19/19 en rojo**. Q5 (target con camino admitido) sobrevivió la primera pasada porque `r10-11` lleva la marca y la frena (a): agregué `r10-11b` (sin marca) y dio rojo. P8–P10 (huella de otel, de redis y `http_path` desfasados en la guardia): 3/3 rojo en el test Python.
+
+**Hallazgo corregido de la ronda 3:** el límite `campos-y-plugins-que-no-tocan-el-camino` llevaba `tls_verify: true` en un service `http`, y Kong 3.9.1 no lo carga (`tls_verify: value must be null`). Va `connect_timeout` en su lugar.
+
+**Hallazgo nuevo, abierto (no lo cierro: está en el generador, que toca #606):** con la config **generada** de producción, `POST /api/v1/pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid>` lo gana `aportes--publico--recibirwebhookpasarela` (los `methods` le dan más peso que la terminadora de separadores) y llega al eco tal cual, con `%2F` (§R4.2, `g-generada`). Pasa lo mismo con cualquier route pública con `methods` y un segmento `[^/]+`. Solo resuelve a la ruta solo-TEST si el upstream decodifica `%2F` y normaliza `..`, cosa que Tomcat por defecto rechaza (400) y el `StrictHttpFirewall` de Spring Security también. **No lo verifiqué contra un servicio real.** Propuesta para el orquestador: que el generador emita `[^/;%\\]+` en vez de `[^/]+` en las routes con `methods`, y que la forma cerrada de la guardia exija eso. Pide decisión.
+
+**No cubierto / riesgos residuales:**
+- Upstreams = eco del host (doble declarado). No verifiqué contra aportes ni entregas reales cómo Tomcat y Spring tratan `%69`, `..;/` y `%2F`.
+- Comparar los plugins globales por huella falla cerrado: cualquier cambio del generador en un plugin global (incluido el `traces_endpoint`) impide arrancar producción hasta regenerar las huellas. El test de sincronía lo avisa antes, sin Docker.
+- La forma (e) cubre secuencias y los tipos de los campos que la guardia mira, no todas las validaciones de Kong (por ejemplo, las condicionales como `tls_verify` solo con https). Kong sigue fallando cerrado en esos casos.
+- Los mutantes de las rondas 2 y 3 (M*, N*) no se volvieron a correr. Algunos podrían quedar tapados por las piezas nuevas (por ejemplo, N12 y N14 por la huella global).
+- `KONG_*` del despliegue (por ejemplo `KONG_TRACING_*` o directivas nginx), `--entrypoint` y volúmenes siguen fuera de la guardia, como en X9/X11.
+- CI del head: ver el comentario del PR.
