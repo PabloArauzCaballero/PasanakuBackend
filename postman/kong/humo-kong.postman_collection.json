@@ -578,6 +578,38 @@
           }
         },
         {
+          "name": "kyc · /identidad/verificaciones sin token -> 401 de Kong",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));",
+                  "pm.test('lo corta Kong (plugin jwt), no el servicio', () => pm.expect(pm.response.json().message).to.eql('Unauthorized'));",
+                  "pm.test('trae X-Request-Id', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f-]{36}$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/identidad/verificaciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "identidad",
+                "verificaciones"
+              ]
+            }
+          }
+        },
+        {
           "name": "notificaciones · /notificaciones sin token -> 401 de Kong",
           "event": [
             {
@@ -890,53 +922,6 @@
           }
         },
         {
-          "name": "identidad · @Publico actualizarFechaExpiracionDocumento (PUT /usuarios/{usuarioId}/documento/fecha-expiracion)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Kong no exige token en una ruta @Publico', () => pm.expect(pm.response.code).to.not.eql(401));",
-                  "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/usuarios/00000000-0000-4000-8000-000000000000/documento/fecha-expiracion",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "usuarios",
-                "00000000-0000-4000-8000-000000000000",
-                "documento",
-                "fecha-expiracion"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
           "name": "identidad · @Publico autenticar (POST /sesiones)",
           "event": [
             {
@@ -1075,43 +1060,6 @@
           }
         },
         {
-          "name": "identidad · @Publico consultarEstadoDeVerificacion (GET /usuarios/{usuarioId}/verificacion)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Kong no exige token en una ruta @Publico', () => pm.expect(pm.response.code).to.not.eql(401));",
-                  "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/usuarios/00000000-0000-4000-8000-000000000000/verificacion",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "usuarios",
-                "00000000-0000-4000-8000-000000000000",
-                "verificacion"
-              ]
-            }
-          }
-        },
-        {
           "name": "identidad · @Publico consultarInvitacion (POST /cuenta/invitacion/consultar)",
           "event": [
             {
@@ -1144,54 +1092,6 @@
                 "cuenta",
                 "invitacion",
                 "consultar"
-              ]
-            },
-            "body": {
-              "mode": "raw",
-              "raw": "{}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
-          }
-        },
-        {
-          "name": "identidad · @Publico guardarBorradorOnboarding (PUT /usuarios/verificaciones/correo/{verificacionId}/borrador)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Kong no exige token en una ruta @Publico', () => pm.expect(pm.response.code).to.not.eql(401));",
-                  "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/v1/usuarios/verificaciones/correo/00000000-0000-4000-8000-000000000000/borrador",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "v1",
-                "usuarios",
-                "verificaciones",
-                "correo",
-                "00000000-0000-4000-8000-000000000000",
-                "borrador"
               ]
             },
             "body": {
@@ -1432,7 +1332,139 @@
           }
         },
         {
-          "name": "identidad · @Publico subirDocumento (POST /usuarios/{usuarioId}/documentos)",
+          "name": "kyc · @Publico actualizarFechaExpiracionDocumento (PUT /usuarios/{usuarioId}/documento/fecha-expiracion)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Kong no exige token en una ruta @Publico', () => pm.expect(pm.response.code).to.not.eql(401));",
+                  "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/usuarios/00000000-0000-4000-8000-000000000000/documento/fecha-expiracion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "00000000-0000-4000-8000-000000000000",
+                "documento",
+                "fecha-expiracion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "kyc · @Publico consultarEstadoDeVerificacion (GET /usuarios/{usuarioId}/verificacion)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Kong no exige token en una ruta @Publico', () => pm.expect(pm.response.code).to.not.eql(401));",
+                  "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/usuarios/00000000-0000-4000-8000-000000000000/verificacion",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "00000000-0000-4000-8000-000000000000",
+                "verificacion"
+              ]
+            }
+          }
+        },
+        {
+          "name": "kyc · @Publico guardarBorradorOnboarding (PUT /usuarios/verificaciones/correo/{verificacionId}/borrador)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Kong no exige token en una ruta @Publico', () => pm.expect(pm.response.code).to.not.eql(401));",
+                  "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/usuarios/verificaciones/correo/00000000-0000-4000-8000-000000000000/borrador",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "verificaciones",
+                "correo",
+                "00000000-0000-4000-8000-000000000000",
+                "borrador"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "kyc · @Publico subirDocumento (POST /usuarios/{usuarioId}/documentos)",
           "event": [
             {
               "listen": "test",

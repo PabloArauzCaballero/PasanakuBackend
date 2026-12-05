@@ -304,6 +304,9 @@ def procesar():
     mods, _, _ = modelo.cargar()
     tablas_por_servicio = {}
     for k, d in mods.items():
+        # Un modulo sin entidades (16 · kyc hasta H4.S3.M3) no aporta tablas a ningun servicio.
+        if not d["entidades"]:
+            continue
         esq = modelo.esquema_de(list(d["entidades"].values())[0]["tabla"], k)
         svc = esq.replace("_", "-")
         tablas_por_servicio.setdefault(svc, []).extend([e["tabla"] for e in d["entidades"].values()])

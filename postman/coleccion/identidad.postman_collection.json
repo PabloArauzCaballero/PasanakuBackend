@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · identidad",
-    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**75 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**67 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -120,90 +120,6 @@
         "body": {
           "mode": "raw",
           "raw": "{\n  \"correo\": \"correo-de-prueba\",\n  \"codigo\": \"111111\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "guardarBorradorOnboarding · Guardar avance del onboarding incompleto",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/usuarios/verificaciones/correo/:verificacionId/borrador",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "usuarios",
-            "verificaciones",
-            "correo",
-            ":verificacionId",
-            "borrador"
-          ],
-          "variable": [
-            {
-              "key": "verificacionId",
-              "value": "{{verificacionId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
-        },
-        "description": "## Guardar avance del onboarding incompleto\n\nPermite persistir los datos ingresados en el formulario de alta para que la persona pueda retomar su proceso tras validar nuevamente su correo.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `guardarBorradorOnboarding` |\n| **Ruta** | `PUT /api/v1/usuarios/verificaciones/correo/{verificacionId}/borrador` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"correo\": \"correo-de-prueba\",\n  \"telefonoE164\": \"+591a1111111\",\n  \"nombres\": \"nombres-de-prueba\",\n  \"apellidos\": \"apellidos-de-prueba\",\n  \"fechaNacimiento\": \"{{fecha_hoy}}\",\n  \"tipoDocumento\": \"CI\",\n  \"numeroDocumento\": \"numeroDocumento-de-prueba\",\n  \"lugarExpedicion\": \"lugarExpedicion-de-prueba\",\n  \"fechaExpiracion\": \"{{fecha_hoy}}\",\n  \"actividadEconomica\": \"actividadEconomica-de-prueba\",\n  \"detalleActividad\": \"detalleActividad-de-prueba\",\n  \"origenDeFondos\": \"origenDeFondos-de-prueba\",\n  \"detalleOrigen\": \"detalleOrigen-de-prueba\",\n  \"montoMensualEstimado\": \"montoMensualEstimado-de-prueba\",\n  \"pasoPendiente\": \"cuenta\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1522,242 +1438,7 @@
       ]
     },
     {
-      "name": "listarVerificaciones · La cola de expedientes esperando una decision humana",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/identidad/verificaciones",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "identidad",
-            "verificaciones"
-          ],
-          "variable": [],
-          "query": [
-            {
-              "key": "estado",
-              "value": "PENDIENTE",
-              "description": "",
-              "disabled": true
-            }
-          ]
-        },
-        "description": "## La cola de expedientes esperando una decision humana\n\nEl portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene cargadas — nunca las fotos en si, que se piden una por una y quedan en la bitacora como cualquier lectura de dato personal.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `listarVerificaciones` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "verFotoDelExpediente · Un enlace de vigencia corta para mirar una foto del expediente",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/identidad/verificaciones/:verificacionId/fotos/:cara",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "identidad",
-            "verificaciones",
-            ":verificacionId",
-            "fotos",
-            ":cara"
-          ],
-          "variable": [
-            {
-              "key": "verificacionId",
-              "value": "{{verificacionId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            },
-            {
-              "key": "cara",
-              "value": "{{cara}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
-        },
-        "description": "## Un enlace de vigencia corta para mirar una foto del expediente\n\nDevuelve una URL temporal, no el binario: asi el servidor no proxea megabytes y el enlace muere solo. Cada llamada es una lectura de dato personal y queda registrada.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `verFotoDelExpediente` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones/{verificacionId}/fotos/{cara}` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "verContenidoDeFoto · Los bytes de una foto del expediente, servidos por el servicio dueno",
-      "request": {
-        "method": "GET",
-        "header": [
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/identidad/verificaciones/:verificacionId/fotos/:cara/contenido",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "identidad",
-            "verificaciones",
-            ":verificacionId",
-            "fotos",
-            ":cara",
-            "contenido"
-          ],
-          "variable": [
-            {
-              "key": "verificacionId",
-              "value": "{{verificacionId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            },
-            {
-              "key": "cara",
-              "value": "{{cara}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
-        },
-        "description": "## Los bytes de una foto del expediente, servidos por el servicio dueno\n\nEl binario, no un enlace. `verFotoDelExpediente` devuelve una URL prefirmada contra el almacen, y el almacen NO es publico: vive en la red interna, sin puerto publicado ni dominio, que es como lo quiere el ADR-034 —«el binario no se sirve nunca directo»—. Esa URL sirve entre servicios y es inservible en un navegador, que no resuelve `minio:9000`.\nAca lo entrega el servicio dueno de la tabla, que valida sesion y permiso antes de leer un solo byte, y la lectura queda en la bitacora como cualquier otra lectura de dato personal. Son fotos de cedula de a una, no megabytes de video: proxearlas cuesta menos que abrir el almacen al mundo.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `verContenidoDeFoto` |\n| **Ruta** | `GET /api/v1/identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "resolverVerificacion · Aprobar o rechazar la verificacion, a mano",
+      "name": "consultarTitulares · [INTERNA · SOLO kyc] Nombre y contacto de los titulares de unos expedientes",
       "request": {
         "method": "POST",
         "header": [
@@ -1766,38 +1447,26 @@
             "value": "application/json"
           },
           {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}",
-            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
-          },
-          {
             "key": "Authorization",
             "value": "Bearer {{token}}"
           }
         ],
         "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/identidad/verificaciones/:verificacionId/decision",
+          "raw": "{{base_url}}{{prefijo_api}}/usuarios/titulares/consulta",
           "host": [
             "{{base_url}}{{prefijo_api}}"
           ],
           "path": [
-            "identidad",
-            "verificaciones",
-            ":verificacionId",
-            "decision"
+            "usuarios",
+            "titulares",
+            "consulta"
           ],
-          "variable": [
-            {
-              "key": "verificacionId",
-              "value": "{{verificacionId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
+          "variable": []
         },
-        "description": "## Aprobar o rechazar la verificacion, a mano\n\nLa decision es de una persona y queda con su nombre: `revisada_por` guarda quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite — a quien le rechazan la cuenta tiene derecho a saber por que.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `resolverVerificacion` |\n| **Ruta** | `POST /api/v1/identidad/verificaciones/{verificacionId}/decision` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-08` | Expediente ya resuelto |\n| `AP-CU01-09` | Fotos incompletas |\n| `AP-CU01-10` | Documento sin vencimiento |\n| `AP-CU01-11` | Documento vencido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## [INTERNA · SOLO kyc] Nombre y contacto de los titulares de unos expedientes\n\nAMB-F10: kyc no copia datos personales a su base; cuando los necesita (la cola del backoffice y el cotejo de titularidad) se los pide a identidad, el dueno. Exige la identidad de servicio SERVICIO_KYC; cualquier otra sesion recibe 403. Cada lectura queda en comun.registro_acceso_datos (90.2.7) A NOMBRE DEL OPERADOR que la origino en kyc (P-F6-2): su token de acceso, firmado por identidad, viaja en Token-Del-Operador y se verifica con el mismo JWKS y la misma lista de revocacion que el Authorization. Sin esa cabecera, 400 AP-VAL-02; con un token invalido, vencido, revocado o que no es de acceso, 403 AP-SEG-01. BACKOFFICE, CUMPLIMIENTO y AUDITOR leen a cualquier titular; cualquier otro rol (la persona que registra su cuenta de cobro, cuyo token reenvian entregas y kyc) solo a si mismo, como lectura propia: si pregunta por otra persona, 403 AP-SEG-01. En ningun caso de rechazo se lee ni se escribe nada. Los identificadores viajan en el cuerpo, nunca en la URL; a lo sumo 200 por pedido. Un id sin cuenta no aparece.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarTitulares` |\n| **Ruta** | `POST /api/v1/usuarios/titulares/consulta` |\n| **Permiso** | `SERVICIO_KYC` |\n| **Respuestas** | `200`, `400`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"decision\": \"APROBAR\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "raw": "{\n  \"usuarioIds\": [\n    \"{{usuarioIds}}\"\n  ]\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1813,7 +1482,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 400, 401, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1849,112 +1518,43 @@
       ]
     },
     {
-      "name": "subirDocumento · Sube una foto del documento o la prueba de vida",
+      "name": "comprobarVerificacionDeCorreo · [INTERNA · SOLO kyc] Si una verificacion de correo ya confirmada corresponde a ese correo",
       "request": {
         "method": "POST",
         "header": [
           {
-            "key": "Idempotency-Key",
-            "value": "{{$guid}}",
-            "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/usuarios/:usuarioId/documentos",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "usuarios",
-            ":usuarioId",
-            "documentos"
-          ],
-          "variable": [
-            {
-              "key": "usuarioId",
-              "value": "{{usuarioId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
-        },
-        "description": "## Sube una foto del documento o la prueba de vida\n\nLa foto NO se guarda en el disco del servicio: va al servidor de archivos y en la fila queda una clave de objeto (ADR-034). El tipo se decide leyendo los primeros bytes, no por la extension ni por el Content-Type que manda el cliente. Devuelve la clave y el SHA-256 para que el expediente quede trazable.\nQuien sube tiene que ser la persona: o presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado, ausente, o un UUID que no existe— responde el MISMO 403, sin decir si el usuario existe.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `subirDocumento` |\n| **Ruta** | `POST /api/v1/usuarios/{usuarioId}/documentos` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 403, 422];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "actualizarFechaExpiracionDocumento · Completa la fecha de vencimiento del documento propio",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {
             "key": "Content-Type",
             "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
           }
         ],
         "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/usuarios/:usuarioId/documento/fecha-expiracion",
+          "raw": "{{base_url}}{{prefijo_api}}/usuarios/verificaciones/correo/:verificacionId/comprobacion",
           "host": [
             "{{base_url}}{{prefijo_api}}"
           ],
           "path": [
             "usuarios",
-            ":usuarioId",
-            "documento",
-            "fecha-expiracion"
+            "verificaciones",
+            "correo",
+            ":verificacionId",
+            "comprobacion"
           ],
           "variable": [
             {
-              "key": "usuarioId",
-              "value": "{{usuarioId}}",
+              "key": "verificacionId",
+              "value": "{{verificacionId}}",
               "description": "Identificador; se encadena desde una peticion anterior."
             }
           ]
         },
-        "description": "## Completa la fecha de vencimiento del documento propio\n\nSolo el titular autenticado puede completar o corregir la fecha de su documento. Se admite mientras el expediente siga PENDIENTE o EN_REVISION; la persona revisora valida la fecha contra el documento fotografiado y esta operacion no aprueba el KYC. El usuarioId de la ruta debe coincidir con el sujeto de la sesion.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `actualizarFechaExpiracionDocumento` |\n| **Ruta** | `PUT /api/v1/usuarios/{usuarioId}/documento/fecha-expiracion` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `204`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## [INTERNA · SOLO kyc] Si una verificacion de correo ya confirmada corresponde a ese correo\n\nAntes de guardar el borrador del alta (que ahora es de kyc) hay que probar que quien escribe ya confirmo su correo con el codigo. El token de verificacion es de identidad: kyc pregunta y no lee la base ajena (98.1.1). 204 si esta confirmada y es de ese correo; 422 AP-CU01-09 en cualquier otro caso, el mismo para un id que no existe. Exige SERVICIO_KYC.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `comprobarVerificacionDeCorreo` |\n| **Ruta** | `POST /api/v1/usuarios/verificaciones/correo/{verificacionId}/comprobacion` |\n| **Permiso** | `SERVICIO_KYC` |\n| **Respuestas** | `204`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"fechaExpiracionDocumento\": \"{{fecha_hoy}}\"\n}",
+          "raw": "{\n  \"correo\": \"correo-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -1971,247 +1571,6 @@
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
               "const esperadas = [204, 401, 403, 422];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "consultarEstadoDeVerificacion · El estado de la verificacion de quien acaba de registrarse",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/usuarios/:usuarioId/verificacion",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "usuarios",
-            ":usuarioId",
-            "verificacion"
-          ],
-          "variable": [
-            {
-              "key": "usuarioId",
-              "value": "{{usuarioId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
-        },
-        "description": "## El estado de la verificacion de quien acaba de registrarse\n\nRuta sin sesion obligatoria, igual que `subirDocumento`: el alta no abre sesion, y quien recien se registro necesita saber si su cuenta quedo verificada sin tener que ingresar primero.\nPero el `usuarioId` de la URL NO autoriza nada: lo consulta solo la persona. O presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado, ausente, sesion de otra persona, o un UUID que no existe— responde el MISMO 403, sin decir si el usuario existe, y se decide antes de leer el expediente. La respuesta es minima — ni nombre ni documento — y el motivo del rechazo solo viaja cuando el estado es RECHAZADA (la persona tiene derecho a saber por que).\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `consultarEstadoDeVerificacion` |\n| **Ruta** | `GET /api/v1/usuarios/{usuarioId}/verificacion` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 403, 422];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "iniciarVerificacion · La persona ya registrada envia su documento y abre su verificacion",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/usuarios/:usuarioId/verificacion",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "usuarios",
-            ":usuarioId",
-            "verificacion"
-          ],
-          "variable": [
-            {
-              "key": "usuarioId",
-              "value": "{{usuarioId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
-        },
-        "description": "## La persona ya registrada envia su documento y abre su verificacion\n\nPara la cuenta que se abrio sin documento (INCOMPLETO_KYC): la verificacion de identidad se pide recien cuando la persona quiere operar con dinero (crear o unirse a un grupo, mover su billetera), no al crear la cuenta (2026-10-17).\nSolo el titular con su propia sesion; el `usuarioId` de la ruta debe coincidir con el sujeto de la sesion (el mismo 403 en cualquier otro caso). Guarda el documento, abre la verificacion BASICO y pasa la cuenta a PENDIENTE_VERIFICACION en la misma transaccion. Despues, las fotos se suben con `POST /usuarios/{usuarioId}/documentos` y la aprobacion sigue siendo de una persona revisora.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `iniciarVerificacion` |\n| **Ruta** | `POST /api/v1/usuarios/{usuarioId}/verificacion` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `202`, `401`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-03` | Cuenta ya existe |\n| `AP-CU01-07` | Documento vencido |\n| `AP-CU01-12` | Verificacion ya iniciada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"tipo\": \"CI\",\n  \"numero\": \"numero-de-prueba\",\n  \"lugarExpedicion\": \"LP\",\n  \"fechaExpiracion\": \"{{fecha_hoy}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [202, 401, 403, 422];",
-              "",
-              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
-              "    pm.expect(esperadas).to.include(pm.response.code);",
-              "});",
-              "",
-              "pm.test(\"no filtra la traza al cliente\", () => {",
-              "    const cuerpo = pm.response.text();",
-              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
-              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
-              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
-              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
-              "});",
-              "",
-              "if (pm.response.code === 422) {",
-              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
-              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
-              "    });",
-              "}",
-              "",
-              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
-              "if (pm.response.code < 300) {",
-              "    const cuerpo = pm.response.json();",
-              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
-              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
-              "            pm.collectionVariables.set(clave, valor);",
-              "        }",
-              "    }",
-              "}",
-              ""
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "verificarTitularidad · Si el nombre y el documento declarados son los del titular",
-      "request": {
-        "method": "POST",
-        "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          },
-          {
-            "key": "Authorization",
-            "value": "Bearer {{token}}"
-          }
-        ],
-        "url": {
-          "raw": "{{base_url}}{{prefijo_api}}/usuarios/:usuarioId/titularidad/verificacion",
-          "host": [
-            "{{base_url}}{{prefijo_api}}"
-          ],
-          "path": [
-            "usuarios",
-            ":usuarioId",
-            "titularidad",
-            "verificacion"
-          ],
-          "variable": [
-            {
-              "key": "usuarioId",
-              "value": "{{usuarioId}}",
-              "description": "Identificador; se encadena desde una peticion anterior."
-            }
-          ]
-        },
-        "description": "## Si el nombre y el documento declarados son los del titular\n\nContesta si coinciden; NO dice cuales son. Devolver el nombre y el documento guardados convertiria esta ruta en un directorio de clientes para cualquier servicio comprometido. El documento ademas se guarda como hash con pimienta: lo que se comparan son dos hashes, nunca dos numeros.\nLa usa `entregas` antes de registrar una cuenta bancaria — R-SEG-02 exige que la cuenta sea de quien la registra, y ese dato vive aca.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `verificarTitularidad` |\n| **Ruta** | `POST /api/v1/usuarios/{usuarioId}/titularidad/verificacion` |\n| **Permiso** | `DATOS_SENSIBLES_LEER` |\n| **Respuestas** | `200`, `422`, `429` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"nombreCompleto\": \"nombreCompleto-de-prueba\",\n  \"documento\": \"documento-de-prueba\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
-            }
-          }
-        }
-      },
-      "response": [],
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422, 429];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -6202,10 +5561,6 @@
     },
     {
       "key": "base_url",
-      "value": ""
-    },
-    {
-      "key": "cara",
       "value": ""
     },
     {

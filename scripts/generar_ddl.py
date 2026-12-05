@@ -45,6 +45,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
                     MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN, CONTRAER_H4S5M6,
+                    MUDANZA_H4S3M3, MUDANZA_H4S3M3_ORIGEN, FK_CORTADAS_H4S3M3, CONTRAER_H4S3M3,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -801,6 +802,7 @@ def generar():
     escribir_correccion_gu17()
     escribir_correccion_r1014()
     escribir_migracion_h4s5m6()
+    escribir_migracion_h4s3m3()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -993,7 +995,7 @@ END $desarrollo$;
 #   - append-only, auditoría (regla 91.1.3), documento con plazo de conservación (R-AUD-08) o historia que explica
 #     una decisión (puntaje) -> NUNCA: se rediseña con vigencia o contra-asiento. El generador aborta si una tabla
 #     de acá está en APPEND_ONLY o en NO_BORRABLES.
-# identidad.borrador_onboarding ya recibe su DELETE junto a su DDL (escribir_infra_borradores).
+# kyc.borrador_onboarding ya recibe su DELETE junto a su DDL (escribir_infra_borradores).
 #
 # NO_BORRABLES: lo que NUNCA entra en BORRABLES aunque no sea append-only, porque hay que conservarlo o porque su
 # borrado destruye una explicación (R9-03). El guardia lo verifica junto con APPEND_ONLY. Cada una con su motivo
@@ -1556,6 +1558,146 @@ def escribir_migracion_h4s5m6():
     contract.write_text("\n".join(C), encoding="utf-8")
 
 
+
+def escribir_migracion_h4s3m3():
+    """H4.S3.M3 · MIGRATE de la mudanza identidad -> kyc (expand -> migrate -> contract, regla 97.3.5).
+
+    Mismo patron que escribir_migracion_h4s5m6, con dos diferencias: la clave de idempotencia es la clave primaria
+    de cada tabla (borrador_onboarding no tiene `id`: su clave es el correo) y, antes de copiar, se quitan las FK
+    que entraban desde otros esquemas a la copia de `identidad` (FK_CORTADAS_H4S3M3): pasan a ser referencia logica
+    (98.1.1) y, sin quitarlas, toda verificacion nueva de kyc referenciada por organizador o cumplimiento fallaria.
+    Sobre una base nueva no hay origen: no copia nada y el DROP CONSTRAINT IF EXISTS no hace nada.
+    """
+    destino, origen = ESQUEMA["16"], MUDANZA_H4S3M3_ORIGEN
+    for t, _ in MUDANZA_H4S3M3:
+        esq = TABLA_ESQUEMA.get(t, BORRADOR_ESQUEMA if t == "borrador_onboarding" else None)
+        if esq != destino:
+            raise SystemExit(f"MUDANZA_H4S3M3: {t} no esta en el esquema {destino} del modelo "
+                             f"(esta en {esq}): el expand no ocurrio")
+    filas = ", ".join(f"('{t}', '{', '.join(pk)}')" for t, pk in MUDANZA_H4S3M3)
+    L = ["-- H4.S3.M3 · migrate: expediente de identidad (documento, verificacion, borrador) de `identidad` a `kyc`.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano.",
+         "--",
+         "-- No hay migraciones versionadas (docs/operacion/schema-changes.md): copia con nombre explicito e",
+         "-- idempotente por clave primaria. Expand: el modelo ya crea las tablas en `kyc`. Migrate: esto. Contract:",
+         "-- el DROP de las de `identidad` NO esta aca; lo enciende CONTRAER_H4S3M3 tras el conteo en TEST.",
+         "-- Conteos por NOTICE (origen, destino antes, copiadas, destino despues, faltan). Segunda corrida: 0 copiadas.",
+         "-- Los objetos de MinIO NO se mueven (AMB-F1): las columnas guardan la clave s3://, que se copia igual.",
+         "--",
+         "-- REVERSA: las filas de `identidad` no se tocan (se copia, no se mueve). Las FK cortadas se restituyen",
+         "-- reaplicando sql/20_claves de la version anterior. Lo copiado en `kyc` es un duplicado exacto por clave.",
+         "",
+         "DO $h4s3m3$",
+         "DECLARE",
+         "  r RECORD;",
+         "  cols TEXT;",
+         "  cond TEXT;",
+         "  n_origen BIGINT;",
+         "  n_antes BIGINT;",
+         "  n_copiadas BIGINT;",
+         "  n_despues BIGINT;",
+         "  n_faltan BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);"]
+    for tabla, nombre in FK_CORTADAS_H4S3M3:
+        L += [f"  IF to_regclass('{tabla}') IS NOT NULL THEN",
+              f"    ALTER TABLE {tabla} DROP CONSTRAINT IF EXISTS {nombre};",
+              "  END IF;"]
+    L += [f"  FOR r IN SELECT * FROM (VALUES {filas}) AS m(t, pk) LOOP",
+          f"    IF to_regclass(format('{origen}.%I', r.t)) IS NULL THEN",
+          f"      RAISE NOTICE 'H4.S3.M3 %: no existe {origen}.% (base nueva o ya contraida); nada que copiar', r.t, r.t;",
+          "      CONTINUE;",
+          "    END IF;",
+          "    SELECT string_agg(quote_ident(c.column_name), ', ' ORDER BY c.ordinal_position) INTO cols",
+          "      FROM information_schema.columns c",
+          f"     WHERE c.table_schema = '{destino}' AND c.table_name = r.t",
+          "       AND EXISTS (SELECT 1 FROM information_schema.columns o",
+          f"                    WHERE o.table_schema = '{origen}' AND o.table_name = r.t",
+          "                      AND o.column_name = c.column_name);",
+          "    SELECT string_agg(format('d.%1$I = o.%1$I', k), ' AND ') INTO cond",
+          "      FROM unnest(string_to_array(r.pk, ', ')) AS k;",
+          f"    EXECUTE format('SELECT count(*) FROM {origen}.%I', r.t) INTO n_origen;",
+          f"    EXECUTE format('SELECT count(*) FROM {destino}.%I', r.t) INTO n_antes;",
+          f"    EXECUTE format('INSERT INTO {destino}.%1$I (%2$s) SELECT %2$s FROM {origen}.%1$I '",
+          "                   'ON CONFLICT (%3$s) DO NOTHING', r.t, cols, r.pk);",
+          "    GET DIAGNOSTICS n_copiadas = ROW_COUNT;",
+          f"    EXECUTE format('SELECT count(*) FROM {destino}.%I', r.t) INTO n_despues;",
+          f"    EXECUTE format('SELECT count(*) FROM {origen}.%1$I o '",
+          f"                   'WHERE NOT EXISTS (SELECT 1 FROM {destino}.%1$I d WHERE %2$s)', r.t, cond) INTO n_faltan;",
+          "    RAISE NOTICE 'H4.S3.M3 %: origen=% destino_antes=% copiadas=% destino_despues=% faltan=%',",
+          "      r.t, n_origen, n_antes, n_copiadas, n_despues, n_faltan;",
+          "    IF n_faltan > 0 THEN",
+          f"      RAISE EXCEPTION 'H4.S3.M3 %: % filas de {origen}.% no quedaron en {destino}.%', r.t, n_faltan, r.t, r.t;",
+          "    END IF;",
+          "  END LOOP;",
+          # R-UIF-09 (EJEC-F10): fk_solicitud_organizador_kyc_reforzado_id apunta ahora a la constancia LOCAL
+          # organizador.diligencia_reforzada_comprobada (98.1.1). Las solicitudes anteriores ya citaban una
+          # verificacion que la FK vieja garantizaba: se heredan como constancia (nivel vacio) para que la FK nueva
+          # entre en una base existente. Idempotente por clave primaria; sobre una base nueva no hay solicitudes.
+          "  IF to_regclass('organizador.solicitud_organizador') IS NOT NULL",
+          "     AND to_regclass('organizador.diligencia_reforzada_comprobada') IS NOT NULL THEN",
+          "    INSERT INTO organizador.diligencia_reforzada_comprobada (id, usuario_id, nivel, comprobada_en)",
+          "    SELECT DISTINCT ON (s.kyc_reforzado_id) s.kyc_reforzado_id, s.usuario_id, NULL, s.fecha_solicitud",
+          "      FROM organizador.solicitud_organizador s",
+          "     WHERE s.kyc_reforzado_id IS NOT NULL",
+          "     ORDER BY s.kyc_reforzado_id, s.fecha_solicitud",
+          "    ON CONFLICT (id) DO NOTHING;",
+          "    GET DIAGNOSTICS n_copiadas = ROW_COUNT;",
+          "    RAISE NOTICE 'R-UIF-09 diligencia_reforzada_comprobada: heredadas=%', n_copiadas;",
+          "  END IF;",
+          "  PERFORM set_config('row_security', rls_previo, true);",
+          "END $h4s3m3$;",
+          ""]
+    d = OUT / "15_infra"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "migracion_h4s3m3_expediente_a_kyc.sql").write_text("\n".join(L), encoding="utf-8")
+    contract = d / "contract_h4s3m3_expediente_identidad.sql"
+    if not CONTRAER_H4S3M3:
+        if contract.exists():
+            contract.unlink()
+        return
+    inversas = ", ".join(f"('{t}', '{', '.join(pk)}')" for t, pk in reversed(MUDANZA_H4S3M3))
+    C = ["-- H4.S3.M3 · CONTRACT: quita documento_identidad, verificacion_kyc y borrador_onboarding de `identidad`.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H4S3M3 (scripts/modelo.py),",
+         "-- y solo despues del conteo en TEST. Corre DESPUES de la migracion: vuelve a contar faltantes y, si hay uno,",
+         "-- aborta todo aplicar.sql sin borrar nada. DROP sin CASCADE, hijas antes que padres.",
+         "-- REVERSA: restaurar las tablas desde el respaldo previo (pg_dump -t identidad.<tabla>) y apagar la bandera.",
+         "",
+         "DO $h4s3m3c$",
+         "DECLARE",
+         "  r RECORD;",
+         "  cond TEXT;",
+         "  n_faltan BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         "  -- 1.a pasada: se cuentan las tres ANTES de borrar ninguna. Una sola con faltantes aborta todo.",
+         f"  FOR r IN SELECT * FROM (VALUES {inversas}) AS m(t, pk) LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{origen}.%I', r.t)) IS NULL;",
+         "    SELECT string_agg(format('d.%1$I = o.%1$I', k), ' AND ') INTO cond",
+         "      FROM unnest(string_to_array(r.pk, ', ')) AS k;",
+         f"    EXECUTE format('SELECT count(*) FROM {origen}.%1$I o '",
+         f"                   'WHERE NOT EXISTS (SELECT 1 FROM {destino}.%1$I d WHERE %2$s)', r.t, cond) INTO n_faltan;",
+         "    IF n_faltan > 0 THEN",
+         f"      RAISE EXCEPTION 'H4.S3.M3 contract %: % filas de {origen}.% no estan en {destino}.%; no se borra nada',",
+         "        r.t, n_faltan, r.t, r.t;",
+         "    END IF;",
+         "  END LOOP;",
+         "  -- 2.a pasada: hijas antes que padres, sin CASCADE.",
+         f"  FOR r IN SELECT * FROM (VALUES {inversas}) AS m(t, pk) LOOP",
+         f"    IF to_regclass(format('{origen}.%I', r.t)) IS NULL THEN",
+         f"      RAISE NOTICE 'H4.S3.M3 contract %: {origen}.% ya no existe', r.t, r.t;",
+         "      CONTINUE;",
+         "    END IF;",
+         f"    EXECUTE format('DROP TABLE {origen}.%I', r.t);",
+         f"    RAISE NOTICE 'H4.S3.M3 contract %: {origen}.% eliminada (0 faltantes)', r.t, r.t;",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $h4s3m3c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
 def escribir_convergencia(opcionales):
     """Pone al dia la nulabilidad de una base que YA existe.
 
@@ -1601,7 +1743,7 @@ def escribir_convergencia(opcionales):
     return len(set(opcionales))
 
 
-# Columnas de `identidad.borrador_onboarding`. No es una entidad del modelo: es el respaldo de un alta a medio
+# Columnas de `kyc.borrador_onboarding` (hasta H4.S3.M3, `identidad.borrador_onboarding`). No es una entidad del modelo: es el respaldo de un alta a medio
 # llenar (la persona confirmó su correo y todavía no terminó). Cada columna sale de una de dos fuentes, y de
 # ninguna otra:
 #   - `servicios/identidad/src/main/resources/openapi/identidad.yaml` · schema `BorradorOnboarding`
@@ -1611,7 +1753,7 @@ def escribir_convergencia(opcionales):
 # Donde el contrato no fija longitud (montoMensualEstimado: `type: string` sin maxLength) se usa TEXT y no se
 # inventa un tope. Los DEFAULT y el índice por vencimiento vienen del repositorio (barrido de borradores vencidos).
 BORRADOR_COLUMNAS = [
-    ("correo", "VARCHAR(150) PRIMARY KEY", "Correo ya confirmado de quien está dándose de alta; identifica el borrador."),
+    ("correo", "VARCHAR(150) NOT NULL", "Correo ya confirmado de quien está dándose de alta; identifica el borrador."),
     ("telefono_e164", "VARCHAR(20)", "Teléfono en formato E.164 que la persona cargó."),
     ("nombres", "VARCHAR(80)", "Nombres tal como los escribió la persona."),
     ("apellidos", "VARCHAR(80)", "Apellidos tal como los escribió la persona."),
@@ -1635,32 +1777,39 @@ BORRADOR_ENUMS = {
 }
 
 
+# H4.S3.M3 (AMB-F5, AMB-F6): el borrador es expediente a medio cargar y pasa a `kyc`. La copia de la base que ya
+# lo tenia en `identidad` la hace migracion_h4s3m3_expediente_a_kyc.sql; la de `identidad` se quita con el contract.
+BORRADOR_ESQUEMA = ESQUEMA["16"]
+
+
 def escribir_infra_borradores():
-    """identidad.borrador_onboarding: el alta incompleta para retomarla (ver BORRADOR_COLUMNAS).
+    """kyc.borrador_onboarding: el alta incompleta para retomarla (ver BORRADOR_COLUMNAS).
 
     Infraestructura del servicio, como la mensajeria: no es una entidad del modelo. aplicar.sql la incluye
     desde el commit 9cdf705 y el archivo tiene que salir de aca, porque cada corrida vacia sql/15_infra/.
     Idempotente (IF NOT EXISTS): sobre una base que ya la tiene con otros anchos no cambia nada; el tope real
     lo pone el contrato."""
-    q, ancho = "identidad.borrador_onboarding", max(len(n) for n, _, _ in BORRADOR_COLUMNAS)
+    q, ancho = f"{BORRADOR_ESQUEMA}.borrador_onboarding", max(len(n) for n, _, _ in BORRADOR_COLUMNAS)
     L = ["-- Generado por scripts/generar_ddl.py — no editar a mano.",
-         "-- Borrador del alta incompleta (identidad): lo que la persona ya cargo para retomar el alta en otro",
+         f"-- Borrador del alta incompleta ({BORRADOR_ESQUEMA}): lo que la persona ya cargo para retomar el alta en otro",
          "-- momento. Lo usa BorradorOnboardingRepositorio. Una fila por correo; vence a los 7 dias (expira_en) y",
          "-- se borra al terminar el alta. Anchos y enumerados: contrato BorradorOnboarding (identidad.yaml).",
          f"CREATE TABLE IF NOT EXISTS {q} ("]
     filas = [f"  {n.ljust(ancho)} {t}" for n, t, _ in BORRADOR_COLUMNAS]
+    # H4.S3.M3 (regla 97.3.2): la clave primaria lleva nombre explicito; antes era el implicito *_pkey.
+    filas.append(f"  CONSTRAINT {ident('pk', BORRADOR_ESQUEMA, 'borrador_onboarding')} PRIMARY KEY (correo)")
     for col, valores in BORRADOR_ENUMS.items():
         lista = ", ".join(f"'{v}'" for v in valores)
-        filas.append(f"  CONSTRAINT {ident('ck', 'identidad', 'borrador', col)} CHECK ({col} IN ({lista}))")
+        filas.append(f"  CONSTRAINT {ident('ck', BORRADOR_ESQUEMA, 'borrador', col)} CHECK ({col} IN ({lista}))")
     L += [",\n".join(filas), ");", "",
-          "CREATE INDEX IF NOT EXISTS ix_identidad_borrador_expira",
+          f"CREATE INDEX IF NOT EXISTS {ident('ix', BORRADOR_ESQUEMA, 'borrador', 'expira')}",
           f"  ON {q} (expira_en);", "",
           f"COMMENT ON TABLE {q} IS 'Datos de un alta a medio llenar para retomarla; se borra al completar el alta.';"]
     for n, _, comentario in BORRADOR_COLUMNAS:
         L.append(f"COMMENT ON COLUMN {q}.{n} IS '{comentario}';")
     L += ["", "-- Los permisos por defecto del esquema dan SELECT/INSERT/UPDATE; el borrador ademas se borra al",
           "-- confirmar el alta (BorradorOnboardingRepositorio.eliminar).",
-          f"GRANT SELECT, INSERT, UPDATE, DELETE ON {q} TO svc_identidad;", ""]
+          f"GRANT SELECT, INSERT, UPDATE, DELETE ON {q} TO {rol_de(BORRADOR_ESQUEMA)};", ""]
     d = OUT / "15_infra"
     d.mkdir(parents=True, exist_ok=True)
     (d / "borradores.sql").write_text("\n".join(L), encoding="utf-8")
@@ -1713,6 +1862,11 @@ def escribir_orquestador(mods):
               "\\ir 15_infra/contract_h4s5m6_aml_auditoria.sql"]
     L += ["", "-- 2d) Borradores de onboarding incompleto.",
           "\\ir 15_infra/borradores.sql"]
+    L += ["", "-- 2d') H4.S3.M3: expediente de identidad a kyc (copia idempotente, antes de las FK).",
+          "\\ir 15_infra/migracion_h4s3m3_expediente_a_kyc.sql"]
+    if CONTRAER_H4S3M3:
+        L += ["", "-- 2d'') H4.S3.M3: contract — quita el expediente de identidad (encendido tras el conteo en TEST).",
+              "\\ir 15_infra/contract_h4s3m3_expediente_identidad.sql"]
     L += ["", "-- 3) Claves foráneas (después de todas las tablas)"]
     for k in sorted(mods):
         L.append(f"\\ir 20_claves/{k}_{MODULOS[k][1].split('_', 1)[1]}.sql")
