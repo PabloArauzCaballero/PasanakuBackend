@@ -1,0 +1,25 @@
+# R0 #630 · hallazgo 6 (J17, J24): reintentos de calificar y responder con la clave de otro actor
+## con el código del lote
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:integrationTest --tests *CU141RechazosTest --no-daemon
+EXIT=0
+## mutante J17 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU141CalificarCompra.java) — se espera MUERTO (suite en rojo)
+-        if (!r.compraId().equals(compraId) || !r.escritaPor().equals(ctx.usuarioId())) {
++        if (!r.compraId().equals(compraId) ) {
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU141RechazosTest --no-daemon
+18 tests completed, 1 failed
+BUILD FAILED in 28s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza el reintento de calificar con la clave de otra persona y el de responder con la clave de otro representante (AP-CU141-06): la clave no presta la operación ajena :: java.lang.AssertionError:  Expecting code to raise a throwable.
+## mutante J17 revertido (git diff del archivo vacío)
+VEREDICTO J17: MUERTO
+## mutante J24 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU141CalificarCompra.java) — se espera MUERTO (suite en rojo)
+-        if (!r.id().equals(resenaId)
+-                || r.respondidaPor().filter(ctx.usuarioId()::equals).isEmpty()) {
++        if (!r.id().equals(resenaId)) {
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU141RechazosTest --no-daemon
+18 tests completed, 1 failed
+BUILD FAILED in 29s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza el reintento de calificar con la clave de otra persona y el de responder con la clave de otro representante (AP-CU141-06): la clave no presta la operación ajena :: java.lang.AssertionError:  Expecting code to raise a throwable.
+## mutante J24 revertido (git diff del archivo vacío)
+VEREDICTO J24: MUERTO
