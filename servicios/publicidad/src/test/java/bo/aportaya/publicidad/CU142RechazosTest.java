@@ -45,8 +45,14 @@ class CU142RechazosTest extends FixturaDeResenas {
         representar(socio, revocado, "REVOCADO");
         UUID deOtroSocio = otroSocio()[2];
 
+        UUID id = dslFixtura
+                .fetchOne("SELECT id FROM publicidad.sugerencia_socio WHERE socio_comercial_id = ?", socio)
+                .get(0, UUID.class);
         for (UUID quien : List.of(comprador, revocado, deOtroSocio)) {
             assertThatThrownBy(() -> cu142.delSocio(socio, null, null, contextoDe(quien)))
+                    .isInstanceOf(NoEncontrado.class);
+            assertThatThrownBy(() -> cu142.marcarLeidas(socio, List.of(id), contextoDe(quien)))
+                    .as("marcar leídas tampoco (1.4.0)")
                     .isInstanceOf(NoEncontrado.class);
         }
         assertThat(contar(
@@ -69,6 +75,9 @@ class CU142RechazosTest extends FixturaDeResenas {
         assertThatThrownBy(() -> cu142.sugerir(UUID.randomUUID(), clave(), sugerencia("Hola"), contextoDe(comprador)))
                 .isInstanceOf(NoEncontrado.class);
         assertThatThrownBy(() -> cu142.delSocio(suspendido, null, null, contextoDe(suRepresentante)))
+                .isInstanceOf(NoEncontrado.class);
+        assertThatThrownBy(
+                        () -> cu142.marcarLeidas(suspendido, List.of(UUID.randomUUID()), contextoDe(suRepresentante)))
                 .isInstanceOf(NoEncontrado.class);
     }
 

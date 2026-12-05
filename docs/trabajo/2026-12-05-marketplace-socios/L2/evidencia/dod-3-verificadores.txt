@@ -8,7 +8,6 @@ casos de uso implementados y verificados: 9
 pendientes de implementar (1): CU-140 (publicidad)
 Sin divergencias entre la boveda y el codigo.
 EXIT verificar_criterios=0
-=== CIFRAS CITADAS ===
   OK    · ninguna cifra desfasada en los planes 
           cifras vigentes: 121 casos de uso · 374 tablas · 349 entidades · 211 restricciones · 62 ADR
 

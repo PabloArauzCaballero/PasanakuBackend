@@ -16,17 +16,14 @@
   `ErroresDeCompras`, `CalificacionAgregada`, catálogo, `BaseDeCompras`/`BaseDePublicidad`, `contratos/esquemas-eventos/**`,
   `sql/**`, `docs/**` fuera de `L2/`, `build.gradle.kts`.
 - Ambigüedades registradas (supuesto · a quién confirmar):
-  - **AMB-L2-1 Autor público.** El nombre de la persona vive en `identidad`; publicidad no lo tiene y no puede leer
-    esa base (regla 98.1.1). Supuesto: puerto `NombreDelAutor` declarado en `CU141CalificarCompra`, con la
-    implementación por defecto `SIN_NOMBRE` («Comprador verificado») y un DOBLE de pruebas en tres niveles. El
-    formateo «nombre de pila + inicial» es puro y está probado. Brecha registrada para la orquestadora (contrato o
-    evento de identidad) · Pablo / orquestadora.
+  - **AMB-L2-1 Autor público.** Resuelta por la orquestadora en 1.4.0 (A10): siempre «Comprador verificado»; el
+    nombre no se pide ni se lee (no hay consentimiento registrado). El puerto y su doble se quitaron (H1.S7.M1).
   - **AMB-L2-2 Eventos** `publicidad.resena_publicada` / `resena_denunciada` / `sugerencia_recibida`: exigen su esquema en
     `contratos/esquemas-eventos/` (fuera de la lista). NO se emiten: PENDIENTE declarado (lo pide el prompt L2).
   - **AMB-L2-3 Lista de groserías**: catálogo INTERNO declarado (no oficial), corto, en `FiltroDeTexto`. Se amplía o
     se mueve a semilla administrable en la Ola 2 · Pablo / legal (A7).
-  - **AMB-L2-4 Denunciar una reseña ya EN_REVISION por otra persona**: el contrato dice «no existe o no está visible →
-    404». Supuesto: solo se denuncian reseñas `PUBLICADA` (la que ya está en revisión no está visible) · Pablo.
+  - **AMB-L2-4 Denunciar una reseña que moderación sacó de la tienda** (`EN_REVISION`/`OCULTA`): «no está visible →
+    404». Desde 1.4.0 la denuncia NO cambia el estado (A11), así que solo pasa por decisión de moderación · Pablo.
   - **AMB-L2-5 `listarResenasDeSocio` de un socio no ACTIVO** → 404 (contrato). De la publicación que no está a la
     venta → 404 igual que `verPublicacionDeAliado`.
   - **AMB-L2-6** Código de cursor inválido en listados de L2: `AP-CU140-05` (lo fija el contrato, aunque el código sea
@@ -38,7 +35,7 @@ el contrato (estados, códigos, respuesta mínima), con elegibilidad en la escri
 agregados que cuadran con las reseñas PUBLICADAS.
 **DoD:** comandos de «DoD» de L2 en LOTES-OLA-1.md con salida literal en `evidencia/` · reporte de seguridad
 (regla 90.6) · `REPORTE.md` · PR a dev con CI verde, sin merge.
-**Estado:** EN CURSO — falta H1.S6.M3 (PR y CI)
+**Estado:** EN CURSO — falta H1.S6.M3 (CI del PR #630, trabada por el conflicto de la base #613 con `dev`)
 
 ### H1.S1 — Dominio puro: filtro automático (H1.S4.M4, parte filtro)
 **CA:** Dado un texto con grosería, teléfono, correo o documento, cuando pasa por el filtro, entonces sale con `***`
@@ -96,7 +93,24 @@ entonces 401 / 403 / 400 / 404 sin tocar el caso de uso; cada 409/422 sale con s
 |---|---|---|---|---|
 | H1.S6.M1 | DoD L2 completo (deriva, aplicar, gradle 4 tareas, 3 verificadores) | todos EXIT=0 | comandos de LOTES-OLA-1 §L2 pegados en `evidencia/` | HECHO — `evidencia/dod-1-deriva-y-aplicar.txt`, `dod-2-gradle.txt`, `dod-3-verificadores.txt`, `dod-4-concurrencia.txt` |
 | H1.S6.M2 | Reporte de seguridad regla 90.6 | amenaza/control/test/resultado/residual por punto | `evidencia/seguridad.md` | HECHO — `evidencia/seguridad.md` |
-| H1.S6.M3 | `REPORTE.md` + PR a dev con CI verde, sin merge | CI sin rojos reales | `gh api …/check-runs` pegado | EN CURSO — falta: push, PR a dev y CI verde |
+| H1.S6.M3 | `REPORTE.md` + PR a dev con CI verde, sin merge | CI sin rojos reales | `gh api …/check-runs` pegado | EN CURSO — PR #630 abierto a `dev`; la CI no arranca porque el PR está en conflicto con `dev` en archivos de la orquestadora (heredados de la base #613, que también está en conflicto con `dev`: catálogos de auditoría, `scripts/metadata_enriquecida.json`, `docs/planes/*`). Resolverlo es tocar archivos congelados y compartidos: lo hace la orquestadora en #613; después L2 trae la base y la CI corre |
+
+### H1.S7 — Adaptación al contrato 1.4.0 (R0 #613 de la orquestadora, publicada después del primer push)
+**CA:** Dado el contrato 1.4.0 y el esquema con `clave_respuesta` y `denuncia_resena.clave_idempotencia`, cuando se
+ejercitan las diez operaciones, entonces el autor es «Comprador verificado» (A10), la denuncia no saca la reseña de
+la tienda y un representante recibe 422 AP-CU141-08 (A11), responder y denunciar son idempotentes por su clave
+guardada, `listarSugerenciasDelSocio` no cambia estado y `marcarSugerenciasLeidas` marca RECIBIDA → LEIDA una vez.
+**DoD:** DoD de L2 completo otra vez (deriva, aplicar, gradle 4 tareas + cobertura, 3 verificadores) · CI del PR.
+**Estado:** HECHO (local; la CI es H1.S6.M3)
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H1.S7.M1 | Autor fijo «Comprador verificado»: se quita el puerto `NombreDelAutor` y su doble | ninguna respuesta lleva otro autor | `integrationTest --tests '*CU14*'` + `webTest` verdes | HECHO — `evidencia/dod-2-gradle.txt` (CU141Test «cuadre: el autor sale siempre como «Comprador verificado»…») |
+| H1.S7.M2 | Denuncia con `clave_idempotencia`, sin cambiar `estado_moderacion`, 422 AP-CU141-08 para representantes | escenarios gherkin nuevos de CU-141 | `integrationTest --tests '*CU141*'` verde | HECHO — `evidencia/h1-s2-s3-integracion-cu141-cu142.txt` (gherkin 5 y 6 de CU-141) |
+| H1.S7.M3 | Responder guarda `clave_respuesta`; el rechazo de la base a editarla → 409 AP-CU141-04 | misma clave → misma respuesta; otra → 409 | `integrationTest --tests '*CU141*'` verde | HECHO — `evidencia/h1-s2-s3-integracion-cu141-cu142.txt` («reintento: el representante ACTIVO responde una vez…», «rechaza en la base editar una respuesta…») |
+| H1.S7.M4 | `listarSugerenciasDelSocio` sin efecto + `marcarSugerenciasLeidas` (POST, idempotente por estado) | gherkin nuevo de CU-142 (2 y después 0) | `integrationTest --tests '*CU142*'` + `webTest` verdes | HECHO — `evidencia/h1-s2-s3-integracion-cu141-cu142.txt` (gherkin 4 de CU-142) · `evidencia/dod-2-gradle.txt` (MisComprasWebTest «200 marcarSugerenciasLeidas…») |
+| H1.S7.M5 | 10 ejemplos del simulado (se suma `marcarSugerenciasLeidas.json`; autor A10) | todos validan contra 1.4.0 | `node validar-ejemplos.mjs …` → fallas=0 | HECHO — `evidencia/h1-s7-m5-simulado-140.txt` (39 PASS / 0 FAIL) |
+| H1.S7.M6 | DoD de L2 completo sobre 1.4.0 | todos EXIT=0 | comandos de LOTES-OLA-1 §L2 → `evidencia/dod-*-140.txt` | HECHO — `evidencia/dod-1-deriva-y-aplicar.txt`, `dod-2-gradle.txt`, `dod-3-verificadores.txt`, `dod-4-concurrencia.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

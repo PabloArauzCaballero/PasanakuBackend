@@ -91,6 +91,12 @@ class CU141RechazosTest extends FixturaDeResenas {
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-06"));
         assertThatThrownBy(() -> cu141.denunciar(r.resenaId(), clave, "OTRO", null, contextoDe(vecino)))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-06"));
+        String deRespuesta = clave();
+        cu141.responder(r.resenaId(), deRespuesta, "Gracias", contextoDe(representante));
+        assertThatThrownBy(() ->
+                        cu141.calificar(segunda, deRespuesta, new EntradaResena(4, 4, null), contextoDe(comprador)))
+                .as("la clave de una respuesta no sirve para calificar")
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-06"));
         assertThat(resenasDeLaCompra(segunda)).isZero();
     }
 
@@ -117,16 +123,35 @@ class CU141RechazosTest extends FixturaDeResenas {
     }
 
     @Test
-    @DisplayName("rechaza denunciar una reseña que no existe o que ya no está visible (404)")
+    @DisplayName("rechaza denunciar una reseña que no existe o que moderación ya sacó de la tienda (404)")
     void denunciarInvisible() {
         ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 2, 2, null);
-        cu141.denunciar(r.resenaId(), clave(), "OFENSIVA", null, contextoDe(fixtura.usuario()));
+        moderar(r.resenaId(), "EN_REVISION");
         UUID otro = fixtura.usuario();
         assertThatThrownBy(() -> cu141.denunciar(r.resenaId(), clave(), "OFENSIVA", null, contextoDe(otro)))
                 .as("EN_REVISION ya no está visible")
                 .isInstanceOf(NoEncontrado.class);
         assertThatThrownBy(() -> cu141.denunciar(UUID.randomUUID(), clave(), "OFENSIVA", null, contextoDe(otro)))
                 .isInstanceOf(NoEncontrado.class);
+        assertThat(denunciasDe(r.resenaId())).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una reseña publicada de un socio · Cuando un representante activo de ese socio la denuncia · Entonces recibe 422 AP-CU141-08, no se crea denuncia y la reseña sigue PUBLICADA")
+    void elSocioNoDenunciaLasSuyas() {
+        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 1, 1, "Malo");
+        assertThatThrownBy(() -> cu141.denunciar(r.resenaId(), clave(), "FALSA", null, contextoDe(representante)))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-08"));
+        assertThat(denunciasDe(r.resenaId())).isZero();
+        assertThat(estadoDeResena(r.resenaId())).isEqualTo("PUBLICADA");
+        UUID revocado = fixtura.usuario();
+        representar(socio, revocado, "REVOCADO");
+        cu141.denunciar(r.resenaId(), clave(), "FALSA", null, contextoDe(revocado));
+        assertThat(denunciasDe(r.resenaId()))
+                .as("un representante REVOCADO ya no es el socio")
+                .isEqualTo(1);
     }
 
     @Test
@@ -202,13 +227,31 @@ class CU141RechazosTest extends FixturaDeResenas {
         UUID vecino = fixtura.usuario();
         cu141.denunciar(r.resenaId(), clave(), "SPAM", null, contextoDe(vecino));
         RuntimeException otraDenuncia = capturar(
-                "INSERT INTO publicidad.denuncia_resena (id, resena_compra_id, denunciada_por, motivo, estado, creada_en)"
-                        + " VALUES (gen_random_uuid(), ?, ?, 'SPAM', 'ABIERTA', now())",
+                "INSERT INTO publicidad.denuncia_resena (id, resena_compra_id, denunciada_por, motivo, estado,"
+                        + " clave_idempotencia, creada_en) VALUES (gen_random_uuid(), ?, ?, 'SPAM', 'ABIERTA', ?, now())",
                 r.resenaId(),
-                vecino);
+                vecino,
+                clave());
         assertThat(codigo(RechazosDeLaBase.traducir(otraDenuncia))).isEqualTo("AP-CU141-05");
         RuntimeException noEsDeLaBase = new IllegalStateException("otra cosa");
         assertThat(RechazosDeLaBase.traducir(noEsDeLaBase)).isSameAs(noEsDeLaBase);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza en la base editar una respuesta ya escrita aunque se saltee la aplicación (R-PUB-10, A8) y la traduce a 409 AP-CU141-04")
+    void laRespuestaNoSeEdita() {
+        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 4, 4, null);
+        cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(representante));
+        RuntimeException crudo = capturar(
+                "UPDATE publicidad.resena_compra SET respuesta_socio = 'Otra cosa' WHERE id = ?", r.resenaId());
+        assertThat(raizDe(crudo)).contains("R-PUB-10");
+        assertThat(RechazosDeLaBase.traducir(crudo))
+                .isInstanceOf(Conflicto.class)
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-04"));
+        RuntimeException otraClave =
+                capturar("UPDATE publicidad.resena_compra SET clave_respuesta = ? WHERE id = ?", clave(), r.resenaId());
+        assertThat(codigo(RechazosDeLaBase.traducir(otraClave))).isEqualTo("AP-CU141-04");
     }
 
     private RuntimeException insertarResenaDirecto(UUID compra, UUID autor, String clave) {

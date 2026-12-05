@@ -32,3 +32,5 @@ TEST-bo.aportaya.publicidad.web.SeguridadWebTest.xml: tests="6" skipped="0" fail
 #  1) re-stub con when(mock.metodo()) invocaba el stub previo que ya lanzaba NoEncontrado -> doThrow().when()
 #  2) 500 por NullPointerException en RutasDeResenasYSugerencias.listarMisCompras: el doble devolvia null porque el stub esperaba limite=null y el contrato manda default 20 -> stub con eq(20)
 #  Ninguna asercion se debilito.
+
+# Sobre 1.4.0 (H1.S7): la corrida vigente es la de dod-2-gradle.txt (webTest --rerun: 52 tests, 0 fallas; L2: MisComprasWebTest 8, ResenasYSugerenciasWebTest 7).

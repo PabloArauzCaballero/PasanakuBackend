@@ -14,8 +14,8 @@ import org.springframework.stereotype.Component;
  *
  * <p>La compra que habilita la sugerencia la elige la ESCRITURA: el {@code INSERT ... SELECT} toma la compra entregada
  * mas reciente de quien sugiere con ese socio. La persona no manda ningun identificador de compra, asi que no hay nada
- * que manipular; sin compra entregada se insertan cero filas, y el trigger de R-PUB-11 lo vuelve a exigir. Marcar como
- * leidas es un {@code UPDATE} con la precondicion {@code estado = 'RECIBIDA'}.
+ * que manipular; sin compra entregada se insertan cero filas, y el trigger de R-PUB-11 lo vuelve a exigir. Listar no
+ * cambia nada (1.4.0); marcar como leidas es un {@code UPDATE} aparte con la precondicion {@code estado = 'RECIBIDA'}.
  */
 @Component
 public class SugerenciaAlSocioRepositorio {
@@ -80,19 +80,22 @@ public class SugerenciaAlSocioRepositorio {
         return pagina(dsl, "sugerida_por = ?::uuid", persona, antesDe, antesDeId, n);
     }
 
-    /** RECIBIDA → LEIDA para las que el socio acaba de ver. Devuelve las que cambiaron. */
-    public List<UUID> marcarLeidas(DSLContext dsl, List<UUID> ids) {
+    /**
+     * RECIBIDA → LEIDA de las de esa lista que son DE ESE SOCIO (1.4.0, {@code marcarSugerenciasLeidas}). Un id ajeno,
+     * inexistente o ya LEIDA/OCULTA no cambia nada: la precondicion va en el UPDATE, asi que repetir la misma lista
+     * devuelve 0. Devuelve cuantas cambiaron.
+     */
+    public int marcarLeidas(DSLContext dsl, UUID socioId, List<UUID> ids) {
         if (ids.isEmpty()) {
-            return List.of();
+            return 0;
         }
-        return dsl.fetch(
-                        """
-                        UPDATE publicidad.sugerencia_socio SET estado = 'LEIDA'
-                         WHERE id = ANY (?::uuid[]) AND estado = 'RECIBIDA'
-                        RETURNING id
-                        """,
-                        (Object) ids.toArray(UUID[]::new))
-                .map(f -> f.get("id", UUID.class));
+        return dsl.execute(
+                """
+                UPDATE publicidad.sugerencia_socio SET estado = 'LEIDA'
+                 WHERE socio_comercial_id = ?::uuid AND id = ANY (?::uuid[]) AND estado = 'RECIBIDA'
+                """,
+                socioId,
+                (Object) ids.toArray(UUID[]::new));
     }
 
     // `condicion` es una de las dos constantes de arriba, nunca entrada de la persona.

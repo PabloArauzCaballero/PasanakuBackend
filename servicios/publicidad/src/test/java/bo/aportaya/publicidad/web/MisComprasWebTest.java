@@ -103,7 +103,7 @@ class MisComprasWebTest {
                 ID,
                 ID,
                 ID,
-                "Ana P.",
+                "Comprador verificado",
                 5,
                 4,
                 Optional.of("Rico ***"),
@@ -245,5 +245,36 @@ class MisComprasWebTest {
                 .andExpect(jsonPath("$.items[0].estrellas").value(5));
         doThrow(new NoEncontrado()).when(cu142).delSocio(eq(ID), eq(3), isNull(), any());
         leer("/publicidad/socios/" + ID + "/sugerencias?limite=3").andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName(
+            "200 marcarSugerenciasLeidas con cuántas cambiaron; 404 a quien no representa; 400 lista vacía o de más de 50")
+    void marcarLeidas() throws Exception {
+        String ruta = "/publicidad/socios/" + ID + "/sugerencias/leidas";
+        when(cu142.marcarLeidas(eq(ID), eq(List.of(ID)), any())).thenReturn(1);
+        marcar(ruta, "[\"" + ID + "\"]")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.marcadas").value(1));
+        doThrow(new NoEncontrado()).when(cu142).marcarLeidas(eq(ID), eq(List.of(ID)), any());
+        marcar(ruta, "[\"" + ID + "\"]").andExpect(status().isNotFound());
+        for (String lista : List.of("[]", "[\"no-es-uuid\"]", "[" + cincuentaYUno() + "]")) {
+            marcar(ruta, lista).andExpect(status().isBadRequest());
+        }
+    }
+
+    private ResultActions marcar(String ruta, String lista) throws Exception {
+        return mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(ruta)
+                .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                .content("{\"sugerenciaIds\":" + lista + "}")
+                .with(Sesiones.como("PARTICIPANTE")));
+    }
+
+    private static String cincuentaYUno() {
+        var ids = new java.util.ArrayList<String>();
+        for (int i = 0; i < 51; i++) {
+            ids.add("\"" + UUID.randomUUID() + "\"");
+        }
+        return String.join(",", ids);
     }
 }

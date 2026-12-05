@@ -9,7 +9,7 @@
       "cuerpo": {
         "sugerenciaId": "5e7a0000-0000-4000-8000-000000000401",
         "socioId": "5e7a0000-0000-4000-8000-000000000002",
-        "autor": "Ana P.",
+        "autor": "Comprador verificado",
         "tipo": "PRODUCTO",
         "estrellas": 5,
         "texto": "Traigan café molido en bolsa de medio kilo.",
@@ -23,7 +23,7 @@
       "cuerpo": {
         "sugerenciaId": "5e7a0000-0000-4000-8000-000000000403",
         "socioId": "5e7a0000-0000-4000-8000-000000000002",
-        "autor": "Luis",
+        "autor": "Comprador verificado",
         "tipo": "OTRO",
         "estrellas": 3,
         "texto": "Sigan así.",
@@ -51,7 +51,7 @@
       "cuerpo": {
         "sugerenciaId": "5e7a0000-0000-4000-8000-000000000401",
         "socioId": "5e7a0000-0000-4000-8000-000000000002",
-        "autor": "Ana P.",
+        "autor": "Comprador verificado",
         "tipo": "PRODUCTO",
         "estrellas": 5,
         "texto": "Traigan café molido en bolsa de medio kilo.",

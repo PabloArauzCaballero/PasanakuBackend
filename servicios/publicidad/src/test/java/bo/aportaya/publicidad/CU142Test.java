@@ -2,7 +2,6 @@ package bo.aportaya.publicidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio.NombreDePersona;
 import bo.aportaya.publicidad.aplicacion.CU142SugerirAlSocio.SugerenciaVista;
 import java.util.ArrayList;
 import java.util.List;
@@ -58,32 +57,49 @@ class CU142Test extends FixturaDeResenas {
 
     @Test
     @DisplayName(
-            "cuadre: el representante ACTIVO ve las del socio y las nuevas pasan a LEIDA una sola vez; la persona ve solo las suyas")
-    void leerSugerencias() {
+            "Dado un representante activo del socio con dos sugerencias RECIBIDA · Cuando las lista dos veces y después las marca leídas dos veces · Entonces el listado no cambia su estado, la primera marca devuelve 2 y la segunda 0")
+    void leerYMarcar() {
         UUID ana = fixtura.usuario();
-        nombres.conocidos.put(ana, new NombreDePersona("Ana", "Quispe"));
         compra(ana, "PAGADA");
         compra(comprador, "PAGADA");
         SugerenciaVista deAna = cu142.sugerir(socio, clave(), sugerencia("Más variedad"), contextoDe(ana));
-        cu142.sugerir(socio, clave(), sugerencia("Envío los sábados"), contextoDe(comprador));
+        SugerenciaVista mia = cu142.sugerir(socio, clave(), sugerencia("Envío los sábados"), contextoDe(comprador));
 
         var primera = cu142.delSocio(socio, null, null, contextoDe(representante));
         var segunda = cu142.delSocio(socio, null, null, contextoDe(representante));
+        assertThat(primera.items()).hasSize(2).allMatch(x -> "RECIBIDA".equals(x.estado()));
+        assertThat(segunda.items()).allMatch(x -> "RECIBIDA".equals(x.estado()));
 
-        assertThat(primera.items()).hasSize(2).allMatch(x -> "LEIDA".equals(x.estado()));
-        assertThat(primera.items())
-                .filteredOn(x -> x.sugerenciaId().equals(deAna.sugerenciaId()))
-                .singleElement()
-                .satisfies(x -> assertThat(x.autor()).isEqualTo("Ana Q."));
-        assertThat(segunda.items()).hasSize(2).allMatch(x -> "LEIDA".equals(x.estado()));
-        assertThat(contar(
-                        "SELECT count(*) FROM publicidad.sugerencia_socio WHERE socio_comercial_id = ?"
-                                + " AND estado = 'LEIDA'",
-                        socio))
-                .isEqualTo(2);
+        var ids = List.of(deAna.sugerenciaId(), mia.sugerenciaId());
+        assertThat(cu142.marcarLeidas(socio, ids, contextoDe(representante))).isEqualTo(2);
+        assertThat(cu142.marcarLeidas(socio, ids, contextoDe(representante))).isZero();
+        assertThat(cu142.delSocio(socio, null, null, contextoDe(representante)).items())
+                .allMatch(x -> "LEIDA".equals(x.estado()));
         assertThat(cu142.mias(null, null, contextoDe(ana)).items())
                 .extracting(SugerenciaVista::sugerenciaId)
                 .containsExactly(deAna.sugerenciaId());
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: marcar leídas solo cambia las RECIBIDA de ese socio; ids ajenos, inexistentes o de otro socio no cambian y no son error")
+    void marcarSoloLasDelSocio() {
+        compra(comprador, "PAGADA");
+        UUID[] otro = otroSocio();
+        compraDe(comprador, otro[0], otro[1], "PAGADA");
+        SugerenciaVista propia = cu142.sugerir(socio, clave(), sugerencia("Una"), contextoDe(comprador));
+        SugerenciaVista ajena = cu142.sugerir(otro[0], clave(), sugerencia("Otra"), contextoDe(comprador));
+
+        int marcadas = cu142.marcarLeidas(
+                socio,
+                List.of(propia.sugerenciaId(), ajena.sugerenciaId(), UUID.randomUUID()),
+                contextoDe(representante));
+
+        assertThat(marcadas).isEqualTo(1);
+        assertThat(cu142.mias(null, null, contextoDe(comprador)).items())
+                .filteredOn(x -> x.sugerenciaId().equals(ajena.sugerenciaId()))
+                .singleElement()
+                .satisfies(x -> assertThat(x.estado()).isEqualTo("RECIBIDA"));
     }
 
     @Test

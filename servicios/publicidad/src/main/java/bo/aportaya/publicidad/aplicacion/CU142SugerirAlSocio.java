@@ -19,12 +19,11 @@ import bo.aportaya.publicidad.infraestructura.SugerenciaAlSocioRepositorio.Nueva
 import bo.aportaya.publicidad.infraestructura.SugerenciaAlSocioRepositorio.Sugerencia;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import org.jooq.DSLContext;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -33,7 +32,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  * CU-142 · Sugerir al socio (MKT Ola 1, decision D1): el cliente que RECIBIO una compra de ese socio le sugiere algo
  * con 1 a 5 estrellas; no se publica en la tienda. La compra que la habilita la elige la escritura (la entregada mas
  * reciente de la persona con ese socio) y la vuelve a exigir la base (R-PUB-11). Solo un representante ACTIVO del
- * socio lista las del socio; la primera vez que las ve pasan a LEIDA con la precondicion en el UPDATE.
+ * socio lista las del socio (lectura sin efecto, contrato 1.4.0) y las marca LEIDA con {@link #marcarLeidas}, con la
+ * precondicion en el UPDATE.
  */
 @Service
 public class CU142SugerirAlSocio {
@@ -45,10 +45,7 @@ public class CU142SugerirAlSocio {
     private final TransactionTemplate escritura;
     private final TransactionTemplate lectura;
     private final Reloj reloj;
-    private final AutoresPublicos autores;
 
-    /** Sin contrato con identidad todavia (brecha AMB-L2-1): el autor se muestra como «Comprador verificado». */
-    @Autowired
     public CU142SugerirAlSocio(
             Datos datos,
             SugerenciaAlSocioRepositorio sugerencias,
@@ -56,17 +53,6 @@ public class CU142SugerirAlSocio {
             CompraAAliadoRepositorio compras,
             PlatformTransactionManager transacciones,
             Reloj reloj) {
-        this(datos, sugerencias, resenas, compras, transacciones, reloj, NombreDelAutor.SIN_NOMBRE);
-    }
-
-    public CU142SugerirAlSocio(
-            Datos datos,
-            SugerenciaAlSocioRepositorio sugerencias,
-            ResenaDeCompraRepositorio resenas,
-            CompraAAliadoRepositorio compras,
-            PlatformTransactionManager transacciones,
-            Reloj reloj,
-            NombreDelAutor nombres) {
         this.datos = datos;
         this.sugerencias = sugerencias;
         this.resenas = resenas;
@@ -74,7 +60,6 @@ public class CU142SugerirAlSocio {
         this.escritura = new TransactionTemplate(transacciones);
         this.lectura = ConsultarMisCompras.soloLectura(transacciones);
         this.reloj = reloj;
-        this.autores = new AutoresPublicos(nombres);
     }
 
     public SugerenciaVista sugerir(UUID socioId, String clave, EntradaSugerencia e, ContextoSesion ctx) {
@@ -84,8 +69,8 @@ public class CU142SugerirAlSocio {
                 return mismaSugerencia(previa.get(), socioId, ctx);
             }
             if (resenas.porClave(dsl, clave).isPresent()
-                    || resenas.denuncia(dsl, CU141CalificarCompra.denunciaDe(clave))
-                            .isPresent()) {
+                    || resenas.porClaveDeRespuesta(dsl, clave).isPresent()
+                    || resenas.denunciaPorClave(dsl, clave).isPresent()) {
                 throw otraOperacion();
             }
             if (!sugerencias.socioActivo(dsl, socioId)) {
@@ -112,23 +97,36 @@ public class CU142SugerirAlSocio {
                     .orElseThrow(() -> new Conflicto(
                             CodigoError.de(142, 1), "Todavia no recibiste ninguna compra de este socio."));
         });
-        return autores.vista(s);
+        return AutoresPublicos.vista(s);
     }
 
-    /** Las del socio, solo para sus representantes ACTIVOS; las que se ven por primera vez pasan a LEIDA. */
+    /** Las del socio, solo para sus representantes ACTIVOS. Lectura sin efecto (1.4.0): no cambia ningun estado. */
     public Pagina<SugerenciaVista> delSocio(UUID socioId, Integer limite, String cursor, ContextoSesion ctx) {
         int n = ConsultarMisCompras.tamano(limite);
         var desde = Cursor.leer(Cursor.SUGERENCIAS_SOCIO, cursor);
-        return escribir(ctx, dsl -> {
-            if (!sugerencias.socioActivo(dsl, socioId) || !compras.representa(dsl, ctx.usuarioId(), socioId)) {
-                throw new NoEncontrado();
-            }
+        return ConsultarMisCompras.enLectura(lectura, datos, ctx, dsl -> {
+            exigirRepresentante(dsl, socioId, ctx);
             var filas = sugerencias.delSocio(dsl, socioId, desde.map(Cursor::fecha), desde.map(Cursor::id), n + 1);
-            var pagina = Pagina.de(filas, n, s -> new Cursor(Cursor.SUGERENCIAS_SOCIO, s.creadaEn(), s.id()));
-            var leidas = new HashSet<>(sugerencias.marcarLeidas(
-                    dsl, pagina.items().stream().map(Sugerencia::id).toList()));
-            return pagina.mapear(s -> autores.vista(leidas.contains(s.id()) ? leida(s) : s));
+            return Pagina.de(filas, n, s -> new Cursor(Cursor.SUGERENCIAS_SOCIO, s.creadaEn(), s.id()))
+                    .mapear(AutoresPublicos::vista);
         });
+    }
+
+    /**
+     * {@code marcarSugerenciasLeidas} (1.4.0): RECIBIDA → LEIDA de las de la lista que son de ESE socio. Idempotente por
+     * estado: repetir la misma lista devuelve 0. Un id ajeno o inexistente no cambia nada y no es error.
+     */
+    public int marcarLeidas(UUID socioId, List<UUID> ids, ContextoSesion ctx) {
+        return escribir(ctx, dsl -> {
+            exigirRepresentante(dsl, socioId, ctx);
+            return sugerencias.marcarLeidas(dsl, socioId, ids);
+        });
+    }
+
+    private void exigirRepresentante(DSLContext dsl, UUID socioId, ContextoSesion ctx) {
+        if (!sugerencias.socioActivo(dsl, socioId) || !compras.representa(dsl, ctx.usuarioId(), socioId)) {
+            throw new NoEncontrado();
+        }
     }
 
     public Pagina<SugerenciaVista> mias(Integer limite, String cursor, ContextoSesion ctx) {
@@ -139,7 +137,7 @@ public class CU142SugerirAlSocio {
                                 dsl, ctx.usuarioId(), desde.map(Cursor::fecha), desde.map(Cursor::id), n + 1),
                         n,
                         s -> new Cursor(Cursor.MIS_SUGERENCIAS, s.creadaEn(), s.id()))
-                .mapear(autores::vista));
+                .mapear(AutoresPublicos::vista));
     }
 
     private static Sugerencia mismaSugerencia(Sugerencia s, UUID socioId, ContextoSesion ctx) {
@@ -147,21 +145,6 @@ public class CU142SugerirAlSocio {
             throw otraOperacion();
         }
         return s;
-    }
-
-    private static Sugerencia leida(Sugerencia s) {
-        return new Sugerencia(
-                s.id(),
-                s.socioId(),
-                s.compraId(),
-                s.sugeridaPor(),
-                s.tipo(),
-                s.estrellas(),
-                s.texto(),
-                s.textoFiltrado(),
-                "LEIDA",
-                s.clave(),
-                s.creadaEn());
     }
 
     private <T> T escribir(ContextoSesion ctx, Function<DSLContext, T> trabajo) {
@@ -181,62 +164,22 @@ public class CU142SugerirAlSocio {
     }
 
     /**
-     * El puerto del nombre de una persona (brecha AMB-L2-1): el nombre vive en {@code identidad} y publicidad no puede
-     * leer esa base (regla 98.1.1). Hasta que haya contrato, produccion usa {@link #SIN_NOMBRE}; las pruebas usan un
-     * DOBLE declarado en tres niveles (correcto, limite, invalido).
+     * Como se muestra quien escribio (A10, contrato 1.4.0): siempre «Comprador verificado». No hay consentimiento
+     * registrado para mostrar el nombre (regla 90.2.8), asi que no se pide ni se lee de ningun lado; tampoco el id ni
+     * el contacto. Compartido por CU-141 (resenas) y CU-142 (sugerencias).
      */
-    @FunctionalInterface
-    public interface NombreDelAutor {
-
-        NombreDelAutor SIN_NOMBRE = usuarioId -> Optional.empty();
-
-        Optional<NombreDePersona> de(UUID usuarioId);
-    }
-
-    public record NombreDePersona(String nombres, String apellidos) {}
-
-    /** Como se muestra quien escribio: nombre de pila e inicial del apellido; nunca el id ni el contacto. */
     public static final class AutoresPublicos {
 
-        public static final String SIN_NOMBRE_PUBLICO = "Comprador verificado";
+        public static final String COMPRADOR_VERIFICADO = "Comprador verificado";
 
-        private final NombreDelAutor nombres;
+        private AutoresPublicos() {}
 
-        AutoresPublicos(NombreDelAutor nombres) {
-            this.nombres = nombres;
-        }
-
-        /** Si el puerto falla o no sabe el nombre, el autor queda anonimo: la resena no deja de mostrarse. */
-        String de(UUID usuarioId) {
-            try {
-                return publico(nombres.de(usuarioId));
-            } catch (RuntimeException e) {
-                return SIN_NOMBRE_PUBLICO;
-            }
-        }
-
-        public static String publico(Optional<NombreDePersona> nombre) {
-            if (nombre.isEmpty()
-                    || nombre.get().nombres() == null
-                    || nombre.get().nombres().isBlank()) {
-                return SIN_NOMBRE_PUBLICO;
-            }
-            String pila = nombre.get().nombres().strip().split("\\s+")[0];
-            String apellidos = nombre.get().apellidos() == null
-                    ? ""
-                    : nombre.get().apellidos().strip();
-            if (apellidos.isEmpty()) {
-                return pila;
-            }
-            return pila + " " + new String(Character.toChars(Character.toUpperCase(apellidos.codePointAt(0)))) + ".";
-        }
-
-        ResenaVista vista(Resena r) {
+        static ResenaVista vista(Resena r) {
             return new ResenaVista(
                     r.id(),
                     r.publicacionId(),
                     r.socioId(),
-                    de(r.escritaPor()),
+                    COMPRADOR_VERIFICADO,
                     r.estrellasProducto(),
                     r.estrellasSocio(),
                     r.texto(),
@@ -247,11 +190,11 @@ public class CU142SugerirAlSocio {
                     r.creadaEn());
         }
 
-        SugerenciaVista vista(Sugerencia s) {
+        static SugerenciaVista vista(Sugerencia s) {
             return new SugerenciaVista(
                     s.id(),
                     s.socioId(),
-                    de(s.sugeridaPor()),
+                    COMPRADOR_VERIFICADO,
                     s.tipo(),
                     s.estrellas(),
                     s.texto(),

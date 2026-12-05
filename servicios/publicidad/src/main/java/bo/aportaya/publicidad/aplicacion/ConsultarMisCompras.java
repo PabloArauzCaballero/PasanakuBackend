@@ -131,7 +131,8 @@ public class ConsultarMisCompras {
     /**
      * Lo que rechaza la BASE traducido al codigo del contrato, nunca a un 500. El caso de uso ya filtra en la escritura
      * ({@code INSERT ... SELECT} y {@code ON CONFLICT DO NOTHING}); esto cubre a quien llegue a la base por otro lado:
-     * los triggers de R-PUB-10 / R-PUB-11 y las UNIQUE por compra y por denunciante. No se loguea el mensaje crudo.
+     * los triggers de R-PUB-10 / R-PUB-11 (incluida la respuesta que no se edita, A8), las UNIQUE por compra y por
+     * denunciante y las de las claves de respuesta y de denuncia (1.4.0). No se loguea el mensaje crudo.
      */
     public static final class RechazosDeLaBase {
 
@@ -148,6 +149,13 @@ public class ConsultarMisCompras {
             }
             if (mensaje.contains("uq_resena_compra_compra_a_aliado_id")) {
                 return new Conflicto(CodigoError.de(141, 2), "Esta compra ya tiene su resena.");
+            }
+            if (mensaje.contains("R-PUB-10") && mensaje.contains("no se edita")) {
+                return new Conflicto(CodigoError.de(141, 4), "Esta resena ya tiene respuesta del socio.");
+            }
+            if (mensaje.contains("uq_resena_compra_clave_respuesta")
+                    || mensaje.contains("uq_denuncia_resena_clave_idempotencia")) {
+                return new ErrorDeNegocio(CodigoError.de(141, 6), "Esa clave ya identifica otra operacion.");
             }
             if (mensaje.contains("uq_denuncia_resena_denunciante")) {
                 return new Conflicto(CodigoError.de(141, 5), "Ya denunciaste esta resena.");

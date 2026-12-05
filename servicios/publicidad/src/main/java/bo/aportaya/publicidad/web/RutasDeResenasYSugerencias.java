@@ -33,6 +33,7 @@ import bo.aportaya.publicidad.web.generado.modelo.SalidaDenuncia;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaSugerencia;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaSugerenciasLeidas;
 import java.math.RoundingMode;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +43,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 /**
  * CU-141 y CU-142 · resenas de compradores verificados, sugerencias al socio y «Mis compras» (MKT Ola 1, contrato
- * 1.3.0, lote L2). Aparte de {@link PublicidadController} para que el lote no toque el archivo de otro (regla 70.4.9).
+ * 1.4.0, lote L2). Aparte de {@link PublicidadController} para que el lote no toque el archivo de otro (regla 70.4.9).
  * Mismo patron que {@link RutasDeComprasAAliados}: traduce y delega, dependencias por setter. La identidad sale del
  * token, nunca del cuerpo; el control a nivel de objeto (BOLA) lo decide el caso de uso.
  *
@@ -151,12 +152,20 @@ abstract class RutasDeResenasYSugerencias extends RutasDeLaTienda {
                 paginaDeSugerencias(cu142.getObject().delSocio(socioId, limite, cursor, sesionDeResenas.actual())));
     }
 
-    /** 1.4.0 (R0 #613, hallazgo 9): marcar como leidas sale del GET a un POST idempotente por estado. */
+    /**
+     * 1.4.0 (R0 #613, hallazgo 9): marcar como leidas sale del GET a un POST idempotente por estado. Sin
+     * {@code Idempotency-Key}: no crea filas y repetirlo responde {@code marcadas = 0}.
+     */
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaSugerenciasLeidas> marcarSugerenciasLeidas(
             UUID socioId, EntradaSugerenciasLeidas cuerpo) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-142", socioId.toString());
+        int marcadas = cu142.getObject()
+                .marcarLeidas(socioId, List.copyOf(cuerpo.getSugerenciaIds()), sesionDeResenas.actual());
+        var salida = new SalidaSugerenciasLeidas();
+        salida.setMarcadas(marcadas);
+        return ResponseEntity.ok(salida);
     }
 
     @Override
