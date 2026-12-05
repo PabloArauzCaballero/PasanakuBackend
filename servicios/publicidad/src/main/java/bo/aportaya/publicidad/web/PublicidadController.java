@@ -83,9 +83,43 @@ public class PublicidadController extends RutasDeComprasAAliados implements Publ
         this.catalogo = new CatalogoDeAliadosWeb(catalogo);
     }
 
-    @Override // tienda de aliados (CORR-C H4): lectura del participante, sin compra
+    /**
+     * Tienda de aliados (CORR-C H4): lectura del participante, sin compra.
+     *
+     * <p>Contrato 1.3.0 (CU-140) agrega filtros, busqueda y orden. Hasta que el lote L1 de la
+     * Ola 1 los implemente, un pedido que use alguno responde 501 —igual que las operaciones
+     * nuevas sin implementar— en vez de ignorarlos en silencio y devolver un catalogo sin
+     * filtrar como si estuviera filtrado. Sin filtros nuevos, el comportamiento de 1.1.0 no cambia.
+     * La firma (12 parametros) la fija la interfaz generada del contrato.
+     */
+    @SuppressWarnings("java:S107")
+    @Override
     @Permiso("PARTICIPANTE")
-    public ResponseEntity<PaginaDeCatalogo> listarCatalogoDeAliados(Integer limite, OffsetDateTime fecha, UUID id) {
+    public ResponseEntity<PaginaDeCatalogo> listarCatalogoDeAliados(
+            Integer limite,
+            OffsetDateTime fecha,
+            UUID id,
+            String q,
+            String categoria,
+            UUID socio,
+            String precioMin,
+            String precioMax,
+            Integer entregaMaxDias,
+            Integer calificacionMin,
+            String orden,
+            String cursor) {
+        boolean usaFiltrosDeLaOla1 = q != null
+                || categoria != null
+                || socio != null
+                || precioMin != null
+                || precioMax != null
+                || entregaMaxDias != null
+                || calificacionMin != null
+                || cursor != null
+                || (orden != null && !"RECIENTES".equals(orden));
+        if (usaFiltrosDeLaOla1) {
+            return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        }
         return ResponseEntity.ok(catalogo.pagina(limite, fecha, id, sesion.actual()));
     }
 

@@ -38,3 +38,8 @@ lo que no está acá es ambigüedad y se registra, no se adivina.
 | A2 | Lista KYB/KYP y plazos de retiro y retención | D11, D15, D16 como configuración, no constantes | Legal / cumplimiento |
 | A3 | «Apagar selectivamente el visto» | Por conversación y global, para cliente y socio | Pablo |
 | A4 | Firebase | Proyecto de Pablo; hasta tenerlo, push queda contra un doble declarado (regla 65) | Pablo |
+| A5 | «Perfil público» del socio: ¿sin sesión? (orquestadora Ola 1) | Exige sesión de participante; «público» = respuesta mínima | Pablo |
+| A6 | Qué estados de la compra habilitan reseñar y sugerir | `ENTREGA_CONFIRMADA` y `PAGADA` (no `PAGO_FALLIDO`); lo exige la base (R-PUB-10/11) | Pablo |
+| A7 | Filtro automático de reseñas: ¿enmascarar o rechazar? | Enmascarar y publicar; rechazar solo si no queda texto | Pablo / legal |
+| A8 | ¿La respuesta del socio se edita? | Una sola, no editable | Pablo |
+| A9 | ¿Qué compra habilita una sugerencia? | El servidor elige la entregada más reciente con ese socio | Pablo |
