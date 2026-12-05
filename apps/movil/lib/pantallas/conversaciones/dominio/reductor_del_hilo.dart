@@ -39,6 +39,17 @@ List<Mensaje> conMensaje(List<Mensaje> lista, Mensaje m) {
   return [...otros, m]..sort((a, b) => a.secuencia.compareTo(b.secuencia));
 }
 
+/// Junta una página con lo ya cargado: sin repetidos por `mensajeId` y ordenado
+/// por secuencia (una sola pasada, para páginas de 50).
+List<Mensaje> conMensajes(List<Mensaje> lista, List<Mensaje> pagina) {
+  final porId = {for (final m in lista) m.mensajeId: m};
+  for (final m in pagina) {
+    porId[m.mensajeId] = m;
+  }
+  return porId.values.toList()
+    ..sort((a, b) => a.secuencia.compareTo(b.secuencia));
+}
+
 /// El mensaje sin mi reacción (lo que queda después de quitarla).
 Mensaje sinMiReaccion(Mensaje m) => m.con(
   reacciones: [

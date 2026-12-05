@@ -76,6 +76,8 @@ abstract final class TextosDelChat {
   static const fotoNoCargo = 'No se pudo cargar la foto. Tocá para reintentar.';
   static String grabando(String transcurrido) => '$transcurrido de 5:00';
   static const cargandoHilo = 'Cargando la conversación';
+  static const cargandoAnteriores = 'Cargando mensajes anteriores';
+  static const cargandoMasChats = 'Cargando más chats';
   static const hiloVacio = 'Todavía no hay mensajes';
   static const hiloVacioDetalle =
       'Escribí tu consulta abajo. El socio te responde por acá.';

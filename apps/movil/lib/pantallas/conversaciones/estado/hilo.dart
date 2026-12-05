@@ -12,6 +12,8 @@ import 'proveedores.dart';
 
 export '../dominio/reductor_del_hilo.dart';
 
+part 'hilo_acciones.dart';
+
 /// Los marcos del canal en vivo, de todas las conversaciones. En la app los da el
 /// `ConductorDelCanal` (`canal.dart`); en las pruebas, un `StreamController` o vacío.
 final marcosEnVivoProvider = Provider.autoDispose<Stream<MarcoDelServidor>>(
@@ -21,8 +23,9 @@ final marcosEnVivoProvider = Provider.autoDispose<Stream<MarcoDelServidor>>(
 /// El hilo de una conversación: REST para el estado inicial y los huecos, el
 /// socket para lo nuevo (con dedupe y orden por versión) y la cola de envío para
 /// lo propio. Lo escrito y no confirmado vive en `pendientes`.
-class Hilo extends AsyncNotifier<EstadoDelHilo> {
+class Hilo extends AsyncNotifier<EstadoDelHilo> with _AccionesDelHilo {
   Hilo(this.id);
+  @override
   final String id;
 
   OrdenadorDeEventos get _ordenador => ref.read(ordenadorDeEventosProvider);
@@ -98,6 +101,7 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
     );
   }
 
+  @override
   void _con(EstadoDelHilo Function(EstadoDelHilo) cambio) {
     final actual = state.value;
     if (actual != null) state = AsyncData(cambio(actual));
@@ -138,49 +142,6 @@ class Hilo extends AsyncNotifier<EstadoDelHilo> {
     } on FalloDelChat catch (f) {
       _ordenador.huecoFallido(id);
       if (f.motivo == MotivoDelFallo.versionFueraDelFeed) await recargar();
-    }
-  }
-
-  /// Reaccionar (o quitar si es la misma que ya puse). Devuelve el fallo, si hubo,
-  /// para que la pantalla lo diga; el estado no cambia hasta que responde el servidor.
-  Future<FalloDelChat?> reaccionar(Mensaje m, Reaccion r) async {
-    final api = ref.read(apiDeConversacionesProvider);
-    final mia = m.reacciones.where((x) => x.mia).firstOrNull?.reaccion;
-    try {
-      if (mia == r) {
-        await api.quitarReaccion(id, m.mensajeId);
-        _con((s) => s.con(mensajes: conMensaje(s.mensajes, sinMiReaccion(m))));
-      } else {
-        final nuevo = await api.reaccionar(id, m.mensajeId, r);
-        _con((s) => s.con(mensajes: conMensaje(s.mensajes, nuevo)));
-      }
-      return null;
-    } on FalloDelChat catch (f) {
-      return f;
-    }
-  }
-
-  Future<FalloDelChat?> borrar(Mensaje m, AlcanceDeBorrado alcance) async {
-    try {
-      await ref
-          .read(apiDeConversacionesProvider)
-          .borrarMensaje(id, m.mensajeId, alcance);
-      _con(
-        (s) => s.con(
-          mensajes: alcance == AlcanceDeBorrado.paraMi
-              ? [
-                  for (final x in s.mensajes)
-                    if (x.mensajeId != m.mensajeId) x,
-                ]
-              : conMensaje(
-                  s.mensajes,
-                  m.con(estado: EstadoMensaje.borradoParaTodos),
-                ),
-        ),
-      );
-      return null;
-    } on FalloDelChat catch (f) {
-      return f;
     }
   }
 
