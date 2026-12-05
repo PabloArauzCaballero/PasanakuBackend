@@ -1,0 +1,86 @@
+import { TestBed } from '@angular/core/testing'
+import { describe, expect, it } from 'vitest'
+import { configurar, estabilizar, fallar, pedido, socioFijo } from '../../../../pruebas/entorno'
+import { error, NO_IMPLEMENTADO, SOCIO_A } from '../../../../pruebas/doble/comunes'
+import { billetera, movimientos, retiros } from '../../../../pruebas/doble/nucleo'
+import type { Rol } from '../../nucleo/roles'
+import { noEsCero, VistaDeBilletera } from './vista-de-billetera'
+
+const B = `/billeteras-de-socio/${SOCIO_A}`
+
+async function montar(rol: Rol = 'ADMIN', habilitados = true) {
+  const ctrl = configurar({ providers: [socioFijo(rol, habilitados)] })
+  const f = TestBed.createComponent(VistaDeBilletera)
+  await estabilizar()
+  return { ctrl, el: f.nativeElement as HTMLElement }
+}
+async function servir(ctrl: ReturnType<typeof configurar>, b: object, m: object, r: object) {
+  pedido(ctrl, 'GET', B).flush(b)
+  pedido(ctrl, 'GET', `${B}/movimientos`).flush(m)
+  pedido(ctrl, 'GET', `${B}/retiros`).flush(r)
+  await estabilizar()
+}
+
+describe('Billetera (CU-148)', () => {
+  it('noEsCero no usa punto flotante', () => {
+    expect(noEsCero('0.00')).toBe(false)
+    expect(noEsCero('0.01')).toBe(true)
+    expect(noEsCero('-120.50')).toBe(true)
+  })
+
+  it('cargando → tres esqueletos con nombre (saldos, movimientos, retiros)', async () => {
+    const { el } = await montar()
+    expect(el.querySelectorAll('ap-esqueleto').length).toBe(3)
+  })
+
+  it('datos: Disponible, Por liberar y En retiro tal como llegan, con «Procesando» y la cuenta verificada', async () => {
+    const { ctrl, el } = await montar()
+    await servir(ctrl, billetera.ok, movimientos.ok, retiros.ok)
+    const kpis = [...el.querySelectorAll('ap-tarjeta-kpi')]
+    expect(kpis.map((k) => k.getAttribute('aria-label'))).toEqual(['Disponible', 'Por liberar', 'En retiro'])
+    expect(kpis[0]!.textContent).toContain('Bs 1.840,50')
+    expect(el.textContent).toContain('Procesando')
+    expect(el.textContent).toContain('****4321')
+    expect(el.textContent).toContain('Verificada')
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(4)
+    expect(el.textContent).toContain('Venta liberada')
+  })
+
+  it('límite: saldo en cero, sin cuenta y listas vacías orientan', async () => {
+    const { ctrl, el } = await montar()
+    await servir(ctrl, billetera.cero, movimientos.vacio, retiros.vacio)
+    expect(el.textContent).toContain('Sin retiros en curso')
+    expect(el.textContent).not.toContain('Procesando')
+    expect(el.textContent).toContain('Todavía no hay una cuenta bancaria')
+    expect(el.textContent).toContain('Todavía no hay movimientos')
+    expect(el.textContent).toContain('Todavía no hiciste retiros')
+  })
+
+  it('cuenta en enfriamiento: lo explica con la fecha', async () => {
+    const { ctrl, el } = await montar()
+    await servir(ctrl, billetera.enEnfriamiento, movimientos.vacio, retiros.vacio)
+    expect(el.textContent).toContain('los retiros se habilitan desde el')
+  })
+
+  it('ADMIN con retiros habilitados ve «Retirar»; VENTAS y retiros deshabilitados, no', async () => {
+    let m = await montar('ADMIN', true)
+    expect(m.el.querySelector('a[href="/retirar"]')).not.toBeNull()
+    TestBed.resetTestingModule()
+    m = await montar('VENTAS')
+    expect(m.el.querySelector('a[href="/retirar"]')).toBeNull()
+    TestBed.resetTestingModule()
+    m = await montar('ADMIN', false)
+    expect(m.el.querySelector('a[href="/retirar"]')).toBeNull()
+  })
+
+  it('errores: 403 AP-CU148-01 explicado y 501 «todavía no disponible», cada bloque por su cuenta', async () => {
+    const { ctrl, el } = await montar()
+    fallar(pedido(ctrl, 'GET', B), 403, error('AP-CU148-01'))
+    fallar(pedido(ctrl, 'GET', `${B}/movimientos`), 501, NO_IMPLEMENTADO)
+    pedido(ctrl, 'GET', `${B}/retiros`).flush(retiros.ok)
+    await estabilizar()
+    expect(el.textContent).toContain('Tu rol no puede ver las ventas ni la billetera')
+    expect(el.textContent).toContain('todavía no está disponible')
+    expect(el.textContent).toContain('Procesando')
+  })
+})
