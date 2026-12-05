@@ -99,7 +99,8 @@ export const ErroresCU153 = {
 
 ## Restricciones aplicables
 
-`R-CHT-03` (feed append-only, versión única) · `R-CHT-04` (contadores y lecturas no retroceden).
+`R-CHT-03` (feed append-only, versión única) · `R-CHT-04` (contadores y lecturas no retroceden) · `R-CHT-07` (boleto de
+un uso: no se re-arma ni vuelve a estar disponible, y vence a más tardar 5 minutos después de emitido).
 
 ## Evidencia que deja
 

@@ -11458,8 +11458,10 @@
     "negocio": "Que el navegador del portal y la app abran el socket sin poner el token de sesión en la URL (regla 90.2.2) ni depender de cabeceras que el navegador no deja mandar (ADR-071).",
     "porQue": "El boleto se pide con la sesión por HTTP y se presenta en el primer mensaje del socket; guardarlo permite exigir un solo uso entre réplicas."
    },
-   "notaDeSistema": "Solo el SHA-256 del boleto (hash_boleto, regla 90.2.9). consumido_en se marca con la precondición consumido_en IS NULL AND vence_en > now() en la escritura.",
-   "reglas": [],
+   "notaDeSistema": "Solo el SHA-256 del boleto (hash_boleto, regla 90.2.9). consumido_en se marca con la precondición consumido_en IS NULL AND vence_en > now() en la escritura. La base sostiene el un-uso aunque la app falle (R-CHT-07): consumido_en no vuelve a NULL ni se reescribe, el boleto no se re-arma y vence_en <= emitido_en + 5 min.",
+   "reglas": [
+    "ck_boleto_tiempo_real_vigencia"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -11550,7 +11552,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario.",
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ck_boleto_tiempo_real_vigencia.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -11572,7 +11574,7 @@
     "negocio": "Que el socio ordene sus chats («Pedidos», «Reclamos», «Mayoristas»…). Solo el socio tiene carpetas (D2 y pedido literal); el cliente no las ve.",
     "porQue": "Las carpetas son del equipo del socio (C2), no de cada persona: si cada miembro tuviera las suyas, la bandeja compartida dejaría de serlo."
    },
-   "notaDeSistema": "UNIQUE (socio_comercial_id, nombre); una conversación está en cero o una carpeta (conversacion.carpeta_chat_id). Borrar una carpeta es lógico (activa = false) y deja sus conversaciones sin carpeta.",
+   "notaDeSistema": "UNIQUE (socio_comercial_id, nombre); una conversación está en cero o una carpeta (conversacion.carpeta_chat_id), y sólo en una carpeta de su mismo socio (R-CHT-06, que también impide que una carpeta cambie de socio). Borrar una carpeta es lógico (activa = false) y deja sus conversaciones sin carpeta.",
    "reglas": [],
    "columnas": [
     {
@@ -12422,8 +12424,9 @@
     "negocio": "El corazón del chat (CU-152). La secuencia da el orden; el id_cliente hace que un reintento del celular no duplique el mensaje.",
     "porQue": "Es la evidencia de lo que se dijo: se conserva 2 años para disputas (D16) aunque se borre «para todos», y por eso su contenido no se modifica nunca (R-CHT-01)."
    },
-   "notaDeSistema": "UNIQUE (conversacion_id, secuencia) y UNIQUE (autor_id, id_cliente). La ubicación es DECIMAL(8,5) (≈ 1 m, nunca float, C10). retener_hasta se fija al enviar con la política configurada; el trabajo de retención vacía el contenido (contenido_purgado_en) y da de baja el adjunto, sin borrar la fila. R-CHT-02 exige que el contenido sea coherente con el tipo.",
+   "notaDeSistema": "UNIQUE (conversacion_id, secuencia) y UNIQUE (autor_id, id_cliente). La ubicación es DECIMAL(8,5) (≈ 1 m, nunca float, C10). retener_hasta se fija al enviar con la política configurada; el trabajo de retención vacía el contenido (contenido_purgado_en) y da de baja el adjunto, sin borrar la fila; la base rechaza la purga antes de retener_hasta o con una denuncia ABIERTA, y exige retener_hasta > enviado_en (R-CHT-01). R-CHT-02 exige que el contenido sea coherente con el tipo.",
    "reglas": [
+    "ck_mensaje_chat_retencion",
     "ck_mensaje_chat_contenido"
    ],
    "columnas": [
@@ -12668,7 +12671,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de conversacion, identidad.usuario. La referencian adjunto_chat, denuncia_mensaje, evento_conversacion, mensaje_oculto, reaccion_chat. Reglas nombradas: ck_mensaje_chat_contenido.",
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de conversacion, identidad.usuario. La referencian adjunto_chat, denuncia_mensaje, evento_conversacion, mensaje_oculto, reaccion_chat. Reglas nombradas: ck_mensaje_chat_retencion, ck_mensaje_chat_contenido.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
