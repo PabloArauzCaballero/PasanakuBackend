@@ -205,3 +205,98 @@ El contenedor `revf2pg` y el worktree de #596 se borraron. `docker ps -a` da 0 c
 ### Procesos
 
 Se borraron el contenedor `rev3pg` y el worktree de `536956803`. Quedan vivos `dockerd` y el daemon de Gradle, que se van con el contenedor efímero.
+
+## Ronda 5 (R-UIF-09 + integración) — REV-F5 (PR #601 head `813426bd1`, desde `0c2858ed7`) — 2026-12-05
+
+**Veredicto: PASS.** R-UIF-09 aguanta los ataques del pedido. Los tres mutantes pedidos y dos variantes más estrictas dejan tests en rojo. La migración es idempotente y hereda las filas sin dejar huérfanas. No hay deriva entre `.puml`, la base y jOOQ. La integración con dev (ronda 3) y lo de la ronda 1 se reprodujeron. No hay FAIL.
+
+Antes de mergear hay que mirar la CI: «Los cinco corredores» está en rojo en `813426bd1`. Es de clase `ENVIRONMENT` y no depende del lote (ver más abajo). Quedan observaciones que no bloquean, de O-R5-1 a O-R5-7.
+
+- Revisor: REV-F5, una sesión de nube independiente que no escribió código del lote.
+- Entorno: Linux con `dockerd`. Imágenes `postgres:16`, `apache/kafka:3.8.1`, `kong:3.9.1` y `testcontainers/ryuk:0.11.0`, bajadas de `mirror.gcr.io` y retagueadas. Se usó `TESTCONTAINERS_RYUK_DISABLED=true`.
+- Base de jOOQ: `postgres:16` en `:5433`, con `sql/aplicar.sql` de la rama (`EXIT=0`).
+- Todo corrió en serie y con datos sintéticos (`+5917000000x`, `ejemplo.test`).
+- Los tests propios del revisor se escribieron en el árbol, se corrieron y se borraron. Los mutantes se restauraron con `git checkout --`. Al terminar, `git status` queda limpio.
+- Alcance: los 13 commits de primer padre que no son merges de `0c2858ed7..813426bd1`, más la resolución de conflictos del merge `de27a261c` (`git show --remerge-diff`).
+
+### 1. R-UIF-09 — PASS
+
+| Ataque / prueba | Comando del revisor | Salida (recortada) | Veredicto |
+|---|---|---|---|
+| Suites de organizador | `./gradlew --continue :servicios:organizador:{check,test,webTest,integrationTest,contractTest} --rerun` | `BUILD SUCCESSFUL in 4m 14s` `EXIT=0` · test 15/0 · webTest 55/0 · integrationTest 134/0 · contractTest 4/0 · skip=0 | **PASS** |
+| UUID inventado · verificación de otra persona · sin aprobar | Los mismos, `CU90DiligenciaReforzadaTest` con PostgreSQL real | `inexistente`, `deOtraPersona` y `sinAprobar` pasan, y cada uno cuenta 0 filas nuevas en `solicitud_organizador` | **PASS**. Del lado de kyc, la lectura real con `svc_kyc` la cubre `CUDiligenciaReforzadaTest` (aprobada, pendiente, inexistente) y el pacto productor `DiligenciaReforzadaPactoWebTest`. RECHAZADA y EN_REVISION dan `aprobada=false` por construcción: `HechosDeVerificacion.aprobada()` es `"APROBADA".equals(estado)`. |
+| kyc caído de verdad: puerto cerrado | `DiligenciaReforzadaPactoContratoTest.fallaCerrado` (cliente real contra `http://127.0.0.1:1`) | AP-CU90-07. El mutante (b') de abajo lo hace fallar justo en esa línea (`:215`) | **PASS** |
+| kyc colgado (test propio, borrado) | Servidor HTTP del JDK que duerme 6 s y responde «aprobada». `KycPorHttp` real con un timeout de 1 s | `WARN … kyc no disponible para organizador: RestClientException` · `REVF5 colgado -> AP-CU90-07 en ms=1266` · `BUILD SUCCESSFUL` | **PASS**. La respuesta «aprobada» que llega tarde no se usa. |
+| Otro rol de servicio y un participante llaman a `comprobarDiligenciaReforzada` | `DiligenciaReforzadaPactoWebTest.inexistenteYOtraIdentidad` (dentro de `:servicios:kyc:webTest`) · `grep -rn SERVICIO_ORGANIZADOR sql/ infra/seeders` | `SERVICIO_KYC`, `SERVICIO_IDENTIDAD`, `BACKOFFICE` y `PARTICIPANTE` reciben 403; sin token, 401 · el código solo existe como **rol** en `10-roles-y-permisos.json:156` y no hay ningún permiso con ese nombre asignado a otro rol. `GuardiaDePermiso:74` acepta el rol exacto o un permiso con ese código | **PASS**. Kong enruta `/api/v1/kyc/**` con JWT (`kong.yml:955`), así que un participante sí llega a kyc. Ahí lo frena `@Permiso`, y el mutante (c') lo demuestra. |
+| Quién escribe `diligencia_reforzada_comprobada` | `git grep diligencia_reforzada_comprobada -- servicios` · RLS con el rol real sobre la base de la rama | Hay un solo escritor: `OrganizadorRepositorio.anotarDiligenciaComprobada`, dentro de `Datos.comoSistema` y solo después de `diligencia.sirve()` (`CU90PostularOrganizador:86-96`). Política `pol_diligencia_reforzada_comprobada_titular`: `fn_seg_rol_privilegiado() OR fn_seg_es_sistema()` en USING y en CHECK. `SET ROLE svc_organizador` con `app.rol=PARTICIPANTE`: `INSERT` da `ERROR: new row violates row-level security policy`. Con `app.rol=sistema`: `INSERT 0 1` | **PASS**. Ver O-R5-1. |
+| Carrera entre la comprobación y la escritura | Lectura de `postular()` | La llamada a kyc va fuera de la transacción. Después, la escritura vuelve a mirar la pendiente y lo que ya existe, y el índice `uq_solicitud_organizador_pendiente` (`restricciones.sql:3616`) frena la doble postulación. Una revocación en kyc durante los ms entre la respuesta y el `INSERT` deja una constancia de algo que estaba aprobado al preguntar: es el TOCTOU inherente a una llamada entre servicios | **PASS** con O-R5-1 y O-R5-2. Por esta vía la tabla no puede recibir un id que kyc no aprobó. Las filas **heredadas** sí son ids que kyc nunca aprobó por este contrato. |
+| **Mutante (a)**: aceptar con `delTitular=false` | `DiligenciasReforzadas.sirve()`: `existe && aprobada && delTitular` → `existe && aprobada` | `CU90DiligenciaReforzadaTest > rechaza por R-UIF-09 (limite): una verificacion de OTRA persona … FAILED` (`134 tests completed, 1 failed`) · `DiligenciaReforzadaPactoContratoTest > pacto · limite: … ninguna sirve FAILED` | **Muerto** |
+| **Mutante (b)**: kyc caído = aprobado | `KycPorHttp.comprobar`: el `catch` devuelve `new Comprobacion(true, true, true, null)` | `DiligenciaReforzadaPactoContratoTest > pacto · invalido: 403, 5xx, … o kyc caido son AP-CU90-07 … FAILED` | **Muerto** |
+| Mutante (b'), más estricto | Solo `ResourceAccessException` (conexión rechazada o timeout) se trata como aprobada; el resto falla igual | Mismo test `FAILED`, `Expecting code to raise a throwable` en `DiligenciaReforzadaPactoContratoTest.java:215` (puerto cerrado) | **Muerto**. El test de CU con el doble `KycDePrueba` no lo mata, porque el doble lanza solo; lo mata el pacto. |
+| **Mutante (c)**: sin `@Permiso` | `KycController.comprobarDiligenciaReforzada`: se borra `@Permiso("SERVICIO_ORGANIZADOR")` | `DiligenciaReforzadaPactoWebTest > pacto · invalido: … otra identidad de servicio recibe 403 … FAILED` (`97 tests completed, 1 failed`) | **Muerto por la matriz**. El contexto de webTest levanta igual: aquí la guardia de arranque no lo frenó. |
+| Mutante (c'): permiso equivocado | `@Permiso("SERVICIO_ORGANIZADOR")` → `@Permiso("PARTICIPANTE")` | 4 `FAILED` en `DiligenciaReforzadaPactoWebTest` (`97 tests completed, 4 failed`) | **Muerto** |
+| Suites de kyc | `./gradlew --continue :servicios:kyc:{check,test,webTest,integrationTest,contractTest} --rerun` | `BUILD SUCCESSFUL in 1m 50s` `EXIT=0` · 25/0 · 97/0 · 46/0 · 13/0 | **PASS** |
+
+### 2. Esquema (regla 97) — PASS
+
+| Qué | Comando del revisor | Salida (recortada) | Veredicto |
+|---|---|---|---|
+| Sale de la fuente de verdad y no hay DDL a mano | `git grep diligencia_reforzada_comprobada` · generadores | Fuente: `docs/entidades/07_organizador_automatizacion.puml:400-406`. La FK se resuelve por nombre en `scripts/modelo.py`. El DDL tiene la cabecera `Generado por scripts/generar_ddl.py`. `generar_ddl`, `generar_semillas`, `generar_postman`, `generar_catalogo_operaciones` y `generar_compose --coolify`: `EXIT=0` y **sin diff** · `generar_gateway --verificar`: `EXIT=0` | **PASS** |
+| Migración dos veces sobre una base con el esquema de `origin/dev` | DB `migra` con `sql/aplicar.sql` de `origin/dev` (`EXIT=0`). Datos sintéticos: 3 usuarios, 2 verificaciones APROBADA en `identidad.verificacion_kyc`, 4 solicitudes (3 con kyc, 2 ids distintos, uno citado por dos solicitudes, una sin kyc). Después, `aplicar.sql` de la rama **dos veces** | corrida 1 `EXIT=0` · `H4.S3.M3 verificacion_kyc: origen=2 … copiadas=2 … faltan=0` · `R-UIF-09 diligencia_reforzada_comprobada: heredadas=2` · corrida 2 `EXIT=0` · `copiadas=0` · `heredadas=0` | **PASS** |
+| Huérfanas y FK | Consulta sobre `migra` | `constancias=2 · huerfanas=0 · solicitudes=4 · con_kyc=3 · titular_distinto=0` · `fk_solicitud_organizador_kyc_reforzado_id → organizador.diligencia_reforzada_comprobada(id) ON UPDATE CASCADE ON DELETE SET NULL` · `relrowsecurity=t`, 1 política · grants: `svc_organizador INSERT,SELECT,UPDATE`, `rol_auditor SELECT` | **PASS**. Ver O-R5-3. |
+| Deriva entre fuente, base y jOOQ | `.puml:400-406` · `information_schema.columns` en `:5433` · `build/generated/jooq/.../DiligenciaReforzadaComprobada.java` | En las tres fuentes: `id UUID NOT NULL PK`, `usuario_id UUID NOT NULL`, `nivel VARCHAR(15) NULL`, `comprobada_en TIMESTAMPTZ NOT NULL` (jOOQ: `nullable(false)` en id, usuario_id y comprobada_en; `VARCHAR(15)` en nivel) | **PASS**. No falta tabla ni columna, no hay obligatoria sin mapear y la nulabilidad coincide. |
+| Gate de bóveda | `python3 scripts/verificar_boveda.py` | `cifras vigentes: 118 casos de uso · 371 tablas · …` · `TODO OK` `EXIT=0` | **PASS**. Ver O-R5-6. |
+
+### 3. Integración con dev, ronda 3 — PASS
+
+| Qué | Comando del revisor | Salida (recortada) | Veredicto |
+|---|---|---|---|
+| `test_generar_gateway.py` | `python3 scripts/test_generar_gateway.py` | `Ran 35 tests in 33.760s` · `OK` | **PASS** |
+| Ningún test debilitado en el merge `de27a261c` | `def test_*` en `^1` (28), `^2` (31) y HEAD (35) · cuerpo AST por test | La unión de los dos padres es 35 = HEAD, y no falta ninguno. Solo cambian 2 cuerpos, los dos de `^1` (lote F). `test_cada_operacion_…_llega_a_su_dueno`: en producción el salteo pasa del prefijo del simulador a todas las `RUTAS_SOLO_TEST`, es decir, se suma `verificacion-de-prueba` de dev, cuyo bloqueo 404 prueban `:973-1009`. `test_kyc_gana_sus_sub_rutas…`: ahora la aserción se hace **por método** (`CORS_METODOS`), que es más estricto | **PASS**. No hay aserciones quitadas. |
+| Las cifras de los planes coinciden con el sistema de archivos | `ls sql/10_tablas/*/*.sql \| wc -l` · `grep -c '\ir 10_tablas/' sql/aplicar.sql` · `git grep "370 tablas"` | `371` · `371` · 0 apariciones de 370 en `docs/planes` y README | **PASS** |
+| Spec de roles: de 39 a 40 | `infra/seeders/minimos/10-roles-y-permisos.json`: roles con `es_sistema` · `yarn ng test --include=src/app/nucleo/matriz-de-roles.spec.ts` | `40` · `Tests 51 passed (51)` `EXIT=0` | **PASS**. La única aserción quitada en todo el rango de tests es `expect(CATALOGO.roles.size).toBe(39)`, que pasa a `40`. |
+| Kong | `despliegue/kong/construir_produccion.sh revf5` (`kong:3.9.1` de `mirror.gcr.io`) | `132` líneas `PASS` · `0 FALLA` · `GUARDIA OK: aportaya/kong:revf5 no arranca con la pasarela simulada fuera de local/test` · `OK: … trae kong.desplegado.yml …` `EXIT=0` | **PASS** |
+| Suites de identidad y entregas | `./gradlew --continue :servicios:{identidad,entregas}:{check,test,webTest,integrationTest,contractTest} --rerun` (una por vez) | identidad `BUILD SUCCESSFUL in 2m 16s` `EXIT=0`: 210/0 · 180/0 · 324/0 · 21/0 · entregas `BUILD SUCCESSFUL in 2m 38s` `EXIT=0`: 69/0 · 111/0 · 228/0 · 4/0 | **PASS**. Coinciden número por número con `H4.S3.M4-ruif09.txt`. |
+| Plataforma | `./gradlew --continue :plataforma:comun-pruebas:testBarrido :plataforma:comun-pruebas:contractTest --rerun` | `> Task :plataforma:comun-pruebas:testBarrido` · `> Task …:contractTest` · `EXIT=0` · testBarrido 7/0 · contractTest 22/0 | **PASS** |
+| Gates | `verificar_seguridad.py` · `verificar_criterios.py` · `verificar_boveda.py` | `TODO OK · 12 aviso(s)` `EXIT=0` · `Sin divergencias entre la boveda y el codigo.` `EXIT=0` · `TODO OK` `EXIT=0` | **PASS** |
+
+### 4. Ronda 1 — PASS
+
+| Qué | Comando del revisor | Salida (recortada) | Veredicto |
+|---|---|---|---|
+| El correo viaja por el cuerpo, no por la URL | Test propio (borrado): el `KycPorHttp` **real** de identidad contra un servidor del JDK que registra método, URI **cruda** (con query) y cuerpo. Llama a `borradorDelAlta` y a `eliminarBorrador` | `REVF5 vistos=[POST /kyc/borradores/consulta \| {"correo":"revf5.sintetico@ejemplo.test"}, POST /kyc/borradores/eliminacion \| {"correo":"…"}]` · las aserciones «la línea de petición no contiene el correo, `@`, `%40` ni `?`» y «el cuerpo sí» pasan · `BUILD SUCCESSFUL` | **PASS** |
+| kyc no arranca con la configuración a medias | Test propio (borrado, `Arranque*Test` en integrationTest): `SpringApplicationBuilder(Aplicacion.class).run(--…)` contra PostgreSQL real | Para `[TELEFONO]`, `[CLAVE]`, `[TELEFONO, CLAVE]` y `[TOTP_SEMILLA]`: `IllegalStateException: La cuenta de servicio de kyc esta a medias: hacen falta KYC_SERVICIO_TELEFONO, KYC_SERVICIO_CLAVE y un segundo factor KYC_SERVICIO_TOTP_SEMILLA.` · sin cuenta: `REVF5 sin cuenta -> arranca` · `EXIT=0` | **PASS** |
+| Las 6 huellas de `.gitleaksignore` | `git show 83561b561:<archivo> \| sed -n <línea>p` para las 6 | Las 6 líneas son `"tokenId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",`, el UUID fijo de `scripts/generar_catalogo_operaciones.py:236`. Ya aparece 656 veces en `origin/dev` | **PASS**. `gitleaks` no se re-ejecutó acá: no está instalado y no se descargó. Lo cubre el job «Dependencias, secretos e imagen» de `813426bd1`: `success`. |
+| El backoffice compila y sus tests pasan | `./gradlew generateOpenApiClients --no-parallel` · `yarn workspace @aportaya/{tokens,simulado} build` · `yarn typecheck` · `yarn test:front` (`apps/backoffice`) | `typecheck EXIT=0` · `Test Files 214 passed (214)` · `Tests 1572 passed (1572)` `EXIT=0` | **PASS**. Sin los pasos previos de la CI (clientes, tokens, simulado), typecheck y test fallan por artefactos que faltan. No es código del lote. |
+
+### CI de `813426bd1`
+
+Todos los jobs terminados están en `success`, salvo **«Los cinco corredores»: `failure`**. Los jobs de iOS y de goldens seguían corriendo.
+
+- Causa: `:plataforma:comun-mensajeria:test`, 5 rojos (`ColaMuertaKafkaTest`, `ReprocesoDeColaMuertaKafkaTest`, `TrazaKafkaTest`), todos con `ContainerLaunchException: Container startup failed for image apache/kafka:3.8.1 … Container exited with code 126` en el runner. Los otros 22 `:test` de servicios y plataforma pasaron.
+- El lote no toca `plataforma/comun-mensajeria`. De `BaseDePrueba` solo cambia la lista de esquemas (agrega `kyc`), no el contenedor de Kafka.
+- Local, con Kafka real: `./gradlew :plataforma:comun-mensajeria:test --rerun` da `EXIT=0`, 32/0.
+- Clase **`ENVIRONMENT`**. No es un FAIL del lote, pero tampoco es un verde: hay que re-correr ese job antes de mergear. Este revisor no lo re-corrió porque su encargo no lo autoriza.
+
+### Observaciones (no bloquean)
+
+- **O-R5-1, filas heredadas y `aprobar()` sin re-preguntar.** La migración hereda **toda** solicitud con `kyc_reforzado_id`, sin mirar el estado de la verificación, porque la FK vieja solo exigía que existiera. Así, la constancia puede tener ids que kyc nunca aprobó. Por `postular()` no se abusa, porque siempre vuelve a preguntar a kyc. Pero `aprobar()` no re-comprueba R-UIF-09. Una solicitud PENDIENTE de antes del corte que cite una verificación RECHAZADA, o una aprobada y revocada después de postular, se puede aprobar igual. Pasaba lo mismo antes del corte, así que no es regresión. Hay que confirmar con Pablo si `aprobar()` debe volver a preguntar a kyc.
+- **O-R5-2, constancia con otro titular.** `anotarDiligenciaComprobada` usa `ON CONFLICT DO NOTHING` sobre `id`. Si ya hay una constancia, por ejemplo heredada, con otro `usuario_id`, queda la vieja, aunque kyc acabe de decir que la verificación es de quien postula. No abre nada, porque kyc ya confirmó `delTitular`, pero la constancia queda incoherente con lo que dijo kyc.
+- **O-R5-3, la constancia no es append-only.** `svc_organizador` tiene `UPDATE` sobre la tabla (el grant general del esquema), la FK lleva `ON UPDATE CASCADE` y el `id` tiene `DEFAULT gen_random_uuid()`. Como es evidencia de lo que dijo kyc, conviene revocar `UPDATE`/`DELETE` y quitar el default del `id`, que siempre tiene que ser el de kyc. `nivel` no tiene CHECK contra el enumerado.
+- **O-R5-4, respuesta mínima y rastro de lectura en kyc.** `comprobarDiligenciaReforzada` devuelve `existe`, `aprobada` y `nivel` también cuando `delTitular=false`. Con la credencial de organizador se puede sondear el estado de verificaciones ajenas (90.1.8). Además, la lectura no deja fila en `comun.registro_acceso_datos` (90.2.7), a diferencia de las otras lecturas de kyc. Es el mismo caso que O-R3-3. Hay que confirmarlo con Pablo.
+- **O-R5-5, 422 por HTTP.** AP-CU90-07 se prueba en el caso de uso y en el cliente, pero ningún webTest de organizador ejercita `postular` → `422 AP-CU90-07`. El mapeo es el general de `ErrorDeNegocio`.
+- **O-R5-6, generados que no son de este lote.** `generar_boveda.py` deja diff en `docs/Modelos`: 105 entradas en la rama y 90 en `origin/dev`, así que la deriva es previa. Las notas de `diligencia_reforzada_comprobada` tampoco están versionadas. `generateOpenApiClients` y `@aportaya/simulado build` dejan diff en 3 archivos versionados, que son iguales en dev y en la rama, y 18 ejemplos sin versionar. Uno es de este lote: `packages/simulado/ejemplos/kyc/comprobarDiligenciaReforzada.json`, en línea con los 17 de dev. Se restauraron sin commitear.
+- **O-R5-7, AMB de nivel.** Sigue abierta la ambigüedad de la entrega: si R-UIF-09 exige solo el nivel `AVANZADO`. Hoy se registra y no se exige.
+
+### No cubierto por REV-F5
+
+- La cadena organizador → kyc con los **dos procesos reales**. Lo que se ejercitó: el cliente real contra un servidor HTTP que cumple el pacto, el productor real con MockMvc y la lectura real con `svc_kyc`. Corresponde a H4.S3.M6.
+- «kyc caído» apagando el contenedor de kyc: se usó la alternativa del pedido, un puerto cerrado, más un kyc que no responde.
+- Kong vivo contra kyc: solo la guardia de la imagen de producción.
+- La re-ejecución local de `gitleaks`.
+- Los jobs de CI que seguían en curso (iOS y goldens).
+- El modo barrido con `-Paportaya.pruebas.rol=…`.
+
+### Procesos
+
+Se borraron el contenedor `rev5pg` y la imagen `aportaya/kong:revf5`. Los tests propios se borraron y los mutantes se restauraron. Queda vivo `dockerd` y el daemon de Gradle, que se van con el contenedor efímero.
