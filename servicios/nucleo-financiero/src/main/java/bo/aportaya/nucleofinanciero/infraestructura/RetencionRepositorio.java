@@ -98,7 +98,12 @@ public class RetencionRepositorio {
      * SELECT previo dejaria la ventana entre leer y escribir.
      */
     public boolean cerrar(
-            DSLContext dsl, UUID retencionId, String nuevoEstado, Optional<UUID> liberadaPor, OffsetDateTime ahora) {
+            DSLContext dsl,
+            UUID retencionId,
+            String nuevoEstado,
+            Optional<UUID> liberadaPor,
+            OffsetDateTime ahora,
+            boolean porElTitular) {
         return Datos.comoSistema(dsl, () -> dsl.update(DSL.table(DSL.name("nucleo_financiero", "retencion_saldo")))
                         .set(DSL.field("estado", String.class), nuevoEstado)
                         .set(DSL.field("liberada_por", UUID.class), liberadaPor.orElse(null))
@@ -112,9 +117,20 @@ public class RetencionRepositorio {
                                         ? DSL.field("ejecucion_pendiente", Boolean.class)
                                                 .isFalse()
                                         : DSL.noCondition())
+                        // CORR-C H5 (revision F1-bis): una retencion de compra a un aliado la cierra SOLO su flujo
+                        // dueno (pagarAlAliado, liberarRetencionDeCompra o el vencimiento), nunca el titular por
+                        // /cierre, con ningun desenlace. Tambien en la escritura: sin esto, EJECUTADA del titular
+                        // sobre una compra confirmada devolvia la plata sin asiento y el aliado no cobraba.
+                        .and(
+                                porElTitular
+                                        ? DSL.field("motivo", String.class).ne(MOTIVO_DE_FLUJO_DUENO)
+                                        : DSL.noCondition())
                         .execute())
                 > 0;
     }
+
+    /** El motivo cuyas retenciones no cierra el titular (revision F1-bis). */
+    public static final String MOTIVO_DE_FLUJO_DUENO = "COMPRA_A_ALIADO";
 
     /** Por que {@link #cerrar} no toco la fila: otra operacion gano, o la entrega ya se confirmo (F1). */
     public String motivoDeNoCierre(DSLContext dsl, UUID retencionId) {
