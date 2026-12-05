@@ -2,7 +2,6 @@ package bo.aportaya.publicidad.infraestructura;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,20 +28,17 @@ public class MisComprasRepositorio {
               JOIN publicidad.publicacion_comercial p ON p.id = c.publicacion_comercial_id
               JOIN publicidad.pieza_creativa pc ON pc.id = p.pieza_creativa_id
               LEFT JOIN publicidad.resena_compra r ON r.compra_a_aliado_id = c.id
-             WHERE c.comprada_por = ?::uuid""";
+             WHERE c.comprada_por = ?::uuid
+               AND (?::timestamptz IS NULL OR (c.creada_en, c.id) < (?::timestamptz, ?::uuid))
+             ORDER BY c.creada_en DESC, c.id DESC LIMIT ?
+            """;
 
     public List<MiCompra> pagina(
             DSLContext dsl, UUID persona, Optional<OffsetDateTime> antesDe, Optional<UUID> antesDeId, int n) {
-        var parametros = new ArrayList<Object>(List.of(persona));
-        String cursor = "";
-        if (antesDe.isPresent() && antesDeId.isPresent()) {
-            cursor = " AND (c.creada_en, c.id) < (?::timestamptz, ?::uuid)";
-            parametros.add(antesDe.get());
-            parametros.add(antesDeId.get());
-        }
-        parametros.add(n);
-        return dsl.fetch(DE_LA_PERSONA + cursor + " ORDER BY c.creada_en DESC, c.id DESC LIMIT ?", parametros.toArray())
-                .map(MisComprasRepositorio::compra);
+        // Sentencia completa y fija (prohibicion 2): el cursor es opcional por bind, nunca concatenado.
+        OffsetDateTime fecha = antesDeId.isPresent() ? antesDe.orElse(null) : null;
+        UUID desdeId = fecha == null ? null : antesDeId.get();
+        return dsl.fetch(DE_LA_PERSONA, persona, fecha, fecha, desdeId, n).map(MisComprasRepositorio::compra);
     }
 
     private static MiCompra compra(Record f) {

@@ -39,7 +39,7 @@ el contrato (estados, códigos, respuesta mínima), con elegibilidad en la escri
 agregados que cuadran con las reseñas PUBLICADAS.
 **DoD:** comandos de «DoD» de L2 en LOTES-OLA-1.md con salida literal en `evidencia/` · reporte de seguridad
 (regla 90.6) · `REPORTE.md` · PR a dev con CI verde, sin merge.
-**Estado:** EN CURSO — falta H1.S6.M3 (CI del PR #630, trabada por el conflicto de la base #613 con `dev`)
+**Estado:** EN CURSO — falta H1.S6.M3 (CI verde del PR #630 sobre el head nuevo)
 
 ### H1.S1 — Dominio puro: filtro automático (H1.S4.M4, parte filtro)
 **CA:** Dado un texto con grosería, teléfono, correo o documento, cuando pasa por el filtro, entonces sale con `***`
@@ -97,7 +97,7 @@ entonces 401 / 403 / 400 / 404 sin tocar el caso de uso; cada 409/422 sale con s
 |---|---|---|---|---|
 | H1.S6.M1 | DoD L2 completo (deriva, aplicar, gradle 4 tareas, 3 verificadores) | todos EXIT=0 | comandos de LOTES-OLA-1 §L2 pegados en `evidencia/` | HECHO — `evidencia/dod-1-deriva-y-aplicar.txt`, `dod-2-gradle.txt`, `dod-3-verificadores.txt`, `dod-4-concurrencia.txt` |
 | H1.S6.M2 | Reporte de seguridad regla 90.6 | amenaza/control/test/resultado/residual por punto | `evidencia/seguridad.md` | HECHO — `evidencia/seguridad.md` |
-| H1.S6.M3 | `REPORTE.md` + PR a dev con CI verde, sin merge | CI sin rojos reales | `gh api …/check-runs` pegado | EN CURSO — PR #630 abierto a `dev`; la CI no arranca porque el PR está en conflicto con `dev` en archivos de la orquestadora (heredados de la base #613, que también está en conflicto con `dev`: catálogos de auditoría, `scripts/metadata_enriquecida.json`, `docs/planes/*`). Resolverlo es tocar archivos congelados y compartidos: lo hace la orquestadora en #613; después L2 trae la base y la CI corre |
+| H1.S6.M3 | `REPORTE.md` + PR a dev con CI verde, sin merge | CI sin rojos reales | `gh api …/check-runs` pegado | EN CURSO — PR #630; la base #613 ya está en `dev` y el conflicto se resolvió (merge de `dev` en `685f54b8a`). La CI corrió y dio un rojo real (H1.S7.M7, arreglado); falta la CI verde sobre el head nuevo |
 
 ### H1.S7 — Adaptación al contrato 1.4.0 (R0 #613 de la orquestadora, publicada después del primer push)
 **CA:** Dado el contrato 1.4.0 y el esquema con `clave_respuesta` y `denuncia_resena.clave_idempotencia`, cuando se
@@ -115,6 +115,7 @@ guardada, `listarSugerenciasDelSocio` no cambia estado y `marcarSugerenciasLeida
 | H1.S7.M4 | `listarSugerenciasDelSocio` sin efecto + `marcarSugerenciasLeidas` (POST, idempotente por estado) | gherkin nuevo de CU-142 (2 y después 0) | `integrationTest --tests '*CU142*'` + `webTest` verdes | HECHO — `evidencia/h1-s2-s3-integracion-cu141-cu142.txt` (gherkin 4 de CU-142) · `evidencia/dod-2-gradle.txt` (MisComprasWebTest «200 marcarSugerenciasLeidas…») |
 | H1.S7.M5 | 10 ejemplos del simulado (se suma `marcarSugerenciasLeidas.json`; autor A10) | todos validan contra 1.4.0 | `node validar-ejemplos.mjs …` → fallas=0 | HECHO — `evidencia/h1-s7-m5-simulado-140.txt` (39 PASS / 0 FAIL) |
 | H1.S7.M6 | DoD de L2 completo sobre 1.4.0 | todos EXIT=0 | comandos de LOTES-OLA-1 §L2 → `evidencia/dod-*-140.txt` | HECHO — `evidencia/dod-1-deriva-y-aplicar.txt`, `dod-2-gradle.txt`, `dod-3-verificadores.txt`, `dod-4-concurrencia.txt` |
+| H1.S7.M7 | CI: «Bóveda, seguridad, carriles y despliegue coherentes» en rojo por SQL concatenado (prohibición 2) en 3 sitios de main y 4 de pruebas → sentencias SQL completas y fijas, sin `+` | `verificar_seguridad.py` sin FALLA | `python3 scripts/verificar_seguridad.py` → 0 FALLAS + suites del módulo verdes | HECHO — `evidencia/h1-s7-m7-sql-concatenado.txt`, `dod-2-gradle.txt` |
 
 ### H1.S8 — Arreglos del veredicto R0 #630 (FAIL, head `2eccc0c16`; `veredictos/R0-630.md` en `claude/mkt-rev-630`)
 **CA:** Dado cada hallazgo ALTA/MEDIA/BAJA del veredicto, cuando se reproduce su mutante o su caso, entonces la suite

@@ -245,8 +245,11 @@ class CU141RechazosTest extends FixturaDeResenas {
         UUID vecino = fixtura.usuario();
         cu141.denunciar(r.resenaId(), clave(), "SPAM", null, contextoDe(vecino));
         RuntimeException otraDenuncia = capturar(
-                "INSERT INTO publicidad.denuncia_resena (id, resena_compra_id, denunciada_por, motivo, estado,"
-                        + " clave_idempotencia, creada_en) VALUES (gen_random_uuid(), ?, ?, 'SPAM', 'ABIERTA', ?, now())",
+                """
+                INSERT INTO publicidad.denuncia_resena
+                    (id, resena_compra_id, denunciada_por, motivo, estado, clave_idempotencia, creada_en)
+                VALUES (gen_random_uuid(), ?, ?, 'SPAM', 'ABIERTA', ?, now())
+                """,
                 r.resenaId(),
                 vecino,
                 clave());
@@ -274,10 +277,13 @@ class CU141RechazosTest extends FixturaDeResenas {
 
     private RuntimeException insertarResenaDirecto(UUID compra, UUID autor, String clave) {
         return capturar(
-                "INSERT INTO publicidad.resena_compra (id, compra_a_aliado_id, publicacion_comercial_id,"
-                        + " socio_comercial_id, escrita_por, estrellas_producto, estrellas_socio, estado_moderacion,"
-                        + " clave_idempotencia, creada_en, actualizada_en)"
-                        + " VALUES (gen_random_uuid(), ?, ?, ?, ?, 5, 5, 'PUBLICADA', ?, now(), now())",
+                """
+                INSERT INTO publicidad.resena_compra
+                    (id, compra_a_aliado_id, publicacion_comercial_id, socio_comercial_id, escrita_por,
+                     estrellas_producto, estrellas_socio, estado_moderacion, clave_idempotencia, creada_en,
+                     actualizada_en)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, 5, 5, 'PUBLICADA', ?, now(), now())
+                """,
                 compra,
                 oferta,
                 socio,
