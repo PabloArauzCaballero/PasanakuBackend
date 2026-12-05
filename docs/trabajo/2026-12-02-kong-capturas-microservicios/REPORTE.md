@@ -1,4 +1,4 @@
-> **AVANCE: 65 / 89 — 73,0 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
+> **AVANCE: 65 / 90 — 72,2 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H3.S4.M4 y H4.S5.M6)
 
 > **AVANCE: 39 / 85 — 45,9 %.** (más 14 DESCARTADO con motivo, que no suman; 1 A MEDIAS: H3.S4.M4)
 
@@ -201,6 +201,13 @@ docs/trabajo/2026-12-02-kong-capturas-microservicios/PLAN.md
   - #617 (CU-64) entró a dev (`e3754ebe4`, espejo `9204f721d`).
   - REV-I9 dio FAIL F-2 en #609: falta un lock entre el EXCEPT y el DROP. Lo corrige EJEC-I10.
   - EJEC-P2 arma la promoción a test de #601, #605 y #617 (sin #609).
+- **2026-12-05 — Incidente en TEST al desplegar Kong (#612). Lo reportó pasanaku-49 (H3.S4.M4).**
+  - El autodespliegue de `447a9fdba` levantó `aportaya/kong:test`, que entró en un bucle de reinicio con el mensaje «sin origenes de CORS en el entorno 'local': falta APORTAYA_CORS_ORIGENES».
+  - Causa: la variable existía en Coolify pero **vacía**. Spring, con el perfil local, la ignoraba; `inyectar.lua:816` exige una lista no vacía en cualquier entorno.
+  - El supuesto de `evidencia/H3.S4.M4.txt:21` («Kong la reutiliza») era falso para el valor de la variable. La API de TEST estuvo caída hasta el arreglo.
+  - Arreglo de pasanaku-49: cargó la variable con los dos dominios sslip de TEST y redesplegó. El plan B es volver atrás a `aportaya/gateway:test`.
+  - Se agregó la microtarea H3.S4.M5 (documentar la variable y fallar cerrado antes de bajar el gateway). El total pasa de 89 a 90.
+  - Queda registrado: en TEST, `APORTAYA_ENTORNO` resulta `local`, porque sale de `PERFIL_SPRING`.
 - El orquestador había escrito en `contraste-decision.md` que el webhook ya estaba en una biblioteca común; F1 lo refutó y quedó corregido.
 
 - **Coordinación con el MVP** (sesión pasanaku-c2, después del lanzamiento): el guard de capturas pasa a rechazar solo capturas **nuevas** respecto de la base del PR; los lotes A y B no mergean hasta la tanda 2 del MVP (B también después de #562); se agregaron H1.S1.M7 y H3.S4.M5 (rebase + repetir). El push con estos acuerdos (8cfbe222f, 01:57:31 UTC) llegó antes del disparo de las sesiones (01:58 UTC), y las sesiones hacen `git fetch` al arrancar, así que deberían leer los `lote-A.md` y `lote-B.md` nuevos. No está verificado: lo confirma el revisor, que además devuelve el lote si el guard quedó absoluto.
