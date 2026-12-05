@@ -72,6 +72,32 @@ generado sin diff, y `LOTES-OLA-3.md` con lotes disjuntos.
 | H3.S0.M8 | `LOTES-OLA-3.md`: L1–L4 con archivos exactos, CA, DoD y prompt | 0 archivos repetidos entre lotes | script de disjunción → `repetidos: {}` | HECHO — `evidencia/h3-s0-m8-disjuncion.txt` (0 repetidos, 0 cruces con la Ola 1) |
 | H3.S0.M9 | PR a dev con CI esperada y comentario final | CI sin rojos atribuibles | `gh api …/check-runs` pegado | TODO |
 
+### H3.S0R — Arreglos R0 (veredicto FAIL sobre el head `3fd76d94c`)
+Insumo: `origin/claude/mkt-rev-619:docs/trabajo/2026-12-05-marketplace-socios/veredictos/R0-619.md`.
+Decisiones de la coordinadora (2026-12-05): H-2 → la Ola 2 conserva CU-143…CU-150; la Ola 3 se renumera **en bloque**
+CU-150…157 → **CU-151…158** (+1 en archivos, índice, `AP-CU15x-nn`, gherkin, contrato, ADR, PLAN, LOTES y generados).
+H-1 → `git merge origin/dev` (sin rebase) y conflictos de generados resueltos **regenerando**. H-9 → ADR-070/071 en
+`propuesta`.
+**CA:** Dado el veredicto R0, cuando se aplican los arreglos, entonces cada hallazgo H-1…H-9 tiene su commit y su evidencia,
+el PR #619 es MERGEABLE y la CI de GitHub sobre el head nuevo termina sin rojos atribuibles.
+**DoD:** `verificar_boveda` EXIT 0 · `generar_ddl` sin diff · invariantes R-CHT (H-5/H-6/H-8) en tres niveles con mutantes
+muertos · `:servicios:conversaciones:test webTest integrationTest` verdes · `verificar_criterios`/`verificar_narrativas`
+verdes · `mergeable_state` ≠ `dirty` · check-runs del head pegados · evidencia en `evidencia/r0-arreglos-*.txt`.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando) | Estado |
+|---|---|---|---|---|
+| H3.S0R.M1 | H-1: merge de `origin/dev`; generados regenerados con sus generadores; `PREFIJOS` = 17 en las pruebas de contrato | merge sin marcadores; generadores sin diff; pruebas de contrato verdes | `git diff --check` · `generar_ddl.py`/`generar_gateway.py --verificar`/`generar_compose.py --coolify` sin diff · `:plataforma:comun-pruebas:contractTest` | TODO |
+| H3.S0R.M2 | H-2: renumeración CU-150…157 → CU-151…158 y `AP-CU15x-nn` → +1 | 0 referencias de la Ola 3 a CU-150/`AP-CU150`; numeración de la Ola 2 intacta | `git grep -n "CU-150\|AP-CU150"` sólo en archivos de la Ola 2/dev · `verificar_boveda.py` EXIT 0 | TODO |
+| H3.S0R.M3 | H-3: quitar `--verificar` y `errores-reglas.properties` de la raíz | 0 archivos | `git ls-files \| grep -c "^--\|^errores-reglas"` → 0 | TODO |
+| H3.S0R.M4 | H-4: códigos de error de ADR-071 y PLAN alineados al contrato | 4 reemplazos (con la numeración nueva) | `git grep -n "AP-CU152-0"` en ADR-071 y PLAN coincide con `conversaciones.yaml` | TODO |
+| H3.S0R.M5 | H-5: purga sólo con `retener_hasta` vencido y sin denuncia ABIERTA; `CHECK (retener_hasta > enviado_en)` | purga 1 s antes → rechazo; en el instante exacto → acepta; con denuncia abierta → rechazo | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | TODO |
+| H3.S0R.M6 | H-6: carpeta de una conversación sólo del mismo socio (FK compuesta en el modelo) | `UPDATE` a carpeta de otro socio → rechazo | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | TODO |
+| H3.S0R.M7 | H-7: autorización por conversación en cada marco C→S y cada evento S→C; `AP-RT-02` cubre `escribiendo`; caso en H3.S2.M2 | texto en ADR-071 §2/§6 y protocolo | `git grep -n "escribiendo" ` en ADR-071 y `tiempo-real-v1.md` · `verificar_boveda.py` EXIT 0 | TODO |
+| H3.S0R.M8 | H-8: boleto de tiempo real de un uso y vigencia ≤ 5 min en la base | re-armar → rechazo; vence 365 d o vencido al emitir → rechazo; 5 min exactos → acepta | `psql -f evidencia/h3-invariantes.sql` 0 FAIL + mutante muerto | TODO |
+| H3.S0R.M9 | H-9: ADR-070/071 `estado: propuesta` | encabezado = cuerpo | `git grep -n "^estado:" ADR-070/071` → propuesta · `verificar_boveda.py` EXIT 0 | TODO |
+| H3.S0R.M10 | Regresión del servicio, verificadores y CI del head nuevo; aviso a L1–L4 y comentario «LISTO PARA R1» | todo verde | `:servicios:conversaciones:test webTest integrationTest` · `verificar_criterios.py` · `verificar_narrativas.py` · check-runs | TODO |
+
 ### H3.S1 — Conversaciones REST, adjuntos, moderación y retención (lote L1)
 **CA:** las operaciones REST de CU-150, 151, 153, 154, 155, 156 y 157 implementadas con autorización por objeto, idempotencia y adjuntos validados.
 **DoD:** webTest con matriz negativa + integrationTest en PostgreSQL real + MinIO real en integración. **Estado:** TODO
