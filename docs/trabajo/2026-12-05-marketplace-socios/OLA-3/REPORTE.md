@@ -14,7 +14,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H3.S0.M1 | ADR-070 (servicio, justificación 98.7) y ADR-071 (protocolo WebSocket), indexados en `_Arquitectura.md` | `python3 -I scripts/verificar_boveda.py` | PASS, 0 fallas · `evidencia/h3-verificar-boveda.txt` |
-| H3.S0.M2 | CU-150…157 con 13 secciones, ≥ 4 flujos alternativos, errores correlativos y ≥ 3 escenarios gherkin; índice (129 CU) | `python3 -I scripts/verificar_boveda.py` | PASS, 0 fallas · `evidencia/h3-verificar-boveda.txt` |
+| H3.S0.M2 | CU-151…158 con 13 secciones, ≥ 4 flujos alternativos, errores correlativos y ≥ 3 escenarios gherkin; índice (129 CU) | `python3 -I scripts/verificar_boveda.py` | PASS, 0 fallas · `evidencia/h3-verificar-boveda.txt` |
 | H3.S0.M3 | Modelo `17_conversaciones.{puml,md}` (12 tablas), `modelo.py` (módulo 17, esquema, prefijo, FK, append-only), R-CHT-01…05 en `Restricciones.md`, DDL regenerado | `python3 scripts/generar_ddl.py && git diff --exit-code -- sql/ scripts/ despliegue/` | PASS, «Sin pendientes», EXIT=0 sin diff · `evidencia/h3-deriva.txt` |
 | H3.S0.M4 | Esquema aplicado en PostgreSQL 16 real; R-CHT y unicidades en tres niveles | `psql -f aplicar.sql` · `psql -f evidencia/h3-invariantes.sql` | PASS, EXIT=0 · 44 PASS / 0 FAIL · `evidencia/h3-esquema-aplicar.txt`, `evidencia/h3-invariantes-resultado.txt` |
 | H3.S0.M5 | Contrato `conversaciones.yaml` 0.1.0 (27 operaciones, códigos de error en el encabezado) y `protocolo/tiempo-real-v1.md`; interfaz de servidor generada | `./gradlew :servicios:conversaciones:compileJava` | PASS, EXIT=0 · `evidencia/h3-esqueleto-gradle.txt` |
@@ -120,7 +120,7 @@ EXIT=0
 
 | # | Decisión o supuesto | Confirma |
 |---|---|---|
-| Reservas | Módulo 17, CU-150…159, ADR-070/071, prefijo `R-CHT` (para no chocar con `kyc` y la Ola 2) | Pablo / orquestadora Ola 2 |
+| Reservas | Módulo 17, CU-151…159, ADR-070/071, prefijo `R-CHT` (para no chocar con `kyc` y la Ola 2) | Pablo / orquestadora Ola 2 |
 | C1 | Atienden chats ADMIN y ATENCIÓN; VENTAS no | Pablo / Ola 2 |
 | C2 | Carpetas del socio, compartidas por su equipo | Pablo |
 | C3 | Visto apagado recíproco | Pablo |

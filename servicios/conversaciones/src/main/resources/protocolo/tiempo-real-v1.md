@@ -94,7 +94,7 @@ El cliente recarga por REST (`listarMensajes` y `verConversacion`) y vuelve a re
 
 ### `error` (el socket sigue abierto)
 ```json
-{ "tipo": "error", "codigo": "AP-CU151-01", "idCliente": "b6f2…", "mensaje": "La conversación está bloqueada" }
+{ "tipo": "error", "codigo": "AP-CU152-01", "idCliente": "b6f2…", "mensaje": "La conversación está bloqueada" }
 ```
 | Código | Cuándo |
 |---|---|
@@ -118,7 +118,7 @@ El cliente recarga por REST (`listarMensajes` y `verConversacion`) y vuelve a re
 | 1008 | Tres marcos inválidos en 10 s | Reconecta con backoff |
 | 1009 | Marco mayor a 64 KB | Reconecta; el adjunto va por `subirAdjunto` |
 | 1011 | Error interno | Reconecta con backoff |
-| 4401 | Boleto inválido, vencido, usado o sesión revocada (`AP-CU152-01`) | Pide otro boleto; si falla con 401, vuelve a iniciar sesión |
+| 4401 | Boleto inválido, vencido, usado o sesión revocada (`AP-CU153-01`) | Pide otro boleto; si falla con 401, vuelve a iniciar sesión |
 | 4408 | No llegó `autenticar` en 5 s | Reconecta |
 | 4429 | Demasiadas conexiones o envíos | Reconecta después del tiempo indicado |
 

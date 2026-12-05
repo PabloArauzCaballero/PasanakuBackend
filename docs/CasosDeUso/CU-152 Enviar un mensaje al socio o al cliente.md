@@ -2,20 +2,20 @@
 tags:
   - caso-uso
   - modulo/17-conversaciones
-codigo: CU-151
+codigo: CU-152
 criticidad: alta
 actores: [Participante, Socio comercial]
 normas: [D10, D16 de Pablo, ADR-034 (archivos), ADR-071 (idempotencia), Regla 90.1.6 (uploads), Regla 90.1.14 (rate limit)]
 ---
 
-# CU-151 — Enviar un mensaje al socio o al cliente
+# CU-152 — Enviar un mensaje al socio o al cliente
 
 > **Objetivo.** Que cliente y socio se manden texto, fotos, instantáneas, audios y ubicaciones en orden, sin duplicar un mensaje cuando el celular reintenta y sin aceptar un archivo que no es lo que dice ser.
 
 ## Actores y disparador
 
 - **Actor principal:** el cliente de la conversación o un miembro `ADMIN`/`ATENCION` del socio.
-- **Disparador:** «Enviar» en la conversación (app o portal), por REST o por el marco `enviar` del socket ([[CU-152 Recibir mensajes en tiempo real y reanudar tras un corte]]).
+- **Disparador:** «Enviar» en la conversación (app o portal), por REST o por el marco `enviar` del socket ([[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]]).
 
 ## Precondiciones
 
@@ -35,13 +35,13 @@ normas: [D10, D16 de Pablo, ADR-034 (archivos), ADR-071 (idempotencia), Regla 90
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 2a | La conversación está bloqueada por cualquiera de los lados | 409 `AP-CU151-01` |
-| 2b | El contenido no coincide con el tipo (texto vacío, ubicación fuera de rango, adjunto en un TEXTO) | 422 `AP-CU151-02` |
-| 1a | El archivo no es imagen JPEG/PNG/WebP ni audio M4A/AAC/Ogg-Opus por su contenido, o supera tamaño o duración | 422 `AP-CU151-03` |
-| 3a | El mismo `idCliente` ya identifica un mensaje de la persona en otra conversación | 422 `AP-CU151-04` |
-| 3b | Superó 30 mensajes o 10 adjuntos por minuto | 429 `AP-CU151-05` con `Retry-After` |
-| 2c | El adjunto no existe, ya está atado, es de otra conversación o lo subió otra persona | 409 `AP-CU151-06` |
-| 1b | MinIO no responde | 503 `AP-CU151-07`; el mensaje no se envía sin su adjunto |
+| 2a | La conversación está bloqueada por cualquiera de los lados | 409 `AP-CU152-01` |
+| 2b | El contenido no coincide con el tipo (texto vacío, ubicación fuera de rango, adjunto en un TEXTO) | 422 `AP-CU152-02` |
+| 1a | El archivo no es imagen JPEG/PNG/WebP ni audio M4A/AAC/Ogg-Opus por su contenido, o supera tamaño o duración | 422 `AP-CU152-03` |
+| 3a | El mismo `idCliente` ya identifica un mensaje de la persona en otra conversación | 422 `AP-CU152-04` |
+| 3b | Superó 30 mensajes o 10 adjuntos por minuto | 429 `AP-CU152-05` con `Retry-After` |
+| 2c | El adjunto no existe, ya está atado, es de otra conversación o lo subió otra persona | 409 `AP-CU152-06` |
+| 1b | MinIO no responde | 503 `AP-CU152-07`; el mensaje no se envía sin su adjunto |
 | 3c | Reintento con el mismo `idCliente` y la misma conversación | 200 con el mismo `mensajeId` y `secuencia` |
 | — | La conversación no existe o la persona no es su cliente ni un miembro ADMIN/ATENCIÓN del socio | 404, sin contar por qué (BOLA) |
 | — | Sin sesión / con un rol que no es participante | 401 / 403 |
@@ -56,20 +56,20 @@ normas: [D10, D16 de Pablo, ADR-034 (archivos), ADR-071 (idempotencia), Regla 90
 Operaciones (todas `PARTICIPANTE`): `enviarMensaje` (`POST /conversaciones/{conversacionId}/mensajes`), `listarMensajes` (`GET …/mensajes`), `subirAdjunto` (`POST …/adjuntos`, multipart) y `verAdjunto` (`GET …/adjuntos/{adjuntoId}`).
 
 ```ts
-export const EntradaCU151 = z.discriminatedUnion('tipo', [
+export const EntradaCU152 = z.discriminatedUnion('tipo', [
   z.object({ tipo: z.literal('TEXTO'), idCliente: z.string().uuid(), texto: z.string().min(1).max(4000) }).strict(),
   z.object({ tipo: z.enum(['IMAGEN', 'INSTANTANEA', 'AUDIO']), idCliente: z.string().uuid(), adjuntoId: z.string().uuid(), texto: z.string().max(1000).optional() }).strict(),
   z.object({ tipo: z.literal('UBICACION'), idCliente: z.string().uuid(), ubicacion: z.object({ latitud: z.string().regex(/^-?\d{1,2}\.\d{1,5}$/), longitud: z.string().regex(/^-?\d{1,3}\.\d{1,5}$/), etiqueta: z.string().max(200).optional() }).strict() }).strict(),
 ])
 
-export const ErroresCU151 = {
-  CONVERSACION_BLOQUEADA: 'AP-CU151-01',
-  CONTENIDO_INCOHERENTE: 'AP-CU151-02',
-  ADJUNTO_NO_ADMITIDO: 'AP-CU151-03',
-  ID_CLIENTE_DE_OTRO_MENSAJE: 'AP-CU151-04',
-  LIMITE_DE_ENVIO: 'AP-CU151-05',
-  ADJUNTO_NO_DISPONIBLE: 'AP-CU151-06',
-  ALMACEN_NO_DISPONIBLE: 'AP-CU151-07',
+export const ErroresCU152 = {
+  CONVERSACION_BLOQUEADA: 'AP-CU152-01',
+  CONTENIDO_INCOHERENTE: 'AP-CU152-02',
+  ADJUNTO_NO_ADMITIDO: 'AP-CU152-03',
+  ID_CLIENTE_DE_OTRO_MENSAJE: 'AP-CU152-04',
+  LIMITE_DE_ENVIO: 'AP-CU152-05',
+  ADJUNTO_NO_DISPONIBLE: 'AP-CU152-06',
+  ALMACEN_NO_DISPONIBLE: 'AP-CU152-07',
 } as const
 ```
 
@@ -91,7 +91,7 @@ export const ErroresCU151 = {
 | Átomo | `LimiteDeEnvio` | Ventana por persona; responde con `Retry-After` |
 | Molécula | `MensajeRepositorio` | Bloquea la conversación, asigna secuencia y versión, inserta con idempotencia |
 | Molécula | `AdjuntosDelChat` | Puerto `AlmacenDeArchivos` con ámbito `CHAT`; tipo por contenido; URL temporal |
-| Organismo | `CU151EnviarMensaje` | Una transacción: mensaje + adjunto + evento + outbox |
+| Organismo | `CU152EnviarMensaje` | Una transacción: mensaje + adjunto + evento + outbox |
 | Página | Conversación en `apps/movil` y en `apps/portal-socios` | Composición, adjuntos, cámara, audio y mapa |
 
 ## Eventos, trabajos y permisos
@@ -125,17 +125,17 @@ Entonces reciben las secuencias consecutivas sin huecos
 
 Dado un archivo ejecutable renombrado como foto
 Cuando la persona lo sube como adjunto
-Entonces recibe 422 AP-CU151-03 y no se guarda nada
+Entonces recibe 422 AP-CU152-03 y no se guarda nada
 
 Dada una conversación bloqueada por el socio
 Cuando el cliente envía un mensaje
-Entonces recibe 409 AP-CU151-01
+Entonces recibe 409 AP-CU152-01
 
 Dada una persona que ya envió 30 mensajes en el último minuto
 Cuando envía otro
-Entonces recibe 429 AP-CU151-05
+Entonces recibe 429 AP-CU152-05
 ```
 
 ## Ver también
 
-[[CU-150 Iniciar una conversación con un socio]] · [[CU-152 Recibir mensajes en tiempo real y reanudar tras un corte]] · [[CU-153 Reaccionar a un mensaje]] · [[CU-154 Organizar la bandeja del socio en carpetas]] · [[CU-155 Bloquear, silenciar y apagar el visto]] · [[CU-156 Borrar un mensaje]] · [[CU-157 Denunciar un mensaje y moderarlo]] · [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]]
+[[CU-151 Iniciar una conversación con un socio]] · [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] · [[CU-154 Reaccionar a un mensaje]] · [[CU-155 Organizar la bandeja del socio en carpetas]] · [[CU-156 Bloquear, silenciar y apagar el visto]] · [[CU-157 Borrar un mensaje]] · [[CU-158 Denunciar un mensaje y moderarlo]] · [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]]

@@ -2,10 +2,10 @@
 
 - Fecha: 2026-12-05 · Orquestadora: sesión del PR «MKT Ola 3: servicio conversaciones, contratos y CU (orquestadora)»
 - Rama base de TODOS los lotes: `origin/claude/marketplace-ola3-plan` (trae el modelo 17, el DDL, R-CHT, ADR-070/071,
-  CU-150…157, el contrato `conversaciones.yaml` 0.1.0, el protocolo `tiempo-real-v1.md` y el esqueleto con 501). Si
+  CU-151…158, el contrato `conversaciones.yaml` 0.1.0, el protocolo `tiempo-real-v1.md` y el esqueleto con 501). Si
   ese PR ya está mergeado en `dev`, la base es `origin/dev`.
 - Fuente de verdad: [PLAN.md](./PLAN.md) (este, el de la Ola 3; **no** el compartido) · [../DECISIONES.md](../DECISIONES.md) ·
-  [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]] · CU-150 a CU-157 ·
+  [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]] · CU-151 a CU-158 ·
   `docs/entidades/17_conversaciones.{puml,md}` · `docs/Restricciones.md` §R-CHT ·
   `servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml` 0.1.0 ·
   `servicios/conversaciones/src/main/resources/protocolo/tiempo-real-v1.md`.
@@ -46,7 +46,7 @@
 
 | Puerto | Paquete | Implementa | Consume |
 |---|---|---|---|
-| `EnvioDeMensajes.enviar(actor, conversacionId, MensajeAEnviar) → MensajeGuardado` | `aplicacion` | L1 (`CU151EnviarMensaje`) | L1 (REST) y L2 (marco `enviar`) |
+| `EnvioDeMensajes.enviar(actor, conversacionId, MensajeAEnviar) → MensajeGuardado` | `aplicacion` | L1 (`CU152EnviarMensaje`) | L1 (REST) y L2 (marco `enviar`) |
 | `AccesoAConversaciones.ladoDe(actor, conversacionId) → Optional<Lado>` | `aplicacion` | L1 | L1 y L2 (`autenticar`, `reanudar`, `leido`) |
 | `SociosDelMarketplace` | `dominio.puertos` | L1 (HTTP a publicidad 1.3.0) | L1 |
 | `MiembrosDelSocio` | `dominio.puertos` | L1 (réplica `miembro_socio_chat`; doble hasta la Ola 2) | L1 y L2 |
@@ -177,21 +177,21 @@ después de que el L3 de la Ola 1 esté en `dev` (una línea por pantalla, PR ap
 
 ## L1 — Backend REST, adjuntos, moderación y retención
 
-**Microtareas:** H3.S1.M1 – H3.S1.M9 (CU-150, 151, 153, 154, 155, 156, 157).
+**Microtareas:** H3.S1.M1 – H3.S1.M9 (CU-151, 152, 154, 155, 156, 157, 158).
 
 **CA:**
 - Iniciar dos veces con el mismo socio → la misma conversación (201 y 200, mismo `conversacionId`); socio inexistente o
-  no ACTIVO → 404; publicidad caída o lenta (> 2 s) → 503 `AP-CU150-03` sin fila nueva; producto de otro socio → 422 `AP-CU150-02`.
+  no ACTIVO → 404; publicidad caída o lenta (> 2 s) → 503 `AP-CU151-03` sin fila nueva; producto de otro socio → 422 `AP-CU151-02`.
 - `enviarMensaje` con el mismo `idCliente` dos veces → mismo `mensajeId` y `secuencia` (201 y 200); dos envíos
-  concurrentes en la misma conversación → secuencias consecutivas sin huecos; bloqueada → 409 `AP-CU151-01`; contenido
-  incoherente → 422 `AP-CU151-02`; 31.º mensaje del minuto → 429 `AP-CU151-05` con `Retry-After`.
-- `subirAdjunto`: un ejecutable renombrado `.jpg` → 422 `AP-CU151-03`; imagen > 10 MB o audio > 5 MB / 5 min → 422;
+  concurrentes en la misma conversación → secuencias consecutivas sin huecos; bloqueada → 409 `AP-CU152-01`; contenido
+  incoherente → 422 `AP-CU152-02`; 31.º mensaje del minuto → 429 `AP-CU152-05` con `Retry-After`.
+- `subirAdjunto`: un ejecutable renombrado `.jpg` → 422 `AP-CU152-03`; imagen > 10 MB o audio > 5 MB / 5 min → 422;
   se guarda en MinIO con clave opaca y SHA-256; `verAdjunto` da URL de 5 min y deja `registro_acceso_datos`.
 - Autorización por objeto en **todas** las operaciones: sin token 401, otro rol 403, conversación ajena 404, miembro
   VENTAS 404 en la bandeja, cliente 404 en carpetas, moderador sin `CONVERSACIONES_MODERAR` 403.
-- Borrar para todos a los 61 min → 409 `AP-CU156-01`; de otro autor → 422 `AP-CU156-02`; el trabajo de retención purga
+- Borrar para todos a los 61 min → 409 `AP-CU157-01`; de otro autor → 422 `AP-CU157-02`; el trabajo de retención purga
   el contenido vencido (R-CHT-01) y da de baja el adjunto, sin borrar la fila.
-- Denuncia doble → 409 `AP-CU157-02`; procedente → `RETIRADO` y evento `MENSAJE_RETIRADO`.
+- Denuncia doble → 409 `AP-CU158-02`; procedente → `RETIRADO` y evento `MENSAJE_RETIRADO`.
 - Cada cambio inserta su `evento_conversacion` y su outbox en la misma transacción (los cuatro tópicos de arriba).
 - Ningún log contiene texto, ubicación, nombre de archivo ni token (regla 90.2.1).
 
@@ -207,7 +207,7 @@ python3 scripts/verificar_pruebas_web.py && python3 scripts/verificar_criterios.
 python3 scripts/inventario_endpoints.py --check && python3 scripts/registrar_esquemas.py extraer && python3 scripts/registrar_esquemas.py --verificar
 python3 scripts/generar_compose.py --coolify && python3 scripts/auditoria/verificar_limites_compose.py && git diff --stat
 Concurrencia: dos enviarMensaje en paralelo (scripts/probar_concurrencia.sh o prueba Java) → secuencias 1 y 2 (pegar salida)
-Caída de publicidad (regla 98.8): iniciarConversacion con publicidad apagada → 503 AP-CU150-03 y 0 filas (pegar salida)
+Caída de publicidad (regla 98.8): iniciarConversacion con publicidad apagada → 503 AP-CU151-03 y 0 filas (pegar salida)
 ```
 
 ### Prompt L1 (pegar completo en la ejecutora)
@@ -221,7 +221,7 @@ Repo PasanakuBackend. Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 
    origin/dev si el PR de la orquestadora de la Ola 3 ya se mergeó). Leé primero, completos:
    docs/trabajo/2026-12-05-marketplace-socios/{DECISIONES.md, OLA-3/PLAN.md, OLA-3/LOTES-OLA-3.md},
    docs/Arquitectura/ADR-070 Servicio conversaciones.md y ADR-071 Protocolo de tiempo real de conversaciones.md,
-   docs/CasosDeUso/CU-150 a CU-157, docs/entidades/17_conversaciones.{puml,md}, docs/Restricciones.md §R-CHT,
+   docs/CasosDeUso/CU-151 a CU-158, docs/entidades/17_conversaciones.{puml,md}, docs/Restricciones.md §R-CHT,
    servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml (0.1.0, CONGELADO) y ADR-034 (archivos).
 2. Escribí tu plan en docs/trabajo/2026-12-05-marketplace-socios/OLA-3/L1/PLAN.md (hitos → subtareas → microtareas con
    CA y DoD; cerrás H3.S1.M1–M9 del PLAN de la Ola 3). No edites OLA-3/PLAN.md ni el PLAN.md compartido.
@@ -234,11 +234,11 @@ Repo PasanakuBackend. Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 
    con la precondición en la escritura, rutas por setter con ObjectProvider como RutasDeComprasAAliados):
    - Tus clases nuevas van en aplicacion/chat/, dominio/chat/, infraestructura/chat/, infraestructura/clientes/ y
      web/chat/ (mapeos); las rutas en tus cuatro Rutas*.java reemplazando cada 501.
-   - CU-150: SociosDelMarketplace por HTTP a publicidad 1.3.0 (GET /publicidad/socios/{id} y GET /publicidad/catalogo/{id})
+   - CU-151: SociosDelMarketplace por HTTP a publicidad 1.3.0 (GET /publicidad/socios/{id} y GET /publicidad/catalogo/{id})
      con timeout aportaya.conversaciones.timeout-publicidad y circuit breaker (resilience4j, como los clientes de
      notificaciones/infraestructura/clientes); la llamada a publicidad se hace FUERA de la transacción. INSERT … ON
      CONFLICT (cliente_id, socio_comercial_id) DO NOTHING y relectura. Mensaje SISTEMA de contexto una vez por producto.
-   - CU-151 = implementación de EnvioDeMensajes: SELECT … FOR UPDATE de la conversación, busca (autor, idCliente), si
+   - CU-152 = implementación de EnvioDeMensajes: SELECT … FOR UPDATE de la conversación, busca (autor, idCliente), si
      no existe incrementa ultima_secuencia y ultima_version (R-CHT-04), inserta mensaje_chat (retener_hasta = now +
      retencion-dias), ata el adjunto (R-CHT-05), inserta evento_conversacion MENSAJE_NUEVO y los eventos de outbox
      evento_publicado y mensaje_recibido (payloads de LOTES-OLA-3.md §Contratos), todo en una transacción. Latitud y
@@ -253,7 +253,7 @@ Repo PasanakuBackend. Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 
      (ADMIN/ATENCION atienden; VENTAS e inactivo no; no miembro → vacío) y la réplica miembro_socio_chat lista para el
      evento de la Ola 2 (upsert solo si version_origen es mayor). Registrá en el REPORTE que la bandeja del socio queda
      verificada SOLO contra el doble.
-   - CU-153, 154, 155, 156, 157 según sus CU, con la precondición en el UPDATE y cada cambio con su evento_conversacion.
+   - CU-154, 155, 156, 157, 158 según sus CU, con la precondición en el UPDATE y cada cambio con su evento_conversacion.
    - TrabajoDeRetencion (ShedLock, por lotes): purga contenido vencido (R-CHT-01), da de baja adjuntos PENDIENTE > 24 h.
    - Eventos: regenerá contratos/esquemas-eventos/conversaciones.*.json con python3 scripts/registrar_esquemas.py extraer.
 5. Pruebas (regla 80, 90): reemplazá cada fila de EsqueletoWebTest por las pruebas de su operación (nunca la borres
@@ -262,7 +262,7 @@ Repo PasanakuBackend. Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 
    integrationTest contra PostgreSQL real (Testcontainers) en ST/chat/: idempotencia por idCliente, concurrencia de
    secuencias, R-CHT-01..05 traducidas a códigos del contrato (nunca 500), borrado con reloj fijo, retención,
    denuncias, y MinIO real (Testcontainers, imagen mirror) para adjuntos. Nombres de las pruebas de aceptación = los
-   escenarios gherkin de CU-150..157 que son tuyos (scripts/verificar_criterios.py los compara; los de CU-152 son de L2).
+   escenarios gherkin de CU-151..158 que son tuyos (scripts/verificar_criterios.py los compara; los de CU-153 son de L2).
 6. Entorno: nohup dockerd & ; mirror.gcr.io/library/postgres:16 (Docker Hub da 429) --network host;
    docker tag mirror.gcr.io/library/postgres:16 postgres:16; TESTCONTAINERS_RYUK_DISABLED=true;
    BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku (jOOQ genera desde la base viva). Un solo build de Gradle a la vez.
@@ -280,7 +280,7 @@ Repo PasanakuBackend. Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 
 
 ## L2 — Tiempo real, reanudación, Kong y push
 
-**Microtareas:** H3.S2.M1 – H3.S2.M7 (CU-152 y el push).
+**Microtareas:** H3.S2.M1 – H3.S2.M7 (CU-153 y el push).
 
 **CA:**
 - `emitirBoletoDeTiempoReal` devuelve un boleto de 256 bits, un uso, 60 s; la base guarda solo el SHA-256; boleto
@@ -288,7 +288,7 @@ Repo PasanakuBackend. Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 
 - `enviar` por socket usa `EnvioDeMensajes` y responde `ack` (o `error` con el código del caso de uso); el mismo
   `idCliente` dos veces → `ack` con `repetido: true` y una sola fila.
 - Corte a mitad de una ráfaga de 100 mensajes y reanudación con `reanudar` → 100 eventos aplicados, 0 perdidos,
-  0 duplicados, en orden de versión; versión fuera del feed → `resincronizar` / 409 `AP-CU152-02`.
+  0 duplicados, en orden de versión; versión fuera del feed → `resincronizar` / 409 `AP-CU153-02`.
 - Mensaje guardado en la réplica A llega al socket conectado en la réplica B (fan-out por Kafka con grupo por réplica).
 - Kafka apagado: los envíos se guardan; al volver, la reanudación completa (regla 98.8).
 - `VISTO` solo si ninguno apagó el visto (global o por conversación); `ENTREGADO` siempre (C3).
@@ -322,7 +322,7 @@ reglas de .claude/rules (00, 10, 20, 30, 40, 60, 65, 70, 80, 90, 96, 97, 98). Le
 1. git fetch; creá la rama claude/mkt-ola3-L2-tiempo-real desde origin/claude/marketplace-ola3-plan (o origin/dev si
    el PR de la orquestadora de la Ola 3 ya se mergeó). Leé completos: docs/trabajo/2026-12-05-marketplace-socios/
    {DECISIONES.md, OLA-3/PLAN.md, OLA-3/LOTES-OLA-3.md}, ADR-071 Protocolo de tiempo real de conversaciones, ADR-070,
-   ADR-060 (Kong), ADR-018 y ADR-064 (outbox y esquemas de eventos), CU-152, servicios/conversaciones/src/main/
+   ADR-060 (Kong), ADR-018 y ADR-064 (outbox y esquemas de eventos), CU-153, servicios/conversaciones/src/main/
    resources/protocolo/tiempo-real-v1.md y openapi/conversaciones.yaml (CONGELADOS), y en notificaciones:
    dominio/Canal.java, aplicacion/RespaldoDeCanales.java, consumo/*Kafka.java, infraestructura/simulado/.
 2. Plan en docs/trabajo/2026-12-05-marketplace-socios/OLA-3/L2/PLAN.md (cerrás H3.S2.M1–M7). No edites OLA-3/PLAN.md.
@@ -334,7 +334,7 @@ reglas de .claude/rules (00, 10, 20, 30, 40, 60, 65, 70, 80, 90, 96, 97, 98). Le
 4. Construí (patrón nativo; dependencias por setter con ObjectProvider como RutasDeComprasAAliados, para no tocar
    SeguridadWebTest de L1):
    - RutasDeTiempoReal: emitirBoletoDeTiempoReal (boleto SecureRandom 256 bits base64url, solo SHA-256 en
-     boleto_tiempo_real), listarEventosDeConversacion (desde evento_conversacion, tope 500, 409 AP-CU152-02 si la
+     boleto_tiempo_real), listarEventosDeConversacion (desde evento_conversacion, tope 500, 409 AP-CU153-02 si la
      versión ya no está en el feed) y marcarLectura (GREATEST en el UPDATE, R-CHT-04; emite ENTREGADO y, si nadie
      apagó el visto, VISTO, con su evento_conversacion y outbox).
    - web/tiempo_real/: WebSocketConfigurer + manejador de /conversaciones/tiempo-real con subprotocolo
@@ -360,7 +360,7 @@ reglas de .claude/rules (00, 10, 20, 30, 40, 60, 65, 70, 80, 90, 96, 97, 98). Le
    revocado), autenticar tardío, marco inválido y gigante, enviar repetido, reanudación con corte a mitad de 100
    mensajes (0 perdidos/0 duplicados), dos instancias con Kafka real (Testcontainers) y Kafka apagado; latencia p95
    medida. En notificaciones: consumidor duplicado → un solo push; silenciada → ninguno; proveedor caído → reintento con
-   tope. Nombres de las pruebas de aceptación = escenarios gherkin de CU-152.
+   tope. Nombres de las pruebas de aceptación = escenarios gherkin de CU-153.
 6. Entorno: nohup dockerd & ; imágenes por mirror.gcr.io; docker tag mirror.gcr.io/library/postgres:16 postgres:16;
    TESTCONTAINERS_RYUK_DISABLED=true; BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku. Un solo build de Gradle a la vez.
 7. DoD: comandos de «DoD» de L2 en OLA-3/LOTES-OLA-3.md con salidas LITERALES en OLA-3/L2/evidencia/; regla 98.8
@@ -410,7 +410,7 @@ las skills realtime-websockets y maps-geolocation, y TODAS las reglas de .claude
 
 1. git fetch; creá la rama claude/mkt-ola3-L3-app desde origin/claude/marketplace-ola3-plan (o origin/dev si el PR de
    la orquestadora de la Ola 3 ya se mergeó). Leé: docs/trabajo/2026-12-05-marketplace-socios/{DECISIONES.md,
-   OLA-3/PLAN.md, OLA-3/LOTES-OLA-3.md}, CU-150 a CU-157, ADR-071, servicios/conversaciones/src/main/resources/
+   OLA-3/PLAN.md, OLA-3/LOTES-OLA-3.md}, CU-151 a CU-158, ADR-071, servicios/conversaciones/src/main/resources/
    openapi/conversaciones.yaml 0.1.0 y protocolo/tiempo-real-v1.md (CONGELADOS), y lo que ya existe en apps/movil:
    lib/dominio/puertos/ (camara, avisos_push, conectividad, haptica), lib/infraestructura/, lib/pantallas/notificaciones/
    y lib/navegacion/rutas.dart.
@@ -481,7 +481,7 @@ frontend-ux-states, frontend-accessibility, realtime-websockets y web-angular.
 
 1. git fetch; creá la rama claude/mkt-ola3-L4-portal desde origin/claude/marketplace-ola3-plan (o origin/dev si el PR
    de la orquestadora de la Ola 3 ya se mergeó). Leé: docs/trabajo/2026-12-05-marketplace-socios/{DECISIONES.md,
-   OLA-3/PLAN.md, OLA-3/LOTES-OLA-3.md}, CU-150 a CU-157 (sobre todo CU-154), ADR-071, el contrato
+   OLA-3/PLAN.md, OLA-3/LOTES-OLA-3.md}, CU-151 a CU-158 (sobre todo CU-155), ADR-071, el contrato
    openapi/conversaciones.yaml 0.1.0 y protocolo/tiempo-real-v1.md (CONGELADOS), y packages/ui como modelo de paquete.
 2. Revisá si ya existe apps/portal-socios (Ola 2). Si existe, NO edites sus archivos: dejá tu contenedor listo para
    importarse y anotá en el REPORTE la línea exacta que la Ola 2 tendría que agregar. Si no existe, todo vive en tu

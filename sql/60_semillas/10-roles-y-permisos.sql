@@ -77,7 +77,7 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('PUBLICIDAD_CAMPANA_GESTIONAR', 'Crear y editar campañas propias', 'campana_publicitaria', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('PUBLICIDAD_LIQUIDAR', 'Liquidar y facturar el gasto publicitario', 'factura_publicidad', 'GESTIONAR', TRUE, 'CRITICO', TRUE),
   ('PUBLICIDAD_MODERAR', 'Aprobar o rechazar piezas creativas', 'pieza_creativa', 'MODERAR', FALSE, 'MEDIO', FALSE),
-  ('CONVERSACIONES_MODERAR', 'Resolver denuncias de mensajes del chat del marketplace; ve solo el mensaje denunciado (CU-157, ADR-070)', 'mensaje_chat', 'MODERAR', FALSE, 'ALTO', TRUE),
+  ('CONVERSACIONES_MODERAR', 'Resolver denuncias de mensajes del chat del marketplace; ve solo el mensaje denunciado (CU-158, ADR-070)', 'mensaje_chat', 'MODERAR', FALSE, 'ALTO', TRUE),
   ('RECLAMO_ATENDER', 'Atender y responder reclamos', 'reclamo_cliente', 'GESTIONAR', FALSE, 'MEDIO', FALSE),
   ('RETIRO_APROBAR', 'Aprobar o rechazar un retiro que necesita doble aprobación (H3, ADR-049)', 'orden_retiro', 'APROBAR', TRUE, 'CRITICO', TRUE),
   ('REVERSO_AUTORIZAR', 'Autorizar el reverso de una transacción', 'transaccion_billetera', 'REVERSAR', TRUE, 'CRITICO', TRUE),

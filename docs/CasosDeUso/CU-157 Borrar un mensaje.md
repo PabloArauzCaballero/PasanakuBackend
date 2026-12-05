@@ -2,13 +2,13 @@
 tags:
   - caso-uso
   - modulo/17-conversaciones
-codigo: CU-156
+codigo: CU-157
 criticidad: media
 actores: [Participante, Socio comercial, Sistema]
 normas: [D16 de Pablo (borrar para mí siempre, para todos hasta 1 h, retención 2 años; plazos a confirmar con legal)]
 ---
 
-# CU-156 — Borrar un mensaje
+# CU-157 — Borrar un mensaje
 
 > **Objetivo.** Borrar un mensaje para uno mismo siempre, o para todos dentro de la primera hora, conservando el contenido como evidencia hasta que vence la retención.
 
@@ -34,11 +34,11 @@ normas: [D16 de Pablo (borrar para mí siempre, para todos hasta 1 h, retención
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 3a | Pasó la ventana de borrado para todos | 409 `AP-CU156-01` |
-| 3b | Quien borra para todos no es el autor | 422 `AP-CU156-02` |
+| 3a | Pasó la ventana de borrado para todos | 409 `AP-CU157-01` |
+| 3b | Quien borra para todos no es el autor | 422 `AP-CU157-02` |
 | 3c | Ya estaba borrado para todos | 200, sin evento nuevo (idempotente) |
 | 2a | Borrar para mí dos veces | 200, sin fila nueva |
-| 3d | El mensaje está en revisión por una denuncia | 409 `AP-CU156-03`: no se borra para todos mientras se modera |
+| 3d | El mensaje está en revisión por una denuncia | 409 `AP-CU157-03`: no se borra para todos mientras se modera |
 | — | La conversación no existe o la persona no es su cliente ni un miembro ADMIN/ATENCIÓN del socio | 404, sin contar por qué (BOLA) |
 | — | Sin sesión / con un rol que no es participante | 401 / 403 |
 
@@ -51,14 +51,14 @@ normas: [D16 de Pablo (borrar para mí siempre, para todos hasta 1 h, retención
 Operación (`PARTICIPANTE`): `borrarMensaje` (`POST /conversaciones/{conversacionId}/mensajes/{mensajeId}/borrado`).
 
 ```ts
-export const EntradaCU156 = z.object({
+export const EntradaCU157 = z.object({
   alcance: z.enum(['PARA_MI', 'PARA_TODOS']),
 }).strict()
 
-export const ErroresCU156 = {
-  FUERA_DE_LA_VENTANA: 'AP-CU156-01',
-  SOLO_EL_AUTOR: 'AP-CU156-02',
-  MENSAJE_EN_REVISION: 'AP-CU156-03',
+export const ErroresCU157 = {
+  FUERA_DE_LA_VENTANA: 'AP-CU157-01',
+  SOLO_EL_AUTOR: 'AP-CU157-02',
+  MENSAJE_EN_REVISION: 'AP-CU157-03',
 } as const
 ```
 
@@ -74,7 +74,7 @@ export const ErroresCU156 = {
 | --- | --- | --- |
 | Átomo | `VentanaDeBorrado` | Plazo configurable con reloj inyectado |
 | Molécula | `BorradoRepositorio` | Oculto idempotente y borrado para todos con precondición |
-| Organismo | `CU156BorrarMensaje` | Borra y emite el evento en una transacción |
+| Organismo | `CU157BorrarMensaje` | Borra y emite el evento en una transacción |
 | Organismo | `TrabajoDeRetencion` | Purga contenido vencido por lotes, ShedLock, idempotente |
 | Página | Menú del mensaje | «Borrar para mí» y, si aplica, «Borrar para todos» |
 
@@ -101,11 +101,11 @@ export const ErroresCU156 = {
 ```gherkin
 Dado un mensaje del cliente enviado hace 61 minutos
 Cuando el cliente lo borra para todos
-Entonces recibe 409 AP-CU156-01 y el mensaje sigue visible
+Entonces recibe 409 AP-CU157-01 y el mensaje sigue visible
 
 Dado un mensaje del socio
 Cuando el cliente lo borra para todos
-Entonces recibe 422 AP-CU156-02
+Entonces recibe 422 AP-CU157-02
 
 Dado un mensaje del cliente enviado hace 10 minutos
 Cuando el cliente lo borra para todos dos veces
@@ -118,4 +118,4 @@ Entonces el mensaje queda sin contenido y su fila se conserva
 
 ## Ver también
 
-[[CU-150 Iniciar una conversación con un socio]] · [[CU-151 Enviar un mensaje al socio o al cliente]] · [[CU-152 Recibir mensajes en tiempo real y reanudar tras un corte]] · [[CU-153 Reaccionar a un mensaje]] · [[CU-154 Organizar la bandeja del socio en carpetas]] · [[CU-155 Bloquear, silenciar y apagar el visto]] · [[CU-157 Denunciar un mensaje y moderarlo]] · [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]]
+[[CU-151 Iniciar una conversación con un socio]] · [[CU-152 Enviar un mensaje al socio o al cliente]] · [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] · [[CU-154 Reaccionar a un mensaje]] · [[CU-155 Organizar la bandeja del socio en carpetas]] · [[CU-156 Bloquear, silenciar y apagar el visto]] · [[CU-158 Denunciar un mensaje y moderarlo]] · [[ADR-070 Servicio conversaciones]] · [[ADR-071 Protocolo de tiempo real de conversaciones]]

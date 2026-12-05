@@ -11693,10 +11693,10 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "El hilo único entre un cliente y un socio comercial. Hay a lo sumo uno por par (cliente, socio).",
-    "negocio": "Que el cliente encuentre siempre la misma conversación con un socio, la inicie desde la tienda o desde un producto (CU-150), y que el socio la ordene en sus carpetas (CU-154).",
+    "negocio": "Que el cliente encuentre siempre la misma conversación con un socio, la inicie desde la tienda o desde un producto (CU-151), y que el socio la ordene en sus carpetas (CU-155).",
     "porQue": "Es la raíz de autorización: quien no es el cliente ni un miembro que atiende del socio no ve nada de lo que cuelga de ella (404, sin contar por qué)."
    },
-   "notaDeSistema": "UNIQUE (cliente_id, socio_comercial_id); socio_comercial_id y publicacion_origen_id apuntan a publicidad sin clave foránea (otro servicio, regla 98.1). nombre_socio es una foto del nombre público al iniciar. ultima_secuencia y ultima_version se incrementan con la precondición en la escritura (R-CHT-04). bloqueada_por_cliente_en y bloqueada_por_socio_en registran el bloqueo de cada lado (CU-155).",
+   "notaDeSistema": "UNIQUE (cliente_id, socio_comercial_id); socio_comercial_id y publicacion_origen_id apuntan a publicidad sin clave foránea (otro servicio, regla 98.1). nombre_socio es una foto del nombre público al iniciar. ultima_secuencia y ultima_version se incrementan con la precondición en la escritura (R-CHT-04). bloqueada_por_cliente_en y bloqueada_por_socio_en registran el bloqueo de cada lado (CU-156).",
    "reglas": [],
    "columnas": [
     {
@@ -11919,7 +11919,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "La denuncia de un mensaje por quien lo recibió, con su motivo y su resolución por un moderador.",
-    "negocio": "Denunciar acoso, fraude o datos personales y que una persona de la plataforma decida (D16, CU-157).",
+    "negocio": "Denunciar acoso, fraude o datos personales y que una persona de la plataforma decida (D16, CU-158).",
     "porQue": "Retirar un mensaje afecta a quien lo escribió: pasa por una decisión registrada con quién y cuándo, no por un contador automático (regla 91.4 por analogía)."
    },
    "notaDeSistema": "UNIQUE (mensaje_chat_id, denunciada_por). ABIERTA → PROCEDENTE (el mensaje pasa a RETIRADO) o IMPROCEDENTE, con la precondición en el UPDATE.",
@@ -12128,7 +12128,7 @@
    "appendOnly": true,
    "negocio": {
     "queEs": "El registro ordenado de todo lo que cambió en una conversación: mensaje nuevo, borrado, retirado, reacción, entregado, visto.",
-    "negocio": "Que la app y el portal reanuden después de un corte desde la última versión que conocían, sin perder ni duplicar nada (entrega «exactamente una vez percibida», CU-152).",
+    "negocio": "Que la app y el portal reanuden después de un corte desde la última versión que conocían, sin perder ni duplicar nada (entrega «exactamente una vez percibida», CU-153).",
     "porQue": "El socket no es entrega garantizada; la versión por conversación sí lo es. Sin este feed, reanudar exigiría recargar todo."
    },
    "notaDeSistema": "Append-only (R-CHT-03). UNIQUE (conversacion_id, version). datos no lleva el texto del mensaje: lleva identificadores, y el cliente pide el mensaje por la API.",
@@ -12419,7 +12419,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "Un mensaje de texto, imagen, instantánea, audio, ubicación o de sistema, con su secuencia dentro de la conversación.",
-    "negocio": "El corazón del chat (CU-151). La secuencia da el orden; el id_cliente hace que un reintento del celular no duplique el mensaje.",
+    "negocio": "El corazón del chat (CU-152). La secuencia da el orden; el id_cliente hace que un reintento del celular no duplique el mensaje.",
     "porQue": "Es la evidencia de lo que se dijo: se conserva 2 años para disputas (D16) aunque se borre «para todos», y por eso su contenido no se modifica nunca (R-CHT-01)."
    },
    "notaDeSistema": "UNIQUE (conversacion_id, secuencia) y UNIQUE (autor_id, id_cliente). La ubicación es DECIMAL(8,5) (≈ 1 m, nunca float, C10). retener_hasta se fija al enviar con la política configurada; el trabajo de retención vacía el contenido (contenido_purgado_en) y da de baja el adjunto, sin borrar la fila. R-CHT-02 exige que el contenido sea coherente con el tipo.",
@@ -12687,7 +12687,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "La marca de que una persona borró un mensaje «para mí».",
-    "negocio": "«Borrar para mí siempre» (D16, CU-156).",
+    "negocio": "«Borrar para mí siempre» (D16, CU-157).",
     "porQue": "Borrar para mí no cambia el mensaje para el otro lado ni para la evidencia; es una preferencia de vista de una persona."
    },
    "notaDeSistema": "UNIQUE (mensaje_chat_id, usuario_id); idempotente.",
@@ -12895,7 +12895,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "El estado de una persona dentro de una conversación: su lado, hasta dónde le llegó, hasta dónde leyó, si la silenció y si apagó el «visto» ahí.",
-    "negocio": "Mostrar «entregado» y «visto», contar no leídos, silenciar avisos y apagar el visto de forma selectiva (A3, CU-155).",
+    "negocio": "Mostrar «entregado» y «visto», contar no leídos, silenciar avisos y apagar el visto de forma selectiva (A3, CU-156).",
     "porQue": "Del lado del socio atienden varias personas: el estado de lectura es de cada una, no del socio. Sin esta fila no se puede saber qué vio cada quien."
    },
    "notaDeSistema": "UNIQUE (conversacion_id, usuario_id). Las secuencias solo crecen (GREATEST en el UPDATE, R-CHT-04). Se crea al iniciar para el cliente y al primer acceso para cada miembro del socio.",
@@ -13134,7 +13134,7 @@
    "appendOnly": false,
    "negocio": {
     "queEs": "La reacción de una persona a un mensaje, de una lista cerrada.",
-    "negocio": "Reaccionar como en cualquier mensajería (CU-153).",
+    "negocio": "Reaccionar como en cualquier mensajería (CU-154).",
     "porQue": "Una reacción no es un mensaje: no tiene secuencia ni retención propia."
    },
    "notaDeSistema": "UNIQUE (mensaje_chat_id, usuario_id): una por persona; cambiarla reemplaza. Lista cerrada como concepto codificado (regla 97.4.7), no un emoji libre.",

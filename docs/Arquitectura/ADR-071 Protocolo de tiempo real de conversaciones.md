@@ -54,7 +54,7 @@ revocada → el servicio cierra el socket con 4401 en la próxima revalidación 
 **4. Exactamente una vez percibida.**
 - Envío idempotente: cada mensaje lleva `idCliente` (UUID generado por el celular **antes** del primer intento).
   `UNIQUE (autor_id, id_cliente)`; un reintento por REST o por socket devuelve el **mismo** `mensajeId` y `secuencia`
-  (200 en vez de 201). El mismo `idCliente` en otra conversación → 422 `AP-CU151-05`.
+  (200 en vez de 201). El mismo `idCliente` en otra conversación → 422 `AP-CU152-05`.
 - Recepción: el cliente aplica un evento solo si `version == ultimaVersionLocal + 1`; si llega uno mayor, pide el
   hueco; si llega uno menor o igual, lo descarta. Dedupe por `(conversacionId, version)` y por `mensajeId`.
 

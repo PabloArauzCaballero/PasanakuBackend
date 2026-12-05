@@ -7,7 +7,7 @@
 
 Ficha escrita por la orquestadora de la Ola 3 del marketplace (`docs/trabajo/2026-12-05-marketplace-socios/OLA-3/`).
 Sale de las decisiones D2, D9, D10, D14 y D16 de Pablo, de [[ADR-070 Servicio conversaciones]], de
-[[ADR-071 Protocolo de tiempo real de conversaciones]], de los casos de uso CU-150 a CU-157 y de las reglas
+[[ADR-071 Protocolo de tiempo real de conversaciones]], de los casos de uso CU-151 a CU-158 y de las reglas
 `R-CHT-01` a `R-CHT-05` de `docs/Restricciones.md`. El módulo 16 lo reserva `kyc` (PR #596).
 
 > [!warning] Tres límites que valen para todo el módulo
@@ -32,7 +32,7 @@ conversacion (cliente + socio) → mensaje_chat (secuencia por conversación, id
 **Qué es.** El hilo único entre un cliente y un socio comercial. Hay a lo sumo uno por par (cliente, socio).
 
 **Para qué sirve (negocio).** Que el cliente encuentre siempre la misma conversación con un socio, la inicie desde la
-tienda o desde un producto (CU-150), y que el socio la ordene en sus carpetas (CU-154).
+tienda o desde un producto (CU-151), y que el socio la ordene en sus carpetas (CU-155).
 
 **Por qué debe existir.** Es la raíz de autorización: quien no es el cliente ni un miembro que atiende del socio no
 ve nada de lo que cuelga de ella (404, sin contar por qué).
@@ -40,7 +40,7 @@ ve nada de lo que cuelga de ella (404, sin contar por qué).
 **A nivel de sistema.** `UNIQUE (cliente_id, socio_comercial_id)`; `socio_comercial_id` y `publicacion_origen_id`
 apuntan a publicidad **sin clave foránea** (otro servicio, regla 98.1). `nombre_socio` es una foto del nombre público
 al iniciar. `ultima_secuencia` y `ultima_version` se incrementan con la precondición en la escritura (R-CHT-04).
-`bloqueada_por_cliente_en` y `bloqueada_por_socio_en` registran el bloqueo de cada lado (CU-155).
+`bloqueada_por_cliente_en` y `bloqueada_por_socio_en` registran el bloqueo de cada lado (CU-156).
 
 ### `ParticipanteConversacion` / `participante_conversacion`
 
@@ -48,7 +48,7 @@ al iniciar. `ultima_secuencia` y `ultima_version` se incrementan con la precondi
 la silenció y si apagó el «visto» ahí.
 
 **Para qué sirve (negocio).** Mostrar «entregado» y «visto», contar no leídos, silenciar avisos y apagar el visto
-de forma selectiva (A3, CU-155).
+de forma selectiva (A3, CU-156).
 
 **Por qué debe existir.** Del lado del socio atienden varias personas: el estado de lectura es de cada una, no del
 socio. Sin esta fila no se puede saber qué vio cada quien.
@@ -101,7 +101,7 @@ suyas, la bandeja compartida dejaría de serlo.
 **Qué es.** Un mensaje de texto, imagen, instantánea, audio, ubicación o de sistema, con su secuencia dentro de la
 conversación.
 
-**Para qué sirve (negocio).** El corazón del chat (CU-151). La secuencia da el orden; el `id_cliente` hace que un
+**Para qué sirve (negocio).** El corazón del chat (CU-152). La secuencia da el orden; el `id_cliente` hace que un
 reintento del celular no duplique el mensaje.
 
 **Por qué debe existir.** Es la evidencia de lo que se dijo: se conserva 2 años para disputas (D16) aunque se borre
@@ -130,7 +130,7 @@ tamaño por ámbito (C9). Los pendientes no usados se dan de baja por el trabajo
 
 **Qué es.** La reacción de una persona a un mensaje, de una lista cerrada.
 
-**Para qué sirve (negocio).** Reaccionar como en cualquier mensajería (CU-153).
+**Para qué sirve (negocio).** Reaccionar como en cualquier mensajería (CU-154).
 
 **Por qué debe existir.** Una reacción no es un mensaje: no tiene secuencia ni retención propia.
 
@@ -141,7 +141,7 @@ como concepto codificado (regla 97.4.7), no un emoji libre.
 
 **Qué es.** La marca de que una persona borró un mensaje «para mí».
 
-**Para qué sirve (negocio).** «Borrar para mí siempre» (D16, CU-156).
+**Para qué sirve (negocio).** «Borrar para mí siempre» (D16, CU-157).
 
 **Por qué debe existir.** Borrar para mí no cambia el mensaje para el otro lado ni para la evidencia; es una
 preferencia de vista de una persona.
@@ -153,7 +153,7 @@ preferencia de vista de una persona.
 **Qué es.** La denuncia de un mensaje por quien lo recibió, con su motivo y su resolución por un moderador.
 
 **Para qué sirve (negocio).** Denunciar acoso, fraude o datos personales y que una persona de la plataforma decida
-(D16, CU-157).
+(D16, CU-158).
 
 **Por qué debe existir.** Retirar un mensaje afecta a quien lo escribió: pasa por una decisión registrada con quién y
 cuándo, no por un contador automático (regla 91.4 por analogía).
@@ -169,7 +169,7 @@ cuándo, no por un contador automático (regla 91.4 por analogía).
 reacción, entregado, visto.
 
 **Para qué sirve (negocio).** Que la app y el portal reanuden después de un corte desde la última versión que
-conocían, sin perder ni duplicar nada (entrega «exactamente una vez percibida», CU-152).
+conocían, sin perder ni duplicar nada (entrega «exactamente una vez percibida», CU-153).
 
 **Por qué debe existir.** El socket no es entrega garantizada; la versión por conversación sí lo es. Sin este feed,
 reanudar exigiría recargar todo.
