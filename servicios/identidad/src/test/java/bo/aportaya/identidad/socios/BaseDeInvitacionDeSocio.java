@@ -150,7 +150,7 @@ abstract class BaseDeInvitacionDeSocio {
 
     // ---- fixtura sintetica
 
-    /** Un participante con correo (o sin correo si {@code correo} es null). */
+    /** Un participante con correo (o sin correo si {@code correo} es null) y su credencial de CU-01. */
     protected static UUID usuario(String correoDeLaPersona) {
         UUID id = UUID.randomUUID();
         String telefono = "+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 10_000_000);
@@ -166,6 +166,15 @@ abstract class BaseDeInvitacionDeSocio {
                 "AY-" + id.toString().substring(0, 8),
                 telefono,
                 correoDeLaPersona);
+        // Toda cuenta de participante nace con credencial (CU-01, RegistroRepositorio): la fixtura tambien.
+        dsl.execute(
+                """
+                INSERT INTO identidad.credencial_acceso
+                    (id, usuario_id, hash_contrasena, algoritmo, parametros_kdf, requiere_cambio, cambiada_en)
+                VALUES (gen_random_uuid(), ?, ?, 'ARGON2ID', '{}'::jsonb, false, now())
+                """,
+                id,
+                hasheador.hashear(UUID.randomUUID().toString().toCharArray()));
         return id;
     }
 
