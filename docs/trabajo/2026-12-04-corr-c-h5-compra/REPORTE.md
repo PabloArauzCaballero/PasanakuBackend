@@ -110,3 +110,5 @@ pendientes al cerrar la sesión: App — navegación en simulador iOS (macOS) y 
 - **A-H5-3**: stock `NULL` = sin tope; `0 ≤ reservado ≤ total`.
 - **A-H5-4**: quién representa al aliado (tabla nueva, alta por fuera de este trabajo). Confirmar con Pablo.
 - Decisiones de Pablo del 2026-12-04 **no reabiertas**: retención 7 días (`aportaya.publicidad.compras.dias-de-retencion: 7`), devolución la paga el aliado (contra-asiento), comisión desde `tarifas` (hoy 0).
+
+- Al cerrar la sesión correctora (2026-12-05), `blocker_gate.py` volvió a señalar **H9.S1.M5 [BLOQUEADO]** de `docs/trabajo/2026-12-04-corr-b-alta/PLAN.md`. Es de otro trabajo (CORR-B) y no se tocó (regla 00 §3). También señaló H5.S1.M9, por las líneas de estado del hito y de la subtarea que seguían en `EN CURSO`; pasaron a `A MEDIAS` (regla 20 §7). Lo que le falta a M9 no es un insumo que se pueda simular: es el veredicto de la propia CI en GitHub Actions. Goldens Linux se canceló por entorno y hay que volver a correrlo cuando termine el run 47456488924. Los jobs iOS seguían en curso.
