@@ -1,6 +1,6 @@
 # Plan — MKT Ola 2 · L1: socios en publicidad (KYB, catálogo, usuarios, perfil, productos, ventas, analítica)
 
-- Fecha: 2026-12-05 (relevo tras el corte de las 07:23 UTC: solo el PLAN había llegado a la rama; se rehace desde M0) · Repo: PasanakuBackend · Rama: `claude/mkt-ola2-L1-socios` (base `origin/claude/marketplace-ola2-plan`, PR #620 sin mergear)
+- Fecha: 2026-12-05 (relevo 1 tras el corte de las 07:23 UTC; relevo 2 tras el de las 14:36 UTC: M0 y H2.S1.M1 estaban empujados, se sigue desde H2.S1.M2) · Repo: PasanakuBackend · Rama: `claude/mkt-ola2-L1-socios` (base `origin/claude/marketplace-ola2-plan`, PR #620 sin mergear)
 - Predecesor: orquestadora de la Ola 2 ([../PLAN.md](../PLAN.md), [../LOTES-OLA-2.md](../LOTES-OLA-2.md) §L1).
 - Resultado observable: las 37 operaciones `/socios/**` de `publicidad.yaml` 1.4.0 dejan de responder 501: el operador
   abre, documenta, criba y resuelve el expediente KYB (cuatro ojos); se importa el catálogo con vista previa por celda;
@@ -37,6 +37,9 @@
 | L1-B6 | El organismo de respuesta de CU-141 (Ola 1 L2) no existe en ninguna rama | Puerto `RespuestaDeResena` + adaptador TRANSITORIO declarado (UPDATE con precondición `respuesta_socio IS NULL`, rechaza correo/teléfono con 422 AP-CU141-03); se reemplaza por `CU141CalificarCompra` al mergear | Orquestadora |
 | L1-B7 | `compose`/Coolify no pasan `ARCHIVOS_*` ni `URL_CUMPLIMIENTO` a publicidad | Valores con omisión segura en `application.yml`; sin almacén → 503 | Orquestadora / despachadora |
 | L1-A3 | CU-150 «tendencia por semana (lunes, America/La_Paz)» | `date_trunc('week', creada_en AT TIME ZONE 'America/La_Paz')` | — |
+| L1-A6 | Rastro de lectura de un documento del socio: `registro_acceso_datos.usuario_afectado_id` es un usuario y el socio no lo es | Afectado = representante legal; sin representante, quien subió el documento | Cumplimiento |
+| L1-A7 | Código del 413 (el CU dice solo «413») | `AP-VAL-02` con `detalle.campo = archivo` | Orquestadora |
+| L1-A8 | `build.gradle.kts`/`gradle.lockfile` de publicidad: `libs.minio` + `compileOnly(spotbugs)` para el adaptador del almacén | Lockfile regenerado con `--write-locks` SOLO de publicidad | — |
 | L1-A4 | Numeración CU-150 compartida con la Ola 3 (#619) | Se usa CU-150 de esta ola sin renombrar; constancia en el REPORTE | Orquestadora |
 
 ## H2-L1 — Socios en publicidad
@@ -64,7 +67,7 @@ devuelven 404 a quien no representa al socio y 403 al rol insuficiente.
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | abrir / listar / ver expediente | NIT repetido → 409 AP-CU143-01; misma clave → mismo expediente | `integrationTest --tests '*CU143*'` | HECHO (8 integración + 8 web, `evidencia/H2.S1.M1-expediente.txt`) |
-| H2.S1.M2 | subir / descargar documento (tipo real, ≤ 10 MB, R-PUB-13, lectura auditada) | PDF renombrado → 422 AP-CU143-03; > 10 MB → 413 | `test --tests '*TipoRealDeArchivoTest'` + CU143 | TODO |
+| H2.S1.M2 | subir / descargar documento (tipo real, ≤ 10 MB, R-PUB-13, lectura auditada) | PDF renombrado → 422 AP-CU143-03; > 10 MB → 413 | `test --tests '*TipoRealDeArchivoTest'` + CU143 | HECHO (3 unit + 5 integración + 4 web, `evidencia/H2.S1.M2-documentos.txt`) |
 | H2.S1.M3 | designar representante con `consultarNivelKyc` (doble 3 niveles) | sin KYC → 409 AP-CU143-04; caído/timeout → 503 AP-CU143-08 | `test --tests '*KycPorHttpTest'` + CU143 | TODO |
 | H2.S1.M4 | cribado con `cribarContraparte` + consumidor idempotente de `cribado_resuelto` | COINCIDENCIA_POTENCIAL → OBSERVADO; evento repetido no duplica | `test --tests '*CribadoPorHttpTest'` + CU143 | TODO |
 | H2.S1.M5 | resolver con faltantes, cuatro ojos y R-PUB-12 | sin cribado limpio → 409-05 con faltantes; abridor → 403-06; aprobado → socio ACTIVO | CU143 + webTest | TODO |

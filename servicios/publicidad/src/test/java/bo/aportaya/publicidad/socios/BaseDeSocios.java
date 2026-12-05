@@ -9,9 +9,11 @@ import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb.EntradaExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
+import bo.aportaya.publicidad.socios.aplicacion.DocumentosDelExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ExpedientesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.TransaccionDeSocios;
+import bo.aportaya.publicidad.socios.infraestructura.DocumentosDelSocioRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio;
 import java.util.List;
@@ -49,6 +51,7 @@ abstract class BaseDeSocios {
     DoblesDeSocios.Almacen almacen;
     ExpedientesDeSocio expedientes;
     CU143AltaDeSocioConKyb cu143;
+    DocumentosDelExpediente documentos;
 
     @BeforeAll
     static void armarBase() {
@@ -79,6 +82,8 @@ abstract class BaseDeSocios {
                 config,
                 new Outbox("publicidad"),
                 Reloj.delSistema());
+        documentos = new DocumentosDelExpediente(
+                tx, expedientesRepo, new DocumentosDelSocioRepositorio(), almacen, Reloj.delSistema());
     }
 
     // ------------------------------------------------------------------ fixtura sintetica
@@ -114,6 +119,19 @@ abstract class BaseDeSocios {
                 "Comercio",
                 "contacto" + n + "@ejemplo.bo",
                 null);
+    }
+
+    /** Contenido SINTETICO con la firma real de cada tipo (no es un documento de nadie). */
+    static byte[] pdf() {
+        return "%PDF-1.4\n% documento sintetico de prueba\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+    }
+
+    static byte[] png() {
+        return new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D};
+    }
+
+    static byte[] ejecutable() {
+        return new byte[] {'M', 'Z', (byte) 0x90, 0, 3, 0, 0, 0, 4, 0, 0, 0};
     }
 
     static int contar(String sql, Object... p) {
