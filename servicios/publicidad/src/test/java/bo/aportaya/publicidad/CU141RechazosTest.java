@@ -9,15 +9,12 @@ import bo.aportaya.publicidad.aplicacion.CU141CalificarCompra.ResenaVista;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.Conflicto;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.CursorInvalido;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
-import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.RechazosDeLaBase;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio.NuevaResena;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Function;
-import org.jooq.DSLContext;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -229,60 +226,6 @@ class CU141RechazosTest extends FixturaDeResenas {
 
     @Test
     @DisplayName(
-            "rechaza en la base una reseña de una compra RETENIDA aunque se saltee la aplicación (R-PUB-10) y la traduce a 409 AP-CU141-01, nunca a un 500")
-    void laBaseExigeLaElegibilidad() {
-        UUID compra = compra(comprador, "RETENIDA");
-        RuntimeException crudo = insertarResenaDirecto(compra, comprador, clave());
-        assertThat(raizDe(crudo)).contains("R-PUB-10");
-        assertThat(RechazosDeLaBase.traducir(crudo))
-                .isInstanceOf(Conflicto.class)
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-01"));
-    }
-
-    @Test
-    @DisplayName(
-            "rechaza en la base la segunda reseña de una compra y la segunda denuncia de una persona (UNIQUE de R-PUB-10) con 409 AP-CU141-02 y AP-CU141-05")
-    void laBaseExigeLaUnicidad() {
-        UUID compra = compra(comprador, "PAGADA");
-        ResenaVista r = calificar(compra, comprador, 5, 5, null);
-        RuntimeException segunda = insertarResenaDirecto(compra, comprador, clave());
-        assertThat(codigo(RechazosDeLaBase.traducir(segunda))).isEqualTo("AP-CU141-02");
-
-        UUID vecino = fixtura.usuario();
-        cu141.denunciar(r.resenaId(), clave(), "SPAM", null, contextoDe(vecino));
-        RuntimeException otraDenuncia = capturar(
-                """
-                INSERT INTO publicidad.denuncia_resena
-                    (id, resena_compra_id, denunciada_por, motivo, estado, clave_idempotencia, creada_en)
-                VALUES (gen_random_uuid(), ?, ?, 'SPAM', 'ABIERTA', ?, now())
-                """,
-                r.resenaId(),
-                vecino,
-                clave());
-        assertThat(codigo(RechazosDeLaBase.traducir(otraDenuncia))).isEqualTo("AP-CU141-05");
-        RuntimeException noEsDeLaBase = new IllegalStateException("otra cosa");
-        assertThat(RechazosDeLaBase.traducir(noEsDeLaBase)).isSameAs(noEsDeLaBase);
-    }
-
-    @Test
-    @DisplayName(
-            "rechaza en la base editar una respuesta ya escrita aunque se saltee la aplicación (R-PUB-10, A8) y la traduce a 409 AP-CU141-04")
-    void laRespuestaNoSeEdita() {
-        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 4, 4, null);
-        cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(representante));
-        RuntimeException crudo = capturar(
-                "UPDATE publicidad.resena_compra SET respuesta_socio = 'Otra cosa' WHERE id = ?", r.resenaId());
-        assertThat(raizDe(crudo)).contains("R-PUB-10");
-        assertThat(RechazosDeLaBase.traducir(crudo))
-                .isInstanceOf(Conflicto.class)
-                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU141-04"));
-        RuntimeException otraClave =
-                capturar("UPDATE publicidad.resena_compra SET clave_respuesta = ? WHERE id = ?", clave(), r.resenaId());
-        assertThat(codigo(RechazosDeLaBase.traducir(otraClave))).isEqualTo("AP-CU141-04");
-    }
-
-    @Test
-    @DisplayName(
             "rechaza el reintento de calificar con la clave de otra persona y el de responder con la clave de otro representante (AP-CU141-06): la clave no presta la operación ajena")
     void reintentoConLaClaveDeOtroActor() {
         UUID compra = compra(comprador, "PAGADA");
@@ -324,44 +267,5 @@ class CU141RechazosTest extends FixturaDeResenas {
         assertThat(sinExcepcion(d -> repositorio.responder(d, r.resenaId(), "Otra", representante, clave(), ahora)))
                 .as("ya respondida: cero filas, sin que el trigger de inmutabilidad tenga que rechazar")
                 .isFalse();
-    }
-
-    /** Corre {@code trabajo} en una transaccion que se deshace; si la base rechaza, la prueba falla con esa causa. */
-    private boolean sinExcepcion(Function<DSLContext, Boolean> trabajo) {
-        return transaccion.execute(estado -> {
-            boolean r = trabajo.apply(dsl);
-            estado.setRollbackOnly();
-            return r;
-        });
-    }
-
-    private RuntimeException insertarResenaDirecto(UUID compra, UUID autor, String clave) {
-        return capturar(
-                """
-                INSERT INTO publicidad.resena_compra
-                    (id, compra_a_aliado_id, publicacion_comercial_id, socio_comercial_id, escrita_por,
-                     estrellas_producto, estrellas_socio, estado_moderacion, clave_idempotencia, creada_en,
-                     actualizada_en)
-                VALUES (gen_random_uuid(), ?, ?, ?, ?, 5, 5, 'PUBLICADA', ?, now(), now())
-                """,
-                compra,
-                oferta,
-                socio,
-                autor,
-                clave);
-    }
-
-    /** La excepcion REAL con que la base rechaza la sentencia (dentro de una transaccion que se deshace). */
-    private RuntimeException capturar(String sql, Object... parametros) {
-        try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql, parametros);
-                estado.setRollbackOnly();
-                return null;
-            });
-        } catch (RuntimeException e) {
-            return e;
-        }
-        throw new AssertionError("la base acepto la sentencia");
     }
 }

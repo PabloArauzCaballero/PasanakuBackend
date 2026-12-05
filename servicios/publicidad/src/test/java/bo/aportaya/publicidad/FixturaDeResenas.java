@@ -16,6 +16,8 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+import org.jooq.DSLContext;
 import org.junit.jupiter.api.BeforeEach;
 
 /**
@@ -126,5 +128,46 @@ abstract class FixturaDeResenas extends BaseDeCompras {
 
     int denunciasDe(UUID resena) {
         return contar("SELECT count(*) FROM publicidad.denuncia_resena WHERE resena_compra_id = ?", resena);
+    }
+
+    // ------------------------------------------------------------------ lo que rechaza la base (compartido)
+
+    /** Corre {@code trabajo} en una transaccion que se deshace; si la base rechaza, la prueba falla con esa causa. */
+    boolean sinExcepcion(Function<DSLContext, Boolean> trabajo) {
+        return transaccion.execute(estado -> {
+            boolean r = trabajo.apply(dsl);
+            estado.setRollbackOnly();
+            return r;
+        });
+    }
+
+    RuntimeException insertarResenaDirecto(UUID compra, UUID autor, String clave) {
+        return capturar(
+                """
+                INSERT INTO publicidad.resena_compra
+                    (id, compra_a_aliado_id, publicacion_comercial_id, socio_comercial_id, escrita_por,
+                     estrellas_producto, estrellas_socio, estado_moderacion, clave_idempotencia, creada_en,
+                     actualizada_en)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, 5, 5, 'PUBLICADA', ?, now(), now())
+                """,
+                compra,
+                oferta,
+                socio,
+                autor,
+                clave);
+    }
+
+    /** La excepcion REAL con que la base rechaza la sentencia (dentro de una transaccion que se deshace). */
+    RuntimeException capturar(String sql, Object... parametros) {
+        try {
+            transaccion.execute(estado -> {
+                dsl.execute(sql, parametros);
+                estado.setRollbackOnly();
+                return null;
+            });
+        } catch (RuntimeException e) {
+            return e;
+        }
+        throw new AssertionError("la base acepto la sentencia");
     }
 }
