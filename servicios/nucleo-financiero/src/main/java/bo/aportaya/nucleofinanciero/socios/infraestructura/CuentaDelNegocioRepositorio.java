@@ -90,8 +90,10 @@ public class CuentaDelNegocioRepositorio {
                 id = nuevo;
             } else {
                 var existente = dsl.fetchOne(
-                        "SELECT id, socio_comercial_id FROM nucleo_financiero.instrumento_fondeo"
-                                + " WHERE usuario_id IS NULL AND hash_identificador = ? FOR UPDATE",
+                        """
+                        SELECT id, socio_comercial_id FROM nucleo_financiero.instrumento_fondeo
+                        WHERE usuario_id IS NULL AND hash_identificador = ? FOR UPDATE
+                        """,
                         hash);
                 if (existente == null || !socioId.equals(existente.get(1, UUID.class))) {
                     return Optional.<UUID>empty();

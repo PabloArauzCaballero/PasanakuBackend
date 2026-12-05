@@ -72,8 +72,10 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
         int ordenes = contar(
                 "SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE cuenta_billetera_id = ?", cuentaDelSocio);
         int retenciones = contar(
-                "SELECT count(*) FROM nucleo_financiero.retencion_saldo WHERE cuenta_billetera_id = ?"
-                        + " AND referencia_tipo = 'ORDEN_RETIRO'",
+                """
+                SELECT count(*) FROM nucleo_financiero.retencion_saldo WHERE cuenta_billetera_id = ?
+                AND referencia_tipo = 'ORDEN_RETIRO'
+                """,
                 cuentaDelSocio);
         assertThat(ordenes).isEqualTo(1);
         assertThat(retenciones).isEqualTo(1);

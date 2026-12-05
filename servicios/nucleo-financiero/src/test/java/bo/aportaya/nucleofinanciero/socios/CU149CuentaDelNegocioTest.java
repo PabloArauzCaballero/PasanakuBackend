@@ -139,8 +139,10 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
         assertThat(c.bloqueadoHasta().orElseThrow())
                 .isBetween(antes.plusHours(72).minusMinutes(1), antes.plusHours(73));
         int conElNumero = contar(
-                "SELECT count(*) FROM nucleo_financiero.instrumento_fondeo WHERE row_to_json(instrumento_fondeo)::text"
-                        + " LIKE ?",
+                """
+                SELECT count(*) FROM nucleo_financiero.instrumento_fondeo WHERE row_to_json(instrumento_fondeo)::text
+                LIKE ?
+                """,
                 "%" + numero + "%");
         assertThat(conElNumero).as("el numero no queda en ninguna columna").isZero();
         assertThat(datosDelSocio.ultimoToken.get()).isEqualTo("token-sintetico");
@@ -211,8 +213,10 @@ class CU149CuentaDelNegocioTest extends BaseDeSocios {
 
         assertThat(nueva.id()).isNotEqualTo(vieja.id());
         assertThat(contar(
-                        "SELECT count(*) FROM nucleo_financiero.instrumento_fondeo"
-                                + " WHERE id = ? AND NOT es_principal AND estado_verificacion = 'VENCIDO'",
+                        """
+                        SELECT count(*) FROM nucleo_financiero.instrumento_fondeo
+                        WHERE id = ? AND NOT es_principal AND estado_verificacion = 'VENCIDO'
+                        """,
                         vieja.id()))
                 .isEqualTo(1);
         assertThat(transaccion

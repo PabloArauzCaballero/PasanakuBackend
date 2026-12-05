@@ -71,8 +71,11 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
         cuentaDeSistema("PLATAFORMA_INGRESOS");
         acreditar(cuentaDeSistema("PLATAFORMA_INGRESOS"), new BigDecimal("0.01")); // deja al menos una puente
         puente = dslFixtura
-                .fetchOne("SELECT id FROM nucleo_financiero.cuenta_billetera WHERE tipo = 'PUENTE_CUSTODIA'"
-                        + " AND moneda = 'BOB' AND estado = 'ACTIVA' ORDER BY fecha_apertura, id LIMIT 1")
+                .fetchOne(
+                        """
+                    SELECT id FROM nucleo_financiero.cuenta_billetera WHERE tipo = 'PUENTE_CUSTODIA'
+                    AND moneda = 'BOB' AND estado = 'ACTIVA' ORDER BY fecha_apertura, id LIMIT 1
+                    """)
                 .get(0, UUID.class);
         limitesDeRetiroEstandar();
         representacion = new RepresentacionDoble();
@@ -137,8 +140,10 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
         String[][] filas = {{"OPERACION", "2500.00", null}, {"DIA", "7000.00", "5"}, {"MES", "25000.00", "60"}};
         for (String[] f : filas) {
             if (contar(
-                            "SELECT count(*) FROM catalogo.limite_operativo_billetera WHERE concepto = 'RETIRO'"
-                                    + " AND nivel_debida_diligencia = 'ESTANDAR' AND ventana = ? AND activo",
+                            """
+                            SELECT count(*) FROM catalogo.limite_operativo_billetera WHERE concepto = 'RETIRO'
+                            AND nivel_debida_diligencia = 'ESTANDAR' AND ventana = ? AND activo
+                            """,
                             f[0])
                     == 0) {
                 dslFixtura.execute(
@@ -200,8 +205,10 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
     /** FIXTURA: simula que pasaron las 72 h (el reloj del caso de uso es el del sistema). */
     void pasoElEnfriamiento(UUID instrumento) {
         dslFixtura.execute(
-                "UPDATE nucleo_financiero.instrumento_fondeo SET bloqueado_hasta = now() - interval '1 minute'"
-                        + " WHERE id = ?",
+                """
+                UPDATE nucleo_financiero.instrumento_fondeo SET bloqueado_hasta = now() - interval '1 minute'
+                WHERE id = ?
+                """,
                 instrumento);
     }
 
