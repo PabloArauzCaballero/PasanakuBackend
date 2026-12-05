@@ -1,0 +1,41 @@
+# EXPLAIN ANALYZE real (PG16) de la consulta EXTRAIDA del fuente (A_LA_VENTA + BUSQUEDA de CatalogoDeAliadosRepositorio, tools/explain.py), 50 000 piezas SINTETICAS en transaccion con ROLLBACK
+                                 ->  Index Scan using ix_publicacion_comercial_catalogo on publicacion_comercial p (actual rows=0 loops=1)
+                                       Index Cond: (vigente_desde <= '2026-12-05 14:30:35.06171+00'::timestamp with time zone)
+                                               Recheck Cond: (publicidad.normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%cafe%'::text)
+                                               ->  Bitmap Index Scan on ix_pieza_creativa_busqueda (actual rows=0 loops=1)
+                                                     Index Cond: (publicidad.normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%cafe%'::text)
+                                         ->  Seq Scan on socio_comercial sc (actual rows=0 loops=1)
+                                         ->  Seq Scan on categoria_comercial cc (actual rows=0 loops=1)
+                                 ->  Index Scan using ix_socio_comercial_estado on socio_comercial s (never executed)
+                                       Index Cond: ((estado)::text = 'ACTIVO'::text)
+                           ->  Index Scan using pk_pieza_creativa on pieza_creativa c (never executed)
+                                 Index Cond: (id = p.pieza_creativa_id)
+                     ->  Index Scan using pk_anunciante on anunciante a (never executed)
+                           Index Cond: (id = c.anunciante_id)
+               ->  Seq Scan on categoria_comercial cat (never executed)
+               ->  Index Scan using ix_resena_compra_estado_moderacion on resena_compra rc (never executed)
+                     Index Cond: ((estado_moderacion)::text = 'PUBLICADA'::text)
+                                 ->  Index Scan using ix_publicacion_comercial_catalogo on publicacion_comercial p
+                                       Index Cond: (vigente_desde <= '2026-12-05 14:30:35.06171+00'::timestamp with time zone)
+                                               Recheck Cond: (publicidad.normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%demostracion%'::text)
+                                               ->  Bitmap Index Scan on ix_pieza_creativa_busqueda
+                                                     Index Cond: (publicidad.normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%demostracion%'::text)
+                                               Recheck Cond: (publicidad.normalizar_busqueda((razon_social)::text) ~~ '%demostracion%'::text)
+                                               ->  Bitmap Index Scan on ix_socio_comercial_busqueda
+                                                     Index Cond: (publicidad.normalizar_busqueda((razon_social)::text) ~~ '%demostracion%'::text)
+                                         ->  Seq Scan on categoria_comercial cc
+                                 ->  Index Scan using ix_socio_comercial_estado on socio_comercial s
+                                       Index Cond: ((estado)::text = 'ACTIVO'::text)
+                           ->  Index Scan using pk_pieza_creativa on pieza_creativa c
+                                 Index Cond: (id = p.pieza_creativa_id)
+                     ->  Index Scan using pk_anunciante on anunciante a
+                           Index Cond: (id = c.anunciante_id)
+               ->  Index Scan using pk_categoria_comercial on categoria_comercial cat
+                     Index Cond: (id = p.categoria_id)
+               ->  Index Scan using ix_resena_compra_estado_moderacion on resena_compra rc
+                     Index Cond: ((estado_moderacion)::text = 'PUBLICADA'::text)
+
+# la misma consulta con SET LOCAL ROLE svc_publicidad y q=DEMOSTRACIÓN (mayusculas y tilde)
+
+psql:/tmp/claude-0/-home-user-PasanakuBackend/f03fbe97-27fb-56d5-94b1-e3b43449a6dd/scratchpad/q2.sql:4: error:
+psql:/tmp/claude-0/-home-user-PasanakuBackend/f03fbe97-27fb-56d5-94b1-e3b43449a6dd/scratchpad/q2.sql:5: ERROR:

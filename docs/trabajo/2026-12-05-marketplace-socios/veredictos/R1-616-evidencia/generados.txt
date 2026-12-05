@@ -1,0 +1,52 @@
+# generadores sobre el head 7d3b16212: ninguno deja diff
+$ python3 -I scripts/generar_ddl.py
+sql/40_reglas/restricciones.sql: 20 bloques SQL, 211 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+minimos  → sql/60_semillas: 25 archivos, 1129 filas
+dev      → sql/61_dev: 21 archivos, 658 filas
+volumen  → sql/62_volumen: 12 archivos, 6036 filas
+         → despliegue/ensayos/sembrar_test.sh: bloque SQL-GENERADO al dia (67 lineas)
+         → despliegue/ensayos/sandbox_licencia_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/politica_invitacion_test.sh: bloque SQL-GENERADO al dia (46 lineas)
+         → despliegue/ensayos/proveedor_qr_test.sh: bloque SQL-GENERADO al dia (5 lineas)
+         → despliegue/ensayos/tipo_cambio_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/catalogo_aliados_test.sh: bloque SQL-GENERADO al dia (56 lineas)
+total: 7823 filas de semilla · validadas contra el modelo
+Generado: sql/60_semillas/24-metadata-comentarios.sql (4558 líneas, 375 tablas, 4090 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: scripts/metadata_enriquecida.json
+sql/ generado: 375 tablas · 750 claves foráneas · 871 índices · 596 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0
+$ python3 -I scripts/generar_semillas.py
+minimos  → sql/60_semillas: 25 archivos, 1129 filas
+dev      → sql/61_dev: 21 archivos, 658 filas
+volumen  → sql/62_volumen: 12 archivos, 6036 filas
+         → despliegue/ensayos/sembrar_test.sh: bloque SQL-GENERADO al dia (67 lineas)
+         → despliegue/ensayos/sandbox_licencia_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/politica_invitacion_test.sh: bloque SQL-GENERADO al dia (46 lineas)
+         → despliegue/ensayos/proveedor_qr_test.sh: bloque SQL-GENERADO al dia (5 lineas)
+         → despliegue/ensayos/tipo_cambio_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/catalogo_aliados_test.sh: bloque SQL-GENERADO al dia (56 lineas)
+total: 7823 filas de semilla · validadas contra el modelo
+Generado: sql/60_semillas/24-metadata-comentarios.sql (4558 líneas, 375 tablas, 4090 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: scripts/metadata_enriquecida.json
+EXIT=0
+$ python3 -I scripts/inyectar_metadata.py
+Generado: sql/60_semillas/24-metadata-comentarios.sql (4558 líneas, 375 tablas, 4090 columnas)
+Guardado mapa de esquemas: scripts/metadata_enriquecida.json
+EXIT=0
+$ python3 -I scripts/catalogo_de_datos.py --escribir
+428 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+EXIT=0
+$ git status --porcelain
+(porcelain vacio)
+
+# generar_boveda.py (sin -I: importa catalogo_reglas): NO idempotente ni en dev; el head no agrega deriva propia
+head 7d3b16212: 102 archivos reescritos · origin/dev 3dce9d746: 105 archivos reescritos
+$ comm -3 head dev   (archivos solo en uno de los dos)
+	"docs/Modelos/Entidades/14 - Publicidad y Campañas/_Entidades 14.md"
+	"docs/Modelos/Entidades/14 - Publicidad y Campañas/socio_comercial.md"
+	"docs/Modelos/Relaciones/14 - Publicidad y Campañas/_Relaciones 14.md"
+$ grep -ci publicidad|categoria_comercial|resena|sugerencia en la lista del head
+0
