@@ -1,0 +1,28 @@
+R0.M2 / R0.M7 / R0.M11 / R0.M14 — planilla de CU-144 (hallazgos 2, 7, 11 y BAJA-3 de R0-641). Contenido SINTETICO.
+
+ANTES (PlanillaHostilTest nuevo, codigo sin cambiar): ./gradlew :servicios:publicidad:test --tests '*PlanillaHostilTest' -> EXIT=1
+PlanillaHostilTest: tests=8 failures=7 errors=0 skipped=0
+  FAIL correcto: en un XLSX hecho con Excel, el precio numérico 45  -> org.opentest4j.AssertionFailedError:  expected: "45.00"  but was: "45"
+  FAIL inválido: un CSV con un NUL después del byte 4096 es 422, no -> java.lang.AssertionError:  Expecting code to raise a throwable.
+  FAIL límite: un ZIP de imágenes con 1001 entradas es 422 (tope de -> java.lang.AssertionError:  Expecting code to raise a throwable.
+  FAIL inválido: un XLSX con una entrada ajena de 30 MB de ceros es -> java.lang.AssertionError:  Expecting code to raise a throwable.
+  FAIL inválido: un CSV en Windows-1252 (bytes que no son UTF-8) es -> java.lang.AssertionError:  Expecting code to raise a throwable.
+  FAIL inválido: un índice de sharedStrings fuera de rango o una re -> java.lang.AssertionError:  Expecting code to raise a throwable.
+  FAIL inválido: un ZIP de imágenes con una entrada de 260 MB de ce -> java.lang.AssertionError:  Expecting code to raise a throwable.
+(el 8.º, «precio con tres decimales no se redondea», es guarda de limite: pasa antes y despues)
+(nota: una primera version de bombaEnElXlsx paso ANTES por una razon equivocada —encabezado incompleto—; se corrigio el test para que la hoja sea valida sin el relleno y recien ahi fallo)
+
+DESPUES: spotlessApply + test PlanillaHostilTest LectorDePlanillaTest ValidadorDeFilaTest -> EXIT=0
+LectorDePlanillaTest: tests=5 failures=0 errors=0 skipped=0
+PlanillaHostilTest: tests=8 failures=0 errors=0 skipped=0
+ValidadorDeFilaTest: tests=4 failures=0 errors=0 skipped=0
+
+Categoria desactivada al confirmar (BAJA-3): integrationTest CU144CargarCatalogoTest
+ANTES -> EXIT=1
+CU144CargarCatalogoTest: tests=10 failures=1 errors=0 skipped=0
+  FAIL Dada una importación LISTA cuya categoría se desactivó despu -> java.lang.AssertionError:  Expecting code to raise a throwable.
+DESPUES -> EXIT=0
+CU144CargarCatalogoTest: tests=10 failures=0 errors=0 skipped=0
+
+Cambio: dominio/ZipAcotado infla CADA entrada (tambien las descartadas o que pasan su tope) contra un tope global (imagenes 200 MB, XLSX 20 MB) y 1000 entradas: closeEntry ya no infla a ciegas. CSV: UTF-8 con CodingErrorAction.REPORT y rechazo de caracteres de control (salvo \t \r \n) en todo el texto. XLSX: celdas numericas normalizadas por columna (precio con <=2 decimales -> 2 decimales, mas -> tal cual y FORMATO; fecha serial -> AAAA-MM-DD), indice de sharedStrings fuera de rango -> 422, referencia de columna acotada a 16384.
+No hecho de BAJA-3 (queda en el REPORTE): filas que empiezan con '#', comilla en medio de celda, nombres de imagen repetidos en carpetas distintas, imagenes huerfanas de una importacion descartada.

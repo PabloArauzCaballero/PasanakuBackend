@@ -1,8 +1,6 @@
 package bo.aportaya.publicidad.socios.dominio;
 
 import bo.aportaya.publicidad.socios.dominio.ImportacionDeCatalogo.Fila;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,8 +9,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
  * CU-144 paso 3 · la vista previa de una carga, sin base ni almacen: el formato REAL de la planilla (CSV o XLSX por sus
@@ -24,6 +20,7 @@ public final class VistaPreviaDeCatalogo {
 
     static final int IMAGEN_MAXIMA = 5 * 1024 * 1024;
     static final long IMAGENES_DESCOMPRIMIDAS_MAXIMO = 200L * 1024 * 1024;
+    static final int ENTRADAS_MAXIMAS = 1000;
     private static final Set<String> IMAGENES =
             Set.of(TipoRealDeArchivo.JPEG, TipoRealDeArchivo.PNG, TipoRealDeArchivo.WEBP);
 
@@ -57,35 +54,21 @@ public final class VistaPreviaDeCatalogo {
         return new Preparada(formato, filas, conError, imagenes, tipos);
     }
 
-    /** Nombre → bytes de cada imagen del ZIP, con topes por imagen y en total. */
+    /**
+     * Nombre → bytes de cada imagen del ZIP. Todo lo inflado cuenta contra el tope total (tambien lo descartado), con un
+     * tope de entradas (R0-641 #2); una imagen de mas de 5 MB queda vacia: IMAGEN_NO_ADMITIDA en su celda.
+     */
     static Map<String, byte[]> imagenesDelZip(byte[] zip) {
         if (TipoRealDeArchivo.de(zip).filter(TipoRealDeArchivo.ZIP::equals).isEmpty()) {
             throw new PlanillaDeCatalogo.PlanillaInvalida("El archivo de imagenes no es un ZIP.");
         }
         Map<String, byte[]> salida = new HashMap<>();
-        long total = 0;
-        try (var in = new ZipInputStream(new ByteArrayInputStream(zip))) {
-            for (ZipEntry e = in.getNextEntry(); e != null; e = in.getNextEntry()) {
-                if (e.isDirectory()) {
-                    continue;
-                }
-                String nombre = e.getName().substring(e.getName().lastIndexOf('/') + 1);
-                byte[] b;
-                try {
-                    b = PlanillaDeCatalogo.leerAcotado(in, IMAGEN_MAXIMA);
-                } catch (PlanillaDeCatalogo.PlanillaInvalida grande) {
-                    salida.put(nombre, new byte[0]); // demasiado grande: IMAGEN_NO_ADMITIDA en su celda
-                    continue;
-                }
-                total += b.length;
-                if (total > IMAGENES_DESCOMPRIMIDAS_MAXIMO) {
-                    throw new PlanillaDeCatalogo.PlanillaInvalida("El ZIP descomprimido es demasiado grande.");
-                }
-                salida.put(nombre, b);
-            }
-        } catch (IOException e) {
-            throw new PlanillaDeCatalogo.PlanillaInvalida("El ZIP de imagenes no se puede leer.");
-        }
+        ZipAcotado.recorrer(
+                zip,
+                new ZipAcotado.Topes(IMAGENES_DESCOMPRIMIDAS_MAXIMO, IMAGEN_MAXIMA, ENTRADAS_MAXIMAS),
+                e -> true,
+                (e, b) -> salida.put(
+                        e.getName().substring(e.getName().lastIndexOf('/') + 1), b == null ? new byte[0] : b));
         return salida;
     }
 }
