@@ -161,8 +161,12 @@ public class CU145UsuariosDelSocio {
             return usuarios.deSocio(dsl, socioId, representanteId).orElseThrow();
         });
         boolean leQuedan = tx.en(ctx, dsl -> usuarios.otrosVinculosActivos(dsl, v.usuarioId()));
-        if (!leQuedan) {
-            identidad.revocar(v.usuarioId(), clave); // despues del commit; si no responde, repetir reintenta
+        if (!leQuedan && !identidad.revocar(v.usuarioId(), clave)) {
+            // Despues del commit: el vinculo YA quedo REVOCADO (el portal le da 404), pero identidad no confirmo que le
+            // quito el acceso. No se responde 200 (R0-641 #6): 503, y repetir con la misma clave vuelve a llamar.
+            throw ErrorDeSocio.noDisponible(
+                    "AP-CU145-05",
+                    "Quitamos el acceso al socio, pero falta confirmarlo. Proba de nuevo en unos minutos.");
         }
         return v;
     }
