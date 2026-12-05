@@ -59,6 +59,9 @@
           }
           @default {
             <ap-chat-lista-de-conversaciones [conversaciones]="datos.conversaciones()" [carpetas]="datos.carpetasOrdenadas()" [elegida]="elegida()" [etiqueta]="'Conversaciones en ' + nombreDelFiltro()" (abrir)="abrir($event)" (mover)="errorDelDialogo.set(undefined); moviendo.set($event)" />
+            @if (datos.hayMas()) {
+              <ap-boton class="cargar-mas" variante="secundario" icono="chevronAbajo" [cargando]="datos.cargandoMas()" (pulsado)="cargarMas()">Cargar más conversaciones</ap-boton>
+            }
           }
         }
       </section>

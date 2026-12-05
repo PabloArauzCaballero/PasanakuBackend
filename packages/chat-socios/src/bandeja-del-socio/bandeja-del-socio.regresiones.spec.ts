@@ -110,7 +110,7 @@ describe('Bandeja · regresiones R0 contra el doble', () => {
   })
 
   it('S3 · límite: 230 conversaciones se alcanzan de a 50 con «Cargar más conversaciones»', async () => {
-    const { raiz, doble } = await montarCon((d) => d.backend.conversaciones.push(...conversacionesSinteticas(230).slice(4).map((c, i) => ({ ...c, conversacionId: uuid('c1', i + 1) }))))
+    const { raiz, doble } = await montarCon((d) => d.backend.conversaciones.push(...conversacionesSinteticas(230).slice(4).map((c, i) => ({ ...c, conversacionId: uuid('c1', i + 1), nombreCliente: `Cliente sintético ${i + 5}` }))))
     expect(filas(raiz)).toBe(50)
     for (const esperado of [100, 150, 200, 230]) {
       await pulsar(raiz, 'Cargar más conversaciones')
@@ -118,7 +118,7 @@ describe('Bandeja · regresiones R0 contra el doble', () => {
     }
     expect(texto(raiz)).not.toContain('Cargar más conversaciones')
     expect(doble.backend.llamadas.filter((l) => l.includes('/bandeja')).every((l) => l.includes('limite=50'))).toBe(true)
-    expect(new Set([...raiz.querySelectorAll('ap-chat-lista-de-conversaciones li')].map((li) => li.textContent)).size).toBe(230)
+    expect(new Set([...raiz.querySelectorAll('ap-chat-lista-de-conversaciones .nombre')].map((n) => n.textContent)).size).toBe(230)
   })
 
   it('S3 · cambiar de carpeta reinicia la acumulación de páginas', async () => {
