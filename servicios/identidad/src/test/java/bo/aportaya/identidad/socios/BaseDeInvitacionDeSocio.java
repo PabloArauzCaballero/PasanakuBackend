@@ -16,6 +16,7 @@ import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificadorTotp;
 import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
+import bo.aportaya.identidad.socios.infraestructura.BitacoraDeSocio;
 import bo.aportaya.identidad.socios.infraestructura.TokensDeInvitacionDeSocio;
 import bo.aportaya.identidad.socios.infraestructura.UrlDelPortalDeSocios;
 import bo.aportaya.plataforma.datos.Datos;
@@ -61,11 +62,21 @@ abstract class BaseDeInvitacionDeSocio {
     static final class CorreoEnMemoria implements CorreoDeCuenta {
         final List<String> enlaces = Collections.synchronizedList(new ArrayList<>());
         final List<String> destinos = Collections.synchronizedList(new ArrayList<>());
+        /** R0-H4 · por que canal salio cada correo: «SOCIO» (portal de socios) u «OPERADOR:<alcance>» (backoffice). */
+        final List<String> canales = Collections.synchronizedList(new ArrayList<>());
 
         @Override
         public void enviarInvitacion(String destino, String enlace, AlcanceDeCuenta alcance, Duration vigencia) {
             destinos.add(destino);
             enlaces.add(enlace);
+            canales.add("OPERADOR:" + alcance);
+        }
+
+        @Override
+        public void enviarInvitacionDeSocio(String destino, String enlace, Duration vigencia) {
+            destinos.add(destino);
+            enlaces.add(enlace);
+            canales.add("SOCIO");
         }
 
         String ultimoToken() {
@@ -144,7 +155,8 @@ abstract class BaseDeInvitacionDeSocio {
                 Reloj.delSistema(),
                 10,
                 5,
-                tokensDeSocio);
+                tokensDeSocio,
+                new BitacoraDeSocio());
         servicio = usuario(null);
     }
 

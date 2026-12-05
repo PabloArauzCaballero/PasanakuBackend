@@ -11,6 +11,7 @@ import bo.aportaya.identidad.infraestructura.SemillaTotp;
 import bo.aportaya.identidad.infraestructura.TokensDeCuentaRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificadorTotp;
+import bo.aportaya.identidad.socios.infraestructura.BitacoraDeSocio;
 import bo.aportaya.identidad.socios.infraestructura.TokensDeInvitacionDeSocio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CifradorSimetrico;
@@ -68,6 +69,7 @@ public class InvitacionesDeCuenta {
     private final Reloj reloj;
     private final PoliticaDeClave politica;
     private final TokensDeInvitacionDeSocio tokensDeSocio;
+    private final BitacoraDeSocio bitacoraDeSocio;
     private final SecureRandom azar = new SecureRandom();
 
     /** Sin la invitacion del socio: lo usan las pruebas del operador que arman la pieza a mano. */
@@ -99,6 +101,7 @@ public class InvitacionesDeCuenta {
                 reloj,
                 largoMinimoDeClave,
                 clavesQueNoSeRepiten,
+                null,
                 null);
     }
 
@@ -117,8 +120,10 @@ public class InvitacionesDeCuenta {
             Reloj reloj,
             @Value("${identidad.clave.largo-minimo:8}") int largoMinimoDeClave,
             @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten,
-            TokensDeInvitacionDeSocio tokensDeSocio) {
+            TokensDeInvitacionDeSocio tokensDeSocio,
+            BitacoraDeSocio bitacoraDeSocio) {
         this.tokensDeSocio = tokensDeSocio;
+        this.bitacoraDeSocio = bitacoraDeSocio;
         this.datos = datos;
         this.tokens = tokens;
         this.usuarios = usuarios;
@@ -270,7 +275,9 @@ public class InvitacionesDeCuenta {
             recuperaciones.marcarCompletadaPorToken(dsl, vigente.tokenId(), ahora);
             if (tokensDeSocio != null && tokensDeSocio.esDeSocio(dsl, vigente.tokenId())) {
                 // El socio no es personal interno: su aceptacion no es un acto de la bitacora del personal ni
-                // dispara sus eventos. La evidencia es el token CONSUMIDO y la asignacion ANUNCIANTE (CU-145).
+                // dispara sus eventos. Su rastro va a comun.bitacora_evento con ip, agente y correlacion (R0-H5).
+                bitacoraDeSocio.invitacionAceptada(
+                        dsl, usuario, cerradas, origen.ip(), origen.agente(), correlacion(origen), ahora);
                 return new Resultado(alcance, cerradas, null);
             }
 

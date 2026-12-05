@@ -44,20 +44,57 @@ public class TokensDeInvitacionDeSocio {
         this.secretos = secretos;
     }
 
-    /** Lo que ya emitio una clave: el usuario y cuando. */
-    public record Previa(UUID tokenId, UUID usuarioId, OffsetDateTime emitidoEn) {}
+    /**
+     * R0-H3 · motivo de la fila que solo registra la clave: la persona ya tenia TOTP y no se le emitio credencial. Esa
+     * fila nace INVALIDADA (nunca sirve como enlace) y existe para que la clave quede tomada.
+     */
+    static final String SIN_CREDENCIAL = "NO_REQUERIDA_TOTP_CONFIRMADO";
+
+    /**
+     * Lo que ya hizo una clave: el usuario, cuando, y si se emitio credencial ({@code false}: la persona ya tenia TOTP
+     * y solo se registro la clave).
+     */
+    public record Previa(UUID tokenId, UUID usuarioId, OffsetDateTime emitidoEn, boolean credencialEmitida) {}
 
     public Optional<Previa> porClave(DSLContext dsl, UUID clave) {
         return dsl.fetchOptional(
                         """
-                        SELECT id, usuario_id, emitido_en FROM identidad.token_verificacion
+                        SELECT id, usuario_id, emitido_en, motivo_invalidacion FROM identidad.token_verificacion
                         WHERE proposito = 'INVITACION_SOCIO' AND clave_idempotencia = ?
                         """,
                         PREFIJO_CLAVE + clave)
                 .map(f -> new Previa(
                         f.get("id", UUID.class),
                         f.get("usuario_id", UUID.class),
-                        f.get("emitido_en", OffsetDateTime.class)));
+                        f.get("emitido_en", OffsetDateTime.class),
+                        !SIN_CREDENCIAL.equals(f.get("motivo_invalidacion", String.class))));
+    }
+
+    /**
+     * R0-H3 · toma la clave de idempotencia aunque no haga falta credencial (la persona ya tiene TOTP): una fila
+     * {@code INVITACION_SOCIO} que nace {@code INVALIDADO} con motivo {@value #SIN_CREDENCIAL}. El valor del token se
+     * descarta en el acto: nunca viaja ni sirve. Sin esta fila, reusar la clave con otro correo invitaba a otra persona.
+     */
+    public void registrarSinCredencial(
+            DSLContext dsl,
+            UUID usuarioId,
+            String destinoEnmascarado,
+            UUID clave,
+            OffsetDateTime ahora,
+            String ip,
+            String agente,
+            UUID correlacion) {
+        UUID id = emitir(dsl, usuarioId, destinoEnmascarado, clave, ahora, ip, agente, correlacion)
+                .tokenId();
+        dsl.execute(
+                """
+                UPDATE identidad.token_verificacion SET estado = 'INVALIDADO', invalidado_en = ?::timestamptz,
+                motivo_invalidacion = ?
+                WHERE id = ?
+                """,
+                ahora,
+                SIN_CREDENCIAL,
+                id);
     }
 
     /**

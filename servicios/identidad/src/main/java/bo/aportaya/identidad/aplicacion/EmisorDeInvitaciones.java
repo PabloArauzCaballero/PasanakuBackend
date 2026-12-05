@@ -94,14 +94,14 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
     }
 
     /**
-     * Manda una invitacion ya emitida DESPUES del commit (si la transaccion se revierte, no sale nada). Lo usa la
-     * invitacion del socio, que emite su propio token ({@code INVITACION_SOCIO}) con la URL del portal.
+     * Manda una invitacion de SOCIO ya emitida DESPUES del commit (si la transaccion se revierte, no sale nada). Lo usa
+     * la invitacion del socio, que emite su propio token ({@code INVITACION_SOCIO}) con la URL del portal, y sale con
+     * el texto del portal de socios, no con el del backoffice (R0-H4).
      */
-    public void enviarDespuesDelCommit(
-            String destino, String urlBase, String token, AlcanceDeCuenta alcance, Duration vigencia) {
+    public void enviarDespuesDelCommit(String destino, String urlBase, String token, Duration vigencia) {
         String enlace = enlace(urlBase, token);
         DespuesDelCommit.ejecutar(
-                "invitacion de socio", () -> correo.enviarInvitacion(destino, enlace, alcance, vigencia));
+                "invitacion de socio", () -> correo.enviarInvitacionDeSocio(destino, enlace, vigencia));
     }
 
     @Override
