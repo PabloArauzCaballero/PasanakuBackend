@@ -19,8 +19,8 @@ cita comando + salida por cada punto. **DoD:** `R1-616.md` commiteado y empujado
 | R1.M2 | Generadores sin diff | `generar_ddl/semillas/inyectar_metadata/catalogo_de_datos` + `git status --porcelain` vacío | HECHO |
 | R1.M3 | Esquema y semillas x2 en PG16 | `aplicar.sql`, `sembrar*.sql` EXIT=0 | HECHO |
 | R1.M4 | EXPLAIN real de la consulta extraída del fuente | plan con `ix_pieza_creativa_busqueda` | HECHO |
-| R1.M5 | Suites publicidad test/webTest/integrationTest/testBarrido | gradle EXIT=0 + conteos | EN CURSO |
-| R1.M6 | Verificadores (bóveda, criterios, pruebas_web, seguridad) | EXIT=0 | TODO |
-| R1.M7 | Mutantes R0 (M2–M9) + nuevos | corredor `mutantes.py`, sobrevivientes en suites completas | TODO |
+| R1.M5 | Suites publicidad test/webTest/integrationTest/testBarrido | gradle EXIT=0 + conteos | HECHO |
+| R1.M6 | Verificadores (bóveda, criterios, pruebas_web, seguridad) | EXIT=0 | HECHO |
+| R1.M7 | Mutantes R0 (M2–M9) + nuevos | corredor `mutantes.py`, sobrevivientes en suites completas | HECHO (M5b sobrevive → hallazgo 1) |
 | R1.M8 | CI del head | `check-runs` sin rojos | HECHO |
-| R1.M9 | Veredicto + comentario | push + comentario | TODO |
+| R1.M9 | Veredicto + comentario | push + comentario | HECHO |

@@ -23,3 +23,5 @@ $ python3 scripts/verificar_seguridad.py   (-I no aplica: importa scripts/modelo
 
 TODO OK · 12 aviso(s)
 EXIT=0
+$ (re-corrida sobre 7d3b16212, worktree limpio)
+verificar_boveda TODO OK EXIT=0 · verificar_criterios Sin divergencias EXIT=0 · verificar_pruebas_web cubierta (fuera de contrato 23) EXIT=0 · verificar_seguridad 0 bloquean EXIT=0
