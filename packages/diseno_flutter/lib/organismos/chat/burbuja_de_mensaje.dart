@@ -1,0 +1,142 @@
+import 'package:flutter/material.dart';
+
+import '../../tokens/tokens.dart';
+import 'pie_de_burbuja.dart';
+import 'reacciones_de_burbuja.dart';
+
+export 'pie_de_burbuja.dart';
+export 'reacciones_de_burbuja.dart';
+
+/// Qué queda de un mensaje que ya no tiene contenido.
+enum ContenidoRetirado {
+  eliminado('Mensaje eliminado'),
+  retirado('Mensaje retirado por moderación');
+
+  const ContenidoRetirado(this.texto);
+  final String texto;
+}
+
+/// Una burbuja del hilo. Tonta: recibe el texto y, si hay, un [contenido] ya armado
+/// (foto, audio, ubicación). Mantener apretado abre las acciones (reaccionar,
+/// borrar, denunciar); si no se envió, el pie ofrece reintentar.
+class BurbujaDeMensaje extends StatelessWidget {
+  const BurbujaDeMensaje({
+    super.key,
+    required this.esMia,
+    required this.hora,
+    this.texto,
+    this.contenido,
+    this.retirado,
+    this.estado,
+    this.reacciones = const [],
+    this.onAcciones,
+    this.onReintentar,
+  });
+
+  final bool esMia;
+  final String hora;
+  final String? texto;
+  final Widget? contenido;
+  final ContenidoRetirado? retirado;
+  final EstadoDeEnvio? estado;
+  final List<ReaccionVisible> reacciones;
+  final VoidCallback? onAcciones;
+  final VoidCallback? onReintentar;
+
+  String get _etiqueta => [
+    esMia ? 'Vos' : 'Socio',
+    retirado?.texto ?? texto ?? '',
+    hora,
+    if (estado != null) estado!.texto,
+  ].where((p) => p.isNotEmpty).join('. ');
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Tokens.of(context);
+    final texto = Theme.of(context).textTheme;
+    final r = retirado;
+    final ancho = MediaQuery.sizeOf(context).width * 0.78;
+    return Align(
+      alignment: esMia ? Alignment.centerRight : Alignment.centerLeft,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: ancho),
+        child: Column(
+          crossAxisAlignment: esMia
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              label: _etiqueta,
+              onLongPressHint: onAcciones == null ? null : 'ver acciones',
+              child: GestureDetector(
+                onLongPress: onAcciones,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: r != null
+                        ? Colors.transparent
+                        : (esMia ? t.brandBg : t.surface2),
+                    border: r != null ? Border.all(color: t.border) : null,
+                    borderRadius: BorderRadius.only(
+                      topLeft: const Radius.circular(Radios.lg),
+                      topRight: const Radius.circular(Radios.lg),
+                      bottomLeft: Radius.circular(
+                        esMia ? Radios.lg : Radios.sm,
+                      ),
+                      bottomRight: Radius.circular(
+                        esMia ? Radios.sm : Radios.lg,
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(Espacio.s3),
+                    child: ExcludeSemantics(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (r != null)
+                            Text(
+                              r.texto,
+                              style: texto.bodyMedium?.copyWith(
+                                color: t.text3,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            )
+                          else ...[
+                            ?contenido,
+                            if (contenido != null && this.texto != null)
+                              const SizedBox(height: Espacio.s2),
+                            if (this.texto != null)
+                              Text(
+                                this.texto!,
+                                style: texto.bodyLarge?.copyWith(color: t.text),
+                              ),
+                          ],
+                          const SizedBox(height: Espacio.s1),
+                          PieDeBurbuja(hora: hora, estado: estado),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (reacciones.isNotEmpty && r == null)
+              Padding(
+                padding: const EdgeInsets.only(top: Espacio.s1),
+                child: ReaccionesDeBurbuja(reacciones: reacciones),
+              ),
+            if (estado == EstadoDeEnvio.noSeEnvio && onReintentar != null)
+              TextButton(
+                onPressed: onReintentar,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size(Espacio.s7, Espacio.s7),
+                ),
+                child: const Text('Reintentar'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
