@@ -36,9 +36,7 @@ class EsqueletoDeTiempoRealWebTest {
     }
 
     static List<Operacion> operaciones() {
-        return List.of(
-                new Operacion("listarEventosDeConversacion", HttpMethod.GET, C + "/eventos?desdeVersion=0", null),
-                new Operacion("marcarLectura", HttpMethod.POST, C + "/lectura", "{\"hastaSecuencia\":0}"));
+        return List.of(new Operacion("marcarLectura", HttpMethod.POST, C + "/lectura", "{\"hastaSecuencia\":0}"));
     }
 
     @ParameterizedTest(name = "{0}")

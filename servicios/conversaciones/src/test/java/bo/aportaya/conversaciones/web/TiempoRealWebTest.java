@@ -1,20 +1,29 @@
 package bo.aportaya.conversaciones.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153EmitirBoleto;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153ListarEventos;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.ConversacionNoVisible;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.EventoEnVivo;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.FueraDelFeed;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,6 +48,12 @@ class TiempoRealWebTest {
 
     @MockitoBean
     private CU153EmitirBoleto cu153Boleto;
+
+    @MockitoBean
+    private CU153ListarEventos cu153Feed;
+
+    private static final UUID CONV = UUID.fromString("44444444-4444-4444-8444-444444444444");
+    private static final String EVENTOS = "/conversaciones/" + CONV + "/eventos";
 
     @Test
     @DisplayName("Escenario: emitir un boleto — 201 con boleto, vencimiento, ruta por Kong y subprotocolo")
@@ -84,5 +99,66 @@ class TiempoRealWebTest {
         mvc.perform(post(BOLETOS).with(Sesiones.enSesion(Sesiones.USUARIO, SESION, "PARTICIPANTE", "PARTICIPANTE")))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"));
+    }
+
+    @Test
+    @DisplayName("Escenario: reanudar por version — 200 con los eventos en orden y ultimaVersion")
+    void listarEventos() throws Exception {
+        var evento = new EventoEnVivo(
+                CONV,
+                8,
+                "ENTREGADO",
+                null,
+                null,
+                Map.of("lado", "SOCIO", "hastaSecuencia", 5),
+                OffsetDateTime.parse("2026-12-05T14:32:00Z"),
+                UUID.randomUUID(),
+                UUID.randomUUID());
+        when(cu153Feed.listar(any(), eq(CONV), eq(7L), eq(200)))
+                .thenReturn(new CU153ListarEventos.Pagina(List.of(evento), 8));
+
+        mvc.perform(get(EVENTOS + "?desdeVersion=7").with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.ultimaVersion").value(8))
+                .andExpect(jsonPath("$.elementos[0].version").value(8))
+                .andExpect(jsonPath("$.elementos[0].tipoEvento").value("ENTREGADO"))
+                .andExpect(jsonPath("$.elementos[0].datos.hastaSecuencia").value(5));
+    }
+
+    @Test
+    @DisplayName("409 AP-CU153-02: la version ya no esta en el feed")
+    void fueraDelFeed() throws Exception {
+        when(cu153Feed.listar(any(), eq(CONV), anyLong(), anyInt())).thenThrow(new FueraDelFeed());
+
+        mvc.perform(get(EVENTOS + "?desdeVersion=0").with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("AP-CU153-02"));
+    }
+
+    @Test
+    @DisplayName("404: conversacion ajena o inexistente, la misma respuesta (BOLA)")
+    void eventosDeAjena() throws Exception {
+        when(cu153Feed.listar(any(), eq(CONV), anyLong(), anyInt())).thenThrow(new ConversacionNoVisible());
+
+        mvc.perform(get(EVENTOS + "?desdeVersion=0").with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("400: limite fuera de 1..500 o desdeVersion negativo no llega al caso de uso")
+    void limiteFueraDeRango() throws Exception {
+        mvc.perform(get(EVENTOS + "?desdeVersion=0&limite=501").with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isBadRequest());
+        mvc.perform(get(EVENTOS + "?desdeVersion=-1").with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isBadRequest());
+        verifyNoInteractions(cu153Feed);
+    }
+
+    @Test
+    @DisplayName("403: sin permiso de participante no se leen eventos")
+    void eventosSinPermiso() throws Exception {
+        mvc.perform(get(EVENTOS + "?desdeVersion=0").with(Sesiones.sinPermisos()))
+                .andExpect(status().isForbidden());
+        verifyNoInteractions(cu153Feed);
     }
 }

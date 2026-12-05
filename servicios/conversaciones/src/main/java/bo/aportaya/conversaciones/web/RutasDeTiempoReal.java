@@ -1,14 +1,25 @@
 package bo.aportaya.conversaciones.web;
 
 import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153EmitirBoleto;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.CU153ListarEventos;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.ConversacionNoVisible;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.EventoEnVivo;
+import bo.aportaya.conversaciones.aplicacion.tiempo_real.FueraDelFeed;
 import bo.aportaya.conversaciones.web.generado.modelo.BoletoDeTiempoReal;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaLectura;
+import bo.aportaya.conversaciones.web.generado.modelo.EventoDeConversacion;
+import bo.aportaya.conversaciones.web.generado.modelo.Mensaje;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeEventos;
 import bo.aportaya.conversaciones.web.generado.modelo.PosicionDeLectura;
+import bo.aportaya.conversaciones.web.generado.modelo.TipoEvento;
 import bo.aportaya.conversaciones.web.tiempo_real.RutaDelSocket;
+import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.json.JsonMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,13 +37,22 @@ import org.springframework.http.ResponseEntity;
  */
 abstract class RutasDeTiempoReal extends RutasDeModeracion {
 
+    private static final ObjectMapper MENSAJES =
+            JsonMapper.builder().addModule(new JavaTimeModule()).build();
+    private static final int LIMITE_POR_OMISION = 200;
+
     private SesionDeLaPeticion sesionDeTiempoReal;
     private ObjectProvider<CU153EmitirBoleto> cu153Boleto;
+    private ObjectProvider<CU153ListarEventos> cu153Feed;
 
     @Autowired
-    void conTiempoReal(SesionDeLaPeticion sesion, ObjectProvider<CU153EmitirBoleto> boleto) {
+    void conTiempoReal(
+            SesionDeLaPeticion sesion,
+            ObjectProvider<CU153EmitirBoleto> boleto,
+            ObjectProvider<CU153ListarEventos> feed) {
         this.sesionDeTiempoReal = sesion;
         this.cu153Boleto = boleto;
+        this.cu153Feed = feed;
     }
 
     @Override
@@ -50,9 +70,39 @@ abstract class RutasDeTiempoReal extends RutasDeModeracion {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @SuppressWarnings({"unchecked", "rawtypes"})
     public ResponseEntity<PaginaDeEventos> listarEventosDeConversacion(
             UUID conversacionId, Long desdeVersion, Integer limite) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-153", conversacionId.toString());
+        try {
+            var pagina = cu153Feed
+                    .getObject()
+                    .listar(
+                            sesionDeTiempoReal.actual(),
+                            conversacionId,
+                            desdeVersion,
+                            limite == null ? LIMITE_POR_OMISION : limite);
+            var salida = new PaginaDeEventos(
+                    pagina.eventos().stream().map(RutasDeTiempoReal::evento).toList(), pagina.ultimaVersion());
+            return ResponseEntity.ok(salida);
+        } catch (ConversacionNoVisible noVisible) {
+            return ResponseEntity.notFound().build();
+        } catch (FueraDelFeed fuera) {
+            // El tipo de la respuesta es el de la operacion; el 409 lleva el Error del contrato.
+            return (ResponseEntity) ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(ErrorApi.de(FueraDelFeed.CODIGO, fuera.getMessage(), Traza.actual()));
+        }
+    }
+
+    static EventoDeConversacion evento(EventoEnVivo e) {
+        var salida = new EventoDeConversacion(
+                e.conversacionId(), e.version(), TipoEvento.fromValue(e.tipoEvento()), e.ocurridoEn());
+        salida.setMensajeId(e.mensajeId());
+        salida.setDatos(e.datos());
+        if (e.mensaje() != null) {
+            salida.setMensaje(MENSAJES.convertValue(e.mensaje(), Mensaje.class));
+        }
+        return salida;
     }
 
     @Override
