@@ -12,6 +12,8 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -37,6 +39,7 @@ import org.springframework.web.client.RestClientResponseException;
 public class BilleteraPorHttp implements BilleteraDeCompras {
 
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Logger BITACORA = LoggerFactory.getLogger(BilleteraPorHttp.class);
 
     private final ClienteConCircuito cliente;
     private final CredencialDeServicio servicio;
@@ -83,7 +86,16 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
                 "referenciaTipo", "COMPRA_A_ALIADO",
                 "referenciaId", compraId.toString(),
                 "expiraEn", expiraEn.toString()));
-        socioDelPedido(compraId).ifPresent(s -> cuerpo.put("socioComercialId", s.toString()));
+        Optional<UUID> socio;
+        try {
+            socio = socioDeLaCompra.de(compraId);
+        } catch (RuntimeException noSePudoLeer) {
+            // Falla cerrado (R0-641 #9, regla 91): sin saber si la compra es de un socio, nucleo atribuiria el dinero a
+            // OBLIGACION_ALIADOS y no a la cuenta del socio. No se retiene; CU-139 compensa como ante nucleo caido.
+            BITACORA.warn("retencion no pedida: no se pudo leer el socio de la compra {}", compraId);
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
+        }
+        socio.ifPresent(s -> cuerpo.put("socioComercialId", s.toString()));
         return llamar(
                 rest -> rest.post()
                         .uri("/billetera/retenciones")
@@ -95,14 +107,6 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
                 r -> Respuesta.hecho(
                         UUID.fromString(r.path("retencionId").asText()),
                         OffsetDateTime.parse(r.path("expiraEn").asText())));
-    }
-
-    private Optional<UUID> socioDelPedido(UUID compraId) {
-        try {
-            return socioDeLaCompra.de(compraId);
-        } catch (RuntimeException noSePudoLeer) {
-            return Optional.empty(); // sin atribucion: la retencion no depende de esto
-        }
     }
 
     @Override
