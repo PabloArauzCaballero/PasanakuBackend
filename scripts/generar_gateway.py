@@ -101,6 +101,17 @@ PRIORIDAD_SEPARADORES = 410
 # literal aunque al upstream le llegue `%5C` (observado contra Kong 3.9.1 real, ronda 6).
 SEPARADORES_CODIFICADOS = ("%2f", "%5c", "\\", ";", "%3b")
 
+# Ola 3 · L2 (H3.S2.M6, ADR-071): el canal en vivo del chat. El navegador no puede poner `Authorization` en un
+# WebSocket y la URL no lleva credenciales (regla 90.2.2), asi que el handshake NO pasa por el plugin `jwt`: el
+# servicio lo autentica con el boleto de un uso del primer marco (emitido con JWT por /conversaciones/tiempo-real/
+# boletos, que sigue bajo `jwt`). Es una route EXACTA, solo GET (el Upgrade), con su propio limite por IP para que
+# una app que reconecta en bucle no tumbe el servicio. Kong OSS 3.9 hace pasar el Upgrade por una route `http`: no
+# se usan `protocols: [ws, wss]`, que son de Enterprise (el CI corre `kong config parse`).
+RUTAS_EN_VIVO = {"conversaciones": ["/conversaciones/tiempo-real"]}
+LIMITE_EN_VIVO_POR_MINUTO = 60
+# El socket manda ping cada 25 s (tiempo-real-v1.md): con 15 s Kong cortaria un canal sano entre dos latidos.
+TIMEOUT_EN_VIVO_MS = 75000
+
 # ADR-050 + CA de H3.S2.M2: el request 11 en el mismo segundo recibe 429. Ventana fija
 # de 1 s. Redis compartido: cuenta igual en todas las replicas de Kong.
 LIMITE_SENSIBLE_POR_SEGUNDO = 10
@@ -355,6 +366,20 @@ def _limite_sensible() -> dict:
     }
 
 
+def _limite_en_vivo() -> dict:
+    return {
+        "name": "rate-limiting",
+        "config": {
+            "minute": LIMITE_EN_VIVO_POR_MINUTO,
+            "policy": "redis",
+            "limit_by": "ip",
+            "fault_tolerant": False,
+            "hide_client_headers": False,
+            "redis": dict(REDIS),
+        },
+    }
+
+
 def _jwt() -> dict:
     return {
         "name": "jwt",
@@ -488,6 +513,16 @@ def configuracion(entorno: str) -> dict:
                 "regex_priority": PRIORIDAD_PUBLICA,
                 "plugins": [_limite_sensible()] if _bajo_sensible(servicio, camino) else [],
             })
+        for camino in RUTAS_EN_VIVO.get(servicio, []):
+            routes.append({
+                "name": f"{host}--en-vivo--{_slug(camino)}",
+                "methods": ["GET"],
+                "paths": [_regex_exacto(camino)],
+                "strip_path": False,
+                "preserve_host": False,
+                "regex_priority": PRIORIDAD_PUBLICA,
+                "plugins": [_limite_en_vivo()],
+            })
         if servicio == SIMULADOR_SERVICIO and entorno in ENTORNOS_CON_SIMULADOR:
             for camino in caminos_del_simulador():
                 routes.append({
@@ -505,8 +540,8 @@ def configuracion(entorno: str) -> dict:
             "host": f"{host}.upstream",
             "port": PUERTO,
             "connect_timeout": 3000,
-            "read_timeout": 15000,
-            "write_timeout": 15000,
+            "read_timeout": TIMEOUT_EN_VIVO_MS if servicio in RUTAS_EN_VIVO else 15000,
+            "write_timeout": TIMEOUT_EN_VIVO_MS if servicio in RUTAS_EN_VIVO else 15000,
             "retries": 2,
             "routes": routes,
         })
@@ -662,6 +697,12 @@ def coleccion_de_humo() -> dict:
                   ["pm.test('no se refleja', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.not.include('script'));",
                    "pm.test('UUID propio', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/));"],
                   cabeceras=[("X-Request-Id", ID_CLIENTE_INVALIDO)]),
+        *[_peticion(f"{anfitrion(svc)} · canal en vivo {camino} sin token -> llega al servicio (no 401 de Kong)", "GET",
+                    f"{PREFIJO_PUBLICO}{camino}",
+                    ["pm.test('Kong no exige jwt en el handshake del socket', () => pm.expect(pm.response.code).to.not.eql(401));",
+                     "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));",
+                     "pm.test('limite por IP propio', () => pm.expect(pm.response.headers.get('RateLimit-Limit')).to.exist);"])
+          for svc, caminos in sorted(RUTAS_EN_VIVO.items()) for camino in caminos],
         _peticion("fuera de /api/v1 (actuator) -> 404", "GET", "/actuator/health",
                   ["pm.test('404', () => pm.response.to.have.status(404));"]),
         _peticion("ruta inexistente bajo un prefijo parecido -> 404", "GET", f"{PREFIJO_PUBLICO}/aportesX",
