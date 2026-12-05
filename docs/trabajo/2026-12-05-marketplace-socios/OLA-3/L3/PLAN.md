@@ -101,7 +101,7 @@ deslizar para cancelar, tope 5 min; reproductor con avance; permiso denegado exp
 | L3.S4.M2 | Organismo `ReproductorDeAudio` (tonto: reproducir/pausa, avance, duración) | semántica «Reproducir audio de 0:42» | `flutter test test/widget/chat/reproductor_de_audio_test.dart` (diseno) | HECHO (`evidencia/l3-s4-m2-reproductor.txt`) |
 | L3.S4.M3 | Puerto `GrabadoraDeAudio` + adaptador `record` + tope 5 min; reproducción `just_audio` detrás de puerto | a los 5 min corta y envía; sin permiso → aviso | `flutter test test/conversaciones/unidad/grabacion_test.dart` | HECHO (`evidencia/l3-s4-m3-grabacion.txt`) |
 | L3.S4.M4 | Envío de imagen/instantánea/audio (subir → enviar), 422 adjunto y aviso de permiso con Ajustes | 422 → mensaje accionable, adjunto conservado | `flutter test test/conversaciones/widget/adjuntos_test.dart` | HECHO (`evidencia/l3-s4-m4-adjuntos.txt`) |
-| L3.S4.M5 | (agregada en ejecución) Ver lo recibido: foto por URL temporal (`verAdjunto`) y audio con `ReproductorDeAudio` dentro de la burbuja | la foto se pide por `verAdjunto`; el audio alterna reproducir/pausa | `flutter test test/conversaciones/widget/contenido_test.dart` | TODO |
+| L3.S4.M5 | (agregada en ejecución) Ver lo recibido: foto por URL temporal (`verAdjunto`) y audio con `ReproductorDeAudio` dentro de la burbuja | la foto se pide por `verAdjunto`; el audio alterna reproducir/pausa | `flutter test test/conversaciones/widget/contenido_test.dart` | HECHO (`evidencia/l3-s4-m5-contenido.txt`) |
 
 ### S5 = H3.S3.M5 — Ubicación: mapa OSM, GPS o punto elegido, texto, abrir en Maps
 **CA:** «Mi ubicación» (GPS) o punto elegido en el mapa con atribución OSM; texto opcional; tarjeta en la burbuja con

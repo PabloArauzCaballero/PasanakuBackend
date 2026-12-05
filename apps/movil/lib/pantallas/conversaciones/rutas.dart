@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import 'composicion_del_hilo.dart';
+import 'contenido/contenido_del_mensaje.dart';
 import 'pantalla_de_conversacion.dart';
 import 'pantalla_de_mensajes.dart';
 
@@ -20,6 +21,7 @@ final List<RouteBase> rutasConversaciones = [
       return PantallaDeConversacion(
         conversacionId: id,
         composicion: ComposicionDelHilo(conversacionId: id),
+        contenido: contenidoDelMensaje,
       );
     },
   ),

@@ -30,6 +30,7 @@ abstract final class TextosDelChat {
   static const sinMicrofonoDetalle =
       'Para grabar un audio, AportaYa necesita el micrófono. Podés activarlo en Ajustes, o escribir tu mensaje.';
   static const reintentar = 'Reintentar';
+  static const fotoNoCargo = 'No se pudo cargar la foto. Tocá para reintentar.';
   static String grabando(String transcurrido) => '$transcurrido de 5:00';
   static const cargandoHilo = 'Cargando la conversación';
   static const hiloVacio = 'Todavía no hay mensajes';

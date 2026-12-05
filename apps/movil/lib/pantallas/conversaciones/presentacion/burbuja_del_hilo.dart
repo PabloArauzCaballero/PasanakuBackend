@@ -36,14 +36,15 @@ Widget burbujaDeMensaje(
     _ => null,
   };
   final esTexto = m.tipo == TipoMensaje.texto || m.tipo == TipoMensaje.sistema;
+  final armado = esTexto ? null : contenido?.call(m);
   return BurbujaDeMensaje(
     key: ValueKey(m.mensajeId),
     esMia: m.esMio,
     hora: horaDe(m.enviadoEn),
     texto: esTexto
         ? m.texto
-        : (m.texto ?? (contenido == null ? resumenSinVos(m) : null)),
-    contenido: esTexto ? null : contenido?.call(m),
+        : (m.texto ?? (armado == null ? resumenSinVos(m) : null)),
+    contenido: armado,
     retirado: retirado,
     estado: _envio(m),
     reacciones: reaccionesVisibles(m),
