@@ -45,6 +45,27 @@ describe('TiempoRealDeBandeja · regla de versión de aportaya.chat.v1', () => {
     expect(tr.registro.local(C1)).toBe(7)
   })
 
+  it('límite · la relectura trae la abierta más adelante: pide el hueco y aplica, nunca sube la versión a ciegas (R0 · 1)', async () => {
+    const { tr, doble } = await montar()
+    const lista = doble.backend.mensajes.get(C1)!
+    lista.push({ ...lista[0]!, mensajeId: uuid('ee', 7778), secuencia: 8, version: 8, texto: 'nuevo' })
+    doble.backend.conversaciones[0]!.ultimaVersion = 8
+    tr.conocer([{ conversacionId: C1, ultimaVersion: 8 }])
+    await TestBed.inject(ApplicationRef).whenStable()
+    expect(doble.backend.llamadas[0]).toBe(`GET /${C1}/eventos?desdeVersion=7`)
+    expect(tr.registro.local(C1)).toBe(8)
+    expect(TestBed.inject(ConversacionDatos).mensajes().some((m) => m.texto === 'nuevo')).toBe(true)
+  })
+
+  it('correcto · la relectura de una conversación NO abierta solo avanza la versión; una desconocida se siembra', async () => {
+    const { tr, doble } = await montar()
+    const C2 = uuid('c0', 2)
+    tr.conocer([{ conversacionId: C2, ultimaVersion: 7 }])
+    tr.conocer([{ conversacionId: C2, ultimaVersion: 9 }])
+    expect(tr.registro.local(C2)).toBe(9)
+    expect(doble.backend.llamadas).toEqual([])
+  })
+
   it('reanudar al conectar manda la versión local de cada conversación conocida', async () => {
     const { tr, doble } = await montar()
     tr.iniciar()

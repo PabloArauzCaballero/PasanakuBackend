@@ -75,14 +75,14 @@ en `evidencia/`; capturas 3 viewports × 2 temas inspeccionadas (fuera del repo,
 
 ### Arreglos de la revisión R0 (veredicto FAIL sobre `a52f1c9fe`, PR #647 · `veredictos/R0-633.md`)
 
-Relevo 3 (2026-12-05, tarde): arregladora de R0. Se mergearon `origin/claude/marketplace-ola3-plan` @ `0e8f38a1a`… (`a88524248`)
+Relevo 3 (2026-12-05, tarde): arregladora de R0. Se mergearon `origin/claude/marketplace-ola3-plan` @ `a88524248`
 y `origin/dev` @ `f6a5b889f` sin conflictos (merge, no rebase) → head `fa6ae14f0`. No se mergeó #637: L4 no toca
 `apps/portal-socios` y el hallazgo 8 se resuelve documentando el montaje. Cada hallazgo lleva su spec que falla antes y pasa después.
 
 | ID | Hallazgo R0 | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H3.S4.M9 | 7 · sin CI y conflicto con `dev` | la rama mergea limpio con `dev` y la CI del head corre | `git merge-tree --write-tree --name-only HEAD origin/dev` sin conflictos + `gh pr checks 633` en verde | TODO |
-| H3.S4.M10 | 1 · la reconexión pierde mensajes | una relectura de la bandeja con `ultimaVersion > local` pide el hueco y el hilo abierto muestra el mensaje llegado durante el corte | spec S5 en `test:front` (rojo antes, verde después) | TODO |
+| H3.S4.M10 | 1 · la reconexión pierde mensajes | una relectura de la bandeja con `ultimaVersion > local` pide el hueco y el hilo abierto muestra el mensaje llegado durante el corte | spec S5 en `test:front` (rojo antes, verde después) | HECHO — S5 y 2 specs de `tiempo-real` en verde; rojo previo en [evidencia](evidencia/h3-s4-r0-rojo-antes.txt), después en [evidencia](evidencia/h3-s4-m10-reconexion.txt) (contra el doble) |
 | H3.S4.M11 | 2 · fallo al releer borra lista, conversación y borrador | un 503 al releer deja lista, conversación y borrador y muestra `ap-alerta` con «Volver a intentar» | spec S2 en `test:front` | TODO |
 | H3.S4.M12 | 3 · mover/filtrar cierra la conversación y pierde el borrador | mover la abierta fuera del filtro (o «Solo sin leer») conserva conversación y borrador; «Volver a la bandeja» siempre presente | specs S1 y S1-sin-leer en `test:front` | TODO |
 | H3.S4.M13 | 4 · se ignora `proximoCursor` | el doble pagina de a 50; «Cargar más conversaciones» lleva de 50 a 230 y desaparece | spec 230 en `test:front` | TODO |
