@@ -65,3 +65,9 @@ Mutante muerto. Archivo restaurado (grep -c 'ne(MOTIVO_DE_FLUJO_DUENO)' → 1).
 - CU17BloquearPorAutoridad (levantar) → solo la retención ORDEN_AUTORIDAD que creó el propio bloqueo.
 - ResolucionDeRetiro (ejecutar/liberar) → solo orden.retencionId(), creada por SolicitudDeRetiro.
 - No hay otro UPDATE sobre retencion_saldo en servicios/*/src/main (solo cerrar, vencer y marcar en RetencionRepositorio).
+
+## M9 — regresión de los dos servicios (head e8eefb9b5)
+$ ./gradlew :servicios:nucleo-financiero:{test,webTest,integrationTest} :servicios:publicidad:{test,webTest,integrationTest} --continue → EXIT=0
+BUILD SUCCESSFUL in 4m 6s
+nucleo-financiero test 112 · webTest 135 (134 + 1 de liberacion-de-compra) · integrationTest 577 (572 + 5 de CU13CierreDeCompraAAliadoTest) · 0 fallos, 0 errores, 0 skip
+publicidad test 16 · webTest 36 · integrationTest 81 · 0 fallos (UP-TO-DATE en esta corrida: su código no cambió desde la corrida fresca de M7, de1dcb9e3)
