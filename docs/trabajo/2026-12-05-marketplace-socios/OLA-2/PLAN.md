@@ -91,7 +91,7 @@ ya existía (dev → head), con la rama al día con `dev` (merge, nunca rebase).
 **DoD:** `r1-deriva-existente.sh` → diff de catálogo vacío · `h2-invariantes.sql` 0 FAIL en las dos bases ·
 `r1-mutantes.sql`: MU1/2/3/5/6 mueren · `docker compose config` de production con la bandera en `"false"` · test de
 contexto de la guardia en verde y su mutante muere · gates y suites del veredicto con salida pegada.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
@@ -103,8 +103,8 @@ contexto de la guardia en verde y su mutante muere · gates y suites del veredic
 | H2.S8.M6 | H5: aprobar exige `cribado_id` | MU3 muere | `r1-mutantes.sql` | HECHO — `f99aa279b`; `evidencia/r1-h5-cribado-id.txt` |
 | H2.S8.M7 | H6: cribado resuelto no se reescribe; SIN_COINCIDENCIA ⇔ 0 coincidencias | MU5 y MU6 mueren | `r1-mutantes.sql` + `h2-invariantes.sql` (54/0) | HECHO — `ae2861e8b`; `evidencia/r1-h6-cribado.txt` |
 | H2.S8.M8 | H7: `evidenciaMfa` al registrar/cambiar la cuenta del negocio (contrato + CU-149 + L2) | contrato y modelo generado la declaran; compila | `generateOpenApiClients` + `compileTestJava` EXIT=0 | HECHO — `3fa43c8b8`; `evidencia/r1-h7-step-up-cuenta.txt` |
-| H2.S8.M9 | Suites de Gradle del veredicto (test, webTest, integrationTest de los 4 servicios) sobre el head arreglado | 0 fallas | `./gradlew …:{test,webTest,integrationTest}` | EN CURSO — falta: terminar la corrida y pegarla en `evidencia/r1-gradle.txt` |
-| H2.S8.M10 | Comentarios a los PR de los lotes afectados (#641 L1, #636 L2, #639 L3, #637 L4) y «LISTO PARA R1» en #620 | comentarios publicados | `gh api …/issues/{n}/comments` | EN CURSO — publicados en #641 (7441973204), #636 (7441973478), #639 (7441974045) y #637 (7441974664); falta «LISTO PARA R1» en #620 |
+| H2.S8.M9 | Suites de Gradle del veredicto (test, webTest, integrationTest de los 4 servicios) sobre el head arreglado | 0 fallas | `./gradlew …:{test,webTest,integrationTest}` | HECHO — `evidencia/r1-gradle.txt` (test 19/118/210/24, webTest 46/142/183/104, integrationTest 81/577/324/367; 0 fallas) |
+| H2.S8.M10 | Comentarios a los PR de los lotes afectados (#641 L1, #636 L2, #639 L3, #637 L4) y «LISTO PARA R1» en #620 | comentarios publicados | `gh api …/issues/{n}/comments` | HECHO — #641 (7441973204), #636 (7441973478), #639 (7441974045), #637 (7441974664) y el comentario «LISTO PARA R1» en #620 |
 
 ### H2.S1 — Alta KYB/KYP del socio (CU-143) — lotes L1 (publicidad) y L3 (identidad, cumplimiento, backoffice)
 **CA:** el operador abre el expediente, sube documentos (tipo real y tamaño validados, MinIO), designa al
