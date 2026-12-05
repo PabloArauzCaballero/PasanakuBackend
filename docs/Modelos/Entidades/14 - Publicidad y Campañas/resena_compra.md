@@ -7,7 +7,7 @@ clase: ResenaCompra
 modulo: "14 — Publicidad y Campañas"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 16
+columnas: 17
 fk_salientes: 5
 fk_entrantes: 1
 append_only: false
@@ -34,9 +34,19 @@ append_only: false
 | `respuesta_socio` | VARCHAR(1000) | — | sí | NULL |
 | `respondida_por` | UUID | FK | sí | FK, NULL |
 | `respondida_en` | TIMESTAMPTZ | — | sí | NULL |
+| `clave_respuesta` | VARCHAR(100) | UQ | sí | NULL |
 | `clave_idempotencia` | VARCHAR(100) | UQ | no | UQ |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
 | `actualizada_en` | TIMESTAMPTZ | — | no | — |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_resena_compra_respuesta` | CHECK | `clave_respuesta`, `respondida_en`, `respondida_por`, `respuesta_socio` |
+| `uq_resena_compra_clave_respuesta` | UNIQUE | `clave_respuesta` |
 
 ## Claves foráneas salientes
 
