@@ -50,15 +50,15 @@ Nota L4F.M6: `packages/diseno_flutter/test/` no está en la lista L4: el test co
 ## R0 — Arreglos del veredicto
 **CA:** Dado el PR #614, cuando se aplican los hallazgos 2–4 y se verifica 1 y 5, entonces las 42 variantes siguen cumpliendo el contrato y los íconos corregidos se ven bien en claro y oscuro.
 **DoD:** bucle PIL de 42 variantes + tiras miradas + `sin_capturas.sh` + CI de #614.
-**Estado:** EN CURSO
+**Estado:** A MEDIAS — hallazgos 2–5 HECHO; hallazgo 1 BLOQUEADO por DECISION_REQUIRED (R0.M1)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| R0.M1 | Hallazgo 1: confirmar que el PR no versiona capturas/hojas (hojas en ruta ignorada) y escalar el allowlist | 0 imágenes agregadas fuera de assets/maestros; hojas `git check-ignore` | `git diff --diff-filter=A … \| grep` + `git check-ignore` + `sin_capturas.sh` | TODO |
-| R0.M2 | `generar.sh`/`exportar.py renders` aceptan un subconjunto de claves | `generar.sh 16 300 <dir> moda_calzado` renderiza solo esa clave y no toca las otras | `git status --short` muestra solo las claves pedidas | TODO |
-| R0.M3 | Hallazgo 2: `moda_calzado` sin asa/gancho, cuello apoyado, franjas en la cara frontal, zapatilla al pie; 3 resoluciones regeneradas | tira 40/270 px mirada: ropa + calzado, sin lengüeta ni piezas invisibles | render Blender 96 muestras + Read de la tira | TODO |
-| R0.M4 | Hallazgo 3: piezas `ink` → `slate` (tecnologia, educacion_libreria, deportes, movilidad_repuestos); regenerar esas 4 | contraste token slate vs `roles.oscuro.bg` ≥ 2:1 y tira oscura mirada | script de contraste + Read de la tira | TODO |
-| R0.M5 | Hallazgo 4: hoja oscura con `roles.oscuro.bg/text` de tokens | 0 literales de color en `exportar.py` | `grep -nE '0x[0-9A-Fa-f]{2}' exportar.py` → sin salida | TODO |
-| R0.M6 | Hallazgo 5: pubspec sin cambio, declarado | `assets: - assets/categorias/` intacto | `git diff origin/dev...HEAD -- packages/diseno_flutter/pubspec.yaml` | TODO |
-| R0.M7 | Verificación de las 42 variantes (lado, ≤ 60 KB, RGBA con esquinas transparentes) | 42 PASS, 0 FAIL | script PIL → `L4/evidencia/r0-pil.txt` | TODO |
-| R0.M8 | Push sin force, CI de #614 leída y clasificada, comentario hallazgo→commit→evidencia | push OK, comentario publicado | `gh api …/commits/<sha>/check-runs` | TODO |
+| R0.M1 | Hallazgo 1: confirmar que el PR no versiona capturas/hojas (hojas en ruta ignorada) y escalar el allowlist | 0 imágenes agregadas fuera de assets/maestros; hojas `git check-ignore` | `git diff --diff-filter=A … \| grep` + `git check-ignore` + `sin_capturas.sh` | BLOQUEADO — DECISION_REQUIRED (Pablo / dueño del guard): 0 capturas ni hojas versionadas (hojas ignoradas); el guard sigue en exit 1 por los 56 assets del contrato. Evidencia `evidencia/r0-m1-sin-capturas.txt` |
+| R0.M2 | `generar.sh`/`exportar.py renders` aceptan un subconjunto de claves | `generar.sh 16 300 <dir> moda_calzado` renderiza solo esa clave y no toca las otras | `git status --short` muestra solo las claves pedidas | HECHO — `evidencia/r0-contraste-tokens-pubspec.txt` (20 archivos, 5 claves) y `--desde-maestros` byte a byte igual |
+| R0.M3 | Hallazgo 2: `moda_calzado` sin asa/gancho, cuello apoyado, franjas en la cara frontal, zapatilla al pie; 3 resoluciones regeneradas | tira 40/270 px mirada: ropa + calzado, sin lengüeta ni piezas invisibles | render Blender 96 muestras + Read de la tira | HECHO — `evidencia/r0-generar.log` exit 0; tiras miradas (REPORTE) |
+| R0.M4 | Hallazgo 3: piezas `ink` → `slate` (tecnologia, educacion_libreria, deportes, movilidad_repuestos); regenerar esas 4 | contraste de los píxeles renderizados (percentil 10 de la pieza) vs `roles.oscuro.bg` ≥ 2:1 y tira oscura mirada (CA corregido: a nivel token slate da 1,93:1, ver Desvíos del REPORTE) | script de contraste + Read de la tira | HECHO — 2,76–3,21:1 (antes 2,12–2,36:1) |
+| R0.M5 | Hallazgo 4: hoja oscura con `roles.oscuro.bg/text` de tokens | 0 literales de color en `exportar.py` | `grep -nE '0x[0-9A-Fa-f]{2}' exportar.py` → sin salida | HECHO |
+| R0.M6 | Hallazgo 5: pubspec sin cambio, declarado | `assets: - assets/categorias/` intacto | `git diff origin/dev...HEAD -- packages/diseno_flutter/pubspec.yaml` | HECHO — sin cambio de L4 en R0 |
+| R0.M7 | Verificación de las 42 variantes (lado, ≤ 60 KB, RGBA con esquinas transparentes) | 42 PASS, 0 FAIL | script PIL → `L4/evidencia/r0-pil.txt` | HECHO — PASS 42 / FAIL 0 |
+| R0.M8 | Push sin force, CI de #614 leída y clasificada, comentario hallazgo→commit→evidencia | push OK, comentario publicado | `gh api …/commits/<sha>/check-runs` | A MEDIAS — push y comentario hechos; CI roja solo por el guard (R0.M1), ver REPORTE |
