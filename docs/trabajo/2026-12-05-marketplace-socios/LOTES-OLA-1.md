@@ -204,7 +204,7 @@ Seguí AGENTS.md y TODAS las reglas de .claude/rules (00, 10, 20 plan, 30 eviden
    (regla 65). Nunca escribas DDL a mano.
 4. Implementá CU-140 siguiendo el patrón nativo de publicidad (CU138ConsultarCatalogoDeAliados, CatalogoDeAliadosRepositorio
    con jOOQ, RutasDeComprasAAliados para el estilo de rutas con setter): 
-   - listarCatalogoDeAliados (PublicidadController): filtros q, categoria, socio, precioMin, precioMax, entregaMaxDias,
+   - listarCatalogoDeAliados (vive en RutasDeLaTienda; PublicidadController está al tope de 300 líneas del barrido): filtros q, categoria, socio, precioMin, precioMax, entregaMaxDias,
      calificacionMin, orden y cursor. Borrá la rama 501 transitoria y reemplazá la prueba
      «501: un filtro de CU-140 todavia sin implementar…» de CatalogoDeAliadosWebTest por las de CU-140.
    - q: normalizá con la MISMA expresión del índice: publicidad.normalizar_busqueda(titulo || ' ' || coalesce(texto, ''))
