@@ -36,6 +36,7 @@ export 'package:aportaya_cliente_publicidad/src/model/entrada_respuesta_resena.d
 export 'package:aportaya_cliente_publicidad/src/model/entrada_revision.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/entrada_sugerencia.dart';
+export 'package:aportaya_cliente_publicidad/src/model/entrada_sugerencias_leidas.dart';
 export 'package:aportaya_cliente_publicidad/src/model/error.dart';
 export 'package:aportaya_cliente_publicidad/src/model/lista_de_categorias.dart';
 export 'package:aportaya_cliente_publicidad/src/model/mi_compra.dart';
@@ -65,4 +66,5 @@ export 'package:aportaya_cliente_publicidad/src/model/salida_pieza.dart';
 export 'package:aportaya_cliente_publicidad/src/model/salida_revision.dart';
 export 'package:aportaya_cliente_publicidad/src/model/salida_socio.dart';
 export 'package:aportaya_cliente_publicidad/src/model/salida_sugerencia.dart';
+export 'package:aportaya_cliente_publicidad/src/model/salida_sugerencias_leidas.dart';
 
