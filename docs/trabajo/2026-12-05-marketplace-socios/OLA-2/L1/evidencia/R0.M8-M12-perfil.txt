@@ -1,0 +1,12 @@
+R0.M8 / R0.M12 — perfil del socio (hallazgos 8 y BAJA-1 de R0-641). MockMvc (@PruebaWeb), CU-146 doble de Mockito.
+
+ANTES: webTest --tests '*PerfilDelSocioWebTest' -> EXIT=1
+PerfilDelSocioWebTest: tests=5 failures=2 errors=0 skipped=0
+  FAIL editar con un campo desconocido ANTES de uno protegido: 422  -> java.lang.AssertionError: Status expected:<422> but was:<400>
+  FAIL editar con logoUrl javascript:, data:, http: o sin host: 400 -> java.lang.AssertionError: Status expected:<400> but was:<500>
+(el 500 de logoUrl era el doble sin respuesta: el valor llegaba al caso de uso sin filtro)
+
+DESPUES: spotlessApply + webTest PerfilDelSocioWebTest -> EXIT=0
+PerfilDelSocioWebTest: tests=5 failures=0 errors=0 skipped=0
+
+Cambio: PerfilDelSocio.Cambios rechaza en su constructor un logoUrl que no sea https con host (400 AP-VAL-01 campo logoUrl): vale para todo llamador, no solo la web. ProtegidosDelPerfilPrimero (RequestBodyAdvice) lee el cuerpo como arbol y responde 422 AP-CU146-01 si nombra un protegido, antes de que Jackson corte en el primer desconocido.
