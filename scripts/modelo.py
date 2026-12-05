@@ -289,7 +289,11 @@ PREFIJOS = {
 # Las UNICAS rutas sin sesion de todo el sistema. Que tengan un solo dueno es lo
 # que permite que el barrido 1 tenga exactamente una excepcion declarada en vez
 # de una lista que crece sola.
-RUTAS_PUBLICAS = ["/publico", "/verificar"]
+#
+# `/conversaciones/tiempo-real` (ADR-071 §3, R0 de #642 hallazgo 1): el handshake del WebSocket. No es un
+# controlador, asi que `@Publico` no lo alcanza; se abre en la guardia central y la credencial es el boleto de un uso
+# del primer marco (sin boleto valido el socket cierra 4401/4408 sin entregar nada).
+RUTAS_PUBLICAS = ["/publico", "/verificar", "/conversaciones/tiempo-real"]
 
 # H3.S1 (AMB-6): las rutas de dinero e identidad que se cortan por tasa en el
 # gateway (RequestRateLimiter + Redis), ademas de lo que ya autoriza cada
