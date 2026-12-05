@@ -1,0 +1,114 @@
+# H6.S1.M9 — generados versionados vs. contratos (clientes Dart + ejemplos del simulado)
+# Fecha 2026-12-05 · rama claude/kong-h6m9-generados · base origin/dev 28466e8ee (la consigna citaba 8a2643b8b; dev avanzó)
+# Ejecutor: EJEC-H6M9 (sesión en la nube). Salidas literales recortadas.
+
+## 1. ANTES — tras ./gradlew generateOpenApiClients --no-parallel --no-build-cache && yarn workspace @aportaya/simulado build sobre 28466e8ee
+$ yarn workspace @aportaya/simulado build | grep ^ejemplos
+ejemplos: 31 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 408 conservados (editados a mano, no se pisan) · 1 rechazos alineados al catalogo de errores
+$ git status --short   (4 M + 31 ??)
+   M clientes/dart/nucleo-financiero/lib/aportaya_cliente_nucleofinanciero.dart
+   M clientes/dart/organizador/lib/aportaya_cliente_organizador.dart
+   M packages/simulado/ejemplos/identidad/asignarRolesUsuarioInterno.json
+   M packages/simulado/ejemplos/publicidad/listarCatalogoDeAliados.json
+  ?? packages/simulado/ejemplos/aportes/consultarCuotasDelPeriodo.json
+  ?? packages/simulado/ejemplos/aportes/consultarMiObligacion.json
+  ?? packages/simulado/ejemplos/aportes/emitirAvisoDePagoSimulado.json
+  ?? packages/simulado/ejemplos/aportes/listarMisObligacionesAbiertas.json
+  ?? packages/simulado/ejemplos/entregas/consultarMiCuentaDeCobro.json
+  ?? packages/simulado/ejemplos/entregas/verificarCuentaDePrueba.json
+  ?? packages/simulado/ejemplos/entregas/verificarCuentaPorOperador.json
+  ?? packages/simulado/ejemplos/kyc/comprobarDiligenciaReforzada.json
+  ?? packages/simulado/ejemplos/nucleo-financiero/consultarConsumoDeLimites.json
+  ?? packages/simulado/ejemplos/nucleo-financiero/consultarCuentasContables.json
+  ?? packages/simulado/ejemplos/nucleo-financiero/consultarSaldosDelPeriodo.json
+  ?? packages/simulado/ejemplos/nucleo-financiero/liberarRetencionDeCompra.json
+  ?? packages/simulado/ejemplos/nucleo-financiero/marcarEjecucionPendiente.json
+  ?? packages/simulado/ejemplos/nucleo-financiero/pagarAlAliado.json
+  ?? packages/simulado/ejemplos/organizador/consultarEstadoDeOrganizador.json
+  ?? packages/simulado/ejemplos/publicidad/calificarCompra.json
+  ?? packages/simulado/ejemplos/publicidad/cancelarCompra.json
+  ?? packages/simulado/ejemplos/publicidad/comprarAAliado.json
+  ?? packages/simulado/ejemplos/publicidad/confirmarEntregaDeCompra.json
+  ?? packages/simulado/ejemplos/publicidad/denunciarResena.json
+  ?? packages/simulado/ejemplos/publicidad/listarCatalogoDelSocio.json
+  ?? packages/simulado/ejemplos/publicidad/listarCategoriasDeLaTienda.json
+  ?? packages/simulado/ejemplos/publicidad/listarMisCompras.json
+  ?? packages/simulado/ejemplos/publicidad/listarMisSugerencias.json
+  ?? packages/simulado/ejemplos/publicidad/listarResenasDePublicacion.json
+  ?? packages/simulado/ejemplos/publicidad/listarResenasDeSocio.json
+  ?? packages/simulado/ejemplos/publicidad/listarSugerenciasDelSocio.json
+  ?? packages/simulado/ejemplos/publicidad/marcarSugerenciasLeidas.json
+  ?? packages/simulado/ejemplos/publicidad/responderResena.json
+  ?? packages/simulado/ejemplos/publicidad/sugerirAlSocio.json
+  ?? packages/simulado/ejemplos/publicidad/verPerfilDeSocio.json
+$ git diff --stat (tracked)
+   .../lib/aportaya_cliente_nucleofinanciero.dart     |   8 ++
+   .../lib/aportaya_cliente_organizador.dart          |   1 +
+   .../identidad/asignarRolesUsuarioInterno.json      | 121 +--------------------
+   .../publicidad/listarCatalogoDeAliados.json        |   4 +-
+   4 files changed, 15 insertions(+), 119 deletions(-)
+
+## 2. DESCUBRIMIENTO (regla 00)
+- clientes/dart/*/lib/aportaya_cliente_*.dart y pubspec.yaml: salen de la tarea generarClienteDart
+  (buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:74-117, generador dart-dio). clientes/angular/ y
+  clientes/dart/ están en .gitignore:50-51, pero 26 archivos (barriles + pubspec Dart, 4 modelos Angular de
+  publicidad) están versionados desde b2d91e70e (#18). apps/movil/pubspec.yaml:29-31 los referencia por ruta.
+  DECISIÓN: se mantienen versionados (destrackearlos cambia cómo resuelve apps/movil en un checkout sin generar
+  y excede esta microtarea); el gate nuevo exige que lo versionado coincida con lo generado.
+  Diferencia: solo ALTAS de exports (nucleo-financiero +8, organizador +1) de modelos ya presentes en los contratos.
+- packages/simulado/ejemplos/**: los escribe packages/simulado/scripts/generar-ejemplos.mjs. Diseño declarado:
+  * crea el ejemplo de toda operación nueva (31 creados);
+  * CONSERVA los existentes, editados a mano o no (408 conservados, línea 111-144);
+  * reescribe con 410 el de una operación RETIRADA aunque haya sido editado a mano (líneas 133-150:
+    "un ejemplo conservado de una operacion que despues se retiro (410) no puede seguir mostrando exitos");
+  * alinea al catálogo de la operación un rechazo cuyo código no le pertenece (líneas 95-110).
+- asignarRolesUsuarioInterno.json (−121): la operación está deprecated y responde 410 AP-CU08-16 desde
+  58f79aeec (identidad.yaml:955-978, «RETIRADA. Cambiaba roles sin step-up»). Lo borrado: 6 escenarios
+  (ok/vacio/adverso 200, aceptado 202, intermitente 503, rechazo 422) con cuerpos de relleno del propio generador
+  ("nombres": "nombres", "roles[0]"); la única edición humana (6b0748f82) fue el código del rechazo
+  AP-CU01-03 → AP-CU08-08. No eran escenarios manuales con datos; perderlos es el comportamiento diseñado para
+  una operación retirada, NO un bug del generador. Consumidores de esos escenarios: ninguno
+  (grep en apps/ y packages/ → solo operaciones.json del backoffice, que es catálogo, y generado/).
+- listarCatalogoDeAliados.json: rechazo AP-CU110-01 (Organizador no habilitado) no pertenece a la operación
+  (publicidad.yaml:150-151 declara AP-CU140-01..05); el generador lo alinea a AP-CU140-01.
+- Por qué el CI no lo veía: `contratos` regenera y solo compara postman/ y catálogos; `frontend` descarga el
+  artefacto de clientes (pisa los barriles) y corre el build del simulado sin comparar.
+
+## 3. DESPUÉS — commit 53544d013 + paso de CI; regenerar DOS veces y git status
+ejemplos: 0 creados · 0 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 440 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+corrida 1: gradle=0 · git status --short:
+(fin, 0 líneas)
+ejemplos: 0 creados · 0 borrados (operacion quitada del contrato) · 0 reescritos por retiro (410) · 440 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+corrida 2: gradle=0 · git status --short:
+(fin, 0 líneas)
+
+## 4. Paso nuevo de CI (job contratos): «Clientes Dart y ejemplos del simulado generados desde OpenAPI sin divergencia»
+# Se ejecutó EXACTAMENTE el 'run' del YAML (extraído con PyYAML) con bash -eo pipefail, como Actions.
+### 4a. VERDE (rama claude/kong-h6m9-generados, tras ./gradlew generateOpenApiClients)
+paso_exit=0 · git status --short → 0 líneas
+### 4b. ROJO — rama descartable/h6m9-rojo, commit f43a4a128 'descartable: divergencia a propósito'
+#   (borra el export estado_de_organizador del barril de organizador y el ejemplo aportes/consultarMiObligacion.json)
+paso_exit=1
+ M clientes/dart/organizador/lib/aportaya_cliente_organizador.dart
+?? packages/simulado/ejemplos/aportes/consultarMiObligacion.json
+ clientes/dart/organizador/lib/aportaya_cliente_organizador.dart | 1 +
+ 1 file changed, 1 insertion(+)
+::error title=Generados desfasados::Lo versionado en clientes/ o packages/simulado/ejemplos/ no coincide con los OpenAPI. Regenerá con './gradlew generateOpenApiClients --no-parallel' y 'yarn workspace @aportaya/simulado build' y commiteá el resultado (los barriles de clientes/dart con 'git add -u -- clientes/').
+# luego: checkout de vuelta, git clean de ejemplos, git branch -D descartable/h6m9-rojo → 'Deleted branch descartable/h6m9-rojo (was f43a4a128)'; status 0 líneas
+
+## 5. yarn workspace @aportaya/simulado test:front
+test=0
+ Test Files  6 passed (6)
+      Tests  480 passed (480)
+
+## 6. yarn lint (raíz, turbo) — tras los builds de f0d (tokens, simulado, diseno-flutter, movil) con Flutter 3.44.8
+# Primera corrida sin Flutter instalado: exit 127 en @aportaya/diseno-flutter y @aportaya/movil (ENVIRONMENT, 8/10 ok).
+# Se instaló Flutter 3.44.8 (versión fijada en ci.yml) en el scratchpad y se repitió:
+f0d=0 · lint=0
+ Tasks:    10 successful, 10 total
+git status --short tras f0d + lint → 0 líneas
+
+## No cubierto
+- El paso de CI se probó local (mismo script); su primera corrida real en Actions es la del PR.
+- No se decidió destrackear los clientes versionados; queda registrado como decisión arriba.
+- El build del simulado en CI usa node 22 de setup-node; local: Node 22.23.5.
