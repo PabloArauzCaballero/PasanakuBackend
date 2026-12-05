@@ -19,7 +19,7 @@ git diff --stat docker-compose.coolify.yml            # solo cambia el bloque ga
 # 1. En el VPS (161.97.85.216), en el checkout de /opt/aportaya (mismo lugar que usa construir-todo.sh):
 docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong
 #    APORTAYA_CORS_ORIGENES ya existe en el entorno de Coolify (la usaba el gateway Spring): Kong la reutiliza.
-#    NOTA 2026-12-05 (H3.S4.M5): el supuesto de la linea anterior era FALSO. La variable existia en
+#    NOTA 2026-12-05 (H3.S4.M6): el supuesto de la linea anterior era FALSO. La variable existia en
 #    Coolify pero VACIA: el gateway Spring, con PERFIL_SPRING=local, la ignoraba. Kong la exige no vacia
 #    en todo entorno, quedo en bucle de reinicio y la API de TEST se cayo. Valor exigido y chequeo
 #    previo al despliegue: despliegue/TEST.md (seccion de APORTAYA_CORS_ORIGENES) y evidencia/H3.S4.M5.txt.

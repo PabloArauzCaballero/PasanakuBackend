@@ -529,7 +529,7 @@ declara con valor por omision). El unico modo que acepta un perfil productivo es
 `production` todavia**: `nucleo-financiero` no arranca (no existe un `ProveedorDeRetiro` fuera de `local`/`test`,
 `ProveedorDeRetiroLocal.java:38`; `docs/evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
 
-> **Corrección (2026-12-05, H3.S4.M5): desde que el gateway es Kong (ADR-060), en TEST
+> **Corrección (2026-12-05, H3.S4.M6): desde que el gateway es Kong (ADR-060), en TEST
 > `APORTAYA_CORS_ORIGENES` es OBLIGATORIA y no puede estar vacía.** Lo de arriba sigue valiendo
 > para los servicios Spring, pero Kong la exige **en todo entorno, también con `local`**
 > (`despliegue/kong/inyectar.lua`, bloque CORS): Kong trata una lista vacía como `*`, así que sin
