@@ -603,6 +603,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_rescate_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'RESCATE_INVERSION';
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_mercado_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_EN_MERCADO';
+-- CORR-C H5 · una compra a un aliado (su retencion) se paga una sola vez.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_aliado_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_A_ALIADO';
 
 -- R-BIL-25 · una custodia de inversion activa por moneda
 --
@@ -611,12 +614,17 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_mercado_origen
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_custodia_inversion_moneda
   ON cuenta_billetera (moneda)
   WHERE tipo = 'CUSTODIA_INVERSION' AND estado <> 'CERRADA';
+-- CORR-C H5 · una obligacion con aliados activa por moneda: lo que se debe a los
+-- comercios por entregas confirmadas, hasta su liquidacion (mismo criterio que la custodia).
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_obligacion_aliados_moneda
+  ON cuenta_billetera (moneda)
+  WHERE tipo = 'OBLIGACION_ALIADOS' AND estado <> 'CERRADA';
 
 -- R-BIL-26 · una retencion de inversion o de compra nombra lo que la motiva
 ALTER TABLE retencion_saldo DROP CONSTRAINT IF EXISTS ck_retencion_referencia_motivo;
 ALTER TABLE retencion_saldo
   ADD CONSTRAINT ck_retencion_referencia_motivo CHECK (
-      motivo NOT IN ('INVERSION_VOLUNTARIA', 'COMPRA_EN_MERCADO')
+      motivo NOT IN ('INVERSION_VOLUNTARIA', 'COMPRA_EN_MERCADO', 'COMPRA_A_ALIADO')
       OR (referencia_tipo IS NOT NULL AND referencia_id IS NOT NULL)
   );
 
@@ -4175,6 +4183,30 @@ ALTER TABLE publicacion_comercial
 CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_catalogo
   ON publicacion_comercial (vigente_desde DESC, id DESC)
   WHERE estado = 'PUBLICADA';
+
+-- R-PUB-08 · compra a un aliado (CORR-C H5): stock coherente, la compra nunca pasa
+-- del total, y el cierre unico lo da el UPDATE ... WHERE estado = <el esperado>.
+ALTER TABLE publicacion_comercial DROP CONSTRAINT IF EXISTS ck_publicacion_comercial_stock;
+ALTER TABLE publicacion_comercial
+  ADD CONSTRAINT ck_publicacion_comercial_stock CHECK (
+      stock_reservado >= 0 AND (stock_total IS NULL OR stock_reservado <= stock_total));
+
+ALTER TABLE compra_a_aliado DROP CONSTRAINT IF EXISTS ck_compra_a_aliado_moneda;
+ALTER TABLE compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_moneda CHECK (moneda = 'BOB');
+
+ALTER TABLE compra_a_aliado DROP CONSTRAINT IF EXISTS ck_compra_a_aliado_retenida;
+ALTER TABLE compra_a_aliado
+  ADD CONSTRAINT ck_compra_a_aliado_retenida CHECK (
+      estado IN ('PENDIENTE_RETENCION', 'RECHAZADA') OR retencion_id IS NOT NULL);
+
+ALTER TABLE representante_socio_comercial DROP CONSTRAINT IF EXISTS uq_representante_socio_usuario;
+ALTER TABLE representante_socio_comercial
+  ADD CONSTRAINT uq_representante_socio_usuario UNIQUE (socio_comercial_id, usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_pendientes
+  ON compra_a_aliado (actualizada_en)
+  WHERE estado IN ('PENDIENTE_RETENCION', 'ENTREGA_CONFIRMADA');
 
 
 -- ---------------------------------------------------------------------
