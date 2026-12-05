@@ -49,6 +49,18 @@ test.describe('capturas · backend simulado', () => {
     }
   }
 
+  // Nivel extremo (R0-637 H1–H3): título de 120 caracteres sin espacios, semanas sin reseñas y listas de 50 con cursor.
+  for (const [ruta, titulo] of VISTAS.filter(([r]) => ['analitica', 'productos', 'ventas', 'billetera'].includes(r))) {
+    test(`${ruta} · extremo`, async ({ page }) => {
+      const vigia = await prepararPortal(page, { nivel: 'extremo' })
+      await cadaCombinacion(page, `${ruta}--extremo`, async () => {
+        await page.goto(`/${ruta}`)
+        await esperarVista(page, titulo)
+      })
+      vigia.verificar()
+    })
+  }
+
   test('estados internos: cajón de producto, revisión de importación, código de retiro y menú del teléfono', async ({ page }) => {
     const vigia = await prepararPortal(page)
     await page.route(/\/importaciones$/, (r) => json(r, importacion.conErrores, 201))

@@ -16,7 +16,7 @@ import { Boton } from '@aportaya/ui/boton/boton'
     @if (error(); as e) { <p class="error" role="alert">{{ e }} Lo que ya ves sigue acá.</p> }
   `,
   styles: `
-    :host { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); }
+    :host { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); padding-top: var(--s3); }
     .error { margin: 0; font: var(--t-cuerpo-chico); color: var(--err-texto); }
   `,
 })

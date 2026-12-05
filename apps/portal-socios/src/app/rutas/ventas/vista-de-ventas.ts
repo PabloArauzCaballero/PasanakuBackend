@@ -46,7 +46,7 @@ const FILTROS: Segmento[] = [
             @case ('estado') { <ap-chip-estado [tono]="rotulo(v.estado).tono" [icono]="rotulo(v.estado).icono">{{ rotulo(v.estado).texto }}</ap-chip-estado> }
             @case ('monto') { <ap-monto [monto]="v.monto.monto" [moneda]="v.monto.moneda" /> }
             @case ('comprador') { {{ v.comprador || 'Cliente' }} }
-            @default { {{ v[c.clave] }} }
+            @default { <span class="ajusta">{{ v[c.clave] }}</span> }
           }
         </ng-template>
       </ap-tabla-de-datos>
@@ -55,6 +55,8 @@ const FILTROS: Segmento[] = [
     </ap-estado-de-pantalla>
   `,
   styles: `:host { display: grid; gap: var(--s4); }
+    /* Un título válido sin espacios (hasta 120 caracteres) se parte en la celda en vez de ensanchar la página (R0-637 H3). */
+    .ajusta { overflow-wrap: anywhere; min-width: 0; }
     ap-selector-segmentado { max-width: 100%; overflow-x: auto; }`,
 })
 export class VistaDeVentas {
