@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { COLUMNAS_DE_IMPORTACION, type ColumnaDeImportacion, type FilaDeImportacion } from './dominio/tipos'
@@ -52,6 +52,17 @@ const NOMBRES: Record<ColumnaDeImportacion, string> = {
         </tbody>
       </table>
     </div>
+    <!-- La misma información sin desplazar la tabla (móvil): cada error con su fila y su columna, en texto. -->
+    @if (conErrores().length) {
+      <section class="resumen" aria-labelledby="errores-de-celda">
+        <h3 id="errores-de-celda">{{ t.erroresPorCelda }}</h3>
+        <ul>
+          @for (e of conErrores(); track $index) {
+            <li><ap-icono nombre="advertencia" tamano="s4" /><span><strong>{{ t.fila }} {{ e.fila }} · {{ nombres[e.columna] }}:</strong> {{ e.mensaje }}</span></li>
+          }
+        </ul>
+      </section>
+    }
   `,
   styles: `
     .contenedor { overflow-x: auto; max-width: 100%; border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); }
@@ -63,6 +74,10 @@ const NOMBRES: Record<ColumnaDeImportacion, string> = {
     .valor { display: block; overflow-wrap: anywhere; color: var(--text); }
     .con-error { box-shadow: inset 0 0 0 var(--borde-foco) var(--err); background: var(--surface); }
     .error { display: flex; gap: var(--s1); align-items: flex-start; color: var(--err-texto); margin-top: var(--s1); }
+    :host { display: grid; gap: var(--s3); min-width: 0; }
+    .resumen h3 { font: var(--t-cuerpo-fuerte); margin: 0 0 var(--s2); }
+    .resumen ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+    .resumen li { display: flex; gap: var(--s2); align-items: flex-start; color: var(--err-texto); font: var(--t-cuerpo-chico); }
     .solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* permitido: patrón estándar de texto solo para lectores */
   `,
 })
@@ -72,6 +87,7 @@ export class VistaPreviaDeFilas {
   protected readonly columnas = COLUMNAS_DE_IMPORTACION
   protected readonly nombres = NOMBRES
   protected readonly estados: Record<FilaDeImportacion['estado'], string> = { VALIDA: 'Válida', CON_ERROR: 'Con error', CREADA: 'Creada' }
+  protected readonly conErrores = computed(() => this.filas().flatMap((f) => f.errores.map((e) => ({ fila: f.numeroFila, columna: e.columna, mensaje: e.mensaje }))))
   protected readonly errorDe = (f: FilaDeImportacion, c: ColumnaDeImportacion) =>
     f.errores.filter((e) => e.columna === c).map((e) => e.mensaje).join(' · ') || null
 }

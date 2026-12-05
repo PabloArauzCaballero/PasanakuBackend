@@ -43,7 +43,7 @@ const REQUISITOS = Object.keys(t.faltantes) as Faltante[]
         @else if (estadoDeError() === 404) { <ap-estado-vacio [titulo]="t.ficha.noExiste" icono="sinResultados" /> }
         @else { <ap-estado-de-error [mensaje]="mensajeDeError()" [trazaId]="trazaDeError()" (reintentar)="expediente.reload()" /> }
       } @else if (expediente.value(); as e) {
-        <ap-cabecera-de-pagina eyebrow="Socio comercial" [titulo]="e.razonSocial" [descripcion]="t.bandeja.proposito">
+        <ap-cabecera-de-pagina eyebrow="Socio comercial" [titulo]="e.razonSocial" [descripcion]="t.ficha.proposito">
           <ap-chip-estado acciones [tono]="tono()">{{ t.estados[e.estado] }}</ap-chip-estado>
           @if (e.estadoSocio === 'ACTIVO' || e.estadoSocio === 'POSTULADO') {
             <a acciones class="enlace" [routerLink]="['/publicidad/socios', e.socioId, 'importacion']">{{ t.importacion.titulo }}</a>

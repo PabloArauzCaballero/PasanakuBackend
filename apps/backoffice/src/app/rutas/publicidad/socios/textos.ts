@@ -20,6 +20,7 @@ export const textosSocios = {
   } satisfies Record<EstadoExpediente, string>,
   ficha: {
     volver: 'Volver a los socios',
+    proposito: 'Expediente KYB del negocio: documentos, controles y la decisión, con lo que falta para aprobar.',
     sinPermiso: 'No tenés acceso a los expedientes de socios.',
     noExiste: 'Ese expediente no existe. Volvé a la bandeja y elegí otro.',
     datos: 'Datos del negocio',
@@ -121,7 +122,9 @@ export const textosSocios = {
     cargar: 'Revisar planilla',
     confirmar: 'Confirmar importación',
     descartar: 'Descartar',
-    resumen: (validas: number, conError: number, total: number) => `${total} filas: ${validas} válidas y ${conError} con errores.`,
+    resumen: (validas: number, conError: number, total: number) =>
+      `${total} ${total === 1 ? 'fila' : 'filas'}: ${validas} ${validas === 1 ? 'válida' : 'válidas'} y ${conError} con ${conError === 1 ? 'error' : 'errores'}.`,
+    erroresPorCelda: 'Errores por celda',
     conErrores: 'Corregí la planilla y volvé a subirla: no se puede confirmar con errores.',
     confirmada: 'Importación confirmada: los productos quedaron creados.',
     descartada: 'Importación descartada: no se creó nada.',
