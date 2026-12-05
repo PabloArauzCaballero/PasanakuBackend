@@ -14766,7 +14766,8 @@
    },
    "reglas": [
     "ck_cribado_contraparte_resuelto",
-    "ck_cribado_contraparte_persona"
+    "ck_cribado_contraparte_persona",
+    "ck_cribado_contraparte_coincidencias_resultado"
    ],
    "columnas": [
     {
@@ -14920,7 +14921,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ck_cribado_contraparte_resuelto, ck_cribado_contraparte_persona.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: ck_cribado_contraparte_resuelto, ck_cribado_contraparte_persona, ck_cribado_contraparte_coincidencias_resultado.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
