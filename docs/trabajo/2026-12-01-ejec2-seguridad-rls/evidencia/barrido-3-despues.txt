@@ -1,0 +1,48 @@
+CU09CuentaDeOperadorTest | Dado un operador con una invitación de reinscripción del factor · Cuan | no tiene un correo institucional | EmisorDeInvitaciones.emitirYEnviar:65 | BaseDeCuentaDeOperador.emitir:139
+CU09CuentaDeOperadorTest | rechaza una clave debil sin consumir el token | no tiene un correo institucional | EmisorDeInvitaciones.emitirYEnviar:65 | BaseDeCuentaDeOperador.emitir:139
+CU09CuentaDeOperadorTest | Dado un operador recién dado de alta con una invitación vigente · Cuan | no tiene un correo institucional | EmisorDeInvitaciones.emitirYEnviar:65 | BaseDeCuentaDeOperador.emitir:139
+CU09CuentaDeOperadorTest | Dado una invitación vencida, usada o de otro propósito · Cuando se int | no tiene un correo institucional | EmisorDeInvitaciones.emitirYEnviar:65 | BaseDeCuentaDeOperador.emitir:139
+CU09CuentaDeOperadorTest | rechaza un codigo TOTP incorrecto sin consumir el token y cuenta el in | no tiene un correo institucional | EmisorDeInvitaciones.emitirYEnviar:65 | BaseDeCuentaDeOperador.emitir:139
+EvidenciaStepUpConsumidaRepositorioTest | rechaza: la evidencia consumida no se borra ni se renueva (append-only | new row violates row-level security policy for table "evidencia_step_up_consumida" | EvidenciaStepUpConsumidaRepositorio.consumir:39 | EvidenciaStepUpConsumidaRepositorioTest.noSeRenueva:65
+EvidenciaStepUpConsumidaRepositorioTest | doble uso: la misma evidencia en dos replicas se acepta una vez y la t | new row violates row-level security policy for table "evidencia_step_up_consumida" | EvidenciaStepUpConsumidaRepositorio.consumir:39 | EvidenciaStepUpConsumidaRepositorioTest.dobleUsoEntreReplicas:50
+FechaDeExpiracionRepositorioTest | rechaza · un expediente ya decidido (APROBADA o RECHAZADA) no admite c | AssertionError | FechaDeExpiracionRepositorio.actualizarFechaExpiracion:31 | FechaDeExpiracionRepositorioTest.expedienteDecididoRechaza:82
+FechaDeExpiracionRepositorioTest | actualiza · con el expediente PENDIENTE o EN_REVISION la fecha queda e | bo.aportaya.plataforma.dominio.ErrorDeDominio: Todavía no hay un expediente abie | FechaDeExpiracionRepositorio.actualizarFechaExpiracion:31 | FechaDeExpiracionRepositorioTest.actualizar:49
+UsuariosInternosLecturaRepositorioTest | GU-17 · el listado pagina por (creadoEn, id) descendente: dos paginas  | new row violates row-level security policy for table "usuario" | UsuariosInternosRepositorio.crear:86 | UsuariosInternosLecturaRepositorioTest.alta:203
+UsuariosInternosLecturaRepositorioTest | GU-17 · un factor sin confirmar o inactivo no cuenta como segundo fact | new row violates row-level security policy for table "usuario" | UsuariosInternosRepositorio.crear:86 | UsuariosInternosLecturaRepositorioTest.alta:203
+UsuariosInternosLecturaRepositorioTest | GU-10 · el bloqueo que se ve es el vigente de bloqueo_cuenta; liberado | new row violates row-level security policy for table "usuario" | UsuariosInternosRepositorio.crear:86 | UsuariosInternosLecturaRepositorioTest.alta:203
+UsuariosInternosLecturaRepositorioTest | GU-13 · asignar a un operador un rol de servicio o de grupo se rechaza | new row violates row-level security policy for table "usuario" | UsuariosInternosRepositorio.crear:86 | UsuariosInternosLecturaRepositorioTest.alta:203
+UsuariosInternosRepositorioTest | crear · el alta de un operador con un rol existente termina, empieza s | new row violates row-level security policy for table "usuario" | UsuariosInternosRepositorio.crear:86 | UsuariosInternosRepositorioTest.crearDejaAlOperadorConNivelKycNingunoYParametrosKdf:84
+UsuariosInternosRepositorioTest | nombres · solo un operador interno ACTIVO sale; un cliente, un suspend | new row violates row-level security policy for table "usuario" | UsuariosInternosRepositorio.crear:86 | UsuariosInternosRepositorioTest.losNombresSoloSonDeOperadoresActivos:135
+UsuariosInternosRepositorioTest | listar · el operador recien dado de alta aparece en la lista de person | new row violates row-level security policy for table "usuario" | UsuariosInternosRepositorio.crear:86 | UsuariosInternosRepositorioTest.elOperadorDeAltaApareceEnLaLista:118
+CU04CuentaNoHabilitadaTest | Dado un interno con un bloqueo_cuenta vigente · Cuando un operador lo  | no encontrado | UsuariosInternosRepositorio.resolverUsuarioId:218 | CU04CuentaNoHabilitadaTest.desbloquearLiberaElBloqueoQueLeeElLogin:184
+BorradorOnboardingRepositorioTest | resolverResultado · usuario con estado INCOMPLETO_KYC devuelve onboard | new row violates row-level security policy for table "usuario" | - | BorradorOnboardingRepositorioTest.usuarioIncompletoDevuelveOnboardingIncompleto:155
+CU01Test | Dado un usuario que ya tiene cuenta ACTIVA en BOB · Cuando intenta abr | AssertionError | - | CU01Test.criterio3:65
+CU01Test | rechaza por R-AUD-04 | AssertionError | - | CU01Test.rechazaRAUD04:81
+CU01Test | rechaza por R-BIL-04 | AssertionError | - | CU01Test.rechazaRBIL04:90
+CU04RechazosTest | rechaza por R-BIL-09 | AssertionError | - | CU04RechazosTest.rechazaRBIL09:71
+CU04RechazosTest | rechaza por R-SEG-01 | AssertionError | - | CU04RechazosTest.rechazaRSEG01:88
+CU04RechazosTest | rechaza por R-SEG-02 | AssertionError | - | CU04RechazosTest.rechazaRSEG02:105
+CU04RechazosTest | rechaza por R-SEG-10 | AssertionError | - | CU04RechazosTest.rechazaRSEG10:138
+CU04Test | Dado un retiro que supera el umbral de MFA · Cuando el usuario no comp | AssertionError | - | CU04Test.criterio2:95
+CU04Test | Dado un operador · Cuando se intenta enrolarle un factor de tipo SMS · | AssertionError | - | CU04Test.criterio6:177
+CU08CodigosDeRolVigentesTest | Dado un usuario con un rol vigente · Cuando se piden los codigos de ro | AssertionError | - | CU08CodigosDeRolVigentesTest.soloLosVigentes:39
+CU08FechaDeNacimientoDeLaBaseTest | Dado un usuario que no es personal interno · Cuando se intenta guardar | new row violates row-level security policy for table "usuario" | - | CU08FechaDeNacimientoDeLaBaseTest.usuarioSinFecha:37
+CU08FechaDeNacimientoDeLaBaseTest | Dado un operador del personal interno · Cuando se lo guarda sin fecha  | new row violates row-level security policy for table "usuario" | - | CU08FechaDeNacimientoDeLaBaseTest.usuarioSinFecha:37
+CU08RechazosTest | rechaza por R-AUD-01 | AssertionError | - | CU08RechazosTest.rechazaRAUD01:25
+CU08RechazosTest | rechaza por R-AUD-04 | AssertionError | - | CU08RechazosTest.rechazaRAUD04:42
+CU08RechazosTest | rechaza por R-SEG-07 | AssertionError | - | CU08RechazosTest.rechazaRSEG07:98
+CU08RechazosTest | rechaza por R-SEG-08 | AssertionError | - | CU08RechazosTest.rechazaRSEG08:115
+CU08RechazosTest | rechaza por R-SEG-10 | AssertionError | - | CU08RechazosTest.rechazaRSEG10:133
+CU08Test | Dado un usuario sin factor TOTP · Cuando se le asigna un rol de ámbito | AssertionError | - | CU08Test.criterio5:100
+CU08Test | Dado un administrador de plataforma · Cuando intenta asignarse a sí mi | AssertionError | - | CU08Test.criterio6:116
+CU09RechazosTest | rechaza por R-AUD-01 | AssertionError | - | CU09RechazosTest.rechazaRAUD01:19
+CU09RechazosTest | rechaza por R-AUD-04 | AssertionError | - | CU09RechazosTest.rechazaRAUD04:33
+CU09RechazosTest | rechaza por R-CON-05 | AssertionError | - | CU09RechazosTest.rechazaRCON05:59
+CU09RechazosTest | rechaza por R-SEG-02 | AssertionError | - | CU09RechazosTest.rechazaRSEG02:74
+CU09RechazosTest | rechaza por R-SEG-07 | AssertionError | - | CU09RechazosTest.rechazaRSEG07:106
+CU09RechazosTest | rechaza por R-SEG-10 | AssertionError | - | CU09RechazosTest.rechazaRSEG10:125
+CU09RecuperacionDeAccesoTest | Dado un operador que pidió recuperar su clave · Cuando él mismo intent | AssertionError | - | CU09RecuperacionDeAccesoTest.criterio10:38
+CU09RecuperacionDeAccesoTest | rechaza por R-SEG-16 | AssertionError | - | CU09RecuperacionDeAccesoTest.rechazaRSEG13:84
+CU134ApelacionTest | rechaza que decida o resuelva la apelacion quien ya actuo, y una segun | AssertionError | - | CU134ApelacionTest.rechazaSegregacionYApelacionDuplicada:181
+CU134ApelacionTest | rechaza editar la evidencia o el historial del expediente (R-AUD-01) | AssertionError | - | CU134ApelacionTest.rechazaEditarElExpediente:199
+CU134EntregaRetenidaTest | rechaza una liberacion sin quien ni fundamento, o antes de la firmeza  | AssertionError | - | CU134EntregaRetenidaTest.laBaseExigeLaLiberacionCompleta:93

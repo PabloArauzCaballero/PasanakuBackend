@@ -1,0 +1,92 @@
+# H4.S5.M6.g — contract: quitar auditoria.{regla_cumplimiento, lista_restrictiva_externa, reporte_operacion_sospechosa,
+# alerta_cumplimiento, coincidencia_lista}. ESTADO: A MEDIAS — falta el conteo en TEST (sin acceso desde esta sesión).
+# NO se ejecutó contra ninguna base compartida. Todo lo de abajo corrió en PostgreSQL 16.15 local y efímero.
+
+## Mecanismo (sin DDL a mano, regla 97.1.3)
+scripts/modelo.py: CONTRAER_H4S5M6 = False (versionado así). Encendida, generar_ddl.py emite
+sql/15_infra/contract_h4s5m6_aml_auditoria.sql y lo engancha en aplicar.sql justo después de la migración:
+  1.ª pasada: cuenta faltantes (filas de auditoria.<t> sin su id en cumplimiento.<t>) de las cinco; uno solo → RAISE, no borra nada.
+  2.ª pasada: DROP TABLE auditoria.<t> SIN CASCADE, hijas antes que padres. Idempotente: si ya no existe, NOTICE y sigue.
+Con la bandera apagada el generador no emite nada: `python3 scripts/generar_ddl.py && git status --short sql` → vacío.
+
+## Pasos EXACTOS para el orquestador (en este orden)
+1) [REEMPLAZADO 2026-12-05 por F-1 de REV-I7: la consulta de abajo compara solo por `id` y no ve un UPDATE en
+   auditoria después del migrate. Usar la consulta POR CONTENIDO (EXCEPT en los dos sentidos) de
+   evidencia/H4.S5.M6.h-conteo-test-por-contenido.sql; precondición: aud_menos_cum = 0 en las cinco.]
+   Conteo en TEST, solo lectura, con el usuario que aplica el esquema (row_security=off: si una política
+   ocultara filas, la consulta FALLA en vez de contar de menos):
+
+   psql "$TEST_URL" -v ON_ERROR_STOP=1 -c "SET row_security = off" -c "
+   SELECT t, origen, destino, faltan FROM (
+     SELECT 'regla_cumplimiento' t, (SELECT count(*) FROM auditoria.regla_cumplimiento) origen, (SELECT count(*) FROM cumplimiento.regla_cumplimiento) destino,
+            (SELECT count(*) FROM auditoria.regla_cumplimiento o WHERE NOT EXISTS (SELECT 1 FROM cumplimiento.regla_cumplimiento d WHERE d.id=o.id)) faltan
+     UNION ALL SELECT 'lista_restrictiva_externa', (SELECT count(*) FROM auditoria.lista_restrictiva_externa), (SELECT count(*) FROM cumplimiento.lista_restrictiva_externa),
+            (SELECT count(*) FROM auditoria.lista_restrictiva_externa o WHERE NOT EXISTS (SELECT 1 FROM cumplimiento.lista_restrictiva_externa d WHERE d.id=o.id))
+     UNION ALL SELECT 'reporte_operacion_sospechosa', (SELECT count(*) FROM auditoria.reporte_operacion_sospechosa), (SELECT count(*) FROM cumplimiento.reporte_operacion_sospechosa),
+            (SELECT count(*) FROM auditoria.reporte_operacion_sospechosa o WHERE NOT EXISTS (SELECT 1 FROM cumplimiento.reporte_operacion_sospechosa d WHERE d.id=o.id))
+     UNION ALL SELECT 'alerta_cumplimiento', (SELECT count(*) FROM auditoria.alerta_cumplimiento), (SELECT count(*) FROM cumplimiento.alerta_cumplimiento),
+            (SELECT count(*) FROM auditoria.alerta_cumplimiento o WHERE NOT EXISTS (SELECT 1 FROM cumplimiento.alerta_cumplimiento d WHERE d.id=o.id))
+     UNION ALL SELECT 'coincidencia_lista', (SELECT count(*) FROM auditoria.coincidencia_lista), (SELECT count(*) FROM cumplimiento.coincidencia_lista),
+            (SELECT count(*) FROM auditoria.coincidencia_lista o WHERE NOT EXISTS (SELECT 1 FROM cumplimiento.coincidencia_lista d WHERE d.id=o.id))
+   ) s;"
+
+   Precondición: este PR ya desplegado en TEST (la migración corrió) y faltan = 0 en las cinco filas. Pegar la salida.
+2) Respaldo verificado (97.3.6), en TEST y luego en cada entorno antes de su despliegue:
+   pg_dump "$URL" -Fc --no-owner --no-privileges -t auditoria.regla_cumplimiento -t auditoria.lista_restrictiva_externa \
+     -t auditoria.reporte_operacion_sospechosa -t auditoria.alerta_cumplimiento -t auditoria.coincidencia_lista -f respaldo_h4s5m6.dump
+   y probar pg_restore en una base descartable (CREATE SCHEMA auditoria; pg_restore --no-owner --no-privileges -d <descartable>).
+3) Micro-PR del contract: en scripts/modelo.py poner CONTRAER_H4S5M6 = True; `python3 scripts/generar_ddl.py`;
+   commitear sql/aplicar.sql + sql/15_infra/contract_h4s5m6_aml_auditoria.sql. El despliegue normal (aplicar.sql) contrae.
+4) Retiro posterior (otro PR, cuando todos los entornos contrajeron): quitar MUDANZA_H4S5M6/CONTRAER_H4S5M6, la migración
+   y el contract del generador. La calificación `cumplimiento.` de semillas y RLS puede quedar (sigue siendo correcta).
+
+## Ejercicio local de los tres niveles (base «migra_c» = copia de «migra»: esquema de dev + datos sintéticos, ya migrada)
+### Inválido — fila SINTETICA_I6 insertada solo en auditoria.lista_restrictiva_externa; contract solo (sin la migración)
+$ psql -d migra_c -c BEGIN -f contract_h4s5m6_aml_auditoria.sql -c COMMIT
+exit=3
+ERROR:  H4.S5.M6 contract lista_restrictiva_externa: 1 filas de auditoria.lista_restrictiva_externa no estan en cumplimiento.lista_restrictiva_externa; no se borra nada
+tablas mudadas en auditoria tras el aborto: 5 (no se borró ninguna)
+
+### Respaldo y restauración probados antes del camino correcto
+$ pg_dump -Fc --no-owner --no-privileges -t auditoria.<5 tablas> → exit=0
+$ CREATE DATABASE restaura; CREATE SCHEMA auditoria; pg_restore --no-owner --no-privileges → exit=1 con 11 errores, TODOS de objetos que dependen de lo que no existe en la base aislada:
+      3 ALTER TABLE ONLY auditoria.alerta_cumplimiento
+      2 ALTER TABLE ONLY auditoria.coincidencia_lista
+      2 ALTER TABLE ONLY auditoria.reporte_operacion_sospechosa
+      1 CREATE POLICY pol_alerta_cumplimiento_titular ON auditoria.alerta_cumplimiento TO rol_apli
+      1 CREATE POLICY pol_coincidencia_lista_titular ON auditoria.coincidencia_lista TO rol_aplica
+      1 CREATE POLICY pol_lista_restrictiva_externa_reservado ON auditoria.lista_restrictiva_exter
+      1 CREATE POLICY pol_reporte_operacion_sospechosa_titular ON auditoria.reporte_operacion_sosp
+restaurado: regla=11 lista=6 ros=1 alerta=1 coinc=1  ==  origen: regla=11 lista=6 ros=1 alerta=1 coinc=1
+
+### Correcto — aplicar.sql con CONTRAER_H4S5M6=True (migración copia la fila pendiente, después contract)
+$ cd sql && psql -d migra_c -f aplicar.sql   (corrida 1) → exit=0
+  H4.S5.M6 regla_cumplimiento: origen=11 destino_antes=11 copiadas=0 destino_despues=11 faltan=0
+  H4.S5.M6 lista_restrictiva_externa: origen=6 destino_antes=5 copiadas=1 destino_despues=6 faltan=0
+  H4.S5.M6 reporte_operacion_sospechosa: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+  H4.S5.M6 alerta_cumplimiento: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+  H4.S5.M6 coincidencia_lista: origen=1 destino_antes=1 copiadas=0 destino_despues=1 faltan=0
+  H4.S5.M6 contract coincidencia_lista: auditoria.coincidencia_lista eliminada (0 faltantes)
+  H4.S5.M6 contract alerta_cumplimiento: auditoria.alerta_cumplimiento eliminada (0 faltantes)
+  H4.S5.M6 contract reporte_operacion_sospechosa: auditoria.reporte_operacion_sospechosa eliminada (0 faltantes)
+  H4.S5.M6 contract lista_restrictiva_externa: auditoria.lista_restrictiva_externa eliminada (0 faltantes)
+  H4.S5.M6 contract regla_cumplimiento: auditoria.regla_cumplimiento eliminada (0 faltantes)
+$ cd sql && psql -d migra_c -f aplicar.sql   (corrida 2) → exit=0
+  H4.S5.M6 regla_cumplimiento: no existe auditoria.regla_cumplimiento (base nueva o ya contraida); nada que copiar
+  H4.S5.M6 lista_restrictiva_externa: no existe auditoria.lista_restrictiva_externa (base nueva o ya contraida); nada que copiar
+  H4.S5.M6 reporte_operacion_sospechosa: no existe auditoria.reporte_operacion_sospechosa (base nueva o ya contraida); nada que copiar
+  H4.S5.M6 alerta_cumplimiento: no existe auditoria.alerta_cumplimiento (base nueva o ya contraida); nada que copiar
+  H4.S5.M6 coincidencia_lista: no existe auditoria.coincidencia_lista (base nueva o ya contraida); nada que copiar
+  H4.S5.M6 contract coincidencia_lista: auditoria.coincidencia_lista ya no existe
+  H4.S5.M6 contract alerta_cumplimiento: auditoria.alerta_cumplimiento ya no existe
+  H4.S5.M6 contract reporte_operacion_sospechosa: auditoria.reporte_operacion_sospechosa ya no existe
+  H4.S5.M6 contract lista_restrictiva_externa: auditoria.lista_restrictiva_externa ya no existe
+  H4.S5.M6 contract regla_cumplimiento: auditoria.regla_cumplimiento ya no existe
+Límite: la 2.ª corrida es la de una base ya contraída: no copia ni borra nada.
+tablas mudadas que quedan en auditoria: 0
+cumplimiento: regla=11 lista=6 ros=1 alerta=1 coinc=1
+caso LFT con ROS (FK intacta): 1
+sembrar.sql tras contract ×2 → exit 0, 0
+
+$ (bandera de vuelta en False) python3 scripts/generar_ddl.py && git status --short sql
+(vacío)

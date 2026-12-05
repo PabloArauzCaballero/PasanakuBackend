@@ -49,26 +49,63 @@ public class CU22EntregarPozoCompleto {
             LocalDate fechaProgramada,
             String clave) {}
 
+    /** Crea el fondeo; si ya existe lo devuelve sin escribir (R4-17). */
     public RegistroDelFondeo.Salida fondear(Entrada e, ContextoSesion ctx) {
-        var recaudo = recaudos.consultar(e.periodoId())
-                .orElseThrow(() -> new ErrorDeNegocio(
-                        CodigoError.de(22, 6), "No se pudo confirmar el recaudo con aportes: no se fondea nada."));
+        var recaudo = recaudo(e);
+        return registro.registrar(registroDe(e), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx);
+    }
+
+    /**
+     * El refondeo de la saga automatica: con un aviso nuevo de aportes, crea el fondeo o completa el que tenia
+     * faltante. Es una escritura explicita, disparada por un hecho nuevo, no por repetir un pedido.
+     */
+    public RegistroDelFondeo.Salida fondearOCompletar(Entrada e, ContextoSesion ctx) {
+        var recaudo = recaudo(e);
+        return registro.refondear(registroDe(e), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx, false);
+    }
+
+    /**
+     * {@code POST /entregas/{entregaId}/refondeo} (R4-17): una persona pide volver a medir el pozo de una entrega que
+     * ya existe. Sobre una entrega autorizada o mas alla, AP-CU22-17. La pregunta a aportes va fuera de la transaccion.
+     */
+    /** {@code clave}: la Idempotency-Key del pedido (R10-05), obligatoria. */
+    public RegistroDelFondeo.Salida refondear(UUID entregaId, String clave, ContextoSesion ctx) {
+        var existente = registro.entradaDe(entregaId, ctx)
+                .orElseThrow(() -> new ConsultarEntregas.EntregaNoEncontrada(entregaId));
+        var recaudo = recaudo(existente);
+        return registro.refondear(
+                registroDe(existente), FondeoDelPozo.calcular(recaudo), recaudo.corteEn(), ctx, clave);
+    }
+
+    private static RegistroDelFondeo.Entrada registroDe(Entrada e) {
+        return new RegistroDelFondeo.Entrada(
+                e.grupoId(),
+                e.periodoId(),
+                e.turnoId(),
+                e.cupoId(),
+                e.beneficiarioId(),
+                e.metodoDesembolso(),
+                e.fechaProgramada(),
+                e.clave());
+    }
+
+    private RecaudoDelPozo.Recaudo recaudo(Entrada e) {
+        RecaudoDelPozo.Recaudo recaudo;
+        try {
+            recaudo = recaudos.consultar(e.periodoId())
+                    .orElseThrow(() -> new ErrorDeNegocio(
+                            CodigoError.de(22, 6), "No se pudo confirmar el recaudo con aportes: no se fondea nada."));
+        } catch (RecaudoDelPozo.PeriodoSinObligaciones sinObligaciones) {
+            // AP-CU22-12 (B1, EJEC10): no es AP-CU22-06. Aportes SI respondio, y reintentar no sirve.
+            throw new ErrorDeNegocio(
+                    CodigoError.de(22, 12),
+                    "Ese periodo no tiene obligaciones de aporte: no hay pozo que fondear. Primero se generan las"
+                            + " obligaciones del periodo.");
+        }
         if (!e.grupoId().equals(recaudo.grupoId()) || !e.periodoId().equals(recaudo.periodoId())) {
             throw new ErrorDeNegocio(CodigoError.de(22, 7), "Ese periodo no es de ese grupo.");
         }
 
-        return registro.registrar(
-                new RegistroDelFondeo.Entrada(
-                        e.grupoId(),
-                        e.periodoId(),
-                        e.turnoId(),
-                        e.cupoId(),
-                        e.beneficiarioId(),
-                        e.metodoDesembolso(),
-                        e.fechaProgramada(),
-                        e.clave()),
-                FondeoDelPozo.calcular(recaudo),
-                recaudo.corteEn(),
-                ctx);
+        return recaudo;
     }
 }

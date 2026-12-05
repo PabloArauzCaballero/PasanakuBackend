@@ -1,0 +1,174 @@
+#!/usr/bin/env bash
+# Siembra en TEST el catalogo de aliados de DEMOSTRACION (SOLO TEST/dev), para que la pestana Tienda de la app
+# muestre publicaciones contra el backend real (CORR-C H4).
+#
+# QUE HACE (y solo eso)
+#   · Aplica infra/seeders/dev/21-catalogo-aliados-demo.json (el SQL de abajo lo genera scripts/generar_semillas.py;
+#     no se edita): tres socios comerciales, sus anunciantes, cinco piezas APROBADAS y cinco publicaciones.
+#   · TODO es SINTETICO: «Aliado de demostracion N», documentos DEMO-ALIADO-, correos @ejemplo.invalid. Ningun
+#     comercio, producto ni precio existe. No hay compra: ningun flujo mueve saldo con estos precios.
+#   · No maneja secretos ni imprime ninguno.
+#
+# COMO SE CORRE (desde tu maquina)
+#   ssh root@161.97.85.216 'bash -s'               < despliegue/ensayos/catalogo_aliados_test.sh   # aplica (idempotente)
+#   ssh root@161.97.85.216 'bash -s -- --estado'   < despliegue/ensayos/catalogo_aliados_test.sh   # solo lee
+#   ssh root@161.97.85.216 'bash -s -- --retirar'  < despliegue/ensayos/catalogo_aliados_test.sh   # las pasa a RETIRADA (no borra)
+#
+# IDEMPOTENTE: identificadores fijos y ON CONFLICT (id) DO NOTHING; la segunda corrida imprime «cambios: 0».
+#
+# GUARDAS (abortan sin escribir nada; `--estado` y `--retirar` no las aplican)
+#   1. Perfil: el contenedor publicidad debe correr con el perfil `local` (el de TEST) y no con uno de produccion.
+#   2. Marca de entorno de la base: si `app.entorno` esta definida, no puede ser de produccion.
+#
+# VARIABLES (opcionales): PG_CONTENEDOR=aportaya-postgres  PG_ENV=/opt/aportaya/postgres/.env  PG_BASE=pasanaku
+#   PUBLICIDAD_CONTENEDOR=<nombre>  OMITIR_GUARDA_DE_PERFIL=1 (SOLO para un ensayo local con un Postgres desechable)
+
+PREFIJO="c47a0000-0000-4000-8000-"
+
+main() {
+  set -uo pipefail
+  export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+  local modo=aplicar
+  case "${1:-}" in
+    "") ;;
+    --retirar) modo=retirar ;;
+    --estado) modo=estado ;;
+    -h|--help) echo "uso: ssh <host> 'bash -s [-- --estado|--retirar]' < catalogo_aliados_test.sh"; return 0 ;;
+    *) echo "argumento desconocido: $1" >&2; return 2 ;;
+  esac
+
+  local PG="${PG_CONTENEDOR:-aportaya-postgres}" ENV_PG="${PG_ENV:-/opt/aportaya/postgres/.env}" BASE="${PG_BASE:-pasanaku}"
+  valor_env() {   # KEY=valor, con o sin comillas; sin ejecutar nada del archivo
+    [ -r "$ENV_PG" ] || return 0
+    grep -E "^[[:space:]]*(export[[:space:]]+)?$1=" "$ENV_PG" | head -1 | sed -E "s/^[^=]*=//; s/^[\"']//; s/[\"']\$//"
+  }
+  docker inspect -f '{{.State.Running}}' "$PG" 2>/dev/null </dev/null | grep -q true || { echo "ERROR: no encuentro el contenedor de Postgres «$PG» en marcha" >&2; return 3; }
+  local pgu pgp
+  pgu="$(valor_env POSTGRES_USER)"; [ -n "$pgu" ] || pgu="$(valor_env BD_USUARIO_ADMIN)"
+  [ -n "$pgu" ] || pgu="$(docker exec "$PG" printenv POSTGRES_USER 2>/dev/null </dev/null)"
+  pgp="$(valor_env POSTGRES_PASSWORD)"; [ -n "$pgp" ] || pgp="$(valor_env BD_CLAVE_ADMIN)"
+  [ -n "$pgu" ] || { echo "ERROR: no pude determinar el usuario administrador de la base" >&2; return 3; }
+  psql_pg() { PGPASSWORD="$pgp" docker exec -i -e PGPASSWORD "$PG" psql -X -q -v ON_ERROR_STOP=1 -U "$pgu" -d "$BASE" "$@"; }
+  psql_pg -tA -c 'SELECT 1' </dev/null >/dev/null 2>&1 || { echo "ERROR: no pude conectarme a la base «$BASE»" >&2; return 3; }
+
+# >>> SQL-GENERADO · no editar: lo escribe scripts/generar_semillas.py desde infra/seeders/dev/21-catalogo-aliados-demo.json
+# search_path como el de los orquestadores: este guion corre en su propia sesion de psql.
+IFS= read -r -d '' SEMILLA_SQL <<'SQL_SEMILLA_CATALOGO' || true
+SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+-- Catálogo de aliados de DEMOSTRACIÓN para la pestaña Tienda de la app (CORR-C H4): tres socios comerciales, sus anunciantes, cinco piezas APROBADAS y cinco publicaciones PUBLICADAS. Todo es SINTÉTICO: ningún comercio, producto ni precio existe.
+-- GENERADO desde infra/seeders/dev/21-catalogo-aliados-demo.json — no editar a mano.
+
+-- SINTETICO · tres aliados de demostración, ACTIVOS (como si Operaciones los hubiera verificado, CU-110).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO socio_comercial (id, razon_social, numero_documento, rubro, email_contacto, estado, creado_en) VALUES
+      ('c47a0000-0000-4000-8000-0000000000a1', 'Aliado de demostración 1 · Almacén', 'DEMO-ALIADO-0001', 'Almacén', 'demo-aliado-1@ejemplo.invalid', 'ACTIVO', now()),
+      ('c47a0000-0000-4000-8000-0000000000a2', 'Aliado de demostración 2 · Tecnología', 'DEMO-ALIADO-0002', 'Tecnología', 'demo-aliado-2@ejemplo.invalid', 'ACTIVO', now()),
+      ('c47a0000-0000-4000-8000-0000000000a3', 'Aliado de demostración 3 · Hogar', 'DEMO-ALIADO-0003', 'Hogar', 'demo-aliado-3@ejemplo.invalid', 'ACTIVO', now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · el anunciante de cada aliado (tipo SOCIO_COMERCIAL, R-PUB-01).
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO anunciante (id, tipo, socio_comercial_id, razon_social_facturacion, estado, creado_en) VALUES
+      ('c47a0000-0000-4000-8000-0000000000b1', 'SOCIO_COMERCIAL', 'c47a0000-0000-4000-8000-0000000000a1', 'Aliado de demostración 1 · Almacén', 'ACTIVO', now()),
+      ('c47a0000-0000-4000-8000-0000000000b2', 'SOCIO_COMERCIAL', 'c47a0000-0000-4000-8000-0000000000a2', 'Aliado de demostración 2 · Tecnología', 'ACTIVO', now()),
+      ('c47a0000-0000-4000-8000-0000000000b3', 'SOCIO_COMERCIAL', 'c47a0000-0000-4000-8000-0000000000a3', 'Aliado de demostración 3 · Hogar', 'ACTIVO', now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · piezas ya APROBADAS (moderación previa, R-PUB-04), sin pasar por CU-112.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO pieza_creativa (id, anunciante_id, titulo, texto, url_recurso, tipo_recurso, estado_moderacion, creada_en) VALUES
+      ('c47a0000-0000-4000-8000-0000000000c1', 'c47a0000-0000-4000-8000-0000000000b1', 'Canasta familiar de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/c1.png', 'IMAGEN', 'APROBADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000c2', 'c47a0000-0000-4000-8000-0000000000b1', 'Bolsa de verduras de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/c2.png', 'IMAGEN', 'APROBADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000c3', 'c47a0000-0000-4000-8000-0000000000b2', 'Auriculares de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/c3.png', 'IMAGEN', 'APROBADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000c4', 'c47a0000-0000-4000-8000-0000000000b2', 'Teléfono de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/c4.png', 'IMAGEN', 'APROBADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000c5', 'c47a0000-0000-4000-8000-0000000000b3', 'Juego de ollas de demostración', 'Producto SINTÉTICO de demostración: no existe ni se vende.', 'https://imagenes.ejemplo.invalid/demo/c5.png', 'IMAGEN', 'APROBADA', now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- SINTETICO · lo que se ve en la Tienda: PUBLICADAS desde ayer, sin fin de vigencia. Precios de forma, no comerciales.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO publicacion_comercial (id, socio_comercial_id, pieza_creativa_id, precio, moneda, entrega_estimada_dias, vigente_desde, vigente_hasta, estado, creada_en) VALUES
+      ('c47a0000-0000-4000-8000-0000000000d1', 'c47a0000-0000-4000-8000-0000000000a1', 'c47a0000-0000-4000-8000-0000000000c1', '85.00', 'BOB', 2, now() - interval '1 day', NULL, 'PUBLICADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000d2', 'c47a0000-0000-4000-8000-0000000000a1', 'c47a0000-0000-4000-8000-0000000000c2', '40.00', 'BOB', 1, now() - interval '1 day', NULL, 'PUBLICADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000d3', 'c47a0000-0000-4000-8000-0000000000a2', 'c47a0000-0000-4000-8000-0000000000c3', '320.00', 'BOB', 5, now() - interval '1 day', NULL, 'PUBLICADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000d4', 'c47a0000-0000-4000-8000-0000000000a2', 'c47a0000-0000-4000-8000-0000000000c4', '1250.00', 'BOB', 7, now() - interval '1 day', NULL, 'PUBLICADA', now()),
+      ('c47a0000-0000-4000-8000-0000000000d5', 'c47a0000-0000-4000-8000-0000000000a3', 'c47a0000-0000-4000-8000-0000000000c5', '460.50', 'BOB', 4, now() - interval '1 day', NULL, 'PUBLICADA', now())
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+SQL_SEMILLA_CATALOGO
+# <<< SQL-GENERADO
+  local SP; SP="$(printf '%s\n' "$SEMILLA_SQL" | grep -m1 '^SET search_path')"
+  [ -n "$SP" ] || { echo "ERROR: el SQL generado no trae el search_path; correr scripts/generar_semillas.py" >&2; return 2; }
+
+  estado() {   # una linea con lo que este guion maneja; sirve para probar «cambios: 0»
+    psql_pg -tA -F ' ' <<SQL | tr '
+' ' '
+$SP
+SELECT 'socios_demo=' || count(*) FROM publicidad.socio_comercial WHERE id::text LIKE '$PREFIJO%'
+UNION ALL SELECT 'publicadas_demo=' || count(*) FROM publicidad.publicacion_comercial WHERE id::text LIKE '$PREFIJO%' AND estado = 'PUBLICADA'
+UNION ALL SELECT 'retiradas_demo=' || count(*) FROM publicidad.publicacion_comercial WHERE id::text LIKE '$PREFIJO%' AND estado = 'RETIRADA';
+SQL
+  }
+
+  if [ "$modo" = estado ]; then echo "[estado] $(estado)"; return 0; fi
+
+  if [ "$modo" = retirar ]; then
+    local antes; antes="$(estado)"
+    psql_pg <<SQL || { echo "ERROR: el retiro fallo; no quedo nada a medias" >&2; return 4; }
+BEGIN;
+UPDATE publicidad.publicacion_comercial SET estado = 'RETIRADA' WHERE id::text LIKE '$PREFIJO%' AND estado <> 'RETIRADA';
+COMMIT;
+SQL
+    echo "[retirar] antes:   $antes"; echo "[retirar] despues: $(estado)"
+    return 0
+  fi
+
+  # Guarda 1: el perfil de publicidad.
+  if [ "${OMITIR_GUARDA_DE_PERFIL:-}" != 1 ]; then
+    local c candidatos perfil; c="${PUBLICIDAD_CONTENEDOR:-}"
+    if [ -z "$c" ]; then
+      candidatos="$(docker ps --format '{{.Names}}' </dev/null | grep -E '^publicidad-' || true)"
+      [ "$(printf '%s\n' "$candidatos" | grep -c .)" = 1 ] \
+        || { echo "ERROR: esperaba UN contenedor «publicidad-…» en marcha y hay: $(printf '%s' "$candidatos" | tr '\n' ' ')" >&2; return 3; }
+      c="$candidatos"
+    fi
+    perfil="$(docker exec "$c" printenv SPRING_PROFILES_ACTIVE 2>/dev/null </dev/null)"
+    case ",$perfil," in
+      *,prod,*|*,production,*|*,produccion,*) echo "ERROR: publicidad corre con el perfil «$perfil», de produccion: aca no se siembra el catalogo de demostracion" >&2; return 5 ;;
+    esac
+    case ",$perfil," in
+      *,local,*) ;;
+      *) echo "ERROR: publicidad corre con el perfil «${perfil:-<vacio>}», no con «local»: aca no se siembra el catalogo de demostracion" >&2; return 5 ;;
+    esac
+  fi
+  # Guarda 2: la marca de entorno de la base.
+  local marca; marca="$(psql_pg -tA -c "SELECT coalesce(current_setting('app.entorno', true), '')" </dev/null 2>/dev/null)"
+  case "$marca" in
+    prod|production|produccion) echo "ERROR: la base esta marcada app.entorno=«$marca»: aca no se siembra el catalogo de demostracion" >&2; return 5 ;;
+  esac
+
+  local antes; antes="$(estado)"; echo "[catalogo] antes:   $antes"
+  local salida rc
+  salida="$({ echo 'BEGIN;'; printf '%s\n' "$SEMILLA_SQL"; echo 'COMMIT;'; } | psql_pg 2>&1)"; rc=$?
+  printf '%s\n' "$salida" | grep -v -e '^NOTICE' -e '^$' | sed -E 's/^/[catalogo] /' || true
+  [ "$rc" = 0 ] || { echo "ERROR: la siembra fallo (una sola transaccion: no quedo nada a medias)" >&2; return 4; }
+  local despues; despues="$(estado)"; echo "[catalogo] despues: $despues"
+  if [ "$antes" = "$despues" ]; then echo "[catalogo] cambios: 0 (idempotente)"; else echo "[catalogo] cambios: si (antes != despues)"; fi
+  echo "[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar."
+}
+
+main "$@"

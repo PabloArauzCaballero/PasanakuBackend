@@ -1,0 +1,10 @@
+$ ls herramientas
+aliado_simulado
+extraer_anexos.py
+proveedor_simulado
+exit=0
+$ ls tools
+ls: tools: No such file or directory
+exit=1
+$ git status --short -- tools herramientas
+R  tools/extraer_anexos.py -> herramientas/extraer_anexos.py

@@ -38,6 +38,7 @@ final class MapeoDeReclamos {
         r.setProducto(f.producto());
         r.setCanalIngreso(ReclamoEnBandeja.CanalIngresoEnum.fromValue(f.canalIngreso()));
         r.setMontoReclamado(f.montoReclamado().orElse(null));
+        r.setMoneda(f.moneda().map(ReclamoEnBandeja.MonedaEnum::fromValue).orElse(null));
         r.setEstado(ReclamoEnBandeja.EstadoEnum.fromValue(f.estado()));
         r.setFechaIngreso(f.fechaIngreso());
         r.setPlazoRespuesta(f.plazoRespuesta());

@@ -1,0 +1,26 @@
+# H5.S1.M5 — F1 de la revisión independiente: una retención con la entrega confirmada no se libera
+
+## Rojo (arreglo retirado con git stash; prueba nueva presente)
+```text
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU13PagoAlAliadoCarreraTest*'
+4 tests completed, 1 failed
+BUILD FAILED in 50s
+FAIL rechaza que el titular libere por /cierre una retención con la entrega ya confirmada (revi
+java.lang.AssertionError: 
+Expecting code to raise a throwable.
+```
+
+## Verde (con el arreglo: `RetencionRepositorio.cerrar` agrega `AND ejecucion_pendiente IS FALSE` cuando el nuevo estado es LIBERADA)
+```text
+$ ./gradlew :servicios:nucleo-financiero:{spotlessCheck,testBarrido,test,webTest,integrationTest,contractTest,sagaTest,jacocoTestCoverageVerification} :plataforma:comun-pruebas:contractTest --continue → exit 0
+contractTest: 2 clases · 12 tests · 0 failures · 0 errors · 0 skipped
+integrationTest: 106 clases · 572 tests · 0 failures · 0 errors · 0 skipped
+test: 25 clases · 112 tests · 0 failures · 0 errors · 0 skipped
+testBarrido: 2 clases · 4 tests · 0 failures · 0 errors · 0 skipped
+webTest: 23 clases · 134 tests · 0 failures · 0 errors · 0 skipped
+ - PASS rechaza que el titular libere por /cierre una retención con la entrega ya confirmada (revisión F1): AP-CU13-03 y el pago al aliado sigue asentando
+ - PASS concurrencia: sin la marca, el titular sí puede liberar (cancelar antes de la entrega) y el pago posterior responde AP-CU13-03
+ - PASS concurrencia con el reloj: la retención vencida SIN marca se libera y publica retencion_liberada; CON marca no vence y se paga
+ - PASS concurrencia: confirmar (marca + pago) contra el vencimiento en dos hilos — gana uno solo, nunca liberada y pagada
+F1 | titular libera retencion marcada -> AP-CU13-03, retencion VIGENTE; pago -> 12dd32bb-8e82-408b-9b9c-da446689196d EJECUTADA
+```

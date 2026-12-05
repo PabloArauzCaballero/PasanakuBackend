@@ -1,0 +1,10 @@
+H13.S1.M1 · D-15 bandeja siempre — nube 2026-12-03 (relevo h). dockerd local, postgres:16 desde mirror.gcr.io, jOOQ 127.0.0.1:5433 (sql/aplicar.sql exit 0)
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80AvisoDeAccesoTest*" --rerun-tasks -q
+exit=0
+<testsuite name="bo.aportaya.notificaciones.CU80AvisoDeAccesoTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T04:30:59.794Z" hostname="vm" time="12.346"
+<testcase name="Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado · Cuando notificaciones lo consume · Entonces el destinatario tiene en su bandeja una notificación ACCESO_DE_OPERADOR_CAMBIADO con la acción legible"
+<testcase name="Dado un aviso de acceso para un destinatario sin correo verificado · Cuando notificaciones lo consume · Entonces no se crea la notificación y queda el rastro de que no salió"
+<testcase name="Dado el mismo aviso de acceso entregado dos veces · Cuando notificaciones lo consume otra vez · Entonces no se crea una segunda notificación"
+<testcase name="rechaza un aviso de acceso de otra versión, de otro canal o sin destinatarios, sin darlo por consumido"
+Antes (H12.S3.M2): avisoConCorreoVerificado ROJA en :68 (D-15). Aserciones de la prueba sin tocar: git diff origin/claude/mvp-ejec12-notificaciones -- servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU80AvisoDeAccesoTest.java ->
+(vacío = sin cambios)

@@ -7,15 +7,15 @@ import '../../../proveedores/sesion.dart';
 import 'capturas_del_expediente.dart';
 import 'envio_del_alta.dart';
 import 'modelo_alta.dart';
+import 'resguardo_de_verificacion.dart';
 import 'verificacion_correo.dart';
 
-/// Sabe en qué paso está el alta y lo manda al servidor al cerrarlo. No pinta: eso
-/// es de los organismos de cada paso, y la petición la arma [Registro].
+/// En qué paso está el alta; la petición la arma [Registro] y cada paso se pinta solo.
 class AltaNotifier extends Notifier<EstadoAlta> {
   @override
   EstadoAlta build() {
     ref.watch(generacionDeSesionProvider);
-    return const EstadoAlta();
+    return inicioDelAlta(ref, (oyente) => listenSelf(oyente)); // R-B-01, R-B-10
   }
 
   void actualizarDatos(DatosPersonales datos) {
@@ -28,11 +28,14 @@ class AltaNotifier extends Notifier<EstadoAlta> {
 
   void elegirContrasena(String clave) =>
       state = state.copiarCon(contrasena: clave);
-
   void confirmarCelular() => state = state.copiarCon(codigoConfirmado: true);
+
+  bool get correoConCuenta => _correoConCuenta;
+  var _correoConCuenta = false;
 
   Future<bool> solicitarCodigoCorreo({bool nuevo = false}) async {
     if (state.enviandoCodigo) return false;
+    _correoConCuenta = false;
     if (!nuevo && state.verificacionCorreoId != null) return true;
     state = state.copiarCon(enviandoCodigo: true);
     try {
@@ -46,6 +49,7 @@ class AltaNotifier extends Notifier<EstadoAlta> {
       );
       return true;
     } on VerificacionCorreoException catch (e) {
+      _correoConCuenta = e.cuentaExistente;
       state = state.copiarCon(errorCodigo: e.mensaje, trazaId: e.trazaId);
       return false;
     } on Object {
@@ -68,7 +72,9 @@ class AltaNotifier extends Notifier<EstadoAlta> {
           confirmacion.borrador != null) {
         state = state.restaurarDesdeBorrador(confirmacion.borrador!);
       } else {
-        state = state.copiarCon(codigoConfirmado: true);
+        // Sin borrador ni clave es «continuar» sin nada guardado: al paso 1.
+        final paso = state.contrasena.isEmpty ? PasoAlta.cuenta : null;
+        state = state.copiarCon(codigoConfirmado: true, paso: paso);
       }
     } on VerificacionCorreoException catch (e) {
       state = state.copiarCon(errorCodigo: e.mensaje, trazaId: e.trazaId);
@@ -88,11 +94,11 @@ class AltaNotifier extends Notifier<EstadoAlta> {
     state = state.copiarCon(capturas: state.capturas.sinCaptura(cara));
   }
 
-  /// Se llama cuando se abandona la pantalla de alta, no al transferir las fotos
-  /// al seguimiento después de crear la cuenta.
+  // Al abandonar la pantalla, no al transferir las fotos al seguimiento.
   Future<void> abandonar() async {
-    final capturas = state.capturas;
-    state = const EstadoAlta();
+    if (!ref.mounted) return; // se cerró todo: no queda alta que vaciar
+    final capturas = state.capturas; // se borran después de vaciar el alta
+    reiniciar();
     await capturas.eliminarArchivosLocales();
   }
 
@@ -110,9 +116,11 @@ class AltaNotifier extends Notifier<EstadoAlta> {
     montoMensualEstimado: monto,
   );
 
-  /// Vacía el asistente. Se llama al cerrar el alta: un formulario de seis pasos
-  /// que sobrevive hace que el siguiente empiece con los datos del anterior.
-  void reiniciar() => state = const EstadoAlta();
+  /// Vacía el asistente al cerrar el alta: que el siguiente no herede los datos.
+  void reiniciar() {
+    ref.read(resguardoDeVerificacionProvider).olvidar();
+    state = const EstadoAlta();
+  }
 
   void siguiente() {
     final orden = state.orden;
@@ -132,8 +140,7 @@ class AltaNotifier extends Notifier<EstadoAlta> {
   }
 
   void atras() {
-    // Quien saltó la verificación y vuelve desde sus datos reencuentra el paso del
-    // carnet: puede cambiar de idea y verificarse ahora.
+    // Quien saltó la verificación y vuelve reencuentra el carnet: puede verificarse.
     if (state.sinVerificacion && state.paso == PasoAlta.datos) {
       state = state.copiarCon(
         paso: PasoAlta.documento,
@@ -146,9 +153,7 @@ class AltaNotifier extends Notifier<EstadoAlta> {
     if (i > 0) state = state.copiarCon(paso: orden[i - 1]);
   }
 
-  /// «Saltar por ahora» en el paso del carnet: la cuenta se crea sin verificar y la
-  /// verificación se pide cuando la persona quiera operar con dinero. Las fotos que
-  /// ya hubiera sacado se borran: no se van a subir.
+  /// «Saltar por ahora»: cuenta sin verificar; las fotos sacadas se borran.
   Future<void> saltarVerificacion() async {
     final capturas = state.capturas;
     state = state.copiarCon(
@@ -159,14 +164,16 @@ class AltaNotifier extends Notifier<EstadoAlta> {
     await capturas.eliminarArchivosLocales();
   }
 
-  /// La verificación desde adentro de la app, para una cuenta ya creada.
-  void empezarSoloVerificacion() => state = const EstadoAlta(
-    paso: PasoAlta.documento,
-    modo: ModoDelAlta.soloVerificacion,
-  );
+  /// Verificación desde adentro; si se retoma (R-B-01), sigue donde estaba.
+  void empezarSoloVerificacion() {
+    if (state.modo == ModoDelAlta.soloVerificacion) return;
+    state = const EstadoAlta(
+      paso: PasoAlta.documento,
+      modo: ModoDelAlta.soloVerificacion,
+    );
+  }
 
-  /// CU-01 · `POST /usuarios`. La petición la arma [enviarElAlta]; acá solo vive el
-  /// estado de envío, que es lo único que mira la pantalla.
+  /// CU-01 · `POST /usuarios` ([enviarElAlta]); acá solo vive el estado de envío.
   Future<ResultadoDelAlta> enviarAlServidor() async {
     if (state.enviando) return const ResultadoDelAlta();
     state = state.copiarCon(enviando: true);

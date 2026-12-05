@@ -253,7 +253,7 @@ final class FixturaDeGrupos {
                     INSERT INTO grupos.turno
                         (id, grupo_id, periodo_id, cupo_id, orden_asignado, estado,
                          criterio_asignacion, monto_estimado_cobro)
-                    VALUES (?, ?, ?, ?, ?, 'PROGRAMADO', 'SORTEO', 500.00)
+                    VALUES (?, ?, ?, ?, ?, 'PROGRAMADO', 'REPUTACION', 500.00)
                     """,
                     id,
                     grupoId,

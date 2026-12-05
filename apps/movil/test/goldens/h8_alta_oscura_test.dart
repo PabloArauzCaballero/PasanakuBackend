@@ -228,6 +228,14 @@ void main() {
         }
       }
       if (i < PasoAlta.values.length - 1) {
+        // Como en el alta real, la clave ya está elegida al llegar al contrato
+        // (sin clave, el contrato la pide primero: alta retomada). Se fija recién
+        // acá para no cambiar la captura del paso 1.
+        if (PasoAlta.values[i + 1] == PasoAlta.contrato) {
+          contenedor
+              .read(altaProvider.notifier)
+              .elegirContrasena('clave-sintetica-9');
+        }
         contenedor.read(altaProvider.notifier).siguiente();
         await tester.pumpAndSettle();
       }

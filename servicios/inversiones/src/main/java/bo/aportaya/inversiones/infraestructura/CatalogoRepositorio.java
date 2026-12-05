@@ -36,8 +36,14 @@ public class CatalogoRepositorio {
             String nivelRiesgo,
             String estado) {}
 
+    /** {@code moneda}: la de la fila de {@code valor_cuota}, ISO-4217 (regla 91.1.2). */
     public record ValorGuardado(
-            LocalDate fecha, BigDecimal valor, OffsetDateTime publicadoEn, OffsetDateTime recibidoEn, String origen) {}
+            LocalDate fecha,
+            BigDecimal valor,
+            String moneda,
+            OffsetDateTime publicadoEn,
+            OffsetDateTime recibidoEn,
+            String origen) {}
 
     private static final String VERSION_CON_TIPO =
             "select v.*, p.tipo as tipo_producto from inversiones.version_condiciones v"
@@ -158,11 +164,13 @@ public class CatalogoRepositorio {
     }
 
     // ------------------------------------------------------------------ valor de cuota
+    /** {@code moneda}: la del fondo ({@code producto_inversion.moneda}); el aliado no la informa aparte. */
     public boolean insertarValor(
             DSLContext dsl,
             UUID productoId,
             LocalDate fecha,
             BigDecimal valor,
+            String moneda,
             String fuente,
             OrigenDatos origen,
             OffsetDateTime publicadoEn,
@@ -172,7 +180,7 @@ public class CatalogoRepositorio {
                         .set(f("producto_inversion_id", UUID.class), productoId)
                         .set(f("fecha", LocalDate.class), fecha)
                         .set(f("valor", BigDecimal.class), valor)
-                        .set(f("moneda", String.class), "BOB")
+                        .set(f("moneda", String.class), moneda)
                         .set(f("fuente", String.class), fuente)
                         .set(f("origen_datos", String.class), origen.name())
                         .set(f("publicado_en", OffsetDateTime.class), publicadoEn)
@@ -190,9 +198,15 @@ public class CatalogoRepositorio {
                 .fetchOptional(this::valor);
     }
 
-    public Optional<ValorGuardado> ultimoValor(DSLContext dsl, UUID productoId) {
+    /**
+     * El ultimo valor publicado EN {@code moneda}: un precio en otra moneda no valora cuotas de esta
+     * (R7-23). Si el ultimo esta en otra moneda, se usa el anterior en la pedida, y su fecha lo delata.
+     */
+    public Optional<ValorGuardado> ultimoValor(DSLContext dsl, UUID productoId, String moneda) {
         return dsl.selectFrom(t("valor_cuota"))
-                .where(f("producto_inversion_id", UUID.class).eq(productoId))
+                .where(f("producto_inversion_id", UUID.class)
+                        .eq(productoId)
+                        .and(f("moneda", String.class).eq(moneda)))
                 .orderBy(f("fecha", LocalDate.class).desc())
                 .limit(1)
                 .fetchOptional(this::valor);
@@ -202,6 +216,7 @@ public class CatalogoRepositorio {
         return new ValorGuardado(
                 r.get("fecha", LocalDate.class),
                 r.get("valor", BigDecimal.class),
+                r.get("moneda", String.class),
                 r.get("publicado_en", OffsetDateTime.class),
                 r.get("recibido_en", OffsetDateTime.class),
                 r.get("origen_datos", String.class));

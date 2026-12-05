@@ -26,7 +26,7 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class SegregacionDeFuncionesTest {
 
-    private static final Path SEMILLA = Path.of("seeders", "minimos", "10-roles-y-permisos.json");
+    private static final Path SEMILLA = Path.of("infra", "seeders", "minimos", "10-roles-y-permisos.json");
 
     @ParameterizedTest(name = "P-3 · {0} con {1} es incompatible, en cualquier orden")
     @CsvSource({
@@ -146,14 +146,14 @@ class SegregacionDeFuncionesTest {
         throw new IllegalStateException("La semilla no tiene el bloque " + tabla);
     }
 
-    /** Sube desde el directorio del modulo hasta el que tiene {@code seeders/}. */
+    /** Sube desde el directorio del modulo hasta el que tiene {@code infra/seeders/}. */
     private static Path raiz() {
         Path p = Path.of("").toAbsolutePath();
-        while (p != null && !Files.isDirectory(p.resolve("seeders"))) {
+        while (p != null && !Files.isDirectory(p.resolve("infra/seeders"))) {
             p = p.getParent();
         }
         if (p == null) {
-            throw new IllegalStateException("No se encontro la raiz del repositorio (seeders/)");
+            throw new IllegalStateException("No se encontro la raiz del repositorio (infra/seeders/)");
         }
         return p;
     }

@@ -104,6 +104,8 @@ export const ErroresCU90 = {
   SOLICITUD_DUPLICADA:    'AP-CU90-04',
   CAPACITACION_PENDIENTE: 'AP-CU90-05',
   CONTRATO_SIN_FIRMAR:    'AP-CU90-06',
+  // R-UIF-09 (H4.S3.M4): la diligencia la contesta kyc; si no responde, 422 controlado y no un 500
+  DEPENDIENTE_NO_DISPONIBLE: 'AP-CU90-07',
 } as const
 ```
 
@@ -115,6 +117,7 @@ export const ErroresCU90 = {
 | `SOLICITUD_DUPLICADA` | Ya tiene una solicitud pendiente (`R-ORG-01`) |
 | `CAPACITACION_PENDIENTE` | Aprobado por requisitos pero sin capacitación aprobada |
 | `CONTRATO_SIN_FIRMAR` | Intenta crear un grupo sin contrato firmado (`R-ORG-02`) |
+| `DEPENDIENTE_NO_DISPONIBLE` | kyc no respondió a tiempo o su circuito está abierto: la diligencia reforzada no se pudo comprobar, la postulación no se registra y se reintenta |
 
 ## Descomposición atómica
 
@@ -195,6 +198,11 @@ Cuando una persona de backoffice intenta aprobarla
 Entonces se rechaza el intento sin aprobar ni rechazar la solicitud
 Y la solicitud sigue PENDIENTE para una persona, sin decisión ni organizador
 
+Dado un usuario cuya verificación reforzada aprobada confirma kyc como suya
+Cuando postula
+Entonces la postulación queda PENDIENTE con esa verificación
+Y queda la constancia local de lo que contestó kyc
+
 Dada una solicitud pendiente de un postulante
 Cuando el propio postulante intenta resolverla, aunque actúe con rol de backoffice
 Entonces se rechaza y la solicitud sigue PENDIENTE
@@ -269,7 +277,17 @@ Entonces se rechaza para que lea la vigente
 Dado un organizador suspendido
 Cuando acepta el contrato Aprendiz
 Entonces se rechaza y sigue suspendido
+
+# Moneda del límite de monto inicial (EJEC-7b, B-10, regla 91.1.2; contrato 1.1.0)
+Dado un participante que acepta el contrato Aprendiz
+Cuando se consulta su habilitación recién creada
+Entonces el límite de monto inicial no trae moneda supuesta: la moneda está vacía en la ficha y en la habilitación
 ```
+
+> **Moneda del límite inicial (2026-12-02, DECISION_REQUIRED).** `Habilitacion.moneda` es
+> requerida y nullable. El límite inicial del Aprendiz sale de configuración sin moneda con
+> procedencia, así que la ficha nace con `moneda` NULL hasta que una evaluación (CU-92) la declare
+> junto al límite del nivel. En qué moneda se expresa el límite inicial lo decide negocio (Pablo).
 
 > **Vía básica (2026-10-17).** Además de la postulación con bandeja, un participante con KYC
 > aprobado puede habilitarse como **Aprendiz** aceptando y firmando el contrato de organizador

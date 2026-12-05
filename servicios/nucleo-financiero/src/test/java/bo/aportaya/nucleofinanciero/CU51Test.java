@@ -7,8 +7,10 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU51EjecutarCierreDiario.EntradaC
 import bo.aportaya.nucleofinanciero.aplicacion.CU51EjecutarCierreDiario.SalidaCierre;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,7 +18,7 @@ import org.junit.jupiter.api.Test;
 /**
  * CU-51 · Ejecutar el cierre diario.
  *
- * <p>Vive aca y no en aportes, aunque planes/07 lo asigne al carril 3A: escribe
+ * <p>Vive aca y no en aportes, aunque docs/planes/07 lo asigne al carril 3A: escribe
  * {@code cierre_diario} y lee {@code asiento_contable}, y las dos tablas son de este
  * esquema. Ponerlo en aportes exigiria escribir un esquema ajeno (invariante 11).
  */
@@ -179,7 +181,14 @@ class CU51Test extends EscenarioDeCierreDiario {
 
         transaccion.execute(t -> cierreDiarioCU.ejecutar(
                 new EntradaCierre(
-                        fecha, new BigDecimal("1000.00"), new BigDecimal("999.99"), new BigDecimal("0.01"), 3, 0, true),
+                        fecha,
+                        new BigDecimal("1000.00"),
+                        new BigDecimal("999.99"),
+                        new BigDecimal("0.01"),
+                        Optional.of(Moneda.BOB),
+                        3,
+                        0,
+                        true),
                 ctx));
 
         var fila = dsl.fetchOne(

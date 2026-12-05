@@ -1,0 +1,17 @@
+# H2.S3.M2 (R9-04) — snapshot_reputacion append-only, con el rol real
+## ANTES — sql/ de 711afde2
+$ ./gradlew :servicios:transparencia:integrationTest --rerun --tests '*CU71SnapshotTitularRolRealTest'   -> EXIT=1
+suite bo.aportaya.transparencia.CU71SnapshotTitularRolRealTest: tests=4 skipped=0 failures=1 errors=0
+  PASSED  Dada la foto de un participante · Cuando otro participante la busca con el rol real · Entonces no ve ninguna fila
+  FAILED  R9-04 · Dada una foto congelada · Cuando el sistema o soporte intentan retocarla con el rol real · Entonces la base lo rechaza y la foto queda igual (append-only)
+          java.lang.AssertionError: [sistema] / Expecting actual: / "" / to contain:
+  PASSED  El titular no puede fabricarse una foto: la escritura sigue siendo del sistema y de soporte
+  PASSED  Dada una foto del puntaje de un participante · Cuando él la lee con el rol real · Entonces la ve, con puntaje y factores
+
+## DESPUÉS — sql/ actual (APPEND_ONLY: REVOKE UPDATE, DELETE + tg_snapshot_reputacion_append_only)
+$ (misma orden)   -> EXIT=0
+suite bo.aportaya.transparencia.CU71SnapshotTitularRolRealTest: tests=4 skipped=0 failures=0 errors=0
+  PASSED  Dada la foto de un participante · Cuando otro participante la busca con el rol real · Entonces no ve ninguna fila
+  PASSED  R9-04 · Dada una foto congelada · Cuando el sistema o soporte intentan retocarla con el rol real · Entonces la base lo rechaza y la foto queda igual (append-only)
+  PASSED  El titular no puede fabricarse una foto: la escritura sigue siendo del sistema y de soporte
+  PASSED  Dada una foto del puntaje de un participante · Cuando él la lee con el rol real · Entonces la ve, con puntaje y factores

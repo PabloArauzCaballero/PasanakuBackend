@@ -84,7 +84,7 @@ repositorio — el «gestor de secretos» que el propio esquema describe.
 Hay un operador de plataforma; sus credenciales están en
 `/opt/aportaya/credenciales-admin-test.txt` del VPS, nunca en el repositorio.
 
-**Desde F1.S3.M2 (PR #412) no hay código fijo en ningún perfil**: el `000000` del perfil `local`
+**Desde F1.S3.M2 (PR #412) no hay código fijo de segundo factor en ningún perfil** (el del correo del alta, ver abajo, es otra cosa): el `000000` del perfil `local`
 ya no existe. El operador entra con su contraseña y un **TOTP real** de una app autenticadora.
 TEST sigue con `PERFIL_SPRING=local` (lo exige `nucleo-financiero`, ver «Secretos…»), pero ese
 perfil ya no trae segundo factor de desarrollo.
@@ -109,6 +109,27 @@ El código público del operador está en el mismo archivo de credenciales del V
 `--estado` solo cuenta quién tiene TOTP. Si el operador pierde su app, el camino de recuperación
 todavía no está decidido (DECISION_REQUIRED D1 del REPORTE de F1).
 
+## Código de correo fijo en TEST (decisión P2 de Pablo, 2026-12-04)
+
+Para probar el alta con **cualquier** correo (sin tener que abrir la casilla), identidad puede usar un
+código de verificación de correo fijo. **Solo en TEST:**
+
+- Lo leen únicamente los perfiles `local` y `test` (`ConfiguracionDeCodigoDeCorreo.java`). TEST corre con
+  `PERFIL_SPRING=local`. Con `production` (o `staging`) la variable **no tiene efecto**: el código sigue
+  saliendo de `SecureRandom` (`CodigoDeCorreoPorPerfilTest`).
+- El valor no está en el repositorio: se carga en Coolify como variable del entorno
+  **`CODIGO_CORREO_FIJO`** (seis dígitos; ya está declarada en `docker-compose.coolify.yml` con
+  `${CODIGO_CORREO_FIJO:-}`). Vacía o ausente = código aleatorio, como siempre.
+- Un valor que no sea de seis dígitos impide arrancar identidad, sin mostrar el valor en el error.
+- El valor no se loguea ni se devuelve en ninguna respuesta. El correo con el código se sigue enviando
+  igual que con el aleatorio (si el proveedor de correo está activo).
+- Las reglas del código no cambian: vence, tiene tope de intentos y de reenvíos por hora/día, y solo
+  confirma el correo para el que se pidió.
+
+Cómo activarlo: en Coolify, recurso del stack de TEST → variables → `CODIGO_CORREO_FIJO=<seis dígitos>`
+→ redesplegar **solo** identidad. Cómo apagarlo: borrar la variable (o dejarla vacía) y redesplegar.
+El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni en un PR.
+
 ## Cuentas sintéticas de prueba en TEST (2026-10-11)
 
 El alta normal no sirve para probar en TEST: exige el código de seis dígitos que llega por
@@ -122,7 +143,7 @@ correos personales y sin tocar la base a mano:
 | `SINT-E2E-B` | invitado | `+59170009102` (`70009102`) | `PARTICIPANTE` |
 
 Más un otorgante `SINT-E2E-0` (suspendido, sin credencial) que solo firma las asignaciones de rol.
-Son **sintéticas y declaradas** (`seeders/dev/17-usuarios-e2e-sinteticos.json`:
+Son **sintéticas y declaradas** (`infra/seeders/dev/17-usuarios-e2e-sinteticos.json`:
 `apto_produccion=false`, procedencia «inventado para este repositorio», correos `@example.invalid`).
 Lo que simulan sin que haya pasado: el nivel de verificación `BASICO` de A y B (no hay documento ni
 decisión de una persona detrás) y la habilitación de A como organizador `APRENDIZ` (no hubo
@@ -180,7 +201,7 @@ corrida (la sonda): si una cuenta queda bloqueada, se espera la media hora; no s
 Medido contra la imagen real de identidad (`evidencia/carril-S/21-login-clave-equivocada.log`). Es
 comportamiento del servicio, no de las cuentas, y queda anotado, no corregido.
 
-**No existen en producción.** Viven en `seeders/dev/` (nunca en `minimos/`): `sembrar_dev.sql` aborta
+**No existen en producción.** Viven en `infra/seeders/dev/` (nunca en `minimos/`): `sembrar_dev.sql` aborta
 sin `app.entorno = 'dev'`, y `sembrar_test.sh` y `arrancar_totp_test.sh` abortan si identidad no corre con
 el perfil `local` (el de TEST). Producción no corre ninguno de ellos.
 
@@ -189,7 +210,7 @@ el perfil `local` (el de TEST). Producción no corre ninguno de ellos.
 **Por qué.** Con las cuentas de arriba A pasa todas las precondiciones de «crear grupo», pero TEST
 responde `422 AP-CU20-04` («El servicio no está habilitado en este momento»): `GET
 /licencia/alcance?servicio=GRUPO_PASANAKU` dice `habilitado:false, via:NINGUNA` porque la licencia se siembra
-`EN_TRAMITE` a propósito (R-LIC-01, CU-46; `seeders/minimos/08-gobierno-y-licencia.json`). No es un defecto:
+`EN_TRAMITE` a propósito (R-LIC-01, CU-46; `infra/seeders/minimos/08-gobierno-y-licencia.json`). No es un defecto:
 es la regla funcionando, y sin licencia el recorrido «A crea grupo e invita, B acepta» no se puede hacer.
 
 **Qué se hace (y qué NO).** Se abre la **segunda puerta** del propio modelo: un `entorno_prueba_regulado`
@@ -200,7 +221,7 @@ CERTIFICADO_ADECUACION / EN_TRAMITE`, sin número de resolución, y no se invent
 La respuesta pasa a `habilitado:true, via:SANDBOX`, con los límites de la fila. BILLETERA, RECARGA, RETIRO y
 TRANSFERENCIA_P2P siguen denegados.
 
-**Es sintético y declarado** (`seeders/dev/18-licencia-sandbox-test.json`: `apto_produccion=false`,
+**Es sintético y declarado** (`infra/seeders/dev/18-licencia-sandbox-test.json`: `apto_produccion=false`,
 procedencia «sandbox de TEST: no es una licencia ASFI», el campo `alcance` de la fila lleva la misma
 leyenda). Lo que simula sin que haya pasado: que cumplimiento haya autorizado un entorno de prueba regulado
 (no hay solicitud, resolución, garantía ni informes). Los límites (50 usuarios, 50000.00) están para cumplir
@@ -224,7 +245,7 @@ una sesión real: `GET /licencia/alcance?servicio=GRUPO_PASANAKU`.
 **Guardas** (abortan sin escribir): (1) identidad, cumplimiento y grupos deben correr con el perfil `local`
 y ninguno con un perfil de producción; (2) si la base trae `app.entorno`, no puede ser de producción; (3) si
 ya existe una licencia `OTORGADA` no se mezcla un sandbox sintético con una real; (4) debe existir la
-licencia sembrada de la que cuelga. Además vive en `seeders/dev/`: `sembrar_dev.sql` (que lo incluye) aborta
+licencia sembrada de la que cuelga. Además vive en `infra/seeders/dev/`: `sembrar_dev.sql` (que lo incluye) aborta
 sin `app.entorno = 'dev'` y `minimos/` no lo contiene, así que producción no lo recibe.
 
 ## Invitar por ENLACE y abrir el grupo a inscripciones en TEST (carril P, 2026-10-11)
@@ -234,7 +255,7 @@ Los tres de código viajan en el despliegue; falta una acción en el VPS **que n
 
 1. **Política de token versionada.** `canal=ENLACE` (el de la app) daba `500 AP-INT-01` porque la fila de
    `identidad.politica_token` de TEST no lo permitía y la siembra es `DO NOTHING`. La corrección es una **versión
-   nueva** de la política (`seeders/minimos/13-politicas-de-token.json`, `vigente_desde` 2026-10-11), no un `UPDATE`.
+   nueva** de la política (`infra/seeders/minimos/13-politicas-de-token.json`, `vigente_desde` 2026-10-11), no un `UPDATE`.
    Las bases nuevas la reciben solas; **TEST ya poblada la recibe con**
    `ssh root@161.97.85.216 'bash -s' < despliegue/ensayos/politica_invitacion_test.sh` (idempotente; `--estado` solo lee;
    falla si la política vigente no permite ENLACE).
@@ -253,6 +274,24 @@ Los tres de código viajan en el despliegue; falta una acción en el VPS **que n
 - **Admisión humana:** producción debe fijar `ADMISION_HUMANA_OBLIGATORIA=true` (es además el valor por omisión de la aplicación;
   el compose de TEST la deja en `false` para conservar «aceptar por enlace»).
 - **Sustitución automática del administrador:** `SUSTITUCION_AUTOMATICA_ADMIN=false` (manual) por omisión.
+
+## Tipo de cambio sintético para que «Simular pago» acredite (CORR-A, 2026-12-04)
+
+**Por qué.** Toda transacción de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo)
+dispara al confirmar `tg_movimiento_umbrales_uif`, que convierte a dólares con `fn_fx_a_usd` y **rechaza el COMMIT** si
+no hay tipo de cambio BOB→USD (R-UIF-04). La base de TEST no trae ninguno: el único del repo vive en `infra/seeders/dev/01`.
+Reproducido contra PostgreSQL real en `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/h1-rojo-uif.txt`.
+
+**Qué se hace.** `despliegue/ensayos/tipo_cambio_test.sh` aplica `infra/seeders/dev/20-tipo-cambio-test.json`: **una** fila
+BOB→USD con fecha 2026-01-01, el mismo valor sintético de las semillas de dev (`MANUAL`, **no es del BCB**). Cubre toda
+operación posterior (`fn_fx_a_usd` toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
+perfil `local` y la base sin marca de producción. **Nunca en producción**, que necesita la carga real con procedencia.
+
+```bash
+ssh root@161.97.85.216 'bash -s -- --estado'  < despliegue/ensayos/tipo_cambio_test.sh   # solo lee
+ssh root@161.97.85.216 'bash -s'              < despliegue/ensayos/tipo_cambio_test.sh   # aplica (idempotente)
+ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/tipo_cambio_test.sh   # borra solo esa fila
+```
 
 ## El corpus de identidad
 
@@ -466,6 +505,7 @@ openssl rand -hex 32     # 64 caracteres hex; el servicio exige al menos 32
 | --- | --- | --- | --- |
 | `QR_INTERNO_CLAVE` | `nucleo-financiero` | **no arranca** (`ContenidoDeQr`: «necesita al menos 32 bytes», bean `qrInterno`) | contenedor en `restarting`; la ola 3 del compose no queda sana y **las olas siguientes (publicidad, tarifas, transparencia) nunca arrancan**; las rutas `/api/v1/billetera`, `/contabilidad`, `/custodia` dan 503 |
 | `MFA_LLAVES` (formato `1:<llave>`, la llave de 32+ caracteres) y `MFA_LLAVE_VIGENTE` (`1`) — desde F1.S3.M2 | `identidad` | **no arranca** (`LlavesDeFactor`: «aportaya.mfa.llaves es obligatoria») | contenedor de identidad en `restarting`; como va en la primera ola, **ningún otro servicio valida tokens**. Cifran el secreto TOTP en `factor_mfa`: **rotar la llave exige agregar una versión nueva** (`1:<vieja>,2:<nueva>` y vigente `2`), nunca reemplazarla, o los TOTP enrolados dejan de verificar |
+| `IDENTIDAD_STEP_UP_V1_HASTA` (ISO-8601 con zona, p. ej. `2026-12-15T00:00:00Z`) — desde REV-13 B7 (2026-12-02); la fecha la decide Pablo (P-18), runbook `docs/operacion/step-up-gobierno-identidad.md` | `identidad` | **no arranca** (ausente: «Could not resolve placeholder 'IDENTIDAD_STEP_UP_V1_HASTA'»; vacía o sin zona: «aportaya.step-up.gobierno.v1-hasta es obligatoria» / «no es una fecha ISO-8601 con zona») | contenedor de identidad en `restarting`; como va en la primera ola, **ningún otro servicio valida tokens**. Antes de este cambio el compose no la declaraba y TEST corría con el valor por omisión del repositorio: **cargarla en Coolify antes de promover** |
 | `ENTREGAS_LLAVE_CIFRADO_CUENTAS` — desde F1.L2.M07 (2026-11-21) | `entregas` | **no arranca** (`CU18RegistrarCuentaDestino`: «llave-cifrado-cuentas falta o es igual a la pimienta»; si falta la variable, Spring no resuelve el placeholder) | contenedor de entregas en `restarting`; `/api/v1/entregas`, `/desembolsos` y `/cuentas-bancarias` dan 503. Tiene que ser **distinta** de `SEGURIDAD_PIMIENTA`. Las cuentas registradas antes quedaron cifradas con la pimienta (datos sintéticos, P-14): hoy no las descifra nadie |
 | `INVITACIONES_CLAVE` | `identidad` | arranca (UP) pero **toda invitacion falla en runtime** con 500: `SecretoDeInvitacion.firmar` lanza `IllegalStateException` si la clave tiene menos de 32 caracteres | readiness verde: el problema solo aparece al emitir/validar/consumir una invitacion |
 
@@ -487,7 +527,29 @@ declara con valor por omision). El unico modo que acepta un perfil productivo es
 **`APORTAYA_CORS_ORIGENES`** (nueva en el compose, gateway y servicios): solo la leen los perfiles
 `staging`/`production`; con `local` no tiene efecto. Hoy no hay que cargarla. Pero **TEST no puede pasar a
 `production` todavia**: `nucleo-financiero` no arranca (no existe un `ProveedorDeRetiro` fuera de `local`/`test`,
-`ProveedorDeRetiroLocal.java:38`; `evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
+`ProveedorDeRetiroLocal.java:38`; `docs/evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
+
+> **Corrección (2026-12-05, H3.S4.M6): desde que el gateway es Kong (ADR-060), en TEST
+> `APORTAYA_CORS_ORIGENES` es OBLIGATORIA y no puede estar vacía.** Lo de arriba sigue valiendo
+> para los servicios Spring, pero Kong la exige **en todo entorno, también con `local`**
+> (`despliegue/kong/inyectar.lua`, bloque CORS): Kong trata una lista vacía como `*`, así que sin
+> orígenes —o con `*`— el contenedor sale con «sin origenes de CORS en el entorno 'local': falta
+> APORTAYA_CORS_ORIGENES» y queda reiniciándose en bucle. Así se cayó la API de TEST el
+> 2026-12-05: la variable existía en Coolify, pero **vacía**.
+>
+> Valor en TEST (no es un secreto; lista separada por comas, orígenes exactos, sin `*`):
+>
+> ```
+> https://backoffice.aportaya.161.97.85.216.sslip.io,https://app.aportaya.161.97.85.216.sslip.io
+> ```
+>
+> Si el sitio público (`https://aportaya.161.97.85.216.sslip.io`) llegara a llamar a la API desde
+> el navegador, su origen se agrega a la lista. `reconstruir-si-cambio.sh` la lee de Coolify
+> antes de construir y **no despliega** si está vacía, ausente o con `*` (deja `SIN DESPLEGAR …
+> APORTAYA_CORS_ORIGENES …` en `logs/autodespliegue.log` y no toca el gateway en marcha); al
+> cargarla, la corrida siguiente del temporizador despliega sola. Chequeo suelto:
+> `reconstruir-si-cambio.sh --verificar-cors '<valor>'` (exit 0 válida, 2 inválida). Un despliegue
+> disparado a mano desde Coolify **no** pasa por este chequeo.
 
 **Credencial de `svc_inversiones`.** El rol nace `NOLOGIN` y el servicio no puede conectarse
 hasta que tenga clave. El compose ahora le pasa al trabajo de esquema `ROLES_CLAVE: ${BD_CLAVE}`
@@ -498,7 +560,7 @@ tienen clave (no rota los que ya la tienen). No hay variable nueva que cargar.
 
 El 503 del intento anterior tuvo una causa mas profunda que las claves: **el trabajo de esquema
 fallaba sobre la base de TEST** y, por `service_completed_successfully`, no arrancaba ningun
-servicio (`evidencia/carril-D3/FASE1.md`):
+servicio (`docs/evidencia/carril-D3/FASE1.md`):
 
 ```
 psql:/sql/10_tablas/02_grupos_turnos/invitacion.sql:34: ERROR:  column "consumidor_id" of relation "grupos.invitacion" does not exist
@@ -539,7 +601,8 @@ VPS y `pg_restore --list` sobre el archivo (un respaldo que no se lee no es resp
 97.3.6). Anotar el sha desplegado hoy: es el destino del revert.
 
 **Etapa 3 · imagen del esquema y del gateway.** Construir `aportaya/esquema:test` y
-`aportaya/gateway:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema`).
+`aportaya/kong:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema` y
+`docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong`).
 Verificar `docker image inspect aportaya/esquema:test`. Correr el trabajo de esquema **solo**, a mano,
 contra la base real y leer su salida: debe terminar `esquema: listo`, con la lista de columnas
 agregadas y `roles svc_* con credencial: 15 de 15`.

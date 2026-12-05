@@ -59,6 +59,9 @@ class TableroDeCumplimientoWeb {
                     f.setCantidadRegistros(r.cantidadRegistros());
                     f.setReporteEnCero(r.reporteEnCero());
                     f.setMontoTotal(cadena(r.montoTotal()));
+                    f.setMoneda(r.moneda()
+                            .map(ReporteRegulatorioEnLista.MonedaEnum::fromValue)
+                            .orElse(null));
                     f.setGeneradoEn(r.generadoEn().orElse(null));
                     f.setAprobadoPor(r.aprobadoPor().orElse(null));
                     return f;

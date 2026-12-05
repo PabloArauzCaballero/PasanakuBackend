@@ -1,15 +1,12 @@
 package bo.aportaya.identidad.infraestructura;
 
-import bo.aportaya.identidad.dominio.BorradorOnboardingDatos;
-import bo.aportaya.identidad.dominio.ResultadoConfirmacionCorreo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Ids;
-import java.security.SecureRandom;
 import java.time.OffsetDateTime;
-import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -26,19 +23,21 @@ public class VerificacionCorreoRepositorio {
     private final ProteccionDeVerificacionCorreo proteccion;
     private final RegistroRepositorio registros;
     private final BorradorOnboardingRepositorio borradores;
-    private final SecureRandom azar = new SecureRandom();
+    private final GeneradorDeCodigoDeCorreo codigos;
 
     public VerificacionCorreoRepositorio(
             Datos datos,
             Ids ids,
             ProteccionDeVerificacionCorreo proteccion,
             RegistroRepositorio registros,
-            BorradorOnboardingRepositorio borradores) {
+            BorradorOnboardingRepositorio borradores,
+            GeneradorDeCodigoDeCorreo codigos) {
         this.datos = datos;
         this.ids = ids;
         this.proteccion = proteccion;
         this.registros = registros;
         this.borradores = borradores;
+        this.codigos = codigos;
     }
 
     /** La misma pregunta que CU-01 hace al final del alta, en su propia transaccion corta. */
@@ -88,7 +87,7 @@ public class VerificacionCorreoRepositorio {
                     ahora,
                     PROPOSITO,
                     huella);
-            String codigo = String.format(Locale.ROOT, "%06d", azar.nextInt(1_000_000));
+            String codigo = codigos.nuevo();
             UUID id = ids.nuevo();
             OffsetDateTime expira = ahora.plusSeconds(pol.get("ttl_segundos", Integer.class));
             dsl.execute(
@@ -159,12 +158,44 @@ public class VerificacionCorreoRepositorio {
         });
     }
 
-    public ResultadoConfirmacionCorreo confirmar(
+    /**
+     * Consume el codigo y devuelve la cuenta incompleta con ese correo, si la hay. H4.S3.M4 (AMB-F5): el borrador ya no
+     * se arma aca adentro: vive en kyc, y pedirselo dentro de esta transaccion la dejaria abierta esperando a otro
+     * servicio. Quien llama lo pide despues del commit.
+     */
+    public Optional<BorradorOnboardingRepositorio.UsuarioIncompleto> confirmar(
             UUID id, String correo, String codigo, String ip, String agente, OffsetDateTime ahora, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> confirmarEnDsl(dsl, id, correo, codigo, ip, agente, ahora));
     }
 
-    private ResultadoConfirmacionCorreo confirmarEnDsl(
+    /**
+     * H4.S3.M4 · lo que kyc pregunta antes de guardar un borrador (comprobarVerificacionDeCorreo): que el codigo de ESE
+     * correo ya se confirmo. Un id que no existe, un codigo sin confirmar y otro correo dan el mismo AP-CU01-09.
+     */
+    public void comprobar(UUID id, String correo, ContextoSesion ctx) {
+        datos.conContexto(ctx, dsl -> {
+            // Como sistema y acotado a un si/no: quien pregunta es la cuenta de servicio de kyc, no el titular del
+            // token, y la politica de fila no se lo dejaria ver. Quien llega hasta aca lo decide la guardia de la ruta.
+            Record token = Datos.comoSistema(
+                    dsl,
+                    () -> dsl.fetchOne(
+                            "SELECT firma_hmac, estado FROM identidad.token_verificacion WHERE id = ? AND proposito = ?",
+                            id,
+                            PROPOSITO));
+            boolean confirmado = token != null
+                    && BorradorOnboardingRepositorio.SOLO_CORREO_CONFIRMADO.equals(token.get("estado", String.class))
+                    && java.security.MessageDigest.isEqual(
+                            token.get("firma_hmac", String.class).getBytes(java.nio.charset.StandardCharsets.US_ASCII),
+                            proteccion.huellaDestino(correo).getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+            if (!confirmado) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(1, 9), "La verificacion no corresponde a un correo confirmado.");
+            }
+            return null;
+        });
+    }
+
+    private Optional<BorradorOnboardingRepositorio.UsuarioIncompleto> confirmarEnDsl(
             DSLContext dsl, UUID id, String correo, String codigo, String ip, String agente, OffsetDateTime ahora) {
         Record token = dsl.fetchOne(
                 "SELECT hash_token, firma_hmac, estado, expira_en, intentos_fallidos, max_intentos FROM identidad.token_verificacion WHERE id = ? AND proposito = ? FOR UPDATE",
@@ -182,7 +213,7 @@ public class VerificacionCorreoRepositorio {
         }
         boolean coincide = proteccion.coincide(token.get("hash_token", String.class), correo, codigo);
         if ("CONSUMIDO".equals(token.get("estado", String.class))) {
-            if (coincide) return borradores.resolverResultado(dsl, correo, ahora);
+            if (coincide) return borradores.usuarioIncompleto(dsl, correo);
             throw new ErrorDeNegocio(CodigoError.de(1, 9), "El codigo ya fue utilizado.");
         }
         if (!"ENVIADO".equals(token.get("estado", String.class))) {
@@ -218,16 +249,7 @@ public class VerificacionCorreoRepositorio {
                 ahora,
                 id);
         intento(dsl, id, "VALIDO", ip, agente, ahora);
-        return borradores.resolverResultado(dsl, correo, ahora);
-    }
-
-    public BorradorOnboardingDatos guardarBorrador(
-            UUID verificacionId, BorradorOnboardingDatos datos, OffsetDateTime ahora, ContextoSesion ctx) {
-        return borradores.guardar(verificacionId, datos, ahora, ctx);
-    }
-
-    public void eliminarBorrador(DSLContext dsl, String correo) {
-        borradores.eliminar(dsl, correo);
+        return borradores.usuarioIncompleto(dsl, correo);
     }
 
     /** Se ejecuta dentro de la misma transaccion que crea al usuario. */

@@ -1,5 +1,5 @@
 -- Los reportes que la plataforma sabe generar, cada cuánto salen solos, cuánto tiempo se guarda cada cosa y qué dispara una alerta de cumplimiento. Sin la definición de reporte no hay extracción: no se corren consultas sueltas contra producción.
--- GENERADO desde seeders/minimos/19-reportes-y-retencion.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/19-reportes-y-retencion.json — no editar a mano.
 
 -- Un reporte es una definición parametrizada con permiso propio, no una consulta improvisada. `cache_minutos` en 0 significa que siempre se recalcula: lo que va a un regulador nunca sale de caché.
 INSERT INTO definicion_reporte (tipo, nombre, descripcion, consulta_base, parametros_esperados, columnas, permiso_requerido, contiene_datos_sensibles, cache_minutos, activa) VALUES
@@ -53,7 +53,7 @@ INSERT INTO politica_retencion (entidad, meses_retencion_activa, meses_retencion
 ON CONFLICT (entidad) DO NOTHING;
 
 -- Reglas operativas de cumplimiento sobre la billetera. Complementan a `regla_monitoreo_lft` (archivo 08), que es la tipología LGI/FT: acá está lo que se mide en la operación diaria. Ninguna bloquea a un usuario sola salvo coincidencia con lista restrictiva.
-INSERT INTO regla_cumplimiento (codigo, descripcion, categoria, expresion, umbral, ventana_horas, severidad, accion_automatica, activa) VALUES
+INSERT INTO cumplimiento.regla_cumplimiento (codigo, descripcion, categoria, expresion, umbral, ventana_horas, severidad, accion_automatica, activa) VALUES
   ('UMBRAL_OPERACION_UNICA', 'Operación única igual o mayor al umbral de registro de operación relevante', 'UMBRAL_MONTO', 'operacion.monto_usd >= umbral(:PCC01_OPERACION_UNICA)', 10000.0, NULL, 'MEDIA', 'ALERTAR', TRUE),
   ('UMBRAL_ACUMULADO_10D', 'Acumulado del titular sobre el umbral dentro de la ventana de diez días', 'UMBRAL_MONTO', 'suma(operaciones.monto_usd, ventana) >= umbral(:PCC01_ACUMULADO)', 10000.0, 240, 'ALTA', 'ALERTAR', TRUE),
   ('FRACCIONAMIENTO_90', 'Tres o más operaciones entre el 80 % y el 99 % del umbral en la misma ventana', 'FRACCIONAMIENTO', 'conteo(operaciones donde monto_usd entre 0.8*umbral y 0.99*umbral, ventana) >= 3', 10000.0, 240, 'ALTA', 'ALERTAR', TRUE),
@@ -92,7 +92,7 @@ INSERT INTO umbral_operativo (concepto, nivel_kyc_requerido, monto_maximo, moned
 ON CONFLICT (nivel_kyc_requerido, concepto) DO NOTHING;
 
 -- Se siembra la fila de control con `registros = 0`: la lista real la carga el proceso de actualización, no un seeder. Una lista sembrada con datos falsos produciría coincidencias falsas contra personas reales.
-INSERT INTO lista_restrictiva_externa (nombre_lista, version, fecha_actualizacion, registros) VALUES
+INSERT INTO cumplimiento.lista_restrictiva_externa (nombre_lista, version, fecha_actualizacion, registros) VALUES
   ('ONU_CSNU', 'pendiente-carga', '2026-01-01', 0),
   ('OFAC_SDN', 'pendiente-carga', '2026-01-01', 0),
   ('UE_SANCIONES', 'pendiente-carga', '2026-01-01', 0),

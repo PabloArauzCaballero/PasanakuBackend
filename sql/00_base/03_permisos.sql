@@ -49,6 +49,11 @@ GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_inversiones;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_inversiones;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA inversiones TO svc_inversiones;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_inversiones;
+GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA kyc TO svc_kyc;
+GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_kyc;
+GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_kyc;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA kyc TO svc_kyc;
+GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_kyc;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA notificaciones TO svc_notificaciones;
 GRANT SELECT ON ALL TABLES IN SCHEMA catalogo TO svc_notificaciones;
 GRANT INSERT ON ALL TABLES IN SCHEMA comun TO svc_notificaciones;
@@ -93,6 +98,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA garantia TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA grupos TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA identidad TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA inversiones TO rol_auditor;
+GRANT SELECT ON ALL TABLES IN SCHEMA kyc TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA notificaciones TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA nucleo_financiero TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA organizador TO rol_auditor;
@@ -117,16 +123,19 @@ REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_grupos;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_identidad;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_kyc;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_notificaciones;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_organizador;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON grupos.calificacion_turno FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.cierre_periodo_contable FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.clic_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cobro_cuenta_por_cobrar FROM svc_erp;
 REVOKE UPDATE, DELETE ON inversiones.comision_exito FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON transparencia.componente_score FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON inversiones.comprobante_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.conciliacion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversiones;
@@ -145,8 +154,10 @@ REVOKE UPDATE, DELETE ON cumplimiento.evento_riesgo_operativo FROM svc_cumplimie
 REVOKE UPDATE, DELETE ON identidad.evidencia_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON nucleo_financiero.evidencia_mfa_consumida FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON identidad.evidencia_step_up_consumida FROM svc_identidad;
+REVOKE UPDATE, DELETE ON entregas.evidencia_step_up_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON erp.factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
+REVOKE UPDATE, DELETE ON entregas.historial_estado_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON identidad.historial_estado_medida_cuenta FROM svc_identidad;
 REVOKE UPDATE, DELETE ON aportes.historial_estado_pago FROM svc_aportes;
@@ -161,6 +172,7 @@ REVOKE UPDATE, DELETE ON garantia.movimiento_reserva FROM svc_garantia;
 REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
+REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.recuperacion_respaldo FROM svc_garantia;
 REVOKE UPDATE, DELETE ON aportes.reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_aportes;
@@ -172,6 +184,7 @@ REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_garantia;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_grupos;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_identidad;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_kyc;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_notificaciones;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_organizador;
@@ -182,11 +195,25 @@ REVOKE UPDATE, DELETE ON garantia.registro_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON transparencia.registro_sellado FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
+REVOKE UPDATE, DELETE ON transparencia.snapshot_reputacion FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON grupos.snapshot_sorteo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON grupos.sustitucion_administrador FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.transaccion_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.valor_cuota FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON entregas.verificacion_cuenta_destino FROM svc_entregas;
 REVOKE UPDATE, DELETE ON inversiones.version_condiciones FROM svc_inversiones;
+
+-- B-08 · DELETE tabla por tabla (BORRABLES en scripts/generar_ddl.py). Ninguna es append-only:
+--   el generador lo verifica. RLS sigue mandando donde la tabla la tiene.
+-- NO_BORRABLES: el DELETE se revoca de forma explícita (converge una base que lo tuvo).
+REVOKE DELETE ON cumplimiento.beneficiario_final FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08 (Ley 393, 10 años); se rediseña con vigencia
+REVOKE DELETE ON cumplimiento.declaracion_pep FROM svc_cumplimiento;  -- declaración de debida diligencia: R-AUD-08
+REVOKE DELETE ON identidad.factor_mfa FROM svc_identidad;  -- factor de autenticación: se desactiva, no se borra (el DELETE de CU-04 se quita por código)
+REVOKE DELETE ON transparencia.puntaje_reputacion FROM svc_transparencia;  -- R-REP-02/CU-71: el recálculo cierra la vigencia; el anterior explica el orden de cobro
+-- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
+GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
+-- RolesPersonalizadosRepositorio.quitarPermisos (CU-135): tabla de enlace sin datos propios: los permisos quitados quedan en el evento de bitácora de CU-135 (EventosDeRoles.detalleDeEdicion, por outbox) y, con cuatro ojos, en la solicitud.
+GRANT DELETE ON identidad.rol_permiso TO svc_identidad;
 
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo
@@ -228,6 +255,9 @@ REVOKE UPDATE ON identidad.evento_consumido FROM svc_identidad;
 REVOKE UPDATE ON inversiones.evento_dominio FROM svc_inversiones;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON inversiones.evento_dominio TO svc_inversiones;
 REVOKE UPDATE ON inversiones.evento_consumido FROM svc_inversiones;
+REVOKE UPDATE ON kyc.evento_dominio FROM svc_kyc;
+GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON kyc.evento_dominio TO svc_kyc;
+REVOKE UPDATE ON kyc.evento_consumido FROM svc_kyc;
 REVOKE UPDATE ON notificaciones.evento_dominio FROM svc_notificaciones;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON notificaciones.evento_dominio TO svc_notificaciones;
 REVOKE UPDATE ON notificaciones.evento_consumido FROM svc_notificaciones;
@@ -247,6 +277,19 @@ REVOKE UPDATE ON transparencia.evento_dominio FROM svc_transparencia;
 GRANT UPDATE (publicado_en, estado, intentos, tomado_en, tomado_por, ultimo_error, proximo_intento_en) ON transparencia.evento_dominio TO svc_transparencia;
 REVOKE UPDATE ON transparencia.evento_consumido FROM svc_transparencia;
 
+-- H4.S5.M6 · mientras las tablas AML viejas sigan en `auditoria` (entre el migrate y el contract), su
+--   rol dueño ya no las escribe: el dato vive en `cumplimiento`, y una escritura en la vieja se perderia
+--   en el contract (F-1 de REV-I7). Solo lectura. Sobre una base nueva o ya contraida no hace nada.
+DO $h4s5m6r$
+DECLARE t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY['regla_cumplimiento', 'lista_restrictiva_externa', 'reporte_operacion_sospechosa', 'alerta_cumplimiento', 'coincidencia_lista'] LOOP
+    IF to_regclass(format('auditoria.%I', t)) IS NOT NULL THEN
+      EXECUTE format('REVOKE INSERT, UPDATE, DELETE ON auditoria.%I FROM svc_auditoria', t);
+    END IF;
+  END LOOP;
+END $h4s5m6r$;
+
 -- rol_auditor no escribe en ningun lado, nunca.
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA aportes FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA auditoria FROM rol_auditor;
@@ -257,6 +300,7 @@ REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA garantia FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA grupos FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA identidad FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA inversiones FROM rol_auditor;
+REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA kyc FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA notificaciones FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA nucleo_financiero FROM rol_auditor;
 REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA organizador FROM rol_auditor;

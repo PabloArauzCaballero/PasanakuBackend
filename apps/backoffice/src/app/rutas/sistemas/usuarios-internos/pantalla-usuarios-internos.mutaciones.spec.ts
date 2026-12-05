@@ -11,12 +11,15 @@ import { conteoDeExportacion, elegir, estabilizar, filasVisibles, listadoDe, pul
 import { EVIDENCIA_DE_PRUEBA, escribirCodigoDePrueba, verificarPasoDeSeguridad } from './paso-de-seguridad.pruebas'
 import { PantallaUsuariosInternos } from './pantalla-usuarios-internos'
 
+/** Ids sintéticos con forma de uuid (el contrato los declara `format: uuid`; el step-up v2 los firma). */
+const U2 = '00000000-0000-4000-8000-000000000002'
+
 const GW = 'http://gw/api/v1'
 const LISTA = `${GW}/usuarios-internos?limite=50`
 /** Usuarios sintéticos y deterministas (regla 97.6): ningún dato real de persona. */
 function usuarios(n: number): UsuarioInternoResumen[] {
   return Array.from({ length: n }, (_, i) => ({
-    id: `u-${i + 1}`, usuarioId: `usr-${i + 1}`, codigoPublico: `USR-${String(i + 1).padStart(3, '0')}`,
+    id: `00000000-0000-4000-8000-${String(i + 1).padStart(12, '0')}`, usuarioId: `usr-${i + 1}`, codigoPublico: `USR-${String(i + 1).padStart(3, '0')}`,
     nombres: i === 4 ? 'José' : `Nombre${i + 1}`, apellidos: 'Prueba', correo: `op${i + 1}@aportaya.test`, telefono: '+59170000000',
     departamento: i % 2 ? 'RIESGOS' : 'TECNOLOGIA', cargo: 'Analista', estado: i % 5 === 0 ? 'SUSPENDIDO' : 'ACTIVO',
     debeCambiarContrasena: false, tieneSegundoFactor: i % 3 !== 0, ...(i === 1 ? { bloqueadoHasta: '2026-10-27T10:00:00Z' } : {}), roles: ['RISK_ANALYST'],
@@ -75,7 +78,7 @@ describe('PantallaUsuariosInternos · listado y operaciones del contrato (identi
     const navegar = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true)
     const el = await cargar(2)
     pulsar(el.querySelectorAll('tbody tr')[1]!, 'Ver')
-    expect(navegar).toHaveBeenCalledWith(['/sistemas/usuarios-internos', 'u-2'])
+    expect(navegar).toHaveBeenCalledWith(['/sistemas/usuarios-internos', U2])
   })
 
   it('aceptado: Editar manda PATCH con departamento, cargo y motivo, cierra y recarga la lista', async () => {
@@ -88,7 +91,7 @@ describe('PantallaUsuariosInternos · listado y operaciones del contrato (identi
     escribir(d, 'Motivo', 'Ascenso aprobado por RRHH')
     await estabilizar(f)
     pulsar(d, 'Guardar cambios')
-    const req = http.expectOne(`${GW}/usuarios-internos/u-2`)
+    const req = http.expectOne(`${GW}/usuarios-internos/${U2}`)
     expect(req.request.method).toBe('PATCH')
     expect(req.request.body).toEqual({ departamento: 'RIESGOS', cargo: 'Jefa de riesgos', motivo: 'Ascenso aprobado por RRHH' })
     req.flush({})
@@ -108,8 +111,8 @@ describe('PantallaUsuariosInternos · listado y operaciones del contrato (identi
     escribirCodigoDePrueba(d)
     await estabilizar(f)
     pulsar(d, 'Suspender')
-    verificarPasoDeSeguridad(http, GW)
-    const req = http.expectOne(`${GW}/usuarios-internos/u-2`)
+    verificarPasoDeSeguridad(http, GW, { acto: 'ACTUALIZAR_USUARIO_INTERNO', recurso: U2 })
+    const req = http.expectOne(`${GW}/usuarios-internos/${U2}`)
     expect(req.request.body).toEqual({ estado: 'SUSPENDIDO', motivo: 'Baja por fin de contrato', evidenciaMfa: EVIDENCIA_DE_PRUEBA })
     req.flush({ codigo: 'X' }, { status: 500, statusText: 'Error' })
     await estabilizar(f)
@@ -132,8 +135,8 @@ describe('PantallaUsuariosInternos · listado y operaciones del contrato (identi
     escribir(d, 'Motivo', 'Identidad verificada por teléfono')
     await estabilizar(f)
     pulsar(d, 'Desbloquear')
-    verificarPasoDeSeguridad(http, GW)
-    const req = http.expectOne(`${GW}/usuarios-internos/u-2/desbloquear`)
+    verificarPasoDeSeguridad(http, GW, { acto: 'DESBLOQUEAR_USUARIO_INTERNO', recurso: U2 })
+    const req = http.expectOne(`${GW}/usuarios-internos/${U2}/desbloquear`)
     expect(req.request.method).toBe('POST')
     expect(req.request.body).toEqual({ motivo: 'Identidad verificada por teléfono', evidenciaMfa: EVIDENCIA_DE_PRUEBA })
     req.flush({})
@@ -159,8 +162,8 @@ describe('PantallaUsuariosInternos · listado y operaciones del contrato (identi
     escribirCodigoDePrueba(d)
     await estabilizar(f)
     pulsar(d, 'Asignar rol')
-    verificarPasoDeSeguridad(http, GW)
-    const req = http.expectOne(`${GW}/usuarios-internos/u-2/asignaciones`)
+    verificarPasoDeSeguridad(http, GW, { acto: 'ASIGNAR_ROL', recurso: U2 })
+    const req = http.expectOne(`${GW}/usuarios-internos/${U2}/asignaciones`)
     expect(req.request.method).toBe('POST')
     expect(req.request.body).toEqual({ rolId: 'r2', ambito: 'GLOBAL', ambitoId: null, vigenteHasta: null, justificacion: 'Rota a auditoría por seis meses', evidenciaMfa: EVIDENCIA_DE_PRUEBA })
     req.flush({ rolCodigo: 'AUDITOR', yaExistia: true, requiereMfa: true })

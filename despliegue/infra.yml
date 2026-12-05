@@ -64,6 +64,17 @@ mensajeria:
     replication_factor: 3
     min_insync_replicas: 2
     acks: all
+  # Registro de esquemas de los eventos (H5.S1, ADR-064). Hoy es INFORMATIVO para generar_k8s.py (no lo lee):
+  # fija la version, la compatibilidad y la replicacion del topico de esquemas para qa/prod.
+  schema_registry:
+    imagen: confluentinc/cp-schema-registry:7.7.1   # misma linea de plataforma que el broker (cp-kafka:7.7.1)
+    replicas: 2                                     # una lider y una seguidora (eleccion por el grupo de Kafka)
+    puerto: 8081
+    topico: _schemas
+    replication_factor_topico: 3                    # = mensajeria.kafka.replication_factor
+    compatibilidad: BACKWARD                        # por subject: PUT /config/aportaya.<tipo>-value
+    subject: "aportaya.<tipo>-value"                # TopicNameStrategy
+    esquemas: contratos/esquemas-eventos            # scripts/registrar_esquemas.py extraer | registrar
 
 # ── La entrada (ADR-022 · ADR-037 §4) ──────────────────────────────────────
 entrada:
@@ -72,7 +83,7 @@ entrada:
     clase: nginx
   gateway:
     nivel: N1
-    imagen: aportaya/gateway
+    imagen: aportaya/kong        # Kong OSS 3.9.1 DB-less (ADR-060)
     puerto: 8080
     recursos:
       memoria: 512Mi

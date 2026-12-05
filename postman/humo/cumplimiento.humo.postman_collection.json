@@ -6285,7 +6285,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"planContinuidadId\": \"{{planContinuidadId}}\",\n  \"tipo\": \"ESCRITORIO\",\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"ejecutadaPor\": \"{{ejecutadaPor}}\",\n  \"actaComiteId\": \"{{actaComiteId}}\",\n  \"rtoObtenido\": 0,\n  \"rpoObtenido\": 0,\n  \"evidenciaUrl\": \"evidenciaUrl-de-prueba\",\n  \"impactoEnClientes\": true,\n  \"perdidaCuantificada\": \"1.11\"\n}",
+              "raw": "{\n  \"planContinuidadId\": \"{{planContinuidadId}}\",\n  \"tipo\": \"ESCRITORIO\",\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"ejecutadaPor\": \"{{ejecutadaPor}}\",\n  \"actaComiteId\": \"{{actaComiteId}}\",\n  \"rtoObtenido\": 0,\n  \"rpoObtenido\": 0,\n  \"evidenciaUrl\": \"evidenciaUrl-de-prueba\",\n  \"impactoEnClientes\": true,\n  \"perdidaCuantificada\": \"1.11\",\n  \"moneda\": \"BOB\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6383,7 +6383,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"planContinuidadId\": \"{{id}}\",\n  \"tipo\": \"CONMUTACION_REAL\",\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"ejecutadaPor\": \"{{id}}\",\n  \"actaComiteId\": \"{{id}}\",\n  \"rtoObtenido\": 0,\n  \"rpoObtenido\": 0,\n  \"evidenciaUrl\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"impactoEnClientes\": false,\n  \"perdidaCuantificada\": \"1.11\"\n}",
+              "raw": "{\n  \"planContinuidadId\": \"{{id}}\",\n  \"tipo\": \"CONMUTACION_REAL\",\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"ejecutadaPor\": \"{{id}}\",\n  \"actaComiteId\": \"{{id}}\",\n  \"rtoObtenido\": 0,\n  \"rpoObtenido\": 0,\n  \"evidenciaUrl\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"impactoEnClientes\": false,\n  \"perdidaCuantificada\": \"1.11\",\n  \"moneda\": \"USD\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -6451,7 +6451,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"ESCRITORIO\",\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"ejecutadaPor\": \"{{ejecutadaPor}}\",\n  \"actaComiteId\": \"{{actaComiteId}}\",\n  \"rtoObtenido\": 0,\n  \"rpoObtenido\": 0,\n  \"evidenciaUrl\": \"evidenciaUrl-de-prueba\",\n  \"impactoEnClientes\": true,\n  \"perdidaCuantificada\": \"1.11\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"tipo\": \"ESCRITORIO\",\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"ejecutadaPor\": \"{{ejecutadaPor}}\",\n  \"actaComiteId\": \"{{actaComiteId}}\",\n  \"rtoObtenido\": 0,\n  \"rpoObtenido\": 0,\n  \"evidenciaUrl\": \"evidenciaUrl-de-prueba\",\n  \"impactoEnClientes\": true,\n  \"perdidaCuantificada\": \"1.11\",\n  \"moneda\": \"BOB\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

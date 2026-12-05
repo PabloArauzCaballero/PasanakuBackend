@@ -16,6 +16,7 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -24,6 +25,16 @@ class CU80Test extends BaseDeNotificaciones {
 
     private static final String PLANTILLA = "APORTE_POR_VENCER";
     private static final String CUERPO = "Hola {{nombre}}, tu aporte de {{monto}} vence pronto.";
+
+    /**
+     * Un proveedor de la bandeja (codigo propio de esta clase: el contenedor es compartido): sin proveedor activo para el
+     * canal el aviso no sale (CU-80 paso 5 exige un envio con proveedor, {@code envio_notificacion.proveedor_id NOT
+     * NULL}).
+     */
+    @BeforeEach
+    void proveedorDeLaBandeja() {
+        fixtura.proveedor("BANDEJA_CU80TEST", "IN_APP", 1, new java.math.BigDecimal("0.0000"), 100, true);
+    }
 
     @AfterEach
     void limpiar() {
@@ -64,6 +75,19 @@ class CU80Test extends BaseDeNotificaciones {
                         "SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE notificacion_id = ?",
                         salida.notificacionId()))
                 .isEqualTo(1);
+        // B-42: el envio existe, con su clave de idempotencia, y esta en la cola de CU-83.
+        assertThat(salida.envioId()).isNotNull();
+        assertThat(contar(
+                        """
+                        SELECT count(*)::int FROM notificaciones.envio_notificacion
+                         WHERE id = ? AND clave_idempotencia = 'dedupe-1' AND estado = 'PENDIENTE'
+                        """,
+                        salida.envioId()))
+                .isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM notificaciones.cola_envio WHERE envio_id = ? AND particion = 'TRANSACCIONAL'",
+                        salida.envioId()))
+                .isEqualTo(1);
     }
 
     @Test
@@ -87,6 +111,8 @@ class CU80Test extends BaseDeNotificaciones {
         assertThat(contar(
                         "SELECT count(*)::int FROM notificaciones.bandeja_entrada WHERE notificacion_id = ?",
                         primera.notificacionId()))
+                .isEqualTo(1);
+        assertThat(contar("SELECT count(*)::int FROM notificaciones.cola_envio"))
                 .isEqualTo(1);
     }
 

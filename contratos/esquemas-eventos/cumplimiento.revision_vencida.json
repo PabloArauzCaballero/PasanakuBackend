@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.revision_vencida",
+  "description": "Carga de aportaya.cumplimiento.revision_vencida. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU06RevisarConocimiento.java",
+  "type": "object",
+  "properties": {
+    "cantidad": {}
+  },
+  "required": [
+    "cantidad"
+  ],
+  "additionalProperties": false
+}

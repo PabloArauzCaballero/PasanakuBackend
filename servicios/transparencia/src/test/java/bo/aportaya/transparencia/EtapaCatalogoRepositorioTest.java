@@ -89,7 +89,7 @@ class EtapaCatalogoRepositorioTest extends BaseDeTransparencia {
 
     /**
      * Las dos sentencias de etapas de la semilla de produccion, tal como las genero
-     * {@code scripts/generar_semillas.py} a partir de {@code seeders/minimos/16-reputacion-y-scoring.json}.
+     * {@code scripts/generar_semillas.py} a partir de {@code infra/seeders/minimos/16-reputacion-y-scoring.json}.
      */
     private static List<String> sentenciasDeEtapas() {
         Path actual = Path.of("").toAbsolutePath();

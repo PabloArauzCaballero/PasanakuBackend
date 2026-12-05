@@ -1,0 +1,147 @@
+# H2.S2.M4 — EJEC-E4 — 2026-12-04T13:35Z — HEAD 32d55dfa0 + arbol de trabajo
+
+## 1. Kill-test ajustado (variante e4) sobre esta rama — criterio: exit 0
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test-e4.py
+== Parte A: referencias vivas a rutas viejas = 0 (historicas excluidas: 3808; solo-contenedor excluidas: 348)
+   solo-contenedor o falso positivo de EJEC-E4 (no se reescriben): .agents/skills/angular-testing/SKILL.md:29, .agents/skills/angular-testing/SKILL.md:152, .agents/skills/atomic-design-components/SKILL.md:97, .agents/skills/customer-research/references/source-guides.md:357, .agents/skills/disenar-frontend/SKILL.md:153, .agents/skills/documentacion-entregables/SKILL.md:78, .agents/skills/flutter-state-architecture/SKILL.md:19, .agents/skills/flutter-state-architecture/SKILL.md:36, .agents/skills/flutter-state-architecture/SKILL.md:92, .agents/skills/flutter-testing/SKILL.md:78, .agents/skills/frontend-data-tables/SKILL.md:82, .agents/skills/native-code-patterns/SKILL.md:41, .agents/skills/referrals/SKILL.md:256, .agents/skills/smart-dumb-components/SKILL.md:80, .agents/skills/work-report-md/SKILL.md:45, .agents/skills/work-report-md/SKILL.md:46, .agents/skills/work-report-md/SKILL.md:66, .agents/skills/work-report-md/SKILL.md:104, .agents/skills/work-report-md/SKILL.md:166, .claude/rules/10-ciclo-de-trabajo.md:21, .claude/rules/10-ciclo-de-trabajo.md:23, .claude/rules/10-ciclo-de-trabajo.md:71, .claude/rules/20-plan-obligatorio.md:116, .claude/rules/40-reporte-obligatorio.md:42, .claude/rules/40-reporte-obligatorio.md:54, .claude/rules/40-reporte-obligatorio.md:152, .claude/rules/40-reporte-obligatorio.md:153, .claude/skills/angular-testing/SKILL.md:29, .claude/skills/angular-testing/SKILL.md:152, .claude/skills/atomic-design-components/SKILL.md:97, .claude/skills/customer-research/references/source-guides.md:357, .claude/skills/disenar-frontend/SKILL.md:153, .claude/skills/documentacion-entregables/SKILL.md:78, .claude/skills/flutter-state-architecture/SKILL.md:19, .claude/skills/flutter-state-architecture/SKILL.md:36, .claude/skills/flutter-state-architecture/SKILL.md:92, .claude/skills/flutter-testing/SKILL.md:78, .claude/skills/frontend-data-tables/SKILL.md:82, .claude/skills/native-code-patterns/SKILL.md:41, .claude/skills/referrals/SKILL.md:256, .claude/skills/smart-dumb-components/SKILL.md:80, .claude/skills/visual-proof/SKILL.md:68, .claude/skills/work-report-md/SKILL.md:45, .claude/skills/work-report-md/SKILL.md:46, .claude/skills/work-report-md/SKILL.md:66, .claude/skills/work-report-md/SKILL.md:104, .claude/skills/work-report-md/SKILL.md:166, .github/workflows/ci.yml:437, .gitignore:91, .gitleaksignore:3, apps/backoffice/e2e/h17-pago-a-proveedor.e2e.ts:11, apps/backoffice/src/app/nucleo/entrada-estricta.spec.ts:31, apps/backoffice/src/app/rutas/operacion/dominio/cu13-consultar-saldo.ts:14, apps/movil/integration_test/h5_s4_m3_camara_test.dart:56, apps/movil/test/capturas/alta_retomar_capturas_test.dart:15, apps/movil/test/capturas/desbordes_200_test.dart:13, apps/movil/test/capturas/escritorio/escritorio_capturas_test.dart:13, apps/movil/test/capturas/h17_capturas_test.dart:12, apps/movil/test/capturas/movimiento/barra_de_pestanas_test.dart:11, apps/movil/test/capturas/movimiento/cabecera_que_se_compacta_test.dart:12, apps/movil/test/capturas/movimiento/saldo_oculto_test.dart:11, apps/movil/test/capturas/rediseno/capturas_test.dart:11, apps/movil/test/goldens/h10_alta_actividad_visual_test.dart:16, apps/movil/test/goldens/h10_alta_actividad_visual_test.dart:19, apps/movil/test/goldens/h10_alta_contrato_visual_test.dart:17, apps/movil/test/goldens/h10_alta_contrato_visual_test.dart:20, apps/movil/test/goldens/h10_alta_correo_visual_test.dart:17, apps/movil/test/goldens/h10_alta_correo_visual_test.dart:20, apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart:16, apps/movil/test/goldens/h10_alta_cuenta_visual_test.dart:19, apps/movil/test/goldens/h10_alta_datos_visual_test.dart:16, apps/movil/test/goldens/h10_alta_datos_visual_test.dart:19, apps/movil/test/goldens/h10_alta_documento_visual_test.dart:16, apps/movil/test/goldens/h10_ayuda_visual_test.dart:18, apps/movil/test/goldens/h10_bienvenida_visual_test.dart:12, apps/movil/test/goldens/h10_billetera_visual_test.dart:21, apps/movil/test/goldens/h10_camara_visual_test.dart:18, apps/movil/test/goldens/h10_candado_visual_test.dart:16, apps/movil/test/goldens/h10_grupos_mi_estado_visual_test.dart:22, apps/movil/test/goldens/h10_ingreso_visual_test.dart:14, apps/movil/test/goldens/h10_ingreso_visual_test.dart:17, apps/movil/test/goldens/h10_ingreso_visual_test.dart:20, apps/movil/test/goldens/h10_mfa_visual_test.dart:13, apps/movil/test/goldens/h10_mfa_visual_test.dart:16, apps/movil/test/goldens/h10_mfa_visual_test.dart:19, apps/movil/test/goldens/h10_perfil_visual_test.dart:12, apps/movil/test/goldens/h10_portada_visual_test.dart:11, apps/movil/test/goldens/h10_prueba_vida_visual_test.dart:16, apps/movil/test/goldens/h10_prueba_vida_visual_test.dart:19, apps/movil/test/goldens/h10_subida_visual_test.dart:22, apps/movil/test/goldens/h10_subida_visual_test.dart:25, apps/movil/test/goldens/h10_texto_200_test.dart:19, apps/movil/test/goldens/h10_tour_visual_test.dart:13, apps/movil/test/goldens/h10_tour_visual_test.dart:16, apps/movil/test/goldens/h10_verificacion_visual_test.dart:15, apps/movil/test/goldens/h10_verificacion_visual_test.dart:18, apps/movil/test/goldens/h1_candado_visual_test.dart:68, apps/movil/test/goldens/h8_alta_oscura_test.dart:20, apps/movil/test/goldens/h8_bienvenida_oscuro_test.dart:35, apps/movil/test/goldens/h8_break_ui_test.dart:21, apps/movil/test/goldens/h8_camara_identidad_permiso_oscuro_test.dart:17, apps/movil/test/goldens/h8_centro_ayuda_oscuro_test.dart:17, apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart:23, apps/movil/test/goldens/h8_grupos_mi_estado_oscuro_test.dart:121, apps/movil/test/goldens/h8_ingreso_oscuro_test.dart:52, apps/movil/test/goldens/h8_ingreso_oscuro_test.dart:109, apps/movil/test/goldens/h8_perfil_oscuro_test.dart:52, apps/movil/test/goldens/h8_portada_mfa_oscuro_test.dart:13, apps/movil/test/goldens/h8_prueba_vida_oscura_test.dart:15, apps/movil/test/goldens/h8_subida_oscura_test.dart:24, apps/movil/test/goldens/h8_tour_oscuro_test.dart:13, apps/movil/test/goldens/h8_verificacion_oscura_test.dart:15, apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart:43, apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart:65, contratos/pactos/aportes-nucleo-financiero.json:5, despliegue/TEST.md:115, despliegue/TEST.md:132, despliegue/TEST.md:180, despliegue/ensayos/integracion/correr.sh:11, despliegue/ensayos/sembrar_test.sh:4, despliegue/ensayos/sembrar_test.sh:217, despliegue/observabilidad/compose.yml:8, docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md:115, "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md":35, "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md":36, "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md":37, "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md":61, "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md":62, "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md":112, "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md":183, "docs/Arquitectura/ADR-052 Decisiones adoptadas por delegaci\303\263n del due\303\261o.md":345, "docs/Arquitectura/ADR-053 Redise\303\261o bancario de la app.md":22, "docs/Arquitectura/ADR-053 Redise\303\261o bancario de la app.md":36, docs/Arquitectura/ADR-054 Grupos sin organizador humano.md:239, docs/Arquitectura/ADR-060 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md:43, docs/Arquitectura/ADR-060 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md:100, docs/Arquitectura/ADR-060 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md:101, docs/Arquitectura/ADR-064 Registro de esquemas de eventos.md:53, docs/Arquitectura/ADR-064 Registro de esquemas de eventos.md:74, "docs/CasosDeUso/CU-120 Consultar productos de inversi\303\263n y sus condiciones.md":26, "docs/CasosDeUso/CU-121 Aceptar las condiciones y ordenar una inversi\303\263n.md":242, "docs/CasosDeUso/CU-122 Confirmar la posici\303\263n sin duplicar el saldo.md":249, docs/CasosDeUso/CU-125 Liquidar el rescate y acreditar al titular.md:260, docs/CasosDeUso/CU-68 Postular a un grupo y ser emparejado.md:75, docs/PENDIENTES.md:20, docs/PENDIENTES.md:22, docs/PROGRESO.md:72, docs/PROGRESO.md:90, docs/PROGRESO.md:91, docs/PROGRESO.md:95, docs/PROGRESO.md:100, docs/PROGRESO.md:112, docs/PROGRESO.md:113, docs/PROGRESO.md:115, docs/PROGRESO.md:116, docs/PROGRESO.md:117, docs/PROGRESO.md:119, docs/PROGRESO.md:120, docs/PROGRESO.md:121, docs/PROGRESO.md:123, docs/PROGRESO.md:130, docs/PROGRESO.md:145, docs/PROGRESO.md:147, docs/PROGRESO.md:157, docs/PROGRESO.md:167, docs/PROGRESO.md:177, docs/PROGRESO.md:186, docs/PROGRESO.md:191, docs/PROGRESO.md:204, docs/PROGRESO.md:294, docs/PROGRESO.md:298, docs/PROGRESO.md:304, docs/PROGRESO.md:325, docs/Restricciones.md:4141, docs/Restricciones.md:4142, docs/Restricciones.md:4143, docs/Restricciones.md:4144, docs/Restricciones.md:4145, docs/Restricciones.md:4146, docs/Restricciones.md:4147, docs/Restricciones.md:4148, docs/Restricciones.md:4149, docs/Restricciones.md:4150, docs/auditoria-produccion/FINAL_REPORT.md:58, docs/auditoria-produccion/FINAL_REPORT.md:59, docs/auditoria-produccion/FINAL_REPORT.md:60, docs/auditoria-produccion/FINAL_REPORT.md:61, docs/auditoria-produccion/FINAL_REPORT.md:62, docs/auditoria-produccion/FINAL_REPORT.md:117, docs/auditoria-produccion/FINAL_REPORT.md:118, docs/auditoria-produccion/FINAL_REPORT.md:119, docs/auditoria-produccion/FINAL_REPORT.md:121, docs/auditoria-produccion/FINAL_REPORT.md:122, docs/auditoria-produccion/FINAL_REPORT.md:123, docs/auditoria-produccion/FINAL_REPORT.md:124, docs/auditoria-produccion/FINAL_REPORT.md:125, docs/auditoria-produccion/FINAL_REPORT.md:151, docs/auditoria-produccion/FINAL_REPORT.md:158, docs/auditoria-produccion/PLAN.md:189, docs/auditoria-produccion/PLAN.md:209, docs/auditoria-produccion/PLAN.md:223, docs/auditoria-produccion/PLAN.md:717, docs/auditoria-produccion/PLAN.md:746, docs/auditoria-produccion/PLAN.md:799, docs/auditoria-produccion/PLAN.md:821, docs/auditoria-produccion/PLAN.md:869, docs/auditoria-produccion/PLAN.md:881, docs/auditoria-produccion/PLAN.md:883, docs/auditoria-produccion/README.md:11, docs/auditoria-produccion/baseline.md:23, docs/auditoria-produccion/baseline.md:47, docs/auditoria-produccion/baseline.md:53, docs/auditoria-produccion/baseline.md:54, docs/auditoria-produccion/baseline.md:55, docs/auditoria-produccion/baseline.md:56, docs/auditoria-produccion/baseline.md:57, docs/auditoria-produccion/baseline.md:59, docs/auditoria-produccion/baseline.md:74, docs/auditoria-produccion/baseline.md:78, docs/auditoria-produccion/baseline.md:79, docs/auditoria-produccion/baseline.md:80, docs/auditoria-produccion/baseline.md:83, docs/auditoria-produccion/baseline.md:84, docs/auditoria-produccion/baseline.md:85, docs/auditoria-produccion/baseline.md:97, docs/auditoria-produccion/baseline.md:99, docs/auditoria-produccion/carriles/PR4-seguridad.md:91, docs/auditoria-produccion/carriles/PR4-seguridad.md:225, docs/auditoria-produccion/carriles/PR4-seguridad.md:298, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:44, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:45, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:46, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:47, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:50, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:68, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:80, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:92, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:93, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:107, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:110, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:112, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:136, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:137, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:144, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:146, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:147, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:177, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:187, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:210, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:212, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:213, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:214, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:215, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:216, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:217, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:218, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:237, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:277, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:278, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:282, docs/auditoria-produccion/dependencias.md:69, docs/auditoria-produccion/financial-invariants.md:84, docs/auditoria-produccion/financial-invariants.md:121, docs/auditoria-produccion/financial-invariants.md:179, docs/auditoria-produccion/promotion-gate.md:3, docs/auditoria-produccion/promotion-gate.md:14, docs/auditoria-produccion/promotion-gate.md:19, docs/auditoria-produccion/promotion-gate.md:26, docs/auditoria-produccion/promotion-gate.md:27, docs/auditoria-produccion/promotion-gate.md:29, docs/auditoria-produccion/promotion-gate.md:30, docs/auditoria-produccion/promotion-gate.md:32, docs/auditoria-produccion/promotion-gate.md:33, docs/auditoria-produccion/promotion-gate.md:35, docs/auditoria-produccion/promotion-gate.md:36, docs/auditoria-produccion/promotion-gate.md:37, docs/auditoria-produccion/promotion-gate.md:38, docs/auditoria-produccion/promotion-gate.md:39, docs/entidades/15_inversiones.puml:5, docs/entregables/PR13-carril.md:37, docs/entregables/contrato-view-state.md:79, docs/entregables/hallazgo-g100-sin-variante-oscura.md:13, docs/entregables/hallazgo-g100-sin-variante-oscura.md:14, docs/entregables/hallazgo-input-caso-router.md:51, docs/entregables/inventario-estados.md:48, docs/operacion/backup-recovery.md:51, docs/operacion/backup-recovery.md:68, docs/operacion/entrega-simulada.md:43, docs/operacion/rotacion-de-secretos-ensayada.md:80, docs/operacion/schema-changes.md:69, "docs/planes/23 Refactorizaci\303\263n visual \302\267 de Material de f\303\241brica a AportaYa.md":151, docs/planes/informes/carril-B1.md:50, docs/planes/informes/carril-M3.md:202, packages/dominio-cliente/src/posiciones.ts:6, packages/ui/src/tabla-de-datos/tabla-de-datos.ts:26, plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/EfectoDeReclamosDeEnsayo.java:18, scripts/generar_gateway.py:28, scripts/generar_gateway.py:283, scripts/test_generar_gateway.py:54, scripts/test_generar_gateway.py:55, seeders/dev/17-usuarios-e2e-sinteticos.json:192, servicios/aportes/src/main/java/bo/aportaya/aportes/infraestructura/clientes/ConfiguracionDeCircuito.java:24, servicios/aportes/src/main/resources/application.yml:45, servicios/aportes/src/test/java/bo/aportaya/aportes/CU14ReversaConReembolsoSolicitadoTest.java:29, servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/ConfiguracionDeCircuito.java:24, servicios/cumplimiento/src/main/resources/application.yml:34, servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/ConfiguracionDeCircuito.java:24, servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/RecaudoPorHttp.java:24, servicios/entregas/src/main/resources/application.yml:29, servicios/entregas/src/main/resources/openapi/entregas.yaml:152, servicios/entregas/src/test/java/bo/aportaya/entregas/MayorDeDoble.java:20, servicios/entregas/src/test/java/bo/aportaya/entregas/infraestructura/RecaudoCaidaTest.java:19, servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/ConfiguracionDeCircuito.java:24, servicios/erp/src/main/resources/application.yml:29, servicios/garantia/src/main/java/bo/aportaya/garantia/dominio/puertos/EfectoDeReclamos.java:9, servicios/garantia/src/main/java/bo/aportaya/garantia/infraestructura/ConfiguracionDeCircuito.java:24, servicios/garantia/src/main/resources/application.yml:29, servicios/garantia/src/test/java/bo/aportaya/garantia/infraestructura/EfectoDeReclamosPorHttpTest.java:21, servicios/garantia/src/test/java/bo/aportaya/garantia/infraestructura/RecaudoCaidaTest.java:19, servicios/grupos/README.md:92, servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioDeAportesRepositorio.java:52, servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/clientes/ConfiguracionDeCircuito.java:24, servicios/grupos/src/main/resources/application.yml:33, servicios/inversiones/src/main/java/bo/aportaya/inversiones/dominio/puertos/LibroDelTitular.java:12, servicios/inversiones/src/main/java/bo/aportaya/inversiones/infraestructura/clientes/LibroPorHttp.java:40, servicios/inversiones/src/test/java/bo/aportaya/inversiones/LibroPorHttpContratoTest.java:20, servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/LibroBenchmarkTest.java:51, servicios/organizador/src/main/java/bo/aportaya/organizador/dominio/EfectoDeReclamos.java:9, servicios/organizador/src/main/java/bo/aportaya/organizador/infraestructura/ConfiguracionDeCircuito.java:24, servicios/organizador/src/main/resources/application.yml:24, servicios/organizador/src/test/java/bo/aportaya/organizador/infraestructura/EfectoDeReclamosPorHttpTest.java:21, servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/ConfiguracionDeCircuito.java:24, servicios/publicidad/src/main/resources/application.yml:29, sql/61_dev/17-usuarios-e2e-sinteticos.sql:59, docs/PROGRESO.md:317, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:49, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:283, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:284, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:285, docs/auditoria-produccion/carriles/PR5-ci-operacion.md:286, docs/operacion/branch-protection.md:52, docs/operacion/branch-protection.md:53, docs/operacion/branch-protection.md:54, .agents/skills/database-design/SKILL.md:106, .claude/skills/database-design/SKILL.md:106, servicios/auditoria/src/test/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoTest.java:70, servicios/auditoria/src/test/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoTest.java:96, servicios/auditoria/src/test/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoTest.java:121
+
+== Parte B: 26 lineas suben niveles; 12 a la raiz, 14 internas, 0 MAL
+   OK  despliegue/alertas/evaluar_alarmas.py:35 sube=2 profundidad=2  RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent
+   INT despliegue/alertas/evaluar_alarmas.py:36 sube=0 profundidad=2  REGLAS = pathlib.Path(__file__).resolve().parent / "reglas.yml"
+   OK  despliegue/compose/base.yml:56 sube=2 profundidad=2  - ../..:/repo:ro
+   INT despliegue/compose/base.yml:240 sube=1 profundidad=2  - ../observabilidad/otel-collector.yml:/etc/otelcol/config.yml:ro
+   INT despliegue/compose/base.yml:252 sube=1 profundidad=2  - ../observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+   INT despliegue/compose/base.yml:267 sube=1 profundidad=2  context: ../kong
+   OK  despliegue/diagnosticos/definer_estatico.py:13 sube=2 profundidad=2  RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent / "sql"
+   OK  despliegue/diagnosticos/diagnostico_definer.sh:9 sube=2 profundidad=2  REPO="$(cd "$AQUI/../.." && pwd)"
+   OK  despliegue/ensayos/alarmas/ensayo_alarmas.sh:15 sube=3 profundidad=3  REPO="$(cd "$AQUI/../../.." && pwd)"
+   OK  despliegue/ensayos/arranque/lib.sh:13 sube=3 profundidad=3  RAIZ="$(cd "$LIB_DIR/../../.." && pwd)"
+   OK  despliegue/ensayos/barrido_de_logs.py:62 sube=2 profundidad=2  ap.add_argument("--raiz", default=str(pathlib.Path(__file__).resolve().parent.parent.paren
+   OK  despliegue/ensayos/ciclo_central_stack.sh:23 sube=2 profundidad=2  RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+   OK  despliegue/ensayos/integracion/correr.sh:15 sube=3 profundidad=3  RAIZ="$(cd "$AQUI/../../.." && pwd)"
+   OK  despliegue/ensayos/restauracion/ensayo_restauracion.sh:18 sube=3 profundidad=3  REPO="$(cd "$AQUI/../../.." && pwd)"
+   OK  despliegue/ensayos/rotacion/ensayo_rotacion.py:45 sube=3 profundidad=3  RAIZ = pathlib.Path(__file__).resolve().parent.parent.parent.parent
+   OK  despliegue/host/crear-topicos.sh:21 sube=2 profundidad=2  RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+   INT despliegue/kong/inyectar.lua:97 sube=1 profundidad=2  local desde, _, err = ngx.re.find(sonda, "^(?:" .. camino:sub(2) .. ")", "jo")
+   INT despliegue/kong/inyectar.lua:169 sube=1 profundidad=2  return tostring(r.name or "sin nombre"), "calza " .. sonda .. " sin una terminadora que la
+   INT despliegue/kong/inyectar.lua:199 sube=1 profundidad=2  if o ~= "" then origenes[#origenes + 1] = "^" .. o:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?{}|\\]",
+   INT despliegue/kong/inyectar.lua:223 sube=1 profundidad=2  if res.status ~= 200 then return nil, "HTTP " .. res.status end
+   INT despliegue/kong/inyectar.lua:271 sube=1 profundidad=2  for _, s in ipairs(secretos) do partes[#partes + 1] = s.key .. "\n" .. s.rsa_public_key en
+   INT despliegue/kong/inyectar.lua:273 sube=1 profundidad=2  local ruta_huella = salida:match("^(.*)/[^/]*$") .. "/claves.huella"
+   INT despliegue/kong/replicas.yml:14 sube=1 profundidad=2  file: ../compose/servicios.yml
+   INT despliegue/observabilidad/compose.yml:46 sube=1 profundidad=2  - ../observabilidad/tempo.yml:/etc/tempo/tempo.yml:ro
+   INT despliegue/observabilidad/compose.yml:64 sube=1 profundidad=2  - ../observabilidad/loki.yml:/etc/loki/loki.yml:ro
+   INT despliegue/observabilidad/compose.yml:85 sube=1 profundidad=2  - ../observabilidad/grafana/aprovisionamiento:/etc/grafana/provisioning:ro
+
+== Casos testigo (tienen que aparecer hoy)
+   CIEGO      [A] F1 cd sql en ci.yml: 
+   ENCONTRADO [B] F2 compose ../..: despliegue/compose/base.yml:56
+   ENCONTRADO [B] F2 crear-topicos ../..: despliegue/host/crear-topicos.sh:21
+   CIEGO      [A] resolve("sql") raiz por carpeta: 
+   CIEGO      [A] Path.of("seeders"): 
+   CIEGO      [A] COPY bd bd: 
+   CIEGO      [A] COPY sql /sql (origen del repo): 
+   CIEGO      [A] CODEOWNERS /sql/: 
+   CIEGO      [A] $RAIZ/evidencia: 
+
+RESULTADO: parteA=0 parteB_mal=0 testigos_ciegos=7
+exit=0
+
+## 2. El mismo kill-test contra un export de origin/dev (f590d2e29) — tiene que FALLAR (no esta ciego)
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test-e4.py --raiz <export de origin/dev>   (solo el resumen)
+   COPY/ADD: 1
+   PROGRESO/PENDIENTES: 4
+   con barra: 419
+   desde variable: 4
+   linea propia: 1
+   nombre suelto: 5
+   relativa ../: 8
+
+== Parte B: 26 lineas suben niveles; 12 a la raiz, 14 internas, 0 MAL
+
+== Casos testigo (tienen que aparecer hoy)
+   CIEGO      [A] F1 cd sql en ci.yml: 
+   ENCONTRADO [B] F2 compose ../..: despliegue/compose/base.yml:56
+   ENCONTRADO [B] F2 crear-topicos ../..: despliegue/host/crear-topicos.sh:21
+   CIEGO      [A] resolve("sql") raiz por carpeta: 
+   CIEGO      [A] Path.of("seeders"): 
+   ENCONTRADO [A] COPY bd bd: despliegue/Dockerfile:35
+   CIEGO      [A] COPY sql /sql (origen del repo): 
+   CIEGO      [A] CODEOWNERS /sql/: 
+   ENCONTRADO [A] $RAIZ/evidencia: despliegue/ensayos/arranque/lib.sh:16
+
+RESULTADO: parteA=442 parteB_mal=0 testigos_ciegos=5
+exit=1
+
+## 3. Autotest del kill-test original (sin tocar) — sigue en verde
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py --autotest
+   PASS A ve COPY sql /sql (origen)
+   PASS A NO cuenta psql -f /sql/ (contenedor)
+   PASS A ve context: ./sql
+   PASS A NO cuenta working_dir: /app
+   PASS A ve cwd: seeders
+   PASS A ve --project-dir carga
+   PASS A ve cd sql &&
+   PASS A ve working-directory: seeders
+   PASS A ve $REPO/sql aunque la linea tenga :/repo/sql
+   PASS A NO cuenta servicios/x/.../sql/
+   PASS B: $(dirname $0)/.. en bd/ llega a la raiz hoy
+   PASS B: $(dirname $0)/.. en bd/ es MAL simulando infra/
+   PASS B: ../.. en bd/ (profundidad 1) es MAL hoy
+   PASS B: __file__.parent.parent en tools/ llega a la raiz
+   PASS B: ../observabilidad dentro de despliegue/ es interna
+   PASS B: ../observabilidad sigue interna simulando infra/
+AUTOTEST: 16/16 PASS
+exit=0
+
+## 4. Kill-test original SIN ajustar sobre esta rama (transparencia: incluye sql/, despliegue/, seeders/, :bd y los falsos positivos)
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-kill-test.py | head -14
+   Gradle :bd: 43
+   PROGRESO/PENDIENTES: 1
+   anclada /x/: 5
+   con barra: 2188
+   desde variable: 23
+   directorio de trabajo (cd, context:, cwd:, --project-dir, -f…): 5
+   linea propia: 1
+   nombre suelto: 22
+   relativa ../: 11
+
+== Parte B: 26 lineas suben niveles; 12 a la raiz, 14 internas, 0 MAL
+
+== Casos testigo (tienen que aparecer hoy)
+   ENCONTRADO [A] F1 cd sql en ci.yml: .github/workflows/ci.yml:114, .github/workflows/ci.yml:250, .github/workflows/ci.yml:861, .github/workflows/ci.yml:931, .github/workflows/ci.yml:1046
+
+## 5. Script de reescritura en seco: no queda nada por reescribir
+$ python3 docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H2.S2.M4-reescribir.py
+TOTAL: 0 reemplazos en 0 archivos (en seco)
+exit=0
+
+## 6. Gates en Python que leen las rutas movidas
+$ python3 scripts/verificar_boveda.py | tail -2
+
+TODO OK
+exit=0
+$ python3 scripts/verificar_carriles.py | tail -2
+AVISO · servicio sin ficha de carril: inversiones — M18 Inversion no tiene ficha en docs/planes/18 ni en docs/planes/21; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+TODO OK (con avisos)
+exit=0
+$ python3 scripts/verificar_maqueta.py | tail -2
+
+TODO OK
+exit=0
+$ python3 scripts/verificar_seguridad.py | tail -2
+
+TODO OK · 11 aviso(s)
+exit=0
+$ python3 scripts/verificar_frontend.py | tail -2
+
+TODO OK
+exit=0
+
+## 7. Catalogo de operaciones regenerado desde OpenAPI (paso de CI): sin diferencia con lo reescrito
+$ python3 scripts/generar_catalogo_operaciones.py > /dev/null && git diff --stat -- <los 3 catalogos>
+generador exit=0
+ .../src/app/rutas/sistemas/operaciones/dominio/operaciones.json         | 2 +-
+ .../auditoria/src/main/resources/catalogo/catalogo-operaciones.json     | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+(las 2 lineas son la reescritura planes/ -> docs/planes/ de la descripcion de aportes.yaml; el generador la reproduce igual)

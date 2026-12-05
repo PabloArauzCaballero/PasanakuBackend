@@ -54,9 +54,14 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
             throw new ConstraintViolationException("El pago con saldo no lleva campos.", Set.of());
         }
         var ctx = sesion.actual();
-        boolean periodoAbierto = admisible(obligacionId);
-        return respuesta(
-                conSaldo.pagarConSaldo(idempotencyKey.toString(), obligacionId, Optional.empty(), periodoAbierto, ctx));
+        var admisible = admisible(obligacionId);
+        return respuesta(conSaldo.pagarConSaldo(
+                idempotencyKey.toString(),
+                obligacionId,
+                Optional.empty(),
+                admisible.periodoAbierto(),
+                admisible.rotulo(),
+                ctx));
     }
 
     // Contrato legado que la app movil publicada sigue usando: el OpenAPI lo marca obsoleto y la
@@ -77,21 +82,23 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
                     "El canal, el recargo y el proveedor los fija el servidor: solo se paga con el saldo.");
         }
         var ctx = sesion.actual();
-        boolean periodoAbierto = admisible(obligacionId);
+        var admisible = admisible(obligacionId);
         // El monto tiene que ser el pendiente (AP-CU21-02): el pago parcial ya no lo decide el cliente.
         return respuesta(conSaldo.pagarConSaldo(
                 idempotencyKey.toString(),
                 obligacionId,
                 Optional.of(MapeoDeAportes.dinero(cuerpo.getMonto())),
-                periodoAbierto,
+                admisible.periodoAbierto(),
+                admisible.rotulo(),
                 ctx));
     }
 
     /**
-     * La obligacion tiene que ser de quien paga (AP-CU21-06); devuelve si el periodo sigue abierto. Se pregunta a
-     * {@code grupos} FUERA de la transaccion del cobro (invariante 6).
+     * La obligacion tiene que ser de quien paga (AP-CU21-06); devuelve si el periodo sigue abierto y, si grupos lo mando,
+     * el rotulo del periodo para el aviso del cobro (B-58). Se pregunta a {@code grupos} FUERA de la transaccion del cobro
+     * (invariante 6).
      */
-    private boolean admisible(UUID obligacionId) {
+    private HechosDeGrupos.Admisibilidad admisible(UUID obligacionId) {
         var ctx = sesion.actual();
         var contexto = cu21.contextoDe(obligacionId, ctx)
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(21, 1), "Esa obligacion no existe."));
@@ -101,7 +108,7 @@ abstract class RutasDelCobroDeAportes implements AportesApi {
         if (!admisibilidad.esDelUsuario()) {
             throw new ErrorDeNegocio(CodigoError.de(21, 6), "Esa obligacion no es tuya.");
         }
-        return admisibilidad.periodoAbierto();
+        return admisibilidad;
     }
 
     private static ResponseEntity<SalidaCobro> respuesta(CU21CobrarAporte.SalidaCobro salida) {

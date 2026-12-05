@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "organizador.habilitado",
+  "description": "Carga de aportaya.organizador.habilitado. Extraido de: servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU90PostularOrganizador.java",
+  "type": "object",
+  "properties": {
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

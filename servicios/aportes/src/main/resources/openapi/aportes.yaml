@@ -22,7 +22,7 @@
 #   AP-CU19-03  APROBACION_REQUERIDA  · sin firma el reembolso no sale
 #   AP-CU19-04  MISMO_SOLICITANTE     · quien aprueba no es quien solicito (R-SEG-04)
 #   AP-CU19-05  PROVEEDOR_SIN_SOPORTE · aca: motivo de reembolso que la DDL no admite.
-#                                       Ver el hueco declarado en planes/informes/carril-3A.md
+#                                       Ver el hueco declarado en docs/planes/informes/carril-3A.md
 #   AP-CU19-06  DISPUTA_DUPLICADA     · el proveedor reenvia; una disputa por pago
 #
 # CU-99 · Dar de alta un proveedor de pago y enrutar el cobro
@@ -56,7 +56,7 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 1.1.0
+  version: 1.2.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -167,7 +167,14 @@ paths:
           description: >-
             El pago no existe o no es de quien pide (F1.L1.M07, BOLA): la misma respuesta para los dos casos,
             sin cuerpo, para no confirmar que el pago de otro existe
+        '400':
+          description: >-
+            B-01 · el cuerpo no cumple el contrato, p. ej. `monto.monto` negativo ("-50.00") o con otro formato:
+            `AP-VAL-01` con el error en el campo `monto.monto` (sobre de validacion de plataforma, no `Error`:
+            su `codigo` no es de un CU). No se solicita nada.
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU19-01 PAGO_NO_REEMBOLSABLE · AP-CU19-02 MONTO_INVALIDO: monto 0.00 (B-01), moneda distinta a la del
+        # pago, monto que excede lo disponible, o la misma Idempotency-Key con otro monto o persona.
 
   /pagos/reembolsos/{reembolsoId}/aprobacion:
     post:
@@ -391,6 +398,63 @@ paths:
         '404':
           description: El participante no es de quien pregunta; sin cuerpo, para no confirmar que existe
 
+  /aportes/obligaciones/{obligacionId}:
+    get:
+      operationId: consultarMiObligacion           # CU-21 · B-39, la vista de quien paga
+      summary: Una obligacion propia, con lo que falta pagar exacto
+      description: >-
+        Lo que la app necesita para pagar sin tomar el monto de la URL (regla 91.1.5): el saldo pendiente
+        exacto (esperado + recargo - pagado - condonado - cubierto por garantia) con su moneda, el vencimiento,
+        el estado y el periodo. Solo contesta si la obligacion es de la persona de la sesion: la pertenencia
+        participante -> usuario la afirma `grupos`, como en el cobro (F1.L1.M07). La de otra persona, o una que
+        no existe, es 404 sin cuerpo: no se confirma que exista.
+      parameters:
+        - name: obligacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La obligacion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObligacionDelParticipante' }
+        '404':
+          description: No existe o no es de quien pregunta; sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE: grupos no contesto; no se afirma la pertenencia (falla cerrado)
+
+  /aportes/participantes/{participanteId}/obligaciones-abiertas:
+    get:
+      operationId: listarMisObligacionesAbiertas   # CU-21 · B-39
+      summary: Las obligaciones abiertas de una participacion propia, la que vence primero adelante
+      description: >-
+        Abiertas son las que todavia se deben pagar: PENDIENTE, PROGRAMADO, PAGADO_PARCIAL, VENCIDO y EN_MORA
+        (la misma definicion que `obligacionesAbiertas` de `consultarEstadoDelParticipante`). El identificador
+        es el `participanteId` de `grupos` (uno por grupo). Solo de la persona de la sesion (F1.L1.M07): la de
+        otra persona es 404. Paginado por cursor (vencimiento, id) ascendente: para la pagina siguiente se
+        mandan `proximoDespuesDe` y `proximoDespuesDeId` de la respuesta.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 60, default: 20 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, format: date } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no debe nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeObligaciones' }
+        '400':
+          description: limite fuera de 1..60, o cursor incompleto (despuesDe sin despuesDeId o al reves)
+        '404':
+          description: La participacion no es demostradamente de quien pregunta (ajena, inexistente o sin obligaciones de las que grupos pueda dar fe, REV1-R3-02); sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE
+
   /aportes/grupos/{grupoId}/morosos:
     get:
       operationId: contarMorosos
@@ -432,6 +496,27 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PrimeraCuota' }
+
+  /aportes/periodos/{periodoId}/cuotas:
+    get:
+      operationId: consultarCuotasDelPeriodo
+      summary: Cuantas cuotas tiene generadas un periodo (CU-21)
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa la reconciliacion de cuotas de `grupos` (B-15, R8-18) para detectar un periodo
+        ABIERTO cuyas cuotas nunca nacieron (aviso de apertura perdido o expirado del broker) y volver a avisarlo. Exige
+        la identidad de servicio `SERVICIO_GRUPOS`; una persona recibe 403. Respuesta minima: solo el id del periodo y
+        cuantas obligaciones APORTE_PERIODICO vigentes (no anuladas) tiene; cero si no tiene ninguna. CU-21.
+      parameters:
+        - name: periodoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Cuantas cuotas tiene el periodo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuotasDelPeriodo' }
 
   /aportes/periodos/{periodoId}/recaudo:
     get:
@@ -545,6 +630,127 @@ paths:
           description: Sin el permiso ADMIN_PLATAFORMA
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /qr/simulador/pagos/{pagoId}:
+    get:
+      operationId: consultarMiPagoSimulado     # CU-100 (solo local/test) · EJEC-18, boton de la app
+      summary: El pago propio cuya orden esta en la pasarela SIMULADA, con el estado de su aviso
+      description: >-
+        SOLO existe en `local`/`test` con `aportaya.aportes.pasarela.modo=simulada` (en cualquier otro entorno la ruta no
+        esta mapeada: 404). La app la usa para DECIDIR si muestra el boton «Simular pago recibido»: el servidor, no una
+        bandera del cliente, dice si hay pasarela simulada. Exige `BILLETERA_VER` y solo contesta si el pago es de la persona de la sesion (la
+        pertenencia la afirma `grupos`, como en `consultarMiObligacion`) y su referencia es de una orden del doble; lo
+        ajeno, lo inexistente y el pago sin orden simulada son 404 sin cuerpo. `estadoAviso` es el del webhook verificado
+        por CU-100: `PROCESADO` es lo unico que significa «la pasarela lo confirmo».
+      parameters:
+        - name: pagoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El pago y el estado del aviso de su orden simulada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagoSimulado' }
+        '401':
+          description: Sin sesion
+        '404':
+          description: No existe, no es de quien pregunta, no tiene orden simulada, o el entorno no tiene pasarela simulada
+        '403':
+          description: Sin el permiso BILLETERA_VER
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE: grupos no contesto; no se afirma la pertenencia (falla cerrado)
+
+  /qr/simulador/pagos/{pagoId}/aviso:
+    post:
+      operationId: simularAvisoDeMiPago        # CU-100 (solo local/test) · EJEC-18, boton de la app
+      summary: Simular que la pasarela avisa el pago de la orden de un pago propio
+      description: >-
+        SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Mismo camino que
+        `emitirAvisoDePagoSimulado`: el doble firma con el secreto del entorno y CU-100 verifica firma y ventana,
+        deduplica y concilia. La clave de idempotencia es la de la orden (`idEvento` derivado de la referencia): repetir
+        devuelve DUPLICADO y no escribe una segunda fila. El monto y la moneda son los de la orden, nunca del cliente (el
+        cuerpo no existe). Exige `BILLETERA_OPERAR` y solo vale para el pago de la persona de la sesion: lo ajeno es 404
+        sin cuerpo. Deja bitacora.
+      parameters:
+        - name: pagoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: PROCESADO (primera vez), DUPLICADO (repeticion) o DESCARTADO (firma valida, regla de negocio lo rechaza)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAvisoSimulado' }
+        '401':
+          description: Sin sesion
+        '404':
+          description: No existe, no es de quien pregunta, no tiene orden simulada, o el entorno no tiene pasarela simulada
+        '403':
+          description: Sin el permiso BILLETERA_OPERAR
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU100-11 la pasarela simulada no emitio esa orden (reinicio) · AP-CU100-12 el aviso no paso la verificacion
+        # AP-CU21-07 NO_VERIFICABLE
+
+  /qr/simulador/grupos/{grupoId}/pagos:
+    get:
+      operationId: listarPagosSimuladosDelGrupo   # CU-100 (solo local/test) · EJEC-18, backoffice
+      summary: Los pagos de un grupo cuya orden esta en la pasarela SIMULADA, con el estado de su aviso
+      description: >-
+        SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Exige `ADMIN_PLATAFORMA`. Respuesta minima:
+        ids, periodo, monto con su moneda y estado del aviso; nada de la persona. Hasta 500, ordenados por (periodo, pago).
+        Filtrable por periodo.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - { name: periodoId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Los pagos (vacio si el grupo no tiene ninguno con orden simulada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagosSimuladosDelGrupo' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin el permiso ADMIN_PLATAFORMA
+
+  /qr/simulador/grupos/{grupoId}/avisos-de-pago:
+    post:
+      operationId: emitirAvisosSimuladosDelGrupo  # CU-100 (solo local/test) · EJEC-18, backoffice «Cargar pagos simulados»
+      summary: Simular el aviso de pago de uno, varios o todos los pagos de un periodo del grupo
+      description: >-
+        SOLO existe en `local`/`test` con la pasarela simulada (si no, 404). Exige `ADMIN_PLATAFORMA`. Cada pago va por
+        el MISMO camino que `emitirAvisoDePagoSimulado` (aviso firmado → CU-100 → conciliacion), uno por uno, con la
+        clave de idempotencia de SU orden: dos clics no acreditan dos veces (el segundo devuelve DUPLICADO por pago). Con
+        `alcance: TODOS` se avisan todos los del periodo que todavia no tienen aviso PROCESADO. Un `pagoId` que no es del grupo y
+        periodo pedidos, o sin orden simulada, se informa como `NO_ES_DEL_PERIODO` y no se avisa. Cada aviso deja bitacora.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAvisosSimuladosDelGrupo' }
+      responses:
+        '200':
+          description: El resultado por pago
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAvisosSimuladosDelGrupo' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin el permiso ADMIN_PLATAFORMA
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU100-13 alcance y pagoIds no concuerdan (SELECCION sin ids, o TODOS con ids) · AP-CU100-12 verificacion fallida
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -571,6 +777,62 @@ components:
         webhookId: { type: string, format: uuid }
         pagoId:    { type: string, format: uuid }
         motivo:    { type: string, maxLength: 200 }
+    PagoSimulado:
+      description: EJEC-18 · un pago cuya orden esta en la pasarela SIMULADA (solo local/test). Respuesta minima.
+      type: object
+      additionalProperties: false
+      required: [pagoId, obligacionId, periodoId, monto, estadoAviso]
+      properties:
+        pagoId:       { type: string, format: uuid }
+        obligacionId: { type: string, format: uuid }
+        periodoId:    { type: string, format: uuid }
+        monto:        { $ref: '#/components/schemas/Dinero' }
+        estadoAviso:
+          type: string
+          description: SIN_AVISO (la orden espera el aviso), PROCESADO (CU-100 verifico y concilio), DESCARTADO (llego y se rechazo)
+          enum: [SIN_AVISO, PROCESADO, DESCARTADO]
+    PagosSimuladosDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/PagoSimulado' }
+    EntradaAvisosSimuladosDelGrupo:
+      description: >-
+        `alcance` explicito: TODOS avisa los del periodo sin aviso PROCESADO (sin `pagoIds`); SELECCION avisa los
+        `pagoIds` (uno o varios). Una combinacion que no concuerda es 422 AP-CU100-13: una lista vacia nunca significa
+        «todos».
+      type: object
+      additionalProperties: false
+      required: [periodoId, alcance]
+      properties:
+        periodoId: { type: string, format: uuid }
+        alcance: { type: string, enum: [TODOS, SELECCION] }
+        pagoIds:
+          type: array
+          maxItems: 500
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    ResultadoDeAvisoSimulado:
+      type: object
+      additionalProperties: false
+      required: [pagoId, estado]
+      properties:
+        pagoId: { type: string, format: uuid }
+        estado: { type: string, enum: [PROCESADO, DUPLICADO, DESCARTADO, NO_ES_DEL_PERIODO] }
+        motivo: { type: string, maxLength: 200 }
+    SalidaAvisosSimuladosDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [resultados]
+      properties:
+        resultados:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/ResultadoDeAvisoSimulado' }
     LineaDelCalendario:
       type: object
       additionalProperties: false
@@ -661,6 +923,38 @@ components:
           type: array
           maxItems: 500
           items: { $ref: '#/components/schemas/ObligacionPendiente' }
+    ObligacionDelParticipante:
+      description: >-
+        B-39 · lo que la persona debe de UNA obligacion suya. Respuesta minima: nada de otros integrantes; el
+        nombre del grupo no va (es dato de `grupos`, la app lo tiene de `GET /grupos/participaciones`).
+      type: object
+      additionalProperties: false
+      required: [obligacionId, grupoId, periodoId, tipo, pendiente, estado, vence]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        grupoId:      { type: string, format: uuid }
+        periodoId:    { type: string, format: uuid }
+        tipo:
+          type: string
+          enum: [AJUSTE_MANUAL, APORTE_FONDO_GARANTIA, APORTE_PERIODICO, COMISION_PLATAFORMA, RECARGO_MORA, REPOSICION_COBERTURA]
+        pendiente:
+          $ref: '#/components/schemas/Dinero'
+          description: saldo pendiente exacto, con su moneda (columna saldo_pendiente)
+        estado:
+          type: string
+          enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EN_VERIFICACION, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPORTADO_POR_USUARIO, REPROGRAMADO, VENCIDO]
+        vence: { type: string, format: date }
+    PaginaDeObligaciones:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 60
+          items: { $ref: '#/components/schemas/ObligacionDelParticipante' }
+        proximoDespuesDe:   { type: string, format: date }
+        proximoDespuesDeId: { type: string, format: uuid }
     EstadoDelParticipante:
       type: object
       additionalProperties: false
@@ -679,6 +973,16 @@ components:
       properties:
         grupoId: { type: string, format: uuid }
         morosos: { type: integer }
+    CuotasDelPeriodo:
+      type: object
+      additionalProperties: false
+      required: [periodoId, generadas]
+      properties:
+        periodoId: { type: string, format: uuid }
+        generadas:
+          type: integer
+          minimum: 0
+          description: Obligaciones APORTE_PERIODICO vigentes (no anuladas) del periodo; cero si no tiene ninguna
     PrimeraCuota:
       type: object
       additionalProperties: false
@@ -735,11 +1039,13 @@ components:
       additionalProperties: false
       required: [monto, motivo]
       properties:
+        # B-01 · mayor que cero: `Importe` corta el negativo (400) y CU-19 corta el 0.00 (422 AP-CU19-02) antes
+        # de la base (ck_reembolso_monto: monto > 0).
         monto:  { $ref: '#/components/schemas/Importe' }
         motivo:
           type: string
           # Los cuatro que admite ck_reembolso_motivo. El CU-19 nombra otros tres que
-          # la DDL no acepta: el desvio esta en planes/informes/carril-3A.md.
+          # la DDL no acepta: el desvio esta en docs/planes/informes/carril-3A.md.
           enum: [DISPUTA, DUPLICADO, ERROR_MONTO, GRUPO_CANCELADO]
     SalidaReembolso:
       type: object
@@ -859,7 +1165,7 @@ components:
           description: >-
             Salud por codigo de proveedor, de quien la mide. No hay tabla de salud en
             aportes; un proveedor sin medicion se trata como sano porque acaba de
-            pasar contrato y pruebas. Hueco declarado en planes/informes/carril-3A.md.
+            pasar contrato y pruebas. Hueco declarado en docs/planes/informes/carril-3A.md.
     SalidaEnrutamiento:
       type: object
       additionalProperties: false

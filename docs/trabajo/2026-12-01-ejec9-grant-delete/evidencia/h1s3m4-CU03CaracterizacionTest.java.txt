@@ -1,0 +1,66 @@
+package bo.aportaya.cumplimiento;
+
+import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep.EntradaDeclaracion;
+import bo.aportaya.cumplimiento.dominio.ClasificacionPep.BeneficiarioFinal;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+/** TEMPORAL, no se versiona: CU-03 completo con el rol real, para registrar como queda. */
+class CU03CaracterizacionTest extends BaseDeCumplimiento {
+
+    @Test
+    void primeraDeclaracionSinBeneficiariosConElRolReal() {
+        ContextoSesion ctx = contexto();
+        try {
+            transaccion.execute(e -> {
+                dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+                return pepCU.ejecutar(EntradaDeclaracion.noPep(ctx.usuarioId()), ctx);
+            });
+            System.out.println("CARACTERIZACION primera declaracion (no PEP, sin beneficiarios): confirmo");
+        } catch (RuntimeException e) {
+            Throwable r = e;
+            while (r.getCause() != null && r.getCause() != r) {
+                r = r.getCause();
+            }
+            System.out.println("CARACTERIZACION primera declaracion (no PEP, sin beneficiarios): se deshizo -> "
+                    + String.valueOf(r.getMessage()).lines().findFirst().orElse(""));
+        }
+    }
+
+    private String intento(String etiqueta, UUID usuario, List<BeneficiarioFinal> beneficiarios) {
+        ContextoSesion sistema = ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        try {
+            transaccion.execute(e -> {
+                dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+                return pepCU.ejecutar(new EntradaDeclaracion(usuario, false, Optional.empty(), Optional.empty(),
+                        Optional.empty(), beneficiarios), sistema);
+            });
+            return "CARACTERIZACION " + etiqueta + ": confirmo";
+        } catch (RuntimeException e) {
+            Throwable r = e;
+            while (r.getCause() != null && r.getCause() != r) {
+                r = r.getCause();
+            }
+            return "CARACTERIZACION " + etiqueta + ": se deshizo -> "
+                    + String.valueOf(r.getMessage()).lines().findFirst().orElse("");
+        }
+    }
+
+    @Test
+    void conContextoDeSistema() {
+        UUID usuario = fixtura.usuario();
+        System.out.println(intento("sistema · primera declaracion sin beneficiarios", usuario, List.of()));
+        UUID otro = fixtura.usuario();
+        dslFixtura.execute("INSERT INTO cumplimiento.beneficiario_final (id, usuario_id, nombre, documento,"
+                + " porcentaje_participacion, tipo_control) VALUES (gen_random_uuid(), ?, 'Previa', 'E-1', 0,"
+                + " 'PARTICIPACION_ACCIONARIA')", otro);
+        System.out.println(intento("sistema · re-declarar con un beneficiario previo", otro,
+                List.of(new BeneficiarioFinal("Nueva", "E-2", false, Optional.empty()))));
+        System.out.println("CARACTERIZACION filas de beneficiario_final del segundo titular despues: "
+                + dslFixtura.fetchValue("SELECT string_agg(nombre, ',' ORDER BY nombre) FROM cumplimiento.beneficiario_final WHERE usuario_id = ?", otro));
+    }
+}

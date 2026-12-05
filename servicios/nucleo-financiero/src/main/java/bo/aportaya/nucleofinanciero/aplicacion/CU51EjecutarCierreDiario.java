@@ -8,6 +8,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -16,6 +17,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -24,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-51 · Ejecutar el cierre diario.
  *
- * <p>**Vive en nucleo-financiero y no en aportes**, aunque planes/07 lo asigne al
+ * <p>**Vive en nucleo-financiero y no en aportes**, aunque docs/planes/07 lo asigne al
  * carril 3A: escribe {@code cierre_diario} y lee {@code asiento_contable}, y las dos
  * tablas estan en este esquema. Implementarlo en aportes exigiria escribir un esquema
  * ajeno, que es el invariante 11. Es la misma mudanza que CU-40, por la misma razon, y
@@ -97,6 +99,7 @@ public class CU51EjecutarCierreDiario {
                     entrada.totalRecaudado(),
                     entrada.totalConciliado(),
                     entrada.totalExcepciones(),
+                    entrada.moneda().map(Moneda::name),
                     entrada.cantidadPagos(),
                     cuadrado,
                     ctx.usuarioId(),
@@ -166,6 +169,7 @@ public class CU51EjecutarCierreDiario {
             java.math.BigDecimal recaudado,
             java.math.BigDecimal conciliado,
             java.math.BigDecimal excepciones,
+            Optional<Moneda> moneda,
             int cantidadPagos,
             int excepcionesAbiertas,
             ContextoSesion ctx) {
@@ -176,6 +180,7 @@ public class CU51EjecutarCierreDiario {
                         recaudado,
                         conciliado,
                         excepciones,
+                        moneda,
                         cantidadPagos,
                         excepcionesAbiertas,
                         custodiaCuadrada),
@@ -192,14 +197,30 @@ public class CU51EjecutarCierreDiario {
                 .map(SelloDelDia.Eslabon::fecha));
     }
 
+    /**
+     * {@code moneda} es la del recaudo del dia (EJEC-7, regla 91.1.2). Vacia solo si no hubo recaudo: un
+     * total distinto de cero sin moneda no se puede firmar, y el constructor lo rechaza.
+     */
     public record EntradaCierre(
             LocalDate fecha,
             BigDecimal totalRecaudado,
             BigDecimal totalConciliado,
             BigDecimal totalExcepciones,
+            Optional<Moneda> moneda,
             int cantidadPagos,
             int excepcionesAbiertas,
-            boolean custodiaCuadrada) {}
+            boolean custodiaCuadrada) {
+
+        public EntradaCierre {
+            Objects.requireNonNull(moneda, "moneda");
+            if (moneda.isEmpty()
+                    && (totalRecaudado.signum() != 0
+                            || totalConciliado.signum() != 0
+                            || totalExcepciones.signum() != 0)) {
+                throw new IllegalArgumentException("Un cierre con importes exige su moneda (regla 91.1.2).");
+            }
+        }
+    }
 
     public record SalidaCierre(
             UUID cierreId,

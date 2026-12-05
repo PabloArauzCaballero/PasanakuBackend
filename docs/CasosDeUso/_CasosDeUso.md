@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 115
+total_casos: 121
 fecha: 2026-08-14
 ---
 
@@ -73,6 +73,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] | **Aprobado por Pablo el 2026-11-24 (P-11).** Ver solo lo necesario con rastro de lectura; suspender o bloquear con causal cerrada, descargo y apelación por otra persona | Soporte · Seguridad · Participante | Debido proceso · protección de datos · ASFI Seguridad |
 | [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]] | **GU-16 (P-9).** Crear, editar y retirar roles personalizados desde el backoffice: step-up y motivo, sin pares incompatibles, cuatro ojos para permisos de riesgo alto | Administrador de identidades · Segunda persona aprobadora | Segregación de funciones · ASFI control interno |
 | [[CU-136 Gobernar las cuentas de servicio con credencial de un solo uso]] | **GU-18 (P-10).** Registrar, rotar y revocar cuentas de servicio con step-up; la credencial nueva se entrega una sola vez y solo se guarda su hash | Administrador de identidades · Responsable de seguridad | Control interno · gestión de credenciales |
+| [[CU-137 Asignar el orden de cobro por calificación]] | **ADR-059.** Al iniciar el grupo, el orden de cobro sale de la calificación interna congelada (mejor primero, sin historial al final, empate por ingreso); cada uno ve solo su calificación | Organizador · Sistema | Transparencia · RF-19 · protección de datos |
 
 ### Billetera, custodia y saldo
 
@@ -151,9 +152,9 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 
 | Código | Caso de uso | Actor | Normativa que lo obliga |
 | --- | --- | --- | --- |
-| [[CU-60 Sortear los turnos]] | Orden de cobro verificable con commit-reveal | Sistema · Participantes | Transparencia · RF-19 |
-| [[CU-61 Verificar públicamente el sorteo]] | Que cualquiera recompute el orden | Cualquier tercero | Transparencia |
-| [[CU-62 Permutar turnos entre participantes]] | Intercambio con acuerdo de ambas partes | Participantes | Gobernanza del grupo |
+| [[CU-60 Sortear los turnos]] | **Retirado (ADR-059, 410).** Orden de cobro verificable con commit-reveal | Sistema · Participantes | Transparencia · RF-19 |
+| [[CU-61 Verificar públicamente el sorteo]] | **Deprecado (ADR-059):** solo sorteos históricos. Que cualquiera recompute el orden | Cualquier tercero | Transparencia |
+| [[CU-62 Permutar turnos entre participantes]] | **Retirado (ADR-059, 410):** el orden es inamovible. Intercambio con acuerdo de ambas partes | Participantes | Gobernanza del grupo |
 | [[CU-63 Proponer y votar un acuerdo]] | Decisiones colectivas con quórum | Participantes | Gobernanza · debido proceso |
 | [[CU-64 Traspasar un cupo]] | Entra otra persona conservando la posición | Saliente · Entrante | UIF (alta) · gobernanza |
 | [[CU-65 Retirarse de un grupo]] | Salida ordenada con liquidación | Participante | Consumidor financiero |
@@ -221,6 +222,11 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-112 Moderar una pieza creativa]] | Moderación previa, no posterior | Anunciante · Moderador | Política comercial |
 | [[CU-113 Entregar un anuncio y medir su desempeño]] | Solo mientras hay presupuesto y cupo | Sistema · Usuario | Política comercial |
 | [[CU-114 Liquidar y facturar el gasto publicitario]] | Se cobra por el mismo camino de siempre | Sistema · Contabilidad | SIN · Ley 393 |
+| [[CU-138 Consultar el catálogo de aliados]] | Ver qué ofrecen los aliados y a cuánto, sin mover saldo | Participante | Política comercial |
+| [[CU-139 Comprar a un aliado con saldo retenido]] | Comprar con saldo que solo sale cuando el aliado entrega | Participante · Socio comercial · Sistema | Política comercial · Regla 91 |
+| [[CU-140 Explorar la tienda por categorías, búsqueda y filtros]] | Recorrer la tienda por categorías, buscar, filtrar y ver la página del socio | Participante | Política comercial · Regla 96.6 |
+| [[CU-141 Calificar y reseñar una compra]] | Estrellas y reseñas solo de quien recibió la compra, una por compra | Participante · Socio comercial · Moderador | Política comercial · Regla 90 |
+| [[CU-142 Sugerir al socio]] | El cliente le sugiere al socio con estrellas, en privado | Participante · Socio comercial | Política comercial |
 
 ### Inversiones voluntarias
 

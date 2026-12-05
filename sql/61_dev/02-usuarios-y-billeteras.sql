@@ -1,5 +1,5 @@
 -- Seis personas de prueba con su ciclo completo de identidad, debida diligencia y billetera.
--- GENERADO desde seeders/dev/02-usuarios-y-billeteras.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/02-usuarios-y-billeteras.json — no editar a mano.
 
 DO $siembra$
 BEGIN
@@ -33,7 +33,7 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO documento_identidad (usuario_id, tipo, numero_cifrado, hash_numero, pais_emision, url_anverso, hash_archivo, estado, version_llave) VALUES
+    INSERT INTO kyc.documento_identidad (usuario_id, tipo, numero_cifrado, hash_numero, pais_emision, url_anverso, hash_archivo, estado, version_llave) VALUES
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000001'), 'CI', 'cifrado-USR000001', encode(digest('USR000001','sha256'),'hex'), 'BO', 'https://demo.local/USR000001-a.jpg', repeat('a', 64), 'APROBADA', 1),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000002'), 'CI', 'cifrado-USR000002', encode(digest('USR000002','sha256'),'hex'), 'BO', 'https://demo.local/USR000002-a.jpg', repeat('a', 64), 'APROBADA', 1),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000003'), 'CI', 'cifrado-USR000003', encode(digest('USR000003','sha256'),'hex'), 'BO', 'https://demo.local/USR000003-a.jpg', repeat('a', 64), 'APROBADA', 1),
@@ -47,7 +47,7 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en) VALUES
+    INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en) VALUES
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000001'), 'INTERMEDIO', 'APROBADA', now()),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000002'), 'INTERMEDIO', 'APROBADA', now()),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000003'), 'INTERMEDIO', 'APROBADA', now()),

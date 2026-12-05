@@ -21,6 +21,14 @@ class TextosDelAlta {
       'recordar y que no uses en otro lado.';
   static const claveNueva = 'Contraseña';
   static const claveAyuda = 'Ocho caracteres o más.';
+  // H6 (2026-12-04): Pablo pide repetirla para validar que es la correcta.
+  static const claveRepetida = 'Repetí la contraseña';
+  static const claveRepetidaAyuda = 'Escribila igual que arriba.';
+  // Nombre accesible del ojo del segundo campo: «Mostrar la contraseña repetida».
+  static const claveRepetidaOjo = 'la contraseña repetida';
+  static const claveRepetidaFalta = 'Repetí la contraseña para confirmarla.';
+  static const claveNoCoincide =
+      'No coincide con la de arriba. Revisá las dos con el ojo.';
   static const ejemploPrimerNombre = 'Ej.: María';
   static const ejemploSegundoNombre = 'Ej.: Fernanda';
   static const ejemploApellidoPaterno = 'Ej.: Mendoza';
@@ -46,7 +54,7 @@ class TextosDelAlta {
   static const origenFalta = 'Elegí de dónde salen tus fondos.';
   static const origenDetalle = 'Contanos de dónde';
   static const origenDetalleAyuda =
-      'Una línea alcanza: «venta de mi moto», «premio de un sorteo».';
+      'Una línea alcanza: «venta de mi moto», «premio de una rifa».';
   static const origenDetalleFalta = 'Escribí de dónde salen tus fondos.';
   static const actividadEconomica = 'Actividad económica';
   static const actividadEconomicaAyuda = 'A qué te dedicás hoy.';

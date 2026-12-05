@@ -1,5 +1,5 @@
 -- El libro contable de partida doble derivado de la billetera: un asiento por transacción, con sus movimientos al debe y al haber. Más los saldos diarios sellados y los estados de cuenta emitidos.
--- GENERADO desde seeders/dev/11-contabilidad-y-saldos.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/11-contabilidad-y-saldos.json — no editar a mano.
 
 -- Un asiento por transacción, en estado CONFIRMADO. El número es BIGSERIAL: lo asigna la base y no se repite.
 DO $siembra$

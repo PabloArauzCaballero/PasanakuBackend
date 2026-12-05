@@ -3,7 +3,7 @@
  *
  * Invariante 5 del frontend: **ningún importe se formatea a mano**. `toFixed`,
  * `Intl.NumberFormat` y concatenar `'Bs '` están prohibidos fuera de este módulo y
- * del átomo `Monto` que lo usa (`planes/10` §6, regla `aportaya/sin-formato-de-dinero`). Vive en `packages/tokens` porque es la **referencia**: de acá salen los vectores de `vectores/monto.json` que el `Monto` de Angular y el de Flutter tienen que reproducir byte a byte.
+ * del átomo `Monto` que lo usa (`docs/planes/10` §6, regla `aportaya/sin-formato-de-dinero`). Vive en `packages/tokens` porque es la **referencia**: de acá salen los vectores de `vectores/monto.json` que el `Monto` de Angular y el de Flutter tienen que reproducir byte a byte.
  *
  * ## Por qué es puro trabajo de cadenas
  *

@@ -1,0 +1,2 @@
+e2e-financiero: ./gradlew :servicios:nucleo-financiero:e2eTest :plataforma:comun-mensajeria:e2eTest --continue -> exit=0, BUILD SUCCESSFUL, e2eTest tests=1 fail=0 err=0 (sin el servicio Kafka que levanta CI)
+seguridad: ./gradlew :cyclonedxBom -> exit=0, BUILD SUCCESSFUL

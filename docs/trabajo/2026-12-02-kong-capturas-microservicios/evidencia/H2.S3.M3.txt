@@ -1,0 +1,21 @@
+$ gh pr checks 597   (sobre 12e8ce60c; ningun check se re-corrio)
+App — goldens (Linux)	pass	12m4s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145107514046	
+App — navegación en simulador iOS (macOS)	pass	24m42s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145107514171	
+Base efimera, semillas y permisos	pass	1m0s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145085577060	
+Bóveda, seguridad, carriles y despliegue coherentes	pass	27s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885415/job/145085338897	
+Contratos y clientes generados	pass	2m20s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145085576110	
+Dependencias vulnerables (OSV-Scanner) / osv-scan	pass	1m1s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145085576566	
+Dependencias, secretos e imagen	pass	2m47s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145085576438	
+Detectar impacto del cambio	pass	21s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145085341033	
+Esquema, semillas y prueba de humo sobre PostgreSQL real	pass	38s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885415/job/145085339403	
+Formato, reglas propias y compilacion	pass	8m12s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145085576056	
+Frontend — Flutter y Angular (ADR-044)	pass	34m46s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145086928639	
+La boveda y el esquema no divergen	pass	1m23s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145085576008	
+osv-scanner	pass	8s	https://github.com/PabloArauzCaballero/PasanakuBackend/runs/145085803759	
+Punta a punta financiero — nucleo-financiero y outbox	skipping	0	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145090303763	
+Los cinco corredores	pass	24m4s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145090300621	
+Trivy	pass	4s	https://github.com/PabloArauzCaballero/PasanakuBackend/runs/145094195569	
+bootJar y docker build, multietapa y sin root	pass	6m55s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145090300452	
+Punta a punta — solo en main	skipping	0	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145104545285	
+Release iOS (macOS)	pass	32m19s	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47345885914/job/145107513982	
+exit=0 · 17 pass, 2 skipping (punta a punta financiero no impactado; punta a punta solo en main), 0 fail

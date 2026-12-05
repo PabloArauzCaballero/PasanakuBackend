@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "organizador.contrato_firmado",
+  "description": "Carga de aportaya.organizador.contrato_firmado. Extraido de: servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU90HabilitacionBasica.java, servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/CU91FirmarContrato.java",
+  "type": "object",
+  "properties": {
+    "firmadoEn": {
+      "type": "string"
+    },
+    "organizadorId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "firmadoEn",
+    "organizadorId"
+  ],
+  "additionalProperties": false
+}

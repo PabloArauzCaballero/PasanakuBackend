@@ -24,7 +24,6 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -38,6 +37,8 @@ abstract class BaseDeCU01 {
     protected static DoblesDeLaCoreografia dobles;
     protected static Consumidos consumidos;
     protected static long eventosAlEmpezar;
+    /** H4.S3.M4: kyc, el dueno del documento, como DOBLE declarado (regla 65). Uno nuevo por clase de prueba. */
+    protected static KycEnMemoria kyc;
 
     @BeforeAll
     static void armar() {
@@ -45,7 +46,7 @@ abstract class BaseDeCU01 {
         DataSource fuente = new DriverManagerDataSource(
                 contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         registrarUsuario = new CU01RegistrarUsuario(
                 new Datos(dsl),
                 new RegistroRepositorio(),
@@ -58,7 +59,8 @@ abstract class BaseDeCU01 {
                 new Argon2Hasheador("pimienta-de-prueba"),
                 org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.class),
                 8,
-                5);
+                5,
+                kyc = new KycEnMemoria());
         dobles = new DoblesDeLaCoreografia(DSL.using(fuente, SQLDialect.POSTGRES));
         consumidos = new Consumidos("identidad");
         eventosAlEmpezar = contarEventos("identidad.usuario_registrado");

@@ -1,0 +1,43 @@
+# H1.S2.M7 — Paso 6: «Cobrar mi turno» por la UI web REAL: cuenta bancaria REAL + lectura de la entrega contra DOBLE en 3 niveles (EJEC-3x2, 2026-12-03)
+Persona: la organizadora (cupo 1), creada por el alta real (documento con pimienta: el cotejo de titularidad contra identidad es real).
+Arnés: stack/arnes/paso6.js (ESC=limite|correcto|invalido503|invalidoSinNeto) + paso6.py (límite por API y lectura de la base).
+REAL: POST /cuentas-bancarias (CU-18, entregas -> identidad /titularidad/verificacion) y GET /cuentas-bancarias/{id}/disponibilidad.
+DOBLE DECLARADO (regla 65): SOLO GET /entregas/mi-cobro, en la red del navegador (page.route). Motivo: entregas 2.4.0 (EJEC-10) no está integrado; el servidor corre el código de esta rama (h1x-entorno.txt: jar con el yaml previo) y esa lectura no existe (404). Cuerpos SINTÉTICOS con la forma de MiCobro 2.4.0 (evidencia/contrato-propuesto-mi-cobro.yaml / entregas.yaml HEAD); el grupoId es el real y la cuenta que muestra el doble es la que devolvió el servidor real.
+
+## Red de la app (cuerpos enmascarados por el arnés)
+POST /api/v1/cuentas-bancarias -> 422 {"codigo":"***","mensaje":"El titular de la cuenta no coincide con quien la registra.","detalle":{},"trazaId":"2c80c85e-5dc4-67b9-3a8e-6a2560375d21"}
+POST /api/v1/cuentas-bancarias -> 201 {"cuentaId":"cecfe0b7-8c37-4aa8-8e7f-28e9986ad6e8","numeroEnmascarado":"***","estado":"PENDIENTE","esNueva":true}
+GET /api/v1/cuentas-bancarias/cecfe0b7-8c37-4aa8-8e7f-28e9986ad6e8/disponibilidad -> 200 {"disponible":false,"restanteSegundos":0,"motivo":"La cuenta todavia no esta verificada"}
+
+## Tres niveles del contrato de la lectura (doble) — lo que hizo la app
+| Nivel | Respuesta del doble | La app (captura mirada) |
+|---|---|---|
+| LÍMITE | 200 turnoNumero=1, cuentaDestino=null, entrega PROGRAMADA bruto 300.00 sin descuentos, neto 300.00 | Formulario «Todavía no tenés una cuenta para cobrar». Carnet ajeno -> 422 REAL AP-CU18-01 mostrado en el campo («La cuenta tiene que estar a tu nombre. Revisá el titular y el documento»), lo escrito se conserva. Carnet propio -> 201 REAL PENDIENTE; la pantalla pasa a «Banco de prueba · •••• 8217 · Pendiente de verificación», «Tu turno es el 1», «Paso 1 de 4 · Programada», «Neto Bs 300,00 · Sin descuentos». (limite-02, limite-03) |
+| CORRECTO | 200 cuenta VERIFICADA (la real, disponibleDesde pasado), entrega AUTORIZADA bruto 300.00, COSTO_TRANSFERENCIA 5.00, neto 295.00 | «Tenés turno asignado», «Paso 2 de 4 · Autorizada», «Pozo Bs 300,00 · Costo de la transferencia -Bs 5,00». La app pidió la disponibilidad REAL de la cuenta: 200 disponible=false «La cuenta todavia no esta verificada» (es la verdad del servidor: la cuenta real sigue PENDIENTE). (correcto-01) |
+| INVÁLIDO 1 | 503 AP-CU22-18 (pertenencia no confirmada) | «No pudimos confirmar que sos parte de este grupo…», con Referencia y «Volver a intentar», que vuelve a pedir (2 lecturas). No muestra datos (falla cerrado). (invalido503-01, -02) |
+| INVÁLIDO 2 | 200 con la entrega SIN neto (R3-02) | «No pudimos leer tu cobro… escribinos desde Ayuda con la referencia» + «Volver a intentar»: no inventa el neto. (invalidoSinNeto-01) |
+
+## Límite e inválido REALES del registro (paso6.py, por API)
+LIMITE misma cuenta otra vez: 200 mismo cuentaId=True esNueva=False estado=PENDIENTE
+INVALIDO otra persona lee la disponibilidad de esta cuenta: 422 AP-CU18-04
+
+## Base (solo lectura)
+fila: estado_verificacion=PENDIENTE · enmascarado termina en 8217 · es_principal=true · bloqueada_hasta=null · cifrado presente=true · hash presente=true
+¿numero en claro en la fila?: 0
+¿carnet en claro en la fila?: 1
+filas de la persona: 1
+
+## Consola y red
+limite: CONSOLA ["error: Failed to load resource: the server responded with a status of 404 (Not Found)","error: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"]
+correcto: CONSOLA ["error: Failed to load resource: the server responded with a status of 404 (Not Found)"]
+invalido503: CONSOLA ["error: Failed to load resource: the server responded with a status of 404 (Not Found)","error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)","error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)"]
+invalidoSinNeto: CONSOLA ["error: Failed to load resource: the server responded with a status of 404 (Not Found)"]
+Todos explicados: 404 = GET /usuarios/yo/foto-de-perfil (sin foto); 422 = el inválido provocado (carnet ajeno); 503 = el inválido del doble.
+
+## Hallazgos (registrados para su dueño; fuera del lote apps/movil)
+- PRIVACIDAD (90.2): entregas.cuenta_bancaria_beneficiario guarda titular_documento EN CLARO (la consulta «¿carnet en claro en la fila?» da 1; el número de cuenta, en cambio, va cifrado + hash + enmascarado). identidad lo guarda cifrado/hasheado (DocumentoDeIdentidad). Dueño: entregas (CU-18). A confirmar con Pablo si es intencional.
+- UX (para EJEC-3z2): con disponibilidad disponible=false y restanteSegundos=0 la tarjeta dice «Espera de seguridad · Va a poder recibir desde 1 dic 2026 · Vencido» y no muestra el motivo del servidor («todavía no está verificada»). En el mundo real 2.4.0 la lectura diría PENDIENTE y no se llegaría a esa combinación; la combinación la produjo el doble (VERIFICADA) contra la cuenta real (PENDIENTE). Se registra igual porque la pastilla roja «Vencido» para una fecha pasada se lee como algo malo.
+
+## Qué queda pendiente contra lo REAL (regla 65.2.5)
+- Repetir los 3 niveles con entregas 2.4.0 integrado (GET /entregas/mi-cobro real) en vez del doble de red.
+- La verificación de la cuenta (la hace AportaYa con el banco) y la espera de seguridad real tras verificar; el desembolso.

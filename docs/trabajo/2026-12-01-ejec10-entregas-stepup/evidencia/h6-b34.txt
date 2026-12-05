@@ -1,0 +1,23 @@
+## B-34 ROJO con el rol real, ANTES de la politica (CU22MiCobroTest, 2026-12-02):
+rls · LIMITE · integra pero aun sin entrega ni cuenta -> DataAccessException: insert into comun.registro_acceso_datos ... ERROR: new row violates row-level security policy for table "registro_acceso_datos"
+(los otros 4 fallaban por una Traza('t') invalida del propio test: TEST_BUG, corregido)
+## generar_ddl.py x2: gen1=0 gen2=0 SEGUNDA_IDENTICA; diff: sql/40_reglas/restricciones.sql +11
+aplicar.sql sobre la base existente rc=0
+pol_registro_acceso_datos_propio a
+pol_registro_acceso_datos_reservado *
+## VERDE despues (integrationTest CU22MiCobroTest + test ParticipacionPorHttpTest):
+('bo.aportaya.entregas.CU22MiCobroTest', '6', '0', '0', '0')
+  PASS rls · INVALIDO · quien no integra el grupo: AP-CU22-19 y nada se lee
+  PASS rls · INVALIDO · la politica del rastro propio no deja fabricar el acceso a datos de OTRO ni leer el registro
+  PASS rls · LIMITE · grupos no responde: AP-CU22-18 (falla cerrado), sin lectura ni rastro
+  PASS rls · LIMITE · integra pero aun sin entrega ni cuenta: respuesta vacia y la lectura igual queda registrada
+  PASS rls · CORRECTO · el beneficiario ve SU entrega (estado, bruto, neto, moneda, fecha) y SU cuenta enmascarada
+  PASS rls · INVALIDO · otro integrante del MISMO grupo no ve la entrega ni la cuenta ajenas: ve solo lo suyo (nada)
+('bo.aportaya.entregas.infraestructura.ParticipacionPorHttpTest', '4', '0', '0', '0')
+  PASS PACTO · limite · lista vacia o sin ese grupo: no integra (una respuesta, no una caida)
+  PASS PACTO · invalido · 500, 401, cuerpo ilegible o grupos apagado: vacio (falla cerrado)
+  PASS PACTO · los campos que usa el consumidor existen en el OpenAPI REAL de grupos (listarMisParticipaciones)
+  PASS PACTO · correcto · integra: devuelve SU participacion en ese grupo, no la de otro grupo
+## ROJO de ruta: en HEAD (2d28262f) el contrato no tenia /entregas/mi-cobro:
+git show HEAD:servicios/entregas/src/main/resources/openapi/entregas.yaml | grep -c 'mi-cobro' -> 0
+## webTest entregas: 85 tests, 0 fallos, 0 errores; MiCobroWebTest 3/3 PASS (401, 403 sin BILLETERA_OPERAR, 400 sin grupoId, 403 AP-CU22-19, 503 AP-CU22-18, 200 minimo sin titular ni numero)

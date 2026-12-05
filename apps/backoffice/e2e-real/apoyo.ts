@@ -78,3 +78,22 @@ export function vigilar(page: Page): { malas: string[]; errores: string[] } {
   })
   return estado
 }
+
+/** EJEC-4 · los tres anchos del trabajo (390 / 768 / 1440) en claro y oscuro, desde arriba de la página (sin scroll). */
+export const VISTAS = [
+  { nombre: '390', width: 390, height: 844 },
+  { nombre: '768', width: 768, height: 1024 },
+  { nombre: '1440', width: 1440, height: 900 },
+] as const
+export async function capturar3x2(page: Page, carpeta: string, nombre: string): Promise<void> {
+  for (const v of VISTAS) {
+    for (const tema of ['light', 'dark'] as const) {
+      await page.setViewportSize({ width: v.width, height: v.height })
+      await page.emulateMedia({ colorScheme: tema })
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.screenshot({ path: `${carpeta}/${nombre}-${v.nombre}-${tema}.png`, fullPage: true, animations: 'disabled' })
+    }
+  }
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.emulateMedia({ colorScheme: 'light' })
+}

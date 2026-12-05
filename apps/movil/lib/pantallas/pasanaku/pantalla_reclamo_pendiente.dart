@@ -15,7 +15,7 @@ import 'textos_de_verificacion_del_grupo.dart';
 /// correlativo. Programar contra una forma inventada violaría la regla cero (no se
 /// inventa lo que no está en el contrato); por eso esta pantalla es un aviso, no un
 /// formulario que llama a un endpoint que no existe. Pedido de contrato anotado en
-/// `planes/informes/carril-M3.md`, primero en la lista de lo que sigue.
+/// `docs/planes/informes/carril-M3.md`, primero en la lista de lo que sigue.
 class PantallaReclamoPendiente extends StatelessWidget {
   const PantallaReclamoPendiente({super.key});
 
@@ -26,7 +26,9 @@ class PantallaReclamoPendiente extends StatelessWidget {
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       body: PantallaConCabecera(
         titulo: TextosPasanaku.tituloReclamo,
-        cuerpo: Padding(
+        // UX-M-14: sin desplazamiento propio, al 200 % desbordaba 124 px a 360 (y la
+        // cabecera no se compactaba).
+        cuerpo: SingleChildScrollView(
           padding: const EdgeInsets.all(Espacio.s4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

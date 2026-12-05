@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS entregas.deduccion_entrega (
   es_obligatoria                     BOOLEAN DEFAULT FALSE NOT NULL,
   aplicada_en                        TIMESTAMPTZ DEFAULT now() NOT NULL,
   revertida_en                       TIMESTAMPTZ,
+  clave_idempotencia                 VARCHAR(100),
   CONSTRAINT pk_deduccion_entrega PRIMARY KEY (id),
   CONSTRAINT ck_deduccion_entrega_tipo CHECK (tipo IN ('AJUSTE_ACORDADO', 'APORTE_PROPIO_DEL_PERIODO', 'COMISION_PLATAFORMA', 'COSTO_TRANSFERENCIA', 'DEUDA_VENCIDA_PROPIA', 'RECARGO_MORA_PROPIO', 'REPOSICION_FONDO_GARANTIA', 'RETENCION_IMPUESTO')),
   CONSTRAINT ck_deduccion_entrega_monto CHECK (monto > 0)

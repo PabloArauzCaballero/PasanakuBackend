@@ -177,7 +177,7 @@ fuente, un alcance completo y una fecha no vencida, y deja la fuente escrita en 
 uno **sintético** (de prueba, de simulacro) lleva la marca `[SINTETICO - no apto para produccion]`
 y no se confunde con uno oficial. Quién **escribe** en `catalogo.dia_no_habil` es una decisión
 abierta: ese esquema es de solo lectura para los servicios (ADR-029), así que hoy el calendario
-entra por semilla (`seeders/minimos/12-calendario-habil.json`, 2026-2028, con la norma citada en la
+entra por semilla (`infra/seeders/minimos/12-calendario-habil.json`, 2026-2028, con la norma citada en la
 descripción y **sin verificar contra la Gaceta Oficial**) y `CU59CargarCalendario` sigue sin
 implementar. Detalle en `docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-O2/`.
 

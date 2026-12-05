@@ -1,0 +1,18 @@
+# Kill-test del candado: se reemplazo temporalmente pg_advisory_xact_lock por un SELECT sin candado y se corrio la clase
+> Task :servicios:aportes:compileTestJava UP-TO-DATE
+> Task :servicios:aportes:testClasses UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:aportes:integrationTest
+
+CU21PeriodoRecaudadoTest > concurrencia: las dos ultimas cuotas acreditadas a la vez dejan exactamente UN aviso (10 periodos) FAILED
+    org.opentest4j.AssertionFailedError: [ronda 1] 
+    expected: 1
+     but was: 0
+        at app//bo.aportaya.aportes.CU21PeriodoRecaudadoTest.dosAcreditacionesConcurrentesUno(CU21PeriodoRecaudadoTest.java:94)
+
+6 tests completed, 1 failed
+
+> Task :servicios:aportes:integrationTest FAILED
+
+# archivo restaurado: git diff --stat vacio

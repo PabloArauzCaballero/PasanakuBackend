@@ -1,0 +1,85 @@
+# H3.S2.M9 — Comillas en los valores de entorno del compose generado (P-F6-1) · EJEC-B13, 2026-12-04
+# Docker 29 / Docker Compose v5.7.1. Sin datos de personas: los valores son los de desarrollo del generador.
+
+## 0. Cambio
+scripts/generar_compose.py: valor_de_entorno(valor) -> json.dumps(valor) (escalar YAML con comillas dobles); se usa en toda
+linea de `environment` que arma el generador (cuadro de variables, SOLO_LOCAL, SPRING_PROFILES_ACTIVE, TRAZAS/METRICAS).
+El vacio NO se toca: `CLAVE:` es nulo y Compose lo lee como «del entorno del host o sin definir»; `""` pisaria el default
+del application.yml (decision documentada en el docstring). Salidas: despliegue/compose/servicios.yml (gitignored, se
+genera en cada maquina) y docker-compose.coolify.yml (versionado, regenerado). Los fronts de despliegue/coolify/ no cambian.
+
+## 1. Test del generador (tres niveles)
+$ python3 -I scripts/test_generar_compose.py
+test_los_vacios_siguen_sin_valor (__main__.ComposeGeneradoTest.test_los_vacios_siguen_sin_valor) ... ok
+test_step_up_v1_hasta_llega_como_fecha_iso_en_texto (__main__.ComposeGeneradoTest.test_step_up_v1_hasta_llega_como_fecha_iso_en_texto) ... ok
+test_todo_valor_de_entorno_es_texto_o_nulo (__main__.ComposeGeneradoTest.test_todo_valor_de_entorno_es_texto_o_nulo) ... ok
+test_correcto_los_valores_tipables_llegan_como_texto_identico (__main__.ValorDeEntornoTest.test_correcto_los_valores_tipables_llegan_como_texto_identico) ... ok
+test_invalido_sin_comillas_yaml_los_tipa (__main__.ValorDeEntornoTest.test_invalido_sin_comillas_yaml_los_tipa) ... ok
+test_limite_el_vacio_sigue_siendo_nulo_para_compose (__main__.ValorDeEntornoTest.test_limite_el_vacio_sigue_siendo_nulo_para_compose) ... ok
+test_limite_textos_con_caracteres_de_yaml_y_no_ascii (__main__.ValorDeEntornoTest.test_limite_textos_con_caracteres_de_yaml_y_no_ascii) ... ok
+Ran 7 tests in 0.121s
+OK
+  correcto: 27 valores que YAML tiparia (fechas, true/false/yes/no/on/off/y/n, 0123, 007, 0x1F, 1e3, 99.5, .inf, null, ~)
+            vuelven identicos y como str; limite: textos con comillas, barra, #, ': ', ñ, espacios al borde, ${VAR:-x};
+            el vacio sigue nulo; invalido: sin comillas YAML los tipa (datetime, True, 83, None). Compose generado: todo
+            valor de entorno de los dos compose es str o nulo.
+
+## 2. Kill-test: el mismo test con scripts/generar_compose.py de la base (git stash del cambio)
+      1 AssertionError: False is not true : 1
+      1 AssertionError: False is not true : 1234567890
+      8 AssertionError: False is not true : 13
+      8 AssertionError: False is not true : 35
+      1 AssertionError: False is not true : 4
+      1 AssertionError: False is not true : 99.5
+      8 AssertionError: False is not true : False
+      8 AssertionError: False is not true : True
+      3 AssertionError: False is not true : datetime.datetime(2026, 12, 15, 0, 0, tzinfo=datetime.timezone.utc)
+      1 AssertionError: datetime.datetime(2026, 12, 15, 0, 0, tzinfo=datetime.timezone.utc) != '2026-12-15T00:00:00Z'
+      1 FAIL: test_step_up_v1_hasta_llega_como_fecha_iso_en_texto (__main__.ComposeGeneradoTest.test_step_up_v1_hasta_llega_como_fecha_iso_en_texto)
+      1 FAIL: test_todo_valor_de_entorno_es_texto_o_nulo (__main__.ComposeGeneradoTest.test_todo_valor_de_entorno_es_texto_o_nulo) (compose='coolify', servicio='nucleo-financiero', variable='CUENTAS_LOGICAS_APTO_PRODUCCION')
+=> con el generador de la base el compose trae datetime, True/False y numeros: el test lo detecta.
+
+## 3. docker compose config de los compose generados
+$ docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml --profile todo config --format json
+exit=0
+identidad IDENTIDAD_STEP_UP_V1_HASTA = "2026-12-15T00:00:00Z"
+identidad APORTAYA_ENTORNO_DESCARTABLE = "true"
+identidad TRAZAS_HABILITADAS = "true"
+identidad INDICADORES_RELLENO_MESES = "13"
+identidad SPRING_PROFILES_ACTIVE = "local"
+identidad JWT_CLAVE_FIRMA = null
+tipos de valor en environment (todos los servicios): ['NoneType', 'str']
+# ANTES (la misma servicios.yml con las comillas quitadas, como la emitia la base; P-F6-1 reproducido):
+ANTES identidad IDENTIDAD_STEP_UP_V1_HASTA = "2026-12-15 00:00:00 +0000 UTC"
+# -> EvidenciaDeStepUpJwt.java:85: «no es una fecha ISO-8601 con zona», identidad no arranca.
+
+$ PERFIL_SPRING=test IDENTIDAD_STEP_UP_V1_HASTA=2026-12-15T00:00:00Z APORTAYA_CORS_ORIGENES=https://app.example.test \
+    docker compose -f docker-compose.coolify.yml config --format json
+exit=0   (42 avisos «variable is not set»: secretos que en TEST pone Coolify; esperado)
+coolify identidad IDENTIDAD_STEP_UP_V1_HASTA = "2026-12-15T00:00:00Z"
+coolify identidad SPRING_PROFILES_ACTIVE = "test"
+coolify identidad TRAZAS_HABILITADAS = "false"
+coolify identidad SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE = "5"
+servicios: 17
+
+## 4. Gate equivalente a --verificar (paso 6h de la CI, con el test agregado)
+$ (paso 6h de la CI, en limpio sobre el commit)
+----------------------------------------------------------------------
+Ran 7 tests in 0.139s
+
+OK
+compose desplegado (Coolify): 15 servicios -> docker-compose.coolify.yml
+  front backoffice -> despliegue/coolify/backoffice.yml
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+git diff --exit-code exit=0
+
+## 5. Regresion del borde (el compose de Coolify lo lee el test del gateway)
+$ python3 -I scripts/test_generar_gateway.py ; python3 scripts/generar_gateway.py --verificar
+Ran 30 tests ... OK · verificar exit=0
+
+## Veredicto
+PASS. No cubierto: identidad arrancando de verdad con el compose regenerado (no se levanto el stack completo en esta sesion:
+la prueba es `docker compose config`, que es lo que Compose le pasa al contenedor); los bloques fijos del generador (infra,
+gateway, fronts) ya traian comillas a mano y el test los cubre solo en lo que emite (ningun valor tipado: PASS).

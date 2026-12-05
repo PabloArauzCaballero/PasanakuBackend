@@ -1,0 +1,38 @@
+=== 7 aplicar.sql (1ª)
+exit=0
+psql:40_reglas/restricciones.sql:4066: NOTICE:  trigger "tg_distribucion_interes_coherente" for relation "distribucion_interes" does not exist, skipping
+psql:40_reglas/restricciones.sql:4072: NOTICE:  constraint "ck_corrida_trabajo_fin" of relation "corrida_trabajo" does not exist, skipping
+psql:40_reglas/restricciones.sql:4073: NOTICE:  constraint "ck_corrida_trabajo_error" of relation "corrida_trabajo" does not exist, skipping
+=== verificaciones
+----+--------+--------+------+-------
+(0 rows)
+
+exit=0
+=== prueba_humo
+exit=0
+1
+OK    · R-UIF-13 uq_operelev_tx_umbral presente
+
+Prueba de humo terminada: toda línea debe empezar con OK.
+=== 8 semillas x2
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sembrar 1 exit=0
+sembrar 2 exit=0
+=== 9 semillas dev x2
+dev 1 exit=0
+(1 row)
+
+dev 2 exit=0
+(1 row)
+
+=== 10 rechazo produccion
+rechazado OK: psql:sql/61_dev/sembrar_dev.sql:24: ERROR:  SEMILLAS DE DEV BLOQUEADAS: app.entorno = produccion, se exige 'dev'
+=== 11 permisos
+(0 rows)
+
+exit=0
+=== esquema 2ª aplicacion (idempotencia)
+exit=0
+psql:40_reglas/restricciones.sql:4162: NOTICE:  relation "ix_transaccion_ocurrida" already exists, skipping
+psql:40_reglas/restricciones.sql:4166: NOTICE:  relation "ix_operelev_periodo" already exists, skipping
+psql:40_reglas/restricciones.sql:4168: NOTICE:  relation "ix_operelev_usuario_fecha" already exists, skipping

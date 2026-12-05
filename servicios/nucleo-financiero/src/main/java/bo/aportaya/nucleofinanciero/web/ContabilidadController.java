@@ -27,11 +27,12 @@ import org.springframework.web.bind.annotation.RestController;
  * La pagina de {@code /contabilidad} de nucleo-financiero: cierres diarios (CU-51) y reversos (CU-14)
  * para Tesoreria, Contabilidad y Auditoria (backoffice carril A · H8), y la accion de cerrar el dia.
  *
- * <p>Los importes van como cadena SIN moneda: {@code cierre_diario} y {@code reverso_transaccion} no
- * la modelan (ambiguedad A-7 del carril). No se supone BOB.
+ * <p>Los importes van como cadena decimal con su {@code moneda} al lado (EJEC-7, regla 91.1.2): la del
+ * reverso es la de su transaccion original en el mayor; la del cierre, la del recaudo guardada al cerrar
+ * (null en los cierres anteriores o sin recaudo). No se supone BOB.
  */
 @RestController
-public class ContabilidadController implements ContabilidadApi {
+public class ContabilidadController extends RutasDelLibroParaErp implements ContabilidadApi {
 
     private final ConsultarTesoreria tesoreria;
     private final CierreDiarioDesdeContabilidad cierres;
@@ -77,6 +78,9 @@ public class ContabilidadController implements ContabilidadApi {
                     r.setTotalRecaudado(monto(c.totalRecaudado()));
                     r.setTotalConciliado(monto(c.totalConciliado()));
                     r.setTotalExcepciones(monto(c.totalExcepciones()));
+                    r.setMoneda(c.moneda()
+                            .map(m -> CierreDiarioEnLista.MonedaEnum.fromValue(m.name()))
+                            .orElse(null));
                     r.setCantidadPagos(c.cantidadPagos());
                     r.setCuadrado(c.cuadrado());
                     r.setCerradoPor(c.cerradoPor());
@@ -108,6 +112,7 @@ public class ContabilidadController implements ContabilidadApi {
                     r.setTipo(ReversoEnLista.TipoEnum.fromValue(v.tipo()));
                     r.setMotivo(v.motivo());
                     r.setMontoReversado(monto(v.montoReversado()));
+                    r.setMoneda(ReversoEnLista.MonedaEnum.fromValue(v.moneda().name()));
                     r.setEstado(ReversoEnLista.EstadoEnum.fromValue(v.estado()));
                     r.setSolicitadaEn(v.solicitadaEn());
                     r.setEjecutadaEn(v.ejecutadaEn().orElse(null));

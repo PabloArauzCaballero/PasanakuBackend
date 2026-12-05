@@ -1,0 +1,16 @@
+# R7-26 · base descartable postgres:16
+$ psql -f aplicar.sql
+exit=0
+$ sembrar.sql + sembrar_dev.sql (los catalogos sembrados cumplen el dominio)
+sembrar exit=0
+sembrar_dev exit=0
+$ constraints creadas
+ck_deuda_participante_moneda
+ck_limite_operativo_billetera_moneda
+ck_posicion_inversion_moneda
+ck_tarifario_moneda_base
+ck_transaccion_billetera_moneda
+$ un codigo fuera de dominio lo rechaza la base
+ERROR:  new row for relation "limite_operativo_billetera" violates check constraint "ck_limite_operativo_billetera_moneda"
+$ 2a aplicacion (idempotencia) sobre base sembrada
+exit=0

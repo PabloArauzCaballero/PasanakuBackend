@@ -1,0 +1,7 @@
+# Experimento descartable (zz_experimento_test.dart, borrado): h8 deuda 360x740 texto 130 %, rect de «Invitar a alguien a mi grupo»
+EXP inicial Rect.fromLTRB(57.6, 784.0, 302.4, 804.0)
+EXP ensureVisible Rect.fromLTRB(57.6, 784.0, 302.4, 804.0)
+EXP showOnScreen Rect.fromLTRB(57.6, 676.0, 302.4, 696.0)
+EXP arrastre Rect.fromLTRB(57.6, 676.0, 302.4, 696.0)
+00:01 +1: All tests passed!
+Conclusión: Scrollable.ensureVisible no mueve un NestedScrollView cuyo interior entra en su viewport (el viewport interior se extiende 64 px bajo el borde mientras la cabecera está expandida). showOnScreen (foco de teclado/lector) y el arrastre sí colapsan la cabecera. TEST_BUG de la herramienta, no defecto de la pantalla.

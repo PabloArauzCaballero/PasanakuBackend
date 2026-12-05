@@ -115,7 +115,7 @@ export const ErroresCU33 = {
 
 ## Restricciones aplicables
 
-`R-TAR-10` · `R-TAR-11` · `R-CON-04` · `R-AUD-01` · `R-AUD-06` · `R-SEG-04`
+`R-TAR-10` · `R-TAR-11` · `R-CON-04` · `R-AUD-01` · `R-AUD-06` · `R-SEG-04` · `R-TAR-18`
 
 ## Evidencia que deja
 

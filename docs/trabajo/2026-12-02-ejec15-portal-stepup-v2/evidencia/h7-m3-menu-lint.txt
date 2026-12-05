@@ -1,0 +1,19 @@
+# H7.S1.M3 — A1: menu.ts bajo 200 líneas sin cambiar el menú
+$ wc -l src/app/nucleo/menu.ts src/app/nucleo/menu-cumplimiento.ts
+  171 src/app/nucleo/menu.ts
+   44 src/app/nucleo/menu-cumplimiento.ts
+  215 total
+$ (spec temporal) JSON.stringify(MENU) antes y después → cmp menu-antes.json menu-despues.json
+MENU_IDENTICO (21235 bytes, el spec temporal se borró tras correr)
+$ yarn ng test --include='src/app/nucleo/menu*.spec.ts' --include=src/app/nucleo/matriz-de-roles*.spec.ts --include='src/app/layout/**/*.spec.ts'
+ Test Files  16 passed (16)
+      Tests  205 passed (205)
+EXIT=0
+$ yarn lint
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+EXIT=0
+$ yarn typecheck
+EXIT=0

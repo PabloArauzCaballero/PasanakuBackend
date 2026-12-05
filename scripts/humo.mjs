@@ -7,7 +7,7 @@
 //   "humo": "for c in postman/humo/*.json; do yarn exec postman collection run \"$c\" ... || true; done"
 // El `|| true` final hacía que `yarn humo` devolviera SIEMPRE código de salida 0,
 // sin importar cuántas colecciones fallaran -- kill-test #1 de este carril (ver
-// entregables/PR13-Ci.Frontend/evidencia/H1-S1-M4.txt: hoy ya fallan 1196
+// docs/entregables/PR13-Ci.Frontend/evidencia/H1-S1-M4.txt: hoy ya fallan 1196
 // aserciones sin backend real, y el comando igual salía en 0).
 //
 // Reglas de este script:

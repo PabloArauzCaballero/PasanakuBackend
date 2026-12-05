@@ -4,6 +4,7 @@ import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/moleculas/aparicion_escalonada.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -114,75 +115,67 @@ class _PantallaDeSesionState extends ConsumerState<PantallaDeSesion>
     return Scaffold(
       key: const Key('pantalla-de-ingreso'),
       // Sin `SafeArea` arriba: la banda verde se extiende detrás de la barra de estado.
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                const BandaDeIngreso(
-                  saludo: TextosIdentidad.sesionSaludo,
-                  titular: TextosIdentidad.sesionTitular,
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(Espacio.s4),
-                  child: AparicionEscalonada(
-                    children: [
-                      const SizedBox(height: Espacio.s2),
-                      ...avisosDeSesion(
-                        cuentaRecienCreada: widget.cuentaRecienCreada,
-                        motivoDeSalida: _motivoDeSalida,
-                        error: estado.error,
-                        trazaId: estado.trazaId,
-                      ),
-                      SacudidaDeCredenciales(
-                        key: _sacudida,
-                        child: CamposDeSesion(
-                          identificador: _identificador,
-                          contrasena: _contrasena,
-                          onChanged: () => setState(() {}),
-                        ),
-                      ),
-                      const SizedBox(height: Espacio.s2),
-                      const SesionOlvide(),
-                      const SizedBox(height: Espacio.s6),
-                      notaDeCustodia(context),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+      // UX-M-14: con texto > 1,3× el pie entra al desplazamiento.
+      body: CuerpoConPie(
+        cuerpo: [
+          const BandaDeIngreso(
+            saludo: TextosIdentidad.sesionSaludo,
+            titular: TextosIdentidad.sesionTitular,
           ),
-          BarraDeAccion(
-            hijo: Column(
-              mainAxisSize: MainAxisSize.min,
+          Padding(
+            padding: const EdgeInsets.all(Espacio.s4),
+            child: AparicionEscalonada(
               children: [
-                Boton(
-                  texto: TextosIdentidad.ingresar,
-                  icono: Icons.login,
-                  variante: BotonVariante.primario,
-                  expandido: true,
-                  cargando: estado.enviando,
-                  onPressed: _valido ? _ingresar : null,
+                const SizedBox(height: Espacio.s2),
+                ...avisosDeSesion(
+                  cuentaRecienCreada: widget.cuentaRecienCreada,
+                  motivoDeSalida: _motivoDeSalida,
+                  error: estado.error,
+                  trazaId: estado.trazaId,
                 ),
-                // Un botón apagado dice por qué (`pasanaku-diseno` §4).
-                if (!_valido)
-                  Padding(
-                    padding: const EdgeInsets.only(top: Espacio.s2),
-                    child: Text(
-                      TextosIdentidad.ingresarFaltaDato,
-                      textAlign: TextAlign.center,
-                      style: Tipo.ayuda.copyWith(
-                        color: Tokens.of(context).text2,
-                      ),
-                    ),
+                SacudidaDeCredenciales(
+                  key: _sacudida,
+                  child: CamposDeSesion(
+                    identificador: _identificador,
+                    contrasena: _contrasena,
+                    onChanged: () => setState(() {}),
                   ),
-                const SesionSinCuenta(),
-                const SesionContinuarAlta(),
+                ),
+                const SizedBox(height: Espacio.s2),
+                const SesionOlvide(),
+                const SizedBox(height: Espacio.s6),
+                notaDeCustodia(context),
               ],
             ),
           ),
         ],
+        pie: BarraDeAccion(
+          hijo: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Boton(
+                texto: TextosIdentidad.ingresar,
+                icono: Icons.login,
+                variante: BotonVariante.primario,
+                expandido: true,
+                cargando: estado.enviando,
+                onPressed: _valido ? _ingresar : null,
+              ),
+              // Un botón apagado dice por qué (`pasanaku-diseno` §4).
+              if (!_valido)
+                Padding(
+                  padding: const EdgeInsets.only(top: Espacio.s2),
+                  child: Text(
+                    TextosIdentidad.ingresarFaltaDato,
+                    textAlign: TextAlign.center,
+                    style: Tipo.ayuda.copyWith(color: Tokens.of(context).text2),
+                  ),
+                ),
+              const SesionSinCuenta(),
+              const SesionContinuarAlta(),
+            ],
+          ),
+        ),
       ),
     );
   }

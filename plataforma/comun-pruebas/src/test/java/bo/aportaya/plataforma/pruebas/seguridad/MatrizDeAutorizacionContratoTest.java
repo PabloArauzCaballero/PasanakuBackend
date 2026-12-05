@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.Yaml;
 
 /**
- * H13.S1.M2 · La matriz de autorizacion de los quince servicios, leida de las fuentes.
+ * H13.S1.M2 · La matriz de autorizacion de los dieciseis servicios (kyc desde H4.S3.M4), leida de las fuentes.
  *
  * <p>La sabana de cada servicio prueba EN VIVO que sin sesion es 401 y sin permiso es
  * 403. Esto prueba lo que ninguna sabana puede ver: que las <b>doscientas trece</b>
@@ -49,11 +49,11 @@ class MatrizDeAutorizacionContratoTest {
     }
 
     @Test
-    @DisplayName("la matriz recorre los quince servicios y mas de doscientas operaciones (no una lista vacia)")
+    @DisplayName("la matriz recorre los dieciseis servicios y mas de doscientas operaciones (no una lista vacia)")
     void recorreTodo() {
         assertThat(operaciones.stream().map(Operacion::servicio).distinct().count())
                 .as("servicios con contrato")
-                .isEqualTo(15);
+                .isEqualTo(16);
         assertThat(operaciones).as("operaciones de todos los contratos").hasSizeGreaterThan(200);
     }
 
@@ -80,7 +80,7 @@ class MatrizDeAutorizacionContratoTest {
         for (Operacion operacion : operaciones) {
             Decision decision = mapa.decisionDe(operacion);
             if (decision.tipo() == Decision.Tipo.PERMISO && !catalogo.contains(decision.valor())) {
-                inventados.add("%s exige «%s», que no esta en seeders/minimos/10-roles-y-permisos.json (%s)"
+                inventados.add("%s exige «%s», que no esta en infra/seeders/minimos/10-roles-y-permisos.json (%s)"
                         .formatted(operacion, decision.valor(), decision.ubicacion(mapa.raiz())));
             }
         }
@@ -206,7 +206,7 @@ class MatrizDeAutorizacionContratoTest {
     /** Roles y permisos sembrados: el guardia deja pasar si el token trae el codigo como permiso o como rol. */
     @SuppressWarnings("unchecked")
     private Set<String> catalogoDeCodigos() {
-        Path semilla = mapa.raiz().resolve("seeders/minimos/10-roles-y-permisos.json");
+        Path semilla = mapa.raiz().resolve("infra/seeders/minimos/10-roles-y-permisos.json");
         try {
             Map<String, Object> documento = new Yaml().load(Files.readString(semilla));
             Set<String> codigos = new HashSet<>();

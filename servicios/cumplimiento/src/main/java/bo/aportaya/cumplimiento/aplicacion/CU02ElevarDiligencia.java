@@ -80,14 +80,17 @@ public class CU02ElevarDiligencia {
     @Transactional
     public SalidaDiligencia ejecutar(EntradaDiligencia entrada, ContextoSesion ctx) {
         NivelDeDiligencia destino = NivelDeDiligencia.valueOf(entrada.nivelDestino());
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
         return datos.conContexto(ctx, dsl -> {
             // AP-CU02-04. Se compara contra la calificacion vigente, que es la que
             // manda: el tipo de la diligencia puede ir por detras mientras se tramita.
-            NivelDeDiligencia actual = calificaciones
-                    .vigenteDe(dsl, entrada.usuarioId())
-                    .map(c -> NivelDeDiligencia.valueOf(c.nivelDdRequerido()))
+            // REV-6 R6-10: se lee para cambiar (candado por persona + FOR UPDATE): una autodeclaracion PEP
+            // (CU-03) simultanea espera, y no decide con un dato viejo.
+            var vigente = calificaciones.vigenteParaCambiar(dsl, entrada.usuarioId());
+            // REV-6 R6-12: el instante se toma DESPUES del candado (nunca antes del inicio de la vigente): con la hora
+            // de entrada, quien espero cerraba la vigente que abrio el otro con un fin anterior a su inicio (500).
+            OffsetDateTime ahora =
+                    CalificacionRiesgoRepositorio.instanteDeCambio(reloj.ahora().atOffset(ZoneOffset.UTC), vigente);
+            NivelDeDiligencia actual = vigente.map(c -> NivelDeDiligencia.valueOf(c.nivelDdRequerido()))
                     .orElse(NivelDeDiligencia.SIMPLIFICADA);
             if (!destino.esSuperiorA(actual)) {
                 throw new ErrorDeNegocio(
@@ -150,6 +153,8 @@ public class CU02ElevarDiligencia {
                     .map(t -> new TopeNuevo(
                             t.concepto(),
                             t.montoMaximo() == null ? null : t.montoMaximo().toPlainString(),
+                            // EJEC-7b (B-10, regla 91.1.2): la moneda del tope sale del catalogo, no se supone.
+                            t.moneda(),
                             t.ventana()))
                     .toList();
 
@@ -169,11 +174,18 @@ public class CU02ElevarDiligencia {
         });
     }
 
+    private static final java.util.Set<String> TERMINADAS = java.util.Set.of("COMPLETA", "RECHAZADA", "VENCIDA");
+
     private UUID abrirOElevar(
             org.jooq.DSLContext dsl, UUID usuarioId, NivelDeDiligencia destino, String estado, OffsetDateTime ahora) {
+        // REV-6 R6-11 (mismo criterio que R6-09 en CU-03): se eleva SOLO la diligencia vigente y solo si sigue en
+        // curso.
+        // `elevarTipo` cambiaba el tipo de TODAS las de la persona: con una COMPLETA vieja de un solo revisor y PEP
+        // vigente, el trigger tg_ddd_pep (R-UIF-10) la rechazaba y la elevacion del analista respondia 500. Una
+        // diligencia terminada no se reetiqueta: se abre una nueva con su propio proceso.
         var existente = diligencias.vigenteDe(dsl, usuarioId);
-        if (existente.isPresent()) {
-            diligencias.elevarTipo(dsl, usuarioId, destino.name());
+        if (existente.isPresent() && !TERMINADAS.contains(existente.get().estado())) {
+            diligencias.elevarTipoDe(dsl, existente.get().id(), destino.name());
             return existente.get().id();
         }
         return diligencias.abrir(dsl, usuarioId, destino.name(), estado, SIN_DOCUMENTOS, SIN_DOCUMENTOS, ahora);
@@ -190,5 +202,6 @@ public class CU02ElevarDiligencia {
     public record SalidaDiligencia(
             UUID diligenciaId, String estado, List<String> faltantes, List<TopeNuevo> limitesNuevos) {}
 
-    public record TopeNuevo(String concepto, String monto, String ventana) {}
+    /** @param moneda ISO-4217 de {@code monto}, la de {@code catalogo.limite_operativo_billetera} (NOT NULL) */
+    public record TopeNuevo(String concepto, String monto, String moneda, String ventana) {}
 }

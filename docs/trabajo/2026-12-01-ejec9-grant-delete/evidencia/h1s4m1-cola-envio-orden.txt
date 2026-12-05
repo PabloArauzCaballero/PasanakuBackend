@@ -1,0 +1,21 @@
+# H1.S4.M1 — cola_envio: reenvío infinito (antes) y orden envío/commit (después)
+# Prueba de caracterización TEMPORAL (no versionada como test: documenta un defecto, no un requisito).
+# Fuente: h1s4m1-CU83CaracterizacionTest.java.txt · rol real svc_notificaciones · contexto de sistema · adaptador espía.
+
+## 1) ANTES — 03_permisos.sql de dev, sin GRANT DELETE: el mismo envío, 3 lotes
+$ ./gradlew :servicios:notificaciones:integrationTest --tests '*CU83CaracterizacionTest.reenvioSinFinSinDelete'
+CARACTERIZACION lote 1: se deshizo -> ERROR: permission denied for table cola_envio
+CARACTERIZACION lote 2: se deshizo -> ERROR: permission denied for table cola_envio
+CARACTERIZACION lote 3: se deshizo -> ERROR: permission denied for table cola_envio
+CARACTERIZACION envios al proveedor=3 filas en cola_envio=1 estado=PENDIENTE
+=> el proveedor recibió 3 veces el mismo mensaje; la fila sigue en la cola y el envío en PENDIENTE: cada lote lo reenvía (R2-02 reproducido).
+
+## 2) DESPUÉS — con GRANT DELETE: el COMMIT falla (trigger diferido de prueba) después de que el proveedor aceptó
+$ ./gradlew :servicios:notificaciones:integrationTest --tests '*CU83CaracterizacionTest.elEnvioOcurreAntesDelCommit'
+CARACTERIZACION lote 1: COMMIT fallo -> ERROR: commit simulado fallido
+CARACTERIZACION tras lote 1: envios al proveedor=1 filas en cola_envio=1
+CARACTERIZACION tras lote 2: envios al proveedor=2 [SANO:d0d155ed-22f5-41c4-8a3a-480a2360c647, SANO:d0d155ed-22f5-41c4-8a3a-480a2360c647] filas en cola_envio=0
+=> el envío al proveedor ocurre DENTRO de la transacción, antes del COMMIT (CU83DespacharLote.java:103-104, dentro de @Transactional ejecutar():80 y datos.conContexto:83).
+   Cualquier fallo al confirmar (caída, timeout, violación diferida, error del outbox) reenvía el mensaje: el reenvío infinito por 42501 desaparece con el GRANT, pero el riesgo de duplicado por fallo de commit sigue (regla 96.3.4).
+   Cambio de LÓGICA, fuera del alcance de esta sesión: marcar TOMADO/ENVIANDO y confirmar, enviar fuera de la transacción con la clave_idempotencia del envío, y registrar el resultado en una segunda transacción corta (patrón tomar-publicar-marcar de ADR-018).
+   Además: ejecutar() hace la llamada de red con la fila bloqueada FOR UPDATE SKIP LOCKED durante toda la transacción.

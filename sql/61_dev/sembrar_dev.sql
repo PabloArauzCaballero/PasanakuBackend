@@ -1,6 +1,6 @@
 -- Datos de desarrollo — NO aplicar en producción
 --   psql -d pasanaku -v ON_ERROR_STOP=1 -f sql/61_dev/sembrar_dev.sql
--- GENERADO desde seeders/ — no editar a mano.
+-- GENERADO desde infra/seeders/ — no editar a mano.
 
 --
 -- El search_path va ACA y no se hereda: este archivo corre en su propia sesion
@@ -8,7 +8,7 @@
 -- base lo traiga puesto (ALTER DATABASE) o de que quien lo invoque lo pase por
 -- la conexion, y falla con «relation does not exist» donde no sea asi.
 \set ON_ERROR_STOP on
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 BEGIN;
 
 -- GUARDA 1 — sin esto, estas semillas no entran a ninguna base.
@@ -55,5 +55,7 @@ END $$;
 \ir 17-usuarios-e2e-sinteticos.sql
 \ir 18-licencia-sandbox-test.sql
 \ir 19-proveedor-qr-interop-activo-test.sql
+\ir 20-tipo-cambio-test.sql
+\ir 21-catalogo-aliados-demo.sql
 
 COMMIT;

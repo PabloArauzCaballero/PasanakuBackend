@@ -1,0 +1,21 @@
+# R10-14 sobre una base CON HISTORIA (2026-12-02). Datos SINTETICOS. Guion: esquema viejo -> fila heredada -> aplicar nuevo x2
+## 1) esquema VIEJO (ced6d9ea) aplicado: rc=0
+## 2) sembrada una cuenta VERIFICADA autodeclarada (como la dejaba CU-18 antes de R10-02): rc=0
+## ANTES (conteo):
+VERIFICADA metodo=DECLARACION_TITULAR cuentas=1
+## 3) aplicar.sql NUEVO sobre esa base (expandir + correccion R10-14): rc=0
+## DESPUES (conteo):
+PENDIENTE metodo=DECLARACION_TITULAR ref=NULL cuentas=1
+## rastro (comun.bitacora_evento):
+CAMBIO_ESTADO origen=MIGRACION antes={"estado_verificacion": "VERIFICADA", "metodo_verificacion": "DECLARACION_TITULAR"} despues={"estado_verificacion": "PENDIENTE"} motivo=R10-14: verificacion autodeclarada por el titular, sin resultado de verificador; vuelve a PENDIENTE fecha_reciente=true
+## ya no es elegible: cuentas VERIFICADA que quedan + CHECK nuevo + intento de volver a VERIFICADA sin referencia:
+0 cuentas VERIFICADA
+ck_cuenta_benef_verificada_ref CHECK ((((estado_verificacion)::text <> 'VERIFICADA'::text) OR (verificacion_ref IS NOT NULL)))
+ERROR:  new row for relation "cuenta_bancaria_beneficiario" violates check constraint "ck_cuenta_benef_verificada_ref"
+## trigger R-DES-02 (fn_des_validar_cuenta_destino) exige la referencia:
+true
+## 4) SEGUNDA corrida de aplicar.sql: rc=0
+1 filas de rastro R10-14 (sigue 1: la segunda corrida toco 0 filas)
+## R10-17: la funcion vive en entregas y no queda en aportes:
+entregas.fn_ent_usuario_beneficiario
+## Que la cuenta ya no COBRA por el camino del servidor (emitir la orden) lo prueba CU28CuentaHeredadaTest.heredadaNoCobra (AP-CU28-02, 0 ordenes).

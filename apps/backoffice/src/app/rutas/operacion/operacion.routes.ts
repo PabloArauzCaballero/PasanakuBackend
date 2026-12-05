@@ -2,8 +2,21 @@ import { inject } from '@angular/core'
 import { CanMatchFn, Router, Routes } from '@angular/router'
 import { aterrizaje, requierePermiso } from '../../nucleo/permisos'
 import { Sesion } from '../../nucleo/sesion'
+import { crearSondaDelSimulador } from './pagos-simulados/dominio/pagos-simulados'
 
 /** Como `requierePermiso`, pero basta con UNO de los permisos (el contrato de `listarDesembolsos` acepta dos). */
+/**
+ * R18-01 · EJEC-18c · la pantalla del simulador monta SOLO si el servidor lo tiene (perfil local/test de aportes, la
+ * única fuente de verdad): sondea `listarPagosSimuladosDelGrupo` con el `?grupo=` de la navegación. Si no (404, 5xx, sin
+ * red) devuelve `false` y el router sigue con la ruta hermana «no encontrada». Ninguna bandera paralela en el front.
+ */
+const simuladorDisponible: CanMatchFn = () => {
+  // El router suscribe todas las guardas a la vez: sin el permiso no se sondea (gana el redirect de `requierePermiso`).
+  if (!inject(Sesion).puede('ADMIN_PLATAFORMA')) return false
+  const grupo = inject(Router).currentNavigation()?.extractedUrl.queryParamMap.get('grupo') ?? undefined
+  return crearSondaDelSimulador()(grupo)
+}
+
 const requiereAlguno =
   (...permisos: string[]): CanMatchFn =>
   () =>
@@ -36,6 +49,19 @@ export const rutasOperacion: Routes = [
     // H12.S1.M1 · ver la billetera de OTRA persona exige su permiso (`BILLETERA_VER_TERCEROS`, con segundo factor):
     // pertenecer a la sección no alcanza (quien solo atiende reclamos no mira saldos ajenos). El servidor vuelve a decidir.
     canMatch: [requierePermiso('BILLETERA_VER_TERCEROS')],
+  },
+  {
+    // EJEC-18 · solo donde aportes tiene la pasarela SIMULADA (local/test). R18-01: primero el permiso (sin él, al
+    // tablero), después la sonda al servidor; si el simulador no existe, la ruta hermana de abajo dice «no encontrada».
+    path: 'pagos-simulados',
+    loadComponent: () => import('./pagos-simulados/pantalla-de-pagos-simulados').then((m) => m.PantallaDePagosSimulados),
+    title: 'Pagos simulados · AportaYa',
+    canMatch: [requierePermiso('ADMIN_PLATAFORMA'), simuladorDisponible],
+  },
+  {
+    path: 'pagos-simulados',
+    loadComponent: () => import('./pagos-simulados/pagina-no-encontrada').then((m) => m.PaginaNoEncontrada),
+    title: 'No encontrada · AportaYa',
   },
   {
     path: 'reclamos',
@@ -92,6 +118,15 @@ export const rutasOperacion: Routes = [
     loadComponent: () => import('./desembolsos/bandeja-de-desembolsos').then((m) => m.BandejaDeDesembolsos),
     title: 'Desembolsos · AportaYa',
     canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')],
+  },
+  {
+    // CU-22 + CU-28 · mesa de entrega: fondear (ENTREGA_EJECUTAR) → autorizar (ENTREGA_AUTORIZAR) → emitir la orden
+    // (ENTREGA_EJECUTAR). Monta con cualquiera de los dos: quien autoriza no ejecuta y cada paso dice qué permiso pide;
+    // el 403 real lo decide `entregas`.
+    path: 'entregas',
+    loadComponent: () => import('./entregas/mesa-de-entrega').then((m) => m.MesaDeEntrega),
+    title: 'Mesa de entrega · AportaYa',
+    canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')],
   },
   // `estado/` es de F6 (ficha F6, estructura congelada): la ficha se lo asigna al shell
   // aunque viva dentro del dominio `operacion` que B1 posee. Es la única entrada de esta

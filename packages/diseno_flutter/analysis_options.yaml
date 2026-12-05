@@ -1,7 +1,7 @@
 # flutter_lints como piso. Las nueve reglas propias del frontend (sin red en vista, sin
 # literal de diseño, sin formato de dinero fuera de Monto, sin Platform.is en vista…)
 # corren como barrido en scripts/verificar_frontend.py hasta que F1-M las escriba como
-# custom_lint (planes/10 §6).
+# custom_lint (docs/planes/10 §6).
 include: package:flutter_lints/flutter.yaml
 
 analyzer:

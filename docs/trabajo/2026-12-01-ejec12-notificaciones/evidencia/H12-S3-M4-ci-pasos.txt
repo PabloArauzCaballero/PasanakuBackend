@@ -1,0 +1,36 @@
+H12.S3.M4 · replica de CI (ci_pasos.sh de EJEC-7, 15 pasos) — relevo g, 2026-12-03, arbol commiteado 562a41fb7 sin cambios locales
+$ bash docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh
+=== 5 · generar_ddl.py deja diff vacio
+exit=0
+=== 6 · verificar_boveda.py
+exit=0
+=== 6b · verificar_seguridad.py
+exit=0
+=== 6c · verificar_carriles.py
+exit=0
+=== 6g · verificar_maqueta.py
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+exit=0
+=== 6d · verificar_criterios.py
+exit=0
+=== 6i · verificar_narrativas + catalogo de datos al dia
+exit=0
+=== 6f · verificar_pruebas_web.py
+exit=0
+=== 6j · validar_flujos.py
+exit=0
+=== 6e · generar_k8s.py
+exit=0
+=== 6h · limites Compose
+exit=0
+=== contratos · Postman sin divergencia
+exit=0
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+=== workflow boveda-y-esquema · inventario_endpoints --check
+exit=0
+=== workflow boveda-y-esquema · verificar_contratos_limites
+exit=0
+FALLOS: ninguno
+
+Primera corrida (antes de corregir): FALLOS [6b verificar_seguridad: constante TOKEN="..." en ClienteDelDuenoTest leida como credencial en claro] [6d verificar_criterios: 7 pruebas de H12 sin criterio en la boveda] [6h limites Compose: NOTIFICACIONES_SERVICIO_* sin valor en generar_compose.py]. Clase: PRODUCT/TEST de este relevo. Correccion: constante renombrada; criterios Gherkin agregados a CU-80/CU-81 (mismo patron que B-06) y pruebas partidas una-conducta-por-prueba; variables de la cuenta de servicio fuera del yml (enlace relajado, sin valor por omision); docker-compose.coolify.yml regenerado con scripts/generar_compose.py --coolify (5 URL_* de notificaciones).

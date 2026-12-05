@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "transparencia.resena_publicada",
+  "description": "Carga de aportaya.transparencia.resena_publicada. Extraido de: servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU76PublicarResena.java",
+  "type": "object",
+  "properties": {
+    "estadoModeracion": {},
+    "motivo": {},
+    "pesoEnReputacion": {}
+  },
+  "required": [
+    "estadoModeracion",
+    "motivo",
+    "pesoEnReputacion"
+  ],
+  "additionalProperties": false
+}

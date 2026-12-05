@@ -1,5 +1,5 @@
 -- Las dos cuentas de desarrollo con contraseña real: una participante y una de plataforma. Sirven para entrar a la app y al backoffice sin registrar a nadie a mano.
--- GENERADO desde seeders/dev/15-usuarios-dev.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/15-usuarios-dev.json — no editar a mano.
 
 DO $siembra$
 BEGIN
@@ -80,7 +80,7 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO documento_identidad (usuario_id, tipo, numero_cifrado, version_llave, hash_numero, pais_emision, url_anverso, hash_archivo, estado) VALUES
+    INSERT INTO kyc.documento_identidad (usuario_id, tipo, numero_cifrado, version_llave, hash_numero, pais_emision, url_anverso, hash_archivo, estado) VALUES
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000090'), 'CI', 'cifrado-USR000090', 1, encode(digest('USR000090', 'sha256'), 'hex'), 'BO', 'local://identidad/dev/USR000090-anverso.jpg', repeat('a', 64), 'APROBADA'),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000091'), 'CI', 'cifrado-USR000091', 1, encode(digest('USR000091', 'sha256'), 'hex'), 'BO', 'local://identidad/dev/USR000091-anverso.jpg', repeat('a', 64), 'APROBADA')
     ON CONFLICT DO NOTHING;
@@ -90,7 +90,7 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en, resuelta_en) VALUES
+    INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en, resuelta_en) VALUES
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000090'), 'AVANZADO', 'APROBADA', now() - interval '30 days', now() - interval '29 days'),
       ((SELECT id FROM usuario WHERE codigo_publico = 'USR000091'), 'AVANZADO', 'APROBADA', now() - interval '30 days', now() - interval '29 days')
     ON CONFLICT DO NOTHING;

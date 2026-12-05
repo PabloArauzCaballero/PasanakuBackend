@@ -6,12 +6,12 @@
 #   Una ruta fuera de ellos es un rechazo automatico, no una discusion de diseno.
 #   Toda ruta exige sesion: 401 sin token, 403 con rol insuficiente.
 #
-# BORRADOR DE LA FASE 0 (planes/01 §0.8). El carril dueno lo amplia; NO puede
+# BORRADOR DE LA FASE 0 (docs/planes/01 §0.8). El carril dueno lo amplia; NO puede
 # romperlo sin avisar, y la prueba de contrato falla en el CI del que rompe.
 openapi: 3.1.0
 info:
   title: identidad
-  version: 1.0.0
+  version: 1.3.0   # H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -69,31 +69,6 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/VerificacionCorreoConfirmada' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /usuarios/verificaciones/correo/{verificacionId}/borrador:
-    put:
-      operationId: guardarBorradorOnboarding
-      summary: Guardar avance del onboarding incompleto
-      description: >-
-        Permite persistir los datos ingresados en el formulario de alta para que la
-        persona pueda retomar su proceso tras validar nuevamente su correo.
-      parameters:
-        - name: verificacionId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/BorradorOnboarding' }
-      responses:
-        '200':
-          description: Borrador guardado exitosamente
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/BorradorOnboarding' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /usuarios:
@@ -516,8 +491,13 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDesafioDeStepUp' }
+        '403':
+          description: proposito ADMIN sin sesion de operador
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-          # AP-CU04-06 FACTOR_NO_ENROLADO
+          # AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-12 ATADURA_INVALIDA (step-up v2)
 
   /sesiones/desafios/{desafioId}/verificacion:
     post:
@@ -546,183 +526,69 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-08 DESAFIO_CONSUMIDO_O_INEXISTENTE
 
-  /identidad/verificaciones:
-    get:
-      operationId: listarVerificaciones
-      summary: La cola de expedientes esperando una decision humana
+  /usuarios/titulares/consulta:
+    post:
+      operationId: consultarTitulares
+      summary: "[INTERNA · SOLO kyc] Nombre y contacto de los titulares de unos expedientes"
       description: >-
-        El portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene
-        cargadas — nunca las fotos en si, que se piden una por una y quedan en la
-        bitacora como cualquier lectura de dato personal.
+        AMB-F10: kyc no copia datos personales a su base; cuando los necesita (la cola del backoffice y el cotejo
+        de titularidad) se los pide a identidad, el dueno. Exige la identidad de servicio SERVICIO_KYC; cualquier
+        otra sesion recibe 403. Cada lectura queda en comun.registro_acceso_datos (90.2.7) A NOMBRE DEL OPERADOR que
+        la origino en kyc (P-F6-2): su token de acceso, firmado por identidad, viaja en Token-Del-Operador y se
+        verifica con el mismo JWKS y la misma lista de revocacion que el Authorization. Sin esa cabecera, 400
+        AP-VAL-02; con un token invalido, vencido, revocado o que no es de acceso, 403 AP-SEG-01. BACKOFFICE,
+        CUMPLIMIENTO y AUDITOR leen a cualquier titular; cualquier otro rol (la persona que registra su cuenta de
+        cobro, cuyo token reenvian entregas y kyc) solo a si mismo, como lectura propia: si pregunta por otra persona,
+        403 AP-SEG-01. En ningun caso de rechazo se lee ni se escribe nada. Los
+        identificadores viajan en el cuerpo, nunca en la URL; a lo sumo 200 por pedido. Un id sin cuenta no aparece.
       parameters:
-        - name: estado
-          in: query
-          required: false
-          schema: { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
+        - name: Token-Del-Operador
+          in: header
+          required: true
+          description: >-
+            El token de acceso (JWT RS256 de identidad) de quien origino la lectura en kyc: el operador del backoffice,
+            o la persona que registra su cuenta de cobro en el cotejo de titularidad. No reemplaza al Authorization (que sigue siendo SERVICIO_KYC):
+            dice A NOMBRE DE QUIEN queda el rastro. Nunca va al log.
+          schema: { type: string, maxLength: 4096 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeTitulares' }
       responses:
         '200':
-          description: Los expedientes
+          description: Los titulares que existen, en cualquier orden
           content:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/ExpedienteEnRevision' }
-
-  /identidad/verificaciones/{verificacionId}/fotos/{cara}:
-    get:
-      operationId: verFotoDelExpediente
-      summary: Un enlace de vigencia corta para mirar una foto del expediente
-      description: >-
-        Devuelve una URL temporal, no el binario: asi el servidor no proxea megabytes
-        y el enlace muere solo. Cada llamada es una lectura de dato personal y queda
-        registrada.
-      parameters:
-        - name: verificacionId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: cara
-          in: path
-          required: true
-          schema: { type: string, enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO] }
-      responses:
-        '200':
-          description: El enlace
+                items: { $ref: '#/components/schemas/TitularDeExpediente' }
+        '400':
+          description: Falta Token-Del-Operador o el cuerpo no cumple el esquema (AP-VAL-02)
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/EnlaceDeFoto' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido:
-    get:
-      operationId: verContenidoDeFoto
-      summary: Los bytes de una foto del expediente, servidos por el servicio dueno
-      description: >-
-        El binario, no un enlace. `verFotoDelExpediente` devuelve una URL prefirmada
-        contra el almacen, y el almacen NO es publico: vive en la red interna, sin
-        puerto publicado ni dominio, que es como lo quiere el ADR-034 —«el binario no
-        se sirve nunca directo»—. Esa URL sirve entre servicios y es inservible en un
-        navegador, que no resuelve `minio:9000`.
-
-        Aca lo entrega el servicio dueno de la tabla, que valida sesion y permiso
-        antes de leer un solo byte, y la lectura queda en la bitacora como cualquier
-        otra lectura de dato personal. Son fotos de cedula de a una, no megabytes de
-        video: proxearlas cuesta menos que abrir el almacen al mundo.
-      parameters:
-        - name: verificacionId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: cara
-          in: path
-          required: true
-          schema: { type: string, enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO] }
-      responses:
-        '200':
-          description: La foto
-          content:
-            application/octet-stream:
-              schema: { type: string, format: binary }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /identidad/verificaciones/{verificacionId}/decision:
-    post:
-      operationId: resolverVerificacion
-      summary: Aprobar o rechazar la verificacion, a mano
-      description: >-
-        La decision es de una persona y queda con su nombre: `revisada_por` guarda
-        quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite —
-        a quien le rechazan la cuenta tiene derecho a saber por que.
-      parameters:
-        - name: verificacionId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/DecisionDeVerificacion' }
-      responses:
-        '200':
-          description: Resuelta
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExpedienteEnRevision' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # Se valida en el servidor, no solo en la pantalla (la UI no es barrera):
-          # AP-CU01-08 EXPEDIENTE_YA_RESUELTO · AP-CU01-09 FOTOS_INCOMPLETAS (APROBAR)
-          # AP-CU01-10 DOCUMENTO_SIN_VENCIMIENTO (APROBAR) · AP-CU01-11 DOCUMENTO_VENCIDO (APROBAR)
-          # (CU-01 flujo 4b, revision manual del expediente: no AP-CU02-*, que es de cumplimiento)
-
-  /usuarios/{usuarioId}/documentos:
-    post:
-      operationId: subirDocumento
-      summary: Sube una foto del documento o la prueba de vida
-      description: >-
-        La foto NO se guarda en el disco del servicio: va al servidor de archivos y en
-        la fila queda una clave de objeto (ADR-034). El tipo se decide leyendo los
-        primeros bytes, no por la extension ni por el Content-Type que manda el
-        cliente. Devuelve la clave y el SHA-256 para que el expediente quede trazable.
-
-        Quien sube tiene que ser la persona: o presenta el `tokenDeAlta` que devolvio SU alta
-        (cabecera `Token-De-Alta`), o es su propia sesion. Cualquier otro caso —token de otro
-        usuario, vencido, mal formado, ausente, o un UUID que no existe— responde el MISMO 403,
-        sin decir si el usuario existe.
-      parameters:
-        - name: usuarioId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema: { type: string, format: uuid }
-        - name: Token-De-Alta
-          in: header
-          required: false
-          description: El `tokenDeAlta` de la respuesta del alta. Opcional solo si hay sesion propia.
-          schema: { type: string, maxLength: 200 }
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [cara, archivo]
-              properties:
-                cara:
-                  type: string
-                  enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO]
-                  description: Que parte del expediente es esta foto.
-                archivo:
-                  type: string
-                  format: binary
-      responses:
-        '201':
-          description: Guardada
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ArchivoDelExpediente' }
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
         '403':
-          description: No es la persona ni presenta el token de su alta (idéntico exista o no el usuario)
+          description: >-
+            No es la identidad de servicio de kyc, el Token-Del-Operador no acredita a nadie, o una persona sin rol
+            privilegiado pregunta por otra (AP-SEG-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
-  /usuarios/{usuarioId}/documento/fecha-expiracion:
-    put:
-      operationId: actualizarFechaExpiracionDocumento
-      summary: Completa la fecha de vencimiento del documento propio
+  /usuarios/verificaciones/correo/{verificacionId}/comprobacion:
+    post:
+      operationId: comprobarVerificacionDeCorreo
+      summary: "[INTERNA · SOLO kyc] Si una verificacion de correo ya confirmada corresponde a ese correo"
       description: >-
-        Solo el titular autenticado puede completar o corregir la fecha de su documento.
-        Se admite mientras el expediente siga PENDIENTE o EN_REVISION; la persona revisora
-        valida la fecha contra el documento fotografiado y esta operacion no aprueba el KYC.
-        El usuarioId de la ruta debe coincidir con el sujeto de la sesion.
-      security:
-        - bearerAuth: []
+        Antes de guardar el borrador del alta (que ahora es de kyc) hay que probar que quien escribe ya confirmo
+        su correo con el codigo. El token de verificacion es de identidad: kyc pregunta y no lee la base ajena
+        (98.1.1). 204 si esta confirmada y es de ese correo; 422 AP-CU01-09 en cualquier otro caso, el mismo
+        para un id que no existe. Exige SERVICIO_KYC.
       parameters:
-        - name: usuarioId
+        - name: verificacionId
           in: path
           required: true
           schema: { type: string, format: uuid }
@@ -730,131 +596,14 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/FechaExpiracionDocumento' }
+            schema: { $ref: '#/components/schemas/CorreoAComprobar' }
       responses:
         '204':
-          description: Fecha guardada; la aprobacion sigue siendo manual
+          description: Confirmada y del mismo correo
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '403':
-          description: La sesión pertenece a otra persona
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+          description: No es la identidad de servicio de kyc
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-  /usuarios/{usuarioId}/verificacion:
-    get:
-      operationId: consultarEstadoDeVerificacion
-      summary: El estado de la verificacion de quien acaba de registrarse
-      description: >-
-        Ruta sin sesion obligatoria, igual que `subirDocumento`: el alta no abre sesion, y
-        quien recien se registro necesita saber si su cuenta quedo verificada sin tener
-        que ingresar primero.
-
-        Pero el `usuarioId` de la URL NO autoriza nada: lo consulta solo la persona. O
-        presenta el `tokenDeAlta` que devolvio SU alta (cabecera `Token-De-Alta`), o es su
-        propia sesion. Cualquier otro caso —token de otro usuario, vencido, mal formado,
-        ausente, sesion de otra persona, o un UUID que no existe— responde el MISMO 403,
-        sin decir si el usuario existe, y se decide antes de leer el expediente. La
-        respuesta es minima — ni nombre ni documento — y el motivo del rechazo solo viaja
-        cuando el estado es RECHAZADA (la persona tiene derecho a saber por que).
-      parameters:
-        - name: usuarioId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: Token-De-Alta
-          in: header
-          required: false
-          description: El `tokenDeAlta` de la respuesta del alta. Opcional solo si hay sesion propia.
-          schema: { type: string, maxLength: 200 }
-      responses:
-        '200':
-          description: El estado del expediente, sin datos personales
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/EstadoDeVerificacion' }
-        '403':
-          description: No es la persona ni presenta el token de su alta (idéntico exista o no el usuario)
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-          # AP-CU02-xx NO_HAY_EXPEDIENTE
-    post:
-      operationId: iniciarVerificacion
-      summary: La persona ya registrada envia su documento y abre su verificacion
-      description: >-
-        Para la cuenta que se abrio sin documento (INCOMPLETO_KYC): la verificacion de
-        identidad se pide recien cuando la persona quiere operar con dinero (crear o
-        unirse a un grupo, mover su billetera), no al crear la cuenta (2026-10-17).
-
-        Solo el titular con su propia sesion; el `usuarioId` de la ruta debe coincidir con
-        el sujeto de la sesion (el mismo 403 en cualquier otro caso). Guarda el documento,
-        abre la verificacion BASICO y pasa la cuenta a PENDIENTE_VERIFICACION en la misma
-        transaccion. Despues, las fotos se suben con `POST /usuarios/{usuarioId}/documentos`
-        y la aprobacion sigue siendo de una persona revisora.
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: usuarioId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/Documento' }
-      responses:
-        '202':
-          description: Verificacion abierta, sin fotos todavia
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/EstadoDeVerificacion' }
-        '401': { $ref: '#/components/responses/NoAutenticado' }
-        '403':
-          description: La sesión pertenece a otra persona
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Error' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-          # AP-CU01-03 CUENTA_YA_EXISTE (detalle.campo = documento)
-          # AP-CU01-07 DOCUMENTO_VENCIDO · AP-CU01-10 sin fecha de vencimiento
-          # AP-CU01-12 VERIFICACION_YA_INICIADA: la cuenta ya tiene su verificacion
-
-  /usuarios/{usuarioId}/titularidad/verificacion:
-    post:
-      operationId: verificarTitularidad
-      summary: Si el nombre y el documento declarados son los del titular
-      description: >-
-        Contesta si coinciden; NO dice cuales son. Devolver el nombre y el documento
-        guardados convertiria esta ruta en un directorio de clientes para cualquier
-        servicio comprometido. El documento ademas se guarda como hash con pimienta:
-        lo que se comparan son dos hashes, nunca dos numeros.
-
-        La usa `entregas` antes de registrar una cuenta bancaria — R-SEG-02 exige que
-        la cuenta sea de quien la registra, y ese dato vive aca.
-      parameters:
-        - name: usuarioId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaTitularidad' }
-      responses:
-        '200':
-          description: Si coincide o no
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaTitularidad' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-        '429':
-          description: Demasiadas verificaciones de este actor en el ultimo minuto (el si/no repetido es un oraculo)
-          headers:
-            Retry-After:
-              description: Segundos hasta poder volver a preguntar
-              schema: { type: integer }
 
   /usuarios/tokens/invitacion:
     post:
@@ -1221,7 +970,12 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaAsignarRolesUsuarioInterno' }
+      # EJEC2 R2-01 (2026-12-02): RETIRADA. Cambiaba roles sin step-up; responde 410 AP-CU08-16 sin efecto. El 200 queda
+      # declarado solo por compatibilidad del contrato y de los catalogos generados hasta el retiro completo (B-05).
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU08-16 OPERACION_RETIRADA: usar asignarRolDeOperador / revocarAsignacionDeRol (con step-up)
         '200':
           description: Roles actualizados
           content:
@@ -2182,6 +1936,33 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    ConsultaDeTitulares:
+      type: object
+      additionalProperties: false
+      required: [usuarioIds]
+      properties:
+        usuarioIds:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: { type: string, format: uuid }
+    TitularDeExpediente:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, nombres, apellidos]
+      description: Lo minimo que la cola de verificacion y el cotejo de titularidad necesitan; nada mas.
+      properties:
+        usuarioId: { type: string, format: uuid }
+        nombres:   { type: string }
+        apellidos: { type: string }
+        telefono:  { type: string }
+        correo:    { type: string }
+    CorreoAComprobar:
+      type: object
+      additionalProperties: false
+      required: [correo]
+      properties:
+        correo: { type: string, format: email, maxLength: 150 }
     EntradaConsultaInvitacion:
       type: object
       additionalProperties: false
@@ -2456,19 +2237,6 @@ components:
       required: [valido]
       properties:
         valido: { type: boolean }
-    EntradaTitularidad:
-      type: object
-      additionalProperties: false
-      required: [nombreCompleto, documento]
-      properties:
-        nombreCompleto: { type: string, minLength: 3, maxLength: 120 }
-        documento:      { type: string, minLength: 5, maxLength: 30 }
-    SalidaTitularidad:
-      type: object
-      additionalProperties: false
-      required: [coincide]
-      properties:
-        coincide: { type: boolean }
     Dinero:
       type: object
       additionalProperties: false
@@ -2492,9 +2260,74 @@ components:
     EntradaDesafioDeStepUp:
       type: object
       additionalProperties: false
+      description: >-
+        Step-up v1: solo `proposito`. Step-up v2 (contrato step-up-jwt.md §v2, desde 1.1.0): una firma de
+        operador (`proposito: ADMIN`) se ata a un acto con `audiencia`, `acto`, `recurso`, `monto` y `moneda`,
+        los cinco juntos (en un acto de gobierno de identidad, `audiencia: aportaya-identidad`, sin monto ni
+        moneda y con recurso salvo en las altas; desde 1.2.0 (R10-26, P-25) la unica excepcion cerrada de un
+        servicio de dinero es `VERIFICAR_CUENTA_DESTINO` con `aportaya-entregas`: audiencia, acto y recurso, SIN
+        monto ni moneda, y con monto responde 422); identidad los firma tal cual en la evidencia y el consumidor los compara contra su
+        pedido real. Un conjunto a medias, un acto de otra audiencia o un monto mal formado responde 422
+        AP-CU04-12. `proposito: ADMIN` exige sesion de operador (403 AP-SEG-01 en otro caso).
       required: [proposito]
+      example:
+        proposito: RETIRO
       properties:
         proposito: { type: string, enum: [RETIRO, CAMBIO_CUENTA, ADMIN] }
+        audiencia:
+          type: string
+          enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad]
+          description: El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15).
+        acto:
+          type: string
+          enum:
+            - AUTORIZAR_ENTREGA
+            - EMITIR_DESEMBOLSO
+            - ANULAR_DESEMBOLSO
+            - VERIFICAR_CUENTA_DESTINO
+            - APROBAR_RETIRO
+            - RECHAZAR_RETIRO
+            - CREAR_ROL
+            - EDITAR_ROL
+            - RETIRAR_ROL
+            - APROBAR_SOLICITUD_DE_ROL
+            - RECHAZAR_SOLICITUD_DE_ROL
+            - ASIGNAR_ROL
+            - REVOCAR_ASIGNACION
+            - DAR_DE_BAJA_OPERADOR
+            - CREAR_USUARIO_INTERNO
+            - ACTUALIZAR_USUARIO_INTERNO
+            - DESBLOQUEAR_USUARIO_INTERNO
+            - REGISTRAR_CUENTA_DE_SERVICIO
+            - ROTAR_CUENTA_DE_SERVICIO
+            - REVOCAR_CUENTA_DE_SERVICIO
+            - APROBAR_RECUPERACION
+            - REVELAR_DATO_DE_PARTICIPANTE
+            - DECIDIR_MEDIDA
+            - RESOLVER_MEDIDA
+            - LIBERAR_ENTREGA_DE_MEDIDA
+          description: >-
+            AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO
+            (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda;
+            VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni
+            moneda (excepcion cerrada, R10-26); APROBAR_RETIRO y RECHAZAR_RETIRO con
+            aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni
+            moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO).
+        recurso:
+          type: string
+          format: uuid
+          description: >-
+            Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso
+            (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la orden de retiro (APROBAR_RETIRO,
+            RECHAZAR_RETIRO) o el recurso del acto de gobierno.
+        monto:
+          type: string
+          pattern: '^\d{1,12}\.\d{2}$'
+          maxLength: 15
+          description: >-
+            Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega, monto de la orden o del
+            retiro). Ausente en los actos de gobierno y en VERIFICAR_CUENTA_DESTINO.
+        moneda: { type: string, enum: [BOB, USD], description: ISO-4217. }
     SalidaInicioEnrolamientoTotp:
       type: object
       additionalProperties: false
@@ -2606,98 +2439,6 @@ components:
         refresco:
           type: string
           description: Solo si la solicitud envió el refresh en el cuerpo (Android/iOS).
-    CaraDelExpediente:
-      type: string
-      description: >-
-        Que parte del expediente es esta foto. Es un schema propio -- y no un enum
-        repetido en cada lugar que lista fotos -- porque dos arreglos con el mismo
-        enum inline generaban una colision de nombres en el cliente Dart (el tipo
-        del campo no coincidia con la clase que el generador emitia).
-      enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO]
-    ExpedienteEnRevision:
-      type: object
-      additionalProperties: false
-      required: [verificacionId, usuarioId, nombreCompleto, telefono, estado, iniciadaEn, fotos, documentoVigente]
-      properties:
-        verificacionId: { type: string, format: uuid }
-        usuarioId:      { type: string, format: uuid }
-        nombreCompleto: { type: string }
-        telefono:      { type: string, description: 'Telefono E.164 de la persona para localizar el expediente en el backoffice.' }
-        correo:        { type: string, description: 'Correo declarado por la persona para contacto del operador de verificacion. Ausente en cuentas antiguas sin correo.' }
-        documento:      { type: string, description: 'Tipo y lugar de expedicion; el numero NUNCA viaja.' }
-        estado:         { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
-        iniciadaEn:     { type: string, format: date-time }
-        resueltaEn:     { type: string, format: date-time }
-        motivoRechazo:  { type: string }
-        fechaExpiracionDocumento:
-          type: string
-          format: date
-          description: Hasta cuando vale el documento. Ausente si el alta no la trajo.
-        documentoVigente:
-          type: boolean
-          description: >-
-            Lo calcula el servidor con la fecha de hoy en La Paz. Falso si el documento
-            esta vencido o no tiene fecha: en los dos casos el expediente no se aprueba.
-        fotos:
-          type: array
-          description: Que caras tiene cargadas. Un expediente sin las cinco no se puede aprobar.
-          items: { $ref: '#/components/schemas/CaraDelExpediente' }
-    EnlaceDeFoto:
-      type: object
-      additionalProperties: false
-      required: [url, vigenteHasta]
-      properties:
-        url:          { type: string }
-        vigenteHasta: { type: string, format: date-time }
-    DecisionDeVerificacion:
-      type: object
-      additionalProperties: false
-      required: [decision]
-      properties:
-        decision: { type: string, enum: [APROBAR, RECHAZAR] }
-        motivo:   { type: string, maxLength: 160, description: 'Obligatorio al rechazar.' }
-    EstadoDeVerificacion:
-      type: object
-      additionalProperties: false
-      required: [verificacionId, estado, fotos]
-      description: >-
-        El estado minimo que el propio participante puede consultar con el token de su
-        alta o con su sesion. A proposito no trae nombre, documento ni nada que identifique
-        a otra persona; `motivoRechazo` solo viaja cuando el estado es RECHAZADA.
-      properties:
-        verificacionId: { type: string, format: uuid }
-        estado:         { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
-        motivoRechazo:  { type: string, maxLength: 160 }
-        fechaExpiracionDocumento:
-          type: string
-          format: date
-          description: Fecha declarada por el titular; solo se muestra en su expediente para completar datos faltantes.
-        fotos:
-          type: array
-          description: Que caras tiene cargadas hasta ahora.
-          items: { $ref: '#/components/schemas/CaraDelExpediente' }
-    FechaExpiracionDocumento:
-      type: object
-      additionalProperties: false
-      required: [fechaExpiracionDocumento]
-      properties:
-        fechaExpiracionDocumento:
-          type: string
-          format: date
-          description: Fecha que figura en el documento; una persona la verificará antes de aprobar.
-    ArchivoDelExpediente:
-      type: object
-      additionalProperties: false
-      required: [cara, claveObjeto, hashArchivo]
-      description: >-
-        Lo que queda del archivo: donde esta y como comprobar que es el mismo. Nunca
-        una URL publica — el binario lo entrega el servicio, con sesion y permisos.
-      properties:
-        cara:        { type: string, enum: [ANVERSO, REVERSO, SELFIE, PERFIL_IZQUIERDO, PERFIL_DERECHO] }
-        claveObjeto: { type: string, example: 's3://identidad/2026/09/9f2c1e4a.jpg' }
-        hashArchivo: { type: string, minLength: 64, maxLength: 64 }
-        tipoMime:    { type: string }
-        bytes:       { type: integer, format: int64 }
     Documento:
       type: object
       additionalProperties: false
@@ -3451,6 +3192,13 @@ components:
         expedienteId:   { type: string, format: uuid }
 
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

@@ -73,19 +73,4 @@ final class LecturasDelDetalle {
                         participanteId)
                 .get("si", Boolean.class));
     }
-
-    /** Cuantos de los que ocupan un cupo del ciclo todavia no aceptaron la version vigente. */
-    static int sinAceptarLaVigente(DSLContext dsl, UUID grupoId, UUID reglamentoId) {
-        return dsl.fetchOne(
-                        """
-                        SELECT count(*)::int FROM grupos.cupo c
-                          JOIN grupos.grupo g ON g.id = c.grupo_id
-                         WHERE c.grupo_id = ? AND c.estado = 'OCUPADO' AND c.numero <= g.cupos_totales
-                           AND NOT EXISTS (SELECT 1 FROM grupos.aceptacion_reglamento a
-                                            WHERE a.reglamento_id = ? AND a.participante_id = c.participante_id)
-                        """,
-                        grupoId,
-                        reglamentoId)
-                .get(0, Integer.class);
-    }
 }

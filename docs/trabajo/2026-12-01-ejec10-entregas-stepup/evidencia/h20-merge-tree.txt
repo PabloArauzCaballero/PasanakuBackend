@@ -1,0 +1,16 @@
+nice-mayer = 53d7c5f6b · HEAD = 409b0cbbd
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD
+d6a775d0ce0a5ab60c06bc08d16ba607994b31b5
+rc=0
+$ git merge-base --is-ancestor origin/claude/nice-mayer-29szbv HEAD
+rc=0 (0 = nice-mayer ya está contenido: el merge inverso es fast-forward)
+
+EJEC-18 (origin/claude/mvp-ejec18-pasarela-simulada @ a8853ec4b) en packages/simulado:
+ .../ejemplos/aportes/consultarMiPagoSimulado.json  | 56 ++++++++++++++++++
+ .../aportes/emitirAvisosSimuladosDelGrupo.json     | 68 ++++++++++++++++++++++
+ .../aportes/listarPagosSimuladosDelGrupo.json      | 57 ++++++++++++++++++
+ .../ejemplos/aportes/simularAvisoDeMiPago.json     | 62 ++++++++++++++++++++
+ 4 files changed, 243 insertions(+)
+$ git merge-tree --write-tree origin/claude/mvp-ejec18-pasarela-simulada HEAD (choque con EJEC-18)
+4484634dbd15e6a0758c787a1185679245cad530
+rc=0

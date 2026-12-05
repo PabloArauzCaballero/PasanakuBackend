@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "publicidad.factura_publicidad_generada",
+  "description": "Carga de aportaya.publicidad.factura_publicidad_generada. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU114LiquidarPublicidad.java",
+  "type": "object",
+  "properties": {
+    "cuentaPublicitariaId": {
+      "type": "string"
+    },
+    "estado": {},
+    "montoTotal": {},
+    "periodo": {}
+  },
+  "required": [
+    "cuentaPublicitariaId",
+    "estado",
+    "montoTotal",
+    "periodo"
+  ],
+  "additionalProperties": false
+}

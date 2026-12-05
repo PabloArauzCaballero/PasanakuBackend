@@ -1,0 +1,11 @@
+> Task :servicios:grupos:test FAILED
+ArquitecturaTest > laWebNoTieneReglas FAILED
+> Task :servicios:aportes:jacocoTestCoverageVerification FAILED
+BUILD FAILED in 1m 8s
+exit=1
+grupos test: tests=132 skipped=0 failures=1 errors=0
+grupos integrationTest: tests=0 skipped=0 failures=0 errors=0
+grupos webTest: tests=184 skipped=0 failures=0 errors=0
+aportes test: tests=92 skipped=0 failures=0 errors=0
+aportes integrationTest: tests=0 skipped=0 failures=0 errors=0
+aportes webTest: tests=121 skipped=0 failures=0 errors=0

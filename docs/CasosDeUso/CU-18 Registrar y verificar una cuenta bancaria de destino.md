@@ -159,10 +159,21 @@ export const ErroresCU18 = {
   primer paso que tiene que estar a nombre del titular.
 - **Backoffice:** revisión de verificaciones por comprobante, con la evidencia y sin
   exponer el número completo salvo justificación registrada (`R-SEG-02`).
+- **Verificación por operador (P-25, decisión de Pablo del 2026-12-02; `entregas` 2.8.0).** La titularidad la decide un
+  operador de backoffice con `VERIFICACION_RESOLVER` que **no es el titular** (`R-DES-08`, también en la base), con su
+  segundo factor (acto `VERIFICAR_CUENTA_DESTINO`, atado a la cuenta, sin monto) y una `Idempotency-Key`
+  (`POST /cuentas-bancarias/{cuentaId}/verificacion-operador`). Solo una cuenta PENDIENTE y una sola vez: VERIFICADA
+  (no cobra hasta que pase el enfriamiento) o RECHAZADA. Queda la decisión (append-only), su fila en la bitácora y el
+  evento `entregas.cuenta_destino_verificada|rechazada`.
+- **Revisión de una RECHAZADA (P-25b, decisión de Pablo del 2026-12-02, R10-27; `entregas` 2.9.0).** El titular que
+  vuelve a registrar la MISMA cuenta rechazada pide su revisión: la cuenta queda `EN_REVISION` (misma cuenta, bitácora y
+  evento `entregas.cuenta_destino_revision_pedida`). La decide un SEGUNDO operador, distinto del que rechazó (403
+  AP-CU18-15, también en la base por `R-DES-08`) y del titular, por la misma operación y con el mismo acto step-up. La
+  decisión nueva es otra fila con `revisa_a_id` = la rechazada, que queda intacta; dos revisiones a la vez dejan una.
 
 ## Restricciones aplicables
 
-`R-SEG-01` · `R-SEG-02` · `R-BIL-09` · `R-BIL-17` · `R-AUD-01` · `R-AUD-04`
+`R-SEG-01` · `R-SEG-02` · `R-BIL-09` · `R-BIL-17` · `R-AUD-01` · `R-AUD-04` · `R-DES-08`
 
 ## Evidencia que deja
 
@@ -188,6 +199,47 @@ Entonces el retiro se rechaza indicando el tiempo restante
 Dada una cuenta principal existente
 Cuando se designa otra como principal
 Entonces solo una queda con es_principal en true
+
+Dada una cuenta destino PENDIENTE
+Cuando un operador de backoffice que no es su titular la verifica con su segundo factor
+Entonces la cuenta queda VERIFICADA con la referencia de esa decisión y no cobra hasta que pase el enfriamiento
+Y la decisión queda en la bitácora y se anuncia sin datos de la cuenta
+
+Dada una cuenta destino PENDIENTE
+Cuando un operador de backoffice que no es su titular la rechaza con su segundo factor
+Entonces la cuenta queda RECHAZADA sin enfriamiento y la decisión queda en la bitácora
+
+Dada una cuenta RECHAZADA por un operador
+Cuando su titular la vuelve a registrar
+Entonces es la misma cuenta y queda EN_REVISION
+Y el pedido queda en la bitácora y se anuncia sin datos de la cuenta
+
+Dada una cuenta EN_REVISION que rechazó un operador
+Cuando otro operador la verifica con su segundo factor
+Entonces la cuenta queda VERIFICADA con enfriamiento
+Y la decisión anterior sigue intacta en otra fila
+
+Dada una cuenta destino PENDIENTE en un ambiente de prueba
+Cuando su titular la valida de forma simulada
+Entonces la cuenta queda VERIFICADA y principal con el fin del enfriamiento guardado
+Y no se escribe ninguna decisión de operador
+
+Dada una cuenta ya validada de forma simulada
+Cuando su titular la vuelve a validar
+Entonces se devuelve el estado guardado sin una segunda fila en la bitácora
+
+Dada una cuenta principal verificada
+Cuando su titular registra otra y la valida de forma simulada
+Entonces la nueva queda como única principal y espera su propio enfriamiento
+
+Dada una cuenta destino PENDIENTE cuyo número termina en la terminación rechazada del doble
+Cuando su titular la valida de forma simulada
+Entonces la cuenta queda RECHAZADA sin enfriamiento y no es principal
+
+Dado un usuario con una cuenta destino registrada
+Cuando consulta su cuenta de cobro desde el perfil
+Entonces ve solo el número enmascarado
+Y la lectura queda registrada
 ```
 
 ## Ver también

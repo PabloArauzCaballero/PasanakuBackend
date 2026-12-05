@@ -1,0 +1,22 @@
+$ ./gradlew :servicios:identidad:test :servicios:identidad:webTest --tests "*StepUp*" --tests "*EvidenciaDeStepUpJwt*" --rerun-tasks
+BUILD SUCCESSFUL in 37s
+<testsuite name="bo.aportaya.identidad.EvidenciaDeStepUpJwtTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.StepUpTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.StepUpV2Test" tests="11" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.contrato.StepUpV2ContratoConsumidoresTest" tests="10" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.contrato.StepUpV2ReusoCruzadoTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.web.SesionesStepUpV2WebTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.web.SesionesStepUpWebTest" tests="6" skipped="0" failures="0" errors="0"
+<testcase name="REV-13 B3 · un tercero que conoce el desafioId no lo quema: su duenio lo sigue verificando"
+<testcase name="REV-13 B1 · invalido: el record no se construye incoherente (sin pasar por de)"
+<testcase name="REV-13 M1 · 403: un PARTICIPANTE no obtiene evidencia de operador (ADMIN), atada o no"
+
+$ ./gradlew :servicios:identidad:check :servicios:identidad:integrationTest --rerun-tasks --continue
+BUILD SUCCESSFUL in 1m 55s
+test: clases=24 tests=184 skipped=0 failures=0 errors=0
+webTest: clases=36 tests=232 skipped=0 failures=0 errors=0
+integrationTest: clases=66 tests=324 skipped=0 failures=0 errors=0
+testBarrido: clases=1 tests=3 skipped=0 failures=0 errors=0
+
+# M2: humo abrirDesafioDeStepUp · 1 · valido ->
+              "raw": "{\n  \"proposito\": \"RETIRO\"\n}",

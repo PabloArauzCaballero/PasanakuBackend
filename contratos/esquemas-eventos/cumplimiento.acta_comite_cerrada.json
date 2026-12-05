@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.acta_comite_cerrada",
+  "description": "Carga de aportaya.cumplimiento.acta_comite_cerrada. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU94ElevarAlComite.java",
+  "type": "object",
+  "properties": {
+    "asuntosPospuestos": {},
+    "asuntosResueltos": {},
+    "comite": {},
+    "compromisos": {},
+    "numero": {}
+  },
+  "required": [
+    "asuntosPospuestos",
+    "asuntosResueltos",
+    "comite",
+    "compromisos",
+    "numero"
+  ],
+  "additionalProperties": false
+}

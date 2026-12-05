@@ -3,13 +3,17 @@
 -- Generado por scripts/generar_ddl.py — no editar a mano.
 
 \set ON_ERROR_STOP on
-BEGIN;
+-- READ COMMITTED explicito (F-3 de REV-I11): el contract de H4.S5.M6 toma LOCK y despues compara;
+-- eso solo ve lo confirmado si cada sentencia toma su propio snapshot. Con REPEATABLE READ o
+-- SERIALIZABLE por defecto (default_transaction_isolation del servidor, la base, el rol o PGOPTIONS)
+-- el snapshot seria el de la primera sentencia, anterior al LOCK, y se perderia un dato confirmado.
+BEGIN ISOLATION LEVEL READ COMMITTED;
 
 -- El DDL califica cada tabla con su esquema. El search_path existe para
 -- el SQL escrito a mano que viene despues (restricciones, semillas,
 -- prueba de humo), que referencia las tablas por nombre simple.
 -- Los 307 nombres de tabla son unicos, asi que resuelve sin ambiguedad.
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 
 -- 1) Base
 \ir 00_base/00_extensiones.sql
@@ -34,8 +38,6 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/01_identidad_usuarios/intento_autenticacion.sql
 \ir 10_tablas/01_identidad_usuarios/bloqueo_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/restriccion_usuario.sql
-\ir 10_tablas/01_identidad_usuarios/documento_identidad.sql
-\ir 10_tablas/01_identidad_usuarios/verificacion_kyc.sql
 \ir 10_tablas/01_identidad_usuarios/alcance_invitacion.sql
 \ir 10_tablas/01_identidad_usuarios/referencia_personal.sql
 \ir 10_tablas/01_identidad_usuarios/rol.sql
@@ -76,7 +78,7 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/02_grupos_turnos/turno.sql
 \ir 10_tablas/02_grupos_turnos/sorteo_turnos.sql
 \ir 10_tablas/02_grupos_turnos/snapshot_sorteo.sql
-\ir 10_tablas/02_grupos_turnos/solicitud_permuta.sql
+\ir 10_tablas/02_grupos_turnos/calificacion_turno.sql
 \ir 10_tablas/02_grupos_turnos/dia_no_habil.sql
 \ir 10_tablas/02_grupos_turnos/postulacion_emparejamiento.sql
 \ir 10_tablas/02_grupos_turnos/criterio_emparejamiento.sql
@@ -122,11 +124,14 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/04_entregas_fondo/incidencia_entrega.sql
 \ir 10_tablas/04_entregas_fondo/historial_estado_entrega.sql
 \ir 10_tablas/04_entregas_fondo/fondeo_entrega.sql
+\ir 10_tablas/04_entregas_fondo/evidencia_step_up_entrega.sql
+\ir 10_tablas/04_entregas_fondo/pedido_refondeo.sql
 \ir 10_tablas/04_entregas_fondo/turno_del_grupo.sql
 \ir 10_tablas/04_entregas_fondo/oferta_turno.sql
 \ir 10_tablas/04_entregas_fondo/cesion_derecho.sql
 \ir 10_tablas/04_entregas_fondo/subasta_cupo.sql
 \ir 10_tablas/04_entregas_fondo/puja_subasta.sql
+\ir 10_tablas/04_entregas_fondo/verificacion_cuenta_destino.sql
 --    módulo 05 — Notificaciones y Comunicaciones
 \ir 10_tablas/05_notificaciones/evento_notificable.sql
 \ir 10_tablas/05_notificaciones/plantilla_mensaje.sql
@@ -166,6 +171,7 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 --    módulo 07 — Organizador y Automatización
 \ir 10_tablas/07_organizador_automatizacion/organizador.sql
 \ir 10_tablas/07_organizador_automatizacion/solicitud_organizador.sql
+\ir 10_tablas/07_organizador_automatizacion/diligencia_reforzada_comprobada.sql
 \ir 10_tablas/07_organizador_automatizacion/decision_habilitacion.sql
 \ir 10_tablas/07_organizador_automatizacion/requisito_habilitacion.sql
 \ir 10_tablas/07_organizador_automatizacion/capacitacion_organizador.sql
@@ -229,11 +235,6 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/09_auditoria_reportes/programacion_reporte.sql
 \ir 10_tablas/09_auditoria_reportes/definicion_indicador.sql
 \ir 10_tablas/09_auditoria_reportes/indicador_kpi.sql
-\ir 10_tablas/09_auditoria_reportes/regla_cumplimiento.sql
-\ir 10_tablas/09_auditoria_reportes/alerta_cumplimiento.sql
-\ir 10_tablas/09_auditoria_reportes/reporte_operacion_sospechosa.sql
-\ir 10_tablas/09_auditoria_reportes/lista_restrictiva_externa.sql
-\ir 10_tablas/09_auditoria_reportes/coincidencia_lista.sql
 \ir 10_tablas/09_auditoria_reportes/umbral_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/solicitud_datos_personales.sql
 \ir 10_tablas/09_auditoria_reportes/proceso_anonimizacion.sql
@@ -348,6 +349,11 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/12_cumplimiento_asfi/prueba_continuidad.sql
 \ir 10_tablas/12_cumplimiento_asfi/contrato_tercero.sql
 \ir 10_tablas/12_cumplimiento_asfi/evaluacion_tercero.sql
+\ir 10_tablas/12_cumplimiento_asfi/regla_cumplimiento.sql
+\ir 10_tablas/12_cumplimiento_asfi/alerta_cumplimiento.sql
+\ir 10_tablas/12_cumplimiento_asfi/reporte_operacion_sospechosa.sql
+\ir 10_tablas/12_cumplimiento_asfi/lista_restrictiva_externa.sql
+\ir 10_tablas/12_cumplimiento_asfi/coincidencia_lista.sql
 --    módulo 13 — Contabilidad Financiera y ERP
 \ir 10_tablas/13_contabilidad_erp/ejercicio_fiscal.sql
 \ir 10_tablas/13_contabilidad_erp/periodo_contable.sql
@@ -376,6 +382,14 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/14_publicidad_campanas/espacio_publicitario.sql
 \ir 10_tablas/14_publicidad_campanas/conjunto_anuncios.sql
 \ir 10_tablas/14_publicidad_campanas/pieza_creativa.sql
+\ir 10_tablas/14_publicidad_campanas/publicacion_comercial.sql
+\ir 10_tablas/14_publicidad_campanas/compra_a_aliado.sql
+\ir 10_tablas/14_publicidad_campanas/representante_socio_comercial.sql
+\ir 10_tablas/14_publicidad_campanas/categoria_comercial.sql
+\ir 10_tablas/14_publicidad_campanas/resena_compra.sql
+\ir 10_tablas/14_publicidad_campanas/denuncia_resena.sql
+\ir 10_tablas/14_publicidad_campanas/sugerencia_socio.sql
+\ir 10_tablas/14_publicidad_campanas/compra_a_aliado_operacion.sql
 \ir 10_tablas/14_publicidad_campanas/revision_creativa.sql
 \ir 10_tablas/14_publicidad_campanas/anuncio.sql
 \ir 10_tablas/14_publicidad_campanas/impresion_anuncio.sql
@@ -397,6 +411,9 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 10_tablas/15_inversiones/conciliacion_interes.sql
 \ir 10_tablas/15_inversiones/distribucion_interes.sql
 \ir 10_tablas/15_inversiones/corrida_trabajo.sql
+--    módulo 16 — KYC y expediente de identidad
+\ir 10_tablas/16_kyc/documento_identidad.sql
+\ir 10_tablas/16_kyc/verificacion_kyc.sql
 
 -- 2b) Infraestructura de mensajería por esquema (ADR-027)
 \ir 15_infra/mensajeria.sql
@@ -412,8 +429,20 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 -- 2c') GU-17: operadores con la fecha ficticia pasan a «sin dato» (una sola vez, acotado por corte).
 \ir 15_infra/correccion_gu17_fecha_ficticia.sql
 
+-- 2c'') R10-14: cuentas destino autodeclaradas vuelven a PENDIENTE, con rastro (idempotente).
+\ir 15_infra/correccion_r1014_cuentas_autodeclaradas.sql
+
+-- 2c''') H4.S5.M6: tablas AML/listas/ROS de auditoria a cumplimiento (copia idempotente, antes de las FK).
+\ir 15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql
+
+-- 2c'''') H4.S5.M6: contract — quita las tablas de auditoria (encendido tras el conteo en TEST).
+\ir 15_infra/contract_h4s5m6_aml_auditoria.sql
+
 -- 2d) Borradores de onboarding incompleto.
 \ir 15_infra/borradores.sql
+
+-- 2d') H4.S3.M3: expediente de identidad a kyc (copia idempotente, antes de las FK).
+\ir 15_infra/migracion_h4s3m3_expediente_a_kyc.sql
 
 -- 3) Claves foráneas (después de todas las tablas)
 \ir 20_claves/01_identidad_usuarios.sql
@@ -431,6 +460,7 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 20_claves/13_contabilidad_erp.sql
 \ir 20_claves/14_publicidad_campanas.sql
 \ir 20_claves/15_inversiones.sql
+\ir 20_claves/16_kyc.sql
 
 -- 4) Índices y unicidad
 \ir 30_indices/01_identidad_usuarios.sql
@@ -448,6 +478,7 @@ SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, gr
 \ir 30_indices/13_contabilidad_erp.sql
 \ir 30_indices/14_publicidad_campanas.sql
 \ir 30_indices/15_inversiones.sql
+\ir 30_indices/16_kyc.sql
 
 -- 5) Sellado de las tablas append-only
 \ir 35_append_only/append_only.sql

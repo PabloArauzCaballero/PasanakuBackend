@@ -24,6 +24,30 @@ spring:
 
 aportaya:
   esquema: cumplimiento
+  servicios:
+    # H4.S5.M2: el consumo de limites y el nivel de la cuenta los da su dueno por contrato (regla 98.1.1).
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    # Donde cumplimiento entra con su cuenta de servicio (ADR-024, unico emisor).
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
+  resiliencia:
+    # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
+    # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de garantia.
+    circuito:
+      ventana: 10                   # llamadas que se miran, y minimo para juzgar
+      umbral-de-fallos: 50          # % de fallos (red, timeout, 5xx, cuerpo ilegible) que lo abre
+      espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
+      llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
+  cumplimiento:
+    nucleo-financiero:
+      timeout: PT3S
+      # Identidad de SERVICIO con que cumplimiento pregunta el consumo de limites (rol SERVICIO_CUMPLIMIENTO, regla
+      # 98.6). Vacia = sin credencial: CU-40 DENIEGA (falla cerrado), no autoriza a ciegas. A medias (telefono sin
+      # clave o sin semilla TOTP) el servicio NO arranca. El vacio no es un secreto por omision: es la ausencia de
+      # credencial, y su efecto es negar (regla 90.3.4). La cuenta la pide sesiones/pedidos/I.md (P-I-2, P-I-3).
+      cuenta-servicio:
+        telefono: ${CUMPLIMIENTO_SERVICIO_TELEFONO:}
+        clave: ${CUMPLIMIENTO_SERVICIO_CLAVE}
+        factor-totp-semilla: ${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

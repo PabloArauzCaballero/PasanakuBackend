@@ -1,0 +1,30 @@
+$ dart analyze --fatal-infos lib test/widget test/capturas test/pasanaku test/billetera ../../packages/diseno_flutter/lib
+Analyzing lib, widget, capturas, pasanaku, billetera, lib...
+No issues found!
+exit=0
+
+$ (apps/movil) dart format --output=none --set-exit-if-changed lib test && python3 ../../scripts/verificar_frontend.py movil
+Formatted 764 files (0 changed) in 1.21 seconds.
+  OK    · ningún archivo de más de 200 líneas (texto_del_contrato.dart es dato y queda fuera) 
+  OK    · el shell tiene navegacion/rutas.dart
+  OK    · el shell tiene dominio/cliente.dart
+  OK    · el shell tiene proveedores/sesion.dart
+
+TODO OK
+exit=0
+
+$ (packages/diseno_flutter) dart format --output=none --set-exit-if-changed lib test && python3 ../../scripts/verificar_frontend.py diseno
+Formatted 220 files (0 changed) in 0.47 seconds.
+  OK    · sin formato de dinero 
+  OK    · sin plataforma 
+  OK    · sin print 
+  OK    · ningún archivo de más de 200 líneas (catalogo/ es datos y queda fuera) 
+
+TODO OK
+exit=0
+
+$ flutter test test/widget/escritorio_modal_test.dart test/pasanaku/acciones_de_grupo_test.dart test/pasanaku/aportar_obligacion_test.dart test/pasanaku/aporte_pantalla_aportar_test.dart test/widget/pantalla_aportar_test.dart test/widget/escritorio_marco_test.dart test/widget/menu_lateral_test.dart test/widget/shell_por_ancho_test.dart test/widget/escritorio_pantallas_test.dart test/widget/pestanas_test.dart test/widget/lista_del_extracto_test.dart test/widget/pantalla_extracto_test.dart test/pasanaku/detalle_ux_del_grupo_test.dart test/billetera
+00:15 +123: All tests passed!
+
+$ flutter test test/capturas/escritorio --update-goldens --dart-define=FASE=despues
+00:14 +48: All tests passed!

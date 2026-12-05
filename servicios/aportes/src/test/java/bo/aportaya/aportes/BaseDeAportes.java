@@ -4,6 +4,7 @@ import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
+import bo.aportaya.aportes.aplicacion.DevolucionDeUnPago;
 import bo.aportaya.aportes.dominio.ProveedorDeSecretoWebhook;
 import bo.aportaya.aportes.infraestructura.AuditoriaRepositorio;
 import bo.aportaya.aportes.infraestructura.DisputaPagoRepositorio;
@@ -83,7 +84,8 @@ abstract class BaseDeAportes {
         var obligaciones = new ObligacionRepositorio();
         var pagos = new PagoRepositorio();
 
-        cobroCU = new CU21CobrarAporte(datos, obligaciones, pagos, outbox, Reloj.delSistema());
+        cobroCU = new CU21CobrarAporte(
+                datos, obligaciones, pagos, outbox, BaseDeCalendario.mora(Reloj.delSistema()), Reloj.delSistema());
         reembolsoCU = new CU19ReembolsarPago(
                 datos,
                 pagos,
@@ -92,6 +94,7 @@ abstract class BaseDeAportes {
                 consumidos,
                 outbox,
                 new AuditoriaRepositorio(),
+                new DevolucionDeUnPago(obligaciones, BaseDeCalendario.mora(Reloj.delSistema())),
                 Reloj.delSistema(),
                 Duration.ofDays(7));
         proveedorCU = new CU99EnrutarProveedor(

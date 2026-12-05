@@ -17,7 +17,7 @@ import org.springframework.stereotype.Component;
  * modelo, nunca «todas».
  *
  * <p>Es catalogo de solo lectura para el servicio: se escribe con la semilla
- * ({@code seeders/minimos/16-reputacion-y-scoring.json}), nunca desde una operacion.
+ * ({@code infra/seeders/minimos/16-reputacion-y-scoring.json}), nunca desde una operacion.
  */
 @Component
 public class EtapaRepositorio {

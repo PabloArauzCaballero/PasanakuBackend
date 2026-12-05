@@ -1,3 +1,4 @@
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/casilla.dart';
@@ -63,84 +64,76 @@ class _ContratoDeOrganizadorVistaState
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final c = widget.contrato;
-    return Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Espacio.s4),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Organizá tu primer grupo',
-                  style: Tipo.titulo2.copyWith(color: t.text),
-                ),
-                const SizedBox(height: Espacio.s2),
-                Text(
-                  'Para crear un grupo te habilitamos como organizador nivel '
-                  'Aprendiz: hasta ${c.limiteDeGrupos} grupos activos y '
-                  'Bs ${c.limiteDeMonto} administrados. Vos también participás '
-                  'del grupo: aportás y cobrás tu turno como los demás.',
-                  style: Tipo.cuerpo.copyWith(color: t.text2),
-                ),
-                const SizedBox(height: Espacio.s4),
-                Text(c.titulo, style: Tipo.titulo3.copyWith(color: t.text)),
-                const SizedBox(height: Espacio.s2),
-                Text(
-                  'Tus obligaciones',
-                  style: Tipo.etiqueta.copyWith(color: t.text2),
-                ),
-                const SizedBox(height: Espacio.s1),
-                Text(
-                  c.obligaciones,
-                  style: Tipo.cuerpo.copyWith(color: t.text),
-                ),
-                const SizedBox(height: Espacio.s3),
-                Text(
-                  'Cuándo se termina',
-                  style: Tipo.etiqueta.copyWith(color: t.text2),
-                ),
-                const SizedBox(height: Espacio.s1),
-                Text(
-                  c.causalesRescision,
-                  style: Tipo.cuerpo.copyWith(color: t.text),
-                ),
-                if (_error != null) ...[
-                  const SizedBox(height: Espacio.s3),
-                  Alerta(
-                    titulo: _error!,
-                    detalle: _traza == null ? null : 'Referencia: $_traza',
-                    tono: Tono.error,
-                  ),
-                ],
-              ],
+    // UX-M-14: con texto > 1,3× la casilla y el botón entran al desplazamiento.
+    return CuerpoConPie(
+      relleno: const EdgeInsets.all(Espacio.s4),
+      cuerpo: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Organizá tu primer grupo',
+              style: Tipo.titulo2.copyWith(color: t.text),
             ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(Espacio.s4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Casilla(
-                etiqueta: 'Leí el contrato de organizador y lo acepto',
-                valor: _acepta,
-                onChanged: _enviando
-                    ? null
-                    : (v) => setState(() => _acepta = v),
-              ),
+            const SizedBox(height: Espacio.s2),
+            Text(
+              'Para crear un grupo te habilitamos como organizador nivel '
+              'Aprendiz: hasta ${c.limiteDeGrupos} grupos activos y '
+              'Bs ${c.limiteDeMonto} administrados. Vos también participás '
+              'del grupo: aportás y cobrás tu turno como los demás.',
+              style: Tipo.cuerpo.copyWith(color: t.text2),
+            ),
+            const SizedBox(height: Espacio.s4),
+            Text(c.titulo, style: Tipo.titulo3.copyWith(color: t.text)),
+            const SizedBox(height: Espacio.s2),
+            Text(
+              'Tus obligaciones',
+              style: Tipo.etiqueta.copyWith(color: t.text2),
+            ),
+            const SizedBox(height: Espacio.s1),
+            Text(c.obligaciones, style: Tipo.cuerpo.copyWith(color: t.text)),
+            const SizedBox(height: Espacio.s3),
+            Text(
+              'Cuándo se termina',
+              style: Tipo.etiqueta.copyWith(color: t.text2),
+            ),
+            const SizedBox(height: Espacio.s1),
+            Text(
+              c.causalesRescision,
+              style: Tipo.cuerpo.copyWith(color: t.text),
+            ),
+            if (_error != null) ...[
               const SizedBox(height: Espacio.s3),
-              Boton(
-                texto: 'Aceptar y organizar',
-                variante: BotonVariante.primario,
-                expandido: true,
-                cargando: _enviando,
-                onPressed: _acepta && !_enviando ? _aceptar : null,
+              Alerta(
+                titulo: _error!,
+                detalle: _traza == null ? null : 'Referencia: $_traza',
+                tono: Tono.error,
               ),
             ],
-          ),
+          ],
         ),
       ],
+      pie: Padding(
+        padding: const EdgeInsets.all(Espacio.s4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Casilla(
+              etiqueta: 'Leí el contrato de organizador y lo acepto',
+              valor: _acepta,
+              onChanged: _enviando ? null : (v) => setState(() => _acepta = v),
+            ),
+            const SizedBox(height: Espacio.s3),
+            Boton(
+              texto: 'Aceptar y organizar',
+              variante: BotonVariante.primario,
+              expandido: true,
+              cargando: _enviando,
+              onPressed: _acepta && !_enviando ? _aceptar : null,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

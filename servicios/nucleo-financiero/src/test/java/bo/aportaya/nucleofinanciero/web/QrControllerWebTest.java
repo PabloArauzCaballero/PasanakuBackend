@@ -52,6 +52,11 @@ class QrControllerWebTest {
     @Autowired
     private MockMvc mvc;
 
+    // EJEC10: la lectura de un retiro por id tiene su propia prueba (RetiroPorIdWebTest).
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
+
     @MockitoBean
     private QrInterno qrs;
 

@@ -43,7 +43,7 @@ abstract final class TextosDelTraspaso {
   static const noSeMueveTitulo = 'Lo que NO se mueve';
   static const turnoQueda = 'Tu turno se queda con el cupo';
   static String turnoQuedaDetalle(int? turno) => turno == null
-      ? 'El turno que salga en el sorteo es del cupo, no de la persona.'
+      ? 'El turno que le toque en el orden de cobro es del cupo, no de la persona.'
       : 'Quien entra cobra en el turno $turno, en el mismo lugar del calendario. '
             'Nadie se adelanta ni se atrasa.';
   static const deudaQueda = 'Tu deuda vencida se queda con vos';

@@ -24,9 +24,9 @@ Sistema de diseño atómico para la app **móvil** y la **web** de AportaYa. Est
 | 1 | `packages/tokens/tokens.json` → `generado/tokens.css` · `generado/tokens.dart` | **Tokens** (color/espacio/radio/borde/tipografía/tema), la única fuente. En Dart: `Paleta`, `Espacio`, `Radios`, `Borde`, `Fuente`, `Tactil` y `Tokens.of(context)`; en CSS: `var(--…)`. Jamás un hex, un `px` ni un `Color(0x…)` suelto. Verificados contra `docs/Views/Sistema-Diseno/estilos.css` por prueba |
 | 2 | `packages/diseno_flutter/lib/{atomos,moleculas,organismos,moviles}/` | **Sistema de diseño de la app** (Flutter, paquete `aportaya_diseno`). Imitá la forma de `Boton`, `Campo`, `Monto`, `ChipEstado`, `TecladoNumerico` para piezas nuevas |
 | 3 | `packages/ui/src/<componente>/<componente>.ts` | **Sistema de diseño web** (biblioteca Angular `@aportaya/ui`, una entrada secundaria por componente). Mismos nombres que en Flutter |
-| 4 | `docs/Views/AportaYa-Maqueta.html` + `planes/22 Mapa de la maqueta · pantalla, carril y mundo.md` | **La maqueta es el criterio de aceptación visual.** Cada pantalla se compara contra la suya, en los dos escenarios, y el mapa dice en qué mundo y carril va |
+| 4 | `docs/Views/AportaYa-Maqueta.html` + `docs/planes/22 Mapa de la maqueta · pantalla, carril y mundo.md` | **La maqueta es el criterio de aceptación visual.** Cada pantalla se compara contra la suya, en los dos escenarios, y el mapa dice en qué mundo y carril va |
 | 5 | `docs/Views/Sistema-Diseno/` | **Catálogo visual** por nivel (HTML navegable + notas .md) con todos los hex |
-| 6 | `planes/20 Maqueta de referencia · deltas del frontend.md` §2 | Las piezas que la maqueta sumó al inventario, y las cuatro reglas de estilo que fijó |
+| 6 | `docs/planes/20 Maqueta de referencia · deltas del frontend.md` §2 | Las piezas que la maqueta sumó al inventario, y las cuatro reglas de estilo que fijó |
 
 **Stack:** Flutter para la app, Angular para el backoffice y el sitio
 ([[ADR-044 Frontend en Angular y Flutter]]). La estructura del código la mandan
@@ -153,7 +153,7 @@ Navbar web, **sidebar**, **formulario completo**, **tabla de datos** (toolbar co
 - **Estados obligatorios** (toda vista con datos remotos): `Cargando`, `EstadoVacio`, `EstadoError` (con `sinConexion`). Nunca dejes una pantalla sin su estado de carga/vacío/error.
 - **Tema**: `ThemeMode.system` con los dos `ThemeData` construidos desde `tokens.dart` (`ThemeExtension<Tokens>`); consumí siempre con `Tokens.of(context)`. Nunca `Colors.*` ni `ThemeData.light()`.
 - **Semántica**: todo átomo tocable lleva `Semantics(button: true, label: …)`; área táctil ≥ 48 dp.
-- **Pantallas de referencia**: las de `docs/Views/AportaYa-Maqueta.html`, mapeadas en `planes/22`. La portada abre con **racha, riel del turno y grupo en formación**; el saldo va en una línea arriba.
+- **Pantallas de referencia**: las de `docs/Views/AportaYa-Maqueta.html`, mapeadas en `docs/planes/22`. La portada abre con **racha, riel del turno y grupo en formación**; el saldo va en una línea arriba.
 
 ## 5 · Voz en la UI
 - ✅ "Listo, tu aporte de Bs 250 quedó guardado." ❌ "Transacción procesada exitosamente."
@@ -180,7 +180,7 @@ Navbar web, **sidebar**, **formulario completo**, **tabla de datos** (toolbar co
 ## 7 · Las piezas que la maqueta fija
 
 El inventario completo, con su nivel y **en qué mundo se implementa**, está en
-`planes/22 Mapa de la maqueta · pantalla, carril y mundo.md` §6. Las que más se olvidan:
+`docs/planes/22 Mapa de la maqueta · pantalla, carril y mundo.md` §6. Las que más se olvidan:
 `SelectorSegmentado`, `ChipsDeFiltro` (en varias líneas, nunca carrusel), `ResumenDePeriodo`,
 `FilaDeMovimiento`, `RelojDePlazo`, `CalendarioDeCuotas`, `EstadoVacio` (por qué y qué hacer),
 `SeccionDeExpediente`, `BandaDeProposito` y **`EstadoDePantalla`**, que es el único que pinta

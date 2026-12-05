@@ -189,7 +189,7 @@ public class CU99EnrutarProveedor {
      * proveedor recien activado todavia no tiene medicion: se lo trata como sano
      * porque acaba de pasar contrato y pruebas de integracion, y negarle trafico por
      * no tener historial lo dejaria sin poder generarlo nunca. Esta declarado en
-     * {@code planes/informes/carril-3A.md}.
+     * {@code docs/planes/informes/carril-3A.md}.
      */
     public record EntradaEnrutamiento(
             String claveIdempotencia, List<String> yaIntentados, Map<String, Integer> saludObservada) {

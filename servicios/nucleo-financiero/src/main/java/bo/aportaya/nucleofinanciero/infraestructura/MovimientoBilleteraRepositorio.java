@@ -46,4 +46,17 @@ public class MovimientoBilleteraRepositorio {
             Dinero saldoRetenidoPosterior,
             String glosa,
             OffsetDateTime registradoEn) {}
+
+    /** Lo acreditado a esa cuenta en esa transaccion (cero si no la toca): para responder el reintento igual. */
+    public bo.aportaya.plataforma.dominio.Dinero montoAcreditadoA(
+            DSLContext dsl, UUID transaccionId, UUID cuentaId, bo.aportaya.plataforma.dominio.Moneda moneda) {
+        java.math.BigDecimal total = bo.aportaya.plataforma.datos.Datos.comoSistema(dsl, () -> dsl.select(DSL.coalesce(
+                        DSL.sum(DSL.field("monto", java.math.BigDecimal.class)), java.math.BigDecimal.ZERO))
+                .from(DSL.table(DSL.name("nucleo_financiero", "movimiento_billetera")))
+                .where(DSL.field("transaccion_id", UUID.class).eq(transaccionId))
+                .and(DSL.field("cuenta_billetera_id", UUID.class).eq(cuentaId))
+                .and(DSL.field("sentido", String.class).eq("CREDITO"))
+                .fetchOne(0, java.math.BigDecimal.class));
+        return bo.aportaya.plataforma.dominio.Dinero.de(total, moneda);
+    }
 }

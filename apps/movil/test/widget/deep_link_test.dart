@@ -13,7 +13,7 @@ import '../comun.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 
 /// El gate de F2: «un deep link abre la pantalla correcta con la app cerrada y con
-/// la app abierta» (`planes/12`, gate de salida F2). Con la app cerrada, `go_router`
+/// la app abierta» (`docs/planes/12`, gate de salida F2). Con la app cerrada, `go_router`
 /// recibe la URI del esquema propio como **ubicación inicial** (lo que hace
 /// `MainActivity` al arrancar desde un intent `VIEW`); con la app abierta, llega
 /// por `redirect` en caliente. Los dos casos pasan por `rutaInternaDesde`.

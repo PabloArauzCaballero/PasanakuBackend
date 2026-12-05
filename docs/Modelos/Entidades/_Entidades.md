@@ -2,12 +2,12 @@
 tags:
   - moc
   - indice
-entidades: 328
+entidades: 327
 ---
 
 # Índice de entidades
 
-Las **328 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son claves foráneas salientes y entrantes.
+Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son claves foráneas salientes y entrantes.
 
 [[Index|← Índice general]] · [[_Relaciones|Relaciones →]]
 
@@ -53,11 +53,11 @@ Las **328 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | --- | --: | --: | --: | --- |
 | [[grupo]] | 27 | 1 | 49 | muy conectada |
 | [[alta_grupo]] | 7 | 0 | 0 | — |
-| [[configuracion_grupo]] | 10 | 3 | 0 | — |
+| [[configuracion_grupo]] | 9 | 3 | 0 | — |
 | [[reglamento_grupo]] | 10 | 2 | 1 | — |
 | [[aceptacion_reglamento]] | 7 | 3 | 0 | — |
 | [[historial_estado_grupo]] | 7 | 2 | 0 | — |
-| [[participante]] | 13 | 3 | 28 | muy conectada |
+| [[participante]] | 13 | 3 | 26 | muy conectada |
 | [[cupo]] | 8 | 2 | 7 | muy conectada |
 | [[traspaso_cupo]] | 10 | 4 | 0 | — |
 | [[solicitud_retiro]] | 9 | 2 | 0 | — |
@@ -67,10 +67,9 @@ Las **328 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[enlace_grupo]] | 8 | 2 | 1 | — |
 | [[invitacion]] | 16 | 3 | 0 | — |
 | [[periodo]] | 11 | 1 | 7 | muy conectada |
-| [[turno]] | 11 | 4 | 8 | muy conectada |
+| [[turno]] | 9 | 3 | 5 | muy conectada |
 | [[sorteo_turnos]] | 14 | 2 | 0 | — |
 | [[snapshot_sorteo]] | 10 | 0 | 0 | — |
-| [[solicitud_permuta]] | 11 | 4 | 0 | — |
 | [[dia_no_habil]] | 5 | 1 | 0 | — |
 | [[postulacion_emparejamiento]] | 11 | 1 | 1 | — |
 | [[criterio_emparejamiento]] | 8 | 0 | 1 | — |
@@ -258,11 +257,6 @@ Las **328 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[programacion_reporte]] | 10 | 1 | 0 | — |
 | [[definicion_indicador]] | 11 | 0 | 1 | — |
 | [[indicador_kpi]] | 14 | 1 | 0 | — |
-| [[regla_cumplimiento]] | 10 | 0 | 1 | — |
-| [[alerta_cumplimiento]] | 15 | 5 | 0 | — |
-| [[reporte_operacion_sospechosa]] | 10 | 2 | 2 | — |
-| [[lista_restrictiva_externa]] | 5 | 0 | 1 | — |
-| [[coincidencia_lista]] | 8 | 3 | 0 | — |
 | [[umbral_operativo]] | 6 | 0 | 0 | — |
 | [[solicitud_datos_personales]] | 10 | 2 | 1 | — |
 | [[proceso_anonimizacion]] | 8 | 2 | 0 | — |
@@ -390,6 +384,11 @@ Las **328 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[prueba_continuidad]] | 11 | 3 | 0 | — |
 | [[contrato_tercero]] | 18 | 1 | 2 | — |
 | [[evaluacion_tercero]] | 9 | 2 | 0 | — |
+| [[regla_cumplimiento]] | 10 | 0 | 1 | — |
+| [[alerta_cumplimiento]] | 15 | 5 | 0 | — |
+| [[reporte_operacion_sospechosa]] | 10 | 2 | 2 | — |
+| [[lista_restrictiva_externa]] | 5 | 0 | 1 | — |
+| [[coincidencia_lista]] | 8 | 3 | 0 | — |
 
 ## 13 — Contabilidad Financiera y ERP
 

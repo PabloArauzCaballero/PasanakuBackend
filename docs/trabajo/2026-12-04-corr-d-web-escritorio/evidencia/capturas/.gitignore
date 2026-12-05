@@ -1,0 +1,3 @@
+# El repo no versiona capturas (scripts/ci/sin_capturas.sh): se regeneran con
+# flutter test test/capturas/escritorio --update-goldens --dart-define=FASE=antes|despues
+*.png
