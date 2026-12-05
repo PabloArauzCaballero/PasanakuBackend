@@ -80,8 +80,7 @@ class CU146PerfilDelSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("Dado un socio SUSPENDIDO · Cuando su ADMIN edita la descripción · "
-            + "Entonces recibe 422 AP-CU144-04 y el perfil no cambia (R0-641 #3)")
+    @DisplayName("rechaza editar el perfil de un socio SUSPENDIDO (422 AP-CU144-04, el perfil no cambia, R0-641 #3)")
     void socioSuspendidoNoEdita() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");

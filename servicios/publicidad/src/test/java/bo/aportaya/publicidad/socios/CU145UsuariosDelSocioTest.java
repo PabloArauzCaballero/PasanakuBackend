@@ -208,9 +208,8 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("Dado el último vínculo de una persona con identidad caída · Cuando el ADMIN la revoca · Entonces el "
-            + "vínculo queda REVOCADO pero la respuesta es 503 AP-CU145-05; al repetir con identidad sana, identidad le "
-            + "quita el acceso y responde 200 (R0-641 #6)")
+    @DisplayName(
+            "reintento: revocar con identidad caída deja el vínculo REVOCADO y responde 503 AP-CU145-05; repetir con identidad sana le quita el acceso (R0-641 #6)")
     void revocarConIdentidadCaida() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");
