@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU13PagarAlAliado;
 import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaPagoAlAliado;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -42,6 +43,14 @@ abstract class RutasDeComprasAAliados extends RutasDeBloqueosDeLaBilletera imple
                 .getObject()
                 .marcarEjecucionPendiente(retencionId, IdentidadDeServicio.como(sesionDeCompras, SERVICIO));
         return ResponseEntity.noContent().build();
+    }
+
+    @Override
+    @Permiso("SERVICIO_PUBLICIDAD")
+    public ResponseEntity<SalidaCierreRetencion> liberarRetencionDeCompra(UUID retencionId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-13", retencionId.toString());
+        return ResponseEntity.ok(MapeoDeBilletera.cierre(
+                pagoAlAliado.getObject().liberar(retencionId, IdentidadDeServicio.como(sesionDeCompras, SERVICIO))));
     }
 
     @Override

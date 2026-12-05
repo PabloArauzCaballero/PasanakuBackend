@@ -1,0 +1,10 @@
+# H5.S1.M6–M8 · F1-bis (2026-12-05, sesión correctora). PostgreSQL 16 real (Testcontainers, mirror.gcr.io), TESTCONTAINERS_RYUK_DISABLED=true
+
+## M6 — ruta de servicio liberarRetencionDeCompra
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CierreDeCompraAAliado*' :servicios:nucleo-financiero:webTest --tests '*PagoAlAliadoWeb*'  → EXIT=0
+TEST-bo.aportaya.nucleofinanciero.web.PagoAlAliadoWebTest.xml: tests="5" skipped="0" failures="0" errors="0"
+TEST-bo.aportaya.nucleofinanciero.CU13CierreDeCompraAAliadoTest.xml: tests="3" skipped="0" failures="0" errors="0"
+F1BIS | publicidad libera sin marca -> LIBERADA | disponible/retenido 380.00/120.00 -> 500.00/0.00 | pago despues -> AP-CU13-03
+F1BIS | publicidad libera marcada -> AP-CU13-03; pago -> EJECUTADA asientos=1
+$ python3 scripts/verificar_criterios.py → Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/generar_postman.py && python3 scripts/generar_catalogo_operaciones.py → regenerados (postman/…nucleo-financiero…, catalogo-operaciones.json, operaciones.json)
