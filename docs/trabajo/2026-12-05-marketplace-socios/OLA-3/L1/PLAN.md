@@ -31,6 +31,8 @@
 | L1-A5 | MinIO real: la imagen (`quay.io`, Docker Hub, mirror) y el binario están bloqueados en este entorno (403/denied) | `AlmacenDeArchivos` contra un doble declarado en 3 niveles (regla 65); MinIO real queda **No cubierto** | Entorno / CI |
 | L1-A6 | Miembros del socio (Ola 2) y nombres (identidad) sin contrato | Réplica `miembro_socio_chat` lista (upsert por `version_origen`) + doble en perfiles local/test; nombres: doble que muestra «Cliente». La bandeja del socio queda verificada **solo contra el doble/réplica sembrada** | Ola 2 / identidad |
 | L1-A7 | La Ola 2 (#620) también numera CU-150 | Resuelto por la orquestadora en R0 H-2: la Ola 3 usa CU-151…158 (la Ola 2 conserva 143…150). Este lote no renombra nada; constancia en el REPORTE | Mergeadora |
+| L1-B1 | `SociosDelMarketplace.publicacionDelSocio` (puerto congelado) devuelve solo boolean: no da el titulo del producto para el mensaje SISTEMA «Consulta sobre: <titulo>» | El texto dice «Consulta sobre un producto del catalogo» y el evento guarda el `publicacionId`. Cambio pedido: que el puerto devuelva `Optional<String> tituloDeLaPublicacion` | Orquestadora |
+| L1-B2 | Publicidad exige sesion PARTICIPANTE en `verPerfilDeSocio`/`verPublicacionDeAliado` | Se reenvia el bearer de la persona que inicia (cabecera `Authorization`); con sesion por cookie no hay bearer y falla cerrado (503) | Orquestadora / Pablo |
 | L1-A8 | RLS «denegar por omisión» en las tablas del módulo con `usuario_id` (participante, preferencia, reacción, oculto, miembro) | Cada caso de uso autoriza por objeto en la app y recién después escribe/lee con `Datos.comoSistema` (patrón de plataforma); prueba `rls` con `SET ROLE svc_conversaciones` | Pablo |
 
 ## H1 — Backend REST del chat (lote L1)
@@ -45,7 +47,7 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 
 | ID | Microtarea (≙ OLA-3) | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| L1.M1 | Iniciar/listar/ver conversación + acceso por objeto + cliente a publicidad (H3.S1.M1, CU-151) | 2.º inicio → mismo id (201/200); publicidad caída → 503 `AP-CU151-03` y 0 filas; ajeno → 404 | `./gradlew :servicios:conversaciones:integrationTest --tests '*CU151*' webTest` → verde | TODO |
+| L1.M1 | Iniciar/listar/ver conversación + acceso por objeto + cliente a publicidad (H3.S1.M1, CU-151) | 2.º inicio → mismo id (201/200); publicidad caída → 503 `AP-CU151-03` y 0 filas; ajeno → 404 | `./gradlew :servicios:conversaciones:integrationTest --tests '*CU151*' webTest` → verde | HECHO ([evidencia](evidencia/L1.M1-cu151.txt)) |
 | L1.M2 | Enviar/listar mensajes texto y ubicación, idempotente, secuencia (H3.S1.M2, CU-152) | reintento = mismo `mensajeId`; 2 concurrentes → secuencias consecutivas | `integrationTest --tests '*CU152*'` → verde | TODO |
 | L1.M3 | Adjuntos: ámbito CHAT, tipo por contenido, subir/ver con URL temporal y rastro (H3.S1.M3, CU-152) | `.exe` como `.jpg` → 422 `AP-CU152-03`; audio > 5 MB → 422 | `:plataforma:comun-archivos:test` + `integrationTest --tests '*CU152*'` → verde | TODO |
 | L1.M4 | Reacciones (H3.S1.M4, CU-154) | una por persona; quitar sin reacción → 204 sin evento | `integrationTest --tests '*CU154*'` → verde | TODO |
@@ -81,6 +83,8 @@ cada una responde según el contrato 0.1.0, con autorización por objeto (404 aj
 | Conflictos con la Ola 2 en compose | merge | regenerar con el script, nunca a mano |
 
 ## Bitácora de relevos
+- 2026-12-05 (relevo 2, tras el corte de 14:36 UTC): la rama solo tenia este PLAN; no habia codigo empujado. Se
+  rehace todo desde L1.M1. Commit + push tras cada microtarea.
 - 2026-12-05 07:23 UTC: la sesión anterior se cortó por límite de uso; solo había empujado este PLAN (59e799193).
   Se retoma en la misma rama: `git merge origin/claude/marketplace-ola3-plan` (R0: CU renumerados a 151…158, kyc,
   invariantes nuevas de retención y carpeta). Este PLAN se reescribió con la numeración nueva. Commit + push tras

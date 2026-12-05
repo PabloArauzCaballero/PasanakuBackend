@@ -41,6 +41,16 @@ class EsqueletoWebTest {
         }
     }
 
+    /** Las que el lote L1 ya implemento: su prueba vive en el WebTest de su area (regla 80.5.5, sin borrar filas). */
+    static final java.util.Set<String> IMPLEMENTADAS =
+            java.util.Set.of("iniciarConversacion", "listarMisConversaciones", "verConversacion");
+
+    static List<Operacion> pendientes() {
+        return operaciones().stream()
+                .filter(o -> !IMPLEMENTADAS.contains(o.id()))
+                .toList();
+    }
+
     static List<Operacion> operaciones() {
         String p = "PARTICIPANTE";
         String mod = "CONVERSACIONES_MODERAR";
@@ -99,7 +109,7 @@ class EsqueletoWebTest {
     }
 
     @ParameterizedTest(name = "{0}")
-    @MethodSource("operaciones")
+    @MethodSource("pendientes")
     @DisplayName("501: con su permiso, cada operacion del contrato 0.1.0 existe y todavia no tiene efecto")
     void cadaOperacionRespondeNoImplementada(Operacion op) throws Exception {
         var pedido = request(op.metodo(), op.ruta()).with(Sesiones.como(op.permiso(), op.permiso()));
