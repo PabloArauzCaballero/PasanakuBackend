@@ -120,6 +120,17 @@ void main() {
       expect(a.esperaCumplida(), isA<Nada>());
     });
 
+    test(
+      '4403 → sin acceso: no reconecta sola; iniciar() vuelve a intentar',
+      () {
+        final a = listo();
+        expect(a.cerrado(4403), isA<Nada>());
+        expect(a.estado, EstadoDeConexion.sinAcceso);
+        expect(a.esperaCumplida(), isA<Nada>());
+        expect(a.iniciar(), isA<PedirBoleto>());
+      },
+    );
+
     for (final codigo in [1008, 1009, 1011, 4408]) {
       test('$codigo reconecta con backoff', () {
         expect(listo().cerrado(codigo), isA<Esperar>());

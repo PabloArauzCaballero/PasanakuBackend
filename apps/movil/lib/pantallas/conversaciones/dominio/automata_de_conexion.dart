@@ -17,6 +17,10 @@ enum EstadoDeConexion {
   /// 1002: el servidor no habla `aportaya.chat.v1`; hay que actualizar la app.
   requiereActualizar,
 
+  /// 4403: la persona ya no tiene acceso a ninguna conversación del socket. No
+  /// reconecta sola: la pantalla vuelve a pedir la lista por REST.
+  sinAcceso,
+
   /// 1000 o `detener()`: nadie reconecta.
   cerrado,
 }
@@ -62,7 +66,8 @@ class AutomataDeConexion {
 
   Efecto iniciar() {
     if (estado != EstadoDeConexion.inactivo &&
-        estado != EstadoDeConexion.cerrado) {
+        estado != EstadoDeConexion.cerrado &&
+        estado != EstadoDeConexion.sinAcceso) {
       return const Nada();
     }
     _intentos = 0;
@@ -102,7 +107,8 @@ class AutomataDeConexion {
   Efecto cerrado(int? codigo, {Duration? esperaIndicada}) {
     if (estado == EstadoDeConexion.cerrado ||
         estado == EstadoDeConexion.requiereSesion ||
-        estado == EstadoDeConexion.requiereActualizar) {
+        estado == EstadoDeConexion.requiereActualizar ||
+        estado == EstadoDeConexion.sinAcceso) {
       return const Nada();
     }
     switch (codigo) {
@@ -111,6 +117,9 @@ class AutomataDeConexion {
         return const Nada();
       case 1002:
         estado = EstadoDeConexion.requiereActualizar;
+        return const Nada();
+      case 4403:
+        estado = EstadoDeConexion.sinAcceso;
         return const Nada();
       case 1001:
         // El servidor se va (despliegue): reconecta ya, con boleto nuevo.
