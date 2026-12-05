@@ -1,0 +1,33 @@
+MUTANTE Q1-sin-decodificar: probar_guardia exit=1 FALLAs=2
+FALLA variante a-marca-codificada-en-un-campo-libre (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+FALLA variante a-marca-doblemente-codificada (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin c
+MUTANTE Q3-sin-upstreams: probar_guardia exit=1 FALLAs=6
+FALLA variante r10-11b-target-con-camino-sin-marca (entorno=produccion, exit 3, esperado: no): [aportaya-kong]
+FALLA variante z1b-healthcheck-a-otro-camino-sin-marca (entorno=produccion, exit 3, esperado: no): [aportaya-k
+FALLA variante z1c-healthcheck-activo-sin-http-path (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+FALLA variante z1d-upstream-con-campo-fuera-del-schema (entorno=produccion, exit 3, esperado: no): [aportaya-k
+FALLA variante z1e-healthcheck-con-campo-fuera-del-schema (entorno=produccion, exit 3, esperado: no): [aportay
+FALLA variante z1f-target-con-campo-fuera-del-schema (entorno=produccion, exit 3, esperado: no): [aportaya-kon
+MUTANTE Q4-healthcheck-sin-mirar-http_path: probar_guardia exit=1 FALLAs=2
+FALLA variante z1b-healthcheck-a-otro-camino-sin-marca (entorno=produccion, exit 3, esperado: no): [aportaya-k
+FALLA variante z1c-healthcheck-activo-sin-http-path (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+MUTANTE Q8-globales-sin-mirar-la-huella: probar_guardia exit=1 FALLAs=5
+FALLA variante z2b-otel-a-otro-destino-sin-marca (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA variante z2c-otel-con-logs-endpoint (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante z2d-otel-con-endpoint-viejo (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin cla
+FALLA variante z2e-rate-limiting-global-con-otro-redis (entorno=produccion, exit 3, esperado: no): [aportaya-k
+FALLA variante z2i-plugin-global-con-campo-distinto (entorno=produccion, exit 3, esperado: no): [aportaya-kong
+MUTANTE Q12-otel-fuera-de-global-admitido: probar_guardia exit=1 FALLAs=1
+FALLA variante z3-otel-de-route (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de iden
+MUTANTE Q15-sin-forma: probar_guardia exit=1 FALLAs=4
+FALLA variante e-preserve-host-como-texto (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin clav
+FALLA variante e-upstream-sin-nombre (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves de
+FALLA variante r10-03-hueco-en-routes (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin claves d
+FALLA variante r10-05-services-como-objeto (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin cla
+MUTANTE Q18-piso-sin-todas-las-terminadoras: probar_guardia exit=1 FALLAs=1
+FALLA variante r10-08d-separadores-solo-punto-y-coma-en-50 (entorno=produccion, exit 3, esperado: no): [aporta
+MUTANTE Q19-ajena-abierta-por-encima-del-piso: probar_guardia exit=1 FALLAs=3
+FALLA variante r10-08-ajena-abierta-con-hosts (entorno=produccion, exit 3, esperado: no): [aportaya-kong] sin 
+FALLA variante r10-08c-ajena-abierta-con-methods (entorno=produccion, exit 3, esperado: no): [aportaya-kong] s
+FALLA contenedor R10-08 (ajena abierta con hosts) (entorno=produccion, estado=running exit=0, esperado: no)
+git status despues de restaurar: []

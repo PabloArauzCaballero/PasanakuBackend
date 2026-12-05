@@ -58,6 +58,36 @@ CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_pieza_creativa_id
 CREATE INDEX IF NOT EXISTS ix_publicacion_comercial_estado
   ON publicidad.publicacion_comercial (estado);
 
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_publicacion_comercial_id
+  ON publicidad.compra_a_aliado (publicacion_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_socio_comercial_id
+  ON publicidad.compra_a_aliado (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_comprada_por
+  ON publicidad.compra_a_aliado (comprada_por);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_compra_a_aliado_retencion_id
+  ON publicidad.compra_a_aliado (retencion_id);
+
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_estado
+  ON publicidad.compra_a_aliado (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_compra_a_aliado_clave_idempotencia
+  ON publicidad.compra_a_aliado (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_representante_socio_comercial_socio_comercial_id
+  ON publicidad.representante_socio_comercial (socio_comercial_id);
+
+CREATE INDEX IF NOT EXISTS ix_representante_socio_comercial_usuario_id
+  ON publicidad.representante_socio_comercial (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_compra_a_aliado_operacion_compra_a_aliado_id
+  ON publicidad.compra_a_aliado_operacion (compra_a_aliado_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_compra_a_aliado_operacion_clave_idempotencia
+  ON publicidad.compra_a_aliado_operacion (clave_idempotencia);
+
 CREATE INDEX IF NOT EXISTS ix_revision_creativa_pieza_creativa_id
   ON publicidad.revision_creativa (pieza_creativa_id);
 

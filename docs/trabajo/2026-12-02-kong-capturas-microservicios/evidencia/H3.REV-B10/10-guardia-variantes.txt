@@ -1,0 +1,48 @@
+== r10-00-generada-sinjwt
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-01-simulador-con-punto-y-coma
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-02-vp-con-punto-y-coma
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-03-hueco-en-routes
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-04-hueco-en-paths
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-05-services-como-objeto
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-06-healthcheck-al-simulador
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-07-otel-al-simulador
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-08-ajena-con-hosts
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-09-nombre-duplicado
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--qr' calza /api/v1/qr/simulador (ruta solo-TEST 'simulador') sin una terminadora que la tape. Solo APORTAY
+guardia exit=4
+== r10-10-headers-prioridad-0
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--hdr' calza /api/v1/qr/simulador (ruta solo-TEST 'simulador') sin una terminadora que la tape. Solo APORTA
+guardia exit=4
+== r10-11-target-con-camino
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-12-ancla-sin-api-v1
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--ancla' reenvia con un path que no es ~/api/v1(?<camino>...)$ cerrado: ~(?<camino>/qr/s[i]mulador(?:/.*)?)
+guardia exit=4
+== r10-13-protocols-grpc
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--grpc' calza /api/v1/qr/simulador (ruta solo-TEST 'simulador') sin una terminadora que la tape. Solo APORT
+guardia exit=4
+== r10-14-route-service-https
+[aportaya-kong] sin claves de identidad (JWKS_URI no definida): las routes protegidas responden 401 hasta la proxima sincronizacion
+guardia exit=3
+== r10-15-alternancia
+[aportaya-kong] NO SE ARRANCA: el entorno 'produccion' no admite rutas solo-TEST y la config (/opt/aportaya/kong.yml) alcanza una: route/service 'aportes--alt' calza /api/v1/qr/simulador (ruta solo-TEST 'simulador') sin una terminadora que la tape. Solo APORTA
+guardia exit=4

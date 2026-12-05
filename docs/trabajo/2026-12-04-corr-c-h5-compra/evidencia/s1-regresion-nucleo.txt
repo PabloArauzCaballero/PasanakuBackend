@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:nucleo-financiero:spotlessCheck :servicios:nucleo-financiero:testBarrido :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :servicios:nucleo-financiero:sagaTest :servicios:nucleo-financiero:jacocoTestCoverageVerification --continue  → exit 0 (incluye pisos de cobertura ADR-026)
+contractTest: 2 clases · 12 tests · 0 failures · 0 errors · 0 skipped
+integrationTest: 106 clases · 569 tests · 0 failures · 0 errors · 0 skipped
+test: 25 clases · 112 tests · 0 failures · 0 errors · 0 skipped
+testBarrido: 2 clases · 4 tests · 0 failures · 0 errors · 0 skipped
+webTest: 23 clases · 134 tests · 0 failures · 0 errors · 0 skipped

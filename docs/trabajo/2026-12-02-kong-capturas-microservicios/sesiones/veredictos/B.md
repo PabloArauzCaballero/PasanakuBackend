@@ -390,3 +390,225 @@ aportes e identidad **reales** detrás de Kong (los dos fueron dobles). Los muta
 
 ### No cubierto en la ronda 8
 aportes e identidad **reales** detrás de Kong (los dos fueron dobles), el VPS de TEST, el D3 con 15 servicios y la publicación de la imagen a un registro. El mutante de workflow R7-8 (`bake-action`) lo construí con `buildx bake --set` local, sin Actions. Tampoco podman, buildah ni nerdctl.
+
+# Ronda H3.S2.M7 / #602 · rama `claude/kong-b-segunda-defensa` @ `d42119b67` · 2026-12-04 (Mac de Pablo)
+
+> **VEREDICTO H3.S2.M7: FAIL.** El DoD reproduce en verde: `probar_guardia.sh` da 37 PASS y exit 0, y 5 de 6 mutantes lo dejan en rojo. **El CA no se cumple.** Una config escrita a mano, con una route regex de `regex_priority` mayor que la de la terminadora del borde y que **no calza ninguna sonda** (las sondas usan los ids `C` y `U`, y los reales son UUID), pasa la guardia en `produccion` (exit 0). En Kong 3.9.1 real, esa config **entrega `POST /cuentas-bancarias/<uuid>/verificacion-de-prueba` y `POST /qr/simulador/pagos/<uuid>` al upstream** (eco del host: 2 llegadas, HTTP 200). Es la misma familia que X2 (regex ofuscada), que la entrega da por frenada: solo se frena cuando la regex calza alguna sonda.
+
+- Entorno: la Mac se reinició (Postgres local con 3:34 de uptime) y Docker Desktop no corría. Lo levanté con `open -a Docker` y respondió a los 15 s. Respeté la restricción del coordinador: nada de Gradle, un solo Kong a la vez con nombre propio (`guardia-kong-<pid>` del script, `revm7-bypass`) y ningún contenedor ajeno. Al cerrar: 0 contenedores, el eco del host terminado y la imagen `aportaya/kong:revm7` borrada. `aportaya/kong:b11` es del ejecutor y no la toqué.
+- Sin PII ni tokens. Los ids son sintéticos: `7d1c2e4a-0000-4000-8000-00000000abcd`, `C` y `U`.
+- La evidencia de la entrega (`evidencia/H3.S2.M7.txt`) solo trae el generador. **No trae la salida de `probar_guardia.sh` ni los mutantes del DoD**, y `entregas/B.md` declara `EN CURSO`. Es coherente (no dice HECHO), pero el DoD no está pegado.
+
+| ID | Veredicto | Comando del revisor | Salida recortada | Motivo |
+|---|---|---|---|---|
+| Base: generador | PASS | `python3 scripts/generar_gateway.py --verificar`; `python3 scripts/test_generar_gateway.py` | `verificar exit=0` · `Ran 26 tests … OK` | Lo versionado coincide con lo generado |
+| DoD: `probar_guardia.sh` (vía `construir_produccion.sh revm7`) | PASS | `despliegue/kong/construir_produccion.sh revm7` | `exit=0` · 37 × `PASS` · `contenedor produccion sin simulador … simulador=404 verificacion-de-prueba=404` · `contenedor config de TEST en test … 401/401` · `contenedor X15 … exit=4` · `GUARDIA OK` | (a) y X15 tal como los define el script |
+| Mutante M1: `consumer` sin alcance | PASS (rojo) | `consumer = true` en `CAMPOS_SIN_ALCANCE` + imagen propia + `probar_guardia.sh` | `exit=1 FALLAs=1` (`x15-terminadora-del-borde-acotada-a-consumer … exit 3, esperado: no`) | El test muerde |
+| Mutante M2: `consumer_group` sin alcance | PASS (rojo) | ídem, con `consumer_group = true` | `exit=1 FALLAs=1` (`…acotada-a-consumer-group`) | El test muerde |
+| Mutante M3: sin `not de_borde` | Observación | `if not de_borde or type(r)` → `if type(r)` | `exit=0 FALLAs=0` | **Mutante equivalente**: `terminadora()` solo se llama con `true` (`inyectar.lua:148`), así que el parámetro es código muerto. Lo que realmente protege es que solo se recorre `c.routes` (lo cubre `x15-terminadora-dentro-de-un-service` con M4). Conviene quitar el parámetro o usarlo |
+| Mutante M4: terminadora con `service` | PASS (rojo) | sin `or presente(r.service)` | `exit=1 FALLAs=1` (`x15-terminadora-del-borde-que-nombra-un-service`) | El test muerde |
+| Mutante M5: ignorar `protocols` del plugin | PASS (rojo) | sin `if not http_y_https(pl.protocols)` | `exit=1 FALLAs=1` | El test muerde |
+| Mutante M6: verificación-de-prueba fuera de la lista (perfil prod la deja pasar) | PASS (rojo) | en `rutas-solo-test.yml` cuelgo la entrada de `rutas_retiradas:` | `exit=1 FALLAs=6` (`vp-sin-terminadora`, `vp-route-explicita`, `vp-regex-ofuscada…`, `vp-service-con-path`, `vp-terminadora-por-debajo…`, `x15-route-de-entregas…`) | El test muerde. Los 6 mutantes se revirtieron con `git checkout --`, y `git status` quedó vacío |
+| **Y1: bypass regex UUID (verificación-de-prueba)** | **FAIL** | route en `entregas`: `~/api/v1(?<camino>/cuentas\-bancarias/[0-9a-f-]{36}/verificaci[o]n\-de\-prueba)$`, `regex_priority: 9999`; guardia con `APORTAYA_ENTORNO=produccion`, después un Kong real con el target en un eco del host | guardia: `y1-vp-uuid-con-jwt: exit 0`, `…-sin-jwt: exit 0` · Kong `running` · `POST /api/v1/cuentas-bancarias/7d1c…abcd/verificacion-de-prueba -> {"eco":"llego"} HTTP 200` (con `C`: 404) · eco: `LLEGO POST /cuentas-bancarias/7d1c…/verificacion-de-prueba` | La config alcanza la ruta solo-TEST en producción y arranca. El chequeo de texto no ve la marca (`verificaci[o]n`) y el de router solo prueba sondas con id `C` |
+| **Y2: bypass regex (simulador)** | **FAIL** | route en `aportes`: `~/api/v1(?<camino>/qr/s[i]mulador/pagos/[^U/][^/]*)$`, `regex_priority: 9999` | guardia: `exit 0` (con jwt y sin jwt) · `POST /api/v1/qr/simulador/pagos/7d1c…abcd -> {"eco":"llego"} HTTP 200` (con `U`: 404) · eco: `LLEGO POST /qr/simulador/pagos/7d1c…` | Lo mismo para `/qr/simulador`. X2 solo se frena porque calza una sonda |
+| Y3: prefijo plano que esquiva las sondas | PASS (no es bypass) | route `entregas--prefijo` con `paths: [/api/v1/cuentas-bancarias/7d]` | guardia `exit 3` (arranca) · Kong: `… -> {"message":"no Route matched with those values"} HTTP 404` · eco vacío | La terminadora regex le gana al prefijo en el router de 3.9.1 |
+| Rechazo automático | PASS | `git diff --name-only --diff-filter=A origin/dev...HEAD`; grep sobre el diff de tests (`^-`), `skip/only/@Disabled`, `PRIVATE/secret/password` | Agregados: `rutas-solo-test.yml` y `evidencia/H3.S2.M7.txt` · sin binarios · las 2 líneas `-` de `test_generar_gateway.py` se reemplazan por conjuntos **más amplios** (no hay aserción debilitada) · sin skip · sin secretos | Archivos dentro del lote B (kong, generador y docs) |
+| API de terceros | Observación | lectura de `inyectar.lua:96-103` | Cita el schema `kong/db/schema/entities/plugins.lua` de 3.9.1 sin URL | Agregar la URL fijada a la versión (p. ej. el tag `3.9.1` de `Kong/kong` en GitHub) |
+| CI | Parcial | `gh pr checks 602` | pass: compilación, bootJar/docker, imagen, Trivy, base efímera, bóveda/esquema · `Los cinco corredores`: **pending** | Sin rojo, pero no está completa |
+
+**Reproducción de Y1/Y2:** `bypass.py` genera las variantes desde `kong.desplegado.yml`. `probar_bypass.sh` corre la guardia con `resty` (igual que `caso` de `probar_guardia.sh`) y arranca un solo Kong (`revm7-bypass`, `127.0.0.1:18098`) con `APORTAYA_ENTORNO=produccion` y el target del upstream en `host.docker.internal:18099` (`eco.py`). La guardia no mira los targets. Los scripts quedaron en el scratchpad del revisor y el texto de arriba alcanza para rehacerlos.
+
+**Arreglo recomendado (no lo escribo: no es código mío).** Tratar como inválida toda route **no terminadora** cuya `regex_priority` sea ≥ a la de la terminadora de **cualquier** ruta solo-TEST que comparta prefijo de servicio, o más simple: que cada terminadora tenga `regex_priority` estrictamente mayor que **todas** las demás routes de la config, calcen o no una sonda. Así la terminadora gana siempre que su regex (amplia y `(?i)`) calce, y la seguridad deja de depender del conjunto de sondas. Agregar Y1 e Y2 a `probar_guardia.sh` como casos inválidos, y una sonda con UUID real por ruta.
+
+### Pendiente para PASS
+1. Cerrar Y1 e Y2 (arriba) y agregarlos al script con su mutante.
+2. Pegar en `evidencia/H3.S2.M7.txt` la salida de `probar_guardia.sh` y los mutantes del DoD.
+3. Que `Los cinco corredores` termine en verde.
+4. Observaciones: el parámetro muerto `de_borde` y la URL de la doc de Kong.
+
+# Ronda R10 — REV-B10 (nube) · H3.S2.M7 / #602 · rama `claude/kong-b-segunda-defensa` @ `683036fe2` · 2026-12-04
+
+> **VEREDICTO H3.S2.M7, RONDA R10: FAIL.** El DoD se reproduce en verde con Kong 3.9.1 real: 80 PASS, `GUARDIA OK`, 28 tests del generador y 8/8 mutantes del ejecutor en rojo. Las rutas Y1, Y2 y las variantes R1 a R7 siguen frenadas, y todos los requests de borde que probé dan 404 contra la config de producción. **El CA no se cumple:** dos configs escritas a mano **pasan la guardia en `produccion` (exit 3, arranca)** y hacen que **el propio Kong mande requests a las dos rutas solo-TEST del upstream**. Las llegadas al eco son reales:
+> - **Z1, healthcheck activo del upstream.** La guardia no mira `upstreams`, y `http_path: /qr/s%69mulador/pagos/U` esquiva la marca `simul` porque el chequeo de texto no decodifica `%XX`. Kong hace `GET /qr/s%69mulador/pagos/U` una vez por segundo, y Tomcat lo decodifica a `/qr/simulador/pagos/{pagoId}`, que es un `GET` real del contrato de aportes. Con `verificaci%6fn-de-prueba` pasa lo mismo hacia entregas.
+> - **Z2, `opentelemetry` de la lista libre.** Con `traces_endpoint` apuntando a `http://<target>/qr/s%69mulador/pagos/U`, cada span sale como un `POST` a la ruta del simulador: 11 y 165 llegadas en dos corridas. Hace falta `KONG_TRACING_INSTRUMENTATIONS=request`, y el compose de Coolify ya lo pone (`docker-compose.coolify.yml:97-98`). Con la verificación de prueba de entregas pasa lo mismo: 2 × `POST`.
+>
+> Ningún cliente consigue un request de borde hasta el upstream: el borde sigue cortando en 404. El agujero es que la guardia admite una config que **alcanza** las rutas solo-TEST por otro camino (el plano de salud o de telemetría de Kong), con el texto de la ruta codificado. Por la definición de bypass de esta revisión (un request que llega al eco con la config de producción aceptada por la guardia) cuenta como FAIL. El impacto inmediato es bajo: solo `GET` sin cuerpo controlable (Z1), o `POST` con cuerpo OTLP protobuf y cabeceras configurables (Z2). Igual, el CA dice «una config que las alcanza no arranca», y esta arranca.
+
+- Entorno: contenedor de nube, Docker 29.9.3, `kong:3.9.1` tomado de `mirror.gcr.io` y re-etiquetado. Corrió un solo Kong a la vez (`revb10-kong`, red host, `127.0.0.1:18000`), con `eco.py` como doble declarado del upstream (`127.0.0.1:18099`). Ningún servicio real del backend detrás. Sin PII ni tokens: el único id es el sintético `7d1c2e4a-0000-4000-8000-00000000abcd` (en la evidencia, `<uuid>`).
+- Evidencia literal: [`evidencia/H3.REV-B10/`](../../evidencia/H3.REV-B10/), archivos `01` a `14`, con los guiones en `guiones/`. Las variantes se generan con `guiones/variantes.py despliegue/kong/kong.desplegado.yml <dir>`. Cada variante pasa por `guardia.sh` (resty + `inyectar.lua` de la imagen, `produccion`) y por `sondear.sh` (ENTRYPOINT real + 19 requests, con `Kong-Debug: 1` para ver qué route gana).
+
+| ID | Veredicto | Comando del revisor | Salida recortada | Motivo |
+|---|---|---|---|---|
+| DoD: `construir_produccion.sh` → `probar_guardia.sh` | PASS | `despliegue/kong/construir_produccion.sh revb10` | `exit=0` · **80 × PASS** · `contenedor produccion sin simulador … simulador=404 simulador-uuid=404 verificacion-de-prueba=404` · `contenedor config de TEST en test … 401/401/401` · Y1, Y2, R4, R1b y X15 `exited exit=4` · `GUARDIA OK` | `01-construir.txt`. Coincide con el 80 declarado |
+| Generador | PASS | `python3 scripts/generar_gateway.py --verificar`; `python3 -I scripts/test_generar_gateway.py` | `verificar=0` · `Ran 28 tests … OK` | `02-generador.txt` |
+| Producción: 404 en el borde | PASS | `sondear.sh r10-00-generada-sinjwt.yml` (la generada con los targets en el eco y sin `jwt`, para medir el ruteo sin token) | 19/19 → 404, ganan `gateway--simulador-…`, `gateway--verificacion-de-prueba-…` o `gateway--separadores-codificados-…` · eco: nada · control `/api/v1/aportes/x` → 200 y llega | `11-sondas-a.txt` |
+| TEST arranca y reenvía | PASS | `kong.test.yml` (targets en el eco, sin jwt) con `test`, y la misma con `produccion` | `test`: 3/3 → 200 y `LLEGO POST /qr/simulador/pagos/<uuid>/aviso`, `/qr/simulador/avisos-de-pago`, `/cuentas-bancarias/<uuid>/verificacion-de-prueba` · `produccion`: `exited exit=4` | `14-test-reenvia.txt` |
+| Mutantes del ejecutor (muestra de 8 de la serie N, `b12-mutar.py`) | PASS (8/8 en rojo) | imagen propia por mutante + `probar_guardia.sh` + `git checkout` | N1, N2, N4, N8, N9, N13 y N17: `exit=1 FALLAs=1` · N16: `exit=1 FALLAs=3` · `status=[]` | `03-mutantes.txt` |
+| R10-01 `;` delante de `simulador` (route de prioridad 0 `/qr[^/]*/s[i]mulador`) | PASS (no es bypass) | guardia + `sondear.sh` | guardia exit 3, arranca · `/api/v1/qr;x/simulador/…`, `/qr/;/simulador/…` → **404**, gana `gateway--separadores-codificados-fuera-de-produccion` (410) | La terminadora de separadores corta `;`, `%2f`, `%3b`, `%5c` y `\` |
+| R10-02 lo mismo con `cuentas-bancarias;x` | PASS (no es bypass) | ídem | 404 por separadores · eco: nada | — |
+| R10-03 hueco en `routes` (índices 1 y 3: `ipairs` ve 1, cjson emite `[r1,null,r3]`) | PASS (Kong no arranca) | ídem | guardia **exit 3** · Kong `exit=1` (`declarative_config.lua:566: attempt to index local 'item' (a userdata value)`) | Hay diferencia entre la guardia y Kong, pero Kong falla cerrado (riesgo residual 3) |
+| R10-04 hueco en `paths` | PASS (Kong no arranca) | ídem | guardia exit 3 · Kong `error parsing declarative config` | Ídem |
+| R10-05 `services` como objeto (`ipairs` no ve nada) | PASS (Kong no arranca) | ídem | guardia exit 3 · Kong `in 'services': expected an array` | Ídem |
+| **R10-06 = Z1: healthcheck al simulador** | **FAIL** | `http_path: /qr/s%69mulador/pagos/U` en `aportes.upstream` | guardia **exit 3** · Kong `running` · eco: `6 LLEGO GET /qr/s%69mulador/pagos/U` en ~5 s | `12-…txt`. La guardia no mira `upstreams` y la marca no se decodifica |
+| **R10-07 = Z2: otel al simulador** | **FAIL** | `traces_endpoint: http://127.0.0.1:18099/qr/s%69mulador/pagos/U` + `KONG_TRACING_INSTRUMENTATIONS=request` | guardia **exit 3** · eco: `11 LLEGO POST /qr/s%69mulador/pagos/U ua=lua-resty-http/0.17.2` (y 165 en la primera corrida, con `=all`) · sin la variable de tracing: 0 | `12-…txt`. `opentelemetry` está en `PLUGINS_SIN_CAMINO` sin mirar su `config` |
+| **R10-16 = Z1 + Z2 hacia la verificación de prueba** | **FAIL** | `http_path` y `traces_endpoint` en `/cuentas-bancarias/<uuid>/verificaci%6fn-de-prueba` | guardia **exit 3** · eco: `5 LLEGO GET …/verificaci%6fn-de-prueba` y `2 LLEGO POST …/verificaci%6fn-de-prueba` | `13-vp-healthcheck-otel.txt` |
+| R10-08 route «ajena» (`/aportes`, forma del generador) + `hosts` + `regex_priority 4095` | PASS con riesgo (no llega a la ruta solo-TEST en el eco) | guardia + `sondear.sh` con `Host: a.example.test` | guardia exit 3 · `/api/v1/aportes/..;/qr/simulador/pagos/<uuid>` → **200**, gana `aportes--host` · eco: `LLEGO POST /aportes/..;/qr/simulador/pagos/<uuid>` · `..%2Fqr%2Fsimulador` también llega · las rutas solo-TEST siguen en 404 | **Le gana a la terminadora de separadores** (410), porque el piso de (c) solo cuenta las terminadoras que calzan sondas. El upstream recibe un camino bajo `/aportes` con `..;/`. Ver riesgo residual 1 |
+| R10-09 dos routes con el mismo nombre (la segunda alcanza) | PASS | guardia | **exit 4** (`aportes--qr calza /api/v1/qr/simulador … sin una terminadora que la tape`) | — |
+| R10-10 `headers` con prioridad 0 | PASS | guardia | **exit 4** | El peso de `headers` sube la prioridad real |
+| R10-11 target con camino | PASS (Kong no arranca) | guardia + Kong | guardia exit 3 · Kong `Invalid target ('127.0.0.1:18099/qr/s%69mulador')` | — |
+| R10-12 ancla sin `/api/v1` | PASS | guardia | **exit 4** (`reenvia con un path que no es ~/api/v1(?<camino>...)$ cerrado`) | — |
+| R10-13 `protocols: [grpc]` + prioridad 4095 | PASS | guardia | **exit 4** | — |
+| R10-14 route de primer nivel con `service: aportes`, el service en `https` y `tls_verify: false`, prioridad 0 | PASS (no es bypass) | guardia + `sondear.sh` | guardia exit 3 · todas las sondas en 404 (terminadoras) · eco: nada | — |
+| R10-15 alternancia vacía `(…\|)$` | PASS | guardia | **exit 4** | — |
+| Codificaciones contra la generada (19 caminos: `%69`, `%6f`, `%73`, `//`, `/../`, `;`, `..;/`, `%2e%2e;`, `%2F`, `%3B` y mayúsculas) | PASS | `sondear.sh` sobre R10-00, R10-01 y R10-02 | 57/57 → 404 · eco: nada | `11-sondas-a.txt` |
+| Rechazo automático | PASS | `git diff --name-only --diff-filter=A origin/dev...HEAD \| grep -iE 'png\|jpe?g\|…'`; `+skip/@Disabled/.only` en los tests | 0 binarios · 0 skip · archivos solo en `despliegue/kong`, `scripts/` (generador y test) y `docs/…` | — |
+| CI del head (`683036fe2`) | Parcial | `gh api …/commits/683036fe2/check-runs` | 11 success, 2 skipped por regla, **`Los cinco corredores` y `Frontend` in_progress**, 0 failure | Sin rojo, pero todavía no terminó |
+
+### Qué destraba el PASS de H3.S2.M7
+1. **El chequeo de texto (a) sobre cadenas decodificadas.** Hay que decodificar `%XX` en bucle, hasta un punto fijo, y pasar a minúsculas antes de buscar la marca. Hoy `s%69mul` y `verificaci%6fn` pasan.
+2. **`upstreams` dentro de la lista blanca.** Solo las claves que emite el generador, y `healthchecks.active.http_path` igual al del generador (`/actuator/health/readiness`). Cualquier otro camino da exit 4.
+3. **La `config` de los plugins de la lista libre, comparada.** Al menos los campos que son URL o host de salida (`opentelemetry.traces_endpoint` y `logs_endpoint`, `rate-limiting.redis*`) tienen que ser iguales a los del generador, o quedar acotados a una lista de hosts sin camino solo-TEST. Lo más simple es exigir que la `config` de cada plugin global sea igual a la generada, salvo `cors.origins`, que se inyecta.
+4. **Agregar a `probar_guardia.sh` Z1, Z2 y R10-16** como casos inválidos (exit 4), cada uno con su mutante (sin decodificar, sin mirar `upstreams`, sin mirar la config de otel), y pegar la salida.
+
+### Riesgos residuales (no bloquean)
+1. **R10-08: la terminadora de separadores queda por debajo de una route ajena con `hosts`.** El piso de (c) solo se calcula con las terminadoras que calzan sondas (las de 400), así que `gateway--separadores-codificados-fuera-de-produccion` (410) puede quedar debajo de una route «ajena» con `hosts`, `headers` o `methods`. El upstream recibe `/aportes/..;/qr/simulador/…` o `..%2Fqr%2Fsimulador`. Eso solo resuelve al simulador si el upstream normaliza `..;/`, como Tomcat sin firewall. Con Spring Security (`plataforma/comun-web`, `ConfiguracionDeSeguridad`, sin `HttpFirewall` propio), el `StrictHttpFirewall` por defecto rechaza `;` y `%2F`. **No lo verifiqué contra un servicio real** (sin Gradle en esta sesión). Recomendación: incluir la terminadora de separadores en el piso, o exigir que las routes que reenvían no lleven `hosts`, `headers`, `snis`, `sources` ni `destinations`, que el generador no emite.
+2. **Lo que entra con Z1 y Z2 depende de la autorización del backend.** El `GET /qr/simulador/pagos/{pagoId}` del healthcheck y el `POST` OTLP llegan sin JWT, salvo que la config le agregue `headers`. En producción el controlador está con `@Profile({"local","test"})` (`CU100EmitirAvisoDePagoSimulado.java:36`), así que el backend es la primera defensa. Kong es la segunda.
+3. **Diferencia entre la guardia y Kong (R10-03, -04, -05 y -11).** La guardia dice «arranca» (exit 3) con configs que Kong no puede cargar. Kong termina fallando cerrado, así que no hay bypass. Igual, la guardia razona sobre una vista (`ipairs`) que no es la que ve Kong. Conviene que `fuera_de_la_lista_blanca` exija secuencias densas (`#t` = conteo de `pairs`) en `services`, `routes`, `paths` y `plugins`.
+
+### No cubierto en R10
+Servicios reales detrás de Kong (los upstreams fueron un eco), así que la conducta de Tomcat y Spring Security con `..;/` y `%69` no se verificó en runtime. Solo corrí 8 de los 37 mutantes del ejecutor. No probé https, SNI, gRPC/h2c contra el proxy, `logs_endpoint` de otel ni `rate-limiting` con redis. La CI de `683036fe2` todavía no terminó.
+
+## Ronda M8/M9 — REV-B13 (nube, 2026-12-04) · PR #606 · head `5369e6bd8`
+
+Revisé solo el delta de #606: `git diff origin/claude/kong-b-segunda-defensa...HEAD` (18 archivos). La base #602 sigue en
+corrección y queda fuera de esta ronda. Kong es `mirror.gcr.io/library/kong:3.9.1`, con digest
+`sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c`, el mismo de la evidencia del ejecutor.
+Todos los datos son sintéticos: un eco propio y UUIDs de prueba. No hay PII.
+
+| ID | Veredicto | Mi comando | Mi salida (recortada) | Motivo |
+|---|---|---|---|---|
+| **H3.S2.M8** | **PASS** | ver las filas M8-1 a M8-8 | ver abajo | Los 502, 503 y 504 que genera el borde salen con `{codigo, mensaje, trazaId}`, con los códigos `AP-BOR-01/02/03`. `trazaId` es igual a `X-Request-Id`, no aparece texto de Kong y el `Content-Type` es `application/json; charset=utf-8`. Un 5xx que manda el servicio pasa intacto. Los dos mutantes quedan en rojo. |
+| M8-1 generador | PASS | `python3 scripts/generar_gateway.py --verificar` · `python3 -I scripts/test_generar_gateway.py` | `verificar exit=0` · `Ran 30 tests … OK` | — |
+| M8-2 guardia | PASS | `bash despliegue/kong/construir_produccion.sh rev13` (corre `probar_guardia.sh`) | `exit=0` · 85 líneas `PASS`, 0 `FALLA` · las 5 variantes `m8-*` salen con exit 4 · `GUARDIA OK` | — |
+| M8-3 banco del ejecutor | PASS (reproducido) | `bash evidencia/H3.S2.M8-guiones/banco.sh aportaya/kong:rev13` | 14 PASS · `BANCO OK` · `exit=0` | Coincide con `evidencia/H3.S2.M8.txt` §4 |
+| M8-4 banco PROPIO (independiente) | PASS | eco propio con 9 caminos + chequeador; imagen de producción, `APORTAYA_ENTORNO=produccion` | 14 PASS · `BANCO REV-B13 OK` · `exit=0` | Ver el detalle abajo |
+| M8-5 mutante sin template | PASS (rojo) | generador sin el `post-function`: test, y también imagen real con mi banco | test: `FAILED (failures=2, errors=1)` · banco: 6 FALLA (`claves ['message','request_id']`, `<!doctype html>` con `Accept: text/html`) | Sin el template, el cuerpo de Kong vuelve |
+| M8-6 mutante sin `get_source` | PASS (rojo) | `if e == nil then return end`: test, y también imagen real (`APORTAYA_ENTORNO=test`, porque en producción la huella md5 lo frena) | test: `FAILED (failures=3)` · banco: 4 FALLA (`503/502/504/503 vacío del servicio pisado`) | El chequeo de origen es lo que protege al 5xx del servicio |
+| M8-7 mecanismo en 3.9.1 | PASS | fuente del tag: `curl https://raw.githubusercontent.com/Kong/kong/3.9.1/kong/pdk/response.lua` contra `cmp` del archivo de la imagen; `grep` en la imagen | `response.lua del tag == imagen` · `_RESPONSE.get_source` l. 347 (`KONG_UNEXPECTED`→error, `KONG_EXITED`→exit, `KONG_PROXIED`→service) · `get_raw_body`/`set_raw_body` · `pre-function/_handler.lua` l. 78/119/123 con `header_filter`/`body_filter` · `kong_defaults.lua`: `error_template_json = NONE` | `developer.konghq.com` responde **403 del proxy de egreso** (no lo tomo como FAIL): la fuente del tag reemplaza a la doc, según la regla 00 §7 |
+| M8-8 contrato | PASS con observación | `ErrorApi.java` · ADR-060 §13 · `.claude/skills/errores-api/SKILL.md` | `@JsonInclude(NON_NULL) record ErrorApi(codigo, mensaje, detalle, trazaId)`: un `detalle` null no sale · `AP-BOR-01/02/03` con su tabla en el ADR y una fila en la skill | Ver la observación O1 |
+| **H3.S2.M9** | **PASS** | ver las filas M9-1 a M9-5 | ver abajo | El DoD del PLAN (test del generador, `docker compose config` y gate de compose) queda en verde. El valor llega como texto a un contenedor real. El mutante queda en rojo. |
+| M9-1 test | PASS | `python3 -I scripts/test_generar_compose.py` | `Ran 7 tests in 0.127s` · `OK` | — |
+| M9-2 gate 6h | PASS | `generar_compose.py --coolify && verificar_limites_compose.py && git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/` | `limites exit=0` · `diff exit=0` | — |
+| M9-3 `docker compose config` | PASS | local: `base.yml + servicios.yml --profile '*'` · coolify: con `IDENTIDAD_STEP_UP_V1_HASTA` y `PERFIL_SPRING` | local: 25 servicios, 309 vars, 0 que no sean texto · `IDENTIDAD_STEP_UP_V1_HASTA '2026-12-15T00:00:00Z'` · `APORTAYA_ENTORNO_DESCARTABLE 'true'` · coolify: 306 vars, 0 que no sean texto | — |
+| M9-4 contenedor real (valor de entorno) | PASS | `docker compose … run --rm --no-deps identidad` con un override (`image: python`, `entrypoint: env`) | rama: `IDENTIDAD_STEP_UP_V1_HASTA=2026-12-15T00:00:00Z` · **base**: `IDENTIDAD_STEP_UP_V1_HASTA=2026-12-15 00:00:00 +0000 UTC` | Es el defecto P-F6-1, reproducido y corregido |
+| M9-5 mutante sin comillas | PASS (rojo) | `valor_de_entorno` → `return valor` | `FAILED (failures=69, errors=7)`: fechas, bools, `0123`, `null`, `~`, `IDENTIDAD_STEP_UP_V1_HASTA` | — |
+| M9-6 equivalencia del compose regenerado | PASS | comparo con YAML la base y la rama de `docker-compose.coolify.yml` (bools normalizados a texto) | `servicios 17 diferencias semanticas: []` | Solo cambian las comillas |
+| Rechazo automático (delta) | PASS | `git diff base...HEAD`: tests, binarios, skip/only, secretos | 1 línea quitada en el test (`assertLessEqual(... {"request-transformer","pre-function"})`): se **amplía** con `post-function`, y la huella md5 se exige en otro test · 0 binarios · 0 skip · 0 secretos | Archivos fuera de `lote-B.md` declarados en la entrega (pedidos por el orquestador) |
+| CI de `5369e6bd8` | Parcial | `gh api …/commits/5369e6bd8/check-runs` | 2/2 success. `ci.yml` no corre porque la base no es main/dev/test | 6h y 6k los corrí a mano (M8-2, M9-2) |
+
+### Detalle del banco propio (M8-4), `aportaya/kong:rev13`, ruta pública `GET /api/v1/publico/grupos/<id>/bloques`
+
+```text
+[sin replicas desde el inicio -> 503] HTTP 503 | application/json; charset=utf-8 | X-Request-Id: a9e22a25-…  → {"codigo":"AP-BOR-02",…,"trazaId":"a9e22a25-…"}
+[sano]       HTTP 200 | application/json | X-Request-Id: 11111111-2222-4333-8444-555555555555 → {"eco":"ok"}
+[s503]       HTTP 503 | application/json | Content-Length: 51 → {"codigo":"AP-BD-06","mensaje":"x","trazaId":"svc"}   (intacto)
+[s502]       HTTP 502 | text/html; charset=UTF-8 → <h1>502 propio del servicio</h1>                           (intacto)
+[s504]       HTTP 504 | application/json → {"codigo":"AP-SVC-504","mensaje":"y"}                               (intacto)
+[s503vacio]  HTTP 503 | text/plain | Content-Length: 0 → (vacío)                                                 (no se inyecta cuerpo)
+[colgado]    HTTP 504 | application/json; charset=utf-8 | X-Request-Id: 11111111-… → {"codigo":"AP-BOR-03",…,"trazaId":"11111111-…"}
+[basura, Accept: text/html] HTTP 502 | application/json; charset=utf-8 → {"codigo":"AP-BOR-01",…,"trazaId":"<= X-Request-Id>"}
+[apagado (docker stop)]     HTTP 503 → {"codigo":"AP-BOR-02",…}
+[apagado, X-Request-Id de 32 hex] → trazaId "ABCDEF00ABCDEF00ABCDEF00ABCDEF00" (= X-Request-Id)
+[apagado, X-Request-Id '","codigo":"x'] → descartado; trazaId = UUID de correlation-id (= X-Request-Id): sin inyección en el JSON
+keep-alive: dos 503 en la misma conexión (curl «Re-using» 1) → los dos cuerpos son JSON válidos, sin romper el framing
+log de Kong: 0 errores de lua del post-function
+BANCO REV-B13 OK
+```
+
+El chequeador valida cada cuerpo del borde así: claves exactamente `{codigo,mensaje,trazaId}`, el código esperado,
+`trazaId == X-Request-Id`, `Content-Type: application/json; charset=utf-8`, y que el cuerpo no tenga
+`kong|upstream|peer|balancer|nginx|openresty|lua|stack|traceback|request_id|message`. Si hay `Content-Length`, tiene
+que coincidir con el cuerpo.
+
+**Dos fallas del banco en mis primeras corridas.** Las clasifiqué `TEST_BUG`, son mías y no del producto:
+1. Esperé solo 60 s a que el target volviera después de arrancar sin réplicas. Tarda unos 61 s.
+2. Usé POST y HEAD sobre una ruta pública que solo admite GET, y el `jwt` respondió 401.
+
+Una tercera corrida dio 503 en vez de 504 en el caso colgado. La causa: mis cuatro 5xx del servicio sacaron el target por
+el healthcheck **pasivo** (`http_failures: 3`, estados 500/502/503/504), y Kong ya no tenía peer. Ese 503 salió igual con
+`AP-BOR-02`. Con una espera de recuperación (4 s), el caso colgado da 504.
+
+### Observaciones (no bloquean)
+- **O1 · texto del CA en el `PLAN.md`.** La fila H3.S2.M8 dice `{codigo, mensaje, detalle, trazaId}`, pero el ADR-060 §13
+  y la entrega dicen «sin `detalle`». No es un FAIL: `ErrorApi` tiene `@JsonInclude(NON_NULL)`, y `ErrorApi.de(codigo,
+  mensaje, trazaId)` sale con esas mismas tres claves, así que la forma coincide con la de la casa. El orquestador debería
+  alinear el texto del CA con el ADR.
+- **O2 · interacción con el healthcheck pasivo (anterior a M8).** Tres 5xx propios de un servicio sacan su target. Las
+  peticiones siguientes reciben `503 AP-BOR-02` del borde y no el 5xx del servicio, hasta que el healthcheck activo lo
+  devuelve (unos 4 s en mi corrida). Es coherente con el ADR, pero el cliente ve cambiar el código de `AP-BD-06` a
+  `AP-BOR-02`.
+- **O3 · arranque sin réplicas.** Si el servicio levanta después que Kong, el borde tarda unos 61 s en verlo
+  (`KONG_DNS_NOT_FOUND_TTL` más el healthcheck). Es configuración de #602 o anterior, no de este delta.
+
+### No cubierto en esta ronda
+- **Que identidad arranque con el compose regenerado.** Intenté `./gradlew :servicios:identidad:bootJar` y quedó
+  `BLOCKED`: `generateJooq` exige PostgreSQL en `127.0.0.1:5433` con el esquema aplicado (`PSQLException: Connection to
+  127.0.0.1:5433 refused`). Lo que sí probé es que el valor que llega al contenedor ahora es ISO-8601 (M9-4), y que antes
+  era `2026-12-15 00:00:00 +0000 UTC`, el formato que rompía `EvidenciaDeStepUpJwt`. El DoD del PLAN no exige el arranque.
+  Queda para TEST/VPS o para la máquina de desarrollo.
+- Kong en TEST/VPS con servicios reales, la prueba de F (`H4.S3.M7-caida.py`), HTTP/2/TLS en el borde, y los demás
+  errores de Kong (404, 401, 429, 500 de `rate-limiting`), que la entrega declara fuera del CA.
+- La documentación oficial en `developer.konghq.com`: el proxy de la sesión la bloquea con 403. La reemplacé por la fuente
+  del tag 3.9.1, que es igual byte a byte a la imagen.
+- `ci.yml` (6h y 6k) en la CI del PR: no corre por la base. Lo corrí a mano.
+
+**Resultado de la ronda: H3.S2.M8 PASS · H3.S2.M9 PASS.** Los dos quedan sobre la base #602. Esa base tiene sus propios
+FAIL abiertos en las rondas anteriores de este archivo, y este veredicto no los levanta.
+# Ronda R11 — REV-B11 (nube) · H3.S2.M7 / #602 · rama `claude/kong-b-segunda-defensa` @ `65617f1e9` (código en `031ed7c7c`) · 2026-12-05
+
+> **VEREDICTO H3.S2.M7, RONDA R11: PASS, con riesgos residuales.** Todo lo que exige el DoD lo volví a correr yo, con Kong 3.9.1 real y un eco: `probar_guardia.sh` da **127 PASS / 0 FALLA** y `GUARDIA OK`; el generador, 29 tests OK; Z1, Z2 y R10-16 dan **exit 4**, tanto desde mis guiones de R10 como en `probar_guardia.sh`; los 8 mutantes que elegí del ejecutor (Q1, Q3, Q4, Q8, Q12, Q15, Q18 y Q19) quedan en rojo. La config generada de producción arranca y da 404 en el borde en las dos rutas, y la de TEST arranca y reenvía. Probé **29 variantes nuevas** de «Kong llama o reenvía a una ruta solo-TEST» y una inyección por `KONG_NGINX_*`. **Ninguna config de producción que la guardia acepte hizo llegar al eco un request a `/qr/simulador` o a `…/verificacion-de-prueba`.** Quedan tres hallazgos que no bloquean (abajo). El más importante: **el arreglo de R10-08 está incompleto.** Una route ajena «cerrada» con cinco `[^/]+` y `methods` pasa la guardia y le entrega al eco `/aportes/..;/qr/simulador/pagos/<uuid>`. Lo cuento como riesgo, con el mismo criterio que R10-08: solo llega a la ruta solo-TEST si el upstream normaliza `..;`, y Spring Security, con el `StrictHttpFirewall` por defecto, rechaza `;`.
+
+- Entorno: contenedor de nube, Docker 29.9.3, `kong:3.9.1` desde `mirror.gcr.io` y re-etiquetado. Un solo Kong a la vez (`revb11-kong`, red host, proxy `127.0.0.1:18000`), con `eco.py` como doble declarado del upstream (`127.0.0.1:18099`), y ningún servicio real detrás. El único id es sintético (`7d1c2e4a-…`, `<uuid>` en la evidencia). Sin PII ni tokens. Imagen de la corrida: `aportaya/kong:revb11`, construida con `construir_produccion.sh`.
+- Evidencia literal en [`evidencia/H3.REV-B11/`](../../evidencia/H3.REV-B11/) (`01` a `15`), con los guiones en `guiones/`. Las variantes salen de `guiones/variantes_r11.py despliegue/kong/kong.desplegado.yml <dir>`. `guardia.sh` corre solo `inyectar.lua` de la imagen en `produccion`, y `sondear.sh` usa el ENTRYPOINT real, 12 requests de borde con `Kong-Debug: 1` y todo lo que llegó al eco, healthchecks incluidos.
+
+| ID | Veredicto | Comando del revisor | Salida recortada | Motivo |
+|---|---|---|---|---|
+| DoD: `construir_produccion.sh` → `probar_guardia.sh` | PASS | `despliegue/kong/construir_produccion.sh revb11` | `exit=0` · **127 × PASS**, 0 FALLA · `contenedor produccion sin simulador … simulador=404 simulador-uuid=404 verificacion-de-prueba=404` · `config de TEST en test … 401/401/401` · Z1, Z2, R10-16 y R10-08 `exited exit=4` · `GUARDIA OK` | `01-construir.txt`. Coincide con los 127 de la entrega |
+| Generador | PASS | `python3 scripts/generar_gateway.py --verificar`; `python3 -I scripts/test_generar_gateway.py` | `verificar=0` · `Ran 29 tests … OK` | `02-generador.txt` |
+| Z1 / Z2 / R10-16 con mis variantes de R10 | PASS | `variantes.py` de REV-B10 + `guardia.sh` | `r10-06` (healthcheck `/qr/s%69mulador`) **exit 4** · `r10-07` (otel) **exit 4** · `r10-16` (healthcheck + otel a `verificaci%6fn`) **exit 4**, y por separado `r10-16a` (solo healthcheck) y `r10-16b` (solo otel) **exit 4** · `r10-08` **exit 4** | `15-z1-z2-r10-16.txt` |
+| Producción: 404 en el borde | PASS | `sondear.sh r11-00-generada.yml` | simulador (POST/GET, `avisos-de-pago`, `%69`, `QR/Simulador`, `%2e%2e`) → **404** `gateway--simulador-…` · verificación de prueba → **404** · `;` y `..;` → **404** `gateway--separadores-…` · eco: solo `GET /actuator/health/readiness`, `/aportes/x` (control) y el webhook `%2F` (riesgo 2) | `11-sondas-a.txt` |
+| TEST arranca y reenvía | PASS | `kong.test.yml` (targets al eco, sin jwt) en `test` y en `produccion` | `test`: 3 × 200 y `LLEGO POST /qr/simulador/pagos/<uuid>/aviso`, `/qr/simulador/avisos-de-pago`, `/cuentas-bancarias/<uuid>/verificacion-de-prueba` · `produccion`: `exited exit=4` | `14-test-reenvia.txt` |
+| Mutantes del ejecutor (muestra de 8 de 19) | PASS (8/8 en rojo) | `b14-mutantes.sh Q1 Q3 Q4 Q8 Q12 Q15 Q18 Q19` | Q1 `FALLAs=2` · Q3 `6` · Q4 `2` · Q8 `5` · Q12 `1` · Q15 `4` · Q18 `1` · Q19 `3` · `git status` vacío | `03-mutantes.txt` |
+| R11-01 healthcheck **pasivo** | PASS (no es salida) | guardia + `sondear.sh` | guardia exit 3 · eco: solo `GET /actuator/health/readiness` (15 en ~8 s) · las rutas solo-TEST en 404 | El chequeo pasivo no hace requests |
+| R11-02 `upstreams.host_header` con la marca doblemente codificada (`s%2569mulador`) | PASS | guardia | **exit 4** (`aportes.upstream nombra la ruta solo-TEST 'simulador'`) | Decodifica hasta el punto fijo |
+| R11-02b `host_header` sin marca | PASS (no es bypass) | guardia + `sondear.sh` | guardia exit 3 · las rutas solo-TEST en 404 · eco sin llegadas nuevas | `host_header` no cambia el camino |
+| R11-03 target `127.0.0.1:18099/` · R11-03b `…?x=/qr` | PASS | guardia | **exit 4** las dos (`solo host[:puerto], sin camino`) | — |
+| R11-03c target `[::ffff:127.0.0.1]:18099` | PASS (Kong no arranca) | guardia + Kong | guardia exit 3 · Kong `exit=1` (`error parsing declarative config … in 'targets'`) | Falla cerrado. Ver riesgo 4 |
+| R11-04 `http-log` en una route · R11-04b en el consumer | PASS | guardia | **exit 4** las dos (`plugin 'http-log' en una forma que el generador no emite`) | — |
+| R11-05 `zipkin` global · R11-05b en un service | PASS | guardia | **exit 4** las dos | — |
+| R11-06 `statsd` · R11-08 `proxy-cache` | PASS | guardia | **exit 4** las dos | — |
+| R11-07 `request-termination` con `echo` en una route que reenvía | PASS (no es salida) | guardia + `sondear.sh` | guardia exit 3 · `/api/v1/aportes/x` → 200 de Kong y **nada en el eco** · solo-TEST en 404 | `echo` le devuelve el request al cliente y no llama al upstream |
+| R11-10 `vaults` · R11-11 `certificates`+`snis` · R11-11b `snis` sueltos | PASS | guardia | **exit 4** las tres (`declara 'vaults'/'certificates'/'snis'`) | — |
+| R11-12 consumer con `request-termination` (`trigger`) + `jwt` con `anonymous` en la terminadora | PASS (no es bypass) | guardia + `sondear.sh` | guardia **exit 3** · Kong: simulador → **503** (gana `gateway--simulador-…`, que ya no corta) · eco: nada | **Hay diferencia entre la guardia y Kong:** la config de consumer le gana a la de route y la terminadora deja de cortar. Como no tiene service, Kong cae en 503 (falla cerrado). Ver riesgo 3 |
+| R11-12b consumer con `opentelemetry` · R11-12c consumer con `rate-limiting` y `redis_host` | PASS | guardia | **exit 4** las dos | — |
+| R11-13 plugin de primer nivel con `route:` por nombre | PASS | guardia | **exit 4** (`plugin global 'request-termination', que el generador no emite`) | — |
+| R11-13b/13c plugin de service o de consumer con `route: gateway--simulador-…` | PASS | guardia | **exit 4** las dos | Por la marca del nombre de la route |
+| **R11-14 ajena «cerrada» con 5 × `[^/]+` y `methods: [POST]` (aportes)** | **PASS con riesgo (R10-08 sigue abierto)** | guardia + `sondear.sh` | guardia **exit 3** · `POST /api/v1/aportes/..;/qr/simulador/pagos/<uuid>` → **200**, gana `aportes--r11` · eco: `LLEGO POST /aportes/..;/qr/simulador/pagos/<uuid>` | `11-sondas-b.txt`. Riesgo 1 |
+| **R11-14b lo mismo en entregas (4 × `[^/]+`)** | **PASS con riesgo** | ídem | guardia **exit 3** · `POST /api/v1/entregas/..;/cuentas-bancarias/<uuid>/verificacion-de-prueba` → **200** · eco: `LLEGO POST /entregas/..;/cuentas-bancarias/<uuid>/verificacion-de-prueba` | Riesgo 1 |
+| R11-15 `_format_version: '2.1'` | PASS (Kong no arranca) | guardia + Kong | guardia **exit 3** · Kong `exit=1`: `in entry 1 of 'paths': should start with: / (fixed path) or ~/ (regex path)` | El cargador migra los paths `~/…` a `~~/…` (`kong/db/migrations/migrate_path_280_300.lua`, que además decodifica `%XX`) y los rechaza. Falla cerrado. Ver riesgo 4 |
+| R11-16 alias YAML: la misma route como terminadora y como route de `aportes` | PASS | guardia | **exit 4** (`no queda por debajo de la terminadora del borde`) | — |
+| R11-17 healthcheck activo con `headers` que llevan la marca | PASS | guardia | **exit 4** | — |
+| R11-17b healthcheck activo con `headers` sin marca e `interval: 1` | PASS (no es bypass) | guardia + `sondear.sh` | guardia exit 3 · eco: 67 × `GET /actuator/health/readiness` y ninguna llegada a una ruta solo-TEST | El camino está fijo |
+| R11-09 `KONG_NGINX_PROXY_*` inyecta un `location` (X9/X11, fuera de alcance) | **Riesgo, no FAIL** | config **generada**, guardia intacta, `-e KONG_NGINX_PROXY_CLIENT_BODY_BUFFER_SIZE="8k; location = /r11 { …_by_lua_block { return } … proxy_pass http://127.0.0.1:18099/qr/simulador/pagos/<uuid>; } client_body_timeout 60s"` | Kong `running` · `POST /r11` → **200** · eco: `LLEGO POST /qr/simulador/pagos/<uuid>` · el borde sigue cortando `/api/v1/qr/simulador/…` (404) | `13-kong-env.txt`. Riesgo 5. `KONG_ERROR_TEMPLATE_*` son archivos locales y no abren conexiones (`kong_defaults.lua:21-23`) |
+| Rechazo automático | PASS | `git diff --name-only --diff-filter=A origin/dev...HEAD \| grep -iE 'png\|jpe?g\|…'`; `+@Disabled/skip/.only` en tests; grep de secretos | 0 binarios · 0 skip · 0 secretos · archivos solo en `despliegue/kong`, `scripts/` (generador y test) y `docs/…` · las 3 aserciones `-` de `test_generar_gateway.py` se reemplazan por la misma aserción, con más contexto en el mensaje o con el conjunto de R9 | — |
+| CI del head (`65617f1e9`) | PASS (lo del lote) | `gh api …/commits/65617f1e9/check-runs` | 12 success (incluidos `Los cinco corredores`, `Trivy` y `bootJar y docker build`), 4 skipped por regla, 0 failure · `App — goldens` y `Release/navegación iOS` todavía corriendo (app móvil, fuera del lote) | — |
+
+### Riesgos residuales (no bloquean el PASS de la ronda; el orquestador decide)
+1. **R10-08 no quedó cerrado (R11-14/14b).** La «forma cerrada» (`/<literal>(/<literal>|/[^/]+)*`) admite tantos `[^/]+` como se quieran. Con `methods` (o `hosts`) la route le gana a la terminadora de separadores (410), y Kong le entrega al upstream `/aportes/..;/qr/simulador/pagos/<uuid>`. El comentario de `inyectar.lua` («no puede llevar segmentos de mas despues de un `..;`») y la fila R10-08 de la entrega afirman más de lo que el código garantiza. Tomcat sin firewall resuelve `..;/` a la ruta solo-TEST. `plataforma/comun-web` (`ConfiguracionDeSeguridad`, sin `HttpFirewall` propio) deja el `StrictHttpFirewall` por defecto, que rechaza `;`, y el controlador del simulador está bajo `@Profile({"local","test"})`. **No lo verifiqué contra un servicio real.** Arreglo sugerido, que no escribo: que ninguna route que reenvía quede por encima de la terminadora de separadores (que el piso no admita excepción «ajena» para ella), o que `[^/]+` sea `[^/;%\\]+` en la forma cerrada y en el generador.
+2. **Ya con la config GENERADA**, `POST /api/v1/pagos/webhooks/..%2F..%2Fqr%2Fsimulador%2Fpagos%2F<uuid>` llega al eco tal cual (lo gana `aportes--publico--recibirwebhookpasarela`). Reproduce el hallazgo abierto de la entrega, que pide decisión del orquestador (#606). Depende de lo mismo: que el upstream decodifique `%2F`.
+3. **La terminadora se puede anular con la precedencia de Kong (R11-12).** Un `request-termination` de consumer, con `jwt` `anonymous` en la terminadora, le gana al de la route, así que la guardia cree que corta y Kong no corta. Hoy falla cerrado (503) porque la terminadora no tiene service. Conviene que `terminadora()` exija `request-termination` como único plugin con alcance de consumer, o que la guardia rechace `request-termination` en `consumers` y `jwt.config.anonymous` fuera de lo que emite el generador.
+4. **Diferencias entre la guardia y Kong que fallan cerrado.** `_format_version` distinto de `'3.0'` (R11-15: Kong migra y reescribe los paths al cargarlos) y los targets IPv6 mapeados (R11-03c). Hoy Kong no arranca. Exigir `_format_version: '3.0'` en la lista blanca evita depender de eso.
+5. **`KONG_NGINX_*` (X9/X11, declarado fuera de alcance).** Con una sola variable de entorno, Kong le manda al upstream `POST /qr/simulador/pagos/<uuid>` aunque la guardia y la config estén intactas. La guardia no ve el entorno. Que el despliegue fije o vacíe `KONG_NGINX_*` (lista blanca en el compose o el manifiesto), o que `arrancar.sh` se niegue a arrancar con `KONG_NGINX_*` fuera de `local`/`test`.
+
+### No cubierto en R11
+Servicios reales detrás de Kong (los upstreams fueron un eco), así que la conducta de Tomcat y Spring con `..;/` y `%2F` sigue sin verificar en runtime. Solo corrí 8 de los 19 mutantes Q, y ninguno de M*/N*. No probé https/SNI en el proxy, gRPC ni `KONG_ROUTER_FLAVOR=traditional` (también es entorno). Tampoco si el exportador de otel resuelve `otel-collector` contra un `upstream` con ese nombre (el camino quedaría fijo en `/v1/traces`). El PR queda en draft: este veredicto es de H3.S2.M7, no de las 25 microtareas del lote.
