@@ -9,33 +9,33 @@
       "cuerpo": {
         "items": [
           {
-            "ordenRetiroId": "5c1e0000-0000-4000-8000-00000000e001",
-            "estado": "PAGADA",
+            "ordenRetiroId": "64561dec-32a2-48cc-86f4-a52096f8d6b8",
+            "estado": "PENDIENTE",
             "monto": {
-              "monto": "300.00",
+              "monto": "4.44",
               "moneda": "BOB"
             },
             "costoRetiro": {
-              "monto": "0.00",
+              "monto": "4.44",
               "moneda": "BOB"
             },
             "montoNeto": {
-              "monto": "300.00",
+              "monto": "4.44",
               "moneda": "BOB"
             },
-            "destinoEnmascarado": "****4821",
-            "solicitadoEn": "2026-12-05T14:00:00Z",
-            "pagadoEn": "2026-12-05T16:00:00Z"
+            "destinoEnmascarado": "destinoEnmascarado",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "pagadoEn": "2026-01-15T10:30:00Z"
           }
         ],
-        "proximoCursor": null
+        "proximoCursor": "proximoCursor"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "items": [],
-        "proximoCursor": null
+        "proximoCursor": "proximoCursor"
       }
     },
     "adverso": {
@@ -43,33 +43,33 @@
       "cuerpo": {
         "items": [
           {
-            "ordenRetiroId": "5c1e0000-0000-4000-8000-00000000e004",
-            "estado": "RECHAZADA",
+            "ordenRetiroId": "64561dec-32a2-48cc-86f4-a52096f8d6b8",
+            "estado": "PENDIENTE",
             "monto": {
-              "monto": "666.66",
+              "monto": "4.44",
               "moneda": "BOB"
             },
             "costoRetiro": {
-              "monto": "0.00",
+              "monto": "4.44",
               "moneda": "BOB"
             },
             "montoNeto": {
-              "monto": "666.66",
+              "monto": "4.44",
               "moneda": "BOB"
             },
-            "destinoEnmascarado": "****4821",
-            "solicitadoEn": "2026-12-05T14:00:00Z",
-            "pagadoEn": null
+            "destinoEnmascarado": "destinoEnmascarado",
+            "solicitadoEn": "2026-01-15T10:30:00Z",
+            "pagadoEn": "2026-01-15T10:30:00Z"
           }
         ],
-        "proximoCursor": null
+        "proximoCursor": "proximoCursor"
       }
     },
     "rechazo": {
-      "estado": 403,
+      "estado": 404,
       "cuerpo": {
         "codigo": "AP-CU148-01",
-        "mensaje": "Tu rol en el socio no permite esta operacion.",
+        "mensaje": "Rol insuficiente",
         "detalle": {},
         "trazaId": "traza-listarRetirosDeSocio-rechazo"
       }
