@@ -9,7 +9,10 @@ export default defineConfig({
   testMatch: [/.*\.spec\.ts/, /.*\.e2e\.ts/],
   outputDir: '../../.playwright/web',
   reporter: [['list']],
-  use: { baseURL: 'http://127.0.0.1:4173', colorScheme: 'light' },
+  // Regla 80.3.8: trace y captura en fallo, siempre. Sin esto la falla intermitente de
+  // `Page.captureScreenshot` del 2026-12-05 (corrida 47517719090, H6.S1.M10) quedo sin trace y
+  // no se pudo diagnosticar. Solo se conservan cuando el test falla: no pesa en la corrida verde.
+  use: { baseURL: 'http://127.0.0.1:4173', colorScheme: 'light', trace: 'retain-on-failure', screenshot: 'only-on-failure' },
   // Dos servidores, en este orden. El segundo es el sitio; el primero es la API
   // simulada, y no es un lujo: `/publico/sorteos/:id` se renderiza en el servidor CON
   // DATOS —es una ruta `Server`, no prerenderizada—, asi que sin backend la pagina
