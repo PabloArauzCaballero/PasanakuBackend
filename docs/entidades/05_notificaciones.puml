@@ -557,7 +557,7 @@ entity "canal_vinculado" as canal {
   --
   # usuario_id : UUID <<FK, IDX>>
   tipo : VARCHAR(15) <<CK>>
-  identificador : VARCHAR(150) <<UQ+tipo>>
+  identificador : VARCHAR(255) <<UQ+tipo>>
   verificado : BOOLEAN
   verificado_en : TIMESTAMPTZ <<NULL>>
   opt_in_en : TIMESTAMPTZ <<NULL>>
@@ -571,7 +571,7 @@ entity "canal_vinculado" as canal {
 entity "lista_supresion" as supres {
   * id : UUID <<PK>>
   --
-  identificador : VARCHAR(150) <<UQ+canal>>
+  identificador : VARCHAR(255) <<UQ+canal>>
   canal : VARCHAR(15) <<CK>>
   motivo : VARCHAR(25) <<CK>>
   categoria : VARCHAR(20) <<CK, IDX>>
@@ -603,7 +603,7 @@ entity "envio_notificacion" as envio {
   # version_plantilla_id : UUID <<FK>>
   # canal_vinculado_id : UUID <<FK, NULL>>
   canal : VARCHAR(15) <<CK>>
-  destinatario : VARCHAR(150)
+  destinatario : VARCHAR(255)
   clave_idempotencia : VARCHAR(120)
   encolado_en : TIMESTAMPTZ
   contenido_enviado : TEXT
