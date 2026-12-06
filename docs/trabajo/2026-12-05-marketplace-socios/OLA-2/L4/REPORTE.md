@@ -11,6 +11,8 @@
 
 Rojos de `105aab90b` clasificados con su log: (1) «Bóveda, seguridad, carriles…» y «La bóveda y el esquema no divergen» = `verificar_seguridad.py` bloque 4, tokens `tok-sintetico*` → **de este PR**, arreglado (`tok-ejemplo`); (2) «Frontend — Flutter y Angular» = `portal-socios:test:a11y` «No tests found» → **de este PR**, arreglado con 3 specs a11y (4 tests); (3) OSV-Scanner = `minimatch` 11.0.9 en `yarn.lock`, idéntico en `origin/dev` → **de dev**, sin tapar. Segundo merge de `origin/dev` (conflicto solo en un generado, regenerado sin diferencia). Local: `test:front` 122/122, `test:a11y` 4/4, build OK, verificadores OK, E2E+axe+capturas 46/46 (capturas miradas). Evidencia: `evidencia/h2s2m1-*.txt`.
 
+**CI del head `8db5cd927`:** 20 check runs, todos en verde o `skipped` (guardas de `main`) salvo OSV-Scanner (`minimatch` 11.0.9 → 11.0.10, el mismo `yarn.lock` que `origin/dev`; lo arregla otra sesión). Lista: [evidencia/h2s2m1-check-runs-8db5cd9.txt](evidencia/h2s2m1-check-runs-8db5cd9.txt). Capturas reales de CI: [run 47600014124](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47600014124), artifact `portal-socios-capturas` (id 15966687818, 20 MB).
+
 ## Completado
 
 | ID | Qué se logró (observable) | Comando | Resultado |
