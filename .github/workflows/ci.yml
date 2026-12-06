@@ -712,7 +712,10 @@ jobs:
       # requieren grupo, cámara y API real van en su gate de dispositivo físico;
       # correr sus guiones incompletos aquí daría una señal falsa.
       - name: integracion · portada, tour y registro en simulador
-        timeout-minutes: 20
+        # 30 y no 20 (PR #685): con firebase_core/firebase_messaging, Patrol compila el SDK de Firebase por
+        # SwiftPM antes del primer test. Job 146271988045: paso 22:37:12, primer test 22:56:21, corte
+        # 22:57:26; en dev (job 146238974648, sin Firebase) el paso entero dura 9 min 36 s.
+        timeout-minutes: 30
         working-directory: apps/movil
         run: patrol test --target integration_test/arranque_y_registro_test.dart -d "$SIMULADOR_UDID" --dart-define=API=http://127.0.0.1:4010/api/v1 --verbose
 
