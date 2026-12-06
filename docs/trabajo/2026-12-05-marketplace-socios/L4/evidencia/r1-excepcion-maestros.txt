@@ -1,0 +1,10 @@
+# Guarda sin_capturas — excepción maestros (2026-12-06)
+herramientas/iconos-3d/maestros/a.png -> exit 0 (esperado 0)
+herramientas/iconos-3d/maestros/a.webp -> exit 1 (esperado 1)
+herramientas/iconos-3d/maestros/sub/a.png -> exit 1 (esperado 1)
+herramientas/iconos-3d/fuera.png -> exit 1 (esperado 1)
+otra/carpeta/a.png -> exit 1 (esperado 1)
+packages/diseno_flutter/assets/categorias/a.webp -> exit 0 (esperado 0)
+repo real: bash scripts/ci/sin_capturas.sh origin/dev
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 1ddffa299dfeed353f0a2426d40e6cd2fa90a208.
+exit 0
