@@ -14,23 +14,23 @@
 ## H1 — Adjuntos contra MinIO real
 **CA:** Dado el servicio de conversaciones con el adaptador S3 apuntando a un MinIO real, cuando se sube un adjunto por debajo, en el tope y por encima del límite, entonces entran los dos primeros (objeto con tamaño y SHA-256 exactos) y el tercero da 422 AP-CU152-03 sin objeto; y la URL temporal sirve el archivo y vence.
 **DoD:** `./gradlew :servicios:conversaciones:integrationTest --tests '*CU152AdjuntosMinioReal*'` en verde con conteos; `:servicios:conversaciones:check`; `verificar_seguridad.py`; generadores sin diff.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Prueba de integración
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Ayudante `MinioDePrueba` (contenedor compartido, bucket) | el contenedor arranca y acepta `putObject` | `integrationTest --tests '*CU152AdjuntosMinioReal*'` | TODO |
-| H1.S1.M2 | Imagen: 10 MB−1, 10 MB, 10 MB+1 | objeto con tamaño y SHA-256 iguales a los del origen; +1 → 422 y 0 objetos nuevos | ídem | TODO |
-| H1.S1.M3 | Audio: 5 MB−1, 5 MB, 5 MB+1 | ídem con 5 MB | ídem | TODO |
-| H1.S1.M4 | URL temporal: sirve el archivo, firma alterada → 403, vence | GET 200 con los bytes; tras vencer ≠ 200 | ídem | TODO |
-| H1.S1.M6 | PRODUCT_BUG hallado por M5 (agregada, regla 20 §6.6): `CU152Adjuntos.guardar` convertía la caída real de MinIO (`ErrorDeDominio` con causa) en 422 | MinIO inalcanzable → 503 AP-CU152-07; regla de tipo/tamaño sin causa sigue 422 | `integrationTest --tests '*CU152*'` | TODO |
-| H1.S1.M5 | Inválidos: `.exe` como `.jpg`, MinIO inalcanzable, baja lógica | 422 sin objeto; 503 AP-CU152-07 sin fila; etiqueta `baja=si` | ídem | TODO |
+| H1.S1.M1 | Ayudante `MinioDePrueba` (contenedor compartido, bucket) | el contenedor arranca y acepta `putObject` | `integrationTest --tests '*CU152AdjuntosMinioReal*'` | HECHO |
+| H1.S1.M2 | Imagen: 10 MB−1, 10 MB, 10 MB+1 | objeto con tamaño y SHA-256 iguales a los del origen; +1 → 422 y 0 objetos nuevos | ídem | HECHO |
+| H1.S1.M3 | Audio: 5 MB−1, 5 MB, 5 MB+1 | ídem con 5 MB | ídem | HECHO |
+| H1.S1.M4 | URL temporal: sirve el archivo, firma alterada → 403, vence | GET 200 con los bytes; tras vencer ≠ 200 | ídem | HECHO |
+| H1.S1.M6 | PRODUCT_BUG hallado por M5 (agregada, regla 20 §6.6): `CU152Adjuntos.guardar` convertía la caída real de MinIO (`ErrorDeDominio` con causa) en 422 | MinIO inalcanzable → 503 AP-CU152-07; regla de tipo/tamaño sin causa sigue 422 | `integrationTest --tests '*CU152*'` | HECHO |
+| H1.S1.M5 | Inválidos: `.exe` como `.jpg`, MinIO inalcanzable, baja lógica | 422 sin objeto; 503 AP-CU152-07 sin fila; etiqueta `baja=si` | ídem | HECHO |
 
 ### H1.S2 — Gates y entrega
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Gates | `check`, `verificar_seguridad.py`, generadores sin diff | comandos del DoD | TODO |
-| H1.S2.M2 | PLAN de OLA-3/L1, REPORTE, PR a `dev` | reporte con avance en la primera línea; PR abierto | `gh api` | TODO |
+| H1.S2.M1 | Gates | `check`, `verificar_seguridad.py`, generadores sin diff | comandos del DoD | HECHO |
+| H1.S2.M2 | PLAN de OLA-3/L1, REPORTE, PR a `dev` | reporte con avance en la primera línea; PR abierto | `gh api` | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
