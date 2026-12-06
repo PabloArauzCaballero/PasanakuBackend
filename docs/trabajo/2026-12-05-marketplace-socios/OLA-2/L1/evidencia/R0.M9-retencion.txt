@@ -1,0 +1,13 @@
+R0.M9 — retencion sin socio (hallazgo 9 de R0-641, regla 91). Nucleo = servidor HTTP de verdad (ServidorHttpDePrueba, doble declarado).
+
+El test previo sinSocioOFalla AFIRMABA el defecto («si leer el socio falla, sale igual» con HECHO). Se partio en dos: sinSocio (limite, sin cambio) y siFallaLeerElSocioNoRetiene (invalido, requisito NUEVO del veredicto: falla cerrado). No es debilitar: la asercion nueva es mas estricta (exige NO_DISPONIBLE y CERO POST a nucleo).
+
+ANTES: test --tests '*BilleteraPorHttpSocioTest' -> EXIT=1
+BilleteraPorHttpSocioTest: tests=3 failures=1 errors=0 skipped=0
+  FAIL inválido: si no se puede leer el socio de la compra, la rete -> org.opentest4j.AssertionFailedError:  expected: NO_DISPONIBLE  but was: HECHO
+
+DESPUES: spotlessApply + test --tests '*BilleteraPorHttp*' -> EXIT=0
+BilleteraPorHttpTest: tests=7 failures=0 errors=0 skipped=0
+BilleteraPorHttpSocioTest: tests=3 failures=0 errors=0 skipped=0
+
+Bitacora: solo el compraId (identificador), sin importes ni datos de personas.

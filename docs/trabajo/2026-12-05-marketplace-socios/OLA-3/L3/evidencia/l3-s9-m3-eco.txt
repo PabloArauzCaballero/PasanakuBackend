@@ -1,0 +1,19 @@
+## L3.S9.M3 — eco del socket con el mismo idCliente (R0 #3, reproducción R0-A)
+ANTES (solo infraestructura de prueba: esperaDeReintentoProvider y ApiFalsa.antesDeEnviar)
+$ flutter test test/conversaciones/unidad/hilo_r0_test.dart
+00:00 +0 -1: R0-A: el POST se cae pero el servidor lo guardó; el eco del socket con el mismo idCliente saca el pendiente y corta el reintento [E]
+  Expected: empty
+    Actual: [Instance of 'EnvioPendiente']
+00:00 +0 -2: R0-A límite: el POST responde con fallo DESPUÉS del eco; el pendiente no reaparece como «no se envió» [E]
+  Expected: empty
+    Actual: [Instance of 'EnvioPendiente']
+00:00 +0 -2: Some tests failed.
+EXIT=1
+
+DESPUÉS (ColaDeEnvio.confirmadoPorEco + Hilo._confirmarEco en socket y REST)
+$ flutter test test/conversaciones/unidad/hilo_r0_test.dart
+00:00 +2: All tests passed!
+EXIT=0
+$ flutter test test/conversaciones
+00:13 +137: All tests passed!
+EXIT=0

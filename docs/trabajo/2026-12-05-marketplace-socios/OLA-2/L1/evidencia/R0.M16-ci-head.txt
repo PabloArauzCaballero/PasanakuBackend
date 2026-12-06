@@ -1,0 +1,26 @@
+R0.M16 · CI del head de #641 (relevo R0, tercera sesion). Sin datos personales.
+
+Rojos del head 491751dbe (run 47562237503), clasificados con el log:
+1. «Formato, reglas propias y compilacion» -> testBarrido (plataforma/comun-pruebas), 2 fallos PROPIOS:
+   - SalidasSensiblesBarridoTest: MapeoDeProductos.java:51 «claveImagen» dentro de URI.create (nombre de objeto, no credencial).
+     Arreglo (fe1856da4): el nombre del objeto se lee en una variable aparte.
+   - SecretosSinDefaultBarridoTest: ARCHIVOS_CLAVE con default vacio en servicios/publicidad/application.yml.
+     Arreglo (e36dcd4a2): `${ARCHIVOS_CLAVE}` sin default (regla 90.3.4, igual que identidad y kyc) + ArranqueTest la registra.
+     NO se toco el registro DEUDA_CONOCIDA del guard.
+2. «La boveda y el esquema no divergen» -> scripts/test_generar_compose.py: generar_compose.py salia 1 por
+   «Variables que ningun valor cubre: SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS, SOCIOS_KYB_NIVEL_KYC_MINIMO, SOCIOS_URL_IMAGENES» (PROPIO).
+   Arreglo (fe1856da4): las tres en DE_DESARROLLO y DE_ENTORNO con el mismo valor que el application.yml; docker-compose.coolify.yml regenerado
+   (publicidad ahora recibe ARCHIVOS_*).
+3. «Contratos y clientes generados» (tras el merge de dev 2792459ed): barril Dart de nucleo-financiero y ejemplos del simulado sin regenerar (PROPIO).
+   Arreglo: 977722199 (barril) y 5ed68636e (ejemplos): `generateOpenApiClients` + `git add -u -- clientes/` y el build del simulado (contratos-a-json, generar-ejemplos, inyectar-ejemplos).
+4. «Frontend — Flutter y Angular»: UN test e2e de apps/backoffice (catalogo-gobierno.e2e.ts:143, `page.evaluate: AbortError`), ajeno al diff
+   (el PR solo toca matriz-de-roles.spec.ts y operaciones.json en apps/backoffice); en la corrida de #620/L2 (47562242673) la misma suite dio 434 passed. Se reevalua con la CI del nuevo head.
+5. «Dependencias vulnerables (OSV-Scanner)»: NO es de este PR. `git diff origin/dev...HEAD -- yarn.lock '*package.json' .github/osv-scanner.toml` vacio;
+   dev (aa8edf9ef) tiene minimatch 11.0.9 (GHSA-3924-r96c-gp9w, arreglada en 11.0.10). Lo arregla la rama claude/osv-dev-ghsa-3924-r96c-gp9w (98215614c, otra sesion).
+
+Local (PostgreSQL 16 en Docker, aplicar.sql EXIT=0):
+  ./gradlew spotlessCheck :servicios:publicidad:test :servicios:publicidad:webTest :plataforma:comun-pruebas:testBarrido  -> BUILD SUCCESSFUL
+  ./gradlew :servicios:publicidad:integrationTest :servicios:publicidad:testBarrido                                       -> BUILD SUCCESSFUL
+  python3 scripts/verificar_seguridad.py -> EXIT=0 · verificar_criterios.py --servicio publicidad -> «Sin divergencias entre la boveda y el codigo.»
+  python3 -I scripts/test_generar_compose.py -> Ran 8 tests OK
+No cubierto: frontend e2e y Ajv del simulado (solo CI).
