@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
 
-> **AVANCE R2 (rondas H2.S1 + H2.S2): 18 / 21 — 85,7 %.** Cerrada la decisión de la cuenta del plan (2.3.02); M11 A MEDIAS (DDL fuera del carril, mutantes) y M12 (cierre) sin cerrar; ver «Ronda R2 de #636».
+> **AVANCE R2 (rondas H2.S1 + H2.S2): 17 / 20 — 85,0 %.** Cerrada la decisión de la cuenta del plan (2.3.02); M11 A MEDIAS (DDL fuera del carril, mutantes) y M12 (cierre) sin cerrar; ver «Ronda R2 de #636».
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L2-billetera` (desde `origin/claude/marketplace-ola2-plan`, PR #620)
 - Relevos: la sesión 1 empujó solo el PLAN; la sesión 2 cerró H1.S1.M1–M2 y dejó M3 en WIP (`da9a10a14`); esta sesión (relevo 2)
