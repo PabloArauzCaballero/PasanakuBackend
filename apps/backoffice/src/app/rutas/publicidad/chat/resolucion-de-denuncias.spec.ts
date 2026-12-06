@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest'
+import { boton, configurar, esperar, montar, texto } from '../publicidad.apoyo'
+import { abrirFicha, confirmar, decidir, denuncia, escribirMotivo, lote, pagina, RESOLUCION } from './chat.apoyo'
+import { PantallaDeDenunciasDelChat } from './pantalla-de-denuncias-del-chat'
+
+/** H3.S5.M2 · CU-158 · Decidir una denuncia: motivo, confirmación, doble envío y errores del servidor (doble declarado). */
+describe('PantallaDeDenunciasDelChat · resolver', () => {
+  it('correcto · procedente: pide motivo, manda {decision, motivo} y la denuncia sale de la cola solo tras el 2xx', async () => {
+    const http = configurar(['CONVERSACIONES_MODERAR'])
+    const f = await montar(PantallaDeDenunciasDelChat)
+    lote(http, 'ABIERTA').flush(pagina([denuncia(1)]))
+    await esperar(f)
+    await abrirFicha(f)
+    await decidir(f, 'Procedente: retirar el mensaje')
+    escribirMotivo('  Es publicidad no solicitada repetida  ')
+    await esperar(f)
+    await confirmar(f, 'Retirar mensaje')
+    const req = http.expectOne(RESOLUCION(1))
+    expect(req.request.method).toBe('POST')
+    expect(req.request.body).toEqual({ decision: 'PROCEDENTE', motivo: 'Es publicidad no solicitada repetida' })
+    expect(texto(f)).toContain('Comprá ya')
+    req.flush({ denunciaId: 'x', mensajeId: 'y', motivo: 'SPAM', estado: 'PROCEDENTE', creadaEn: '2026-12-05T13:00:00Z' })
+    await esperar(f)
+    expect(texto(f)).toContain('No hay denuncias abiertas.')
+    expect(texto(f)).toContain('Denuncia resuelta: el mensaje quedó retirado.')
+  })
+
+  it('correcto · improcedente manda IMPROCEDENTE y dice que el mensaje sigue visible', async () => {
+    const http = configurar(['CONVERSACIONES_MODERAR'])
+    const f = await montar(PantallaDeDenunciasDelChat)
+    lote(http, 'ABIERTA').flush(pagina([denuncia(1)]))
+    await esperar(f)
+    await abrirFicha(f)
+    await decidir(f, 'Improcedente: dejar el mensaje')
+    escribirMotivo('Es una consulta normal')
+    await esperar(f)
+    await confirmar(f, 'Dejar mensaje')
+    const req = http.expectOne(RESOLUCION(1))
+    expect(req.request.body).toEqual({ decision: 'IMPROCEDENTE', motivo: 'Es una consulta normal' })
+    req.flush({ denunciaId: 'x', mensajeId: 'y', motivo: 'SPAM', estado: 'IMPROCEDENTE', creadaEn: '2026-12-05T13:00:00Z' })
+    await esperar(f)
+    expect(texto(f)).toContain('Denuncia resuelta: el mensaje sigue visible.')
+  })
+
+  it('límite · sin motivo no se envía nada y el campo lo dice; con el motivo en blanco igual', async () => {
+    const http = configurar(['CONVERSACIONES_MODERAR'])
+    const f = await montar(PantallaDeDenunciasDelChat)
+    lote(http, 'ABIERTA').flush(pagina([denuncia(1)]))
+    await esperar(f)
+    await abrirFicha(f)
+    await decidir(f, 'Procedente: retirar el mensaje')
+    escribirMotivo('   ')
+    await esperar(f)
+    await confirmar(f, 'Retirar mensaje')
+    expect(http.match(RESOLUCION(1))).toHaveLength(0)
+    expect(document.querySelector('ap-dialogo-de-resolucion')!.textContent).toContain('Escribí el motivo de tu decisión.')
+  })
+
+  it('límite · doble clic en confirmar envía una sola petición', async () => {
+    const http = configurar(['CONVERSACIONES_MODERAR'])
+    const f = await montar(PantallaDeDenunciasDelChat)
+    lote(http, 'ABIERTA').flush(pagina([denuncia(1)]))
+    await esperar(f)
+    await abrirFicha(f)
+    await decidir(f, 'Procedente: retirar el mensaje')
+    escribirMotivo('Spam')
+    await esperar(f)
+    const b = boton(document.querySelector('ap-dialogo-de-resolucion')!, 'Retirar mensaje')!
+    b.click()
+    b.click()
+    await esperar(f)
+    expect(http.match(RESOLUCION(1))).toHaveLength(1)
+  })
+
+  it('error · 409 AP-CU158-03 (ya resuelta): lo dice con palabras del dominio, deja el diálogo con lo escrito y la fila sigue', async () => {
+    const http = configurar(['CONVERSACIONES_MODERAR'])
+    const f = await montar(PantallaDeDenunciasDelChat)
+    lote(http, 'ABIERTA').flush(pagina([denuncia(1)]))
+    await esperar(f)
+    await abrirFicha(f)
+    await decidir(f, 'Procedente: retirar el mensaje')
+    escribirMotivo('Spam repetido')
+    await esperar(f)
+    await confirmar(f, 'Retirar mensaje')
+    http.expectOne(RESOLUCION(1)).flush({ codigo: 'AP-CU158-03', mensaje: 'detalle interno', trazaId: 'tz-1' }, { status: 409, statusText: 'x' })
+    await esperar(f)
+    const dialogo = document.querySelector('ap-dialogo-de-resolucion')!
+    expect(dialogo.textContent).toContain('Esta denuncia ya la resolvió otra persona')
+    expect(dialogo.textContent).not.toContain('detalle interno')
+    expect((dialogo.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Spam repetido')
+    expect(texto(f)).toContain('Comprá ya')
+    // El botón vuelve a estar disponible: el bloqueo era solo mientras la petición estaba en curso.
+    expect(boton(dialogo, 'Retirar mensaje')).toBeDefined()
+  })
+
+  it('inválido · 403 al decidir: se muestra el mensaje traducido y nada se quita de la cola', async () => {
+    const http = configurar(['CONVERSACIONES_MODERAR'])
+    const f = await montar(PantallaDeDenunciasDelChat)
+    lote(http, 'ABIERTA').flush(pagina([denuncia(1)]))
+    await esperar(f)
+    await abrirFicha(f)
+    await decidir(f, 'Improcedente: dejar el mensaje')
+    escribirMotivo('Normal')
+    await esperar(f)
+    await confirmar(f, 'Dejar mensaje')
+    http.expectOne(RESOLUCION(1)).flush({ mensaje: 'interno' }, { status: 403, statusText: 'x' })
+    await esperar(f)
+    expect(document.querySelector('ap-dialogo-de-resolucion')!.textContent).toContain('No tenés acceso a esto.')
+    expect(texto(f)).toContain('Comprá ya')
+  })
+})

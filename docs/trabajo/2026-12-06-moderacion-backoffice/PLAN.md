@@ -17,30 +17,30 @@
 
 ### H1.S1 — Acceso: permiso, ruta y menú
 **CA:** la entrada «Denuncias del chat» aparece solo con `CONVERSACIONES_MODERAR` y la ruta la exige.
-**DoD:** `yarn workspace @aportaya/backoffice test:front` (specs de menú/rutas/matriz) verde. **Estado:** TODO
+**DoD:** `yarn workspace @aportaya/backoffice test:front` (specs de menú/rutas/matriz) verde. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `CONVERSACIONES_MODERAR` abre la sección `ver:publicidad`; entrada fija `/publicidad/chat` con ícono `mensaje`; ruta con `requierePermiso` | sin el permiso no hay entrada ni ruta; con él, la hay | spec de menú y de ruta en verde | TODO |
+| H1.S1.M1 | `CONVERSACIONES_MODERAR` abre la sección `ver:publicidad`; entrada fija `/publicidad/chat` con ícono `mensaje`; ruta con `requierePermiso` | sin el permiso no hay entrada ni ruta; con él, la hay | spec de menú y de ruta en verde | HECHO — `evidencia/specs-pantalla.txt` |
 
 ### H1.S2 — Datos sobre el cliente generado
 **CA:** listar y resolver pasan por `DefaultService` generado, con idempotencia en la mutación y errores traducidos (nunca el cuerpo crudo).
-**DoD:** spec de dominio en verde. **Estado:** TODO
+**DoD:** spec de dominio en verde. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `dominio/denuncias-chat.ts`: carga por cursor (`proximoCursor`), filtro `estado`, `resolver` con contexto idempotente, textos | pide `GET /conversaciones/denuncias?estado=ABIERTA&limite=…`; resolver manda `{decision, motivo}`; 409/403 → mensaje propio | spec: correcto, límite (cursor, página vacía), inválido (409, 403, 500) | TODO |
+| H1.S2.M1 | `dominio/denuncias-chat.ts`: carga por cursor (`proximoCursor`), filtro `estado`, `resolver` con contexto idempotente, textos | pide `GET /conversaciones/denuncias?estado=ABIERTA&limite=…`; resolver manda `{decision, motivo}`; 409/403 → mensaje propio | spec: correcto, límite (cursor, página vacía), inválido (409, 403, 500) | HECHO — `evidencia/specs-pantalla.txt` |
 
 ### H1.S3 — La pantalla
 **CA:** lista + ficha + confirmación con los cuatro estados, foco y nombres accesibles, tokens del sistema, claro/oscuro.
-**DoD:** specs de componente y a11y en verde. **Estado:** TODO
+**DoD:** specs de componente y a11y en verde. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Lista de denuncias (cargando, datos, vacío que orienta, error con reintento, «Cargar más») con filtro de estado | los cuatro estados se dibujan | spec de componente | TODO |
-| H1.S3.M2 | Ficha: mensaje denunciado resaltado + contexto, motivo y detalle; sin datos de contacto ni identificadores de personas | contenido retirado/borrado se muestra como estado, no como texto | spec de componente | TODO |
-| H1.S3.M3 | Diálogo de resolución: procedente (destructivo) / improcedente, motivo obligatorio, botón bloqueado en curso, error del servidor dentro del diálogo con lo escrito preservado, sale de la cola tras el 2xx | doble clic = 1 petición; 409 deja el diálogo abierto con el motivo | spec de componente | TODO |
-| H1.S3.M4 | Accesibilidad: axe sobre lista y ficha, foco devuelto al cerrar el diálogo | 0 violaciones | `yarn workspace @aportaya/backoffice test:a11y` | TODO |
+| H1.S3.M1 | Lista de denuncias (cargando, datos, vacío que orienta, error con reintento, «Cargar más») con filtro de estado | los cuatro estados se dibujan | spec de componente | HECHO — `evidencia/specs-pantalla.txt` |
+| H1.S3.M2 | Ficha: mensaje denunciado resaltado + contexto, motivo y detalle; sin datos de contacto ni identificadores de personas | contenido retirado/borrado se muestra como estado, no como texto | spec de componente | HECHO — `evidencia/specs-pantalla.txt` |
+| H1.S3.M3 | Diálogo de resolución: procedente (destructivo) / improcedente, motivo obligatorio, botón bloqueado en curso, error del servidor dentro del diálogo con lo escrito preservado, sale de la cola tras el 2xx | doble clic = 1 petición; 409 deja el diálogo abierto con el motivo | spec de componente | HECHO — `evidencia/specs-pantalla.txt` |
+| H1.S3.M4 | Accesibilidad: axe sobre lista y ficha, foco devuelto al cerrar el diálogo | 0 violaciones | `yarn workspace @aportaya/backoffice test:a11y` | HECHO — `evidencia/specs-pantalla.txt` (axe en jsdom; teclado y foco real: E2E) |
 
 ### H1.S4 — E2E y prueba visual
 **CA:** el flujo completo contra backend simulado y capturas 3×2 con consola/red limpias.
