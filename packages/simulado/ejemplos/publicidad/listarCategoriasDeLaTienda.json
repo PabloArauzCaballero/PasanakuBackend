@@ -9,28 +9,10 @@
       "cuerpo": {
         "items": [
           {
-            "codigo": "ALMACEN",
-            "nombre": "Almacén y abarrotes",
-            "orden": 10,
-            "iconoClave": "almacen"
-          },
-          {
-            "codigo": "TECNOLOGIA",
-            "nombre": "Tecnología",
-            "orden": 20,
-            "iconoClave": "tecnologia"
-          },
-          {
-            "codigo": "HOGAR",
-            "nombre": "Hogar",
-            "orden": 30,
-            "iconoClave": "hogar"
-          },
-          {
-            "codigo": "SALUD_FARMACIA",
-            "nombre": "Salud y farmacia",
-            "orden": 40,
-            "iconoClave": "salud_farmacia"
+            "codigo": "MSSSSSSSSSSSSSSSSSSSS",
+            "nombre": "nombre",
+            "orden": 0,
+            "iconoClave": "mssssssssssssssssssssssssssssss"
           }
         ]
       }
@@ -46,12 +28,21 @@
       "cuerpo": {
         "items": [
           {
-            "codigo": "SERVICIOS",
-            "nombre": "Servicios",
-            "orden": 140,
-            "iconoClave": "servicios"
+            "codigo": "MSSSSSSSSSSSSSSSSSSSS",
+            "nombre": "nombre",
+            "orden": 0,
+            "iconoClave": "mssssssssssssssssssssssssssssss"
           }
         ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU140-01",
+        "mensaje": "Orden no admitido",
+        "detalle": {},
+        "trazaId": "traza-listarCategoriasDeLaTienda-rechazo"
       }
     }
   }
