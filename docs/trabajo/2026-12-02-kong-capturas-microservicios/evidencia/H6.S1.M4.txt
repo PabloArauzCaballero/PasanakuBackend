@@ -1,0 +1,16 @@
+# H6.S1.M4 — REPORTE.md final (2026-12-06, pasanaku-75)
+$ head -1 REPORTE.md
+> **AVANCE: 76 / 98 — 77,6 %.** (más 14 DESCARTADO con motivo, que no suman; 2 A MEDIAS: H1.S3.M5 y H6.S1.M10; 5 TODO: H1.S3.M1–M4 y H3.S4.M8)
+$ grep -n "^## " REPORTE.md
+8:## Completado
+32:## A medias
+46:## Pendiente
+53:## Evidencia
+72:## No cubierto
+81:## Desvíos del plan
+256:## Riesgos residuales
+273:## Decisiones y ambigüedades
+$ python3 .claude/hooks/report_gate.py --self-test | tail -1
+report_gate self-test: 14 PASS, 0 FAIL
+$ echo {Stop} | CLAUDE_PROJECT_DIR=<worktree> python3 .claude/hooks/report_gate.py
+exit=0

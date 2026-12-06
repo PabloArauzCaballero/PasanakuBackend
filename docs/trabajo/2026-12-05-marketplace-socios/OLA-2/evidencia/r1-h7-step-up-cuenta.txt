@@ -1,0 +1,23 @@
+$ grep evidenciaMfa en el contrato (registrarCuentaBancariaDeSocio y EntradaCuentaBancariaDeSocio)
+7:1495:          # AP-CU11-02 MFA_REQUERIDO (usuario del socio sin evidenciaMfa) · AP-CU11-07 MFA_INVALIDO (1.10.0, H7 R0 #620)
+8:1546:        (produccion hasta L-11; TEST la prende, D4). Solo ADMIN (otro rol → 403 AP-CU149-02). `evidenciaMfa`: el JWT de
+9:1745:        # H2.S2.M5: evidenciaMfa reemplaza a factorMfa (JWT de evidencia step-up de
+10:1751:        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+11:1806:        evidenciaMfa:
+12:2439:        evidenciaMfa:
+13:2456:      required: [monto, evidenciaMfa]
+14:2459:        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096, description: 'JWT de step-up de identidad, de un solo uso' }
+
+$ modelo generado del servidor: servicios/nucleo-financiero/build/generated/openapi/src/main/java/bo/aportaya/nucleofinanciero/web/generado/modelo/EntradaCuentaBancariaDeSocio.java
+32:  private @Nullable String evidenciaMfa = null;
+124:  public EntradaCuentaBancariaDeSocio evidenciaMfa(@Nullable String evidenciaMfa) {
+125:    this.evidenciaMfa = evidenciaMfa;
+
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache  -> EXIT=0
+$ ./gradlew :servicios:nucleo-financiero:compileTestJava :servicios:publicidad:compileTestJava -> EXIT=0
+$ python3 scripts/verificar_boveda.py -> TODO OK
+$ python3 scripts/verificar_criterios.py -> Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_contratos_limites.py -> Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+$ python3 scripts/generar_gateway.py --verificar -> EXIT=0
+
+No cubierto: el verificador de step-up en registrarCuentaBancariaDeSocio lo implementa L2 (#636); hoy el contrato y el CU-149 lo exigen y el controlador de esta rama sigue en 501.
