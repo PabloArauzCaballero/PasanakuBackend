@@ -1,0 +1,6 @@
+# DoD de L2 tras los arreglos de R0 #630 · head 892dd9a07 (incluye d28db4d59 de la otra sesión)
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
+gen=0
+deriva=0
+$ (cd sql && psql … -v ON_ERROR_STOP=1 -q -f aplicar.sql)  (segunda corrida sobre la base local)
+aplicar=0

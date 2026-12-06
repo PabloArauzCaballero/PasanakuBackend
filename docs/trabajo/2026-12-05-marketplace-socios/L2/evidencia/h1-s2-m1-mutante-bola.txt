@@ -1,0 +1,9 @@
+# Mutante (rojo→verde) de H1.S4.M3 · BOLA en calificarCompra
+# Cambio temporal: se quito `.filter(c -> c.compradaPor().equals(ctx.usuarioId()))` de CU141CalificarCompra.calificar
+$ ./gradlew :servicios:publicidad:integrationTest --tests "*CU141RechazosTest" --no-daemon -q
+13 tests completed, 1 failed
+BUILD FAILED in 30s
+EXIT(mutante)=1
+prueba que lo mata: «Dada una compra de otra persona · Cuando alguien ajeno intenta calificarla · Entonces recibe 404 y no se crea nada»
+mensaje: Expecting actual throwable to be an instance of: ...NoEncontrado but was: ...Conflicto: Esta compra ya tiene su resena.
+# Restaurado con cp del respaldo; git diff del archivo vacio respecto de lo escrito (el archivo es nuevo, sin diff contra el respaldo).
