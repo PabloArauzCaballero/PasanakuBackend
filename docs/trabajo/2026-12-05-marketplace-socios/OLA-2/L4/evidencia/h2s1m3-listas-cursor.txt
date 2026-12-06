@@ -1,0 +1,19 @@
+# H2.S1.M3 — R0-637 H2: Ventas, Productos, Reseñas y Sugerencias con «Ver más» por cursor
+
+## ANTES (specs nuevos contra el código previo)
+     × con cursor (R0-637 H2): el producto 51 se alcanza con «Ver más productos» 58ms
+     × con cursor (R0-637 H2): «Ver más reseñas» agrega la página siguiente 24ms
+     × con cursor (R0-637 H2): «Ver más ventas» pide la página siguiente y la agrega 26ms
+     × con cursor (R0-637 H2): «Ver más sugerencias» agrega la página siguiente 19ms
+TypeError: Cannot read properties of undefined (reading 'click')
+      Tests  4 failed | 25 passed (29)
+
+Nota: el spec previo «con más páginas lo dice» (aviso «Mostramos las 50…») pasa a exigir el botón «Ver más ventas»: requisito más fuerte (R0 H2), no más débil.
+
+## DESPUÉS
+$ yarn ng test --watch=false   (suite completa del portal)
+ Test Files  16 passed (16)
+      Tests  114 passed (114)
+EXIT=0
+$ yarn lint
+TODO OK

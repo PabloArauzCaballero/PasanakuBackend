@@ -136,7 +136,7 @@ L3 son las que fija la convención del paquete; si la convención real difiere, 
 | Carga en la app | `AssetImage('assets/categorias/<clave>.webp', package: 'aportaya_diseno')` |
 
 Las 14 claves (semilla `infra/seeders/minimos/27-categorias-comerciales.json`, que vive en la rama
-`claude/mkt-semilla-categorias` con su PR en DRAFT, **PROPUESTA** hasta el OK de Pablo, A1/D7):
+`claude/mkt-semilla-categorias` con su PR en DRAFT, APROBADA por Pablo el 2026-12-06, D7/A1):
 
 | orden | codigo | icono_clave | nombre |
 |---|---|---|---|
