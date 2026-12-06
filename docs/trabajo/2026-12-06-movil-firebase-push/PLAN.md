@@ -45,8 +45,8 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | Reglas en `.gitignore` para las dos rutas | `git check-ignore -v` las reconoce | `git check-ignore -v <las dos rutas>` → 2 líneas con `.gitignore:<n>` | HECHO |
-| H1.M2 | Copiar los archivos (solo identificadores leídos) | existen, bundle/package correctos, ignorados | `plutil -extract BUNDLE_ID raw` = `bo.aportaya.aportayaMovil`; `jq` package = `bo.aportaya.aportaya_movil`; `git status --porcelain --ignored` los marca `!!` | HECHO |
+| H1.S1.M1 | Reglas en `.gitignore` para las dos rutas | `git check-ignore -v` las reconoce | `git check-ignore -v <las dos rutas>` → 2 líneas con `.gitignore:<n>` | HECHO |
+| H1.S1.M2 | Copiar los archivos (solo identificadores leídos) | existen, bundle/package correctos, ignorados | `plutil -extract BUNDLE_ID raw` = `bo.aportaya.aportayaMovil`; `jq` package = `bo.aportaya.aportaya_movil`; `git status --porcelain --ignored` los marca `!!` | HECHO |
 
 ## H2 — Dependencias de Firebase
 **CA:** Dado el SDK de la app, cuando se agregan `firebase_core` y `firebase_messaging`, entonces `pub get` resuelve sin conflictos y el lock queda versionado.
@@ -55,18 +55,18 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.M1 | `flutter pub add firebase_core firebase_messaging` | resuelven 5.2.x / 17.1.x | `flutter pub get` exit 0 + `grep -A3 'firebase_' pubspec.lock` | HECHO |
+| H2.S1.M1 | `flutter pub add firebase_core firebase_messaging` | resuelven 5.2.x / 17.1.x | `flutter pub get` exit 0 + `grep -A3 'firebase_' pubspec.lock` | HECHO |
 
 ## H3 — Android nativo
 **CA:** Dado el proyecto Android, cuando existe `app/google-services.json` se aplica el plugin de Google Services; cuando no existe, el build compila igual.
-**DoD:** H6.M1 y H6.M2 en verde.
+**DoD:** H6.S1.M1 y H6.S1.M2 en verde.
 **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.M1 | Plugin `com.google.gms.google-services` 4.6.0 `apply false` en settings y aplicación condicional en `app/build.gradle.kts` | se aplica solo si el archivo existe | build con/sin archivo (H6.M1/H6.M2) + tarea `processDebugGoogleServices` solo con archivo | HECHO |
-| H3.M2 | `POST_NOTIFICATIONS` en el manifiesto final (Android 13+) | el manifiesto mergeado lo declara | `grep POST_NOTIFICATIONS` sobre el manifiesto mergeado del build | HECHO |
-| H3.M3 | Comentario de `MainActivity.kt` deja de decir que falta el SDK | el texto describe el estado real | `grep -n Firebase MainActivity.kt` | HECHO |
+| H3.S1.M1 | Plugin `com.google.gms.google-services` 4.6.0 `apply false` en settings y aplicación condicional en `app/build.gradle.kts` | se aplica solo si el archivo existe | build con/sin archivo (H6.S1.M1/H6.S1.M2) + tarea `processDebugGoogleServices` solo con archivo | HECHO |
+| H3.S1.M2 | `POST_NOTIFICATIONS` en el manifiesto final (Android 13+) | el manifiesto mergeado lo declara | `grep POST_NOTIFICATIONS` sobre el manifiesto mergeado del build | HECHO |
+| H3.S1.M3 | Comentario de `MainActivity.kt` deja de decir que falta el SDK | el texto describe el estado real | `grep -n Firebase MainActivity.kt` | HECHO |
 
 ## H4 — iOS nativo
 **CA:** Dado el target Runner, cuando el plist existe se copia al bundle; cuando no, el build no falla; el entitlement de push y el modo de fondo `remote-notification` están declarados.
@@ -75,9 +75,9 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.M1 | Fase de build «Copiar GoogleService-Info.plist si existe» | copia si está, avisa si no, nunca falla | `ls build/ios/iphoneos/Runner.app/GoogleService-Info.plist` tras H6.M3 | HECHO |
-| H4.M3 | Versionar `Package.resolved` de SwiftPM (Firebase iOS 13.2.0 entra por SwiftPM, no por CocoaPods) — descubierta en H6.M3 | el lockfile queda en git, igual en proyecto y workspace | `cmp` de los dos `Package.resolved` + `jq` de `firebase-ios-sdk` | HECHO |
-| H4.M2 | `Runner.entitlements` (`aps-environment`) + `CODE_SIGN_ENTITLEMENTS` + `UIBackgroundModes: remote-notification` | declarados en el proyecto | `plutil -lint` de ambos + `grep CODE_SIGN_ENTITLEMENTS project.pbxproj` | HECHO |
+| H4.S1.M1 | Fase de build «Copiar GoogleService-Info.plist si existe» | copia si está, avisa si no, nunca falla | `ls build/ios/iphoneos/Runner.app/GoogleService-Info.plist` tras H6.S1.M3 | HECHO |
+| H4.S1.M3 | Versionar `Package.resolved` de SwiftPM (Firebase iOS 13.2.0 entra por SwiftPM, no por CocoaPods) — descubierta en H6.S1.M3 | el lockfile queda en git, igual en proyecto y workspace | `cmp` de los dos `Package.resolved` + `jq` de `firebase-ios-sdk` | HECHO |
+| H4.S1.M2 | `Runner.entitlements` (`aps-environment`) + `CODE_SIGN_ENTITLEMENTS` + `UIBackgroundModes: remote-notification` | declarados en el proyecto | `plutil -lint` de ambos + `grep CODE_SIGN_ENTITLEMENTS project.pbxproj` | HECHO |
 
 ## H5 — Adaptador Dart de `AvisosPush` con Firebase
 **CA:** Dado un dispositivo con config, cuando la sesión pasa a activa, entonces se inicializa Firebase, se pide permiso, se obtiene el token, se registra (o se declara `sinEndpoint`) y se re-registra al refrescarse; al tocar un aviso se navega por `rutaDelAviso`. Cualquier fallo degrada a `token() == null`, nunca crashea. El token no se loguea.
@@ -86,11 +86,11 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.M1 | Puerto `RegistroDeDispositivo` + `RegistroDeDispositivoSinEndpoint` (hueco declarado) | sin red, devuelve `sinEndpoint` | test unitario del registro sin endpoint | HECHO |
-| H5.M2 | `AvisosPushFirebase` sobre una pasarela inyectable (`PasarelaFirebase`; la real usa firebase_core/messaging) | init protegido, permiso, token, refresh, toques por `data.ruta` | `flutter test test/unidad/avisos_push_firebase_test.dart` | HECHO |
-| H5.M3 | Cablear en `plataforma.dart`, `capacidades.dart` honesto y disparo al activar sesión en `CapaDeApertura` | ambas plataformas usan Firebase; Android `soportado`, iOS `degradado` (falta APNs) | `flutter test test/unidad/capacidades_test.dart` | HECHO |
-| H5.M5 | Sin `.timeout` en la inicialización de Firebase — bug hallado en H8.M2 (20 «Timer is still pending» en pruebas widget con la app real) | la suite no deja temporizadores vivos | suite completa: `Timer is still pending: 0` | HECHO |
-| H5.M4 | Tests en tres niveles (correcto / límite / inválido) con dobles declarados | token válido; refresh, permiso denegado, sin config; init lanza, backend 4xx/5xx/timeout | `flutter test test/unidad/avisos_push_firebase_test.dart test/unidad/avisos_push_firebase_fallas_test.dart` → todos verdes | HECHO |
+| H5.S1.M1 | Puerto `RegistroDeDispositivo` + `RegistroDeDispositivoSinEndpoint` (hueco declarado) | sin red, devuelve `sinEndpoint` | test unitario del registro sin endpoint | HECHO |
+| H5.S1.M2 | `AvisosPushFirebase` sobre una pasarela inyectable (`PasarelaFirebase`; la real usa firebase_core/messaging) | init protegido, permiso, token, refresh, toques por `data.ruta` | `flutter test test/unidad/avisos_push_firebase_test.dart` | HECHO |
+| H5.S1.M3 | Cablear en `plataforma.dart`, `capacidades.dart` honesto y disparo al activar sesión en `CapaDeApertura` | ambas plataformas usan Firebase; Android `soportado`, iOS `degradado` (falta APNs) | `flutter test test/unidad/capacidades_test.dart` | HECHO |
+| H5.S1.M5 | Sin `.timeout` en la inicialización de Firebase — bug hallado en H8.S1.M2 (20 «Timer is still pending» en pruebas widget con la app real) | la suite no deja temporizadores vivos | suite completa: `Timer is still pending: 0` | HECHO |
+| H5.S1.M4 | Tests en tres niveles (correcto / límite / inválido) con dobles declarados | token válido; refresh, permiso denegado, sin config; init lanza, backend 4xx/5xx/timeout | `flutter test test/unidad/avisos_push_firebase_test.dart test/unidad/avisos_push_firebase_fallas_test.dart` → todos verdes | HECHO |
 
 ## H6 — Builds (de a uno)
 **CA:** La app compila con y sin config.
@@ -99,9 +99,9 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H6.M1 | `flutter build apk --debug` con `google-services.json` | exit 0 | código de salida = 0 | HECHO |
-| H6.M2 | `flutter build apk --debug` sin el archivo (movido fuera del repo y restaurado) | exit 0 | código de salida = 0 | HECHO |
-| H6.M3 | `flutter build ios --no-codesign --debug` con el plist | exit 0 | código de salida = 0 | HECHO |
+| H6.S1.M1 | `flutter build apk --debug` con `google-services.json` | exit 0 | código de salida = 0 | HECHO |
+| H6.S1.M2 | `flutter build apk --debug` sin el archivo (movido fuera del repo y restaurado) | exit 0 | código de salida = 0 | HECHO |
+| H6.S1.M3 | `flutter build ios --no-codesign --debug` con el plist | exit 0 | código de salida = 0 | HECHO |
 
 ## H7 — CI
 **CA:** Si existen los secretos, el workflow escribe los archivos antes de compilar; si no, sigue sin push.
@@ -110,8 +110,8 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H7.M1 | Paso opcional en `apk-de-prueba.yml` y `ci.yml` (`release-ios`) que decodifica `FIREBASE_ANDROID_JSON_B64` / `FIREBASE_IOS_PLIST_B64` solo si están definidos | no debilita guardas existentes | parseo YAML de ambos archivos | HECHO |
-| H7.M2 | Cargar los dos secretos sin imprimir su valor | aparecen en el repo | `gh secret list -R PabloArauzCaballero/PasanakuBackend \| grep FIREBASE_` | HECHO |
+| H7.S1.M1 | Paso opcional en `apk-de-prueba.yml` y `ci.yml` (`release-ios`) que decodifica `FIREBASE_ANDROID_JSON_B64` / `FIREBASE_IOS_PLIST_B64` solo si están definidos | no debilita guardas existentes | parseo YAML de ambos archivos | HECHO |
+| H7.S1.M2 | Cargar los dos secretos sin imprimir su valor | aparecen en el repo | `gh secret list -R PabloArauzCaballero/PasanakuBackend \| grep FIREBASE_` | HECHO |
 
 ## H8 — Regresión y cierre
 **CA:** La suite de la app sigue verde y el PR queda abierto a `dev` sin los archivos.
@@ -120,9 +120,9 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H8.M1 | `flutter analyze` y `dart format` | 0 issues | salida literal | HECHO |
-| H8.M2 | `flutter test` suite completa | verde (goldens: se registran, no se regeneran) | salida con conteo | A MEDIAS |
-| H8.M3 | PR a `dev` vía REST | PR abierto, sin config en ningún commit | `gh api .../pulls` + `git log --all --name-only \| grep …` vacío | TODO |
+| H8.S1.M1 | `flutter analyze` y `dart format` | 0 issues | salida literal | HECHO |
+| H8.S1.M2 | `flutter test` suite completa | verde (goldens: se registran, no se regeneran) | salida con conteo | A MEDIAS |
+| H8.S1.M3 | PR a `dev` vía REST | PR abierto, sin config en ningún commit | `gh api .../pulls` + `git log --all --name-only \| grep …` vacío | TODO |
 
 ## Riesgos y bloqueos previstos
 
@@ -132,4 +132,4 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 | El perfil de aprovisionamiento de TestFlight no tiene la capacidad Push | El export del IPA firmado puede fallar por el entitlement `aps-environment` | Pablo habilita Push Notifications en el App ID; se declara en el reporte |
 | Envío desde el backend necesita cuenta de servicio (JSON) | Sin ella el emisor del PR #642 no entrega | Fuera de alcance; depende de Pablo |
 | No hay endpoint de alta de token | El backend no sabe a quién mandar | Puerto + doble en tres niveles (regla 65); `DECISION_REQUIRED` al dueño de `notificaciones` |
-| google-services 4.6.0 con AGP 9.0.1 | Build Android podría fallar | Se verifica en H6.M1; si falla, causa raíz |
+| google-services 4.6.0 con AGP 9.0.1 | Build Android podría fallar | Se verifica en H6.S1.M1; si falla, causa raíz |
