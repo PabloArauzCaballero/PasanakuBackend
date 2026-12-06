@@ -1,0 +1,15 @@
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:webTest --tests '*UsuariosDeSocio*' --no-daemon
+BUILD SUCCESSFUL in 18s
+EXIT=0
+<testsuite name="bo.aportaya.identidad.web.UsuariosDeSocioControllerWebTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:34:28.867Z"
+testcase name="sin sesion: invitar y revocar responden 401"
+testcase name="SERVICIO_PUBLICIDAD invita: 201 con usuarioId, yaExistia e invitacionEnviada; ni token ni correo"
+testcase name="SERVICIO_PUBLICIDAD revoca: 204 (tambien la segunda vez); usuario inexistente 404"
+testcase name="correo sin cuenta: 501 sin cuerpo (DECISION_REQUIRED L3-A7)"
+testcase name="un operador con PUBLICIDAD_ANUNCIANTES tampoco: la cuenta del socio la pide el servicio, 403"
+testcase name="clave de otra invitacion: 422 AP-CU145-08"
+testcase name="otro servicio (nucleo-financiero) y un autenticado sin nada: 403"
+testcase name="entrada invalida (sin correo, campo no declarado, sin Idempotency-Key): 400 sin tocar el caso de uso"
+testcase name="una persona ANUNCIANTE del portal no invita ni revoca por la via de servicio: 403 (AP-CU145-06)"
+testcase name="revocar con un usuarioId que no es UUID: 400"
+testcase name="correo de personal interno: 422 AP-CU145-07"

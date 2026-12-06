@@ -21,6 +21,14 @@ describe('rutasPublicidad · segregación de funciones en campañas', () => {
     expect(rutas).toEqual(expect.arrayContaining(['anunciantes', 'campanas', 'campanas/:campanaId/aprobacion', 'moderacion', 'desempeno', 'liquidacion']))
   })
 
+  it('MKT Ola 2 · L3: bandeja, ficha e importación del socio existen, con canMatch', () => {
+    for (const path of ['socios', 'socios/:socioId', 'socios/:socioId/importacion']) {
+      const ruta = rutasPublicidad.find((r) => r.path === path)
+      expect(ruta, `falta la ruta "${path}"`).toBeDefined()
+      expect(ruta!.canMatch?.length).toBeGreaterThan(0)
+    }
+  })
+
   it('cada ruta con canMatch lo trae (ninguna pantalla queda sin guarda de permiso)', () => {
     for (const r of rutasPublicidad) {
       if (r.path === '') continue

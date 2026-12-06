@@ -1,0 +1,18 @@
+Head tras `git merge origin/dev` (conflicto único: barril Dart de nucleo-financiero, resuelto conservando el export de cuenta_bancaria_de_socio del contrato #620).
+PostgreSQL 16 local en 5433 con `sql/aplicar.sql` rc=0.
+$ ./gradlew --no-daemon :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest  -> BUILD SUCCESSFUL
+$ ./gradlew --no-daemon :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest        -> BUILD SUCCESSFUL
+$ ./gradlew :plataforma:comun-pruebas:testBarrido  -> BUILD SUCCESSFUL (rojo de CI: constantes con CORREO/CLAVE en el nombre, renombradas)
+Conteos (XML de resultados, 0 fallos/errores): cumplimiento test 44 · webTest 117 · integrationTest 386; identidad test 217 · webTest 197 · integrationTest 347.
+Rojos de CI del head 7239714+ y su causa: (1) «Formato, reglas propias y compilacion» = SalidasSensiblesBarridoTest (PRODUCTO, de este PR) -> corregido; (2) «La boveda y el esquema no divergen» = ComposeGeneradoTest, variables CRIBADO_DOBLE_* sin valor en generar_compose.py (PRODUCTO, de este PR) -> corregido y regenerado; (3) ejemplos del simulado sin versionar tras regenerar -> commiteados.
+
+--- Segunda tanda (rojo «Formato, reglas propias y compilacion»: BarridoTest tamano-archivo, 300 lineas; PRODUCTO, de este PR) ---
+Archivos de L3 que pasaban de 300 lineas y como se partieron (sin cambiar comportamiento):
+ CU143CribadoDeContraparteTest 462 -> BaseDeCribados 140 + CU143CribadoDeContraparteTest 131 + CU143ResolverCribadoTest 218
+ CribadosControllerWebTest 305 -> 299 (sin separadores de seccion)
+ InvitacionesDeCuenta 363 -> 294 (AceptacionDeSocio y ReglasDeClaveNueva extraidas; se quita el constructor de 13 argumentos, BaseDeCuentaDeOperador pasa null)
+ BaseDeInvitacionDeSocio 322 -> 292 (LecturasDeSocio)
+$ ./gradlew spotlessCheck -> spotless=0
+$ ./gradlew check -x test -x jacocoTestCoverageVerification -x jacocoTestReport -> BUILD SUCCESSFUL, check=0 (incluye testBarrido de cada servicio)
+$ ./gradlew :servicios:{cumplimiento,identidad}:{test,webTest,integrationTest} -> BUILD SUCCESSFUL; mismos conteos (cumplimiento 44/117/386, identidad 217/197/347), 0 fallos.
+Dato: el cribado 'Formato' del head 7239714 no habia corrido testBarrido por servicio porque la CI no arrancaba (H15); yo tampoco lo habia incluido en el DoD local: corregido, ahora se corre `check`.
