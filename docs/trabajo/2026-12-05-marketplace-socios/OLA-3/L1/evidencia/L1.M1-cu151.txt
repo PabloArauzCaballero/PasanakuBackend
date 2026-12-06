@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU151*" --tests "*AccesoYListas*" ; :servicios:conversaciones:test :servicios:conversaciones:webTest  (EXIT=0 ambas corridas)
+integrationTest  AccesoYListasRepositorioTest               tests=1 skipped=0 failures=0 errors=0
+integrationTest  CU151IniciarConversacionTest               tests=8 skipped=0 failures=0 errors=0
+test             SociosDelMarketplacePorHttpTest            tests=5 skipped=0 failures=0 errors=0
+webTest          ConversacionesWebTest                      tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoWebTest                           tests=45 skipped=0 failures=0 errors=0
+webTest          SeguridadWebTest                           tests=6 skipped=0 failures=0 errors=0

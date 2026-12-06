@@ -1,13 +1,18 @@
 package bo.aportaya.conversaciones.web;
 
+import bo.aportaya.conversaciones.aplicacion.chat.CU155Carpetas;
+import bo.aportaya.conversaciones.web.chat.MapeoDeChat;
 import bo.aportaya.conversaciones.web.generado.modelo.Carpeta;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaCarpeta;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaEdicionCarpeta;
 import bo.aportaya.conversaciones.web.generado.modelo.EntradaMoverACarpeta;
 import bo.aportaya.conversaciones.web.generado.modelo.PaginaDeConversaciones;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -18,47 +23,65 @@ import org.springframework.http.ResponseEntity;
  * implementa solo sus rutas, sin tocar las de otro (regla 70.4.9). Mismo patron de cadena que publicidad
  * ({@code RutasDeResenasYSugerencias}): el controlador final hereda todas; las dependencias entran por setter.
  *
- * <p>Hasta que el lote las implemente responden 501 con el permiso ya declarado, para que la sabana de
- * seguridad pruebe 401/403 desde hoy.
+ * <p>Todas exigen PARTICIPANTE y, en el caso de uso, ser miembro ADMIN o ATENCION del socio: lo demas es 404.
  */
 abstract class RutasDeCarpetas extends RutasDeMensajes {
+
+    private ObjectProvider<CU155Carpetas> cu155;
+
+    @Autowired
+    void conCarpetas(ObjectProvider<CU155Carpetas> cu155) {
+        this.cu155 = cu155;
+    }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<PaginaDeConversaciones> listarBandejaDelSocio(
             UUID socioId, String carpeta, Boolean soloNoLeidas, Integer limite, String cursor) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-155", socioId.toString());
+        return ResponseEntity.ok(MapeoDeChat.pagina(cu155.getObject()
+                .bandeja(socioId, carpeta, Boolean.TRUE.equals(soloNoLeidas), limite, cursor, sesion().actual())));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<List<Carpeta>> listarCarpetasDelSocio(UUID socioId) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-155", socioId.toString());
+        return ResponseEntity.ok(cu155.getObject().carpetas(socioId, sesion().actual()).stream()
+                .map(MapeoDeChat::carpeta)
+                .toList());
     }
 
     @Override
     @Permiso("PARTICIPANTE")
-    public ResponseEntity<Carpeta> crearCarpeta(UUID socioId, EntradaCarpeta entradaCarpeta) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+    public ResponseEntity<Carpeta> crearCarpeta(UUID socioId, EntradaCarpeta entrada) {
+        Traza.marcarCasoDeUso("CU-155", socioId.toString());
+        var v = cu155.getObject().crear(socioId, entrada.getNombre(), entrada.getOrden(), sesion().actual());
+        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeChat.carpeta(v));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
-    public ResponseEntity<Carpeta> editarCarpeta(
-            UUID socioId, UUID carpetaId, EntradaEdicionCarpeta entradaEdicionCarpeta) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+    public ResponseEntity<Carpeta> editarCarpeta(UUID socioId, UUID carpetaId, EntradaEdicionCarpeta entrada) {
+        Traza.marcarCasoDeUso("CU-155", carpetaId.toString());
+        var v = cu155.getObject()
+                .editar(socioId, carpetaId, entrada.getNombre(), entrada.getOrden(), sesion().actual());
+        return ResponseEntity.ok(MapeoDeChat.carpeta(v));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<Void> borrarCarpeta(UUID socioId, UUID carpetaId) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+        Traza.marcarCasoDeUso("CU-155", carpetaId.toString());
+        cu155.getObject().borrar(socioId, carpetaId, sesion().actual());
+        return ResponseEntity.noContent().build();
     }
 
     @Override
     @Permiso("PARTICIPANTE")
-    public ResponseEntity<Void> moverConversacionACarpeta(
-            UUID conversacionId, EntradaMoverACarpeta entradaMoverACarpeta) {
-        return ResponseEntity.status(HttpStatus.NOT_IMPLEMENTED).build();
+    public ResponseEntity<Void> moverConversacionACarpeta(UUID conversacionId, EntradaMoverACarpeta entrada) {
+        Traza.marcarCasoDeUso("CU-155", conversacionId.toString());
+        cu155.getObject().mover(conversacionId, entrada.getCarpetaId(), sesion().actual());
+        return ResponseEntity.noContent().build();
     }
 }
