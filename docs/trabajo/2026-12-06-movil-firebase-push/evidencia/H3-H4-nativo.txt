@@ -1,0 +1,11 @@
+$ cd apps/movil && grep -n Firebase android/app/src/main/kotlin/bo/aportaya/aportaya_movil/MainActivity.kt; plutil -lint ios/Runner/Info.plist ios/Runner/Runner.entitlements ios/Runner.xcodeproj/project.pbxproj; plutil -extract UIBackgroundModes json -o - ios/Runner/Info.plist; echo; grep -n "CODE_SIGN_ENTITLEMENTS" ios/Runner.xcodeproj/project.pbxproj
+14:/// (SDK de Firebase), con `google-services.json` fuera de git — ver
+ios/Runner/Info.plist: OK
+ios/Runner/Runner.entitlements: OK
+ios/Runner.xcodeproj/project.pbxproj: OK
+["remote-notification"]
+528:				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+709:				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+733:				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+[exit=0]
+
