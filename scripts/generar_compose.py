@@ -163,6 +163,10 @@ DE_DESARROLLO = {
     "SOCIOS_RETIROS_DICTAMEN_L11": "false",
     "SOCIOS_RETIROS_ENFRIAMIENTO": "PT72H",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
+    # Cumplimiento · doble declarado de listas (R0 #639 H2): solo el perfil local lo habilita (`habilitado`); estos dos
+    # valores son sus datos SINTETICOS de desarrollo.
+    "CRIBADO_DOBLE_DISPONIBLE": "true",
+    "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
     "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "9.1.02",
@@ -366,6 +370,9 @@ DE_ENTORNO = {
     "SOCIOS_RETIROS_ENFRIAMIENTO": "${SOCIOS_RETIROS_ENFRIAMIENTO:-PT72H}",
     # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
     "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",
+    # Cumplimiento · el doble de listas NO se habilita en TEST (R0 #639 H2): sin fuente real el cribado falla cerrado (503).
+    "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-false}",
+    "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
