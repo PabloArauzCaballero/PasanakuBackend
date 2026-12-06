@@ -1,0 +1,98 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarCatalogoDelSocio",
+  "metodo": "get",
+  "ruta": "/publicidad/socios/{socioId}/catalogo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacionId": "a023231c-3f31-4814-8f12-8b08df54cb30",
+            "aliado": {
+              "socioId": "3ad13cc2-0d4b-4c64-879a-00a6481c7926",
+              "nombre": "nombre",
+              "logoUrl": "logoUrl"
+            },
+            "titulo": "titulo",
+            "descripcion": "descripcion",
+            "imagenUrl": "imagenUrl",
+            "precio": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 1,
+            "publicadaDesde": "2026-01-15T10:30:00Z",
+            "vigenteHasta": "2026-01-15T10:30:00Z",
+            "categoria": {
+              "codigo": "MSSSSSSSSSSSSSSSSSSSS",
+              "nombre": "nombre"
+            },
+            "calificacion": {
+              "promedio": "3.4",
+              "cantidad": 0
+            }
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "215883b5-0da5-46bb-8cfd-d50e2efdda70",
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "215883b5-0da5-46bb-8cfd-d50e2efdda70",
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "publicacionId": "a023231c-3f31-4814-8f12-8b08df54cb30",
+            "aliado": {
+              "socioId": "3ad13cc2-0d4b-4c64-879a-00a6481c7926",
+              "nombre": "nombre",
+              "logoUrl": "logoUrl"
+            },
+            "titulo": "titulo",
+            "descripcion": "descripcion",
+            "imagenUrl": "imagenUrl",
+            "precio": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "entregaEstimadaDias": 1,
+            "publicadaDesde": "2026-01-15T10:30:00Z",
+            "vigenteHasta": "2026-01-15T10:30:00Z",
+            "categoria": {
+              "codigo": "MSSSSSSSSSSSSSSSSSSSS",
+              "nombre": "nombre"
+            },
+            "calificacion": {
+              "promedio": "3.4",
+              "cantidad": 0
+            }
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "215883b5-0da5-46bb-8cfd-d50e2efdda70",
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU140-01",
+        "mensaje": "Orden no admitido",
+        "detalle": {},
+        "trazaId": "traza-listarCatalogoDelSocio-rechazo"
+      }
+    }
+  }
+}
