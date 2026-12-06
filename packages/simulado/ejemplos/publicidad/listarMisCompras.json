@@ -1,0 +1,78 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarMisCompras",
+  "metodo": "get",
+  "ruta": "/publicidad/compras/mias",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "compraId": "707370b9-a65a-4f41-8629-bff816ce3ffa",
+            "publicacionId": "8d8a1e6a-4d90-4d52-801a-9338db1aabbc",
+            "socio": {
+              "socioId": "75f915b9-7270-42bf-8789-e706e86a0878",
+              "nombre": "nombre",
+              "logoUrl": "logoUrl"
+            },
+            "titulo": "titulo",
+            "imagenUrl": "imagenUrl",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "PENDIENTE_RETENCION",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "puedeCalificar": true,
+            "resenaId": "1235e08b-2a6a-44fb-885f-24703ca0a586"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "compraId": "707370b9-a65a-4f41-8629-bff816ce3ffa",
+            "publicacionId": "8d8a1e6a-4d90-4d52-801a-9338db1aabbc",
+            "socio": {
+              "socioId": "75f915b9-7270-42bf-8789-e706e86a0878",
+              "nombre": "nombre",
+              "logoUrl": "logoUrl"
+            },
+            "titulo": "titulo",
+            "imagenUrl": "imagenUrl",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "PENDIENTE_RETENCION",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "puedeCalificar": true,
+            "resenaId": "1235e08b-2a6a-44fb-885f-24703ca0a586"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU140-05",
+        "mensaje": "Cursor invalido",
+        "detalle": {},
+        "trazaId": "traza-listarMisCompras-rechazo"
+      }
+    }
+  }
+}

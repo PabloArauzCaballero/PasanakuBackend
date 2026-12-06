@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 121
+total_casos: 129
 fecha: 2026-08-14
 ---
 
@@ -227,6 +227,14 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-140 Explorar la tienda por categorías, búsqueda y filtros]] | Recorrer la tienda por categorías, buscar, filtrar y ver la página del socio | Participante | Política comercial · Regla 96.6 |
 | [[CU-141 Calificar y reseñar una compra]] | Estrellas y reseñas solo de quien recibió la compra, una por compra | Participante · Socio comercial · Moderador | Política comercial · Regla 90 |
 | [[CU-142 Sugerir al socio]] | El cliente le sugiere al socio con estrellas, en privado | Participante · Socio comercial | Política comercial |
+| [[CU-143 Dar de alta un socio comercial con su expediente KYB]] | El socio queda activo solo con expediente KYB aprobado por otra persona | Operaciones · Oficial de cumplimiento | UIF debida diligencia · D11 |
+| [[CU-144 Cargar el catálogo de un socio]] | Planilla con vista previa por celda; nada se crea sin confirmar | Operaciones · Socio comercial | Política comercial · D12 |
+| [[CU-145 Invitar y administrar a los usuarios del socio]] | Credenciales por correo de un uso y roles ADMIN, VENTAS, ATENCIÓN | Operaciones · Socio comercial | Regla 90.1.11 · D14 |
+| [[CU-146 Editar el perfil del socio]] | Edita lo público; lo del expediente no | Socio comercial | Regla 90.1.5 |
+| [[CU-147 Gestionar los productos del socio]] | Alta, precio, pausa y baja con moderación previa | Socio comercial · Operaciones | Política comercial |
+| [[CU-148 Consultar las ventas y la billetera del socio]] | Saldo por socio desde el mayor | Socio comercial | Regla 91.1.5 · ADR-065 |
+| [[CU-149 Retirar el saldo del socio]] | Retiro a cuenta verificada con enfriamiento y segundo factor, solo en TEST | Socio comercial · Operaciones | Regla 91.3.3 · D4 · D15 |
+| [[CU-150 Ver la analítica y el sentimiento del socio]] | Calificaciones y sentimiento por reglas, sin IA | Socio comercial | D3 |
 
 ### Inversiones voluntarias
 

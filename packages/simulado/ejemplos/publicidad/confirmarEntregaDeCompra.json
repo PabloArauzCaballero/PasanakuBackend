@@ -1,0 +1,78 @@
+{
+  "servicio": "publicidad",
+  "operacion": "confirmarEntregaDeCompra",
+  "metodo": "post",
+  "ruta": "/publicidad/compras/{compraId}/entrega",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "c477677a-5039-4c54-844e-5b2e14b0a3ce",
+        "publicacionId": "c4eed927-1412-4cf3-80fc-95d4d901261a",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "c477677a-5039-4c54-844e-5b2e14b0a3ce",
+        "publicacionId": "c4eed927-1412-4cf3-80fc-95d4d901261a",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "c477677a-5039-4c54-844e-5b2e14b0a3ce",
+        "publicacionId": "c4eed927-1412-4cf3-80fc-95d4d901261a",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "compraId": "c477677a-5039-4c54-844e-5b2e14b0a3ce",
+        "publicacionId": "c4eed927-1412-4cf3-80fc-95d4d901261a",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU139-07",
+        "mensaje": "Compra vencida",
+        "detalle": {},
+        "trazaId": "traza-confirmarEntregaDeCompra-rechazo"
+      }
+    }
+  }
+}

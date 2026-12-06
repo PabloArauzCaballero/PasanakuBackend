@@ -1,0 +1,41 @@
+{
+  "servicio": "organizador",
+  "operacion": "consultarEstadoDeOrganizador",
+  "metodo": "get",
+  "ruta": "/organizadores/{organizadorId}/estado",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "organizadorId": "0889085c-7d22-4e3e-85ab-a66285abb69a",
+        "usuarioId": "33497a4a-b98f-4ccc-8ac6-f686ecd90716",
+        "estado": "POSTULADO"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "organizadorId": "0889085c-7d22-4e3e-85ab-a66285abb69a",
+        "usuarioId": "33497a4a-b98f-4ccc-8ac6-f686ecd90716",
+        "estado": "POSTULADO"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "organizadorId": "0889085c-7d22-4e3e-85ab-a66285abb69a",
+        "usuarioId": "33497a4a-b98f-4ccc-8ac6-f686ecd90716",
+        "estado": "POSTULADO"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU90-20",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarEstadoDeOrganizador-rechazo"
+      }
+    }
+  }
+}

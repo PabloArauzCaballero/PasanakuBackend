@@ -1,0 +1,29 @@
+{
+  "servicio": "publicidad",
+  "operacion": "descargarDocumentoDeSocio",
+  "metodo": "get",
+  "ruta": "/socios/expedientes/{socioId}/documentos/{documentoId}/contenido",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": null
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU143-09",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-descargarDocumentoDeSocio-rechazo"
+      }
+    }
+  }
+}
