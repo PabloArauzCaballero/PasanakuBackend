@@ -1,6 +1,6 @@
 # Reporte — Ola 3 · L4: bandeja del socio con carpetas (Angular)
 
-> **AVANCE: 19 / 21 — 90,5 %.** (H3.S4.M9 y M20 esperan la CI del head tras el merge de `dev`.) Todo verificado **contra el doble declarado** de L1/L2 (regla 65), no contra TEST: el hito queda en `VERIFIED_FUNCTIONAL` + prueba visual contra el doble, **no** en `REGRESSION_VERIFIED` (falta la integración real; ver «No cubierto»).
+> **AVANCE: 21 / 21 — 100 %.** (Único rojo de CI: OSV-Scanner por `minimatch` 11.0.9, heredado de `dev`; ver `evidencia/h3-s4-r0-osv-minimatch.txt`.) Todo verificado **contra el doble declarado** de L1/L2 (regla 65), no contra TEST: el hito queda en `VERIFIED_FUNCTIONAL` + prueba visual contra el doble, **no** en `REGRESSION_VERIFIED` (falta la integración real; ver «No cubierto»).
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola3-L4-portal` · PR: #633 (a `dev`, no draft; aviso en #619)
 - Sesiones: tres. Las dos primeras se cortaron por límite de uso (07:23 y 14:36 UTC) después de empujar M0–M2 y M7; la tercera (relevo 2) hizo M3–M6. Nada se rehízo: todo lo previo estaba empujado.
