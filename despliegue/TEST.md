@@ -513,6 +513,40 @@ Ninguna de las dos tiene valor por omision a proposito (regla 90.3.4). **`INVITA
 no puede rotarse a la ligera**: las invitaciones ya emitidas se firman con esa clave y dejarian
 de validar.
 
+**Push real por FCM en `notificaciones` (2026-12-06).** El compose le pasa al contenedor de `notificaciones` cinco
+variables que lee `ConfiguracionDePush` (`servicios/notificaciones/.../infraestructura/push/ConfiguracionDePush.java`).
+Solo NOMBRES; los valores se cargan en las variables de Coolify, nunca en el repositorio:
+
+| Variable | Qué es | Valor si no se carga |
+| --- | --- | --- |
+| `APORTAYA_NOTIFICACIONES_PUSH_HABILITADO` | interruptor del push real | `false`: sale el proveedor simulado y nada va a la red |
+| `APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR` | `simulado`, `fcm` o `apns` | `simulado` |
+| `APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO` | `project_id` de la cuenta de servicio (proyecto Firebase `pasanaku-4ca43`) | vacío |
+| `APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA` | `client_email` de la cuenta de servicio | vacío |
+| `APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA` | `private_key` de la cuenta de servicio (secreto) | vacío |
+
+Las tres credenciales no tienen valor por omisión (`${VAR:-}` vacío, para que Coolify no las pida siempre). Solo se
+exigen con `HABILITADO=true` y `PROVEEDOR=fcm`: con el interruptor apagado `ConfiguracionDePush` devuelve el simulado
+sin leerlas y el servicio arranca igual. Para encender: cargar las tres credenciales y luego
+`APORTAYA_NOTIFICACIONES_PUSH_HABILITADO=true` y `APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR=fcm`; si falta una, el servicio
+no arranca (regla 90.3.4).
+
+La cuenta de servicio está en el VPS de TEST, fuera del repositorio: `/opt/aportaya/firebase-cuenta-servicio.json`
+(modo 600). Para copiar cada campo sin imprimirlo en pantalla, llevarlo al portapapeles o a un archivo temporal de
+modo 600 que se borra al terminar, por ejemplo:
+
+```bash
+sudo jq -r .client_email /opt/aportaya/firebase-cuenta-servicio.json | wl-copy      # o xclip / pbcopy en el equipo
+sudo jq -r .private_key  /opt/aportaya/firebase-cuenta-servicio.json | wl-copy      # PEM completo, con los saltos de línea
+sudo jq -r .project_id   /opt/aportaya/firebase-cuenta-servicio.json | wl-copy
+```
+
+No pegar la `private_key` en un chat, un ticket ni un log. `ClaveFirmante` acepta el PEM con saltos de línea reales o con
+`\n` literales (`ClaveFirmante.java:57`), así que sirve el valor tal como lo entrega `jq -r`.
+
+Con proveedor `fcm`, **iOS también sale por FCM**: Firebase entrega a APNs con la clave APNs (`.p8`) subida en la consola
+de Firebase, así que no hace falta cargar las variables `APORTAYA_NOTIFICACIONES_PUSH_APNS_*` ni usar el proveedor `apns`.
+
 Siguen siendo las de antes y ya deben estar cargadas: `BD_CLAVE`, `BD_USUARIO_ADMIN`,
 `BD_CLAVE_ADMIN`, `ARCHIVOS_USUARIO`, `ARCHIVOS_CLAVE`, `SEGURIDAD_PIMIENTA`,
 `WEBHOOK_SECRETO`, `CERTIFICADOS_CLAVE_FIRMA`, `CUENTA_PUENTE_CUSTODIA`, `BASE_URL_PUBLICA`,
