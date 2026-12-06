@@ -1,0 +1,25 @@
+$ python3 scripts/generar_gateway.py
+despliegue/kong/kong.yml — 16 servicios, 78 routes, 17 targets
+despliegue/kong/kong.test.yml — 16 servicios, 78 routes, 16 targets
+despliegue/kong/kong.desplegado.yml — 16 servicios, 76 routes, 16 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+EXIT=0
+$ python3 scripts/generar_gateway.py --verificar
+EXIT=0
+$ python3 scripts/test_generar_gateway.py
+test_x_request_id_se_valida_antes_de_correlation_id_en_los_tres_perfiles (__main__.GenerarGatewayTest.test_x_request_id_se_valida_antes_de_correlation_id_en_los_tres_perfiles) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 22.602s
+
+OK
+EXIT=0
+$ python3 scripts/generar_compose.py --coolify
+compose desplegado (Coolify): 16 servicios -> docker-compose.coolify.yml
+  front backoffice -> despliegue/coolify/backoffice.yml
+  front web -> despliegue/coolify/web.yml
+  front movil -> despliegue/coolify/movil.yml
+EXIT=0
+$ python3 scripts/auditoria/verificar_limites_compose.py
+Límites de memoria/CPU, una réplica Java y Hikari TEST verificados en los cuatro compose.
+EXIT=0
