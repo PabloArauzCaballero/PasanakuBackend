@@ -1,0 +1,128 @@
+package bo.aportaya.publicidad.socios.aplicacion;
+
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.publicidad.socios.dominio.CuentaDelNegocio;
+import bo.aportaya.publicidad.socios.dominio.CuentaDelNegocio.Cuenta;
+import bo.aportaya.publicidad.socios.dominio.Cursor;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Documento;
+import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
+import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Resumen;
+import bo.aportaya.publicidad.socios.dominio.FaltantesDelExpediente;
+import bo.aportaya.publicidad.socios.infraestructura.ExpedienteKybRepositorio;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Service;
+
+/**
+ * CU-143 · la lectura del expediente (bandeja y ficha) para el backoffice. La ficha pregunta a nucleo por la cuenta del
+ * negocio; si nucleo no responde, la ficha se muestra igual sin la cuenta y con {@code CUENTA_BANCARIA_VERIFICADA} entre
+ * los faltantes (degradacion declarada, regla 98.2.4): mirar no decide nada, aprobar si vuelve a preguntar.
+ *
+ * <p>En la bandeja, {@code faltantes} es lo que se sabe SIN llamar a nucleo (documentos, representante, KYC, cribado):
+ * un expediente APROBADO cuenta 0. La cuenta se mira al abrir la ficha (decision L1-A5 del REPORTE).
+ */
+@Service
+public class ExpedientesDeSocio {
+
+    private static final Set<String> ESTADOS = Set.of("BORRADOR", "EN_REVISION", "OBSERVADO", "APROBADO", "RECHAZADO");
+
+    private final TransaccionDeSocios tx;
+    private final ExpedienteKybRepositorio expedientes;
+    private final CuentaDelNegocio cuentas;
+    private final ConfiguracionDeSocios config;
+
+    public ExpedientesDeSocio(
+            TransaccionDeSocios tx,
+            ExpedienteKybRepositorio expedientes,
+            CuentaDelNegocio cuentas,
+            ConfiguracionDeSocios config) {
+        this.tx = tx;
+        this.expedientes = expedientes;
+        this.cuentas = cuentas;
+        this.config = config;
+    }
+
+    public record Vista(
+            Ficha ficha,
+            List<Documento> documentos,
+            Optional<Cuenta> cuenta,
+            List<String> faltantes,
+            boolean abiertoPorMi) {}
+
+    public record Fila(Resumen resumen, int faltantes) {}
+
+    public record Pagina(List<Fila> filas, Optional<String> proximoCursor) {}
+
+    public Vista ver(UUID socioId, ContextoSesion ctx) {
+        Cuenta cuenta = cuentas.deSocio(socioId);
+        Optional<Cuenta> leida =
+                cuenta.desenlace() == CuentaDelNegocio.Desenlace.LEIDA ? Optional.of(cuenta) : Optional.empty();
+        return tx.en(ctx, dsl -> {
+            Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
+            List<String> faltan = "APROBADO".equals(f.estado())
+                    ? List.of()
+                    : faltantes(dsl, f, leida.map(Cuenta::estadoVerificacion).orElse(null));
+            return new Vista(
+                    f,
+                    expedientes.documentos(dsl, socioId),
+                    leida,
+                    faltan,
+                    f.abiertoPor().equals(ctx.usuarioId()));
+        });
+    }
+
+    public Pagina listar(String estado, Integer limite, String cursor, ContextoSesion ctx) {
+        if (estado != null && !ESTADOS.contains(estado)) {
+            throw new ErrorDeSocio(400, "AP-VAL-01", "Estado desconocido.", java.util.Map.of("campo", "estado"));
+        }
+        int n = Cursor.limite(limite, 20, 100);
+        Optional<Cursor> desde = Cursor.leer(cursor);
+        return tx.en(ctx, dsl -> {
+            List<Resumen> filas = expedientes.listar(
+                    dsl,
+                    estado,
+                    desde.map(Cursor::marca).orElse(null),
+                    desde.map(Cursor::id).orElse(null),
+                    n + 1);
+            List<Fila> pagina = filas.stream()
+                    .limit(n)
+                    .map(r -> new Fila(r, "APROBADO".equals(r.estado()) ? 0 : faltantesLocales(dsl, r.socioId())))
+                    .toList();
+            Optional<String> proximo = filas.size() > n
+                    ? Optional.of(new Cursor(
+                                    filas.get(n - 1).creadoEn(),
+                                    filas.get(n - 1).expedienteId())
+                            .codificar())
+                    : Optional.empty();
+            return new Pagina(pagina, proximo);
+        });
+    }
+
+    /** Los faltantes contra la configuracion, con la verificacion de cuenta que informo nucleo (null = sin saber). */
+    List<String> faltantes(DSLContext dsl, Ficha f, String verificacionDeCuenta) {
+        Set<String> vigentes = new HashSet<>();
+        for (Documento d : expedientes.documentos(dsl, f.socioId())) {
+            if ("VIGENTE".equals(d.estado())) {
+                vigentes.add(d.tipo());
+            }
+        }
+        return FaltantesDelExpediente.de(
+                new FaltantesDelExpediente.Estado(
+                        vigentes,
+                        f.representanteLegalId() != null,
+                        f.kycAprobado(),
+                        f.resultadoCribado(),
+                        verificacionDeCuenta),
+                config.documentosObligatorios());
+    }
+
+    private int faltantesLocales(DSLContext dsl, UUID socioId) {
+        Ficha f = expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
+        return faltantes(dsl, f, "VERIFICADO").size();
+    }
+}
