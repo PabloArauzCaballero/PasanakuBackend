@@ -144,7 +144,7 @@ le toca; la CI del head está toda verde y el PR no tiene conflicto con `dev`.
 | L3.H5.M12 | H12 · E2E sin vigilar la red | un 4xx/5xx no esperado hace fallar el E2E | `yarn playwright test e2e/socios --workers=1` PASS | HECHO ([evidencia](evidencia/R0-H11-H12-H14-backoffice.txt)) |
 | L3.H5.M13 | H13 · matriz negativa incompleta | roles internos → 403 en las operaciones de ambos controladores | `webTest --tests '*Cribados*' '*UsuariosDeSocio*'` PASS | HECHO ([evidencia](evidencia/R0-H2-H9-H13-cumplimiento.txt)) |
 | L3.H5.M14 | H14 · lectura sin rastro y título del E2E | `consultarCribado` deja `ACCESO_DATOS` en la bitácora; el E2E prueba la navegación directa | `integrationTest --tests '*CU143*'` + E2E PASS | HECHO ([evidencia](evidencia/R0-H11-H12-H14-backoffice.txt)) |
-| L3.H5.M15 | H15 · CI y capturas | CI del head toda verde; capturas como artifact de CI o brecha registrada | `gh api …/commits/<sha>/check-runs` | EN CURSO (merge con dev, 3 rojos de CI propios corregidos; falta la CI verde del head nuevo) |
+| L3.H5.M15 | H15 · CI y capturas | CI del head toda verde; capturas como artifact de CI o brecha registrada | `gh api …/commits/<sha>/check-runs` | HECHO a falta de la CI verde del head nuevo ([evidencia](evidencia/R0-H15-dod-tras-merge-dev.txt)) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

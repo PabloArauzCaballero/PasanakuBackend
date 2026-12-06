@@ -1,0 +1,7 @@
+Head tras `git merge origin/dev` (conflicto único: barril Dart de nucleo-financiero, resuelto conservando el export de cuenta_bancaria_de_socio del contrato #620).
+PostgreSQL 16 local en 5433 con `sql/aplicar.sql` rc=0.
+$ ./gradlew --no-daemon :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest  -> BUILD SUCCESSFUL
+$ ./gradlew --no-daemon :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest        -> BUILD SUCCESSFUL
+$ ./gradlew :plataforma:comun-pruebas:testBarrido  -> BUILD SUCCESSFUL (rojo de CI: constantes con CORREO/CLAVE en el nombre, renombradas)
+Conteos (XML de resultados, 0 fallos/errores): cumplimiento test 44 · webTest 117 · integrationTest 386; identidad test 217 · webTest 197 · integrationTest 347.
+Rojos de CI del head 7239714+ y su causa: (1) «Formato, reglas propias y compilacion» = SalidasSensiblesBarridoTest (PRODUCTO, de este PR) -> corregido; (2) «La boveda y el esquema no divergen» = ComposeGeneradoTest, variables CRIBADO_DOBLE_* sin valor en generar_compose.py (PRODUCTO, de este PR) -> corregido y regenerado; (3) ejemplos del simulado sin versionar tras regenerar -> commiteados.
