@@ -1,0 +1,26 @@
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<div class="shell" [class.angosto]="angosto()">
+  @if (!angosto()) {
+    <aside class="lateral">
+      <p class="marca"><ap-icono nombre="tarjeta" tamano="s6" /><span><strong>AportaYa</strong><small>Portal del socio</small></span></p>
+      <ap-menu-lateral class="menu" />
+      <button type="button" class="salir" [disabled]="saliendo()" (click)="salir()"><ap-icono nombre="salir" tamano="s5" />{{ saliendo() ? 'Saliendo…' : 'Salir' }}</button>
+    </aside>
+  } @else {
+    <ap-cajon-lateral lado="izquierda" titulo="Secciones" [(abierto)]="menuAbierto">
+      @if (menuAbierto()) { <ap-menu-lateral (navegado)="menuAbierto.set(false)" /> }
+      <button acciones type="button" class="salir" [disabled]="saliendo()" (click)="salir()"><ap-icono nombre="salir" tamano="s5" />{{ saliendo() ? 'Saliendo…' : 'Salir' }}</button>
+    </ap-cajon-lateral>
+  }
+  <header class="cabecera">
+    @if (angosto()) {
+      <button type="button" class="hamburguesa" aria-label="Abrir el menú" (click)="menuAbierto.set(true)"><ap-icono nombre="menu" tamano="s5" /></button>
+    }
+    <ap-selector-de-socio class="selector" />
+  </header>
+  <main id="contenido" tabindex="-1">
+    <ap-estado-de-pantalla [recurso]="socio.mios" [vacio]="sinNegocios" etiquetaDeCarga="Cargando tus negocios" mensajeVacio="Todavía no representás a ningún negocio. Si te invitaron, abrí el enlace del correo; si no, pedile acceso a quien administra tu negocio." (reintentar)="socio.mios.reload()">
+      @if (socio.socio()) { <router-outlet /> } @else { <ap-eleccion-de-socio /> }
+    </ap-estado-de-pantalla>
+  </main>
+</div>

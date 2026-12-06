@@ -1,0 +1,16 @@
+# H2.S1.M1 — R0-637 H1: tendencia con huecos
+
+## ANTES (spec nuevo contra el código de 2b63f55e6 + merge)
+     × cada punto se ubica por su semana: siete semanas vacías ocupan su lugar en el eje 15ms
+     × la línea y el área se cortan en el hueco: no se une el 7-sep con el 2-nov 12ms
+     × rotula las semanas sin reseñas en el eje y lo dice el resumen accesible 12ms
+AssertionError: expected 102 to be close to 816, received difference is 714, but expected 0.0000049999999999999996
+AssertionError: expected [ 'M', 'L', 'L' ] to have a length of 2 but got 3
+AssertionError: expected '1★2★3★4★5★1,07 sept1 reseña5,02 nov3 …' to contain 'sin reseñas'
+      Tests  3 failed | 1 passed (4)
+
+## DESPUÉS
+$ yarn ng test --watch=false --include='src/app/rutas/analitica/*.spec.ts'
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+EXIT=0
