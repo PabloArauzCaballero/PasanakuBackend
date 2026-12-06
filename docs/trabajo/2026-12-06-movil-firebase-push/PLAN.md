@@ -122,7 +122,7 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 |---|---|---|---|---|
 | H8.S1.M1 | `flutter analyze` y `dart format` | 0 issues | salida literal | HECHO |
 | H8.S1.M2 | `flutter test` suite completa | verde (goldens: se registran, no se regeneran) | salida con conteo | A MEDIAS |
-| H8.S1.M3 | PR a `dev` vía REST | PR abierto, sin config en ningún commit | `gh api .../pulls` + `git log --all --name-only \| grep …` vacío | TODO |
+| H8.S1.M3 | PR a `dev` vía REST | PR abierto, sin config en ningún commit | `gh api .../pulls` + `git log --all --name-only \| grep …` vacío | HECHO |
 
 ## Riesgos y bloqueos previstos
 
