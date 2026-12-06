@@ -1,6 +1,7 @@
 # Reporte — MKT Ola 2 · L3: credenciales del socio, cribado y alta en el backoffice
 
-> **AVANCE: 15 / 15 — 100 %.** (microtareas del lote en HECHO; el hito H3 queda A MEDIAS por un rojo AJENO en la regresión del backoffice y porque el front corre contra backend SIMULADO — ver «A medias»)
+> **AVANCE: 21 / 22 — 95,5 %.** (R1: 6 de 7 microtareas H6 en HECHO; H6.M3 = L3-A10 sigue BLOQUEADO por decisión de negocio)  
+> _Línea histórica de la sesión anterior:_ 15 / 15 (microtareas del lote en HECHO; el hito H3 queda A MEDIAS por un rojo AJENO en la regresión del backoffice y porque el front corre contra backend SIMULADO — ver «A medias»)
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L3-identidad-cumplimiento-backoffice` (base `origin/claude/marketplace-ola2-plan`, PR #620 sin mergear) · PR a `dev` sin merge.
 - Sesiones: tres (las dos primeras cortadas por el límite de uso; esta retomó desde `37e2be26c`). `git merge origin/claude/marketplace-ola2-plan` fue no-op las tres veces («Already up to date»).
@@ -9,6 +10,19 @@
   - cumplimiento (CU-143): **TESTED** — ídem; las listas restrictivas son un DOBLE DECLARADO (A2-11).
   - backoffice (pantallas CU-143/144/145): **VERIFIED_FUNCTIONAL_ONLY + prueba visual mirada, contra BACKEND SIMULADO** — no hay integración real con publicidad/núcleo (L1/L2 en paralelo).
   - Peldaño del lote = el más bajo: **TESTED / simulado**. No se declara `REGRESSION_VERIFIED` (ver rojo ajeno y «No cubierto»).
+
+## Cierre de R1 (arreglos sobre `e6d300d8e`, merge con `origin/dev`)
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| R1-1 representante sin cotejar | cerrado en cumplimiento (cotejo + AP-CU143-12); **falta publicidad** que envíe nombre/documento (L3-A11) | cumplimiento integrationTest 394, webTest 121 |
+| R1-2 promesa de alerta | cerrado (contrato corregido) | catálogo regenerado |
+| R1-3 camino al oficial | abierto: L3-A10 (decisión de Pablo/orquestadora) | — |
+| R1-4 501/503 | cerrado | web tests, generadores sin diff |
+| R1-5 conflicto con dev | cerrado | merge sin conflicto pendiente |
+| R1-6 / R1-7 | cerrados (front) | test:front 1617, a11y 105, E2E 15/15, capturas miradas |
+
+Conteos: cumplimiento test 44 · webTest 121 · integrationTest 394; identidad test 217 · webTest 197 · integrationTest 347; 0 fallos y 0 omitidos. Detalle en [evidencia/R1-cierre.txt](evidencia/R1-cierre.txt). Peldaño: **TESTED** (sin integración real entre servicios ni caída de dependido).
 
 ## Completado
 
