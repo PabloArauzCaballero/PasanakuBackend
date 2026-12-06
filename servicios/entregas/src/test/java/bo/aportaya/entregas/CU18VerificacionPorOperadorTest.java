@@ -76,12 +76,7 @@ class CU18VerificacionPorOperadorTest extends BaseDeVerificacionPorOperador {
                         AND (valor_nuevo::text LIKE '%4055566677%' OR valor_nuevo::text LIKE '%6100200%')""",
                         c.cuentaId()))
                 .isZero();
-        assertThat(contar(
-                        """
-                        SELECT count(*) FROM entregas.evento_dominio WHERE agregado_id = ?
-                        AND tipo = 'entregas.cuenta_destino_verificada'
-                        AND (payload::text LIKE '%6677%' OR payload::text LIKE '%6100200%' OR payload::text LIKE '%Sintetico%')""",
-                        c.cuentaId()))
+        assertThat(eventosConDatosDeLaCuenta(c.cuentaId(), "entregas.cuenta_destino_verificada"))
                 .isZero();
     }
 

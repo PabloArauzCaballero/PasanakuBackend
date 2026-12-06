@@ -1,0 +1,73 @@
+$ cd apps/movil && dart format --set-exit-if-changed lib test
+Formatted 831 files (0 changed) in 1.20 seconds.
+EXIT=0
+$ dart analyze --fatal-infos
+No issues found!
+EXIT=0
+$ flutter test test/alianzas
+00:00 +0: loading test/alianzas/calificar_test.dart
+00:00 +0: test/alianzas/calificar_test.dart: inválido: sin estrellas no se manda y cada fila dice qué falta
+00:01 +1: test/alianzas/tienda_test.dart: cargando: esqueleto mientras llega el catálogo
+00:01 +2: test/alianzas/calificar_test.dart: correcto: manda las dos estrellas y el texto; doble toque = un solo POST
+00:01 +3: test/alianzas/calificar_test.dart: correcto: manda las dos estrellas y el texto; doble toque = un solo POST
+00:01 +4: test/alianzas/calificar_test.dart: correcto: manda las dos estrellas y el texto; doble toque = un solo POST
+00:01 +5: test/alianzas/tienda_test.dart: error: 500 → error accionable; reintentar vuelve a pedir
+00:01 +6: test/alianzas/calificar_test.dart: límite: texto enmascarado por el filtro → se avisa que se taparon datos
+00:01 +6: test/alianzas/tienda_test.dart: sin permiso: 403 → error accionable, sin ofertas
+00:01 +7: test/alianzas/calificar_test.dart: límite: texto enmascarado por el filtro → se avisa que se taparon datos
+00:01 +8: test/alianzas/calificar_test.dart: límite: texto enmascarado por el filtro → se avisa que se taparon datos
+00:01 +9: test/alianzas/tienda_test.dart: límite: «Ver más» suma la página siguiente; si falla, lo ya cargado queda
+00:02 +10: test/alianzas/calificar_test.dart: inválido: 422 AP-CU141-03 va al campo; estrellas y texto quedan
+00:02 +11: test/alianzas/tienda_test.dart: detalle: precio, aliado, imagen de respaldo y «Comprar con mi saldo» habilitado
+00:02 +12: test/alianzas/calificar_test.dart: inválido: 409 AP-CU141-01 se explica arriba del botón; no se pierde nada
+00:02 +12: test/alianzas/tienda_test.dart: detalle 404: «ya no está disponible» y vuelve a la tienda
+00:02 +13: test/alianzas/tienda_test.dart: detalle 404: «ya no está disponible» y vuelve a la tienda
+00:02 +14: test/alianzas/calificar_test.dart: inválido: 409 AP-CU141-02 (ya calificada) y 404 se explican
+00:03 +15: test/alianzas/calificar_test.dart: límite: tras un 503 el reintento usa la MISMA clave de idempotencia
+00:03 +16: test/alianzas/mis_compras_test.dart: cargando: esqueleto mientras llegan las compras
+00:03 +17: test/alianzas/mis_compras_test.dart: cargando: esqueleto mientras llegan las compras
+00:03 +18: test/alianzas/calificar_test.dart: sugerir (CU-142) inválido: texto vacío se marca en el campo y no se manda
+00:04 +19: test/alianzas/calificar_test.dart: sugerir (CU-142) inválido: texto vacío se marca en el campo y no se manda
+00:04 +20: test/alianzas/mis_compras_test.dart: límite: vacío orienta y lleva a la tienda
+00:04 +20: test/alianzas/calificar_test.dart: sugerir (CU-142) inválido: 409 AP-CU142-01 se explica; 422 AP-CU142-03 va al campo
+00:04 +21: test/alianzas/calificar_test.dart: sugerir (CU-142) inválido: 409 AP-CU142-01 se explica; 422 AP-CU142-03 va al campo
+00:04 +22: test/alianzas/mis_compras_test.dart: límite: «Ver más compras» pide con el cursor y suma sin borrar
+00:04 +23: test/alianzas/mis_compras_test.dart: inválido: 501 (L2 sin desplegar) → «todavía no disponible» con reintento
+00:04 +24: test/alianzas/mis_compras_test.dart: inválido: sin red → error de conexión, no un vacío
+00:05 +25: test/alianzas/socio_test.dart: cargando: esqueleto mientras llega el perfil
+00:05 +26: test/alianzas/socio_test.dart: cargando: esqueleto mientras llega el perfil
+00:05 +27: test/alianzas/socio_test.dart: cargando: esqueleto mientras llega el perfil
+00:05 +28: test/alianzas/socio_test.dart: cargando: esqueleto mientras llega el perfil
+00:05 +29: test/alianzas/socio_test.dart: cargando: esqueleto mientras llega el perfil
+00:05 +30: test/alianzas/socio_test.dart: cargando: esqueleto mientras llega el perfil
+00:05 +31: test/alianzas/socio_test.dart: cargando: esqueleto mientras llega el perfil
+00:05 +32: test/alianzas/socio_test.dart: cargando: esqueleto mientras llega el perfil
+00:05 +33: test/alianzas/socio_test.dart: cargando: esqueleto mientras llega el perfil
+00:06 +34: test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
+00:06 +35: test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
+00:06 +36: test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
+00:06 +37: test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
+00:07 +38: test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
+00:07 +38: test/alianzas/socio_test.dart: inválido: 404 dice que no está, igual para todo motivo, y vuelve a la tienda
+00:07 +39: test/alianzas/socio_test.dart: inválido: 404 dice que no está, igual para todo motivo, y vuelve a la tienda
+00:07 +39: test/alianzas/compra_test.dart: 422 AP-CU139-04: dice qué pasó y qué hacer, y la hoja sigue abierta
+00:07 +40: test/alianzas/compra_test.dart: 422 AP-CU139-04: dice qué pasó y qué hacer, y la hoja sigue abierta
+00:07 +41: test/alianzas/socio_test.dart: inválido: 500 del perfil → error accionable; reintentar lo trae
+00:07 +42: test/alianzas/compra_test.dart: 503: el reintento reusa la MISMA clave (no se cobra dos veces)
+00:07 +42: test/alianzas/socio_test.dart: inválido: 501 del catálogo del socio (L1 sin desplegar) → «todavía no disponible»
+00:07 +43: test/alianzas/compra_test.dart: 503: el reintento reusa la MISMA clave (no se cobra dos veces)
+00:07 +44: test/alianzas/compra_test.dart: sin billetera activa: lo dice y no manda la compra
+00:08 +45: test/alianzas/tienda_filtros_test.dart: correcto: el carrusel sale ordenado y elegir una categoría la manda
+00:09 +46: test/alianzas/tienda_filtros_test.dart: correcto: el buscador espera 300 ms y manda q; antes no pide
+00:10 +47: test/alianzas/tienda_filtros_test.dart: límite: con una sola letra no se manda q (AP-CU140-04 no llega a pasar)
+00:10 +48: test/alianzas/tienda_filtros_test.dart: correcto: la hoja de filtros manda precio, entrega, calificación y orden
+00:10 +49: test/alianzas/tienda_filtros_test.dart: inválido: mínimo mayor que el máximo se marca en el campo y no se pide
+00:11 +50: test/alianzas/tienda_filtros_test.dart: límite: la tienda sin ofertas no ofrece buscar ni filtrar
+00:11 +51: test/alianzas/tienda_filtros_test.dart: límite: nada coincide → dice qué hacer y «Quitar filtros» vuelve a todo
+00:11 +52: test/alianzas/tienda_filtros_test.dart: inválido: 501 con filtros → «todavía no disponible» y «Ver toda la tienda»
+00:12 +53: test/alianzas/tienda_filtros_test.dart: inválido: 400 AP-CU140-03 se explica sin el código ni el texto del backend
+00:12 +54: test/alianzas/tienda_filtros_test.dart: inválido: sin red → error de conexión con reintento; las categorías no tapan la tienda
+00:12 +55: test/alianzas/tienda_filtros_test.dart: correcto: tarjeta con estrellas y precio; tocar el comercio abre su página
+00:12 +56: test/alianzas/tienda_filtros_test.dart: límite: 50 ítems en tres páginas por cursor opaco, sin repetir
+00:13 +57: All tests passed!
+EXIT=0
