@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { iniciarSesionDePrueba, navegarSinRecargar } from '../apoyo/sesion-e2e'
-import { instalarDoble } from './doble-del-alta'
+import { instalarDoble, vigilarRed } from './doble-del-alta'
 
 /**
  * MKT Ola 2 · L3.H3.M4 — El alta completa del socio en el backoffice (CU-143/144/145). **BACKEND SIMULADO**: las
@@ -10,6 +10,15 @@ import { instalarDoble } from './doble-del-alta'
  */
 const PDF = { name: 'documento.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 sintetico') }
 const CSV = { name: 'catalogo.csv', mimeType: 'text/csv', buffer: Buffer.from('titulo,precio\nPan integral,12.50') }
+
+/** Las únicas respuestas 4xx/5xx que el doble da a propósito en el alta completa (R0 #639 H12). */
+const RED_ESPERADA: string[] = [
+  '404 GET /api/v1/billeteras-de-socio/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/cuenta-bancaria', // aún sin cuenta del negocio
+  '409 POST /api/v1/socios/expedientes/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/decision', // aprobar con faltantes
+  '503 POST /api/v1/socios/expedientes/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/cribado', // listas no disponibles
+  '422 PUT /api/v1/billeteras-de-socio/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/cuenta-bancaria', // titular distinto
+  '422 POST /api/v1/socios/6e7a3f12-8b4c-4d2e-9f1a-0c5b7d9e2a41/importaciones', // planilla con errores de celda
+]
 
 function vigilarConsola(page: Page): string[] {
   const errores: string[] = []
@@ -30,6 +39,7 @@ async function subir(page: Page, tipo: string): Promise<void> {
 test.describe('socios — alta completa (backend simulado)', () => {
   test('bandeja → ficha → documentos → cribado → cuenta → aprobar → credenciales → importar catálogo', async ({ page }) => {
     const consola = vigilarConsola(page)
+    const red = vigilarRed(page)
     const estado = await instalarDoble(page, { cribado: 503, planilla: 422 })
     await iniciarSesionDePrueba(page, ['PUBLICIDAD_ANUNCIANTES'])
     await navegarSinRecargar(page, '/publicidad/socios')
@@ -104,21 +114,34 @@ test.describe('socios — alta completa (backend simulado)', () => {
     await expect(page.getByText('Importación confirmada')).toBeVisible()
 
     expect(consola).toEqual([])
+    expect(red, `respuestas 4xx/5xx: ${red.join(' | ')}`).toEqual(RED_ESPERADA)
   })
 
   test('inválido: la bandeja con el servidor caído muestra un error accionable, sin el cuerpo crudo', async ({ page }) => {
     const consola = vigilarConsola(page)
+    const red = vigilarRed(page)
     await instalarDoble(page, { bandeja: 500 })
     await iniciarSesionDePrueba(page, ['PUBLICIDAD_ANUNCIANTES'])
     await navegarSinRecargar(page, '/publicidad/socios')
     await expect(page.getByRole('button', { name: /intentar/i })).toBeVisible()
     await expect(page.getByText('mensaje del servidor')).toHaveCount(0)
     expect(consola).toEqual([])
+    expect(red.length, `solo el 500 provocado: ${red.join(' | ')}`).toBeGreaterThan(0)
+    expect(red.every((r) => r.startsWith('500 GET '))).toBe(true)
   })
 
-  test('sin PUBLICIDAD_ANUNCIANTES el menú no ofrece «Socios» (y el servidor igual lo rechaza)', async ({ page }) => {
+  test('sin PUBLICIDAD_ANUNCIANTES el menú no ofrece «Socios» y la navegación directa a la ruta redirige sin pedir datos', async ({ page }) => {
+    const red = vigilarRed(page)
+    const pedidos: string[] = []
+    page.on('request', (r) => {
+      if (/socios|anunciantes/i.test(new URL(r.url()).pathname)) pedidos.push(new URL(r.url()).pathname)
+    })
     await instalarDoble(page)
     await iniciarSesionDePrueba(page, ['PUBLICIDAD_MODERAR'])
     await expect(page.getByRole('link', { name: 'Socios', exact: true })).toHaveCount(0)
+    await navegarSinRecargar(page, '/publicidad/socios')
+    await expect(page).toHaveURL(/\/tablero$/)
+    expect(pedidos, 'la ruta protegida no pide la bandeja').toEqual([])
+    expect(red).toEqual([])
   })
 })

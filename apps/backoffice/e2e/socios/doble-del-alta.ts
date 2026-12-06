@@ -132,3 +132,15 @@ export async function instalarDoble(page: Page, fallas: Fallas = {}, estado: Est
   })
   return estado
 }
+
+/**
+ * R0 #639 H12: anota cada respuesta 4xx/5xx como «estado METODO ruta». Un «Failed to load resource» de la consola no
+ * dice cual fue; esta lista si, y cada prueba declara cuales espera (nada mas).
+ */
+export function vigilarRed(page: Page): string[] {
+  const respuestas: string[] = []
+  page.on('response', (r) => {
+    if (r.status() >= 400) respuestas.push(`${r.status()} ${r.request().method()} ${new URL(r.url()).pathname}`)
+  })
+  return respuestas
+}
