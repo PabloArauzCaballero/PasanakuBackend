@@ -9,45 +9,36 @@
       "cuerpo": {
         "items": [
           {
-            "socioId": "fab93326-ac07-4eb4-86be-bd92a6c0c1da",
-            "razonSocial": "razonSocial",
+            "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+            "razonSocial": "Socio de demostración · Portal",
             "estado": "BORRADOR",
-            "faltantes": 0,
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "faltantes": 1,
+            "creadoEn": "2026-12-05T12:00:00Z"
           }
-        ],
-        "proximoCursor": "proximoCursor"
+        ]
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "items": [],
-        "proximoCursor": "proximoCursor"
-      }
-    },
-    "adverso": {
-      "estado": 200,
-      "cuerpo": {
-        "items": [
-          {
-            "socioId": "fab93326-ac07-4eb4-86be-bd92a6c0c1da",
-            "razonSocial": "razonSocial",
-            "estado": "BORRADOR",
-            "faltantes": 0,
-            "creadoEn": "2026-01-15T10:30:00Z"
-          }
-        ],
-        "proximoCursor": "proximoCursor"
+        "items": []
       }
     },
     "rechazo": {
       "estado": 400,
       "cuerpo": {
-        "codigo": "AP-CU143-09",
-        "mensaje": "Solo servicio",
+        "codigo": "AP-VAL-02",
+        "mensaje": "Ejemplo sintético del rechazo",
         "detalle": {},
         "trazaId": "traza-listarExpedientesDeSocio-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
       }
     }
   }

@@ -7,49 +7,21 @@
     "ok": {
       "estado": 201,
       "cuerpo": {
-        "representanteId": "c2567e22-5034-4914-8262-0736128af736",
-        "usuarioId": "1aeed016-30b4-4054-8a5a-30424ba3b06a",
-        "nombre": "nombre",
-        "correoEnmascarado": "correoEnmascarado",
+        "representanteId": "57986460-2702-5b7b-adb1-5b6235e07c39",
+        "usuarioId": "61b3aa22-c921-5606-bd62-c9fee038823d",
+        "nombre": "Persona S.",
         "rol": "ADMIN",
         "estado": "ACTIVO",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "creadoEn": "2026-12-05T12:00:00Z"
       }
     },
-    "vacio": {
-      "estado": 201,
+    "rechazo": {
+      "estado": 409,
       "cuerpo": {
-        "representanteId": "c2567e22-5034-4914-8262-0736128af736",
-        "usuarioId": "1aeed016-30b4-4054-8a5a-30424ba3b06a",
-        "nombre": "nombre",
-        "correoEnmascarado": "correoEnmascarado",
-        "rol": "ADMIN",
-        "estado": "ACTIVO",
-        "creadoEn": "2026-01-15T10:30:00Z"
-      }
-    },
-    "adverso": {
-      "estado": 201,
-      "cuerpo": {
-        "representanteId": "c2567e22-5034-4914-8262-0736128af736",
-        "usuarioId": "1aeed016-30b4-4054-8a5a-30424ba3b06a",
-        "nombre": "nombre",
-        "correoEnmascarado": "correoEnmascarado",
-        "rol": "ADMIN",
-        "estado": "ACTIVO",
-        "creadoEn": "2026-01-15T10:30:00Z"
-      }
-    },
-    "aceptado": {
-      "estado": 202,
-      "cuerpo": {
-        "representanteId": "c2567e22-5034-4914-8262-0736128af736",
-        "usuarioId": "1aeed016-30b4-4054-8a5a-30424ba3b06a",
-        "nombre": "nombre",
-        "correoEnmascarado": "correoEnmascarado",
-        "rol": "ADMIN",
-        "estado": "ACTIVO",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "codigo": "AP-CU145-02",
+        "mensaje": "Ejemplo sintético del rechazo",
+        "detalle": {},
+        "trazaId": "traza-invitarUsuarioDelSocio-rechazo"
       }
     },
     "intermitente": {
@@ -58,16 +30,6 @@
         "codigo": "AP-GW-503",
         "mensaje": "El servicio no respondió",
         "trazaId": "traza-intermitente"
-      },
-      "luego": "ok"
-    },
-    "rechazo": {
-      "estado": 404,
-      "cuerpo": {
-        "codigo": "AP-CU145-02",
-        "mensaje": "Version inicial no lista",
-        "detalle": {},
-        "trazaId": "traza-invitarUsuarioDelSocio-rechazo"
       }
     }
   }

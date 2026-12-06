@@ -9,13 +9,12 @@
       "cuerpo": {
         "items": [
           {
-            "representanteId": "d5ad222e-dab9-4bc6-8f14-a9e8b066adf4",
-            "usuarioId": "b5e835da-85a6-4636-804e-03ec3b8e6c10",
-            "nombre": "nombre",
-            "correoEnmascarado": "correoEnmascarado",
+            "representanteId": "57986460-2702-5b7b-adb1-5b6235e07c39",
+            "usuarioId": "61b3aa22-c921-5606-bd62-c9fee038823d",
+            "nombre": "Persona S.",
             "rol": "ADMIN",
             "estado": "ACTIVO",
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "creadoEn": "2026-12-05T12:00:00Z"
           }
         ]
       }
@@ -26,29 +25,21 @@
         "items": []
       }
     },
-    "adverso": {
-      "estado": 200,
-      "cuerpo": {
-        "items": [
-          {
-            "representanteId": "d5ad222e-dab9-4bc6-8f14-a9e8b066adf4",
-            "usuarioId": "b5e835da-85a6-4636-804e-03ec3b8e6c10",
-            "nombre": "nombre",
-            "correoEnmascarado": "correoEnmascarado",
-            "rol": "ADMIN",
-            "estado": "ACTIVO",
-            "creadoEn": "2026-01-15T10:30:00Z"
-          }
-        ]
-      }
-    },
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU145-06",
-        "mensaje": "Solo servicio",
+        "codigo": "AP-VAL-05",
+        "mensaje": "No encontramos lo que buscas.",
         "detalle": {},
         "trazaId": "traza-listarUsuariosDelSocio-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
       }
     }
   }

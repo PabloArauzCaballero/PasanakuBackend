@@ -9,57 +9,41 @@
       "cuerpo": {
         "items": [
           {
-            "compraId": "12c5a568-0ff4-42ae-8d31-c7c622ba0816",
-            "publicacionId": "5b90bfd1-ad94-4b31-8604-f4e009250b02",
-            "titulo": "titulo",
-            "comprador": "comprador",
+            "compraId": "8377e7f1-180d-53fa-861b-912f05b7a325",
+            "publicacionId": "419be38a-9534-5590-99c3-e24cd10943f6",
+            "titulo": "Taza de demostración",
+            "comprador": "Cliente de AportaYa",
             "monto": {
-              "monto": "4.44",
+              "monto": "45.00",
               "moneda": "BOB"
             },
             "estado": "RETENIDA",
-            "creadaEn": "2026-01-15T10:30:00Z",
-            "entregadaEn": "2026-01-15T10:30:00Z"
+            "creadaEn": "2026-12-05T12:00:00Z"
           }
-        ],
-        "proximoCursor": "proximoCursor"
+        ]
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "items": [],
-        "proximoCursor": "proximoCursor"
-      }
-    },
-    "adverso": {
-      "estado": 200,
-      "cuerpo": {
-        "items": [
-          {
-            "compraId": "12c5a568-0ff4-42ae-8d31-c7c622ba0816",
-            "publicacionId": "5b90bfd1-ad94-4b31-8604-f4e009250b02",
-            "titulo": "titulo",
-            "comprador": "comprador",
-            "monto": {
-              "monto": "4.44",
-              "moneda": "BOB"
-            },
-            "estado": "RETENIDA",
-            "creadaEn": "2026-01-15T10:30:00Z",
-            "entregadaEn": "2026-01-15T10:30:00Z"
-          }
-        ],
-        "proximoCursor": "proximoCursor"
+        "items": []
       }
     },
     "rechazo": {
-      "estado": 404,
+      "estado": 403,
       "cuerpo": {
         "codigo": "AP-CU150-02",
-        "mensaje": "Rol insuficiente",
+        "mensaje": "Ejemplo sintético del rechazo",
         "detalle": {},
         "trazaId": "traza-listarVentasDelSocio-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
       }
     }
   }

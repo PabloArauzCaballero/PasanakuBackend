@@ -7,66 +7,65 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "desde": "2026-01-15",
-        "hasta": "2026-01-15",
+        "desde": "2026-12-05",
+        "hasta": "2026-12-05",
         "calificacionSocio": {
-          "promedio": "3.4",
-          "cantidad": 0,
+          "promedio": "4.5",
+          "cantidad": 2,
           "distribucion": {
             "1": 0,
             "2": 0,
             "3": 0,
-            "4": 0,
-            "5": 0
+            "4": 1,
+            "5": 1
           }
         },
         "calificacionProductos": {
-          "promedio": "3.4",
-          "cantidad": 0,
+          "promedio": "4.5",
+          "cantidad": 2,
           "distribucion": {
             "1": 0,
             "2": 0,
             "3": 0,
-            "4": 0,
-            "5": 0
+            "4": 1,
+            "5": 1
           }
         },
         "sentimiento": {
-          "positivas": 0,
-          "neutras": 0,
-          "negativas": 0
+          "positivas": 1,
+          "neutras": 1,
+          "negativas": 1
         },
         "tendencia": [
           {
-            "semana": "2026-01-15",
-            "resenas": 0,
-            "promedio": "3.4",
-            "positivas": 0,
+            "semana": "2026-11-30",
+            "resenas": 2,
+            "promedio": "4.5",
+            "positivas": 1,
             "negativas": 0
           }
         ],
         "terminosFrecuentes": [
           {
-            "termino": "termino",
+            "termino": "excelente",
             "polaridad": "POSITIVA",
             "menciones": 1
           }
         ],
         "sugerencias": {
-          "recibidas": 0,
-          "sinLeer": 0,
-          "promedioEstrellas": "3.4"
+          "recibidas": 1,
+          "sinLeer": 1,
+          "promedioEstrellas": "4.0"
         },
-        "ventasConfirmadas": 0
+        "ventasConfirmadas": 1
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "desde": "2026-01-15",
-        "hasta": "2026-01-15",
+        "desde": "2026-12-05",
+        "hasta": "2026-12-05",
         "calificacionSocio": {
-          "promedio": "1.0",
           "cantidad": 0,
           "distribucion": {
             "1": 0,
@@ -77,7 +76,6 @@
           }
         },
         "calificacionProductos": {
-          "promedio": "1.0",
           "cantidad": 0,
           "distribucion": {
             "1": 0,
@@ -96,64 +94,7 @@
         "terminosFrecuentes": [],
         "sugerencias": {
           "recibidas": 0,
-          "sinLeer": 0,
-          "promedioEstrellas": "1.0"
-        },
-        "ventasConfirmadas": 0
-      }
-    },
-    "adverso": {
-      "estado": 200,
-      "cuerpo": {
-        "desde": "2026-01-15",
-        "hasta": "2026-01-15",
-        "calificacionSocio": {
-          "promedio": "3.4",
-          "cantidad": 0,
-          "distribucion": {
-            "1": 0,
-            "2": 0,
-            "3": 0,
-            "4": 0,
-            "5": 0
-          }
-        },
-        "calificacionProductos": {
-          "promedio": "3.4",
-          "cantidad": 0,
-          "distribucion": {
-            "1": 0,
-            "2": 0,
-            "3": 0,
-            "4": 0,
-            "5": 0
-          }
-        },
-        "sentimiento": {
-          "positivas": 0,
-          "neutras": 0,
-          "negativas": 0
-        },
-        "tendencia": [
-          {
-            "semana": "2026-01-15",
-            "resenas": 0,
-            "promedio": "3.4",
-            "positivas": 0,
-            "negativas": 0
-          }
-        ],
-        "terminosFrecuentes": [
-          {
-            "termino": "termino",
-            "polaridad": "POSITIVA",
-            "menciones": 1
-          }
-        ],
-        "sugerencias": {
-          "recibidas": 0,
-          "sinLeer": 0,
-          "promedioEstrellas": "3.4"
+          "sinLeer": 0
         },
         "ventasConfirmadas": 0
       }
@@ -162,9 +103,17 @@
       "estado": 400,
       "cuerpo": {
         "codigo": "AP-CU150-01",
-        "mensaje": "Rango invalido",
+        "mensaje": "Ejemplo sintético del rechazo",
         "detalle": {},
         "trazaId": "traza-verAnaliticaDelSocio-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
       }
     }
   }

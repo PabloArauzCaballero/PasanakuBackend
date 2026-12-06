@@ -7,134 +7,51 @@
     "ok": {
       "estado": 201,
       "cuerpo": {
-        "importacionId": "7a4d0fcc-16ac-4d3a-8ce1-e2f690f9fd06",
-        "socioId": "5b930b8a-7ba4-4bc6-8037-504cd7376750",
+        "importacionId": "2363751b-5174-59ef-8a4b-a9a915fe9b89",
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
         "formato": "CSV",
         "estado": "CON_ERRORES",
-        "filasTotal": 0,
-        "filasValidas": 0,
+        "filasTotal": 1,
+        "filasValidas": 1,
         "filasConError": 0,
         "filas": [
           {
             "numeroFila": 1,
             "estado": "VALIDA",
-            "datos": {
-              "titulo": "titulo",
-              "texto": "texto",
-              "precio": "precio",
-              "stock": "stock",
-              "entregaEstimadaDias": "entregaEstimadaDias",
-              "categoria": "categoria",
-              "imagen": "imagen",
-              "vigenteHasta": "vigenteHasta"
-            },
+            "datos": {},
             "errores": [
               {
                 "columna": "titulo",
                 "codigo": "OBLIGATORIO",
-                "mensaje": "mensaje"
+                "mensaje": "Ejemplo sintético"
               }
-            ],
-            "publicacionId": "87ce97ad-f74d-425b-8083-25f67f1c4a08"
+            ]
           }
         ],
-        "proximoCursor": "proximoCursor",
-        "creadaEn": "2026-01-15T10:30:00Z",
-        "confirmadaEn": "2026-01-15T10:30:00Z"
+        "creadaEn": "2026-12-05T12:00:00Z"
       }
     },
     "vacio": {
       "estado": 201,
       "cuerpo": {
-        "importacionId": "7a4d0fcc-16ac-4d3a-8ce1-e2f690f9fd06",
-        "socioId": "5b930b8a-7ba4-4bc6-8037-504cd7376750",
+        "importacionId": "2363751b-5174-59ef-8a4b-a9a915fe9b89",
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
         "formato": "CSV",
         "estado": "CON_ERRORES",
         "filasTotal": 0,
         "filasValidas": 0,
         "filasConError": 0,
         "filas": [],
-        "proximoCursor": "proximoCursor",
-        "creadaEn": "2026-01-15T10:30:00Z",
-        "confirmadaEn": "2026-01-15T10:30:00Z"
+        "creadaEn": "2026-12-05T12:00:00Z"
       }
     },
-    "adverso": {
-      "estado": 201,
+    "rechazo": {
+      "estado": 422,
       "cuerpo": {
-        "importacionId": "7a4d0fcc-16ac-4d3a-8ce1-e2f690f9fd06",
-        "socioId": "5b930b8a-7ba4-4bc6-8037-504cd7376750",
-        "formato": "CSV",
-        "estado": "CON_ERRORES",
-        "filasTotal": 0,
-        "filasValidas": 0,
-        "filasConError": 0,
-        "filas": [
-          {
-            "numeroFila": 1,
-            "estado": "VALIDA",
-            "datos": {
-              "titulo": "titulo",
-              "texto": "texto",
-              "precio": "precio",
-              "stock": "stock",
-              "entregaEstimadaDias": "entregaEstimadaDias",
-              "categoria": "categoria",
-              "imagen": "imagen",
-              "vigenteHasta": "vigenteHasta"
-            },
-            "errores": [
-              {
-                "columna": "titulo",
-                "codigo": "OBLIGATORIO",
-                "mensaje": "mensaje"
-              }
-            ],
-            "publicacionId": "87ce97ad-f74d-425b-8083-25f67f1c4a08"
-          }
-        ],
-        "proximoCursor": "proximoCursor",
-        "creadaEn": "2026-01-15T10:30:00Z",
-        "confirmadaEn": "2026-01-15T10:30:00Z"
-      }
-    },
-    "aceptado": {
-      "estado": 202,
-      "cuerpo": {
-        "importacionId": "7a4d0fcc-16ac-4d3a-8ce1-e2f690f9fd06",
-        "socioId": "5b930b8a-7ba4-4bc6-8037-504cd7376750",
-        "formato": "CSV",
-        "estado": "CON_ERRORES",
-        "filasTotal": 0,
-        "filasValidas": 0,
-        "filasConError": 0,
-        "filas": [
-          {
-            "numeroFila": 1,
-            "estado": "VALIDA",
-            "datos": {
-              "titulo": "titulo",
-              "texto": "texto",
-              "precio": "precio",
-              "stock": "stock",
-              "entregaEstimadaDias": "entregaEstimadaDias",
-              "categoria": "categoria",
-              "imagen": "imagen",
-              "vigenteHasta": "vigenteHasta"
-            },
-            "errores": [
-              {
-                "columna": "titulo",
-                "codigo": "OBLIGATORIO",
-                "mensaje": "mensaje"
-              }
-            ],
-            "publicacionId": "87ce97ad-f74d-425b-8083-25f67f1c4a08"
-          }
-        ],
-        "proximoCursor": "proximoCursor",
-        "creadaEn": "2026-01-15T10:30:00Z",
-        "confirmadaEn": "2026-01-15T10:30:00Z"
+        "codigo": "AP-CU144-01",
+        "mensaje": "Ejemplo sintético del rechazo",
+        "detalle": {},
+        "trazaId": "traza-cargarImportacionDeCatalogo-rechazo"
       }
     },
     "intermitente": {
@@ -143,16 +60,6 @@
         "codigo": "AP-GW-503",
         "mensaje": "El servicio no respondió",
         "trazaId": "traza-intermitente"
-      },
-      "luego": "ok"
-    },
-    "rechazo": {
-      "estado": 404,
-      "cuerpo": {
-        "codigo": "AP-CU144-01",
-        "mensaje": "Planilla ilegible",
-        "detalle": {},
-        "trazaId": "traza-cargarImportacionDeCatalogo-rechazo"
       }
     }
   }

@@ -1,0 +1,90 @@
+package bo.aportaya.publicidad.socios.infraestructura;
+
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.mensajeria.Consumidos;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.charset.StandardCharsets;
+import java.time.ZoneOffset;
+import java.util.Set;
+import java.util.UUID;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.apache.kafka.common.header.Header;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * CU-143 paso 5 · consume {@code cumplimiento.cribado_resuelto} ({cribadoId, referenciaId, resultado}) cuando el oficial
+ * confirma o descarta una coincidencia: DESCARTADA → el expediente vuelve a EN_REVISION; CONFIRMADA → queda OBSERVADO.
+ * Idempotente por evento ({@code evento_consumido}, en la MISMA transaccion que el cambio) y por estado (el UPDATE no
+ * toca un expediente ya resuelto): la entrega es at-least-once (regla 98.3.4). Un sobre ilegible o con un resultado
+ * fuera del enumerado se rechaza (excepcion: reintento / cola muerta). La bitacora lleva ids, nunca razon social ni NIT.
+ */
+@Component
+public class ConsumidorDeCribadosKafka {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeCribadosKafka.class);
+    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Set<String> RESULTADOS = Set.of("CONFIRMADA", "DESCARTADA");
+    static final String CONSUMIDOR = "publicidad.socios.cribado_resuelto";
+
+    private final Datos datos;
+    private final ExpedienteKybRepositorio expedientes;
+    private final TransactionTemplate transaccion;
+    private final Reloj reloj;
+    private final Consumidos consumidos = new Consumidos("publicidad");
+
+    public ConsumidorDeCribadosKafka(
+            Datos datos, ExpedienteKybRepositorio expedientes, PlatformTransactionManager tx, Reloj reloj) {
+        this.datos = datos;
+        this.expedientes = expedientes;
+        this.transaccion = new TransactionTemplate(tx);
+        this.reloj = reloj;
+    }
+
+    @KafkaListener(topics = "aportaya.cumplimiento.cribado_resuelto", groupId = "${spring.application.name}-socios")
+    public void alRecibir(ConsumerRecord<String, String> registro) {
+        procesar(cabecera(registro, "event_id"), cabecera(registro, "correlation_id"), registro.value());
+    }
+
+    /** Separado del borde para probarlo sin Kafka. Devuelve si movio un expediente. */
+    public boolean procesar(UUID eventoId, UUID correlationId, String cuerpo) {
+        JsonNode e;
+        try {
+            e = JSON.readTree(cuerpo);
+        } catch (Exception ilegible) {
+            throw new IllegalArgumentException("cribado_resuelto ilegible", ilegible);
+        }
+        String resultado = e.path("resultado").asText("");
+        if (!RESULTADOS.contains(resultado)) {
+            throw new IllegalArgumentException("cribado_resuelto con un resultado fuera del contrato");
+        }
+        UUID cribadoId = UUID.fromString(e.path("cribadoId").asText());
+        ContextoSesion sistema = ContextoSesion.deSistema(UUID.randomUUID(), new Traza(correlationId.toString()));
+        Boolean movio = transaccion.execute(t -> datos.conContexto(sistema, dsl -> {
+            if (!consumidos.registrar(dsl, eventoId, CONSUMIDOR)) {
+                return false; // ya procesado
+            }
+            return expedientes.alResolverseCribado(
+                            dsl, cribadoId, resultado, reloj.ahora().atOffset(ZoneOffset.UTC))
+                    == 1;
+        }));
+        BITACORA.info("cribado_resuelto {} cribado {} -> {}", eventoId, cribadoId, movio);
+        return Boolean.TRUE.equals(movio);
+    }
+
+    private static UUID cabecera(ConsumerRecord<String, String> registro, String nombre) {
+        Header h = registro.headers().lastHeader(nombre);
+        if (h == null || h.value() == null) {
+            throw new IllegalArgumentException("Falta la cabecera " + nombre);
+        }
+        return UUID.fromString(new String(h.value(), StandardCharsets.UTF_8));
+    }
+}

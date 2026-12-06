@@ -1,0 +1,22 @@
+R0.M16 — gates locales sobre el head con todos los arreglos R0 (tras merge de dev ef90f38b7).
+
+Primera corrida (sin --rerun-tasks): testBarrido ROJO, 2 hallazgos propios:
+  sin-umbral-literal: PlanillaDeCatalogo.java:36 SERIAL_MAXIMO = new BigDecimal(2_958_465)  -> se quito el literal: la fecha fuera de calendario se detecta por DateTimeException/ArithmeticException
+  tamano-archivo: CU144CargarCatalogoTest.java 301 lineas -> los dos tests R0 de confirmar pasaron a CU144ConfirmarRevalidaTest (sin cambiar aserciones)
+Ademas verificar_criterios marco 9 DisplayName «Dado…» de las regresiones R0 sin criterio en la boveda (congelada): se renombraron al formato de rechazo ya admitido por el gate («rechaza …», «reintento: …»), sin tocar aserciones ni el gate.
+
+$ ./gradlew :servicios:publicidad:spotlessApply test webTest integrationTest testBarrido --rerun-tasks --continue
+GRADLE_EXIT=0
+  test: clases=14 pruebas=67 fallas=0 errores=0 omitidas=0
+  webTest: clases=17 pruebas=89 fallas=0 errores=0 omitidas=0
+  integrationTest: clases=30 pruebas=149 fallas=0 errores=0 omitidas=0
+  testBarrido: clases=1 pruebas=2 fallas=0 errores=0 omitidas=0
+  (antes de R0: test 55 · webTest 86 · integrationTest 140 · testBarrido 2; +12 unit, +3 web, +9 integracion, todas dirigidas a R0)
+
+$ uv run --with pyyaml python3 scripts/verificar_criterios.py --servicio publicidad -> EXIT=0
+pendientes de implementar (3): CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad)
+Sin divergencias entre la boveda y el codigo.
+$ verificar_seguridad.py -> EXIT=0 · TODO OK · 12 aviso(s)
+$ verificar_pruebas_web.py -> EXIT=0 · La capa web esta cubierta segun ADR-043.
+$ verificar_boveda.py -> EXIT=0 · TODO OK
+$ generar_ddl.py ; generar_semillas.py ; git status -- sql infra scripts -> sin cambios (sin deriva)

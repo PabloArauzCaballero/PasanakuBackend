@@ -1,0 +1,11 @@
+$ ./gradlew :servicios:publicidad:webTest --tests '*AnaliticaDelSocioWebTest' :servicios:publicidad:integrationTest --tests '*CU150*' --no-daemon -q  -> EXIT=0
+<testsuite name="bo.aportaya.publicidad.socios.AnaliticaDelSocioWebTest" tests="3" skipped="0" failures="0" errors="0"
+  testcase name="analítica: 200 con promedio 4.0 de 2 reseñas, sentimiento y tendencia; rango largo 400 AP-CU150-01"
+  testcase name="reseñas: 200 con el resumen y sin el autor; responder VENTAS 403 AP-CU150-02 y dos veces 409 AP-CU141-04"
+  testcase name="sugerencias: marcar leída 204; de otro socio 404; estado desconocido 400"
+<testsuite name="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" tests="5" skipped="0" failures="0" errors="0"
+  testcase name="rechaza una reseña sin compra entregada (R-PUB-10) y responder siendo VENTAS (403 AP-CU150-02) o dos veces (409)"
+  testcase name="Dadas dos reseñas PUBLICADAS del socio con 5 y 3 estrellas y una EN_REVISION con 1 · Cuando el ADMIN ve la analítica · Entonces el promedio es 4.0 con 2 reseñas"
+  testcase name="Dada una reseña con el texto &quot;no me gustó, llegó tarde&quot; · Cuando se calcula el sentimiento · Entonces cuenta como negativa"
+  testcase name="Dado un rango de 400 días · Cuando el ADMIN pide la analítica · Entonces recibe 400 AP-CU150-01"
+  testcase name="rechaza leer una sugerencia de otro socio (404); marcar leída es idempotente y la habilita una compra (R-PUB-11)"

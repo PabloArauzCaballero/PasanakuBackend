@@ -7,26 +7,8 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "socioId": "c76cbace-0725-48a4-8049-d26ace922372",
-        "usuarioId": "2c4d490d-e69d-48fb-8ad0-d1f612eae208",
-        "rol": "ADMIN",
-        "estadoSocio": "POSTULADO"
-      }
-    },
-    "vacio": {
-      "estado": 200,
-      "cuerpo": {
-        "socioId": "c76cbace-0725-48a4-8049-d26ace922372",
-        "usuarioId": "2c4d490d-e69d-48fb-8ad0-d1f612eae208",
-        "rol": "ADMIN",
-        "estadoSocio": "POSTULADO"
-      }
-    },
-    "adverso": {
-      "estado": 200,
-      "cuerpo": {
-        "socioId": "c76cbace-0725-48a4-8049-d26ace922372",
-        "usuarioId": "2c4d490d-e69d-48fb-8ad0-d1f612eae208",
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+        "usuarioId": "61b3aa22-c921-5606-bd62-c9fee038823d",
         "rol": "ADMIN",
         "estadoSocio": "POSTULADO"
       }
@@ -34,10 +16,18 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU148-02",
-        "mensaje": "Representacion no verificable",
+        "codigo": "AP-VAL-05",
+        "mensaje": "No encontramos lo que buscas.",
         "detalle": {},
         "trazaId": "traza-consultarRepresentacion-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
       }
     }
   }

@@ -7,161 +7,80 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "socioId": "0863d88d-843e-4ec5-8c5d-56488ca26752",
-        "razonSocial": "razonSocial",
-        "nit": "nit",
-        "matriculaSeprec": "matriculaSeprec",
-        "domicilioLegal": "domicilioLegal",
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+        "razonSocial": "Socio de demostración · Portal",
+        "nit": "1234567",
+        "matriculaSeprec": "Ejemplo sintético",
+        "domicilioLegal": "Ejemplo sintético",
         "estadoSocio": "POSTULADO",
         "estado": "BORRADOR",
         "documentos": [
           {
-            "documentoId": "460f670d-fc1d-4417-8a12-631a422c6b24",
+            "documentoId": "242d5fd5-c2b1-5236-b28d-278ba25c9b10",
             "tipo": "NIT",
             "tipoContenido": "application/pdf",
             "tamanoBytes": 1,
-            "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "huellaSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
             "estado": "VIGENTE",
-            "creadoEn": "2026-01-15T10:30:00Z"
+            "creadoEn": "2026-12-05T12:00:00Z"
           }
         ],
         "representanteLegal": {
-          "usuarioId": "882e10a7-7eba-4649-8694-06ee06e826f0",
-          "nombre": "nombre",
-          "kycAprobado": true
+          "usuarioId": "61b3aa22-c921-5606-bd62-c9fee038823d",
+          "nombre": "Persona S.",
+          "kycAprobado": false
         },
         "cribado": {
-          "cribadoId": "c2f980fc-c6ed-4b2c-8414-3bd089e73c28",
+          "cribadoId": "21289cc6-d64b-53d1-bd76-7ddb3f4a9458",
           "resultado": "SIN_COINCIDENCIA"
         },
         "cuentaBancaria": {
-          "enmascarado": "enmascarado",
+          "enmascarado": "****4321",
           "estadoVerificacion": "PENDIENTE"
         },
         "faltantes": [
           "DOCUMENTO_NIT"
         ],
-        "motivoDecision": "motivoDecision",
-        "abiertoPorMi": true,
-        "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "abiertoPorMi": false,
+        "creadoEn": "2026-12-05T12:00:00Z"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "socioId": "0863d88d-843e-4ec5-8c5d-56488ca26752",
-        "razonSocial": "razonSocial",
-        "nit": "nit",
-        "matriculaSeprec": "matriculaSeprec",
-        "domicilioLegal": "domicilioLegal",
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
+        "razonSocial": "Socio de demostración · Portal",
+        "nit": "1234567",
+        "matriculaSeprec": "Ejemplo sintético",
+        "domicilioLegal": "Ejemplo sintético",
         "estadoSocio": "POSTULADO",
         "estado": "BORRADOR",
         "documentos": [],
         "representanteLegal": {
-          "usuarioId": "882e10a7-7eba-4649-8694-06ee06e826f0",
-          "nombre": "nombre",
+          "usuarioId": "61b3aa22-c921-5606-bd62-c9fee038823d",
+          "nombre": "Persona S.",
           "kycAprobado": false
         },
         "cribado": {
-          "cribadoId": "c2f980fc-c6ed-4b2c-8414-3bd089e73c28",
+          "cribadoId": "21289cc6-d64b-53d1-bd76-7ddb3f4a9458",
           "resultado": "SIN_COINCIDENCIA"
         },
         "cuentaBancaria": {
-          "enmascarado": "enmascarado",
+          "enmascarado": "****4321",
           "estadoVerificacion": "PENDIENTE"
         },
         "faltantes": [],
-        "motivoDecision": "motivoDecision",
         "abiertoPorMi": false,
-        "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "creadoEn": "2026-12-05T12:00:00Z"
       }
     },
-    "adverso": {
-      "estado": 200,
+    "rechazo": {
+      "estado": 503,
       "cuerpo": {
-        "socioId": "0863d88d-843e-4ec5-8c5d-56488ca26752",
-        "razonSocial": "razonSocial",
-        "nit": "nit",
-        "matriculaSeprec": "matriculaSeprec",
-        "domicilioLegal": "domicilioLegal",
-        "estadoSocio": "POSTULADO",
-        "estado": "BORRADOR",
-        "documentos": [
-          {
-            "documentoId": "460f670d-fc1d-4417-8a12-631a422c6b24",
-            "tipo": "NIT",
-            "tipoContenido": "application/pdf",
-            "tamanoBytes": 1,
-            "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
-            "estado": "VIGENTE",
-            "creadoEn": "2026-01-15T10:30:00Z"
-          }
-        ],
-        "representanteLegal": {
-          "usuarioId": "882e10a7-7eba-4649-8694-06ee06e826f0",
-          "nombre": "nombre",
-          "kycAprobado": true
-        },
-        "cribado": {
-          "cribadoId": "c2f980fc-c6ed-4b2c-8414-3bd089e73c28",
-          "resultado": "SIN_COINCIDENCIA"
-        },
-        "cuentaBancaria": {
-          "enmascarado": "enmascarado",
-          "estadoVerificacion": "PENDIENTE"
-        },
-        "faltantes": [
-          "DOCUMENTO_NIT"
-        ],
-        "motivoDecision": "motivoDecision",
-        "abiertoPorMi": true,
-        "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
-      }
-    },
-    "aceptado": {
-      "estado": 202,
-      "cuerpo": {
-        "socioId": "0863d88d-843e-4ec5-8c5d-56488ca26752",
-        "razonSocial": "razonSocial",
-        "nit": "nit",
-        "matriculaSeprec": "matriculaSeprec",
-        "domicilioLegal": "domicilioLegal",
-        "estadoSocio": "POSTULADO",
-        "estado": "BORRADOR",
-        "documentos": [
-          {
-            "documentoId": "460f670d-fc1d-4417-8a12-631a422c6b24",
-            "tipo": "NIT",
-            "tipoContenido": "application/pdf",
-            "tamanoBytes": 1,
-            "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
-            "estado": "VIGENTE",
-            "creadoEn": "2026-01-15T10:30:00Z"
-          }
-        ],
-        "representanteLegal": {
-          "usuarioId": "882e10a7-7eba-4649-8694-06ee06e826f0",
-          "nombre": "nombre",
-          "kycAprobado": true
-        },
-        "cribado": {
-          "cribadoId": "c2f980fc-c6ed-4b2c-8414-3bd089e73c28",
-          "resultado": "SIN_COINCIDENCIA"
-        },
-        "cuentaBancaria": {
-          "enmascarado": "enmascarado",
-          "estadoVerificacion": "PENDIENTE"
-        },
-        "faltantes": [
-          "DOCUMENTO_NIT"
-        ],
-        "motivoDecision": "motivoDecision",
-        "abiertoPorMi": true,
-        "resueltoEn": "2026-01-15T10:30:00Z",
-        "creadoEn": "2026-01-15T10:30:00Z"
+        "codigo": "AP-CU143-08",
+        "mensaje": "Ejemplo sintético del rechazo",
+        "detalle": {},
+        "trazaId": "traza-solicitarCribadoDeSocio-rechazo"
       }
     },
     "intermitente": {
@@ -170,16 +89,6 @@
         "codigo": "AP-GW-503",
         "mensaje": "El servicio no respondió",
         "trazaId": "traza-intermitente"
-      },
-      "luego": "ok"
-    },
-    "rechazo": {
-      "estado": 404,
-      "cuerpo": {
-        "codigo": "AP-CU143-08",
-        "mensaje": "Dependencia no disponible",
-        "detalle": {},
-        "trazaId": "traza-solicitarCribadoDeSocio-rechazo"
       }
     }
   }

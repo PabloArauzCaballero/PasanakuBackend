@@ -7,104 +7,59 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "importacionId": "38f99666-3523-4e9c-8dda-88fa6e1cb502",
-        "socioId": "39c0bfc0-7e0f-4cd8-87cf-d318b7d02c98",
+        "importacionId": "2363751b-5174-59ef-8a4b-a9a915fe9b89",
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
         "formato": "CSV",
         "estado": "CON_ERRORES",
-        "filasTotal": 0,
-        "filasValidas": 0,
+        "filasTotal": 1,
+        "filasValidas": 1,
         "filasConError": 0,
         "filas": [
           {
             "numeroFila": 1,
             "estado": "VALIDA",
-            "datos": {
-              "titulo": "titulo",
-              "texto": "texto",
-              "precio": "precio",
-              "stock": "stock",
-              "entregaEstimadaDias": "entregaEstimadaDias",
-              "categoria": "categoria",
-              "imagen": "imagen",
-              "vigenteHasta": "vigenteHasta"
-            },
+            "datos": {},
             "errores": [
               {
                 "columna": "titulo",
                 "codigo": "OBLIGATORIO",
-                "mensaje": "mensaje"
+                "mensaje": "Ejemplo sintético"
               }
-            ],
-            "publicacionId": "69d18a8b-b315-4e91-8ac4-f41a1ce7091c"
+            ]
           }
         ],
-        "proximoCursor": "proximoCursor",
-        "creadaEn": "2026-01-15T10:30:00Z",
-        "confirmadaEn": "2026-01-15T10:30:00Z"
+        "creadaEn": "2026-12-05T12:00:00Z"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "importacionId": "38f99666-3523-4e9c-8dda-88fa6e1cb502",
-        "socioId": "39c0bfc0-7e0f-4cd8-87cf-d318b7d02c98",
+        "importacionId": "2363751b-5174-59ef-8a4b-a9a915fe9b89",
+        "socioId": "10351334-d6a1-59a0-bf04-21274f367e5e",
         "formato": "CSV",
         "estado": "CON_ERRORES",
         "filasTotal": 0,
         "filasValidas": 0,
         "filasConError": 0,
         "filas": [],
-        "proximoCursor": "proximoCursor",
-        "creadaEn": "2026-01-15T10:30:00Z",
-        "confirmadaEn": "2026-01-15T10:30:00Z"
-      }
-    },
-    "adverso": {
-      "estado": 200,
-      "cuerpo": {
-        "importacionId": "38f99666-3523-4e9c-8dda-88fa6e1cb502",
-        "socioId": "39c0bfc0-7e0f-4cd8-87cf-d318b7d02c98",
-        "formato": "CSV",
-        "estado": "CON_ERRORES",
-        "filasTotal": 0,
-        "filasValidas": 0,
-        "filasConError": 0,
-        "filas": [
-          {
-            "numeroFila": 1,
-            "estado": "VALIDA",
-            "datos": {
-              "titulo": "titulo",
-              "texto": "texto",
-              "precio": "precio",
-              "stock": "stock",
-              "entregaEstimadaDias": "entregaEstimadaDias",
-              "categoria": "categoria",
-              "imagen": "imagen",
-              "vigenteHasta": "vigenteHasta"
-            },
-            "errores": [
-              {
-                "columna": "titulo",
-                "codigo": "OBLIGATORIO",
-                "mensaje": "mensaje"
-              }
-            ],
-            "publicacionId": "69d18a8b-b315-4e91-8ac4-f41a1ce7091c"
-          }
-        ],
-        "proximoCursor": "proximoCursor",
-        "creadaEn": "2026-01-15T10:30:00Z",
-        "confirmadaEn": "2026-01-15T10:30:00Z"
+        "creadaEn": "2026-12-05T12:00:00Z"
       }
     },
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU144-01",
-        "mensaje": "Planilla ilegible",
+        "codigo": "AP-VAL-05",
+        "mensaje": "No encontramos lo que buscas.",
         "detalle": {},
         "trazaId": "traza-verImportacionDeCatalogo-rechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
       }
     }
   }
