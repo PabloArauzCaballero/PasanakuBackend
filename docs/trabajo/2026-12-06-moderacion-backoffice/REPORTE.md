@@ -34,7 +34,7 @@ ninguna
 | Ruta de apelación del moderado (regla 91.4.3) | `DECISION_REQUIRED` | decisión de Pablo; el contrato de L1 no la expone y el motivo de la resolución no se persiste |
 
 ## Evidencia
-Todo en `evidencia/`: `install.txt`, `lint-typecheck.txt`, `specs-pantalla.txt`, `e2e-moderacion.txt`, `e2e-visual.txt`, `regresion-test-front.txt`, `regresion-test-a11y.txt`, `regresion-e2e.txt`. Los PNG se generan en `.playwright/backoffice/visual/chat/` y en `evidencia/capturas/`, pero `.gitignore` excluye `**/evidencia/**/*.png`: no viajan en el PR; se regeneran con el E2E visual. Cuatro tipos de fallo de la sesión: ver «Desvíos».
+Todo en `evidencia/`: `install.txt`, `lint-typecheck.txt`, `specs-pantalla.txt`, `e2e-moderacion.txt`, `e2e-visual.txt`, `regresion-test-front.txt`, `regresion-test-a11y.txt`, `regresion-e2e.txt`. Los PNG se generan en `.playwright/backoffice/visual/chat/` y en `evidencia/capturas/`, pero `.gitignore` excluye `**/evidencia/**/*.png`: no viajan en el PR; se regeneran con el E2E visual. Los fallos que aparecieron en el camino y su clasificación están en «Desvíos».
 
 ```text
 $ yarn test:front        → Test Files 225 passed (225) · Tests 1642 passed (1642) · exit=0
