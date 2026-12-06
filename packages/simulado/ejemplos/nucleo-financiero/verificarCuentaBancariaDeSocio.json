@@ -7,40 +7,40 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "instrumentoId": "dec071a8-ac3c-49e2-82fc-584a8afc9b8a",
-        "entidadFinanciera": "entidadFinanciera",
-        "enmascarado": "enmascarado",
-        "titularNombre": "titularNombre",
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
         "moneda": "BOB",
-        "estadoVerificacion": "PENDIENTE",
-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
-        "verificadoEn": "2026-01-15T10:30:00Z"
+        "estadoVerificacion": "VERIFICADO",
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": "2026-12-06T11:00:00Z"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "instrumentoId": "dec071a8-ac3c-49e2-82fc-584a8afc9b8a",
-        "entidadFinanciera": "entidadFinanciera",
-        "enmascarado": "enmascarado",
-        "titularNombre": "titularNombre",
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
         "moneda": "BOB",
-        "estadoVerificacion": "PENDIENTE",
-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
-        "verificadoEn": "2026-01-15T10:30:00Z"
+        "estadoVerificacion": "RECHAZADO",
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": null
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
-        "instrumentoId": "dec071a8-ac3c-49e2-82fc-584a8afc9b8a",
-        "entidadFinanciera": "entidadFinanciera",
-        "enmascarado": "enmascarado",
-        "titularNombre": "titularNombre",
+        "instrumentoId": "5c1e0000-0000-4000-8000-00000000c001",
+        "entidadFinanciera": "Banco Sintetico",
+        "enmascarado": "****4821",
+        "titularNombre": "Comercial Sintetica S.R.L.",
         "moneda": "BOB",
-        "estadoVerificacion": "PENDIENTE",
-        "bloqueadoHasta": "2026-01-15T10:30:00Z",
-        "verificadoEn": "2026-01-15T10:30:00Z"
+        "estadoVerificacion": "VERIFICADO",
+        "bloqueadoHasta": "2026-12-08T15:00:00Z",
+        "verificadoEn": "2026-12-06T11:00:00Z"
       }
     },
     "aceptado": {
@@ -66,10 +66,10 @@
       "luego": "ok"
     },
     "rechazo": {
-      "estado": 404,
+      "estado": 403,
       "cuerpo": {
         "codigo": "AP-CU149-04",
-        "mensaje": "Verifica quien registro",
+        "mensaje": "Quien registro la cuenta no puede verificarla: tiene que hacerlo otra persona.",
         "detalle": {},
         "trazaId": "traza-verificarCuentaBancariaDeSocio-rechazo"
       }

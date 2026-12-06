@@ -1,0 +1,16 @@
+R0 H3 (ALTA) · regla 91.6 · cuadre y reversa — salida literal del test CU149ReversaDeRetiroPagadoTest
+(comando: ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU149ReversaDeRetiroPagadoTest' -i · PostgreSQL 16 real · EXIT 0)
+
+REVERSA | retiro PAGADO 300.00 reversado (CU-14, cuatro ojos): espejo de la transaccion del pago | 1 SOCIO_COMERCIAL HABER 300.00 | 2 PUENTE_CUSTODIA DEBE 300.00 | SUMA debe=300.00 haber=300.00 | saldo del socio 700.00 -> 1000.00 | asiento del mayor enlazado: ninguno (el retiro no lo trae, ver REPORTE)
+
+Que demuestra:
+  - El libro de billetera es append-only: el reverso del retiro pagado escribe el ESPEJO (SOCIO_COMERCIAL HABER 300.00 / PUENTE_CUSTODIA DEBE 300.00, suma cuadrada) y no toca el movimiento original.
+  - El saldo del socio vuelve entero (700.00 -> 1000.00) y el reverso se hizo con cuatro ojos (pide una persona, autoriza otra).
+  - Un solo REVERSO por transaccion (consulta: tipo='REVERSO' AND origen_id = transaccion del pago -> 1).
+
+Que NO demuestra (DECISION_REQUIRED, no se resuelve por conveniencia):
+  - Contra-asiento en el MAYOR contable (movimiento_contable): ni el pago al socio ni el retiro enlazan asiento_contable_id
+    (NULL), por lo que CU-14 no tiene asiento que contra-asentar. El libro de billetera cuadra consigo mismo; el mayor da delta 0
+    porque ningun consumidor lleva nucleo_financiero.pago_a_aliado_asentado a movimiento_contable (preexistente, no es de L2).
+  - Quien asienta en el mayor (nucleo, un consumidor del evento, o contabilidad) y como se calcula el saldo "desde el mayor"
+    (91.1.5) es decision de contabilidad / de la orquestadora. Alternativa: cambiar la postcondicion de CU-148.

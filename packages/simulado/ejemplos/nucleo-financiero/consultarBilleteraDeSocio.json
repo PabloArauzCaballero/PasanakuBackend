@@ -7,40 +7,30 @@
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "socioId": "920cbd80-b735-4494-8539-89144941f214",
-        "cuentaBilleteraId": "c9839ab5-60b6-4ce3-8935-26562a3a5798",
+        "socioId": "5c1e0000-0000-4000-8000-00000000a001",
+        "cuentaBilleteraId": "5c1e0000-0000-4000-8000-00000000b001",
         "moneda": "BOB",
         "disponible": {
-          "monto": "4.44",
+          "monto": "1250.50",
           "moneda": "BOB"
         },
         "porLiberar": {
-          "monto": "4.44",
+          "monto": "340.00",
           "moneda": "BOB"
         },
         "enRetiro": {
-          "monto": "4.44",
+          "monto": "0.00",
           "moneda": "BOB"
         },
         "retirosHabilitados": true,
-        "cuentaBancaria": {
-          "instrumentoId": "45aa8fa4-f4b2-4552-8118-0af63a5d14f6",
-          "entidadFinanciera": "entidadFinanciera",
-          "enmascarado": "enmascarado",
-          "titularNombre": "titularNombre",
-          "moneda": "BOB",
-          "estadoVerificacion": "PENDIENTE",
-          "bloqueadoHasta": "2026-01-15T10:30:00Z",
-          "verificadoEn": "2026-01-15T10:30:00Z"
-        },
-        "calculadoEn": "2026-01-15T10:30:00Z"
+        "calculadoEn": "2026-12-05T15:00:00Z"
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "socioId": "920cbd80-b735-4494-8539-89144941f214",
-        "cuentaBilleteraId": "c9839ab5-60b6-4ce3-8935-26562a3a5798",
+        "socioId": "5c1e0000-0000-4000-8000-00000000a001",
+        "cuentaBilleteraId": null,
         "moneda": "BOB",
         "disponible": {
           "monto": "0.00",
@@ -55,56 +45,36 @@
           "moneda": "BOB"
         },
         "retirosHabilitados": false,
-        "cuentaBancaria": {
-          "instrumentoId": "45aa8fa4-f4b2-4552-8118-0af63a5d14f6",
-          "entidadFinanciera": "entidadFinanciera",
-          "enmascarado": "enmascarado",
-          "titularNombre": "titularNombre",
-          "moneda": "BOB",
-          "estadoVerificacion": "PENDIENTE",
-          "bloqueadoHasta": "2026-01-15T10:30:00Z",
-          "verificadoEn": "2026-01-15T10:30:00Z"
-        },
-        "calculadoEn": "2026-01-15T10:30:00Z"
+        "calculadoEn": "2026-12-05T15:00:00Z"
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
-        "socioId": "920cbd80-b735-4494-8539-89144941f214",
-        "cuentaBilleteraId": "c9839ab5-60b6-4ce3-8935-26562a3a5798",
+        "socioId": "5c1e0000-0000-4000-8000-00000000a001",
+        "cuentaBilleteraId": "5c1e0000-0000-4000-8000-00000000b001",
         "moneda": "BOB",
         "disponible": {
-          "monto": "4.44",
+          "monto": "0.00",
           "moneda": "BOB"
         },
         "porLiberar": {
-          "monto": "4.44",
+          "monto": "90.00",
           "moneda": "BOB"
         },
         "enRetiro": {
-          "monto": "4.44",
+          "monto": "1250.50",
           "moneda": "BOB"
         },
         "retirosHabilitados": true,
-        "cuentaBancaria": {
-          "instrumentoId": "45aa8fa4-f4b2-4552-8118-0af63a5d14f6",
-          "entidadFinanciera": "entidadFinanciera",
-          "enmascarado": "enmascarado",
-          "titularNombre": "titularNombre",
-          "moneda": "BOB",
-          "estadoVerificacion": "PENDIENTE",
-          "bloqueadoHasta": "2026-01-15T10:30:00Z",
-          "verificadoEn": "2026-01-15T10:30:00Z"
-        },
-        "calculadoEn": "2026-01-15T10:30:00Z"
+        "calculadoEn": "2026-12-05T15:00:00Z"
       }
     },
     "rechazo": {
-      "estado": 404,
+      "estado": 503,
       "cuerpo": {
-        "codigo": "AP-CU51-01",
-        "mensaje": "Excepciones abiertas",
+        "codigo": "AP-CU148-02",
+        "mensaje": "No pudimos confirmar tu acceso al socio en este momento. Volve a intentar en unos minutos.",
         "detalle": {},
         "trazaId": "traza-consultarBilleteraDeSocio-rechazo"
       }

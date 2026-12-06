@@ -153,7 +153,8 @@ final class MapeoDeBilletera {
                 java.util.Optional.ofNullable(cuerpo.getTransaccionOrigenId()),
                 java.util.Optional.ofNullable(cuerpo.getReferenciaTipo()),
                 java.util.Optional.ofNullable(cuerpo.getReferenciaId()),
-                java.util.Optional.ofNullable(cuerpo.getExpiraEn()));
+                java.util.Optional.ofNullable(cuerpo.getExpiraEn()),
+                java.util.Optional.ofNullable(cuerpo.getSocioComercialId()));
     }
 
     static bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaReverso reverso(

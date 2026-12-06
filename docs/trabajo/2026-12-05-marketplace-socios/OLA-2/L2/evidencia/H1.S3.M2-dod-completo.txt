@@ -1,0 +1,34 @@
+# H1.S3.M2 — DoD completo de L2 · 2026-12-05T16:05:54Z · HEAD 5ea2e7c0b
+
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
+sql/ generado: 380 tablas · 767 claves foráneas · 889 índices · 613 CHECK
+Sin pendientes a nivel de datos.
+generar_ddl EXIT=0
+git diff --exit-code -- sql/ EXIT=0
+
+$ (cd sql && psql ... -d pasanaku_dod -v ON_ERROR_STOP=1 -q -f aplicar.sql)   # base NUEVA
+aplicar.sql (base nueva pasanaku_dod) EXIT=0
+lineas ERROR en la salida: 0
+
+$ ./gradlew :servicios:nucleo-financiero:spotlessApply :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:testBarrido --no-daemon --continue
+BUILD SUCCESSFUL in 3m 43s
+gradle EXIT=0
+  test: clases=28 tests=122 skipped=0 failures+errors=0
+  webTest: clases=27 tests=152 skipped=0 failures+errors=0
+  integrationTest: clases=114 tests=614 skipped=0 failures+errors=0
+  testBarrido: clases=2 tests=4 skipped=0 failures+errors=0
+  (corrida previa: webTest 6 rojos en SeguridadWebTest — contexto sin los casos de uso del socio → ObjectProvider en el controlador; testBarrido 5 archivos >=300 lineas → partidos. Ambas re-ejecutadas arriba en verde)
+
+$ python3 scripts/verificar_pruebas_web.py && python3 scripts/verificar_criterios.py --servicio nucleo-financiero && python3 -I scripts/verificar_boveda.py
+verificar_pruebas_web EXIT=0
+casos de uso implementados y verificados: 10
+pendientes de implementar (3): CU-148 (nucleo-financiero), CU-149 (nucleo-financiero), CU-57 (nucleo-financiero)
+35 FALLAS:
+verificar_criterios EXIT=1
+TODO OK
+verificar_boveda EXIT=0
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «correcto: con socio abre la cuenta SOCIO_COMERCIAL, la acredita por precio - comision, la obligacion no se toca, el asiento cuadra y la cuenta del socio apunta a la cuenta contable de la obligacion»
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «limite: la misma clave y el mismo hecho con otra clave devuelven la misma transaccion, sin otro asiento»
+  - CU-14 · nucleo-financiero: prueba sin criterio en la boveda — «limite: dos ventas del mismo socio van a UNA cuenta y se suman; redondeo HALF_EVEN sin residuo perdido»
+  … (35 en total, TODAS 'CU-14 · prueba sin criterio' sobre @DisplayName de CU148*/CU149*Test)
+  Causa: scripts/verificar_criterios.py pruebas_de() usa rglob(f"CU{nn}*Test.java") → con nn=14 toma CU148*/CU149*. En la base (origin/claude/marketplace-ola2-plan) el mismo comando da EXIT=0. Arreglo pedido a la orquestadora (scripts/ congelado): filtrar re.match(rf"CU{nn}(?!\d)", f.name).
