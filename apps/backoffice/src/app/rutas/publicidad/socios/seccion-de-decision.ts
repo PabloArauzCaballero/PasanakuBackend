@@ -6,7 +6,7 @@ import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dial
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import { ListaDeOpciones } from '@aportaya/ui/lista-de-opciones/lista-de-opciones'
 import { accionesDeExpediente } from './dominio/expedientes'
-import { errorGeneral, traducirRechazo, type Rechazo } from './dominio/rechazos'
+import { errorDe, errorGeneral, traducirRechazo, type Rechazo } from './dominio/rechazos'
 import type { DecisionDeExpediente, ExpedienteDeSocio } from './dominio/tipos'
 import { textosSocios } from './textos'
 
@@ -28,7 +28,7 @@ const t = textosSocios.decision
     <div class="formulario">
       <ap-lista-de-opciones [etiqueta]="t.titulo" [opciones]="opciones()" [(valor)]="decision" />
       @if (decision() !== 'APROBAR') {
-        <ap-area-de-texto [etiqueta]="t.motivo" [maximo]="500" [(valor)]="motivo" [error]="faltaMotivo() ? t.motivoObligatorio : undefined" />
+        <ap-area-de-texto [etiqueta]="t.motivo" [maximo]="500" [(valor)]="motivo" [error]="faltaMotivo() ? t.motivoObligatorio : errorDelMotivo()" />
       }
       <ap-error-de-envio [error]="general()" />
       <ap-boton variante="primario" [icono]="decision() === 'APROBAR' ? 'aprobar' : decision() === 'RECHAZAR' ? 'rechazar' : 'editar'" [cargando]="enviando()" [deshabilitado]="enviando()" (pulsado)="pedir()">{{ textoDelBoton() }}</ap-boton>
@@ -55,6 +55,7 @@ export class SeccionDeDecision {
   protected readonly confirmando = signal(false)
   protected readonly rechazo = signal<Rechazo | null>(null)
   protected readonly general = () => errorGeneral(this.rechazo())
+  protected readonly errorDelMotivo = () => errorDe(this.rechazo(), 'motivo')
   /** Quien abrió no ve «Aprobar» entre las opciones: la segregación de funciones también se respeta en la interfaz. */
   protected readonly opciones = () =>
     (['APROBAR', 'OBSERVAR', 'RECHAZAR'] as const)
@@ -79,7 +80,7 @@ export class SeccionDeDecision {
       this.confirmando.set(false)
       this.cambio.emit()
     } catch (e) {
-      const r = traducirRechazo(e)
+      const r = traducirRechazo(e, 'archivo', decision === 'APROBAR' ? undefined : 'motivo')
       this.rechazo.set(r)
       this.confirmando.set(false)
       if (r.codigo === 'AP-CU143-05' || r.codigo === 'AP-CU143-07') this.cambio.emit()

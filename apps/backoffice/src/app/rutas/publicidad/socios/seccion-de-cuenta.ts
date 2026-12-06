@@ -34,11 +34,18 @@ const NIT = /^\d{5,15}$/
       @if (c.bloqueadoHasta) { <p class="nota">{{ t.enfriamiento }} <ap-fecha [iso]="c.bloqueadoHasta" /></p> }
       @if (c.estadoVerificacion === 'PENDIENTE') {
         <p class="nota">{{ t.otroVerifica }}</p>
-        <ap-campo [etiqueta]="t.motivoRechazo" [(valor)]="motivo" [error]="faltaMotivo() ? textosSocios.decision.motivoObligatorio : undefined" />
-        <ap-error-de-envio [error]="rechazo()" />
+        @if (rechazando()) {
+          <ap-campo [etiqueta]="t.motivoRechazo" [(valor)]="motivo" [error]="faltaMotivo() ? textosSocios.decision.motivoObligatorio : err('motivo')" />
+        }
+        <ap-error-de-envio [error]="general()" />
         <div class="acciones">
-          <ap-boton variante="primario" icono="verificado" [cargando]="enviando() === 'VERIFICAR'" [deshabilitado]="!!enviando()" (pulsado)="verificar('VERIFICAR')">{{ t.verificar }}</ap-boton>
-          <ap-boton variante="secundario" icono="rechazar" [cargando]="enviando() === 'RECHAZAR'" [deshabilitado]="!!enviando()" (pulsado)="verificar('RECHAZAR')">{{ t.rechazar }}</ap-boton>
+          @if (!rechazando()) {
+            <ap-boton variante="primario" icono="verificado" [cargando]="enviando() === 'VERIFICAR'" [deshabilitado]="!!enviando()" (pulsado)="verificar('VERIFICAR')">{{ t.verificar }}</ap-boton>
+          }
+          <ap-boton variante="secundario" icono="rechazar" [cargando]="enviando() === 'RECHAZAR'" [deshabilitado]="!!enviando()" (pulsado)="verificar('RECHAZAR')">{{ rechazando() ? t.confirmarRechazo : t.rechazar }}</ap-boton>
+          @if (rechazando()) {
+            <ap-boton variante="fantasma" [deshabilitado]="!!enviando()" (pulsado)="cancelarRechazo()">{{ t.cancelar }}</ap-boton>
+          }
         </div>
       }
     } @else {
@@ -78,6 +85,8 @@ export class SeccionDeCuenta {
   protected readonly motivo = signal('')
   protected readonly intento = signal(false)
   protected readonly faltaMotivo = signal(false)
+  /** El motivo solo se pide al rechazar (R1-7): verificar no lo necesita y el campo no se muestra de más. */
+  protected readonly rechazando = signal(false)
   protected readonly enviando = signal<'REGISTRAR' | 'VERIFICAR' | 'RECHAZAR' | null>(null)
   protected readonly rechazo = signal<Rechazo | null>(null)
   protected readonly general = () => errorGeneral(this.rechazo())
@@ -91,7 +100,7 @@ export class SeccionDeCuenta {
       titularDocumento: NIT.test(this.documento().trim()) ? undefined : t.nitInvalido,
     }
   })
-  protected readonly err = (campo: 'entidadFinanciera' | 'numeroCuenta' | 'titularNombre' | 'titularDocumento') =>
+  protected readonly err = (campo: 'motivo' | 'entidadFinanciera' | 'numeroCuenta' | 'titularNombre' | 'titularDocumento') =>
     this.locales()[campo] ?? errorDe(this.rechazo(), campo)
 
   async registrar(): Promise<void> {
@@ -116,8 +125,15 @@ export class SeccionDeCuenta {
     }
   }
 
+  cancelarRechazo(): void {
+    this.rechazando.set(false)
+    this.faltaMotivo.set(false)
+    this.rechazo.set(null)
+  }
+
   async verificar(decision: 'VERIFICAR' | 'RECHAZAR'): Promise<void> {
     if (this.enviando()) return
+    if (decision === 'RECHAZAR' && !this.rechazando()) return this.rechazando.set(true)
     this.faltaMotivo.set(decision === 'RECHAZAR' && this.motivo().trim().length < 5)
     if (this.faltaMotivo()) return
     this.enviando.set(decision)
@@ -125,7 +141,7 @@ export class SeccionDeCuenta {
     try {
       this.cambio.emit(await this.acciones.verificar(this.socioId(), decision, decision === 'RECHAZAR' ? this.motivo().trim() : null))
     } catch (e) {
-      this.rechazo.set(traducirRechazo(e))
+      this.rechazo.set(traducirRechazo(e, 'archivo', decision === 'RECHAZAR' ? 'motivo' : undefined))
     } finally {
       this.enviando.set(null)
     }

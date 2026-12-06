@@ -46,7 +46,11 @@ const FORMATO: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicatio
         <ap-lista-de-opciones [etiqueta]="t.tipo" [opciones]="opciones" [(valor)]="tipo" />
         <div class="archivo">
           <label [for]="idArchivo">{{ t.archivo }}</label>
-          <input [id]="idArchivo" type="file" accept="application/pdf,image/jpeg,image/png" [attr.aria-invalid]="!!errorDeArchivo()" [attr.aria-describedby]="errorDeArchivo() ? idArchivo + '-error' : null" (change)="elegir($event)" />
+          <div class="selector">
+            <input class="nativo" [id]="idArchivo" type="file" accept="application/pdf,image/jpeg,image/png" [attr.aria-invalid]="!!errorDeArchivo()" [attr.aria-describedby]="idArchivo + '-nombre' + (errorDeArchivo() ? ' ' + idArchivo + '-error' : '')" (change)="elegir($event)" />
+            <span class="boton-archivo" aria-hidden="true">{{ t.elegirBoton }}</span>
+            <span class="nombre-archivo" [id]="idArchivo + '-nombre'">{{ archivo()?.name ?? t.sinArchivo }}</span>
+          </div>
           @if (errorDeArchivo()) { <p class="error" [id]="idArchivo + '-error'" role="alert">{{ errorDeArchivo() }}</p> }
         </div>
         @if (avance() !== null) { <ap-progreso [valor]="avance()!" [etiqueta]="t.subiendo(avance()!)" tono="accion" /> }
@@ -66,8 +70,11 @@ const FORMATO: Record<DocumentoDeSocio['tipoContenido'], string> = { 'applicatio
     .subida { display: grid; gap: var(--s3); max-width: 36rem; }
     .archivo { display: grid; gap: var(--s1); }
     .archivo label { font: var(--t-etiqueta); }
-    .archivo input::file-selector-button { font: var(--t-etiqueta); min-height: var(--area-tactil); margin-inline-end: var(--s3); padding: 0 var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); cursor: pointer; }
-    .archivo input:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+    .selector { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+    .nativo { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; opacity: 0; cursor: pointer; }
+    .boton-archivo { font: var(--t-etiqueta); display: inline-flex; align-items: center; min-height: var(--area-tactil); padding: 0 var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface); color: var(--text); }
+    .nombre-archivo { color: var(--text-2); overflow-wrap: anywhere; }
+    .nativo:focus-visible ~ .boton-archivo { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .error { color: var(--err-texto); margin: 0; font: var(--t-cuerpo-chico); }
   `,
 })

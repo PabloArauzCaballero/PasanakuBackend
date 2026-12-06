@@ -33,4 +33,26 @@ describe('traducirRechazo · alta del socio', () => {
     expect(r).toMatchObject({ mensaje: 'Algo salió mal.' })
     expect(r.campo).toBeUndefined()
   })
+
+  it('R1-6 · aceptado · un 422 de validación del motivo va al campo `motivo` si la pantalla lo indica', () => {
+    const r = traducirRechazo({ mensaje: 'motivo fuera de rango', estado: 422 }, 'archivo', 'motivo')
+    expect(r.campo).toBe('motivo')
+    expect(errorDe(r, 'motivo')).toBe('motivo fuera de rango')
+    expect(errorGeneral(r)).toBeNull()
+  })
+
+  it('R1-6 · límite · un 422 con texto propio y sin campo (ya resuelto) sigue arriba, no en el motivo', () => {
+    const r = traducirRechazo({ mensaje: 'x', codigo: 'AP-CU143-07', estado: 422 }, 'archivo', 'motivo')
+    expect(r.campo).toBeUndefined()
+    expect(errorGeneral(r)).toBe(r)
+  })
+
+  it('R1-6 · límite · un 422 con código de campo propio conserva ese campo, no el del motivo', () => {
+    expect(traducirRechazo({ mensaje: 'x', codigo: 'AP-CU149-05', estado: 422 }, 'archivo', 'motivo').campo).toBe('titularNombre')
+  })
+
+  it('R1-6 · inválido · un 409 o un 503 no se atan al motivo', () => {
+    expect(traducirRechazo({ mensaje: 'x', estado: 409 }, 'archivo', 'motivo').campo).toBeUndefined()
+    expect(traducirRechazo({ mensaje: 'x', estado: 503 }, 'archivo', 'motivo').campo).toBeUndefined()
+  })
 })
