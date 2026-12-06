@@ -1,0 +1,12 @@
+# R1 #616 hallazgo 2 · disjuncion de archivos RE-CORRIDA sobre el head (reemplaza a l1-disjuncion-archivos.txt, que era anterior a R0)
+# head: 429bd9046 · base: origin/dev @ 8a2643b8b (ya contiene #613 y #609)
+$ git log --no-merges --name-only --format= HEAD ^origin/dev | sort -u   # archivos que tocan los commits propios de L1
+archivos tocados: 53
+$ contra el bloque ```archivos L1 de docs/trabajo/2026-12-05-marketplace-socios/LOTES-OLA-1.md (26 entradas; la carpeta L1/ cuenta como prefijo)
+fuera de la lista:
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU140DesempatesTest.java
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU140PerfilDelSocioTest.java
+total fuera: 2
+$ ¿existen en origin/dev o los toca otra rama de la Ola 1? (git ls-tree origin/dev; git branch -r --contains <commit que lo creo>)
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU140DesempatesTest.java: en dev=0 · ramas remotas que lo contienen: origin/claude/mkt-ola1-L1-tienda 
+  servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU140PerfilDelSocioTest.java: en dev=0 · ramas remotas que lo contienen: origin/claude/mkt-ola1-L1-tienda 
