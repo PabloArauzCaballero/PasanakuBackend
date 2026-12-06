@@ -1,0 +1,26 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/rutas/retirar/**/*.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/rutas/retirar/vista-de-retiro.spec.ts > Retirar con segundo factor (CU-149) > oculto si los retiros no están habilitados o el rol no es ADMIN: lo explica y no pide nada 84ms
+ ✓  portal-socios  src/app/rutas/retirar/vista-de-retiro.spec.ts > Retirar con segundo factor (CU-149) > cargando → esqueleto; datos: disponible con el componente de dinero y la cuenta enmascarada 96ms
+ ✓  portal-socios  src/app/rutas/retirar/vista-de-retiro.spec.ts > Retirar con segundo factor (CU-149) > explica antes de intentar: cuenta en período de seguridad, sin verificar o sin saldo 72ms
+ ✓  portal-socios  src/app/rutas/retirar/vista-de-retiro.spec.ts > Retirar con segundo factor (CU-149) > un monto mayor al disponible se marca en su campo sin abrir el desafío; «Retirar todo» completa el disponible 37ms
+ ✓  portal-socios  src/app/rutas/retirar/vista-de-retiro.spec.ts > Retirar con segundo factor (CU-149) > camino completo: desafío atado al monto → código → retiro con la evidencia y Idempotency-Key, sin doble envío 71ms
+ ✓  portal-socios  src/app/rutas/retirar/vista-de-retiro.spec.ts > Retirar con segundo factor (CU-149) > código equivocado (AP-CU04-04): error en el campo del código y no se pide el retiro 46ms
+ ✓  portal-socios  src/app/rutas/retirar/vista-de-retiro.spec.ts > Retirar con segundo factor (CU-149) > sin respuesta (503): el reintento reusa la MISMA Idempotency-Key y la MISMA evidencia, sin pedir otro código 64ms
+ ✓  portal-socios  src/app/rutas/retirar/vista-de-retiro.spec.ts > Retirar con segundo factor (CU-149) > saldo insuficiente (AP-CU11-01) vuelve al paso del monto con el error en su campo 49ms
+ ✓  portal-socios  src/app/rutas/retirar/vista-de-retiro.spec.ts > Retirar con segundo factor (CU-149) > error 501 al leer la billetera → «todavía no disponible» 19ms
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios lint
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  11 passed (11)
+      Tests  82 passed (82)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [5.178 seconds]
+exit=0

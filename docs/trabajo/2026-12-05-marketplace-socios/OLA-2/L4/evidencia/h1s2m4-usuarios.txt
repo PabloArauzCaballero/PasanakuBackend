@@ -1,0 +1,23 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/rutas/usuarios/**/*.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/rutas/usuarios/vista-de-usuarios.spec.ts > Usuarios del portal (CU-145) > cargando → esqueleto; datos: rol en palabras, acceso con texto y correo solo enmascarado 197ms
+ ✓  portal-socios  src/app/rutas/usuarios/vista-de-usuarios.spec.ts > Usuarios del portal (CU-145) > ÚLTIMO ADMIN: su fila lo explica y no deja revocarlo ni cambiarle el rol 51ms
+ ✓  portal-socios  src/app/rutas/usuarios/vista-de-usuarios.spec.ts > Usuarios del portal (CU-145) > si igual el servidor responde ULTIMO_ADMIN (otra persona cambió algo), se explica y se recarga 75ms
+ ✓  portal-socios  src/app/rutas/usuarios/vista-de-usuarios.spec.ts > Usuarios del portal (CU-145) > cambiar rol manda solo el rol elegido, con la acción bloqueada mientras viaja 93ms
+ ✓  portal-socios  src/app/rutas/usuarios/vista-de-usuarios.spec.ts > Usuarios del portal (CU-145) > invitar: faltas en su campo; AP-CU145-01 vuelve al correo y lo escrito se conserva 68ms
+ ✓  portal-socios  src/app/rutas/usuarios/vista-de-usuarios.spec.ts > Usuarios del portal (CU-145) > error 501 → «todavía no disponible» con reintento, sin el texto del servidor 35ms
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios lint
+TODO OK
+exit=0
+
+$ yarn workspace @aportaya/portal-socios test
+ Test Files  10 passed (10)
+      Tests  73 passed (73)
+exit=0
+
+$ yarn workspace @aportaya/portal-socios build
+Application bundle generation complete. [5.417 seconds]
+exit=0
