@@ -6,7 +6,7 @@ tabla: canal_vinculado
 clase: CanalVinculado
 modulo: "05 — Notificaciones y Comunicaciones"
 clave_primaria: [id]
-columnas: 12
+columnas: 13
 fk_salientes: 1
 fk_entrantes: 2
 append_only: false
@@ -32,6 +32,7 @@ append_only: false
 | `ventana_conversacion_hasta` | TIMESTAMPTZ | — | sí | NULL |
 | `rebotes_consecutivos` | SMALLINT | — | no | — |
 | `estado` | VARCHAR(25) | IDX | no | CK, IDX |
+| `plataforma` | VARCHAR(10) | — | sí | CK, NULL |
 
 ## Claves foráneas salientes
 
