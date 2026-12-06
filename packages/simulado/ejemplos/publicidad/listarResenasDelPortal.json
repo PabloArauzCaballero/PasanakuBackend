@@ -1,0 +1,101 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarResenasDelPortal",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/resenas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "resenaId": "198a1f11-da73-4525-83f9-3a34f3fd4436",
+            "publicacionId": "20a7db84-f0fb-4a80-805c-810411a33604",
+            "socioId": "16db2ea6-c7a1-4920-817a-8786de7cd7c6",
+            "autor": "autor",
+            "estrellasProducto": 1,
+            "estrellasSocio": 1,
+            "texto": "texto",
+            "textoFiltrado": true,
+            "estado": "PUBLICADA",
+            "respuestaSocio": "respuestaSocio",
+            "respondidaEn": "2026-01-15T10:30:00Z",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "resumen": {
+          "promedio": "3.4",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "resumen": {
+          "promedio": "1.0",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "resenaId": "198a1f11-da73-4525-83f9-3a34f3fd4436",
+            "publicacionId": "20a7db84-f0fb-4a80-805c-810411a33604",
+            "socioId": "16db2ea6-c7a1-4920-817a-8786de7cd7c6",
+            "autor": "autor",
+            "estrellasProducto": 1,
+            "estrellasSocio": 1,
+            "texto": "texto",
+            "textoFiltrado": true,
+            "estado": "PUBLICADA",
+            "respuestaSocio": "respuestaSocio",
+            "respondidaEn": "2026-01-15T10:30:00Z",
+            "creadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "resumen": {
+          "promedio": "3.4",
+          "cantidad": 0,
+          "distribucion": {
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0
+          }
+        },
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU150-01",
+        "mensaje": "Rango invalido",
+        "detalle": {},
+        "trazaId": "traza-listarResenasDelPortal-rechazo"
+      }
+    }
+  }
+}

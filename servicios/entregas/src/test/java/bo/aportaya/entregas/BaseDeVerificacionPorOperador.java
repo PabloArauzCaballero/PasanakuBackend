@@ -169,6 +169,23 @@ abstract class BaseDeVerificacionPorOperador extends BaseDeStepUp {
         return contar("SELECT count(*) FROM entregas.evento_dominio WHERE tipo = ? AND agregado_id = ?", tipo, cuenta);
     }
 
+    /**
+     * Valores del payload del evento que llevan un dato de la cuenta (numero, sus ultimos 4, documento o titular).
+     * Se busca valor por valor y se excluyen los UUID y las fechas ISO-8601: el payload lleva identificadores
+     * aleatorios, y un UUID cuyo ultimo grupo sale con solo digitos puede contener "6677" o "6100200" sin ser un dato
+     * de la cuenta (REG-H6d: falso rojo de {@code LIKE '%6677%'} sobre {@code payload::text}).
+     */
+    int eventosConDatosDeLaCuenta(UUID cuenta, String tipo) {
+        return contar(
+                """
+                SELECT count(*) FROM entregas.evento_dominio ev, jsonb_each_text(ev.payload) AS v
+                WHERE ev.agregado_id = ? AND ev.tipo = ?
+                AND v.value !~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+                AND v.value !~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+(Z|[+-][0-9]{2}:[0-9]{2})$'
+                AND (v.value LIKE '%6677%' OR v.value LIKE '%6100200%' OR v.value LIKE '%Sintetico%')""",
+                cuenta, tipo);
+    }
+
     void nadaCambio(UUID cuenta) {
         assertThat(estado(cuenta)).isEqualTo("PENDIENTE");
         assertThat(decisiones(cuenta)).isZero();

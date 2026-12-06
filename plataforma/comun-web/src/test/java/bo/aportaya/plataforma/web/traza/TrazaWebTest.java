@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.web.errores.ControladorDeEnsayo;
+import com.jayway.jsonpath.JsonPath;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -52,7 +53,31 @@ class TrazaWebTest {
         String devuelta = r.getResponse().getHeader(Traza.CABECERA);
         assertThat(devuelta).isNotEqualTo(id);
         assertThat(UUID.fromString(devuelta).toString()).isEqualTo(devuelta);
-        assertThat(r.getResponse().getContentAsString()).contains(devuelta).doesNotContain(id);
+        // El cuerpo lleva la traza nueva. Se compara el VALOR del campo, no una subcadena: la traza es un UUID
+        // aleatorio
+        // y puede contener por azar el texto del cliente (p. ej. «abc» dentro de «…-4abc-…»), lo que hacia intermitente
+        // la asercion anterior por subcadena.
+        String enElCuerpo = JsonPath.read(r.getResponse().getContentAsString(), "$.traza");
+        assertThat(enElCuerpo).isEqualTo(devuelta).isNotEqualTo(id);
+    }
+
+    @org.junit.jupiter.api.Test
+    @DisplayName("R5-12: una traza nueva que contiene por azar el texto del cliente no se confunde con propagarlo")
+    void laComparacionEsPorValorYNoPorSubcadena() {
+        String trazaQueContieneAbc = "6bb25f48-ba56-4abc-966b-ceb3a5a930cb";
+        String cuerpo = "{\"traza\":\"" + trazaQueContieneAbc + "\"}";
+        // La asercion vieja (por subcadena) habria fallado con este cuerpo aunque el id del cliente no se propague.
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> assertThat(cuerpo).doesNotContain("abc"))
+                .isInstanceOf(AssertionError.class);
+        // La nueva compara el valor exacto del campo: pasa si la traza es nueva...
+        String enElCuerpo = JsonPath.read(cuerpo, "$.traza");
+        assertThat(enElCuerpo).isEqualTo(trazaQueContieneAbc).isNotEqualTo("abc");
+        // ...y sigue fallando si el id del cliente se propagara tal cual.
+        String propagado = JsonPath.read("{\"traza\":\"abc\"}", "$.traza");
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> assertThat(propagado).isNotEqualTo("abc"))
+                .isInstanceOf(AssertionError.class);
     }
 
     @ParameterizedTest(name = "«{0}»")
