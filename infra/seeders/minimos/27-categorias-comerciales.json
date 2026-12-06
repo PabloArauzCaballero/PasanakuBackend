@@ -1,19 +1,14 @@
 {
   "descripcion": "Categorías de la tienda de aliados (MKT Ola 1, CU-140): concepto codificado que alimenta el carrusel con íconos 3D y el filtro `categoria` del catálogo.",
   "entorno": "minimo",
-  "estado": "⚠ PROPUESTO — catálogo INTERNO propuesto por Claude el 2026-12-05 (PLAN del trabajo 2026-12-05-marketplace-socios, H1.S1), pendiente del OK de Pablo antes del primer merge (decisión D7, ambigüedad A1). No es un catálogo oficial ni tiene fuente externa ni licencia que declarar: es diseño de producto propio.",
+  "estado": "APROBADO por Pablo el 2026-12-06 (decisión D7, ambigüedad A1 cerrada) — catálogo INTERNO de AportaYa, no oficial: sin fuente externa ni licencia que declarar, es diseño de producto propio. Lista propuesta por Claude el 2026-12-05.",
   "bloques": [
     {
       "tabla": "categoria_comercial",
       "conflicto": [
         "codigo"
       ],
-      "actualizar": [
-        "nombre",
-        "orden",
-        "icono_clave"
-      ],
-      "comentario": "Procedencia: lista propuesta en docs/trabajo/2026-12-05-marketplace-socios/PLAN.md §H1.S1 (2026-12-05), catálogo interno de AportaYa, sin fuente externa. El código es estable y es la clave pública de la API; icono_clave es el nombre del ícono 3D en packages/diseno_flutter/assets/categorias/<icono_clave>.webp (contrato de assets del lote L4). Un cambio de nombre, orden o ícono se corrige acá y `actualizar` lo aplica sobre una base ya sembrada; el id no cambia. `activa` NO se actualiza: la administra el backoffice (D7) y una resiembra no puede deshacer la decisión del operador (R0 #613, hallazgo 8). Después del OK de Pablo, `actualizar` pasa a vacío (DO NOTHING).",
+      "comentario": "Procedencia: lista propuesta por Claude en docs/trabajo/2026-12-05-marketplace-socios/PLAN.md §H1.S1 (2026-12-05) y APROBADA por Pablo el 2026-12-06 (decisión D7, registrada en DECISIONES.md): catálogo interno de AportaYa, sin fuente externa. El código es estable y es la clave pública de la API; icono_clave es el nombre del ícono 3D en packages/diseno_flutter/assets/categorias/<icono_clave>.webp (contrato de assets del lote L4). Aprobada la lista, la resiembra no modifica filas existentes (DO NOTHING): el nombre, el orden y el ícono los administra el backoffice. `activa` NO se actualiza: la administra el backoffice (D7) y una resiembra no puede deshacer la decisión del operador (R0 #613, hallazgo 8).",
       "filas": [
         {
           "codigo": "ALMACEN",
