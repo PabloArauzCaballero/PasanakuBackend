@@ -104,7 +104,8 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dado un participante autenticado con un token de dispositivo nuevo · Cuando registra su canal push · Entonces queda un canal PUSH activo y verificado suyo y el emisor lo ve")
+    @DisplayName(
+            "Dado un participante autenticado con un token de dispositivo nuevo · Cuando registra su canal push · Entonces queda un canal PUSH activo y verificado suyo y el emisor lo ve")
     void alta() {
         UUID ana = fixtura.usuario();
 
@@ -119,7 +120,8 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dado un participante que ya registró su token · Cuando repite el mismo alta · Entonces es la misma fila y no se duplica nada")
+    @DisplayName(
+            "Dado un participante que ya registró su token · Cuando repite el mismo alta · Entonces es la misma fila y no se duplica nada")
     void idempotente() {
         UUID ana = fixtura.usuario();
 
@@ -132,7 +134,8 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dado un participante con un token ya registrado · Cuando FCM lo rota y registra el token nuevo · Entonces el anterior queda dado de baja y el emisor ve solo el nuevo")
+    @DisplayName(
+            "Dado un participante con un token ya registrado · Cuando FCM lo rota y registra el token nuevo · Entonces el anterior queda dado de baja y el emisor ve solo el nuevo")
     void renovacion() {
         UUID ana = fixtura.usuario();
         alta(ana, T1, "ANDROID");
@@ -145,7 +148,8 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dado un participante con canal push activo · Cuando cierra sesión y se da de baja el canal · Entonces el emisor ya no ve canal, repetir la baja no hace nada y volver a registrar reactiva la misma fila")
+    @DisplayName(
+            "Dado un participante con canal push activo · Cuando cierra sesión y se da de baja el canal · Entonces el emisor ya no ve canal, repetir la baja no hace nada y volver a registrar reactiva la misma fila")
     void baja() {
         UUID ana = fixtura.usuario();
         var original = alta(ana, T1, "ANDROID");
@@ -160,7 +164,8 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("rechaza: la baja de Beto no toca el canal de Ana, y el canal de Ana no es visible para Beto (autorizacion por objeto)")
+    @DisplayName(
+            "rechaza: la baja de Beto no toca el canal de Ana, y el canal de Ana no es visible para Beto (autorizacion por objeto)")
     void unoNoTocaAlOtro() {
         UUID ana = fixtura.usuario();
         UUID beto = fixtura.usuario();
@@ -174,7 +179,8 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dado un dispositivo cuya persona anterior no cerró sesión · Cuando otra persona registra el mismo token · Entonces el canal pasa a la persona nueva y la anterior queda sin push")
+    @DisplayName(
+            "Dado un dispositivo cuya persona anterior no cerró sesión · Cuando otra persona registra el mismo token · Entonces el canal pasa a la persona nueva y la anterior queda sin push")
     void traspasoDeDispositivo() {
         UUID ana = fixtura.usuario();
         UUID beto = fixtura.usuario();
@@ -190,25 +196,27 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("rechaza: token corto, con caracteres raros o plataforma fuera del catalogo es AP-CU80-06 y no deja fila")
+    @DisplayName(
+            "rechaza: token corto, con caracteres raros o plataforma fuera del catalogo es AP-CU80-06 y no deja fila")
     void invalidos() {
         UUID ana = fixtura.usuario();
 
         for (String malo : new String[] {"corto", "a".repeat(19), "a".repeat(256), "a".repeat(30) + " /x", null}) {
-            assertThatThrownBy(() -> alta(ana, malo, "ANDROID"))
-                    .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
-                        assertThat(e.codigo().valor()).isEqualTo("AP-CU80-06");
-                        assertThat(e.getMessage()).doesNotContain(String.valueOf(malo == null ? "\u0000" : malo));
-                    });
+            assertThatThrownBy(() -> alta(ana, malo, "ANDROID")).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
+                assertThat(e.codigo().valor()).isEqualTo("AP-CU80-06");
+                assertThat(e.getMessage()).doesNotContain(String.valueOf(malo == null ? "\u0000" : malo));
+            });
         }
-        assertThatThrownBy(() -> alta(ana, T1, "WEB"))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU80-06"));
-        assertThat(contar("SELECT count(*) FROM notificaciones.canal_vinculado WHERE usuario_id = ?", ana)).isZero();
+        assertThatThrownBy(() -> alta(ana, T1, "WEB")).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                        e.codigo().valor())
+                .isEqualTo("AP-CU80-06"));
+        assertThat(contar("SELECT count(*) FROM notificaciones.canal_vinculado WHERE usuario_id = ?", ana))
+                .isZero();
     }
 
     @Test
-    @DisplayName("Dado tokens de 20 y de 255 caracteres, los extremos válidos · Cuando se registran · Entonces entran enteros y el emisor ve el último")
+    @DisplayName(
+            "Dado tokens de 20 y de 255 caracteres, los extremos válidos · Cuando se registran · Entonces entran enteros y el emisor ve el último")
     void extremosValidos() {
         UUID ana = fixtura.usuario();
         String corto = "k".repeat(20);
@@ -222,7 +230,8 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("rechaza: si la persona pidio no recibir push (BLOQUEADO_POR_USUARIO) el alta es AP-CU80-07 y no se reactiva nada")
+    @DisplayName(
+            "rechaza: si la persona pidio no recibir push (BLOQUEADO_POR_USUARIO) el alta es AP-CU80-07 y no se reactiva nada")
     void bloqueadoPorLaPersona() {
         UUID ana = fixtura.usuario();
         var original = alta(ana, T1, "ANDROID");
@@ -230,9 +239,9 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
                 "UPDATE notificaciones.canal_vinculado SET estado = 'BLOQUEADO_POR_USUARIO' WHERE id = ?",
                 original.id());
 
-        assertThatThrownBy(() -> alta(ana, T2, "ANDROID"))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU80-07"));
+        assertThatThrownBy(() -> alta(ana, T2, "ANDROID")).isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(
+                        e.codigo().valor())
+                .isEqualTo("AP-CU80-07"));
 
         assertThat(filas(ana, "ACTIVO")).isZero();
         assertThat(contar("SELECT count(*) FROM notificaciones.canal_vinculado WHERE usuario_id = ?", ana))
@@ -240,11 +249,13 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("concurrencia: 8 altas simultaneas del MISMO token de la misma persona dejan una sola fila y ningun error")
+    @DisplayName(
+            "concurrencia: 8 altas simultaneas del MISMO token de la misma persona dejan una sola fila y ningun error")
     void mismoTokenEnParalelo() throws Exception {
         UUID ana = fixtura.usuario();
 
-        List<Object> resultados = enParalelo(8, i -> () -> alta(ana, T1, "ANDROID").id());
+        List<Object> resultados =
+                enParalelo(8, i -> () -> alta(ana, T1, "ANDROID").id());
 
         assertThat(resultados).allSatisfy(r -> assertThat(r).isInstanceOf(UUID.class));
         assertThat(resultados.stream().distinct().count()).isEqualTo(1);
@@ -257,7 +268,10 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     void tokensDistintosEnParalelo() throws Exception {
         UUID ana = fixtura.usuario();
 
-        List<Object> resultados = enParalelo(8, i -> () -> alta(ana, "token-paralelo-" + i + "-" + "c".repeat(30), "ANDROID").id());
+        List<Object> resultados = enParalelo(
+                8,
+                i -> () -> alta(ana, "token-paralelo-" + i + "-" + "c".repeat(30), "ANDROID")
+                        .id());
 
         assertThat(resultados).allSatisfy(r -> assertThat(r).isInstanceOf(UUID.class));
         assertThat(filas(ana, "ACTIVO")).isEqualTo(1);
@@ -270,8 +284,8 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
         UUID ana = fixtura.usuario();
         UUID beto = fixtura.usuario();
 
-        List<Object> resultados =
-                enParalelo(2, i -> () -> alta(i == 0 ? ana : beto, T1, "ANDROID").id());
+        List<Object> resultados = enParalelo(
+                2, i -> () -> alta(i == 0 ? ana : beto, T1, "ANDROID").id());
 
         assertThat(resultados).allSatisfy(r -> assertThat(r).isInstanceOf(UUID.class));
         assertThat(contar("SELECT count(*) FROM notificaciones.canal_vinculado WHERE identificador = ?", T1))
@@ -283,7 +297,8 @@ class CU80CanalPushTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dado un canal push registrado · Cuando el emisor consulta el canal verificado de la persona · Entonces ve el token y, tras la baja, ninguno")
+    @DisplayName(
+            "Dado un canal push registrado · Cuando el emisor consulta el canal verificado de la persona · Entonces ve el token y, tras la baja, ninguno")
     void laConsultaDelEmisorVeElCanalRegistrado() {
         UUID ana = fixtura.usuario();
         alta(ana, T1, "ANDROID");

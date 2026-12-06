@@ -63,7 +63,9 @@ class CanalPushWebTest {
 
     private ResultActions registrar(
             org.springframework.test.web.servlet.request.RequestPostProcessor sesion, String cuerpo) throws Exception {
-        var peticion = put("/notificaciones/canal-push").contentType(MediaType.APPLICATION_JSON).content(cuerpo);
+        var peticion = put("/notificaciones/canal-push")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(cuerpo);
         return mvc.perform(sesion == null ? peticion : peticion.with(sesion));
     }
 
@@ -109,7 +111,8 @@ class CanalPushWebTest {
     @DisplayName("rechaza: un rol sin PARTICIPANTE (soporte, servicio) es 403 en alta y baja")
     void rolInsuficiente() throws Exception {
         registrar(Sesiones.como("SOPORTE", "SOPORTE"), CUERPO).andExpect(status().isForbidden());
-        registrar(Sesiones.como("SERVICIO_ENTREGAS", "ENTREGA_EJECUTAR"), CUERPO).andExpect(status().isForbidden());
+        registrar(Sesiones.como("SERVICIO_ENTREGAS", "ENTREGA_EJECUTAR"), CUERPO)
+                .andExpect(status().isForbidden());
         mvc.perform(delete("/notificaciones/canal-push").with(Sesiones.como("SOPORTE", "SOPORTE")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(canalPush);
@@ -130,13 +133,15 @@ class CanalPushWebTest {
     @DisplayName("rechaza: plataforma fuera del catalogo (WEB) o ausente es 400")
     void plataformaInvalida() throws Exception {
         var sesion = Sesiones.como("PARTICIPANTE", "PARTICIPANTE");
-        registrar(sesion, "{\"token\":\"" + TOKEN + "\",\"plataforma\":\"WEB\"}").andExpect(status().isBadRequest());
+        registrar(sesion, "{\"token\":\"" + TOKEN + "\",\"plataforma\":\"WEB\"}")
+                .andExpect(status().isBadRequest());
         registrar(sesion, "{\"token\":\"" + TOKEN + "\"}").andExpect(status().isBadRequest());
         verifyNoInteractions(canalPush);
     }
 
     @Test
-    @DisplayName("limite: el token de 20 y de 255 caracteres entra; el de 19, el de 256 y el que trae caracteres raros no")
+    @DisplayName(
+            "limite: el token de 20 y de 255 caracteres entra; el de 19, el de 256 y el que trae caracteres raros no")
     void limitesDelToken() throws Exception {
         var sesion = Sesiones.como("PARTICIPANTE", "PARTICIPANTE");
         when(canalPush.registrar(any(), any(), any())).thenReturn(new CanalRegistrado(UUID.randomUUID(), "IOS"));

@@ -2,8 +2,8 @@ package bo.aportaya.notificaciones.aplicacion;
 
 import bo.aportaya.notificaciones.infraestructura.CanalPushRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
@@ -43,9 +43,11 @@ public class GestionarCanalPush {
     @Transactional
     public CanalRegistrado registrar(String token, String plataforma, ContextoSesion ctx) {
         // AP-CU80-06: se valida en el servidor aunque el cliente ya lo haga (regla 96.2).
-        if (token == null || !TOKEN.matcher(token).matches() || plataforma == null || !PLATAFORMAS.contains(plataforma)) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(80, 6), "El token o la plataforma del dispositivo no son validos.");
+        if (token == null
+                || !TOKEN.matcher(token).matches()
+                || plataforma == null
+                || !PLATAFORMAS.contains(plataforma)) {
+            throw new ErrorDeNegocio(CodigoError.de(80, 6), "El token o la plataforma del dispositivo no son validos.");
         }
         OffsetDateTime ahora = reloj.ahora().atZone(Reloj.ZONA).toOffsetDateTime();
         UUID usuarioId = ctx.usuarioId();
@@ -54,8 +56,7 @@ public class GestionarCanalPush {
             canales.traspasar(dsl, usuarioId, token, ahora);
             // AP-CU80-07: pedir no recibir push es una decision de la persona y sobrevive al cambio de token.
             if (canales.bloqueadoPorLaPersona(dsl, usuarioId)) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(80, 7), "Pediste no recibir avisos en este dispositivo.");
+                throw new ErrorDeNegocio(CodigoError.de(80, 7), "Pediste no recibir avisos en este dispositivo.");
             }
             canales.darDeBajaLosDemas(dsl, usuarioId, token);
             var existente = canales.delToken(dsl, usuarioId, token);
