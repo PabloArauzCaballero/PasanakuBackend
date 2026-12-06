@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU156*" -> EXIT=0
+$ ./gradlew :servicios:conversaciones:webTest -> EXIT=0
+integrationTest  CU156BloqueoYPreferenciasTest              tests=4 skipped=0 failures=0 errors=0
+webTest          CarpetasWebTest                            tests=4 skipped=0 failures=0 errors=0
+webTest          ConversacionesWebTest                      tests=7 skipped=0 failures=0 errors=0
+webTest          EsqueletoDeTiempoRealWebTest               tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoWebTest                           tests=28 skipped=0 failures=0 errors=0
+webTest          MensajesWebTest                            tests=8 skipped=0 failures=0 errors=0
+webTest          SeguridadWebTest                           tests=6 skipped=0 failures=0 errors=0
+Nota L1-A9: «silenciar por dos dias» por HTTP es 400 (el enum Silencio del contrato lo rechaza al deserializar); el 422 AP-CU156-02 sale del caso de uso (probado en CU156 y por la ruta con el doble).

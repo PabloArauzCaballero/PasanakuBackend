@@ -1,0 +1,52 @@
+$ ./gradlew :plataforma:comun-archivos:test :servicios:conversaciones:spotlessApply :servicios:conversaciones:test :servicios:conversaciones:webTest :servicios:conversaciones:integrationTest :servicios:conversaciones:testBarrido --no-daemon
+> Task :plataforma:comun-archivos:processTestResources NO-SOURCE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-archivos:compileTestJava UP-TO-DATE
+> Task :plataforma:comun-archivos:testClasses UP-TO-DATE
+> Task :plataforma:comun-archivos:test UP-TO-DATE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:conversaciones:compileTestJava UP-TO-DATE
+> Task :servicios:conversaciones:processTestResources UP-TO-DATE
+> Task :servicios:conversaciones:testClasses UP-TO-DATE
+> Task :servicios:conversaciones:test
+> Task :servicios:conversaciones:webTest UP-TO-DATE
+> Task :servicios:conversaciones:integrationTest
+> Task :servicios:conversaciones:testBarrido UP-TO-DATE
+BUILD SUCCESSFUL in 1m 16s
+EXIT=0
+
+integrationTest  ArranqueTest                               tests=2 skipped=0 failures=0 errors=0
+integrationTest  AccesoYListasRepositorioTest               tests=2 skipped=0 failures=0 errors=0
+integrationTest  AislamientoDelChatTest                     tests=2 skipped=0 failures=0 errors=0
+integrationTest  CU151IniciarConversacionTest               tests=8 skipped=0 failures=0 errors=0
+integrationTest  CU152AdjuntosTest                          tests=5 skipped=0 failures=0 errors=0
+integrationTest  CU152EnviarMensajeTest                     tests=7 skipped=0 failures=0 errors=0
+integrationTest  CU152LimiteDeEnvioTest                     tests=2 skipped=0 failures=0 errors=0
+integrationTest  CU154ReaccionarTest                        tests=5 skipped=0 failures=0 errors=0
+integrationTest  CU155CarpetasTest                          tests=6 skipped=0 failures=0 errors=0
+integrationTest  CU156BloqueoYPreferenciasTest              tests=4 skipped=0 failures=0 errors=0
+integrationTest  CU157BorrarMensajeTest                     tests=5 skipped=0 failures=0 errors=0
+integrationTest  CU158DenunciasTest                         tests=4 skipped=0 failures=0 errors=0
+integrationTest  CU158PermisoDeModerarWebTest               tests=1 skipped=0 failures=0 errors=0
+integrationTest  PublicidadCaidaResilienciaTest             tests=2 skipped=0 failures=0 errors=0
+test             ArquitecturaTest                           tests=5 skipped=0 failures=0 errors=0
+test             SociosDelMarketplacePorHttpTest            tests=5 skipped=0 failures=0 errors=0
+testBarrido      BarridoTest                                tests=2 skipped=0 failures=0 errors=0
+webTest          CU158PermisoDeModerarWebTest               tests=1 skipped=0 failures=0 errors=0
+webTest          ReaccionesYBorradoWebTest                  tests=2 skipped=0 failures=0 errors=0
+webTest          CarpetasWebTest                            tests=4 skipped=0 failures=0 errors=0
+webTest          ConversacionesWebTest                      tests=7 skipped=0 failures=0 errors=0
+webTest          EsqueletoDeTiempoRealWebTest               tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoWebTest                           tests=24 skipped=0 failures=0 errors=0
+webTest          MensajesWebTest                            tests=7 skipped=0 failures=0 errors=0
+webTest          ModeracionWebTest                          tests=3 skipped=0 failures=0 errors=0
+webTest          SeguridadWebTest                           tests=6 skipped=0 failures=0 errors=0
+test             AmbitoChatTest                             tests=3 skipped=0 failures=0 errors=0
+test             DestinoDeObjetoTest                        tests=7 skipped=0 failures=0 errors=0
+
+Corridas previas en rojo, clasificadas y corregidas: (1) ArranqueTest 2/2 FAILED por ConflictingBeanDefinitionException configuracionDeClientes (PRODUCT_BUG, renombrado a ClientesDelChat); (2) BarridoTest tamano-archivo: MensajesWebTest 335 lineas (partido en chat/ReaccionesYBorradoWebTest).
+
+Concurrencia: CU152EnviarMensajeTest «Dados dos envios simultaneos...» -> secuencias {1,2}, ultima_secuencia=2, 2 versiones distintas (PASS arriba).
+Caida de publicidad (regla 98.8): PublicidadCaidaResilienciaTest -> puerto cerrado y 2,5 s contra timeout 2 s: 503 AP-CU151-03 y 0 filas en conversacion, participante_conversacion y evento_dominio (PASS arriba).

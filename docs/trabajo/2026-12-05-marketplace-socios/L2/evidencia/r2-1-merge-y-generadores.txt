@@ -1,0 +1,43 @@
+# R2-1 · merge de origin/dev (9e0ea756d) y generadores — 2026-12-06T14:46:51Z
+$ git merge --no-edit origin/dev  -> e76b1f70b Merge remote-tracking branch 'origin/dev' into claude/mkt-ola1-L2-resenas
+$ python3 scripts/generar_ddl.py -> EXIT=0
+$ python3 scripts/generar_semillas.py -> EXIT=0
+$ python3 scripts/generar_catalogo_operaciones.py -> EXIT=0
+$ python3 scripts/generar_postman.py -> EXIT=0
+$ python3 scripts/generar_gateway.py -> EXIT=0
+$ python3 scripts/inyectar_metadata.py -> EXIT=0
+$ python3 scripts/catalogo_de_datos.py --escribir -> EXIT=0
+$ git status --short
+ M docs/trabajo/2026-12-05-marketplace-socios/L2/PLAN.md
+?? docs/trabajo/2026-12-05-marketplace-socios/L2/evidencia/r2-1-merge-y-generadores.txt
+$ python3 scripts/verificar_boveda.py
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 137 casos de uso · 393 tablas · 355 entidades · 224 restricciones · 65 ADR
+
+TODO OK
+EXIT=0
+$ python3 scripts/verificar_seguridad.py
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:62 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1380 archivos revisados; 0 bloquean, 10 son aviso)
+
+TODO OK · 12 aviso(s)
+EXIT=0
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 113
+pendientes de implementar (24): CU-05 (identidad), CU-140 (publicidad), CU-143 (publicidad), CU-144 (publicidad), CU-145 (publicidad), CU-146 (publicidad), CU-147 (publicidad), CU-148 (nucleo-financiero) …
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+
+## Verificadores otra vez, con IdsSinRepetidos y SugerenciasLeidasWebTest en disco
+$ python3 scripts/verificar_boveda.py
+
+TODO OK
+EXIT=0
+$ python3 scripts/verificar_seguridad.py
+
+TODO OK · 12 aviso(s)
+EXIT=0
+$ python3 scripts/verificar_criterios.py
+pendientes de implementar (24): CU-05 (identidad), CU-140 (publicidad), CU-143 (publicidad), CU-144 (publicidad), CU-145 (publicidad), CU-146 (publicidad), CU-147 (publicidad), CU-148 (nucleo-financiero) …
+Sin divergencias entre la boveda y el codigo.
+EXIT=0

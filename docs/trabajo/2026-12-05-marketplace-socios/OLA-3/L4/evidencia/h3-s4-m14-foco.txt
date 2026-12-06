@@ -1,0 +1,29 @@
+ANTES (sin el arreglo):
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · teclado y foco > tras mover una conversación fuera de la carpeta filtrada, el foco queda en el título de la lista (no en <body>)
+AssertionError: expected <body>…(1)</body> to be <h2 _ngcontent-a-c1740829517 …(1)></h2> // Object.is equality
+      Tests  1 failed | 18 passed (19)
+
+$ npx ng test --include=src/**/*.a11y.spec.ts --reporters=verbose   (a94b82fad + cambios de la microtarea, contra el doble)
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · bandeja datos 1198ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · bandeja vacía 167ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · bandeja sin permiso 58ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · bandeja error de red 173ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · bandeja 30 carpetas 2658ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · conversación abierta con los seis tipos y el selector de reacciones 1548ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · diálogos «Mover a…», borrar mensaje y bloquear 478ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · bandeja datos 679ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · bandeja vacía 156ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · bandeja sin permiso 48ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · bandeja error de red 129ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · bandeja 30 carpetas 2494ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · conversación abierta con los seis tipos y el selector de reacciones 1200ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · diálogos «Mover a…», borrar mensaje y bloquear 283ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · teclado y foco > «Mover a…» es un botón (sin arrastrar), alcanzable con Tab y con nombre que dice qué conversación mueve 33ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · teclado y foco > el foco vuelve al botón que abrió «Mover a…» al cancelar 44ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · teclado y foco > tras mover una conversación fuera de la carpeta filtrada, el foco queda en el título de la lista (no en <body>) 61ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · teclado y foco > el historial de mensajes es un registro con nombre y enfocable para desplazarlo con teclado 57ms
+ ✓  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · teclado y foco > los botones de reacción tienen nombre propio y estado alternable (no solo un emoji) 66ms
+ Test Files  1 passed (1)
+      Tests  19 passed (19)
+EXIT 0

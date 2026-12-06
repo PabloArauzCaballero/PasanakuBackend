@@ -1,0 +1,28 @@
+# H3.S4.M4 — accesibilidad (relevo 2, 2026-12-05T15:36:38Z) · contra el DOBLE declarado de L1/L2 (regla 65)
+# jsdom no calcula contraste (regla color-contrast apagada): el contraste se mide en las capturas de M5.
+$ yarn workspace @aportaya/chat-socios test:a11y --reporters=verbose
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · bandeja datos 1293ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · bandeja vacía 187ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · bandeja sin permiso 63ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · bandeja error de red 155ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · bandeja 30 carpetas 2692ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · conversación abierta con los seis tipos y el selector de reacciones 1202ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > light · diálogos «Mover a…», borrar mensaje y bloquear 337ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · bandeja datos 571ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · bandeja vacía 208ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · bandeja sin permiso 55ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · bandeja error de red 124ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · bandeja 30 carpetas 2524ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · conversación abierta con los seis tipos y el selector de reacciones 1313ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · axe en claro y oscuro > dark · diálogos «Mover a…», borrar mensaje y bloquear 288ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · teclado y foco > «Mover a…» es un botón (sin arrastrar), alcanzable con Tab y con nombre que dice qué conversación mueve 28ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · teclado y foco > el foco vuelve al botón que abrió «Mover a…» al cancelar 37ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · teclado y foco > el historial de mensajes es un registro con nombre y enfocable para desplazarlo con teclado 52ms
+ ✓  chat-socios  src/bandeja-del-socio/bandeja-del-socio.a11y.spec.ts > BandejaDelSocioComponent · teclado y foco > los botones de reacción tienen nombre propio y estado alternable (no solo un emoji) 59ms
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+exit=0
+
+# Control negativo (spec descartable src/zz-control.a11y.spec.ts, borrada tras correr): <button></button><img src=x.png> → FALLA con:
+"Buttons must have discernible text (button-name)"
+"Images must have alternative text (image-alt)"
