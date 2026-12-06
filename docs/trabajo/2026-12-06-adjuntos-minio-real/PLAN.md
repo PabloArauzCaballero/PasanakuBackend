@@ -23,6 +23,7 @@
 | H1.S1.M2 | Imagen: 10 MB−1, 10 MB, 10 MB+1 | objeto con tamaño y SHA-256 iguales a los del origen; +1 → 422 y 0 objetos nuevos | ídem | TODO |
 | H1.S1.M3 | Audio: 5 MB−1, 5 MB, 5 MB+1 | ídem con 5 MB | ídem | TODO |
 | H1.S1.M4 | URL temporal: sirve el archivo, firma alterada → 403, vence | GET 200 con los bytes; tras vencer ≠ 200 | ídem | TODO |
+| H1.S1.M6 | PRODUCT_BUG hallado por M5 (agregada, regla 20 §6.6): `CU152Adjuntos.guardar` convertía la caída real de MinIO (`ErrorDeDominio` con causa) en 422 | MinIO inalcanzable → 503 AP-CU152-07; regla de tipo/tamaño sin causa sigue 422 | `integrationTest --tests '*CU152*'` | TODO |
 | H1.S1.M5 | Inválidos: `.exe` como `.jpg`, MinIO inalcanzable, baja lógica | 422 sin objeto; 503 AP-CU152-07 sin fila; etiqueta `baja=si` | ídem | TODO |
 
 ### H1.S2 — Gates y entrega
