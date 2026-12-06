@@ -1,0 +1,18 @@
+R0 H-6 · carpeta con nombre en blanco
+
+# ANTES (CU155Carpetas sin validar; el handler HTTP ya agregado)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU155*' :servicios:conversaciones:webTest --tests '*CarpetasWebTest' --no-daemon -q --continue
+EXIT=1
+integrationTest ('bo.aportaya.conversaciones.chat.CU155CarpetasTest', tests=7, failures=1)
+  FAIL R0 H-6 · una carpeta con nombre en blanco no se crea ni se renombra (400 AP-VAL-01, campo nombre) | Expecting code to raise a throwable.
+webTest ('bo.aportaya.conversaciones.web.CarpetasWebTest', tests=5, failures=0)
+
+# ARREGLO
+- CU155Carpetas.crear/editar: nombre.strip() vacío → ErroresDelChat.EntradaInvalida("nombre", …).
+- ErroresDelChatHttp: EntradaInvalida → 400 AP-VAL-01 «Revisa los datos del formulario.» con detalle {nombre: …}
+  (misma forma que ManejadorGlobalDeErrores.entradaInvalida; nunca el valor escrito).
+
+# DESPUES
+EXIT=0
+integrationTest ('bo.aportaya.conversaciones.chat.CU155CarpetasTest', '7', '0', '0', '0')
+webTest ('bo.aportaya.conversaciones.web.CarpetasWebTest', '5', '0', '0', '0')

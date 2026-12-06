@@ -1,0 +1,22 @@
+R0 H-8 · la purga lleva «sin denuncia ABIERTA» en la escritura (PostgreSQL 16 real)
+
+# ANTES (prueba nueva: denuncia ABIERTA insertada después de vencer, una con el mensaje VISIBLE y otra EN_REVISION)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU157*' --no-daemon -q
+EXIT=1
+('bo.aportaya.conversaciones.chat.CU157BorrarMensajeTest', tests=7, failures=1)
+  FAIL R0 H-8 · una denuncia que entra entre vencidos() y purgar(): ... | org.jooq.exception.DataAccessException: SQL [update "conversaciones"."mensaje_chat" set "texto" = ?, ... (el trigger R-CHT-01 aborta)
+
+# ARREGLO (MensajeRepositorio.purgar)
+  AND estado_moderacion <> 'EN_REVISION'
+  AND NOT EXISTS (SELECT 1 FROM denuncia_mensaje WHERE mensaje_chat_id = mensaje_chat.id AND estado = 'ABIERTA')
+
+# DESPUES
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU157*' --tests '*CU158*' --no-daemon -q
+EXIT=0
+integrationTest ('bo.aportaya.conversaciones.chat.CU157BorrarMensajeTest', '7', '0', '0', '0')
+integrationTest ('bo.aportaya.conversaciones.chat.CU158DenunciasTest', '6', '0', '0', '0')
+integrationTest ('bo.aportaya.conversaciones.chat.CU158PermisoDeModerarWebTest', '1', '0', '0', '0')
+
+# No cubierto
+- La carrera real de dos conexiones (denuncia confirmada mientras el UPDATE espera el candado de fila) no se ejercita acá:
+  la cubre la orquestadora (evidencia/r1-n1-carrera-purga-denuncia.sh). Esta prueba fija la precondición en la escritura.

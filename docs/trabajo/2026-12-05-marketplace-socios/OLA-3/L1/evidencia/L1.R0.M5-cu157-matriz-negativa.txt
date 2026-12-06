@@ -1,0 +1,16 @@
+R0 H-5 · CU-157 con matriz de autorización negativa; el mutante M9 de la R0 ahora muere
+
+# Prueba nueva: CU157BorrarMensajeTest.ajenosNoBorran
+  cliente ajeno y miembro VENTAS × {PARA_MI, PARA_TODOS} → NoEncontrado (404); 0 filas en mensaje_oculto; el mensaje sigue sin borrar.
+
+# MUTANTE M9 (CU157BorrarMensaje sin acceso.exigir en la rama PARA_MI; aplicado a mano y revertido con cp del respaldo)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU157*' --no-daemon -q
+MUTANTE_M9 EXIT=1
+('bo.aportaya.conversaciones.chat.CU157BorrarMensajeTest', tests=6, skipped=0, failures=1, errors=0)
+  FAIL R0 H-5 · matriz negativa: ... → 404 y ninguna fila en mensaje_oculto | Expecting code to raise a throwable.
+$ git diff --stat -- .../CU157BorrarMensaje.java   → (vacío: código de producción sin cambios)
+
+# CODIGO REAL
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU157*' --no-daemon -q
+EXIT=0
+('bo.aportaya.conversaciones.chat.CU157BorrarMensajeTest', tests=6, skipped=0, failures=0, errors=0)

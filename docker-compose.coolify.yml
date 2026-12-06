@@ -215,6 +215,10 @@ services:
         condition: service_completed_successfully
     environment:
       APORTAYA_CORS_ORIGENES: "${APORTAYA_CORS_ORIGENES}"
+      ARCHIVOS_BUCKET: "aportaya-archivos"
+      ARCHIVOS_CLAVE: "${ARCHIVOS_CLAVE}"
+      ARCHIVOS_URL: "http://minio:9000"
+      ARCHIVOS_USUARIO: "${ARCHIVOS_USUARIO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"

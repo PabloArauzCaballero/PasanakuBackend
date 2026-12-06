@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:conversaciones:integrationTest --tests "*CU154*" -> EXIT=0
+$ ./gradlew :servicios:conversaciones:webTest -> EXIT=0
+integrationTest  CU154ReaccionarTest                        tests=5 skipped=0 failures=0 errors=0
+webTest          ConversacionesWebTest                      tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoDeTiempoRealWebTest               tests=6 skipped=0 failures=0 errors=0
+webTest          EsqueletoWebTest                           tests=39 skipped=0 failures=0 errors=0
+webTest          MensajesWebTest                            tests=8 skipped=0 failures=0 errors=0
+webTest          SeguridadWebTest                           tests=6 skipped=0 failures=0 errors=0

@@ -20,6 +20,10 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+  servlet:
+    multipart:                      # MKT Ola 3 · subirAdjunto: el tope real lo decide CU152Adjuntos (C9)
+      max-file-size: 10MB
+      max-request-size: 11MB
 
 aportaya:
   esquema: conversaciones
@@ -60,6 +64,13 @@ aportaya:
       max-eventos-por-reanudacion: 500
       feed-retencion-dias: 30
     timeout-publicidad: PT2S                  # ADR-070 §2: socio y producto por API, con circuit breaker
+    circuito-publicidad:                      # regla 98.2.3; valores SINTETICOS (sin trafico real medido)
+      ventana: 10
+      umbral-de-fallos: 50
+      espera-abierto: PT30S
+    retencion:                                # TrabajoDeRetencion (R-CHT-01, D16): por lotes, con ShedLock
+      cron: "0 15 3 * * *"
+      lote: 200
   servicios:
     # ADR-070 §2: el socio y el producto los da su dueno por contrato (regla 98.1.1).
     publicidad: ${URL_PUBLICIDAD:http://publicidad:8080}

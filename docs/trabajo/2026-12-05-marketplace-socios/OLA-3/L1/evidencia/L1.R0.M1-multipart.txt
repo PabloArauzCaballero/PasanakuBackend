@@ -1,0 +1,13 @@
+R0 H-1 · multipart > 10 MB por el servidor real (RANDOM_PORT)
+
+# ANTES (ErroresDelChatHttp sin el handler; git stash del archivo de producción)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU152AdjuntoGrandePorHttpTest' --no-daemon -q
+2 tests completed, 1 failed
+10 MB + 1 B → 422 AP-CU152-03 (antes: 500 AP-INT-01) | org.opentest4j.AssertionFailedError: expected: 422 but was: 500
+BUILD FAILED
+
+# DESPUES (@ExceptionHandler(MaxUploadSizeExceededException) → 422 AP-CU152-03)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU152AdjuntoGrandePorHttpTest' --no-daemon -q
+('bo.aportaya.conversaciones.chat.CU152AdjuntoGrandePorHttpTest', tests=2, skipped=0, failures=0, errors=0)
+  - 10 MB exactos → 404 AP-VAL-05 (llega al caso de uso: conversación inexistente)
+  - 10 MB + 1 B → 422 AP-CU152-03

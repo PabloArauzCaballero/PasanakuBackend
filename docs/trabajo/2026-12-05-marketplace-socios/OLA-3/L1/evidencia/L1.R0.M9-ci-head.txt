@@ -1,0 +1,23 @@
+CI del head 22003967eb1d069cfecdbb799d85bd6437e261c6 (22003967e), consultada con gh api .../check-runs
+Punta a punta — solo en main	skipped
+Release iOS (macOS)	skipped
+App — navegación en simulador iOS (macOS)	skipped
+App — goldens (Linux)	skipped
+Trivy	success
+Punta a punta financiero — nucleo-financiero y outbox	skipped
+Los cinco corredores	success
+bootJar y docker build, multietapa y sin root	success
+osv-scanner	success
+Frontend — Flutter y Angular (ADR-044)	success
+Base efimera, semillas y permisos	success
+Dependencias vulnerables (OSV-Scanner) / osv-scan	failure
+La boveda y el esquema no divergen	success
+Dependencias, secretos e imagen	success
+Contratos y clientes generados	success
+Formato, reglas propias y compilacion	success
+Detectar impacto del cambio	success
+Bóveda, seguridad, carriles y despliegue coherentes	success
+Esquema, semillas y prueba de humo sobre PostgreSQL real	success
+
+ROJO UNICO: 'Dependencias vulnerables (OSV-Scanner) / osv-scan' = GHSA-3924-r96c-gp9w (minimatch 11.0.9 -> 11.0.10, yarn.lock, CVSS 3.7).
+Es de dev: este PR no toca yarn.lock ni package.json (git diff --stat origin/dev...HEAD -- yarn.lock package.json = vacio) y origin/dev trae minimatch 11.0.9 igual. Lo arregla otra sesion; no se tapa.

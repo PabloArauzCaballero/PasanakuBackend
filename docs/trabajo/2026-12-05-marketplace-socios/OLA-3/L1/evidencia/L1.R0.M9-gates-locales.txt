@@ -1,0 +1,51 @@
+R0 · gates locales sobre el head con H-1…H-8 (antes de CI)
+
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:spotlessCheck :servicios:conversaciones:test :servicios:conversaciones:testBarrido :servicios:conversaciones:webTest :servicios:conversaciones:integrationTest :plataforma:comun-archivos:test --no-daemon -q --continue
+EXIT=0
+comun-archivos/test tests=10 skipped=0 fail=0 err=0
+conversaciones/integrationTest tests=67 skipped=0 fail=0 err=0
+conversaciones/test tests=10 skipped=0 fail=0 err=0
+conversaciones/testBarrido tests=2 skipped=0 fail=0 err=0
+conversaciones/webTest tests=61 skipped=0 fail=0 err=0
+
+# verificadores (python3, PyYAML instalado)
+$ python3 scripts/verificar_criterios.py --servicio conversaciones
+pendientes de implementar (1): CU-153 (conversaciones)
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+$ python3 scripts/verificar_criterios.py
+pendientes de implementar (11): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-153 (conversaciones), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes) …
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+$ python3 scripts/verificar_seguridad.py
+
+TODO OK · 16 aviso(s)
+EXIT=0
+$ python3 scripts/verificar_boveda.py
+
+TODO OK
+EXIT=0
+$ python3 -I scripts/verificar_narrativas.py
+
+Sin fallas.
+EXIT=0
+$ python3 scripts/verificar_pruebas_web.py
+servicios con sabana de seguridad: 17
+La capa web esta cubierta segun ADR-043.
+EXIT=0
+$ python3 scripts/inventario_endpoints.py --check
+endpoints relevados: 467 · hallazgos: 0
+El inventario esta alineado: todo lo implementado tiene contrato y viceversa.
+EXIT=0
+$ python3 scripts/validar_flujos.py
+
+Sin fallas.
+EXIT=0
+$ python3 scripts/verificar_carriles.py
+AVISO · servicio sin ficha de carril: kyc — sale de identidad (carril 1A) por H4.S3 de docs/trabajo/2026-12-02-kong-capturas-microservicios; no tiene ficha en planes/18; dueno del codigo: el de identidad, @PabloArauzCaballero
+TODO OK (con avisos)
+EXIT=0
+$ python3 scripts/generar_gateway.py --verificar
+EXIT=0
+
+# desvío registrado: verificar_seguridad marcaba «SQL concatenado» en 16 literales de prueba del lote (8 previos a R0); se pasaron a bloques de texto sin concatenar. verificar_criterios exigía prefijo admitido en las pruebas nuevas: se renombraron a «rechaza …» / «concurrencia: …» sin tocar aserciones.
