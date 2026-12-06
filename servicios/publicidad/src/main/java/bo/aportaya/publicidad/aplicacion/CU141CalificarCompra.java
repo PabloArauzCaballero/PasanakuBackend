@@ -155,11 +155,11 @@ public class CU141CalificarCompra {
             }
             exigirClaveLibre(dsl, clave);
             Resena resena = resenas.ver(dsl, resenaId).orElseThrow(NoEncontrado::new);
-            if (resenas.denunciaDe(dsl, resenaId, ctx.usuarioId()).isPresent()) {
-                throw yaDenunciada();
-            }
             if (!"PUBLICADA".equals(resena.estado())) {
                 throw new NoEncontrado();
+            }
+            if (resenas.denunciaDe(dsl, resenaId, ctx.usuarioId()).isPresent()) {
+                throw yaDenunciada();
             }
             if (resena.escritaPor().equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(141, 7), "No podes denunciar tu propia resena.");
