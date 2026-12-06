@@ -1,0 +1,12 @@
+$ flutter test test/alianzas/dominio_de_la_tienda_test.dart test/alianzas/tienda_filtros_test.dart   (apps/movil, Flutter 3.44.8, Linux)
+00:00 +2: /home/user/PasanakuBackend/apps/movil/test/alianzas/dominio_de_la_tienda_test.dart: precioDelContrato inválido (R0-618 H1): más de 12 cifras enteras da null y no lanza
+00:03 +14: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_filtros_test.dart: inválido (R0-618 H1): un precio de 25 cifras se marca en el campo, no lanza y no se pide
+00:06 +22: All tests passed!
+EXIT=0
+
+# Mutante: regex sin tope (\d+) + int.parse(enteros) restaurados en precioDelContrato (implementación del head ddaa4eed)
+$ flutter test (mismos archivos, con el mutante)
+00:00 +2 -1: ... precioDelContrato inválido (R0-618 H1): más de 12 cifras enteras da null y no lanza [E]
+  Actual: FormatException:<FormatException: Positive input exceeds the limit of integer
+00:04 +13 -2: ... inválido (R0-618 H1): un precio de 25 cifras se marca en el campo, no lanza y no se pide [E]
+00:06 +20 -2: Some tests failed.   → mutante MUERTO; archivo restaurado
