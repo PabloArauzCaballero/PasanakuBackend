@@ -105,6 +105,9 @@ DE_DESARROLLO = {
     "INVERSIONES_LIBRO_CREDENCIAL_SERVICIO": "",
     # Cuenta de servicio de inversiones en identidad (rol SERVICIO_INVERSIONES). Vacias en el repo: las pone quien
     # opera el entorno; con una de las cuatro puesta y otra no, inversiones NO arranca.
+    # [INTEGRACION ANTICIPADA] Cuenta de servicio de nucleo-financiero ante publicidad (CU-149, #636): vacias en local.
+    "NUCLEO_FINANCIERO_SERVICIO_TELEFONO": "",
+    "NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA": "",
     "INVERSIONES_SERVICIO_TELEFONO": "",
     "INVERSIONES_SERVICIO_CLAVE": "",
     "INVERSIONES_SERVICIO_TOTP_SEMILLA": "",
@@ -306,6 +309,9 @@ DE_ENTORNO = {
     "INVERSIONES_LIBRO_CREDENCIAL_SERVICIO": "${INVERSIONES_LIBRO_CREDENCIAL_SERVICIO:-}",
     # Cuenta de servicio de inversiones en identidad (rol SERVICIO_INVERSIONES). Vacias en el repo: las pone quien
     # opera el entorno; con una de las cuatro puesta y otra no, inversiones NO arranca.
+    # [INTEGRACION ANTICIPADA] Cuenta de servicio de nucleo-financiero ante publicidad (CU-149, #636): las pone quien opera el entorno.
+    "NUCLEO_FINANCIERO_SERVICIO_TELEFONO": "${NUCLEO_FINANCIERO_SERVICIO_TELEFONO:-}",
+    "NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA": "${NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA:-}",
     "INVERSIONES_SERVICIO_TELEFONO": "${INVERSIONES_SERVICIO_TELEFONO:-}",
     "INVERSIONES_SERVICIO_CLAVE": "${INVERSIONES_SERVICIO_CLAVE:-}",
     "INVERSIONES_SERVICIO_TOTP_SEMILLA": "${INVERSIONES_SERVICIO_TOTP_SEMILLA:-}",
