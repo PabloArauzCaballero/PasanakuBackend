@@ -5,14 +5,14 @@
 # No se toco codigo de producto, PLAN.md ni REPORTE.md. Ninguna base compartida ni el VPS.
 
 ## VEREDICTO
-FAIL en la corrida unica (exit=1): 6357 tests, 1 rojo, 0 salteados. El rojo es un TEST_BUG demostrado e intermitente
-(entregas CU18VerificacionPorOperadorTest: LIKE '%6677%' sobre payload::text da falso positivo con un UUID aleatorio),
-ningun PRODUCT_BUG. Arreglo acotado del test en PR #667 (claude/kong-reg-h6d-cu18-payload -> dev, sin mergear).
-- Los 3 modulos rojos de REG-H6c quedaron en verde en la corrida unica: inversiones contractTest 23/0 (#652..#654 y
-  `python` presente), comun-web test 52/0, transparencia integrationTest 172/0 (+6 tests).
-- Con #667 aplicado: entregas integrationTest 228/0. El objetivo "0 fallos en la corrida unica" NO se cumplio sobre
-  73928c4f8; se cumpliria al mergear #667 (pendiente de nueva corrida para afirmarlo).
-Peldaño: TESTED (backend). La corrida unica no es REGRESSION_VERIFIED por el rojo.
+PASS sobre dev 6a214ddf6 (= 73928c4f8 + #667 + #618), corrida unica SIN cache (seccion 4): exit=0, 6357 tests, 0 fallos,
+0 salteados, 395/395 tareas ejecutadas.
+Historia (no se reescribe): la 1.a corrida sobre 73928c4f8 dio FAIL, exit=1, 6357 tests con 1 rojo, TEST_BUG demostrado
+e intermitente (entregas CU18VerificacionPorOperadorTest: LIKE '%6677%' sobre payload::text da falso positivo con un UUID
+aleatorio). Arreglo del test en PR #667, mergeado a dev por su dueño (merge 6a214ddf6). Ningun PRODUCT_BUG.
+- Los 3 modulos rojos de REG-H6c quedaron en verde: inversiones contractTest 23/0, comun-web test 52/0,
+  transparencia integrationTest 172/0 (+6 tests).
+Peldaño: TESTED (backend completo en verde en una corrida unica sin cache). Cubre solo el backend Gradle.
 
 ## Entorno
 - Contenedor Linux de la nube (Claude Code remoto), 4 CPU, 15 GiB RAM, java en /usr/bin/java, `python` y `python3` en /usr/local/bin.
@@ -187,15 +187,128 @@ Arreglo: PR #667 https://github.com/PabloArauzCaballero/PasanakuBackend/pull/667
       8 clases, 48 tests, 0 fallos (CU18VerificacionPorOperadorTest 6/6, CU18RevisionPorSegundoOperadorTest 7/7)
 
 ## No cubierto
-- No se corrio una segunda corrida completa con #667 aplicado: "0 fallos en la corrida unica" queda sin demostrar hasta
-  el merge y una nueva corrida.
 - La probabilidad del falso rojo es baja (~0,1-0,2 % por corrida); las re-corridas en verde no prueban su ausencia,
   la prueba del mecanismo es la tabla SQL.
 - Fuera de alcance de esta corrida: gates Python, Kong, web y app (REG-H6c los cubrio en la Mac).
-- No se buscaron otros LIKE sobre payload::text con subcadenas de 4-7 digitos fuera de entregas (grep en
-  servicios/ y plataforma/ de "LIKE '%<3-6 digitos>%'": solo estos dos usos).
+- Busqueda de otros LIKE con subcadenas numericas: solo por grep en servicios/ y plataforma/ de "LIKE '%<3-6 digitos>%'"
+  (dos usos, ambos corregidos en #667); no se revisaron patrones de otra forma (p. ej. ~ o position()).
+- La seccion 4 se corrio en el contenedor de la nube, no en la Mac; no se repitio en otra maquina.
 
 ## Notas
 - El hook de Stop (blocker_gate) reclamo por H9.S1.M5 [BLOQUEADO] de docs/trabajo/2026-12-04-corr-b-alta/PLAN.md, de OTRO
   plan; por instruccion no se edito.
 - Procesos: dockerd y el contenedor reg-h6d-pg quedan en este contenedor efimero de la nube (descartable).
+
+## 4. Re-corrida completa tras el merge de #667 — dev 6a214ddf60b8324ed1468fff8a64df52640d2410
+# "Merge pull request #667 ...claude/kong-reg-h6d-cu18-payload"; trae ademas #618 (MKT ola 1 L3). Sin cambios en sql/.
+# Worktree detached aparte. dockerd se habia caido con el contenedor inactivo: se relevanto. Base reg-h6d-pg RECREADA:
+#   aplicar.sql exit=0 · ALTER DATABASE ... app.entorno='dev' exit=0 · sembrar.sql x2 exit=0/0 · sembrar_dev.sql x2 exit=0/0
+4a. Primer intento (mismo comando, con build cache local):
+  START 2026-12-06T03:21:27Z
+  BUILD SUCCESSFUL in 3m 50s
+  395 actionable tasks: 181 executed, 170 from cache, 44 up-to-date
+  END 2026-12-06T03:25:18Z exit=0
+  -> 170 tareas FROM-CACHE (restauradas de la 1.a corrida): NO cuenta como corrida independiente. Se repitio sin cache.
+4b. Corrida que cuenta:
+$ ./gradlew build webTest integrationTest contractTest sagaTest testBarrido --continue --rerun-tasks --no-build-cache
+START 2026-12-06T03:25:31Z
+BUILD SUCCESSFUL in 17m 53s
+395 actionable tasks: 395 executed
+END 2026-12-06T03:43:24Z exit=0
+FROM-CACHE: 0 · tareas FAILED: 0
+Conteo desde **/build/test-results/<tarea>/TEST-*.xml:
+modulo                                        tarea               tests fail err skip
+plataforma/comun-archivos                     test                    7    0   0    0
+plataforma/comun-datos                        integrationTest        10    0   0    0
+plataforma/comun-datos                        test                    2    0   0    0
+plataforma/comun-dominio                      test                   93    0   0    0
+plataforma/comun-mensajeria                   integrationTest        19    0   0    0
+plataforma/comun-mensajeria                   test                   32    0   0    0
+plataforma/comun-mensajeria                   testBarrido             2    0   0    0
+plataforma/comun-pruebas                      contractTest           22    0   0    0
+plataforma/comun-pruebas                      integrationTest        15    0   0    0
+plataforma/comun-pruebas                      test                   64    0   0    0
+plataforma/comun-pruebas                      testBarrido             7    0   0    0
+plataforma/comun-web                          contractTest            9    0   0    0
+plataforma/comun-web                          integrationTest        10    0   0    0
+plataforma/comun-web                          test                   52    0   0    0
+plataforma/comun-web                          testBarrido             3    0   0    0
+plataforma/comun-web                          webTest                68    0   0    0
+servicios/aportes                             contractTest            3    0   0    0
+servicios/aportes                             integrationTest       272    0   0    0
+servicios/aportes                             test                   97    0   0    0
+servicios/aportes                             testBarrido             4    0   0    0
+servicios/aportes                             webTest               130    0   0    0
+servicios/auditoria                           integrationTest        81    0   0    0
+servicios/auditoria                           test                   66    0   0    0
+servicios/auditoria                           testBarrido             2    0   0    0
+servicios/auditoria                           webTest                82    0   0    0
+servicios/cumplimiento                        integrationTest       367    0   0    0
+servicios/cumplimiento                        test                   24    0   0    0
+servicios/cumplimiento                        testBarrido             2    0   0    0
+servicios/cumplimiento                        webTest                99    0   0    0
+servicios/entregas                            contractTest            4    0   0    0
+servicios/entregas                            integrationTest       228    0   0    0
+servicios/entregas                            test                   69    0   0    0
+servicios/entregas                            testBarrido             2    0   0    0
+servicios/entregas                            webTest               111    0   0    0
+servicios/erp                                 integrationTest       123    0   0    0
+servicios/erp                                 test                    5    0   0    0
+servicios/erp                                 testBarrido             2    0   0    0
+servicios/erp                                 webTest                52    0   0    0
+servicios/garantia                            contractTest            6    0   0    0
+servicios/garantia                            integrationTest       122    0   0    0
+servicios/garantia                            test                   54    0   0    0
+servicios/garantia                            testBarrido             2    0   0    0
+servicios/garantia                            webTest                58    0   0    0
+servicios/grupos                              contractTest           10    0   0    0
+servicios/grupos                              integrationTest       368    0   0    0
+servicios/grupos                              test                  145    0   0    0
+servicios/grupos                              testBarrido             2    0   0    0
+servicios/grupos                              webTest               180    0   0    0
+servicios/identidad                           contractTest           21    0   0    0
+servicios/identidad                           integrationTest       324    0   0    0
+servicios/identidad                           test                  210    0   0    0
+servicios/identidad                           testBarrido             3    0   0    0
+servicios/identidad                           webTest               180    0   0    0
+servicios/inversiones                         contractTest           23    0   0    0
+servicios/inversiones                         integrationTest       157    0   0    0
+servicios/inversiones                         sagaTest                8    0   0    0
+servicios/inversiones                         test                   36    0   0    0
+servicios/inversiones                         testBarrido             2    0   0    0
+servicios/inversiones                         webTest                38    0   0    0
+servicios/kyc                                 contractTest           13    0   0    0
+servicios/kyc                                 integrationTest        55    0   0    0
+servicios/kyc                                 test                   25    0   0    0
+servicios/kyc                                 testBarrido             2    0   0    0
+servicios/kyc                                 webTest                97    0   0    0
+servicios/notificaciones                      integrationTest       140    0   0    0
+servicios/notificaciones                      test                   89    0   0    0
+servicios/notificaciones                      testBarrido             2    0   0    0
+servicios/notificaciones                      webTest                47    0   0    0
+servicios/nucleo-financiero                   contractTest           12    0   0    0
+servicios/nucleo-financiero                   integrationTest       577    0   0    0
+servicios/nucleo-financiero                   test                  112    0   0    0
+servicios/nucleo-financiero                   testBarrido             4    0   0    0
+servicios/nucleo-financiero                   webTest               135    0   0    0
+servicios/organizador                         contractTest            4    0   0    0
+servicios/organizador                         integrationTest       134    0   0    0
+servicios/organizador                         test                   15    0   0    0
+servicios/organizador                         testBarrido             2    0   0    0
+servicios/organizador                         webTest                55    0   0    0
+servicios/publicidad                          integrationTest        81    0   0    0
+servicios/publicidad                          test                   19    0   0    0
+servicios/publicidad                          testBarrido             2    0   0    0
+servicios/publicidad                          webTest                37    0   0    0
+servicios/tarifas                             integrationTest       158    0   0    0
+servicios/tarifas                             test                   23    0   0    0
+servicios/tarifas                             testBarrido             2    0   0    0
+servicios/tarifas                             webTest                66    0   0    0
+servicios/transparencia                       contractTest            4    0   0    0
+servicios/transparencia                       integrationTest       172    0   0    0
+servicios/transparencia                       test                   27    0   0    0
+servicios/transparencia                       testBarrido             2    0   0    0
+servicios/transparencia                       webTest                55    0   0    0
+TOTAL                                                              6357    0   0    0
+Comparacion con la 1.a corrida (seccion 1): mismas filas y mismos tests por modulo/tarea; unica diferencia: entregas
+  integrationTest 228 tests 1 rojo -> 228 tests 0 rojos. TOTAL 6357/1 -> 6357/0.
