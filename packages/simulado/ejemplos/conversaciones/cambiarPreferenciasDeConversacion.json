@@ -1,0 +1,58 @@
+{
+  "servicio": "conversaciones",
+  "operacion": "cambiarPreferenciasDeConversacion",
+  "metodo": "put",
+  "ruta": "/conversaciones/{conversacionId}/preferencias",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "silencio": "NINGUNO",
+        "silenciadaHasta": "2026-01-15T10:30:00Z",
+        "vistoDesactivado": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "silencio": "NINGUNO",
+        "silenciadaHasta": "2026-01-15T10:30:00Z",
+        "vistoDesactivado": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "silencio": "NINGUNO",
+        "silenciadaHasta": "2026-01-15T10:30:00Z",
+        "vistoDesactivado": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "silencio": "NINGUNO",
+        "silenciadaHasta": "2026-01-15T10:30:00Z",
+        "vistoDesactivado": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU155-02",
+        "mensaje": "Silencio invalido",
+        "detalle": {},
+        "trazaId": "traza-cambiarPreferenciasDeConversacion-rechazo"
+      }
+    }
+  }
+}

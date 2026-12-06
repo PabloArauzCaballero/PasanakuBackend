@@ -1,0 +1,312 @@
+$ (cd packages/diseno_flutter && flutter test test/widget/chat)
+  accessibility_tools 2.8.0 (3.0.0 available)
+  clock 1.1.2 (1.1.3 available)
+  crypto 3.0.7 (3.0.8 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  qr 3.0.2 (4.0.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher 6.3.2 (6.3.3 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+00:00 +0: loading /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart
+00:00 +0: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: sin texto hay micrófono; con texto, enviar
+00:00 +1: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: sin texto hay micrófono; con texto, enviar
+00:00 +2: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: sin texto hay micrófono; con texto, enviar
+00:00 +3: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: mantener graba y soltar envía
+00:01 +4: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: deslizar a la izquierda cancela
+00:01 +5: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/barra_de_composicion_test.dart: sin mantener: tocar empieza, y hay cancelar y enviar con nombre
+00:01 +6: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/tarjeta_de_ubicacion_test.dart: dos salidas con nombre accesible y 48 dp; etiqueta y coordenadas
+00:01 +7: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/tarjeta_de_ubicacion_test.dart: dos salidas con nombre accesible y 48 dp; etiqueta y coordenadas
+00:01 +8: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: los no leídos se dicen con texto y el objetivo mide ≥ 48 dp
+00:01 +9: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: los no leídos se dicen con texto y el objetivo mide ≥ 48 dp
+00:02 +10: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: los no leídos se dicen con texto y el objetivo mide ≥ 48 dp
+00:02 +11: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: sin no leídos no hay insignia; silenciada y bloqueada se anuncian
+00:02 +12: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/fila_de_chat_test.dart: más de 99 dice 99+; nombre largo no desborda a 360 dp con texto x2
+00:02 +13: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/reproductor_de_audio_test.dart: se anuncia «Reproducir audio de 0:42» y alterna
+00:03 +14: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: el estado de envío se lee en palabras, no solo en color
+00:03 +15: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: el estado de envío se lee en palabras, no solo en color
+00:03 +16: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: el estado de envío se lee en palabras, no solo en color
+00:03 +17: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: borrado y retirado se dicen y no muestran contenido
+00:03 +18: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: reacciones con nombre accesible; mantener apretado abre acciones
+00:03 +19: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: no se envió → reintentar con objetivo de 48 dp
+00:03 +20: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/chat/burbuja_test.dart: texto largo a 360 dp y letra x2 no desborda
+00:03 +21: All tests passed!
+EXIT=0
+$ (cd apps/movil && dart format --set-exit-if-changed lib test)
+Formatted 882 files (0 changed) in 1.54 seconds.
+EXIT=0
+$ (cd apps/movil && dart analyze --fatal-infos)
+Analyzing movil...
+No issues found!
+EXIT=0
+$ (cd apps/movil && flutter test test/conversaciones)
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  go_router 17.5.0 (18.1.5 available)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler_android 14.1.0 (14.1.1 available)
+  permission_handler_apple 9.6.2 (9.6.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.6 available)
+  petitparser 7.0.2 (7.2.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  test_api 0.7.11 (0.7.15 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.2.0 available)
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart
+00:00 +0: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart: correcto carga y marca leído hasta el último mensaje ajeno
+00:00 +1: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart: correcto un evento en vivo con la versión siguiente aparece
+00:00 +2: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart: correcto enviar: pendiente mientras espera y confirmado después
+00:00 +3: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart: límite versión con hueco: pide el feed y no muestra la 5 antes que la 4
+00:00 +4: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart: límite evento repetido se descarta
+00:00 +5: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart: límite VISTO hasta la secuencia 2 marca mis mensajes
+00:00 +6: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart: límite 50 mensajes se cargan en orden
+00:00 +7: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart: inválido hueco fuera del feed (409) → recarga por REST
+00:00 +8: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart: inválido evento de otra conversación no toca este hilo
+00:00 +9: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/hilo_test.dart: inválido envío con 409 bloqueada queda pendiente y fallido, el texto no se pierde
+00:00 +10: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/grabacion_test.dart: correcto grabar 42 s y terminar entrega el audio con su duración
+00:00 +11: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/grabacion_test.dart: correcto cancelar no entrega nada
+00:00 +12: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/grabacion_test.dart: límite a los 5 minutos corta sola y entrega el audio
+00:00 +13: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/grabacion_test.dart: límite la duración nunca pasa el tope aunque se termine tarde
+00:00 +14: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/grabacion_test.dart: inválido sin permiso → aviso y no graba
+00:00 +15: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/grabacion_test.dart: inválido grabación vacía → nada que enviar
+00:00 +16: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/grabacion_test.dart: inválido terminar sin haber empezado no hace nada
+00:00 +17: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_en_app_test.dart: urlDelCanal https → wss, conserva el prefijo y no lleva query
+00:00 +18: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_en_app_test.dart: urlDelCanal http → ws (desarrollo) y barra final
+00:00 +19: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_en_app_test.dart: el hilo recibe en vivo: autenticar con boleto, listo y evento
+00:00 +20: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: correcto listar mis conversaciones lee la página del contrato
+00:01 +21: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: correcto enviar manda solo los campos del contrato y lee el mensaje
+00:01 +22: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: correcto boleto, eventos y visto global
+00:01 +23: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: límite lista vacía no es error
+00:01 +24: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: límite quitar reacción y borrar responden 204 sin cuerpo
+00:01 +25: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: inválido 409 bloqueada → MotivoDelFallo.bloqueada
+API rechazo POST <ruta-omitida> HTTP 409 codigo=AP-CU152-01 traza=traza-sintetica
+00:01 +26: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: inválido 422 adjunto → MotivoDelFallo.adjuntoNoAdmitido
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU152-03 traza=traza-sintetica
+00:01 +27: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: inválido 404 BOLA → MotivoDelFallo.noEncontrada
+API rechazo POST <ruta-omitida> HTTP 404 codigo=AP-DESCONOCIDO traza=018195c0bb852049dba0bcac332f53a3
+00:01 +28: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: inválido 503 sin código → MotivoDelFallo.servicioNoDisponible
+API rechazo POST <ruta-omitida> HTTP 503 codigo=AP-DESCONOCIDO traza=cfe31dc93f3ae60c159d9db712c47d23
+00:01 +29: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: inválido código desconocido → MotivoDelFallo.desconocido
+API rechazo POST <ruta-omitida> HTTP 418 codigo=AP-CU999-99 traza=traza-sintetica
+00:01 +30: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: inválido 429 con Retry-After trae la espera
+API rechazo POST <ruta-omitida> HTTP 429 codigo=AP-CU152-05 traza=traza-sintetica
+00:01 +31: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: inválido red caída → sinRed, sin estado
+00:01 +32: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: inválido 401 → sesión vencida (el conductor no reconecta)
+API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-DESCONOCIDO traza=a147c162e6e54a56044c462d9e088673
+00:01 +33: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/api_test.dart: inválido respuesta que rompe el contrato falla, no se pinta a medias
+00:01 +34: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/json_test.dart: correcto lista de conversaciones del ejemplo «ok»
+00:01 +35: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/json_test.dart: correcto mensaje enviado, página de mensajes y página de eventos
+00:01 +36: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/json_test.dart: límite lista vacía y mensaje sin reacciones
+00:01 +37: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/json_test.dart: límite un borrado pierde el contenido también en el dispositivo
+00:01 +38: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/json_test.dart: inválido campo obligatorio ausente → FormatException
+00:01 +39: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/json_test.dart: inválido enumerado fuera del contrato → FormatException
+00:01 +40: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/json_test.dart: inválido ubicación con 6 decimales → FormatException
+00:01 +41: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/cola_de_envio_test.dart: correcto envía con un idCliente generado antes y confirma
+00:01 +42: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/cola_de_envio_test.dart: correcto el UUID generado es v4
+00:01 +43: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/cola_de_envio_test.dart: límite dos reintentos automáticos usan el mismo idCliente
+00:01 +44: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/cola_de_envio_test.dart: límite 429 espera lo que dice Retry-After
+00:01 +45: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/cola_de_envio_test.dart: límite red caída tres veces → fallido; reintento manual, mismo id
+00:01 +46: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/cola_de_envio_test.dart: inválido 422 no se reintenta solo y el texto queda
+00:01 +47: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/cola_de_envio_test.dart: inválido 409 bloqueada → fallido con motivo, sin esperar
+00:01 +48: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/cola_de_envio_test.dart: inválido reintentar un id desconocido no hace nada
+00:01 +49: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/ubicacion_test.dart: correcto con permiso: punto en cien milésimas → texto de 5 decimales
+00:01 +50: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/ubicacion_test.dart: correcto permiso pendiente: lo pide una vez y, concedido, lee
+00:01 +51: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/ubicacion_test.dart: límite el polo y el antimeridiano entran
+00:01 +52: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/ubicacion_test.dart: límite fuera de rango no es coordenada
+00:01 +53: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/ubicacion_test.dart: inválido: nunca lanza, devuelve el motivo negado → permisoDenegado
+00:01 +54: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/ubicacion_test.dart: inválido: nunca lanza, devuelve el motivo negado para siempre → permisoBloqueado (sin volver a pedir)
+00:01 +55: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/ubicacion_test.dart: inválido: nunca lanza, devuelve el motivo servicio apagado
+00:01 +56: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/ubicacion_test.dart: inválido: nunca lanza, devuelve el motivo sin señal (vence el plazo) → sinSenal
+00:02 +57: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: correcto primer marco: autenticar con boleto y reanudar; la URL no lleva boleto
+00:02 +58: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: correcto ping → pong con el mismo n; evento y ack se publican
+00:02 +59: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: correcto codificar: solo los campos del protocolo
+00:02 +60: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: límite reanudar se corta en 200 conversaciones
+00:02 +61: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: límite marco de tipo desconocido no rompe el canal
+00:02 +62: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: límite 1001 (despliegue): reconecta ya con boleto nuevo y reanuda
+00:02 +63: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: límite 4429 con 7 s indicados espera eso
+00:02 +64: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido marco ilegible se ignora y el socket sigue
+00:02 +65: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/aplicador_test.dart: correcto la regla del protocolo
+00:02 +66: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 4401: pide otro boleto y reabre
+00:02 +67: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/aplicador_test.dart: correcto aplica en orden y avanza la versión local
+00:02 +68: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido boleto con 401 → requiere sesión, sin socket
+00:02 +69: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/aplicador_test.dart: correcto conversaciones independientes
+00:02 +70: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:02 +71: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:02 +72: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:02 +73: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:02 +74: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:02 +75: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/aplicador_test.dart: inválido repetido o viejo se descarta sin efecto
+00:02 +76: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 4403 → sin acceso y no reconecta
+00:02 +77: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 4403 → sin acceso y no reconecta
+00:02 +78: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido subprotocolo distinto → no se usa el socket
+00:02 +79: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido red caída (puerto cerrado) → esperando reintento
+00:03 +80: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/coordenada_test.dart: correcto: desde grados redondea una vez a 5 decimales
+00:03 +81: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/coordenada_test.dart: correcto: desde texto normaliza y vuelve a grados
+00:03 +82: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/coordenada_test.dart: límite: polos, antimeridiano y cero
+00:03 +83: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/coordenada_test.dart: inválido: fuera de rango, 6 decimales, texto basura, NaN
+00:03 +84: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: correcto iniciar → boleto → socket → autenticando → listo
+00:03 +85: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: correcto 1001 reconecta ya, con boleto nuevo
+00:03 +86: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: correcto 1000 no reconecta
+00:03 +87: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: límite backoff crece y se acota a 30 s, con jitter dentro del rango
+00:03 +88: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: límite red caída repetida: cada intento espera más y pide boleto nuevo
+00:03 +89: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: límite listo reinicia el contador de intentos
+00:03 +90: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: límite 4429 espera lo indicado
+00:03 +91: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido 4401: un boleto nuevo al toque; si se repite, backoff
+00:03 +92: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido 401 al pedir boleto → requiere sesión y no reconecta
+00:03 +93: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido 1002 → actualizar la app
+00:03 +94: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido 4403 → sin acceso: no reconecta sola; iniciar() vuelve a intentar
+00:03 +95: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido 1008 reconecta con backoff
+00:03 +96: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido 1009 reconecta con backoff
+00:03 +97: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido 1011 reconecta con backoff
+00:03 +98: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido 4408 reconecta con backoff
+00:03 +99: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido transiciones fuera de orden se ignoran
+00:03 +100: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: (setUpAll)
+00:03 +100: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: lista · 360x800 · claro
+00:04 +101: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/denuncia_test.dart: elegir motivo, contar más y denunciar
+00:05 +102: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/denuncia_test.dart: elegir motivo, contar más y denunciar
+00:05 +103: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/denuncia_test.dart: elegir motivo, contar más y denunciar
+00:05 +104: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 360x800 · claro
+00:05 +105: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/denuncia_test.dart: ya denunciado (AP-CU158-02): lo dice y conserva lo escrito
+00:06 +106: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/denuncia_test.dart: ya denunciado (AP-CU158-02): lo dice y conserva lo escrito
+00:06 +107: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/denuncia_test.dart: ya denunciado (AP-CU158-02): lo dice y conserva lo escrito
+00:06 +108: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: grabando · 360x800 · oscuro
+00:06 +109: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/denuncia_test.dart: visto global desde la lista: cambia y, si falla, queda igual
+00:06 +110: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 360x800 · oscuro
+00:06 +111: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: lista · 768x1024 · claro
+00:06 +112: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 768x1024 · claro
+00:06 +113: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: grabando · 768x1024 · claro
+00:06 +114: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 768x1024 · claro
+00:07 +115: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: lista · 768x1024 · oscuro
+00:07 +116: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 768x1024 · oscuro
+00:07 +117: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: grabando · 768x1024 · oscuro
+00:07 +118: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 768x1024 · oscuro
+00:07 +119: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: lista · 1280x800 · claro
+00:07 +120: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 1280x800 · claro
+00:08 +121: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: grabando · 1280x800 · claro
+00:08 +122: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 1280x800 · claro
+00:08 +123: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: lista · 1280x800 · oscuro
+00:08 +124: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: conversacion · 1280x800 · oscuro
+00:08 +125: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: grabando · 1280x800 · oscuro
+00:08 +126: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: mapa · 1280x800 · oscuro
+00:09 +127: /home/user/PasanakuBackend/apps/movil/test/conversaciones/capturas_test.dart: (tearDownAll)
+00:09 +127: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/boton_escribir_test.dart: toca → iniciarConversacion → navega al hilo
+00:10 +128: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/preferencias_test.dart: bloquear: llama al servidor y muestra lo que devolvió
+00:10 +129: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/preferencias_test.dart: bloquear: llama al servidor y muestra lo que devolvió
+00:10 +130: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/preferencias_test.dart: bloquear: llama al servidor y muestra lo que devolvió
+00:10 +131: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/preferencias_test.dart: bloquear: llama al servidor y muestra lo que devolvió
+00:10 +132: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/preferencias_test.dart: silenciar 8 horas y apagar el visto
+00:10 +133: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/preferencias_test.dart: si el servidor falla, vuelve al valor anterior y lo dice
+00:10 +134: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/lista_test.dart: con datos: filas del contrato y tocar navega al hilo
+00:11 +135: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/lista_test.dart: con datos: filas del contrato y tocar navega al hilo
+00:11 +136: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/lista_test.dart: cargando: se anuncia mientras no llega la lista
+00:11 +137: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/lista_test.dart: vacío: orienta y ofrece ir a la tienda
+00:11 +138: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/adjuntos_test.dart: galería: sube y manda IMAGEN con el adjunto; el nombre no lleva la ruta
+00:11 +139: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/adjuntos_test.dart: galería: sube y manda IMAGEN con el adjunto; el nombre no lleva la ruta
+00:13 +140: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/contenido_test.dart: la foto se pide por verAdjunto y, si no carga, ofrece reintentar
+00:13 +141: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/adjuntos_test.dart: cámara: instantánea
+00:13 +142: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/contenido_test.dart: el audio se anuncia con su duración y alterna reproducir/pausa
+00:13 +143: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/adjuntos_test.dart: 422 del adjunto: mensaje accionable y no se manda nada
+00:13 +144: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/contenido_test.dart: si verAdjunto falla, el audio lo dice y vuelve a «reproducir»
+00:13 +145: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/adjuntos_test.dart: sin red al subir: «Reintentar» usa el mismo archivo
+00:13 +146: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/adjuntos_test.dart: audio: tocar el micrófono graba y «Enviar audio» sube y manda
+00:13 +147: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/adjuntos_test.dart: sin permiso de micrófono: explica y ofrece Ajustes
+00:14 +148: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/adjuntos_test.dart: conversación bloqueada: la barra no envía
+00:14 +149: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/conversacion_test.dart: con datos: burbujas y estado de envío en palabras
+00:15 +150: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/ubicacion_test.dart: con GPS: «Usar mi ubicación», texto opcional y enviar
+00:15 +151: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/ubicacion_test.dart: con GPS: «Usar mi ubicación», texto opcional y enviar
+00:15 +152: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/ubicacion_test.dart: con GPS: «Usar mi ubicación», texto opcional y enviar
+00:15 +153: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/ubicacion_test.dart: con GPS: «Usar mi ubicación», texto opcional y enviar
+00:15 +154: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/ubicacion_test.dart: con GPS: «Usar mi ubicación», texto opcional y enviar
+00:15 +155: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/ubicacion_test.dart: sin GPS: lo dice y el punto se elige tocando el mapa
+00:16 +156: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/ubicacion_test.dart: permiso bloqueado: explica y ofrece Ajustes
+00:16 +157: /home/user/PasanakuBackend/apps/movil/test/conversaciones/widget/ubicacion_test.dart: en la burbuja: tarjeta con coordenadas y «Abrir en Google Maps»
+00:16 +158: All tests passed!
+EXIT=0
+$ (cd . && python3 scripts/verificar_frontend.py movil)
+=== apps/movil (Flutter) ===
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin formato de dinero 
+  OK    · sin plataforma en vista 
+  OK    · sin print 
+  OK    · selects y fechas solo con el sistema de diseño 
+  OK    · selects con hoja también en diseno_flutter 
+  OK    · ningún archivo de más de 200 líneas (texto_del_contrato.dart es dato y queda fuera) 
+  OK    · el shell tiene navegacion/rutas.dart
+  OK    · el shell tiene dominio/cliente.dart
+  OK    · el shell tiene proveedores/sesion.dart
+TODO OK
+EXIT=0
+$ (cd . && python3 scripts/verificar_frontend.py diseno)
+=== packages/diseno_flutter (Flutter) ===
+  OK    · sin red en el sistema de diseño 
+  OK    · sin literal de diseño 
+  OK    · sin formato de dinero 
+  OK    · sin plataforma 
+  OK    · sin print 
+  OK    · ningún archivo de más de 200 líneas (catalogo/ es datos y queda fuera) 
+TODO OK
+EXIT=0
+$ (cd packages/diseno_flutter && dart format --set-exit-if-changed lib test)
+Formatted 238 files (0 changed) in 0.41 seconds.
+EXIT=0
+$ (cd packages/diseno_flutter && dart analyze --fatal-infos)
+Analyzing diseno_flutter...
+No issues found!
+EXIT=0
