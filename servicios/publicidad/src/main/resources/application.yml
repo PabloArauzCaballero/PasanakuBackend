@@ -62,7 +62,8 @@ aportaya:
   archivos:
     url: ${ARCHIVOS_URL:}
     usuario: ${ARCHIVOS_USUARIO:}
-    clave: ${ARCHIVOS_CLAVE:}
+    # Sin valor por omision (regla 90.3.4), igual que identidad y kyc: el compose generado la carga siempre.
+    clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
   socios:
     kyb:
