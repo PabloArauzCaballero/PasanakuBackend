@@ -85,10 +85,10 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.M1 | Puerto `RegistroDeDispositivo` + `RegistroDeDispositivoSinEndpoint` (hueco declarado) | sin red, devuelve `sinEndpoint` | test unitario del registro sin endpoint | TODO |
-| H5.M2 | `AvisosPushFirebase` sobre una pasarela inyectable (`PasarelaFirebase`; la real usa firebase_core/messaging) | init protegido, permiso, token, refresh, toques por `data.ruta` | `flutter test test/unidad/avisos_push_firebase_test.dart` | TODO |
-| H5.M3 | Cablear en `plataforma.dart`, `capacidades.dart` honesto y disparo al activar sesión en `CapaDeApertura` | ambas plataformas usan Firebase; Android `soportado`, iOS `degradado` (falta APNs) | `flutter test test/unidad/capacidades_test.dart` | TODO |
-| H5.M4 | Tests en tres niveles (correcto / límite / inválido) con dobles declarados | token válido; refresh, permiso denegado, sin config; init lanza, backend 4xx/5xx/timeout | `flutter test test/unidad/avisos_push_firebase_test.dart` → todos verdes | TODO |
+| H5.M1 | Puerto `RegistroDeDispositivo` + `RegistroDeDispositivoSinEndpoint` (hueco declarado) | sin red, devuelve `sinEndpoint` | test unitario del registro sin endpoint | HECHO |
+| H5.M2 | `AvisosPushFirebase` sobre una pasarela inyectable (`PasarelaFirebase`; la real usa firebase_core/messaging) | init protegido, permiso, token, refresh, toques por `data.ruta` | `flutter test test/unidad/avisos_push_firebase_test.dart` | HECHO |
+| H5.M3 | Cablear en `plataforma.dart`, `capacidades.dart` honesto y disparo al activar sesión en `CapaDeApertura` | ambas plataformas usan Firebase; Android `soportado`, iOS `degradado` (falta APNs) | `flutter test test/unidad/capacidades_test.dart` | HECHO |
+| H5.M4 | Tests en tres niveles (correcto / límite / inválido) con dobles declarados | token válido; refresh, permiso denegado, sin config; init lanza, backend 4xx/5xx/timeout | `flutter test test/unidad/avisos_push_firebase_test.dart test/unidad/avisos_push_firebase_fallas_test.dart` → todos verdes | HECHO |
 
 ## H6 — Builds (de a uno)
 **CA:** La app compila con y sin config.
@@ -108,7 +108,7 @@ No había equivalente previo: el puerto ya pedía FCM/APNs (ADR-035) y el hueco 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H7.M1 | Paso opcional en `apk-de-prueba.yml` y `ci.yml` (`release-ios`) que decodifica `FIREBASE_ANDROID_JSON_B64` / `FIREBASE_IOS_PLIST_B64` solo si están definidos | no debilita guardas existentes | parseo YAML de ambos archivos | TODO |
+| H7.M1 | Paso opcional en `apk-de-prueba.yml` y `ci.yml` (`release-ios`) que decodifica `FIREBASE_ANDROID_JSON_B64` / `FIREBASE_IOS_PLIST_B64` solo si están definidos | no debilita guardas existentes | parseo YAML de ambos archivos | HECHO |
 | H7.M2 | Cargar los dos secretos sin imprimir su valor | aparecen en el repo | `gh secret list -R PabloArauzCaballero/PasanakuBackend \| grep FIREBASE_` | TODO |
 
 ## H8 — Regresión y cierre

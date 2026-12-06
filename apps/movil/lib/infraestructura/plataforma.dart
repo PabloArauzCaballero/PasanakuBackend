@@ -11,14 +11,14 @@ import '../dominio/puertos/conectividad.dart';
 import '../dominio/puertos/haptica.dart';
 import '../dominio/puertos/proteccion_pantalla.dart';
 import 'android/almacen_seguro_android.dart';
-import 'android/avisos_push_android.dart';
 import 'android/biometria_android.dart';
 import 'android/conectividad_android.dart';
 import 'android/haptica_android.dart';
 import 'android/proteccion_pantalla_android.dart';
 import 'ios/almacen_seguro_ios.dart';
-import 'ios/avisos_push_ios.dart';
 import 'ios/biometria_ios.dart';
+import 'avisos_push_firebase.dart';
+import 'avisos_push_sin_soporte.dart';
 import 'camara_del_sistema.dart';
 import 'camara_en_vivo_plugin.dart';
 import 'camara_prestada.dart';
@@ -62,12 +62,15 @@ Haptica hapticaDeLaPlataforma() =>
 Biometria biometriaDeLaPlataforma() =>
     !kIsWeb && Platform.isIOS ? const BiometriaIos() : BiometriaAndroid();
 
-/// **No soportado en iOS** (`capacidades.dart`): el canal de Android habla con FCM,
-/// que no resuelve APNs. `AvisosPushIos` no abre ningún canal nativo; `/notificaciones
-/// /bandeja` sigue siendo la fuente de verdad (ADR-035), así que la app funciona
-/// igual sin push.
-AvisosPush avisosPushDeLaPlataforma() =>
-    !kIsWeb && Platform.isIOS ? AvisosPushIos() : AvisosPushAndroid();
+/// **Un solo adaptador para Android e iOS**: `AvisosPushFirebase`, sobre
+/// `firebase_messaging` (docs/trabajo/2026-12-06-movil-firebase-push). Sin la
+/// configuración de Firebase en el build degrada a token nulo; en iOS la entrega real
+/// depende además de la clave APNs en Firebase (`capacidades.dart`: degradado). La web
+/// espejo no tiene push. `/notificaciones/bandeja` sigue siendo la fuente de verdad
+/// (ADR-035), así que la app funciona igual sin push.
+AvisosPush avisosPushDeLaPlataforma() => kIsWeb
+    ? AvisosPushSinSoporte()
+    : AvisosPushFirebase(plataforma: Platform.isIOS ? 'ios' : 'android');
 
 /// La cámara es la MISMA en las dos plataformas: la del sistema, con su permiso.
 /// No hay nada exclusivo de Android ni de iOS que justifique dos adaptadores, y el
