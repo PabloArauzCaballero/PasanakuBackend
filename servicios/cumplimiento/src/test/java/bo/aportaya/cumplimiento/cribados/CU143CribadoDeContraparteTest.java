@@ -125,12 +125,7 @@ class CU143CribadoDeContraparteTest extends BaseDeCribados {
         return transaccion.execute(t -> cribar.ejecutar(
                 UUID.randomUUID(),
                 new CU143CribarContraparte.Entrada(
-                        UUID.randomUUID(),
-                        "Panaderia Sintetica del Sur SRL",
-                        "1234567",
-                        UUID.randomUUID(),
-                        nombre,
-                        documento),
+                        UUID.randomUUID(), "Panaderia Sintetica del Sur SRL", "1234567", usuario(), nombre, documento),
                 publicidad()));
     }
 
@@ -170,7 +165,7 @@ class CU143CribadoDeContraparteTest extends BaseDeCribados {
                         UUID.randomUUID(),
                         "Empresa Sintetica Restringida SRL",
                         null,
-                        UUID.randomUUID(),
+                        usuario(),
                         "Comercial Ficticia de Prueba SA",
                         null),
                 publicidad()));
@@ -184,7 +179,12 @@ class CU143CribadoDeContraparteTest extends BaseDeCribados {
         FichaDeCribado ficha = transaccion.execute(t -> cribar.ejecutar(
                 UUID.randomUUID(),
                 new CU143CribarContraparte.Entrada(
-                        UUID.randomUUID(), "Panaderia Sintetica SRL", null, null, "Comercial Ficticia de Prueba SA", null),
+                        UUID.randomUUID(),
+                        "Panaderia Sintetica SRL",
+                        null,
+                        null,
+                        "Comercial Ficticia de Prueba SA",
+                        null),
                 publicidad()));
         assertThat(ficha.resultado()).isEqualTo("SIN_COINCIDENCIA");
     }
@@ -201,7 +201,9 @@ class CU143CribadoDeContraparteTest extends BaseDeCribados {
                                     UUID.randomUUID(), "Panaderia SRL", null, UUID.randomUUID(), nombre, null),
                             publicidad())))
                     .isInstanceOf(CU143CribarContraparte.RepresentanteSinDatos.class)
-                    .extracting(e -> ((CU143CribarContraparte.RepresentanteSinDatos) e).codigo().valor())
+                    .extracting(e -> ((CU143CribarContraparte.RepresentanteSinDatos) e)
+                            .codigo()
+                            .valor())
                     .isEqualTo("AP-CU143-12");
             assertThat(filasPorClave(clave)).isZero();
         }
@@ -227,12 +229,7 @@ class CU143CribadoDeContraparteTest extends BaseDeCribados {
         transaccion.execute(t -> cribar.ejecutar(
                 clave,
                 new CU143CribarContraparte.Entrada(
-                        UUID.randomUUID(),
-                        "Panaderia SRL",
-                        null,
-                        UUID.randomUUID(),
-                        "Representante Testigo Unico",
-                        "5550123"),
+                        UUID.randomUUID(), "Panaderia SRL", null, usuario(), "Representante Testigo Unico", "5550123"),
                 publicidad()));
         String fila = dslFixtura
                 .fetchOne(

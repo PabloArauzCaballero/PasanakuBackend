@@ -1119,16 +1119,14 @@ paths:
           description: >-
             AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · la fuente de las listas no respondio en su timeout; no se crea
             ningun cribado y publicidad falla cerrado (el expediente no avanza). Nunca se devuelve SIN_COINCIDENCIA
-            por defecto.
+            por defecto. Lleva `Retry-After`: reintentar con la misma clave.
+          headers:
+            Retry-After: { description: Segundos antes de reintentar, schema: { type: integer } }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
-        '503':
-          description: Las listas restrictivas no estan disponibles. No se registro nada (falla cerrado); reintentar con la misma clave
-          headers:
-            Retry-After: { description: Segundos antes de reintentar, schema: { type: integer } }
 
   /cribados/{cribadoId}:
     get:

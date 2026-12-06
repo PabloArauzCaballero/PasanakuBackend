@@ -163,14 +163,14 @@ class CribadosControllerWebTest {
     }
 
     @Test
-    @DisplayName("listas no disponibles: 503 con Retry-After y sin cuerpo de negocio (falla cerrado)")
+    @DisplayName("listas no disponibles: 503 AP-CU143-08 con Retry-After y sin cuerpo de negocio (falla cerrado)")
     void listasCaidas503() throws Exception {
         when(cribar.ejecutar(any(), any(), any())).thenThrow(new FuenteDeListas.ListasNoDisponibles("caidas"));
 
         mvc.perform(cribarCon(CUERPO).with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(header().string("Retry-After", "30"))
-                .andExpect(content().string(""));
+                .andExpect(jsonPath("$.codigo").value("AP-CU143-08"));
     }
 
     @Test

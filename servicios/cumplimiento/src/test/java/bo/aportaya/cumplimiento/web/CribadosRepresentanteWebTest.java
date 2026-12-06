@@ -91,8 +91,7 @@ class CribadosRepresentanteWebTest {
     @Test
     @DisplayName("representante sin nombre: el caso de uso lo rechaza y sale 422 AP-CU143-12")
     void representanteSinNombre422() throws Exception {
-        when(cribar.ejecutar(any(), any(), any()))
-                .thenThrow(new CU143CribarContraparte.RepresentanteSinDatos());
+        when(cribar.ejecutar(any(), any(), any())).thenThrow(new CU143CribarContraparte.RepresentanteSinDatos());
         mvc.perform(cribarCon(BASE + "}").with(Sesiones.como("SERVICIO_PUBLICIDAD")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-12"));
@@ -104,10 +103,13 @@ class CribadosRepresentanteWebTest {
         var servicio = Sesiones.como("SERVICIO_PUBLICIDAD");
         mvc.perform(cribarCon(BASE + ",\"representanteNombre\":\"M\"}").with(servicio))
                 .andExpect(status().isBadRequest());
-        mvc.perform(cribarCon(BASE + ",\"representanteNombre\":\"Maria Sintetica\",\"representanteDocumento\":\"12 34;--\"}")
+        mvc.perform(cribarCon(
+                                BASE
+                                        + ",\"representanteNombre\":\"Maria Sintetica\",\"representanteDocumento\":\"12 34;--\"}")
                         .with(servicio))
                 .andExpect(status().isBadRequest());
-        mvc.perform(cribarCon(BASE + ",\"representanteNombre\":\"" + "a".repeat(151) + "\"}").with(servicio))
+        mvc.perform(cribarCon(BASE + ",\"representanteNombre\":\"" + "a".repeat(151) + "\"}")
+                        .with(servicio))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cribar);
     }

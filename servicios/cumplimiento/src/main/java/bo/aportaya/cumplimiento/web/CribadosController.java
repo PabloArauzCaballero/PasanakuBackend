@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
  * (BFLA: el servicio que pidio el cribado no puede declararse limpio). La respuesta no lleva nombres, NIT ni el motivo
  * de la coincidencia (deber de reserva).
  *
- * <p>Listas no disponibles → {@code 503} sin cuerpo de negocio y sin fila: el cribado falla cerrado.
+ * <p>Listas no disponibles → {@code 503} AP-CU143-08 con {@code Retry-After} y sin fila: el cribado falla cerrado.
  */
 @RestController
 public class CribadosController implements CribadosApi {
@@ -92,10 +92,13 @@ public class CribadosController implements CribadosApi {
 
     /** Las listas no respondieron: nada se registro y el llamador reintenta con la misma clave. */
     @ExceptionHandler(FuenteDeListas.ListasNoDisponibles.class)
-    ResponseEntity<Void> listasNoDisponibles(FuenteDeListas.ListasNoDisponibles e) {
+    ResponseEntity<ErrorApi> listasNoDisponibles(FuenteDeListas.ListasNoDisponibles e) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .header("Retry-After", "30")
-                .build();
+                .body(ErrorApi.de(
+                        CU143CribarContraparte.DEPENDENCIA_NO_DISPONIBLE.valor(),
+                        "Las listas restrictivas no estan disponibles: no se registro nada, reintenta con la misma clave.",
+                        Traza.actual()));
     }
 
     private static Cribado aContrato(FichaDeCribado ficha) {
