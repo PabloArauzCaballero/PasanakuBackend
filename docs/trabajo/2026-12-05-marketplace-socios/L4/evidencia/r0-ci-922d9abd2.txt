@@ -1,0 +1,22 @@
+$ gh api repos/pabloarauzcaballero/pasanakubackend/commits/922d9abd2e73b6e106ebb013a5ec9778d7c68a4c/check-runs --jq '.check_runs[] | "\(.name): \(.conclusion)"'
+App — goldens (Linux): skipped
+App — navegación en simulador iOS (macOS): skipped
+Base efimera, semillas y permisos: skipped
+Bóveda, seguridad, carriles y despliegue coherentes: success
+Contratos y clientes generados: skipped
+Dependencias vulnerables (OSV-Scanner): skipped
+Dependencias, secretos e imagen: skipped
+Detectar impacto del cambio: failure
+Esquema, semillas y prueba de humo sobre PostgreSQL real: null
+Formato, reglas propias y compilacion: skipped
+Frontend — Flutter y Angular (ADR-044): skipped
+La boveda y el esquema no divergen: skipped
+Los cinco corredores: skipped
+Punta a punta financiero — nucleo-financiero y outbox: skipped
+Punta a punta — solo en main: skipped
+Release iOS (macOS): skipped
+bootJar y docker build, multietapa y sin root: skipped
+
+$ gh api repos/pabloarauzcaballero/pasanakubackend/actions/jobs/145651650125/logs | grep (job «Detectar impacto del cambio», run 47512793941)
+sin_capturas: el cambio agrega 56 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = deb486156ea9a8f0185159311ab7b3025fec8ee3:
+##[error]Process completed with exit code 1.
