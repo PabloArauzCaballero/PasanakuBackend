@@ -31,6 +31,9 @@ class PlataformaDeMensajeriaWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
+
+    @MockitoBean
     private ConsultarMensajeria mensajeria;
 
     // Comparten controlador; no se llaman aca.
