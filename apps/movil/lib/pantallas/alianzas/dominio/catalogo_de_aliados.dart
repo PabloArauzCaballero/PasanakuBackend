@@ -4,36 +4,58 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../dominio/cliente.dart';
 import '../../../dominio/errores.dart';
 import '../../../proveedores/sesion.dart';
+import 'errores_de_la_tienda.dart';
+import 'filtros_de_la_tienda.dart';
 
-/// Lo que la tienda tiene cargado: las publicaciones y, si hay más, desde dónde seguir.
+/// Lo que una lista de la tienda tiene cargado y desde dónde seguir. `proximoCursor` es el
+/// cursor opaco de 1.3.0 (todos los órdenes); `proximoFecha`/`proximoId`, el de 1.1.0, que
+/// el servidor todavía puede mandar solo para RECIENTES.
 typedef EstadoDelCatalogo = ({
   List<PublicacionDelCatalogo> items,
   DateTime? proximoFecha,
   String? proximoId,
+  String? proximoCursor,
 });
 
-/// La tienda de aliados (CORR-C H4) contra `GET /publicidad/catalogo`: solo lectura.
-///
-/// Pagina con el cursor del servidor (`proximoFecha` + `proximoId`, siempre juntos). Todavía
-/// no hay compra: el precio se muestra y nada de acá mueve saldo.
-class CatalogoDeAliados extends AsyncNotifier<EstadoDelCatalogo> {
+const EstadoDelCatalogo catalogoVacio = (
+  items: [],
+  proximoFecha: null,
+  proximoId: null,
+  proximoCursor: null,
+);
+
+bool hayMas(EstadoDelCatalogo e) =>
+    e.proximoCursor != null || e.proximoId != null;
+
+/// Suma una página a lo ya cargado, validando cada precio contra el contrato.
+EstadoDelCatalogo sumarPagina(
+  EstadoDelCatalogo previo,
+  PaginaDeCatalogo pagina,
+) {
+  pagina.items.forEach(validarPrecio);
+  return (
+    items: [...previo.items, ...pagina.items],
+    proximoFecha: pagina.proximoFecha,
+    proximoId: pagina.proximoId,
+    proximoCursor: pagina.proximoCursor,
+  );
+}
+
+/// Lo común de las dos listas paginadas de la tienda: «ver más» sin borrar lo cargado.
+mixin PaginasDeLaTienda on AsyncNotifier<EstadoDelCatalogo> {
   static const tamanoDePagina = 20;
+  bool _pidiendo = false;
 
-  @override
-  Future<EstadoDelCatalogo> build() async {
-    ref.watch(generacionDeSesionProvider);
-    return _pedir(const (items: [], proximoFecha: null, proximoId: null));
-  }
+  Future<EstadoDelCatalogo> pedir(EstadoDelCatalogo previo);
 
-  /// La página siguiente, si la hay. Un fallo NO borra lo ya cargado: vuelve a lo que había
-  /// y devuelve `false` para que la pantalla lo diga al pie de la lista.
+  /// La página siguiente, si la hay. Un fallo NO borra lo ya cargado: devuelve `false` para
+  /// que la pantalla lo diga al pie de la lista. Mientras pide no se manda otra.
   Future<bool> cargarMas() async {
     final actual = state.value;
-    if (actual == null || actual.proximoId == null || _pidiendo) return true;
-    // El pie muestra su «cargando»; esto evita el doble pedido.
+    if (actual == null || !hayMas(actual) || _pidiendo) return true;
     _pidiendo = true;
     try {
-      state = AsyncData(await _pedir(actual));
+      state = AsyncData(await pedir(actual));
       return true;
     } catch (_) {
       return false;
@@ -41,25 +63,43 @@ class CatalogoDeAliados extends AsyncNotifier<EstadoDelCatalogo> {
       _pidiendo = false;
     }
   }
+}
 
-  bool _pidiendo = false;
+/// La tienda (CU-138 + CU-140) contra `GET /publicidad/catalogo`, con los filtros vigentes.
+/// Cambiar un filtro vuelve a la primera página.
+class CatalogoDeAliados extends AsyncNotifier<EstadoDelCatalogo>
+    with PaginasDeLaTienda {
+  @override
+  Future<EstadoDelCatalogo> build() async {
+    ref.watch(generacionDeSesionProvider);
+    ref.watch(filtrosDeLaTiendaProvider);
+    return pedir(catalogoVacio);
+  }
 
-  Future<EstadoDelCatalogo> _pedir(EstadoDelCatalogo previo) async {
+  @override
+  Future<EstadoDelCatalogo> pedir(EstadoDelCatalogo previo) async {
+    final f = ref.read(filtrosDeLaTiendaProvider);
+    final cursor = previo.proximoCursor;
+    final viejo = cursor == null && previo.proximoId != null;
     try {
       final r = await DefaultApi(ref.read(dioProvider)).listarCatalogoDeAliados(
-        limite: tamanoDePagina,
-        despuesDeFecha: previo.proximoFecha,
-        despuesDeId: previo.proximoId,
+        limite: PaginasDeLaTienda.tamanoDePagina,
+        despuesDeFecha: viejo ? previo.proximoFecha : null,
+        despuesDeId: viejo ? previo.proximoId : null,
+        cursor: cursor,
+        q: f.qParaEnviar,
+        categoria: f.categoria,
+        precioMin: f.precioMin,
+        precioMax: f.precioMax,
+        entregaMaxDias: f.entregaMaxDias,
+        calificacionMin: f.calificacionMin,
+        // RECIENTES es el orden por omisión del servidor: no se manda (un servidor 1.1.0
+        // que todavía no conoce `orden` sigue respondiendo igual).
+        orden: f.orden == OrdenDeLaTienda.recientes ? null : f.orden.valor,
       );
-      final pagina = r.data!;
-      pagina.items.forEach(validarPrecio);
-      return (
-        items: [...previo.items, ...pagina.items],
-        proximoFecha: pagina.proximoFecha,
-        proximoId: pagina.proximoId,
-      );
+      return sumarPagina(previo, r.data!);
     } catch (e) {
-      throw errorDeDominio(e);
+      throw errorDeLaTienda(e);
     }
   }
 }
@@ -79,6 +119,20 @@ final catalogoDeAliadosProvider =
     AsyncNotifierProvider.autoDispose<CatalogoDeAliados, EstadoDelCatalogo>(
       CatalogoDeAliados.new,
     );
+
+/// Las categorías activas, en el orden del carrusel (CU-140, `GET /publicidad/categorias`).
+final categoriasDeLaTiendaProvider =
+    FutureProvider.autoDispose<List<CategoriaDeLaTienda>>((ref) async {
+      ref.watch(generacionDeSesionProvider);
+      try {
+        final r = await DefaultApi(
+          ref.read(dioProvider),
+        ).listarCategoriasDeLaTienda();
+        return [...r.data!.items]..sort((a, b) => a.orden.compareTo(b.orden));
+      } catch (e) {
+        throw errorDeLaTienda(e);
+      }
+    });
 
 /// El detalle de una publicación. `null` = ya no está a la venta (el servidor responde 404
 /// igual para lo que no existe, venció o se retiró, y la pantalla lo dice así).
