@@ -1,6 +1,6 @@
 # Reporte — MKT Ola 2 · L2: billetera y retiros del socio (nucleo-financiero)
 
-> **AVANCE: 9 / 10 — 90,0 %.** Un gate en rojo: `verificar_criterios.py` (defecto del script congelado, ver A medias).
+> **AVANCE R0 (ronda de arreglos H2.S1): 10 / 14 — 71,4 %.** Dos A MEDIAS dependen de una decisión (mayor contable, glob de `verificar_criterios`) y M11/M12 quedan abiertas; ver «Ronda R0 de #636».
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/mkt-ola2-L2-billetera` (desde `origin/claude/marketplace-ola2-plan`, PR #620)
 - Relevos: la sesión 1 empujó solo el PLAN; la sesión 2 cerró H1.S1.M1–M2 y dejó M3 en WIP (`da9a10a14`); esta sesión (relevo 2)
@@ -177,3 +177,23 @@ negocio · H1.S2.M3 retiro · H1.S2.M4 bandera · H1.S2.M5 lista de retiros · H
 | B-L2-3 | Compose sin URLs, cuenta de servicio ni pimienta | Defaults de red; sin credencial/pimienta → 503 | Despachadora |
 | A-L2-4 | Cambiar la cuenta del negocio | La anterior queda `VENCIDO` y no principal (no se borra); re-registrar la misma vuelve a PENDIENTE y a enfriamiento | Orquestadora |
 | A-L2-5 | Códigos `AP-CU148-03` / `AP-CU148-04` | Ver Riesgos | Orquestadora |
+
+
+## Ronda R0 de #636 — estado de los hallazgos (head de esta ronda)
+
+| Hallazgo | Estado | Evidencia |
+|---|---|---|
+| H1 transacción abierta durante llamadas HTTP | HECHO (H2.S1.M1) | `evidencia/R0-H1-*` |
+| H2 R-BIL-35 en base existente | HECHO (M2) | `evidencia/R0-H2-*` |
+| H3 91.6 cuadre / reversa | A MEDIAS (M3): reversa de un retiro PAGADO ejercitada con CU-14 real; el mayor contable es `DECISION_REQUIRED` | `evidencia/R0-H3-dinero.txt` |
+| H4 retiro `0.00` → 400 | HECHO (M4) | `evidencia/R0-H4-*` |
+| H5 `verificar_criterios` | A MEDIAS (M5): clases `CU148…`/`CU149…` y cada gherkin con su prueba; el script real da 9 fallas de CU-14 por su glob | `evidencia/R0-M5-verificar-criterios-*.txt` |
+| H6 secretos con default | HECHO (M6): sin valor en el yml, `testBarrido` verde | `evidencia/R0-M5-M6-test-web-barrido.txt` |
+| H7/H9/H10 | HECHO (M7, M8, M9) | `evidencia/R0-*` |
+| B2–B6 (BAJA) | A MEDIAS (M11): `solicitadoEn` y mensaje del 503 hechos; `motivo` al RECHAZAR y mutantes M4/M5/M14 pendientes | `evidencia/R0-M11-suites-nucleo.txt` |
+
+**DECISION_REQUIRED (Pablo / orquestadora)**
+1. *Mayor contable*: ni `pagarAlAliado` ni el retiro enlazan `asiento_contable_id`; ningún consumidor lleva `pago_a_aliado_asentado` a `movimiento_contable`. Hay que decidir quién asienta (o cambiar la postcondición de CU-148). Sin eso la regla 91.1.5 («saldo desde el mayor») no se cumple para el socio.
+2. *`scripts/verificar_criterios.py`* (guarda fuera del carril, no se tocó): `rglob(f"CU{nn}*Test.java")` y `rglob(f"CU{nn}*.java")` hacen que CU-14 absorba las pruebas de CU-148/149. Parche de dos líneas: filtrar con `re.match(rf"CU{nn}(?!\d)", f.name)`. Con ese filtro (copia temporal) el verificador da `Sin divergencias` (`evidencia/R0-M5-verificar-criterios-glob-corregido.txt`).
+3. *`motivo` al RECHAZAR* una cuenta del negocio: necesita una columna nueva (DDL fuera del carril).
+4. *Despliegue (B-L2-3)*: `SOCIOS_CUENTAS_PIMIENTA`, `NUCLEO_FINANCIERO_SERVICIO_TOKEN`/`_CLAVE` ya no tienen valor en el yml; el compose debe cargarlas o el endpoint responde 503 (falla cerrado).
