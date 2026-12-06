@@ -1,5 +1,13 @@
 > **AVANCE: 13 / 16 — 81,3 %. CI de #614 sigue en ROJO, solo por `scripts/ci/sin_capturas.sh` (hallazgo 1, DECISION_REQUIRED de Pablo / dueño del guard): los 56 archivos que rechaza son los 42 WebP del contrato y los 14 maestros, no capturas. Hallazgos 2, 3 y 4 resueltos y verificados; hallazgo 5 sin cambio (lo indica el veredicto).**
 
+## R1-excepcion — decisión de Pablo sobre el hallazgo 1 (2026-12-06)
+
+- **Decisión (Pablo, 2026-12-06 ~03:00 UTC, sesión del orquestador):** opción recomendada = excepción ACOTADA en `scripts/ci/sin_capturas.sh` solo para la carpeta de íconos de categorías; la regla sigue igual en el resto del repo. Comentada en #614.
+- **Aplicado:** `EXCEPCION_ICONOS='^packages/diseno_flutter/assets/categorias/(2\.0x/|3\.0x/)?[^/]+\.webp$'` (solo `.webp` minúscula, esa carpeta más `2.0x/` y `3.0x/`). El guard no tiene tamaño máximo; el tope 60 KB sigue en el bucle `identify` de L4. `origin/dev` mergeado (merge, sin conflictos).
+- **Prueba (no existe test de la guarda; se ejercitó el script en un repo temporal sintético):** WebP en la carpeta → exit 0; PNG en la carpeta → exit 1; WebP fuera → exit 1; WebP en subcarpeta no prevista → exit 1. Salida literal: `evidencia/r1-excepcion-sin-capturas.txt`.
+- **NO resuelto, fuera de la decisión:** sobre el repo real el guard sigue en **exit 1** por los **14 maestros PNG** de `herramientas/iconos-3d/maestros/` (no son WebP ni están en la carpeta exceptuada; la decisión dice que un PNG sigue fallando). CI de #614 seguirá roja. Nuevo `DECISION_REQUIRED` para Pablo: (a) sumar `maestros/` a la excepción, o (b) sacar los maestros del repo (se regeneran con Blender, pero `generar.sh --desde-maestros` y el contrato los usan). No se amplió la excepción por mi cuenta.
+- Peldaño: guard **TESTED** en repo sintético; CI del head sin verificar en verde (R0.M1 sigue BLOQUEADO por lo anterior).
+
 # Reporte — R0-fix · arreglos del veredicto R0 (FAIL) de #614
 
 - Fecha: 2026-12-05 · Plan: [PLAN.md](./PLAN.md) (sección «R0-fix») · Rama: `claude/mkt-iconos-3d` (sin force, sin merge)
