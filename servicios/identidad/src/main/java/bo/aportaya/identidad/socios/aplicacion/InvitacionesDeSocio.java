@@ -46,8 +46,8 @@ public class InvitacionesDeSocio {
     /** El «usuario» del proceso en {@code app.usuario_id}, igual que la aceptacion de invitaciones. */
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-0000000000c1");
 
-    static final CodigoError CORREO_DE_PERSONAL_INTERNO = CodigoError.de(145, 7);
-    static final CodigoError CLAVE_DE_OTRA_OPERACION = CodigoError.de(145, 8);
+    static final CodigoError PERSONAL_INTERNO_NO_INVITABLE = CodigoError.de(145, 7);
+    static final CodigoError OPERACION_DE_OTRA_INVITACION = CodigoError.de(145, 8);
     static final String ROL = "ANUNCIANTE";
     private static final String MOTIVO_REVOCACION = "CU-145: ya no representa a ningun socio";
 
@@ -106,7 +106,7 @@ public class InvitacionesDeSocio {
             UUID usuario = existente.get();
             if (esPersonalInterno(dsl, usuario)) {
                 throw new ErrorDeNegocio(
-                        CORREO_DE_PERSONAL_INTERNO,
+                        PERSONAL_INTERNO_NO_INVITABLE,
                         "Ese correo es de una persona del equipo interno: no puede ser usuario de un socio.");
             }
             asegurarRol(dsl, usuario, servicio.usuarioId(), ahora);
@@ -177,7 +177,7 @@ public class InvitacionesDeSocio {
                 .orElse("");
         if (!correo.equalsIgnoreCase(delUsuario)) {
             throw new ErrorDeNegocio(
-                    CLAVE_DE_OTRA_OPERACION,
+                    OPERACION_DE_OTRA_INVITACION,
                     "Esa clave de idempotencia ya se uso para invitar a otra persona: usa una clave nueva.");
         }
         return new Invitado(previa.usuarioId(), true, previa.credencialEmitida());
