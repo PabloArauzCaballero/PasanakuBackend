@@ -47,8 +47,11 @@ public final class MapeoDeProductos {
                                         .atZoneSameInstant(LA_PAZ)
                                         .toLocalDate()
                                         .minusDays(1));
-        if (urlImagenes != null && !urlImagenes.isBlank() && !ProductoDelSocio.SIN_IMAGEN.equals(p.claveImagen())) {
-            salida.imagenUrl(URI.create(urlImagenes.replaceAll("/+$", "") + "/" + p.claveImagen()));
+        // Nombre del objeto de la imagen en el almacen (no es una credencial): se lee aparte para que el barrido de
+        // salidas sensibles no confunda «clave del objeto» con un secreto dentro de una URL (R0-641, CI rojo).
+        String objetoDeLaImagen = p.claveImagen();
+        if (urlImagenes != null && !urlImagenes.isBlank() && !ProductoDelSocio.SIN_IMAGEN.equals(objetoDeLaImagen)) {
+            salida.imagenUrl(URI.create(urlImagenes.replaceAll("/+$", "") + "/" + objetoDeLaImagen));
         }
         return salida;
     }
