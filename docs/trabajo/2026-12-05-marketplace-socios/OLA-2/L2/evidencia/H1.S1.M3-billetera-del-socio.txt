@@ -1,0 +1,37 @@
+# H1.S1.M3 — billetera del socio (CU-148) · 2026-12-05T15:30:25Z · rama claude/mkt-ola2-L2-billetera
+$ ./gradlew :servicios:nucleo-financiero:test --tests "*SaldoDeSocioTest" --tests "*RepresentacionPorHttpTest" --no-daemon  → EXIT=0
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU148BilleteraDeSocioTest" --no-daemon  → EXIT=0 (PG 16 real; 1er intento 1 rojo: PRODUCT_BUG mapeo por nombre en movimientosDe, corregido)
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests "*BilleterasDeSocioControllerWebTest" --no-daemon  → EXIT=0
+
+== bo.aportaya.nucleofinanciero.socios.SaldoDeSocioTest tests=3 skipped=0 failures=0 errors=0
+  PASS limite: sin cuenta todo en cero salvo por liberar; todo retenido deja disponible en 0.00
+  PASS correcto: disponible = movimientos - retenido; en retiro y por liberar se informan aparte
+  PASS invalido: negativo, retiro mayor que lo retenido o monedas mezcladas no se arreglan: se rechazan
+
+== bo.aportaya.nucleofinanciero.socios.RepresentacionPorHttpTest tests=3 skipped=0 failures=0 errors=0
+  PASS limite: 404 es NoRepresenta (404 al cliente); ATENCION es 403 AP-CU148-01; SUSPENDIDO conserva el rol
+  PASS correcto: ADMIN del socio con el token de servicio en Authorization
+  PASS invalido: 500, lento, otro socio, rol desconocido y sin credencial terminan en 503 AP-CU148-02
+
+== bo.aportaya.nucleofinanciero.socios.CU148BilleteraDeSocioTest tests=6 skipped=0 failures=0 errors=0
+  PASS correcto: ADMIN ve disponible del libro, por liberar de las compras vigentes y en retiro en cero
+  PASS invalido: publicidad no responde o explota → 503 AP-CU148-02 sin ningun numero
+  PASS limite: VENTAS ve; socio sin cuenta todavia ve ceros; ventas de OTRO socio no se mezclan
+  PASS invalido: un cursor ilegible es 422, nunca un 500 ni la lista desde el principio
+  PASS limite: ATENCION 403 AP-CU148-01; sin vinculo 404; nada se lee de la base
+  PASS correcto: movimientos del mas nuevo al mas viejo, cursor estable sin repetidos ni huecos
+  CUADRE | billetera del socio disponible=150.50 = formula consultarSaldo del libro 150.50 | porLiberar=45.00 (esperado 45.00)
+  CAIDA | publicidad (doble) no responde -> 503 AP-CU148-02 sin importes en el cuerpo
+
+== bo.aportaya.nucleofinanciero.web.BilleterasDeSocioControllerWebTest tests=9 skipped=0 failures=0 errors=0
+  PASS CU-148 · movimientos: 200 paginado; sin PORTAL_SOCIO 403 y no llega al caso de uso
+  PASS sin sesion: la billetera del socio responde 401
+  PASS participante sin PORTAL_SOCIO: 403
+  PASS BFLA: el usuario del portal no verifica la cuenta del negocio
+  PASS operador: verificar la cuenta del negocio existe (501)
+  PASS BFLA: el operador no retira por el socio
+  PASS permiso alternativo: SERVICIO_PUBLICIDAD consulta la cuenta del negocio (501)
+  PASS CU-148 · ATENCION 403 AP-CU148-01; otro socio 404; publicidad caida 503 AP-CU148-02 sin importes
+  PASS CU-148 · ADMIN/VENTAS: 200 con disponible, por liberar y en retiro como cadena con moneda
+
+Doble declarado (regla 65): publicidad.consultarRepresentacion = RepresentacionDoble (integracion) y servidor HTTP local (RepresentacionPorHttpTest). No verificado contra L1 real.

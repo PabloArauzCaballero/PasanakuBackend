@@ -1,0 +1,8 @@
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:nucleo-financiero:testClasses UP-TO-DATE
+> Task :plataforma:comun-pruebas:testClasses
+> Task :servicios:nucleo-financiero:test
+> Task :plataforma:comun-pruebas:testBarrido
+> Task :servicios:nucleo-financiero:webTest
+BUILD SUCCESSFUL in 38s

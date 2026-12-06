@@ -162,6 +162,83 @@ public class CuentaBilleteraRepositorio {
                 == 1;
     }
 
+    /**
+     * MKT Ola 2 (R-BIL-34, ADR-065): la cuenta {@code SOCIO_COMERCIAL} viva del socio en esa moneda, abriendola si falta.
+     *
+     * <p>{@code ON CONFLICT DO NOTHING} contra {@code uq_cuenta_billetera_socio_moneda} y despues se lee: dos pagos
+     * simultaneos del mismo socio intentan abrirla a la vez, el segundo espera el indice, no inserta nada y encuentra la
+     * del primero. Un {@code SELECT} previo dejaria la ventana en la que los dos ven «no hay» y el saldo del socio se
+     * parte en dos cuentas. Se escribe y se lee con el rol de sistema: la cuenta no es de ninguna persona (la autorizacion
+     * de quien la consulta la resuelve publicidad por cada pedido, no la politica de fila).
+     *
+     * <p>Su {@code cuenta_contable_id} es el de {@code OBLIGACION_ALIADOS}: el mayor conserva UNA cuenta de pasivo con
+     * aliados y el detalle por socio sale de {@code movimiento_billetera}. Nivel {@code ESTANDAR} (KYB «paquete
+     * estandar», D11; ambiguedad A-L2-2 a confirmar con cumplimiento).
+     */
+    public UUID deSocioAbriendoSiFalta(
+            DSLContext dsl,
+            UUID socioId,
+            Moneda moneda,
+            Optional<UUID> politicaId,
+            Optional<UUID> cuentaContableId,
+            java.time.OffsetDateTime ahora) {
+        return Datos.comoSistema(dsl, () -> {
+            UUID id = UUID.randomUUID();
+            dsl.insertInto(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+                    .columns(
+                            DSL.field("id"),
+                            DSL.field("numero_cuenta"),
+                            DSL.field("tipo"),
+                            DSL.field("socio_comercial_id"),
+                            DSL.field("politica_billetera_id"),
+                            DSL.field("cuenta_contable_id"),
+                            DSL.field("moneda"),
+                            DSL.field("estado"),
+                            DSL.field("nivel_debida_diligencia"),
+                            DSL.field("permite_saldo_negativo"),
+                            DSL.field("fecha_apertura"))
+                    .values(
+                            DSL.val(id),
+                            DSL.val("SOC-" + id.toString().replace("-", "").substring(0, 16)),
+                            DSL.val("SOCIO_COMERCIAL"),
+                            DSL.val(socioId),
+                            DSL.val(politicaId.orElse(null), UUID.class),
+                            DSL.val(cuentaContableId.orElse(null), UUID.class),
+                            DSL.val(moneda.name()),
+                            DSL.val("ACTIVA"),
+                            DSL.val("ESTANDAR"),
+                            DSL.val(false),
+                            DSL.val(ahora, java.time.OffsetDateTime.class))
+                    .onConflictDoNothing()
+                    .execute();
+            return deSocio(dsl, socioId, moneda)
+                    .orElseThrow(() -> new IllegalStateException("La cuenta del socio no quedo abierta"));
+        });
+    }
+
+    /** La cuenta {@code SOCIO_COMERCIAL} viva del socio en esa moneda; vacio si todavia no vendio nada liberado. */
+    public Optional<UUID> deSocio(DSLContext dsl, UUID socioId, Moneda moneda) {
+        return Datos.comoSistema(
+                dsl,
+                () -> Optional.ofNullable(dsl.select(DSL.field("id", UUID.class))
+                        .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+                        .where(DSL.field("tipo", String.class).eq("SOCIO_COMERCIAL"))
+                        .and(DSL.field("socio_comercial_id", UUID.class).eq(socioId))
+                        .and(DSL.field("moneda", String.class).eq(moneda.name()))
+                        .and(DSL.field("estado", String.class).ne("CERRADA"))
+                        .fetchOne(DSL.field("id", UUID.class))));
+    }
+
+    /** La cuenta del mayor a la que apunta una cuenta de billetera (vacio si no tiene). */
+    public Optional<UUID> cuentaContableDe(DSLContext dsl, UUID cuentaId) {
+        return Datos.comoSistema(
+                dsl,
+                () -> Optional.ofNullable(dsl.select(DSL.field("cuenta_contable_id", UUID.class))
+                        .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+                        .where(DSL.field("id", UUID.class).eq(cuentaId))
+                        .fetchOne(DSL.field("cuenta_contable_id", UUID.class))));
+    }
+
     /** Lo que hace falta para abrir una cuenta; el saldo nace en cero y sin sobregiro. */
     public record Apertura(
             UUID id,
