@@ -70,8 +70,10 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
         assertThat(saldoDelLibro(cuentaDelSocio)).isEqualByComparingTo("1000.00");
         assertThat(billetera().saldo().disponible().monto()).isEqualByComparingTo("1000.00");
         assertThat(contar(
-                        "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE tipo = 'REVERSO'"
-                                + " AND origen_id = ?",
+                        """
+                        SELECT count(*) FROM nucleo_financiero.transaccion_billetera
+                        WHERE tipo = 'REVERSO' AND origen_id = ?
+                        """,
                         pago.transaccionId()))
                 .isEqualTo(1);
         System.out.println("REVERSA | retiro PAGADO 300.00 reversado (CU-14, cuatro ojos): espejo de la transaccion "
