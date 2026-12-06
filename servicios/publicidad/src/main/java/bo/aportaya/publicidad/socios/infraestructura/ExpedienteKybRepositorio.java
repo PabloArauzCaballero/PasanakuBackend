@@ -156,7 +156,9 @@ public class ExpedienteKybRepositorio {
      * Guarda el cribado y mueve el estado: limpio → EN_REVISION, con coincidencia → OBSERVADO. Una observacion del
      * OPERADOR ({@code motivo_decision} no nulo) no la levanta un cribado: sigue OBSERVADO (R0-641 #4). El cribado solo se
      * guarda si el representante del socio SIGUE siendo el que se cribo (la condicion va en el UPDATE, R1-641 #1); si
-     * cambio mientras cumplimiento respondia, devuelve 0 y el cribado de la otra persona no entra.
+     * cambio mientras cumplimiento respondia, devuelve 0 y el cribado de la otra persona no entra. El {@code FOR SHARE} de la
+     * subconsulta es lo que hace valer la condicion con {@code designarRepresentante} EN VUELO: sin el bloqueo de fila, el
+     * EXISTS se evalua con la instantanea vieja (aun ve a A) y el UPDATE pisaria el NULL que dejo la designacion (R2-641 #1).
      */
     public int guardarCribado(
             DSLContext dsl,
@@ -176,7 +178,7 @@ public class ExpedienteKybRepositorio {
                  WHERE socio_comercial_id = ?::uuid AND estado NOT IN ('APROBADO', 'RECHAZADO')
                    AND EXISTS (SELECT 1 FROM publicidad.socio_comercial s
                                 WHERE s.id = expediente_kyb_socio.socio_comercial_id
-                                  AND s.representante_legal_id = ?::uuid)
+                                  AND s.representante_legal_id = ?::uuid FOR SHARE)
                 """,
                 cribadoId,
                 resultado,
@@ -218,7 +220,7 @@ public class ExpedienteKybRepositorio {
                    AND abierto_por <> ?::uuid
                    AND NOT EXISTS (SELECT 1 FROM publicidad.socio_comercial s
                                     WHERE s.id = expediente_kyb_socio.socio_comercial_id
-                                      AND s.representante_legal_id = ?::uuid)
+                                      AND s.representante_legal_id = ?::uuid FOR SHARE)
                    AND NOT EXISTS (SELECT 1 FROM publicidad.representante_socio_comercial r
                                     WHERE r.socio_comercial_id = expediente_kyb_socio.socio_comercial_id
                                       AND r.usuario_id = ?::uuid AND r.estado = 'ACTIVO')
