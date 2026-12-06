@@ -13515,7 +13515,7 @@
     "modulo": "src",
     "cu": "CU-44",
     "proposito": "[CONTRATO · SOLO SERVICIO] Coteja una empresa (y su representante) contra las listas vigentes",
-    "explicacionNegocio": "Nombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con coincidencias → COINCIDENCIA_POTENCIAL y una alerta de cumplimiento para el oficial (CU-44); sin → SIN_COINCIDENCIA. Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.",
+    "explicacionNegocio": "Nombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con representante legal (`representanteUsuarioId`) coteja tambien su nombre y documento en el mismo cribado y suma las coincidencias. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se levanta una alerta CU-44: brecha L3-A3, hoy no existe tal alerta); sin → SIN_COINCIDENCIA. Las listas sin respuesta → 503 con `Retry-After`, sin fila (falla cerrado). Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -13568,7 +13568,27 @@
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Si viene, se coteja tambien a la persona por su expediente de identidad"
+          "descripcion": "Si viene, se coteja tambien al representante legal: exige `representanteNombre` (si falta → 422 AP-CU143-12). No se persiste"
+        },
+        {
+          "nombre": "representanteNombre",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 150",
+          "descripcion": "Nombre completo del representante, tomado de su expediente de identidad por publicidad. Viaja en el cuerpo y no se persiste"
+        },
+        {
+          "nombre": "representanteDocumento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Patrón: ^[A-Za-z0-9-]{4,20}$",
+          "descripcion": "Documento del representante (se coteja contra el identificador de cada registro). Opcional. No se persiste"
         }
       ]
     },
@@ -13631,7 +13651,9 @@
       "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "razonSocial": "Ejemplo de texto",
       "nit": "Ejemplo de texto",
-      "representanteUsuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "representanteUsuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "representanteNombre": "valor",
+      "representanteDocumento": "valor"
     },
     "payloadRespuesta": {
       "cribadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -38070,7 +38092,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "[CONTRATO · SOLO SERVICIO] Crea (o reusa) la cuenta del usuario del socio y le manda la invitacion",
-    "explicacionNegocio": "Idempotente por `Idempotency-Key`: la misma clave devuelve el mismo usuario y NO manda otro correo. Si el correo ya es de un participante, se reusa su cuenta y se le agrega ANUNCIANTE (`yaExistia = true`); si es de personal interno → 422 AP-CU145-07 (RolesParaPersonalInterno). El token se emite con `EmisorDeInvitaciones` (hash con pepper, invalida los anteriores del mismo proposito) y el correo sale DESPUES del commit. Respuesta minima: ni el token ni el correo vuelven.",
+    "explicacionNegocio": "Idempotente por `Idempotency-Key`: la misma clave devuelve el mismo usuario y NO manda otro correo. Si el correo ya es de un participante, se reusa su cuenta y se le agrega ANUNCIANTE (`yaExistia = true`); si es de personal interno → 422 AP-CU145-07 (RolesParaPersonalInterno). El token se emite con `EmisorDeInvitaciones` (hash con pepper, invalida los anteriores del mismo proposito) y el correo sale DESPUES del commit. Respuesta minima: ni el token ni el correo vuelven. Un correo SIN cuenta responde 501 sin escribir nada (brecha L3-A7: el contrato no transporta telefono ni fecha de nacimiento, que `identidad.usuario` exige): el llamador lo trata como dependencia no disponible.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

@@ -7,15 +7,15 @@
     "ok": {
       "estado": 201,
       "cuerpo": {
-        "usuarioId": "37cf71ac-fbd3-428a-8c1c-432633a2a436",
-        "yaExistia": true,
+        "usuarioId": "5b1d0c3e-7a2f-4c11-9e0d-3f4a5b6c7d81",
+        "yaExistia": false,
         "invitacionEnviada": true
       }
     },
     "vacio": {
       "estado": 201,
       "cuerpo": {
-        "usuarioId": "37cf71ac-fbd3-428a-8c1c-432633a2a436",
+        "usuarioId": "5b1d0c3e-7a2f-4c11-9e0d-3f4a5b6c7d81",
         "yaExistia": false,
         "invitacionEnviada": false
       }
@@ -23,7 +23,7 @@
     "adverso": {
       "estado": 201,
       "cuerpo": {
-        "usuarioId": "37cf71ac-fbd3-428a-8c1c-432633a2a436",
+        "usuarioId": "8c2e4f60-1b3d-4a5e-8f70-9a1b2c3d4e52",
         "yaExistia": true,
         "invitacionEnviada": true
       }
@@ -31,8 +31,8 @@
     "aceptado": {
       "estado": 202,
       "cuerpo": {
-        "usuarioId": "37cf71ac-fbd3-428a-8c1c-432633a2a436",
-        "yaExistia": true,
+        "usuarioId": "5b1d0c3e-7a2f-4c11-9e0d-3f4a5b6c7d81",
+        "yaExistia": false,
         "invitacionEnviada": true
       }
     },
@@ -48,8 +48,8 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU145-06",
-        "mensaje": "Solo servicio",
+        "codigo": "AP-CU145-07",
+        "mensaje": "El correo es de personal interno",
         "detalle": {},
         "trazaId": "traza-invitarUsuarioDeSocio-rechazo"
       }

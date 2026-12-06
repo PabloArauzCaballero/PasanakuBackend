@@ -82,7 +82,8 @@ abstract class BaseDeCuentaDeOperador extends BaseDeCU09 {
                 bitacora,
                 Reloj.delSistema(),
                 10,
-                5);
+                5,
+                null); // sin la invitacion del socio: estas pruebas son del operador
         emisor = new EmisorDeInvitaciones(
                 tokens, correo, bitacora, Reloj.delSistema(), "https://backoffice.ejemplo.test");
         recuperaciones = new RecuperacionesDeAcceso(

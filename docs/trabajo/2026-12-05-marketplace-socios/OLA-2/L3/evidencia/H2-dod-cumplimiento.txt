@@ -1,0 +1,13 @@
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest --no-daemon
+> Task :servicios:cumplimiento:test
+> Task :servicios:cumplimiento:webTest
+> Task :servicios:cumplimiento:integrationTest
+BUILD SUCCESSFUL in 1m 50s
+EXIT=0
+
+(corrida previa: webTest 111 pruebas, 17 en rojo — AutorizacionNegativaWebTest y SeguridadWebTest no levantaban el contexto: NoSuchBeanDefinitionException CU143CribarContraparte. Clase TEST_BUG por el cambio de L3: esas sabanas de contexto completo mockean cada caso de uso y no conocian los de CU-143. Fix minimo declarado (desvio D1 del REPORTE): 3 @MockitoBean en cada una.)
+
+test: tests=38 skipped=0 failures=0 errors=0
+webTest: tests=111 skipped=0 failures=0 errors=0
+integrationTest: tests=382 skipped=0 failures=0 errors=0
