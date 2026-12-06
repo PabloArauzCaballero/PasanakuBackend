@@ -63,7 +63,7 @@
 #   AP-CU157-03  MENSAJE_EN_REVISION         · el mensaje tiene una denuncia abierta
 #
 # CU-158 · Denunciar un mensaje y moderarlo
-#   AP-CU158-01  NO_SE_DENUNCIA_EL_PROPIO    · la autora no denuncia su propio mensaje
+#   AP-CU158-01  NO_SE_DENUNCIA_EL_PROPIO    · no se denuncia un mensaje propio NI el de quien esta de tu mismo lado (solo denuncia quien lo recibio)
 #   AP-CU158-02  MENSAJE_YA_DENUNCIADO       · una denuncia por persona y mensaje
 #   AP-CU158-03  DENUNCIA_YA_RESUELTA        · la denuncia ya tiene decision
 openapi: 3.1.0
@@ -409,7 +409,7 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU158-01 NO_SE_DENUNCIA_EL_PROPIO
+          # AP-CU158-01 NO_SE_DENUNCIA_EL_PROPIO (el propio, o el de un colega del mismo lado)
         '403':
           description: Sin rol de participante
         '401':
