@@ -1,0 +1,66 @@
+$ psql -X -q -f docs/trabajo/2026-12-05-marketplace-socios/evidencia/h1-invariantes.sql   # PG16 real, aplicar.sql + sembrar.sql + sembrar_dev.sql (app.entorno=dev); transacción con ROLLBACK; UUID sintéticos
+ n  |                               caso                                |  nivel   |                                                resultado                                                 
+----+-------------------------------------------------------------------+----------+----------------------------------------------------------------------------------------------------------
+  1 | reseña de quien compró, compra PAGADA                             | correcto | PASS (aceptó)
+  2 | reseña con compra ENTREGA_CONFIRMADA y estrellas 1/1              | límite   | PASS (aceptó)
+  3 | segunda reseña de la misma compra                                 | límite   | PASS rechazo: duplicate key value violates unique constraint "uq_resena_compra_compra_a_aliado_id"
+  4 | estrellas 6                                                       | inválido | PASS rechazo: new row for relation "resena_compra" violates check constraint "ck_resena_compra_estrellas
+  5 | estrellas 0 al socio                                              | inválido | PASS rechazo: new row for relation "resena_compra" violates check constraint "ck_resena_compra_estrellas
+  6 | reseña de compra RETENIDA (sin entrega)                           | inválido | PASS rechazo: R-PUB-10: la compra 9db19512-c072-490c-893a-da1060efe636 no habilita esta resena
+  7 | reseña de compra PENDIENTE_RETENCION                              | inválido | PASS rechazo: R-PUB-10: la compra 6db62e21-cba3-4c80-a4fe-31d6029e2126 no habilita esta resena
+  8 | reseña de compra RECHAZADA                                        | inválido | PASS rechazo: R-PUB-10: la compra 4c0da913-e74c-4265-bcda-8d3a2a4e292c no habilita esta resena
+  9 | reseña de compra LIBERADA                                         | inválido | PASS rechazo: R-PUB-10: la compra 266afbc5-98e1-4735-828b-1cf51aca04b2 no habilita esta resena
+ 10 | reseña de compra PAGO_FALLIDO                                     | inválido | PASS rechazo: R-PUB-10: la compra 381d496e-baa1-4436-a332-56cc61e8c99a no habilita esta resena
+ 11 | reseña de otra persona sobre compra ajena                         | inválido | PASS rechazo: R-PUB-10: la compra cd6da08d-32e7-4368-be25-621f7dffde57 no habilita esta resena
+ 12 | reseña con socio distinto sobre compra ELEGIBLE                   | inválido | PASS rechazo: R-PUB-10: la compra c087b80e-9bf4-42bb-9b77-5819691a0902 no habilita esta resena
+ 13 | reseña con otra publicación del mismo socio sobre compra ELEGIBLE | inválido | PASS rechazo: R-PUB-10: la compra c087b80e-9bf4-42bb-9b77-5819691a0902 no habilita esta resena
+ 14 | reseña de compra inexistente                                      | inválido | PASS rechazo: R-PUB-10: la compra 72ccdc59-34f2-4930-af32-6a411ac0be58 no habilita esta resena
+ 15 | UPDATE que cambia el autor                                        | inválido | PASS rechazo: R-PUB-10: la resena 992cbe3f-efcc-4bc8-b5d3-6dc224befe30 no cambia de compra ni de autor
+ 16 | UPDATE que cambia la publicación                                  | inválido | PASS rechazo: R-PUB-10: la resena 992cbe3f-efcc-4bc8-b5d3-6dc224befe30 no cambia de compra ni de autor
+ 17 | UPDATE que cambia la clave de idempotencia                        | inválido | PASS rechazo: R-PUB-10: la resena 992cbe3f-efcc-4bc8-b5d3-6dc224befe30 no cambia de compra ni de autor
+ 18 | UPDATE que cambia el socio                                        | inválido | PASS rechazo: R-PUB-10: la resena 992cbe3f-efcc-4bc8-b5d3-6dc224befe30 no cambia de compra ni de autor
+ 19 | UPDATE que cambia la compra                                       | inválido | PASS rechazo: R-PUB-10: la resena 992cbe3f-efcc-4bc8-b5d3-6dc224befe30 no cambia de compra ni de autor
+ 20 | UPDATE del estado de moderación (lo que sí cambia)                | correcto | PASS (aceptó)
+ 21 | respuesta del socio sin quién ni cuándo                           | inválido | PASS rechazo: new row for relation "resena_compra" violates check constraint "ck_resena_compra_respuesta
+ 22 | respuesta del socio sin su clave                                  | inválido | PASS rechazo: new row for relation "resena_compra" violates check constraint "ck_resena_compra_respuesta
+ 23 | respuesta del socio completa con clave                            | correcto | PASS (aceptó)
+ 24 | otra respuesta con la misma clave                                 | límite   | PASS rechazo: duplicate key value violates unique constraint "uq_resena_compra_clave_respuesta"
+ 25 | sobrescribir una respuesta ya escrita                             | inválido | PASS rechazo: R-PUB-10: la respuesta de la resena 992cbe3f-efcc-4bc8-b5d3-6dc224befe30 es una sola y no 
+ 26 | cambiar la clave de una respuesta ya escrita                      | inválido | PASS rechazo: R-PUB-10: la respuesta de la resena 992cbe3f-efcc-4bc8-b5d3-6dc224befe30 es una sola y no 
+ 27 | borrar una respuesta ya escrita                                   | inválido | PASS rechazo: R-PUB-10: la respuesta de la resena 992cbe3f-efcc-4bc8-b5d3-6dc224befe30 es una sola y no 
+ 28 | denuncia de una reseña                                            | correcto | PASS (aceptó)
+ 29 | misma persona denuncia dos veces                                  | límite   | PASS rechazo: duplicate key value violates unique constraint "uq_denuncia_resena_denunciante"
+ 30 | denuncia con una clave ya usada                                   | límite   | PASS rechazo: duplicate key value violates unique constraint "uq_denuncia_resena_clave_idempotencia"
+ 31 | denuncia sin clave                                                | inválido | PASS rechazo: null value in column "clave_idempotencia" of relation "denuncia_resena" violates not-null 
+ 32 | denuncia con motivo fuera del catálogo                            | inválido | PASS rechazo: new row for relation "denuncia_resena" violates check constraint "ck_denuncia_resena_motiv
+ 33 | la denuncia no cambia el estado de la reseña (A11)                | correcto | PASS (aceptó)
+ 34 | sugerencia de cliente con compra entregada                        | correcto | PASS (aceptó)
+ 35 | sugerencia con compra ENTREGA_CONFIRMADA                          | límite   | PASS (aceptó)
+ 36 | sugerencia con la misma clave                                     | límite   | PASS rechazo: duplicate key value violates unique constraint "uq_sugerencia_socio_clave_idempotencia"
+ 37 | sugerencia de quien no compró                                     | inválido | PASS rechazo: R-PUB-11: la compra 3d247f61-49c3-4513-a5a1-d2837491f10e no habilita esta sugerencia
+ 38 | sugerencia con compra RETENIDA                                    | inválido | PASS rechazo: R-PUB-11: la compra 9db19512-c072-490c-893a-da1060efe636 no habilita esta sugerencia
+ 39 | sugerencia con compra PENDIENTE_RETENCION                         | inválido | PASS rechazo: R-PUB-11: la compra 6db62e21-cba3-4c80-a4fe-31d6029e2126 no habilita esta sugerencia
+ 40 | sugerencia con compra RECHAZADA                                   | inválido | PASS rechazo: R-PUB-11: la compra 4c0da913-e74c-4265-bcda-8d3a2a4e292c no habilita esta sugerencia
+ 41 | sugerencia con compra LIBERADA                                    | inválido | PASS rechazo: R-PUB-11: la compra 266afbc5-98e1-4735-828b-1cf51aca04b2 no habilita esta sugerencia
+ 42 | sugerencia con compra PAGO_FALLIDO                                | inválido | PASS rechazo: R-PUB-11: la compra 381d496e-baa1-4436-a332-56cc61e8c99a no habilita esta sugerencia
+ 43 | sugerencia a otro socio                                           | inválido | PASS rechazo: R-PUB-11: la compra 3d247f61-49c3-4513-a5a1-d2837491f10e no habilita esta sugerencia
+ 44 | sugerencia con 0 estrellas                                        | inválido | PASS rechazo: new row for relation "sugerencia_socio" violates check constraint "ck_sugerencia_socio_est
+ 45 | UPDATE de sugerencia que cambia el autor a alguien sin compras    | inválido | PASS rechazo: R-PUB-11: la sugerencia 012cb77a-6a1d-44d0-b70a-de0b9a676f05 no cambia de compra, socio, a
+ 46 | UPDATE de sugerencia que cambia a una compra RETENIDA             | inválido | PASS rechazo: R-PUB-11: la sugerencia c089a6c2-325e-4fb6-a523-8b574ca322ab no cambia de compra, socio, a
+ 47 | UPDATE de sugerencia que cambia el socio                          | inválido | PASS rechazo: R-PUB-11: la sugerencia 012cb77a-6a1d-44d0-b70a-de0b9a676f05 no cambia de compra, socio, a
+ 48 | UPDATE de sugerencia que cambia la clave                          | inválido | PASS rechazo: R-PUB-11: la sugerencia 012cb77a-6a1d-44d0-b70a-de0b9a676f05 no cambia de compra, socio, a
+ 49 | UPDATE de sugerencia a LEIDA (lo que sí cambia)                   | correcto | PASS (aceptó)
+ 50 | categoría con código en minúsculas                                | inválido | PASS rechazo: new row for relation "categoria_comercial" violates check constraint "ck_categoria_comerci
+ 51 | publicación con categoría inexistente                             | inválido | PASS rechazo: insert or update on table "publicacion_comercial" violates foreign key constraint "fk_publ
+ 52 | publicación con la categoría sintética                            | correcto | PASS (aceptó)
+ pass | fail 
+------+------
+   52 |    0
+   normalizado    
+ cafe de caranavi
+                                                                   QUERY PLAN                                                                   
+ Bitmap Heap Scan on pieza_creativa
+   Recheck Cond: (normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%cafe%'::text)
+   ->  Bitmap Index Scan on ix_pieza_creativa_busqueda
+         Index Cond: (normalizar_busqueda((((titulo)::text || ' '::text) || (COALESCE(texto, ''::character varying))::text)) ~~ '%cafe%'::text)
+EXIT=0

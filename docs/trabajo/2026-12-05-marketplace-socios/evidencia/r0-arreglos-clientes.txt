@@ -1,0 +1,12 @@
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache --no-daemon
+EXIT=0
+$ test -s clientes/angular/identidad/index.ts && test -s clientes/dart/identidad/pubspec.yaml && grep -q "sdk: '>=3.8.0" clientes/dart/identidad/pubspec.yaml
+EXIT=0
+$ python3 scripts/generar_postman.py
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite
+  nucleo-financiero: consultarRetiro
+EXIT=0
+$ python3 scripts/generar_catalogo_operaciones.py
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/PasanakuBackend/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+EXIT=0

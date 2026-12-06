@@ -1,0 +1,11 @@
+$ # línea base: worktree de origin/dev @ ee240a5be, sin el cambio de L4
+$ cd packages/diseno_flutter && flutter test test/capturas
+00:07 +0 -16: Some tests failed.
+
+Failing tests:
+  <worktree>/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · claro
+  <worktree>/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Moléculas · oscuro
+  <worktree>/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · claro
+  <worktree>/packages/diseno_flutter/test/capturas/catalogo_capturas_test.dart: Móviles · oscuro
+  ... and 12 more
+exit 1

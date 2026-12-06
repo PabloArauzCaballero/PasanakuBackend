@@ -1,0 +1,35 @@
+# H3.S4.M3 — conversación del socio (relevo 2, 2026-12-05T15:34:44Z) · contra el DOBLE declarado de L1 (regla 65)
+$ yarn workspace @aportaya/chat-socios typecheck
+exit=0
+$ yarn workspace @aportaya/chat-socios lint
+
+Linting "chat-socios"...
+
+All files pass linting.
+
+=== packages/chat-socios (Angular) ===
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+
+TODO OK
+exit=0
+$ yarn workspace @aportaya/chat-socios test:front
+ Test Files  7 passed (7)
+      Tests  64 passed (64)
+$ yarn workspace @aportaya/chat-socios test:front --reporters=verbose  (solo la spec de M3)
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > cargando · esqueleto antes de que lleguen los mensajes 151ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > correcto · los seis tipos: texto, foto con alt, audio con duración, mapa, borrado y reacciones 92ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > correcto · al abrir avanza la lectura hasta el último mensaje cargado, una sola vez 64ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > límite · conversación sin mensajes orienta a escribir el primero 36ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · cuatro estados contra el doble > inválido · red caída al leer: error accionable y el reintento vuelve a pedir los mensajes 66ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · enviar sin perder lo escrito > correcto · enviar agrega el mensaje y vacía el campo 64ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · enviar sin perder lo escrito > límite · campo vacío o solo espacios: «Enviar» deshabilitado 37ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · enviar sin perder lo escrito > inválido · red caída al enviar: error en el campo, texto intacto, y el reintento reusa el idCliente (sin duplicar) 56ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · enviar sin perder lo escrito > inválido · el cliente bloqueó: no hay campo, se dice por qué y no se ofrece desbloquear 45ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · reaccionar, borrar, bloquear y preferencias > reaccionar: el selector marca con aria-pressed y «Me gusta» se envía al servidor 56ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · reaccionar, borrar, bloquear y preferencias > borrar un mensaje propio para todos deja solo el rastro 74ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · reaccionar, borrar, bloquear y preferencias > en un mensaje ajeno solo se ofrece «Solo para mí» 59ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · reaccionar, borrar, bloquear y preferencias > bloquear pide confirmación y, al confirmar, la barra explica cómo volver a escribir 52ms
+ ✓  chat-socios  src/conversacion/conversacion-abierta.spec.ts > ConversacionAbierta · reaccionar, borrar, bloquear y preferencias > apagar el visto llega al servidor; si la red falla, se avisa sin texto crudo 45ms

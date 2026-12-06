@@ -1,0 +1,17 @@
+R0.M10 — MinIO con timeouts explicitos y circuito (hallazgo 10 de R0-641, regla 98.2). Doble declarado: ServidorHttpDePrueba (HTTP real en loopback) que demora.
+
+ANTES (sonda temporal NO commiteada, adaptador anterior de 4 parametros, servidor que demora 2,5 s, umbral 2 s):
+SondaTemporalMinioTest: tests=1 failures=1 errors=0 skipped=0
+  FAIL cortaAntesDeDosSegundos() -> java.lang.AssertionError:  Expecting actual:   2.856973355S to be less than:   2S 
+=> sin timeout explicito, el adaptador espera lo que tarde el almacen.
+(Una primera sonda con demora 60 s fallo por el timeout global de JUnit al CERRAR el servidor de prueba —HttpServer.stop espera al handler—, no por el adaptador: se descarto como evidencia y se rehizo.)
+
+DESPUES: spotlessApply + test --tests '*AlmacenDelSocioPorMinioTest' -> EXIT=0, y 2 corridas extra con --rerun:
+AlmacenDelSocioPorMinioTest: tests=3 failures=0 errors=0 skipped=0
+corrida 1 EXIT=0
+AlmacenDelSocioPorMinioTest: tests=3 failures=0 errors=0 skipped=0
+corrida 2 EXIT=0
+AlmacenDelSocioPorMinioTest: tests=3 failures=0 errors=0 skipped=0
+
+Cambio: MinioClient.setTimeout(conexion, escritura, lectura) desde aportaya.socios.almacen.timeout-conexion (PT3S) y timeout-lectura (PT30S) en application.yml (SINTETICOS); CircuitBreaker de resilience4j con ConfiguracionDeCircuito (la misma de los clientes HTTP); ErrorResponseException del S3 (p. ej. objeto inexistente) no cuenta como caida. API verificada contra minio-8.6.0.jar (javap: MinioClient.setTimeout(long,long,long)).
+No cubierto: contra un MinIO real (sigue declarado en el REPORTE).

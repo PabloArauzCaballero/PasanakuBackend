@@ -148,6 +148,9 @@ test('columnas: revisar desde el cajón exige motivo al rechazar y guarda con la
   await page.getByRole('button', { name: 'Revisar' }).first().click()
   const cajon = page.getByRole('dialog', { name: 'Revisar columna id' })
   await expect(cajon).toBeVisible()
+  // allSettled y no all: una animacion de la pagina que se cancela mientras se espera (p. ej. un esqueleto que se va al
+  // llegar los datos) rechaza `finished` con AbortError y tumbaba la prueba en la CI cargada (#620). Igual espera a que
+  // todas terminen o se cancelen antes de la captura.
   await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)))
   await todas(page, P, 'revision')
 

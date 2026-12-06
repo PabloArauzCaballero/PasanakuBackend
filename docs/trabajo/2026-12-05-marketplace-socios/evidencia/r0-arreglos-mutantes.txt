@@ -1,0 +1,16 @@
+$ python3 -I docs/trabajo/2026-12-05-marketplace-socios/evidencia/r0-arreglos-mutantes.py   # mismo PG16; cada mutante dentro de la transacción de la suite
+sin mutante: 52 PASS | 0 FAIL
+M1 reseña sin chequeo de publicación: 51 PASS | 1 FAIL → MUERE  [reseña con otra publicación del mismo socio sobre compra ELEGIBLE]
+M2 reseña sin chequeo de socio: 51 PASS | 1 FAIL → MUERE  [reseña con socio distinto sobre compra ELEGIBLE]
+M3 reseña acepta RETENIDA: 51 PASS | 1 FAIL → MUERE  [reseña de compra RETENIDA (sin entrega)]
+M4 reseña acepta PAGO_FALLIDO y LIBERADA: 50 PASS | 2 FAIL → MUERE  [reseña de compra LIBERADA; reseña de compra PAGO_FALLIDO]
+M5 sugerencia acepta PAGO_FALLIDO y LIBERADA: 50 PASS | 2 FAIL → MUERE  [sugerencia con compra LIBERADA; sugerencia con compra PAGO_FALLIDO]
+M6 reseña inmutable sin clave ni publicación: 40 PASS | 12 FAIL → MUERE  [UPDATE que cambia la publicación; UPDATE que cambia la clave de idempotencia; UPDATE que cambia el socio]
+M7 reseña sin chequeo de comprador: 51 PASS | 1 FAIL → MUERE  [reseña de otra persona sobre compra ajena]
+M8 sugerencia sin trigger de inmutabilidad: 48 PASS | 4 FAIL → MUERE  [UPDATE de sugerencia que cambia el autor a alguien sin compras; UPDATE de sugerencia que cambia a una compra RETENIDA; UPDATE de sugerencia que cambia el socio]
+M9 respuesta editable (sin la cláusula A8): 49 PASS | 3 FAIL → MUERE  [sobrescribir una respuesta ya escrita; cambiar la clave de una respuesta ya escrita; borrar una respuesta ya escrita]
+M10 CHECK de respuesta sin la clave: 49 PASS | 3 FAIL → MUERE  [respuesta del socio sin su clave; respuesta del socio completa con clave; otra respuesta con la misma clave]
+M11 clave de respuesta no única: 51 PASS | 1 FAIL → MUERE  [otra respuesta con la misma clave]
+M12 clave de denuncia no única: 51 PASS | 1 FAIL → MUERE  [denuncia con una clave ya usada]
+RESULTADO: todos los mutantes mueren
+EXIT=0

@@ -1,0 +1,26 @@
+# CI del PR #630 sobre el head 413fb3d949b1fc379d20c5899cc530ae3384f3fb (último commit de código y evidencia de los arreglos de R0)
+$ gh api repos/…/commits/413fb3d949b1fc379d20c5899cc530ae3384f3fb/check-runs?per_page=100 --jq '.check_runs[] | .name · .status · .conclusion'
+App — goldens (Linux) · completed · skipped
+App — navegación en simulador iOS (macOS) · completed · skipped
+Base efimera, semillas y permisos · completed · success
+Bóveda, seguridad, carriles y despliegue coherentes · completed · success
+Contratos y clientes generados · completed · success
+Dependencias vulnerables (OSV-Scanner) · completed · skipped
+Dependencias, secretos e imagen · completed · success
+Detectar impacto del cambio · completed · success
+Esquema, semillas y prueba de humo sobre PostgreSQL real · completed · success
+Formato, reglas propias y compilacion · completed · success
+Frontend — Flutter y Angular (ADR-044) · completed · success
+La boveda y el esquema no divergen · completed · success
+Los cinco corredores · completed · success
+Punta a punta financiero — nucleo-financiero y outbox · completed · skipped
+Punta a punta — solo en main · completed · skipped
+Release iOS (macOS) · completed · skipped
+Trivy · completed · success
+bootJar y docker build, multietapa y sin root · completed · success
+$ … | conclusiones distintas de success/skipped
+0
+$ gh api repos/…/pulls/630 --jq '.base.ref, .mergeable'
+dev
+true
+clean

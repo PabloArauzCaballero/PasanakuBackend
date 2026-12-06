@@ -1,0 +1,16 @@
+R0.M3 — socio no operable (hallazgo 3 de R0-641). PG16 real (Testcontainers). Socio puesto SUSPENDIDO por la fixtura.
+
+ANTES (tests nuevos, codigo sin cambiar): integrationTest CU144CargarCatalogoTest CU146PerfilDelSocioTest CU147ProductosDelSocioTest -> EXIT=1
+CU144CargarCatalogoTest: tests=9 failures=1 errors=0 skipped=0
+  FAIL Dada una importación LISTA de un socio que después quedó SUS -> java.lang.AssertionError:  Expecting code to raise a throwable.
+CU146PerfilDelSocioTest: tests=5 failures=1 errors=0 skipped=0
+  FAIL Dado un socio SUSPENDIDO · Cuando su ADMIN edita la descripc -> java.lang.AssertionError:  Expecting code to raise a throwable.
+CU147ProductosDelSocioTest: tests=8 failures=1 errors=0 skipped=0
+  FAIL Dado un socio SUSPENDIDO con un producto PAUSADA y otro BORR -> java.lang.AssertionError:  Expecting code to raise a throwable.
+
+DESPUES: spotlessApply + mismos tests -> EXIT=0
+CU144CargarCatalogoTest: tests=9 failures=0 errors=0 skipped=0
+CU146PerfilDelSocioTest: tests=5 failures=0 errors=0 skipped=0
+CU147ProductosDelSocioTest: tests=8 failures=0 errors=0 skipped=0
+
+Precondicion en la escritura: transicion() exige socio ACTIVO para PUBLICAR/REANUDAR; confirmar() exige socio POSTULADO o ACTIVO; el UPDATE del perfil exige POSTULADO o ACTIVO. 0 filas -> 422 AP-CU144-04 SOCIO_NO_OPERABLE. PAUSAR/RETIRAR siguen admitidos (reducen exposicion).

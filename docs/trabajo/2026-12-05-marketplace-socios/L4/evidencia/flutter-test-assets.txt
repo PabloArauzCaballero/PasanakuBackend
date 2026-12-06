@@ -1,0 +1,50 @@
+$ # paquete temporal con aportaya_diseno por path; fuente en L4/verificar_assets_test.dart.txt
+$ flutter test test/assets_categorias_test.dart
+package:aportaya_diseno has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+package:accessibility_tools has `uses-material-design: true` set but the primary pubspec contains `uses-material-design: false`. If the application needs material icons, then `uses-material-design`  must be set to true.
+00:00 +0: loading test/assets_categorias_test.dart
+00:00 +0: almacen @1.0x → almacen.webp 96 px
+00:00 +1: almacen @2.0x → 2.0x/almacen.webp 192 px
+00:00 +2: almacen @3.0x → 3.0x/almacen.webp 288 px
+00:00 +3: tecnologia @1.0x → tecnologia.webp 96 px
+00:00 +4: tecnologia @2.0x → 2.0x/tecnologia.webp 192 px
+00:00 +5: tecnologia @3.0x → 3.0x/tecnologia.webp 288 px
+00:00 +6: hogar @1.0x → hogar.webp 96 px
+00:00 +7: hogar @2.0x → 2.0x/hogar.webp 192 px
+00:00 +8: hogar @3.0x → 3.0x/hogar.webp 288 px
+00:00 +9: salud_farmacia @1.0x → salud_farmacia.webp 96 px
+00:00 +10: salud_farmacia @2.0x → 2.0x/salud_farmacia.webp 192 px
+00:00 +11: salud_farmacia @3.0x → 3.0x/salud_farmacia.webp 288 px
+00:00 +12: belleza_cuidado @1.0x → belleza_cuidado.webp 96 px
+00:00 +13: belleza_cuidado @2.0x → 2.0x/belleza_cuidado.webp 192 px
+00:00 +14: belleza_cuidado @3.0x → 3.0x/belleza_cuidado.webp 288 px
+00:00 +15: moda_calzado @1.0x → moda_calzado.webp 96 px
+00:00 +16: moda_calzado @2.0x → 2.0x/moda_calzado.webp 192 px
+00:00 +17: moda_calzado @3.0x → 3.0x/moda_calzado.webp 288 px
+00:00 +18: educacion_libreria @1.0x → educacion_libreria.webp 96 px
+00:00 +19: educacion_libreria @2.0x → 2.0x/educacion_libreria.webp 192 px
+00:00 +20: educacion_libreria @3.0x → 3.0x/educacion_libreria.webp 288 px
+00:00 +21: bebes_ninos @1.0x → bebes_ninos.webp 96 px
+00:00 +22: bebes_ninos @2.0x → 2.0x/bebes_ninos.webp 192 px
+00:00 +23: bebes_ninos @3.0x → 3.0x/bebes_ninos.webp 288 px
+00:00 +24: mascotas @1.0x → mascotas.webp 96 px
+00:00 +25: mascotas @2.0x → 2.0x/mascotas.webp 192 px
+00:00 +26: mascotas @3.0x → 3.0x/mascotas.webp 288 px
+00:00 +27: deportes @1.0x → deportes.webp 96 px
+00:00 +28: deportes @2.0x → 2.0x/deportes.webp 192 px
+00:00 +29: deportes @3.0x → 3.0x/deportes.webp 288 px
+00:00 +30: ferreteria_construccion @1.0x → ferreteria_construccion.webp 96 px
+00:00 +31: ferreteria_construccion @2.0x → 2.0x/ferreteria_construccion.webp 192 px
+00:00 +32: ferreteria_construccion @3.0x → 3.0x/ferreteria_construccion.webp 288 px
+00:00 +33: restaurantes_comida @1.0x → restaurantes_comida.webp 96 px
+00:00 +34: restaurantes_comida @2.0x → 2.0x/restaurantes_comida.webp 192 px
+00:00 +35: restaurantes_comida @3.0x → 3.0x/restaurantes_comida.webp 288 px
+00:00 +36: movilidad_repuestos @1.0x → movilidad_repuestos.webp 96 px
+00:00 +37: movilidad_repuestos @2.0x → 2.0x/movilidad_repuestos.webp 192 px
+00:00 +38: movilidad_repuestos @3.0x → 3.0x/movilidad_repuestos.webp 288 px
+00:00 +39: servicios @1.0x → servicios.webp 96 px
+00:00 +40: servicios @2.0x → 2.0x/servicios.webp 192 px
+00:00 +41: servicios @3.0x → 3.0x/servicios.webp 288 px
+00:00 +42: el maestro 1080 no entra al bundle
+00:00 +43: All tests passed!
+exit 0

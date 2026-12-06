@@ -56,6 +56,12 @@ en el modelo de datos.
 
 ### `CuentaBilletera` / `cuenta_billetera` — Raíz de agregado
 
+> **MKT Ola 2 (CU-148, ADR-065).** Tipo `SOCIO_COMERCIAL`: el saldo **por socio**, que reemplaza a la
+> cuenta común `OBLIGACION_ALIADOS` para las compras nuevas. `socio_comercial_id` (por valor, sin FK
+> entre servicios) dice de qué socio es; una por socio y moneda (R-BIL-34). Su `cuenta_contable_id` es
+> la misma obligación con aliados: el mayor sigue teniendo una sola cuenta de pasivo y el detalle por
+> socio vive en los movimientos de billetera.
+
 **Qué es.** El contenedor de saldo. Una por titular y moneda.
 
 **Para qué sirve (negocio).** Es la pieza que permite que el pasanaku funcione
@@ -262,6 +268,10 @@ ejecutado, siempre con su autorizador, como exige `R-SEG-04`.
 
 ## Paquete: Entrada y salida de dinero
 
+**Retención de una compra a un aliado (MKT Ola 2).** `socio_comercial_id` guarda, por valor, el socio
+de la compra retenida: con eso «por liberar» del portal del socio sale de las retenciones vigentes y
+no de una suma sobre las compras (regla 91.1.5).
+
 ### `InstrumentoFondeo` / `instrumento_fondeo`
 
 **Qué es.** El medio por el que entra o sale plata: cuenta bancaria, tarjeta, QR,
@@ -278,6 +288,13 @@ no: se persiste `token_proveedor` y `hash_identificador`, **nunca el número
 completo de tarjeta ni de cuenta en claro**.
 
 **A nivel de sistema.** `UNIQUE (usuario_id, hash_identificador)`.
+
+**Cuenta del negocio de un socio (MKT Ola 2, CU-149).** `socio_comercial_id` (por valor, sin FK
+entre servicios) identifica la cuenta bancaria del negocio de un socio comercial; en esa fila
+`usuario_id` es `NULL` y el titular es la razón social. Exactamente uno de los dos (R-BIL-35). Registrar
+o cambiar la cuenta fija `bloqueado_hasta` con el enfriamiento configurable (72 h, D15). La misma cuenta
+(por su hash) no se registra para dos socios: el `UNIQUE (usuario_id, hash_identificador)` es `NULLS NOT
+DISTINCT` y en la fila del socio `usuario_id` es `NULL` (una cuenta, un negocio; A2-12).
 `bloqueado_hasta` implementa el período de enfriamiento al dar de alta un
 instrumento nuevo: si alguien toma control de la cuenta, no puede sacar el dinero
 inmediatamente hacia una cuenta recién agregada.

@@ -1,0 +1,93 @@
+# R0 #630 · los 9 mutantes de L2 otra vez, sobre el código integrado (head 892dd9a07, tras d28db4d59 que movió pruebas entre clases)
+## mutante J22 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU141CalificarCompra.java) — se espera MUERTO (suite en rojo)
+-        if (!d.resenaId().equals(resenaId) || !d.denunciadaPor().equals(ctx.usuarioId())) {
++        if (!d.resenaId().equals(resenaId)) {
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU14* --no-daemon
+41 tests completed, 1 failed
+BUILD FAILED in 31s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza la clave de la denuncia de A reenviada por B sobre la misma reseña (AP-CU141-06): B no ve la denuncia de A y sigue habiendo una sola :: java.lang.AssertionError:  Expecting code to raise a throwable.
+## mutante J22 revertido (git diff del archivo vacío)
+VEREDICTO J22: MUERTO
+## mutante J17 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU141CalificarCompra.java) — se espera MUERTO (suite en rojo)
+-        if (!r.compraId().equals(compraId) || !r.escritaPor().equals(ctx.usuarioId())) {
++        if (!r.compraId().equals(compraId) ) {
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU14* --no-daemon
+41 tests completed, 1 failed
+BUILD FAILED in 29s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza el reintento de calificar con la clave de otra persona y el de responder con la clave de otro representante (AP-CU141-06): la clave no presta la operación ajena :: java.lang.AssertionError:  Expecting code to raise a throwable.
+## mutante J17 revertido (git diff del archivo vacío)
+VEREDICTO J17: MUERTO
+## mutante J24 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU141CalificarCompra.java) — se espera MUERTO (suite en rojo)
+-        if (!r.id().equals(resenaId)
+-                || r.respondidaPor().filter(ctx.usuarioId()::equals).isEmpty()) {
++        if (!r.id().equals(resenaId)) {
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU14* --no-daemon
+41 tests completed, 1 failed
+BUILD FAILED in 31s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza el reintento de calificar con la clave de otra persona y el de responder con la clave de otro representante (AP-CU141-06): la clave no presta la operación ajena :: java.lang.AssertionError:  Expecting code to raise a throwable.
+## mutante J24 revertido (git diff del archivo vacío)
+VEREDICTO J24: MUERTO
+## mutante J2 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/ResenaDeCompraRepositorio.java) — se espera MUERTO (suite en rojo)
+-                         WHERE c.id = ?::uuid AND c.comprada_por = ?::uuid
++                         WHERE c.id = ?::uuid AND ?::uuid IS NOT NULL
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU14* --no-daemon
+41 tests completed, 1 failed
+BUILD FAILED in 30s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza en la escritura misma (sin llegar al trigger) la reseña de una compra ajena o RETENIDA y la segunda respuesta: el repositorio devuelve falso sin excepción (regla 96.3.2) :: org.opentest4j.AssertionFailedError: [ajena y RETENIDA: cero filas, sin que la base tenga que rechazar]  Expecting value to be false but was true
+## mutante J2 revertido (git diff del archivo vacío)
+VEREDICTO J2: MUERTO
+## mutante J3 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/ResenaDeCompraRepositorio.java) — se espera MUERTO (suite en rojo)
+-                           AND c.estado IN ('ENTREGA_CONFIRMADA', 'PAGADA')
++                           AND true
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU14* --no-daemon
+41 tests completed, 1 failed
+BUILD FAILED in 31s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza en la escritura misma (sin llegar al trigger) la reseña de una compra ajena o RETENIDA y la segunda respuesta: el repositorio devuelve falso sin excepción (regla 96.3.2) :: org.jooq.exception.DataAccessException: SQL [INSERT INTO publicidad.resena_compra     (id, compra_a_aliado_id, publicacion_comercial_id, socio_comercial_id, escrita_por,      estrellas_producto, estrellas_socio, texto, texto_filtrado, estado_moderacion,      clave_idempotencia, creada_en
+## mutante J3 revertido (git diff del archivo vacío)
+VEREDICTO J3: MUERTO
+## mutante J4 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/ResenaDeCompraRepositorio.java) — se espera MUERTO (suite en rojo)
+-                         WHERE id = ?::uuid AND respuesta_socio IS NULL
++                         WHERE id = ?::uuid
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU14* --no-daemon
+41 tests completed, 1 failed
+BUILD FAILED in 29s
+EXIT=1
+  FALLA: CU141RechazosTest > rechaza en la escritura misma (sin llegar al trigger) la reseña de una compra ajena o RETENIDA y la segunda respuesta: el repositorio devuelve falso sin excepción (regla 96.3.2) :: org.jooq.exception.DataAccessException: SQL [UPDATE publicidad.resena_compra    SET respuesta_socio = ?, respondida_por = ?::uuid, respondida_en = ?::timestamptz,        clave_respuesta = ?, actualizada_en = ?::timestamptz  WHERE id = ?::uuid ]; ERROR: R-PUB-10: la respuesta de la re
+## mutante J4 revertido (git diff del archivo vacío)
+VEREDICTO J4: MUERTO
+## mutante J15 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU142SugerirAlSocio.java) — se espera MUERTO (suite en rojo)
+-                    || resenas.porClaveDeRespuesta(dsl, clave).isPresent()
+-                    || resenas.denunciaPorClave(dsl, clave).isPresent()) {
++                    || resenas.porClaveDeRespuesta(dsl, clave).isPresent()) {
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU14* --no-daemon
+41 tests completed, 1 failed
+BUILD FAILED in 34s
+EXIT=1
+  FALLA: CU142RechazosTest > rechaza una clave que ya identifica otra sugerencia, una reseña, una denuncia o una respuesta (AP-CU142-02) :: java.lang.AssertionError:  Expecting code to raise a throwable.
+## mutante J15 revertido (git diff del archivo vacío)
+VEREDICTO J15: MUERTO
+## mutante J20 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/infraestructura/SugerenciaAlSocioRepositorio.java) — se espera MUERTO (suite en rojo)
+-             WHERE socio_comercial_id = ?::uuid AND estado <> 'OCULTA'
++             WHERE socio_comercial_id = ?::uuid
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU14* --no-daemon
+41 tests completed, 1 failed
+BUILD FAILED in 30s
+EXIT=1
+  FALLA: CU142Test > cuadre: una sugerencia OCULTA (moderación) no le sale al socio y su autor la sigue viendo en «Mis sugerencias» :: org.opentest4j.AssertionFailedError:  Expecting actual:   [ec0f70a4-4a1b-4b54-83c6-1f87dd1b03d2, b802f013-78a9-404a-94f4-328d0f211d6c] to contain exactly (and in same order):   [b802f013-78a9-404a-94f4-328d0f211d6c] but some elements were not expected:   [ec0f70a4-4a1b-4b54-8
+## mutante J20 revertido (git diff del archivo vacío)
+VEREDICTO J20: MUERTO
+## mutante F1 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/dominio/FiltroDeTexto.java) — se espera MUERTO (suite en rojo)
+-    private static final Pattern NUMERO_LARGO = Pattern.compile("\\+?\\(?\\d(?:[\\s.()-]{0,2}\\d){6,}");
++    private static final Pattern NUMERO_LARGO = Pattern.compile("\\+?\\(?\\d(?:[\\s.()-]{0,2}\\d){7,}");
+$ ./gradlew :servicios:publicidad:test --tests *FiltroDeTextoTest --no-daemon
+24 tests completed, 1 failed
+BUILD FAILED in 19s
+EXIT=1
+  FALLA: FiltroDeTextoTest$Limite > seis dígitos pasan; siete con separadores y prefijo internacional se enmascaran :: org.opentest4j.AssertionFailedError: [siete dígitos seguidos sin sigla (un fijo o un carnet) ya se enmascaran]  expected: "llamá al ***"  but was: "llamá al 2245678"
+## mutante F1 revertido (git diff del archivo vacío)
+VEREDICTO F1: MUERTO
