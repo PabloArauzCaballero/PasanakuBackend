@@ -361,6 +361,37 @@
           }
         },
         {
+          "name": "conversaciones · /conversaciones sin token -> 401 de Kong",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401', () => pm.response.to.have.status(401));",
+                  "pm.test('lo corta Kong (plugin jwt), no el servicio', () => pm.expect(pm.response.json().message).to.eql('Unauthorized'));",
+                  "pm.test('trae X-Request-Id', () => pm.expect(pm.response.headers.get('X-Request-Id')).to.match(/^[0-9a-f-]{36}$/));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/v1/conversaciones",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "conversaciones"
+              ]
+            }
+          }
+        },
+        {
           "name": "cumplimiento · /cribados sin token -> 401 de Kong",
           "event": [
             {
