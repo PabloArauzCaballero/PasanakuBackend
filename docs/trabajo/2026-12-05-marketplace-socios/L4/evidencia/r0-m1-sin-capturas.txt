@@ -1,0 +1,20 @@
+$ git diff --no-renames --name-only --diff-filter=A $(git merge-base HEAD origin/dev) HEAD | grep -iE "\.(png|jpe?g|webp|gif|webm|mp4)$" | sed -E "s#/[^/]+$##" | sort | uniq -c
+     14 herramientas/iconos-3d/maestros
+     14 packages/diseno_flutter/assets/categorias
+     14 packages/diseno_flutter/assets/categorias/2.0x
+     14 packages/diseno_flutter/assets/categorias/3.0x
+
+$ git check-ignore -v (hojas de contacto y renders crudos)
+.gitignore:92:**/evidencia/**/*.[Pp][Nn][Gg]	docs/trabajo/2026-12-05-marketplace-socios/L4/evidencia/hoja-claro.png
+.gitignore:92:**/evidencia/**/*.[Pp][Nn][Gg]	docs/trabajo/2026-12-05-marketplace-socios/L4/evidencia/hoja-oscuro.png
+herramientas/iconos-3d/.gitignore:1:.renders/	herramientas/iconos-3d/.renders/moda_calzado.png
+
+$ bash scripts/ci/sin_capturas.sh origin/dev
+sin_capturas: el cambio agrega 56 captura(s) o video(s) respecto de merge-base(HEAD, origin/dev) = 045906ba5f40fa6cc92510c6ffacf16db77a964d:
+  herramientas/iconos-3d/maestros/almacen.png
+  herramientas/iconos-3d/maestros/bebes_ninos.png
+  packages/diseno_flutter/assets/categorias/servicios.webp
+  packages/diseno_flutter/assets/categorias/tecnologia.webp
+Las capturas no se versionan: subilas como artifact de CI (actions/upload-artifact) o adjuntalas al PR,
+y enlazalas desde el REPORTE.md (regla 40). Si es una golden de test, va bajo */goldens/.
+exit=1

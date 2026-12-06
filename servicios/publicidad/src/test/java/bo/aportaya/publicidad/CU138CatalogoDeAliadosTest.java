@@ -6,7 +6,10 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
 import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados.FilaDelCatalogo;
+import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda;
 import bo.aportaya.publicidad.infraestructura.CatalogoDeAliadosRepositorio;
+import bo.aportaya.publicidad.infraestructura.CategoriasDeLaTiendaRepositorio;
+import bo.aportaya.publicidad.infraestructura.PerfilDeSocioRepositorio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -24,6 +27,9 @@ import org.junit.jupiter.api.Test;
  *
  * <p>CU-138 (R-PUB-07, R-PUB-04). Que se muestra (PUBLICADA, vigente, socio ACTIVO, pieza APROBADA del mismo socio), en que
  * orden y como pagina; y que la base rechaza lo que R-PUB-07 prohibe. Datos SINTETICOS.
+ *
+ * <p>MKT Ola 1 (contrato 1.3.0): el catalogo sin filtros sigue siendo el de 1.1.0, y ademas trae la misma fila que
+ * CU-140 (categoria y calificacion) y un {@code proximoCursor} con el que se sigue paginando por CU-140.
  */
 class CU138CatalogoDeAliadosTest extends BaseDePublicidad {
 
@@ -33,6 +39,8 @@ class CU138CatalogoDeAliadosTest extends BaseDePublicidad {
     private CU138ConsultarCatalogoDeAliados catalogo;
     private UUID socio;
     private UUID pieza;
+    private CU140ExplorarLaTienda tienda;
+    private FixturaDeLaTienda tiendaFixtura;
 
     @BeforeEach
     void preparar() {
@@ -40,6 +48,13 @@ class CU138CatalogoDeAliadosTest extends BaseDePublicidad {
                 new Datos(dsl), new CatalogoDeAliadosRepositorio(), Reloj.fijo(AHORA.toInstant()));
         socio = fixtura.socio("ACTIVO");
         pieza = fixtura.piezaAprobada(anuncianteDe(socio, "ACTIVO"));
+        tienda = new CU140ExplorarLaTienda(
+                new Datos(dsl),
+                new CatalogoDeAliadosRepositorio(),
+                new CategoriasDeLaTiendaRepositorio(),
+                new PerfilDeSocioRepositorio(),
+                Reloj.fijo(AHORA.toInstant()));
+        tiendaFixtura = new FixturaDeLaTienda(dslFixtura, fixtura);
     }
 
     @AfterEach
@@ -47,6 +62,7 @@ class CU138CatalogoDeAliadosTest extends BaseDePublicidad {
         for (UUID id : creadas) {
             dslFixtura.execute("DELETE FROM publicidad.publicacion_comercial WHERE id = ?", id);
         }
+        tiendaFixtura.limpiar();
     }
 
     @Test
@@ -151,6 +167,59 @@ class CU138CatalogoDeAliadosTest extends BaseDePublicidad {
         }
         assertThat(rechazaLaBase(insertar, socio, pieza, "10.00", "BOB", AHORA, AHORA.minusDays(1)))
                 .contains("ck_publicacion_comercial_vigencia");
+    }
+
+    @Test
+    @DisplayName("cuadre: la tarjeta de 1.1.0 es la misma fila que la de CU-140 y su calificación cuenta solo las"
+            + " reseñas PUBLICADAS, con un decimal HALF_UP (4.25 → 4.3), igual que el filtro y el perfil del socio")
+    void calificacionEnLaTarjeta() {
+        UUID s = tiendaFixtura.socio("ACTIVO", "Aliado de prueba agregados");
+        UUID p = tiendaFixtura.publicacion(
+                s, tiendaFixtura.pieza(s, "Oferta agregada"), null, "30.00", 2, AHORA.minusDays(1));
+        for (int estrellas : new int[] {5, 4, 4, 4}) {
+            tiendaFixtura.calificada(p, estrellas, AHORA.minusDays(1));
+        }
+        tiendaFixtura.resena(tiendaFixtura.compra(p, "PAGADA", AHORA.minusDays(1), null), 1, 1, "OCULTA");
+        tiendaFixtura.resena(tiendaFixtura.compra(p, "PAGADA", AHORA.minusDays(1), null), 1, 1, "EN_REVISION");
+
+        var fila = una(p).orElseThrow();
+        assertThat(fila.calificacion().cantidad()).isEqualTo(4);
+        assertThat(fila.calificacion().suma()).isEqualTo(17);
+        assertThat(fila.calificacion().promedio()).contains("4.3");
+        assertThat(ids(deCu140(new FixturaDeLaTienda.Pedido().socio(s).calificacion(5))))
+                .isEmpty();
+        var deCu140 = deCu140(new FixturaDeLaTienda.Pedido().socio(s).calificacion(4));
+        assertThat(deCu140.items()).containsExactly(fila);
+
+        var perfil = transaccion
+                .execute(e -> tienda.perfil(s, contextoDe(UUID.randomUUID())))
+                .orElseThrow();
+        assertThat(perfil.calificacion().cinco()).isEqualTo(4);
+        assertThat(perfil.calificacion().uno()).isZero();
+        assertThat(perfil.ventasConfirmadas()).isEqualTo(6);
+        assertThat(perfil.entregaPromedioDias()).contains("0.0");
+    }
+
+    @Test
+    @DisplayName("cuadre: el proximoCursor de 1.1.0 sigue paginando por CU-140 (RECIENTES, sin filtros) y da la misma"
+            + " página siguiente que despuesDeFecha/despuesDeId")
+    void cursorDe110SigueEnCu140() {
+        for (int i = 0; i < 3; i++) {
+            publicacion(socio, pieza, "10.00", "PUBLICADA", AHORA.minusDays(4).plusMinutes(i), null);
+        }
+        var primera = pagina(1, Optional.empty(), Optional.empty());
+        var porCursor = deCu140(new FixturaDeLaTienda.Pedido()
+                .cursor(primera.proximoCursor().orElseThrow())
+                .limite(1));
+        var porFecha = pagina(1, primera.proximoFecha(), primera.proximoId());
+        assertThat(ids(porCursor))
+                .hasSize(1)
+                .doesNotContainAnyElementsOf(ids(primera))
+                .isEqualTo(ids(porFecha));
+    }
+
+    private CU138ConsultarCatalogoDeAliados.Pagina deCu140(FixturaDeLaTienda.Pedido pedido) {
+        return transaccion.execute(e -> tienda.pagina(pedido.armar(), contextoDe(UUID.randomUUID())));
     }
 
     /** Fuera de Spring no hay @Transactional: la transaccion la abre la prueba, como en produccion el servicio. */

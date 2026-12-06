@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../dominio/diagnostico_api.dart';
 import '../pantallas/alianzas/rutas.dart';
 import '../pantallas/billetera/rutas.dart';
+import '../pantallas/conversaciones/rutas.dart';
 import '../pantallas/identidad/rutas.dart';
 import '../pantallas/identidad/pantalla_estado_de_verificacion.dart';
 import '../pantallas/identidad/pantalla_identidad_requerida.dart';
@@ -136,6 +137,7 @@ GoRouter crearEnrutador({
       ),
       ...rutasDeInvitacion,
       ...rutasNotificaciones,
+      ...rutasConversaciones,
     ],
     errorBuilder: (context, state) => Scaffold(
       body: SafeArea(

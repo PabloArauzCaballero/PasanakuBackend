@@ -169,7 +169,9 @@ jobs:
         run: python3 scripts/verificar_maqueta.py
 
       - name: 6d · verificar_criterios.py — cada gherkin con su prueba
-        run: python3 scripts/verificar_criterios.py
+        run: |
+          python3 -I scripts/test_verificar_criterios.py
+          python3 scripts/verificar_criterios.py
 
       # El catálogo se genera de las fichas y del modelo: si alguien edita una y no regenera, el JSON que sirve
       # auditoria miente. Regenerar no puede cambiar nada.
