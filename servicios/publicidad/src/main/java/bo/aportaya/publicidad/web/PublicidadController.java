@@ -23,7 +23,6 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaRevision;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeAnunciantes;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCampanas;
-import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDePiezas;
 import bo.aportaya.publicidad.web.generado.modelo.PublicacionDelCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaAnunciante;

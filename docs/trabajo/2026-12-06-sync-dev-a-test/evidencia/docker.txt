@@ -1,0 +1,7 @@
+Status: Downloaded newer image for mirror.gcr.io/library/postgres:16
+mirror.gcr.io/library/postgres:16
+ Network aportaya-interna Created 
+ Container aportaya-postgres Creating 
+ Container aportaya-postgres Created 
+ Container aportaya-postgres Starting 
+ Container aportaya-postgres Started 

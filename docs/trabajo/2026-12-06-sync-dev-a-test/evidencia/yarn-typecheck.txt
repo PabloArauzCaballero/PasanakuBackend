@@ -1,0 +1,10 @@
+### yarn typecheck
+@aportaya/chat-socios:typecheck: cache hit, replaying logs cc3d9bb8e5c715db
+@aportaya/web:typecheck: cache hit, replaying logs 6b2e4f26ecf73ba5
+@aportaya/backoffice:typecheck: cache miss, executing 85c8668dcb061f86
+
+ Tasks:    13 successful, 13 total
+Cached:    11 cached, 13 total
+  Time:    34.903s 
+
+exit=0
