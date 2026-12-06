@@ -1,0 +1,7 @@
+$ yarn playwright test e2e/socios --workers=1 --trace off
+  15 passed (45.0s)   (alta completa + inválido + sin permiso/navegación directa + 12 visuales 3 viewports x 2 temas)
+$ yarn lint  -> TODO OK
+H11: input::file-selector-button (sin espacio) en seccion-de-documentos.ts y pantalla-de-importacion.ts; captura ficha.movil.dark.png mirada: el botón «Choose File» sale con borde, fondo del tema oscuro y altura táctil.
+H12: vigilarRed() anota «estado METODO ruta» de toda respuesta >=400; el alta completa espera exactamente 5 (404 cuenta sin registrar, 409 aprobar con faltantes, 503 cribado, 422 titular, 422 planilla); el visual espera 0; el de servidor caído solo 500 GET /api/v1/socios*.
+H14: la prueba «sin PUBLICIDAD_ANUNCIANTES» ahora navega directo a /publicidad/socios, exige URL /tablero y 0 pedidos a socios/anunciantes.
+No cubierto: el rechazo del servidor a ese permiso no se ejercita (backend simulado).

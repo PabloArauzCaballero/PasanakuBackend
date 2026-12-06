@@ -171,6 +171,10 @@ DE_DESARROLLO = {
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE",
     "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
     "SOCIOS_URL_IMAGENES": "",
+    # Cumplimiento · doble declarado de listas (R0 #639 H2): solo el perfil local lo habilita (`habilitado`); estos dos
+    # valores son sus datos SINTETICOS de desarrollo.
+    "CRIBADO_DOBLE_DISPONIBLE": "true",
+    "CRIBADO_DOBLE_REGISTROS": "Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
     "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
     "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "9.1.02",
@@ -382,6 +386,9 @@ DE_ENTORNO = {
     "SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS": "${SOCIOS_KYB_DOCUMENTOS_OBLIGATORIOS:-NIT,MATRICULA_SEPREC,PODER_REPRESENTANTE}",
     "SOCIOS_KYB_NIVEL_KYC_MINIMO": "${SOCIOS_KYB_NIVEL_KYC_MINIMO:-INTERMEDIO}",
     "SOCIOS_URL_IMAGENES": "${SOCIOS_URL_IMAGENES:-}",
+    # Cumplimiento · el doble de listas NO se habilita en TEST (R0 #639 H2): sin fuente real el cribado falla cerrado (503).
+    "CRIBADO_DOBLE_DISPONIBLE": "${CRIBADO_DOBLE_DISPONIBLE:-false}",
+    "CRIBADO_DOBLE_REGISTROS": "${CRIBADO_DOBLE_REGISTROS:-}",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encenderlo exige cargar antes
     # sus parametros financieros, que no tienen valor por defecto: sin ellos garantia no arranca (F3.L2.M14).
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",

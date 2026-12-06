@@ -1,0 +1,39 @@
+$ yarn install --immutable   (yarn 4.18.0 via corepack con COREPACK_NPM_REGISTRY=https://registry.npmjs.org: repo.yarnpkg.com responde 403 en el proxy de la sesion)
+EXIT=0
+
+$ yarn workspace @aportaya/simulado build
+contratos convertidos desde /home/user/PasanakuBackend: aportes (23 rutas) · auditoria (22 rutas) · cumplimiento (26 rutas) · entregas (26 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (37 rutas) · identidad (70 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (40 rutas) · organizador (24 rutas) · publicidad (58 rutas) · tarifas (16 rutas) · transparencia (22 rutas)
+ejemplos: 68 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 407 conservados (editados a mano, no se pisan) · 1 rechazos alineados al catalogo de errores
+simulado: 2355 ejemplos inyectados · 434 rutas en generado/prism/todos.yaml
+EXIT=0
+(los 5 ejemplos de L3 se CONSERVAN: «editados a mano, no se pisan». Lo que el generador creo/reescribio fuera de la lista de L3 se descarto con git checkout/clean: no es de este lote.)
+
+$ yarn workspace @aportaya/simulado test:front
+     × cuando el contrato menciona códigos junto a la operación, el rechazo usa uno de ellos 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 447 passed (448)
+ FAIL  pruebas/catalogo-de-errores.spec.ts > el catálogo de errores > cuando el contrato menciona códigos junto a la operación, el rechazo usa uno de ellos
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "publicidad/listarCatalogoDeAliados → AP-CU110-01",
++ ]
+
+ ❯ pruebas/catalogo-de-errores.spec.ts:55:85
+EXIT=1
+(el unico rojo es publicidad/listarCatalogoDeAliados → AP-CU110-01: ejemplo de publicidad, NO de la lista de L3; preexistente en la base del lote. Clase DATA, ajeno: se registra, no se toca.)
+
+$ cd packages/simulado && yarn vitest run pruebas/ejemplos-contra-esquema.spec.ts --reporter=verbose | grep <los 5 de L3>
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > cumplimiento/consultarCribado 7ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > cumplimiento/cribarContraparte 10ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > cumplimiento/resolverCribado 11ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > identidad/invitarUsuarioDeSocio 8ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > identidad/revocarAccesoDeSocio 0ms
+ Test Files  1 passed (1)
+      Tests  409 passed (409)
+EXIT=0

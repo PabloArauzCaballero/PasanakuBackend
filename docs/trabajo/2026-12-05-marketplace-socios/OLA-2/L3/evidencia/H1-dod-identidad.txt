@@ -1,0 +1,17 @@
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest --no-daemon
+
+## corrida 1 (sobre 37e2be26c): EXIT=1
+248 tests completed, 6 failed
+> Task :servicios:identidad:webTest FAILED
+347 tests completed, 14 failed
+> Task :servicios:identidad:integrationTest FAILED
+causa integrationTest (12 Arranque*/CU01*): BeanInstantiationException: Failed to instantiate [bo.aportaya.identidad.socios.infraestructura.UrlDelPortalDeSocios]: No default constructor found
+  → PRODUCT_BUG de L3 (dos constructores sin @Autowired: el contexto completo de identidad NO arrancaba). Fix: @Autowired en el publico.
+causa webTest (6 SeguridadWebTest): NoSuchBeanDefinitionException InvitacionesDeSocio → TEST_BUG (la sabana mockea cada caso de uso). Fix minimo declarado (desvio D1): +1 tipo en su @MockitoBean.
+
+## corrida 3 (con ambos fixes): EXIT=0
+BUILD SUCCESSFUL in 2m 58s
+test: tests=207 skipped=0 failures=0 errors=0
+webTest: tests=248 skipped=0 failures=0 errors=0
+integrationTest: tests=347 skipped=0 failures=0 errors=0

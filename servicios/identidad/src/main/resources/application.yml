@@ -104,7 +104,9 @@ aportaya:
   acceso:
     # MKT Ola 2 (CU-145): a donde apunta el enlace de la invitacion del socio (proposito INVITACION_SOCIO). No es un
     # secreto; en TEST lo pone el compose. Lo lee el lote L3 (EmisorDeInvitaciones / InvitacionesDeSocio).
-    url-portal-socios: ${PORTAL_SOCIOS_URL:http://localhost:4300}
+    # R0-H10: SIN valor por defecto. Vacia fuera del perfil local, identidad no arranca (fail closed); localhost
+    # fuera de local, tampoco. El valor de desarrollo vive en la seccion `local` al final de este archivo.
+    url-portal-socios: ${PORTAL_SOCIOS_URL:}
     # Del catalogo cuando exista umbral_operativo; por ahora, configuracion — nunca
     # una constante dentro del codigo (invariante 10).
     intentos-maximos: 5
@@ -128,3 +130,13 @@ management:
     health:
       probes:
         enabled: true               # readiness mira base y Kafka; liveness solo el proceso
+
+---
+# R0-H10 · perfil local: el portal de socios de desarrollo (apps/portal-socios en el puerto 4300).
+spring:
+  config:
+    activate:
+      on-profile: local
+aportaya:
+  acceso:
+    url-portal-socios: ${PORTAL_SOCIOS_URL:http://localhost:4300}

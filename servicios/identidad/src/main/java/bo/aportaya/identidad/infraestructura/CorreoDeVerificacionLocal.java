@@ -31,4 +31,10 @@ public class CorreoDeVerificacionLocal implements CorreoDeVerificacion, CorreoDe
     public void enviarInvitacion(String destino, String enlace, AlcanceDeCuenta alcance, Duration vigencia) {
         BITACORA.info("invitacion de cuenta preparada para un destino local (alcance={})", alcance);
     }
+
+    /** El enlace lleva el token: ni siquiera en desarrollo se escribe en el log. */
+    @Override
+    public void enviarInvitacionDeSocio(String destino, String enlace, Duration vigencia) {
+        BITACORA.info("invitacion de socio preparada para un destino local");
+    }
 }
